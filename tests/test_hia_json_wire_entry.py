@@ -151,6 +151,47 @@ class EntryNativeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'executable identity mismatch'):
                 program_tools.bounded_json_wire(None, 128)
 
+    def test_warm_source_binding_reads_bytes_despite_unchanged_file_metadata(self):
+        source = self.folder / 'same-metadata-source.hepta'
+        original = native.SOURCE.read_bytes()
+        source.write_bytes(original)
+        with self.selected(), patch.object(native, 'SOURCE', source):
+            self.assertEqual(program_tools.bounded_json_wire(None, 128), b'null')
+            stamp = source.stat()
+            source.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+            os.utime(source, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+            self.assertEqual(source.stat().st_size, stamp.st_size)
+            self.assertEqual(source.stat().st_mtime_ns, stamp.st_mtime_ns)
+            with self.assertRaisesRegex(ValueError, 'source identity mismatch'):
+                program_tools.bounded_json_wire(None, 128)
+            source.write_bytes(original)
+            self.assertEqual(program_tools.bounded_json_wire(None, 128), b'null')
+            source.unlink()
+            with self.assertRaises(FileNotFoundError):
+                program_tools.bounded_json_wire(None, 128)
+
+    def test_large_source_is_rebound_without_retaining_it_in_digest_cache(self):
+        from hepta import hia_json_preflight_native as loader
+        source = self.folder / 'large-source.hepta'
+        original = native.SOURCE.read_bytes()
+        large = original + b'\n' * (loader.MAX_CACHED_SOURCE_BYTES + 1 - len(original))
+        source.write_bytes(large)
+        manifest = json.loads(self.manifest.read_bytes())
+        manifest['source_sha256'] = sha256(large).hexdigest()
+        manifest['image_path'] = str((self.manifest.parent / manifest['image_path']).resolve())
+        selected = self.folder / 'large-source-manifest.json'
+        selected.write_text(json.dumps(manifest))
+        loader._cached_exact_source_sha256.cache_clear()
+        with self.selected(), patch.object(native, 'SOURCE', source), \
+                patch.dict(os.environ, {native.SELECTOR: str(selected)}):
+            for _ in range(2):
+                self.assertEqual(program_tools.bounded_json_wire(None, 128), b'null')
+            self.assertEqual(loader._cached_exact_source_sha256.cache_info().currsize, 0)
+            source.write_bytes(large[:-1] + b' ')
+            with self.assertRaisesRegex(ValueError, 'source identity mismatch'):
+                program_tools.bounded_json_wire(None, 128)
+            self.assertEqual(loader._cached_exact_source_sha256.cache_info().currsize, 0)
+
     def test_installed_wheel_ordinary_entry_forbids_retained_owner_and_authoring(self):
         wire_tests.WireNativeTests.test_installed_wheel_resource_identity_and_no_retained_encoder(self)
         installed, = self.folder.glob('installed-*/installed')

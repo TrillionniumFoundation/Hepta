@@ -1,0 +1,130 @@
+{
+  "schema": "hepta.hia.initialization-prefix-proof.v1",
+  "status": "passed",
+  "authority": "mathematical-model-only",
+  "source_identity": {
+    "formal/HiaInitializationPrefix.lean": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+    "formal/toolchain-lock.json": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+    "formal/proof-dependencies.txt": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+    "tools/qualify_hia_initialization_prefix.py": "8a544e058ee6c39221758411149574f0d5b8770cdbe68dbe043994ed294541f6",
+    "tools/qualify_hia_selected_formal.py": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f"
+  },
+  "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+  "support_manifest_sha256": "fc7b8147db30968e659ae44588eaa5950cd08181b78230cf7db006e65d8be823",
+  "negative_controls": [
+    {
+      "name": "starts_at_one",
+      "status": "rejected-as-expected",
+      "source_sha256": "23de3a19362caeb4aeb6b15ab482242a61189bf9f1582c6f62e70fc3b695edbf",
+      "returncode": 1,
+      "stdout": "/tmp/hia-audit-cec2f5406bb5/proof-initialization/starts_at_one.lean:65:6: error: unsolved goals\ncase pos\ninitial : Memory\nvalues : Nat \u2192 Byte\ncount : Nat\nprevious : \u2200 (address : Nat), address < count \u2192 fillPrefix initial values count address = some (values address)\nbelow : count < count + 1\n\u22a2 fillPrefix initial values count count = some (values count)\n/tmp/hia-audit-cec2f5406bb5/proof-initialization/starts_at_one.lean:68:8: error: type mismatch, term\n  previous address earlier\nafter simplification has type\n  fillPrefix initial values count address = some (values address) : Prop\nbut is expected to have type\n  (if address = count + 1 then some (values count) else fillPrefix initial values count address) =\n    some (values address) : Prop\n/tmp/hia-audit-cec2f5406bb5/proof-initialization/starts_at_one.lean:78:6: error: type mismatch, term\n  previous before\nafter simplification has type\n  fillPrefix initial values count address = initial address : Prop\nbut is expected to have type\n  (if address = count + 1 then some (values count) else fillPrefix initial values count address) =\n    initial address : Prop\n'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [sorryAx]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [sorryAx]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": "",
+      "output_sha256": "b594473416951e2f8d9fdb0d71b7c2b73eeb4b6a7458dfdab17f358b99478558"
+    },
+    {
+      "name": "stride_two",
+      "status": "rejected-as-expected",
+      "source_sha256": "b713b209abbaed0c3de33071817c8de535fb38c9c64b57039796107e8a2ce203",
+      "returncode": 1,
+      "stdout": "/tmp/hia-audit-cec2f5406bb5/proof-initialization/stride_two.lean:65:6: error: unsolved goals\ncase pos\ninitial : Memory\nvalues : Nat \u2192 Byte\ncount : Nat\nprevious : \u2200 (address : Nat), address < count \u2192 fillPrefix initial values count address = some (values address)\nbelow : count < count + 1\n\u22a2 \u00account = count * 2 \u2192 fillPrefix initial values count count = some (values count)\n/tmp/hia-audit-cec2f5406bb5/proof-initialization/stride_two.lean:68:8: error: type mismatch, term\n  previous address earlier\nafter simplification has type\n  fillPrefix initial values count address = some (values address) : Prop\nbut is expected to have type\n  (if address = count * 2 then some (values count) else fillPrefix initial values count address) =\n    some (values address) : Prop\n/tmp/hia-audit-cec2f5406bb5/proof-initialization/stride_two.lean:78:6: error: type mismatch, term\n  previous before\nafter simplification has type\n  fillPrefix initial values count address = initial address : Prop\nbut is expected to have type\n  (if address = count * 2 then some (values count) else fillPrefix initial values count address) =\n    initial address : Prop\n'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [sorryAx]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [sorryAx]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": "",
+      "output_sha256": "8dff3b55a51dcd65dcd666fcd778d8026a5914aa9d6bcb9d03ab0519853b293f"
+    },
+    {
+      "name": "early_exit_claim",
+      "status": "rejected-as-expected",
+      "source_sha256": "1af98db012f13d6d0f7d5dc0d8bc526fd29f4c682584091ee37dbd7b4f92987c",
+      "returncode": 1,
+      "stdout": "'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n/tmp/hia-audit-cec2f5406bb5/proof-initialization/early_exit_claim.lean:170:34: error: tactic 'decide' proved that the proposition\n  fillPrefix empty (fun x => 0#8) 2 2 = some 0#8\nis false\n",
+      "stderr": "",
+      "output_sha256": "b027d8c832d67c8ab08b6741651aa3f964973b445ca5acee3dd86db564fe237b"
+    }
+  ],
+  "claims": {
+    "arbitrary_initial_byte_contents_and_lengths": true,
+    "full_contiguous_unit_step_fill_initialized": true,
+    "completed_fill_matches_zeroed_initial_memory": true,
+    "partial_fill_and_bad_schedules_not_certified": true,
+    "actual_cfg_checker_soundness_proved": false,
+    "finite_machine_integer_to_Nat_refinement_proved": false,
+    "allocator_or_native_backend_refinement_proved": false,
+    "whole_language_soundness_proved": false,
+    "production_authority": false
+  },
+  "limits": [
+    "Memory is a mathematical Nat-addressed function to optional BitVec8 bytes.",
+    "The contiguous write values are independent of the initial memory contents.",
+    "An actual CFG checker must separately establish this exact write schedule, allocation identity, no early read/escape, and dominating completed-fill exit.",
+    "Allocation success/failure, NULL, zero-length, release and native bounds are not modeled by this theorem.",
+    "Python/CFG/LLVM correspondence is not machine-proved by checking this model."
+  ],
+  "positive": {
+    "returncode": 0,
+    "stdout": "'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": "",
+    "output_sha256": "6917801f06246d602b31199e8db528317a12cd40f4cbb117abe73f7d85f5f923"
+  },
+  "theorems": {
+    "write_at_index": [
+      "propext"
+    ],
+    "write_at_other": [
+      "propext"
+    ],
+    "write_extends_prefix": [
+      "propext",
+      "Quot.sound"
+    ],
+    "prefix_value": [
+      "propext",
+      "Quot.sound"
+    ],
+    "prefix_outside": [
+      "propext",
+      "Quot.sound"
+    ],
+    "prefix_invariant": [
+      "propext",
+      "Quot.sound"
+    ],
+    "completed_fill_initialized": [
+      "propext",
+      "Quot.sound"
+    ],
+    "completed_fill_independent_of_initial": [
+      "propext",
+      "Quot.sound"
+    ],
+    "completed_fill_matches_zeroed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "increment_within_limit": [
+      "propext",
+      "Quot.sound"
+    ],
+    "completed_exit_is_exact_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "completed_exit_establishes_initialized": [
+      "propext",
+      "Quot.sound"
+    ],
+    "incomplete_prefix_is_not_full": [
+      "propext",
+      "Quot.sound"
+    ],
+    "skipped_zero_stays_uninitialized": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "stride_two_leaves_a_hole": [
+      "propext",
+      "Quot.sound"
+    ],
+    "zero_prefix": []
+  },
+  "wall_ns": 5469326945
+}

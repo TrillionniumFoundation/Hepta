@@ -1,0 +1,152 @@
+{
+  "schema": "hepta.hia.audit.observed-validation.v1",
+  "audit_date": "2026-12-06",
+  "scope": "Observed execution summary, not a replacement for original raw reports or matching-source product qualification",
+  "local_environment_after_execution": "Reset during publication; executable source and tests recovered to exact recorded hashes; formal raw evidence recovered from retained archive; runtime development logs not recovered",
+  "base_hepta_commit": "8766ad36c5ef20ed292fa996316de0b7e9d995ca",
+  "tests": [
+    {
+      "name": "backend_deadline_loader_source",
+      "tests": 47,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 8.055
+    },
+    {
+      "name": "agent_transport_lifecycle_proof_campaign",
+      "tests": 82,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 82.459
+    },
+    {
+      "name": "original_selected_json_wire_callers",
+      "tests": 91,
+      "result": "PASS",
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "excluded": 0,
+      "wall_seconds": 241.933,
+      "ordinary_wire_calls": 77944,
+      "native_continuation_returns": 11716698,
+      "all_eleven_agent_tools": true,
+      "reference_owner_entries": 0,
+      "host_encoder_entries": 0,
+      "source_manifest_image_stable": true,
+      "qualification_scope": "DEVELOPMENT_SELECTED_CALLERS_NOT_COLD_QUALIFICATION",
+      "source_phase": "Before subsequent 1 MiB per-entry source digest cache retention bound"
+    },
+    {
+      "name": "final_native_cache_source_binding",
+      "tests": 5,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 0.373,
+      "source_phase": "After retention bound"
+    },
+    {
+      "name": "final_original_timeout_workflow_runner_transport",
+      "tests": 27,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 11.598,
+      "source_phase": "After retention bound"
+    },
+    {
+      "name": "runtime_exact_catalog",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ee7b863471c3acbb1762cee2fdd9e3d02fb8b0bb",
+      "tests": 6,
+      "result": "PASS",
+      "wall_seconds": 0.01,
+      "whole_current_candidate_qualified": false
+    },
+    {
+      "name": "source_freeze_byte_custody",
+      "commit": "53c7fda79bd13306bf6a5c72b2a9257ee1609c94",
+      "tests": 7,
+      "result": "PASS",
+      "wall_seconds": 1.046,
+      "native_execution_claimed": false
+    }
+  ],
+  "counts_overlap": true,
+  "formal": {
+    "lean": "4.19.0",
+    "source_models": 7,
+    "unique_source_theorems": 114,
+    "successful_kernel_result": "PASS",
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "sorryAx_in_successful_proofs": false,
+    "qualifier_negative_controls": {
+      "selected": 2,
+      "register": 3,
+      "initialization": 3
+    },
+    "safe_core_tests": {
+      "total": 63,
+      "passed": 61,
+      "skipped": 2,
+      "skip_reason": "Clang-dependent loaded-mapping integration; Clang unavailable"
+    },
+    "separate_direct_backend_loaded_mapping_diagnostic": "Observed sealed memfd identity, numeric fd reuse and loader-cache rejection; correct new mapping returned 7-2=5"
+  },
+  "observed_raw_identity": {
+    "formal/original-all-models-report.json": "69cb25b304732a8f0ef3fc875e5a1af06ec0414ad43e27a4b6b6f8cdf1f1ef8d",
+    "formal/original-all-models-kernel.json": "ae0122c99b2635f349bb28ee20631d05bb34cbcfb4dc1aebd79a8224419f636f",
+    "formal/original-outer-REPORT.json": "a527cf898d6a2110879284e6814c5601d69e6870e2c5af2e2f4851335f4b7882",
+    "runtime/selected-callers-fixed.json": "6376be537e89ee793162028298397322889b96861375e5cd22b93ba10b44eed0",
+    "runtime/selected-callers-fixed.log": "7af2656f9d7363b0c30881486f8565b6b4968fc56affc4fc314acdd751f0a3e9",
+    "runtime/deadline-regression.log": "8dfddf5e7417db1a5e6ce7ced36b2d64ce92e1b02787c1cb2f5978c65cc411e6",
+    "runtime/agent-contract-regression.log": "8db2ada8db203645650451b1f972ac70195323a920310e85ea4c8e5d0217f45e",
+    "runtime/final-deadline-workflow.log": "d849ae17fd355bec28922bd135bf03f48b87faa99e94dc2d251595bc2e112555",
+    "runtime/source-cache-final.log": "a9a83fe36f59a70e1aa4cd8255f38bd948b58d03caa9019aef4d405f8f0777c3"
+  },
+  "raw_artifact_copies_in_this_commit": {
+    "formal": true,
+    "safe_core_tests": true,
+    "direct_loaded_mapping_diagnostic": true,
+    "runtime_development": false
+  },
+  "raw_identity_is_execution_proof": false,
+  "recovered_exact_tested_file_sha256": {
+    ".github/workflows/hia-core.yml": "042c62b13093552f1338ad77ba4994fd83f2f5bfa4ede78ae96f9539981ef45b",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "c9f2951ba532a113bf33d2ee64c82061b5da82f0ba1b7fa9995efca512b6d3b9",
+    "tools/hia_selfhost_contract.py": "ab7ca9ebc2abecc087518382ee46c31de6fe0a3afe77a1bdf323fccd3e7e9ca4",
+    "tools/hia_agent_native_transport.py": "a02d547dfa41f38c76938483d6d94a752e62a7979a06fbd1c2b89aecb843520e",
+    "tests/test_hia_agent_native_transport_pagination.py": "a36322891b71a788d8e031159b34af350e9b8ebcc9dbf241654cb8546041b808",
+    "hepta/hia_json_preflight_native.py": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea",
+    "tests/test_hia_json_wire_entry.py": "9f2ad8189acdc11cf770a99ba949929cdf76f37445dea2814adb8d224e5ffdb8"
+  },
+  "development_wire": {
+    "scope": "DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD",
+    "cold_report_sha256": null,
+    "source_manifest": null,
+    "construction_calls": [
+      "out.mkdir(mode=0o700)",
+      "seed, seed_receipt = build_seed(out)",
+      "compiler, compiler_receipt = compile_stage(out, 'development-B1', seed, SOURCE.read_bytes(), image_format='seed-shared')",
+      "manifest = build_development(out / 'wire', compiler)"
+    ],
+    "source_sha256": {
+      "examples/hia_bootstrap/selfhost.hepta": "388b182e42675f11435867dd99520e9452a4ff48e23c0766a3952b662acc7627",
+      "examples/hia_bootstrap/json_wire.hepta": "9fea4950eb77bcfdcd6ffef8b4a1e321468ebe188b8d0ed624e48a6de6d5bf4a"
+    },
+    "image_sha256": {
+      "B0.so": "1ec66146a42a8b51ac9a436e42b524505ada72cfb5385fc73c9da350b232a1e9",
+      "development-B1.image.bin": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "wire/json-wire.image.bin": "028ccffef05a50f66912d83257c5eff46a6383aac0bbcdc89ba6fbcea4b2de36"
+    }
+  },
+  "pending": [
+    "Exact final commit matching-source cold workflow",
+    "Actual native preparation artifact and frozen F3",
+    "Complete derived D3 and updated runtime tuple",
+    "Whole installed runtime/MCP qualification"
+  ]
+}

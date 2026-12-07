@@ -174,6 +174,7 @@ jobs:
               'tests.test_hia_program_native_review',
               'tests.test_hia_agent_runner_deadline',
               'tests.test_hia_agent_runner_sealed',
+              'tests.test_hia_agent_native_transport_pagination',
           )
           suite = unittest.defaultTestLoader.loadTestsFromNames(names)
           expected = suite.countTestCases()
@@ -193,6 +194,12 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Original ordinary callers through HIA JSON wire
+        run: >-
+          python -B tools/qualify_hia_json_wire_native_callers.py
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-json-wire-callers.json"
+          --evidence-dir "$RUNNER_TEMP/hia-json-wire-callers"
       - name: Original call graph and native convergence controls
         run: python -B -m unittest tests.test_hia_selfhost_call_graph_efficiency.CallGraphNativeTests -v
       - run: python -B tests/test_hia_selfhost_language_coverage.py --output "$RUNNER_TEMP/hia-language.json"
@@ -730,12 +737,6 @@ jobs:
           HEPTA_HIA_JSON_WIRE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-fixture
           HEPTA_HIA_JSON_WIRE_ENTRY_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-entry-fixture
           HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-cache-fixture
-      - name: Original ordinary callers through HIA JSON wire
-        run: >-
-          python -B tools/qualify_hia_json_wire_native_callers.py
-          --cold-report "$RUNNER_TEMP/hia-cold.json"
-          --output "$RUNNER_TEMP/hia-json-wire-callers.json"
-          --evidence-dir "$RUNNER_TEMP/hia-json-wire-callers"
       - name: Preserve actual cold failure and stage evidence
         if: always()
         uses: actions/upload-artifact@v4
