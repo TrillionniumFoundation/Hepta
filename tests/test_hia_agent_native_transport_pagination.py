@@ -1,9 +1,15 @@
 """Bound discovery across real MCP pagination and hostile catalog responses."""
 import importlib.util
+from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
+import os
 import sys
 import json
 import tempfile
+import threading
+import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -132,6 +138,170 @@ class NativeDiscoveryPaginationTests(unittest.TestCase):
         with patch.object(transport, "MAX_CATALOG_BYTES", 20):
             with self.assertRaises(transport.QualificationFailure):
                 self.client(pages).list_tools()
+
+
+WRITE_SERVER = r'''
+import json,sys,time
+from hashlib import sha256
+from pathlib import Path
+mode,parked,record = sys.argv[1:]
+notifications = []
+for line in sys.stdin.buffer:
+    request = json.loads(line)
+    if request['method'] == 'initialize':
+        print(json.dumps({'jsonrpc':'2.0','id':request['id'],'result':{}}),flush=True)
+        continue
+    if request['method'] == 'notifications/initialized':
+        if mode == 'stall':
+            Path(parked).write_text('not-reading')
+            time.sleep(30)
+        continue
+    arguments = request['params'].get('arguments',request['params'])
+    payload = arguments.get('payload','')
+    observed = {'id':request.get('id'), 'method':request['method'],
+                'request_key':arguments.get('request_key'), 'payload_size':len(payload),
+                'payload_sha256':sha256(payload.encode()).hexdigest()}
+    with open(record,'a') as stream:
+        stream.write(json.dumps(observed)+'\n')
+    if 'id' not in request:
+        notifications.append(observed)
+        continue
+    if mode == 'accepted-stall':
+        result = {'structuredContent':{'contract_version':'hepta.hia.agent-native.v1',
+                  'status':'accepted','operation':{'host':'worker','job_id':'original-job'}}}
+    else:
+        result = {'observed':observed,'notifications':notifications}
+    print(json.dumps({'jsonrpc':'2.0','id':request['id'],'result':result}),flush=True)
+    if mode == 'accepted-stall':
+        Path(parked).write_text('not-reading')
+        time.sleep(30)
+'''
+
+
+class NativeWriteDeadlineTests(unittest.TestCase):
+    @contextmanager
+    def server(self, mode, timeout=1):
+        with tempfile.TemporaryDirectory(prefix='hia-write-deadline-') as directory:
+            parked, record = Path(directory) / 'parked', Path(directory) / 'requests.jsonl'
+            client = transport.MCPStdio(
+                [sys.executable,'-I','-B','-c',WRITE_SERVER,mode,str(parked),str(record)], timeout=2)
+            client.timeout = timeout
+            fired = []
+            def guard_stop():
+                fired.append(True)
+                client.process.kill()
+            guard = threading.Timer(0.75, guard_stop)
+            try:
+                if mode == 'stall':
+                    deadline = time.monotonic() + 2
+                    while not parked.exists():
+                        if time.monotonic() >= deadline:
+                            raise AssertionError('server did not finish initialization')
+                        time.sleep(0.001)
+                guard.start()
+                yield client, record, fired
+            finally:
+                guard.cancel()
+                if client.process.poll() is None:
+                    client.process.kill()
+                client.close()
+
+    def test_stalled_rpc_and_notify_obey_deadline_and_fence_partial_frames(self):
+        for method in ('rpc','notify'):
+            with self.subTest(method=method), self.server('stall', timeout=0.1) as (client, record, fired):
+                started = time.monotonic()
+                with self.assertRaisesRegex(TimeoutError, 'outcome is unknown'):
+                    getattr(client,method)('tools/call',{'request_key':'same-key','payload':'x'*(1<<20)})
+                self.assertLess(time.monotonic()-started,0.5)
+                self.assertFalse(fired, 'external guard must not implement the transport deadline')
+                self.assertTrue(client.process.stdin.closed)
+                with self.assertRaisesRegex(transport.MCPTransportFailure, 'outcome is unknown'):
+                    client.rpc('tools/call',{'request_key':'same-key'})
+                self.assertFalse(record.exists())
+
+    def test_partial_writes_preserve_complete_rpc_and_notification_frames(self):
+        arguments = {'request_key':'same-original-key','payload':'x'*(1<<20)}
+        writes = []
+        original = os.write
+        def partial(descriptor, raw):
+            written = original(descriptor, raw[:4096])
+            writes.append((len(raw),written))
+            return written
+        with self.server('echo') as (client, record, fired):
+            with patch.object(transport.os,'write',side_effect=partial):
+                client.notify('notifications/large',arguments)
+                result = client.rpc('tools/call',arguments)
+            self.assertFalse(fired)
+            self.assertTrue(any(written < requested for requested,written in writes))
+            rows = [json.loads(line) for line in record.read_text().splitlines()]
+            self.assertEqual(len(rows),2)
+            self.assertEqual([row['method'] for row in rows],['notifications/large','tools/call'])
+            self.assertEqual([row['request_key'] for row in rows],['same-original-key']*2)
+            for row in rows:
+                self.assertEqual(row['payload_size'],len(arguments['payload']))
+                self.assertEqual(row['payload_sha256'],sha256(arguments['payload'].encode()).hexdigest())
+            self.assertEqual(result['observed'],rows[1])
+            self.assertEqual(result['notifications'],[rows[0]])
+
+    def test_accepted_replay_write_timeout_keeps_original_operation(self):
+        arguments = {'request_key':'same-original-key','payload':'x'*(1<<20)}
+        with self.server('accepted-stall',timeout=0.15) as (client, record, fired):
+            started = time.monotonic()
+            result = client.call('hia_emit',arguments)
+            self.assertLess(time.monotonic()-started,0.5)
+            self.assertFalse(fired)
+            self.assertEqual(result['status'],'accepted')
+            self.assertEqual(result['operation'],{'host':'worker','job_id':'original-job'})
+            self.assertTrue(client.process.stdin.closed)
+            rows = [json.loads(line) for line in record.read_text().splitlines()]
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0]['request_key'],arguments['request_key'])
+            self.assertEqual(client.protocol_records[-1]['request']['params'],
+                             {'name':'hia_emit','arguments':arguments})
+
+    def test_writable_poll_cannot_admit_bytes_after_deadline(self):
+        with self.server('echo') as (client, record, fired):
+            clock = [1.0]
+            original = transport.select.select
+            def late_ready(*args):
+                result = original(*args)
+                clock[0] = 3.0
+                return result
+            with patch.object(transport,'time',SimpleNamespace(monotonic=lambda:clock[0])), \
+                    patch.object(transport.select,'select',side_effect=late_ready), \
+                    patch.object(transport.os,'write',side_effect=AssertionError('expired ready wrote bytes')) as write:
+                with self.assertRaises(TimeoutError):
+                    client.rpc('tools/call',{'request_key':'same-key'})
+            write.assert_not_called()
+            self.assertTrue(client.process.stdin.closed)
+            self.assertFalse(record.exists())
+            self.assertFalse(fired)
+
+    def test_buffered_frames_share_deadline_and_skip_blank_lines(self):
+        client = object.__new__(transport.MCPStdio)
+        client.pending_bytes = b'{"id":1,"result":{}}\n'
+        with self.assertRaises(TimeoutError):
+            client._read_message(time.monotonic()-1)
+        client.pending_bytes = b' \n\n{"id":1,"result":{}}\n'
+        self.assertEqual(client._read_message(time.monotonic()+1),{'id':1,'result':{}})
+
+    def test_response_decode_cost_cannot_admit_late_completion(self):
+        client = object.__new__(transport.MCPStdio)
+        client.timeout, client.counter, client.write_failed = 1, 0, False
+        client.protocol_records = []
+        client.pending_bytes = b'{"id":1,"result":{"completed":true}}\n'
+        client._write_message = lambda message,deadline: None
+        clock = [1.0]
+        original = json.loads
+        def late_decode(raw):
+            value = original(raw)
+            clock[0] = 3.0
+            return value
+        with patch.object(transport,'time',SimpleNamespace(monotonic=lambda:clock[0])), \
+                patch.object(transport.json,'loads',side_effect=late_decode):
+            with self.assertRaisesRegex(TimeoutError, 'outcome is unknown'):
+                client.rpc('tools/call',{'request_key':'same-key'})
+        self.assertEqual(client.protocol_records[-1]['response']['result'],{'completed':True})
 
 
 if __name__ == "__main__":

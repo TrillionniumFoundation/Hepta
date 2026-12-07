@@ -56,6 +56,8 @@ HIA 抽象指令并非与每条 CPU 指令一一对应。lowering、物理寄存
 
 当前 native runtime 候选仍明确 general_runtime_136_handlers_replaced=false、whole_worker_qualified=false、production_activated=false。关闭完整 core blocker 要列出公共语义面、逐项替换宿主 owner，并保留原输入输出、错误、取消、恢复和 caller gate；不能只数 .hepta 文件或生成代码行数。
 
+语言自举本身不要求重写操作系统，也不自动要求把 hepta-runtime 的全部通用主机工具改成 HIA。应分别验收“语言 core/汇编器/后端能从可检查根生成自身”和“整个主机服务全栈改写”。后者的 136-handler 状态不能单独用于否认前者；必要边界是哪些宿主依赖仍决定语言语义，哪些只是明示的系统调用/文件/进程适配，以及共同发行能否完整重放。不能人为增加与目标无关的迁移工作，再把它当作自举永远无法完成的理由。
+
 ## 4. MCP、陌生 agent 与 contextual AI-native 优化
 
 hepta-runtime 作为稳定工具入口有必要且已有实现。审计的两个 main catalog SHA 相同：6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393。
@@ -156,7 +158,7 @@ Linux workflow 665e9989、执行 source f1defcc1、prepared-object source 78c613
 | --- | --- | --- |
 | Direct build deadline | 极短预算耗尽后仍可能发布成功 object | re-emission、publication 前、readback 后检查原 deadline；只撤回本次持有 link |
 | Native/reference runner | 验证、snapshot、wire 准备未计入原 budget | 准备开始计时；超时不 launch；Popen 后仅剩余时间；迟到结果拒绝并确认原 process group |
-| MCP transport | 分页/cursor/重复工具无整体界；accepted 可刷新 wait | 单绝对 deadline；128 pages/4096 tools/4 MiB；拒绝循环与重复；保留原 accepted identity |
+| MCP transport | 分页/cursor/重复工具无整体界；accepted 可刷新 wait；阻塞写可越过预算，short write 可误报成功 | 单绝对 deadline 贯穿初始化、完整帧短写循环与响应；非阻塞写；partial failure 封住原通道；128 pages/4096 tools/4 MiB discovery；保留原 accepted identity |
 | Native runtime catalog | 子集检查可漏额外 route、重复项和 schema drift | 精确 14 unique routes、11 HIA 完整定义及 source identity，另 3 audit routes |
 | Source digest cache | 同源码每次 wire selection 重复 SHA 成本 | 每次完整读源；immutable bytes 完整比较；最多 3 项、每项≤1 MiB；大源继续原 hash 路径 |
 | formal README | 引用了当前不存在的历史 Lean 文件/旧 harness | 重写为实际七模型、真实命令和可信边界 |
@@ -169,6 +171,8 @@ Linux workflow 665e9989、执行 source f1defcc1、prepared-object source 78c613
 - 原始完整 91 selected-wire callers 通过，241.933 秒、77,944 ordinary native wire、11,716,698 continuation returns，全部 11 HIA 工具进入选中 owner；参考 encoder 禁入，源码/manifest/image 稳定，无 skip/exclusion/expected failure。
 - 该 91 项 scope 为 DEVELOPMENT_SELECTED_CALLERS_NOT_COLD_QUALIFICATION；之后 cache 增加单项 1 MiB 内存约束，另跑 5 项真实 native cache/source tests（0.373 秒），原 timeout+workflow+runner+transport 共 27 项（11.598 秒）全通过。前一次 91 项不是后续快照的完整重跑。
 - runtime catalog 6 项通过；source-freeze custody 7 项通过，后者 fixture 不宣称 native 执行。
+- 后续独立复核又发现并修复 source-freeze 的 Git 字节/模式绑定缺口：原七项与两个新增负控合跑 9/9 通过，1.731 秒，修复前两项均错误接受。修复已在 C4 bdcf0030dfd29593ec417e5fb4c33071b8756330 提交，原始 before/after 日志在 PR1229。
+- MCP 写入后续修复的原九项与六项新控制合跑 15/15，通过 1.815 秒；独立真实 accepted→EPIPE、过期 buffered response、late-select 零字节写入检查通过；根工作区再跑 transport + workflow 共 28 项通过 4.294 秒。源码合同仍为 918 条，最终 SHA-256 为 4dc362d5a6627f21e052b84e135377406ac604b901a5193bea00f52ba20093ee。此次新增回归有已封存的[真实写入证据](evidence/hia-audit-20261206/transport-write/transport-write-15tests.json)和[独立复核](evidence/hia-audit-20261206/transport-independent/REVIEW.json)。
 - 正式最终 matching-source cold CI 仍需新提交的实际执行结果。
 
 deadline 修复拒绝迟到发布、启动和成功结果，不对宿主内部验证/编码作硬抢占；kill/reap 清理可能超出执行预算，未确认不会伪报终止。3 MiB 仅是 cache 持有源内容上限，不是进程总内存上限。
@@ -191,6 +195,10 @@ runtime f6023ff 将 source 4079ba8c753b9399a0112e3b8f05856f770f69bc 与 distribu
 4. 更新共同 runtime tuple，重新运行原 bootstrap/cold/release/installed/MCP gates。
 
 [PR1229](https://github.com/TrillionniumFoundation/Hepta/pull/1229)的工具已匹配原 workflow push 条件，精确 53c7fda 触发[source-derivation run 47729141671](https://github.com/TrillionniumFoundation/Hepta/actions/runs/47729141671)。已观察状态为 queued、job steps=null、artifacts=[]，没有实际 F3 产品。工具的完整 1,910 源域、Git blob、native producer 输入输出与 protected repairs 检查还接受独立复核；新发现必须保留到实际闭合。
+
+后续 C4 bdcf0030 修复了上述独立复核发现的真实缺口：Git clean 可被 assume-unchanged/core.filemode 隐藏变化，现每次实际 base 读取都重新计算 Git blob 并检查模式。C4 的原 workflow run 为 47731620826；截至本轮后续观察仍 queued。隔离本地实际执行通过精确 Git/source identity、七个原始根与完整 1,910 输入捕获，但原 tracing 步骤因 PTRACE_TRACEME/PTRACE_ATTACH 不获许可而停止，always capture 记录 not_started/complete=false；没有运行 native producer，更没有 F3。完整 45-file 原始记录已封存为[本地 C4 hold](evidence/hia-audit-20261206/current-source-preparation/local-c4-trace-hold.tar.gz)，SHA-256 dfb93ba635dd4a532b429dd9627350378cac0c0ab4ce5f53501ba154a90f4a78。未修改系统权限或绕过 trace gate。
+
+同一会话已授权的另一 Linux 主机通过原样 strace 和公开 GitHub 精确 C4 单头可达性，已开始独立受限 checkout；这只是继续实际执行的前置条件，不授予 source preparation、发行或完整 runtime 通过。后续实际产物应按精确 source 和原 gate 单独接纳。
 
 禁止用 restamp manifest、放松 exact-F/target、忽略 D 源域变化、借旧 cold report、放宽五秒门槛或删调用测试取得“完成”。详见[云端保留的溯源证据](evidence/hia-audit-20261206/source-lineage-review.json)。
 

@@ -1,0 +1,39 @@
+{
+  "base_commit": "b9c685b9bb8d1f2657dc8fd98def0bff0352455d",
+  "scope": "real_server_stops_reading_after_initialization_external_guard_not_transport_deadline",
+  "observations": [
+    {
+      "operation": "rpc",
+      "caller_timeout_seconds": 0.1,
+      "external_guard_seconds": 0.75,
+      "elapsed_seconds": 0.7516052680002758,
+      "writes": [
+        {
+          "requested": 1048681,
+          "returned": 65536
+        }
+      ],
+      "result": {
+        "exception": "TimeoutError",
+        "message": "MCP response deadline expired; operation outcome is unknown"
+      },
+      "child_reaped": true
+    },
+    {
+      "operation": "notify",
+      "caller_timeout_seconds": 0.1,
+      "external_guard_seconds": 0.75,
+      "elapsed_seconds": 0.7509462129964959,
+      "writes": [
+        {
+          "requested": 1048674,
+          "returned": 65536
+        }
+      ],
+      "result": {
+        "returned": null
+      },
+      "child_reaped": true
+    }
+  ]
+}

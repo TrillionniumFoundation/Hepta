@@ -69,6 +69,33 @@
       "result": "PASS",
       "wall_seconds": 1.046,
       "native_execution_claimed": false
+    },
+    {
+      "name": "final_whole_frame_transport_write",
+      "tests": 15,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 1.815,
+      "raw_report": "transport-write/transport-write-15tests.json",
+      "native_execution_claimed": false
+    },
+    {
+      "name": "root_final_transport_and_workflow",
+      "tests": 28,
+      "result": "PASS",
+      "skipped": 0,
+      "wall_seconds": 4.294,
+      "raw_log": "transport-write/root-final-28tests.log",
+      "native_execution_claimed": false
+    },
+    {
+      "name": "source_freeze_git_bytes_and_mode",
+      "commit": "bdcf0030dfd29593ec417e5fb4c33071b8756330",
+      "tests": 9,
+      "result": "PASS",
+      "wall_seconds": 1.731,
+      "original_seven_plus_new_two": true,
+      "native_execution_claimed": false
     }
   ],
   "counts_overlap": true,
@@ -111,7 +138,8 @@
     "formal": true,
     "safe_core_tests": true,
     "direct_loaded_mapping_diagnostic": true,
-    "runtime_development": false
+    "runtime_development": false,
+    "later_transport_regressions": true
   },
   "raw_identity_is_execution_proof": false,
   "recovered_exact_tested_file_sha256": {
@@ -148,5 +176,10 @@
     "Actual native preparation artifact and frozen F3",
     "Complete derived D3 and updated runtime tuple",
     "Whole installed runtime/MCP qualification"
-  ]
+  ],
+  "final_changed_file_sha256": {
+    "tools/hia_agent_native_transport.py": "4b1ccd5a029fb0544b5753cf0a180e44c57db009f6d4983f7dbb866f3ee7f649",
+    "tests/test_hia_agent_native_transport_pagination.py": "134e61ce58bc1e1fc0ffb27bd79bbd585d2bd0b5f46c92781b7ced34648a1016",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "4dc362d5a6627f21e052b84e135377406ac604b901a5193bea00f52ba20093ee"
+  }
 }
