@@ -148,7 +148,18 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
                 for marker in (b"--kill-after=3s", b"--qualification-seconds 180", b"trace=execve,execveat"):
                     self.assertEqual(raw.count(marker), predecessor.count(marker))
                 names = lambda value: [line for line in value.splitlines() if line.startswith(b"      - name:")]
-                self.assertEqual(names(raw), names(predecessor))
+                expected_names = names(predecessor)
+                if name == ".github/workflows/hia-native-source-derivation.yml":
+                    anchor = b"      - name: Bind the clean exact source and original construction roots"
+                    self.assertEqual(expected_names.count(anchor), 1)
+                    expected_names.insert(expected_names.index(anchor),
+                        b"      - name: Install declared source gate dependency")
+                    dependency = (b"      - name: Install declared source gate dependency\n"
+                        b"        id: source_gate_dependency\n"
+                        b"        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'\n")
+                    self.assertEqual(raw.count(dependency), 1)
+                    self.assertNotIn(dependency, predecessor)
+                self.assertEqual(names(raw), expected_names)
 
     def test_current_workflow_refuses_old_profile_changed_budget_and_omitted_tests(self):
         name = ".github/workflows/hia-native-source-derivation.yml"
@@ -163,6 +174,7 @@ class ServiceSourceWorkflowTests(unittest.TestCase):
                          (b"tests.test_hia_cold_owner_source_root", b""),
                          (b"tests.test_hia_cold_owner_scan", b""),
                          (b"tests.test_hia_ndu_constructor_sealing", b""),
+                         (b"jsonschema==4.26.0", b"jsonschema==4.25.0"),
                          (current.AUTHORITY_PIN[1].encode(), b"0" * 64)):
             self.assertIn(old, raw)
             with self.subTest(marker=old), self.assertRaises(ValueError):

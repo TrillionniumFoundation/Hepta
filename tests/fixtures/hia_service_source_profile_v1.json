@@ -2,8 +2,8 @@
   "files": {
     ".github/workflows/hia-native-source-derivation.yml": {
       "current": {
-        "bytes": 32812,
-        "sha256": "30c69836057ab3e313839cd62ded7aa0fc3ff1338aea466c6c71a4a6f872a08a"
+        "bytes": 32985,
+        "sha256": "d434e41fc4ebe684f95c0e789de732657b3667d125da967d491315ac6ceb3dd0"
       },
       "predecessor": {
         "bytes": 30202,
@@ -138,6 +138,11 @@
         {
           "after": "assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61",
           "before": "assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53",
+          "count": 1
+        },
+        {
+          "after": "      - name: Install declared source gate dependency\n        id: source_gate_dependency\n        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'\n      - name: Bind the clean exact source and original construction roots\n",
+          "before": "      - name: Bind the clean exact source and original construction roots\n",
           "count": 1
         }
       ]
