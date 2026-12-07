@@ -64,3 +64,7 @@ target profile read、backend profile read、backend describe 返回 `HIA_OBSERV
 所有 h 调用串行。没有启动额外主机 shell 构建、I/O 程序、adopt 或 rollback。外部模型 tokens、模型时间、provider 费用与发现费用均未知，cost policy 保留 null／incomplete；没有把未知成本记为零。上下文预算是上限，不是实际消耗；build receipt 内容未读取，实际 native/build wall 消耗未测量。
 
 本轮不声称性能改进、NDU 收益、生产可用性、全语言安全、独立硬件 ISA 证明或无 HIA 预训练。后续修复与使用完整 schema 的实验必须独立标识。
+
+## 仓库物理源码路径修正
+
+后续精确 `83ad974f` 的原 Core-only guard 拒绝本目录三份 `.hia` 物理文件。现仅将它们改为 `baseline.hepta`、`candidate.hepta`、`negative.hepta`；三份原始字节和 Git blob 完全不变，guard 未被豁免。原工具请求、trace 和最初 publication manifest 中的 `.hia` 名称保留为当时的逻辑观察；对应的新物理路径见 `SOURCE-PATH-MIGRATION.json`。原 gate 失败与后续未执行状态另行保留，不将重命名当作完整源码/native 验收通过。
