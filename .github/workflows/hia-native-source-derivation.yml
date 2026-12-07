@@ -191,6 +191,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
+      - name: Install declared source gate dependency
+        id: source_gate_dependency
+        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
       - name: Bind the clean exact source and original construction roots
         id: inputs
         shell: bash
