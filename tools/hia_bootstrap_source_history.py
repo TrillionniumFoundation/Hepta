@@ -27,6 +27,7 @@ SUCCESSOR_FIXTURE = 'tests/fixtures/hia_bootstrap_service_evaluation_successor_v
 SUCCESSOR_PIN = {'bytes': 2189, 'sha256': '7d4fb8a6a57ba4c25598f7b0c6cd7e191a5cc869260e46fed37bc5ae7860e97d', 'git_blob': '23645419a63f5c0fbde2f45f2b10a0a569a55b10'}
 _SUCCESSOR_SCHEMA = 'hepta.hia.bootstrap-service-evaluation-successor.v1'
 CURRENT_SERVICE = {'bytes': 274230, 'sha256': '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525', 'git_blob': '7807e795622088206d1e59e7a1569b2b180f01a9'}
+DISCOVERY_SERVICE = {'bytes': 279188, 'sha256': '9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8', 'git_blob': 'bec1c14f4380ce3d866f43e0b47b8b3978f74a8f'}
 BEHAVIOR_READER = 'tools/hia_behavior_source_history.py'
 BEHAVIOR_READER_PIN = {'bytes': 7856, 'sha256': 'b8118ce79cd80711e1d6a2e170fcdc5e99b9aa104eee38571ceed423e8c92b7a', 'git_blob': 'af8e08a6d4d14827090cab451d0814d1773a27f6'}
 BEHAVIOR_FIXTURE = 'tests/fixtures/hia_behavior_input_history_v7.json'
@@ -188,7 +189,8 @@ def _current_service(root, saved, take):
         raise ValueError('Bootstrap behavior reader is not the executed fixed implementation')
     verifier = _actual_bytes(root, BEHAVIOR_VERIFICATION, take)
     saved[BEHAVIOR_VERIFICATION] = verifier
-    if identity(verifier) == BEHAVIOR_VERIFICATION_PRIOR:
+    if (identity(verifier) == BEHAVIOR_VERIFICATION_PRIOR
+            and identity(saved[SOURCE]) != DISCOVERY_SERVICE):
         view, admitted = behavior.prepare(root, {SOURCE: saved[SOURCE]}, take=take)
     else:
         from tools import hia_bootstrap_carrier_predecessor as carrier
@@ -231,7 +233,7 @@ def capture(root, *, take=Path.read_bytes):
     for name in (SOURCE, FIXTURE):
         saved[name] = _actual_bytes(root, name, take)
     physical = saved[SOURCE]
-    current = identity(physical) == CURRENT_SERVICE
+    current = identity(physical) in (CURRENT_SERVICE, DISCOVERY_SERVICE)
     admitted = None
     prior = physical
     if current:
@@ -241,7 +243,9 @@ def capture(root, *, take=Path.read_bytes):
     historical, proof = restore(prior, saved[FIXTURE],
                                 successor=saved.get(SUCCESSOR_FIXTURE))
     if current:
-        proof['schema'] = 'hepta.hia.bootstrap-historical-source-admission.v4'
+        proof['schema'] = ('hepta.hia.bootstrap-historical-source-admission.v5'
+                           if identity(physical) == DISCOVERY_SERVICE
+                           else 'hepta.hia.bootstrap-historical-source-admission.v4')
         proof['physical_source'] = {'path': SOURCE, **identity(physical)}
         proof['current_source_preparation'] = {
             'schema': 'hepta.hia.bootstrap-complete-behavior-predecessor.v1',
@@ -335,7 +339,13 @@ def code_bindings(raw):
     }
 
 def graph_bindings(physical, historical):
-    if identity(physical) not in (CURRENT, LIVE_CURRENT, CURRENT_SERVICE) or identity(historical) != HISTORICAL:
+    admitted = physical
+    if identity(physical) == DISCOVERY_SERVICE:
+        from tools import hia_bootstrap_carrier_predecessor as carrier
+        admitted = carrier.discovery_service_predecessor(physical)
+        if identity(admitted) != CURRENT_SERVICE:
+            raise ValueError('Bootstrap discovery graph did not restore its complete predecessor')
+    if identity(admitted) not in (CURRENT, LIVE_CURRENT, CURRENT_SERVICE) or identity(historical) != HISTORICAL:
         raise ValueError('Bootstrap graph source pair differs')
     def ports(raw):
         return {node.name: ast.dump(node, include_attributes=False)
@@ -357,7 +367,7 @@ def unchanged(root, saved, *, take=Path.read_bytes):
         if (saved.root != root or saved.behavior['root'] != root
                 or dict(saved) != saved.initial or set(saved) != required
                 or saved[HELPER] != _EXECUTED_SOURCE
-                or identity(saved[SOURCE]) != CURRENT_SERVICE
+                or identity(saved[SOURCE]) not in (CURRENT_SERVICE, DISCOVERY_SERVICE)
                 or identity(saved[FIXTURE]) != FIXTURE_PIN
                 or identity(saved[SUCCESSOR_FIXTURE]) != SUCCESSOR_PIN
                 or identity(saved.service) != LIVE_CURRENT

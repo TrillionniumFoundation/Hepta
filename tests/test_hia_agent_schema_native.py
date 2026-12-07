@@ -285,6 +285,8 @@ class AgentDiscoveryNativeTests(unittest.TestCase):
                   patch('hepta.hia_opcodes.opcode_catalog', side_effect=AssertionError('hosted opcodes used')),
                   patch('hepta.hia_agent_service._profile_documents', side_effect=AssertionError('hosted profiles used')),
                   patch('hepta.hia_agent_service._manifest_document', side_effect=AssertionError('hosted manifest used')),
+                  patch('hepta.hia_agent_service._verification_examples_document',
+                        side_effect=AssertionError('hosted verification examples used')),
                   patch.object(HIAAgentService, '_reference_resource_documents',
                                side_effect=AssertionError('hosted discovery resources used')),
                   patch('hepta.hia_agent_macro_discovery.macro_policy_guidance',

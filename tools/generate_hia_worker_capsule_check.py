@@ -79,7 +79,11 @@ def put(w:mutbuf, at:u64, value:u64) -> u64:
 
 def source(kind):
     if kind=='read': return read_program()
-    return other_program(artifact=kind!='readonly',evaluate_replay=kind=='evaluate-replay',evaluate_intake=kind=='evaluate-intake',evaluate_full=kind=='evaluate-full')
+    # Preserve each existing checker owner: resource aliases belong to the
+    # installed routing capsule, and this streaming SHA owner keeps its calls.
+    return other_program(artifact=kind!='readonly',evaluate_replay=kind=='evaluate-replay',
+        evaluate_intake=kind=='evaluate-intake',evaluate_full=kind=='evaluate-full',
+        resource_read_alias=False,inline_sha_helpers=False)
 
 def policy_source(kind):
     original=ast.parse(source(kind)).body

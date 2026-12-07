@@ -202,7 +202,7 @@ def manifest_shape(s:readbuf) -> bool:
     if documents < 16 or documents != length(s) - after - config:
         return False
     pack = after + config
-    if capsule_word(s, pack) != RESOURCES or capsule_word(s, pack + 8) != 10:
+    if capsule_word(s, pack) != RESOURCES or capsule_word(s, pack + 8) != DOCUMENT_COUNT:
         return False
     if dossier_shape(s, dossier, after, config) == False:
         return False
@@ -280,12 +280,14 @@ def replay_inventory(*, intake=False):
     return tuple(dict.fromkeys((*NATIVE_ROLES, *roles, owner)))
 
 
-def routing(*, artifact=False, evaluate_replay=False):
+def routing(*, artifact=False, evaluate_replay=False, resource_read_alias=True):
     # Only the response of the pinned admit process enters this mode. Its
     # canonical serialization guarantees sorted keys and an unescaped tool.
     source = '\ndef route(s:readbuf) -> u32:\n    if byte(s, 0) != 123:\n        return 0\n'
     schema = b',"schema":"hia-agent-worker-request-v1","tool":"'
-    methods = ((1, b'hia_read'), (2, b'hia_describe'), (12, b'hia_resource_read'))
+    methods = ((1, b'hia_read'), (2, b'hia_describe'))
+    if resource_read_alias:
+        methods += ((12, b'hia_resource_read'),)
     if artifact:
         methods += ((3, b'hia_artifact'), (4, b'hia_context'), (5, b'hia_inspect'),
                     (6, b'hia_candidate'), (7, b'hia_rollback'), (8, b'hia_emit'), (9, b'hia_adopt'),
@@ -436,7 +438,15 @@ def native_policy():
     return inventory + profile + PROOF_TRUST_POLICY
 
 
-def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=False, evaluate_full=False):
+def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=False, evaluate_full=False,
+                   resource_read_alias=None, inline_sha_helpers=None):
+    from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
+    # The retained replay/intake owners and streaming capsule checkers have a
+    # narrower route profile than the ordinary descriptor-backed Worker.
+    if resource_read_alias is None:
+        resource_read_alias = not (evaluate_replay or evaluate_intake)
+    if inline_sha_helpers is None:
+        inline_sha_helpers = evaluate_full
     tags = {'MANIFEST': NATIVE_MANIFEST if artifact else MANIFEST_MAGIC, 'DOSSIER': DOSSIER_MAGIC,
             'BOOTSTRAP': BOOTSTRAP_MAGIC, 'RESOURCES': RESOURCES_MAGIC}
     if artifact:
@@ -451,7 +461,8 @@ def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=Fal
     constants.update(PROOF_TRUST_BYTES=PROOF_TRUST_BYTES, PROOF_TRUST_RUNTIME_MAX=PROOF_TRUST_RUNTIME_MAX,
                      CAPSULE_MAX=CAPSULE_MAX, HEADER_BYTES=HEADER_BYTES, ROW_BYTES=ROW_BYTES,
                      DOSSIER_HEADER=DOSSIER_HEADER, DOSSIER_OFFSET=HEADER_BYTES + len(roles) * ROW_BYTES,
-                     ROLE_COUNT=len(roles), ROLE_LIMIT=MAX_ROLE_BYTES)
+                     ROLE_COUNT=len(roles), ROLE_LIMIT=MAX_ROLE_BYTES,
+                     DOCUMENT_COUNT=len(BOOTSTRAP_FILES))
     if artifact:
         core, observer = PROOF_TRUST_CHECKERS
         constants.update(PROOF_TRUST_NATIVE_OFFSET=PROOF_TRUST_NATIVE_OFFSET,
@@ -460,7 +471,10 @@ def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=Fal
     source = native_policy() if artifact else POLICY
     for name, value in constants.items():
         source = re.sub(rf'\b{name}\b', str(value), source)
-    return source + routing(artifact=artifact, evaluate_replay=evaluate_replay or evaluate_intake or evaluate_full) + '\n' + sha256_program(word_memory=evaluate_full, inline_helpers=evaluate_full)
+    return source + routing(artifact=artifact,
+        evaluate_replay=evaluate_replay or evaluate_intake or evaluate_full,
+        resource_read_alias=resource_read_alias) + '\n' + sha256_program(
+            word_memory=evaluate_full, inline_helpers=inline_sha_helpers)
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ import time
 import unittest
 from types import SimpleNamespace
 
-from tools.hia_agent_native_transport import MCPStdio, QualificationFailure
+from tools.hia_agent_native_transport import MCPStdio, QualificationFailure, json_bytes
 
 
 class MCPWireEnvelopeTests(unittest.TestCase):
@@ -14,6 +14,9 @@ class MCPWireEnvelopeTests(unittest.TestCase):
         client.timeout = 2
         client.counter = 0
         client.process = SimpleNamespace(stdin=io.BytesIO())
+        client.write_failed = False
+        client._write_message = lambda message, deadline: client.process.stdin.write(
+            json_bytes(message) + b"\n")
         client.protocol_records = []
         iterator = iter(replies)
         client._read_message = lambda deadline: next(iterator)

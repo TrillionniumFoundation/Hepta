@@ -3,12 +3,15 @@ from pathlib import Path
 import re
 
 from hepta.hia_agent_assembly import render_assembly
-from hepta.hia_agent_discovery_native import DISCOVERY_RESOURCE_NAMES, PROFILE_NAMES, RESOURCE_ROLES
+from hepta.hia_agent_discovery_native import (DISCOVERY_RESOURCE_NAMES, PROFILE_NAMES, RESOURCE_ROLES,
+                                             VERIFICATION_PROFILE_ROLE)
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
 
 SOURCE = 'examples/hia_bootstrap/discovery_bootstrap_assemble.hepta'
-RESOURCES = ('schema_registry', *DISCOVERY_RESOURCE_NAMES, *(name for name, _ in BOOTSTRAP_FILES), 'macro_policy')
+RESOURCES = ('schema_registry', *DISCOVERY_RESOURCE_NAMES, *(name for name, _ in BOOTSTRAP_FILES),
+             'macro_policy', 'verification_examples')
+VERIFICATION_SLOT = len(PROFILE_NAMES) + len(RESOURCES) - 1
 MANIFEST_SLOT = len(PROFILE_NAMES) + len(RESOURCES)
 
 POLICY = r'''
@@ -16,9 +19,10 @@ def discovery_bootstrap_assemble(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 90 or length(o) < 32768 or length(w) < SLOT_COUNT * 24:
         return 4294967293
     operation = word(s, 0)
-    if operation != MANIFEST_REQUEST and operation != METADATA_REQUEST:
+    if operation != MANIFEST_REQUEST and operation != METADATA_REQUEST and operation != VERIFICATION_REQUEST:
         return 4294967293
-    count = choose(operation == MANIFEST_REQUEST, MANIFEST_SLOT, SLOT_COUNT)
+    count = choose(operation == VERIFICATION_REQUEST, VERIFICATION_SLOT,
+                   choose(operation == MANIFEST_REQUEST, MANIFEST_SLOT, SLOT_COUNT))
     identities = word(s, 8)
     if word(s, 16) != 0 or identities < 2 or identities > 4096 or identities > length(s) - 88:
         return 4294967293
@@ -52,6 +56,8 @@ def discovery_bootstrap_assemble(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 return 4294967293
         elif size != 0:
             return 4294967293
+        if slot == CATALOG_SLOT and same_digest(s, 24, ref + 53) == False:
+            return 4294967293
         put(w, slot * 24, ref)
         put(w, slot * 24 + 8, profile)
         put(w, slot * 24 + 16, size)
@@ -59,6 +65,8 @@ def discovery_bootstrap_assemble(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         slot = slot + 1
     if at != length(s):
         return 4294967293
+    if operation == VERIFICATION_REQUEST:
+        return verification_packet(s, o, w)
     if operation == MANIFEST_REQUEST:
         return manifest_packet(s, o, w, identities)
     return metadata_packet(s, o, w)
@@ -105,6 +113,22 @@ def manifest_packet(s:readbuf, o:mutbuf, w:mutbuf, identities:u64) -> u64:
     end = resource_map(s, o, w, past_artifacts)
     put(o, 64, end - past_artifacts)
     return end
+
+def verification_packet(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+    put(o, 0, PROFILE_REQUEST)
+    put(o, 8, VERIFICATION_PROFILE)
+    put(o, 16, 176)
+    put(o, 24, 64)
+    put(o, 32, work_word(w, VALIDATION_SLOT * 24 + 16))
+    put(o, 40, work_word(w, BACKEND_SLOT * 24 + 16))
+    put(o, 48, work_word(w, LOWERING_SLOT * 24 + 16))
+    put(o, 56, 0)
+    put(o, 64, 0)
+    out = append_ref(s, o, w, 72, CATALOG_SLOT)
+    out = copy_value(s, o, 24, out, 64)
+    out = append_profile(s, o, w, out, VALIDATION_SLOT)
+    out = append_profile(s, o, w, out, BACKEND_SLOT)
+    return append_profile(s, o, w, out, LOWERING_SLOT)
 
 def append_ref(s:readbuf, o:mutbuf, w:mutbuf, out:u64, slot:u64) -> u64:
     return copy_value(s, o, work_word(w, slot * 24), out, 176)
@@ -190,9 +214,14 @@ def metadata(profiles, resources):
 
 def source_program():
     tags = {'MANIFEST_REQUEST': b'HIADBM01', 'METADATA_REQUEST': b'HIADBT01',
+            'VERIFICATION_REQUEST': b'HIADBV01',
             'PROFILE_REQUEST': b'HIADISPF', 'DOCUMENT': b'HIADOC01'}
     constants = {name: int.from_bytes(value, 'little') for name, value in tags.items()}
     constants.update(MANIFEST_SLOT=MANIFEST_SLOT, SLOT_COUNT=MANIFEST_SLOT + 1,
+                     VERIFICATION_SLOT=VERIFICATION_SLOT, VERIFICATION_PROFILE=VERIFICATION_PROFILE_ROLE,
+                     CATALOG_SLOT=len(PROFILE_NAMES) + RESOURCES.index('tool_catalog'),
+                     VALIDATION_SLOT=PROFILE_NAMES.index('validation'),
+                     BACKEND_SLOT=PROFILE_NAMES.index('backend'), LOWERING_SLOT=PROFILE_NAMES.index('lowering'),
                      PROFILE_COUNT=len(PROFILE_NAMES))
     source = POLICY
     for name, value in constants.items():

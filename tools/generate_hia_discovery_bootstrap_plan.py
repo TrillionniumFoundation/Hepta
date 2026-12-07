@@ -18,6 +18,7 @@ BOOTSTRAP_FILES = (
     ('byte_bootstrap_guide', 'HIA_DIRECT_BYTE_BOOTSTRAP.md'),
     ('self_hosting_core_guide', 'HIA_SELF_HOSTING_CORE.md'),
     ('self_hosting_core_support', 'HIA_SELFHOST_CORE_SUPPORT.json'),
+    ('tool_catalog', 'HIA_AGENT_NATIVE_TOOL_CATALOG.json'),
 )
 FIRST_REGISTRY = len(PROFILE_NAMES)
 FIRST_RESOURCE = FIRST_REGISTRY + 1

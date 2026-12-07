@@ -2,8 +2,8 @@
   "files": {
     ".github/workflows/hia-native-source-derivation.yml": {
       "current": {
-        "bytes": 32376,
-        "sha256": "4a74999c1e4c18fe1d549acbccaada35966eb8849679375e396c368dab9ce0b3"
+        "bytes": 32985,
+        "sha256": "d434e41fc4ebe684f95c0e789de732657b3667d125da967d491315ac6ceb3dd0"
       },
       "predecessor": {
         "bytes": 30202,
@@ -123,6 +123,26 @@
         {
           "after": "            tests.test_hia_native_generation_catalog_binding \\\n            tests.test_hia_generation_identity_catalog_author tests.test_hia_scalar_reference_sealing \\\n",
           "before": "            tests.test_hia_native_generation_catalog_binding \\\n",
+          "count": 1
+        },
+        {
+          "after": "      - 'tools/hia_native_cold_preseed.py'\n      - 'tools/hia_cold_owner_source_root.py'\n      - 'tools/generate_hia_cold_replay_owner.py'\n      - 'examples/hia_bootstrap/cold_replay_owner.hepta'\n      - 'tests/test_hia_cold_owner_source_root.py'\n      - 'tests/test_hia_cold_owner_scan.py'\n      - 'tests/test_hia_ndu_constructor_sealing.py'\n",
+          "before": "      - 'tools/hia_native_cold_preseed.py'\n",
+          "count": 1
+        },
+        {
+          "after": "            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n            tests.test_hia_cold_owner_source_root tests.test_hia_cold_owner_scan \\\n            tests.test_hia_ndu_constructor_sealing \\\n",
+          "before": "            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n",
+          "count": 1
+        },
+        {
+          "after": "assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61",
+          "before": "assert seeds['passed'] and len(seeds['sources']) == 14 and len(seeds['invocations']) == 53",
+          "count": 1
+        },
+        {
+          "after": "      - name: Install declared source gate dependency\n        id: source_gate_dependency\n        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'\n      - name: Bind the clean exact source and original construction roots\n",
+          "before": "      - name: Bind the clean exact source and original construction roots\n",
           "count": 1
         }
       ]

@@ -60,6 +60,8 @@ ORIGINAL_ROOT_PINS = {
 BOOTSTRAP_NAMES = (*ROOT_NAMES, 'hia-cold-build')
 PRODUCT_NAMES = ('hia-native-distribution', 'hia-subprocess-wheel')
 PRESEED_PIN = (13455, '542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c')
+OWNER_PRESEED_PIN = (17142, '60b2c24d6a7592f38cfde3d2c4dd08acfaecd9255401344706ab3c1118e83bdb')
+OWNER_ROOT_HELPER_PIN = (14452, '191bdc0c5608fb0976d8c64c9e7f5cc82d2263936ae79a660e93b9ae10520286')
 SOURCE_PREFIX = 'examples/hia_bootstrap/'
 DIRECT_ROLES = (
     'native_distribution_entry', 'native_distribution_entry_packer',
@@ -190,7 +192,17 @@ def git_identity(source):
 
 def load_actual_preseed(source, capture):
     path = source / 'tools/hia_native_cold_preseed.py'
-    raw = capture.read(path, {'bytes': PRESEED_PIN[0], 'sha256': PRESEED_PIN[1]})
+    raw = capture.read(path, {'bytes': OWNER_PRESEED_PIN[0], 'sha256': OWNER_PRESEED_PIN[1]})
+    helper_path = source / 'tools/hia_cold_owner_source_root.py'
+    helper_raw = capture.read(helper_path, {'bytes': OWNER_ROOT_HELPER_PIN[0],
+                                           'sha256': OWNER_ROOT_HELPER_PIN[1]})
+    helper = importlib.util.module_from_spec(importlib.util.spec_from_file_location(
+        '_actual_owner_source_root_reader', helper_path))
+    exec(compile(helper_raw, str(helper_path), 'exec'), helper.__dict__)
+    previous = helper.preseed_predecessor(raw)
+    need(pin(previous) == {'bytes': PRESEED_PIN[0], 'sha256': PRESEED_PIN[1]},
+         'complete original frontend preseed helper differs')
+    capture.read(helper_path, pin(helper_raw))
     module = importlib.util.module_from_spec(importlib.util.spec_from_file_location(
         '_actual_seven_seed_frontend_builder', path))
     exec(compile(raw, str(path), 'exec'), module.__dict__)

@@ -124,8 +124,9 @@ def evaluate_records(frozen):
 def retained_bootstrap_service(raw):
     """Verify and reverse each physical service update back to the original Bootstrap prefix."""
     physical = raw
-    if (type(raw) is bytes and len(raw) == 274230
-            and sha256(raw).hexdigest() == '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'):
+    if (type(raw) is bytes and (len(raw), sha256(raw).hexdigest()) in (
+            (274230, '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'),
+            (279188, '9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8'))):
         from tools import hia_bootstrap_source_history as bootstrap_history
         historical, proof, captured = bootstrap_history.capture(ROOT)
         if captured[SERVICE_PATH] != physical:

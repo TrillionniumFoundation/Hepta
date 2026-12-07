@@ -4,7 +4,7 @@ from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
-from tools.generate_hia_discovery_bootstrap_assemble import MANIFEST_SLOT
+from tools.generate_hia_discovery_bootstrap_assemble import MANIFEST_SLOT, VERIFICATION_SLOT
 from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
 from tools.generate_hia_release_install import POLICY_SOURCE as RELEASE_WRITER
 from tools.generate_hia_worker_describe_flow import POLICY as DESCRIBE, flow_source
@@ -181,10 +181,10 @@ def remember_document(o:mutbuf, w:mutbuf, fd:u64, offset:u64, size:u64) -> u64:
     put(w, at + 8, offset)
     put(w, at + 16, size)
     put(w, at + 24, get(w, DOC_VERSION))
-    if ordinal == MANIFEST_SLOT:
+    if ordinal == VERIFICATION_SLOT or ordinal == MANIFEST_SLOT:
         return digest_document(o, w)
     put(w, ORDINAL, ordinal + 1)
-    if ordinal + 1 < MANIFEST_SLOT:
+    if ordinal + 1 < VERIFICATION_SLOT:
         return plan_document(o, w)
     return issue(o, w, BOUND_ROOT, ROOT_BIND, 0, 0, 0, 0)
 
@@ -235,6 +235,9 @@ def retain_documents(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     if ordinal == MANIFEST_SLOT:
         return assemble_manifest(o, w, METADATA, METADATA_REQUEST)
     put(w, ORDINAL, ordinal + 1)
+    if ordinal + 1 == VERIFICATION_SLOT:
+        put(w, DOC_VERSION, 0)
+        return assemble_manifest(o, w, MANIFEST_PLAN, VERIFICATION_REQUEST)
     if ordinal + 1 == MANIFEST_SLOT:
         put(w, DOC_VERSION, 0)
         return assemble_manifest(o, w, MANIFEST_PLAN, MANIFEST_REQUEST)
@@ -467,6 +470,7 @@ def program():
         'ARTIFACT_ROOT_TAIL': b'ts', 'DOCUMENT_RECEIPT': b'HIADOC01',
         'HASH_PREFIX': b'{"sha256', 'HASH_TAIL': b'","bytes',
         'MANIFEST_REQUEST': b'HIADBM01', 'METADATA_REQUEST': b'HIADBT01', 'BOOT_METADATA': b'HIADMT01',
+        'VERIFICATION_REQUEST': b'HIADBV01',
         'STORE_INIT': b'HIAWNA01', 'STORE': b'store', 'ARTIFACTS_HEAD': b'artifact',
         'SQLITE_HEAD': b'state.sq', 'SQLITE_TAIL': b'lite3', 'SQLITE_WAL': b'lite3-wa',
         'SQLITE_SHM': b'lite3-sh', 'SQLITE_JOURNAL': b'lite3-jo',
@@ -475,7 +479,8 @@ def program():
     values = {name: int.from_bytes(raw, 'little') for name, raw in words.items()}
     values.update(BAD=0xfffffffd, HEADER=512, TICKET=416, ARGUMENTS=192, ELF_MAGIC=0x464c457f,
                   ROLE_COUNT=11, RESOURCE_COUNT=len(BOOTSTRAP_FILES), MANIFEST_SLOT=MANIFEST_SLOT,
-                  RESOURCE_TABLE=512, RESOURCE_ROW=152, DOC_TABLE=2112, DIGEST=3040, ROLE_BASE=352,
+                  VERIFICATION_SLOT=VERIFICATION_SLOT,
+                  RESOURCE_TABLE=512, RESOURCE_ROW=152, DOC_TABLE=2208, DIGEST=3168, ROLE_BASE=352,
                   INLINE_FRAGMENT=(1 << 64) - 1, DEFAULT_CHILD_LEASE=10_000_000_000,
                   DOCUMENT_LIMIT=1048576,
                   RUN=1, READ=2, PUBLISH=3, FINISHED=5, MAKE=11,
@@ -483,6 +488,9 @@ def program():
                   INPUT_ARG=1, LITERAL_ARG=2, DECIMAL_ARG=3, FD_ARG=4, JOINED_ARG=5,
                   PLAN_ROLE=0, DISCOVERY_ROLE=1, ASSEMBLE_ROLE=2, CUSTODY_ROLE=3,
                   INIT_ROLE=4, STORE_ROLE=5, PUBLISHER_ROLE=8)
+    assert values['RESOURCE_TABLE'] + len(BOOTSTRAP_FILES) * values['RESOURCE_ROW'] <= values['DOC_TABLE']
+    assert values['DOC_TABLE'] + (MANIFEST_SLOT + 1) * 32 <= values['DIGEST']
+    assert values['DIGEST'] + 64 <= 4096
     fields = (
         'CONFIG_BYTES', 'PACK_FD', 'PACK_BYTES', 'PACK_AT', 'RESOURCE_INDEX', 'IDENTITY_BYTES',
         'ORDINAL', 'DOC_VERSION', 'ROOT_FD', 'ROOT_DEVICE', 'ROOT_INODE', 'LEGACY_INDEX',

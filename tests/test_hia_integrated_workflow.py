@@ -101,6 +101,12 @@ class CoreWorkflowContractTests(unittest.TestCase):
         required.add('tests.test_hia_agent_binary64_format_native')
         required.add('tests.test_hia_scalar_reference_native')
         required.add('tests.test_hia_program_selfhost.SelfhostBuildNativeTests')
+        required.add('tests.test_hia_agent_runner_sealed')
+        required.add('tests.test_hia_ndu_constructor_sealing')
+        required.add('tests.test_hia_cold_owner_source_root')
+        required.add('tests.test_hia_cold_owner_scan')
+        required.add('tests.test_hia_agent_native_transport_wire')
+        required.add('tests.test_hia_agent_native_transport_pagination')
         self.assertEqual(set(names), required)
         self.assertEqual(len(names), len(required))
 
