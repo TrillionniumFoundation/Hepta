@@ -19,6 +19,7 @@ MAX_BYTES = 8 << 20
 MAX_NODES = 1 << 20
 MAX_DEPTH = 128
 MAX_IMAGE_BYTES = 1 << 20
+MAX_CACHED_SOURCE_BYTES = 1 << 20
 SCHEMA = 'hepta.hia.json-preflight-native.v1'
 
 # Text rendering only: the HIA scanner chooses a reason at the original
@@ -166,6 +167,21 @@ def _load_manifest(path: str, raw: bytes, source_sha: str, schema: str, factory)
     return selected
 
 
+@lru_cache(maxsize=3)
+def _cached_exact_source_sha256(source_bytes: bytes) -> str:
+    # The bytes key is compared in full after hashing. Every selection still
+    # reads the current source; neither file metadata nor a pathname admits it.
+    return sha256(source_bytes).hexdigest()
+
+
+def _exact_source_sha256(source_bytes: bytes) -> str:
+    # Bound retained source content to 3 MiB. Larger operator-selected sources
+    # keep the original digest path and admission semantics without retention.
+    if len(source_bytes) > MAX_CACHED_SOURCE_BYTES:
+        return sha256(source_bytes).hexdigest()
+    return _cached_exact_source_sha256(source_bytes)
+
+
 def _installed_json_image(manifest_path: str, source: Path, schema: str, factory):
     """Cache immutable code, but rebind source bytes on every selection.
 
@@ -182,7 +198,7 @@ def _installed_json_image(manifest_path: str, source: Path, schema: str, factory
         raw = handle.read(16385)
     if len(raw) > 16384:
         raise ValueError('native HIA JSON manifest exceeds size limit')
-    return _load_manifest(str(path), raw, sha256(source.read_bytes()).hexdigest(), schema, factory)
+    return _load_manifest(str(path), raw, _exact_source_sha256(source.read_bytes()), schema, factory)
 
 
 def installed_preflight(manifest_path: str) -> NativeJsonPreflight:

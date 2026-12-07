@@ -1,0 +1,93 @@
+{
+  "functions": [
+    {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [],
+              "attrs": {
+                "value": 3
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "factor",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [
+                "x",
+                "factor"
+              ],
+              "attrs": {},
+              "op": "int.mul.wrap",
+              "out": [
+                {
+                  "name": "product",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 1
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "one",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [
+                "product",
+                "one"
+              ],
+              "attrs": {},
+              "op": "int.add.wrap",
+              "out": [
+                {
+                  "name": "answer",
+                  "type": "u8"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "x",
+              "type": "u8"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "answer"
+            ]
+          }
+        }
+      ],
+      "effects": [],
+      "entry": "entry",
+      "name": "affine",
+      "params": [
+        {
+          "name": "x",
+          "type": "u8"
+        }
+      ],
+      "returns": [
+        "u8"
+      ]
+    }
+  ],
+  "module": "affine_benchmark",
+  "schema": "hepta.hia.program.v1"
+}

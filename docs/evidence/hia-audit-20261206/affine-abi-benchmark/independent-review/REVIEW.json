@@ -1,0 +1,589 @@
+{
+  "schema": "hia-audit.affine-benchmark.independent-review.v1",
+  "verdict": "PASS_DATA_PROTOCOL_STATISTICS_AND_SCOPED_PROOF_BINDINGS",
+  "source_head": "b01c3587d94d6d5383b11e138d0761c114bfb9bc",
+  "source_git_status": "",
+  "scope": "Independent read-only review of one previously recorded affine(u8)->u8 ABI microbenchmark and four later supplied-byte SMT validation observations.",
+  "review_method": {
+    "timing_rerun": false,
+    "solver_rerun": false,
+    "test_suite_rerun": false,
+    "source_or_evidence_inputs_modified": false,
+    "actual_retained_driver_disassembled": true,
+    "csv_statistics_recomputed": true,
+    "original_object_core_final_receipt_and_snapshot_bindings_checked": true,
+    "query_bytes_and_result_receipts_read_back": true,
+    "github_or_live_runtime_access": false
+  },
+  "substantive_measurement_or_proof_binding_defects_found": [],
+  "protocol": {
+    "semantic_function": "(3*x + 1) modulo 256",
+    "public_c_abi": "uint8_t (*)(uint8_t), SysV AMD64 on the recorded Linux x86-64 host",
+    "cpp_unsigned_arithmetic_and_explicit_narrowing": true,
+    "hia_unsigned_wrapping_operations": true,
+    "finite_preflight": "The actual driver calls each of five loaded affine symbols on every input 0..255 before timing, with the independently written C expression as expected value.",
+    "total_preflight_calls": 1280,
+    "single_driver_process": true,
+    "rounds": 31,
+    "variants": 5,
+    "unique_measured_round_variant_pairs": 155,
+    "calls_per_variant_round": 2000000,
+    "total_timed_calls": 310000000,
+    "warmup_calls_per_measurement": 200000,
+    "total_warmup_calls": 31000000,
+    "measured_return_values_independently_recomputed": true,
+    "endpoint_check_method": "Affine-composition exponentiation modulo 256; not the producer's period shortcut and not a new execution of the measured images.",
+    "call_order": "Fisher-Yates-style shuffled order for every round using the recorded libc rand sequence and srand(764391).",
+    "clock": "CLOCK_MONOTONIC_RAW",
+    "cpu_affinity": 8,
+    "same_call_site_and_loop_for_all_variants": true,
+    "dynamic_loading_and_warmup_outside_timed_interval": true,
+    "python_and_ctypes_not_in_timed_loop": true,
+    "serial_data_dependency": true,
+    "measured_quantity": "End-to-end external ABI call latency plus common indirect-call, result narrowing and loop overhead; not an isolated arithmetic instruction's latency or bulk throughput.",
+    "compiled_driver_evidence": {
+      "binary_sha256": "062770ee33ce4d21686e8cbe6e0578efa3ded9698101e1f3ab823e90bb084aaa",
+      "preflight_indirect_call": "main address 0x118d: call *%rbx; loop stops at 0x100 inputs",
+      "warmup": "0x1453 loads 0x30d40 = 200000; indirect call at 0x1473 remains in the loop",
+      "timed": "0x14a5 loads 0x1e8480 = 2000000; indirect call at 0x14c3 remains in the loop between two clock_gettime calls",
+      "no_loop_or_function_call_elimination_observed": true
+    },
+    "command_observation": {
+      "single_driver_returncode": 0,
+      "stdout_equals_complete_csv": true,
+      "driver_elapsed_ns": "1538931791"
+    },
+    "compiler": {
+      "cpp": "g++ (Debian 14.2.0-19) 14.2.0",
+      "driver": "cc (Debian 14.2.0-19) 14.2.0",
+      "cpp_flags": [
+        "-std=c++20",
+        "-O3",
+        "-flto",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-fPIC",
+        "-shared",
+        "-fno-exceptions",
+        "-fno-rtti"
+      ],
+      "driver_flags": [
+        "-O3",
+        "-std=c11",
+        "-ldl"
+      ],
+      "hia": "Existing direct object emission with explicit canonical/v3/v4 choices; GNU ld links the already generated object."
+    }
+  },
+  "statistics": {
+    "observations": [
+      {
+        "label": "hia_add_canonical",
+        "median_ns_per_call": 4.7722865,
+        "min_ns_per_call": 4.5165925,
+        "max_ns_per_call": 6.9985325,
+        "paired_median_ratio_to_cpp": 2.0360083373804527,
+        "paired_ratio_bootstrap_95_percent": [
+          1.9506609650880784,
+          2.119273211153735
+        ],
+        "all_fields_equal_recorded": true
+      },
+      {
+        "label": "hia_mul_canonical",
+        "median_ns_per_call": 4.8347095,
+        "min_ns_per_call": 4.4515605,
+        "max_ns_per_call": 6.999066,
+        "paired_median_ratio_to_cpp": 2.059778809677554,
+        "paired_ratio_bootstrap_95_percent": [
+          2.0103471014179792,
+          2.2254663277496873
+        ],
+        "all_fields_equal_recorded": true
+      },
+      {
+        "label": "hia_mul_explicit_v3",
+        "median_ns_per_call": 4.5484945,
+        "min_ns_per_call": 4.2203875,
+        "max_ns_per_call": 6.0861215,
+        "paired_median_ratio_to_cpp": 1.9755693205896616,
+        "paired_ratio_bootstrap_95_percent": [
+          1.8253144199604523,
+          2.1142492819644203
+        ],
+        "all_fields_equal_recorded": true
+      },
+      {
+        "label": "hia_mul_explicit_v4",
+        "median_ns_per_call": 4.655794,
+        "min_ns_per_call": 4.18806,
+        "max_ns_per_call": 5.954651,
+        "paired_median_ratio_to_cpp": 1.949540794223184,
+        "paired_ratio_bootstrap_95_percent": [
+          1.9083036956547488,
+          2.0155025522643517
+        ],
+        "all_fields_equal_recorded": true
+      },
+      {
+        "label": "cpp_gcc14_o3_lto",
+        "median_ns_per_call": 2.470451,
+        "min_ns_per_call": 2.2073205,
+        "max_ns_per_call": 3.1285675,
+        "paired_median_ratio_to_cpp": 1,
+        "paired_ratio_bootstrap_95_percent": [
+          1,
+          1
+        ],
+        "all_fields_equal_recorded": true
+      }
+    ],
+    "precise_ratio_definition": "For each variant, median over 31 rounds of ((elapsed_ns_variant / calls_variant) / (elapsed_ns_cpp / calls_cpp)).",
+    "not_ratio_of_marginal_medians": true,
+    "resampling": {
+      "seed": 729412,
+      "resamples": 10000,
+      "values_per_resample": 31,
+      "unit": "one within-run paired ratio",
+      "with_replacement": true,
+      "exact_saved_interval_indices": [
+        249,
+        9749
+      ],
+      "all_reported_point_and_interval_values_recomputed_equal": true
+    },
+    "uncertainty_scope": [
+      "Thirty-one within-process rounds on one host are not thirty-one independent process runs or independent hosts.",
+      "The percentile bootstrap summarizes resampling of this observed paired sample. Frequency, co-tenancy and possible serial correlation are uncontrolled.",
+      "No calibrated cross-host 95% coverage, universal performance rank, or reliable v3-v4 improvement is established.",
+      "No trials or outliers were removed from the retained 155-row CSV."
+    ]
+  },
+  "proof_readback": {
+    "phase": "Post-timing independent supplied-byte validation; separate from the original timing observation.",
+    "reader": "verify_measured_bytes.py",
+    "reader_sha256": "5f3220e453c661af50c177090664d45bbbc82719bf42a66a645a95e428d03e43",
+    "api": "hepta.hia_safe_core.validate_safe_core_artifact",
+    "timeout_ms_per_variant": 15000,
+    "profile_version": 1,
+    "producer_guard_scope": [
+      "hepta.hia_program_native",
+      "hia_program_native",
+      "hepta.hia_machine_x64",
+      "hia_machine_x64",
+      "hepta.hia_machine_elf",
+      "hia_machine_elf"
+    ],
+    "recorded_producer_imported": false,
+    "actual_validator_route_uses_supplied_object_and_final_bytes": true,
+    "measured_images_regenerated": false,
+    "original_timing_files_still_match_producer_snapshot": [
+      "run.py",
+      "driver.c",
+      "affine.cpp",
+      "measurements.csv",
+      "OBSERVED.json",
+      "commands.json",
+      "environment.json",
+      "driver",
+      "hia_add_canonical.so",
+      "hia_mul_canonical.so",
+      "hia_mul_explicit_v3.so",
+      "hia_mul_explicit_v4.so",
+      "cpp_gcc14_o3_lto.so",
+      "hia_add_canonical.o",
+      "hia_mul_canonical.o",
+      "hia_mul_explicit_v3.o",
+      "hia_mul_explicit_v4.o"
+    ],
+    "aggregate_matches_individual_reports": true,
+    "stdout_matches_aggregate": true,
+    "stderr_empty": true,
+    "expected_obligations": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "result": "unsat"
+      }
+    ],
+    "reports": [
+      {
+        "label": "hia_add_canonical",
+        "status": "smt_validated",
+        "complete": true,
+        "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+        "object": {
+          "bytes": 1040,
+          "sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5"
+        },
+        "final": {
+          "bytes": 13712,
+          "sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9"
+        },
+        "proof_pin": {
+          "bytes": 10048,
+          "sha256": "1739fb456248f68707557422ce64451f48d37cca06abce215924b43df828b64e"
+        },
+        "checker_source_count": 9,
+        "checker_source_mismatches": [],
+        "query_count": 5,
+        "all_queries_match_retained_result_rows_and_full_sha256": true,
+        "solver": {
+          "name": "Z3",
+          "version": "4.15.4",
+          "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+          "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+        },
+        "unproved_claims": {
+          "machine_checked_isa_refinement_proved": false,
+          "python_checker_soundness_proved": false,
+          "foreign_pointer_provenance_or_liveness_proved": false,
+          "whole_language_soundness_proved": false,
+          "timing_or_side_channels_proved": false,
+          "serialized_receipt_authorizes_execution": false
+        }
+      },
+      {
+        "label": "hia_mul_canonical",
+        "status": "smt_validated",
+        "complete": true,
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object": {
+          "bytes": 1024,
+          "sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290"
+        },
+        "final": {
+          "bytes": 13712,
+          "sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51"
+        },
+        "proof_pin": {
+          "bytes": 10048,
+          "sha256": "6a9867f7570671a8b419ceba81a158fd12507245fa68fb40eac4b2de1247fb45"
+        },
+        "checker_source_count": 9,
+        "checker_source_mismatches": [],
+        "query_count": 5,
+        "all_queries_match_retained_result_rows_and_full_sha256": true,
+        "solver": {
+          "name": "Z3",
+          "version": "4.15.4",
+          "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+          "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+        },
+        "unproved_claims": {
+          "machine_checked_isa_refinement_proved": false,
+          "python_checker_soundness_proved": false,
+          "foreign_pointer_provenance_or_liveness_proved": false,
+          "whole_language_soundness_proved": false,
+          "timing_or_side_channels_proved": false,
+          "serialized_receipt_authorizes_execution": false
+        }
+      },
+      {
+        "label": "hia_mul_explicit_v3",
+        "status": "smt_validated",
+        "complete": true,
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object": {
+          "bytes": 1016,
+          "sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971"
+        },
+        "final": {
+          "bytes": 13712,
+          "sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6"
+        },
+        "proof_pin": {
+          "bytes": 10051,
+          "sha256": "21715ddc5c99375b0be429712dac5aef414857d3b7f8e65a7ef939aeacdca5a9"
+        },
+        "checker_source_count": 9,
+        "checker_source_mismatches": [],
+        "query_count": 5,
+        "all_queries_match_retained_result_rows_and_full_sha256": true,
+        "solver": {
+          "name": "Z3",
+          "version": "4.15.4",
+          "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+          "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+        },
+        "unproved_claims": {
+          "machine_checked_isa_refinement_proved": false,
+          "python_checker_soundness_proved": false,
+          "foreign_pointer_provenance_or_liveness_proved": false,
+          "whole_language_soundness_proved": false,
+          "timing_or_side_channels_proved": false,
+          "serialized_receipt_authorizes_execution": false
+        }
+      },
+      {
+        "label": "hia_mul_explicit_v4",
+        "status": "smt_validated",
+        "complete": true,
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object": {
+          "bytes": 984,
+          "sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e"
+        },
+        "final": {
+          "bytes": 13712,
+          "sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2"
+        },
+        "proof_pin": {
+          "bytes": 10051,
+          "sha256": "d0766f324e4bbd66f4748370eafc9109e318eb63d72535e9953659cd9364a42b"
+        },
+        "checker_source_count": 9,
+        "checker_source_mismatches": [],
+        "query_count": 5,
+        "all_queries_match_retained_result_rows_and_full_sha256": true,
+        "solver": {
+          "name": "Z3",
+          "version": "4.15.4",
+          "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+          "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+        },
+        "unproved_claims": {
+          "machine_checked_isa_refinement_proved": false,
+          "python_checker_soundness_proved": false,
+          "foreign_pointer_provenance_or_liveness_proved": false,
+          "whole_language_soundness_proved": false,
+          "timing_or_side_channels_proved": false,
+          "serialized_receipt_authorizes_execution": false
+        }
+      }
+    ],
+    "total_queries_checked": 20,
+    "proof_scope": [
+      "All-input refinement of these exact retained byte pairs in the stated independent Python Core/x86/ELF model under the report's caller/stack/loader assumptions.",
+      "The recorded Z3 solver and trusted checker/model remain in the trusted base; no kernel proof of checker soundness or full hardware ISA refinement is supplied.",
+      "The four HIA artifacts are checked; this does not supply an independent SMT proof of the GCC implementation.",
+      "Neither native execution authorization, hostile-loader safety, full-language safety, timing/side-channel safety, nor performance itself is established by these SMT results."
+    ],
+    "timing_phase_false_flag": {
+      "path": "OBSERVED.json:variants[*].independent_machine_refinement_performed",
+      "value": false,
+      "interpretation": "Correct historical statement about the timing stage. It must remain unchanged; later four successful observations belong in INDEPENDENT-PROOFS.json and the individual reports."
+    }
+  },
+  "observation_collector_boundary": {
+    "current_results_invalidated": false,
+    "current_independent_review_closes_all_four_actual_input_bindings": true,
+    "facts": [
+      "The executed script explicitly compares final ELF SHA-256 with OBSERVED before validation, but does not itself precheck original object/Core pins against the timing receipt/snapshot.",
+      "It catches per-variant Exception and emits a record, then normally exits without a strict all-record success exit status.",
+      "Therefore process exit code zero means collection completed, not that all four proofs passed."
+    ],
+    "actual_review_checked": [
+      "Core canonical bytes against OBSERVED, original build receipt and proof subject.",
+      "Object bytes against original build receipt, producer snapshot and proof subject/image_binding.",
+      "Final ELF bytes against OBSERVED, original build receipt, producer snapshot and proof subject/image_binding.",
+      "Every actual result has ok=true, status=smt_validated, complete=true, no exception and the exact five ordered obligations."
+    ],
+    "approved_treatment": "Retain the exact executed collector script unchanged; document the limitation and consume individual reports. Any future automated acceptance gate must bind all original inputs and exit nonzero unless every exact expected record passes.",
+    "additional_execution_required_for_this_review": false
+  },
+  "publication_actions": [
+    {
+      "id": "document_post_timing_proof_phase",
+      "owner": "root",
+      "state_at_review": "acknowledged_pending_publication",
+      "action": "Add a clearly separate post-timing validation section with the four exact bindings and stated model/solver/loader assumptions. Preserve OBSERVED.json and the early producer snapshot unchanged."
+    },
+    {
+      "id": "recursive_final_manifest",
+      "owner": "root",
+      "state_at_review": "acknowledged_pending_publication",
+      "existing_timing_manifest": {
+        "path": "MANIFEST.json",
+        "pin": {
+          "bytes": 6455,
+          "sha256": "f2d49ea323f99222ae2036f589e11d4c3418f8fbf456def1090d582d1e5cab05"
+        },
+        "count": 44,
+        "missing": [],
+        "mismatches": [],
+        "uncovered_count": 48,
+        "uncovered": [
+          "INDEPENDENT-PROOFS.json",
+          "hia_add_canonical.independent-proof.json",
+          "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2",
+          "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+          "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2",
+          "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+          "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+          "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+          "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+          "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+          "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+          "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+          "hia_mul_canonical.independent-proof.json",
+          "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2",
+          "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+          "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2",
+          "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+          "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+          "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+          "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+          "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+          "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+          "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+          "hia_mul_explicit_v3.independent-proof.json",
+          "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2",
+          "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2.result.json",
+          "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2",
+          "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2.result.json",
+          "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2",
+          "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+          "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+          "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+          "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+          "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+          "hia_mul_explicit_v4.independent-proof.json",
+          "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2",
+          "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2.result.json",
+          "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2",
+          "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2.result.json",
+          "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2",
+          "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+          "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+          "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+          "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+          "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+          "verify.stderr",
+          "verify.stdout",
+          "verify_measured_bytes.py"
+        ]
+      },
+      "action": "After documentation and evidence additions are closed, regenerate a recursive final readback inventory including all proof reports, SMT queries and result records, collector/stdout/stderr and review artifacts. Exclude the manifest's own bytes to avoid a self-hash cycle.",
+      "previous_snapshot_note": "The producer snapshot intentionally predates final stdout flush and extra evidence. Its sole observed content mismatch is run.stdout; preserve it as the historical snapshot rather than relabelling it final."
+    }
+  ],
+  "bounded_performance_conclusion": {
+    "supported": "For these four candidates and this exact scalar external-ABI workload on this recorded host, the within-round paired median HIA/C++ elapsed-time ratios are 1.949540794223184 to 2.059778809677554.",
+    "finite_counterexample": "This observed current implementation does not support a claim that the direct backend automatically and universally outperforms optimized C++. The same semantic function and public call ABI are used.",
+    "prohibited_inferences": [
+      "HIA can never match or exceed this C++ result after different explicit choices or backend/ABI work.",
+      "HIA or C++ has the same relative performance on whole programs, other workloads, other platforms or other hardware.",
+      "Rust performance was measured.",
+      "The plans' net economic benefit, NDU efficacy, model cost, search cost, build cost, proof cost or deployment cost was measured.",
+      "Four post-timing SMT results retroactively qualified execution or absolute security."
+    ]
+  },
+  "evidence": {
+    "readback_file": "READBACK.json",
+    "source_directory": "/tmp/hia-affine-benchmark-cec2f540",
+    "pins": {
+      "OBSERVED.json": {
+        "bytes": 5593,
+        "sha256": "66ff7ff4edb102dfa8c822564438c89394f3a63e95a48724047d80116add6e09"
+      },
+      "measurements.csv": {
+        "bytes": 3835,
+        "sha256": "93db4c01dca5603f767ff6f7aded4995c92dcf36c18b0d97672d7946a10f2335"
+      },
+      "commands.json": {
+        "bytes": 11784,
+        "sha256": "902539f96732edb0f67c6145dc5f4fb914c7ccd3665985e700c6d53b4b791f92"
+      },
+      "INDEPENDENT-PROOFS.json": {
+        "bytes": 933,
+        "sha256": "9f3a858793f0fd1d29ced7c4f4136965eec18e81a27668efe3de18895320d40a"
+      },
+      "verify_measured_bytes.py": {
+        "bytes": 2778,
+        "sha256": "5f3220e453c661af50c177090664d45bbbc82719bf42a66a645a95e428d03e43"
+      },
+      "README.zh-CN.md": {
+        "bytes": 3873,
+        "sha256": "f42f0a9d8b7e6340543671780bbeaf7dff9251b72204e0d83faabb89f66a5265"
+      },
+      "driver": {
+        "bytes": 16504,
+        "sha256": "062770ee33ce4d21686e8cbe6e0578efa3ded9698101e1f3ab823e90bb084aaa"
+      },
+      "driver.c": {
+        "bytes": 2108,
+        "sha256": "9d01b4484e558729691c646cd7d9444a4e9256c11e1943c67c753a80d59ee43f"
+      },
+      "affine.cpp": {
+        "bytes": 144,
+        "sha256": "a17e92cdf135da6a778d8804cf785e48f0a925d4bddf358ae9da174ac9183013"
+      },
+      "run.py": {
+        "bytes": 8415,
+        "sha256": "aef8933c863efc92bd19081eef6a8c5ee7fcb7b7fe931d319371cf49f86656c5"
+      }
+    },
+    "ten_base64_artifacts_decoded_and_equal_actual_bytes": [
+      {
+        "name": "cpp_gcc14_o3_lto.so",
+        "bytes": 14976,
+        "sha256": "a268da16da8a1b91fd735c867807ce2d167eb19324baa55526984afcd2d87081"
+      },
+      {
+        "name": "driver",
+        "bytes": 16504,
+        "sha256": "062770ee33ce4d21686e8cbe6e0578efa3ded9698101e1f3ab823e90bb084aaa"
+      },
+      {
+        "name": "hia_add_canonical.o",
+        "bytes": 1040,
+        "sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5"
+      },
+      {
+        "name": "hia_add_canonical.so",
+        "bytes": 13712,
+        "sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9"
+      },
+      {
+        "name": "hia_mul_canonical.o",
+        "bytes": 1024,
+        "sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290"
+      },
+      {
+        "name": "hia_mul_canonical.so",
+        "bytes": 13712,
+        "sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51"
+      },
+      {
+        "name": "hia_mul_explicit_v3.o",
+        "bytes": 1016,
+        "sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971"
+      },
+      {
+        "name": "hia_mul_explicit_v3.so",
+        "bytes": 13712,
+        "sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6"
+      },
+      {
+        "name": "hia_mul_explicit_v4.o",
+        "bytes": 984,
+        "sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e"
+      },
+      {
+        "name": "hia_mul_explicit_v4.so",
+        "bytes": 13712,
+        "sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2"
+      }
+    ],
+    "input_phase_manifest": {
+      "bytes": 6455,
+      "sha256": "f2d49ea323f99222ae2036f589e11d4c3418f8fbf456def1090d582d1e5cab05"
+    }
+  }
+}

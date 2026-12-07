@@ -101,6 +101,10 @@ CORE_IDS = [
     "tests.test_hia_program_native.DirectObjectTests.test_foreign_target_is_explicitly_rejected",
     "tests.test_hia_program_native.DirectObjectTests.test_forged_verified_core_is_reverified_before_emission",
     "tests.test_hia_program_native.DirectObjectTests.test_object_build_in_fresh_process_prohibits_llvm_import_and_process_launch",
+    "tests.test_hia_program_native.DirectObjectTests.test_object_build_within_caller_deadline_preserves_exact_bytes",
+    "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_after_publication_withdraws_own_output",
+    "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_inspection_prevents_publication",
+    "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_real_reemission_prevents_publication",
     "tests.test_hia_program_native.DirectObjectTests.test_object_generation_is_deterministic_and_bound_to_exact_core",
     "tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection",
     "tests.test_hia_program_native.DirectSystemLinkerTests.test_cli_native_shared_library_is_callable_with_ld",
@@ -123,6 +127,7 @@ CORE_IDS = [
     "tests.test_hia_native_byte_abi.ByteABIAdmissionTests.test_manifest_and_instruction_mutations_cannot_reuse_origin",
     "tests.test_hia_native_byte_abi.ByteABIAdmissionTests.test_manifest_is_explicit_and_never_broadens_default_scalar_abi",
     "tests.test_hia_native_byte_abi.ByteABIAdmissionTests.test_public_loader_hook_name_is_rejected",
+    "tests.test_hia_native_byte_abi.ByteABINativeTests.test_byte_runner_executes_checked_bytes_after_same_inode_replacement",
     "tests.test_hia_native_byte_abi.ByteABINativeTests.test_disposable_invocation_owns_copies_and_preserves_costs",
     "tests.test_hia_native_byte_abi.ByteABINativeTests.test_disposable_runner_contains_real_core_traps_and_infinite_loops",
     "tests.test_hia_native_byte_abi.ByteABINativeTests.test_explicit_v2_machine_plan_preserves_byte_admission_and_native_output",
@@ -244,7 +249,7 @@ def main():
         'private_fixture_modes': ['elf.callback.' + str(i) for i in range(7)],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is machine_object_000; bundle_image_index is unit_index+1; complete bundle index0 is machine_object_pool.',
         'component_denominator': 11, 'original_machine_denominator': 51,
-        'original_core_denominator': 50, 'original_methods_modified': False,
+        'original_core_denominator': 55, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'machine_object_control_still_hosted': False, 'object_runtime_and_ELF_wrapper_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
     }
@@ -436,7 +441,7 @@ def main():
             for label, modules, count, expected_ids, guard_reference in (
                 ('component', COMPONENT_MODULES, 11, None, False),
                 ('original-machine', ORIGINAL_MODULES, 51, ORIGINAL_IDS, True),
-                ('original-core', CORE_MODULES, 50, CORE_IDS, True)):
+                ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
                 if label not in expected_groups:
                     continue
                 current_group[0] = label

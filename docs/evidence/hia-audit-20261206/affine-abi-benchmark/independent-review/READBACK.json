@@ -1,0 +1,716 @@
+{
+  "method": "read-only recomputation from existing files; no benchmark or solver rerun",
+  "head": "b01c3587d94d6d5383b11e138d0761c114bfb9bc",
+  "git_status": "",
+  "csv": {
+    "rows": 155,
+    "unique_round_variant_pairs": 155,
+    "rounds": 31,
+    "variants": 5,
+    "timed_calls": 310000000,
+    "warmup_calls": 31000000,
+    "preflight_calls": 1280,
+    "correct_recorded_endpoints": true,
+    "single_driver_invocation_returncode": 0,
+    "command_stdout_equals_csv": true,
+    "recorded_driver_elapsed_ns": "1538931791"
+  },
+  "statistics": [
+    {
+      "label": "hia_add_canonical",
+      "median_ns_per_call": 4.7722865,
+      "min_ns_per_call": 4.5165925,
+      "max_ns_per_call": 6.9985325,
+      "paired_median_ratio_to_cpp": 2.0360083373804527,
+      "paired_ratio_bootstrap_95_percent": [
+        1.9506609650880784,
+        2.119273211153735
+      ],
+      "all_fields_equal_recorded": true
+    },
+    {
+      "label": "hia_mul_canonical",
+      "median_ns_per_call": 4.8347095,
+      "min_ns_per_call": 4.4515605,
+      "max_ns_per_call": 6.999066,
+      "paired_median_ratio_to_cpp": 2.059778809677554,
+      "paired_ratio_bootstrap_95_percent": [
+        2.0103471014179792,
+        2.2254663277496873
+      ],
+      "all_fields_equal_recorded": true
+    },
+    {
+      "label": "hia_mul_explicit_v3",
+      "median_ns_per_call": 4.5484945,
+      "min_ns_per_call": 4.2203875,
+      "max_ns_per_call": 6.0861215,
+      "paired_median_ratio_to_cpp": 1.9755693205896616,
+      "paired_ratio_bootstrap_95_percent": [
+        1.8253144199604523,
+        2.1142492819644203
+      ],
+      "all_fields_equal_recorded": true
+    },
+    {
+      "label": "hia_mul_explicit_v4",
+      "median_ns_per_call": 4.655794,
+      "min_ns_per_call": 4.18806,
+      "max_ns_per_call": 5.954651,
+      "paired_median_ratio_to_cpp": 1.949540794223184,
+      "paired_ratio_bootstrap_95_percent": [
+        1.9083036956547488,
+        2.0155025522643517
+      ],
+      "all_fields_equal_recorded": true
+    },
+    {
+      "label": "cpp_gcc14_o3_lto",
+      "median_ns_per_call": 2.470451,
+      "min_ns_per_call": 2.2073205,
+      "max_ns_per_call": 3.1285675,
+      "paired_median_ratio_to_cpp": 1,
+      "paired_ratio_bootstrap_95_percent": [
+        1,
+        1
+      ],
+      "all_fields_equal_recorded": true
+    }
+  ],
+  "proofs": [
+    {
+      "label": "hia_add_canonical",
+      "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+      "object": {
+        "bytes": 1040,
+        "sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5"
+      },
+      "final": {
+        "bytes": 13712,
+        "sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9"
+      },
+      "proof_pin": {
+        "bytes": 10048,
+        "sha256": "1739fb456248f68707557422ce64451f48d37cca06abce215924b43df828b64e"
+      },
+      "status": "smt_validated",
+      "complete": true,
+      "source_identity_files": 9,
+      "source_mismatches": [],
+      "queries": [
+        {
+          "name": "caller_contract_nonvacuous",
+          "result": "sat",
+          "query_pin": {
+            "bytes": 237,
+            "sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f"
+          },
+          "result_pin": {
+            "bytes": 266,
+            "sha256": "040f4c6f6ec699e8a511f2bb850f34aa0f3b0bd694fa2461c635f063ad0a1377"
+          }
+        },
+        {
+          "name": "machine_memory_access_bounds",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 243,
+            "sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83"
+          },
+          "result_pin": {
+            "bytes": 275,
+            "sha256": "2be83fced021f47b94faadb758d34deac10f9e0eb80d6922d77df713e6908307"
+          }
+        },
+        {
+          "name": "sysv_stack_alignment_and_preservation",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 1262,
+            "sha256": "167a906b389c93e85acb201f851eb037b600f3c8c2c3fd687dce08ab0a831b94"
+          },
+          "result_pin": {
+            "bytes": 293,
+            "sha256": "7557b835e396e2390d46e645d8c614b8c9cfe0c27c0119cc3ed3f6a3e03e5eab"
+          }
+        },
+        {
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 269,
+            "sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849"
+          },
+          "result_pin": {
+            "bytes": 301,
+            "sha256": "acd5c47aad52fbcd11761324fd452a144f6da4468a14361b3f489e2ef2ad6b26"
+          }
+        },
+        {
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 780,
+            "sha256": "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+          },
+          "result_pin": {
+            "bytes": 318,
+            "sha256": "613c2172a1f66f4fcc8213c66ee5e485490fe89e03254955c10f42be95d668eb"
+          }
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.15.4",
+        "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+        "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+      },
+      "unproved_claims": {
+        "machine_checked_isa_refinement_proved": false,
+        "python_checker_soundness_proved": false,
+        "foreign_pointer_provenance_or_liveness_proved": false,
+        "whole_language_soundness_proved": false,
+        "timing_or_side_channels_proved": false,
+        "serialized_receipt_authorizes_execution": false
+      }
+    },
+    {
+      "label": "hia_mul_canonical",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "object": {
+        "bytes": 1024,
+        "sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290"
+      },
+      "final": {
+        "bytes": 13712,
+        "sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51"
+      },
+      "proof_pin": {
+        "bytes": 10048,
+        "sha256": "6a9867f7570671a8b419ceba81a158fd12507245fa68fb40eac4b2de1247fb45"
+      },
+      "status": "smt_validated",
+      "complete": true,
+      "source_identity_files": 9,
+      "source_mismatches": [],
+      "queries": [
+        {
+          "name": "caller_contract_nonvacuous",
+          "result": "sat",
+          "query_pin": {
+            "bytes": 237,
+            "sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f"
+          },
+          "result_pin": {
+            "bytes": 267,
+            "sha256": "0ee6926c658b89de780885eead6a95223e374fab27b44e307f6494b77b52d651"
+          }
+        },
+        {
+          "name": "machine_memory_access_bounds",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 243,
+            "sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83"
+          },
+          "result_pin": {
+            "bytes": 274,
+            "sha256": "79ce4bdb34838f6941cb5b57d43592dde646336889b228cf63f4b8587d4b81c4"
+          }
+        },
+        {
+          "name": "sysv_stack_alignment_and_preservation",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 1262,
+            "sha256": "167a906b389c93e85acb201f851eb037b600f3c8c2c3fd687dce08ab0a831b94"
+          },
+          "result_pin": {
+            "bytes": 294,
+            "sha256": "3f0b7171035a36b281da88444cae13aed056218688752b08ffab676d0eec7687"
+          }
+        },
+        {
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 269,
+            "sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849"
+          },
+          "result_pin": {
+            "bytes": 301,
+            "sha256": "9fa782a41456b65f6fa2a1c0b15b5b7ff0f7014508979961340999bed9834ae3"
+          }
+        },
+        {
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 780,
+            "sha256": "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+          },
+          "result_pin": {
+            "bytes": 317,
+            "sha256": "04a2018887339de51e4fa8e87c3fa10f9ff64c024422915093b19f9b742a2c0f"
+          }
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.15.4",
+        "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+        "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+      },
+      "unproved_claims": {
+        "machine_checked_isa_refinement_proved": false,
+        "python_checker_soundness_proved": false,
+        "foreign_pointer_provenance_or_liveness_proved": false,
+        "whole_language_soundness_proved": false,
+        "timing_or_side_channels_proved": false,
+        "serialized_receipt_authorizes_execution": false
+      }
+    },
+    {
+      "label": "hia_mul_explicit_v3",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "object": {
+        "bytes": 1016,
+        "sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971"
+      },
+      "final": {
+        "bytes": 13712,
+        "sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6"
+      },
+      "proof_pin": {
+        "bytes": 10051,
+        "sha256": "21715ddc5c99375b0be429712dac5aef414857d3b7f8e65a7ef939aeacdca5a9"
+      },
+      "status": "smt_validated",
+      "complete": true,
+      "source_identity_files": 9,
+      "source_mismatches": [],
+      "queries": [
+        {
+          "name": "caller_contract_nonvacuous",
+          "result": "sat",
+          "query_pin": {
+            "bytes": 237,
+            "sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f"
+          },
+          "result_pin": {
+            "bytes": 267,
+            "sha256": "287736d9d8a093abffa7ec6585bce8fab9d6a2f04375828ae72c7a453e276627"
+          }
+        },
+        {
+          "name": "machine_memory_access_bounds",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 243,
+            "sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83"
+          },
+          "result_pin": {
+            "bytes": 276,
+            "sha256": "582eef4c50d54472f8cb93864e4d8a53a5033d2b1ca157561910c4fc72df3626"
+          }
+        },
+        {
+          "name": "sysv_stack_alignment_and_preservation",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 1262,
+            "sha256": "167a906b389c93e85acb201f851eb037b600f3c8c2c3fd687dce08ab0a831b94"
+          },
+          "result_pin": {
+            "bytes": 294,
+            "sha256": "cf082755e1276572173d41d162d7231309320ba689916a7410a0f776174969fa"
+          }
+        },
+        {
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 269,
+            "sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849"
+          },
+          "result_pin": {
+            "bytes": 302,
+            "sha256": "48c0a87748db7bff8b229eeaa22b05438ab286e38578ce952326bcf5ac356c02"
+          }
+        },
+        {
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 780,
+            "sha256": "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+          },
+          "result_pin": {
+            "bytes": 316,
+            "sha256": "8a2d1e6f66a94c97ac242f5485484fa79c548c15cb4fe8fafdde91a3ef5db3e7"
+          }
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.15.4",
+        "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+        "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+      },
+      "unproved_claims": {
+        "machine_checked_isa_refinement_proved": false,
+        "python_checker_soundness_proved": false,
+        "foreign_pointer_provenance_or_liveness_proved": false,
+        "whole_language_soundness_proved": false,
+        "timing_or_side_channels_proved": false,
+        "serialized_receipt_authorizes_execution": false
+      }
+    },
+    {
+      "label": "hia_mul_explicit_v4",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "object": {
+        "bytes": 984,
+        "sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e"
+      },
+      "final": {
+        "bytes": 13712,
+        "sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2"
+      },
+      "proof_pin": {
+        "bytes": 10051,
+        "sha256": "d0766f324e4bbd66f4748370eafc9109e318eb63d72535e9953659cd9364a42b"
+      },
+      "status": "smt_validated",
+      "complete": true,
+      "source_identity_files": 9,
+      "source_mismatches": [],
+      "queries": [
+        {
+          "name": "caller_contract_nonvacuous",
+          "result": "sat",
+          "query_pin": {
+            "bytes": 237,
+            "sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f"
+          },
+          "result_pin": {
+            "bytes": 267,
+            "sha256": "f61d9ab46f6661420c6dc76d5899592fa48c2a337ebbe1c8518c0d03989e2e7c"
+          }
+        },
+        {
+          "name": "machine_memory_access_bounds",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 243,
+            "sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83"
+          },
+          "result_pin": {
+            "bytes": 275,
+            "sha256": "3c2c7f5cd9d8d5b64c8392968a50f000b756044d4141a41a241b72a2dadefb1c"
+          }
+        },
+        {
+          "name": "sysv_stack_alignment_and_preservation",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 1262,
+            "sha256": "167a906b389c93e85acb201f851eb037b600f3c8c2c3fd687dce08ab0a831b94"
+          },
+          "result_pin": {
+            "bytes": 294,
+            "sha256": "db49bac06cce7487814cd0d48fa8bd52164588a292989ba254bb68ca3da2b70c"
+          }
+        },
+        {
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 269,
+            "sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849"
+          },
+          "result_pin": {
+            "bytes": 301,
+            "sha256": "9f210e2e9dac5c5107deefc3cc83b888d1c7dacc02d6101a8fb9976de6fc73d1"
+          }
+        },
+        {
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "result": "unsat",
+          "query_pin": {
+            "bytes": 780,
+            "sha256": "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+          },
+          "result_pin": {
+            "bytes": 317,
+            "sha256": "3a25f5cebf92f7747510cdabc5bcc588a64293d45d8d38a982c79a848ec08844"
+          }
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.15.4",
+        "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+        "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+      },
+      "unproved_claims": {
+        "machine_checked_isa_refinement_proved": false,
+        "python_checker_soundness_proved": false,
+        "foreign_pointer_provenance_or_liveness_proved": false,
+        "whole_language_soundness_proved": false,
+        "timing_or_side_channels_proved": false,
+        "serialized_receipt_authorizes_execution": false
+      }
+    }
+  ],
+  "manifests": [
+    {
+      "path": "MANIFEST.json",
+      "pin": {
+        "bytes": 6455,
+        "sha256": "f2d49ea323f99222ae2036f589e11d4c3418f8fbf456def1090d582d1e5cab05"
+      },
+      "count": 44,
+      "missing": [],
+      "mismatches": [],
+      "uncovered_count": 48,
+      "uncovered": [
+        "INDEPENDENT-PROOFS.json",
+        "hia_add_canonical.independent-proof.json",
+        "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2",
+        "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_canonical.independent-proof.json",
+        "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_explicit_v3.independent-proof.json",
+        "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_explicit_v4.independent-proof.json",
+        "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "verify.stderr",
+        "verify.stdout",
+        "verify_measured_bytes.py"
+      ]
+    },
+    {
+      "path": "MANIFEST.producer-snapshot.json",
+      "pin": {
+        "bytes": 4864,
+        "sha256": "3e235aee8348e0292e12f9c215876897db88b188d682095cc41bd7e24c68ee45"
+      },
+      "count": 36,
+      "missing": [],
+      "mismatches": [
+        "run.stdout"
+      ],
+      "uncovered_count": 56,
+      "uncovered": [
+        "INDEPENDENT-PROOFS.json",
+        "MANIFEST.json",
+        "README.zh-CN.md",
+        "artifacts-base64.json",
+        "cpp_gcc14_o3_lto.full-disassembly.txt",
+        "hia_add_canonical.full-disassembly.txt",
+        "hia_add_canonical.independent-proof.json",
+        "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_add_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2",
+        "hia_add_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_add_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_add_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_add_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_canonical.full-disassembly.txt",
+        "hia_mul_canonical.independent-proof.json",
+        "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_canonical.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_canonical.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_canonical.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_canonical.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_canonical.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_explicit_v3.full-disassembly.txt",
+        "hia_mul_explicit_v3.independent-proof.json",
+        "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_explicit_v3.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_explicit_v3.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_explicit_v3.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_explicit_v3.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_explicit_v3.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "hia_mul_explicit_v4.full-disassembly.txt",
+        "hia_mul_explicit_v4.independent-proof.json",
+        "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2",
+        "hia_mul_explicit_v4.smt/00-caller_contract_nonvacuous.smt2.result.json",
+        "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2",
+        "hia_mul_explicit_v4.smt/01-machine_memory_access_bounds.smt2.result.json",
+        "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2",
+        "hia_mul_explicit_v4.smt/02-sysv_stack_alignment_and_preservation.smt2.result.json",
+        "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2",
+        "hia_mul_explicit_v4.smt/03-all_inputs_reach_a_terminal_model_outcome.smt2.result.json",
+        "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+        "hia_mul_explicit_v4.smt/04-core_to_final_image_return_abort_and_caller_bytes.smt2.result.json",
+        "verify.stderr",
+        "verify.stdout",
+        "verify_measured_bytes.py"
+      ]
+    }
+  ],
+  "encoded_binaries": [
+    {
+      "name": "cpp_gcc14_o3_lto.so",
+      "bytes": 14976,
+      "sha256": "a268da16da8a1b91fd735c867807ce2d167eb19324baa55526984afcd2d87081"
+    },
+    {
+      "name": "driver",
+      "bytes": 16504,
+      "sha256": "062770ee33ce4d21686e8cbe6e0578efa3ded9698101e1f3ab823e90bb084aaa"
+    },
+    {
+      "name": "hia_add_canonical.o",
+      "bytes": 1040,
+      "sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5"
+    },
+    {
+      "name": "hia_add_canonical.so",
+      "bytes": 13712,
+      "sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9"
+    },
+    {
+      "name": "hia_mul_canonical.o",
+      "bytes": 1024,
+      "sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290"
+    },
+    {
+      "name": "hia_mul_canonical.so",
+      "bytes": 13712,
+      "sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51"
+    },
+    {
+      "name": "hia_mul_explicit_v3.o",
+      "bytes": 1016,
+      "sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971"
+    },
+    {
+      "name": "hia_mul_explicit_v3.so",
+      "bytes": 13712,
+      "sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6"
+    },
+    {
+      "name": "hia_mul_explicit_v4.o",
+      "bytes": 984,
+      "sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e"
+    },
+    {
+      "name": "hia_mul_explicit_v4.so",
+      "bytes": 13712,
+      "sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2"
+    }
+  ],
+  "timing_files_unchanged_from_producer_snapshot": [
+    "run.py",
+    "driver.c",
+    "affine.cpp",
+    "measurements.csv",
+    "OBSERVED.json",
+    "commands.json",
+    "environment.json",
+    "driver",
+    "hia_add_canonical.so",
+    "hia_mul_canonical.so",
+    "hia_mul_explicit_v3.so",
+    "hia_mul_explicit_v4.so",
+    "cpp_gcc14_o3_lto.so",
+    "hia_add_canonical.o",
+    "hia_mul_canonical.o",
+    "hia_mul_explicit_v3.o",
+    "hia_mul_explicit_v4.o"
+  ],
+  "summary_matches_proofs": true,
+  "proof_stdout_matches_summary": true,
+  "proof_stderr_empty": true,
+  "evidence_pins": {
+    "OBSERVED.json": {
+      "bytes": 5593,
+      "sha256": "66ff7ff4edb102dfa8c822564438c89394f3a63e95a48724047d80116add6e09"
+    },
+    "measurements.csv": {
+      "bytes": 3835,
+      "sha256": "93db4c01dca5603f767ff6f7aded4995c92dcf36c18b0d97672d7946a10f2335"
+    },
+    "commands.json": {
+      "bytes": 11784,
+      "sha256": "902539f96732edb0f67c6145dc5f4fb914c7ccd3665985e700c6d53b4b791f92"
+    },
+    "INDEPENDENT-PROOFS.json": {
+      "bytes": 933,
+      "sha256": "9f3a858793f0fd1d29ced7c4f4136965eec18e81a27668efe3de18895320d40a"
+    },
+    "verify_measured_bytes.py": {
+      "bytes": 2778,
+      "sha256": "5f3220e453c661af50c177090664d45bbbc82719bf42a66a645a95e428d03e43"
+    },
+    "README.zh-CN.md": {
+      "bytes": 3873,
+      "sha256": "f42f0a9d8b7e6340543671780bbeaf7dff9251b72204e0d83faabb89f66a5265"
+    },
+    "driver": {
+      "bytes": 16504,
+      "sha256": "062770ee33ce4d21686e8cbe6e0578efa3ded9698101e1f3ab823e90bb084aaa"
+    },
+    "driver.c": {
+      "bytes": 2108,
+      "sha256": "9d01b4484e558729691c646cd7d9444a4e9256c11e1943c67c753a80d59ee43f"
+    },
+    "affine.cpp": {
+      "bytes": 144,
+      "sha256": "a17e92cdf135da6a778d8804cf785e48f0a925d4bddf358ae9da174ac9183013"
+    },
+    "run.py": {
+      "bytes": 8415,
+      "sha256": "aef8933c863efc92bd19081eef6a8c5ee7fcb7b7fe931d319371cf49f86656c5"
+    }
+  }
+}

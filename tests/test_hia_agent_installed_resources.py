@@ -23,6 +23,85 @@ BUNDLED_SOURCE_BINDINGS={
     'composite_outer_render':('hepta.hia_composite_outer_native','render'),
 }
 
+# Fresh installed processes separate the producer and independent consumer.
+# Only the pinned copied Z3 dependency is added; no checkout path is admitted.
+INSTALLED_PROOF_CHILD = r'''
+import importlib.abc, json, sys
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import patch
+installed, dependencies = map(Path, sys.argv[1:3])
+sys.path[:0] = [str(installed), str(dependencies)]
+class NoCheckout(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in ('tools', 'tests') or fullname.startswith(('tools.', 'tests.')):
+            raise AssertionError('installed proof imported checkout code: ' + fullname)
+sys.meta_path.insert(0, NoCheckout())
+import hepta
+assert Path(hepta.__file__).resolve().parent == installed / 'hepta'
+from hepta.hia_agent_contract import installation_manifest
+from hepta.hia_program import verify_program
+from hepta import hia_program_native as producer
+document = json.loads(sys.stdin.buffer.read())
+directory = Path(sys.argv[4])
+if sys.argv[3] == 'produce':
+    checked = verify_program(document)
+    image = producer.emit_program_machine(checked)
+    build = producer.compile_program_machine(image, program=checked,
+        output=directory / 'program.so', linker=sys.argv[5])
+    (directory / 'program.o').write_bytes(image.object_bytes)
+    print(json.dumps({'installation': installation_manifest(), 'build': build}, sort_keys=True))
+else:
+    from hepta.hia_safe_core import validate_safe_core_artifact
+    from hepta.hia_safe_core_elf import SafeCoreELFRejected, _ELF
+    from hepta.hia_agent_runner import _sealed_native_functions
+    from hepta import native_mapping_identity
+    object_bytes = (directory / 'program.o').read_bytes()
+    final_bytes = (directory / 'program.so').read_bytes()
+    def absent(*args, **kwargs):
+        raise AssertionError('independent installed consumer invoked a producer or child')
+    with (patch.object(producer, 'emit_program_machine', side_effect=absent),
+          patch.object(producer, 'compile_program_machine', side_effect=absent),
+          patch.object(producer._Emitter, 'render', side_effect=absent),
+          patch('subprocess.Popen', side_effect=absent)):
+        if sys.argv[3] == 'changed-final':
+            changed = bytearray(final_bytes)
+            changed[_ELF(final_bytes, 3).section('.text', 1)['offset']] ^= 1
+            try:
+                validate_safe_core_artifact(document, object_bytes, bytes(changed))
+            except SafeCoreELFRejected:
+                print(json.dumps({'changed_final_rejected': True}))
+            else:
+                raise AssertionError('changed installed final image received a proof')
+        else:
+            proof = validate_safe_core_artifact(document, object_bytes, final_bytes)
+            assert proof['ok'] and proof['complete']
+            assert proof['checker']['producer_reemission_used'] is False
+            assert proof['subject']['final_image_sha256'] == sha256(final_bytes).hexdigest()
+            for name, digest in proof['checker']['source_identity'].items():
+                assert sha256((installed / 'hepta' / name).read_bytes()).hexdigest() == digest
+            mappings = []
+            verify_mapping = native_mapping_identity.verify_loaded_symbols
+            def observe(fd, functions):
+                mapping = verify_mapping(fd, functions)
+                mappings.append(mapping)
+                return mapping
+            signature = {'calculate': {'params': ['u32', 'u32'], 'returns': ['u32']}}
+            values = (0, 1, 127, 255, 65535, 2**31 - 1, 2**31, 2**32 - 1)
+            with patch.object(native_mapping_identity, 'verify_loaded_symbols', side_effect=observe):
+                with _sealed_native_functions(final_bytes, signature) as functions:
+                    for left in values:
+                        for right in values:
+                            assert functions['calculate'](left, right) == (left + right) % 2**32
+            assert functions == {} and len(mappings) == 1
+            print(json.dumps({'installation': installation_manifest(), 'proof': proof,
+                              'loaded_mapping': mappings[0], 'native_cases': len(values)**2}, sort_keys=True))
+for name, module in tuple(sys.modules.items()):
+    if name == 'hepta' or name.startswith('hepta.'):
+        assert installed in Path(module.__file__).resolve().parents, (name, module.__file__)
+assert not any(name in ('tools', 'tests') or name.startswith(('tools.', 'tests.')) for name in sys.modules)
+'''
+
 class AgentInstalledResourceSourceTests(unittest.TestCase):
     def test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged(self):
         self.assertEqual(SOURCE_BUILD_FILES,(
@@ -624,6 +703,41 @@ assert not blocked.intersection(sys.modules)
                 self.assertNotIn(name,z.namelist())
                 self.assertFalse((self.installed/name).exists())
         self.assertEqual(self.identity,installation_manifest())
+
+    def test_installed_final_image_is_independently_proved_and_actually_loaded(self):
+        """One wheel supplies producer, checker and loader across fresh processes."""
+        import importlib.util
+        from tests.test_hia_program import arithmetic
+        solver = importlib.util.find_spec('z3')
+        self.assertIsNotNone(solver, 'the pinned verification dependency must be installed')
+        directory = self.folder / 'installed-final-image'
+        directory.mkdir()
+        dependencies = directory / 'dependencies'
+        shutil.copytree(Path(solver.origin).parent, dependencies / 'z3',
+                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        linker = shutil.which('ld')
+        self.assertIsNotNone(linker, 'the direct GNU linker must be available')
+        document = wire(arithmetic('int.add.wrap', 'u32'))
+        observations = {}
+        for mode in ('produce', 'consume', 'changed-final'):
+            result = subprocess.run([sys.executable, '-I', '-S', '-B', '-c',
+                INSTALLED_PROOF_CHILD, str(self.installed), str(dependencies), mode,
+                str(directory), str(Path(linker).resolve())], input=document,
+                cwd=directory, env={'PATH': '', 'LANG': 'C', 'LC_ALL': 'C'},
+                capture_output=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stderr, b'')
+            observations[mode] = json.loads(result.stdout)
+        produced, consumed = observations['produce'], observations['consume']
+        self.assertEqual(produced['installation'], self.identity)
+        self.assertEqual(consumed['installation'], self.identity)
+        self.assertEqual(produced['build']['artifact_sha256'],
+                         consumed['proof']['subject']['final_image_sha256'])
+        self.assertEqual(produced['build']['object_sha256'],
+                         consumed['proof']['subject']['object_sha256'])
+        self.assertEqual(consumed['native_cases'], 64)
+        self.assertEqual(observations['changed-final'], {'changed_final_rejected': True})
+        (directory / 'observations.json').write_text(json.dumps(observations, sort_keys=True, indent=2) + '\n')
 
     def test_real_installed_native_worker_without_checkout_or_reference_predicates(self):
         state=self.folder/'valid';r=self.invoke(state,wire(self.request))

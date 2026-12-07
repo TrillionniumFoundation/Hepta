@@ -1,0 +1,940 @@
+{
+  "source_head": "7731beccacec3d9b0b5c8bb8b6fc5196bef3e49e",
+  "workflow_sha256": "042c62b13093552f1338ad77ba4994fd83f2f5bfa4ede78ae96f9539981ef45b",
+  "extraction": "PyYAML safe_load run scalar; exact decoded bytes, no shell edits",
+  "steps": [
+    {
+      "job": "source",
+      "step": 1,
+      "name": null,
+      "uses": "actions/checkout@v4",
+      "env": {},
+      "with": {}
+    },
+    {
+      "job": "source",
+      "step": 2,
+      "name": null,
+      "uses": "actions/setup-python@v5",
+      "env": {},
+      "with": {
+        "python-version": "3.14"
+      }
+    },
+    {
+      "job": "source",
+      "step": 3,
+      "name": "Regenerate actual HIA sources",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/03.sh",
+      "shell_sha256": "d58c199d55e6c0e8d14c07204fb59ab78d73895a5f2fab5f48e97d4e9f16aff6",
+      "shell_bytes": 1189
+    },
+    {
+      "job": "source",
+      "step": 4,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/04.sh",
+      "shell_sha256": "f43e8e7641fcecba62a9511e9e5d5253085f4a1713d2037e81a8fe4c5b354d00",
+      "shell_bytes": 38
+    },
+    {
+      "job": "source",
+      "step": 5,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/05.sh",
+      "shell_sha256": "901814f393bfaf2b09b9f90189267dc57ca6ca976142cb286156cd8ccafc072e",
+      "shell_bytes": 57
+    },
+    {
+      "job": "source",
+      "step": 6,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/06.sh",
+      "shell_sha256": "761f9c1a2b2ff7c3ab29c2c3d3e28e61c6f4272514115f954e743547316747aa",
+      "shell_bytes": 75
+    },
+    {
+      "job": "source",
+      "step": 7,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/07.sh",
+      "shell_sha256": "0073e6447412c23acc0f1376fc77afc673cb2ce08ca28378eca4a01fd8eba6a1",
+      "shell_bytes": 20
+    },
+    {
+      "job": "source",
+      "step": 8,
+      "name": "Core source and independent reference controls",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/source/08.sh",
+      "shell_sha256": "7b86451240c7c43eaf7fb7bbf62e9594434e8e438285131b36287d4ddbeac322",
+      "shell_bytes": 7717
+    },
+    {
+      "job": "native",
+      "step": 1,
+      "name": null,
+      "uses": "actions/checkout@v4",
+      "env": {},
+      "with": {}
+    },
+    {
+      "job": "native",
+      "step": 2,
+      "name": null,
+      "uses": "actions/setup-python@v5",
+      "env": {},
+      "with": {
+        "python-version": "3.14"
+      }
+    },
+    {
+      "job": "native",
+      "step": 3,
+      "name": "Install qualified Clang 20 native execution prerequisites",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/03.sh",
+      "shell_sha256": "a52e77f77ae24fe71d8731881726691fb2f74771e81ae5da429a5a692feb590f",
+      "shell_bytes": 752
+    },
+    {
+      "job": "native",
+      "step": 4,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/04.sh",
+      "shell_sha256": "4107f020541f2c09eadde2e100494a084e4836afde24972e18432b213ac2ded0",
+      "shell_bytes": 93
+    },
+    {
+      "job": "native",
+      "step": 5,
+      "name": "Original build and execution deadlines",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/05.sh",
+      "shell_sha256": "74b0e61681011a0e503b8e030a70c0023f6c25ab5eec004de26c00856cd7acd8",
+      "shell_bytes": 692
+    },
+    {
+      "job": "native",
+      "step": 6,
+      "name": "Prepare original locked Rust caller dependencies",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/06.sh",
+      "shell_sha256": "32b738c73e82c6e195ad737561f987a167bdf78dd1c6f20a06aa2ef07942d592",
+      "shell_bytes": 391
+    },
+    {
+      "job": "native",
+      "step": 7,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/07.sh",
+      "shell_sha256": "d0393107f1a7faf9ac8ae45b4ded7d1e89a6b3d58faee221987023cc694cf96b",
+      "shell_bytes": 81
+    },
+    {
+      "job": "native",
+      "step": 8,
+      "name": "Original ordinary callers through HIA JSON wire",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/08.sh",
+      "shell_sha256": "ecc4132a7f5a920d3414324e9be7db39c97c87e09af2869b862cb2aacf68c9e6",
+      "shell_bytes": 201
+    },
+    {
+      "job": "native",
+      "step": 9,
+      "name": "Original call graph and native convergence controls",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/09.sh",
+      "shell_sha256": "aa9c052e355afc57422f746e1f405009d90761eff92bcc0c8fdab2dafcde7dba",
+      "shell_bytes": 91
+    },
+    {
+      "job": "native",
+      "step": 10,
+      "name": null,
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/10.sh",
+      "shell_sha256": "fd805fdbf46a7604444872f24be09832e2e015ddff262967984cc39b0b8890e4",
+      "shell_bytes": 96
+    },
+    {
+      "job": "native",
+      "step": 11,
+      "name": "Native applications and actual Core memory controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_AGENT_STDIO_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_SOURCE_BUILD_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_NOMINAL_JSON_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/11.sh",
+      "shell_sha256": "178e78cfbc7ca422cfa26a97aeaf1cd47ca76f209f15e1a265dc3af7191520d3",
+      "shell_bytes": 2634
+    },
+    {
+      "job": "native",
+      "step": 12,
+      "name": "Native HIA multi-image scheduling and source-bound installed entry",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_NATIVE_CONTINUATION_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/12.sh",
+      "shell_sha256": "05827c4dc32c6ec438b5e4214c4bc1d207df4082005a3efee204b5b60d39b548",
+      "shell_bytes": 75
+    },
+    {
+      "job": "native",
+      "step": 13,
+      "name": "Five-family native in-process worker scheduling custody",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_WORKER_SCHEDULING_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_WORKER_SCHEDULING_FIXTURE_EVIDENCE": "${{ runner.temp }}/worker-scheduling-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/13.sh",
+      "shell_sha256": "9d8c76810ac50b9c7bc7fc2cecaa7e21d627da6cb5c3c9e2b348144468cf3dce",
+      "shell_bytes": 80
+    },
+    {
+      "job": "native",
+      "step": 14,
+      "name": "All original runtime callers with HIA-owned internal scheduling",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/14.sh",
+      "shell_sha256": "2dff71fe47116db2b90eafb16f06188fb96bc64c7947b7f021e97da28a9be628",
+      "shell_bytes": 179
+    },
+    {
+      "job": "native",
+      "step": 15,
+      "name": "Original runtime callers through in-process HIA native scheduling",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/15.sh",
+      "shell_sha256": "e5066bcb5ced55e96024c419007c59776db9f1a68532e98cc3ec9c3e53320d9c",
+      "shell_bytes": 202
+    },
+    {
+      "job": "native",
+      "step": 16,
+      "name": "Original no-child compiler scripts through four in-process HIA schedulers",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/16.sh",
+      "shell_sha256": "337c5df80c13301722590d310f0741ee21ba19dbdc013a907958be3ca93259c7",
+      "shell_bytes": 158
+    },
+    {
+      "job": "native",
+      "step": 17,
+      "name": "Native execution ledger policy and installed real runtime callers",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_EXECUTION_OBSERVATION_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_EXECUTION_OBSERVATION_FIXTURE_EVIDENCE": "${{ runner.temp }}/execution-observation-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/17.sh",
+      "shell_sha256": "83c0a21d616d241f4b9d0d0c25f04c368e2538ae5e39b4c247971364cafbeb76",
+      "shell_bytes": 464
+    },
+    {
+      "job": "native",
+      "step": 18,
+      "name": "Actual original runtime callers with retained ledger policy forbidden",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/18.sh",
+      "shell_sha256": "4c311d678a89181fec53e5fec3c970f78a4db33a2f28ee97e921f78c1ede1ac7",
+      "shell_bytes": 159
+    },
+    {
+      "job": "native",
+      "step": 19,
+      "name": "Native ELF object writer and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_MACHINE_OBJECT_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_MACHINE_OBJECT_FIXTURE_EVIDENCE": "${{ runner.temp }}/machine-object-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/19.sh",
+      "shell_sha256": "9133df1ec3c9a65739e95aa75ed6d2061b154208a5d2a1fffdf922907cf54cee",
+      "shell_bytes": 503
+    },
+    {
+      "job": "native",
+      "step": 20,
+      "name": "Actual original machine and Core callers with complete HIA ELF object control",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/20.sh",
+      "shell_sha256": "79435e10260208e8b76ff0b13df88ad8b4fdf5e2101f5cb1858b162afa73d383",
+      "shell_bytes": 145
+    },
+    {
+      "job": "native",
+      "step": 21,
+      "name": "Actual original callers with native ELF byte wrapper Emitter and Function control together",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/21.sh",
+      "shell_sha256": "b6993889355d2e8f4f4460471af63adcc97d8ad45996e59c8b9e0caede4f0931",
+      "shell_bytes": 215
+    },
+    {
+      "job": "native",
+      "step": 22,
+      "name": "Native byte wrapper and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_BYTE_WRAPPER_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_BYTE_WRAPPER_FIXTURE_EVIDENCE": "${{ runner.temp }}/byte-wrapper-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/22.sh",
+      "shell_sha256": "3ef641945cd627fbaa6623a4c206c92f95361229c679f7545ad80566a39ee43e",
+      "shell_bytes": 501
+    },
+    {
+      "job": "native",
+      "step": 23,
+      "name": "Actual original machine and Core callers with complete HIA borrowed-byte control",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/23.sh",
+      "shell_sha256": "54ff2394d6db13eec84afc755529ff56df4805d408b1189465b7c27a856dbc86",
+      "shell_bytes": 141
+    },
+    {
+      "job": "native",
+      "step": 24,
+      "name": "Actual original callers with native byte wrapper Emitter and Function control together",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/24.sh",
+      "shell_sha256": "dc863bc4f908e2617c3d996a86814cdc50a4f933ed3152bf0f02d71e6ec302a5",
+      "shell_bytes": 191
+    },
+    {
+      "job": "native",
+      "step": 25,
+      "name": "Native Core emitter and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_EMITTER_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_EMITTER_FIXTURE_EVIDENCE": "${{ runner.temp }}/core-emitter-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/25.sh",
+      "shell_sha256": "d978b37b95a8bd37d611810e094e642423871913dbd7e33bafb5267a09947a7c",
+      "shell_bytes": 501
+    },
+    {
+      "job": "native",
+      "step": 26,
+      "name": "Actual original machine and Core callers with complete HIA Emitter control",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/26.sh",
+      "shell_sha256": "0cafe4ebc6c0cbc92016c1740ee9fd41316d01bbe0b2c62beb853595c848b772",
+      "shell_bytes": 141
+    },
+    {
+      "job": "native",
+      "step": 27,
+      "name": "Actual original callers with both native Emitter and Function control",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/27.sh",
+      "shell_sha256": "ff1424ef5cc59459e6291ae0b52d04dd36416f7869f1f4c2ff1d478a848d9df6",
+      "shell_bytes": 171
+    },
+    {
+      "job": "native",
+      "step": 28,
+      "name": "Native Core lowering and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_LOWERING_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_LOWERING_FIXTURE_EVIDENCE": "${{ runner.temp }}/core-lowering-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/28.sh",
+      "shell_sha256": "c4b23c49605f9f9453c375c06b215004cc28366c0482aca76cafc0f7d5ddf709",
+      "shell_bytes": 502
+    },
+    {
+      "job": "native",
+      "step": 29,
+      "name": "Actual original machine and Core callers with complete HIA Function control",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/29.sh",
+      "shell_sha256": "7985c6d6cca675593327e21b49a5bf1611b42d3cba2670171dbbe16e825f39b9",
+      "shell_bytes": 143
+    },
+    {
+      "job": "native",
+      "step": 30,
+      "name": "Native machine plan and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_MACHINE_PLAN_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_MACHINE_PLAN_FIXTURE_EVIDENCE": "${{ runner.temp }}/machine-plan-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/30.sh",
+      "shell_sha256": "c0232511cd7f1d2799eb63d4dae65451f7395078ca2289954d9b7b03ed5c03e7",
+      "shell_bytes": 501
+    },
+    {
+      "job": "native",
+      "step": 31,
+      "name": "Actual original callers with HIA machine plans",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/31.sh",
+      "shell_sha256": "6a3d92fa17baf6e351e3a8305ed0cd4dc83801fd8f9a9734a88d037ae4b59040",
+      "shell_bytes": 202
+    },
+    {
+      "job": "native",
+      "step": 32,
+      "name": "Native machine encoding and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_MACHINE_ENCODING_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_MACHINE_ENCODING_FIXTURE_EVIDENCE": "${{ runner.temp }}/machine-encoding-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/32.sh",
+      "shell_sha256": "9ee8aaeff74bd88f6aac95d51b193221edbd4eff8460b67852539d91b8fd9e9b",
+      "shell_bytes": 505
+    },
+    {
+      "job": "native",
+      "step": 33,
+      "name": "Native machine state and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_MACHINE_STATE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_MACHINE_STATE_FIXTURE_EVIDENCE": "${{ runner.temp }}/machine-state-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/33.sh",
+      "shell_sha256": "9af6ab32ffece4d7d8a6b15d80f57713aa1edbd2f5746c70a88ac3446c1a83f8",
+      "shell_bytes": 502
+    },
+    {
+      "job": "native",
+      "step": 34,
+      "name": "Native machine instructions and actual source-bound installed controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_MACHINE_INSTRUCTIONS_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_MACHINE_INSTRUCTIONS_FIXTURE_EVIDENCE": "${{ runner.temp }}/machine-instructions-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/34.sh",
+      "shell_sha256": "a627aad1b63ea7765549a99a888460b5894dc9c58a74bbda5c40ec892deea0fd",
+      "shell_bytes": 509
+    },
+    {
+      "job": "native",
+      "step": 35,
+      "name": "Actual original callers with HIA machine encoding",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/35.sh",
+      "shell_sha256": "a73581e1effaf0b749808596f3afd10184cec17f843b8f6f5cdd1c8a5c619783",
+      "shell_bytes": 156
+    },
+    {
+      "job": "native",
+      "step": 36,
+      "name": "Actual original callers with HIA machine state",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/36.sh",
+      "shell_sha256": "04580e5d649cad21f0a4c3a543f486222abd72adc1d28f267c04c8d68b92609a",
+      "shell_bytes": 143
+    },
+    {
+      "job": "native",
+      "step": 37,
+      "name": "Actual original callers with HIA machine instructions",
+      "uses": null,
+      "env": {},
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/37.sh",
+      "shell_sha256": "6566f2ace1aee21e5155b2c9be097e84cb26033771f217578c7a98b30b61ddd1",
+      "shell_bytes": 157
+    },
+    {
+      "job": "native",
+      "step": 38,
+      "name": "Native worker policy and pinned multi-image custody",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_WORKER_REPORT_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_WORKER_REPORT_FIXTURE_EVIDENCE": "${{ runner.temp }}/worker-report-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/38.sh",
+      "shell_sha256": "88e2fdd3c08c9bc6f2ef91a4d7342368fc8632a5a3a34321f59d95add0a62182",
+      "shell_bytes": 524
+    },
+    {
+      "job": "native",
+      "step": 39,
+      "name": "Native fifteen-action CLI current selfhost routing and installed resources",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CLI_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CLI_FIXTURE_EVIDENCE": "${{ runner.temp }}/hia-cli-native"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/39.sh",
+      "shell_sha256": "e2543e44650c2cbf62f9ff01dd8ce9f8c934478f666a1e0a7ef91e797cf622d1",
+      "shell_bytes": 66
+    },
+    {
+      "job": "native",
+      "step": 40,
+      "name": "Native Core module graph and actual workspace projects",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_MODULE_GRAPH_OBSERVATIONS": "${{ runner.temp }}/hia-module-projects"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/40.sh",
+      "shell_sha256": "8f8baea8cdd5d1103dc8e9e4390aab7efd50c46864211706d79865ec9d9183a3",
+      "shell_bytes": 80
+    },
+    {
+      "job": "native",
+      "step": 41,
+      "name": "Native Core workspace JSON materialization and actual ABI",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/41.sh",
+      "shell_sha256": "03a32a774c656ae5a223b7714f0addd0fde1cac0025ad695f6ccd6e3398bd767",
+      "shell_bytes": 160
+    },
+    {
+      "job": "native",
+      "step": 42,
+      "name": "Native Core capability edge policy and actual CFG",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CAPABILITY_RENAMING_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/42.sh",
+      "shell_sha256": "4edc6c9699cb79952d65ddb8fa076b0694ac869007776bf931d36a5aa71c1867",
+      "shell_bytes": 82
+    },
+    {
+      "job": "native",
+      "step": 43,
+      "name": "Native explicit workspace facts and semantic ELF materialization",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/43.sh",
+      "shell_sha256": "d794a08073b78a40bd04376d8295491ce6dec45ded0edcd8cad0408ecc1886cb",
+      "shell_bytes": 132
+    },
+    {
+      "job": "native",
+      "step": 44,
+      "name": "Native full Core function declarations SSA and CFG",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_FUNCTION_SHAPE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/44.sh",
+      "shell_sha256": "62a125fcd3f63b2f8447199eb444b649cbdbf0eff8b17dcd58bef80d37b76471",
+      "shell_bytes": 77
+    },
+    {
+      "job": "native",
+      "step": 45,
+      "name": "Native whole primitive Core declaration SSA CFG and export admission",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_PROGRAM_SHAPE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/45.sh",
+      "shell_sha256": "40af473540fb38adebf14986d2fe00ecb4e73c1b2448415048cfa8be73af01b2",
+      "shell_bytes": 76
+    },
+    {
+      "job": "native",
+      "step": 46,
+      "name": "Native complete local instruction policy",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_INSTRUCTION_POLICY_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/46.sh",
+      "shell_sha256": "2ffdf9aa393b82f8b0c8f3c97bfaaad7e5abc4d94fe7a100f64e0b7a23f485c2",
+      "shell_bytes": 81
+    },
+    {
+      "job": "native",
+      "step": 47,
+      "name": "Native exact-byte artifact publication and real kernel races",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_ARTIFACT_PUBLICATION_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/47.sh",
+      "shell_sha256": "c59acb08d54a5e6a3c106878f1c10a875ab40951647bdcdc73b8a30ac289f768",
+      "shell_bytes": 168
+    },
+    {
+      "job": "native",
+      "step": 48,
+      "name": "Native whole primitive Core admission and body resource flow",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_ADMISSION_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/48.sh",
+      "shell_sha256": "3c9728e213069e84e269c015992f0285fb908c9f8ce5baf2c8ce0a0b60eae794",
+      "shell_bytes": 77
+    },
+    {
+      "job": "native",
+      "step": 49,
+      "name": "Standalone native complete Core admission CLI",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_ADMISSION_CLI_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/49.sh",
+      "shell_sha256": "6b91df33baffd8fc3eb6022fab9aff035571b9dc661195d09c843b47fb677316",
+      "shell_bytes": 74
+    },
+    {
+      "job": "native",
+      "step": 50,
+      "name": "Native snapshot-bound edits and complete Core patch CLI",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_PATCH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_PATCH_CLI_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/50.sh",
+      "shell_sha256": "d6326feecd932cc0f64ec130ad7fddcecd72068802d897449c2bcb4144be21a4",
+      "shell_bytes": 103
+    },
+    {
+      "job": "native",
+      "step": 51,
+      "name": "Native ordinary Agent candidate bytes diagnostics and real crash cuts",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_PATCH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_PATCH_RESULT_CLI_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/51.sh",
+      "shell_sha256": "50527d56107c2a607316ec9c7fc498e5b7ab60f4dae7294ec44f1cd80c4095f0",
+      "shell_bytes": 115
+    },
+    {
+      "job": "native",
+      "step": 52,
+      "name": "Native complete nominal types helpers constructor functions and outer lowering",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_COMPOSITE_TYPES_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_TASK_HELPERS_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_COMPOSITE_FUNCTIONS_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_COMPOSITE_CONSTRUCTOR_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_COMPOSITE_OUTER_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_COMPOSITE_FIXTURE_EVIDENCE": "${{ runner.temp }}/hia-nominal-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/52.sh",
+      "shell_sha256": "7d3d1fe83a22840d8739f87f5db84dbc6f09bdb5a0f40af4491e566a76909348",
+      "shell_bytes": 1257
+    },
+    {
+      "job": "native",
+      "step": 53,
+      "name": "Native worker request admission and ordinary request continuity",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_WORKER_REQUEST_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/53.sh",
+      "shell_sha256": "27d214da9f4936bc46a77d180757f3a666bc22deb5f4f1815900792157da8c79",
+      "shell_bytes": 557
+    },
+    {
+      "job": "native",
+      "step": 54,
+      "name": "Native worker pinned helper custody and journal composition",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_WORKER_HELPERS_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_WORKER_REQUEST_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_AGENT_JOURNAL_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_EXECUTION_BUDGET_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/54.sh",
+      "shell_sha256": "5c4e600f95f28b2d3439cc0386dadf644bf40880d22ec882875b1f3e62097884",
+      "shell_bytes": 503
+    },
+    {
+      "job": "native",
+      "step": 55,
+      "name": "Native request journal decisions and actual SQL crash controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_AGENT_JOURNAL_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/55.sh",
+      "shell_sha256": "74a8952101afe76dfdb3f39513d2e90bd56777f2f9c2fa60696fb17ecfb2e55b",
+      "shell_bytes": 502
+    },
+    {
+      "job": "native",
+      "step": 56,
+      "name": "Native execution budgets and both request-journal lifecycles",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_EXECUTION_BUDGET_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_EXECUTION_BUDGET_EVIDENCE": "${{ runner.temp }}/hia-execution-budget"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/56.sh",
+      "shell_sha256": "cff7a4746f43fe8dcfb8619d9e7de060634c335ed6b525fa223d02723600d2dc",
+      "shell_bytes": 503
+    },
+    {
+      "job": "native",
+      "step": 57,
+      "name": "Native candidate budgets and pinned state owner composition",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CANDIDATE_BUDGET_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CANDIDATE_BUDGET_EVIDENCE": "${{ runner.temp }}/hia-candidate-budget"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/57.sh",
+      "shell_sha256": "63ed706be21a054276396173f75866f3b5679178bd44c6e491f5941e19524692",
+      "shell_bytes": 509
+    },
+    {
+      "job": "native",
+      "step": 58,
+      "name": "Native slot versions leases and original Agent transactions",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_SLOT_LEDGER_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_AGENT_JOURNAL_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_EXECUTION_BUDGET_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CANDIDATE_BUDGET_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_WORKER_HELPERS_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_RETIREMENT_STATE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_SLOT_LEDGER_EVIDENCE": "${{ runner.temp }}/hia-slot-ledger"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/58.sh",
+      "shell_sha256": "3be25c86f2290b3fdee7818937592acfff3b653aa1246657d03e5013c2a4d9cc",
+      "shell_bytes": 120
+    },
+    {
+      "job": "native",
+      "step": 59,
+      "name": "Ordinary Agent callers with native journal and retained owner forbidden",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_CORE_PATCH_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_CORE_PATCH_RESULT_CLI_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_WORKER_REQUEST_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/59.sh",
+      "shell_sha256": "fb80ca4a043a68ff024a575d5811afc81a63cbccc0738cbb5b882ac35890458f",
+      "shell_bytes": 570
+    },
+    {
+      "job": "native",
+      "step": 60,
+      "name": "Native immutable release installation and recovery observations",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_RELEASE_INSTALL_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_RELEASE_INSTALL_OBSERVATIONS": "${{ runner.temp }}/hia-release-install"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/60.sh",
+      "shell_sha256": "e2834dc544fa911cf4635addac2f4dc1189f571846702a567af073ca6690e2f7",
+      "shell_bytes": 497
+    },
+    {
+      "job": "native",
+      "step": 61,
+      "name": "Native release selection CAS rollback and crash recovery",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_RELEASE_SELECTION_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_RELEASE_SELECTION_OBSERVATIONS": "${{ runner.temp }}/hia-release-selection"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/61.sh",
+      "shell_sha256": "189a236482468d1de4fddd13e7bdf4040e9eaa055caa634ff20cbc47ac52ef0b",
+      "shell_bytes": 560
+    },
+    {
+      "job": "native",
+      "step": 62,
+      "name": "Native retained retirement and real resource release controls",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_RETIREMENT_STATE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_RETIREMENT_STATE_EVIDENCE": "${{ runner.temp }}/hia-retirement-state"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/62.sh",
+      "shell_sha256": "a399b9236b686620b8bf7f6c8d63d07981af8201fbb4128b614ab97628c8f11d",
+      "shell_bytes": 511
+    },
+    {
+      "job": "native",
+      "step": 63,
+      "name": "Native assembly source build and self-repacking",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_SOURCE_BUILD_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_SOURCE_BUILD_OBSERVATIONS": "${{ runner.temp }}/hia-source-build"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/63.sh",
+      "shell_sha256": "cc0340a8253a4b21a45a53c920dd15e3b0f37468bda7576ccc16d411e2232593",
+      "shell_bytes": 502
+    },
+    {
+      "job": "native",
+      "step": 64,
+      "name": "Native raw JSON nominal packets and actual constructor ingress",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_NOMINAL_JSON_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_NOMINAL_JSON_EVIDENCE": "${{ runner.temp }}/hia-nominal-json",
+        "HEPTA_HIA_NOMINAL_JSON_INGRESS_EVIDENCE": "${{ runner.temp }}/hia-nominal-json-ingress"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/64.sh",
+      "shell_sha256": "1f5e799750654e8dda2533d91c1485a238b71bd8673b8d9caa489ebc4fa5dd1d",
+      "shell_bytes": 572
+    },
+    {
+      "job": "native",
+      "step": 65,
+      "name": "Native JSON wire entry, exact graph budgets, key cache and installed resources",
+      "uses": null,
+      "env": {
+        "HEPTA_HIA_JSON_WIRE_COLD_REPORT": "${{ runner.temp }}/hia-cold.json",
+        "HEPTA_HIA_JSON_WIRE_FIXTURE_EVIDENCE": "${{ runner.temp }}/json-wire-fixture",
+        "HEPTA_HIA_JSON_WIRE_ENTRY_FIXTURE_EVIDENCE": "${{ runner.temp }}/json-wire-entry-fixture",
+        "HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE": "${{ runner.temp }}/json-wire-cache-fixture"
+      },
+      "with": {},
+      "script": "/tmp/hepta-hia-audit-main-7731becc/scripts/native/65.sh",
+      "shell_sha256": "13109aa75ac8d817a50aab420cf1f14e7e3086064e5f9d64415057567769fd01",
+      "shell_bytes": 134
+    },
+    {
+      "job": "native",
+      "step": 66,
+      "name": "Preserve actual cold failure and stage evidence",
+      "uses": "actions/upload-artifact@v4",
+      "env": {},
+      "with": {
+        "name": "hia-core-native-${{ github.sha }}-${{ github.run_attempt }}",
+        "if-no-files-found": "error",
+        "retention-days": 7,
+        "include-hidden-files": true,
+        "path": "${{ runner.temp }}/byte-wrapper-callers/\n${{ runner.temp }}/byte-wrapper-composed-callers/\n${{ runner.temp }}/byte-wrapper-fixture/\n${{ runner.temp }}/core-emitter-callers/\n${{ runner.temp }}/core-emitter-fixture/\n${{ runner.temp }}/core-emitter-function-callers/\n${{ runner.temp }}/core-lowering-callers/\n${{ runner.temp }}/core-lowering-fixture/\n${{ runner.temp }}/execution-observation-callers/\n${{ runner.temp }}/execution-observation-fixture/\n${{ runner.temp }}/hia-candidate-budget/\n${{ runner.temp }}/hia-cli-native/\n${{ runner.temp }}/hia-cold.cold/\n${{ runner.temp }}/hia-cold.json\n${{ runner.temp }}/hia-execution-budget/\n${{ runner.temp }}/hia-journal-callers.json\n${{ runner.temp }}/hia-json-wire-callers/\n${{ runner.temp }}/hia-json-wire-callers.json\n${{ runner.temp }}/hia-language.assertions.json\n${{ runner.temp }}/hia-language.evidence/\n${{ runner.temp }}/hia-language.json\n${{ runner.temp }}/hia-llvm.asc\n${{ runner.temp }}/hia-module-projects/\n${{ runner.temp }}/hia-nominal-fixture/\n${{ runner.temp }}/hia-nominal-json/\n${{ runner.temp }}/hia-nominal-json-ingress/\n${{ runner.temp }}/hia-release-install/\n${{ runner.temp }}/hia-release-selection/\n${{ runner.temp }}/hia-retirement-state/\n${{ runner.temp }}/hia-slot-ledger/\n${{ runner.temp }}/hia-source-build/\n${{ runner.temp }}/json-wire-cache-fixture/\n${{ runner.temp }}/json-wire-entry-fixture/\n${{ runner.temp }}/json-wire-fixture/\n${{ runner.temp }}/machine-encoding-callers/\n${{ runner.temp }}/machine-encoding-fixture/\n${{ runner.temp }}/machine-instructions-callers/\n${{ runner.temp }}/machine-instructions-fixture/\n${{ runner.temp }}/machine-object-callers/\n${{ runner.temp }}/machine-object-composed-callers/\n${{ runner.temp }}/machine-object-fixture/\n${{ runner.temp }}/machine-plan-callers/\n${{ runner.temp }}/machine-plan-callers.json\n${{ runner.temp }}/machine-plan-fixture/\n${{ runner.temp }}/machine-state-callers/\n${{ runner.temp }}/machine-state-fixture/\n${{ runner.temp }}/native-continuation-callers/\n${{ runner.temp }}/native-inprocess-continuation-callers/\n${{ runner.temp }}/native-no-child-continuation-callers/\n${{ runner.temp }}/worker-report-fixture/\n${{ runner.temp }}/worker-scheduling-fixture/\n"
+      }
+    }
+  ]
+}
