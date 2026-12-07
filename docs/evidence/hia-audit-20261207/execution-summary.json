@@ -1,0 +1,104 @@
+{
+  "schema": "hepta.audit.convergence-observation.v1",
+  "implementation_commit": "809b04af236c87807db6ed648e3c0b0d21baadfe",
+  "implementation_tree": "d9df7b99f9f0a742fd903debca0611012192cd64",
+  "record_kind": "whitelist_projection_of_retained_original_reports",
+  "cold": {
+    "schema": "hepta.hia.selfhost-cold-replay.v1",
+    "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec",
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "returncode": 0,
+    "qualification_wall_limit_seconds": 180,
+    "cleanup_wall_limit_seconds": 3,
+    "wall_elapsed_ns": 142751529044,
+    "generation_sha256": [
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0"
+    ],
+    "modified_generation_sha256": [
+      "166b7c524aa7018f7a7e1145dbe68f0df9889f724bafaa6a3efcc642239a9e93",
+      "04ea7e20c64109b3ff3e6f96b4a35283b44d6051cc442d5d11d98e2be1044ed2",
+      "04ea7e20c64109b3ff3e6f96b4a35283b44d6051cc442d5d11d98e2be1044ed2"
+    ]
+  },
+  "wire": {
+    "schema": "hepta.hia.json-wire-selected-callers.v1",
+    "scope": "MATCHING_SOURCE_COLD_SELECTED_CALLERS",
+    "status": "PASS",
+    "tests_chosen": 91,
+    "tests_loaded": 91,
+    "tests_run": 91,
+    "wall_seconds": 257.0901384540002,
+    "ordinary_wire_calls": 83918,
+    "all_eleven_agent_tools_entered_selected_wire": true,
+    "agent_tools_with_native_wire": {
+      "hia_adopt": 15,
+      "hia_artifact": 345,
+      "hia_candidate": 85,
+      "hia_context": 70,
+      "hia_describe": 75,
+      "hia_emit": 63,
+      "hia_evaluate": 16,
+      "hia_inspect": 4,
+      "hia_read": 232,
+      "hia_rollback": 7,
+      "hia_verify": 108
+    },
+    "agent_tools_without_native_wire": {},
+    "retained_owner_forbidden": true,
+    "retained_owner_entries": [],
+    "host_encoder_forbidden_inside_native_owner": true,
+    "host_encoder_entries": [],
+    "matching_cold_source_closure_stable": true,
+    "source_manifest_image_stable": true,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": [],
+    "unexpected_successes": [],
+    "explicit_development_exclusions": {}
+  },
+  "source_controls": {
+    "tests_run": 539,
+    "seconds": 672.048,
+    "returncode": 0,
+    "skips": 0,
+    "python": "3.14.10"
+  },
+  "generator_controls": {
+    "returncode": 0,
+    "source_contract_files": 919,
+    "git_clean_after_all_original_generators_and_checks": true
+  },
+  "whole_current_native_job_pass": false,
+  "whole_language_self_hosted_claimed": false,
+  "absolute_safety_claimed": false,
+  "whole_current_runtime_product_qualified": false,
+  "remote_ci_queued_is_not_pass": true,
+  "original_report_sha256": {
+    "cold": "2765fb8ea43af26b260046df6451bbb2fe0f10b3c6c267f2af6e790f9e639d40",
+    "wire": "6337236b4458217d33b4b5513697f0c1ded41be059172391196bdea6533fc4aa"
+  },
+  "preserved_environment_failures": [
+    "original source controls under unadmitted CPython 3.12.16",
+    "candidate source attempt interrupted before using admitted Python",
+    "native step10 ENOSPC",
+    "native step11 ptrace denied and pip absent",
+    "native step12 fcntl attributes absent and ptrace event stream incomplete"
+  ],
+  "current_lean_execution": {
+    "source_commit": "809b04af236c87807db6ed648e3c0b0d21baadfe",
+    "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+    "original_qualification_entrypoints_passed": [
+      "selected_core",
+      "register_safety",
+      "initialization_prefix"
+    ],
+    "original_negative_variants_rejected": 6,
+    "additional_generic_capability_theorems_checked": 85,
+    "additional_generic_ndu_theorems_checked": 5,
+    "whole_language_soundness_claimed": false,
+    "historical_1100_witness_campaign_reexecuted": false
+  }
+}
