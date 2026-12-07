@@ -35,6 +35,8 @@ def qualify(compiler: Path, output: Path):
         ROOT/"tools/generate_hia_worker_install_owner.py",
         ROOT/"tools/generate_hia_worker_install_recipes.py",
         ROOT/"tools/generate_hia_worker_install_mcp_profile.py",
+        ROOT/"tools/generate_hia_worker_install_workspace.py",
+        ROOT/"examples/hia_bootstrap/release_member_sources.tsv",
         ROOT/"tests/hia_worker_release_alias_controls.py",
         Path(__file__).resolve(),
     )}
@@ -73,6 +75,18 @@ def qualify(compiler: Path, output: Path):
             code, answer, after = observe("registered-alias-"+str(index), state)
             if (code, word(after, 0), word(answer, 0)) != (1, 1400, 319):
                 raise ValueError("registered whole-product alias refused")
+        state = controls.workspace_fixture()
+        code, answer, after = observe("workspace-initial-release-member", state)
+        selected = next(row for row in controls.initial_rows()
+                        if row[0] == controls.WORKSPACE_MAPPING[0])
+        if ((code, word(after, 0), word(answer, 0)) != (1, 1400, 319)
+                or (word(after, 1072), word(after, 1184), word(after, 1080))
+                   != (selected[1], 0, selected[2])):
+            raise ValueError("initial release workspace alias refused or selected a different source")
+        for label, state in controls.workspace_refusals():
+            code, answer, after = observe("refuse-workspace-" + label, state)
+            if (code, word(after, 0), word(answer, 0), word(answer, 8)) != (1, 99999, 60, 65):
+                raise ValueError("invalid initial release alias admitted: " + label)
         for label, state in controls.refusals():
             code, answer, after = observe("refuse-"+label, state)
             if (code, word(after, 0), word(answer, 0), word(answer, 8)) != (1, 99999, 60, 65):
@@ -123,7 +137,10 @@ def qualify(compiler: Path, output: Path):
         libc.linkat.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
                                ctypes.c_char_p, ctypes.c_int]
         libc.linkat.restype = ctypes.c_int
-        for index, (member, destination, mode) in enumerate(controls.MAPPINGS):
+        all_mappings = (*controls.MAPPINGS, controls.WORKSPACE_MAPPING)
+        def alias_fixture(index):
+            return controls.fixture(index) if index < len(controls.MAPPINGS) else controls.workspace_fixture()
+        for index, (member, destination, mode) in enumerate(all_mappings):
             directory = output/("physical-"+str(index))
             directory.mkdir(mode=0o700)
             payload = (member+"\n").encode()+bytes(range(256))
@@ -148,10 +165,14 @@ def qualify(compiler: Path, output: Path):
                         raise ValueError("short fixture write")
                     os.fchmod(temporary_fd, mode)
                     os.fsync(temporary_fd)
-                    state = controls.fixture(index)
-                    selected_index=next(i for i,row in enumerate(controls.RETAINED) if row[0]==member)
-                    put(state,1600000+selected_index*160,source_fd)
-                    put(state,1600000+selected_index*160+8,len(candidate))
+                    state = alias_fixture(index)
+                    if index < len(controls.MAPPINGS):
+                        selected_index = next(i for i, row in enumerate(controls.RETAINED) if row[0] == member)
+                        selected_row = 1600000 + selected_index * 160
+                    else:
+                        selected_row = controls.workspace_row_offset()
+                    put(state, selected_row, source_fd)
+                    put(state, selected_row + 8, len(candidate))
                     put(state,controls.HANDLE,source_fd)
                     put(state,controls.HANDLE+16,len(candidate))
                     put(state,controls.DIGEST_HANDLE,digest_fd)
@@ -222,18 +243,18 @@ def qualify(compiler: Path, output: Path):
                     if directory_fd>=0:os.close(directory_fd)
                     os.close(source_fd);os.close(digest_fd)
         # Every bit of every fixed payload is compared with the independent
-        # four-tuple specification. No one-bit alternative is registered.
+        # fixed mapping specification. No one-bit alternative is registered.
         bit_stream=sha256()
         registered={member.encode()+b'\0'+destination.encode()
-                    for member,destination,_ in controls.MAPPINGS}
-        for index,(member,destination,_) in enumerate(controls.MAPPINGS):
+                    for member,destination,_ in all_mappings}
+        for index,(member,destination,_) in enumerate(all_mappings):
             payload=member.encode()+b'\0'+destination.encode()
             for offset in range(len(payload)):
                 for bit in range(8):
                     changed=bytearray(payload);changed[offset]^=1<<bit
                     if bytes(changed) in registered:
                         raise ValueError('one-bit negative is a registered payload')
-                    state=controls.fixture(index)
+                    state=alias_fixture(index)
                     state[controls.PAYLOAD:controls.PAYLOAD+len(changed)]=changed
                     before=bytes(state)
                     request=ctypes.create_string_buffer(128)

@@ -22,6 +22,16 @@ on:
       - 'tools/hia_native_generation_composite_binding.py'
       - 'tests/test_hia_native_generation_composite_binding.py'
       - 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'
+      - 'tools/hia_native_generation_catalog_binding.py'
+      - 'tests/test_hia_native_generation_catalog_binding.py'
+      - 'docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json'
+      - 'tools/generate_hia_generation_identity_catalog.py'
+      - 'tests/test_hia_generation_identity_catalog_author.py'
+      - 'tests/test_hia_scalar_reference_sealing.py'
+      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.json'
+      - 'tests/fixtures/hia_generation_identity_catalog_before_v1.hepta.txt'
+      - 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'
+      - 'examples/hia_bootstrap/generation_component_identity_catalog.hepta'
       - 'tests/hia_expected_trap.py'
       - 'tools/generate_hia_worker_install_workspace.py'
       - 'tests/test_hia_agent_workspace_loop.py'
@@ -291,7 +301,8 @@ jobs:
             tests.test_hia_service_source_workflow \
             tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \
             tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \
-            tests.test_hia_native_generation_composite_binding \
+            tests.test_hia_native_generation_catalog_binding \
+            tests.test_hia_generation_identity_catalog_author tests.test_hia_scalar_reference_sealing \
             tests.test_hia_seed_private_literals tests.test_hia_seed_endian_composition \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \

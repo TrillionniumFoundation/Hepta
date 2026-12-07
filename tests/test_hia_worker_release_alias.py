@@ -17,6 +17,8 @@ from tools.hia_worker_protocols import canonical_module, protocol
 from tests.hia_worker_release_alias_controls import (
     ALIAS_PREFIX, ARGS, MAPPINGS, ORIGINAL_DAG_SHA256, ORIGINAL_PATH_SHA256,
     PAYLOAD, RETAINED, expected_alias, fixture, put, refusals, registry, vm, word,
+    WORKSPACE_MAPPING, expected_destination, initial_rows, workspace_fixture,
+    workspace_refusals,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,6 +114,36 @@ class WorkerReleaseAliasTests(unittest.TestCase):
             WorkerRecipe().publish_release_alias("hia-mcp-service-jobs-v1", "other", 1, 0o500, 2)
         with self.assertRaises(ValueError):
             WorkerRecipe().publish_release_alias(*MAPPINGS[0][:2], 1, 0o500, 0)
+
+
+    def test_workspace_initial_member_is_published_from_its_complete_import(self):
+        from tools.generate_hia_worker_install_workspace import WORKSPACE_ALIASES
+        self.assertEqual(WORKSPACE_ALIASES, (WORKSPACE_MAPPING,))
+        state = workspace_fixture()
+        self.assertEqual(word(state, 104), len(initial_rows()))
+        self.assertNotIn(WORKSPACE_MAPPING[0], [row[0] for row in RETAINED])
+        selected = next(row for row in initial_rows() if row[0] == WORKSPACE_MAPPING[0])
+        code, output, after = vm("worker_release_alias", state)
+        self.assertEqual((code, output), (1, bytes(128)))
+        self.assertEqual(after, expected_destination(state, WORKSPACE_MAPPING[1]))
+        self.assertEqual(after[294912:294912 + len(initial_rows()) * 32],
+                         state[294912:294912 + len(initial_rows()) * 32])
+        code, output, after = vm("stage", state)
+        self.assertEqual((code, word(after, 0), word(output, 0)), (1, 1400, 319))
+        self.assertEqual((word(after, 1072), word(after, 1184), word(after, 1080)),
+                         (selected[1], 0, selected[2]))
+
+    def test_workspace_refusals_preserve_complete_state_and_stage_exit65(self):
+        cases = list(workspace_refusals())
+        self.assertEqual(len(cases), 22)
+        self.assertEqual(len({label for label, _ in cases}), len(cases))
+        for label, state in cases:
+            with self.subTest(case=label):
+                self.assertEqual(vm("worker_release_alias", state),
+                                 (0, bytes(128), bytes(state)))
+                code, output, after = vm("stage", state)
+                self.assertEqual((code, word(after, 0), word(output, 0), word(output, 8)),
+                                 (1, 99999, 60, 65))
 
     def test_original_same_name_failure_is_reproduced_and_not_relaxed(self):
         for index, destination in enumerate(("hia-mcp-service", "hia-mcp-service-legacy14")):

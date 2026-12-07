@@ -72,7 +72,10 @@ def sealed_reference_bytes(image, *additional_parts):
             stream.write(image)
             for part in additional_parts:
                 stream.write(part)
-        fcntl.fcntl(fd, fcntl.F_ADD_SEALS, _seals(fcntl))
+        required = _seals(fcntl)
+        fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), required)
+        if fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) & required != required:
+            raise OSError('reference evaluator descriptor lacks complete kernel seals')
         yield fd
     finally:
         os.close(fd)
@@ -590,7 +593,12 @@ def selected_scalar_reference():
 
 
 def _seals(fcntl):
-    return fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
+    # Some Linux Python builds omit these names even when the kernel supports
+    # memfd sealing. Keep the complete Linux ABI mask and still ask the kernel.
+    return (getattr(fcntl, 'F_SEAL_SEAL', 0x0001) |
+            getattr(fcntl, 'F_SEAL_WRITE', 0x0008) |
+            getattr(fcntl, 'F_SEAL_GROW', 0x0004) |
+            getattr(fcntl, 'F_SEAL_SHRINK', 0x0002))
 
 
 @contextmanager
@@ -605,7 +613,7 @@ def _sealed_reference_record(record):
         size = os.fstat(fd).st_size
         required = _seals(fcntl)
         if (not 0 < size <= MAX_IMAGE_BYTES
-                or fcntl.fcntl(fd, fcntl.F_GET_SEALS) & required != required):
+                or fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) & required != required):
             raise ValueError('reference evaluator descriptor is not sealed')
         image = os.pread(fd, size, 0)
         if len(image) != size or sha256(image).hexdigest() != record['sha256']:

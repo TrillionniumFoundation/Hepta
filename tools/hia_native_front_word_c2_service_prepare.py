@@ -11,19 +11,19 @@ from tools import hia_front_word_c2_service_profile as current
 
 
 def source_builder_preparation(original):
-    """Select the complete source-builder and composite authors, retaining main."""
+    """Select the complete source-builder, composite and catalog authors, retaining main."""
     selected = copy.deepcopy(original)
     dump = lambda node: ast.dump(node, include_attributes=False)
     changes = (
         ('module("worker-native-authority", "tools.generate_hia_native_worker_sources", '
          '["--native-source-authority", str(authority_path)])',
-         'module("source-builder-bindings", "tools.hia_native_generation_composite_binding", '
+         'module("source-builder-bindings", "tools.hia_native_generation_catalog_binding", '
          '["--root", str(source), "--write"])', False),
         ('module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])',
-         'module("source-builder-bindings-check", "tools.hia_native_generation_composite_binding", '
+         'module("source-builder-bindings-check", "tools.hia_native_generation_catalog_binding", '
          '["--root", str(source)])\n'
          'module("source-builder-binding-controls", "unittest", '
-         '["-v", "tests.test_hia_native_generation_composite_binding"])', True),
+         '["-v", "tests.test_hia_native_generation_catalog_binding", "tests.test_hia_generation_identity_catalog_author", "tests.test_hia_scalar_reference_sealing"])', True),
     )
     inserted = []
     for marker, additions, after in changes:

@@ -80,6 +80,102 @@ def fixture(index=0):
         state[offset] = 0xA5
     return state
 
+# Initial release members use fd/size/name-pointer/name-length records.
+# This independent fixture keeps the real complete member roster and distinct
+# descriptors, without claiming physical files or whole-Worker qualification.
+WORKSPACE_MAPPING = ("hia-workspace-compile", "hia-workspace-compile", 0o500)
+
+
+@lru_cache(maxsize=1)
+def initial_rows():
+    root = Path(__file__).resolve().parents[1]
+    lines = (root/"examples/hia_bootstrap/release_member_sources.tsv").read_text().splitlines()
+    names = [line.split("\t")[0] for line in lines[1:]]
+    assert lines[0] == "members\t" + str(len(names))
+    assert names.count(WORKSPACE_MAPPING[0]) == 1
+    return tuple((name, 2000 + index, 4096 + index)
+                 for index, name in enumerate(names))
+
+
+def initial_registry(buffer, rows):
+    put(buffer, 104, len(rows))
+    for index, (name, fd, size) in enumerate(rows):
+        encoded = name.encode("ascii") if isinstance(name, str) else name
+        assert len(encoded) < 128
+        start = 294912 + index * 32
+        name_at = 524288 + index * 128
+        put(buffer, start, fd)
+        put(buffer, start + 8, size)
+        put(buffer, start + 16, name_at)
+        put(buffer, start + 24, len(encoded))
+        buffer[name_at:name_at + len(encoded)] = encoded
+
+
+def workspace_row_offset():
+    return 294912 + next(index for index, row in enumerate(initial_rows())
+                         if row[0] == WORKSPACE_MAPPING[0]) * 32
+
+
+def workspace_fixture():
+    state = fixture()
+    initial_registry(state, initial_rows())
+    source, destination, mode = WORKSPACE_MAPPING
+    selected = next(row for row in initial_rows() if row[0] == source)
+    raw = source.encode() + b"\0" + destination.encode()
+    state[PAYLOAD:PAYLOAD + len(raw)] = raw
+    for offset, value in (
+        (1500080, len(raw)), (1500088, PAYLOAD + len(raw)), (ARGS + 8, mode),
+        (HANDLE, selected[1]), (HANDLE + 16, selected[2]),
+    ):
+        put(state, offset, value)
+    return state
+
+
+def workspace_refusals():
+    for label, offset, value in (
+        ("initial-registry-overflow", 104, 257),
+        ("initial-registry-wraparound", 104, (1 << 64) - 1),
+        ("initial-registry-empty", 104, 0),
+        ("wrong-fd", HANDLE, 1001),
+        ("slice-offset", HANDLE + 8, 1),
+        ("empty-extent", HANDLE + 16, 0),
+        ("short-extent", HANDLE + 16, word(workspace_fixture(), HANDLE + 16) - 1),
+        ("long-extent", HANDLE + 16, word(workspace_fixture(), HANDLE + 16) + 1),
+        ("missing-source-handle", ARGS, 0),
+        ("wrong-mode", ARGS + 8, 0o400),
+        ("writable-mode", ARGS + 8, 0o700),
+        ("missing-digest", ARGS + 16, 0),
+        ("closed-digest", DIGEST_HANDLE, 0),
+        ("short-digest", DIGEST_HANDLE + 16, 31),
+        ("long-digest", DIGEST_HANDLE + 16, 33),
+    ):
+        state = workspace_fixture()
+        put(state, offset, value)
+        yield label, state
+    source = WORKSPACE_MAPPING[0]
+    selected = next(row for row in initial_rows() if row[0] == source)
+    state = workspace_fixture()
+    initial_registry(state, [row for row in initial_rows() if row[0] != source])
+    yield "missing-initial-source", state
+    state = workspace_fixture()
+    initial_registry(state, (*initial_rows(), selected))
+    yield "ambiguous-initial-source", state
+    state = workspace_fixture()
+    registry(state, (*RETAINED, selected))
+    yield "ambiguous-across-both-registries", state
+    state = workspace_fixture()
+    registry(state, (*RETAINED, ("@mcp-file/" + source, 1002, selected[2])))
+    yield "duplicate-workspace-alias", state
+    for label, payload in (
+        ("unregistered-destination", source.encode() + b"\0elsewhere"),
+        ("redirected-destination", source.encode() + b"\0../" + source.encode()),
+        ("trailing-payload", source.encode() + b"\0" + source.encode() + b"\0"),
+    ):
+        state = workspace_fixture()
+        state[PAYLOAD:PAYLOAD + len(payload)] = payload
+        put(state, 1500080, len(payload))
+        yield label, state
+
 
 @lru_cache(maxsize=None)
 def function_source(name, protocol="03"):
@@ -122,8 +218,12 @@ def vm(name, state, *, protocol="03", request=bytes(128), output=bytes(128)):
 
 
 def expected_alias(state, index):
+    return expected_destination(state, MAPPINGS[index][1])
+
+
+def expected_destination(state, destination):
     result = bytearray(state)
-    destination = MAPPINGS[index][1].encode()
+    destination = destination.encode()
     result[1820400:1820400 + len(destination) + 1] = destination + b"\0"
     put(result, 1820032, 0)
     put(result, 1820040, len(destination))
