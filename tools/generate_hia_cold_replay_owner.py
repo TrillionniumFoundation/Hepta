@@ -341,6 +341,15 @@ def scanning(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:
     if p == 308 and r == 18446744073709551613:
         clear(w, 640, 128)
         return call(o, w, 309, 247, 1, get(w, 192), 640, 16777221, 0, 0, 48)
+    if p == 313:
+        # An unreadable /proc entry may belong to a vanished non-child.
+        # The non-consuming __WALL check includes non-SIGCHLD clone children.
+        # Only its kernel ECHILD result permits skipping this numeric PID.
+        # Live or waitable owned children and every other result still fail.
+        if r == 18446744073709551606:
+            return scan_next(s, o, w)
+        put(w, 88, 305)
+        return report_start(s, o, w)
     if failed(r):
         put(w, 88, p)
         return report_start(s, o, w)
@@ -367,13 +376,13 @@ def scanning(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:
     if p == 305:
         if get(w, 272) == 18446744073709551613:
             if get(w, 360) != 0:
-                put(w, 88, 305)
-                return report_start(s, o, w)
+                clear(w, 640, 128)
+                return call(o, w, 313, 247, 1, get(w, 192), 640, 1090519045, 0, 0, 48)
             put(w, 360, 1)
             return call(o, w, 303, 257, get(w, 152), 1024, 655360, 0, 0, 0, 12)
         if get(w, 272) == 0 or get(w, 272) > 65536 or parse_stat(w, get(w, 272)) == 0:
-            put(w, 88, 305)
-            return report_start(s, o, w)
+            clear(w, 640, 128)
+            return call(o, w, 313, 247, 1, get(w, 192), 640, 1090519045, 0, 0, 48)
         if get(w, 200) != get(w, 16):
             return scan_next(s, o, w)
         put(w, 128, get(w, 128) + 1)

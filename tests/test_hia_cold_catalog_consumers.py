@@ -125,7 +125,11 @@ class ColdCatalogConsumerTests(unittest.TestCase):
             raw, _ = original(name)
             self.assertEqual((len(raw), sha256(raw).hexdigest()), ORIGINALS[name])
             prior = ast.parse(raw)
-            current = ast.parse(Path(consumer.__file__).read_bytes())
+            current_raw = Path(consumer.__file__).read_bytes()
+            if consumer is exporter:
+                from tools.hia_cold_owner_source_root import export_predecessor
+                current_raw = export_predecessor(current_raw)
+            current = ast.parse(current_raw)
             added_functions = {'reviewed_phase_catalog'}
             added_constants = {'CURRENT_PHASE_CATALOG_PIN', 'CURRENT_QUALIFICATION_NODES'}
             if consumer is exporter:
