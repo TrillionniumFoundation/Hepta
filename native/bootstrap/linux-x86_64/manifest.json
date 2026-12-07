@@ -7,36 +7,108 @@
     "original_root_count": 7,
     "reports": {
       "construction": {
-        "bytes": 18761,
-        "path": "/dev/shm/hia-native-closure-4109-dnew-rog-v1/derivation/build/qualification.json",
-        "sha256": "94d881318bf136dcde56bc65cbc96888bcc4ed69a0fb8cc6cfa62865968e5b7b"
+        "bytes": 18976,
+        "path": "build/qualification.json",
+        "sha256": "599bf92760516c4dde4037655f70b8ee1eef286e6823a379cb002a78b4362d9b"
       },
       "preparation": {
-        "bytes": 51434,
-        "path": "/dev/shm/hia-native-closure-4109-dnew-rog-v1/derivation/preparation/report.json",
-        "sha256": "3793ed193d1e6cd561d171ac8d14f29afa71ca413a34f1fd29325a10ce8a1b1a"
+        "bytes": 51481,
+        "path": "preparation/report.json",
+        "sha256": "eb2190dcd2e91c710d9ac0fb98bb98acf1e034cab600b639c99cfb18274ce387"
       },
       "preseed": {
-        "bytes": 53752,
-        "path": "/dev/shm/hia-native-closure-4109-dnew-rog-v1/derivation/preseed/report.json",
-        "sha256": "0458277de4d01e7874815200dd881c3efd27c4eb7ca3e0aff4f3e173c12e1aa9"
+        "bytes": 64917,
+        "path": "preseed/report.json",
+        "sha256": "3a0bd1b44fd09ec02d6e0d2834bd92d45efe4c7818ee7cbc28c3ea3179fff942"
       }
     },
     "scope": "original_seven_stage_native_construction_only",
     "whole_cold_qualified": false,
     "whole_native_delivery_qualified": false
   },
+  "current_owner_root_derivation": {
+    "authoring_inputs": {
+      "tools/generate_hia_cold_replay_owner.py": {
+        "bytes": 28345,
+        "path": "tools/generate_hia_cold_replay_owner.py",
+        "sha256": "cc5a678d05c20cbf4e835ca3209dc4774f8bbccfd2bce2157a822ddec89428b1"
+      },
+      "tools/hia_cold_owner_source_root.py": {
+        "bytes": 14452,
+        "path": "tools/hia_cold_owner_source_root.py",
+        "sha256": "191bdc0c5608fb0976d8c64c9e7f5cc82d2263936ae79a660e93b9ae10520286"
+      },
+      "tools/hia_cold_replay_owner_syscalls.S": {
+        "bytes": 2997,
+        "path": "tools/hia_cold_replay_owner_syscalls.S",
+        "sha256": "fb9ee2f05627c6e5c59f51cc9c2f0c3bac8cbbad0764d0a46be8b07ff378a55e"
+      }
+    },
+    "helper_git_blob": "b3f52ec19202061460e2ef70c237662eea901989",
+    "helper_source_head": "d5ce48fab15415d644e864de30a33e713274b086",
+    "historical_complete_byte_comparison": true,
+    "independent_complete_byte_comparison": true,
+    "invocation_labels": [
+      "cold_replay_owner-core",
+      "cold_replay_owner-project",
+      "cold_replay_owner-flat-v1",
+      "cold_replay_owner_packer-core",
+      "cold_replay_owner_packer-project",
+      "cold_replay_owner_packer-flat-v1",
+      "cold_replay_owner_packer-v1-filter",
+      "current-process-owner"
+    ],
+    "native_packer": {
+      "bytes": 18650,
+      "path": "preseed/products/cold_replay_owner_packer-v1.tool",
+      "sha256": "8f54d358bd13b3a7608744e7562b1556cfad8b4e5ba93d952966eb793e864b2b"
+    },
+    "native_profile": "v1",
+    "native_stdout_selected": true,
+    "policy": {
+      "bytes": 170444,
+      "sha256": "e83706482cb15966483678c5ebd6130ad3463d5bb9f996782a4e45d044a6de83"
+    },
+    "policy_source_generation_equal": true,
+    "preseed_predecessor": {
+      "bytes": 13455,
+      "sha256": "542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c"
+    },
+    "product": {
+      "bytes": 171178,
+      "sha256": "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+    },
+    "reference_capsule": {
+      "bytes": 734,
+      "path": "preseed/products/current-process-owner-capsule.bin",
+      "policy_hole": 426,
+      "sha256": "f989385ac1f8653d6e2039e1de7d2c45e015ca880a8559210f1b0507b6a3f070"
+    },
+    "schema": "hepta.hia.current-owner-root-derivation.v1",
+    "sources": {
+      "examples/hia_bootstrap/cold_replay_owner.hepta": {
+        "bytes": 142391,
+        "sha256": "20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4"
+      },
+      "examples/hia_bootstrap/cold_replay_owner_packer.hepta": {
+        "bytes": 18767,
+        "sha256": "38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc"
+      }
+    },
+    "unchanged_packer_source": true,
+    "whole_cold_qualification_claimed": false
+  },
   "current_root_derivation": {
     "independent_complete_byte_comparison": true,
     "independent_reference_author": {
       "bytes": 50661,
-      "path": "/dev/shm/hia-native-closure-4109-dnew-rog-v1/Hepta/tools/generate_hia_cold_qualification_driver.py",
+      "path": "tools/generate_hia_cold_qualification_driver.py",
       "sha256": "cee075726e2125f5e71e4f2f17bf4b09d9a24ff0974a33a9d406d30206873cc8"
     },
     "name": "hia-cold-qualification-driver",
     "native_packer": {
       "bytes": 21885,
-      "path": "/dev/shm/hia-native-closure-4109-dnew-rog-v1/derivation/preseed/products/cold_qualification_driver_packer-v1.tool",
+      "path": "preseed/products/cold_qualification_driver_packer-v1.tool",
       "sha256": "2f9964a319d384d9efb45c05f8ea5b5618f67bb78b2f2d50ab23a149273e4e15"
     },
     "policy": {
@@ -62,12 +134,12 @@
     "hia-cold-build": {
       "bytes": 387791,
       "path": "bin/hia-cold-build",
-      "sha256": "0813b9be1acd1bf28914d02164e6fc2b99bdaf1db7978943d7e1461ee7f384ed"
+      "sha256": "caff3dda1bf80154584b94adba6c2c57ffe9d86023d0c92cb4d860adef10c424"
     },
     "hia-cold-process-owner": {
-      "bytes": 169691,
+      "bytes": 171178,
       "path": "bin/hia-cold-process-owner",
-      "sha256": "c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6"
+      "sha256": "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
     },
     "hia-cold-qualification-driver": {
       "bytes": 334723,
@@ -135,15 +207,142 @@
     "repository": "TrillionniumFoundation/Hepta",
     "tree": "3987d656b5baf0138abe2ad8500f798a72bd45f5"
   },
+  "publication_projection": {
+    "native_execution_performed": false,
+    "original_delivery_manifest": {
+      "bytes": 5240,
+      "sha256": "d9088a9fcd16c839176a6544e5162cf38cd6379d6c697ccf716ead8745a56143"
+    },
+    "original_manifest": {
+      "bytes": 8765,
+      "sha256": "06b9d6ede53ff6ac9e81c000693001bff878a4568c61a4228a72fd1e9b5e3a2b"
+    },
+    "path_roots": {
+      "derivation": "Original source-derivation output root; these are retained evidence artifacts, not repository files.",
+      "repository": "Repository root at the declared source commit and tree."
+    },
+    "program": {
+      "bytes": 21683,
+      "path": "tools/project_hia_native_delivery.py",
+      "sha256": "9412e3d5ffce8c3bb4589a6302cfc9ca75bc1f48679a652c9d5392765cdd2859"
+    },
+    "qualification_transferred": false,
+    "references": [
+      {
+        "content": {
+          "bytes": 18976,
+          "sha256": "599bf92760516c4dde4037655f70b8ee1eef286e6823a379cb002a78b4362d9b"
+        },
+        "path": "build/qualification.json",
+        "pointer": "#/construction/reports/construction/path",
+        "root": "derivation"
+      },
+      {
+        "content": {
+          "bytes": 51481,
+          "sha256": "eb2190dcd2e91c710d9ac0fb98bb98acf1e034cab600b639c99cfb18274ce387"
+        },
+        "path": "preparation/report.json",
+        "pointer": "#/construction/reports/preparation/path",
+        "root": "derivation"
+      },
+      {
+        "content": {
+          "bytes": 64917,
+          "sha256": "3a0bd1b44fd09ec02d6e0d2834bd92d45efe4c7818ee7cbc28c3ea3179fff942"
+        },
+        "path": "preseed/report.json",
+        "pointer": "#/construction/reports/preseed/path",
+        "root": "derivation"
+      },
+      {
+        "content": {
+          "bytes": 28345,
+          "sha256": "cc5a678d05c20cbf4e835ca3209dc4774f8bbccfd2bce2157a822ddec89428b1"
+        },
+        "git_blob": "66381098f066c542fa45d2f014547269ca998a63",
+        "git_mode": "100644",
+        "path": "tools/generate_hia_cold_replay_owner.py",
+        "pointer": "#/current_owner_root_derivation/authoring_inputs/tools~1generate_hia_cold_replay_owner.py/path",
+        "root": "repository"
+      },
+      {
+        "content": {
+          "bytes": 14452,
+          "sha256": "191bdc0c5608fb0976d8c64c9e7f5cc82d2263936ae79a660e93b9ae10520286"
+        },
+        "git_blob": "b3f52ec19202061460e2ef70c237662eea901989",
+        "git_mode": "100644",
+        "path": "tools/hia_cold_owner_source_root.py",
+        "pointer": "#/current_owner_root_derivation/authoring_inputs/tools~1hia_cold_owner_source_root.py/path",
+        "root": "repository"
+      },
+      {
+        "content": {
+          "bytes": 2997,
+          "sha256": "fb9ee2f05627c6e5c59f51cc9c2f0c3bac8cbbad0764d0a46be8b07ff378a55e"
+        },
+        "git_blob": "62a566d1340e48d230b6dafd2e21324b57196005",
+        "git_mode": "100644",
+        "path": "tools/hia_cold_replay_owner_syscalls.S",
+        "pointer": "#/current_owner_root_derivation/authoring_inputs/tools~1hia_cold_replay_owner_syscalls.S/path",
+        "root": "repository"
+      },
+      {
+        "content": {
+          "bytes": 18650,
+          "sha256": "8f54d358bd13b3a7608744e7562b1556cfad8b4e5ba93d952966eb793e864b2b"
+        },
+        "path": "preseed/products/cold_replay_owner_packer-v1.tool",
+        "pointer": "#/current_owner_root_derivation/native_packer/path",
+        "root": "derivation"
+      },
+      {
+        "content": {
+          "bytes": 734,
+          "sha256": "f989385ac1f8653d6e2039e1de7d2c45e015ca880a8559210f1b0507b6a3f070"
+        },
+        "path": "preseed/products/current-process-owner-capsule.bin",
+        "pointer": "#/current_owner_root_derivation/reference_capsule/path",
+        "root": "derivation"
+      },
+      {
+        "content": {
+          "bytes": 50661,
+          "sha256": "cee075726e2125f5e71e4f2f17bf4b09d9a24ff0974a33a9d406d30206873cc8"
+        },
+        "git_blob": "40435e8e793d0846c846b87deb34480a5be43f8d",
+        "git_mode": "100644",
+        "path": "tools/generate_hia_cold_qualification_driver.py",
+        "pointer": "#/current_root_derivation/independent_reference_author/path",
+        "root": "repository"
+      },
+      {
+        "content": {
+          "bytes": 21885,
+          "sha256": "2f9964a319d384d9efb45c05f8ea5b5618f67bb78b2f2d50ab23a149273e4e15"
+        },
+        "path": "preseed/products/cold_qualification_driver_packer-v1.tool",
+        "pointer": "#/current_root_derivation/native_packer/path",
+        "root": "derivation"
+      }
+    ],
+    "schema": "hepta.hia.portable-delivery-provenance.v1",
+    "source": {
+      "commit": "d5ce48fab15415d644e864de30a33e713274b086",
+      "repository": "TrillionniumFoundation/Hepta",
+      "tree": "c248fce6cf7d8bd05c156edcaf76d2b2ef3339e5"
+    }
+  },
   "schema": "hepta.hia.native-bootstrap-distribution.v1",
   "source": {
-    "commit": "f66983d12272b84e296554135e2b40dc64bba64c",
+    "commit": "d5ce48fab15415d644e864de30a33e713274b086",
     "repository": "TrillionniumFoundation/Hepta",
-    "tree": "273e7987315e3b3bb4ab949e51de93a4aa4019d0"
+    "tree": "c248fce6cf7d8bd05c156edcaf76d2b2ef3339e5"
   },
   "source_manifest": {
     "bytes": 191545,
-    "sha256": "6e2013a4d4d4054c1836f45e6437b8c9ccecae2e1645ce40c402a5e30941c072"
+    "sha256": "93db2dee34a554b20da2a803f0fd81a5867ba4f01f2036c383bd8c7836ede65b"
   },
   "target": "linux-x86_64"
 }
