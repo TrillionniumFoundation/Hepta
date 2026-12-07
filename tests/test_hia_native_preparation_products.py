@@ -392,7 +392,9 @@ class PreparationProductWorkflowTests(unittest.TestCase):
                 position = original_names.index(prepare_name) + 1
                 capture_name = b"      - name: Preserve actual preparation products for independent freezing"
                 self.assertNotIn(capture_name, original_names)
-                self.assertEqual(names(raw), original_names[:position] + [capture_name]
+                comparison = (history.normal_dependencies_predecessor(raw)
+                              if name == history.NORMAL_WORKFLOW else raw)
+                self.assertEqual(names(comparison), original_names[:position] + [capture_name]
                                  + original_names[position:])
                 text = raw.decode()
                 start = text.index("      - name: Preserve actual preparation products for independent freezing")
