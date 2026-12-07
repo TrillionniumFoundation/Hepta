@@ -200,9 +200,8 @@ def capsule(r,kind):
     roots=r.q(0) if ordinal<=2 else r.import_product('worker-roots.bin');docs=r.empty;artifact=r.empty;compat=r.empty
     if ordinal>1:
         from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
-        bootstrap_files = BOOTSTRAP_FILES
-        docparts=[r.literal(struct.pack('<8sQ',b'HIADBF01',len(bootstrap_files)))]
-        for _,name in bootstrap_files:
+        docparts=[r.literal(struct.pack('<8sQ',b'HIADBF01',len(BOOTSTRAP_FILES)))]
+        for _,name in BOOTSTRAP_FILES:
             source=r.source('docs/'+name);docparts.extend((r.q(len(name)),r.length(source),r.literal(name.encode()),source))
         docs=r.concat(*docparts)
     if ordinal>2:
