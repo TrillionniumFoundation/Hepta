@@ -1,6 +1,9 @@
 {
-  "schema": "hepta.audit.public-observation-manifest.v1",
-  "implementation_commit": "809b04af236c87807db6ed648e3c0b0d21baadfe",
+  "schema": "hepta.audit.public-observation-manifest.v2",
+  "original_implementation_commit": "809b04af236c87807db6ed648e3c0b0d21baadfe",
+  "execution_updates": [
+    "execution-update-02.json"
+  ],
   "files": [
     {
       "path": "README.md",
@@ -143,6 +146,16 @@
       "sha256": "269601764b55f42abb79f4d978cf506e7449a1260300981b80ff23235613fcea"
     },
     {
+      "path": "formal/initialization-prefix.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "formal/initialization-prefix.stdout.log",
+      "bytes": 84,
+      "sha256": "65f12be6f79944ef279c91288ecc98b0f9f277f89c7a680b6fdc6a336cbca699"
+    },
+    {
       "path": "formal/initialization-prefix/early_exit_claim.lean",
       "bytes": 7348,
       "sha256": "1af98db012f13d6d0f7d5dc0d8bc526fd29f4c682584091ee37dbd7b4f92987c"
@@ -213,19 +226,19 @@
       "sha256": "0a25e2f0e2d4b09e3a3708803538f30ffccfd358f52ea192857a040924f7f0d5"
     },
     {
-      "path": "formal/initialization-prefix.stderr.log",
+      "path": "formal/process-results.json",
+      "bytes": 1380,
+      "sha256": "a46084657670682ad91d30e038f72ebe33d2858bcd190a8802e8584bd845507f"
+    },
+    {
+      "path": "formal/register-safety.stderr.log",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "formal/initialization-prefix.stdout.log",
-      "bytes": 84,
-      "sha256": "65f12be6f79944ef279c91288ecc98b0f9f277f89c7a680b6fdc6a336cbca699"
-    },
-    {
-      "path": "formal/process-results.json",
-      "bytes": 1380,
-      "sha256": "a46084657670682ad91d30e038f72ebe33d2858bcd190a8802e8584bd845507f"
+      "path": "formal/register-safety.stdout.log",
+      "bytes": 70,
+      "sha256": "0f75a7cbf93ed099c58903301a8d611c2a39f95ca784671e49ddf63c96d68940"
     },
     {
       "path": "formal/register-safety/actual_candidate_add_becomes_sub.candidate.core.hepta",
@@ -293,14 +306,14 @@
       "sha256": "bf5e911f445e77d0d7462433ddd72030e9e7eef38e42857fb1ca25bd54823030"
     },
     {
-      "path": "formal/register-safety.stderr.log",
+      "path": "formal/selected-core.stderr.log",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "formal/register-safety.stdout.log",
-      "bytes": 70,
-      "sha256": "0f75a7cbf93ed099c58903301a8d611c2a39f95ca784671e49ddf63c96d68940"
+      "path": "formal/selected-core.stdout.log",
+      "bytes": 159,
+      "sha256": "63ca3246f939d5cda033840313d92dad033fd67a33a8d81c3a2c1423b23049fd"
     },
     {
       "path": "formal/selected-core/first_add_becomes_sub.core.hepta",
@@ -351,16 +364,6 @@
       "path": "formal/selected-core/source.core.hepta",
       "bytes": 1017,
       "sha256": "e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377"
-    },
-    {
-      "path": "formal/selected-core.stderr.log",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "formal/selected-core.stdout.log",
-      "bytes": 159,
-      "sha256": "63ca3246f939d5cda033840313d92dad033fd67a33a8d81c3a2c1423b23049fd"
     },
     {
       "path": "formal/summary.json",
@@ -443,6 +446,66 @@
       "sha256": "dea6484f750655eebc5e7229323e11f48f8909cd05ae5e6c5c0478039d8d9af4"
     },
     {
+      "path": "updates/01/MANIFEST.json",
+      "bytes": 17884,
+      "sha256": "544ccdaa43228d0e43435b8884e9680bc5881a605100350f8727e58b710b066d"
+    },
+    {
+      "path": "updates/02/a64-e743173d-target-selfbootstrap.json",
+      "bytes": 3017,
+      "sha256": "d57db7d9d7ff54058d7c2acafb1a3eac82fe0542d6676e3d6490bcbc9c25e333"
+    },
+    {
+      "path": "updates/02/a64-host4-prior-physical-components.json",
+      "bytes": 1512,
+      "sha256": "7d6786f17772f18eb07127b29718e39fdd5d6851e3ac21ea819979be511e7281"
+    },
+    {
+      "path": "updates/02/index.json",
+      "bytes": 1394,
+      "sha256": "75df836ad174385a92e3daf4a9fe465005472d445323841b981d6e34d15b7489"
+    },
+    {
+      "path": "updates/02/main-921858b-loaded-formal-cold.json",
+      "bytes": 4604,
+      "sha256": "476089e952543aaec1d152af2b9cfbef2376e7626d6cec9df3b22b8bb34e4879"
+    },
+    {
+      "path": "updates/02/main-fedf693-author-formal-cold.json",
+      "bytes": 2073,
+      "sha256": "892a2251c9ae70b36e2dd1e8aafe870673d42a4b0a945648cef313d31ab8b47b"
+    },
+    {
+      "path": "updates/02/native-809-complete-workflow.json",
+      "bytes": 21567,
+      "sha256": "454036ee16890cd4d56d7bbaf871de68d11b9a309b51fc9af36d1145bc769011"
+    },
+    {
+      "path": "updates/02/native-default-7694-install-readback.json",
+      "bytes": 2254,
+      "sha256": "809edba604252370fa6a8ebe29c3dcb41f377193881c2054f86d5029d0f851e3"
+    },
+    {
+      "path": "updates/02/runtime-fb09-complete-graph.json",
+      "bytes": 3450,
+      "sha256": "4607586c4e2fa6e741999c516b05d0e799c1d8bf7108673e62c85ad5a7092eea"
+    },
+    {
+      "path": "verifier-kernel-seal-probe.json",
+      "bytes": 289,
+      "sha256": "957ef8b5b9218206467e8b800299d3e64d4e6d68a1a131eed408d8ba1da05ef4"
+    },
+    {
+      "path": "verifier-summary.json",
+      "bytes": 3361,
+      "sha256": "593c9c9266427d098ef4c440a0af344c813111890fda19dea9a14d1909ebaeea"
+    },
+    {
+      "path": "verifier-tests.log",
+      "bytes": 16909,
+      "sha256": "7d54f97d91175a1812daa9381bb2b2387e5c3e6197096e46909b580c9cbb388c"
+    },
+    {
       "path": "verifier/invocation.json",
       "bytes": 2420,
       "sha256": "c9e712b6371b80c2993ee8e0a60ba0ea81167de8f7e4025e6a70f83ba7300e06"
@@ -496,21 +559,6 @@
       "path": "verifier/unittest-result.json",
       "bytes": 921,
       "sha256": "c9ddad8f8d4797de88eb2dedbc55ac624b4c9ad416f99f7384abd5be7d8ea173"
-    },
-    {
-      "path": "verifier-kernel-seal-probe.json",
-      "bytes": 289,
-      "sha256": "957ef8b5b9218206467e8b800299d3e64d4e6d68a1a131eed408d8ba1da05ef4"
-    },
-    {
-      "path": "verifier-summary.json",
-      "bytes": 3361,
-      "sha256": "593c9c9266427d098ef4c440a0af344c813111890fda19dea9a14d1909ebaeea"
-    },
-    {
-      "path": "verifier-tests.log",
-      "bytes": 16909,
-      "sha256": "7d54f97d91175a1812daa9381bb2b2387e5c3e6197096e46909b580c9cbb388c"
     }
   ]
 }
