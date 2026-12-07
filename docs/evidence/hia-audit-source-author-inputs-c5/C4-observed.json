@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.current-source-author-observation.v1",
+  "scope": "C4 isolated execution of unchanged source-author shell bodies; not GitHub CI or native product qualification",
+  "source": {
+    "commit": "bdcf0030dfd29593ec417e5fb4c33071b8756330",
+    "tree": "46967098a25f6a474a48b3657eeae777dc90fb89",
+    "journal": {
+      "bytes": 420034,
+      "sha256": "96c00613f3c4af8801ff0aa33a722dcba97c6392585524346d9047778a2ef6c2"
+    }
+  },
+  "workflow": {
+    "path": ".github/workflows/hia-native-source-derivation.yml",
+    "bytes": 30202,
+    "sha256": "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"
+  },
+  "environment": {
+    "host": "ai395",
+    "target": "linux-x86_64",
+    "python": "3.12.14",
+    "source_clean_at_entry": true,
+    "ptrace_probe_passed": true
+  },
+  "execution": {
+    "durable_job": "1a24e4a58d6-e37d-15c92",
+    "work_seconds": 1200,
+    "status": "WORKFLOW_STEP_HOLD",
+    "returncode": 1,
+    "timed_out": false,
+    "cleanup_complete": true,
+    "wall_seconds": 202.124978965,
+    "test_result": {
+      "tests_run": 173,
+      "seconds": 178.871,
+      "errors": 2,
+      "qualification": false,
+      "count_is_not_full_declared_suite_size": true
+    },
+    "native_contract_producer_started": false,
+    "frozen_source_created": false,
+    "distribution_created": false
+  },
+  "failures": [
+    {
+      "kind": "current_journal_source_projection_missing",
+      "location": "tools/hia_current_source_generation.py:_qualifier_caller_sources",
+      "physical_sha256": "96c00613f3c4af8801ff0aa33a722dcba97c6392585524346d9047778a2ef6c2",
+      "historical_relation_current_sha256": "75eff67b2f9cdbd8535df70b1233fdb01a869520e0b9246c68b6c6aa11f26e65"
+    },
+    {
+      "kind": "undeclared_python_test_dependency",
+      "package": "jsonschema",
+      "importer": "tests/test_hia_agent_native_tools.py",
+      "workflow_declared": false
+    }
+  ],
+  "files": [
+    {
+      "path": "direct_edges.stdout",
+      "bytes": 39023,
+      "sha256": "a31fa10b2215be498d797cb9542fdf9de6b21951989fe961d916b0c2da30eb9f",
+      "git_blob": "7427703b73625ead717ccd1df1b83ca39739c06a"
+    },
+    {
+      "path": "owner.json",
+      "bytes": 987,
+      "sha256": "5dfae30d6a983ce019e31aa461a196d3e4122760fcae5c2927380f0610db39e9",
+      "git_blob": "49d25efc18d8e40e7d513d70102f4cb48f3071c7"
+    },
+    {
+      "path": "steps.json",
+      "bytes": 4307,
+      "sha256": "a93e547b957bb1a69a303e559835842009bdd25a876d994edcd901058bd5cb8a",
+      "git_blob": "0f3687a1e28ae379fbe0effa3dfef362306a8106"
+    }
+  ],
+  "notes": [
+    "The unittest class setup error and missing import omit tests from execution; 173 is an observed failed-run count, not a complete expected count.",
+    "Original native preparation, source freezing, D3 construction, cold/install/caller admission remain unperformed for this source head.",
+    "C5 history relations must preserve current journal bytes and modify only explicit historical comparison views."
+  ]
+}

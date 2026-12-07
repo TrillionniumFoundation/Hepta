@@ -135,10 +135,36 @@ def cold_readback_predecessor(physical):
     return predecessor
 
 
+NORMAL_DEPENDENCY_STEP = (
+    "      - name: Install declared source gate dependency\n"
+    "        id: source_gate_dependency\n"
+    "        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'\n"
+).encode()
+NORMAL_DEPENDENCY_CURRENT = (30375,
+    "87287cf0d1e3fa05c605b6f0c601276d15ab20a84bcc35afac24653f93f1324f")
+
+
+def normal_dependencies_predecessor(physical):
+    """Retain every original source gate while declaring its schema dependency."""
+    _require(pin(physical) == NORMAL_DEPENDENCY_CURRENT,
+             "unreviewed physical C2 source gate dependency workflow")
+    _require(physical.count(NORMAL_DEPENDENCY_STEP) == 1,
+             "complete C2 source gate dependency step differs")
+    anchor = b"      - name: Bind the clean exact source and original construction roots\n"
+    predecessor = physical.replace(NORMAL_DEPENDENCY_STEP, b"", 1)
+    _require(pin(predecessor) == IDENTITIES[NORMAL_WORKFLOW][1]
+             and predecessor.count(anchor) == 1
+             and predecessor.replace(anchor, NORMAL_DEPENDENCY_STEP + anchor, 1) == physical,
+             "complete C2 source gate dependency inverse/forward differs")
+    return predecessor
+
+
 def _restore(name, physical):
     _require(name in IDENTITIES, "unregistered C2 source history input")
     if name == COLD_WORKFLOW:
         physical = cold_readback_predecessor(physical)
+    elif name == NORMAL_WORKFLOW:
+        physical = normal_dependencies_predecessor(physical)
     old_pin, current_pin = IDENTITIES[name]
     _require(pin(physical) == current_pin,
              "unreviewed physical C2 source: " + name)
