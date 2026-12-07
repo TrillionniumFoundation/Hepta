@@ -1,0 +1,128 @@
+{
+  "schema": "hia-audit.affine-abi-microbenchmark.v1",
+  "source_head": "b01c3587d94d6d5383b11e138d0761c114bfb9bc",
+  "started_at": "2026-12-07T03:58:24.443212+00:00",
+  "finished_at": "2026-12-07T03:58:26.643739+00:00",
+  "source_sha256_before": {
+    "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+    "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+    "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+  },
+  "source_sha256_after": {
+    "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+    "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+    "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+  },
+  "source_stable": true,
+  "semantic_domain": "u8 affine(x)=(3*x+1) modulo256; all256 inputs compared before timing for every actual loaded image",
+  "timing_protocol": {
+    "rounds": 31,
+    "calls_per_variant_round": 2000000,
+    "warmup_calls_each_measurement": 200000,
+    "order": "deterministically shuffled each round; seed764391",
+    "driver": "same unresolved function-pointer ABI call loop for all variants",
+    "clock": "CLOCK_MONOTONIC_RAW",
+    "cpu": 8
+  },
+  "variants": [
+    {
+      "label": "hia_add_canonical",
+      "path": "/tmp/hia-affine-benchmark-cec2f540/hia_add_canonical.so",
+      "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+      "text_bytes": 261,
+      "object_bytes": 1040,
+      "artifact_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+      "build_and_readback_elapsed_ns": "51140056",
+      "plan_profile": null,
+      "independent_machine_refinement_performed": false,
+      "median_ns_per_call": 4.7722865,
+      "min_ns_per_call": 4.5165925,
+      "max_ns_per_call": 6.9985325,
+      "paired_median_ratio_to_cpp": 2.0360083373804527,
+      "paired_ratio_bootstrap_95_percent": [
+        1.9506609650880784,
+        2.119273211153735
+      ]
+    },
+    {
+      "label": "hia_mul_canonical",
+      "path": "/tmp/hia-affine-benchmark-cec2f540/hia_mul_canonical.so",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 247,
+      "object_bytes": 1024,
+      "artifact_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+      "build_and_readback_elapsed_ns": "36459448",
+      "plan_profile": null,
+      "independent_machine_refinement_performed": false,
+      "median_ns_per_call": 4.8347095,
+      "min_ns_per_call": 4.4515605,
+      "max_ns_per_call": 6.999066,
+      "paired_median_ratio_to_cpp": 2.059778809677554,
+      "paired_ratio_bootstrap_95_percent": [
+        2.0103471014179792,
+        2.2254663277496873
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v3",
+      "path": "/tmp/hia-affine-benchmark-cec2f540/hia_mul_explicit_v3.so",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 236,
+      "object_bytes": 1016,
+      "artifact_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+      "build_and_readback_elapsed_ns": "32489080",
+      "plan_profile": "v3",
+      "independent_machine_refinement_performed": false,
+      "median_ns_per_call": 4.5484945,
+      "min_ns_per_call": 4.2203875,
+      "max_ns_per_call": 6.0861215,
+      "paired_median_ratio_to_cpp": 1.9755693205896616,
+      "paired_ratio_bootstrap_95_percent": [
+        1.8253144199604523,
+        2.1142492819644203
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v4",
+      "path": "/tmp/hia-affine-benchmark-cec2f540/hia_mul_explicit_v4.so",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 205,
+      "object_bytes": 984,
+      "artifact_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+      "build_and_readback_elapsed_ns": "42426046",
+      "plan_profile": "v4",
+      "independent_machine_refinement_performed": false,
+      "median_ns_per_call": 4.655794,
+      "min_ns_per_call": 4.18806,
+      "max_ns_per_call": 5.954651,
+      "paired_median_ratio_to_cpp": 1.949540794223184,
+      "paired_ratio_bootstrap_95_percent": [
+        1.9083036956547488,
+        2.0155025522643517
+      ]
+    },
+    {
+      "label": "cpp_gcc14_o3_lto",
+      "path": "/tmp/hia-affine-benchmark-cec2f540/cpp_gcc14_o3_lto.so",
+      "artifact_sha256": "a268da16da8a1b91fd735c867807ce2d167eb19324baa55526984afcd2d87081",
+      "median_ns_per_call": 2.470451,
+      "min_ns_per_call": 2.2073205,
+      "max_ns_per_call": 3.1285675,
+      "paired_median_ratio_to_cpp": 1.0,
+      "paired_ratio_bootstrap_95_percent": [
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "rust_comparison_performed": false,
+  "model_costs_complete": false,
+  "limitations": [
+    "One small scalar ABI microbenchmark; not whole programs or a language-wide ranking.",
+    "The host CPU is pinned but not reserved; frequency and co-tenancy are uncontrolled.",
+    "Native outputs exhaustively checked on all u8 inputs; this is a finite observation, not a proof of ISA or compiler correctness.",
+    "Machine-plan v4 is a direct API candidate scope; it is not advertised as current MCP support.",
+    "Build, search, model, proof and deployment costs are not included in ns-per-call.",
+    "Rust compiler not available in this local environment; no Rust numbers fabricated."
+  ]
+}

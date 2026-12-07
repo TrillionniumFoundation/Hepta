@@ -1,0 +1,48 @@
+{
+  "schema": "hia-audit.discovery-repair.local-domain.v1",
+  "scope": "local actual HIAAgentService; not live MCP, selected native wire owner, or cold qualification",
+  "started_at": "2026-12-07T03:28:46.268794+00:00",
+  "finished_at": "2026-12-07T03:32:23.506862+00:00",
+  "elapsed_ns": "217238041969",
+  "module_counts": {
+    "tests.test_hia_bounded_agent_json": 9,
+    "tests.test_hia_inmemory_surrogate_wire": 3,
+    "tests.test_hia_inmemory_json_key_collisions": 6,
+    "tests.test_hia_inmemory_agent_node_ceiling": 4,
+    "tests.test_hia_agent_native_tools": 30,
+    "tests.test_hia_agent_native_proof_contract": 24,
+    "tests.test_hia_agent_native_lease_snapshot": 1,
+    "tests.test_hia_agent_native_machine_choices": 9,
+    "tests.test_hia_agent_native_campaign": 5,
+    "tests.test_hia_agent_tool_discovery": 4,
+    "tests.test_hia_selfhost_contract": 8
+  },
+  "tests_run": 103,
+  "failures": [],
+  "errors": [],
+  "skips": [],
+  "source_sha256_before": {
+    "hepta/hia_agent_service.py": "e16feb3c011d3d08bab6d80634222047cd63ed211b6cd3cdd3a2d84f80724ac2",
+    "docs/HIA_AGENT_PROOF_RESULTS.md": "b2e0dcb283223368e2a73eb1effa49c6678eefb6ce3dde459546dac0ca268db2",
+    "tests/test_hia_agent_tool_discovery.py": "96e0ef0da4668161120329565ab55111486a5439cf548c8ac6f2994c65f4b643",
+    "tools/hia_selfhost_contract.py": "abf2f52daa995008236fffff1b7a49c0fde9108850da4270965856be55d62868",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "24b3a5de71e4f2ec67c4812eda86decf4920f842609a9bbe22cbec73fea806c6",
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": "6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393"
+  },
+  "source_sha256_after": {
+    "hepta/hia_agent_service.py": "e16feb3c011d3d08bab6d80634222047cd63ed211b6cd3cdd3a2d84f80724ac2",
+    "docs/HIA_AGENT_PROOF_RESULTS.md": "b2e0dcb283223368e2a73eb1effa49c6678eefb6ce3dde459546dac0ca268db2",
+    "tests/test_hia_agent_tool_discovery.py": "96e0ef0da4668161120329565ab55111486a5439cf548c8ac6f2994c65f4b643",
+    "tools/hia_selfhost_contract.py": "abf2f52daa995008236fffff1b7a49c0fde9108850da4270965856be55d62868",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "24b3a5de71e4f2ec67c4812eda86decf4920f842609a9bbe22cbec73fea806c6",
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": "6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393"
+  },
+  "source_stable": true,
+  "passed": true,
+  "native_fixture_scope": "The new discovery fixture retains three local candidates, proves/refutes Core equivalence, emits one shared image, and checks encoding plus independent native refinement. It never invokes evaluate/adopt/rollback.",
+  "existing_regression_scope": "The original 91 tests include isolated local lifecycle/adoption fixtures. No live worker or production slot is accessed.",
+  "cold_experiment_backfilled": false,
+  "live_worker_deployed": false,
+  "trace_sha256": "d97b2ceaabba54e30917bb56c98717a0ec6f768aa7e6e286cbb8772fbc8a2699",
+  "log_sha256": "001593946ff7e06b2ce877b01e0ecbdb4ad62c19cd1069774566e7605e2a2f6c"
+}

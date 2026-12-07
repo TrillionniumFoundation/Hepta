@@ -58,12 +58,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     if timeout_ms <= 0:
         return {"status": "budget_exceeded", "termination_confirmed": True,
                 "started": False, "wall_ns": "0", "returncode": None, "report": None}
+    started = time.monotonic_ns()
+    deadline = started + timeout_ms * 1_000_000
     if _mode == "native":
         validate_cases(signatures, cases)
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
-    started = time.monotonic_ns()
     with tempfile.TemporaryDirectory(prefix="hia-agent-run-") as directory:
         artifact = Path(directory) / "program.so"
         with artifact.open("xb") as stream:
@@ -89,6 +90,12 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                    "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports],
                    "snapshot_files": snapshot_files}
         payload = wire(request)
+        if time.monotonic_ns() >= deadline:
+            # Serialization and snapshot preparation consume the same budget
+            # as execution. Never start a child after that budget is spent.
+            return {"status": "budget_exceeded", "termination_confirmed": True,
+                    "started": False, "wall_ns": str(time.monotonic_ns() - started),
+                    "returncode": None, "report": None}
         parent_pid = os.getpid()
         proc = subprocess.Popen([sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
             str(parent_pid), str(memory_bytes), str(max(1, math.ceil(timeout_ms / 1000)))],
@@ -96,7 +103,11 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
         try:
-            stdout, stderr = proc.communicate(payload, timeout=timeout_ms / 1000)
+            remaining = (deadline - time.monotonic_ns()) / 1_000_000_000
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(proc.args, 0)
+            stdout, stderr = proc.communicate(payload, timeout=remaining)
+            timed_out = time.monotonic_ns() >= deadline
         except subprocess.TimeoutExpired:
             timed_out = True
             try:

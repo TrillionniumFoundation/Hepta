@@ -12,6 +12,11 @@ import tempfile
 import time
 
 
+MAX_CATALOG_PAGES = 128
+MAX_CATALOG_TOOLS = 4096
+MAX_CATALOG_BYTES = 4 * 1024 * 1024
+
+
 def json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"),
                       ensure_ascii=False, allow_nan=False).encode("utf-8")
@@ -19,6 +24,10 @@ def json_bytes(value):
 
 class QualificationFailure(AssertionError):
     pass
+
+
+class MCPTransportFailure(QualificationFailure):
+    """A failed observation leaves the original operation outcome unknown."""
 
 
 class MCPStdio:
@@ -38,50 +47,112 @@ class MCPStdio:
         self.counter = 0
         self.pending_bytes = b""
         self.protocol_records = []
+        self.write_failed = False
         try:
+            os.set_blocking(self.process.stdin.fileno(), False)
+            deadline = time.monotonic() + self.timeout
             self.initialized = self.rpc("initialize", {
                 "protocolVersion": "2025-03-26", "capabilities": {},
-                "clientInfo": {"name": "hia-agent-native-qualification", "version": "1"}})
-            self.notify("notifications/initialized", {})
+                "clientInfo": {"name": "hia-agent-native-qualification", "version": "1"}},
+                deadline=deadline)
+            self.notify("notifications/initialized", {}, deadline=deadline)
         except BaseException:
             self.close()
             raise
 
-    def notify(self, method, params):
+    def _check_write_channel(self):
+        if self.write_failed:
+            raise MCPTransportFailure("MCP request stream is closed after a failed write; operation outcome is unknown")
+
+    def _fence_write(self):
+        self.write_failed = True
+        # A partial JSON frame cannot be followed by another request. Closing
+        # this unbuffered pipe does not wait for or cancel the remote operation.
+        try:
+            self.process.stdin.close()
+        except OSError:
+            pass
+
+    def _write_message(self, message, deadline):
+        self._check_write_channel()
+        if time.monotonic() >= deadline:
+            raise TimeoutError("MCP request deadline expired before encoding; operation outcome is unknown")
+        payload = memoryview(json_bytes(message) + b"\n")
+        offset = 0
+        try:
+            descriptor = self.process.stdin.fileno()
+            while offset < len(payload):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("MCP request write deadline expired; operation outcome is unknown")
+                try:
+                    _, ready, _ = select.select([], [descriptor], [], min(remaining, 1))
+                    if not ready:
+                        if self.process.poll() is not None:
+                            raise MCPTransportFailure("MCP server exited during request write; operation outcome is unknown")
+                        continue
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("MCP request write deadline expired; operation outcome is unknown")
+                    written = os.write(descriptor, payload[offset:])
+                except (BlockingIOError, InterruptedError):
+                    continue
+                if written <= 0:
+                    raise MCPTransportFailure("MCP request write made no progress; operation outcome is unknown")
+                offset += written
+            if time.monotonic() >= deadline:
+                raise TimeoutError("MCP request write deadline expired; operation outcome is unknown")
+        except TimeoutError:
+            self._fence_write()
+            raise
+        except OSError as error:
+            self._fence_write()
+            raise MCPTransportFailure("MCP request write failed; operation outcome is unknown") from error
+        except BaseException:
+            self._fence_write()
+            raise
+
+    def notify(self, method, params, *, deadline=None):
+        local_deadline = time.monotonic() + self.timeout
+        deadline = local_deadline if deadline is None else min(deadline, local_deadline)
         message = {"jsonrpc": "2.0", "method": method, "params": params}
-        self.process.stdin.write(json_bytes(message) + b"\n")
-        self.process.stdin.flush()
+        self._write_message(message, deadline)
 
     def _read_message(self, deadline):
         while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
             if b"\n" in self.pending_bytes:
                 line, self.pending_bytes = self.pending_bytes.split(b"\n", 1)
                 if line.strip():
                     return json.loads(line)
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
+                continue
             ready, _, _ = select.select([self.process.stdout], [], [], min(remaining, 1))
             if not ready:
                 if self.process.poll() is not None:
-                    raise QualificationFailure("MCP server exited: " + self.stderr())
+                    raise MCPTransportFailure("MCP server exited; operation outcome is unknown: " + self.stderr())
                 continue
             chunk = os.read(self.process.stdout.fileno(), 65536)
             if not chunk:
-                raise QualificationFailure("MCP stream closed: " + self.stderr())
+                raise MCPTransportFailure("MCP stream closed; operation outcome is unknown: " + self.stderr())
             self.pending_bytes += chunk
             if len(self.pending_bytes) > 4 * 1024 * 1024:
                 raise QualificationFailure("MCP response exceeded qualification client limit")
 
-    def rpc(self, method, params):
+    def rpc(self, method, params, *, deadline=None):
+        self._check_write_channel()
+        local_deadline = time.monotonic() + self.timeout
+        deadline = local_deadline if deadline is None else min(deadline, local_deadline)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("MCP response deadline expired before request admission")
         self.counter += 1
         request = {"jsonrpc": "2.0", "id": self.counter, "method": method, "params": params}
-        self.process.stdin.write(json_bytes(request) + b"\n")
-        self.process.stdin.flush()
-        deadline = time.monotonic() + self.timeout
+        self._write_message(request, deadline)
         while True:
             response = self._read_message(deadline)
             self.protocol_records.append({"request": request, "response": response})
+            if time.monotonic() >= deadline:
+                raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
             if response.get("id") != request["id"]:
                 continue
             if "error" in response:
@@ -105,21 +176,56 @@ class MCPStdio:
 
     def call(self, tool, arguments):
         deadline = time.monotonic() + self.timeout
+        accepted = None
         while True:
-            result = self._domain_result(self.rpc("tools/call", {"name": tool, "arguments": arguments}))
+            if accepted is not None and time.monotonic() >= deadline:
+                return accepted
+            try:
+                result = self._domain_result(self.rpc(
+                    "tools/call", {"name": tool, "arguments": arguments}, deadline=deadline))
+            except (TimeoutError, MCPTransportFailure):
+                if accepted is None:
+                    raise
+                # A failed observation keeps the last original job handle;
+                # it grants neither completion nor a replacement request key.
+                return accepted
             if result.get("status") != "accepted":
                 return result
-            if time.monotonic() >= deadline:
-                return result  # accepted remains accepted; never manufacture completion
-            time.sleep(0.05)
+            accepted = result
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return accepted
+            time.sleep(min(0.05, remaining))
 
     def list_tools(self):
-        result = self.rpc("tools/list", {})
-        tools = list(result.get("tools", []))
-        while result.get("nextCursor"):
-            result = self.rpc("tools/list", {"cursor": result["nextCursor"]})
-            tools.extend(result.get("tools", []))
-        return tools
+        # Discovery is one bounded operation even when the server paginates it.
+        # A repeated cursor cannot restart that budget or grow the catalog forever.
+        deadline = time.monotonic() + self.timeout
+        tools, names, cursors = [], set(), set()
+        params, total_bytes = {}, 0
+        for _ in range(MAX_CATALOG_PAGES):
+            result = self.rpc("tools/list", params, deadline=deadline)
+            if time.monotonic() >= deadline:
+                raise TimeoutError("MCP tool discovery deadline expired")
+            if not isinstance(result, dict) or not isinstance(result.get("tools"), list):
+                raise QualificationFailure("MCP tools/list omitted a tool array")
+            total_bytes += len(json_bytes(result))
+            if total_bytes > MAX_CATALOG_BYTES or len(tools) + len(result["tools"]) > MAX_CATALOG_TOOLS:
+                raise QualificationFailure("MCP tool catalog exceeded qualification client limit")
+            for tool in result["tools"]:
+                name = tool.get("name") if isinstance(tool, dict) else None
+                if not isinstance(name, str) or not name or name in names:
+                    raise QualificationFailure("MCP tool catalog has a malformed or repeated tool name")
+                names.add(name)
+                tools.append(tool)
+            cursor = result.get("nextCursor")
+            if cursor is None:
+                return tools
+            if not isinstance(cursor, str) or not cursor or cursor in cursors:
+                raise QualificationFailure("MCP tool catalog has an invalid or repeated cursor")
+            cursors.add(cursor)
+            params = {"cursor": cursor}
+        raise QualificationFailure("MCP tool catalog exceeded qualification page limit")
 
     def stderr(self):
         self.stderr_file.flush()
@@ -140,6 +246,8 @@ class MCPStdio:
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait(timeout=10)
+        if self.process.stdout and not self.process.stdout.closed:
+            self.process.stdout.close()
         self.stderr_file.close()
 
     def __enter__(self):
@@ -147,4 +255,3 @@ class MCPStdio:
 
     def __exit__(self, *_args):
         self.close()
-

@@ -14,9 +14,18 @@ The [full corpus](compatibility.json) records the per-input hashes and export se
 
 The native caller tests use seven HIA exports and compile four calling cases with two compilers. GCC 13.3.0 and Clang 18.1.3 on a Linux x86-64 host both completed the scalar, read-only, mutable and mixed cases. The caller used `-std=c11 -Werror -Wall -Wextra -pedantic -O2` and checked the parameter types, return values, ABI status and bytes surrounding borrowed ranges. The same loaded ELF retained SHA-256 `6aa421a9767058ad0a6fbfa3d5a02b2e348152aa003246cf83969f86595ebef7` before and after all calls. Its generated header had SHA-256 `247f77cf3e77f5d9e7c122d208c7e8e9aa46fc7a83c3222ba1edbd208e7b7809`.
 
-Reproduce the corpus checks from the repository root. The second command takes a separate checkout at the reference revision.
+Reproduce the corpus checks from the repository root. Both commands take a
+separate clean checkout at the exact reference commit and tree above. The
+candidate command imports its checker, emitter and author tools from the
+current checkout; only the frozen input bytes come from the reference checkout.
+All 178 original source/Core/object/diagnostic/header identities remain required.
+The complete reference input inventory and raw bytes are checked before and
+after replay. Changes to current HIA examples therefore do not rewrite the old
+expectations or silently remove historical inputs. This historical-corpus gate
+does not claim coverage of subsequently added current inputs; those retain their
+separate source and native qualification gates.
 
 ```sh
-python -B experiments/hia_author_tools/replay_compatibility.py --cc gcc --cc clang
+python -B experiments/hia_author_tools/replay_compatibility.py --corpus-source /path/to/reference-checkout --cc gcc --cc clang
 python -B experiments/hia_author_tools/replay_compatibility.py --base-only --source /path/to/reference-checkout
 ```

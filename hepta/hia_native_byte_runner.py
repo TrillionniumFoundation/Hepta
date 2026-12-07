@@ -32,7 +32,8 @@ _CTYPES = {"i8": ctypes.c_int8, "u8": ctypes.c_uint8, "i16": ctypes.c_int16,
 def _runner_identity():
     digest = sha256()
     root = Path(__file__).parent
-    for name in ("hia_native_byte_runner.py", "hia_native_byte_abi.py", "hia_agent_runner.py", "clang_capture.py"):
+    for name in ("hia_native_byte_runner.py", "hia_native_byte_abi.py", "hia_agent_runner.py",
+                 "hia_program_selfhost.py", "native_mapping_identity.py", "clang_capture.py"):
         digest.update(name.encode("ascii") + b"\0" + (root / name).read_bytes() + b"\0")
     return digest.hexdigest()
 
@@ -163,7 +164,7 @@ separate from ABI status and is never interpreted as a proof of correctness.
 def main():
     if len(sys.argv) != 4:
         return 2
-    from .hia_agent_runner import _child_setup
+    from .hia_agent_runner import _child_setup, _sealed_native_functions, BUFFER_PROFILE
     _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
     raw = sys.stdin.buffer.read(MAX_WIRE + 1)
     if len(raw) > MAX_WIRE:
@@ -178,10 +179,16 @@ def main():
         return 2
     fd = os.open(request["artifact"], os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as stream:
-        if sha256(stream.read(64 * 1024 * 1024 + 1)).hexdigest() != request["artifact_sha256"]:
-            return 3
-        lib = ctypes.CDLL("/proc/self/fd/" + str(stream.fileno()), mode=os.RTLD_LOCAL | os.RTLD_NOW)
-        fn = getattr(lib, request["function"])
+        data = stream.read(64 * 1024 * 1024 + 1)
+    if len(data) > 64 * 1024 * 1024 or sha256(data).hexdigest() != request["artifact_sha256"]:
+        return 3
+    # Execute the bytes just checked, under the same sealed descriptor and
+    # actual-entry mapping admission as the ordinary Agent runner. Keeping the
+    # mutable original file open does not prevent a same-inode rewrite.
+    signatures = {request["function"]: {"abi": BUFFER_PROFILE,
+        "params": [argument["type"] for argument in request["arguments"]], "returns": ["u32"]}}
+    with _sealed_native_functions(data, signatures) as functions:
+        fn = functions[request["function"]]
         buffers, cargs, ctypes_types = [], [], []
         for arg in request["arguments"]:
             typ = arg["type"]

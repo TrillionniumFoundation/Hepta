@@ -27,12 +27,29 @@ MAX_INPUT_BYTES = 8 * 1024 * 1024
 
 
 def _snapshot(path):
-    with Path(path).open("rb") as stream:
-        before = os.fstat(stream.fileno())
+    # Inspect the opened inode before reading.  On POSIX, a blocking open of a
+    # FIFO waits for a writer before fstat can reject it, outside the proof's
+    # solver deadline.  O_NONBLOCK makes that nonregular-input check reachable;
+    # it has no effect on ordinary files.  Keep symlinks to regular files valid:
+    # the captured descriptor and its before/after identity bind the bytes.
+    flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0)
+             | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_CLOEXEC", 0))
+    descriptor = os.open(path, flags)
+    try:
+        before = os.fstat(descriptor)
         if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= MAX_INPUT_BYTES:
             raise SafeCoreRejected("input must be a nonempty regular file of at most 8 MiB")
-        data = stream.read(MAX_INPUT_BYTES + 1)
-        after = os.fstat(stream.fileno())
+        chunks, remaining = [], MAX_INPUT_BYTES + 1
+        while remaining:
+            chunk = os.read(descriptor, min(1024 * 1024, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        data = b"".join(chunks)
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
     identity = lambda row: (row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns)
     if identity(before) != identity(after) or len(data) != before.st_size:
         raise SafeCoreRejected("input changed while capturing immutable bytes")
