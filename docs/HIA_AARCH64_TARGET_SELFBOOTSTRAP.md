@@ -183,3 +183,133 @@ full language and public-client coverage, native installed artifact selection,
 source/custody and release verification, and qualification on the other
 supported operating-system ABIs. These remain separate from this bounded
 compiler/packer self-bootstrap result.
+
+## Published-source reproduction
+
+The complete clean published source
+`e743173d51447766ff8ef018d68831db54bd7086`, tree
+`03498b8b12146429cbfa38f609f6446aad8af795`, was separately rebuilt from a fresh
+x86 seed and replayed on the same physical Android target. Its target campaign
+passed in 30.583934 seconds with 31 native invocations, ten native negative
+controls, 361 recorded commands and 91 complete retained target files. The
+complete target report is 330,516 bytes, SHA-256
+`5ef32905710fc837a760fe515c57b3806c961be3939da0df235b2d9edc5a568f`.
+The complete source commit, tree and clean status agree before and after both
+seed construction and target execution. This remains the appended-function
+witness described above; it is not the stronger code-generator mutation below.
+
+## Real code-generator propagation and Core JSON reconstruction
+
+`tools/qualify_hia_aarch64_target_codegen_closure.py` adds a separate physical
+campaign. It requires the complete hash of a successful predecessor report,
+the same exact clean source commit/tree, the same explicitly selected physical
+serial, the complete closed source domain, and all actual predecessor image
+bytes. It does not reinterpret an old source's evidence as a new source's cold
+qualification.
+
+The mutation changes one actual AArch64 instruction authored by HIA function
+`f13`: `SUB SP,SP,#64` (`0xd10103ff`) becomes `SUB SP,SP,#80`
+(`0xd10143ff`). The first resulting compiler D1 has the original outer wrapper
+but the changed encoder body. D1 emits D2 with the 80-byte wrapper; D2 emits an
+identical D3. D1 must differ from D2, D2 must equal D3, and the changed compiler
+must differ from the original B3. Recompiling the original source takes two
+generations to restore the exact original flat and executable B3 bytes.
+
+This extra reservation preserves the wrapper's frame discipline. It saves
+x29/x30, sets x29 to the saved frame address, and addresses its argument/result
+slots relative to x29. Both 64 and 80 preserve 16-byte stack alignment. Its
+epilogue restores the stack using `mov sp,x29; ldp x29,x30,[sp],#16; ret`; it
+does not add a stale 64-byte amount to SP. The unchanged wrapper restores the
+caller frame independently of this extra 16-byte reservation.
+
+Original and changed compilers must emit a new transform program differing
+only in the four bytes of that wrapper instruction. Both actual native
+programs are executed and must produce the same independently expected output.
+The campaign then uses target B3 to compile the full HIA Core JSON frontend
+and the existing HIA Core JSON host4 packer. Target P1 wraps the latter, and
+that target-built packer produces the complete frontend/compiler executable.
+The host supplies only the declared length/profile frame and complete actual
+target component bytes.
+
+The resulting Core JSON executable must itself compile a new typed JSON
+program. Its complete AArch64 ELF object must equal the object compiled from
+the matching direct HIA assembly, and its text must equal the direct flat
+image. Target P1 wraps that text and the generated program actually executes.
+Invalid JSON, a future schema, a mismatched output profile, and an unknown
+opcode must all return actual exit 2 with no output bytes.
+
+```sh
+python -m tools.qualify_hia_aarch64_target_codegen_closure \
+  --source /absolute/exact-clean-source \
+  --source-commit EXACT_PUBLISHED_COMMIT \
+  --source-tree EXACT_PUBLISHED_TREE \
+  --base-report /absolute/new-target-evidence/REPORT.json \
+  --base-report-sha256 COMPLETE_PHYSICAL_REPORT_SHA256 \
+  --adb /absolute/path/to/adb \
+  --serial OBSERVED_PHYSICAL_SERIAL \
+  --output /absolute/new-codegen-evidence
+```
+
+The initial development observer executed this campaign against the exact
+published `e743173d` source and its actual physical B3/P1 in 24.609967 seconds:
+29 native invocations, four native negative controls, 346 recorded commands
+and 87 retained files. The 318,038-byte report has SHA-256
+`5b38f122600996cf2cc37746c1a8e4df47aa01b10d7b0429074959c2a7392d9a`.
+The target-built complete Core JSON executable is 2,895,188 bytes, SHA-256
+`cb8ad87f48cc19ac8aa5b3e7313d254724ccd6c6a8dcadf8a53b5bc18506c047`.
+These are explicit development-observer results. A later published observer
+requires a fresh, accurately bound campaign before receiving the same claim.
+
+## Independent repeated-call ABI oracle
+
+`tools/qualify_hia_aarch64_codegen_abi.py` provides a separate test of the two
+actual target-emitted transform images. Clang assembles only the independent
+caller in `tests/hia_aarch64_codegen_abi_caller.S`. The complete original and
+changed HIA images are included byte-for-byte; the observer rejects any image
+change, undefined symbol or relocation. An explicit test-only ELF envelope
+supplies separate RX code, RW data and a non-executable stack. No host linker
+is used. Neither this caller nor its envelope is a compiler, seed, production
+packer or installed artifact. The complete caller and embedded programs are
+independently decoded with `llvm-objdump` and retained in the raw evidence.
+
+One physical process calls each actual image 1,024 times, for 2,048 checked
+calls. After every call it checks the exact original SP, its 16-byte alignment,
+unchanged x18, x19 through x29, the lower 64 bits of v8 through v15, the returned
+value, actual output bytes and an output trailing canary. The caller reports
+the completed count in its actual stdout. Separate explicit negative callers
+alter SP or x19 after a call; they must take the real exit-10 and exit-12
+rejection paths with empty stdout. This tests the checker's relevant failure
+paths instead of treating a single subprocess return as stack evidence.
+
+```sh
+python -m tools.qualify_hia_aarch64_codegen_abi \
+  --source /absolute/exact-clean-source \
+  --source-commit EXACT_PUBLISHED_COMMIT \
+  --source-tree EXACT_PUBLISHED_TREE \
+  --codegen-report /absolute/new-codegen-evidence/REPORT.json \
+  --codegen-report-sha256 COMPLETE_CODEGEN_REPORT_SHA256 \
+  --clang /absolute/observed/clang \
+  --objdump /absolute/observed/llvm-objdump \
+  --adb /absolute/path/to/adb \
+  --serial OBSERVED_PHYSICAL_SERIAL \
+  --output /absolute/new-abi-evidence
+```
+
+The initial development ABI observer completed all 2,048 checked physical
+calls and both real negative controls in 5.484668 seconds. The caller sets and
+reads back the same process limits, and each native invocation has the same
+20-second timeout with actual exit-status propagation. Complete test inputs,
+source identity, tool binaries, predecessor report and physical target identity
+are checked again after execution. The whole cold, language coverage, public
+caller, installed service and other-platform qualification gates remain open.
+
+The original 65,544-byte development ABI report has SHA-256
+`df3275479f36b66dc30bcb160b1d922716e921c33745714778100fc2c7afe8a3`.
+Its three per-invocation `host_codegen_used: false` fields were inherited from
+the shared target observer and are inaccurate for construction of the
+independent caller. Its top-level fields correctly disclose Clang's caller-only
+role and the unchanged HIA images. That raw development record is retained
+unchanged. The current ABI observer records `host_codegen_used: true`, limits
+that scope to independent test-caller assembly, and separately records that the
+actual target-generated HIA images were not modified by the host. A new public
+campaign must retain these corrected fields in its own source-bound report.
