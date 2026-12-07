@@ -92,6 +92,55 @@ def pin(raw):
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
 
 
+JOURNAL_SOURCE = 'examples/hia_bootstrap/agent_journal.hepta'
+JOURNAL_CATALOG_CURRENT_PIN = {'bytes': 420034,
+    'sha256': '96c00613f3c4af8801ff0aa33a722dcba97c6392585524346d9047778a2ef6c2'}
+JOURNAL_CATALOG_RELATION_PIN = {'bytes': 420034,
+    'sha256': '75eff67b2f9cdbd8535df70b1233fdb01a869520e0b9246c68b6c6aa11f26e65'}
+JOURNAL_CATALOG_REPLACEMENTS = (
+    (b'  v51:u64 = const() {"value":2706119918561210300}\n',
+     b'  v51:u64 = const() {"value":11567650887217684730}\n'),
+    (b'  v72:u64 = const() {"value":11073368305366899625}\n',
+     b'  v72:u64 = const() {"value":6643283608036036020}\n'),
+    (b'  v94:u64 = const() {"value":14348978260216806977}\n',
+     b'  v94:u64 = const() {"value":14311754177619631418}\n'),
+    (b'  v116:u64 = const() {"value":2773088441559896415}\n',
+     b'  v116:u64 = const() {"value":8398713750839528252}\n'),
+)
+
+
+def journal_catalog_source_predecessor(raw):
+    """Project the complete repaired Journal only into retained comparison data."""
+    if pin(raw) != JOURNAL_CATALOG_CURRENT_PIN:
+        raise ValueError('current journal catalog complete source is mixed or unreviewed')
+    prior = raw
+    for old, new in JOURNAL_CATALOG_REPLACEMENTS:
+        if prior.count(new) != 1 or old in prior:
+            raise ValueError('journal catalog relation is not its exact four-line repair')
+        prior = prior.replace(new, old, 1)
+    if pin(prior) != JOURNAL_CATALOG_RELATION_PIN:
+        raise ValueError('journal catalog relation does not restore its complete predecessor')
+    replay = prior
+    for old, new in JOURNAL_CATALOG_REPLACEMENTS:
+        if replay.count(old) != 1 or new in replay:
+            raise ValueError('journal catalog relation cannot replay its exact four-line repair')
+        replay = replay.replace(old, new, 1)
+    if replay != raw:
+        raise ValueError('journal catalog relation does not replay its complete current source')
+    return prior, {
+        'schema': 'hepta.hia.journal-catalog-source-history.v1',
+        'scope': 'EXPLICIT_JOURNAL_CATALOG_SOURCE_DATA_ONLY',
+        'path': JOURNAL_SOURCE,
+        'physical_current': dict(JOURNAL_CATALOG_CURRENT_PIN),
+        'relation_current': dict(JOURNAL_CATALOG_RELATION_PIN),
+        'only_change': 'four complete catalog SHA256 word constant lines',
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+        'whole_native_stack_qualified': False,
+    }
+
+
 def _pairs(rows):
     out = {}
     for key, value in rows:
@@ -421,9 +470,13 @@ def _retained_store_sources(history, names):
     engine_raw = history.capture(history.root / ENGINE)
     if sha256(engine_raw).hexdigest() != ENGINE_SHA256 or Path(engine.__file__).read_bytes() != engine_raw:
         raise ValueError('retained Store source inverse engine differs')
-    projected = {}
+    projected, relation_current = {}, {}
+    journal_projection = None
     for name, expected in RETAINED_STORE_CURRENT.items():
         current = history.capture(history.root / name)
+        if name == JOURNAL_SOURCE and pin(current) != JOURNAL_CATALOG_RELATION_PIN:
+            current, journal_projection = journal_catalog_source_predecessor(current)
+        relation_current[name] = pin(current)
         if pin(current) != expected:
             raise ValueError('retained Store physical source is mixed or unreviewed: ' + name)
         projected[name] = engine.history_inverse(current, value['files'][name],
@@ -434,6 +487,8 @@ def _retained_store_sources(history, names):
         'relation_authority': {'path': RETAINED_STORE_FIXTURE, **RETAINED_STORE_FIXTURE_PIN},
         'original_authorities': {name: pin(history.captures[name]) for name in RETAINED_STORE_AUTHORITIES},
         'complete_current': {name: pin(history.captures[name]) for name in RETAINED_STORE_CURRENT},
+        'complete_relation_current': relation_current,
+        'original_journal_catalog_projection': journal_projection,
         'complete_predecessors': {name: pin(raw) for name, raw in projected.items()},
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False,
@@ -775,6 +830,10 @@ def _qualifier_caller_sources(history, names):
         evaluation_worker_source_predecessor(physical[EVALUATION_WORKER_SOURCE]))
     actual[PROOF_CALLER_SOURCE], proof_caller_projection = (
         proof_caller_source_predecessor(history, physical[PROOF_CALLER_SOURCE]))
+    journal_projection = None
+    if pin(physical[JOURNAL_SOURCE]) != JOURNAL_CATALOG_RELATION_PIN:
+        actual[JOURNAL_SOURCE], journal_projection = (
+            journal_catalog_source_predecessor(physical[JOURNAL_SOURCE]))
     for name, raw in actual.items():
         row = value['files'][name]
         if (type(row) is not dict or set(row) != {
@@ -816,6 +875,7 @@ def _qualifier_caller_sources(history, names):
         'original_class_entry_projection': entry_projection,
         'original_evaluation_worker_reader_projection': evaluation_worker_projection,
         'original_proof_caller_projection': proof_caller_projection,
+        'original_journal_catalog_projection': journal_projection,
         'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
         'captured_authorities': {name: pin(history.captures[name])
                                 for name in (SELF, QUALIFIER_DOMAIN_FIXTURE, ENGINE, PROOF_CALLER_HISTORY,

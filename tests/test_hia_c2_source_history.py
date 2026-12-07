@@ -18,6 +18,171 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class C2SourceHistoryTests(unittest.TestCase):
+    def test_current_source_dependency_step_preserves_every_original_workflow_byte(self):
+        raw = (ROOT / history.NORMAL_WORKFLOW).read_bytes()
+        prior = history.normal_dependencies_predecessor(raw)
+        self.assertEqual(history.pin(prior), (30202,
+            "8a68436c93568690577d44e597eeb267d052521ba509d5ceacc2774b3563fe6c"))
+        self.assertEqual(raw.count(history.NORMAL_DEPENDENCY_STEP), 1)
+        self.assertIn(b"'jsonschema==4.26.0'", history.NORMAL_DEPENDENCY_STEP)
+        anchor = b"      - name: Bind the clean exact source and original construction roots\n"
+        self.assertEqual(prior.replace(anchor, history.NORMAL_DEPENDENCY_STEP + anchor, 1), raw)
+        self.assertEqual(history.pin(history.workflow_predecessor(history.NORMAL_WORKFLOW, raw)),
+                         history.IDENTITIES[history.NORMAL_WORKFLOW][0])
+
+    def test_current_source_dependency_refuses_missing_duplicate_changed_or_moved_steps(self):
+        raw = (ROOT / history.NORMAL_WORKFLOW).read_bytes()
+        step = history.NORMAL_DEPENDENCY_STEP
+        variants = (
+            raw.replace(step, b"", 1),
+            raw.replace(step, step + step, 1),
+            raw.replace(b"jsonschema==4.26.0", b"jsonschema==4.25.1", 1),
+            step + raw.replace(step, b"", 1),
+            raw + b"\n", raw[:-1],
+            raw.replace(b"timeout-minutes: 20", b"timeout-minutes: 21", 1),
+        )
+        for index, changed in enumerate(variants):
+            self.assertNotEqual(changed, raw)
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "unreviewed physical"):
+                history.workflow_predecessor(history.NORMAL_WORKFLOW, changed)
+
+    def test_current_journal_repair_has_exact_complete_inverse_into_unchanged_authority(self):
+        from tools import hia_current_source_generation as generation
+        from tools import hia_frozen_component_sources as engine
+        raw = (ROOT / generation.JOURNAL_SOURCE).read_bytes()
+        self.assertEqual(generation.pin(raw), {"bytes": 420034,
+            "sha256": "96c00613f3c4af8801ff0aa33a722dcba97c6392585524346d9047778a2ef6c2"})
+        prior, review = generation.journal_catalog_source_predecessor(raw)
+        self.assertEqual(generation.pin(prior), {"bytes": 420034,
+            "sha256": "75eff67b2f9cdbd8535df70b1233fdb01a869520e0b9246c68b6c6aa11f26e65"})
+        frozen = (ROOT / generation.QUALIFIER_DOMAIN_FIXTURE).read_bytes()
+        self.assertEqual(generation.pin(frozen), {"bytes": 170890,
+            "sha256": "a54550e0b584f59bcfa929fd49fa8d9aff8075dbe3f080ac0f7f81f04647a290"})
+        row = json.loads(frozen)["files"][generation.JOURNAL_SOURCE]
+        self.assertEqual(generation.pin(prior), row["current"])
+        original = engine.history_inverse(prior, row["patch"], row["original"])
+        self.assertEqual(generation.pin(original), {"bytes": 420035,
+            "sha256": "393583b11dd990236ba499ada950b62e5e30daf3806c2dd7d2e042c147cda870"})
+        self.assertEqual(review["physical_current"], generation.pin(raw))
+        self.assertEqual(review["relation_current"], generation.pin(prior))
+        self.assertTrue(review["complete_inverse_and_forward_replay_verified"])
+        for key in ("physical_capture_rewritten", "current_product_execution_qualified",
+                    "whole_native_stack_qualified"):
+            self.assertIs(review[key], False)
+        self.assertEqual((ROOT / generation.JOURNAL_SOURCE).read_bytes(), raw)
+
+    def test_current_journal_repair_refuses_all_partial_words_and_noncurrent_complete_bytes(self):
+        from tools import hia_current_source_generation as generation
+        raw = (ROOT / generation.JOURNAL_SOURCE).read_bytes()
+        for mask in range(1, 16):
+            mixed = raw
+            for index, (old, new) in enumerate(generation.JOURNAL_CATALOG_REPLACEMENTS):
+                self.assertEqual(raw.count(new), 1)
+                if mask & (1 << index):
+                    mixed = mixed.replace(new, old, 1)
+            with self.subTest(reverted_words=mask), self.assertRaises(ValueError):
+                generation.journal_catalog_source_predecessor(mixed)
+        variants = (raw + b"\n", raw[:-1], bytearray(raw), b"", raw[:-1] + b"\0")
+        for index, changed in enumerate(variants):
+            with self.subTest(changed=index), self.assertRaises(ValueError):
+                generation.journal_catalog_source_predecessor(changed)
+
+    def test_current_journal_retained_comparison_keeps_physical_capture_current(self):
+        from tools import hia_current_source_generation as generation
+        _, held = generation.prepare(ROOT, project_reader=True)
+        restored, review = generation._retained_store_sources(
+            held, tuple(generation.RETAINED_STORE_CURRENT))
+        journal = generation.JOURNAL_SOURCE
+        self.assertEqual(generation.pin(held.captures[journal]), generation.JOURNAL_CATALOG_CURRENT_PIN)
+        self.assertEqual(review["complete_current"][journal], generation.JOURNAL_CATALOG_CURRENT_PIN)
+        self.assertEqual(review["complete_relation_current"][journal], generation.JOURNAL_CATALOG_RELATION_PIN)
+        self.assertEqual(generation.pin(restored[journal]), generation.RETAINED_STORE_PRIOR[journal])
+        self.assertEqual(review["original_journal_catalog_projection"]["physical_current"],
+                         generation.JOURNAL_CATALOG_CURRENT_PIN)
+        self.assertIs(review["physical_capture_rewritten"], False)
+        self.assertIs(review["current_product_execution_qualified"], False)
+        generation.verify_unchanged(held)
+
+    def test_current_journal_retained_comparison_refuses_mixed_and_labels_historical_endpoint(self):
+        from tools import hia_current_source_generation as generation
+        _, actual = generation.prepare(ROOT, project_reader=True)
+        names = tuple(generation.RETAINED_STORE_CURRENT)
+        generation._retained_store_sources(actual, names)
+        journal = generation.JOURNAL_SOURCE
+        raw = actual.captures[journal]
+        with tempfile.TemporaryDirectory(prefix="hia-journal-retained-current-") as temporary:
+            root = Path(temporary)
+            for name, value in actual.captures.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(value)
+            path = root / journal
+            for old, new in generation.JOURNAL_CATALOG_REPLACEMENTS:
+                path.write_bytes(raw.replace(new, old, 1))
+                held = generation.PhysicalHistory(root, Path.read_bytes)
+                with self.subTest(word=new), self.assertRaises(ValueError):
+                    generation._retained_store_sources(held, names)
+            prior, _ = generation.journal_catalog_source_predecessor(raw)
+            path.write_bytes(prior)
+            held = generation.PhysicalHistory(root, Path.read_bytes)
+            _, review = generation._retained_store_sources(held, names)
+            self.assertIsNone(review["original_journal_catalog_projection"])
+            self.assertEqual(review["complete_current"][journal], generation.JOURNAL_CATALOG_RELATION_PIN)
+            self.assertEqual(held.captures[journal], prior)
+            self.assertIs(review["current_product_execution_qualified"], False)
+        generation.verify_unchanged(actual)
+
+    def test_current_journal_source9_comparison_keeps_all_physical_inputs_current(self):
+        from tools import hia_current_source_generation as generation
+        from tools import hia_delivery_source9_history as delivery
+        _, held = generation.prepare(ROOT, project_reader=True)
+        value = delivery.relation((ROOT / delivery.FIXTURE).read_bytes())
+        names = sorted(set(value["files"]) | {delivery.SELF, delivery.FIXTURE, delivery.ENGINE})
+        restored, _, review = delivery.prepare(held, names)
+        journal = generation.JOURNAL_SOURCE
+        self.assertEqual(generation.pin(held.captures[journal]), generation.JOURNAL_CATALOG_CURRENT_PIN)
+        self.assertEqual(review["journal_catalog_source_history"]["physical_current"],
+                         generation.JOURNAL_CATALOG_CURRENT_PIN)
+        self.assertEqual(review["complete_relation_current_sources"][journal],
+                         generation.JOURNAL_CATALOG_RELATION_PIN)
+        self.assertEqual(generation.pin(restored[journal]),
+                         {key: value["files"][journal]["old"][key] for key in ("bytes", "sha256")})
+        self.assertIs(review["physical_capture_rewritten"], False)
+        self.assertIs(review["current_product_execution_qualified"], False)
+        generation.verify_unchanged(held)
+
+    def test_current_source9_comparison_refuses_mixed_journal_deadline_and_gate_inputs(self):
+        from tools import hia_current_source_generation as generation
+        from tools import hia_delivery_source9_history as delivery
+        _, actual = generation.prepare(ROOT, project_reader=True)
+        value = delivery.relation((ROOT / delivery.FIXTURE).read_bytes())
+        names = sorted(set(value["files"]) | {delivery.SELF, delivery.FIXTURE, delivery.ENGINE})
+        delivery.prepare(actual, names)
+        journal = generation.JOURNAL_SOURCE
+        raw = actual.captures[journal]
+        with tempfile.TemporaryDirectory(prefix="hia-journal-source9-current-") as temporary:
+            root = Path(temporary)
+            for name, value in actual.captures.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(value)
+                path.chmod(actual._initial[name][1])
+            variants = [(journal, raw.replace(new, old, 1))
+                        for old, new in generation.JOURNAL_CATALOG_REPLACEMENTS]
+            variants.extend((name, actual.captures[name] + b"\n") for name in (
+                generation.DEADLINE_CALLER_SOURCE, "tools/qualify_hia_emission_callers.py",
+                "tools/qualify_hia_native_build_admission_callers.py",
+                "tools/qualify_hia_store_artifact_profile_callers.py"))
+            for index, (name, changed) in enumerate(variants):
+                (root / name).write_bytes(changed)
+                held = generation.PhysicalHistory(root, Path.read_bytes)
+                try:
+                    with self.subTest(index=index, path=name), self.assertRaises(ValueError):
+                        delivery.prepare(held, names)
+                finally:
+                    (root / name).write_bytes(actual.captures[name])
+        generation.verify_unchanged(actual)
+
     def test_current_cold_readback_binds_independently_declared_source_and_compiler(self):
         from tests.hia_installed_resource_history import NDU_COMPILER_SUCCESSOR
         raw = (ROOT / history.COLD_WORKFLOW).read_bytes()

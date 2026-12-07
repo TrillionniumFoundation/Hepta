@@ -33,6 +33,21 @@ class DeliverySource9HistoryTests(unittest.TestCase):
         if current.pin(cls.sources[caller]) != expected:
             raise ValueError('original Delivery Source9 fixture has another complete caller')
         current.verify_unchanged(history)
+        # This fixture retains the exact old Journal endpoint. Current physical
+        # journal custody is covered separately before any history projection.
+        journal = current.JOURNAL_SOURCE
+        expected_journal = {key: cls.relation['files'][journal]['new'][key]
+                            for key in ('bytes', 'sha256')}
+        if current.pin(cls.sources[journal]) != expected_journal:
+            cls.sources[journal], _ = current.journal_catalog_source_predecessor(cls.sources[journal])
+        if current.pin(cls.sources[journal]) != expected_journal:
+            raise ValueError('original Delivery Source9 fixture has another complete journal')
+        gates, gate_history = current.additive_caller_gate_predecessors(history, cls.relation['files'])
+        cls.sources.update(gates)
+        deadline, _ = current._retained_deadline_caller_source(history, cls.relation['files'])
+        cls.sources.update(deadline)
+        current.verify_additive_caller_gate_sources(history, gate_history)
+        current.verify_unchanged(history)
         cls.modes = {name: row[1] for name, row in history._initial.items()}
 
     def setUp(self):

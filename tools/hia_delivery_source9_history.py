@@ -152,6 +152,10 @@ def prepare(history, names):
     selected = dict(actual)
     proof_caller_review = None
     from tools import hia_current_source_generation as current
+    gate_sources, gate_history = current.additive_caller_gate_predecessors(history, value['files'])
+    selected.update(gate_sources)
+    deadline_sources, deadline_review = current._retained_deadline_caller_source(history, value['files'])
+    selected.update(deadline_sources)
     proof_caller = current.PROOF_CALLER_SOURCE
     expected_proof = {key: value['files'][proof_caller]['new'][key]
                       for key in ('bytes', 'sha256')}
@@ -160,6 +164,14 @@ def prepare(history, names):
             history, actual[proof_caller])
         if pin(selected[proof_caller]) != expected_proof:
             raise ValueError('Delivery Source9 proof caller recovered another fixed input')
+    journal_review = None
+    journal = current.JOURNAL_SOURCE
+    expected_journal = {key: value['files'][journal]['new'][key]
+                        for key in ('bytes', 'sha256')}
+    if pin(actual[journal]) != expected_journal:
+        selected[journal], journal_review = current.journal_catalog_source_predecessor(actual[journal])
+        if pin(selected[journal]) != expected_journal:
+            raise ValueError('Delivery Source9 journal recovered another fixed input')
     restored, value = restore_group(selected, modes, frozen)
     proof = {
         'schema': 'hepta.hia.delivery-source9-current-history.v1', 'scope': SCOPE,
@@ -171,12 +183,17 @@ def prepare(history, names):
         'complete_physical_sources': {name: {**pin(raw), 'blob': blob(raw), 'mode': modes[name]}
                                       for name, raw in actual.items()},
         'additive_proof_caller_source_history': proof_caller_review,
+        'additive_caller_gate_source_history': (gate_history['review'] if gate_history is not None else None),
+        'deadline_caller_source_history': deadline_review,
+        'journal_catalog_source_history': journal_review,
+        'complete_relation_current_sources': {name: pin(raw) for name, raw in selected.items()},
         'complete_retained_sources': {name: row['old'] for name, row in value['files'].items()},
         'original_complete_control_modules_unchanged': True,
         'complete_inverse_and_independent_forward_verified': True,
         'physical_capture_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
+    current.verify_additive_caller_gate_sources(history, gate_history)
     return restored, value, proof
 
 
