@@ -10,7 +10,9 @@ The admitted selector is the 2,723-byte file
 `e1cd17ee816c4e61d226a821d9a370c381913c29ab33293deec92a98f7d172d2`,
 as published in source commit `2fbbbdd05c921aa901565adea047911f8a3aab60`, tree
 `8796d1a35cf8c56ccdd12d1afd114ec0dcb7352c`.
-The constant function AST has its own fixed SHA-256
+Empty AST fields are explicitly retained when the Python API supports that
+option; the exact structural pin is unchanged across the audited Python 3.12
+and 3.14 representations. The constant function AST has its own fixed SHA-256
 `2e2a48aef07cf4993c386405044236b444a38f4885e1493708a5d0bb949ff815`.
 The memory selector in the same file is outside this proof.
 
@@ -68,7 +70,17 @@ oversize sparse input, in-place input mutation, and altered encoding AST control
 exercise these refusal paths. The per-solver-query timeout is five seconds;
 unknown or timed-out queries never qualify as proofs.
 
-The audited run used Z3 4.15.4. All 85 emitted queries were also replayed in
+The original audited run used Python 3.12 and Z3 4.15.4. A separate read of the
+exact selector on Python 3.14.4 found that its default AST dump omits empty
+fields; requesting complete empty fields reproduced the original AST hash.
+This observer makes that request explicitly and preserves the exact AST guard.
+The complete corrected observer, all seven admission controls and all 85 saved
+queries also passed on Python 3.14.4. The original observer refusal on that
+interpreter remains in the evidence. A first audit controller prevented its own
+256 MiB sparse negative fixture with an unrelated 1 MiB child file-size limit;
+that failed run is retained. Only the unit-test child allowance was corrected
+to fit the fixture; the observer's 1 MiB input read bound and exact AST guard
+were unchanged. All 85 emitted queries were also replayed in
 separate Z3 command-line processes with the expected results and empty stderr.
 That replay checks serialization and a separate execution path through the same
 solver. It is not an independent solver or proof-certificate checker.

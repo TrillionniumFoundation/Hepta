@@ -71,6 +71,18 @@ class ObserverAdmission(unittest.TestCase):
         with self.assertRaises(ValueError):
             Q.selector_ast(raw.replace(b"2457862144", b"3531603968", 1))
 
+    def test_new_python_empty_field_default_does_not_change_the_ast_pin(self):
+        raw, _ = Q.read_snapshot(SELECTOR)
+        original_dump = Q.ast.dump
+        def newer_dump(node, *, include_attributes=False, show_empty=False):
+            if not show_empty:
+                return "empty AST fields were omitted"
+            options = {"show_empty": True} if "show_empty" in Q.inspect.signature(original_dump).parameters else {}
+            return original_dump(node, include_attributes=include_attributes, **options)
+        with mock.patch.object(Q.ast, "dump", newer_dump):
+            _, digest = Q.selector_ast(raw)
+        self.assertEqual(digest, Q.EXPECTED_AST)
+
     def test_all_three_solver_refutations_are_concrete_wrong_values(self):
         raw, _ = Q.read_snapshot(SELECTOR)
         node, _ = Q.selector_ast(raw)

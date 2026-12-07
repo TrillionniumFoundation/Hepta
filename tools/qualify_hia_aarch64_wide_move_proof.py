@@ -12,6 +12,7 @@ import ast
 import copy
 from hashlib import sha256
 import itertools
+import inspect
 import json
 import os
 from pathlib import Path
@@ -142,6 +143,13 @@ def class_constraint(value, classes):
     return z3.And(*terms)
 
 
+def canonical_ast_dump(node):
+    # Newer Python versions may omit empty AST fields by default. Keep the
+    # complete 3.12 structural representation and its existing exact pin.
+    options = {"show_empty": True} if "show_empty" in inspect.signature(ast.dump).parameters else {}
+    return ast.dump(node, include_attributes=False, **options)
+
+
 def selector_ast(raw):
     module = ast.parse(raw.decode("utf-8"))
     sources = [node.value for node in module.body if isinstance(node, ast.Assign)
@@ -154,7 +162,7 @@ def selector_ast(raw):
     if len(functions) != 1:
         raise ValueError("one audited constant selector required")
     node = functions[0]
-    digest = sha256(ast.dump(node, include_attributes=False).encode()).hexdigest()
+    digest = sha256(canonical_ast_dump(node).encode()).hexdigest()
     if digest != EXPECTED_AST:
         raise ValueError("selector differs from the exact audited bounded AST")
     return node, digest
@@ -315,7 +323,7 @@ def main():
         for name, original, changed, row in controls:
             bad = replace_literal(node, original, changed)
             result = check_case(bad, row, args.output, name, expected=z3.sat)
-            result.update(name=name, changed_author_ast_sha256=sha256(ast.dump(bad, include_attributes=False).encode()).hexdigest())
+            result.update(name=name, changed_author_ast_sha256=sha256(canonical_ast_dump(bad).encode()).hexdigest())
             report["negative_controls"].append(result)
         if read_snapshot(args.selector) != (raw, selector_identity):
             raise ValueError("complete selector identity or bytes changed")
