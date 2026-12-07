@@ -50,8 +50,8 @@ def _sealed(raw):
             if count <= 0:
                 raise OSError("native constructor snapshot write made no progress")
             offset += count
-        fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS, 15)
-        if (fcntl.fcntl(descriptor, fcntl.F_GET_SEALS) & 15 != 15
+        fcntl.fcntl(descriptor, getattr(fcntl, "F_ADD_SEALS", 1033), 15)
+        if (fcntl.fcntl(descriptor, getattr(fcntl, "F_GET_SEALS", 1034)) & 15 != 15
                 or os.fstat(descriptor).st_size != len(raw)
                 or os.pread(descriptor, len(raw) + 1, 0) != raw):
             raise OSError("native constructor snapshot or seals differ")

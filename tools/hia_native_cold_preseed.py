@@ -32,6 +32,65 @@ PROFILE_SOURCE = {
 def pin(raw):
     return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
 
+
+def load_current_owner_helper(source):
+    """Execute only the complete helper bytes admitted by this source HEAD."""
+    import os
+    import stat
+    from hashlib import sha1
+    source = Path(source).resolve(strict=True)
+    name = "tools/hia_cold_owner_source_root.py"
+    path = source / name
+    env = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+           "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"}
+
+    def git(*arguments):
+        return subprocess.check_output(["/usr/bin/git", "--no-replace-objects", "-C", str(source),
+                                        *arguments], env=env, timeout=30)
+
+    head = git("rev-parse", "HEAD").decode().strip()
+    row = git("ls-tree", "-z", head, "--", name)
+    fields = row.split(b"\0")
+    if len(fields) != 2 or fields[1] or b"\t" not in fields[0]:
+        raise ValueError("owner helper is not one committed source member")
+    identity, declared_name = fields[0].split(b"\t", 1)
+    mode, kind, blob = identity.split()
+    if mode != b"100644" or kind != b"blob" or declared_name != name.encode():
+        raise ValueError("committed owner helper type/mode/path differs")
+    admitted = git("cat-file", "blob", blob.decode())
+    if not 1 <= len(admitted) <= 1048576 or sha1(
+            b"blob " + str(len(admitted)).encode() + b"\0" + admitted).hexdigest() != blob.decode():
+        raise ValueError("committed owner helper Git bytes differ")
+    for part in (path, *path.parents):
+        if part == source:
+            break
+        if part.is_symlink():
+            raise ValueError("owner helper source has a symlink component")
+    stamp = lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+                          info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    before = path.lstat()
+    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != 0o644 or before.st_uid != os.getuid()):
+        raise ValueError("owner helper source physical identity differs")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        opened = os.fstat(descriptor)
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            raw = stream.read(1048577)
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    if (raw != admitted or stamp(before) != stamp(opened) or stamp(opened) != stamp(after)
+            or stamp(after) != stamp(path.lstat()) or git("rev-parse", "HEAD").decode().strip() != head):
+        raise ValueError("owner helper source changed during admission")
+    scope = {"__name__": "_admitted_current_owner_source", "__file__": str(path)}
+    exec(compile(raw, str(path), "exec"), scope)
+    if stamp(path.lstat()) != stamp(before):
+        raise ValueError("owner helper source changed during execution")
+    return scope["derive_current_owner"], {"path": str(path), **pin(raw),
+                                         "git_blob": blob.decode(), "source_head": head}
+
+
 class Builder:
     def __init__(self, source, output, root_receipt):
         self.source = Path(source).resolve(strict=True)
@@ -211,13 +270,20 @@ class Builder:
                          len(prefix) + len(policy) - holes["sha_hole"] - 4)
         assert driver == bytes(reference)
         assert reference_author.read_bytes() == reference_author_raw
+        owner_deriver, owner_helper = load_current_owner_helper(self.source)
+        owner, owner_derivation = owner_deriver(self)
+        assert owner_derivation["authoring_inputs"]["tools/hia_cold_owner_source_root.py"] == {
+            key: owner_helper[key] for key in ("path", "bytes", "sha256")}
+        owner_derivation["helper_git_blob"] = owner_helper["git_blob"]
+        owner_derivation["helper_source_head"] = owner_helper["source_head"]
         historical = list(self.record["initial_roots"])
         fresh_root_dir = self.output / "current-bootstrap"
         fresh_root_dir.mkdir(mode=0o700, exist_ok=False)
         current = []
         for row in historical:
-            raw = driver if row["name"] == "hia-cold-qualification-driver" else Path(row["path"]).read_bytes()
-            if row["name"] != "hia-cold-qualification-driver":
+            raw = (owner if row["name"] == "hia-cold-process-owner" else
+                   driver if row["name"] == "hia-cold-qualification-driver" else Path(row["path"]).read_bytes())
+            if row["name"] not in ("hia-cold-qualification-driver", "hia-cold-process-owner"):
                 assert pin(raw) == {k: row[k] for k in ("bytes", "sha256")}
             target = fresh_root_dir / row["name"]
             with target.open("xb") as stream:
@@ -236,6 +302,7 @@ class Builder:
                 "independent_reference_author": {"path": str(reference_author), **pin(reference_author_raw)},
                 "independent_complete_byte_comparison": True,
                 "whole_cold_qualification_claimed": False}}
+        self.record["current_root_derivations"]["hia-cold-process-owner"] = owner_derivation
         self.save()
         self.publish("tmp-build-entry-policy", self.flat("cold_build_entry"), executable=False)
         self.publish("tmp-build-entry-packer", self.tool("cold_build_entry_packer").read_bytes())

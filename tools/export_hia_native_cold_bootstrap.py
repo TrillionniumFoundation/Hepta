@@ -309,7 +309,7 @@ def check_preseed(source, directory, seeds, capture):
         raw = capture.read(Path(row['path']), row)
         native_image(raw, name)
         need(stat.S_IMODE(Path(row['path']).lstat().st_mode) == 0o500, 'current root mode differs')
-        if name != 'hia-cold-qualification-driver':
+        if name not in ('hia-cold-qualification-driver', 'hia-cold-process-owner'):
             need(pin(raw) == ORIGINAL_ROOT_PINS[name], 'an unchanged original root differs')
         roots[name] = raw
     products = {}
@@ -334,7 +334,8 @@ def check_preseed(source, directory, seeds, capture):
         need(row['returncode'] == 0 and not stderr and stdout, 'preseed invocation was not successful')
         calls.append((row, stdin, stdout))
     derivations = seeds['current_root_derivations']
-    need(set(derivations) == {'hia-cold-qualification-driver'}, 'current root derivation domain differs')
+    need(set(derivations) == {'hia-cold-qualification-driver', 'hia-cold-process-owner'},
+         'current root derivation domain differs')
     derivation = derivations['hia-cold-qualification-driver']
     need(derivation.get('source_path') == BOOT + 'cold_qualification_driver.hepta'
          and derivation.get('independent_complete_byte_comparison') is True
@@ -359,7 +360,138 @@ def check_preseed(source, directory, seeds, capture):
          and stdout == roots['hia-cold-qualification-driver']
          and pin(stdout) == content_pin(derivation['product'])
          and stdout.endswith(policy + sha), 'actual derived driver call/bytes differ')
+    check_owner_derivation(source, directory, seeds, roots, calls, capture)
     return roots, products, derivation, len(calls)
+
+
+def check_owner_derivation(source, directory, seeds, roots, calls, capture):
+    """Read every native owner input/result without executing any author/product."""
+    name = 'hia-cold-process-owner'
+    role, packer_role = 'cold_replay_owner', 'cold_replay_owner_packer'
+    derivation = seeds['current_root_derivations'][name]
+    need(set(derivation) == {
+        'schema', 'authoring_inputs', 'preseed_predecessor', 'sources', 'policy',
+        'native_profile', 'product', 'native_packer', 'reference_capsule',
+        'invocation_labels', 'policy_source_generation_equal', 'unchanged_packer_source',
+        'independent_complete_byte_comparison',
+        'historical_complete_byte_comparison', 'native_stdout_selected',
+        'helper_git_blob', 'helper_source_head',
+        'whole_cold_qualification_claimed'}, 'owner derivation field domain differs')
+    need(derivation['schema'] == 'hepta.hia.current-owner-root-derivation.v1'
+         and derivation['native_profile'] == 'v1'
+         and all(derivation[key] is True for key in (
+             'policy_source_generation_equal', 'unchanged_packer_source',
+             'independent_complete_byte_comparison',
+             'historical_complete_byte_comparison', 'native_stdout_selected'))
+         and derivation['whole_cold_qualification_claimed'] is False,
+         'current owner lacks complete native/source/reference comparisons')
+    need(derivation['preseed_predecessor'] == {
+        'bytes': 13455, 'sha256': '542021d6abccaf5cdaaec7bbadaf765ec016dc8f1b0ebadd53dc24f8af84015c'},
+        'original complete preseed predecessor differs')
+    author_names = {'tools/hia_cold_owner_source_root.py',
+                    'tools/generate_hia_cold_replay_owner.py',
+                    'tools/hia_cold_replay_owner_syscalls.S'}
+    need(set(derivation['authoring_inputs']) == author_names, 'owner author input domain differs')
+    for member in sorted(author_names):
+        row = derivation['authoring_inputs'][member]
+        need(row['path'] == str(source.root / member), 'owner author input path differs')
+        raw = source.read(member, row)
+        if member == 'tools/hia_cold_owner_source_root.py':
+            need(derivation['helper_source_head'] == source.head
+                 and derivation['helper_git_blob'] == sha1(
+                     b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(),
+                 'executed helper is not bound to the selected Git source')
+        if member.endswith('.S'):
+            need(pin(raw) == {'bytes': 2997,
+                'sha256': 'fb9ee2f05627c6e5c59f51cc9c2f0c3bac8cbbad0764d0a46be8b07ff378a55e'},
+                'unchanged original owner syscall source differs')
+    source_names = {BOOT + item + '.hepta' for item in (role, packer_role)}
+    need(set(derivation['sources']) == source_names, 'owner native source domain differs')
+    source_bytes = {}
+    for member in sorted(source_names):
+        expected = derivation['sources'][member]
+        need(seeds['sources'][member] == expected, 'owner source differs from preseed capture')
+        source_bytes[member] = source.read(member, expected)
+    need(pin(source_bytes[BOOT + packer_role + '.hepta']) == {
+        'bytes': 18767, 'sha256': '38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc'},
+        'unchanged original native owner packer source differs')
+    need([row['name'] for row in seeds['historical_bootstrap_inputs']] == list(ROOT_NAMES),
+         'original owner construction root order or uniqueness differs')
+    historical = {row['name']: row for row in seeds['historical_bootstrap_inputs']}
+    need(set(historical) == set(ROOT_NAMES), 'original owner construction root domain differs')
+    root_bytes = {}
+    for root_name in ROOT_NAMES:
+        row = historical[root_name]
+        need(row['path'] == str(directory / 'bootstrap' / root_name)
+             and content_pin(row) == ORIGINAL_ROOT_PINS[root_name],
+             'owner derivation changed an original root/path')
+        root_bytes[root_name] = capture.read(Path(row['path']), ORIGINAL_ROOT_PINS[root_name])
+    expected_labels = [role + suffix for suffix in ('-core', '-project', '-flat-v1')]
+    expected_labels += [packer_role + suffix for suffix in ('-core', '-project', '-flat-v1', '-v1-filter')]
+    expected_labels += ['current-process-owner']
+    owner_calls = [item for item in calls if item[0]['label'].startswith((role, 'current-process-owner'))]
+    need(derivation['invocation_labels'] == expected_labels
+         and [row['label'] for row, _, _ in owner_calls] == expected_labels,
+         'complete ordered native owner call inventory differs')
+
+    def observed(label, executable, executable_bytes, arguments, raw):
+        matches = [item for item in owner_calls if item[0]['label'] == label]
+        need(len(matches) == 1, 'native owner invocation is missing or duplicated: ' + label)
+        row, stdin, stdout = matches[0]
+        need(row['executable'] == str(executable)
+             and content_pin(row['executable_pin']) == pin(executable_bytes)
+             and row['arguments'] == arguments and stdin == raw
+             and row['returncode'] == 0 and content_pin(row['input']) == pin(stdin)
+             and content_pin(row['stdout']) == pin(stdout)
+             and content_pin(row['stderr']) == pin(b''),
+             'native owner invocation input/argv/executable differs: ' + label)
+        need(capture.read(executable, pin(executable_bytes)) == executable_bytes,
+             'native owner executable bytes differ: ' + label)
+        return stdout
+
+    def native_flat(member):
+        original = source_bytes[BOOT + member + '.hepta']
+        core = observed(member + '-core', directory / 'bootstrap/hia-seed-assembly',
+                        root_bytes['hia-seed-assembly'], ['--agent-compact'], original)
+        projected = observed(member + '-project', directory / 'bootstrap/hia-seed-projector',
+                             root_bytes['hia-seed-projector'], [], b'[' + core + b',"f0",1]')
+        flat = observed(member + '-flat-v1', directory / 'bootstrap/hia-seed-backend',
+                        root_bytes['hia-seed-backend'], [], projected)
+        need(capture.read(directory / 'products' / (member + '-v1.flat'), pin(flat)) == flat,
+             'native owner policy publication differs')
+        return flat
+
+    policy = native_flat(role)
+    packer_policy = native_flat(packer_role)
+    packer = observed(packer_role + '-v1-filter', directory / 'bootstrap/hia-seed-filter-pack',
+                      root_bytes['hia-seed-filter-pack'], [],
+                      b'HIAFLT01' + struct.pack('<Q', len(packer_policy)) + packer_policy)
+    packer_path = directory / 'products' / (packer_role + '-v1.tool')
+    need(derivation['native_packer'] == {'path': str(packer_path), **pin(packer)}
+         and pin(policy) == content_pin(derivation['policy']),
+         'owner policy/packer derivation pins differ')
+    product = observed('current-process-owner', packer_path, packer, [],
+                       b'HIACOP01' + struct.pack('<Q', len(policy)) + policy)
+    need(product == roots[name] and pin(product) == content_pin(derivation['product']),
+         'current owner is not the complete native packer stdout')
+    capsule = derivation['reference_capsule']
+    capsule_path = directory / 'products/current-process-owner-capsule.bin'
+    need(capsule == {'path': str(capsule_path), 'bytes': 734,
+        'sha256': 'f989385ac1f8653d6e2039e1de7d2c45e015ca880a8559210f1b0507b6a3f070',
+        'policy_hole': 426}, 'unchanged original capsule identity differs')
+    prefix = capture.read(capsule_path, capsule)
+
+    def reference(flat):
+        need(0 < len(flat) and len(prefix) + len(flat) <= 1048576, 'owner image extent differs')
+        raw = bytearray(prefix + flat)
+        struct.pack_into('<Q', raw, 96, len(raw))
+        struct.pack_into('<Q', raw, 104, len(raw))
+        struct.pack_into('<I', raw, 426, len(prefix) - 426 - 4)
+        return bytes(raw)
+
+    need(reference(root_bytes[name][len(prefix):]) == root_bytes[name],
+         'capsule does not reconstruct the complete historical owner')
+    need(reference(policy) == product, 'independent complete native owner image comparison differs')
 
 
 def check_preparation(source, directory, prep, products, capture):
@@ -634,6 +766,7 @@ def main():
             'source_manifest': pin(source_raw),
             'executables': {name: {'path': 'bin/' + name, **pin(exported[name])} for name in BOOTSTRAP_NAMES},
             'current_root_derivation': {'name': 'hia-cold-qualification-driver', **derivation},
+            'current_owner_root_derivation': seeds['current_root_derivations']['hia-cold-process-owner'],
             'historical_initial_root_source': {'repository': 'TrillionniumFoundation/Hepta',
                 'commit': '5622dafbcfa10ad0c6f99214994ee7dcf71523e0', 'tree': '3987d656b5baf0138abe2ad8500f798a72bd45f5'},
             'historical_initial_root_inputs': ORIGINAL_ROOT_PINS,
