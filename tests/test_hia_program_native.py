@@ -20,6 +20,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from hepta.hia_program import execute_program, verify_program
 from hepta.hia_program_runtime import HIAProgramTrap
@@ -98,6 +100,85 @@ def minimal_document():
 
 
 class DirectObjectTests(unittest.TestCase):
+    def test_object_deadline_expiry_during_real_reemission_prevents_publication(self):
+        from hepta import hia_program_native as native
+        program = verify_program(minimal_document())
+        image = emit_program_machine(program)
+        clock = [100.0]
+        emitter = native.emit_program_machine
+
+        def expire_after_emission(*args, **kwargs):
+            result = emitter(*args, **kwargs)
+            clock[0] = 101.0
+            return result
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "expired.o"
+            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                    patch.object(native, "emit_program_machine", expire_after_emission), \
+                    self.assertRaisesRegex(native.HIAProgramNativeRejected, "E_HIA_PROGRAM_LIMIT"):
+                compile_program_machine(image, program=program, output=output,
+                                        kind="object", timeout_seconds=0.5)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(Path(temporary).iterdir()), [])
+
+    def test_object_deadline_expiry_during_inspection_prevents_publication(self):
+        from hepta import hia_program_native as native
+        program = verify_program(minimal_document())
+        image = emit_program_machine(program)
+        clock = [100.0]
+        read = native._read_artifact
+
+        def expire_after_read(*args, **kwargs):
+            result = read(*args, **kwargs)
+            clock[0] = 101.0
+            return result
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "expired.o"
+            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                    patch.object(native, "_read_artifact", expire_after_read), \
+                    self.assertRaisesRegex(native.HIAProgramNativeRejected, "E_HIA_PROGRAM_LIMIT"):
+                compile_program_machine(image, program=program, output=output,
+                                        kind="object", timeout_seconds=0.5)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(Path(temporary).iterdir()), [])
+
+    def test_object_deadline_expiry_after_publication_withdraws_own_output(self):
+        from hepta import hia_program_native as native
+        program = verify_program(minimal_document())
+        image = emit_program_machine(program)
+        clock = [100.0]
+        publish = native.publish_verified
+
+        def expire_after_publication(*args, **kwargs):
+            result = publish(*args, **kwargs)
+            clock[0] = 101.0
+            return result
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "expired.o"
+            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                    patch.object(native, "publish_verified", expire_after_publication), \
+                    self.assertRaisesRegex(native.HIAProgramNativeRejected, "E_HIA_PROGRAM_LIMIT"):
+                compile_program_machine(image, program=program, output=output,
+                                        kind="object", timeout_seconds=0.5)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(Path(temporary).iterdir()), [])
+
+    def test_object_build_within_caller_deadline_preserves_exact_bytes(self):
+        from hepta import hia_program_native as native
+        program = verify_program(minimal_document())
+        image = emit_program_machine(program)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "program.o"
+            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: 100.0)):
+                result = compile_program_machine(image, program=program, output=output,
+                                                kind="object", timeout_seconds=0.5)
+            self.assertTrue(result["ok"])
+            self.assertEqual(output.read_bytes(), image.object_bytes)
+            self.assertEqual(result["object_sha256"], image.sha256)
+
     def test_object_generation_is_deterministic_and_bound_to_exact_core(self):
         program = verify_program(minimal_document())
         first = emit_program_machine(program)

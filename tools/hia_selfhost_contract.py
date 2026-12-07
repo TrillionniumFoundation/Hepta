@@ -588,6 +588,7 @@ SOURCE_FILES = (
     'tests/test_hia_optimization_cli.py',
     'tests/test_hia_partial_record_scenarios.py',
     'tests/test_hia_program_native.py',
+    'tests/test_hia_agent_runner_deadline.py',
     'tests/test_hia_round4_routes.py',
     'tests/test_hia_rust_crosscheck.py',
     'tests/test_hia_rust_owned_memory.py',
