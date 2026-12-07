@@ -44,13 +44,16 @@ class NduConstructorSealingTests(unittest.TestCase):
         self.assert_closed(fd)
 
     def test_original_command_transport_executes_actual_sealed_elf_and_records_terminal(self):
-        executable = Path("/usr/bin/true")
+        # Some Linux distributions install true as a symlink to a multicall
+        # ELF. Bind the physical file, then retain its explicit applet name
+        # because the sealed descriptor becomes argv[0]. GNU true ignores it.
+        executable = Path("/usr/bin/true").resolve(strict=True)
         image = executable.read_bytes()
         self.assertEqual(image[:4], b"\x7fELF")
         before = set(os.listdir("/proc/self/fd"))
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)
-            output, receipt = native._run(directory, "descriptor-control", [executable], b"control input",
+            output, receipt = native._run(directory, "descriptor-control", [executable, "true"], b"control input",
                                            executable=image)
             self.assertEqual(output, b"")
             self.assertEqual(receipt["status"], "exited")
