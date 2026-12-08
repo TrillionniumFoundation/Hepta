@@ -1,0 +1,390 @@
+{
+  "schema": "hepta.audit.formal-S-environment-preparation.v1",
+  "scope": "Read-only preparation at published S; final full formal workflow execution waits for independently published exact F and coordinated host availability.",
+  "S": {
+    "commit": "2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5",
+    "tree": "245c8d19029b2c7631643b84d19455e15cf80803",
+    "parents": [
+      "9680a6e9951e815125dac24fbcd97a81613db380",
+      "56a6b17d4a01da4b11ebba547575e9b7981a9600"
+    ],
+    "source": "GitHub exact commit read",
+    "url": "https://github.com/TrillionniumFoundation/Hepta/commit/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5",
+    "native_derivation_failure_record": "native-S-derivation-failure-public-v1.json"
+  },
+  "F": null,
+  "execution": {
+    "formal_owners_run": false,
+    "Lean_kernel_run": false,
+    "fresh_cold_run": false,
+    "formal_workflow_run": false,
+    "new_binaries_run": false,
+    "dependency_installation_changed": false,
+    "source_modified": false,
+    "performance_ABI_subtask_resumed": false,
+    "preparation_retained_while_F_unpublished": true,
+    "final_F_execution_pending_S_successor_derivation": true
+  },
+  "workflows": [
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "git_blob_sha": "004b9e48954a828868c46359715eebf6c7446f38",
+      "python": "3.14",
+      "runner": "ubuntu-latest",
+      "timeout_minutes": 15,
+      "requires_original_workflow_and_inner_limits": true
+    },
+    {
+      "path": ".github/workflows/hia-verified-kernels.yml",
+      "git_blob_sha": "190bcb7d0101e68fa055ed64ad559ca84e2ed4a9",
+      "python": "3.12.14",
+      "runner": "ubuntu-24.04",
+      "timeout_minutes": 10,
+      "separate_qualification": true,
+      "execution_assigned_in_this_plan": false
+    }
+  ],
+  "exact_S_files": [
+    {
+      "path": "formal/toolchain-lock.json",
+      "git_blob_sha": "86c50142561c3ab67dfa69ae051c09bc54649ebb",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/formal/toolchain-lock.json"
+    },
+    {
+      "path": "formal/proof-dependencies.txt",
+      "git_blob_sha": "80d85e9b40a4ca2117ee1ef87bf19c04d476cd3b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/formal/proof-dependencies.txt"
+    },
+    {
+      "path": "tools/install_hia_proof_checker.py",
+      "git_blob_sha": "26181fdfa6fe720d48c037c2e7e45744a1694be2",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/install_hia_proof_checker.py"
+    },
+    {
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "git_blob_sha": "d0311ac153686081a4b4591f11da2bfd07e3a619",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/qualify_hia_formal_inventory.py"
+    },
+    {
+      "path": "tools/qualify_hia_selected_formal.py",
+      "git_blob_sha": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/qualify_hia_selected_formal.py"
+    },
+    {
+      "path": "tools/qualify_hia_register_safety.py",
+      "git_blob_sha": "ab67093dabd7b7e9863495b79b76f18726326196",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/qualify_hia_register_safety.py"
+    },
+    {
+      "path": "tools/qualify_hia_initialization_prefix.py",
+      "git_blob_sha": "9e28a737f661220425351b93e1d0bf41f0cc980a",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/qualify_hia_initialization_prefix.py"
+    },
+    {
+      "path": "tools/qualify_hia_safe_core_loaded.py",
+      "git_blob_sha": "43d403ce8f72db61e52038bbc59aef3735a3dd74",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/qualify_hia_safe_core_loaded.py"
+    },
+    {
+      "path": "tools/hia_core_source_identity.py",
+      "git_blob_sha": "c44289016fe30859ef2bfa4948f3cd0d29409d70",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5/tools/hia_core_source_identity.py"
+    }
+  ],
+  "five_original_owner_templates": [
+    {
+      "name": "formal_inventory",
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "S_git_blob_sha": "d0311ac153686081a4b4591f11da2bfd07e3a619",
+      "full_text_same_as_retained_D": true,
+      "argv": [
+        "python",
+        "-B",
+        "tools/qualify_hia_formal_inventory.py",
+        "--expected-head",
+        "<F>",
+        "--lean",
+        "<LEAN>",
+        "--output-directory",
+        "<OUT>/formal-inventory"
+      ],
+      "report": "formal-inventory/report.json",
+      "internally_requires_expected_head": true,
+      "outer_exact_F_before_after_required": true,
+      "scope": "All seven retained Lean models and every declared theorem's axiom dependencies.",
+      "executed": false
+    },
+    {
+      "name": "selected_formal",
+      "path": "tools/qualify_hia_selected_formal.py",
+      "S_git_blob_sha": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4",
+      "full_text_same_as_retained_D": true,
+      "argv": [
+        "python",
+        "-B",
+        "tools/qualify_hia_selected_formal.py",
+        "--lean",
+        "<LEAN>",
+        "--output-directory",
+        "<OUT>/selected_formal"
+      ],
+      "report": "selected_formal/qualification.json",
+      "internally_requires_expected_head": false,
+      "outer_exact_F_before_after_required": true,
+      "scope": "Original retained actual-Core proof profile",
+      "executed": false
+    },
+    {
+      "name": "register_safety",
+      "path": "tools/qualify_hia_register_safety.py",
+      "S_git_blob_sha": "ab67093dabd7b7e9863495b79b76f18726326196",
+      "full_text_same_as_retained_D": true,
+      "argv": [
+        "python",
+        "-B",
+        "tools/qualify_hia_register_safety.py",
+        "--lean",
+        "<LEAN>",
+        "--output-directory",
+        "<OUT>/register_safety"
+      ],
+      "report": "register_safety/qualification.json",
+      "internally_requires_expected_head": false,
+      "outer_exact_F_before_after_required": true,
+      "scope": "Original retained actual-Core proof profile",
+      "executed": false
+    },
+    {
+      "name": "initialization_prefix",
+      "path": "tools/qualify_hia_initialization_prefix.py",
+      "S_git_blob_sha": "9e28a737f661220425351b93e1d0bf41f0cc980a",
+      "full_text_same_as_retained_D": true,
+      "argv": [
+        "python",
+        "-B",
+        "tools/qualify_hia_initialization_prefix.py",
+        "--lean",
+        "<LEAN>",
+        "--output-directory",
+        "<OUT>/initialization_prefix"
+      ],
+      "report": "initialization_prefix/qualification.json",
+      "internally_requires_expected_head": false,
+      "outer_exact_F_before_after_required": true,
+      "scope": "Mathematical contiguous initialization schedule; no allocator or finite-machine refinement claim.",
+      "executed": false
+    },
+    {
+      "name": "safe_core_loaded",
+      "path": "tools/qualify_hia_safe_core_loaded.py",
+      "S_git_blob_sha": "43d403ce8f72db61e52038bbc59aef3735a3dd74",
+      "full_text_same_as_retained_D": true,
+      "argv": [
+        "python",
+        "-B",
+        "tools/qualify_hia_safe_core_loaded.py",
+        "--expected-head",
+        "<F>",
+        "--output",
+        "<OUT>/safe-core-loaded"
+      ],
+      "report": "safe-core-loaded/report.json",
+      "internally_requires_expected_head": true,
+      "outer_exact_F_before_after_required": true,
+      "scope": "Fresh supplied-artifact semantic validation, sealed exact ELF bytes, actual loaded mapping before/after, finite retained native calls, and resource closure.",
+      "executed": false
+    }
+  ],
+  "complete_original_formal_workflow": {
+    "timeout_seconds": 900,
+    "stages": [
+      "Select the clean exact published F checkout; prepare pinned prerequisites and the original private Lean installer.",
+      "Run qualify_hia_formal_inventory.py with --expected-head F and the selected Lean installation.",
+      "Run the original selected_formal, register_safety and initialization_prefix owners in workflow order.",
+      "Run the standalone scalar proof identity gate.",
+      "Run this workflow's own fresh native cold replay on F; construct decoder and CNF helpers from its matching compiler/report.",
+      "Run all eight original final-byte and fail-closed modules listed in the exact S workflow, rechecking the exact F workflow before execution.",
+      "Run qualify_hia_safe_core_loaded.py with --expected-head F.",
+      "Retain all positive/negative/source/cold/helper outputs even on failure and perform final source/support checks."
+    ],
+    "scalar_identity_selector": "tests.test_hia_scalar_proof_identity",
+    "final_byte_selectors": [
+      "tests.test_hia_formal_inventory",
+      "tests.test_hia_safe_core",
+      "tests.test_hia_safe_core_artifact",
+      "tests.test_hia_safe_core_snapshot",
+      "tests.test_hia_safe_core_loader_contract",
+      "tests.test_hia_safe_core_unsigned_casts",
+      "tests.test_hia_safe_core_cmovne",
+      "tests.test_hia_safe_core_loaded"
+    ],
+    "fresh_cold_command": [
+      "python",
+      "-B",
+      "tools/replay_hia_native_cold.py",
+      "--output",
+      "<OUT>/hia-formal-cold.json"
+    ],
+    "native_helper_candidates": {
+      "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST": "safe-core-x64-decode",
+      "HEPTA_HIA_CNF_MANIFEST": "cnf"
+    },
+    "native_helper_builder": "tools.build_hia_json_preflight.build",
+    "compiler_reader": "tools.hia_cold_compiler.compiler_from_cold_report",
+    "old_D_or_S_cold_receipts_reused_as_F": false,
+    "changed_native_bytes_or_equal_compiler_hash_cannot_substitute_source_identity": true,
+    "host_coordination": "Notify root before entering and after exiting the original 180+3 cold window; avoid overlap with root's original393/current-caller heavy gates. No new heavy load while backend derivation is active.",
+    "fresh_checker_installation": "Use the original installer and its pinned complete archive; its existing --archive option may avoid a duplicate download if the original retained archive is available. No installer run has occurred in this preparation."
+  },
+  "environment": {
+    "role": "Existing private Linux x86-64 audit environment",
+    "pyvenv_cfg": {
+      "bytes": 180,
+      "sha256": "add7e6028d0095a4f64d5dbf4cbc662be93a25dfe249a73ec5318db986ba808c",
+      "python_version_recorded": "3.14.4",
+      "include_system_site_packages": false
+    },
+    "package_metadata": [
+      {
+        "package": "setuptools",
+        "version": "78.1.1",
+        "metadata": {
+          "path": "lib/python3.14/site-packages/setuptools-78.1.1.dist-info/METADATA",
+          "bytes": 6548,
+          "sha256": "93fd6bfe3c7c9b68c73c6a839293199cb43f475ac7c76f5ffd32e02f2fe45ce7"
+        }
+      },
+      {
+        "package": "wheel",
+        "version": "0.46.3",
+        "metadata": {
+          "path": "lib/python3.14/site-packages/wheel-0.46.3.dist-info/METADATA",
+          "bytes": 2410,
+          "sha256": "22910aa97ca89cbcc20a019e27fe31360b7929a4bd66ca0d310f99a44f6ccd35"
+        }
+      },
+      {
+        "package": "z3-solver",
+        "version": "4.15.4.0",
+        "metadata": {
+          "path": "lib/python3.14/site-packages/z3_solver-4.15.4.0.dist-info/METADATA",
+          "bytes": 602,
+          "sha256": "f71f14e601ac0a1142e70c872cfe192b072eac897fceaf5def8de04b3e710f58"
+        }
+      },
+      {
+        "package": "jsonschema",
+        "version": "4.26.0",
+        "metadata": {
+          "path": "lib/python3.14/site-packages/jsonschema-4.26.0.dist-info/METADATA",
+          "bytes": 7592,
+          "sha256": "05b189866ca98a96da3934bf6b83687ced3ff85325273b77e16b705f6d8b26d2"
+        }
+      }
+    ],
+    "all_four_pinned_package_metadata_present": true,
+    "new_venv_or_package_install_not_needed_for_metadata_readiness": true,
+    "imported_runtime_and_solver_native_identity_rechecked_during_this_preparation": false,
+    "runtime_identity_must_be_checked_at_F_execution": true,
+    "system_commands_required": [
+      "git",
+      "tar",
+      "zstd",
+      "GNU ld (binutils)",
+      "strace"
+    ]
+  },
+  "Lean": {
+    "lock": {
+      "tool": "Lean",
+      "version": "4.19.0",
+      "url": "https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst",
+      "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+      "publisher_digest_available": false,
+      "installed_profile": "Lean proof checker, shared runtime, and listed transitive .olean imports",
+      "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+      "proof_dependencies_file": "proof-dependencies.txt"
+    },
+    "retained_installation_receipt": {
+      "path": "installation.json",
+      "bytes": 366,
+      "sha256": "14c5aa50b8e65f39be815e8e4bf138f741b38c3005aa57028d2d23d223d1214d"
+    },
+    "inventory": {
+      "path": "formal-S-lean-installation-inventory-v1.json",
+      "bytes": 54379,
+      "sha256": "fadf285bdedb83010aa89172e844d0e4025eba41848d8294e1c489a2498ee691"
+    },
+    "counts": {
+      "declared_olean_names": 777,
+      "unique_declared_olean_names": 777,
+      "present_regular_declared_olean_names": 777,
+      "shared_object_name_selector_members": 31,
+      "kernel_members": 1,
+      "selected_members": 809,
+      "installed_regular_members": 797,
+      "symbolic_link_members": 12,
+      "regular_files_including_installation_receipt": 798
+    },
+    "fully_rehashed_files": [
+      {
+        "path": "lean-4.19.0-linux/bin/lean",
+        "bytes": 8880,
+        "sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023"
+      },
+      {
+        "path": "lean-4.19.0-linux/lib/lean/libInit_shared.so",
+        "bytes": 6120,
+        "sha256": "44bc5837306f8e24a5db0db56d56ca3114415bd65e3b107426d3c93e21d20098"
+      },
+      {
+        "path": "lean-4.19.0-linux/lib/lean/libleanshared.so",
+        "bytes": 153918616,
+        "sha256": "2ab605c74c78f9ba4431a7b5305a4b28a9071d8a826f223eb14fe5530f78e14d"
+      },
+      {
+        "path": "lean-4.19.0-linux/lib/lean/libleanshared_1.so",
+        "bytes": 6120,
+        "sha256": "44bc5837306f8e24a5db0db56d56ca3114415bd65e3b107426d3c93e21d20098"
+      }
+    ],
+    "all_777_declared_olean_names_present": true,
+    "missing_declared_olean_names": [],
+    "symlink_targets_followed_or_authenticated": false,
+    "all_809_member_contents_rehashed": false,
+    "required_fresh_owner_support_files": 780,
+    "per_Lean_process_original_timeout_seconds": 60,
+    "original_combined_output_limit_bytes": 1048576,
+    "archive_reuse": {
+      "official_archive_bytes": 343842845,
+      "sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+      "exact_existing_archive_read_back_by": "root",
+      "same_official_lock_hash": true,
+      "archive_rehashed_by_this_preparation": false,
+      "private_path_omitted": true,
+      "use_only_through_original_installer_archive_argument_after_F_and_coordination": true
+    }
+  },
+  "preserved_prior_plan": [
+    {
+      "path": "formal-final-exacthead-plan-v1.json",
+      "bytes": 10064,
+      "sha256": "1ad68fa7454c1d8b7000e4327ae0b25ffe7d3223be6a280ee03b745a956d032e",
+      "unchanged": true
+    },
+    {
+      "path": "formal-final-exacthead-plan-v1.md",
+      "bytes": 9362,
+      "sha256": "b0cc79bf3065000987b5d1d1dacc24c1f615235a97a1bd1f812b089801000d7c",
+      "unchanged": true
+    }
+  ],
+  "qualification_limits": {
+    "S_formal_qualified": false,
+    "F_formal_qualified": false,
+    "fresh_cold_qualified": false,
+    "installed_distribution_qualified": false,
+    "all_Python_versions_qualified": false,
+    "complete_hardware_ISA_proof": false
+  }
+}

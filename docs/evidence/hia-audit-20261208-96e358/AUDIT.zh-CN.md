@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08。合并源码 S 已发布为 [2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5](https://github.com/TrillionniumFoundation/Hepta/commit/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5)；完整 tree 为 `245c8d19029b2c7631643b84d19455e15cf80803`。最终原生产物 F 的派生与完整验收仍在进行。本文为持续更新的源码与实测记录。这里的“通过”只对应明确列出的提交、输入、平台和门禁，不把历史证据、单元测试或组件构建升级为整产品资格。
+审计日期：2026-12-08。合并源码 S 已发布为 [2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5](https://github.com/TrillionniumFoundation/Hepta/commit/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5)；完整 tree 为 `245c8d19029b2c7631643b84d19455e15cf80803`。S 的原生派生前置门禁随后发现来源适配遗漏，S2 修复正在完整复验；最终原生产物 F 尚未生成或验收。本文为持续更新的源码与实测记录。这里的“通过”只对应明确列出的提交、输入、平台和门禁，不把历史证据、单元测试或组件构建升级为整产品资格。
 
 ## 1. 对原目标的判断
 
@@ -170,7 +170,7 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 | discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 组合 9 项和来源关系 20 项通过；595 输入下原完整有限域通过，最终源码新增输入仍单独核验 |
 | 完整历史源码门禁 | 全部实际输入、原 393 方法、原 900 秒预算与终态重读 | 9,320 文件的工作候选已通过原 393 项；47 个原 selector 保留，尚非最终发布 HEAD 或产品资格 |
 | 当前行为入口 | 原 imports / verification-source 协议、裸入口与完整来源控制 | 冻结 611 输入在 Python 3.14.4 的 3/3/6/51/22 各组均通过，重复方法不重复计数；最终 613 与完整候选单独验收 |
-| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | S 已发布并独立重建完整 tree；原 7 根已核对，真实 Python 3.12.14 已找到，正在以 S 身份派生 F；最终门禁仍待 F |
+| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | S 已发布；原派生的前置 295 方法集合发生 setup ERROR，构造器未启动。S2 正在修复并完整复验，之后重新发布源码身份、派生 F |
 | main 的完整 author 控制 | 原 16 项方法、repair、原冻结 178 输入及 GCC、Clang 命令均实际执行 | S 同树工作候选全部通过；178 是语料输入数量，不与 unittest 方法数相加；保留早期 unknown 启动历史 |
 | 最终公开发行入口 | omitted/false 两次真实 native build、cold、安装、重建、全包比对及 CLI | 原 campaign 准备中；未借用旧 D 结果 |
 | 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 桌面 Runtime 18,754 个输入已就绪，原 identity/import 检查通过；等待最终 F 配对，43200/8100 秒原观察预算保留 |
@@ -202,6 +202,22 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 下一步原生派生严格以这个远端 S 的实际身份开始，再形成派生产物提交 F。原七个引导根已从工作流固定的 carrier 及唯一父提交逐 blob 和完整 SHA-256 核对；不能把八个 bootstrap 交付可执行文件当成八个独立信任根。已找到并实际核实 Python 3.12.14，将在独立环境中使用原固定依赖、原完整 profile 与原门槛。只有 F 发布并物化确切身份后，才执行最终 fresh cold、formal 和默认安装/runtime campaign。
 
 性能／ABI 的补充审阅被平台自动安全审核以“可能涉及网络安全风险”中止，该子任务没有重试或改写以绕过限制。已完成并持久化的 D 性能实验及其原范围保持；源码、派生和最终门禁工作继续执行。
+
+### S 的原生派生前置失败与 S2 修复
+
+已发布 S 的原 native source-derivation 流程真实运行后整体失败。完整计划里的 15 个脚本块与 S 的原工作流逐字一致；原 1,200 秒总预算及各内层原预算保留，源文件前后未变。direct_edges 的原集合是 295 个方法：291 个实际方法得到 ok，但 CallerQualifierProjectionTests 的 setUpClass 出错，使另 4 个方法未启动。后续 endian、constructor、bootstrap export、frontend 双重构建和 delivery 均未执行，该组整体失败，原生派生尚未执行至构造阶段。
+
+实际参数是 `project_qualifier_caller=True`。历史数据 stage 首先缺失 `tools/hia_additive_caller_gate_history.py`，完整依赖核对又发现相关固定 fixture 和 qualifier 文件也需一起提供。报告中 preparation_products 命令虽然退出 0，其正文明确是 not_started、完整快照为 false、文件清单为空；它保存的是诊断，不是 prepare 成功。原失败、291 个 ID、4 个未启动方法、全部阶段与原日志绑定见 [S 原派生失败说明](native-S-derivation-failure-public-v1.md) 和 [完整证据](native-S-derivation-failure-public-v1.json)。
+
+S2 在独立工作副本修复这层来源适配，已发布 S 保持原样。修复同时区分“内部 stage 为解释历史数据所需的依赖”与“调用者显式声明的请求域”：不能自动补齐调用者漏掉的名字，也不能因此开启未请求的可选来源组。原方法正文和固定 authority 保留；旧比较 fixture 明确使用认证的历史数据视图，当前物理输入另行捕获和封口。各工作候选的局部通过只属于各自的字节范围，原生构造、最终 F、安装发行和实际 MCP 消费仍各自需要新门禁。
+
+### 最终 formal 的准备状态
+
+原 393 独立 workflow 的解释器字面固定为 Python 3.14.10。先前已经完成的原 393/900 秒重放使用实际 Python 3.14.4，只能按该实测环境报告；后续精确版本环境正在独立目录准备，不能冒称二者是同一 CI 环境。
+
+最终 formal 尚未运行。已对 S 的原 workflow、五个 owner、工具链 lock、固定依赖和现有 Lean 安装做只读核对。formal workflow 指定 Python 3.14，verified-kernels workflow 则另指定 Python 3.12.14，不能将两个环境要求混用。原 formal 的 15 分钟总限额、匹配的 fresh cold、独立 decoder/CNF、scalar identity、新增 snapshot 控制和全部原 owner 都列入 F 的执行计划。
+
+Lean installer 的 809 是原归档选择成员计数：777 个声明的 olean、1 个 kernel 和 31 个库成员；后者包含 19 个常规文件与 12 个链接。常规文件搜索额外包含 installation.json，不能把搜索得出的 798 个常规文件误称缺少 11 个安装成员，也不能说全部 809 都是常规文件。原 runner 要求的 kernel、777 项 olean 声明集合及三个主共享库已经按各自边界核对；这不构成新的 kernel 定理重放。见 [只读环境准备说明](formal-S-environment-preparation-v1.md) 和 [准备证据](formal-S-environment-preparation-v1.json)。最终 F 的正式 installer 和全部模型门禁仍须执行，工具链记录中原有的信任限制保持。
 
 ### 执行器重建后的恢复与证据可用性
 
