@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08。本文为持续更新的源码与实测记录，最终合并源码的完整验收尚在进行。这里的“通过”只对应明确列出的提交、输入、平台和门禁，不把历史证据、单元测试或组件构建升级为整产品资格。
+审计日期：2026-12-08。合并源码 S 已发布为 [2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5](https://github.com/TrillionniumFoundation/Hepta/commit/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5)；完整 tree 为 `245c8d19029b2c7631643b84d19455e15cf80803`。最终原生产物 F 的派生与完整验收仍在进行。本文为持续更新的源码与实测记录。这里的“通过”只对应明确列出的提交、输入、平台和门禁，不把历史证据、单元测试或组件构建升级为整产品资格。
 
 ## 1. 对原目标的判断
 
@@ -26,6 +26,7 @@
 | --- | --- | --- |
 | Hepta main | `56a6b17d4a01da4b11ebba547575e9b7981a9600` | `778e0199818c6f9421915c46213d00106afdad7f` / 2,884 |
 | Hepta 原生 D | `d5e29598a4834e65e283099c20b3cfb6cb69c0e2` | `c676011df0d5e6edf312fffcc1f7d4927582d47e` / 9,007 |
+| Hepta 合并源码 S | `2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5` | `245c8d19029b2c7631643b84d19455e15cf80803` / 9,323 |
 | Hepta AArch64 compact | `ccb0fe60854599a6d1a34f3fdc096fd7709d6198` | `d12368dd8c75bfb2995ee6f4a8614c343200cf1b` / 9,013 |
 | hepta-runtime main | `69b34953bc4fd3bedc2170374a993df08c2fad69` | Python worker 消费 ABI 单独核对 |
 | hepta-runtime 原生候选 | `d8275b3f254b7124118fec6c701e1814ff723456` | 原生注册表、候选 tuple、完整验收协议单独核对 |
@@ -169,8 +170,8 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 | discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 组合 9 项和来源关系 20 项通过；595 输入下原完整有限域通过，最终源码新增输入仍单独核验 |
 | 完整历史源码门禁 | 全部实际输入、原 393 方法、原 900 秒预算与终态重读 | 9,320 文件的工作候选已通过原 393 项；47 个原 selector 保留，尚非最终发布 HEAD 或产品资格 |
 | 当前行为入口 | 原 imports / verification-source 协议、裸入口与完整来源控制 | 冻结 611 输入在 Python 3.14.4 的 3/3/6/51/22 各组均通过，重复方法不重复计数；最终 613 与完整候选单独验收 |
-| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | 完整 profile 与 D 目录逐项一致；原 393 已通过，正在整合最后 Source9 与报告接口修复后冻结 S、派生 F 并重验 |
-| main 的完整 author 控制 | 原冻结 178 样本及 GCC、Clang 均实际执行 | GCC 178 样本已通过；双编译器完整门禁待最终源码 |
+| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | S 已发布并独立重建完整 tree；原 7 根已核对，真实 Python 3.12.14 已找到，正在以 S 身份派生 F；最终门禁仍待 F |
+| main 的完整 author 控制 | 原 16 项方法、repair、原冻结 178 输入及 GCC、Clang 命令均实际执行 | S 同树工作候选全部通过；178 是语料输入数量，不与 unittest 方法数相加；保留早期 unknown 启动历史 |
 | 最终公开发行入口 | omitted/false 两次真实 native build、cold、安装、重建、全包比对及 CLI | 原 campaign 准备中；未借用旧 D 结果 |
 | 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 桌面 Runtime 18,754 个输入已就绪，原 identity/import 检查通过；等待最终 F 配对，43200/8100 秒原观察预算保留 |
 | 七个 Lean 模型实际重放 | 固定检查器、真实 kernel、axiom 清单、原正负控和匹配源码身份 | 冻结 D 的 114 theorem 与语义负控已经通过；最终合并提交门禁待执行，PR CI 仍排队 |
@@ -184,11 +185,23 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 
 新来源适配还经历了独立破坏测试：验证前和回调中丢失 owner 不能退回旧分支；第三个 preparer 文件不能通过同时改写保存的字节、initial 和 rows 元数据来逃过终态核验；完整 pair 不能混用 current/D 文件；十三文件关系必须核对全部成员，私有数据目录的额外文件、软链接、改码和 owner 替换均遭拒绝。这些修复发生在合并适配阶段，未把尚未发布的中间代码描述为已经合格的产品。
 
-**行为入口的 Python 3.14 复验也已完成。** 冻结 611 输入后，原 imports CLI 的 3 方法、verification-source CLI 的 3 方法、6 个裸入口、51 个来源控制与22 个保留行为控制全通过，零跳过。两个 CLI 与裸入口重放同一组原六个方法，不能把重复运行累加成新增唯一测试。VM 与未选择后端分别保留完整 185 案例及两次原基线；六份实际观察文件均为647,974字节、SHA-256 `4150e4da2d74e4caab07696c227fd43c1fa9d2bc922a6b74e33645144baab66b`，候选均零差异。32,572 次入口明确属于 VM，不算原生机器码证明。完整口径见 [Python3.14复验说明](behavior-entry-python314-public-v2.md) 和 [对应证据](behavior-entry-python314-public-v2.json)。
+**行为入口的 Python 3.14 复验也已完成。** 冻结 611 输入后，原 imports CLI 的 3 方法、verification-source CLI 的 3 方法、6 个裸入口、51 个来源控制与22 个保留行为控制全通过，零跳过。两个 CLI 与裸入口重放同一组原六个方法，不能把重复运行累加成新增唯一测试。VM 与未选择后端分别保留完整 185 案例及两次原基线；六份实际观察文件均为647,974字节、SHA-256 `4150e4da2d74e4caab07696c227fd43c1fa9d2bc922a6b74e33645144baab66b`，候选均零差异。32,572 次入口明确属于 VM，不算原生机器码证明。完整口径见 [Python3.14复验与计数更正](behavior-entry-python314-public-v3.md) 和 [对应证据](behavior-entry-python314-public-v3.json)；原 v2 两份文件保持原字节。实际已测快照是原 builder 的 598 个唯一字面输入加 13 个辅助文件，共 611；当前 builder 保持原 598 项顺序，仅追加 merge reader 与 fixture，成为 600 个字面输入，加同一组 13 项后才是另一个 613 文件范围。13 项的完整路径见 v3，不能简称为额外包入口，也不能把 613 当成 builder 字面 INPUTS 数量。
 
 先前 Python 3.12 的真实失败不被覆盖：verification-source 为1通过、2错误，裸六方法为4通过、2失败；VM185中的106案例出现406项终结阶段删除事件差异。主机与解释器同时变化，本轮不能证明解释器版本是唯一原因，也不能宣称所有 Python 版本兼容。遗漏依赖的609输入副本同样保留为失败，不拿后来611的通过回填它；最终613输入及完整源码还要按自己的身份验收。
 
 **Source9 原入口的最后一组来源适配已完成组件验证。** 在单独的728文件、20,399,066字节来源范围中，原5项与新增6项共同经原direct runner执行，11/11通过、零跳过，耗时61.408秒；全部输入字节与模式执行前后一致。原153文件 authority、49项转换及5个原方法的字节/AST均保持，current→D→固定历史关系逐层校验。新方法覆盖实际 current capture、未知/混合来源、晚回调与返回数据破坏。这里依然只是来源custody资格，最终产品与运行时字段保持false。两个本地SIGKILL137尝试未完整通过，也不被远端结果回填。见 [Source9公开证据](source9-audit-summary-v3.json)。
+
+### 合并工作树最终来源门禁与源码 S 发布
+
+最后一轮来源控制针对完整的 9,323 个文件、600,090,308 字节执行，五组分别为 28、51、27、32、11 个方法。独立复读五份原 stderr，确认全局共 149 个不同的完整测试 ID，全部 ok，零 skip、expected failure 和 unexpected success。tuples 的 32 项仍包含 additive 7、solver 12、matrix 13；早期严格 runner 因重叠 selector 在执行前拒绝的那次记录仍是 0 方法、退出码 1，没有删去原方法来取得通过。整轮外层耗时 188.889582 秒，全部源字节、模式与索引在执行前后相同。
+
+同一树上的原作者 16 项 unittest 另行全部通过；repair 两臂各保留 full/paged/confirm 的 12/8/8 个案例；固定 f33d 语料的 178 个输入在原 GCC 15.2.0、Clang 21.1.8 命令中重放通过。178 是固定语料输入计数，不能与 unittest 方法数相加。最终作者任务退出码为 0，输出完整、持久化、终态已确认；第一次启动的历史结果仍是 unknown，随后正式 future-launch fence 与新独立任务分别留档，不能把 fence 解释成此前从未运行或已经证明进程静止。见 [工作树来源与作者门禁说明](working-tree-source-author-gates-public-v1.md) 与 [完整 ID、原终态和历史记录](working-tree-source-author-gates-public-v1.json)。
+
+这些门禁发生在发布前的工作树 `245c8d19029b2c7631643b84d19455e15cf80803` 上，未冒称它们已经在后来 GitHub 创建的提交身份下重新运行。root 从原父树和全部 363 项变更独立重建索引，70 个新增 blob 全部逐 Git SHA 核验，得到完全相同的 9,323 文件 tree。随后发布源码 S `2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5`，双父为最小修复 `9680a6e9951e815125dac24fbcd97a81613db380` 与 main `56a6b17d4a01da4b11ebba547575e9b7981a9600`；分支更新使用原 head 的 lease，并再次读回确切 remote ref。原 main 工作副本与索引保持 clean。见 [S 发布记录](source-S-publication.json) 和 [独立完整 tree 校验](source-S-independent-tree-verification.json)。
+
+下一步原生派生严格以这个远端 S 的实际身份开始，再形成派生产物提交 F。原七个引导根已从工作流固定的 carrier 及唯一父提交逐 blob 和完整 SHA-256 核对；不能把八个 bootstrap 交付可执行文件当成八个独立信任根。已找到并实际核实 Python 3.12.14，将在独立环境中使用原固定依赖、原完整 profile 与原门槛。只有 F 发布并物化确切身份后，才执行最终 fresh cold、formal 和默认安装/runtime campaign。
+
+性能／ABI 的补充审阅被平台自动安全审核以“可能涉及网络安全风险”中止，该子任务没有重试或改写以绕过限制。已完成并持久化的 D 性能实验及其原范围保持；源码、派生和最终门禁工作继续执行。
 
 ### 执行器重建后的恢复与证据可用性
 
