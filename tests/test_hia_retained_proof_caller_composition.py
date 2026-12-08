@@ -1,4 +1,5 @@
 """The retained Source393 view composes the physical proof caller separately."""
+from contextlib import ExitStack
 from pathlib import Path
 import tempfile
 import unittest
@@ -13,9 +14,16 @@ class RetainedProofCallerCompositionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.names = (*generation.RETAINED_STORE_CURRENT, generation.PROOF_CALLER_SOURCE)
-        with tempfile.TemporaryDirectory(prefix="hia-proof-source-inputs-") as folder:
+        with ExitStack() as scope:
+            fixture_root = ROOT
+            if generation._merged_source(ROOT):
+                from tools import hia_merge_source_history as merged
+                fixture_root, _, _ = scope.enter_context(
+                    merged.retained_source_root(ROOT, names=cls.names))
+            folder = scope.enter_context(
+                tempfile.TemporaryDirectory(prefix="hia-proof-source-inputs-"))
             with generation.original_source_view(
-                    ROOT, Path(folder) / "view", cls.names,
+                    fixture_root, Path(folder) / "view", cls.names,
                     project_store_sources=True) as (view, review, history):
                 cls.physical = dict(history.captures)
                 cls.modes = {name: row[1] for name, row in history._initial.items()}
@@ -132,9 +140,16 @@ class RetainedReleaseInstallerCompositionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.name = generation.RELEASE_INSTALL_SOURCE
         cls.names = (*generation.RETAINED_STORE_CURRENT, cls.name)
-        with tempfile.TemporaryDirectory(prefix="hia-release-source-inputs-") as folder:
+        with ExitStack() as scope:
+            fixture_root = ROOT
+            if generation._merged_source(ROOT):
+                from tools import hia_merge_source_history as merged
+                fixture_root, _, _ = scope.enter_context(
+                    merged.retained_source_root(ROOT, names=cls.names))
+            folder = scope.enter_context(
+                tempfile.TemporaryDirectory(prefix="hia-release-source-inputs-"))
             with generation.original_source_view(
-                    ROOT, Path(folder) / "view", cls.names,
+                    fixture_root, Path(folder) / "view", cls.names,
                     project_store_sources=True) as (view, review, history):
                 cls.physical = dict(history.captures)
                 cls.modes = {name: row[1] for name, row in history._initial.items()}
@@ -221,17 +236,26 @@ class DeliveryProofCallerCompositionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from tools import hia_delivery_source9_history as delivery
+        from tests.hia_delivery_source9_control_data import fixture_data
+        context = fixture_data(ROOT)
+        data = context.__enter__()
+        cls.addClassCleanup(context.__exit__, None, None, None)
         cls.delivery = delivery
-        cls.relation = delivery.relation((ROOT / delivery.FIXTURE).read_bytes())
-        names = sorted(set(cls.relation["files"]) | {delivery.SELF, delivery.FIXTURE, delivery.ENGINE})
-        _, history = generation.prepare(ROOT, project_reader=True)
-        cls.prior, _, _ = delivery.prepare(history, names)
-        generation.verify_unchanged(history)
-        cls.physical = dict(history.captures)
-        cls.modes = {name: row[1] for name, row in history._initial.items()}
-        cls.names = sorted(cls.physical)
         cls.caller = generation.PROOF_CALLER_SOURCE
         cls.reader = generation.PROOF_CALLER_HISTORY
+        actual = data['actual_sources'][cls.caller]
+        reader = data['actual_sources'][cls.reader]
+        if (generation.pin(actual) != proof.CURRENT
+                or actual != data['retained_d_sources'][cls.caller]
+                or reader != data['sources'][cls.reader]):
+            raise ValueError('Delivery proof fixture lost its complete actual successor')
+        proof.verify_executed_source(reader)
+        cls.relation = data['relation']
+        cls.prior = dict(data['prior'])
+        cls.physical = dict(data['sources'])
+        cls.physical[cls.caller] = actual
+        cls.modes = dict(data['modes'])
+        cls.names = sorted(cls.physical)
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="hia-delivery-proof-source-")

@@ -17,8 +17,8 @@ import zlib
 
 SELF = 'tools/hia_merge_source_history.py'
 FIXTURE = 'tests/fixtures/hia_merge_source_predecessors_v1.json'
-FIXTURE_PIN = {'bytes': 883426,
-    'sha256': '015cf9f2893dfeb022f52f0bdda0c1646c0fc5e51a32643a98ef2baf537f62c4'}
+FIXTURE_PIN = {'bytes': 900309,
+    'sha256': '61098e7fec7674f17b64f63cd3895887569132ecef130c32f5685b704a23dbc8'}
 SOURCE_COMMIT = 'd5e29598a4834e65e283099c20b3cfb6cb69c0e2'
 SERVICE = 'hepta/hia_agent_service.py'
 CURRENT_SERVICE = {'bytes': 280037,
@@ -307,11 +307,24 @@ def _prepare(root, supplied, *, take, names=(), project_reader=False):
     from tools import hia_source8_builder_history as source8
     from tools import hia_source8_dispatch_binding_history as binding
     from tools import hia_frozen_component_sources as frozen_components
+    from tools import hia_additive_caller_gate_history as additive_gates
+    from tools import hia_caller_view_source_history as caller_views
+    from tools import hia_journal_caller_source_history as journal
+    from tools import hia_native_cold_caller_history as cold_callers
     dependencies = {
         retained.SELF, retained.FIXTURE, retained.ENGINE, retained.BOOTSTRAP,
         retained.STORE_REGISTRATION_READER,
         *retained.CURRENT, *retained.PRIOR,
         *frozen_components.CURRENT, frozen_components.FIXTURE,
+        additive_gates.SELF, additive_gates.FIXTURE, *additive_gates.SOURCES,
+        caller_views.SELF, caller_views.FIXTURE, caller_views.PREVIOUS_FIXTURE,
+        *caller_views.CURRENT,
+        journal.SELF, journal.FIXTURE, *journal.CURRENT,
+        journal.DISPATCHER, journal.ENGINE, journal.COLD_READER, *journal.AUTHORITIES,
+        *cold_callers.DEPENDENCIES,
+        retained.QUALIFIER_DOMAIN_FIXTURE, retained.PROOF_CALLER_HISTORY,
+        retained.RETAINED_STORE_FIXTURE, *retained.RETAINED_STORE_AUTHORITIES,
+        'tests/hia_caller_original_preparation.py',
         source8.SELF, source8.FIXTURE, source8.ENGINE, *source8.INTRODUCED_INPUTS,
         binding.SELF, binding.FIXTURE, binding.RUNTIME,
         'tests/fixtures/hia_evaluation_native_cold_history_v1.json',
@@ -479,19 +492,26 @@ def retained_source_root(root, *, take=Path.read_bytes, names=()):
 @contextmanager
 def original_source_view(root, destination, names, *, take=Path.read_bytes, **options):
     from tools import hia_current_source_generation as retained
-    outer = _prepare(root, None, take=take, names=names, project_reader=True)
+    if (options.get('project_bootstrap_matrix', False) is True
+            and (options.get('project_artifact_inventory', False) is True
+                 or options.get('project_delivery_source9', False) is True)):
+        raise ValueError(
+            'Bootstrap matrix cannot mix Artifact or Delivery source projection domains')
+    requested_names = tuple(names)
+    outer = _prepare(root, None, take=take, names=requested_names, project_reader=True)
     outer.project_reader = True
     state = outer.merge_history
     trusted_directory = state.directory
     try:
-        complete_names = sorted(set(names) | set(state.projected))
+        # A captured dependency is not an additional requested projection.
+        # The unchanged inner reader validates the exact caller domain.
         def stage_take(path):
             name = Path(path).relative_to(state.stage).as_posix()
             held = state.projected[name][0]
             if Path(path).read_bytes() != held:
                 raise ValueError('merged source data input changed before retained reader: ' + name)
             return held
-        with retained.original_source_view(state.stage, destination, complete_names,
+        with retained.original_source_view(state.stage, destination, requested_names,
                                            take=stage_take, **options) as (view, previous, _):
             # Preserve the existing public retained-control review fields as
             # references to the same guarded inner data.  Actual-source fields

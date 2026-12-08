@@ -1,6 +1,7 @@
 "Exact Source2 entry and complete original inputs over current physical custody."
 from __future__ import annotations
 
+from contextlib import ExitStack
 import copy
 import io
 import json
@@ -120,8 +121,18 @@ class CallerQualifierProjectionTests(unittest.TestCase):
         cls.names = generation.QUALIFIER_DOMAIN_INPUTS
         cls.cold_names = generation.QUALIFIER_CALLER_SOURCES
         cls.name = cls.cold_names[0]
-        with tempfile.TemporaryDirectory(prefix="hia-qualifier-capture-") as temporary:
-            with generation.original_source_view(ROOT, Path(temporary) / "view", cls.names,
+        with ExitStack() as scope:
+            fixture_root = ROOT
+            if generation._merged_source(ROOT):
+                from tools import hia_merge_source_history as merged
+                # Keep the unchanged Source2 assertions over explicitly
+                # authenticated D comparison data.  Current custody is held
+                # separately until this fixture has been captured in full.
+                fixture_root, _, _ = scope.enter_context(
+                    merged.retained_source_root(ROOT, names=cls.names))
+            temporary = scope.enter_context(
+                tempfile.TemporaryDirectory(prefix="hia-qualifier-capture-"))
+            with generation.original_source_view(fixture_root, Path(temporary) / "view", cls.names,
                     project_qualifier_caller=True) as (view, review, history):
                 cls.sources = dict(history.captures)
                 cls.priors = {name: (view / name).read_bytes() for name in cls.names}

@@ -1,5 +1,5 @@
 """Strict retained-393 Store views over separately retained physical sources."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import json
 import tempfile
@@ -22,9 +22,16 @@ EXPECTED_PRIORS = {
 class Retained393StoreSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with tempfile.TemporaryDirectory(prefix='hia-retained393-reference-') as directory:
+        with ExitStack() as scope:
+            fixture_root = ROOT
+            if generation._merged_source(ROOT):
+                from tools import hia_merge_source_history as merged
+                fixture_root, _, _ = scope.enter_context(
+                    merged.retained_source_root(ROOT, names=NAMES))
+            directory = scope.enter_context(
+                tempfile.TemporaryDirectory(prefix='hia-retained393-reference-'))
             with generation.original_source_view(
-                    ROOT, Path(directory) / 'view', NAMES,
+                    fixture_root, Path(directory) / 'view', NAMES,
                     project_store_sources=True) as (view, report, history):
                 cls.physical = dict(history.captures)
                 cls.prior = {name: (view / name).read_bytes() for name in NAMES}

@@ -339,5 +339,142 @@ class MergeSourceHistoryTests(unittest.TestCase):
         self.assertTrue(armed['fired'])
 
 
+    def qualifier_fixture(self):
+        # These are private current-byte fixtures.  The public source admission
+        # below must authenticate them before exposing any historical data.
+        for name in generation.QUALIFIER_DOMAIN_INPUTS:
+            path = self.root / name
+            if not path.exists():
+                source = ROOT / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(source.read_bytes())
+                path.chmod(source.stat().st_mode & 0o777)
+
+    def test_public_qualifier_projection_keeps_current_custody_and_complete_additive_group(self):
+        import json
+        from tools import hia_additive_caller_gate_history as additive
+        self.qualifier_fixture()
+        names = generation.QUALIFIER_DOMAIN_INPUTS
+        actual = {name: (self.root / name).read_bytes()
+                  for name in set(names) | set(additive.SOURCES)}
+        authority = json.loads((self.root / generation.QUALIFIER_DOMAIN_FIXTURE).read_bytes())
+        with generation.original_source_view(
+                self.root, self.root / 'qualified-prior-data', names,
+                project_qualifier_caller=True) as (view, review, held):
+            self.assertEqual(held.root, self.root)
+            self.assertIsNotNone(held.merge_history)
+            self.assertEqual({path.relative_to(view).as_posix()
+                              for path in view.rglob('*') if path.is_file()}, set(names))
+            for name, raw in actual.items():
+                self.assertEqual(held.captures[name], raw)
+                self.assertEqual((self.root / name).read_bytes(), raw)
+            for name in names:
+                self.assertEqual(generation.pin((view / name).read_bytes()),
+                                 authority['files'][name]['original'])
+            self.assertIs(review['caller_qualifier_source_history'],
+                          review['retained_source_preparation']['caller_qualifier_source_history'])
+            self.assertFalse(review['physical_capture_rewritten'])
+            self.assertFalse(review['current_product_execution_qualified'])
+            self.assertFalse(review['whole_native_stack_qualified'])
+        self.assertTrue(review['terminal_reread_identical'])
+
+    def test_unselected_additive_member_stays_under_current_terminal_custody(self):
+        self.qualifier_fixture()
+        name = 'tools/qualify_hia_service_lease_callers.py'
+        self.assertNotIn(name, generation.QUALIFIER_DOMAIN_INPUTS)
+        path = self.root / name
+        raw, mode = path.read_bytes(), path.stat().st_mode & 0o777
+        for change in ('bytes', 'mode'):
+            entered = False
+            try:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    with generation.original_source_view(
+                            self.root, self.root / ('qualifier-late-' + change),
+                            generation.QUALIFIER_DOMAIN_INPUTS,
+                            project_qualifier_caller=True) as (_, _, held):
+                        entered = True
+                        self.assertEqual(held.captures[name], raw)
+                        if change == 'bytes':
+                            path.write_bytes(raw + b'\n')
+                        else:
+                            path.chmod(0o600)
+                self.assertTrue(entered)
+            finally:
+                path.write_bytes(raw)
+                path.chmod(mode)
+
+
+
+    def test_requested_qualifier_domain_cannot_borrow_omitted_stage_dependencies(self):
+        self.qualifier_fixture()
+        for omitted in (
+                generation.QUALIFIER_DOMAIN_INPUTS[0],
+                'tools/qualify_hia_emission_callers.py',
+                'tests/hia_caller_terminal_admission.py'):
+            destination = self.root / ('partial-' + Path(omitted).stem)
+            names = [name for name in generation.QUALIFIER_DOMAIN_INPUTS if name != omitted]
+            with self.subTest(omitted=omitted):
+                with self.assertRaisesRegex(ValueError, 'omitted a complete declared input'):
+                    with generation.original_source_view(
+                            self.root, destination, names, project_qualifier_caller=True):
+                        self.fail('a dependency silently completed an explicit request')
+                self.assertFalse(destination.exists())
+
+
+    def test_current_minimal_store_request_does_not_select_unrequested_groups(self):
+        from tests.test_hia_retained393_store_sources import NAMES, EXPECTED_PRIORS
+        for name in NAMES:
+            path = self.root / name
+            if not path.exists():
+                source = ROOT / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(source.read_bytes())
+                path.chmod(source.stat().st_mode & 0o777)
+        actual = {name: (self.root / name).read_bytes() for name in NAMES}
+        for selected in (False, True):
+            with generation.original_source_view(
+                    self.root, self.root / ('store-minimal-' + str(selected)), NAMES,
+                    project_store_sources=selected) as (view, review, held):
+                self.assertEqual({path.relative_to(view).as_posix()
+                                  for path in view.rglob('*') if path.is_file()}, set(NAMES))
+                self.assertEqual(held.root, self.root)
+                for name in NAMES:
+                    self.assertEqual(held.captures[name], actual[name])
+                    raw = (view / name).read_bytes()
+                    if selected:
+                        self.assertEqual(generation.pin(raw), EXPECTED_PRIORS[name])
+                    else:
+                        self.assertEqual(raw, actual[name])
+                self.assertEqual(review['retained_store_source_history'] is None, not selected)
+                self.assertFalse(review['current_product_execution_qualified'])
+            self.assertTrue(review['terminal_reread_identical'])
+        for index, names in enumerate((NAMES[:1], NAMES[1:])):
+            destination = self.root / ('store-partial-' + str(index))
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                with generation.original_source_view(
+                        self.root, destination, names, project_store_sources=True):
+                    self.fail('a dependency silently completed the requested Store group')
+            self.assertFalse(destination.exists())
+
+
+
+    def test_exclusive_source_domains_reject_bootstrap_matrix_before_capture(self):
+        for flag in ('project_artifact_inventory', 'project_delivery_source9'):
+            destination = self.root / ('mixed-' + flag)
+            captured = []
+            def forbidden(path):
+                captured.append(str(path))
+                self.fail('incompatible source domains reached capture')
+            with self.subTest(flag=flag):
+                with self.assertRaisesRegex(ValueError, 'Bootstrap matrix cannot mix'):
+                    with generation.original_source_view(
+                            self.root, destination, (generation.SERVICE,),
+                            take=forbidden, project_bootstrap_matrix=True,
+                            **{flag: True}):
+                        self.fail('an explicit matrix request was silently ignored')
+                self.assertEqual(captured, [])
+                self.assertFalse(destination.exists())
+
+
 if __name__ == '__main__':
     unittest.main()
