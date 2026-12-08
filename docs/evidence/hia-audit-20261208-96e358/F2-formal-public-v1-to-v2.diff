@@ -1,0 +1,17 @@
+--- F2-formal-public-v1.md
++++ F2-formal-public-v2.md
+@@ -34,7 +34,7 @@
+ 
+ 本轮 B1/B2/B3 每个 645560 字节，SHA256 都为 `0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2`。decoder image 为 598123 字节 / `a1ddb092f21bf50cdd91a1edb21db16f9a3b602d37091f3e96186422119db2a3`；CNF image 为 736246 字节 / `c08b868f02f1a8d679c06942bb720815328eb7bf12f835c927f081712f7f984a`。完整 manifest、构造报告与输入/映像 hash 详见配套 JSON。字节可能与以前相同，本次来源、构造和接受记录均独立形成。
+ 
+-原 workflow 要求 Python **3.14**，实测解释器 **3.14.4**；四个依赖是 setuptools 78.1.1、wheel 0.46.3、z3-solver 4.15.4.0、jsonschema 4.26.0。apt 命令没有执行，已存在的系统工具先被核查；原固定 pip 命令在隔离的现有环境以 offline 模式执行。Lean 通过原 installer 支持的 `--archive` 接口重新安装，官方归档为 343842845 字节 / `6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe`。**809 指安装后的文件数，不能解释为归档成员数。** 验证块 1–6 与原 workflow 逐字相同，只有先决条件安装块采用上述明确的 operator 适配。
++原 workflow 要求 Python **3.14**，实测解释器 **3.14.4**；四个依赖是 setuptools 78.1.1、wheel 0.46.3、z3-solver 4.15.4.0、jsonschema 4.26.0。apt 命令没有执行，已存在的系统工具先被核查；原固定 pip 命令在隔离的现有环境以 offline 模式执行。Lean 通过原 installer 支持的 `--archive` 接口重新安装，官方归档为 343842845 字节 / `6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe`。原报告字段 **`installed_files=809`**；exact F2 installer 实际计算 `len(members)`，即选中的归档成员名（kernel、评审的 `.olean` 与选中的 `.so` 条目）。这个计数包含库链接，不能声称有 809 个常规文件，也不是整个官方归档的总成员数。该 installer 为 4867 字节 / `b93de97d78535e0af9b9a8c724fd4e46dacc12f7a2af1c437dae37bde24968d0`。 验证块 1–6 与原 workflow 逐字相同，只有先决条件安装块采用上述明确的 operator 适配。
+ 
+ ## 两次包装器失败原样保留
+ 
+@@ -66,4 +66,4 @@
+ | register | 69859 | `e482ae82dd1742f668dbbd19f2f8ea1c9658386716a3f7b7f32a24417c51b483` |
+ | selected | 5629 | `778989054d4e23808e4d4f6126d1c46de37f9c570934c33f002e4aca8fd8702e` |
+ 
+-配套 `F2-formal-public-v1.json` 保留完整 100 个测试 ID、模块计数、各步骤时间与原日志 hash、native helper 的全部构造文件身份、两次失败记录和明确为 false 的未证明范围。
++配套 `F2-formal-public-v2.json` 保留完整 100 个测试 ID、模块计数、各步骤时间与原日志 hash、native helper 的全部构造文件身份、两次失败记录和明确为 false 的未证明范围。

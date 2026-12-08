@@ -1,0 +1,128 @@
+{
+  "schema": "hia.audit.runtime.C4.optimized-environment-attempt.public.v1",
+  "status": "FAILED",
+  "gate": "original historical compatibility execution block",
+  "runtime": {
+    "commit": "4371867822580d8e845ae98cf628c92586314727",
+    "tree": "8d3d5b4f3149615ff67fcc777d1da33bb27f487b",
+    "files": 30976,
+    "bytes": 1222398886,
+    "input_manifest_sha256": "7fceb809a53b501e4fb4f68c348c4c4b61b276c24b6e3fa5ee7081dd8efa06b2",
+    "source_before_after_complete_physical_bytes_modes_equal": true,
+    "private_candidate_not_default_main": true
+  },
+  "environment": {
+    "host": "desktop",
+    "version": "3.12.14",
+    "implementation": "CPython",
+    "build": "official exact source, standard PGO and LTO",
+    "preparation": {
+      "bytes": 24593,
+      "sha256": "2caf87c45ff52a56f852615bee11e972261642b4961fa04b35b9151ce1f60839"
+    },
+    "interpreter": {
+      "bytes": 31334400,
+      "sha256": "bb87d5b5dfd1dd0d1451435d5a0f81b8210c0a7c4ba3ed6e4b3af73b7a4684a7"
+    },
+    "same_cpu_quota_percent": 200,
+    "same_memory_max_bytes": 4294967296,
+    "source_readers_tests_unchanged": true,
+    "other_execution_changes": [
+      "new private venv from identical ten wheel inputs",
+      "new private output and temporary directory",
+      "observer checks all tail method IDs and rejects nominal success with killed live children"
+    ],
+    "single_variable_causal_claim": false,
+    "environment_terminal_equality_scope": [
+      "complete pinned preparation report",
+      "complete interpreter ELF bytes and physical identity",
+      "actual Python version, prefixes and sysconfig"
+    ],
+    "complete_stdlib_or_site_packages_file_snapshot_claim": false
+  },
+  "formal": {
+    "budget_seconds": 600,
+    "elapsed_seconds": 600.2111554816365,
+    "passed": false,
+    "expected_test_methods": 133,
+    "executed_test_methods": 105,
+    "executed_all_passed": true,
+    "tail_test_methods_not_executed": 28,
+    "original_tail_commands_not_started": 5,
+    "prefix_wall_seconds": 507.2503923350014,
+    "prefix": [
+      {
+        "methods": 10,
+        "seconds": 5.343
+      },
+      {
+        "methods": 16,
+        "seconds": 380.273
+      },
+      {
+        "methods": 9,
+        "seconds": 6.492
+      },
+      {
+        "methods": 70,
+        "seconds": 428.338
+      }
+    ],
+    "prefix_arms_parallel": true,
+    "prefix_times_not_additive": true,
+    "writer_remaining_seconds": 92.18817411316559,
+    "writer_wall_seconds": 92.3970118733123,
+    "writer_exit_code": -9,
+    "writer_timed_out": true
+  },
+  "independent_controls_outside_formal_block": {
+    "workspace_methods": 41,
+    "source_selection_methods": 11,
+    "rea_methods": 29,
+    "rust_fmt": true,
+    "old_S2_F_readonly_tuple_identity": true,
+    "current_Rust_or_native_product_qualification": false
+  },
+  "ownership": {
+    "writer_timeout_original_group_killed_and_reaped": true,
+    "writer_cleanup_observed_ECHILD": true,
+    "outer_before_final_source_sweep_complete": true,
+    "outer_before_final_source_sweep_live_children_killed": 0,
+    "outer_terminal_complete": true,
+    "outer_terminal_live_children_killed": 0
+  },
+  "resource_observation": {
+    "sha256": "f3a5b99915ba87fb45d614723dd3d2abb9e75d3f6ce825c0994f01f6a285b4b4",
+    "scope": "same active gate unit after formal failure, while final source and environment seals were pending",
+    "interval_seconds": 3.034399484,
+    "actual_cpu_max": "200000 100000",
+    "actual_memory_max_bytes": 4294967296,
+    "memory_high": "infinity",
+    "cpu_usage_delta_usec": 807335,
+    "cpu_throttled_delta_usec": 0,
+    "unit_io_pressure_avg10": [
+      46.02,
+      50.61
+    ],
+    "unit_io_pressure_total_usec": [
+      227961104,
+      229846059
+    ],
+    "baseline_equivalent_live_window_unavailable": true,
+    "causal_attribution_to_PGO": false
+  },
+  "result_pin": {
+    "bytes": 67971,
+    "sha256": "62707e3dbcd38f68c4e017735457388ae4688ed533d4861572f597768b6e89f6"
+  },
+  "retained_failures": [
+    "non-PGO C4 original600 failure",
+    "this PGO/LTO C4 original600 failure"
+  ],
+  "claims": {
+    "whole_Runtime_qualified": false,
+    "native_qualified": false,
+    "formal_compatibility_qualified": false,
+    "default_main_activated": false
+  }
+}

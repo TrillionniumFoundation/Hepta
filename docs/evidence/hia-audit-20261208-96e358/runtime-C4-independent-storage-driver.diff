@@ -1,0 +1,21 @@
+--- PGO-original-output-driver.py
++++ independent-SSD-output-driver.py
+@@ -1,7 +1,7 @@
+ import base64,hashlib,json,os,pathlib,re,stat,subprocess,sys,sysconfig,time,traceback
+ base=pathlib.Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+ repo=base/'runtime-main-convergence-author-C4'
+-out=base/'runtime-main-convergence-controls-C4-optimized-v1'
++out=pathlib.Path('/data/hia-audit-96e358051fdd-runtime-C4-data-output-v1')
+ out.mkdir(mode=0o700);(out/'logs').mkdir(mode=0o700);(out/'tmp').mkdir(mode=0o700)
+ if sys.version_info[:3]!=(3,12,14) or not sys.flags.isolated or not sys.dont_write_bytecode:raise ValueError('exact isolated Python 3.12.14 -B required')
+ env=dict(os.environ);env.update(PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(out/'tmp'),GIT_OPTIONAL_LOCKS='0',GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+@@ -9,6 +9,9 @@
+ commit='4371867822580d8e845ae98cf628c92586314727';tree='8d3d5b4f3149615ff67fcc777d1da33bb27f487b'
+ report={'schema':'hia.audit.runtime-main-convergence-controls.v4.optimized-environment-observer.v1','status':'RUNNING','commit':commit,'tree':tree,'commands':[],
+  'claims':{'rust_or_native_qualified':False,'formal_or_caller_F_qualified':False,'historical_controls_only':True,'production_activated':False}}
++report['storage_change']={'previous_attempt_result':{'bytes':67971,'sha256':'62707e3dbcd38f68c4e017735457388ae4688ed533d4861572f597768b6e89f6'},'previous_attempt_status':'FAILED','source_unchanged_location':str(repo),'output_and_TMPDIR_on_independent_existing_disk':True,'source_device':repo.stat().st_dev,'output_device':out.stat().st_dev,'observed_source_block_device':'8:2','observed_output_block_device':'8:19','same_optimized_interpreter_reused':True,'source_reader_test_commands_and_deadlines_unchanged':True,'performance_advantage_not_preclaimed':True,'cache_or_scheduler_changes':False,'external_tmpfs_prefill':False}
++if report['storage_change']['source_device']!=2050 or report['storage_change']['output_device']!=2067:
++ raise ValueError('observed independent source/output filesystem identity differs')
+ def pin(raw):return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+ # The complete preparation pin is supplied explicitly in the frozen launch argv
+ # only after independent READY readback. No self-described environment pin is used.

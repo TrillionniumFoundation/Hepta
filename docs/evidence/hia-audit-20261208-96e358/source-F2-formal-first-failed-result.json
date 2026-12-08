@@ -1,0 +1,68 @@
+{
+  "absolute_safety_proved": false,
+  "baseline": {
+    "bytes": 25756,
+    "sha256": "ad122b1ed4b2d3385ab54f7d383a5e8a33821ec2c4695951c7c96adafb3fb9e7"
+  },
+  "cleared_inherited_selection_or_github_keys": [],
+  "current_product_execution_qualified": false,
+  "elapsed_seconds": 3.9754543798044324,
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-F2-formal-v1/preparation/formal-exacthead-runner-v2.py\", line 524, in <module>\n    before_seal = full_git_seal('INPUTS-before', before)\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-F2-formal-v1/preparation/formal-exacthead-runner-v2.py\", line 265, in full_git_seal\n    assert git('show', '-s', '--format=%P', a.head).decode().strip().split() == [a.parent]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "execution_authorized_by_formal_receipt": false,
+  "expected_source_bytes": 600281253,
+  "expected_source_files": 9324,
+  "github_actions_execution": false,
+  "github_run_attempt": null,
+  "github_run_id": null,
+  "operator_python_requirement": "3.14.4",
+  "original_job_budget_seconds": 900,
+  "passed": false,
+  "process_cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.028158018365502357,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "process_owner": {
+    "cleanup_budget_seconds": 3,
+    "completion_requires_kernel_echild": true,
+    "privileged_namespace_isolation": false,
+    "subreaper_enabled": true
+  },
+  "remote_publication_asserted_by_this_wrapper": false,
+  "schema": "hepta.audit.future-exact-formal-workflow.v1",
+  "scope": "Original formal owners and controls on the explicitly supplied exact commit",
+  "source_after_error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-F2-formal-v1/preparation/formal-exacthead-runner-v2.py\", line 623, in <module>\n    after_seal = full_git_seal('INPUTS-after', after)\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-F2-formal-v1/preparation/formal-exacthead-runner-v2.py\", line 265, in full_git_seal\n    assert git('show', '-s', '--format=%P', a.head).decode().strip().split() == [a.parent]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "source_head": "4ef0a2d360187b0ff05ed23257e071ff2ee25305",
+  "source_parent": "e8be82adc12824b0193fb544a5d74f2df086263f",
+  "source_tree": "094e7bd9a8a12a75df110fc4195bd55a16bc3371",
+  "steps": [],
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.023074169177562,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "whole_language_soundness_proved": false,
+  "whole_native_stack_qualified": false,
+  "workflow": ".github/workflows/hia-formal.yml",
+  "workflow_python_requirement": "3.14",
+  "wrapper": {
+    "bytes": 34416,
+    "sha256": "3b21251ed306f37a454b9f25353ebf255a213bdbdc459c5b901af75bc600a6dc"
+  }
+}

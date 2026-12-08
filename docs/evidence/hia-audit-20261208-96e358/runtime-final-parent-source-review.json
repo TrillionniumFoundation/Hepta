@@ -1,0 +1,154 @@
+{
+  "schema": "hia.audit.runtime.current-source-parent-view-review.v1",
+  "status": "STATIC_REVIEW_NO_SHALLOW_PARENT_VIEW_BLOCKER_FOUND_IN_DECLARED_SCOPE",
+  "runtime": {
+    "commit": "4371867822580d8e845ae98cf628c92586314727",
+    "tree": "8d3d5b4f3149615ff67fcc777d1da33bb27f487b"
+  },
+  "product_executed_for_this_review": false,
+  "sources_modified": false,
+  "source_index": {
+    ".github/scripts/hia_common_candidate.py": {
+      "bytes": 10854,
+      "sha256": "a218b784c4769cfea4c96f92ba08fe3d05ec5adfa8546950ea2a2425a88da147",
+      "complete_source_read": true
+    },
+    "tests/hia_current_rust_native_campaign.py": {
+      "bytes": 23439,
+      "sha256": "84075d9fdb3fabfe175f4a22a0bc0746215d21eeb4d77c339102e56d88b281c8",
+      "complete_source_read": true
+    },
+    "tests/hia_current_native_campaign.py": {
+      "bytes": 18456,
+      "sha256": "6c8214a82618cace8505a62d3768df4d55c0c7ef928a91ae0d3eec168862ac75",
+      "complete_source_read": true
+    },
+    ".github/scripts/test_hia_admission_original_roots.py": {
+      "bytes": 6918,
+      "sha256": "5d6ac813360af8fad4218e8685b5b17d70c5e556ff150e92e2fc067fdf86a7ed",
+      "complete_source_read": true
+    },
+    ".github/scripts/hia_admission_original_roots.py": {
+      "bytes": 9005,
+      "sha256": "b0daa3a7ee74267e49feddb4220767cfe0bd94fae4a4403ba88f1240ab0f1f38",
+      "complete_source_read": true
+    },
+    "tests/hia_native_helper_mcp_integration.py": {
+      "bytes": 88879,
+      "sha256": "077e03b71340c3d5f20e53ba59bdaed8b51618b3b619ea88cc0bc0a2525a82b2",
+      "complete_source_read": true
+    },
+    "tests/hia_current_native_acceptance.py": {
+      "bytes": 64073,
+      "sha256": "2eff41f7c61786df0eeee62233c4c5302eb1c30ec098031b3d02fa38b27254fa",
+      "complete_source_read": true
+    },
+    "tests/hia_installed_public_jobs_integration.py": {
+      "bytes": 47169,
+      "sha256": "bdbe61b7f7a5c427d0cef140582a9e6c04b857031909d3086d4fe6757301abec",
+      "complete_source_read": true
+    },
+    "tests/hia_native_bootstrap_distribution.py": {
+      "bytes": 16063,
+      "sha256": "05da181412452543e3f4d4eac534e71c33e0ff926f5db8a92f14ce01d317981b",
+      "complete_source_read": true
+    },
+    ".github/workflows/ci.yml": {
+      "bytes": 37722,
+      "sha256": "6bf40a231c729c57f6407304828dde663d6e60d4b5ac3e4f9295a52846896d28",
+      "complete_source_read": true
+    },
+    ".github/workflows/hia-common-native-integration.yml": {
+      "bytes": 23890,
+      "sha256": "0efb6ba99df145a795220f6b5b144d5c004c395cb88c32023bb3313fbe7a6efe",
+      "complete_source_read": true
+    }
+  },
+  "findings": [
+    {
+      "path": ".github/scripts/hia_common_candidate.py",
+      "function": "verify",
+      "lines": [
+        180,
+        183
+      ],
+      "behavior": "Reads the complete distribution commit using git cat-file commit; compares the complete raw parent-header list with the single selected source commit. It does not obtain parents through git show %P, rev-list or another shallow-aware ancestry view.",
+      "git_object_sha_recalculated_here": false
+    },
+    {
+      "path": ".github/scripts/hia_admission_original_roots.py",
+      "function": "admit_component_source / object_bytes",
+      "lines": [
+        59,
+        63,
+        83,
+        118
+      ],
+      "behavior": "Authenticates raw child and parent commit-object bytes by the canonical Git SHA1 header; requires the complete child parent list to contain only the selected source, checks the actual parent tree and both catalogs. Existing exact historical carrier and predecessor requirements remain.",
+      "git_object_sha_recalculated_here": true
+    },
+    {
+      "path": "tests/hia_native_bootstrap_distribution.py",
+      "lines": [
+        97,
+        100
+      ],
+      "behavior": "Also reads the raw distribution commit with cat-file and checks the entire parent-header list against the exact single selected source."
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "lines": [
+        92,
+        109,
+        496,
+        513
+      ],
+      "behavior": "Both current Worker-construction lanes explicitly checkout the selected distribution at depth 2, making its real source parent object available, then fetch only the original carrier 10d5d035788cf61cad9db5cb83063d4d0e777fa7 at depth 2 for the retained seven-root reader. Full repository history is not required."
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "lines": [
+        122,
+        154
+      ],
+      "behavior": "Uses separate exact source and distribution checkouts. Its common tuple verification uses raw commit headers; a depth-one distribution does not erase those raw parent headers."
+    }
+  ],
+  "original_admission_controls": {
+    "method_count": 11,
+    "method_names": [
+      "test_distribution_binds_real_child_parent_tree_and_catalog",
+      "test_original_source_role_remains_available",
+      "test_distribution_does_not_silently_fall_back_to_source",
+      "test_source_role_does_not_silently_select_distribution",
+      "test_wrong_child_tree_is_rejected",
+      "test_actual_extra_parent_is_rejected",
+      "test_actual_wrong_parent_is_rejected",
+      "test_parent_tree_pin_is_checked_against_real_parent_object",
+      "test_rehashed_child_catalog_cannot_change_source_contract",
+      "test_dirty_checkout_is_rejected",
+      "test_missing_distribution_and_noncurrent_selection_are_rejected"
+    ],
+    "bytes_changed": false,
+    "assertions_changed": false,
+    "extra_parent_wrong_parent_parent_tree_refusals_retained": true,
+    "new_execution_performed_for_this_static_review": false
+  },
+  "workflow_search": {
+    "files": 415,
+    "bytes": 1558749,
+    "entries": 415,
+    "coverage_complete": true,
+    "skipped_total": 0,
+    "query": "hia_admission_original_roots|%P|rev-list|hia_common_candidate",
+    "matched_records": 9,
+    "shallow_parent_view_matches": 0,
+    "scope": "current C4 .github/workflows selected authorized regular single-link YAML files"
+  },
+  "limits": [
+    "This is a static review of the complete listed Runtime files and bounded current workflow scan, not a new full Runtime or native campaign qualification.",
+    "The seven-root reader still requires the specified parent and historical carrier objects; absence must fail, not be interpreted as an empty parent list.",
+    "No statement is made about every unlisted Hepta internal Git operation or another checkout's cached historical objects."
+  ],
+  "required_changes_for_this_specific_parent_view_risk": []
+}

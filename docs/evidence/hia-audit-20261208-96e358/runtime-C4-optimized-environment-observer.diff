@@ -1,0 +1,129 @@
+--- original-C4-driver.py
++++ optimized-C4-driver.py
+@@ -1,15 +1,51 @@
+-import base64,hashlib,json,os,pathlib,re,stat,subprocess,sys,time,traceback
++import base64,hashlib,json,os,pathlib,re,stat,subprocess,sys,sysconfig,time,traceback
+ base=pathlib.Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+ repo=base/'runtime-main-convergence-author-C4'
+-out=base/'runtime-main-convergence-controls-C4-v1'
++out=base/'runtime-main-convergence-controls-C4-optimized-v1'
+ out.mkdir(mode=0o700);(out/'logs').mkdir(mode=0o700);(out/'tmp').mkdir(mode=0o700)
+ if sys.version_info[:3]!=(3,12,14) or not sys.flags.isolated or not sys.dont_write_bytecode:raise ValueError('exact isolated Python 3.12.14 -B required')
+ env=dict(os.environ);env.update(PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(out/'tmp'),GIT_OPTIONAL_LOCKS='0',GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+-env['PATH']=str(base/'python31214-v3/venv/bin')+os.pathsep+str(pathlib.Path.home()/'.cargo/bin')+os.pathsep+env['PATH']
++env['PATH']=str(base/'python31214-pgo-lto-v1/venv/bin')+os.pathsep+str(pathlib.Path.home()/'.cargo/bin')+os.pathsep+env['PATH']
+ commit='4371867822580d8e845ae98cf628c92586314727';tree='8d3d5b4f3149615ff67fcc777d1da33bb27f487b'
+-report={'schema':'hia.audit.runtime-main-convergence-controls.v4','status':'RUNNING','commit':commit,'tree':tree,'commands':[],
++report={'schema':'hia.audit.runtime-main-convergence-controls.v4.optimized-environment-observer.v1','status':'RUNNING','commit':commit,'tree':tree,'commands':[],
+  'claims':{'rust_or_native_qualified':False,'formal_or_caller_F_qualified':False,'historical_controls_only':True,'production_activated':False}}
+ def pin(raw):return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
++# The complete preparation pin is supplied explicitly in the frozen launch argv
++# only after independent READY readback. No self-described environment pin is used.
++if len(sys.argv)!=3 or not sys.argv[1].isdigit() or not re.fullmatch(r'[0-9a-f]{64}',sys.argv[2]):
++ raise ValueError('complete external environment preparation bytes and SHA256 required')
++environment_path=base/'python31214-pgo-lto-v1/PREPARATION.json'
++environment_pin={'bytes':int(sys.argv[1]),'sha256':sys.argv[2]}
++if not 0<environment_pin['bytes']<=65536:raise ValueError('bounded complete environment preparation required')
++def verify_environment():
++ raw=environment_path.read_bytes()
++ if pin(raw)!=environment_pin:raise ValueError('fixed optimized interpreter preparation changed')
++ prepared=json.loads(raw)
++ if prepared.get('status')!='READY' or prepared.get('original_source_archive_wheels_interpreter_and_preparation_unchanged') is not True:raise ValueError('optimized interpreter preparation incomplete')
++ if prepared['official_source']!={'url':'https://www.python.org/ftp/python/3.12.14/Python-3.12.14.tar.xz','release_page':'https://www.python.org/downloads/release/python-31214/','bytes':20820300,'sha256':'5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a','archive_members':4934}:raise ValueError('optimized interpreter official source differs')
++ if prepared['dependencies']!={'jsonschema':'4.26.0','setuptools':'78.1.1','wheel':'0.46.3','z3-solver':'4.15.4.0'}:raise ValueError('original fixed dependency versions differ')
++ for key in ('process_cleanup_before_source_reread','terminal_process_ownership'):
++  if prepared[key].get('complete') is not True or prepared[key].get('live_children_killed')!=[]:raise ValueError('optimized interpreter builder retained an owned process')
++ for step in prepared['commands']:
++  if step.get('exit_code')!=0 or step.get('process_ownership',{}).get('complete') is not True or step.get('process_ownership',{}).get('live_children_killed')!=[]:raise ValueError('optimized interpreter build step failed')
++ if prepared['old_environment_replaced'] is not False or prepared['production_interpreters_or_services_modified'] is not False or prepared['C4_sources_modified'] is not False:raise ValueError('independent environment preparation scope differs')
++ image_pin=prepared['interpreter'];path=pathlib.Path(image_pin['path'])
++ if path!=base/'python31214-pgo-lto-v1/install/bin/python3.12':raise ValueError('optimized interpreter image path differs')
++ identity=lambda z:[z.st_dev,z.st_ino,z.st_mode,z.st_nlink,z.st_size,z.st_mtime_ns,z.st_ctime_ns]
++ descriptor=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK)
++ with os.fdopen(descriptor,'rb') as stream:
++  before=os.fstat(stream.fileno())
++  if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or identity(before)!=image_pin['physical']:raise ValueError('optimized interpreter physical identity changed')
++  image=stream.read(before.st_size+1);after=os.fstat(stream.fileno())
++ if pin(image)!={k:image_pin[k] for k in ('bytes','sha256')} or identity(after)!=identity(before) or identity(path.lstat())!=identity(before):raise ValueError('optimized interpreter bytes changed')
++ observed=prepared['actual_environment']
++ if observed['executable']!=str(base/'python31214-pgo-lto-v1/venv/bin/python') or observed['version_info']!=[3,12,14]:raise ValueError('optimized private venv differs')
++ if sys.version!=observed['version'] or sys.executable!=observed['executable'] or sys.prefix!=observed['prefix'] or sys.base_prefix!=observed['base_prefix']:raise ValueError('actual interpreter identity differs from verified preparation')
++ actual_config={k:sysconfig.get_config_var(k) for k in observed['config']}
++ if actual_config!=observed['config'] or actual_config['Py_DEBUG']!=0 or '--enable-optimizations' not in actual_config['CONFIG_ARGS'] or '--with-lto' not in actual_config['CONFIG_ARGS'] or '-fprofile-use' not in actual_config['PY_CFLAGS_NODIST'] or '-flto' not in actual_config['PY_CFLAGS_NODIST']:raise ValueError('actual interpreter configuration differs')
++ return {'preparation':environment_pin,'interpreter':image_pin,'actual_environment':observed}
++report['environment_change']={'previous_gate_result':{'bytes':60030,'sha256':'792d94e4229afd30dd20a49dd29f91dea68fd90d33dc30cb3c7ece5bb060d075'},'previous_gate_status':'FAILED','same_C4_source':True,'same_formal_phase_seconds':600,'same_host':'desktop','same_resource_request':{'cpu_quota_percent':200,'memory_max_bytes':4294967296,'outer_timeout_seconds':1500},'changes':['new independently built CPython 3.12.14 interpreter with standard PGO and LTO','new private venv using the same ten exact wheel inputs','new private gate output and temporary directory','observer explicitly rejects live children killed during nominally successful cleanup and checks all retained tail method IDs'],'causal_single_variable_claim':False}
++tail_method_ids=json.loads("{\"historical-original-writer-controls\":[\"__main__.WriterHistoricalProjectionTests.test_all_output_bytes_modes_and_receipts_are_bound_and_current_stays_intact\",\"__main__.WriterHistoricalProjectionTests.test_all_retained_source_preimages_and_authorities_are_fixed\",\"__main__.WriterHistoricalProjectionTests.test_every_restored_or_excluded_current_preimage_is_required\",\"__main__.WriterHistoricalProjectionTests.test_original_reader_and_original_profile_are_not_redefined\",\"__main__.WriterHistoricalProjectionTests.test_source_drift_at_terminal_readback_is_refused\",\"__main__.WriterHistoricalProjectionTests.test_symbolic_sources_and_in_tree_or_existing_destinations_are_refused\",\"__main__.WriterHistoricalProjectionTests.test_unrestored_source_changes_and_new_native_inputs_are_refused\"],\"historical-original-current-controls\":[\"__main__.CurrentHistoricalProjectionTests.test_complete_current_binding_and_native_inventory_reject_uncovered_changes\",\"__main__.CurrentHistoricalProjectionTests.test_current_authority_and_restore_fixtures_cannot_redefine_the_old_inputs\",\"__main__.CurrentHistoricalProjectionTests.test_current_sources_are_reread_after_admission\",\"__main__.CurrentHistoricalProjectionTests.test_every_original_materializer_function_and_fixed_profile_remains_exact\",\"__main__.CurrentHistoricalProjectionTests.test_every_restore_and_exclusion_refuses_a_different_current_preimage\",\"__main__.CurrentHistoricalProjectionTests.test_original_196_to_195_inventory_change_is_exactly_the_bootstrap_entry\",\"__main__.CurrentHistoricalProjectionTests.test_projected_files_receipt_and_current_sources_are_independently_verified\",\"__main__.CurrentHistoricalProjectionTests.test_symbolic_links_and_in_tree_or_existing_outputs_are_refused\",\"__main__.CurrentHistoricalProjectionTests.test_workflow_changes_add_only_complete_sparse_checkout_inputs\"],\"historical-original-custody12\":[\"__main__.HistoricalSourceCustodyTests.test_all_131_materialized_original_sources_remain_exact\",\"__main__.HistoricalSourceCustodyTests.test_all_current_preimages_and_the_extra_current_source_are_exact\",\"__main__.HistoricalSourceCustodyTests.test_an_independent_source_root_captures_every_reference_without_ambient_reads\",\"__main__.HistoricalSourceCustodyTests.test_every_authority_is_reread_after_capture\",\"__main__.HistoricalSourceCustodyTests.test_every_current_reference_is_reread_after_capture\",\"__main__.HistoricalSourceCustodyTests.test_every_fixed_authority_and_original_fixture_rejects_missing_or_changed_bytes\",\"__main__.HistoricalSourceCustodyTests.test_every_materialized_original_source_is_reread_at_the_terminal_boundary\",\"__main__.HistoricalSourceCustodyTests.test_historical_native_roster_rejects_missing_extra_and_terminal_additions\",\"__main__.HistoricalSourceCustodyTests.test_optimized_parent_cannot_disable_historical_checks\",\"__main__.HistoricalSourceCustodyTests.test_reference_fixture_roster_rejects_an_extra_file_at_terminal_readback\",\"__main__.HistoricalSourceCustodyTests.test_rewriting_output_receipt_cannot_admit_modified_original_bytes\",\"__main__.HistoricalSourceCustodyTests.test_symlinked_authority_parent_cannot_supply_an_ambient_source\"]}")
+ def save():(out/'RESULT.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+ def git(*args,root=repo):return subprocess.check_output(['git','--no-replace-objects','-C',str(root),*args],env=env,stderr=subprocess.PIPE,timeout=300)
+ manifest=base/'runtime-main-convergence-source-C4/INPUTS.json'
+@@ -36,7 +72,7 @@
+ exec(compile(owner_raw,str(owner_path),'exec',dont_inherit=True),owner_ns)
+ owner=None;historical_ok=False
+ expected_methods={'workspace-original-outer18':18,'workspace-original-owner15':15,'workspace-forwarding-new8':8,
+- 'main-convergence-new16':16,'historical-original-compatibility':9,'historical-original-preparer':70,'historical-original-custody12':12,
++ 'main-convergence-new16':16,'historical-original-compatibility':9,'historical-original-preparer':70,'historical-original-writer-controls':7,'historical-original-current-controls':9,'historical-original-custody12':12,
+  'source-selection-original11':11,'rea-original-ledger-controls':29}
+ def run(label,args,timeout=180,cwd=repo,deadline=None):
+  log=out/'logs'/(label+'.log');started=time.monotonic()
+@@ -56,7 +92,11 @@
+   if error is None and label in expected_methods and row['unittest_methods']!=expected_methods[label]:
+    row['error']={'type':'ValueError','message':'Original complete method denominator differs'}
+   row['actual_ok_method_ids']=[x.decode() for x in re.findall(rb'^test_[A-Za-z0-9_]+ \(([^)\r\n]+)\) \.\.\. ok$',raw,re.M)]
+-  row['passed']=bool(row.get('exit_code')==0 and row['error'] is None and row.get('process_ownership',{}).get('complete'))
++  if label in tail_method_ids:
++   row['expected_method_ids']=tail_method_ids[label]
++   row['complete_method_ids_match']=(sorted(row['actual_ok_method_ids'])==tail_method_ids[label] and raw.rstrip().endswith(b'\nOK'))
++   if error is None and not row['complete_method_ids_match']:row['error']={'type':'ValueError','message':'Complete original retained tail method IDs or terminal OK differ'}
++  row['passed']=bool(row.get('exit_code')==0 and row['error'] is None and row.get('process_ownership',{}).get('complete') and row.get('process_ownership',{}).get('live_children_killed')==[])
+   report['commands'].append(row);report.pop('active',None);save()
+  return row['passed']
+ def py(label,path,*args,timeout=180,deadline=None):return run(label,[sys.executable,'-I','-B',str(path),*map(str,args)],timeout=timeout,deadline=deadline)
+@@ -64,6 +104,7 @@
+ save()
+ try:
+  owner=owner_ns['WorkflowProcessOwner']()
++ report['environment_before']=verify_environment();save()
+  verified_raw=(base/'runtime-main-convergence-source-C4/RESULT.json').read_bytes()
+  if pin(verified_raw)!={'bytes':45259,'sha256':'6202a59f49b0c7d67e0134ec2f10cac5d47a9161b906220253d63344d0c54b38'}:raise ValueError('fixed C4 source verification changed')
+  verified=json.loads(verified_raw)
+@@ -117,7 +158,8 @@
+     and p.get('source_files')==30976 and p.get('source_bytes')==1222398886 and p.get('budget_seconds')==600
+     and p.get('writer_start_allowed') is True and p.get('current_product_qualified') is False
+     and p.get('historical_pass_relabelled') is False and p.get('native_or_rust_executed') is False
+-    and p.get('terminal_process_ownership',{}).get('complete') is True)
++    and p.get('terminal_process_ownership',{}).get('complete') is True
++    and p.get('terminal_process_ownership',{}).get('live_children_killed')==[])
+  else:prefix_evidence_ok=False
+  report['prefix_evidence_passed']=prefix_evidence_ok
+  historical_ok=prefix_ok and prefix_evidence_ok
+@@ -130,9 +172,12 @@
+  ('historical-original-current-controls',read/'tests/hia_native/test_historical_current_projection.py',['-v']),
+  ('historical-original-reference',read/'tests/hia_native/historical_public58/current_projection.py',['--source',read,'--output',profile,'--project-only']),
+  ('historical-original-custody12',profile/'tests/hia_native/test_historical_public_source_custody.py',['-v'])]
+- for label,path,args in stages:
++ report['historical_tail_stages']=[{'label':label,'status':'NOT_STARTED','args':[str(path),*map(str,args)]} for label,path,args in stages]
++ for stage,(label,path,args) in zip(report['historical_tail_stages'],stages):
+   if not historical_ok:break
++  stage['status']='RUNNING';save()
+   historical_ok=historical(label,path,*args)
++  stage['status']='PASS' if historical_ok else 'FAILED';save()
+  report['original_historical_workflow_passed']=historical_ok and time.monotonic()-phase<=600
+  report['original_historical_phase_wall_seconds']=time.monotonic()-phase;save()
+  py('source-selection-original11',repo/'.github/scripts/test_hia_admission_original_roots.py','-v')
+@@ -155,12 +200,15 @@
+  try:
+   report['source_after']=verify_source()
+   report['source_unchanged']=report.get('source_before')==report['source_after']
++  report['environment_after']=verify_environment()
++  report['environment_unchanged']=report.get('environment_before')==report['environment_after']
+  except BaseException as e:
+   report['source_after_error']={'type':type(e).__name__,'message':str(e),'traceback':traceback.format_exc()}
+  report['terminal_process_ownership']=owner.finish() if owner else {'complete':False}
+  report['status']='CONTROLS_PASS' if (all(x.get('passed') for x in report['commands']) and report.get('original_historical_workflow_passed')
+   and report.get('source_unchanged') and report['process_cleanup_before_source_reread']['complete'] and report['terminal_process_ownership']['complete']
+-  and not report.get('error') and not (owner and owner.signals)) else 'CONTROLS_FAILED'
++  and report['process_cleanup_before_source_reread'].get('live_children_killed')==[] and report['terminal_process_ownership'].get('live_children_killed')==[]
++  and report.get('environment_unchanged') is True and not report.get('error') and not (owner and owner.signals)) else 'CONTROLS_FAILED'
+  save()
+ print(json.dumps({'status':report['status'],'commit':commit,'commands':[{'label':x['label'],'returncode':x['returncode'],'unittest_methods':x['unittest_methods']} for x in report['commands']],'error':report.get('error'),'result':pin((out/'RESULT.json').read_bytes())},sort_keys=True),flush=True)
+ if report['status']!='CONTROLS_PASS':raise SystemExit(1)

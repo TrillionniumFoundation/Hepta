@@ -1,0 +1,36 @@
+{
+  "schema": "hepta.audit.F2-source-gates-wrapper-root-static-review.v1",
+  "base": {
+    "bytes": 17231,
+    "sha256": "d96db5898534a1e67d2fb9ab3e1406d68d1350dbfb96018f84e6f80a65b1be60"
+  },
+  "reviewed": {
+    "bytes": 17942,
+    "sha256": "8c15dc5dd89f19c855b5816efb84bb58c65399626838c7016c38c4f306f78357"
+  },
+  "all_nine_definitions_text_and_AST_unchanged": [
+    "WorkflowInterrupted",
+    "WorkflowProcessOwner",
+    "blocks",
+    "capture",
+    "git",
+    "pin",
+    "remaining_seconds",
+    "run_owned_workflow_step",
+    "save"
+  ],
+  "original_two_workflow_specs_and_scripts_unchanged": true,
+  "original_budgets_seconds": {
+    "current_callers": 600,
+    "original393_outer": 1200,
+    "original393_inner": 900
+  },
+  "strengthening": [
+    "explicit initial timeout observation",
+    "same deadline checked after each original owned step",
+    "second terminal ECHILD after final full source capture",
+    "both final owners must retain no live kill or remaining direct child"
+  ],
+  "static_review_only": true,
+  "actual_F2_execution_pass_claimed": false
+}

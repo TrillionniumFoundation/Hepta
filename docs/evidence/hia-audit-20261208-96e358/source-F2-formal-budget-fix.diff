@@ -1,0 +1,11 @@
+--- formal-exacthead-runner-v3.py
++++ formal-exacthead-runner-v4.py
+@@ -453,7 +453,7 @@
+     assert native['whole_worker_or_public_qualification_claimed'] is False
+     cold_stages = [row for row in native['stages'] if row['name'] == 'cold']
+     assert len(cold_stages) == 1 and cold_stages[0]['executed'] is True
+-    assert cold_stages[0]['wall_limit_seconds'] == 180 and cold_stages[0]['cleanup_wall_limit_seconds'] == 3
++    assert cold_stages[0]['wall_limit_seconds'] == 360 and cold_stages[0]['cleanup_wall_limit_seconds'] == 3
+     fresh = {'report': {'path': str(cold_path), **bytes_pin(cold_raw)},
+              'index': {'path': str(index_path), **bytes_pin(index_raw)},
+              'native_owner': {'path': str(native_path), **bytes_pin(native_raw)},

@@ -1,0 +1,26 @@
+--- formal-exacthead-runner-v2.py
++++ formal-exacthead-runner-v3.py
+@@ -262,7 +262,14 @@
+     assert src.is_absolute() and src.resolve(strict=True) == src
+     assert (src / '.git').is_dir() and not (src / '.git').is_symlink()
+     assert git('rev-parse', '--git-dir').decode().strip() == '.git'
+-    assert git('show', '-s', '--format=%P', a.head).decode().strip().split() == [a.parent]
++    commit_raw = git('cat-file', 'commit', a.head)
++    assert sha1(b'commit ' + str(len(commit_raw)).encode('ascii') + b'\0' + commit_raw).hexdigest() == a.head
++    assert b'\n\n' in commit_raw
++    commit_header = commit_raw.split(b'\n\n', 1)[0].splitlines()
++    assert [line for line in commit_header if line.startswith(b'tree ')] == [b'tree ' + a.tree.encode('ascii')]
++    assert [line for line in commit_header if line.startswith(b'parent ')] == [b'parent ' + a.parent.encode('ascii')]
++    with (out / (label + '.commit')).open('xb') as stream:
++        stream.write(commit_raw)
+     actual = set()
+     for current, folders, files in os.walk(src, followlinks=False):
+         remaining_seconds()
+@@ -296,6 +303,7 @@
+     with (out / (label + '.index')).open('xb') as stream:
+         stream.write(index)
+     return {'head': a.head, 'tree': a.tree, 'parents': [a.parent],
++            'commit': bytes_pin(commit_raw),
+             'index': bytes_pin(index), 'physical_files': len(actual),
+             'staged_entries': bytes_pin(staged_raw), 'staged_files': len(staged),
+             'physical_paths_sha256': sha256(('\n'.join(sorted(actual)) + '\n').encode()).hexdigest()}

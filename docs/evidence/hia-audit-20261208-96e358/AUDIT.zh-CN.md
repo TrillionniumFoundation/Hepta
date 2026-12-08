@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08；本版为第 7 次证据更新。最新来源修复 S3 已发布为 [e8be82adc12824b0193fb544a5d74f2df086263f](https://github.com/TrillionniumFoundation/Hepta/commit/e8be82adc12824b0193fb544a5d74f2df086263f)，tree `9066107abda9c24d7692c366d7be6c3a5fbab9c6`，完整 9,324 文件、600,281,197 字节，唯一父为先前派生 F。发布前同一源码树的私有候选 `badafcbf…` 已完成当前调用方 203 项、原 393 项、合并来源 180 项和原生来源块 295 项的完整门禁；180 与 295 有 18 项重叠，合计 457 个不同方法，原 173 全部保留。测试执行提交与后来发布提交分开记录。S3 的实际原生派生及后继 F2、最终默认发行和 Runtime 组合尚未取得资格。Runtime 的终态来源缺陷已修复并通过原负控，但 C3 完整 600 秒门禁仍超时；C4 并发前段的105项全部通过，但完整600秒仍在retained-writer超时。本文保留旧 F185、私有 v4、Runtime C1/C2/C3 和原 512 的全部失败，不用后来的通过回填它们。
+审计日期：2026-12-08；本版为第 8 次证据更新。来源修复 S3 已在其实际发布提交上完成全部 15 块原生派生，650.131337 秒，小于原 1,200 秒预算。后继 F2 已发布为 [4ef0a2d360187b0ff05ed23257e071ff2ee25305](https://github.com/TrillionniumFoundation/Hepta/commit/4ef0a2d360187b0ff05ed23257e071ff2ee25305)，tree `094e7bd9a8a12a75df110fc4195bd55a16bc3371`，完整 9,324 文件、600,281,253 字节，唯一父 S3。实际 F2 已完成当前调用方 203 项、原 393 项工作流和原 formal 完整有限验证域；formal 用时 209.155582 秒，保留原 900 秒、7 模型、114 定理、100 个测试方法及本次 fresh cold。F2 原合并来源 180 方法门禁也已实际通过，344.496884 秒小于原 900 秒。默认 PEP517 发行与最终 Runtime 组合仍需验收。Runtime C4 在原解释器和同版本 PGO/LTO 解释器下的完整 600 秒门禁均在 writer 超时；另一个现有 SSD 上的完整尝试同样在 writer 超时，原 600 秒门槛仍未闭合。本文保留所有旧失败、启动不明和包装器失败，不用后来的通过回填它们。
 
 ## 1. 对原目标的判断
 
@@ -30,6 +30,7 @@
 | Hepta 来源修复 S2 | `ad8605ddc82c1737cb5e50345b03552411056ad0` | `0afa7e5ceb4664af3bd3ca2c6dd4c4155de99d0b` / 9,323 |
 | Hepta 原生派生 F | `e7b6c509119027c7d52e5535572a7960104dd9ae` | `df55170832314540cc111454fdc7a3efc2bee802` / 9,323 |
 | Hepta 来源修复 S3 | `e8be82adc12824b0193fb544a5d74f2df086263f` | `9066107abda9c24d7692c366d7be6c3a5fbab9c6` / 9,324 |
+| Hepta 原生派生 F2 | `4ef0a2d360187b0ff05ed23257e071ff2ee25305` | `094e7bd9a8a12a75df110fc4195bd55a16bc3371` / 9,324 |
 | Hepta AArch64 compact | `ccb0fe60854599a6d1a34f3fdc096fd7709d6198` | `d12368dd8c75bfb2995ee6f4a8614c343200cf1b` / 9,013 |
 | hepta-runtime main | `69b34953bc4fd3bedc2170374a993df08c2fad69` | Python worker 消费 ABI 单独核对 |
 | hepta-runtime 原生候选 | `d8275b3f254b7124118fec6c701e1814ff723456` | 原生注册表、候选 tuple、完整验收协议单独核对 |
@@ -77,6 +78,8 @@ HIA 的 `hia-asm.v1` 不是把一段提示词交给 Python 再执行。它有可
 运行时 main 当前启动 `python -B -E -s -m hepta.hia_agent_worker`。D 默认 wheel 提供原生命令和数据，不提供旧 Python import API。把两者简单装到一起会破坏调用 ABI；需要选择匹配的原生 runtime 候选和精确 commit/tree/catalog tuple。见 [hia_provider.rs](https://github.com/TrillionniumFoundation/hepta-runtime/blob/69b34953bc4fd3bedc2170374a993df08c2fad69/src/mcp/hia_provider.rs)。
 
 先进 runtime 源码记录 136 个原有工具声明，36 条 source-registered 路由、100 条尚未注册路由；注册数量不等于通过产品门禁的 handler 数量。原生 worker、整套通用 runtime 和生产激活必须分别验收。原完整 campaign 即便通过也明确保留 `whole_worker_qualified=false`、`general_runtime_136_handlers_replaced=false`、`historical_1146_protocol_qualified=false` 和 `production_activated=false`。见 [runtime_mcp_sources.json](https://github.com/TrillionniumFoundation/hepta-runtime/blob/d8275b3f254b7124118fec6c701e1814ff723456/native/runtime_mcp_sources.json) 与 [原 campaign](https://github.com/TrillionniumFoundation/hepta-runtime/blob/512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8/tests/hia_current_native_campaign.py)。
+
+语言独立性、有界后端自举、HIA agent 工作流交付与整套通用 runtime 重写是不同目标。HIA 的直接机器码后端和自举闭环不以把 136 个通用 handler 全部改写成 HIA 为必要条件；用户若还要求这一更大范围，它应作为独立交付目标，不能借语言入口通过而宣称完成。本文保留该目标，同时优先验收 HIA 自身从源码到 agent 调用的完整链路。
 
 ## 6. NDU：能控制什么，尚未证明什么
 
@@ -143,7 +146,7 @@ C++ 与 Rust 的数值差异在这轮实验中不足以作可靠的速度排序�
 
 | 平台层 | 当前判断 |
 | --- | --- |
-| Linux x86-64 | D 有完整 cold 和 supplied-cold 发行重建；旧 F 已通过 fresh cold/formal，其185项调用方失败保留；S3同树私有v5的203项已通过，实际S3/F2原生派生及默认入口/runtime门禁待验 |
+| Linux x86-64 | D 有 supplied-cold 完整发行重建；实际 S3 的 15 块原生派生与 F2 发布完成，实际 F2 的 203/393/formal 通过；F2 默认发行及最终 Runtime 仍待验。旧 F185 失败保留 |
 | Android / Linux AArch64 | 已有本轮手机组件实测；完整发行、服务和安装协议未闭合 |
 | macOS AArch64 | 仓库有相应 hosted/Mach-O 方向证据，不能视作同一套完整原生 cold 链已通过 |
 | iOS | 原型与 unsigned AOT 不等于可分发、已签名、符合平台执行策略的产品 |
@@ -175,14 +178,14 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 | blocker | 关闭条件 | 当前状态 |
 | --- | --- | --- |
 | discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 组合 9 项和来源关系 20 项通过；595 输入下原完整有限域通过，最终源码新增输入仍单独核验 |
-| 完整历史源码门禁 | 全部实际输入、原 393 方法、原 900 秒预算与终态重读 | S3 同树私有 v5 的 9,324 文件再次完成原四个 run 块，47 selector/393 原方法通过，完整 13,026,671 B 内层报告独立全读；实际提交为 bada，未改称 published S3 执行 |
+| 完整历史源码门禁 | 全部实际输入、原 393 方法、原 900 秒内层预算与终态重读 | 实际 F2 完成原四块、47 selector/393 原方法；131.962183 秒小于原 1,200 秒外层。完整 13,026,681 B 内层报告、18 文件原包和全部方法已独立读核 |
 | 当前行为入口 | 原 imports / verification-source 协议、裸入口与完整来源控制 | 冻结 611 输入在 Python 3.14.4 的 3/3/6/51/22 各组均通过，重复方法不重复计数；最终 613 与完整候选单独验收 |
-| 最终原生源码身份 | 原七根 preseed；完整 profile、完整交付目录、提交与 tree 冻结 | S3 已发布，前置完整来源门禁通过；实际 S3 原生派生及 F2 待独立验收。旧 S2 的 564.45 秒派生与旧 F 成果保持其原身份 |
+| 最终原生源码身份 | 原七根 preseed；完整 profile、完整交付目录、提交与 tree 冻结 | 实际 S3 全部 15 块通过；13 个交付成员完整核验后发布 F2，11 个字节不变，仅两个来源 manifest 更新。默认发行与 Runtime 仍独立验收 |
 | main 的完整 author 控制 | 原 16 项方法、repair、原冻结 178 输入及 GCC、Clang 命令均实际执行 | S 同树工作候选全部通过；178 是语料输入数量，不与 unittest 方法数相加；保留早期 unknown 启动历史 |
-| 最终公开发行入口 | omitted/false 两次真实 native build、cold、安装、重建、全包比对及 CLI | 原 campaign 准备中；未借用旧 D 结果 |
-| 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 原 512 完整 release 前段失败保留；C3 的新 16 与原 70/9 通过但整段 600 秒超时。私有 C4 有 30,976 文件，前段105项通过，但完整600秒仍在writer超时；最终 C 仍须绑定实际 S3/F2 后执行原 43200/8100 秒协议 |
-| 七个 Lean 模型实际重放 | 固定检查器、真实 kernel、axiom 清单、原正负控和匹配源码身份 | 精确 F 在原 900 秒内完成完整有限验证域；7 模型/114 theorem、100 唯一 unittest、5 owner 与本次 fresh cold/decoder/CNF 全部通过；没有绝对安全或全产品声明 |
-| 当前 caller 完整门禁 | 原 185 方法保留，所有新增方法、原 600 秒预算及物理来源封口 | 私有 v5 实际 Python 3.14.10 的 203 个唯一方法全部通过、零跳过，163.91 秒；原 185 和 v4 的 198 均完整包含。原 F 和 v4 失败仍保留，发布后派生另验 |
+| 最终公开发行入口 | 原默认 PEP517 build/install/rebuild/wheel 全包比对及 CLI | 正在准备实际 F2 原 360 分钟 workflow：omitted 自行 fresh cold，explicit-false 按原 `--reuse-cold-for-false` 重新准入同次 cold 并完整另行构建；不能复用先前 formal/D 的 cold |
+| 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | C4 原环境、PGO/LTO 环境及独立 SSD 共三次完整 600 秒 writer 超时均保留；正在核查另一台现有机器上的完整原协议执行条件。S3/F2 两份 tuple 的具体补丁已准备，最终 C 仍须完整 Rust/native/workspace 原协议 |
+| 七个 Lean 模型实际重放 | 固定检查器、真实 kernel、axiom 清单、原正负控和匹配源码身份 | 实际 F2 用 209.16 秒完成原 900 秒有限域；7 模型/114 theorem、100 唯一方法、5 owner 和本次 fresh cold/decoder/CNF 全部通过；前两次 wrapper failed 原件保留 |
+| 当前 caller 完整门禁 | 原 185 方法保留，全部新增方法、原 600 秒预算及物理来源封口 | 实际 F2/Python 3.14.10 的 203 个唯一方法全部通过、零跳过，139.914552 秒；ID 和顺序与私有 v5 完全一致。原 F185 与私有 v4 失败保留 |
 
 
 ### 完整源码与当前行为入口的后续实测
@@ -268,7 +271,32 @@ root 独立核对 15 个完整文件的字节、模式、SHA-256 与 Git blob，
 
 实际发布 S3 已在新的独立副本完整物化，真实 Git HEAD=e8be、tree9066、唯一父F、全部9,324文件/600,281,197B逐Git blob/SHA/模式核验，索引与工作树clean。独立重读实际889B commit原文得到相同Git SHA；物化manifest为2,755,863B、SHA256 `8f9f74249392d0f0ec739fdf923a2f8883f696f11eba92171b30bb64ce57a82b`，其head不同于私有bada，因此不会要求两个不同身份manifest的文件哈希相同。初始两次fetch因局部历史/浅边界连接检查失败；随后两个自制准备尝试又暴露旧边界对象存在假设及共享clone缓存传递假设错误。四次均为辅助准备失败，未运行native门禁。成功物化使用先前失败fetch实际已收到并核过的真实S3对象、五个只读对象库和完整物理源；没有新fetch，不宣称先前fetch成功，原冻结bada未改。见 [实际S3物化结果](source-S3-actual-materialization-result.json) 与 [实际commit原文](source-S3-actual-commit.raw)。
 
-实际 S3 原生派生使用新 observer v4b。它保留原前 14 个脚本，第 15 块只改实际 operator 元数据，原 13 个交付文件、6 份报告和断言保持；构造器仍为 180+3 秒及原 360 秒外层。相比历史 v2/v3，新增 subreaper/完整后代回收确认、FD 来源捕获，并把首次和最终来源封口纳入同一个 1,200 秒绝对预算。任何仍活跃的后代被清理、阶段或最终封口超时都不能取得通过。静态审查不是实际派生成功；发布后 F2、fresh cold、formal 和最终 Runtime 仍需各自运行。
+实际 S3 原生派生使用新 observer v4b。它保留原前 14 个脚本，第 15 块只改实际 operator 元数据，原 13 个交付文件、6 份报告和断言保持；构造器仍为 180+3 秒及原 360 秒外层。相比历史 v2/v3，新增 subreaper/完整后代回收确认、FD 来源捕获，并把首次和最终来源封口纳入同一个 1,200 秒绝对预算。任何仍活跃的后代被清理、阶段或最终封口超时都不能取得通过。以下为该协议随后取得的实际运行与 F2 结果。
+
+### 实际 S3 全部原生派生与 F2 发布
+
+S3 的第一次原生启动返回 `launch_unknown`，随后找不到作业目录。精确 retirement fence 只阻止同一未知作业今后启动，不能重写历史为“从未运行”，也没有授予当前静默的证明；原请求未盲目重放。第二次实际作业以 failed/exit1 结束，15.715753 秒，在第 00 块 fetch 旧 main 的固定 blob 时失败，后 14 块未执行。新私有 Git 元数据缺少其借用 partial-clone 对象库已有的 promisor 声明；诊断核对 S3 当前可达 9,563 个对象均存在，然后仅为该新私有副本恢复相应 promisor/filter 配置，完整源码、HEAD、staged 都保持。第三次原流程的 fetch 实际成功，不能用预检代替它。见 [未知启动](source-S3-native-v1-launch-unknown.json)、[精确 fence 的原工具记录](source-S3-native-v1-retirement-result.json)、[第二次原失败](source-S3-native-v2-failed-result.json)及[原 stderr](source-S3-native-v2-failed.stderr)。
+
+第三次实际 job `1a256722078-e37d-1d0d6` 全部 15 块成功，**650.131336869 秒 < 原 1,200 秒**。第 04 块同时包含原 295 方法和后续 endian 命令，整个块 365.48 秒不能误当作 295 的 unittest 时间或 pipe 泄漏证据。构造仍是原 180+3 秒、外层 360 秒；七个 trust roots、八个 bootstrap 成员、两次独立 frontend rebuild 及全字节比较都保留。六份完整报告合计 1,660,838 B 已逐份回读并严格解析，实际 construction authority 为 **1,911 项输入**，7 个 stage、61 个 preseed 调用；这不等于整仓 9,324 个文件都属于 construction 域。每阶段及最终 owner 均 ECHILD、没有活动后代被杀后记为成功，完整源码前后相同。见 [完整实际结果](source-S3-native-v3-result.json)、[交付清单](source-S3-native-v3-delivery-manifest.json)、[六份原报告包](source-S3-native-six-reports.tar.xz)和[独立核验](source-S3-native-six-reports-independent-review.json)。
+
+F2 的 13 个交付成员全字节、Git blob、SHA-256 与执行位均逐项核过；其中 11 个与 S3 完全相同，只有 bootstrap/frontend 两份来源 manifest 改变，整仓总字节增加 56。root 从完整 S3 tree 和这两个实际 blob 独立重建出 `094e7bd9…`，API tree 一致；发布 F2 后回读 raw commit、唯一父 S3 及分支 ref。一次提交树辅助准备启动不明已精确 fenced，历史未知仍保留，随后新隔离准备成功；没有重跑已成功的原生派生来掩盖辅助作业状态。分支通过 expected-S3 lease 更新，main 没有改变。见 [F2 发布](source-F2-publication.json)、[原 commit](source-F2-commit.raw)和[实际完整物化](source-F2-materialization-result.json)。
+
+### 实际 F2 的当前调用方、原 393 和 formal
+
+F2 在 AI395 和 ROG 分别完整物化，两个机器上的来源 manifest 均为 2,755,863 B / SHA-256 `0a335f1035f71f034ce0950e5892dd66678f3c5da75919a05c45245eb1e87d24`。root 独立从其全部 path/mode/blob 重建完整 Git tree，并由 814 B raw commit 复算 F2 与唯一 parent；同树私有候选和旧 F 的运行记录没有被改名成 F2。
+
+| 实际 F2 门禁 | 原域与预算 | 完整结果 |
+| --- | --- | --- |
+| 当前 caller | Python 3.14.10，原 600 秒、原 2 块 | 203 个唯一方法全部 ok，0 skip；ID/顺序与私有 v5 相同，139.914552 秒 |
+| 原 393 workflow | Python 3.14.10，原 4 块、47 selector、900 秒内层、1,200 秒外层 | 393/393；内层 67.937353 秒，外层 131.962183 秒；46 current 和 46 historical 模块映射保持 |
+| 原 merged-source | Python 3.14.10，满足原 3.14，原 8 块、900 秒 | 180 个唯一方法全部 ok，原 173 全含；344.496884 秒 |
+| 原 formal | Python 3.14.4，满足原 3.14，原 900 秒 | 209.155582 秒；7 模型、114 定理、100 唯一方法、5 owner、本次 fresh cold 和两项 native helper 全部通过 |
+
+原 393 的 8+41 前置方法也通过，三份日志共 442 个唯一方法；原 393 分母保持不变。完整 13,026,681 B 内层报告和 83,436 B stderr 已独立全读，18 个原件完整归档。三条门禁的全部源字节/模式/HEAD/staged 前后相同，每阶段及两次最终 owner 均 ECHILD、没有活动清理冒充成功。各门禁之间有重复，不能将 203+393+100 宣称为全部独立产品覆盖。见 [203 实际结果](source-F2-current203-result.json)、[203 完整日志](source-F2-current203-complete.log)、[393 全量原包](source-F2-original393-full-evidence.tar.xz)和[393 根独立审查](source-F2-original393-root-review.json)。原 merged-source 流程随后也在实际 F2 完整通过：原八块、900 秒总预算、35/51/27/37/11/19 六组共 180 个唯一方法，344.496884 秒，零跳过。原 173 ID 全部包含，原 generator 与六个测试脚本 SHA 保持。与旧私有 v5 的 295 域比较仍有 18 个重合 ID，457 是这两个不同运行的 ID 并集，不能把旧 295 的执行资格转移给 F2。见 [180 实际结果](source-F2-merged180-result.json)、[完整 ID 与原域比较](source-F2-merged180-complete-readback.json)、[根独立读核](source-F2-merged180-root-review.json)。
+
+formal 的前两次包装器尝试均为真实失败。第一次在任何原脚本开始前，把 shallow checkout 上 `git show ... %P` 的空 traversal 结果误当作 raw commit 没有父；修复改为完整 `cat-file commit`、复算 Git SHA、检查 tree 和精确唯一 parent，没有放弃父校验。第二次的七块原脚本均成功，但 wrapper 末端将外层 distribution 的原 360 秒与内层 cold 的原 180 秒混淆而拒绝。原 builder、原 F 报告和实际 F2 报告共同确认两层契约，修复只把一个 observer 断言 literal 从 180 改回 360。第三次完整运行才通过；原内层 180+3、总 900、脚本与断言范围未放宽。见 [第一次失败](source-F2-formal-first-failed-result.json)、[浅边界诊断](source-F2-formal-shallow-diagnostic.json)、[第二次失败](source-F2-formal-second-failed-result.json)、[预算字段原件](source-F2-formal-second-budget-readback.json)、[唯一断言修正](source-F2-formal-budget-fix.diff)和[最终完整结果](source-F2-formal-clean-result.json)。
+
+最终 formal 的 fresh cold 覆盖 1,911 个实际源输入、60 个阶段、19 个 family 的 original/modified 两臂、14 个检查，完整源 pins 与 F2 相符。由本次 B3 构造的 decoder/CNF 绑定本次 cold。loaded 三案例共有 391 次有限原生调用；其返回/abort/字节义务与实际 ELF/加载映射绑定，仍保留调用者内存、栈、外部 abort、checker/decoder/solver/硬件等假设。原报告对顶层 solver 和底层 obligation 的身份分别记录，不能笼统推断全部端到端实现归属或健全性。root 完整核验 58 文件归档、22 个严格 JSON、全部 100 ID、114 个原定理名称及 5 owner；两个 helper 的归档 JSON 和全文件 pins 已交叉检查，未声称 root 本地读过未包含在此归档的全部 helper 二进制。见 [58 个完整原件](source-F2-formal-full-evidence.tar.xz)、[完整数据读核](source-F2-formal-complete-readback.json)、[根独立审查](source-F2-formal-root-review.json)。这次 `cold_only` 不授予默认 native distribution、whole worker 或绝对安全资格。 更详细的条件见 [F2 formal 完整中文说明](F2-formal-public-v2.md) 和 [全部原字段及测试 ID](F2-formal-public-v2.json)。说明 v1 对 Lean 的 809 计数用语过强，v2 已按实际 installer 的 `len(members)` 更正为选中成员条目，包含库链接；原 v1、精确 diff 与 [更正记录](LEAN-COUNT-CORRECTION.json)保留，没有重跑或改写原安装报告。
 
 ### Runtime 的 workspace 接线与真实主线合并
 
@@ -278,7 +306,7 @@ root 独立核对 15 个完整文件的字节、模式、SHA-256 与 Git blob，
 
 与冻结main `69b34953…` 对比，512 分支领先1008个提交、落后27个，主线77个路径分为4个已移植相同、30个不同、43个缺失新增。adopt/rollback的epoch/generation和远端@path修复已在候选中，不能错误列为缺失。真实双父合并保留主线SSH request drain、有界inventory、异步diagnostics/PTY audit、ridge QR及512的原生入口与更强来源控制。九个实际冲突中的八个Rust冲突已形成冻结补丁并独立静态审查；第九个ledger保留373路径集合与非runtime字段，只用原generator重生current source pins。
 
-新历史131域严格恢复到512数据视图：53个runtime文件与84个workdir authority重叠6个，合计131；其中只有5个完整Rust源文件有变化，12项完整tuple通过22个固定变换绑定。旧3 reader在current tuple下按原规则拒绝，新固定关系3/3接受；所有旧test_方法文字保留，仅2处历史fixture初始化调整。私有双父草案C0 `25e296ec…` 已完整物化30,974文件/1,222,328,496 B，尚未发布或产品验收。其首轮控制现已真实退出1且完整来源前后未变：workspace41、compatibility9、source-selection11及实际select/verify、REA29及check-mapping、cargo fmt各自通过；新131层6项与原preparer70存在失败，正在按完整原日志修复。这些分组存在各自范围，未相加冒称原123整门禁通过。当时最终Hepta身份因F185失败待修；如今S3源码修复已发布，但实际S3原生派生/F2及长Rust/native/workspace campaign仍待验。没有替换主线或激活生产，也不宣称136个通用handler已经替代。
+新历史131域严格恢复到512数据视图：53个runtime文件与84个workdir authority重叠6个，合计131；其中只有5个完整Rust源文件有变化，12项完整tuple通过22个固定变换绑定。旧3 reader在current tuple下按原规则拒绝，新固定关系3/3接受；所有旧test_方法文字保留，仅2处历史fixture初始化调整。私有双父草案C0 `25e296ec…` 已完整物化30,974文件/1,222,328,496 B，尚未发布或产品验收。其首轮控制现已真实退出1且完整来源前后未变：workspace41、compatibility9、source-selection11及实际select/verify、REA29及check-mapping、cargo fmt各自通过；新131层6项与原preparer70存在失败，正在按完整原日志修复。这些分组存在各自范围，未相加冒称原123整门禁通过。当时最终 Hepta 身份因 F185 失败待修；后续实际 S3 原生派生和 F2 发布已完成，实际 F2 的来源与 formal 结果见前节，最终 Runtime tuple 及长 Rust/native/workspace campaign 仍待验。没有替换主线或激活生产，也不宣称136个通用handler已经替代。
 
 ### Runtime C1–C4：原失败、终态来源修复与 600 秒门禁
 
@@ -301,6 +329,24 @@ C4 的完整门禁已实际结束为 failed/exit1，输出完整持久，h监督
 原600秒从正式compatibility job的prefix开始，覆盖helper自身的首次/最终全来源捕获及后六步；helper内部600不能延长外层绝对deadline。外层额外审计的全仓初读、workspace41、最终全仓复读和其他独立检查不在该600秒phase内，不能把它们写成同一个600秒全包。C4当前仍使用历史S2/F tuple作只读关系检查，最终C必须另行更新实际S3/F2身份，再运行完整Rust/native/workspace门禁；不授予生产激活或全136 handler替换资格。
 
 原512的四个失败另在短TMP目录完整重跑，4/4通过，但其余2776个测试没有执行。原路径77字符加固定后缀40为117，短路径23+40为63，原108字节socket界限保持。两条原trace直接证明路径界限触发，另外两条只在同一路径条件下通过，不能据此单独证明因果。新轮同时改成四项选择和更严格observer，所以不能写成“只改变TMP”。旧2732实际运行/4失败/48skip及未执行release build仍保留，四项诊断不继承为最终C完整通过。见 [诊断条件与计数更正](runtime512-short-tmp-conditions-public-v1.json) 和 [四项完整日志](runtime512-four-original-tests-diagnostic.log)。
+
+### Runtime C4 原 writer、同版本解释器与独立存储尝试
+
+现有 retained-writer 路径经过多层固定历史 reader。逐份完整源码检查确认其正常路径约有 32 次完整 selected-domain snapshot 和 4 次完整复制读取；每次 reader 仍重新读取真实 bytes、mode、inode 与身份，不可用上次相同参数的结果替代。selected 历史域约 2.63 万文件/1.06 GB，与当前整仓 30,976 文件/1.22 GB 是不同集合。后续原 CLI 还有自己的完整读取；删掉这些调用会改变原资格条件。
+
+一次独立原 `upload.verify` cProfile 调用在其 180 秒诊断预算内成功，117.322335 秒包含 profiler 开销；四次 snapshot 的累计时间为 111.501 秒。不同调用层的 cumulative 时间不能相加，113,782 次相关 regular-file 处理也不等于唯一文件数。所选源码 26,344 文件与输出 26,339 文件共 52,683 个实际物理项前后保持。该诊断用于定位原 writer，不属于新增机器码性能研究，也不能外推完整门禁所需时间。见 [原诊断结果](runtime-C4-upload-verify-profile-result.json)、[完整 profile](runtime-C4-upload-verify-profile.txt)与[执行脚本](runtime-C4-upload-verify-profile-driver.py)。
+
+为检验原有验证流程能否在同版本解释器上完成，独立构建了官方 Python 3.12.14 的标准 PGO/LTO 环境，源码归档、十个固定 wheel 和依赖均保持。原标准 `PROFILE_TASK=-m test --pgo --timeout=1200` 未改；`make -j6 profile-opt` 实际完成，ELF 为 31,334,400 B / SHA-256 `bb87d5b5dfd1dd0d1451435d5a0f81b8210c0a7c4ba3ed6e4b3af73b7a4684a7`。构建自己的 CPU/内存预算与随后 gate 的 200% CPU、4 GiB 分开。旧解释器没有修改。见 [完整准备记录](runtime-C4-optimized-environment-preparation.json)、[构建脚本](runtime-C4-optimized-environment-builder.py)和[实际解释器](runtime-C4-optimized-environment-actual.log)。
+
+**PGO/LTO 环境下的完整原 600 秒门禁仍失败。** 全部 105 前段方法通过，用时 507.250392 秒；writer 只剩 92.188174 秒，超时后原进程组被杀并回收至 ECHILD，后五步未启动，28 个后续测试方法没有执行。正式 phase 为 600.211155 秒。完整源码前后保持，准备记录、实际解释器 ELF 及版本/prefix/sysconfig 前后也相同；没有宣称对所有 stdlib/site-packages 做了全文件快照。外层另行 workspace41/source11/REA29/fmt/旧 S2-F tuple 检查的成功不改变这一失败。见 [完整原结果](runtime-C4-PGO-original600-result.json)、[范围摘要](runtime-C4-PGO-original600-public.json)和[根独立读核](runtime-C4-PGO-original600-root-review.json)。
+
+该轮结束前的有界只读资源观察发生在 formal 已失败、最终源码复读进行中。相同 PID/start_ticks/nonce 的两点间隔 3.0344 秒，CPU 使用增加 0.807335 秒且没有新增 quota throttle；该 unit 的 I/O `some avg10` 为 46.02→50.61%。这说明被观察窗口存在 I/O 等待，没有同条件的原 prefix 实时基线，不能归因 PGO，也不能把末段样本冒充整个 prefix 的观测。见 [原资源记录](runtime-C4-PGO-final-read-resource-observation.json)和[有界只读 observer](runtime-C4-PGO-final-read-resource-observer.py)。
+
+现有 `/data` 位于不同设备，可由当前用户写入且有足够空间；已在新私有输出目录中完整再执行原 600 秒流程。源码仍在原位置，固定 reader、命令、原顺序、解释器、200% CPU、4 GiB 及全部字节读取保持，没有修改全局缓存或调度设置。第一份存储观察因无关 namespace 元数据权限而不完整，后续缩小到既有目录元数据；原不完整状态保留，公开记录只保留与本任务相关的存储事实。没有预先宣称另一块 SSD 更快。见 [存储条件](runtime-C4-independent-storage-public.json)和[最小输出路径改动](runtime-C4-independent-storage-driver.diff)。
+
+这次独立 SSD 的完整作业实际以 failed/exit1 结束，监督器本身没有超时。105 个前段方法全部通过，helper 261.467002 秒、外层 prefix 261.771773 秒；writer 在剩余 338.060347 秒下仍超时，连同回收用时 338.383907 秒，正式 phase 合计 **600.326354 秒**。两个所属进程组被回收至 ECHILD，后五步与其 28 方法没有执行；两次外层终态检查没有杀活动后代，完整源码与限定解释器封印前后一致。实际 writer 运行窗口内另有两点只读资源样本：间隔 3.097902 秒、CPU 用量增加 4.003866 秒、没有新增 quota throttle，I/O some avg10 为 0.41→0.34%。该窗口与此前 formal 结束后的窗口不同，不能用它们宣称 SSD/PGO 的因果效果。见 [完整实际结果](runtime-C4-SSD/RESULT.json)、[全部范围摘要](runtime-C4-SSD/PUBLIC_SUMMARY.json)、[根独立核验](runtime-C4-SSD/ROOT-INDEPENDENT-REVIEW.json)及[原资源观察](runtime-C4-SSD/RESOURCE_OBSERVATION.json)。停止在同一条件下无依据重跑，下一步核查另一台现有机器的完整源、相同解释器依赖与原 600 秒执行条件；本版没有宣称已启动或取得该次资格。
+
+最终 Runtime 的两份 tuple 已准备为实际 S3/F2、tree、唯一 parent 与同一完整工具目录，但尚未把这份准备冒充最终 C 发布或资格。浅克隆父对象风险已沿具体调用链复查：common candidate、original roots 与 distribution admission 使用完整 raw commit parent 列表，原 11 个额外/错误 parent/tree 控制保持，CI 明确为所需对象 fetch depth 2。它们没有复用 formal wrapper 的 `%P` 错误。见 [待采用的实际 tuple 补丁](runtime-final-F2-tuples.patch)和[具体调用链审查](runtime-final-parent-source-review.json)。完整原 Rust/release/native/workspace campaign 仍须对最终组合重新运行。
 
 ### 执行器重建后的恢复与证据可用性
 

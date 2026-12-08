@@ -1,0 +1,721 @@
+{
+  "C4_gate_executed": false,
+  "C4_sources_modified": false,
+  "actual_environment": {
+    "base_prefix": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/install",
+    "bytecode_disabled": true,
+    "config": {
+      "CFLAGS": "-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall",
+      "CONFIG_ARGS": "'--prefix=/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/install' '--with-ensurepip=install' '--enable-optimizations' '--with-lto' 'CC=/usr/bin/gcc'",
+      "PGO_PROF_USE_FLAG": "-fprofile-use -fprofile-correction",
+      "PROFILE_TASK": "-m test --pgo --timeout=1200",
+      "PY_CFLAGS": "-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall",
+      "PY_CFLAGS_NODIST": "-fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wstrict-prototypes -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -I/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/source/Python-3.12.14/Include/internal",
+      "Py_DEBUG": 0
+    },
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv/bin/python",
+    "isolated": 1,
+    "prefix": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv",
+    "ssl": "OpenSSL 3.0.13 30 Jan 2024",
+    "version": "3.12.14 (main, Dec  8 2026, 11:38:25) [GCC 13.3.0]",
+    "version_info": [
+      3,
+      12,
+      14
+    ],
+    "z3": "4.15.4"
+  },
+  "build_resource_request": {
+    "cpu_quota_percent": 600,
+    "memory_max_bytes": 8589934592,
+    "outer_timeout_seconds": 3600
+  },
+  "changes": [
+    "new private CPython3.12.14 build with standard --enable-optimizations and --with-lto",
+    "new private install prefix and venv; same exact original wheel artifacts"
+  ],
+  "commands": [
+    {
+      "args": [
+        "/usr/bin/gcc",
+        "--version"
+      ],
+      "completed_ns": 1796747065646795569,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "gcc-version",
+      "log": {
+        "bytes": 246,
+        "physical": [
+          2050,
+          54160956,
+          33152,
+          1,
+          246,
+          1796747065516999292,
+          1796747065516999292
+        ],
+        "sha256": "8497f84b2b8334c413d9c6166bd39d009ba55d2ff60a8f23e66dfa5819c2b048"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.12711652275174856,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 30,
+      "started_ns": 1796747065514660735,
+      "wall_seconds": 0.13156620506197214
+    },
+    {
+      "args": [
+        "/usr/bin/ld",
+        "--version"
+      ],
+      "completed_ns": 1796747065806847426,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "ld-version",
+      "log": {
+        "bytes": 263,
+        "physical": [
+          2050,
+          54160957,
+          33152,
+          1,
+          263,
+          1796747065674995118,
+          1796747065674995118
+        ],
+        "sha256": "90e1cb89d78485ab1a8a20c6cc0a3a09c11e2d4ffd20890e7e9183d4b9e34543"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.13018049113452435,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 30,
+      "started_ns": 1796747065647691259,
+      "wall_seconds": 0.14698773808777332
+    },
+    {
+      "args": [
+        "/usr/bin/make",
+        "--version"
+      ],
+      "completed_ns": 1796747065941801204,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "make-version",
+      "log": {
+        "bytes": 326,
+        "physical": [
+          2050,
+          54160958,
+          33152,
+          1,
+          326,
+          1796747065823991182,
+          1796747065823991182
+        ],
+        "sha256": "a717a99a95a5de300e2fe65ad82a6b1411c1ea02597641c74c2d228ef375e088"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.11329952208325267,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 30,
+      "started_ns": 1796747065807639719,
+      "wall_seconds": 0.12210527714341879
+    },
+    {
+      "args": [
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/source/Python-3.12.14/configure",
+        "--prefix=/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/install",
+        "--with-ensurepip=install",
+        "--enable-optimizations",
+        "--with-lto"
+      ],
+      "completed_ns": 1796747128905518910,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/build",
+      "exit_code": 0,
+      "label": "configure",
+      "log": {
+        "bytes": 28631,
+        "physical": [
+          2050,
+          54160959,
+          33152,
+          1,
+          28631,
+          1796747127608349351,
+          1796747127608349351
+        ],
+        "sha256": "5f5df38d623796c2474e74ffda5dfda6ce8e0de79fd8e31571d4a3bb6e4a356c"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1588433301076293,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 300,
+      "started_ns": 1796747065942763481,
+      "wall_seconds": 62.95475322008133
+    },
+    {
+      "args": [
+        "/usr/bin/make",
+        "-j6",
+        "profile-opt"
+      ],
+      "completed_ns": 1796748198778364088,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/build",
+      "exit_code": 0,
+      "label": "build-standard-profile-opt",
+      "log": {
+        "bytes": 596618,
+        "physical": [
+          2050,
+          54160962,
+          33152,
+          1,
+          596618,
+          1796748198570258217,
+          1796748198570258217
+        ],
+        "sha256": "45e7f37d0fe0d763a143a3539046f84898eae66271d48272130a2831742df891"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.15573179023340344,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 2400,
+      "started_ns": 1796747128919111009,
+      "wall_seconds": 1069.8585619218647
+    },
+    {
+      "args": [
+        "/usr/bin/make",
+        "-j6",
+        "altinstall"
+      ],
+      "completed_ns": 1796748215796592554,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/build",
+      "exit_code": 0,
+      "label": "altinstall",
+      "log": {
+        "bytes": 775208,
+        "physical": [
+          2050,
+          54161738,
+          33152,
+          1,
+          775208,
+          1796748215541769418,
+          1796748215541769418
+        ],
+        "sha256": "545fe5bdbd03ae275fac24678a8ba639d722baa4f3cb6fb8d843946491cd7c91"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16666094167158008,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 600,
+      "started_ns": 1796748198856504445,
+      "wall_seconds": 16.882514361757785
+    },
+    {
+      "args": [
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/install/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv"
+      ],
+      "completed_ns": 1796748219878276502,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "venv",
+      "log": {
+        "bytes": 0,
+        "physical": [
+          2050,
+          54161745,
+          33152,
+          1,
+          0,
+          1796748215801551468,
+          1796748215801551468
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.15012183506041765,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 120,
+      "started_ns": 1796748215800817477,
+      "wall_seconds": 4.076657977886498
+    },
+    {
+      "args": [
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-cache-dir",
+        "--no-index",
+        "--find-links",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi",
+        "z3-solver==4.15.4.0",
+        "jsonschema==4.26.0",
+        "setuptools==78.1.1",
+        "wheel==0.46.3"
+      ],
+      "completed_ns": 1796748232203955415,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "dependencies",
+      "log": {
+        "bytes": 1842,
+        "physical": [
+          2050,
+          54161746,
+          33152,
+          1,
+          1842,
+          1796748231908297892,
+          1796748231908297892
+        ],
+        "sha256": "a90b167d57feb7e3ccc6fc611c59bd33635c862775acfd8350a0f84c72ff19ed"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17181486589834094,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 180,
+      "started_ns": 1796748219879486685,
+      "wall_seconds": 12.32370356284082
+    },
+    {
+      "args": [
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "check"
+      ],
+      "completed_ns": 1796748233536069386,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "pip-check",
+      "log": {
+        "bytes": 30,
+        "physical": [
+          2050,
+          54161747,
+          33152,
+          1,
+          30,
+          1796748233340256630,
+          1796748233340256630
+        ],
+        "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.14064649166539311,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 60,
+      "started_ns": 1796748232222281003,
+      "wall_seconds": 1.308573052752763
+    },
+    {
+      "args": [
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import importlib.metadata,json,ssl,sys,sysconfig,zlib,bz2,lzma,sqlite3,ctypes,jsonschema,z3; expected={'z3-solver': '4.15.4.0', 'jsonschema': '4.26.0', 'setuptools': '78.1.1', 'wheel': '0.46.3'}; assert sys.version_info[:3]==(3,12,14); observed={n:importlib.metadata.version(n) for n in expected}; assert observed==expected; assert z3.get_version()==(4,15,4,0); assert sysconfig.get_config_var('Py_DEBUG')==0; cfg=sysconfig.get_config_var('CONFIG_ARGS'); flags=sysconfig.get_config_var('PY_CFLAGS_NODIST'); assert '--enable-optimizations' in cfg and '--with-lto' in cfg and '-fprofile-use' in flags and '-flto' in flags; x=z3.Int('x'); s=z3.Solver(); s.add(x>0,x<0); assert s.check()==z3.unsat; jsonschema.validate({'count':1},{'type':'object','properties':{'count':{'type':'integer'}},'required':['count']}); print(json.dumps({'version':sys.version,'version_info':list(sys.version_info[:3]),'executable':sys.executable,'prefix':sys.prefix,'base_prefix':sys.base_prefix,'dependencies':observed,'z3':z3.get_version_string(),'ssl':ssl.OPENSSL_VERSION,'isolated':sys.flags.isolated,'bytecode_disabled':sys.dont_write_bytecode,'config':{k:sysconfig.get_config_var(k) for k in ('CONFIG_ARGS','Py_DEBUG','CFLAGS','PY_CFLAGS','PY_CFLAGS_NODIST','PGO_PROF_USE_FLAG','PROFILE_TASK')}},sort_keys=True))"
+      ],
+      "completed_ns": 1796748234523852637,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1",
+      "exit_code": 0,
+      "label": "isolated-actual-environment",
+      "log": {
+        "bytes": 1505,
+        "physical": [
+          2050,
+          54161748,
+          33152,
+          1,
+          1505,
+          1796748234293229170,
+          1796748234293229170
+        ],
+        "sha256": "20fb5653e2bd40fdfecec7f900e9e8e20011d0dc66e8397052d08b2f435c7355"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.15623735915869474,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "requested_step_seconds": 60,
+      "started_ns": 1796748233545572177,
+      "wall_seconds": 0.9231922649778426
+    }
+  ],
+  "completed_ns": 1796748236925926018,
+  "configured_makefile": {
+    "bytes": 179804,
+    "sha256": "76faecdbe2076e750a316b6c66d2d340313c6d9fa72ccc6969566971d56191cb"
+  },
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "setuptools": "78.1.1",
+    "wheel": "0.46.3",
+    "z3-solver": "4.15.4.0"
+  },
+  "interpreter": {
+    "bytes": 31334400,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-pgo-lto-v1/install/bin/python3.12",
+    "physical": [
+      2050,
+      55193892,
+      33261,
+      1,
+      31334400,
+      1796748199141514897,
+      1796748199141561670
+    ],
+    "sha256": "bb87d5b5dfd1dd0d1451435d5a0f81b8210c0a7c4ba3ed6e4b3af73b7a4684a7"
+  },
+  "official_source": {
+    "archive_members": 4934,
+    "bytes": 20820300,
+    "release_page": "https://www.python.org/downloads/release/python-31214/",
+    "sha256": "5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a",
+    "url": "https://www.python.org/ftp/python/3.12.14/Python-3.12.14.tar.xz"
+  },
+  "old_environment_replaced": false,
+  "original_inputs": {
+    "previous_interpreter": {
+      "bytes": 31894896,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12",
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "previous_preparation": {
+      "bytes": 8038,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/PREPARATION.json",
+      "physical": [
+        2050,
+        55997095,
+        33152,
+        1,
+        8038,
+        1796731125530569903,
+        1796731125530569903
+      ],
+      "sha256": "715087c71a77c1a3812e983a990678fec8f6b71bccad83d12314f7a7135d7ffd"
+    },
+    "source_archive": {
+      "bytes": 20820300,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/downloads/Python-3.12.14.tar.xz",
+      "physical": [
+        2050,
+        55997096,
+        33152,
+        1,
+        20820300,
+        1796731005621173405,
+        1796731005621173405
+      ],
+      "sha256": "5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a"
+    },
+    "wheel:attrs-26.1.0-py3-none-any.whl": {
+      "bytes": 67548,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/attrs-26.1.0-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460037,
+        33188,
+        1,
+        67548,
+        1796717965826001922,
+        1796717965826001922
+      ],
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+    },
+    "wheel:jsonschema-4.26.0-py3-none-any.whl": {
+      "bytes": 90630,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/jsonschema-4.26.0-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460034,
+        33188,
+        1,
+        90630,
+        1796717965823573083,
+        1796717965823573083
+      ],
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+    },
+    "wheel:jsonschema_specifications-2025.9.1-py3-none-any.whl": {
+      "bytes": 18437,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460038,
+        33188,
+        1,
+        18437,
+        1796717965826513244,
+        1796717965826513244
+      ],
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+    },
+    "wheel:packaging-26.4-py3-none-any.whl": {
+      "bytes": 140049,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/packaging-26.4-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460039,
+        33188,
+        1,
+        140049,
+        1796717965826973227,
+        1796717965826973227
+      ],
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    "wheel:referencing-0.37.0-py3-none-any.whl": {
+      "bytes": 26766,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/referencing-0.37.0-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460040,
+        33188,
+        1,
+        26766,
+        1796717965827546657,
+        1796717965827546657
+      ],
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+    },
+    "wheel:rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "bytes": 371261,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        2050,
+        55460041,
+        33188,
+        1,
+        371261,
+        1796717965828013522,
+        1796717965828013522
+      ],
+      "sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab"
+    },
+    "wheel:setuptools-78.1.1-py3-none-any.whl": {
+      "bytes": 1256462,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/setuptools-78.1.1-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460035,
+        33188,
+        1,
+        1256462,
+        1796717965824136758,
+        1796717965824136758
+      ],
+      "sha256": "c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561"
+    },
+    "wheel:typing_extensions-4.16.0-py3-none-any.whl": {
+      "bytes": 45571,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/typing_extensions-4.16.0-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460042,
+        33188,
+        1,
+        45571,
+        1796717965828756941,
+        1796717965828756941
+      ],
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    "wheel:wheel-0.46.3-py3-none-any.whl": {
+      "bytes": 30557,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/wheel-0.46.3-py3-none-any.whl",
+      "physical": [
+        2050,
+        55460036,
+        33188,
+        1,
+        30557,
+        1796717965825524032,
+        1796717965825524032
+      ],
+      "sha256": "4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d"
+    },
+    "wheel:z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "bytes": 29268352,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/wheels-pypi/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        2050,
+        55460033,
+        33188,
+        1,
+        29268352,
+        1796717965821060727,
+        1796717965821060727
+      ],
+      "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e"
+    }
+  },
+  "original_preparation": {
+    "bytes": 8038,
+    "sha256": "715087c71a77c1a3812e983a990678fec8f6b71bccad83d12314f7a7135d7ffd"
+  },
+  "original_source_archive_wheels_interpreter_and_preparation_unchanged": true,
+  "process_cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.13510351674631238,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "production_interpreters_or_services_modified": false,
+  "requested_version": "3.12.14",
+  "schema": "hia.audit.private-python31214-optimized-preparation.v1",
+  "standard_profile_task": [
+    "PROFILE_TASK=\t-m test --pgo --timeout=$(TESTTIMEOUT)"
+  ],
+  "started_ns": 1796747061635871106,
+  "status": "READY",
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.1455977731384337,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  }
+}

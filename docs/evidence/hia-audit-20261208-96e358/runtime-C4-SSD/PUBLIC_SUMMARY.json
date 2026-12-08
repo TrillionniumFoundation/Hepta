@@ -1,0 +1,198 @@
+{
+  "schema": "hia.audit.runtime.C4.independent-ssd.original-gate-public-summary.v1",
+  "status": "FAILED",
+  "source": {
+    "commit": "4371867822580d8e845ae98cf628c92586314727",
+    "tree": "8d3d5b4f3149615ff67fcc777d1da33bb27f487b",
+    "files": 30976,
+    "bytes": 1222398886,
+    "input_manifest_sha256": "7fceb809a53b501e4fb4f68c348c4c4b61b276c24b6e3fa5ee7081dd8efa06b2",
+    "complete_source_before_after_equal": true
+  },
+  "original_phase": {
+    "budget_seconds": 600,
+    "wall_seconds": 600.3263535611331,
+    "passed": false,
+    "expected_total_methods": 133,
+    "original_512_methods": 107,
+    "added_methods": 26,
+    "completed_methods": 105,
+    "passed_methods": 105,
+    "skipped_completed_methods": 0,
+    "not_started_methods": 28,
+    "prefix_counts": [
+      10,
+      16,
+      9,
+      70
+    ],
+    "prefix_elapsed_seconds": 261.4670022679493,
+    "prefix_ids_independently_matched": true,
+    "tail_commands": [
+      {
+        "label": "historical-retained-writer",
+        "status": "FAILED"
+      },
+      {
+        "label": "historical-original-writer-controls",
+        "status": "NOT_STARTED"
+      },
+      {
+        "label": "historical-retained-read",
+        "status": "NOT_STARTED"
+      },
+      {
+        "label": "historical-original-current-controls",
+        "status": "NOT_STARTED"
+      },
+      {
+        "label": "historical-original-reference",
+        "status": "NOT_STARTED"
+      },
+      {
+        "label": "historical-original-custody12",
+        "status": "NOT_STARTED"
+      }
+    ],
+    "writer": {
+      "timeout_seconds": 338.0603473489173,
+      "wall_seconds": 338.3839070056565,
+      "exit_code": -9,
+      "error_type": "TimeoutExpired",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "managed_process_groups_reaped": 2,
+      "owner_complete": true,
+      "observed_echild": true
+    }
+  },
+  "environment": {
+    "version": "3.12.14 (main, Dec  8 2026, 11:38:25) [GCC 13.3.0]",
+    "debug": false,
+    "PGO": true,
+    "LTO": true,
+    "ELF": "bb87d5b5dfd1dd0d1451435d5a0f81b8210c0a7c4ba3ed6e4b3af73b7a4684a7",
+    "preparation": {
+      "bytes": 24593,
+      "sha256": "2caf87c45ff52a56f852615bee11e972261642b4961fa04b35b9151ce1f60839"
+    },
+    "before_after_equal": true,
+    "invariance_scope": "pinned preparation report, complete actual ELF bytes and physical identity, Python version/prefix/sysconfig; not a whole-stdlib or site-packages file-by-file seal"
+  },
+  "storage": {
+    "source_block_device": "8:2",
+    "output_and_TMPDIR_block_device": "8:19",
+    "existing_independent_SATA_SSD": true,
+    "source_location_unchanged": true,
+    "source_readers_commands_deadlines_unchanged": true,
+    "global_scheduler_cache_or_IO_weight_changes": false,
+    "external_tmpfs_prefill": false,
+    "causal_performance_attribution": false
+  },
+  "resources": {
+    "cpu_quota_percent": 200,
+    "memory_max_bytes": 4294967296,
+    "outer_timeout_seconds": 1500
+  },
+  "active_writer_resource_sample": {
+    "report": {
+      "bytes": 25846,
+      "sha256": "10b19497b6044f6a7da89341a8e55ca1f129f379aedc9599eaf22a543c71a51b"
+    },
+    "same_bound_unit_and_process": true,
+    "interval_seconds": 3.097901643,
+    "cpu_delta": {
+      "burst_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nice_usec": 0,
+      "nr_bursts": 0,
+      "nr_periods": 31,
+      "nr_throttled": 0,
+      "system_usec": 564814,
+      "throttled_usec": 0,
+      "usage_usec": 4003866,
+      "user_usec": 3439052
+    },
+    "io_some_avg10": [
+      0.41,
+      0.34
+    ],
+    "io_some_total_usec": [
+      7276582,
+      7276582
+    ],
+    "window": "both samples reported historical-retained-writer active before formal phase completion",
+    "atomic_snapshot": false,
+    "comparison_to_prior_post_formal_sample_is_not_causal": true
+  },
+  "outside_formal_phase": {
+    "workspace_methods": 41,
+    "source_selection_methods": 11,
+    "REA_methods": 29,
+    "passed": true,
+    "fmt_passed": true,
+    "actual_tuple_selection_and_verification": "unchanged historical S2/F pair only; not final S3/F2",
+    "not_added_to_formal_133_denominator": true
+  },
+  "final_outer_cleanup": {
+    "before_source_reread": {
+      "cleanup_budget_seconds": 3,
+      "complete": true,
+      "elapsed_seconds": 0.10203153407201171,
+      "errors": [],
+      "external_operator_unit_cleanup_required": false,
+      "interrupted_signals": [],
+      "live_children_killed": [],
+      "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+      "observed_echild": true,
+      "reaped": [],
+      "remaining_direct_children": []
+    },
+    "terminal": {
+      "cleanup_budget_seconds": 3,
+      "complete": true,
+      "elapsed_seconds": 0.11163043463602662,
+      "errors": [],
+      "external_operator_unit_cleanup_required": false,
+      "interrupted_signals": [],
+      "live_children_killed": [],
+      "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+      "observed_echild": true,
+      "reaped": [],
+      "remaining_direct_children": []
+    }
+  },
+  "previous_failed_attempts": [
+    {
+      "name": "C4 original interpreter",
+      "bytes": 60030,
+      "sha256": "792d94e4229afd30dd20a49dd29f91dea68fd90d33dc30cb3c7ece5bb060d075"
+    },
+    {
+      "name": "C4 PGO interpreter with original output disk",
+      "bytes": 67971,
+      "sha256": "62707e3dbcd38f68c4e017735457388ae4688ed533d4861572f597768b6e89f6"
+    }
+  ],
+  "result": {
+    "bytes": 67659,
+    "sha256": "b2dc647c03250c87496843f63261443c0c05f98aa63fe926c81729f86a04f31d"
+  },
+  "job": {
+    "id": "1a256a40935-e37d-1d40f",
+    "state": "failed",
+    "exit_code": 1,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "outer_timed_out": false
+  },
+  "claims": {
+    "complete_compatibility_gate_passed": false,
+    "final_Runtime_candidate_qualified": false,
+    "Rust_build_qualified": false,
+    "native_campaign_qualified": false,
+    "production_changed": false
+  }
+}
