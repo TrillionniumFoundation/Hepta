@@ -1,0 +1,547 @@
+{
+  "bytes": 1222398886,
+  "claims": {
+    "default_main_changed": false,
+    "historical_original600_qualified": false,
+    "native_workspace_campaign_qualified": false,
+    "rust_release_qualified": false,
+    "source_preparation_only": true
+  },
+  "commands": [
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-C4",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "label": "baseline-HEAD",
+      "log": {
+        "bytes": 41,
+        "sha256": "dd53d0cce3450086a8b437fd5eedb87fbcfe883bbdb9369db7ccd811178047c7"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017289943993091583,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.01905876863747835
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-C4",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0,
+      "label": "baseline-tree",
+      "log": {
+        "bytes": 41,
+        "sha256": "9c6d38e48f342ec1c5031dd92bd62de8df48a62d6c066be515ace3e198bca2b1"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.013048301916569471,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.014553325716406107
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-C4",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "label": "baseline-clean",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.016288880724459887,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.5306775528006256
+    },
+    {
+      "args": [
+        "git",
+        "init",
+        "--quiet",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1"
+      ],
+      "exit_code": 0,
+      "label": "init-private-final-repository",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.015319447964429855,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.018969262018799782
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "checkout",
+        "--detach",
+        "4371867822580d8e845ae98cf628c92586314727"
+      ],
+      "exit_code": 0,
+      "label": "checkout-exact-baseline",
+      "log": {
+        "bytes": 114,
+        "sha256": "3e2567d8f3aab55a183d8bdab4a195a47ce5510227901254f20e8acb04bdf028"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01811492396518588,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 2.5355340661481023
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "add",
+        "--",
+        ".github/hia-common-source-tuple.json",
+        ".github/hia-current-native-candidate.json"
+      ],
+      "exit_code": 0,
+      "label": "stage-exact-two-tuple-delta",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.016413327306509018,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.33112209802493453
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "diff",
+        "--cached",
+        "--name-only",
+        "4371867822580d8e845ae98cf628c92586314727"
+      ],
+      "exit_code": 0,
+      "label": "verify-changed-paths",
+      "log": {
+        "bytes": 79,
+        "sha256": "733c9d9e32af14f94c548ad0d0d321cce57398196c8e7d203941400a2b662659"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.011751580983400345,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.019626236986368895
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "write-tree"
+      ],
+      "exit_code": 0,
+      "label": "write-final-tree",
+      "log": {
+        "bytes": 41,
+        "sha256": "c997d1f3ac6d3ad173e60464dfc12b3454cda18130c58104c3dcde3a6ea3aa1c"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.016431326046586037,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.2811750820837915
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "-c",
+        "user.name=Codex",
+        "-c",
+        "user.email=codex@openai.com",
+        "-c",
+        "commit.gpgsign=false",
+        "commit-tree",
+        "8f39d4fba6594f6b6a818e1aef865242d73eaf28",
+        "-p",
+        "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+        "-p",
+        "69b34953bc4fd3bedc2170374a993df08c2fad69",
+        "-F",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/final-C-source-v1/COMMIT_MESSAGE.txt"
+      ],
+      "exit_code": 0,
+      "label": "create-final-merge-commit",
+      "log": {
+        "bytes": 41,
+        "sha256": "f3c95f745d9294744eb66c74823e6f9ed67b6830a13bdc29ebb788905fefa056"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01304662274196744,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.020788894034922123
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "checkout",
+        "--detach",
+        "45b28f2bdd87757f03ad1c78db82964402064398"
+      ],
+      "exit_code": 0,
+      "label": "checkout-final-identity",
+      "log": {
+        "bytes": 400,
+        "sha256": "3ceb65c3663d6ff62ae69362ac0e208a4ddf4d121274f3952854012df95419e3"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01623248402029276,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.04815496178343892
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "cat-file",
+        "commit",
+        "45b28f2bdd87757f03ad1c78db82964402064398"
+      ],
+      "exit_code": 0,
+      "label": "read-final-raw-commit",
+      "log": {
+        "bytes": 605,
+        "sha256": "e75db12cd47bd3cc79c5799f16678e8271294371d64ffad56d37a76687c70cf8"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.013425369281321764,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.015010549686849117
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "ls-tree",
+        "-rz",
+        "45b28f2bdd87757f03ad1c78db82964402064398"
+      ],
+      "exit_code": 0,
+      "label": "read-final-complete-tree",
+      "log": {
+        "bytes": 4135077,
+        "sha256": "31f0f3b1cb899c256d67d374d0e7733a4387d15707f33d1c52e1da5fa06619f0"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.02338169701397419,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.039391850121319294
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "diff",
+        "--no-ext-diff",
+        "4371867822580d8e845ae98cf628c92586314727",
+        "45b28f2bdd87757f03ad1c78db82964402064398",
+        "--",
+        ".github/hia-common-source-tuple.json",
+        ".github/hia-current-native-candidate.json"
+      ],
+      "exit_code": 0,
+      "label": "final-two-file-diff",
+      "log": {
+        "bytes": 1752,
+        "sha256": "d6b1bacf3cff112c7588363502df1d9ecf59478c8dbe1bd2030bef7b1393ecc3"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017930591013282537,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.02610933594405651
+    },
+    {
+      "args": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/Runtime-final-C-v1",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "label": "final-clean-status",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.015101027209311724,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.07937514688819647
+    }
+  ],
+  "commit": "45b28f2bdd87757f03ad1c78db82964402064398",
+  "complete_tree_modes_and_full_bytes_verified": true,
+  "files": 30976,
+  "input_manifest": {
+    "bytes": 12888598,
+    "sha256": "77623b65810fbb065a9ece7baa03fc24ff510aa71873d8140fd80693a4cab841"
+  },
+  "parents": [
+    "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+    "69b34953bc4fd3bedc2170374a993df08c2fad69"
+  ],
+  "process_cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.017206717748194933,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "raw_commit": {
+    "bytes": 605,
+    "sha256": "e75db12cd47bd3cc79c5799f16678e8271294371d64ffad56d37a76687c70cf8"
+  },
+  "reference_before": {
+    "bytes": 1222398886,
+    "files": 30976,
+    "physical_manifest": {
+      "bytes": 12888598,
+      "sha256": "727ada18555b044ba6193e5896e4765e6a75b5622aa4d1a16497521122c9adcb"
+    }
+  },
+  "reference_commit": "4371867822580d8e845ae98cf628c92586314727",
+  "reference_manifest": {
+    "bytes": 12888598,
+    "sha256": "727ada18555b044ba6193e5896e4765e6a75b5622aa4d1a16497521122c9adcb"
+  },
+  "reference_preparation": {
+    "bytes": 22186,
+    "sha256": "a42c7e8773045a87afb6c28f1f05b5d50c26eeaa52f41f22a9928f4dcbe8076a"
+  },
+  "reference_source_and_metadata_unchanged": true,
+  "reference_tree": "8d3d5b4f3149615ff67fcc777d1da33bb27f487b",
+  "schema": "hia.audit.final-runtime-source-preparation.v1",
+  "source_two_complete_physical_captures_identical": true,
+  "status": "READY_PRIVATE_FINAL_RUNTIME_SOURCE",
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.01755822403356433,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "tree": "8f39d4fba6594f6b6a818e1aef865242d73eaf28",
+  "tuple_changes": {
+    ".github/hia-common-source-tuple.json": {
+      "after": {
+        "bytes": 764,
+        "sha256": "793cad8925bca45d2475300ab0fe83e55e0ac76adfb1415c1b7627d2d18402e0"
+      },
+      "before": {
+        "bytes": 764,
+        "sha256": "a4358b12b0c8bde1b373fc17ff9b4e5dcf11eb045aa8f105bd35d9f177b35415"
+      }
+    },
+    ".github/hia-current-native-candidate.json": {
+      "after": {
+        "bytes": 375,
+        "sha256": "d98d4d6b5aa36628ba270476001730986d8d96e8eb2ee0697a2c30ae46034212"
+      },
+      "before": {
+        "bytes": 375,
+        "sha256": "3a327ee8f3f3e9fc8679f165bb582919e557e807578394f978728953f38f9f3d"
+      }
+    }
+  },
+  "tuple_diff": {
+    "bytes": 1752,
+    "sha256": "d6b1bacf3cff112c7588363502df1d9ecf59478c8dbe1bd2030bef7b1393ecc3"
+  },
+  "wall_seconds": 12.59751221910119
+}

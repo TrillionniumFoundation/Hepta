@@ -1,0 +1,85 @@
+{
+  "absolute_safety_claim": false,
+  "all_five_complete_result_file_pins_verified": true,
+  "all_four_input_files_full_bytes_and_physical_records_before_after_equal": true,
+  "all_six_exercised_function_text_pins_match_frozen_runner": true,
+  "elapsed_seconds": 39.39530696999282,
+  "evidence_budget_reset_control_present_and_passed": true,
+  "final_owner_ECHILD_no_remaining_or_killed_children": true,
+  "four_complete_control_results": [
+    {
+      "case_passed": true,
+      "child_command_status": "PASSED",
+      "child_exit_code": 0,
+      "elapsed_seconds": 0.4205865557305515,
+      "live_children_killed_in_controlled_failure": 0,
+      "name": "normal_zero",
+      "terminal_ECHILD": true
+    },
+    {
+      "case_passed": true,
+      "child_command_status": "FAILED",
+      "child_exit_code": 0,
+      "elapsed_seconds": 3.3646485679782927,
+      "live_children_killed_in_controlled_failure": 0,
+      "name": "term_cooperative_descendant",
+      "terminal_ECHILD": true
+    },
+    {
+      "case_passed": true,
+      "child_command_status": "FAILED",
+      "child_exit_code": -9,
+      "elapsed_seconds": 33.48185752378777,
+      "live_children_killed_in_controlled_failure": 2,
+      "name": "term_ignored_setsid_descendant",
+      "terminal_ECHILD": true
+    },
+    {
+      "case_passed": true,
+      "child_command_status": "FAILED",
+      "child_exit_code": 7,
+      "elapsed_seconds": 0.3472359939478338,
+      "live_children_killed_in_controlled_failure": 0,
+      "name": "fifo_log_preserves_execution_error",
+      "terminal_ECHILD": true
+    }
+  ],
+  "future_actual_baseline_and_identity_still_required": true,
+  "harness": {
+    "bytes": 17174,
+    "sha256": "e803c64610a1650403df73ead12847d337d8283e1a3240cb1b10aed5e2ce305f"
+  },
+  "job": {
+    "durable": true,
+    "exit_code": 0,
+    "host": "desktop",
+    "id": "1a2573897b4-e37d-1de98",
+    "terminal": "succeeded"
+  },
+  "original_failure_limits_not_shortened": {
+    "TERM_grace_seconds": 30,
+    "evidence_seconds": 300
+  },
+  "outer_control_budget_seconds": 120,
+  "owner": {
+    "bytes": 7896,
+    "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+  },
+  "reader": {
+    "bytes": 13579,
+    "sha256": "d410d558b18d4bba8fe1791fc5711be10e823579f22841b82013ce1483414cf2"
+  },
+  "result": {
+    "bytes": 6375,
+    "sha256": "d7c7b3db44bd70ad9ad2d12018c53e180e06f383f40cd7f1581874e50fba300d"
+  },
+  "reviewer_executed_product_or_process_tests": false,
+  "runner": {
+    "bytes": 46711,
+    "sha256": "49dfdf5e54ed900d760334fa72572fdf1f80ebbaa258ac817fdaecf229489ea5"
+  },
+  "schema": "hepta.audit.independent-runtime-operator-v3-controls-review.v1",
+  "scope": "STATIC_DIFF_AND_EXISTING_FOUR_NON_PRODUCT_PROCESS_CONTROL_RESULTS",
+  "shared_libpython_v3_change": "Explicit actual C API executable mapping path/device/inode must match the complete declared libpython bytes when Py_ENABLE_SHARED=1.",
+  "whole_native_rust_workspace_product_qualified": false
+}

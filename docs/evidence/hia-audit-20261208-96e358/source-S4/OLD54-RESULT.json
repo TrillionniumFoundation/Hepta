@@ -1,0 +1,121 @@
+{
+  "all_source_bytes_modes_head_index_tree_unchanged": true,
+  "command": [
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python",
+    "-B",
+    "tools/run_hia_unittest_gate.py",
+    "tests.test_hia_current_source_generation",
+    "tests.test_hia_merge_source_history",
+    "tests.test_hia_core_source_domains",
+    "tests.test_hia_integrated_workflow"
+  ],
+  "elapsed_seconds": 106.08792592998361,
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-native05-source-admission-controls-v1.py\", line 245, in <module>\n    run_owned_workflow_step(owner,command,cwd=src,env=env,stdout=stdout,stderr=stderr,deadline=deadline,row=row)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-native05-source-admission-controls-v1.py\", line 164, in run_owned_workflow_step\n    assert child.returncode == 0, 'phase failed with exit %s' % child.returncode\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: phase failed with exit 1\n"
+  ],
+  "full_original_merged_workflow_qualified": false,
+  "native_pipeline_qualified": false,
+  "operator_component_cap_seconds": 300,
+  "passed": false,
+  "private_checkpoint": true,
+  "schema": "hepta.audit.native05-successor-source-admission-controls.v1",
+  "selectors": [
+    "tests.test_hia_current_source_generation",
+    "tests.test_hia_merge_source_history",
+    "tests.test_hia_core_source_domains",
+    "tests.test_hia_integrated_workflow"
+  ],
+  "source_after": {
+    "bytes": 2755863,
+    "file_bytes": 600285342,
+    "files": 9324,
+    "sha256": "2ef9c5c4e71e4f0a0ffa052f83ffdaeb3ebceb5f1748b5cf93fa062b8dd28d19"
+  },
+  "source_before": {
+    "bytes": 2755863,
+    "file_bytes": 600285342,
+    "files": 9324,
+    "sha256": "2ef9c5c4e71e4f0a0ffa052f83ffdaeb3ebceb5f1748b5cf93fa062b8dd28d19"
+  },
+  "source_head": "22e4774671cbf66cf92a9e1abe615e99b08c5a0e",
+  "source_tree": "79a1408c3389be862f1c555d6f30fc03b2bece89",
+  "steps": [
+    {
+      "exit_code": 1,
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.02222649398026988,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pgid": 2459089,
+            "pid": 2459089,
+            "ppid": 2440444,
+            "returncode": 0,
+            "sid": 2459089,
+            "start_ticks": 28656634
+          },
+          {
+            "pgid": 2459388,
+            "pid": 2459388,
+            "ppid": 2440444,
+            "returncode": 0,
+            "sid": 2459388,
+            "start_ticks": 28656754
+          },
+          {
+            "pgid": 2459796,
+            "pid": 2459796,
+            "ppid": 2440444,
+            "returncode": 0,
+            "sid": 2459796,
+            "start_ticks": 28656998
+          }
+        ],
+        "remaining_direct_children": []
+      },
+      "status": "FAILED",
+      "stderr": {
+        "bytes": 12827,
+        "sha256": "42681f2eff0a0e3d6a808eb83b7ebc47c8cd389039bc49e0a6dbef5967953603"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    }
+  ],
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.016249179025180638,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "terminal_process_ownership_after_source_seal": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.014050188998226076,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  }
+}

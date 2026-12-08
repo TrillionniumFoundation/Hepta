@@ -1,0 +1,68 @@
+{
+  "authority_or_pins_changed": false,
+  "candidate": "22e4774671cbf66cf92a9e1abe615e99b08c5a0e",
+  "candidate_status": "HOLD_AFTER_ORIGINAL_54_TEST_GATE_ERROR",
+  "existing_adapter_lines": "tools/hia_current_source_generation.py:1418-1435; tests/hia_bootstrap_historical_matrix.py:202-265",
+  "existing_cli_lines": "tools/qualify_hia_current_source_generation.py:710-733",
+  "failing_method": "tests.test_hia_core_source_domains.CoreSourceDomainTests.test_complete_physical_modules_and_all_selected_method_bytes_are_bound",
+  "fixed_matrix_fixture": {
+    "bytes": 4185,
+    "sha256": "56a5b08157e3ed0bec5bc737098c2484eed6e4ad91826cc385f149d39fcf41d1"
+  },
+  "fixed_qualifier_changed": false,
+  "gate_pass_claimed": false,
+  "gate_rerun_performed": false,
+  "matrix_checks": {
+    "tests/test_hia_service_bootstrap_caller_admission.py": {
+      "all_original_test_methods_byte_identical": true,
+      "current": {
+        "bytes": 11756,
+        "sha256": "dcc0969d4d462f6b5a117caf6e14b384c6854bdb831b105c8b7d47abf2d99813"
+      },
+      "inverse_and_forward_complete_bytes": true,
+      "original_test_methods": 3,
+      "prior": {
+        "bytes": 11759,
+        "sha256": "bb1d072561fcad07c6736a529560d4103e81ef7f5e8d2e1c85feac990336e3d8"
+      }
+    },
+    "tests/test_hia_service_bootstrap_caller_readback.py": {
+      "all_original_test_methods_byte_identical": true,
+      "current": {
+        "bytes": 15554,
+        "sha256": "32fcca7e0885faed6bb5a0384fc0367736aa4b16ce9ed489f3c286aa6091072b"
+      },
+      "inverse_and_forward_complete_bytes": true,
+      "original_test_methods": 4,
+      "prior": {
+        "bytes": 15557,
+        "sha256": "9e39b2373c286c74c8bdabaa50a8afdea47fba950eebe2bf414fab6eb52c6ad9"
+      }
+    },
+    "tests/test_hia_service_bootstrap_journal_preparation.py": {
+      "all_original_test_methods_byte_identical": true,
+      "current": {
+        "bytes": 18965,
+        "sha256": "44d7a0f6de9b7e8fffca008258d88dbc744e3342fb53adf9d9f777ce9849705b"
+      },
+      "inverse_and_forward_complete_bytes": true,
+      "original_test_methods": 4,
+      "prior": {
+        "bytes": 18934,
+        "sha256": "5859a18ae259dfdc015273a3282e0982f95f3b4cc70900de55d83c28b3af57e2"
+      }
+    }
+  },
+  "original_gate": {
+    "elapsed_seconds": 100.628,
+    "errors": 1,
+    "methods": 54,
+    "skips": 0,
+    "successful": 53
+  },
+  "product_execution_performed": false,
+  "reason": "Direct test omits the original qualifier CLI prelude that separately prepares the complete retained matrix data before fixed domain admission.",
+  "recommended_change": "Use the same existing PhysicalHistory + bootstrap_matrix_source_predecessors data preparation in the direct test; keep actual captures separate, preserve all original assertions and mutation loops, and perform final no-callback _terminal_physical custody reread.",
+  "schema": "hepta.audit.core-domain-matrix-static-adaptation.v1",
+  "scope": "FROZEN_SOURCE_DATA_REVIEW_ONLY"
+}

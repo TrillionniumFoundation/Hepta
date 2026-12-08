@@ -1,0 +1,238 @@
+{
+  "cases": [
+    {
+      "case": "normal_zero",
+      "case_result": {
+        "bytes": 6739,
+        "sha256": "1137354f085c3d8965c14edc55faeddc86267d952ecb2ece1b8461870e254a2f"
+      },
+      "exit_code": 0,
+      "passed": true,
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1680081868544221,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "case": "term_cooperative_descendant",
+      "case_result": {
+        "bytes": 14229,
+        "sha256": "6e25f522bd53c3af65bb0ed152766c01d4ccf8c819c491ba01b55571e974efe0"
+      },
+      "exit_code": 0,
+      "passed": true,
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18484338000416756,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "case": "term_ignored_setsid_descendant",
+      "case_result": {
+        "bytes": 21189,
+        "sha256": "0b4286f3f20e640d36c98698f64ca99f7d9a15fa5bdd237c486ab5d8bda81214"
+      },
+      "exit_code": 0,
+      "passed": true,
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18490794487297535,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "case": "fifo_log_preserves_execution_error",
+      "case_result": {
+        "bytes": 8459,
+        "sha256": "5285192382882dda400d64eb15fbeca8987a8fadbf3b4fb38859ea13f31b45c5"
+      },
+      "exit_code": 0,
+      "passed": true,
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17061993619427085,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    }
+  ],
+  "elapsed_seconds": 39.39530696999282,
+  "final_native_baseline_qualified": false,
+  "final_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.14331166399642825,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "owner_control_budget_seconds": 120,
+  "passed": true,
+  "product_execution": false,
+  "python": "3.12.14 (main, Dec  8 2026, 06:58:06) [GCC 13.3.0]",
+  "schema": "hepta.audit.native-operator-owner-controls.v1",
+  "source_after": {
+    "final_native_operator.py": {
+      "bytes": 46711,
+      "physical": [
+        2050,
+        56256340,
+        33152,
+        1000,
+        1000,
+        1,
+        46711,
+        1796759658396118893,
+        1796759658399328181
+      ],
+      "sha256": "49dfdf5e54ed900d760334fa72572fdf1f80ebbaa258ac817fdaecf229489ea5"
+    },
+    "native_operator_inputs.py": {
+      "bytes": 13579,
+      "physical": [
+        2050,
+        56256341,
+        33152,
+        1000,
+        1000,
+        1,
+        13579,
+        1796759658401160144,
+        1796759658404328012
+      ],
+      "sha256": "d410d558b18d4bba8fe1791fc5711be10e823579f22841b82013ce1483414cf2"
+    },
+    "runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "physical": [
+        2050,
+        56256342,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796759658405327978,
+        1796759658409327843
+      ],
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "test_operator_owner_controls.py": {
+      "bytes": 17174,
+      "physical": [
+        2050,
+        56256343,
+        33152,
+        1000,
+        1000,
+        1,
+        17174,
+        1796759658411026642,
+        1796759658414327674
+      ],
+      "sha256": "e803c64610a1650403df73ead12847d337d8283e1a3240cb1b10aed5e2ce305f"
+    }
+  },
+  "source_before": {
+    "final_native_operator.py": {
+      "bytes": 46711,
+      "physical": [
+        2050,
+        56256340,
+        33152,
+        1000,
+        1000,
+        1,
+        46711,
+        1796759658396118893,
+        1796759658399328181
+      ],
+      "sha256": "49dfdf5e54ed900d760334fa72572fdf1f80ebbaa258ac817fdaecf229489ea5"
+    },
+    "native_operator_inputs.py": {
+      "bytes": 13579,
+      "physical": [
+        2050,
+        56256341,
+        33152,
+        1000,
+        1000,
+        1,
+        13579,
+        1796759658401160144,
+        1796759658404328012
+      ],
+      "sha256": "d410d558b18d4bba8fe1791fc5711be10e823579f22841b82013ce1483414cf2"
+    },
+    "runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "physical": [
+        2050,
+        56256342,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796759658405327978,
+        1796759658409327843
+      ],
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "test_operator_owner_controls.py": {
+      "bytes": 17174,
+      "physical": [
+        2050,
+        56256343,
+        33152,
+        1000,
+        1000,
+        1,
+        17174,
+        1796759658411026642,
+        1796759658414327674
+      ],
+      "sha256": "e803c64610a1650403df73ead12847d337d8283e1a3240cb1b10aed5e2ce305f"
+    }
+  },
+  "source_unchanged": true,
+  "status": "FOUR_OWNER_CONTROLS_PASS"
+}

@@ -1,0 +1,804 @@
+{
+  "actual_environment": {
+    "base_prefix": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install",
+    "bytecode_disabled": true,
+    "config": {
+      "CFLAGS": "-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall",
+      "CONFIG_ARGS": "'--prefix=/opt/hostedtoolcache/Python/3.12.14/x64' '--enable-shared' '--enable-optimizations' '--enable-loadable-sqlite-extensions' 'LDFLAGS=-Wl,--rpath=/opt/hostedtoolcache/Python/3.12.14/x64/lib'",
+      "MULTIARCH": "x86_64-linux-gnu",
+      "PGO_PROF_USE_FLAG": "-fprofile-use -fprofile-correction",
+      "PROFILE_TASK": "-m test --pgo --timeout=1200",
+      "PY_CFLAGS": "-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall",
+      "PY_CFLAGS_NODIST": "-fno-semantic-interposition -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wstrict-prototypes -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -I./Include/internal",
+      "Py_DEBUG": 0,
+      "SOABI": "cpython-312-x86_64-linux-gnu"
+    },
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv/bin/python",
+    "fcntl_file": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib/python3.12/lib-dynload/fcntl.cpython-312-x86_64-linux-gnu.so",
+    "isolated": 1,
+    "prefix": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv",
+    "ssl": "OpenSSL 3.5.5 27 Jan 2026",
+    "version": "3.12.14 (main, Aug 13 2026, 02:47:42) [GCC 13.3.0]",
+    "version_info": [
+      3,
+      12,
+      14
+    ],
+    "z3": "4.15.4"
+  },
+  "archive_members_read": 9340,
+  "commands": [
+    {
+      "args": [
+        "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/bin/python3.12",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv"
+      ],
+      "exit_code": 0,
+      "label": "create-private-venv",
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.016769520938396454,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 1.3333874749951065
+    },
+    {
+      "args": [
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/attrs-26.1.0-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema-4.26.0-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/packaging-26.4-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/referencing-0.37.0-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/setuptools-78.1.1-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/wheel-0.46.3-py3-none-any.whl",
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ],
+      "exit_code": 0,
+      "label": "install-exact-original-wheels",
+      "log": {
+        "bytes": 1056,
+        "sha256": "257cbd1237f8faf029c129c023eaf1fd1856d9bdca3fa63f81db15cc5eb9e9ba"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017546514980494976,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.5826769759878516
+    },
+    {
+      "args": [
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "check"
+      ],
+      "exit_code": 0,
+      "label": "pip-check",
+      "log": {
+        "bytes": 30,
+        "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01934742834419012,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.18370719905942678
+    },
+    {
+      "args": [
+        "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,sysconfig,json,importlib.metadata,fcntl,ssl,z3; assert sys.version_info[:3]==(3,12,14); assert fcntl.F_ADD_SEALS==1033 and fcntl.F_GET_SEALS==1034; d={k:importlib.metadata.version(k) for k in ['setuptools','wheel','jsonschema','z3-solver']}; assert d=={'setuptools':'78.1.1','wheel':'0.46.3','jsonschema':'4.26.0','z3-solver':'4.15.4.0'}; s=z3.Solver();x=z3.Int('x');s.add(x>x);assert s.check()==z3.unsat; import jsonschema;jsonschema.validate({'n':1},{'type':'object','required':['n'],'properties':{'n':{'type':'integer'}}}); print(json.dumps({'version':sys.version,'version_info':list(sys.version_info[:3]),'executable':sys.executable,'prefix':sys.prefix,'base_prefix':sys.base_prefix,'isolated':sys.flags.isolated,'bytecode_disabled':sys.dont_write_bytecode,'dependencies':d,'z3':z3.get_version_string(),'ssl':ssl.OPENSSL_VERSION,'fcntl_file':fcntl.__file__,'config':{k:sysconfig.get_config_var(k) for k in ['CONFIG_ARGS','Py_DEBUG','CFLAGS','PY_CFLAGS','PY_CFLAGS_NODIST','PROFILE_TASK','PGO_PROF_USE_FLAG','SOABI','MULTIARCH']}},sort_keys=True))"
+      ],
+      "exit_code": 0,
+      "label": "actual-private-environment",
+      "log": {
+        "bytes": 1655,
+        "sha256": "7252f488d48aefd88a52722efc0903e71a13849a726b50ae78684429e7dc519a"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.015346117317676544,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "wall_seconds": 0.2300045401789248
+    }
+  ],
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "setuptools": "78.1.1",
+    "wheel": "0.46.3",
+    "z3-solver": "4.15.4.0"
+  },
+  "elapsed_before_deadline_seconds": 34.39376218710095,
+  "existing_actions_installation_reused": true,
+  "global_python_or_services_modified": false,
+  "installed_critical_members_match_archive": {
+    "ELF": {
+      "archive_mode": 493,
+      "bytes": 17752,
+      "member": "./bin/python3.12",
+      "sha256": "bef88f140b625959f8af25c7b75cce2cd5d4b29cc2f2b079befd7f68eda4dba0"
+    },
+    "fcntl": {
+      "archive_mode": 493,
+      "bytes": 52744,
+      "member": "./lib/python3.12/lib-dynload/fcntl.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "5697d04186dd2436a30904eea25b51c98507840acc0c2a1a49d1f37c909f2e49"
+    },
+    "libpython": {
+      "archive_mode": 493,
+      "bytes": 29841520,
+      "member": "./lib/libpython3.12.so.1.0",
+      "sha256": "1fa3c52ba5aa8f6b2852836a4bf6cbb23161f7cf379f6f19248d87124b28b38a"
+    }
+  },
+  "official_archive": {
+    "bytes": 95088884,
+    "sha256": "5a03168292516f6dd6dcf630f4bf5369b108abd7c699a7e1db37f1e622257fff",
+    "url": "https://github.com/actions/python-versions/releases/download/3.12.14-31661455385/python-3.12.14-linux-24.04-x64.tar.gz"
+  },
+  "official_asset_API": "https://api.github.com/repos/actions/python-versions/releases/assets/512394035",
+  "original_inputs_unchanged": true,
+  "original_interpreter_or_installation_modified": false,
+  "preparation_budget_seconds": 600,
+  "process_cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.011296385899186134,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "schema": "hia.audit.runtime.ai395.existing-actions-python-private-environment.v1",
+  "source_gate_executed": false,
+  "source_inputs_after": {
+    "ELF": {
+      "bytes": 17752,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/bin/python3.12",
+      "physical": [
+        66306,
+        83131213,
+        33261,
+        1,
+        17752,
+        1786589335000000000,
+        1796276733977225025
+      ],
+      "sha256": "bef88f140b625959f8af25c7b75cce2cd5d4b29cc2f2b079befd7f68eda4dba0"
+    },
+    "archive": {
+      "bytes": 95088884,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/python-3.12.14-linux-24.04-x64.tar.gz",
+      "physical": [
+        66306,
+        83115690,
+        33152,
+        1,
+        95088884,
+        1796276732818258216,
+        1796276732818258216
+      ],
+      "sha256": "5a03168292516f6dd6dcf630f4bf5369b108abd7c699a7e1db37f1e622257fff"
+    },
+    "fcntl": {
+      "bytes": 52744,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib/python3.12/lib-dynload/fcntl.cpython-312-x86_64-linux-gnu.so",
+      "physical": [
+        66306,
+        83118307,
+        33261,
+        1,
+        52744,
+        1786589348000000000,
+        1796276733260385589
+      ],
+      "sha256": "5697d04186dd2436a30904eea25b51c98507840acc0c2a1a49d1f37c909f2e49"
+    },
+    "libpython": {
+      "bytes": 29841520,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib/libpython3.12.so.1.0",
+      "physical": [
+        66306,
+        83115702,
+        33261,
+        1,
+        29841520,
+        1786589335000000000,
+        1796276732900254663
+      ],
+      "sha256": "1fa3c52ba5aa8f6b2852836a4bf6cbb23161f7cf379f6f19248d87124b28b38a"
+    },
+    "old_asset_metadata": {
+      "bytes": 1891,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/release-asset.json",
+      "physical": [
+        66306,
+        83115689,
+        33152,
+        1,
+        1891,
+        1796276702247383991,
+        1796276702247383991
+      ],
+      "sha256": "f6f1d973160d9ef07297bec85b9d659fe125ad63408a602b993523d623fdacdd"
+    },
+    "old_receipt": {
+      "bytes": 12722,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/PREPARATION.json",
+      "physical": [
+        66306,
+        83134381,
+        33152,
+        1,
+        12722,
+        1796276735875251363,
+        1796276735875251363
+      ],
+      "sha256": "50eb41ffb182bfd9478fc7604ea39e41fba293fd0dfcc18938ef08028371c0e2"
+    }
+  },
+  "source_inputs_before": {
+    "ELF": {
+      "bytes": 17752,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/bin/python3.12",
+      "physical": [
+        66306,
+        83131213,
+        33261,
+        1,
+        17752,
+        1786589335000000000,
+        1796276733977225025
+      ],
+      "sha256": "bef88f140b625959f8af25c7b75cce2cd5d4b29cc2f2b079befd7f68eda4dba0"
+    },
+    "archive": {
+      "bytes": 95088884,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/python-3.12.14-linux-24.04-x64.tar.gz",
+      "physical": [
+        66306,
+        83115690,
+        33152,
+        1,
+        95088884,
+        1796276732818258216,
+        1796276732818258216
+      ],
+      "sha256": "5a03168292516f6dd6dcf630f4bf5369b108abd7c699a7e1db37f1e622257fff"
+    },
+    "fcntl": {
+      "bytes": 52744,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib/python3.12/lib-dynload/fcntl.cpython-312-x86_64-linux-gnu.so",
+      "physical": [
+        66306,
+        83118307,
+        33261,
+        1,
+        52744,
+        1786589348000000000,
+        1796276733260385589
+      ],
+      "sha256": "5697d04186dd2436a30904eea25b51c98507840acc0c2a1a49d1f37c909f2e49"
+    },
+    "libpython": {
+      "bytes": 29841520,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/install/lib/libpython3.12.so.1.0",
+      "physical": [
+        66306,
+        83115702,
+        33261,
+        1,
+        29841520,
+        1786589335000000000,
+        1796276732900254663
+      ],
+      "sha256": "1fa3c52ba5aa8f6b2852836a4bf6cbb23161f7cf379f6f19248d87124b28b38a"
+    },
+    "old_asset_metadata": {
+      "bytes": 1891,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/release-asset.json",
+      "physical": [
+        66306,
+        83115689,
+        33152,
+        1,
+        1891,
+        1796276702247383991,
+        1796276702247383991
+      ],
+      "sha256": "f6f1d973160d9ef07297bec85b9d659fe125ad63408a602b993523d623fdacdd"
+    },
+    "old_receipt": {
+      "bytes": 12722,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/ci-python-official-v1/PREPARATION.json",
+      "physical": [
+        66306,
+        83134381,
+        33152,
+        1,
+        12722,
+        1796276735875251363,
+        1796276735875251363
+      ],
+      "sha256": "50eb41ffb182bfd9478fc7604ea39e41fba293fd0dfcc18938ef08028371c0e2"
+    }
+  },
+  "status": "READY_PRIVATE_ACTIONS312_ENV",
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.015501990914344788,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "wheel_inputs_terminal": {
+    "attrs-26.1.0-py3-none-any.whl": {
+      "bytes": 67548,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/attrs-26.1.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652582,
+        33152,
+        1,
+        67548,
+        1796751449393735340,
+        1796751449393735340
+      ],
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+    },
+    "jsonschema-4.26.0-py3-none-any.whl": {
+      "bytes": 90630,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema-4.26.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652583,
+        33152,
+        1,
+        90630,
+        1796751452937110882,
+        1796751452937110882
+      ],
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+    },
+    "jsonschema_specifications-2025.9.1-py3-none-any.whl": {
+      "bytes": 18437,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652584,
+        33152,
+        1,
+        18437,
+        1796751455388240597,
+        1796751455388240597
+      ],
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+    },
+    "packaging-26.4-py3-none-any.whl": {
+      "bytes": 140049,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/packaging-26.4-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652585,
+        33152,
+        1,
+        140049,
+        1796751458634103448,
+        1796751458634103448
+      ],
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    "referencing-0.37.0-py3-none-any.whl": {
+      "bytes": 26766,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/referencing-0.37.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652586,
+        33152,
+        1,
+        26766,
+        1796751461264445245,
+        1796751461264445245
+      ],
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+    },
+    "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "bytes": 371261,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        66306,
+        51652587,
+        33152,
+        1,
+        371261,
+        1796751465572195199,
+        1796751465572195199
+      ],
+      "sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab"
+    },
+    "setuptools-78.1.1-py3-none-any.whl": {
+      "bytes": 1256462,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/setuptools-78.1.1-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652588,
+        33152,
+        1,
+        1256462,
+        1796751470655274949,
+        1796751470655274949
+      ],
+      "sha256": "c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561"
+    },
+    "typing_extensions-4.16.0-py3-none-any.whl": {
+      "bytes": 45571,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652589,
+        33152,
+        1,
+        45571,
+        1796751473024083983,
+        1796751473024083983
+      ],
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    "wheel-0.46.3-py3-none-any.whl": {
+      "bytes": 30557,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/wheel-0.46.3-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652590,
+        33152,
+        1,
+        30557,
+        1796751475218091172,
+        1796751475218091172
+      ],
+      "sha256": "4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d"
+    },
+    "z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+      "bytes": 29268352,
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        66306,
+        51652591,
+        33152,
+        1,
+        29268352,
+        1796751475291832931,
+        1796751475291832931
+      ],
+      "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e"
+    }
+  },
+  "wheels": [
+    {
+      "bytes": 67548,
+      "name": "attrs-26.1.0-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/attrs-26.1.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652582,
+        33152,
+        1,
+        67548,
+        1796751449393735340,
+        1796751449393735340
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 11038,
+          "sha256": "a882bf941fb4a0bb748d0194df544121cc130f5fb15a710ab6b804c17d2899b7"
+        },
+        "metadata_url": "https://pypi.org/pypi/attrs/26.1.0/json"
+      },
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+    },
+    {
+      "bytes": 90630,
+      "name": "jsonschema-4.26.0-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema-4.26.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652583,
+        33152,
+        1,
+        90630,
+        1796751452937110882,
+        1796751452937110882
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 9468,
+          "sha256": "d0c9ccdfa30c3cdc57b048c2be21123dfb0c2f4d6bef2e8324dcb4eac985cfcf"
+        },
+        "metadata_url": "https://pypi.org/pypi/jsonschema/4.26.0/json"
+      },
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+    },
+    {
+      "bytes": 18437,
+      "name": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652584,
+        33152,
+        1,
+        18437,
+        1796751455388240597,
+        1796751455388240597
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 5037,
+          "sha256": "91810d8f79384375ad0c0cf631e06903e2790b030d3fad2f1ad657b20ddd839e"
+        },
+        "metadata_url": "https://pypi.org/pypi/jsonschema-specifications/2025.9.1/json"
+      },
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+    },
+    {
+      "bytes": 140049,
+      "name": "packaging-26.4-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/packaging-26.4-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652585,
+        33152,
+        1,
+        140049,
+        1796751458634103448,
+        1796751458634103448
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 5714,
+          "sha256": "43555127cd40135ada16366b068cce77e01f3837e4c26113ca553b3847fad4a1"
+        },
+        "metadata_url": "https://pypi.org/pypi/packaging/26.4/json"
+      },
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "bytes": 26766,
+      "name": "referencing-0.37.0-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/referencing-0.37.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652586,
+        33152,
+        1,
+        26766,
+        1796751461264445245,
+        1796751461264445245
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 4842,
+          "sha256": "a67968d8e03aa45e650fc2ff0d07796676db1a7841ce8e810bf2dba5af689464"
+        },
+        "metadata_url": "https://pypi.org/pypi/referencing/0.37.0/json"
+      },
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+    },
+    {
+      "bytes": 371261,
+      "name": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        66306,
+        51652587,
+        33152,
+        1,
+        371261,
+        1796751465572195199,
+        1796751465572195199
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/1d/6d/b26eb1e75395925b3a142ed351cbed2ec8212f5c9d937aee3df32c701baa/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 116828,
+          "sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b"
+        },
+        "metadata_url": "https://pypi.org/pypi/rpds-py/2026.9.1/json"
+      },
+      "sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab"
+    },
+    {
+      "bytes": 1256462,
+      "name": "setuptools-78.1.1-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/setuptools-78.1.1-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652588,
+        33152,
+        1,
+        1256462,
+        1796751470655274949,
+        1796751470655274949
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/90/99/158ad0609729111163fc1f674a5a42f2605371a4cf036d0441070e2f7455/setuptools-78.1.1-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 15391,
+          "sha256": "30a52575e43ded7b595a359f707a13798274f6a7f9239a8756ff8ef8741140d4"
+        },
+        "metadata_url": "https://pypi.org/pypi/setuptools/78.1.1/json"
+      },
+      "sha256": "c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561"
+    },
+    {
+      "bytes": 45571,
+      "name": "typing_extensions-4.16.0-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652589,
+        33152,
+        1,
+        45571,
+        1796751473024083983,
+        1796751473024083983
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 5631,
+          "sha256": "2140da00d62dde967f52d0be0ae28444f1d6a3fe603f52c83c23988c32122d5a"
+        },
+        "metadata_url": "https://pypi.org/pypi/typing-extensions/4.16.0/json"
+      },
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+    },
+    {
+      "bytes": 30557,
+      "name": "wheel-0.46.3-py3-none-any.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/wheel-0.46.3-py3-none-any.whl",
+      "physical": [
+        66306,
+        51652590,
+        33152,
+        1,
+        30557,
+        1796751475218091172,
+        1796751475218091172
+      ],
+      "provenance": {
+        "download_url": "https://files.pythonhosted.org/packages/87/22/b76d483683216dde3d67cba61fb2444be8d5be289bf628c13fc0fd90e5f9/wheel-0.46.3-py3-none-any.whl",
+        "kind": "public PyPI exact original wheel",
+        "metadata": {
+          "bytes": 4473,
+          "sha256": "fab1ef024a0366d42bcb3b5455d4a45bedd65c243987b229c935e40eaa360cd7"
+        },
+        "metadata_url": "https://pypi.org/pypi/wheel/0.46.3/json"
+      },
+      "sha256": "4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d"
+    },
+    {
+      "bytes": 29268352,
+      "name": "z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "path": "/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1/python31214-actions-v1/wheelhouse/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "physical": [
+        66306,
+        51652591,
+        33152,
+        1,
+        29268352,
+        1796751475291832931,
+        1796751475291832931
+      ],
+      "provenance": {
+        "kind": "exact read-only previously recorded wheel",
+        "source": {
+          "bytes": 29268352,
+          "path": "/home/qq/HeptaRuntimeTasks/hia-D5-original-verified-kernels-20261203-2c4ada-v1/cpython-native-headers-v1/wheelhouse/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "physical": [
+            66306,
+            82998937,
+            33152,
+            1,
+            29268352,
+            1796274412424648959,
+            1796274412424648959
+          ],
+          "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e"
+        }
+      },
+      "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e"
+    }
+  ],
+  "wheels_unchanged": true
+}

@@ -1,0 +1,52 @@
+--- S3-LAUNCHER.original.py
++++ LAUNCHER-S4-v1.py
+@@ -1,6 +1,6 @@
+ from pathlib import Path
+ import os,json,hashlib,stat,time,sys,traceback,lzma
+-base=Path("/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S3-v3-artifacts")
++base=Path("/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S4-v1-artifacts")
+ base.mkdir(mode=0o700,exist_ok=False)
+ bundle=Path("/home/qq/hia-audit-96e358051fdd-backend-native-S3-v2-artifacts.json.xz")
+ compressed=bundle.read_bytes()
+@@ -15,16 +15,18 @@
+  assert path.read_bytes()==raw
+ script=base/'operator-native-derivation-S3-v4b.py'
+ assert len(script.read_bytes())==24110 and hashlib.sha256(script.read_bytes()).hexdigest()=='7cbeaf0cf2266fddadf2b7188ff596f73a698f1aac43601d9d23281e8a948e07'
+-source=Path("/home/qq/hia-audit-96e358051fdd-backend-source-S3-native-v5/source")
+-expected={'head':'e8be82adc12824b0193fb544a5d74f2df086263f','tree':'9066107abda9c24d7692c366d7be6c3a5fbab9c6','path':str(source)}
+-ready=json.loads((source.parent/'RESULT.json').read_bytes())
+-assert ready['passed'] is True and ready['head']==expected['head'] and ready['tree']==expected['tree'] and ready['source_files']==9324 and ready['source_bytes']==600281197
+-cache_ready_raw=Path('/home/qq/hia-audit-96e358051fdd-backend-S3-promisor-metadata-repair-v1/RESULT.json').read_bytes()
+-assert len(cache_ready_raw)==3086 and hashlib.sha256(cache_ready_raw).hexdigest()=='00ade23c0f7ffe141c166ce7ac02685e25f564aa83527ac00cf55c2e1dab5ec4'
+-cache_ready=json.loads(cache_ready_raw)
+-assert cache_ready['passed'] is True and cache_ready['before']==cache_ready['after'] and cache_ready['after']['head']==expected['head']
++source=Path("/home/qq/hia-audit-96e358051fdd-backend-source-S4-native-v2/source")
++expected={'head':'17cd3de53a8da933cbe3425a3e5e11c2469c747e','tree':'af2d4aac2771c2867d3b4ab1657e191ef795f538','path':str(source)}
++ready_raw=(source.parent/'RESULT.json').read_bytes()
++assert len(ready_raw)==2382 and hashlib.sha256(ready_raw).hexdigest()=='21d102bf0d3d63e88391ab3b251be76ad09617709aa041a02412232488ece34a'
++ready=json.loads(ready_raw)
++assert ready['passed'] is True and ready['head']==expected['head'] and ready['tree']==expected['tree'] and ready['source_files']==9324 and ready['source_bytes']==600290683
++assert ready['target']==str(source) and ready['parents']==['4ef0a2d360187b0ff05ed23257e071ff2ee25305']
++assert ready['source_git_metadata_ready'] is True and ready['base_source_full_bytes_modes_head_index_tree_unchanged'] is True
++assert ready['actual_target_manifest']=={'bytes':2755863,'sha256':'b65daf57d6e97a5fffcaf44aaadce2dbbd9a9a13ee9af52326b9dae5c9018e80'}
++assert ready['actual_inherited_promisor_metadata']=={'extensions.partialclone':None,'remote.origin.partialclonefilter':'blob:none','remote.origin.promisor':'true'}
+ receipt=base/'operator-launch-receipt.json'
+-started=time.monotonic();record={'schema':'hepta.audit.native-source-launch-receipt-handshake.v1','source':expected,'key':"hia-96e358-backend-exact-S3-native-derivation-003",'handshake_preparation_limit_seconds':120,'original_native_aggregate_budget_seconds':1200,'h_supervisor_limit_seconds':1440,'native_workflow_started':False}
++started=time.monotonic();record={'schema':'hepta.audit.native-source-launch-receipt-handshake.v1','source':expected,'key':"hia-96e358-backend-exact-S4-native-derivation-001",'handshake_preparation_limit_seconds':120,'original_native_aggregate_budget_seconds':1200,'h_supervisor_limit_seconds':1440,'native_workflow_started':False}
+ with (base/'LAUNCHER-START.json').open('x') as stream:json.dump(record,stream,sort_keys=True,indent=2);stream.write('\n')
+ try:
+  while not receipt.exists():
+@@ -40,10 +42,12 @@
+  assert launch['audit_recorded'] is True and job['host']=='ai395' and job['launch_state']=='launched' and job['launch_error'] is None and job['execution_mode']=='operator'
+  assert job['idempotency_key']==record['key'] and len(job['request_digest'])==64
+  py='/home/qq/hia-audit-96e358051fdd-backend-native-venv312/bin/python'
+- argv=[py,'-I','-B',str(script),'--source',str(source),'--expected-head',expected['head'],'--expected-tree',expected['tree'],'--source-files','9324','--source-bytes','600281197','--output',"/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S3-v3",'--observer',"/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S3-v3-observer",'--operator-launch-receipt',str(receipt),'--operator-key',record['key'],'--python',py]
++ argv=[py,'-I','-B',str(script),'--source',str(source),'--expected-head',expected['head'],'--expected-tree',expected['tree'],'--source-files','9324','--source-bytes','600290683','--output',"/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S4-v1",'--observer',"/home/qq/hia-audit-96e358051fdd-backend-native-derivation-S4-v1-observer",'--operator-launch-receipt',str(receipt),'--operator-key',record['key'],'--python',py]
+  record.update(receipt={'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},actual_operator_job_id=job['id'],actual_operator_request_digest=job['request_digest'],handshake_seconds=time.monotonic()-started,exec_argv=argv,prepared_for_native_workflow=True)
+  with (base/'LAUNCHER-READY.json').open('x') as stream:json.dump(record,stream,sort_keys=True,indent=2);stream.write('\n')
+  print(json.dumps({'state':'REAL_OPERATOR_RECEIPT_BOUND','job_id':job['id'],'source':expected,'handshake_seconds':record['handshake_seconds']}),flush=True)
++ for ambient in ('PYTHONPATH','PYTHONHOME','PYTHONOPTIMIZE'):
++  os.environ.pop(ambient,None)
+  os.execv(py,argv)
+ except BaseException:
+  record['error']=traceback.format_exc();record['handshake_seconds']=time.monotonic()-started

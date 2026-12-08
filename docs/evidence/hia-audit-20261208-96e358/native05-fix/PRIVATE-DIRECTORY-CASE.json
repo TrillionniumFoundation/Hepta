@@ -1,0 +1,87 @@
+{
+  "calls": [
+    {
+      "command": [
+        "/usr/bin/strace",
+        "-f",
+        "-s",
+        "256",
+        "-o",
+        "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-private-directory-control-v1/case/private-role-directory-control/directory-admission.strace",
+        "-e",
+        "trace=process,file,desc",
+        "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-private-directory-control-v1/case/private-role-directory-control/public-readable-roles/hia",
+        "build",
+        "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-private-directory-control-v1/case/private-role-directory-control/source.hepta",
+        "--kind",
+        "shared",
+        "-o",
+        "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-private-directory-control-v1/case/private-role-directory-control/refused.so"
+      ],
+      "elapsed_seconds": 0.17403581802500412,
+      "original_timeout_seconds": 20,
+      "returncode": 4,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    }
+  ],
+  "files": [
+    {
+      "bytes": 1692,
+      "mode": 420,
+      "path": "exact-control.py",
+      "sha256": "a96ae85c66c6d0b37ffff1a6f9739bfbee6ad3743900492c548c6d68b65f0a5b"
+    },
+    {
+      "bytes": 0,
+      "mode": 420,
+      "path": "native.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "mode": 420,
+      "path": "native.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2136,
+      "mode": 420,
+      "path": "private-role-directory-control/directory-admission.strace",
+      "sha256": "c0722bd2a38f9002fe8bb119a74d0d2600d9bcff1155c41c4182baf6938f9197"
+    },
+    {
+      "bytes": 1581800,
+      "mode": 320,
+      "path": "private-role-directory-control/public-readable-roles/hia",
+      "sha256": "0b418634fd15f0e265c255c860ae0704f9c93e4aa53c9609a0f426f9138b43e1"
+    },
+    {
+      "bytes": 3917821,
+      "mode": 320,
+      "path": "private-role-directory-control/public-readable-roles/hia-build-object",
+      "sha256": "86ac70d5082b3525a4db00075a834b3c77ca47500e155802d330a939e108cf0c"
+    },
+    {
+      "bytes": 463,
+      "mode": 420,
+      "path": "private-role-directory-control/source.hepta",
+      "sha256": "76de38defa36790cd4394efcf39ef33e66d43505c0d10fbe1bb81bf81573a727"
+    }
+  ],
+  "full_native_gate_qualified": false,
+  "original_F2_gate_replaced": false,
+  "passed": true,
+  "probe": {
+    "bytes": 1692,
+    "sha256": "a96ae85c66c6d0b37ffff1a6f9739bfbee6ad3743900492c548c6d68b65f0a5b"
+  },
+  "schema": "hepta.audit.private-companion-directory-control.v1"
+}

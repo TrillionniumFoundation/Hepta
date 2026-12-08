@@ -1,0 +1,10 @@
+tree 094e7bd9a8a12a75df110fc4195bd55a16bc3371
+parent e8be82adc12824b0193fb544a5d74f2df086263f
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1796747902 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1796747902 -0500
+
+Bind native delivery manifests to the verified S3 source derivation
+
+The S3 source fixes require delivery provenance from an actual S3 native run. The original fifteen operator stages passed in 650.131 seconds within the 1200-second budget, with complete source seals and terminal process ownership.
+
+Update the bootstrap and frontend manifests from that run. All eleven other delivery members remain byte-identical. This child records source derivation only; its fresh cold, formal, Runtime integration, and whole-worker qualification remain separate gates.

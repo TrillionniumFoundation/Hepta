@@ -1,0 +1,37 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 1.952s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.016s
+
+OK
+test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames) ... ok
+test_exact_limit_and_eof_do_not_publish_an_incomplete_message (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_exact_limit_and_eof_do_not_publish_an_incomplete_message) ... ok
+test_inline_discovery_does_not_consume_or_inherit_legacy_session_state (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_inline_discovery_does_not_consume_or_inherit_legacy_session_state) ... ok
+test_fixed_path_is_generated_from_the_shared_mcp_classifier (tests.test_hia_mcp_connection_native.McpConnectionSourceTests.test_fixed_path_is_generated_from_the_shared_mcp_classifier) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.975s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+OK
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/source/tests/test_hia_core_publication_runtime.py", line 919, in <module>
+    print(f'{check_release(args.release.resolve(), Path(root))} native CLI, publication and diagnostic checks passed')
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/source/tests/test_hia_core_publication_runtime.py", line 832, in check_release
+    checked_actions += check_verified_shared_build(release, directory / 'verified-shared')
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/source/tests/test_hia_core_publication_runtime.py", line 236, in check_verified_shared_build
+    assert good.returncode == 0 and not good.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

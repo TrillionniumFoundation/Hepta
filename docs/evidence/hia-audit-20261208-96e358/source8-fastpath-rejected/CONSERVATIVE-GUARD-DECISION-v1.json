@@ -1,0 +1,42 @@
+{
+  "base_head": "4ef0a2d360187b0ff05ed23257e071ff2ee25305",
+  "decision": "DO_NOT_ADOPT_FAST_PATH_UNDER_UNCONDITIONAL_DYNAMIC_BINDING_EQUIVALENCE_REQUIREMENT",
+  "draft_after_sha256": "7b2fadde2c0e42a420e5a8a9a2ed05b975de3eed3704faf0123f80f1ccba2b09",
+  "fixed_pure_helper_conditional_equivalence_withdrawn": false,
+  "independent_static_review_sha256": "5615108736522b393bbd7af8c011a460e983d2575200d42851709eed70f11878",
+  "necessary_guard_conditions_not_proved_by_draft": [
+    "The admitted original parse/canonical functions and their code must actually be used during seal_record, not only observed later.",
+    "The relevant global/dependency semantics must be admitted and unchanged: support.parse resolves json.loads and pairs at call time; oracle.canonical resolves json.dumps at call time. Top-level function identity or code equality does not freeze these globals.",
+    "The decoded frozen_actual must have been produced by the admitted parser, with the same id semantics as parsing expected_raw, including the LF difference.",
+    "After CaseTerminal.finish and before any skipped original call, any supported binding change must choose the complete original slow path and preserve its exception order.",
+    "A finite identity/code tuple cannot by itself claim arbitrary Python transitive dependency or callback immutability; the exact supported runtime trust boundary must be independently specified."
+  ],
+  "next_work": "No product implementation or experiment from this review. Any future narrower optimization proposal must state its semantic preconditions, preserve original histories and all domains, then obtain independent actual qualification for its new source identity.",
+  "performance_experiment": false,
+  "preserved_scope": {
+    "basis_cases": 232,
+    "complete_cases": 15830,
+    "original_control_methods": 29,
+    "original_failure_preserved": true,
+    "source_step_budget_seconds": 1800
+  },
+  "rejected_incomplete_designs": [
+    {
+      "design": "Check support.parse is admitted_parse and oracle.canonical is admitted_canonical immediately before fast branch.",
+      "reason": "Does not bind function code or mutable globals/dependencies; does not establish which functions actually produced frozen_actual."
+    },
+    {
+      "design": "Also check their __code__ immediately after gc.collect.",
+      "reason": "Still does not bind the prior seal call or JSON dependency state; a seal-time change restored before this observation is not detected."
+    },
+    {
+      "design": "Snapshot a selected set of json helper identities and declare every runtime change covered.",
+      "reason": "That coverage does not follow from the pinned observer/support/oracle files. The current proposal has no complete admitted transitive runtime contract, and changing exception/callback observation is exactly the behavior at issue."
+    }
+  ],
+  "safe_current_action": "Retain the original parse -> id check -> canonical comparison statements.",
+  "schema": "hepta.audit.source8-equality-conservative-guard-decision.v1",
+  "source_modified": false,
+  "static_design_only": true,
+  "tests_or_product_executed": false
+}

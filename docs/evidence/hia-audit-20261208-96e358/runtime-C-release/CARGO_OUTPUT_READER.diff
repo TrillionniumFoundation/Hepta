@@ -1,0 +1,147 @@
+--- original/final-runtime-original-release-v1.py
++++ fixed/final-runtime-original-release-v2.py
+@@ -108,6 +108,114 @@
+               "git_blob": blob.hexdigest(), "physical_mode": stat.S_IMODE(before.st_mode),
+               "physical": stamp(before)}
+     return record, b"".join(chunks) if collect else None
++
++
++def read_cargo_output(path, *, target, deadline, collect=False, expected_size=None):
++    """Read only the two generated Cargo outputs and close their hard-link group.
++
++    Source files, the packaged archive, staged payloads, configuration and all
++    other inputs continue to use the unchanged single-link read_regular.
++    """
++    check_time(deadline)
++    path, target = Path(path), Path(target)
++    require(target.is_absolute() and target.resolve(strict=True) == target,
++            "Cargo target must be its canonical private directory")
++    require(path.name in ("hepta-runtime", "hepta-runtime-jobctl")
++            and path == target / "release" / path.name,
++            "Cargo output reader is restricted to the two original binary paths")
++    directory_flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_DIRECTORY
++    file_flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
++    held = []
++    try:
++        target_fd = os.open(target, directory_flags)
++        held.append(target_fd)
++        release_fd = os.open("release", directory_flags, dir_fd=target_fd)
++        held.append(release_fd)
++        deps_fd = os.open("deps", directory_flags, dir_fd=release_fd)
++        held.append(deps_fd)
++        directories = {"target": (target_fd, stamp(os.fstat(target_fd))),
++                       "release": (release_fd, stamp(os.fstat(release_fd))),
++                       "release/deps": (deps_fd, stamp(os.fstat(deps_fd)))}
++        require(all(stat.S_ISDIR(row[1][2]) for row in directories.values()),
++                "Cargo output scope contains a non-directory")
++        descriptor = os.open(path.name, file_flags, dir_fd=release_fd)
++        held.append(descriptor)
++        before = os.fstat(descriptor)
++        require(stat.S_ISREG(before.st_mode) and 1 <= before.st_nlink <= 100000,
++                "Cargo output is not a bounded regular hard-link group")
++        if expected_size is not None:
++            require(before.st_size == expected_size, "Cargo output size differs")
++        captured = stamp(before)
++
++        def closed_group():
++            peers = {}
++            for prefix, directory_fd in (("release", release_fd), ("release/deps", deps_fd)):
++                check_time(deadline)
++                require(stamp(os.fstat(directory_fd)) == directories[prefix][1],
++                        "Cargo output directory changed before group scan")
++                # A fresh descriptor starts every bounded scan at the beginning;
++                # the retained directory descriptor supplies its fixed referent.
++                scanning_fd = os.open(".", directory_flags, dir_fd=directory_fd)
++                try:
++                    with os.scandir(scanning_fd) as entries:
++                        count = 0
++                        for entry in entries:
++                            check_time(deadline)
++                            count += 1
++                            require(count <= 50000, "Cargo output directory enumeration bound exceeded")
++                            info = os.stat(entry.name, dir_fd=directory_fd, follow_symlinks=False)
++                            if (info.st_dev, info.st_ino) == (before.st_dev, before.st_ino):
++                                require(stat.S_ISREG(info.st_mode) and stamp(info) == captured,
++                                        "Cargo hard-link peer identity changed")
++                                peers[prefix + "/" + entry.name] = stamp(info)
++                finally:
++                    os.close(scanning_fd)
++                require(stamp(os.fstat(directory_fd)) == directories[prefix][1],
++                        "Cargo output directory changed during group scan")
++            require("release/" + path.name in peers and len(peers) == before.st_nlink,
++                    "Cargo hard-link group is not closed inside the two target directories")
++            return dict(sorted(peers.items()))
++
++        group_before = closed_group()
++        sha256 = hashlib.sha256()
++        blob = hashlib.sha1(b"blob " + str(before.st_size).encode() + b"\0")
++        count, chunks = 0, []
++        while True:
++            check_time(deadline)
++            raw = os.read(descriptor, 1024 * 1024)
++            if not raw:
++                break
++            count += len(raw)
++            require(count <= before.st_size, "Cargo output grew during read")
++            sha256.update(raw)
++            blob.update(raw)
++            if collect:
++                chunks.append(raw)
++        require(count == before.st_size and stamp(os.fstat(descriptor)) == captured,
++                "Cargo output changed during its complete read")
++        group_after = closed_group()
++        require(group_after == group_before and stamp(os.fstat(descriptor)) == captured
++                and stamp(os.stat(path.name, dir_fd=release_fd, follow_symlinks=False)) == captured,
++                "Cargo output or complete hard-link group changed at terminal observation")
++        require(target.resolve(strict=True) == target
++                and stamp(target.lstat()) == directories["target"][1]
++                and stamp(os.stat("release", dir_fd=target_fd, follow_symlinks=False)) == directories["release"][1]
++                and stamp(os.stat("deps", dir_fd=release_fd, follow_symlinks=False)) == directories["release/deps"][1]
++                and stamp(path.lstat()) == captured,
++                "Cargo target paths no longer name the held directories and output")
++        require(all(stamp(os.fstat(fd)) == original for fd, original in directories.values()),
++                "Cargo target directory identity changed")
++        check_time(deadline)
++        record = {"bytes": count, "sha256": sha256.hexdigest(), "git_blob": blob.hexdigest(),
++                  "physical_mode": stat.S_IMODE(before.st_mode), "physical": captured,
++                  "cargo_output_links": {"target": str(target), "link_count": before.st_nlink,
++                      "peers": group_before,
++                      "allowed_directories": {name: row[1] for name, row in directories.items()},
++                      "complete_group_stable_before_and_after_bytes": True}}
++        return record, b"".join(chunks) if collect else None
++    finally:
++        for descriptor in reversed(held):
++            os.close(descriptor)
+ 
+ 
+ def safe_relative(name):
+@@ -407,6 +515,7 @@
+         require(set(files) == deploy | {"bin/hepta-runtime", "bin/hepta-runtime-jobctl"},
+                 "release file domain is incomplete or extended")
+         actual_files = {}
++        cargo_output_link_groups = {}
+         for name, entry in files.items():
+             safe_relative(name)
+             path = release / "bundle" / name
+@@ -415,7 +524,12 @@
+                     and format(record["physical_mode"], "04o") == entry["mode"],
+                     "packaged member differs: " + name)
+             original_path = repo / name if name in deploy else target / "release" / name.split("/")[1]
+-            original, _ = read_regular(original_path, deadline=deadline)
++            if name in deploy:
++                original, _ = read_regular(original_path, deadline=deadline)
++            else:
++                original, _ = read_cargo_output(original_path, target=target,
++                    deadline=deadline, expected_size=record["bytes"])
++                cargo_output_link_groups[name] = original
+             require(all(original[key] == record[key] for key in ("bytes", "sha256", "physical_mode")),
+                     "packaged member differs from original source or output: " + name)
+             if name in deploy:
+@@ -482,6 +596,7 @@
+         return {"archive": archive_record, "manifest": manifest_record,
+                 "bundle_manifest": bundle_record, "regular_members": len(regular),
+                 "all_archive_entries": len(names), "files": actual_files,
++                "cargo_output_link_groups": cargo_output_link_groups,
+                 "entire_archive_reread_and_member_hashes_checked": True,
+                 "archive_extracted_to_filesystem": False}
+ 
