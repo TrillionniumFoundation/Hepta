@@ -17,8 +17,8 @@ import zlib
 
 SELF = 'tools/hia_merge_source_history.py'
 FIXTURE = 'tests/fixtures/hia_merge_source_predecessors_v1.json'
-FIXTURE_PIN = {'bytes': 1025001,
-    'sha256': 'd0a6880fc57cb340ea3a9ee4bfd7c1040a62f7826f1d41cdb63dafe9d15f2b53'}
+FIXTURE_PIN = {'bytes': 1029691,
+    'sha256': 'ede208020e5d67f2c72b127e8618a31f06ef74df60c881c0ed0b815b61fd1f52'}
 SOURCE_COMMIT = 'd5e29598a4834e65e283099c20b3cfb6cb69c0e2'
 SERVICE = 'hepta/hia_agent_service.py'
 CURRENT_SERVICE = {'bytes': 280037,

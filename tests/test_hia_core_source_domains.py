@@ -47,8 +47,15 @@ class CoreSourceDomainTests(unittest.TestCase):
                     gate.audit_core_source_partition(path)
 
     def test_complete_physical_modules_and_all_selected_method_bytes_are_bound(self):
+        from tools import hia_current_source_generation as history
+        # Use the public supervisor's complete matrix predecessor as data;
+        # keep current physical inputs in separate terminal custody.
+        custody = history.PhysicalHistory(ROOT, Path.read_bytes)
+        self.addCleanup(history._terminal_physical, custody)
         for domain, methods in gate.CORE_SOURCE_METHODS.items():
             sources = {row['path']: (ROOT / row['path']).read_bytes() for row in methods.values()}
+            projected, _ = history.bootstrap_matrix_source_predecessors(custody, sources)
+            sources.update(projected)
             review = gate.verify_core_source_domain(domain, sources)
             self.assertEqual(review['method_ids'], list(methods))
             self.assertTrue(review['original_method_bytes_verified'])
@@ -62,6 +69,43 @@ class CoreSourceDomainTests(unittest.TestCase):
                 del changed[name]
                 with self.subTest(domain=domain, omitted=name), self.assertRaises(ValueError):
                     gate.verify_core_source_domain(domain, changed)
+
+    def test_core_domain_matrix_data_keeps_actual_sources_and_rejects_late_callback_drift(self):
+        from tools import hia_current_source_generation as history
+        from tests import hia_bootstrap_historical_matrix as matrix
+        methods = gate.CORE_SOURCE_METHODS['core-caller-inventory']
+        name = 'tests/test_hia_service_bootstrap_journal_preparation.py'
+        actual = (ROOT / name).read_bytes()
+        drift = [False]
+
+        def take(path):
+            raw = path.read_bytes()
+            return raw + b'\n' if drift[0] and path == ROOT / name else raw
+
+        custody = history.PhysicalHistory(ROOT, take)
+        self.addCleanup(history._terminal_physical, custody)
+        sources = {row['path']: (ROOT / row['path']).read_bytes() for row in methods.values()}
+        projected, review = history.bootstrap_matrix_source_predecessors(custody, sources)
+        self.assertEqual(set(projected), {name})
+        self.assertEqual(custody.captures[name], actual)
+        self.assertEqual(custody._initial[name], (actual, (ROOT / name).stat().st_mode & 0o777))
+        self.assertEqual(review['complete_physical_sources'][name], history.pin(actual))
+        expected = next(row['physical_module'] for row in methods.values() if row['path'] == name)
+        self.assertEqual(history.pin(projected[name]), expected)
+        self.assertNotEqual(projected[name], actual)
+        self.assertIn(matrix.MATRIX_FIXTURE, custody._initial)
+        self.assertTrue(review['complete_inverse_and_forward_replay_verified'])
+        self.assertFalse(review['physical_capture_rewritten'])
+        self.assertFalse(review['current_product_execution_qualified'])
+        history._terminal_physical(custody)
+        drift[0] = True
+        try:
+            with self.assertRaises(ValueError):
+                history.bootstrap_matrix_source_predecessors(custody, sources)
+        finally:
+            drift[0] = False
+        history._terminal_physical(custody)
+        self.assertEqual((ROOT / name).read_bytes(), actual)
 
     def test_complete_cold_support_predecessor_preserves_original_fixture_identity(self):
         from tools import hia_current_source_generation as history

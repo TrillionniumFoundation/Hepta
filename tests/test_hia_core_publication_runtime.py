@@ -223,7 +223,7 @@ def check_verified_shared_build(release, directory):
     # Checked multiplication now has an independently verified register implementation.
     # Exercise the same source with an intact proof companion and with its archive damaged.
     isolated = directory / 'proof-companion'
-    isolated.mkdir()
+    isolated.mkdir(mode=0o700)
     for role in ('hia', 'hia-build-object'):
         shutil.copy2(release / role, isolated / role)
     proved = directory / 'multiply.so'
