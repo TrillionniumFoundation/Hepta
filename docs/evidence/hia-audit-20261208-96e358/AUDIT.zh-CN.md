@@ -66,7 +66,7 @@ HIA 的 `hia-asm.v1` 不是把一段提示词交给 Python 再执行。它有可
 
 合理的新 agent 流程是：先取得目录与能力说明，再分页读取与请求绑定的内容寻址资源；建立带时间和资源预算的上下文；提交候选；分别取得源码/语义、目标机器和必要的最终机器码证明；测量候选与基线；最后以匹配的上下文、构建、验证和测量凭据采用。不能把“后端能发出 ELF”当作 agent 已经拥有部署权限。
 
-本轮 discovery 修复保留 233,995 B 完整工具目录的原始字节，以资源引用和分页读取提供给 agent；提供三类可验证的请求样例：canonical lowering、Core equivalence、emitted-native。需要真实 baseline、native artifact 或 build receipt 的字段明确标识，样例占位符不构成凭据。原生 renderer 的工作区维持 73,728 B，通过相同解码格式的 seed 压缩将 table 与 seed 合计控制在 72,977 B，没有截断目录或提高预算。组件阶段 6 项控制通过；独立 review 又找到 bootstrap-only 组合缺口，补齐后该组合的已有 4 项 fixture 与新增 5 项控制全部通过、0 skip。完整历史来源关系与原 bootstrap 全域仍在验证，不将这 9 项局部结果替代它们。
+本轮 discovery 修复保留 233,995 B 完整工具目录的原始字节，以资源引用和分页读取提供给 agent；提供三类可验证的请求样例：canonical lowering、Core equivalence、emitted-native。需要真实 baseline、native artifact 或 build receipt 的字段明确标识，样例占位符不构成凭据。原生 renderer 的工作区维持 73,728 B，通过相同解码格式的 seed 压缩将 table 与 seed 合计控制在 72,977 B，没有截断目录或提高预算。组件阶段 6 项控制通过；独立 review 又找到 bootstrap-only 组合缺口，补齐后该组合的已有 4 项 fixture 与新增 5 项控制全部通过、0 skip。其完整历史来源关系随后通过 20 项控制；独立复核补入了“后续回调篡改先前文件和保存清单”的真实负控。原 bootstrap 有限域又在单独冻结的 595 个物理输入下完成两轮 232 项、两轮 15,830 项原始对照、15,830 项原生对照和 current-dispatch，结果为 `PASS_FINITE_ONLY`。首轮在终态源码重读时发现一处仍指向旧 reader 的 consumer，失败如实保留，修正后重新生成 authority 再完整执行。该轮使用明确的 development component；最终合并又新增来源关系输入，其最终 cold、安装及全产品资格仍须另验。 完整分母、逐进程终态及源码身份见 [Bootstrap 有限域实测](bootstrap-finite-development-public-v2.md) 与[原始字段摘要](bootstrap-finite-development-public-v2.json)。
 
 运行时 main 当前启动 `python -B -E -s -m hepta.hia_agent_worker`。D 默认 wheel 提供原生命令和数据，不提供旧 Python import API。把两者简单装到一起会破坏调用 ABI；需要选择匹配的原生 runtime 候选和精确 commit/tree/catalog tuple。见 [hia_provider.rs](https://github.com/TrillionniumFoundation/hepta-runtime/blob/69b34953bc4fd3bedc2170374a993df08c2fad69/src/mcp/hia_provider.rs)。
 
@@ -82,7 +82,11 @@ D 的 NDU 排序原生 bridge 已经由 HIA 实现，入口核验 HIA receipt �
 
 因此宏观收益实验至少要记录所有失败、拒绝、超时和重试，计入模型 token、工具调用、编译、证明、测量、安装、初始化和策略本身的成本，并与固定、贪心及强 ordinary 基线在相同预算和初始状态上比较。程序单次快一点，若需要很长的搜索或证明时间，在实际调用次数不足时仍可能更贵。人工 cost/quality 表上的 selector 时间只能说明选择器成本，不能说明真实代码优化收益。
 
-本轮确实执行了原 64 对研究协议，并发现两个迁移回归：D 的初始 admission 懒加载导致准备与运行时导入清单检查顺序不一致；修正后，实际 HIA 回复又被旧 Rust 回复 schema 的固定检查拒绝，且进程 owner 的惰性源码尚未预先冻结。这两轮均按首错冻结为 `INCOMPLETE`，完整保留 128 个计划位置、失败成本和未执行项。当前修复冻结实际惰性源码而不预热，用已 admission 的固定 HIA identity 绑定明确的新 schema/entry/reference，并保留原历史域；新一轮完整实验尚未取得终态。不能把其中一次实际 native 调用的时间当成 64 对结果或收益证据。
+本轮确实执行了原 64 对研究协议，并发现两个迁移回归：D 的初始 admission 懒加载导致准备与运行时导入清单检查顺序不一致；修正后，实际 HIA 回复又被旧 Rust 回复 schema 的固定检查拒绝，且进程 owner 的惰性源码尚未预先冻结。这两轮均按首错冻结为 `INCOMPLETE`，完整保留 128 个计划位置、失败成本和未执行项。修复冻结实际惰性源码而不预热，用已 admission 的固定 HIA identity 绑定明确的新 schema/entry/reference，并保留原历史域；26 项控制在真实原生产物下全部通过。
+
+随后以独立修复提交 `abba3a2ca095a6e1f0ebfd57597d624de5196c2b` 冻结新计划，完整 64 对、128 次 selector 调用和 64 次真实 HIA evaluator 调用全部完成，独立读回核验 332 个对象与全部 128 个位置，选择结果均符合预先声明的赢家。strong ordinary 总耗时 18.554592383 秒，中位 299.6942795 ms；HIA NDU 总耗时 16.129984672 秒，中位 251.1715885 ms。逐对 ordinary-minus-NDU 的平均差为 37.8844955 ms、中位差为 47.9689245 ms，56/64 对中 NDU 的完整调用耗时更低。
+
+这是当前两套 API 在人工 scalar 表上的成本观察，不能推广成“比任意 argmin 更快”，更不能算作宏观 agent 或真实代码优化收益。实验没有 provider/model 调用、正式 MCP 调用或真实用户任务，`economic_benefit_established=false` 保持不变。两轮先前失败的外层成本分别为 1.806576906 和 0.789392977 秒，新实验外层成本为 34.985419365 秒，三轮合计 37.581389248 秒；源码获取、原生产物构建、实验编写等不在该计时总额内。详见 [完整范围与三轮记录](ndu-scalar64/ndu-scalar64-audit-summary.md)。
 
 ## 7. 形式化验证、安全与信任边界
 
@@ -91,6 +95,8 @@ D 的 NDU 排序原生 bridge 已经由 HIA 实现，入口核验 HIA receipt �
 本轮已在冻结 D 上实际重放全部七份 Lean 模型，114 个 theorem 经 Lean 4.19.0 kernel 检查通过，axiom 依赖检查通过，改变 capability kind 的原语义负控被 kernel 拒绝。检查器来自完整官方 archive，经仓库锁定 SHA-256 校验，809 个安装文件按原工具提取；初次网络读取超时保留为失败，之后完整取回 archive 再交原 `--archive` 入口核验。原报告 [formal-inventory-D.json](formal-inventory-D.json) 为 45,924 B，SHA-256 `9445be594e795173ccf41ca1665839be2da640ff7f77ff7ab375688fbe85597d`。源码、检查器和 support manifest 前后不变。最终合并提交仍需单独执行其精确提交身份门禁。
 
 SafeCore 的版本化 profile 覆盖单函数、有限无环 CFG（至多 16 块、64 操作）、有限标量语义以及最多一个 borrowed buffer；v1 是 unsigned 基础，后续 v2–v6 分别扩展 u16/cast、checked shift/negation、multiply、division/remainder 和 signed 语义，保留原结构和资源边界。对象/映像范围包括 64 KiB text、16 KiB caller stack、规定 SysV AMD64 ABI 和受审查 ELF loader 形状。超范围、未知求解结果、超时、缺失路径或不支持的机器指令必须拒绝，不允许降成随机测试后给出证明通过。见 [SafeCore 文档](https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md)。
+
+**验证器具备某种 profile，并不表示 agent 入口已经开放它。** 当前 agent 的 `hia.agent.safe-core.scalar-supplied-elf.x86_64.v1` 入口先拒绝非 shared 和非空 foreign 集合，以默认 v1 调用 `_profile` 与 artifact validator，没有选择 v6。因此公开 agent 证明通路是更窄的 unsigned scalar、无环、无 foreign/borrowed-buffer 入口；上段的 signed 和一个 borrowed buffer 属于 raw validator 的版本化能力。消费端也严格核验 v1、单入口、shared 与空 foreign。见 [hia_agent_service.py](https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_agent_service.py) 的 `_independent_native_refinement` 和 [hia_proof_contract.py](https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_proof_contract.py) 的 `_safe_core_method`。
 
 对最终机器码的独立验证能减少对生产编码器和优化过程的信任：不要求重新执行 producer 得到同样字节，而是检查提交的确切字节是否满足模型中的内存、ABI、终止覆盖和语义关系，并检查非空前提。当前 D 已有 HIA 的 subject、ELF、instruction、obligation、scope 和原生 CNF solver owner；Python 参考验证器仍是另一条重要的控制路径。仍必须审查模型与硬件 ISA 的对应、求解器/检查器、装载、操作系统和实际内存身份。
 
@@ -148,19 +154,23 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 4. **快照与 proof 来源**：D 修复 165 个不重复控制通过，原生 SafeCore 与 loaded-byte 88 项全部执行；主线单独 proof 来源修复已建立 [PR #1231](https://github.com/TrillionniumFoundation/Hepta/pull/1231)。
 5. **runtime 历史 custody**：严格区分精确 current/historical 六文件 tuple，拒绝混合、不明与错误模式。123 项控制通过，原六阶段 GitHub workflow 成功：[run 48012251901](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48012251901)。
 
+6. **deadline fixture 与严格来源关系**：同一死循环只在原三秒上下文内构建一次，保留源码验证、发码、独立 encoding 检查及既有 wall-window/created_ns 控制。合并后的原 NativeLifecycle 9 项全部通过。新增两处固定编辑的整文件逆向/正向重放，保留原 57,234 B additive authority 和七个 deadline 方法；当前物理文件为 57,719 B，未冒称历史字节就是当前文件。Bootstrap 原 5 项 static、原 5 项 current-caller 和新增 8 项来源控制全部通过，112 个原 ordinary 方法与全部 9 个新增方法仍共同加载为 121 项，原 1,800 秒预算保留。其他历史 consumer 的接线与全模块回归继续进行。
+
 最小 D 集成的 299 个不重复控制全部通过、0 skip。其本地提交为 `72d2ab40c7e237fb5a93f192a4077b590cb8b572`；通过 GitHub API 发布的提交为 `9680a6e9951e815125dac24fbcd97a81613db380`，二者完整 tree 同为 `a7329bcd39715ab7e2dbccc83fdba18525339be4`。测试归属于本地提交与相同树，未声称不同提交身份上的新 CI 已执行。见 [minimal-safety-publication.json](minimal-safety-publication.json)。
 
 ### 当前执行队列
 
 真实 main/D 合并有四个 merge base、21 个文本冲突，按实际 stage 1/2/3 解决；保留 main 新功能和 D 原有更强控制。此时尚未把最终合并称为完成资格。
 
+构建准备期间还发现一次入口选择错误：基础 prepare 自身通过，但其较小 profile 在 stage 3 只生成 295 个节点，缺少当前目录中的四项产物。没有发布这个候选，也没有把其旧 entry 拒绝解释成 D 实现损坏。改用仓库已有 `hia_native_front_word_c2_service_prepare.py` 后，完整 7 stage 的节点数恢复为 `[1187, 1198, 1305, 939, 307, 307, 151]`，75 个 publication、完整 build plan 与 D 基线逐字一致；59 个构建 artifact root、60 个 phase 和 907 条 binding 保留。59 个构建 root 不等于七个原始信任根。错误入口的 checkpoint 与诊断保留，最终源码身份仍需在严格源码关系接线完成后冻结。 目录核对见 [完整 profile 数据](native-service-prepare-domain-summary.json)。
+
 | blocker | 关闭条件 | 当前状态 |
 | --- | --- | --- |
-| discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 新组合控制已通过；严格历史来源关系和原全域仍在验证 |
-| 最终原生源码身份 | 原七根 preseed；真实 native source-contract；两次确定性派生；提交与 tree 冻结 | preseed 和原 prepare 均通过；60 阶段及 1911 authority 路径保持，等待最后 Python 来源关系收尾后提交 |
+| discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 组合 9 项和来源关系 20 项通过；595 输入下原完整有限域通过，最终源码新增输入仍单独核验 |
+| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | 已改用仓库既有完整 profile 入口，7 stage / 75 publication 与 D 目录逐项一致；等待新源码关系接线收束后冻结、派生和最终重验 |
 | main 的完整 author 控制 | 原冻结 178 样本及 GCC、Clang 均实际执行 | GCC 178 样本已通过；双编译器完整门禁待最终源码 |
 | 最终公开发行入口 | omitted/false 两次真实 native build、cold、安装、重建、全包比对及 CLI | 原 campaign 准备中；未借用旧 D 结果 |
-| 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 输入准备中；43200/8100 秒原观察预算保留 |
+| 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 桌面 Runtime 18,754 个输入已就绪，原 identity/import 检查通过；等待最终 F 配对，43200/8100 秒原观察预算保留 |
 | 七个 Lean 模型实际重放 | 固定检查器、真实 kernel、axiom 清单、原正负控和匹配源码身份 | 冻结 D 的 114 theorem 与语义负控已经通过；最终合并提交门禁待执行，PR CI 仍排队 |
 
 ### 尚不能伪装成已关闭的研究和产品目标
