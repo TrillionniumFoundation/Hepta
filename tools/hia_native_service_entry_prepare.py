@@ -3,7 +3,8 @@
 Only two author module constants and one control module constant change in the
 retained main. Its full AST inverse, all original arguments, source authority,
 native calls and deadlines remain checked. The workflow has a separate complete
-byte inverse for all fifty original workflow and profile controls. No qualification is granted.
+byte inverse for all original workflow, profile and product controls.
+No qualification is granted.
 """
 from __future__ import annotations
 
@@ -23,12 +24,15 @@ from tools import hia_service_source_history as history
 
 require, pin = binding.require, binding.pin
 PROFILE_PATH = "docs/HIA_NATIVE_SERVICE_ENTRY_PREPARATION_V1.json"
-PROFILE_SHA256 = "f6335597b3282bfa6fea5cee0b9da4ebfe48612864fa952198b54b0c77f7a666"
+PROFILE_SHA256 = "451e6ef79702ece0d1438b9e2e33abaee483bde8b7017df90c4c52045d7b1d81"
 WORKFLOW = ".github/workflows/hia-native-source-derivation.yml"
 OLD_TEST = "tests/test_hia_service_source_workflow.py"
 OLD_PROFILE_TEST = "tests/test_hia_service_source_profile.py"
+OLD_PRODUCT_TEST = "tests/test_hia_service_preparation_products.py"
+ORIGINAL_CONTROL_FILES = (OLD_TEST, OLD_PROFILE_TEST, OLD_PRODUCT_TEST)
 ORIGINAL_MODULES = ("tests.test_hia_service_source_workflow",
-                    "tests.test_hia_service_source_profile")
+                    "tests.test_hia_service_source_profile",
+                    "tests.test_hia_service_preparation_products")
 LEGACY_FILES = {
     "tools/hia_native_front_word_c2_service_prepare.py": {"bytes": 5338,
         "sha256": "c5d69d9ad370fff3fdfc2c264ddbddd4c1048f8c69613768c43ad149e855dd1f"},
@@ -36,6 +40,10 @@ LEGACY_FILES = {
         "sha256": "e0735e511649ea4cec7bf8d054cb9f8165b96248e7a1cb06f2aa9095314b495a"},
     OLD_PROFILE_TEST: {"bytes": 4604,
         "sha256": "7874cb3014a5ab22e4320e556fe1c66ac96327fef90d01b3aab7dd19e7229711"},
+    OLD_PRODUCT_TEST: {"bytes": 7935,
+        "sha256": "adf313689cb2726b455c679e9ca08189f439cd0d2619659fa2736e266d8ad82e"},
+    "tests/test_hia_native_preparation_products.py": {"bytes": 22037,
+        "sha256": "6de8498ace5906abf27fe6d32c6cd79ab08b60a3300f827bb2d39aadae4526a3"},
     "tests/hia_service_source_retained_scope.py": {"bytes": 9621,
         "sha256": "06cb72137a5216ec59eec78d510074e99beb4fea823fcaf1f77d32f657c67d8b"},
     "tools/hia_service_source_history.py": {"bytes": 2892,
@@ -69,8 +77,8 @@ def load_profile(root=ROOT):
         require(pin((root/name).read_bytes()) == expected,
                 "complete retained workflow support source differs: "+name)
     require(len(profile["retained_component_sources"]) == 19
-            and len(profile["original_control_ids"]) == 50
-            and len(set(profile["original_control_ids"])) == 50,
+            and len(profile["original_control_ids"]) == 87
+            and len(set(profile["original_control_ids"])) == 87,
             "complete retained workflow inventory differs")
     require(profile["original_modules"] == list(ORIGINAL_MODULES),
             "complete original control modules differ")
@@ -80,7 +88,7 @@ def load_profile(root=ROOT):
         before = dict(zip(("bytes", "sha256"), history.IDENTITIES[name][1]))
         require(workflow["path"] == name and workflow["previous"] == before
                 and workflow["previous_commit"] == "22c42499f24036a6c1bbb6fa909b57863651f2f8"
-                and len(workflow["replacements"]) == (5 if name == WORKFLOW else 1),
+                and len(workflow["replacements"]) == (6 if name == WORKFLOW else 1),
                 "complete original workflow relation differs")
     return profile
 

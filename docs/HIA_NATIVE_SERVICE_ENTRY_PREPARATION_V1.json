@@ -20,6 +20,14 @@
       "bytes": 9621,
       "sha256": "06cb72137a5216ec59eec78d510074e99beb4fea823fcaf1f77d32f657c67d8b"
     },
+    "tests/test_hia_native_preparation_products.py": {
+      "bytes": 22037,
+      "sha256": "6de8498ace5906abf27fe6d32c6cd79ab08b60a3300f827bb2d39aadae4526a3"
+    },
+    "tests/test_hia_service_preparation_products.py": {
+      "bytes": 7935,
+      "sha256": "adf313689cb2726b455c679e9ca08189f439cd0d2619659fa2736e266d8ad82e"
+    },
     "tests/test_hia_service_source_profile.py": {
       "bytes": 4604,
       "sha256": "7874cb3014a5ab22e4320e556fe1c66ac96327fef90d01b3aab7dd19e7229711"
@@ -97,11 +105,49 @@
     "tests.test_hia_service_source_profile.ServiceSourceProfileTests.test_complete_1911_authority_has_one_entry_and_exact_1910_inverse",
     "tests.test_hia_service_source_profile.ServiceSourceProfileTests.test_complete_original_author_globals_and_functions_are_not_modified",
     "tests.test_hia_service_source_profile.ServiceSourceProfileTests.test_missing_extra_relabelled_duplicate_and_noncanonical_paths_are_refused",
-    "tests.test_hia_service_source_profile.ServiceSourceProfileTests.test_private_selections_require_complete_inventory_and_inverse"
+    "tests.test_hia_service_source_profile.ServiceSourceProfileTests.test_private_selections_require_complete_inventory_and_inverse",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_actual_development_alias_replays_without_changing_original_pin_domains",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_actual_file_and_directory_symlinks_are_refused",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_actual_products_replay_from_git_including_both_untracked_extras_and_modes",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_development_alias_mismatch_or_symlink_is_refused",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_file_replacement_after_first_read_is_refused",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_interrupted_preparation_retains_partial_real_bytes_without_complete_claim",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_missing_before_is_explicit_not_started_without_a_complete_snapshot",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_mode_only_native_change_is_preserved_separately_from_content_delta",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_receipt_cannot_expand_the_known_domain_or_supply_another_host_source",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_receipt_replacement_during_product_read_is_refused",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_stale_after_pins_and_undeclared_delta_cannot_claim_complete_products",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_synchronized_false_before_records_cannot_hide_actual_git_content_change",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_unreviewed_tracked_change_cannot_be_silently_omitted",
+    "tests._service_retained_products.PreparationProductCaptureTests.test_wrong_base_and_output_inside_source_are_refused",
+    "tests._service_retained_products.PreparationProductWorkflowTests.test_both_workflows_keep_the_gate_and_always_capture_before_successors",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_actual_changed_record_replays_from_complete_git_before",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_complete_actual_record_has_independent_custody_and_original_pin_domain",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_complete_five_field_inverse_refuses_unrelated_or_partial_records",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_complete_record_must_match_actual_native_policy_and_table",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_development_record_symlink_and_hardlink_are_refused",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_mode_only_record_change_is_preserved",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_record_replacement_after_first_descriptor_read_is_refused",
+    "tests.test_hia_service_preparation_products.ServiceDevelopmentRecordTests.test_unreviewed_git_record_before_is_refused_even_with_current_after",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_actual_development_alias_replays_without_changing_original_pin_domains",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_actual_file_and_directory_symlinks_are_refused",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_actual_products_replay_from_git_including_both_untracked_extras_and_modes",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_development_alias_mismatch_or_symlink_is_refused",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_file_replacement_after_first_read_is_refused",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_interrupted_preparation_retains_partial_real_bytes_without_complete_claim",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_missing_before_is_explicit_not_started_without_a_complete_snapshot",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_mode_only_native_change_is_preserved_separately_from_content_delta",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_receipt_cannot_expand_the_known_domain_or_supply_another_host_source",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_receipt_replacement_during_product_read_is_refused",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_stale_after_pins_and_undeclared_delta_cannot_claim_complete_products",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_synchronized_false_before_records_cannot_hide_actual_git_content_change",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_unreviewed_tracked_change_cannot_be_silently_omitted",
+    "tests._service_retained_products_1911.PreparationProductCaptureTests.test_wrong_base_and_output_inside_source_are_refused"
   ],
   "original_modules": [
     "tests.test_hia_service_source_workflow",
-    "tests.test_hia_service_source_profile"
+    "tests.test_hia_service_source_profile",
+    "tests.test_hia_service_preparation_products"
   ],
   "previous_selected_ast": {
     "bytes": 79292,
@@ -195,8 +241,8 @@
   "workflows": {
     ".github/workflows/hia-native-source-derivation.yml": {
       "current": {
-        "bytes": 33341,
-        "sha256": "90efb7093df483188a00929acb373ba897630603f95be4511f1060afe3dfd0c4"
+        "bytes": 33297,
+        "sha256": "ec7763e516cb16cd4ed52bfeac307145186d2590414b087cb6c967bd9b63173c"
       },
       "path": ".github/workflows/hia-native-source-derivation.yml",
       "previous": {
@@ -228,6 +274,11 @@
         {
           "after": "            tests.test_hia_front_inline_reads \\\n",
           "before": "            tests.test_hia_service_source_profile tests.test_hia_front_inline_reads \\\n",
+          "count": 1
+        },
+        {
+          "after": "            tests.test_hia_cold_catalog_consumers \\\n",
+          "before": "            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \\\n",
           "count": 1
         }
       ]

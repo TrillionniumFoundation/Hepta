@@ -92,7 +92,7 @@ class EntryPreparationTests(unittest.TestCase):
             previous = current.workflow_predecessor(actual, name=name)
             self.assertEqual(current.pin(previous), row["previous"])
             self.assertEqual(names(actual), names(previous))
-        self.assertEqual(len(profile["original_control_ids"]), 50)
+        self.assertEqual(len(profile["original_control_ids"]), 87)
         self.assertIs(profile["qualification_granted"], False)
         self.assertIs(profile["native_authority_expanded"], False)
         self.assertIs(profile["whole_release_qualified"], False)
@@ -119,8 +119,10 @@ class EntryPreparationTests(unittest.TestCase):
         self.assertEqual(raw.count(b"--frontend-vm-profile inline-read-guarded-word-c2-service-v1"), 1)
         self.assertEqual(raw.count(b"prep['source_count'] == 1911"), 1)
         self.assertNotIn(b"tests.test_hia_native_generation_catalog_binding ", raw)
-        self.assertNotIn(b"tests.test_hia_service_source_workflow ", raw)
-        self.assertNotIn(b"tests.test_hia_service_source_profile ", raw)
+        for name in current.ORIGINAL_MODULES:
+            self.assertNotIn(name.encode("ascii")+b" ", raw)
+        self.assertEqual(current.ORIGINAL_CONTROL_FILES, tuple(
+            name.replace(".", "/")+".py" for name in current.ORIGINAL_MODULES))
 
     def test_new_development_files_are_declared_without_expanding_native_authority(self):
         from tools.hia_selfhost_contract import SOURCE_FILES
@@ -215,9 +217,9 @@ def original_view(root, profile):
         target.write_bytes(selected)
         target.chmod(stat.S_IMODE(before.st_mode))
         captures[name] = (raw, selected, stat.S_IMODE(before.st_mode))
-    for name in (current.OLD_TEST, current.OLD_PROFILE_TEST):
+    for name in current.ORIGINAL_CONTROL_FILES:
         current.require((root/name).read_bytes() == (ROOT/name).read_bytes(),
-                        "complete original workflow/profile controls were modified")
+                        "complete original workflow/profile/product controls were modified")
     return captures
 
 
@@ -336,7 +338,7 @@ def original_case(identity):
 
 
 class OriginalWorkflowSuite(unittest.TestSuite):
-    """Run both complete original modules once, preserving their class fixtures."""
+    """Run all three complete original modules once, preserving their class fixtures."""
     def __init__(self):
         ids = current.load_profile(ROOT)["original_control_ids"]
         super().__init__(original_case(identity) for identity in ids)
@@ -352,8 +354,7 @@ class OriginalWorkflowSuite(unittest.TestSuite):
             report_path = Path(folder)/"original-results.json"
             observed = subprocess.run([sys.executable, "-I", "-B", "-c", _CHILD,
                 str(root), str(report_path), json.dumps(profile["original_modules"]),
-                json.dumps(ids), json.dumps({name: current.LEGACY_FILES[name]
-                    for name in (current.OLD_TEST, current.OLD_PROFILE_TEST)})],
+                json.dumps(ids), json.dumps(current.LEGACY_FILES)],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if not report_path.is_file():
                 raise ValueError("original control process did not finish:\n"
