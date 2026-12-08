@@ -556,7 +556,6 @@ class HIAAgentService:
                     "model_tokens": None, "model_wall_ns": None, "discovery_wall_ns": None},
                     "external_costs_complete": False, "expected_invocations": "0"}}
 
-
     def _error(self, request_id, exc):
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
                 "error": self._error_details(exc)}

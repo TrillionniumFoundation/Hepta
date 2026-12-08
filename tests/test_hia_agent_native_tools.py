@@ -613,18 +613,11 @@ class NativeLifecycleTests(AgentToolCase):
             ]}]}
         workload = {"schema": "hepta.hia.agent.workload.v1", "cases": [
             {"function": "spin", "arguments": []}], "warmup_iterations": 0, "repetitions": 1}
-        budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}
-        self.session.freeze(workload, budget=budget)
-        program = self.session.import_program(looping)
-        frozen = self.session.freeze(workload, baseline=program, budget=budget)
-        # Both sides are the same loop. Build it once in the target context so
-        # duplicate fixture work cannot consume the reference runner's budget.
-        # Verification, emission and the independent encoding check still run
-        # inside that original three-second context; no old receipt is reused.
-        check = self.session.verify(program)
-        build = self.session.emit(program, receipts=[check["verification_receipt"]])
-        encoding = self.session.encoding(program, build)
-        receipts = [check["verification_receipt"], encoding["verification_receipt"]]
+        _base, _candidate, baseline, build, receipts = self.build_pair(
+            document=looping, candidate=looping, workload=workload,
+            budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})
+        frozen = next(row["response"]["result"] for row in reversed(self.client.records)
+                      if row["tool"] == "hia_context")
         deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + 3.0
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (self.session.context["id"],)).fetchone()
@@ -679,7 +672,7 @@ class NativeLifecycleTests(AgentToolCase):
              patch.object(self.service, "_wall_window", side_effect=observe_window), \
              patch.object(self.service, "_required_claims", side_effect=wait_inside_evaluation), \
              patch("hepta.hia_agent_runner.run_reference_batch", side_effect=observe_reference):
-            evaluation = self.session.evaluate(build, build, receipts=receipts)
+            evaluation = self.session.evaluate(baseline, build, receipts=receipts)
         # The old bound was 0.75s after a start at deadline-0.100s. Keep that
         # same absolute deadline+0.650s bound without the admission race.
         self.assertLess(time.time(), deadline + 0.650)

@@ -22,6 +22,9 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Additional main single-build deadline compatibility
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
       - name: Original cold construction and added qualification helper controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: >-
