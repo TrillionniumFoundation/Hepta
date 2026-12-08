@@ -99,13 +99,13 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         temp_a = table + slots * 8
         temp_b = temp_a + maximum + 64
         limbs = temp_b + maximum + 64
-        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0)
+        required = limbs + ((maximum * 4 + 31) >> 5) * 4 + 64 + 8192 + choose(read64(s, 0) != MAGIC, CACHE_BYTES, 0) + facts_extent(s)
         if length(w) != required or length(o) < maximum:
             return 199
         put(w, 0, read64(s, 0))
         put(w, CACHE_BASE, 0)
         if read64(s, 0) != MAGIC:
-            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - choose(read64(s, 0) == FACTS_MAGIC, FACT_BYTES, 0))
+            put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - facts_extent(s))
         if read64(s, 0) == FACTS_MAGIC:
             put(w, FACTS_BASE, required - 8192 - FACT_BYTES)
         put(w, MAX, maximum)
@@ -161,6 +161,14 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return result
     return 199
 
+def facts_extent(s:readbuf) -> u64:
+    # Keep version branching outside the crowded initialization live set.
+    # The caller has already admitted this complete initial frame.
+    version = read64(s, 0)
+    if version == FACTS_MAGIC:
+        return FACT_BYTES
+    return 0
+
 def flag_truth(kind:u64, value:u64) -> u64:
     if kind == 0:
         return 0
@@ -215,6 +223,18 @@ def facts_restore(w:mutbuf, handle:u64) -> u64:
         return 0
     slot = get(w, FACTS_BASE) + (handle & 1023) * 40
     if get(w, slot) != handle:
+        # An admitted immutable string key also owns its original length.
+        # Compare the complete retained handle; the low bits only select a slot.
+        # This never supplies container facts or skips HIA admission.
+        if get(w, CACHE_BASE) != 0:
+            key_slot = get(w, CACHE_BASE) + (handle & 1023) * 160
+            if get(w, key_slot) == handle:
+                put(w, FACT_KIND, 4)
+                put(w, FACT_SIZE, get(w, key_slot + 8))
+                put(w, FACT_A, 0)
+                put(w, FACT_B, 0)
+                put(w, FACT_HITS, get(w, FACT_HITS) + 1)
+                return 1
         put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
         return 0
     put(w, FACT_KIND, get(w, slot + 8))

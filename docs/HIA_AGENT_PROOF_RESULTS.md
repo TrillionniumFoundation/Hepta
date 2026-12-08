@@ -10,6 +10,40 @@ exact subject, within the stated profile, under the listed assumptions. It does
 not establish global safety and does not grant permission to execute or adopt
 an artifact. An operation's top-level `completed` means the request ended.
 
+## Discover complete tool schemas before writing a request
+
+Call `hia_describe(section="manifest")`, then read the returned manifest through
+`hia_read`. Its `resources.tool_catalog` is an immutable copy of the **exact**
+server tool catalog bytes: the artifact SHA-256 equals the returned
+`catalog_sha256`. Read every page until `next_cursor` is null and verify that
+digest before using the complete JSON document. Each catalog tool has its
+original `inputSchema` and `outputSchema`, including every `oneOf`, `allOf`,
+conditional requirement, bound, and closed-object rule. No repository checkout
+or access to an installed filesystem is needed.
+
+A connector may present a lossy type projection, such as
+`unknown & unknown & unknown`, instead of those JSON schemas. That projection
+does not replace the server contract. Validate requests and responses against
+the discovered catalog; do not guess missing fields or remove constraints to
+make a request pass.
+
+The manifest's `resources.verification_examples`, also returned by
+`hia_describe(section="examples")`, contains three schema-checked request
+templates: `canonical_lowering`, `core_equivalence`, and `emitted_native`.
+Each template lists the JSON-pointer fields to bind to complete actual values
+returned by `hia_context`, `hia_candidate`, and `hia_emit`. The visibly
+`unissued-example-*` references are placeholders; never submit them as issued
+identities. Replace the request key with a unique key, then retain that exact
+key and body for accepted or unknown recovery. The catalog and profile hashes
+in a template belong to this discovered installation.
+
+These are valid request **shapes**, not fabricated proof responses or execution
+permissions. The canonical example explicitly asks a lowering claim that the
+current profile reports as `unsupported`. Core equivalence requires a non-null
+baseline. The emitted-native example binds both the actual native artifact and
+its build receipt; its encoding and independent-refinement claims have distinct
+meanings and remain subject to the discovered validation profile.
+
 ## Fields that carry the conclusion
 
 | Field | Meaning |

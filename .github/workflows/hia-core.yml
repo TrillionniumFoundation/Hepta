@@ -317,6 +317,7 @@ jobs:
               'tests.test_hia_source_head_identity',
               'tests.test_hia_qualification_status',
               'tests.test_hia_integrated_workflow',
+              'tests.test_hia_safe_core_snapshot',
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
               'tests.test_hia_core_workspace_json_cli.CoreWorkspaceJsonCliSourceTests',
               'tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests',
@@ -1023,6 +1024,27 @@ jobs:
           sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Complete agent tool discovery and independent native proof requests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery
+      - name: Original build and execution deadlines
+        run: |
+          python -B - <<'PY'
+          import unittest
+          names = (
+              'tests.test_hia_program_native',
+              'tests.test_hia_program_native_review',
+              'tests.test_hia_agent_runner_deadline',
+              'tests.test_hia_agent_runner_sealed',
+              'tests.test_hia_agent_native_transport_pagination',
+          )
+          suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PY
       - name: Prepare original locked Rust caller dependencies
         run: |
           set -euo pipefail
@@ -1037,6 +1059,12 @@ jobs:
           set -euo pipefail
           python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Original ordinary callers through HIA JSON wire
+        run: >-
+          python -B tools/qualify_hia_json_wire_native_callers.py
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-json-wire-callers.json"
+          --evidence-dir "$RUNNER_TEMP/hia-json-wire-callers"
       - name: Build matching-native-cold decoder and CNF manifests
         run: |
           set -euo pipefail
@@ -3327,12 +3355,6 @@ jobs:
           HEPTA_HIA_JSON_WIRE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-fixture
           HEPTA_HIA_JSON_WIRE_ENTRY_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-entry-fixture
           HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-cache-fixture
-      - name: Original ordinary callers through HIA JSON wire
-        run: >-
-          python -B tools/qualify_hia_json_wire_native_callers.py
-          --cold-report "$RUNNER_TEMP/hia-cold.json"
-          --output "$RUNNER_TEMP/hia-json-wire-callers.json"
-          --evidence-dir "$RUNNER_TEMP/hia-json-wire-callers"
       - name: Explicit Slot legacy and v5 captured route Native controls
         if: always()
         timeout-minutes: 30

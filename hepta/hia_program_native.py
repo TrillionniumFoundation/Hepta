@@ -1033,10 +1033,16 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
         if budget <= 0:
             _reject("native build deadline is exhausted", "E_HIA_PROGRAM_LIMIT")
         return budget
+    def check_deadline():
+        # Object builds have no linker call through remaining(). Re-emission,
+        # inspection and publication must honor the same caller deadline.
+        if deadline is not None:
+            remaining(3600)
     if not isinstance(image, HIAProgramMachine) or image != emit_program_machine(
             program, target=image.target, machine_plan=machine_plan,
             foreign_buffer_exports=image.foreign_buffer_exports):
         _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
+    check_deadline()
     if kind not in {"object", "shared"}:
         _reject("only relocatable objects and shared libraries are supported")
     host = _host()
@@ -1154,9 +1160,11 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
             if verified_linker is not None and not verified_linker_matches(verified_linker_identity):
                 _reject("verified HIA linker changed during build", "E_HIA_PROGRAM_STALE")
         recheck()
+        check_deadline()
         published = publish_verified(artifact, destination, data)
         try:
             recheck(); verify_published(artifact, destination, data)
+            check_deadline()
         except BaseException:
             withdraw_own_link(artifact, destination)
             raise

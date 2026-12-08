@@ -110,3 +110,21 @@ expanded form exceeded the original 8192-operation limit, and C6 also failed
 the original caller bound. This integration does not reinterpret those
 receipts or establish matching-source cold, installed-wheel or whole-stack
 qualification; those require fresh complete executions for the final source.
+
+### Version 06 immutable-key fallback
+
+Version 06 alone reserves 1,024 forty-byte evicting fact slots before the final
+8,192-byte printer workspace. A fact miss may reuse the kind and original
+codepoint length of an already admitted immutable string key only when the
+complete retained handle matches its key-cache slot. A low-bit slot collision
+never establishes that match. Versions 04 and 05 retain their original fixed
+256-slot summary layout and header offsets. The ordinary paired route remains
+version 05.
+
+The integration retains the original 1,025-key collision input and adds the
+2,049-key case from main, which checks that the middle full handle must be
+observed again after a third colliding key replaces its fact slot. Distinct
+version-04/05 tests keep their original layouts and every input domain.
+Duplicate methods introduced by textual merging are reconciled explicitly;
+identical test bodies execute once and differing controls remain collected.
+These source changes require fresh native regeneration and qualification.

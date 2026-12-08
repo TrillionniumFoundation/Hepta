@@ -777,12 +777,48 @@ class WireCacheNativeTests(unittest.TestCase):
                 self.assertEqual(handle & 1023, slot)
                 self.assertEqual(tuple(facts), observer.summary(handle))
         self.assertEqual(occupied, stores)
-        # The original first key must be observed again after a collision
-        # evicts its fact. The complete result still equals the original wire.
-        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        # The admitted first key retains its immutable length after a fact-slot
+        # collision. Full-handle fallback preserves this original input domain.
+        self.assertEqual(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
         self.assertEqual(observer.value(1), keys[0])
         self.assertIs(observer.value(1025), keys[-1])
 
+
+
+
+    def test_summary_cache_full_handle_fallback_with_three_colliding_keys(self):
+        keys = ['key-' + str(index).zfill(4) for index in range(2049)]
+        value = {key: None for key in keys}
+        observer = native.ForeignGraphObserver()
+        for index, key in enumerate(keys, 1):
+            self.assertEqual(observer.register(key), index)
+        result, trace, _, session = run_observed(
+            self.image, value, 230000, cache=True, facts=True, observer=observer)
+        self.assertEqual(result, outcome(lambda: program_tools._reference_bounded_json_wire(
+            value, 230000, ensure_ascii=False, sort_keys=True)))
+        hits, misses, stores = struct.unpack_from('<3Q', session.workspace, 720)
+        self.assertEqual(stores, 1024)
+        self.assertGreater(hits, 0)
+        self.assertGreater(misses, 1024)
+        base, = struct.unpack_from('<Q', session.workspace, 680)
+        self.assertEqual(base + native.FACT_CACHE_BYTES, len(session.workspace) - 8192)
+        occupied = 0
+        for slot in range(1024):
+            handle, *facts = struct.unpack_from('<5Q', session.workspace, base + slot * 40)
+            if handle:
+                occupied += 1
+                self.assertEqual(handle & 1023, slot)
+                self.assertEqual(tuple(facts), observer.summary(handle))
+        self.assertEqual(occupied, stores)
+        # The first admitted key entry can supply its immutable length after
+        # a fact-slot collision. A third colliding key evicts the middle key
+        # from the fact cache while its key-cache slot still belongs to the
+        # first key, so the middle full handle must be observed again.
+        self.assertEqual(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1025 for row in trace), 1)
+        self.assertEqual(observer.value(1), keys[0])
+        self.assertIs(observer.value(1025), keys[1024])
+        self.assertIs(observer.value(2049), keys[-1])
 
     def test_summary_cache_custom_observers_and_changed_primitives_fall_back(self):
         class Custom(native.ForeignGraphObserver):
@@ -800,20 +836,23 @@ class WireCacheNativeTests(unittest.TestCase):
                 self.assertFalse(result[3].fact_cache)
                 observations.append((result[0], result[1], bytes(result[3].workspace)))
             self.assertEqual(observations[0], observations[1])
-        actual_len = len
-        with patch.object(native, 'len', lambda value: actual_len(value), create=True):
-            old = run_observed(self.image, graph, cache=True)
-            new = run_observed(self.image, graph, cache=True, facts=True)
-            self.assertTrue(new[3].key_cache)
-            self.assertFalse(new[3].fact_cache)
-            self.assertEqual(new[3]._protocol_magic, native.CACHED_MAGIC)
-            self.assertEqual((new[0], new[1], bytes(new[3].workspace)),
-                             (old[0], old[1], bytes(old[3].workspace)))
-        original_unpack = struct.unpack
-        with patch.object(native.struct, 'unpack', lambda *args: original_unpack(*args)):
-            new = run_observed(self.image, graph, cache=True, facts=True)
-            self.assertTrue(new[3].key_cache)
-            self.assertFalse(new[3].fact_cache)
+        for paired in (False, True):
+            actual_len = len
+            with patch.object(native, 'len', lambda value: actual_len(value), create=True):
+                old = run_observed(self.image, graph, cache=True)
+                new = run_observed(self.image, graph, cache=True, facts=True, paired=paired)
+                self.assertFalse(new[3].paired_children)
+                self.assertTrue(new[3].key_cache)
+                self.assertFalse(new[3].fact_cache)
+                self.assertEqual(new[3]._protocol_magic, native.CACHED_MAGIC)
+                self.assertEqual((new[0], new[1], bytes(new[3].workspace)),
+                                 (old[0], old[1], bytes(old[3].workspace)))
+            original_unpack = struct.unpack
+            with patch.object(native.struct, 'unpack', lambda *args: original_unpack(*args)):
+                new = run_observed(self.image, graph, cache=True, facts=True, paired=paired)
+                self.assertFalse(new[3].paired_children)
+                self.assertTrue(new[3].key_cache)
+                self.assertFalse(new[3].fact_cache)
         for facts in (False, True):
             calls = []
             def render(number):

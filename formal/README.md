@@ -121,6 +121,21 @@ This admission binds the observed installation. It does not attest loaded
 Python bytecode or arbitrary native memory, and it does not establish publisher
 provenance for an unsigned installation.
 
+## Verified bytes and the loading boundary
+
+The bounded Safe Core profile checks a nonvacuous caller contract and
+all-input obligations for memory bounds, SysV stack/register preservation,
+terminal outcomes, and agreement of return, abort, and caller-memory effects.
+Its immutable input and execution binding rules are documented in
+[Safe Core machine validation](../docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md).
+The consumer must separately bind verified bytes to authorized loading and
+execution; checking an artifact or trusting a producer digest alone does not
+establish that relationship.
+
+`tools/qualify_hia_ndu_budget_erasure.py` is a separate finite-model/native
+comparison campaign. Its Python result is not a Lean-kernel execution; the
+combined formal inventory above performs the retained Lean proof replay.
+
 ## Remaining proof boundary
 
 Kernel checking the abstract models does not establish implementation
