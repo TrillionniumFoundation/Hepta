@@ -1285,3 +1285,7 @@ def elaborate_program_native(document, *, legacy=False):
             types = getattr(owner, 'native_types', None)
             if types is not None:
                 types.close()
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

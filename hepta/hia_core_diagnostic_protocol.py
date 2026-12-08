@@ -21,3 +21,7 @@ def diagnostic_capacity(source_bytes):
 
 def diagnostic_scratch_bytes(source_bytes):
     return TABLE_CAPACITY + diagnostic_capacity(source_bytes) + TRAILER_BYTES
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

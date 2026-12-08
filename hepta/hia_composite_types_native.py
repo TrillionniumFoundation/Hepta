@@ -428,3 +428,7 @@ def selected_composite_types(definitions, *, recursive_chain=False, partial_reco
     except (ValueError, OSError, UnicodeError, RuntimeError) as exc:
         raise HIAProgramRejected('selected native composite types refused: ' + str(exc),
                                  'E_HIA_TYPE') from exc
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

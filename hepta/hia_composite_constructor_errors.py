@@ -14,3 +14,7 @@ ERRORS = {1: ('E_HIA_FORMAT', 'nominal program: expected exactly functions, modu
  12: ('E_HIA_TYPE', 'function returns must be a list'),
  13: ('E_HIA_LOAN', 'stored loans may not escape a function'),
  14: ('E_HIA_EFFECT', 'unknown/duplicate nominal function effect')}
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
