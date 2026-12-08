@@ -1,0 +1,233 @@
+--- C2/.github/scripts/hia_native_prepare.py
++++ C3/.github/scripts/hia_native_prepare.py
+@@ -1309,39 +1309,68 @@
+     stay unchanged. The actual current files are captured and terminally read
+     back independently; no retained CI or test source is imported or executed.
+     """
++    take, compare, reader, source_names = (_convergence_take,
++        _public_control_predecessor, _historical_native_graph, _public_control_source_names)
++    check, digest, encode, decode = require, pin, json.dumps, json.loads
++    owner_functions = (take, compare, reader, source_names, check, digest, encode, decode,
++                       historical_native_graph)
++    source_owner = source.as_posix()
++    def constants():
++        return encode({"paths": [NATIVE_BINDING, NATIVE_PUBLIC_HELPER, NATIVE_PUBLIC_MAP,
++                                 NATIVE_INODE_PROFILE],
++                       "binding": PUBLIC_MAIN_CONTROL_BINDING,
++                       "profiles": NATIVE_PUBLIC_PROFILES,
++                       "controls": PUBLIC_MAIN_CONTROL_RELATION,
++                       "inode": NATIVE_INODE_PROFILE_PIN}, sort_keys=True)
++    constant_owner = constants()
++    def verify_owner():
++        current = (_convergence_take, _public_control_predecessor, _historical_native_graph,
++                   _public_control_source_names, require, pin, json.dumps, json.loads,
++                   historical_native_graph)
++        check(all(actual is expected for actual, expected in zip(current, owner_functions))
++              and source.as_posix() == source_owner,
++              "public control reader owner changed")
++        check(constants() == constant_owner, "public control fixed relation owner changed")
++
+     if not (source / NATIVE_BINDING).exists():
+-        return _historical_native_graph(source)
+-    binding_capture = _convergence_take(source, NATIVE_BINDING)
++        return reader(source)
++    binding_capture = take(source, NATIVE_BINDING)
+     binding_raw, binding_mode, _ = binding_capture
+-    if {**pin(binding_raw), "mode": binding_mode} != PUBLIC_MAIN_CONTROL_BINDING:
+-        return _historical_native_graph(source)
++    if {**digest(binding_raw), "mode": binding_mode} != PUBLIC_MAIN_CONTROL_BINDING:
++        return reader(source)
+     # Preserve the original selected-profile refusal before inspecting any
+     # comparison member. A mixed helper must retain the original error protocol.
+     public_profiles = [profile for profile in NATIVE_PUBLIC_PROFILES.values()
+-                       if pin(binding_raw) == profile["binding"]]
+-    require(len(public_profiles) == 1, "public source binding profile is ambiguous")
++                       if digest(binding_raw) == profile["binding"]]
++    check(len(public_profiles) == 1, "public source binding profile is ambiguous")
+     public_profile = public_profiles[0]
+-    helper_capture = _convergence_take(source, NATIVE_PUBLIC_HELPER)
+-    map_capture = _convergence_take(source, NATIVE_PUBLIC_MAP)
++    helper_capture = take(source, NATIVE_PUBLIC_HELPER)
++    map_capture = take(source, NATIVE_PUBLIC_MAP)
+     helper_raw, helper_mode, _ = helper_capture
+     map_raw, map_mode, _ = map_capture
+-    require(pin(helper_raw) == public_profile["helper"] and helper_mode == 0o644
+-            and pin(map_raw) == public_profile["map"] and map_mode == 0o644,
++    check(digest(helper_raw) == public_profile["helper"] and helper_mode == 0o644
++            and digest(map_raw) == public_profile["map"] and map_mode == 0o644,
+             "complete reviewed public source relation changed")
+-    restored_controls, control_review = _public_control_predecessor(source)
++    restored_controls, control_review = compare(source)
++    verify_owner()
+     if control_review is None:
+-        return _historical_native_graph(source)
+-    binding = json.loads(binding_raw)
+-    require(len(binding["sources"]) == 2072
++        return reader(source)
++    # The final callback may retain its first return objects. Compare against
++    # independent immutable bytes and a deep JSON seal, never those live objects.
++    restored_owner = dict(restored_controls)
++    review_owner = encode(control_review, sort_keys=True)
++    return_review = decode(review_owner)
++    binding = decode(binding_raw)
++    check(len(binding["sources"]) == 2072
+             and all(binding["sources"].get(name) == {key: row["prior"][key]
+                     for key in ("bytes", "sha256")}
+                     for name, row in PUBLIC_MAIN_CONTROL_RELATION.items()),
+             "public control original complete source binding differs")
+-    inode_capture = _convergence_take(source, NATIVE_INODE_PROFILE)
++    inode_capture = take(source, NATIVE_INODE_PROFILE)
+     inode_raw, inode_mode, _ = inode_capture
+-    require(pin(inode_raw) == NATIVE_INODE_PROFILE_PIN and inode_mode == 0o644,
++    check(digest(inode_raw) == NATIVE_INODE_PROFILE_PIN and inode_mode == 0o644,
+             "complete original inode profile changed")
+-    mapping, inode = json.loads(map_raw), json.loads(inode_raw)
++    mapping, inode = decode(map_raw), decode(inode_raw)
+     modes = {name: (mapping["additions"][name]["mode"] if name in mapping["additions"]
+                    else inode["current_bound_modes"].get(name, 0o644))
+              for name in binding["sources"]}
+@@ -1352,23 +1381,23 @@
+         current = PUBLIC_MAIN_CONTROL_RELATION.get(name)
+         expected_bytes = current["current"]["bytes"] if current else expected["bytes"]
+         actual = (source / name).lstat()
+-        require(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1
++        check(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1
+                 and stat.S_IMODE(actual.st_mode) == modes[name]
+                 and actual.st_size == expected_bytes,
+                 "public control complete comparison metadata differs: " + name)
+-    names = _public_control_source_names(source, binding)
++    names = source_names(source, binding)
+     authority = {NATIVE_BINDING: binding_capture, NATIVE_PUBLIC_HELPER: helper_capture,
+                  NATIVE_PUBLIC_MAP: map_capture, NATIVE_INODE_PROFILE: inode_capture}
+     captured = {}
+     for name in sorted(names):
+-        observed = _convergence_take(source, name)
++        observed = take(source, name)
+         if name in binding["sources"]:
+             raw = restored_controls.get(name, observed[0])
+-            require({key: pin(raw)[key] for key in ("bytes", "sha256")}
++            check({key: digest(raw)[key] for key in ("bytes", "sha256")}
+                     == binding["sources"][name] and observed[1] == modes[name],
+                     "public control complete comparison source differs: " + name)
+         if name in authority:
+-            require(observed == authority[name],
++            check(observed == authority[name],
+                     "public control fixed authority changed during capture: " + name)
+         captured[name] = observed
+     current_physical = {name: list(row[2]) for name, row in captured.items()}
+@@ -1380,29 +1409,40 @@
+             target.parent.mkdir(parents=True, exist_ok=True)
+             target.write_bytes(restored_controls.get(name, raw))
+             target.chmod(mode)
+-            projected[name] = _convergence_take(view, name)
++            projected[name] = take(view, name)
+         try:
+-            restored, excluded, report = _historical_native_graph(view)
++            restored, excluded, report = reader(view)
+         finally:
+-            require(_public_control_source_names(source, binding) == names,
++            terminal_pair = compare(source)
++            verify_owner()
++            check(restored_controls == restored_owner
++                  and encode(control_review, sort_keys=True) == review_owner
++                  and encode(return_review, sort_keys=True) == review_owner,
++                  "public control captured pair changed at terminal readback")
++            check(terminal_pair == (restored_owner, return_review),
++                  "public control current physical source changed at terminal pair replay")
++            check(source_names(source, binding) == names,
+                     "public control current source domain changed at terminal readback")
+-            require({path.relative_to(view).as_posix() for path in view.rglob("*")
++            check({path.relative_to(view).as_posix() for path in view.rglob("*")
+                      if not path.is_dir()} == names,
+                     "public control comparison source domain changed")
+             for name in sorted(names):
+-                require(_convergence_take(source, name) == captured[name],
++                check(take(source, name) == captured[name],
+                         "public control current physical source changed: " + name)
+-                require(_convergence_take(view, name) == projected[name],
++                check(take(view, name) == projected[name],
+                         "public control comparison physical source changed: " + name)
+-            require(_public_control_predecessor(source) == (restored_controls, control_review),
+-                    "public control pair changed at terminal readback")
+-    for name, raw in restored_controls.items():
+-        require(name not in restored or restored[name] == raw,
++            verify_owner()
++            check(restored_controls == restored_owner
++                  and encode(control_review, sort_keys=True) == review_owner
++                  and encode(return_review, sort_keys=True) == review_owner,
++                  "public control captured pair changed after physical readback")
++    for name, raw in restored_owner.items():
++        check(name not in restored or restored[name] == raw,
+                 "public control predecessor collided with original relation: " + name)
+         restored[name] = raw
+     return restored, excluded, {
+         **report, "comparison_source_scope": "verified_retained_512bf0a_public_control_data_only",
+-        "actual_current_control_observation": control_review,
++        "actual_current_control_observation": return_review,
+         "actual_current_bound_sources": len(binding["sources"]),
+         "actual_current_physical_files": current_physical,
+     }
+--- C2/.github/scripts/test_hia_runtime_main_convergence.py
++++ C3/.github/scripts/test_hia_runtime_main_convergence.py
+@@ -283,6 +283,61 @@
+             path.write_bytes(raw)
+             path.chmod(mode)
+ 
++    def _late(self, mutate):
++        selected=prepare._public_control_predecessor
++        descriptor=prepare._convergence_take
++        calls=[]
++        first=[]
++        def late(source):
++            result=selected(source)
++            calls.append(source)
++            if len(calls)==1:
++                first.append(result)
++            if len(calls)==2:
++                replacement=mutate(source,first[0])
++                if replacement is not None:
++                    return replacement
++            return result
++        try:
++            with mock.patch.object(prepare,'_public_control_predecessor',side_effect=late):
++                with self.assertRaises(ValueError):
++                    prepare.historical_native_graph(self.source)
++            self.assertEqual(len(calls),2)
++        finally:
++            prepare._convergence_take=descriptor
++
++    def test_terminal_pair_callback_cannot_change_previously_read_native_bytes(self):
++        path=self.source/'native/public_hia_worker_gateway_v1.hepta'
++        raw=path.read_bytes()
++        def mutate(source,first):
++            self.assertEqual(source,self.source)
++            path.write_bytes(raw+b'\n')
++        try:
++            self._late(mutate)
++        finally:
++            path.write_bytes(raw)
++
++    def test_terminal_pair_callback_cannot_replace_previously_read_native_inode(self):
++        path=self.source/'native/public_hia_worker_gateway_v1.hepta'
++        raw=path.read_bytes()
++        def mutate(source,first):
++            replacement=path.with_suffix('.late')
++            replacement.write_bytes(raw);replacement.chmod(0o644)
++            os.replace(replacement,path)
++        self._late(mutate)
++
++    def test_terminal_pair_callback_cannot_rebind_descriptor_reader(self):
++        selected=prepare._convergence_take
++        def mutate(source,first):
++            prepare._convergence_take=lambda root,name:selected(root,name)
++        self._late(mutate)
++
++    def test_terminal_pair_callback_cannot_relabel_captured_review(self):
++        def mutate(source,first):
++            first[1]['current_product_qualified']=True
++            return first
++        self._late(mutate)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

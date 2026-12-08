@@ -1,0 +1,70 @@
+{
+  "schema": "hepta.audit.runtime-C2-terminal-control-failure.v1",
+  "source": {
+    "commit": "403638902471999efd8c8f223c62974bcaa13276",
+    "tree": "99b720ffebb2ce2677835c3b7510754d1b872231",
+    "bytes": 1222359016,
+    "files": 30974,
+    "input_manifest": {
+      "bytes": 12856837,
+      "sha256": "eedde018155e0778a0695e080c9b313db51896d4a112a54ef70be26dff573412"
+    }
+  },
+  "status": "PROBE_CONTROLS_FAILED",
+  "scope": "Local fixture source-provenance validation; this is not evidence of machine-code execution or a completed runtime exploit.",
+  "executed": 4,
+  "passed": 0,
+  "failed": 4,
+  "errors": 0,
+  "skipped": 0,
+  "methods": [
+    {
+      "method": "__main__.TerminalPublicControlProbes.test_terminal_pair_callback_cannot_change_previously_read_native_bytes",
+      "status": "FAIL"
+    },
+    {
+      "method": "__main__.TerminalPublicControlProbes.test_terminal_pair_callback_cannot_rebind_descriptor_reader",
+      "status": "FAIL"
+    },
+    {
+      "method": "__main__.TerminalPublicControlProbes.test_terminal_pair_callback_cannot_relabel_captured_review",
+      "status": "FAIL"
+    },
+    {
+      "method": "__main__.TerminalPublicControlProbes.test_terminal_pair_callback_cannot_replace_previously_read_native_inode",
+      "status": "FAIL"
+    }
+  ],
+  "failure_assertion": "ValueError not raised",
+  "original_diagnostic_budget_seconds": 300,
+  "command_wall_seconds": 119.4348388100043,
+  "source_before_after_equal": true,
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.12404116592369974,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "changes_were_confined_to_temporary_fixtures": true,
+  "raw_result": {
+    "bytes": 3710,
+    "sha256": "b6cbf8cf88c64fe0167b46bb230c343b8790d5cf4f2557a492b09cb3ab3bffea"
+  },
+  "raw_log": {
+    "path": "runtime-C2-terminal-public-control-failure.log",
+    "bytes": 3999,
+    "sha256": "83be91e26bec6f11cb04e4e948ea6444ce5ab8da3184c56ff54ab70a545f30d1"
+  },
+  "probe_source": {
+    "bytes": 2735,
+    "sha256": "f0f214ab2e5a8e88b8439060d3d3acc293ff7c88d60ab251f4cebaca62bcc712"
+  },
+  "whole_runtime_qualified": false
+}

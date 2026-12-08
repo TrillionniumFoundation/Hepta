@@ -1,0 +1,918 @@
+{
+  "schema": "hepta.audit.runtime-C3-terminal-source-fix-and-original-gate.v1",
+  "source": {
+    "commit": "cd2167cca1e6687bf07459e9e0d2ad23f9482272",
+    "tree": "96c5056c06559028cfc3cbca6cf36208e7f09243",
+    "parents": [
+      "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+      "69b34953bc4fd3bedc2170374a993df08c2fad69"
+    ],
+    "bytes": 1222363287,
+    "files": 30974,
+    "input_manifest_sha256": "afed8ee4e40d05d3be773f3f290e5055600896fa0cc5c295ea92c1ac379ea22e"
+  },
+  "source_preparation": {
+    "status": "READY_PRIVATE_C3_SOURCE",
+    "original_other_30972_files_unchanged": true,
+    "raw": {
+      "bytes": 17700,
+      "sha256": "fc2aab830e3ea2ee639f5519a75fd4bdef4bd5c520e555ae4453987aeb92d6aa"
+    }
+  },
+  "static_review": {
+    "scope": "Full changed source files, original method text preservation, owner binding and final physical reread ordering.",
+    "baseline_commit": "403638902471999efd8c8f223c62974bcaa13276",
+    "baseline_tree": "99b720ffebb2ce2677835c3b7510754d1b872231",
+    "files": [
+      {
+        "added_top_level_definitions": [],
+        "changed_top_level_definitions": [
+          "historical_native_graph"
+        ],
+        "new": {
+          "bytes": 149882,
+          "git_blob": "00c9f34d5f499f9dae59d49c488d2d28b08a5087",
+          "sha256": "9558fa8a25f616c4a0b076373c901b11d2b0fddbefecde2290a397b6522a44df"
+        },
+        "old": {
+          "bytes": 147737,
+          "git_blob": "1b7a965bf5b17a3b81644d2321aec2a78a7a013c",
+          "sha256": "879b8df35526d309da9c3341490a0ba77b72914acccc7784c8598ffa42b0061a"
+        },
+        "original_test_methods_unchanged": {},
+        "path": ".github/scripts/hia_native_prepare.py"
+      },
+      {
+        "added_top_level_definitions": [],
+        "changed_top_level_definitions": [
+          "PublicControlDataHistoryControls"
+        ],
+        "new": {
+          "bytes": 16472,
+          "git_blob": "17e36e7ca1cbc85d8a31dc9db2a2e9061267b676",
+          "sha256": "fc2f36ea7694977080740de4dfa8f0584db3005a497f895e4393014724902f40"
+        },
+        "old": {
+          "bytes": 14346,
+          "git_blob": "481610406b9e36b6f5186e00b991470c72d1988a",
+          "sha256": "d31cb9151bccbab667c0f2801c6b753bf59cf2291aa6be138629856ec7720151"
+        },
+        "original_test_methods_unchanged": {
+          "MainConvergenceControls.test_complete_current_tuple_replays_both_directions_and_preserves_actual_source": "d7a25d0c68481eb1c52e8293cd269cc95a3e87e6ca1cdba3978d826a646195cf",
+          "MainConvergenceControls.test_complete_prior_tuple_keeps_the_original_independent_reader_path": "b6b046514604fe7c47d8a06c43abba7383e9397768f902cc5ce981886da319f3",
+          "MainConvergenceControls.test_descriptor_open_refuses_fifo_replacement_without_blocking": "201dd30ce18c4e08ded9d3a97953eb61c153ad542cddd3506db8c15c2a6c74b2",
+          "MainConvergenceControls.test_every_changed_member_mixed_with_prior_and_all_unknown_modes_are_refused": "b7930326e252505bd88a56964865f4c985a84f2637e602121f85767abc4324da",
+          "MainConvergenceControls.test_missing_symlink_and_hardlink_members_are_refused": "3144dd0f330836d0dfb031c25a9ba671779868033872d210ead0f3b241a031f0",
+          "MainConvergenceControls.test_relation_and_self_described_current_hash_cannot_authorize_new_bytes": "4c439d7840b372f461a17c30c9e3f4544fb6d01c38b6dba153b412b1df24aadd",
+          "MainConvergenceControls.test_same_bytes_new_inode_and_relabelled_receipt_fail_terminal_verification": "1eec7041b32bc4e215a40955a183f04506a281244b3a905c9f7bf36e99539f82",
+          "PublicControlDataHistoryControls.test_complete_public_control_pair_keeps_original_binding_and_actual_capture": "e9687af622d88a297445158beae31d40dc892f1bd76ffa75c83c61c57c6359da",
+          "PublicControlDataHistoryControls.test_public_control_pair_mixed_unknown_modes_and_aliases_are_refused": "d02af2724f0104c315a85c2d5b805b28f91f6995b3bc42d53f1e21fd83bd52c5",
+          "PublicControlDataHistoryControls.test_public_control_projection_preserves_unknown_native_refusal": "88bcbf33bf5bd1e6a47fe57f12ba063516b8e5d335511f9b7765ac7b29cdeb92",
+          "PublicControlDataHistoryControls.test_public_control_projection_rejects_terminal_same_bytes_source_replacement": "387c52d992d65252067068e828c179c5f571a5ccc8d97d66a910f819ffa601a5",
+          "PublicControlDataHistoryControls.test_same_size_and_mode_never_replace_complete_source_bytes": "2524780147ff3f5040b0617579db4290b03742c727b7fe4a9a1b525597015124"
+        },
+        "path": ".github/scripts/test_hia_runtime_main_convergence.py"
+      }
+    ],
+    "reviewed_changes": [
+      "Capture function and relation identities before callback use.",
+      "Keep independent original byte and deep JSON copies of callback results.",
+      "Run the terminal relation callback before the final complete physical reread.",
+      "Verify owner identity and sealed metadata after the final physical reread.",
+      "Return detached reviewed metadata."
+    ],
+    "arbitrary_python_interpreter_integrity_proved": false,
+    "independent_full_difference": {
+      "bytes": 45183,
+      "sha256": "d8ae7447aeaef811e08c3f70d719a77e5bcdbe3f1d0bb88be063f0d388488b3d"
+    },
+    "patch": {
+      "path": "runtime-C3-terminal-source-fix.patch",
+      "bytes": 12652,
+      "sha256": "22663dc290f64d54a75f6dcdec9e5fa82174fc09f9a7a94ec2c0d245a577e7ab"
+    }
+  },
+  "original_gate": {
+    "status": "CONTROLS_FAILED",
+    "required_budget_seconds": 600,
+    "observed_seconds_including_timeout_cleanup": 600.3520917918067,
+    "passed": false,
+    "completed_groups": [
+      {
+        "log": "C3_NEW16_COMPLETE.log",
+        "unique_methods": 16,
+        "methods": [
+          {
+            "method": "__main__.MainConvergenceControls.test_complete_current_tuple_replays_both_directions_and_preserves_actual_source",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_complete_prior_tuple_keeps_the_original_independent_reader_path",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_descriptor_open_refuses_fifo_replacement_without_blocking",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_every_changed_member_mixed_with_prior_and_all_unknown_modes_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_missing_symlink_and_hardlink_members_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_relation_and_self_described_current_hash_cannot_authorize_new_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MainConvergenceControls.test_same_bytes_new_inode_and_relabelled_receipt_fail_terminal_verification",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_complete_public_control_pair_keeps_original_binding_and_actual_capture",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_public_control_pair_mixed_unknown_modes_and_aliases_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_public_control_projection_preserves_unknown_native_refusal",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_public_control_projection_rejects_terminal_same_bytes_source_replacement",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_same_size_and_mode_never_replace_complete_source_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_change_previously_read_native_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_rebind_descriptor_reader",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_relabel_captured_review",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_replace_previously_read_native_inode",
+            "status": "ok"
+          }
+        ],
+        "pin": {
+          "bytes": 3056,
+          "sha256": "891c712b6792b23da0270fa895403cccec91e6a039cf8e5002dfcc279c9380ea"
+        }
+      },
+      {
+        "log": "C3_ORIGINAL9_COMPLETE.log",
+        "unique_methods": 9,
+        "methods": [
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_complete_current_and_retained_tuples_preserve_fixed_reference_inputs",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_complete_reference_domain_restores_its_final_catalog_preimage",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_current_source_and_self_described_relation_cannot_change_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_mapped_output_cannot_be_relabelled_by_rehashing_inventory",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_missing_current_member_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_mixed_unknown_and_noncanonical_current_sources_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_original_authority_fixtures_and_relation_remain_exact",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_receipt_relabelling_and_terminal_current_drift_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeCompatibilityInputControls.test_symlinked_or_dangling_current_and_reference_members_are_refused",
+            "status": "ok"
+          }
+        ],
+        "pin": {
+          "bytes": 1706,
+          "sha256": "bb719cfc9e01bcd22830f786005a6a579138e68d46b6e8029b781cea72542619"
+        }
+      },
+      {
+        "log": "C3_ORIGINAL70_COMPLETE.log",
+        "unique_methods": 70,
+        "methods": [
+          {
+            "method": "__main__.AuditProductInputControls.test_audit_jobs_cannot_fall_back_to_the_legacy_server_tuple",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.AuditProductInputControls.test_audit_source_and_its_self_described_pin_cannot_change_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.AuditProductInputControls.test_audit_tuple_maps_and_reads_back_the_complete_original_input",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_catalog_modes_and_redirected_files_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_catalog_receipt_relabelling_and_terminal_source_drift_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_current_and_reference_catalog_cannot_drift_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_current_catalog_changes_only_inside_the_historical_source_copy",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_original_reference_catalog_is_a_distinct_exact_profile",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_partial_catalog_control_pairs_and_changed_control_fixture_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CatalogInputControls.test_schema_transport_and_unknown_catalog_bytes_are_refused_before_copy",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_closure_catalog_and_controls_cannot_be_mixed_with_prior_profiles",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_closure_catalog_cannot_replace_its_bound_relation",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_closure_keeps_all_prior_relations_authenticated",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_closure_source_and_self_described_pin_cannot_change_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_each_historical_member_mixed_into_closure_tuple_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_observed_closure_tuple_round_trips_all_original_bytes_and_modes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureProductInputControls.test_unknown_closure_bytes_and_modes_remain_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureReferenceInputControls.test_exact_closure_references_roundtrip_without_production_qualification",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureReferenceInputControls.test_mixed_original_reference_members_bytes_and_modes_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureReferenceInputControls.test_reference_relation_and_its_endpoint_cannot_self_authorize_changes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.ClosureReferenceInputControls.test_source_registration_cannot_claim_production_or_public_qualification",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CompleteSnapshotControls.test_each_scan_reads_changed_bytes_instead_of_reusing_metadata",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CompleteSnapshotControls.test_exact_original_domain_bytes_modes_and_large_streams",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CompleteSnapshotControls.test_fifo_is_refused_without_waiting_for_a_writer",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CompleteSnapshotControls.test_symlinked_file_directory_or_selected_root_cannot_redirect_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_cancellation_reaps_term_ignoring_descendant_in_another_session",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_failed_control_preserves_other_controls_and_rejects_success",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_missing_cold_never_launches_transport_or_waits_for_it",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_observation_failure_still_reaps_direct_child_and_retains_failed_receipt",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_prepare_failure_retains_every_control_and_never_passes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_source_transport_failure_cannot_publish_a_success",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_source_transport_runs_after_all_original_controls",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_successful_process_without_original_cold_receipt_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.CurrentProcessControls.test_unreaped_cold_is_exclusive_then_all_six_controls_overlap_images",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_complete_helper_tuple_restores_original_bytes_and_modes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_each_partial_helper_tuple_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_each_unknown_helper_source_and_mode_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_helper_registration_cannot_use_legacy_pair_as_fallback",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_helper_selection_still_authenticates_the_legacy_relation",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_helper_source_and_self_described_map_cannot_change_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HelperProductInputControls.test_helper_terminal_readback_refuses_drift_and_receipt_relabelling",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_complete_inverse_keeps_qualification_budgets_and_all_six_controls",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_complete_product_pair_unknown_and_mixed_inputs_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_current_source_mode_and_historical_extra_file_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_frozen_product_pair_restores_the_complete_original_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_mapping_retains_all_bytes_and_modes_without_execution_claim",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_product_and_self_described_current_pin_cannot_change_together",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_source_alias_and_relabelled_mapping_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalInputControls.test_unknown_workflow_edit_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalReaderDiagnosticControls.test_diagnostic_does_not_follow_an_unrelated_file",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalReaderDiagnosticControls.test_large_failure_is_bounded_without_changing_the_retained_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HistoricalReaderDiagnosticControls.test_original_failure_is_visible_with_full_retained_identity",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HostProcessesMigrationInputControls.test_annotation_qualification_drift_and_mixed_historical_inputs_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HostProcessesMigrationInputControls.test_current_registration_receipt_cannot_relabel_historical_success",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.HostProcessesMigrationInputControls.test_current_registration_retains_the_complete_original_production_obligations",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MigrationTargetInputControls.test_current_main_and_retained_pairs_supply_exact_original_bytes",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MigrationTargetInputControls.test_mixed_unknown_and_changed_reference_pairs_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.MigrationTargetInputControls.test_modes_missing_pair_and_relabelled_receipt_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_changed_source_authority_and_relation_relabelling_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_complete_carrier_bytes_and_modes_are_checked_before_exclusion",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_complete_current_graph_supplies_the_unchanged_inode_reader",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_no_ssh_profile_requires_all_carrier_inputs_to_be_absent",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_original_successor_and_restored_builder_modes_are_all_checked",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.NativeGraphInputControls.test_unknown_missing_and_mixed_native_members_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicHiaServiceInputControls.test_complete_successor_physical_projection_preserves_every_original_domain",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeReferenceInputControls.test_complete_reference_tuple_preserves_current_and_original_sources",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeReferenceInputControls.test_every_mixed_or_changed_current_reference_is_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeReferenceInputControls.test_original_authority_fixture_and_partial_tuple_are_refused",
+            "status": "ok"
+          },
+          {
+            "method": "__main__.RuntimeReferenceInputControls.test_reference_receipt_relabelling_and_terminal_drift_are_refused",
+            "status": "ok"
+          }
+        ],
+        "pin": {
+          "bytes": 12080,
+          "sha256": "45787bf9293b0e52e1960795cb34d8dad000e35c1e1d02aa6cb3ac06fbb6bcc5"
+        }
+      }
+    ],
+    "failed_stage": "historical-retained-writer",
+    "failed_stage_unittest_method_count": null,
+    "later_historical_writer_reader_current_custody_stages_completed": false,
+    "later_stages_not_replaced_by_separate_other_source_checks": true
+  },
+  "commands": [
+    {
+      "label": "workspace-original-outer18",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": 18,
+      "wall_seconds": 0.37353077810257673,
+      "log": {
+        "bytes": 3004,
+        "sha256": "b9a4b44e551fc49dbca8076c0ac2c0164114900ffffc943952603771c1627d1f"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.14585426496341825,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "workspace-original-owner15",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": 15,
+      "wall_seconds": 1.0889696499798447,
+      "log": {
+        "bytes": 2733,
+        "sha256": "0a04b086de0ac7c8ed43ffbe34c0db74f4e527e12eec2544ed7fbe7bde2eae47"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1592971421778202,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "workspace-forwarding-new8",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": 8,
+      "wall_seconds": 1.1580149249639362,
+      "log": {
+        "bytes": 1596,
+        "sha256": "95715e0dad7671c3b3a71168e4a0474f19d61c2205838701105d93766bdbe4e9"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1783785989973694,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "main-convergence-new16",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 599.987685109023,
+      "unittest_methods": 16,
+      "wall_seconds": 187.44196664099582,
+      "log": {
+        "bytes": 3056,
+        "sha256": "891c712b6792b23da0270fa895403cccec91e6a039cf8e5002dfcc279c9380ea"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16345229209400713,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "historical-original-compatibility",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 412.5450007300824,
+      "unittest_methods": 9,
+      "wall_seconds": 2.892144056968391,
+      "log": {
+        "bytes": 1706,
+        "sha256": "bb719cfc9e01bcd22830f786005a6a579138e68d46b6e8029b781cea72542619"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16828700783662498,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "historical-original-preparer",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 409.65211382717825,
+      "unittest_methods": 70,
+      "wall_seconds": 261.5185833980795,
+      "log": {
+        "bytes": 12080,
+        "sha256": "45787bf9293b0e52e1960795cb34d8dad000e35c1e1d02aa6cb3ac06fbb6bcc5"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16044199583120644,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "historical-retained-writer",
+      "exit_code": -9,
+      "returncode": -9,
+      "passed": false,
+      "timeout_seconds": 148.13263667118736,
+      "unittest_methods": null,
+      "wall_seconds": 148.48384957714006,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.3334413419943303,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [
+          {
+            "pgid": 2950486,
+            "pid": 2950486,
+            "ppid": 2940368,
+            "sid": 2950486,
+            "start_ticks": 209198494
+          },
+          {
+            "pgid": 2952481,
+            "pid": 2952481,
+            "ppid": 2940368,
+            "sid": 2952481,
+            "start_ticks": 209207534
+          }
+        ],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pgid": 2950486,
+            "pid": 2950486,
+            "ppid": 2940368,
+            "returncode": -9,
+            "sid": 2950486,
+            "start_ticks": 209198494
+          },
+          {
+            "pgid": 2952481,
+            "pid": 2952481,
+            "ppid": 2940368,
+            "returncode": -9,
+            "sid": 2952481,
+            "start_ticks": 209207534
+          }
+        ],
+        "remaining_direct_children": []
+      },
+      "timed_out": true,
+      "error_type": "TimeoutExpired",
+      "error_summary": "The retained writer exhausted the remaining 148.13108163513243 seconds of the unchanged 600-second workflow budget."
+    },
+    {
+      "label": "source-selection-original11",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": 11,
+      "wall_seconds": 0.8606235070619732,
+      "log": {
+        "bytes": 1543,
+        "sha256": "14dceb5da1c2926c52484f61ef24db3f90d7145fc1eeae6a48ebf3aebb810475"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1431348838377744,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "rea-original-ledger-controls",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": 29,
+      "wall_seconds": 1.0375668439082801,
+      "log": {
+        "bytes": 4786,
+        "sha256": "cb78e13142769cf5de17547a5c8a82b4d03287cc5c71747f0f8e9de9ec3c71ef"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1692258280236274,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "rea-current-mapping",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": null,
+      "wall_seconds": 0.48753207502886653,
+      "log": {
+        "bytes": 1329,
+        "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17105361190624535,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "rust-original-fmt",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": null,
+      "wall_seconds": 5.062002745922655,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1697667681146413,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "source-selection-actual",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": null,
+      "wall_seconds": 0.3266763351857662,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.14915055106393993,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    },
+    {
+      "label": "source-verification-actual",
+      "exit_code": 0,
+      "returncode": 0,
+      "passed": true,
+      "timeout_seconds": 180,
+      "unittest_methods": null,
+      "wall_seconds": 3.101421571802348,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17698931600898504,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      }
+    }
+  ],
+  "source_before_after_equal": true,
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.12332791113294661,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "raw_result": {
+    "bytes": 22187,
+    "sha256": "fe0351757b4c38e2f463f3454c27d54eb81346ae9a4cc406868e3e3a8bb0749f"
+  },
+  "raw_result_complete_read_and_pins_verified_by_root": true,
+  "qualification": {
+    "new_four_regression_controls_passed": true,
+    "all_original_historical_controls_passed": false,
+    "whole_current_runtime_qualified": false,
+    "new_Hepta_tuple_selected": false,
+    "production_activated": false
+  }
+}

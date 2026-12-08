@@ -1,0 +1,305 @@
+{
+  "schema": "hepta.audit.runtime-C1-independent-control-review.v1",
+  "source": {
+    "commit": "16be6ce2550923a6e59976239055e25c7f601935",
+    "tree": "d7bbdff471299279e33354a15f4e490fd2e64753",
+    "files": 30974,
+    "bytes": 1222355590,
+    "manifest_sha256": "baab575312f7e386345c7304c0e692a424a036603cac58aee59c6c4e278d4c9a",
+    "before_after_equal": true
+  },
+  "original_historical_workflow": {
+    "status": "FAILED",
+    "budget_seconds": 600,
+    "observed_seconds": 600.0321064770687,
+    "new_controls_passed": 11,
+    "original_compatibility_passed": 9,
+    "original_preparer_required_methods": 70,
+    "original_preparer_methods_completed_ok": 65,
+    "completed_method_ids": [
+      "__main__.AuditProductInputControls.test_audit_jobs_cannot_fall_back_to_the_legacy_server_tuple",
+      "__main__.AuditProductInputControls.test_audit_source_and_its_self_described_pin_cannot_change_together",
+      "__main__.AuditProductInputControls.test_audit_tuple_maps_and_reads_back_the_complete_original_input",
+      "__main__.CatalogInputControls.test_catalog_modes_and_redirected_files_are_refused",
+      "__main__.CatalogInputControls.test_catalog_receipt_relabelling_and_terminal_source_drift_are_refused",
+      "__main__.CatalogInputControls.test_current_and_reference_catalog_cannot_drift_together",
+      "__main__.CatalogInputControls.test_current_catalog_changes_only_inside_the_historical_source_copy",
+      "__main__.CatalogInputControls.test_original_reference_catalog_is_a_distinct_exact_profile",
+      "__main__.CatalogInputControls.test_partial_catalog_control_pairs_and_changed_control_fixture_are_refused",
+      "__main__.CatalogInputControls.test_schema_transport_and_unknown_catalog_bytes_are_refused_before_copy",
+      "__main__.ClosureProductInputControls.test_closure_catalog_and_controls_cannot_be_mixed_with_prior_profiles",
+      "__main__.ClosureProductInputControls.test_closure_catalog_cannot_replace_its_bound_relation",
+      "__main__.ClosureProductInputControls.test_closure_keeps_all_prior_relations_authenticated",
+      "__main__.ClosureProductInputControls.test_closure_source_and_self_described_pin_cannot_change_together",
+      "__main__.ClosureProductInputControls.test_each_historical_member_mixed_into_closure_tuple_is_refused",
+      "__main__.ClosureProductInputControls.test_observed_closure_tuple_round_trips_all_original_bytes_and_modes",
+      "__main__.ClosureProductInputControls.test_unknown_closure_bytes_and_modes_remain_refused",
+      "__main__.ClosureReferenceInputControls.test_exact_closure_references_roundtrip_without_production_qualification",
+      "__main__.ClosureReferenceInputControls.test_mixed_original_reference_members_bytes_and_modes_are_refused",
+      "__main__.ClosureReferenceInputControls.test_reference_relation_and_its_endpoint_cannot_self_authorize_changes",
+      "__main__.ClosureReferenceInputControls.test_source_registration_cannot_claim_production_or_public_qualification",
+      "__main__.CompleteSnapshotControls.test_each_scan_reads_changed_bytes_instead_of_reusing_metadata",
+      "__main__.CompleteSnapshotControls.test_exact_original_domain_bytes_modes_and_large_streams",
+      "__main__.CompleteSnapshotControls.test_fifo_is_refused_without_waiting_for_a_writer",
+      "__main__.CompleteSnapshotControls.test_symlinked_file_directory_or_selected_root_cannot_redirect_bytes",
+      "__main__.CurrentProcessControls.test_cancellation_reaps_term_ignoring_descendant_in_another_session",
+      "__main__.CurrentProcessControls.test_failed_control_preserves_other_controls_and_rejects_success",
+      "__main__.CurrentProcessControls.test_missing_cold_never_launches_transport_or_waits_for_it",
+      "__main__.CurrentProcessControls.test_observation_failure_still_reaps_direct_child_and_retains_failed_receipt",
+      "__main__.CurrentProcessControls.test_prepare_failure_retains_every_control_and_never_passes",
+      "__main__.CurrentProcessControls.test_source_transport_failure_cannot_publish_a_success",
+      "__main__.CurrentProcessControls.test_source_transport_runs_after_all_original_controls",
+      "__main__.CurrentProcessControls.test_successful_process_without_original_cold_receipt_is_refused",
+      "__main__.CurrentProcessControls.test_unreaped_cold_is_exclusive_then_all_six_controls_overlap_images",
+      "__main__.HelperProductInputControls.test_complete_helper_tuple_restores_original_bytes_and_modes",
+      "__main__.HelperProductInputControls.test_each_partial_helper_tuple_is_refused",
+      "__main__.HelperProductInputControls.test_each_unknown_helper_source_and_mode_is_refused",
+      "__main__.HelperProductInputControls.test_helper_registration_cannot_use_legacy_pair_as_fallback",
+      "__main__.HelperProductInputControls.test_helper_selection_still_authenticates_the_legacy_relation",
+      "__main__.HelperProductInputControls.test_helper_source_and_self_described_map_cannot_change_together",
+      "__main__.HelperProductInputControls.test_helper_terminal_readback_refuses_drift_and_receipt_relabelling",
+      "__main__.HistoricalInputControls.test_complete_inverse_keeps_qualification_budgets_and_all_six_controls",
+      "__main__.HistoricalInputControls.test_complete_product_pair_unknown_and_mixed_inputs_are_refused",
+      "__main__.HistoricalInputControls.test_current_source_mode_and_historical_extra_file_are_refused",
+      "__main__.HistoricalInputControls.test_frozen_product_pair_restores_the_complete_original_bytes",
+      "__main__.HistoricalInputControls.test_mapping_retains_all_bytes_and_modes_without_execution_claim",
+      "__main__.HistoricalInputControls.test_product_and_self_described_current_pin_cannot_change_together",
+      "__main__.HistoricalInputControls.test_source_alias_and_relabelled_mapping_are_refused",
+      "__main__.HistoricalInputControls.test_unknown_workflow_edit_is_refused",
+      "__main__.HistoricalReaderDiagnosticControls.test_diagnostic_does_not_follow_an_unrelated_file",
+      "__main__.HistoricalReaderDiagnosticControls.test_large_failure_is_bounded_without_changing_the_retained_bytes",
+      "__main__.HistoricalReaderDiagnosticControls.test_original_failure_is_visible_with_full_retained_identity",
+      "__main__.HostProcessesMigrationInputControls.test_annotation_qualification_drift_and_mixed_historical_inputs_are_refused",
+      "__main__.HostProcessesMigrationInputControls.test_current_registration_receipt_cannot_relabel_historical_success",
+      "__main__.HostProcessesMigrationInputControls.test_current_registration_retains_the_complete_original_production_obligations",
+      "__main__.MigrationTargetInputControls.test_current_main_and_retained_pairs_supply_exact_original_bytes",
+      "__main__.MigrationTargetInputControls.test_mixed_unknown_and_changed_reference_pairs_are_refused",
+      "__main__.MigrationTargetInputControls.test_modes_missing_pair_and_relabelled_receipt_are_refused",
+      "__main__.NativeGraphInputControls.test_changed_source_authority_and_relation_relabelling_are_refused",
+      "__main__.NativeGraphInputControls.test_complete_carrier_bytes_and_modes_are_checked_before_exclusion",
+      "__main__.NativeGraphInputControls.test_complete_current_graph_supplies_the_unchanged_inode_reader",
+      "__main__.NativeGraphInputControls.test_no_ssh_profile_requires_all_carrier_inputs_to_be_absent",
+      "__main__.NativeGraphInputControls.test_original_successor_and_restored_builder_modes_are_all_checked",
+      "__main__.NativeGraphInputControls.test_unknown_missing_and_mixed_native_members_are_refused",
+      "__main__.PublicHiaServiceInputControls.test_complete_successor_physical_projection_preserves_every_original_domain"
+    ],
+    "next_method_started": "PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted",
+    "recorded_subtest_failures": [
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-host-processes-v1') ... FAIL",
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-runtime-clock-cache-v1') ... FAIL",
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-runtime-closure-1bd43bd') ... FAIL",
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-hia-service-v1') ... FAIL",
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-process-list-v1') ... FAIL",
+      "test_source_relation_and_complete_new_members_cannot_be_substituted (__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted) (mixed_profile='public-process-list-service-host-v1') ... FAIL"
+    ],
+    "full_preparer_terminal_summary_present": false,
+    "preparer_timed_out_after_seconds": 513.0907180451322,
+    "remaining_original_methods_not_completed": 5,
+    "failure_interpretation": "The six mixed-profile subtests require the original rejection text. C1 introduced an earlier different ValueError message. No conclusion that the bad profile was accepted follows from the incomplete raw log; the original gate still failed."
+  },
+  "independent_other_source_controls": [
+    {
+      "label": "workspace-original-outer18",
+      "returncode": 0,
+      "unittest_methods": 18,
+      "wall_seconds": 0.4678058640565723,
+      "log": {
+        "bytes": 3004,
+        "sha256": "a0e6e188ceebd35cf598275c1ece38a0f876adafe6215d9784193106ccc41b08"
+      }
+    },
+    {
+      "label": "workspace-original-owner15",
+      "returncode": 0,
+      "unittest_methods": 15,
+      "wall_seconds": 1.2198017719201744,
+      "log": {
+        "bytes": 2733,
+        "sha256": "6d168c8d546e0dc870d5d3682d2fe48235ee703d809791afb02bc4f1f04e64c5"
+      }
+    },
+    {
+      "label": "workspace-forwarding-new8",
+      "returncode": 0,
+      "unittest_methods": 8,
+      "wall_seconds": 1.2934798190835863,
+      "log": {
+        "bytes": 1596,
+        "sha256": "8d8c8cfe7ab0ad35be78788b20372ad7a14c45e9edb084c6349cf57e7fc18ebc"
+      }
+    },
+    {
+      "label": "source-selection-original11",
+      "returncode": 0,
+      "unittest_methods": 11,
+      "wall_seconds": 0.6176342780236155,
+      "log": {
+        "bytes": 1543,
+        "sha256": "aa227f31487bfe623e6838b4635931fe6e19fc010039542be177732def3af653"
+      }
+    },
+    {
+      "label": "rea-original-ledger-controls",
+      "returncode": 0,
+      "unittest_methods": 29,
+      "wall_seconds": 0.8683828560169786,
+      "log": {
+        "bytes": 4786,
+        "sha256": "6fb62de8a35b867c2d77fb6e5e812814c38889096c3ccd249afa21d7c4e6dcb8"
+      }
+    },
+    {
+      "label": "rea-current-mapping",
+      "returncode": 0,
+      "unittest_methods": null,
+      "wall_seconds": 0.2664213499519974,
+      "log": {
+        "bytes": 1329,
+        "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+      }
+    },
+    {
+      "label": "rust-original-fmt",
+      "returncode": 0,
+      "unittest_methods": null,
+      "wall_seconds": 5.077871534973383,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "source-selection-actual",
+      "returncode": 0,
+      "unittest_methods": null,
+      "wall_seconds": 0.1661031460389495,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "source-verification-actual",
+      "returncode": 0,
+      "unittest_methods": null,
+      "wall_seconds": 3.024369881954044,
+      "log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "rust_static": {
+    "source_commit": "16be6ce2550923a6e59976239055e25c7f601935",
+    "source_tree": "d7bbdff471299279e33354a15f4e490fd2e64753",
+    "source_before_after_equal": true,
+    "cargo_toolchain": "1.95.0",
+    "build_jobs": 1,
+    "private_target": true,
+    "offline_locked": true,
+    "budget_seconds": 9000,
+    "commands": [
+      {
+        "label": "original-check-all-features",
+        "args": [
+          "+1.95.0",
+          "check",
+          "--locked",
+          "--all-targets",
+          "--all-features"
+        ],
+        "returncode": 0,
+        "wall_seconds": 360.9706623039674,
+        "log": {
+          "bytes": 10078,
+          "sha256": "ce8eccd10940994b380109dcf877b773f25ba30304ec2ea65bdb239abd91aa42"
+        }
+      },
+      {
+        "label": "original-check-no-default-features",
+        "args": [
+          "+1.95.0",
+          "check",
+          "--locked",
+          "--all-targets",
+          "--no-default-features"
+        ],
+        "returncode": 0,
+        "wall_seconds": 154.18598826299421,
+        "log": {
+          "bytes": 1477,
+          "sha256": "45179d374082ba36ef69786abfb9e93d85cce559ade989754916020d179244b9"
+        }
+      },
+      {
+        "label": "original-clippy-all-features",
+        "args": [
+          "+1.95.0",
+          "clippy",
+          "--locked",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 0,
+        "wall_seconds": 144.66229819110595,
+        "log": {
+          "bytes": 197,
+          "sha256": "76cb0128b441145c691fc24c146adb3ca4e26c46a446b41546db6e1f445de09f"
+        }
+      },
+      {
+        "label": "original-clippy-no-default-features",
+        "args": [
+          "+1.95.0",
+          "clippy",
+          "--locked",
+          "--all-targets",
+          "--no-default-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 0,
+        "wall_seconds": 139.5033504650928,
+        "log": {
+          "bytes": 197,
+          "sha256": "616179a563e928cd3e44bc8f83bb11219559eb4441f5b4d4a6e254eb7ee0367d"
+        }
+      }
+    ],
+    "status": "RUST_STATIC_CONTROLS_PASS"
+  },
+  "qualification": {
+    "historical_workflow_passed": false,
+    "whole_current_runtime_qualified": false,
+    "release_prefix_passed": false,
+    "native_campaign_passed": false,
+    "production_activated": false
+  },
+  "raw_evidence": [
+    {
+      "name": "runtime-C1-source-controls-result.private.json",
+      "bytes": 9913,
+      "sha256": "3ac9d13f54e58d61834c1571d1f9e7be4dee1abd490291fa8541f3609fd30f8d",
+      "complete_original_read_by_root": true,
+      "public_copy": false
+    },
+    {
+      "name": "runtime-C1-original-preparer70-incomplete.log",
+      "bytes": 12680,
+      "sha256": "8226ba0aff4c96b1363c87b6ffab53e9e2c5f2f046187d65ff22cbe065560c93",
+      "complete_original_read_by_root": true,
+      "public_copy": true
+    },
+    {
+      "name": "runtime-C1-rust-static-result.private.json",
+      "bytes": 3969,
+      "sha256": "e3f15d2a70a00fc251664d1095063b26f19968f331946ad578101e549aa572c1",
+      "complete_original_read_by_root": true,
+      "public_copy": false
+    }
+  ]
+}

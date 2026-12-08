@@ -1,0 +1,336 @@
+{
+  "schema": "hepta.audit.runtime-C4-original600-failure-independent-review.v1",
+  "scope": "Complete fixed C4 audit run; prefix105 passed, original full compatibility600 failed",
+  "commit": "4371867822580d8e845ae98cf628c92586314727",
+  "tree": "8d3d5b4f3149615ff67fcc777d1da33bb27f487b",
+  "job_id": "1a25654a85c-e37d-1ce78",
+  "authoritative_terminal": {
+    "at_unix_ms": 1796745361862,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a25654a85c-e37d-1ce78",
+    "launch_nonce": "066f24438b90f4431870e1eea603e257",
+    "log_bytes": {
+      "stderr": {
+        "seen": 0,
+        "stored": 0
+      },
+      "stdout": {
+        "seen": 1116,
+        "stored": 1116
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "original_result": {
+    "bytes": 60030,
+    "sha256": "792d94e4229afd30dd20a49dd29f91dea68fd90d33dc30cb3c7ece5bb060d075"
+  },
+  "original_formal_budget_seconds": 600,
+  "original_formal_phase_elapsed_seconds": 600.3364541248884,
+  "original_formal_phase_passed": false,
+  "prefix_outer_elapsed_seconds": 283.31410642596893,
+  "prefix_helper_elapsed_seconds": 282.98763001710176,
+  "prefix_groups": [
+    {
+      "label": "parallel-owner-new10",
+      "unique_methods": 10,
+      "method_ids": [
+        "__main__.ParallelOwnerControls.test_failed_added_arm_cancels_entire_tree",
+        "__main__.ParallelOwnerControls.test_failed_original_first_step_never_starts_second",
+        "__main__.ParallelOwnerControls.test_original_prefix_remains_sequential_and_added_arm_overlaps",
+        "__main__.ParallelOwnerControls.test_sigint_closes_both_arms_before_reporting",
+        "__main__.ParallelOwnerControls.test_timeout_cleans_both_session_trees_without_extending_execution",
+        "__main__.ParallelOwnerControls.test_unregistered_child_left_by_successful_arm_is_a_failure",
+        "__main__.SourceCaptureControls.test_fifo_replacement_after_metadata_is_rejected_without_blocking",
+        "__main__.SourceCaptureControls.test_hardlinks_and_symlinks_are_rejected",
+        "__main__.SourceCaptureControls.test_same_size_and_restored_mtime_never_replace_full_byte_read",
+        "__main__.SourceCaptureControls.test_terminal_capture_detects_same_bytes_replaced_inode"
+      ],
+      "full_log": {
+        "bytes": 1611,
+        "sha256": "4ed6333dd51868255934dbe96b26dd9c8ec3b98aafe15fe365ecface7a86afe0"
+      },
+      "baseline_ids_unchanged": true
+    },
+    {
+      "label": "main-convergence-new16",
+      "unique_methods": 16,
+      "method_ids": [
+        "__main__.MainConvergenceControls.test_complete_current_tuple_replays_both_directions_and_preserves_actual_source",
+        "__main__.MainConvergenceControls.test_complete_prior_tuple_keeps_the_original_independent_reader_path",
+        "__main__.MainConvergenceControls.test_descriptor_open_refuses_fifo_replacement_without_blocking",
+        "__main__.MainConvergenceControls.test_every_changed_member_mixed_with_prior_and_all_unknown_modes_are_refused",
+        "__main__.MainConvergenceControls.test_missing_symlink_and_hardlink_members_are_refused",
+        "__main__.MainConvergenceControls.test_relation_and_self_described_current_hash_cannot_authorize_new_bytes",
+        "__main__.MainConvergenceControls.test_same_bytes_new_inode_and_relabelled_receipt_fail_terminal_verification",
+        "__main__.PublicControlDataHistoryControls.test_complete_public_control_pair_keeps_original_binding_and_actual_capture",
+        "__main__.PublicControlDataHistoryControls.test_public_control_pair_mixed_unknown_modes_and_aliases_are_refused",
+        "__main__.PublicControlDataHistoryControls.test_public_control_projection_preserves_unknown_native_refusal",
+        "__main__.PublicControlDataHistoryControls.test_public_control_projection_rejects_terminal_same_bytes_source_replacement",
+        "__main__.PublicControlDataHistoryControls.test_same_size_and_mode_never_replace_complete_source_bytes",
+        "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_change_previously_read_native_bytes",
+        "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_rebind_descriptor_reader",
+        "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_relabel_captured_review",
+        "__main__.PublicControlDataHistoryControls.test_terminal_pair_callback_cannot_replace_previously_read_native_inode"
+      ],
+      "full_log": {
+        "bytes": 3056,
+        "sha256": "9b77c37d330454ed87ae6010bd75b99e2371f53db14b6a2e60e547a6c4cf7b49"
+      },
+      "baseline_ids_unchanged": true
+    },
+    {
+      "label": "historical-original-compatibility",
+      "unique_methods": 9,
+      "method_ids": [
+        "__main__.RuntimeCompatibilityInputControls.test_complete_current_and_retained_tuples_preserve_fixed_reference_inputs",
+        "__main__.RuntimeCompatibilityInputControls.test_complete_reference_domain_restores_its_final_catalog_preimage",
+        "__main__.RuntimeCompatibilityInputControls.test_current_source_and_self_described_relation_cannot_change_together",
+        "__main__.RuntimeCompatibilityInputControls.test_mapped_output_cannot_be_relabelled_by_rehashing_inventory",
+        "__main__.RuntimeCompatibilityInputControls.test_missing_current_member_is_refused",
+        "__main__.RuntimeCompatibilityInputControls.test_mixed_unknown_and_noncanonical_current_sources_are_refused",
+        "__main__.RuntimeCompatibilityInputControls.test_original_authority_fixtures_and_relation_remain_exact",
+        "__main__.RuntimeCompatibilityInputControls.test_receipt_relabelling_and_terminal_current_drift_are_refused",
+        "__main__.RuntimeCompatibilityInputControls.test_symlinked_or_dangling_current_and_reference_members_are_refused"
+      ],
+      "full_log": {
+        "bytes": 1706,
+        "sha256": "20bff776f6e8e120f340ac93a3382de1c28f80b8f902a9b24510151ebdabef71"
+      },
+      "baseline_ids_unchanged": true
+    },
+    {
+      "label": "historical-original-preparer",
+      "unique_methods": 70,
+      "method_ids": [
+        "__main__.AuditProductInputControls.test_audit_jobs_cannot_fall_back_to_the_legacy_server_tuple",
+        "__main__.AuditProductInputControls.test_audit_source_and_its_self_described_pin_cannot_change_together",
+        "__main__.AuditProductInputControls.test_audit_tuple_maps_and_reads_back_the_complete_original_input",
+        "__main__.CatalogInputControls.test_catalog_modes_and_redirected_files_are_refused",
+        "__main__.CatalogInputControls.test_catalog_receipt_relabelling_and_terminal_source_drift_are_refused",
+        "__main__.CatalogInputControls.test_current_and_reference_catalog_cannot_drift_together",
+        "__main__.CatalogInputControls.test_current_catalog_changes_only_inside_the_historical_source_copy",
+        "__main__.CatalogInputControls.test_original_reference_catalog_is_a_distinct_exact_profile",
+        "__main__.CatalogInputControls.test_partial_catalog_control_pairs_and_changed_control_fixture_are_refused",
+        "__main__.CatalogInputControls.test_schema_transport_and_unknown_catalog_bytes_are_refused_before_copy",
+        "__main__.ClosureProductInputControls.test_closure_catalog_and_controls_cannot_be_mixed_with_prior_profiles",
+        "__main__.ClosureProductInputControls.test_closure_catalog_cannot_replace_its_bound_relation",
+        "__main__.ClosureProductInputControls.test_closure_keeps_all_prior_relations_authenticated",
+        "__main__.ClosureProductInputControls.test_closure_source_and_self_described_pin_cannot_change_together",
+        "__main__.ClosureProductInputControls.test_each_historical_member_mixed_into_closure_tuple_is_refused",
+        "__main__.ClosureProductInputControls.test_observed_closure_tuple_round_trips_all_original_bytes_and_modes",
+        "__main__.ClosureProductInputControls.test_unknown_closure_bytes_and_modes_remain_refused",
+        "__main__.ClosureReferenceInputControls.test_exact_closure_references_roundtrip_without_production_qualification",
+        "__main__.ClosureReferenceInputControls.test_mixed_original_reference_members_bytes_and_modes_are_refused",
+        "__main__.ClosureReferenceInputControls.test_reference_relation_and_its_endpoint_cannot_self_authorize_changes",
+        "__main__.ClosureReferenceInputControls.test_source_registration_cannot_claim_production_or_public_qualification",
+        "__main__.CompleteSnapshotControls.test_each_scan_reads_changed_bytes_instead_of_reusing_metadata",
+        "__main__.CompleteSnapshotControls.test_exact_original_domain_bytes_modes_and_large_streams",
+        "__main__.CompleteSnapshotControls.test_fifo_is_refused_without_waiting_for_a_writer",
+        "__main__.CompleteSnapshotControls.test_symlinked_file_directory_or_selected_root_cannot_redirect_bytes",
+        "__main__.CurrentProcessControls.test_cancellation_reaps_term_ignoring_descendant_in_another_session",
+        "__main__.CurrentProcessControls.test_failed_control_preserves_other_controls_and_rejects_success",
+        "__main__.CurrentProcessControls.test_missing_cold_never_launches_transport_or_waits_for_it",
+        "__main__.CurrentProcessControls.test_observation_failure_still_reaps_direct_child_and_retains_failed_receipt",
+        "__main__.CurrentProcessControls.test_prepare_failure_retains_every_control_and_never_passes",
+        "__main__.CurrentProcessControls.test_source_transport_failure_cannot_publish_a_success",
+        "__main__.CurrentProcessControls.test_source_transport_runs_after_all_original_controls",
+        "__main__.CurrentProcessControls.test_successful_process_without_original_cold_receipt_is_refused",
+        "__main__.CurrentProcessControls.test_unreaped_cold_is_exclusive_then_all_six_controls_overlap_images",
+        "__main__.HelperProductInputControls.test_complete_helper_tuple_restores_original_bytes_and_modes",
+        "__main__.HelperProductInputControls.test_each_partial_helper_tuple_is_refused",
+        "__main__.HelperProductInputControls.test_each_unknown_helper_source_and_mode_is_refused",
+        "__main__.HelperProductInputControls.test_helper_registration_cannot_use_legacy_pair_as_fallback",
+        "__main__.HelperProductInputControls.test_helper_selection_still_authenticates_the_legacy_relation",
+        "__main__.HelperProductInputControls.test_helper_source_and_self_described_map_cannot_change_together",
+        "__main__.HelperProductInputControls.test_helper_terminal_readback_refuses_drift_and_receipt_relabelling",
+        "__main__.HistoricalInputControls.test_complete_inverse_keeps_qualification_budgets_and_all_six_controls",
+        "__main__.HistoricalInputControls.test_complete_product_pair_unknown_and_mixed_inputs_are_refused",
+        "__main__.HistoricalInputControls.test_current_source_mode_and_historical_extra_file_are_refused",
+        "__main__.HistoricalInputControls.test_frozen_product_pair_restores_the_complete_original_bytes",
+        "__main__.HistoricalInputControls.test_mapping_retains_all_bytes_and_modes_without_execution_claim",
+        "__main__.HistoricalInputControls.test_product_and_self_described_current_pin_cannot_change_together",
+        "__main__.HistoricalInputControls.test_source_alias_and_relabelled_mapping_are_refused",
+        "__main__.HistoricalInputControls.test_unknown_workflow_edit_is_refused",
+        "__main__.HistoricalReaderDiagnosticControls.test_diagnostic_does_not_follow_an_unrelated_file",
+        "__main__.HistoricalReaderDiagnosticControls.test_large_failure_is_bounded_without_changing_the_retained_bytes",
+        "__main__.HistoricalReaderDiagnosticControls.test_original_failure_is_visible_with_full_retained_identity",
+        "__main__.HostProcessesMigrationInputControls.test_annotation_qualification_drift_and_mixed_historical_inputs_are_refused",
+        "__main__.HostProcessesMigrationInputControls.test_current_registration_receipt_cannot_relabel_historical_success",
+        "__main__.HostProcessesMigrationInputControls.test_current_registration_retains_the_complete_original_production_obligations",
+        "__main__.MigrationTargetInputControls.test_current_main_and_retained_pairs_supply_exact_original_bytes",
+        "__main__.MigrationTargetInputControls.test_mixed_unknown_and_changed_reference_pairs_are_refused",
+        "__main__.MigrationTargetInputControls.test_modes_missing_pair_and_relabelled_receipt_are_refused",
+        "__main__.NativeGraphInputControls.test_changed_source_authority_and_relation_relabelling_are_refused",
+        "__main__.NativeGraphInputControls.test_complete_carrier_bytes_and_modes_are_checked_before_exclusion",
+        "__main__.NativeGraphInputControls.test_complete_current_graph_supplies_the_unchanged_inode_reader",
+        "__main__.NativeGraphInputControls.test_no_ssh_profile_requires_all_carrier_inputs_to_be_absent",
+        "__main__.NativeGraphInputControls.test_original_successor_and_restored_builder_modes_are_all_checked",
+        "__main__.NativeGraphInputControls.test_unknown_missing_and_mixed_native_members_are_refused",
+        "__main__.PublicHiaServiceInputControls.test_complete_successor_physical_projection_preserves_every_original_domain",
+        "__main__.PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted",
+        "__main__.RuntimeReferenceInputControls.test_complete_reference_tuple_preserves_current_and_original_sources",
+        "__main__.RuntimeReferenceInputControls.test_every_mixed_or_changed_current_reference_is_refused",
+        "__main__.RuntimeReferenceInputControls.test_original_authority_fixture_and_partial_tuple_are_refused",
+        "__main__.RuntimeReferenceInputControls.test_reference_receipt_relabelling_and_terminal_drift_are_refused"
+      ],
+      "full_log": {
+        "bytes": 12080,
+        "sha256": "b86301415fa67a1bafe599608f7d06ac03dba9e4d9c36d1929db6cdffb701c7f"
+      },
+      "baseline_ids_unchanged": true
+    }
+  ],
+  "prefix_unique_methods": 105,
+  "prefix_skipped": 0,
+  "prefix_all_method_ids_equal_fixed_baselines": true,
+  "writer": {
+    "actual_ok_method_ids": [],
+    "args": [
+      "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin/python",
+      "-I",
+      "-B",
+      "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.github/scripts/hia_native_prepare.py",
+      "retained",
+      "--source",
+      "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4",
+      "--output",
+      "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-controls-C4-v1/hia-retained-writer"
+    ],
+    "error": {
+      "message": "Command '['/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin/python', '-I', '-B', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.github/scripts/hia_native_prepare.py', 'retained', '--source', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4', '--output', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-controls-C4-v1/hia-retained-writer']' timed out after 316.67957082390785 seconds",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-runtime-convergence-controls-C4-v1.py\", line 48, in run\n    with log.open('wb') as f:owner_ns['run_owned_workflow_step'](owner,args,cwd=cwd,env=env,stdout=f,stderr=subprocess.STDOUT,deadline=limit,row=row)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py\", line 147, in run_owned_workflow_step\n    child.wait(timeout=remaining)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin/python', '-I', '-B', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.github/scripts/hia_native_prepare.py', 'retained', '--source', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4', '--output', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-controls-C4-v1/hia-retained-writer']' timed out after 316.67957082390785 seconds\n",
+      "type": "TimeoutExpired"
+    },
+    "exit_code": -9,
+    "label": "historical-retained-writer",
+    "log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "passed": false,
+    "process_error": "TimeoutExpired: Command '['/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin/python', '-I', '-B', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.github/scripts/hia_native_prepare.py', 'retained', '--source', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4', '--output', '/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-controls-C4-v1/hia-retained-writer']' timed out after 316.67957082390785 seconds",
+    "process_ownership": {
+      "cleanup_budget_seconds": 3,
+      "complete": true,
+      "elapsed_seconds": 0.32900423603132367,
+      "errors": [],
+      "external_operator_unit_cleanup_required": false,
+      "interrupted_signals": [],
+      "live_children_killed": [
+        {
+          "pgid": 3039949,
+          "pid": 3039949,
+          "ppid": 3029658,
+          "sid": 3039949,
+          "start_ticks": 209511836
+        },
+        {
+          "pgid": 3042793,
+          "pid": 3042793,
+          "ppid": 3029658,
+          "sid": 3042793,
+          "start_ticks": 209520585
+        }
+      ],
+      "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+      "observed_echild": true,
+      "reaped": [
+        {
+          "pgid": 3039949,
+          "pid": 3039949,
+          "ppid": 3029658,
+          "returncode": -9,
+          "sid": 3039949,
+          "start_ticks": 209511836
+        },
+        {
+          "pgid": 3042793,
+          "pid": 3042793,
+          "ppid": 3029658,
+          "returncode": -9,
+          "sid": 3042793,
+          "start_ticks": 209520585
+        }
+      ],
+      "remaining_direct_children": []
+    },
+    "returncode": -9,
+    "timed_out": true,
+    "timeout_seconds": 316.6813774649054,
+    "unittest_methods": null,
+    "wall_seconds": 317.01617421000265
+  },
+  "original_later_five_stages_not_started": [
+    "historical-original-writer-controls",
+    "historical-retained-read",
+    "historical-original-current-controls",
+    "historical-original-reference",
+    "historical-original-custody12"
+  ],
+  "source_before": {
+    "bytes": 1222398886,
+    "files": 30976,
+    "input_manifest_sha256": "7fceb809a53b501e4fb4f68c348c4c4b61b276c24b6e3fa5ee7081dd8efa06b2"
+  },
+  "source_after": {
+    "bytes": 1222398886,
+    "files": 30976,
+    "input_manifest_sha256": "7fceb809a53b501e4fb4f68c348c4c4b61b276c24b6e3fa5ee7081dd8efa06b2"
+  },
+  "full_source_unchanged": true,
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.2096451900433749,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.13703736010938883,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "extra_outer_audit_initial_final_source_seals_and_independent_controls_outside_formal600": true,
+  "prefix_helper_initial_final_full_source_seals_inside_formal600": true,
+  "original8_relative_order_retained": true,
+  "extra_600_budget_granted": false,
+  "earlier_C1_C2_C3_and_512_failures_replaced": false,
+  "Hepta_S3_F2_final_tuple_consumed": false,
+  "full_rust_native_runtime_qualified": false,
+  "production_activated": false
+}

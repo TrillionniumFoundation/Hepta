@@ -1,0 +1,122 @@
+{
+  "schema": "hia.audit.runtime512-short-tmp-diagnostic-conditions.v1",
+  "source": {
+    "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+    "tree": "4c33502f27703d04e6e766522bd5390acd753b43",
+    "files": 30928,
+    "bytes": 1221476559
+  },
+  "original_full_run": {
+    "status": "FAILED",
+    "executed": 2732,
+    "passed": 2728,
+    "failed": 4,
+    "skipped": 48,
+    "release_build_executed": false,
+    "source_terminal_reread_in_failed_driver": false,
+    "result": {
+      "bytes": 4317,
+      "sha256": "0b0ae29d87176822697ab21aa5c61fd833247e05d94ac6f53f4d933e89fe9b56"
+    },
+    "log": {
+      "bytes": 428475,
+      "sha256": "503883c39e7ad5db2f7f40b84f19991717f78f39570a93d0083bed84fbcf476b"
+    }
+  },
+  "diagnostic": {
+    "status": "FOUR_DIAGNOSTIC_CONTROLS_PASS",
+    "authoritative_job_state": "succeeded",
+    "exit_code": 0,
+    "output_durable": true,
+    "executed": 4,
+    "passed": 4,
+    "failed": 0,
+    "not_executed": 2776,
+    "binaries": 20,
+    "unmodified_source_and_four_original_assertions": true,
+    "command_wall_seconds": 4.914638996124268,
+    "nextest_summary_seconds": 1.621,
+    "diagnostic_command_budget_seconds": 600,
+    "tests": [
+      "mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding",
+      "mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean",
+      "mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap",
+      "native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches"
+    ],
+    "result": {
+      "bytes": 4233,
+      "sha256": "5c1f0c6309af17477b5b8bb5b97d1816fef753cf8db97668d396ea003d970fd5"
+    },
+    "log": {
+      "bytes": 944,
+      "sha256": "8933aba0fe7761c745b6d03768a40328ae853e3423aa2466c9d5e5a98a0f560e"
+    }
+  },
+  "execution_differences": [
+    {
+      "kind": "temporary_directory",
+      "original_prefix_bytes": 77,
+      "diagnostic_prefix_bytes": 23,
+      "publication_reserve_and_socket_suffix_bytes": 40,
+      "original_computed_socket_bound": 117,
+      "diagnostic_computed_socket_bound": 63,
+      "original_linux_limit_unchanged": 108
+    },
+    {
+      "kind": "explicit_test_selection",
+      "expression": "OR of the four original failing method names",
+      "flags": [
+        "--locked",
+        "--all-targets",
+        "--all-features",
+        "-E",
+        "FOUR_ORIGINAL_TESTS",
+        "--no-tests",
+        "fail",
+        "--test-threads",
+        "1",
+        "--retries",
+        "0",
+        "--no-fail-fast"
+      ],
+      "not_executed": 2776
+    },
+    {
+      "kind": "audit_observer",
+      "reviewed_subreaper_waitid_echild_owner": true,
+      "owner_source": {
+        "bytes": 7896,
+        "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+      },
+      "source_captured_and_reread_in_finally": true,
+      "physical_capture_scope": "This diagnostic only; the older source-preparation manifest retained byte and mode pins, not inode identities.",
+      "physical_capture": {
+        "bytes": 5995076,
+        "sha256": "a05fa82ae693fca6750769784aa6ff997e33d872b3d8f1fc69268ff306691338"
+      }
+    }
+  ],
+  "prior_diagnostic_attempt": {
+    "status": "FAILED_BEFORE_TESTS",
+    "executed": 0,
+    "reason": "Observer expected an absent physical key in the older source manifest.",
+    "result": {
+      "bytes": 2688,
+      "sha256": "b0f83e7c223e32b9eea6897567306691d5127de85e90f3ffc9cb0f454c038513"
+    },
+    "record_preserved": true
+  },
+  "interpretation": {
+    "two_master_failures": "Their original traces explicitly report the socket publication bound. The calculated original 117 exceeds 108, and the diagnostic 63 does not.",
+    "other_two_failures": "Both use the same SSH master path and passed this diagnostic; the diagnostic does not isolate a unique cause because selection and observation conditions also changed.",
+    "original_scope_wording_correction": "The preserved diagnostic RESULT says only a shorter TMPDIR changes. That is incomplete as a description of the whole experimental setup; the three execution-condition differences above are authoritative clarification."
+  },
+  "claims": {
+    "whole_original_nextest_passed": false,
+    "release_prefix_passed": false,
+    "final_runtime_candidate_qualified": false,
+    "native_campaign_passed": false,
+    "production_activated": false,
+    "final_candidate_still_requires_original_complete_gates": true
+  }
+}
