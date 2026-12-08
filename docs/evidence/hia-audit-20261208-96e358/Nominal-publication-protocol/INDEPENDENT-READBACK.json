@@ -1,0 +1,103 @@
+{
+  "schema": "hepta.audit.v11.nominal-component-scope-readback.v1",
+  "scope": "Complete data-only reading of fixed component result/logs and the subsequent single refusal observation. No new product/test execution and no source edits. This document is not approval of a future prose revision.",
+  "inputs": {
+    "nominal-component-v1-originals/RESULT.json": {
+      "bytes": 13370,
+      "sha256": "ed266a220bcd8ea33052fa4ffe0a0ac8aaf8a190396aa249c584b942d6a0dc5a"
+    },
+    "nominal-component-v1-originals/step-01.stderr": {
+      "bytes": 1283,
+      "sha256": "08228d552a19c0d3e4b44471fd9a6008b71110c506b30aca2aa304fa40e8c90d"
+    },
+    "nominal-component-v1-originals/step-01.stdout": {
+      "bytes": 764,
+      "sha256": "ab5526fdfc164a932e191a922c12c7de6cadd83a68606481309729d1807609fb"
+    },
+    "nominal-component-v1-AUTHORITATIVE-STATUS.json": {
+      "bytes": 912,
+      "sha256": "5e2c0d02b542c5dea663cadec6ea278bb9a21588041a15f0401c48b4a10861ba"
+    },
+    "nominal-refusal-v1-originals/RESULT.json": {
+      "bytes": 4396,
+      "sha256": "3170a0aa52f399b9817ef782905e7b5bda7b2553c5b5f6d9ac69059464db2b56"
+    },
+    "nominal-refusal-v1-originals/case/RESULT.json": {
+      "bytes": 1664,
+      "sha256": "c4fdccc2175d9e8726679f37c35f59827571b0b3126c274a846cecc8d49cf674"
+    },
+    "nominal-refusal-v1-originals/case/stdout.bin": {
+      "bytes": 185,
+      "sha256": "8f92b743e7e4577ec71f01561df1b21ff4fc3af00c5ce5547effd5127618a88e"
+    },
+    "nominal-refusal-v1-originals/case/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "nominal-refusal-v1-originals/case/rejected.hepta": {
+      "bytes": 2290,
+      "sha256": "6ca45781be3b06d516bd63e9d31df6e12f4cec65bd66c1212ad384a48ea3c22a"
+    },
+    "nominal-refusal-v1-originals/MANIFEST.json": {
+      "bytes": 1637,
+      "sha256": "1389ea459e5fb90351470c3abe6901199604c0162fad529a4aaf7ea02071857e"
+    },
+    "nominal-refusal-v1-originals/AUTHORITATIVE-STATUS.json": {
+      "bytes": 913,
+      "sha256": "f60612a0976296c9556a35a1f03b1bb3eef1841c669da8e53efd704dfa232b1b"
+    }
+  },
+  "constructor_component": {
+    "job": "1a257da885a-e37d-1e7ef",
+    "authority_state": "failed",
+    "exit_code": 1,
+    "output_complete_durable_terminal": true,
+    "timed_out": false,
+    "elapsed_seconds": 78.89337915700162,
+    "operator_diagnostic_cap_seconds": 900,
+    "original_test_per_subprocess_seconds": 20,
+    "original_stage05_budget_seconds": null,
+    "original_native_job_seconds": 21600,
+    "oracle_restoration_passed": true,
+    "original_constructor_command_passed": false,
+    "failed_at": "tests/test_hia_nominal_constructor_runtime.py:1051 check_publication empty-stdout tuple assertion",
+    "actual_tuple_printed_in_original_constructor_failure": false
+  },
+  "subsequent_single_observation": {
+    "job": "1a257ddb4ec-e37d-1e81f",
+    "authority_state": "succeeded",
+    "diagnostic_collection_complete": true,
+    "product_qualification_claimed": false,
+    "operator_seconds": 3.1362417129566893,
+    "new_observer_cap_seconds": 120,
+    "direct_call_seconds": 0.5700941300019622,
+    "unchanged_original_direct_call_limit_seconds": 20,
+    "returncode": 2,
+    "stdout_bytes": 185,
+    "stderr_bytes": 0,
+    "diagnostic_code": "E_DRIVER",
+    "diagnostic_message": "E_HIA_EFFECT: missing effects ['alloc']",
+    "input_bytes": 2290,
+    "input_unchanged_as_reported": true,
+    "output_exists_as_reported": false,
+    "output_parent_exists_as_reported": false,
+    "original_empty_stdout_tuple_matches": false,
+    "semantic_acceptance_or_publication_bypass_established": false
+  },
+  "custody_scope": {
+    "full_small_originals_read_locally": true,
+    "five_refusal_manifest_members_match_bytes_and_hash": true,
+    "duplicated_observation_structures_and_raw_streams_match": true,
+    "source_and137_products_before_after_reported_equal": true,
+    "entire_source_product_oracle_bytes_separately_transferred_in_this_review": false,
+    "fixture_scope": "F4 base plus one documented Store test-file change; not exact F4 and not a new frozen successor",
+    "ordinary_Linux_owner_records_read_all_ECHILD_no_livekill": true
+  },
+  "claim_constraints": [
+    "Reference restoration success does not mean complete constructor success.",
+    "Single diagnostic collection succeeded; original constructor remains FAILED.",
+    "Observed refusal has structured stdout; it is not evidence of accepting invalid effects or publishing output.",
+    "Do not extend this observation to other requests or a whole CLI protocol without separate source analysis.",
+    "Original F4 native18 failure and Runtime long HOLD remain unchanged."
+  ]
+}

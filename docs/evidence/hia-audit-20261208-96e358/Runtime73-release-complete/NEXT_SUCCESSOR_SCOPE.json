@@ -1,0 +1,59 @@
+{
+  "base_runtime": {
+    "bytes": 1222398886,
+    "commit": "73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1",
+    "files": 30976,
+    "parents": [
+      "45b28f2bdd87757f03ad1c78db82964402064398"
+    ],
+    "tree": "80735d70ccf6729b449a769de3fad19449752779"
+  },
+  "incoming_evidence_required": [
+    "Actual published raw source commit and complete tree/catalog bytes.",
+    "Actual published raw distribution commit with exactly one parent equal to the new source commit.",
+    "Complete physical source maps, bytes, Git blobs, modes and terminal receipts for both Hepta checkouts.",
+    "Resolution evidence for the F4 native18 stage05 failure; no inference from unrelated Source12 or Rust release success."
+  ],
+  "is_candidate_configuration": false,
+  "materialization_rules": [
+    "Use exact published Runtime73 Git objects as the actual base.",
+    "Create an independent fresh exact-base reference, verify every tracked path/mode/blob/full SHA, and capture its own new physical receipt.",
+    "Do not reuse the built Runtime73 worktree as a pure-source roster; preserve its existing target outputs and original source receipt.",
+    "Construct the new Runtime commit with sole parent Runtime73 and only the two declared JSON deltas.",
+    "Normal exact-object publication precedes long gates; no API-created replacement SHA inherits a private-head result."
+  ],
+  "new_gate_launched": false,
+  "new_head_created": false,
+  "new_tuple_values_written": false,
+  "only_declared_runtime_source_changes": {
+    ".github/hia-common-source-tuple.json": {
+      "change": "Actual new source and distribution tuples with exact sole-parent relation; all historical references preserved.",
+      "current_bytes": 764,
+      "current_sha256": "71936e94e76748d295aeff01570cd1d64fae9e26ed16e99430f6422e37991067"
+    },
+    ".github/hia-current-native-candidate.json": {
+      "change": "Actual new Hepta distribution commit/tree/catalog only.",
+      "current_bytes": 375,
+      "current_sha256": "ddb225aa5e63f2f4fd33f849669c1664003ba8373ecb9dbdb8fc8c2c17bc6aff"
+    }
+  },
+  "qualification_rules": [
+    "Run original600 on the new actual published Runtime head with unchanged complete commands/assertions/source captures and original resource/deadline requirements.",
+    "Run original5400 release on the new head; keep frozen protocol, original skip policy and dedicated bounded Cargo-output reader.",
+    "Do not inherit Runtime73 original600 or release qualification; dependency caches do not constitute head qualification.",
+    "Keep original native/Rust/workspace protocol and six-file workspace manifest.",
+    "Long native operator remains HOLD until concrete source pair, prerequisite results, actual SSH and complete source/environment/artifact bindings are ready."
+  ],
+  "schema": "runtime-next-native-fixture-successor-scope.v1",
+  "state": "WAITING_FOR_ACTUAL_NEW_HEPTA_SOURCE_AND_SOLE_CHILD_DISTRIBUTION",
+  "unchanged_protocol_budgets": {
+    "native_acceptance_seconds": 43200,
+    "native_child_observation_seconds": 51300,
+    "native_lifecycle_seconds": 8100,
+    "new_operational_supervisor_seconds": 57600,
+    "runtime_release_seconds": 5400,
+    "rust_consumer_seconds": 3600,
+    "source_compatibility_seconds": 600,
+    "supervisor_is_not_an_original_global_protocol_budget": true
+  }
+}

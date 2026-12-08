@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_nominal_constructor_runtime.py", line 1088, in <module>
+    check(args.executable, args.oracle_images, args.ordinary)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_nominal_constructor_runtime.py", line 108, in check
+    commands, expected, old_code, old_message = reference(oracle, document, legacy)
+                                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_nominal_constructor_runtime.py", line 43, in reference
+    images = {name: image(folder, name) for name in ('owner', 'render')}
+                    ~~~~~^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_nominal_constructor_runtime.py", line 38, in image
+    body = (folder / (role + '.image.bin')).read_bytes()
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/core-edit/nominal-constructor/owner.image.bin'

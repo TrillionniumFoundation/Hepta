@@ -1,0 +1,141 @@
+{
+  "actual_inherited_selectors": {
+    "HEPTA_HIA_CNF_MANIFEST": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/core-verified-cnf/manifest.json",
+    "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/core-verified-decoder/manifest.json"
+  },
+  "all_reused_native_products_unchanged": true,
+  "base_after": {
+    "bytes": 2755863,
+    "path": "BASE-AFTER.json",
+    "sha256": "12c930a6aa6b6b246d0db49e246b5c68491218a5565352bcb88af7b57e45ab5d"
+  },
+  "base_before": {
+    "bytes": 2755863,
+    "path": "BASE-BEFORE.json",
+    "sha256": "12c930a6aa6b6b246d0db49e246b5c68491218a5565352bcb88af7b57e45ab5d"
+  },
+  "base_full_source_unchanged": true,
+  "base_source": "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F4-source-controls-v1/source",
+  "command": [
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python",
+    "-B",
+    "-m",
+    "tests.test_hia_agent_store_runtime",
+    "--executable",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07/hia-agent-store",
+    "--module-root",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07",
+    "--initializer",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07/hia-agent-store-init",
+    "--batch",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07/hia-agent-batch-commit",
+    "--worker-request-manifest",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/worker-request/worker-request/manifest.json",
+    "--cost-sequence",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07/hia-sqlite-agent-cost-sequence",
+    "--test-root",
+    "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/state"
+  ],
+  "elapsed_seconds": 141.54636837198632,
+  "error": {
+    "message": "phase failed with exit 1",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1.py\", line 298, in <module>\n    run_owned_workflow_step(owner,command,cwd=source,env=env,stdout=stdout,stderr=stderr,deadline=deadline,row=report['phase'])\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1.py\", line 163, in run_owned_workflow_step\n    assert child.returncode == 0, 'phase failed with exit %s' % child.returncode\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: phase failed with exit 1\n",
+    "type": "AssertionError"
+  },
+  "fixture_after": {
+    "bytes": 2755821,
+    "path": "FIXTURE-AFTER.json",
+    "sha256": "82633f26fbfeb1de908cbe9853e286180859a577c14daa1f17e7595c87447f9a"
+  },
+  "fixture_before": {
+    "bytes": 2755821,
+    "path": "FIXTURE-BEFORE.json",
+    "sha256": "82633f26fbfeb1de908cbe9853e286180859a577c14daa1f17e7595c87447f9a"
+  },
+  "fixture_full_source_unchanged": true,
+  "fixture_git_scope": "independent index/ref and read-only object alternates; HEAD remains base F4 with exactly one documented uncommitted test change",
+  "fixture_source": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source",
+  "installed_release": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07",
+  "operator_component_limit_seconds": 300,
+  "original_F4_result_replaced": false,
+  "original_products_job": "1a2578a8183-e37d-1e409",
+  "original_step_budget_changed": false,
+  "passed": false,
+  "phase": {
+    "exit_code": 1,
+    "process_ownership": {
+      "cleanup_budget_seconds": 3,
+      "complete": true,
+      "elapsed_seconds": 0.018038131995126605,
+      "errors": [],
+      "external_operator_unit_cleanup_required": false,
+      "interrupted_signals": [],
+      "live_children_killed": [],
+      "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+      "observed_echild": true,
+      "reaped": [
+        {
+          "pgid": 3548056,
+          "pid": 3558578,
+          "ppid": 3547541,
+          "returncode": 74,
+          "sid": 3548056,
+          "start_ticks": 29520595
+        }
+      ],
+      "remaining_direct_children": []
+    },
+    "status": "FAILED",
+    "timed_out": false
+  },
+  "products_after": {
+    "bytes": 42092,
+    "path": "PRODUCTS-AFTER.json",
+    "sha256": "eb11bb6f02978082a70c3e4fad3372024b59af8f04483baacc2d60c4dffc82a5"
+  },
+  "products_before": {
+    "bytes": 42092,
+    "path": "PRODUCTS-BEFORE.json",
+    "sha256": "eb11bb6f02978082a70c3e4fad3372024b59af8f04483baacc2d60c4dffc82a5"
+  },
+  "python_identity": {
+    "executable": "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python",
+    "version": "3.14.10 (main, Dec  8 2026, 07:39:08) [GCC 15.2.0]"
+  },
+  "schema": "hepta.audit.store-worker-fixture-component.v1",
+  "scope": "unchanged exact F4 native products plus one successor test fixture; no whole-source or workflow qualification",
+  "source_delta": [
+    [
+      "tests/test_hia_agent_store_runtime.py",
+      "2735e0e47d8da777655db5b152bead3e2e4271b181abf1fb7cfc581aa693282c",
+      "b42e9d16c3f9bad68024451948e8b3bc25a6ad4febbdccfcccb9f58f800dc6d1"
+    ]
+  ],
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.021333012962713838,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "terminal_process_ownership_after_source_seal": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.023638340004254133,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "worker_request_manifest": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/worker-request/worker-request/manifest.json"
+}

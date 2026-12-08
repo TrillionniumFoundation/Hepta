@@ -1,0 +1,83 @@
+--- a/tests/test_hia_nominal_constructor_runtime.py
++++ b/tests/test_hia_nominal_constructor_runtime.py
+@@ -2,7 +2,7 @@
+ from __future__ import annotations
+ 
+ import argparse
+-from contextlib import redirect_stdout
++from contextlib import redirect_stderr, redirect_stdout
+ from copy import deepcopy
+ from hashlib import sha256
+ from io import StringIO
+@@ -951,10 +951,11 @@
+     from hepta.cli import _reference_hia_main
+ 
+     def reference(source, *options):
+-        stdout = StringIO()
+-        with redirect_stdout(stdout):
++        stdout, stderr = StringIO(), StringIO()
++        with redirect_stdout(stdout), redirect_stderr(stderr):
+             status = _reference_hia_main(['render-assembly', str(source), *map(str, options)])
+-        return status, stdout.getvalue().encode('utf-8'), b''
++        assert stderr.getvalue() == ''
++        return status, stdout.getvalue().encode('utf-8'), stderr.getvalue().encode('utf-8')
+ 
+     def render(source, *options):
+         result = subprocess.run([executable, 'render-assembly', source, *options],
+@@ -1015,8 +1016,19 @@
+         broken = root / 'unverified.hepta'
+         broken.write_bytes(rejected)
+         forbidden = root / 'forbidden' / 'must-not-exist.hepta'
++        expected = reference(broken, '-o', forbidden)
++        assert expected[0] == 2 and expected[2] == b''
++        assert json.loads(expected[1]) == {
++            'ok': False, 'status': 'error', 'diagnostics': [{
++                'code': 'E_DRIVER', 'phase': 'driver',
++                'message': "E_HIA_EFFECT: missing effects ['alloc']",
++            }],
++        }
++        assert not forbidden.parent.exists()
++        assert broken.read_bytes() == rejected
+         refused = render(broken, '-o', forbidden)
+-        assert refused == (2, b'', b'') and not forbidden.parent.exists()
++        assert refused == expected and not forbidden.parent.exists()
++        assert broken.read_bytes() == rejected
+     assert profile_refusals >= 5 and rendered >= 5, (profile_refusals, rendered)
+     print(f'{profile_refusals} byte-exact profile refusals and {rendered} rendered/published '
+           'primitive assemblies; five no-replace and three symlink-parent diagnostics; unverified nominal input has no '
+@@ -1024,6 +1036,8 @@
+ 
+ 
+ def check_publication(executable, programs, rejected):
++    from hepta.cli import _reference_hia_main
++
+     def command(source, destination):
+         return [executable, 'normalize', source, '-o', destination]
+ 
+@@ -1047,9 +1061,25 @@
+         broken = root / 'rejected.hepta'
+         broken.write_bytes(rejected)
+         untouched = root / 'not-created' / 'normalized.hepta'
++        reference_stdout, reference_stderr = StringIO(), StringIO()
++        with redirect_stdout(reference_stdout), redirect_stderr(reference_stderr):
++            reference_status = _reference_hia_main(
++                ['normalize', str(broken), '-o', str(untouched)])
++        assert reference_status == 2 and reference_stderr.getvalue() == ''
++        assert json.loads(reference_stdout.getvalue()) == {
++            'ok': False, 'status': 'error', 'diagnostics': [{
++                'code': 'E_DRIVER', 'phase': 'driver',
++                'message': "E_HIA_EFFECT: missing effects ['alloc']",
++            }],
++        }
++        assert not untouched.parent.exists()
++        assert broken.read_bytes() == rejected
+         result = publish(broken, untouched)
+-        assert (result.returncode, result.stdout, result.stderr) == (2, b'', b'')
++        assert (result.returncode, result.stdout, result.stderr) == (
++            reference_status, reference_stdout.getvalue().encode('utf-8'),
++            reference_stderr.getvalue().encode('utf-8'))
+         assert not untouched.parent.exists()
++        assert broken.read_bytes() == rejected
+ 
+         protected = root / 'protected'
+         protected.mkdir()

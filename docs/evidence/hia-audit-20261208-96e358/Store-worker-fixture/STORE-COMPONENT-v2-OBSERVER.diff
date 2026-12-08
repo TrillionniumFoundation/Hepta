@@ -1,0 +1,85 @@
+--- STORE-COMPONENT-v1.py
++++ STORE-COMPONENT-v2.py
+@@ -166,7 +166,7 @@
+ import base64, shutil
+ BASE = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-final-F4-source-controls-v1/source')
+ NATIVE = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1')
+-OUT = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1')
++OUT = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v2')
+ HEAD = '017242f1b0464149237165772a1d83fb01fbe3ca'
+ TREE = 'd363c81b38d4b4ad4eb09f8cc648956382b67df1'
+ BEFORE_MAP = '12c930a6aa6b6b246d0db49e246b5c68491218a5565352bcb88af7b57e45ab5d'
+@@ -176,9 +176,10 @@
+ started=time.monotonic(); deadline=started+300
+ owner=WorkflowProcessOwner()
+ OUT.mkdir(mode=0o700)
+-source=OUT/'fixture-source'; source.mkdir(mode=0o700)
++source=Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source')
++assert source.is_dir() and not source.is_symlink()
+ (OUT/'OPERATOR.py').write_bytes(Path(__file__).read_bytes())
+-report={'schema':'hepta.audit.store-worker-fixture-component.v1','scope':'unchanged exact F4 native products plus one successor test fixture; no whole-source or workflow qualification','original_F4_result_replaced':False,'operator_component_limit_seconds':300,'original_step_budget_changed':False,'original_products_job':'1a2578a8183-e37d-1e409','base_source':str(BASE),'fixture_source':str(source),'passed':False,'phase':{'timed_out':False}}
++report={'schema':'hepta.audit.store-worker-fixture-component.v2','scope':'unchanged exact F4 native products plus one successor test fixture; no whole-source or workflow qualification','original_F4_result_replaced':False,'operator_component_limit_seconds':300,'original_step_budget_changed':False,'original_products_job':'1a2578a8183-e37d-1e409','base_source':str(BASE),'fixture_source':str(source),'passed':False,'phase':{'timed_out':False}}
+ 
+ def remaining():
+     value=deadline-time.monotonic()
+@@ -245,7 +246,7 @@
+         assert kind=='blob' and mode in ('100644','100755')
+         entries.append((name.decode(),mode,blob))
+     assert len(entries)==9324 and len({n for n,_,_ in entries})==9324
+-    before=snapshot(BASE,entries,baseline=True,copy=True)
++    before=snapshot(BASE,entries,baseline=True)
+     base_map={'head':HEAD,'tree':TREE,'files':before}
+     report['base_before']=save('BASE-BEFORE.json',base_map)
+     assert report['base_before']['sha256']==BEFORE_MAP
+@@ -255,16 +256,12 @@
+     assert differences==[(TEST_PATH,'2735e0e47d8da777655db5b152bead3e2e4271b181abf1fb7cfc581aa693282c','b42e9d16c3f9bad68024451948e8b3bc25a6ad4febbdccfcccb9f58f800dc6d1')]
+     report['fixture_before']=save('FIXTURE-BEFORE.json',{'base_head':HEAD,'source_files':fixture_before})
+     report['source_delta']=differences
+-    # This data-only Git metadata belongs exclusively to the private fixture copy.
+-    subprocess.run(['git','init','--quiet',str(source)],check=True,timeout=remaining(),capture_output=True)
+-    gitdir=source/'.git'; alternate=BASE/'.git/objects'; oldalternates=BASE/'.git/objects/info/alternates'
+-    objects=[str(alternate)]+(oldalternates.read_text().splitlines() if oldalternates.exists() else [])
+-    objects=list(dict.fromkeys(objects)); assert all(Path(x).is_absolute() and Path(x).is_dir() for x in objects)
+-    (gitdir/'objects/info/alternates').write_text('\n'.join(objects)+'\n')
+-    if (BASE/'.git/shallow').exists():shutil.copyfile(BASE/'.git/shallow',gitdir/'shallow')
+-    (gitdir/'HEAD').write_text(HEAD+'\n')
+-    run_git(source,'read-tree',HEAD)
+-    report['fixture_git_scope']='independent index/ref and read-only object alternates; HEAD remains base F4 with exactly one documented uncommitted test change'
++    assert run_git(source,'rev-parse','HEAD').strip()==HEAD.encode()
++    assert run_git(source,'write-tree').strip()==TREE.encode()
++    report['fixture_git_scope']='unchanged prior private fixture; no Git/index/ref writes; exactly one documented test change relative to F4'
++    prior_result=(source.parent/'RESULT.json').read_bytes()
++    assert sha256(prior_result).hexdigest()=='152cc36bddbe8d3c366ea33795d1432697417801e6d31edbee1722df4e661b31'
++    report['prior_failed_component_result_sha256']=sha256(prior_result).hexdigest()
+     package=NATIVE/'tmp/agent-store-package'
+     digest=read(package/'store.sha256')[0].decode().strip()
+     assert digest=='6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07'
+@@ -291,7 +288,19 @@
+         '--worker-request-manifest',str(worker_manifest),'--cost-sequence',str(installed/'hia-sqlite-agent-cost-sequence'),
+         '--test-root',str(test_root)]
+     env={key:value for key,value in os.environ.items() if not key.startswith('HEPTA_HIA_') and key not in ('PYTHONPATH','PYTHONHOME','PYTHONOPTIMIZE')}
+-    env.update(selectors);env['PYTHONDONTWRITEBYTECODE']='1'
++    env.update(selectors)
++    env.update(original_report['selected_tool_paths'])
++    tmp=OUT/'tmp';tmp.mkdir(mode=0o700)
++    env.update(PATH=str(Path(sys.executable).parent)+os.pathsep+os.environ['PATH'],
++               TMPDIR=str(tmp),RUNNER_TEMP=str(tmp),GITHUB_WORKSPACE=str(source),
++               PYTHONDONTWRITEBYTECODE='1',PIP_DISABLE_PIP_VERSION_CHECK='1',
++               GIT_NO_LAZY_FETCH='1',GIT_OPTIONAL_LOCKS='0')
++    os.umask(0o022)
++    report['environment_allowlist']={key:value for key,value in env.items()
++        if key in ('PATH','TMPDIR','RUNNER_TEMP','GITHUB_WORKSPACE','PYTHONDONTWRITEBYTECODE',
++                   'PIP_DISABLE_PIP_VERSION_CHECK','GIT_NO_LAZY_FETCH','GIT_OPTIONAL_LOCKS',
++                   'CLANG','HEPTA_CLANG','CARGO_TARGET_DIR') or key.startswith('HEPTA_HIA_')}
++    report['corrected_observer_environment_scope']='restore original native job tool environment and original umask; source/output paths rebound to this private component; no attribution of prior timeout cause'
+     report['command']=command;report['phase']['status']='RUNNING';save('RESULT.json',report)
+     start=time.monotonic()
+     with (OUT/'stdout.log').open('xb') as stdout,(OUT/'stderr.log').open('xb') as stderr:
+@@ -320,6 +329,7 @@
+             fixture_after=snapshot(source,entries);assert fixture_before==fixture_after
+             report['fixture_after']=save('FIXTURE-AFTER.json',{'base_head':HEAD,'source_files':fixture_after})
+             report['fixture_full_source_unchanged']=True
++            assert run_git(source,'rev-parse','HEAD').strip()==HEAD.encode() and run_git(source,'write-tree').strip()==TREE.encode()
+         if 'products_before' in globals():
+             products_after=product_snapshot();assert products_before==products_after
+             report['products_after']=save('PRODUCTS-AFTER.json',products_after)

@@ -1,0 +1,303 @@
+{
+  "elapsed_seconds": 9.825042315002065,
+  "environment_allowlist": {
+    "CARGO_TARGET_DIR": "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F4-source-controls-v1/rust-target",
+    "CLANG": "/usr/bin/clang-20",
+    "GITHUB_WORKSPACE": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source",
+    "HEPTA_CLANG": "/usr/bin/clang-20",
+    "HEPTA_HIA_CNF_MANIFEST": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/core-verified-cnf/manifest.json",
+    "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/core-verified-decoder/manifest.json",
+    "PATH": "/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin:/home/qian-qi/.cargo/bin:/home/qian-qi/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin",
+    "RUNNER_TEMP": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp",
+    "TMPDIR": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-stage05-tail-components-v1/tmp",
+    "installed": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-native18-v1/tmp/agent-store-package/reinstalled/6dbcca08757df141a698db175ac783c4d120aa2a65d95e8d401c32fbe3016a07",
+    "package": "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-stage05-tail-components-v1/state"
+  },
+  "error": {
+    "message": "phase failed with exit 1",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-F4-stage05-tail-components-v1.py\", line 270, in <module>\n    run_owned_workflow_step(owner,['/bin/bash','--noprofile','--norc','-e','-o','pipefail',str(script)],cwd=SOURCE,env=env,stdout=stdout,stderr=stderr,deadline=DEADLINE,row=row)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-backend-F4-stage05-tail-components-v1.py\", line 163, in run_owned_workflow_step\n    assert child.returncode == 0, 'phase failed with exit %s' % child.returncode\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: phase failed with exit 1\n",
+    "type": "AssertionError"
+  },
+  "new_component_budget_is_original_workflow_budget": false,
+  "operator_component_limit_seconds": 900,
+  "oracle_after": {
+    "bytes": 265,
+    "path": "ORACLE-AFTER.json",
+    "sha256": "b157ae258f2c55acd3b33bd0c5c3d26af663afe529ca148f18c47162f5f8b334"
+  },
+  "oracle_before": {
+    "bytes": 265,
+    "path": "ORACLE-BEFORE.json",
+    "sha256": "b157ae258f2c55acd3b33bd0c5c3d26af663afe529ca148f18c47162f5f8b334"
+  },
+  "original_job_budget_seconds": 21600,
+  "original_per_call_limits_unchanged": true,
+  "original_stage05_budget_seconds": null,
+  "original_stage05_script": {
+    "bytes": 22398,
+    "sha256": "95dc4a30914f9849574ed966b31d8031ca132853fb5969fea924d970b7b818c9"
+  },
+  "passed": false,
+  "prior_component_result_sha256": "5a0bed2c91b72c8f46ef6edf647cd84f6b0fb26c0a1a184516333e11dabd8ea0",
+  "products_after": {
+    "bytes": 92061459,
+    "files": 137,
+    "manifest_sha256": "eb11bb6f02978082a70c3e4fad3372024b59af8f04483baacc2d60c4dffc82a5"
+  },
+  "products_before": {
+    "bytes": 92061459,
+    "files": 137,
+    "manifest_sha256": "eb11bb6f02978082a70c3e4fad3372024b59af8f04483baacc2d60c4dffc82a5"
+  },
+  "schema": "hepta.audit.original-stage05-unexecuted-tail-components.v1",
+  "scope": "five complete original stage05 tail commands; same original F4 native products and frozen one-test fixture; no full native18 qualification",
+  "source_after": {
+    "base_commit_sha256": "29232598c318ad98f93c4f93f5ca1c5655bcc36877a185b5ca03c43a211d8c8a",
+    "bytes": 600294000,
+    "files": 9324,
+    "fixture_delta": "only tests/test_hia_agent_store_runtime.py; uncommitted component fixture, not exact F4",
+    "manifest_sha256": "82633f26fbfeb1de908cbe9853e286180859a577c14daa1f17e7595c87447f9a"
+  },
+  "source_before": {
+    "base_commit_sha256": "29232598c318ad98f93c4f93f5ca1c5655bcc36877a185b5ca03c43a211d8c8a",
+    "bytes": 600294000,
+    "files": 9324,
+    "fixture_delta": "only tests/test_hia_agent_store_runtime.py; uncommitted component fixture, not exact F4",
+    "manifest_sha256": "82633f26fbfeb1de908cbe9853e286180859a577c14daa1f17e7595c87447f9a"
+  },
+  "steps": [
+    {
+      "elapsed_seconds": 0.6813062389846891,
+      "exit_code": 0,
+      "name": "native SQLite pager and migration publisher",
+      "original_command_bytes": 175,
+      "original_command_sha256": "9b9ea89ee0ec351044dfd4d8f4a7fc289321ca206a2840fd5e0603214d1b76d4",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01580857898807153,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pgid": 3606281,
+            "pid": 3606446,
+            "ppid": 3606086,
+            "returncode": 0,
+            "sid": 3606281,
+            "start_ticks": 29616720
+          },
+          {
+            "pgid": 3606281,
+            "pid": 3606447,
+            "ppid": 3606086,
+            "returncode": 1,
+            "sid": 3606281,
+            "start_ticks": 29616720
+          }
+        ],
+        "remaining_direct_children": []
+      },
+      "script": {
+        "bytes": 193,
+        "path": "step-00.sh",
+        "sha256": "bda6befc231ecd57806500d6077ed0c7c45328291e4c4b53b3b562bfb4a3cdb3"
+      },
+      "started_after_seconds": 1.871815761027392,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 1412,
+        "path": "step-00.stderr",
+        "sha256": "70f69ad7eaf32cc34da6c5a13f766f44c78b993508149a8ca4dbd4e963423b58"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "step-00.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "elapsed_seconds": 2.332159202953335,
+      "exit_code": 0,
+      "name": "nominal packet",
+      "original_command_bytes": 83,
+      "original_command_sha256": "5861a64931e90946c2f10008ce0aeba467efdb6e7d7672953b90d8158c68ba35",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.014793868002016097,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "script": {
+        "bytes": 101,
+        "path": "step-01.sh",
+        "sha256": "1f7cd4256ee6f89b52819a26ee5564950816fa1fb1fd3d0c8e543dfc3f61266a"
+      },
+      "started_after_seconds": 2.5534807619987987,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "path": "step-01.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 186,
+        "path": "step-01.stdout",
+        "sha256": "8933c7105ad42f3f357dac99f2105610f9ff6d009a70cecf8cea550dc825fc12"
+      },
+      "timed_out": false
+    },
+    {
+      "elapsed_seconds": 0.22960845299530774,
+      "exit_code": 0,
+      "name": "verified shared linker",
+      "original_command_bytes": 171,
+      "original_command_sha256": "d4e9ceb7f90cfeaf3d4a7adef5c0eb661b8ad864cb2411dc70bc5432a13176db",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.015503676957450807,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "script": {
+        "bytes": 189,
+        "path": "step-02.sh",
+        "sha256": "84a378858b79a6c39c8adf82696390c7d60c89bb564f3eb84670f80102e3b091"
+      },
+      "started_after_seconds": 4.892441806034185,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 326,
+        "path": "step-02.stderr",
+        "sha256": "b122cc11c624b5b2a76cde796aa78d9ddd56f7e532e59e0ab56bbc0ed6a39665"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "step-02.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "elapsed_seconds": 3.8855741519946605,
+      "exit_code": 0,
+      "name": "direct shared linker",
+      "original_command_bytes": 239,
+      "original_command_sha256": "7dc3a30526f9ff07e15d992965274ccd89eb2ea2b8547e173a3932f6517167ea",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.015643729944713414,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "script": {
+        "bytes": 257,
+        "path": "step-03.sh",
+        "sha256": "9276a1f7625dfd631b19df4d64c6ff28340df52910230812411b202c9f9317c0"
+      },
+      "started_after_seconds": 5.124580228002742,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 645,
+        "path": "step-03.stderr",
+        "sha256": "86ea9ffba22bb245b0f5dc183091818fd56e16f500cdf238a6b03d9ddc093239"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "step-03.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "elapsed_seconds": 0.22945650800829753,
+      "exit_code": 1,
+      "name": "nominal constructor",
+      "original_command_bytes": 186,
+      "original_command_sha256": "087eafd682f1ac840431bc8bf63bfba320a83b8cf8db986ff259179b783ed40e",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.014875149994622916,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "script": {
+        "bytes": 204,
+        "path": "step-04.sh",
+        "sha256": "e4d47a7913f83f641a9969791b54f5b65a490909df43c333d0c32814e34ad357"
+      },
+      "started_after_seconds": 9.014871094026603,
+      "status": "FAILED",
+      "stderr": {
+        "bytes": 1922,
+        "path": "step-04.stderr",
+        "sha256": "91a1327149d61c072b161488fa4a6d7fb14499a6701b062dbb19c916a8f9fb6e"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "step-04.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    }
+  ],
+  "terminal_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.011223370034713298,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "terminal_owner_after_seal": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.01570859202183783,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  }
+}

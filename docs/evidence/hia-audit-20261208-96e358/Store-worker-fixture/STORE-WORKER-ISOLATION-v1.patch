@@ -1,0 +1,104 @@
+--- a/tests/test_hia_agent_store_runtime.py
++++ b/tests/test_hia_agent_store_runtime.py
+@@ -5,6 +5,7 @@
+ from hashlib import sha256
+ import io
+ import json
++import os
+ from pathlib import Path
+ import sqlite3
+ import struct
+@@ -34,6 +35,11 @@
+     else:
+         header = struct.pack('<8s4Q', magic, 1, insert_table, 0, len(values))
+     return header + b''.join(cells + contents)
++
++
++def _worker_environment():
++    return {key: value for key, value in os.environ.items()
++            if not (key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST'))}
+ 
+ 
+ class NativeStoreArgv(unittest.TestCase):
+@@ -386,7 +392,8 @@
+ 
+             def invoke(flags, envelope):
+                 output, errors = io.BytesIO(), io.StringIO()
+-                with patch('sys.stdin', SimpleNamespace(buffer=io.BytesIO(wire(envelope)))), \
++                with patch.dict(os.environ, _worker_environment(), clear=True), \
++                        patch('sys.stdin', SimpleNamespace(buffer=io.BytesIO(wire(envelope)))), \
+                         patch('sys.stdout', SimpleNamespace(buffer=output)), patch('sys.stderr', errors):
+                     self.assertEqual(worker(flags), 0, errors.getvalue())
+                 return json.loads(output.getvalue())
+@@ -441,7 +448,8 @@
+             def invoke(flags, *, manifest=profile, profile_pin=pin, data=b''):
+                 return subprocess.run([*worker, *flags, '--native-helpers-manifest', str(manifest),
+                                        '--expected-native-helpers-sha256', profile_pin],
+-                                      input=data, capture_output=True, timeout=15, check=False)
++                                      input=data, capture_output=True, timeout=15, check=False,
++                                      env=_worker_environment())
+ 
+             manifest = invoke(['--installation-manifest'])
+             self.assertEqual((manifest.returncode, manifest.stderr), (0, b''))
+@@ -510,6 +518,53 @@
+             self.assertEqual(self.state(state), committed)
+             self.assertFalse((state / 'state.sqlite3').exists())
+ 
++    def test_public_worker_rejects_ambient_native_selection(self):
++        from hepta.hia_agent_worker import main as worker
++
++        original = dict(os.environ)
++        cnf = 'HEPTA_HIA_CNF_MANIFEST'
++        decoder = 'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST'
++        values = {name: original.get(name) or 'unselected-' + name + '.json'
++                  for name in (cnf, decoder)}
++        base = {**_worker_environment(), 'HEPTA_HIA_CALLER_SENTINEL': 'preserved',
++                'CALLER_MANIFEST': 'also preserved'}
++        command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
++                   '--installation-manifest']
++        refusal = 'worker native helper selection must come only from its explicit pinned bundle\n'
++        for selected in ((cnf,), (decoder,), (cnf, decoder)):
++            with self.subTest(selectors=selected), patch.dict(
++                    os.environ, {**base, **{name: values[name] for name in selected}}, clear=True):
++                ambient = dict(os.environ)
++                output, errors = io.BytesIO(), io.StringIO()
++                with patch('sys.stdout', SimpleNamespace(buffer=output)), patch('sys.stderr', errors):
++                    self.assertEqual(worker(['--installation-manifest']), 2)
++                self.assertEqual((output.getvalue(), errors.getvalue()), (b'', refusal))
++                self.assertEqual(dict(os.environ), ambient)
++
++                rejected = subprocess.run(command, capture_output=True, timeout=15, check=False)
++                self.assertEqual((rejected.returncode, rejected.stdout, rejected.stderr),
++                                 (2, b'', refusal.encode()))
++                self.assertEqual(dict(os.environ), ambient)
++
++                isolated = _worker_environment()
++                self.assertEqual(isolated['HEPTA_HIA_CALLER_SENTINEL'], 'preserved')
++                self.assertEqual(isolated['CALLER_MANIFEST'], 'also preserved')
++                for name in selected:
++                    self.assertNotIn(name, isolated)
++                output, errors = io.BytesIO(), io.StringIO()
++                with patch.dict(os.environ, isolated, clear=True), \
++                        patch('sys.stdout', SimpleNamespace(buffer=output)), patch('sys.stderr', errors):
++                    self.assertEqual(worker(['--installation-manifest']), 0, errors.getvalue())
++                self.assertEqual(errors.getvalue(), '')
++                self.assertEqual(dict(os.environ), ambient)
++
++                accepted = subprocess.run(command, capture_output=True, timeout=15, check=False,
++                                          env=isolated)
++                self.assertEqual((accepted.returncode, accepted.stderr), (0, b''))
++                self.assertEqual(json.loads(accepted.stdout), json.loads(output.getvalue()))
++                self.assertEqual(dict(os.environ), ambient)
++            self.assertEqual(dict(os.environ), original)
++
+     def test_fresh_initialization_is_serialized_and_never_replaces_prior_data(self):
+         from concurrent.futures import ThreadPoolExecutor
+ 
+@@ -601,6 +656,7 @@
+             'test_typed_records_never_dispatch_sql_operations',
+             'test_public_tools_with_no_sqlite_connection',
+             'test_public_worker_reopens_native_state_with_exact_replay',
++            'test_public_worker_rejects_ambient_native_selection',
+             'test_fresh_initialization_is_serialized_and_never_replaces_prior_data',
+             'test_connection_cannot_move_to_replacement_namespace',
+         ))

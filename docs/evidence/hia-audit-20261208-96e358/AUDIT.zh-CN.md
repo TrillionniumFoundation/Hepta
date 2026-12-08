@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08；第 10 次证据快照。本次已公开的 Hepta 来源 S4 为 `17cd3de53a8da933cbe3425a3e5e11c2469c747e`，由其实际生成的发行候选 F4 为 `017242f1b0464149237165772a1d83fb01fbe3ca`；新 Runtime 为 `73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1`，唯一父为旧公开 C。S4 原始 15 阶段派生完整通过，新 Runtime 的原始 600 秒兼容性流程也已通过。F4 原生18已经真实失败，首个失败为两个Store worker测试继承环境选择变量；修复正在独立新来源中进行。已启动的F4源码12和新Runtime release继续原作业，尚未启动的formal/default及Runtime长期native/workspace等待修复范围落定。旧失败、跳过和未知启动结果保留；当前完整产品资格仍为 false。以下历史阶段各自保留原提交作用域，最新进展见文末第10次更新。
+审计日期：2026-12-08；第 11 次证据快照。当前公开 Hepta 来源 S4 为 `17cd3de53a8da933cbe3425a3e5e11c2469c747e`，派生候选 F4 为 `017242f1b0464149237165772a1d83fb01fbe3ca`；Runtime 为 `73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1`。F4 原 Source12 已完整通过，新 Runtime 的原 600 秒兼容流程和原 5400 秒 release 流程均已完整通过并独立复核。F4 原 native18 仍为失败。Store 测试环境隔离修复的完整 10 方法组件已通过，但另一次原 15 秒超时原因仍未确认；原第05步尾部又发现 nominal constructor 缺参考图像；图像按原凭据复原后，完整测试继续暴露公开语义错误诊断与旧静默断言不一致，正严格对齐调用方协议。尚未冻结新的 S5/F5，formal/default、后续当前调用方及 Runtime 长期 native/workspace 仍等待修复来源落定。全部历史失败、跳过和未知启动记录保留；完整产品资格与所有 blocker 已闭合均为 false。历史阶段的提交作用域不变，最新进展见文末第11次更新。
 
 ## 1. 对原目标的判断
 
@@ -428,7 +428,7 @@ C4 的完整门禁已实际结束为 failed/exit1，输出完整持久，h监督
 
 下一阶段先让一个冻结的 Linux x86-64 组合完成从原始信任根到真实 agent 调用的完整可复现闭环；随后以同样协议扩展 AArch64/Android。语言扩展先解决现有编译器容量与模块边界，再逐项增加语义。安全扩展应从受限模型与实现对应入手；性能与 NDU 使用预先固定任务集、强基线和完整成本记账。每项关闭都应附真实输入、产物和原门禁，而不是一个总体“完成百分比”。
 
-## 第10次更新：实际 S4/F4 与新 Runtime 的验证状态
+## 第10次更新（历史快照）：实际 S4/F4 与新 Runtime 的验证状态
 
 本节记录新的实际执行，旧 F2/C 通过和失败继续保留在各自原条目中。完整候选资格尚未授予。
 
@@ -466,3 +466,67 @@ S4完整派生可查看[公开说明](source-S4-complete/public-summary.zh-CN.md
 6. NDU真实任务收益和性能目标继续保持未证明。当前人工selector观察不替代真实agent任务；当前有限标量测量也不支持普遍超过Rust/C++。此前被自动审批拒绝的补充性能/ABI实验未重新执行。
 
 [完整阻塞项账本](BLOCKERS.json)继续保留未实现范围与不可作无条件承诺的目标；没有创建或恢复每小时续研任务。本快照记录已经取得的结果及仍在执行或等待修复的门禁，不代表所有阻塞项关闭。
+
+
+## 第11次更新：Source12 与 Runtime release 通过，native05 继续修复
+
+### 原始门禁的两个完整终态
+
+**F4 Source12 已通过实际原 12 步流程，Runtime73 已通过实际原 3 步发行流程。** 两项均观察原启动作业至终态，没有以新的组件、延长的预算或重新启动替换原作业。这些是限定来源与协议的通过，不改变全语言自举、所有平台或绝对安全的未完成判断。
+
+| 实际来源与协议 | 原预算内结果 | 独立核对范围 |
+| --- | --- | --- |
+| F4 Source12，`1a2578ec4bd-e37d-1e44b` | 12/12 步通过；2385.385995 / 21600 秒 | 152 份完整原件加 manifest，153 个成员；完整 9324 文件前后图、raw commit、12 个原脚本、36 次方法执行/31 个唯一方法/5 次重复、0 skip、14 份 owner |
+| Runtime73 原 release，`1a2579545b2-e37d-1e4a2` | 三个原产品步骤通过；2911.343331 / 5400 秒 | 53 份完整原件加 manifest，54 个成员；30976 文件前后图、raw commit 与整棵 Git tree、全部 44 条命令输出流、2813 个唯一 PASS 标识、24 份 owner |
+
+Source8 在原 1800 秒内耗时 1789.971272 秒，仅余约 10.028728 秒。旧 F2/ROG 的原超时仍是失败，本轮不同来源与环境下的通过不提供 Python、CPU 或代码加速的因果结论。15,830 个案例在原报告中仍标注 `HISTORICAL_FIVE_BODY_COMPATIBILITY`；每条 lane 另执行当前物理入口的 8 个 init 和 12 个 program 案例，明确 `complete_current_semantics_qualified=false`。Verification 的 `current_graph_qualified=false` 也保留。两个 lane 的 760,288,413 字节业务观察由原 producer 与实际独立 reader 全量比较；本地复核取得完整报告、输入表与 pins，没有额外下载所有大流再声称重新证明。
+
+Source12 证据：[完整说明](F4-Source12-complete/Source12-F4-public-v1.zh-CN.md)、[原 RESULT](F4-Source12-complete/RESULT.json)、[主审完整复核](F4-Source12-complete/ROOT-COMPLETE-READBACK.json)、[153 成员完整包](F4-Source12-complete/originals-complete-v2.tar.xz)。完整包 807,068 字节，SHA-256 `bbbe42a349ddedc60fedae35c66cca1738268d789bf61c73ff4c6a3b5fcccd9b`。首次纯数据 collector 漏收一份原 suite/report.json；v2 只补收这一原件，其余 151 份字节不变，没有产品重跑。
+
+Runtime 的 2,813 个唯一执行标识全部通过，旧实际执行过的 2,732 个标识全部保留，原四个失败项在本次运行通过，新增 81 个标识。原规则跳过的 50 项保持不具通过资格；原日志未打印它们的独立标识。同一原脚本另报告 file_capabilities 的 9 tests/OK，不能混进 2,813，也不能虚构未打印的方法 ID。
+
+Runtime 两份完整来源图逐字相同；实际原 reader 已读完整发行 tar 和所有 117 个普通文件成员/127 个总条目，并核验两个 Cargo 产物各自封闭、稳定的 nlink=2 组。普通源码、配置和归档 reader 的限制保留。主审完整读取所有声明的证据文件并核对 manifest 与 Cargo 记录，没有额外下载产品二进制或发行 tar 重新计算一次全部字节。发行归档为 11,156,342 字节，SHA-256 `7a0118f81945b6423318b295135603c68176362ef7db09789c02a1f18265760c`。
+
+Runtime 证据：[完整中文说明](Runtime73-release-complete/V11_RUNTIME_RELEASE.zh-CN.md)、[原 RESULT](Runtime73-release-complete/RESULT.json)、[公开摘要](Runtime73-release-complete/PUBLIC_SUMMARY.json)、[主审完整复核](Runtime73-release-complete/ROOT-COMPLETE-RELEASE-REVIEW.json)、[54 成员完整证据包](Runtime73-release-complete/original-release-evidence.tar.xz)。证据包 3,735,468 字节，SHA-256 `956c6f60a604490dbbd9ddf4568bcd044f446ae21eb1d0f2e474ce0e3ab74407`。当前 Linux x86-64 的 Rust release 通过，不等于 HIA 原生 campaign、整个 Worker 或所有平台已合格。
+
+### Store 环境隔离修复：实际 10 方法通过，原超时保留
+
+原 F4 native18 第05步的两个 Store worker 测试继承了前序导出的 CNF/decoder manifest。生产 worker 正确要求 native helper 只能由显式固定 bundle 选择，因而拒绝了受污染调用。修复只改测试调用边界，隔离这类环境选择变量；原生产 guard 保留。原 9 个方法、77 个断言全部保留，7 个方法全文不变，并增加一个真实执行的污染拒绝、隔离成功与环境恢复方法。
+
+第一个组件作业 `1a257bd96b5-e37d-1e6ba` 的结果为 9 PASS/1 ERROR：污染拒绝与恢复控制通过，但原首次有效 `hia_describe` 子进程调用超过原 15 秒。该失败完整保留。单次定点 strace 后同正例在 5.654805 秒完成，其完整 40,593 行/6,441,259 字节 trace 记录 62 次 exec；没有 clang、gcc 或 cargo 执行。一次成功不能解释此前超时，也不能单凭恢复 CLANG 环境变量建立因果结论。
+
+在恢复原工具消费环境、固定同一完整 fixture 与同一原产品后，第二个组件作业 `1a257c9ab13-e37d-1e73f` 实际 10/10 方法通过，0 skip；unittest 77.455 秒，全部组件 83.025251 / 新诊断上限 300 秒。原内部 3/15/90 秒限制未改。全部 9,324 文件 fixture 仅一个测试文件差分，137 个复用原产品/92,061,459 字节前后相同，三份 owner 均 ECHILD 且无 live kill。此处是逐次完整读取及执行前后封口，不声称整个运行期间每一时刻 inode 都不变。
+
+证据：[精确测试补丁](Store-worker-fixture/STORE-WORKER-ISOLATION-v1.patch)、[原失败](Store-worker-fixture/component-v1-RESULT.json)、[后继组件成功](Store-worker-fixture/component-v2-RESULT.json)、[主审完整读核](Store-worker-fixture/ROOT-COMPLETE-REVIEW.json)、[独立静态审阅](Store-worker-fixture/PEER-REVIEW-v1.zh-CN.md)、[完整 37 成员包](Store-worker-fixture/ORIGINALS.tar.xz)。包内含 36 份声明的原始输入、观察器、日志、来源/产品图及完整 trace，1,121,300 字节，SHA-256 `fe09fb9f76f490fe177b4925cd3af16b9de257732ecea20ebc75b333583337ad`。旧超时原因仍未确立，不作普遍时延稳定性承诺。
+
+### 原第05步尾部暴露独立参考图像缺失
+
+在完整 Store 组件通过后，只运行原第05步尚未执行的五组完整尾部命令，仍用同次原生产品和固定 fixture。实际作业 `1a257cde4fd-e37d-1e769` 在 9.825042 秒终态失败：SQLite pager/迁移、nominal packet、verified linker、direct linker 四组成功；nominal constructor 在首个参考前置处因 `owner.image.bin` 缺失停止，尚未进入构造器案例。
+
+新 900 秒是这次独立诊断组件的观察上限；原完整 native18 第05步没有单独预算，仍共享 21600 秒总预算。没有把诊断上限倒写成原门禁，也没有扩大原内部调用限制。原参考目录前后都只有 constructor ELF，缺少测试需要的 owner/render/types 三个 raw image。已静态审阅的修复路线是在既有 `retain_compiled_image` 回调处保留同次已准入、已记入 compile receipts 的完整原图像，在 build 成功并核对三份 receipt 后以 write-new 写入原参考位置；不从被测 ELF 提取数据充当参考。v3 保留原入口的 Path.resolve 和 builder ROOT 锚点，将实际 build 调用置于 assert 之外，写出后完整重读三份 0400 图像。见[待验 CI 补丁](Stage05-tail-failure/NOMINAL-ORACLE-CI-v3.patch)与[主审静态审阅](Stage05-tail-failure/ROOT-NOMINAL-ORACLE-CI-v3-STATIC.json)。原 raw 参考与被测构造器共享 HIA semantic owners；独立的是参考调用和传输路径，不宣称第二套独立语义实现。
+
+此时只确认具体缺口和待验修复路线，尚未授予新来源或完整 native18 资格。[原尾部 RESULT](Stage05-tail-failure/tail/RESULT.json)与[原失败 stderr](Stage05-tail-failure/tail/step-04.stderr)完整保留。最初本地文本展示副本统一多加了一个 LF；随后从原工具返回的完整字符串逐字恢复，并按远端 size/SHA 核验，没有用 strip 猜测修补，也没有重跑产品。发布的是精确原件及其独立读取 manifest，展示副本不冒称原始字节。
+
+### 补入的 constructor 原失败与语义拒绝取证
+
+随后以同次原 compiler/cold/source 重新编译三份诊断参考图像，完整字节均与原 core-edit/build.json 的对应编译凭据一致：owner 227,626 字节，render 27,953 字节，types 562,724 字节。恢复阶段在 1.182569 秒成功，但完整原 constructor 命令在 75.341500 秒后失败；作业 `1a257da885a-e37d-1e7ef` 总计 78.893379 / 新诊断上限 900 秒，原每调用 20 秒未变，权威终态仍为 FAILED。
+
+失败位于原测试第1051行：把 enum_owner_program 第一函数的 effects 改为 trap 后，`hia normalize` 应拒绝，旧断言还要求两条输出流为空。原运行没有打印实际 tuple，因此只对这一原调用做了独立取证，完整保留参数、输入和三流。实际结果是 **exit 2、185 字节结构化 stdout、空 stderr**，诊断为 `E_DRIVER` / `E_HIA_EFFECT: missing effects ['alloc']`；目标及父目录均未创建，输入保持不变。不能把该协议断言失败说成非法语义接受或发布绕过。
+
+当前[公开 reference CLI](https://github.com/TrillionniumFoundation/Hepta/blob/017242f1b0464149237165772a1d83fb01fbe3ca/hepta/cli.py#L240-L242)明确对这类 ValueError 输出结构化诊断并返回2；同一原 nominal 测试的[ingress 控制](https://github.com/TrillionniumFoundation/Hepta/blob/017242f1b0464149237165772a1d83fb01fbe3ca/tests/test_hia_nominal_constructor_runtime.py#L804-L828)也已经逐字比较 reference 的完整三流。因此正在对齐遗漏的两个公开语义拒绝断言，保持原 raw constructor 无 payload 拒绝、原机械 publication I/O 拒绝和无发布不变量。修正必须比较精确 reference 字节并固定语义拒绝原因，不能只检查非零退出或容许任意错误。已完成[候选严格对齐补丁](Nominal-publication-protocol/NOMINAL-PUBLIC-REFUSAL-v2.patch)和[主审静态审阅](Nominal-publication-protocol/ROOT-NOMINAL-PUBLIC-REFUSAL-v2-STATIC.json)：明确替换两条过时语义断言，Assert 总数从133变为144，其他函数全文和所有原超时表达式保留；新增检查覆盖 reference/native 各自调用前后的输入不变、无父目录及完整指定诊断。该补丁的静态通过不等于完整组件或新来源资格。
+
+证据：[原组件 RESULT](Nominal-publication-protocol/constructor/RESULT.json)、[原 stderr](Nominal-publication-protocol/constructor/step-01.stderr)、[单次取证 RESULT](Nominal-publication-protocol/single-refusal/RESULT.json)、[精确请求结果](Nominal-publication-protocol/single-refusal/case/RESULT.json)、[独立读核](Nominal-publication-protocol/INDEPENDENT-READBACK.json)。单次取证 `1a257ddb4ec-e37d-1e81f` 的成功只表示记录完整，不改写前一完整测试失败。尚未冻结新的发行来源，也没有继承旧 F4 的任何成功。
+
+### 通用 checker 缺口的进一步源码审计
+
+本轮又逐完整 F4 source map 核对29份相关原文，细化了 `general_core_checker` 的含义：原生 primitive Core admission、模块函数/导入/调用 policy，以及 workspace JSON → native admission → frontend → selfhost ELF 的原生流水线已经存在。真正尚未实现的一项语义是跨模块 nominal 类型的导入、可见性和身份；当前 workspace v1 的 native grammar 正确拒绝 types，原负控必须保留。
+
+建议的第一项扩展是**新版本 typed workspace 中非泛型标量 record 的跨模块身份保持**。同一公开声明的多个别名应相容，两个模块各自声明的同名同布局 record 必须不同；在降低为相同标量布局之前必须完成这个检查。新路线还要保留 entry-only public exports，避免单模块 nominal lowering 将库内私有 scalar 函数意外公开。不同层的容量约束也要分别保留：模块 facts 与最终 selfhost compiler 的约束不是同一个分母，不能用单个数字替代整个系统的边界。
+
+[完整能力审计与实现/验收方案](F4-Core-capability/F4_CORE_CAPABILITY_REVIEW.zh-CN.md)、[29份来源与静态库存](F4-Core-capability/F4_CORE_CAPABILITY_REVIEW.json)、[33成员只读原件包](F4-Core-capability/F4-core-capability-readonly-v1.tar.xz)已保留。四个原测试模块中的86个 test_ 定义只是AST库存，不是新执行或新通过。该扩展尚未实现；通用 checker、全语言自举和完整实现证明仍然开放，114条旧抽象 theorem 不自动证明新增类型规则。
+
+### 继续执行的次序与不变边界
+
+当前继续完成 nominal 参考产物接线与公开语义错误协议的严格调用方对齐，并审阅实际 source-domain 影响，随后冻结真正的 S5、执行其原生派生并得到真实 F5。最终候选需要使用自己的完整来源与原预算执行 native18、Source12、formal、default 和当前调用方等门禁；已经通过的 F4/Runtime73 结果只属于原提交。下一 Runtime 也只在取得真实 source/distribution/catalog tuple 后更新两个当前声明，独立验收其原600、原5400及长期 native/Rust/workspace 协议。
+
+没有创建或恢复每小时续研任务，没有把未执行阶段标成成功，没有把部分测试绿色等同于原目标全部闭合。完整自举仍要解决明确的类型、模块和链接语义缺口；全部移动设备交付要逐目标验证；真实 NDU 净收益仍需真实任务证据。绝对安全与对全部程序、全部机器普遍超过 Rust/C++ 不能作为无条件工程承诺。

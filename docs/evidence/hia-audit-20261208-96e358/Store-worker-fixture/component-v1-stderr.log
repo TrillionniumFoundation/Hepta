@@ -1,0 +1,45 @@
+test_direct_migration_batch (__main__.NativeStoreArgv.test_direct_migration_batch) ... ok
+test_direct_native_cli (__main__.NativeStoreArgv.test_direct_native_cli) ... ok
+test_initializer_refuses_existing_names_without_creating_a_stage (__main__.NativeStoreArgv.test_initializer_refuses_existing_names_without_creating_a_stage) ... ok
+test_typed_records_never_dispatch_sql_operations (__main__.InstalledAgentStore.test_typed_records_never_dispatch_sql_operations) ... ok
+test_public_tools_with_no_sqlite_connection (__main__.InstalledAgentStore.test_public_tools_with_no_sqlite_connection) ... ok
+test_public_worker_reopens_native_state_with_exact_replay (__main__.InstalledAgentStore.test_public_worker_reopens_native_state_with_exact_replay) ... ok
+test_public_worker_rejects_ambient_native_selection (__main__.InstalledAgentStore.test_public_worker_rejects_ambient_native_selection) ... ok
+test_fresh_initialization_is_serialized_and_never_replaces_prior_data (__main__.InstalledAgentStore.test_fresh_initialization_is_serialized_and_never_replaces_prior_data) ... ok
+test_connection_cannot_move_to_replacement_namespace (__main__.InstalledAgentStore.test_connection_cannot_move_to_replacement_namespace) ... ok
+test_public_worker_accepts_store_via_existing_helper_profile (__main__.InstalledAgentStore.test_public_worker_accepts_store_via_existing_helper_profile) ... ERROR
+
+======================================================================
+ERROR: test_public_worker_accepts_store_via_existing_helper_profile (__main__.InstalledAgentStore.test_public_worker_accepts_store_via_existing_helper_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_agent_store_runtime.py", line 498, in test_public_worker_accepts_store_via_existing_helper_profile
+    result = invoke(flags, data=discover)
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/fixture-source/tests/test_hia_agent_store_runtime.py", line 449, in invoke
+    return subprocess.run([*worker, *flags, '--native-helpers-manifest', str(manifest),
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           '--expected-native-helpers-sha256', profile_pin],
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          input=data, capture_output=True, timeout=15, check=False,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          env=_worker_environment())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python', '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker', '--state-root', '/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/state/tmpsq2szzpp/state', '--request-json-stdin', '--artifact-root', '/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/state/tmpsq2szzpp/input', '--expected-worker-sha256', '14b75a4e2f06ab8689b3a10a68ec31c17901c35e3d12ccc349786f08bdd4e767', '--expected-backend-sha256', '48e62e7ed02f8f2e4565c4054b8c923fd85482b37483a749709839ca93c5f849', '--expected-catalog-sha256', 'faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74', '--native-helpers-manifest', '/home/qian-qi/hia-audit-96e358051fdd-backend-F4-store-worker-component-v1/state/tmpsq2szzpp/worker-store.json', '--expected-native-helpers-sha256', 'dc930cb0e865522f49032c282df531934ad0b544ff092e653cd1fb54909f75dc']' timed out after 15 seconds
+
+----------------------------------------------------------------------
+Ran 10 tests in 122.188s
+
+FAILED (errors=1)
