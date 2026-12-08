@@ -295,3 +295,7 @@ class NativeWorkerStoreBinding:
 
 
 __all__ = tuple(name for name in __dir__() if not name.startswith('_'))
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

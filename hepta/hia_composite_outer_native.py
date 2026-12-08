@@ -358,3 +358,7 @@ def selected_composite_outer():
         return installed_composite_outer(path)
     except (ValueError,OSError,UnicodeError,RuntimeError) as exc:
         raise HIAProgramRejected('selected native composite outer refused: '+str(exc),'E_HIA_TYPE') from exc
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

@@ -1,9 +1,9 @@
-"""Proof-local identities for the complete primitive Core input path.
+"""Proof-local identities for the complete Core input path.
 
 The trusted Python/import contract is the same as hia_loaded_source. The
-bounded list below follows primitive parsing, canonicalization, hashing,
-declaration, instruction and capability admission, including their explicitly
-selected native adapters. It is not a package-wide source scan. Native helper
+shared bounded list follows primitive/composite parsing, canonicalization,
+hashing, declaration, instruction and capability admission, including their
+explicitly selected native adapters. It is not a package-wide source scan. Native helper
 identities describe the actual immutable mappings selected during this proof;
 they do not assert a semantic refinement proof for operator-selected helpers.
 """
@@ -19,20 +19,15 @@ from pathlib import Path
 import threading
 
 from .hia_loaded_source import loaded_source_identity, _read_source
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 
 
 PROFILE = "hia.primitive-input-execution.v1"
-INPUT_SOURCE_FILES = (
-    "hia_verified_input_identity.py", "hia_program.py", "hia_json_preflight.py",
-    "hia_json_decode.py", "hia_json_decode_native.py", "hia_json_canonical_native.py",
-    "hia_sha256_native.py", "hia_sha256_stream_native.py", "hia_core_admission_native.py",
-    "hia_program_shape_native.py", "hia_function_shape_native.py", "hia_instruction_policy_native.py",
-    "hia_capability_flow.py", "hia_capability_renaming_native.py", "hia_json_preflight_native.py",
-    "hia_native_helpers.py", "hia_worker_bundle.py", "hia_worker_scheduling_bundle.py",
-    "hia_opcodes.py", "hia_schema.py",
+INPUT_SOURCE_FILES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | {
+    "hia_verified_input_identity.py",
     "hia_safe_core_x64_decode_native.py", "hia_safe_core_elf_inventory_native.py",
     "hia_cnf_native.py", "hia_core_proof_wire_native.py",
-)
+}))
 SELECTORS = (
     "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST", "HEPTA_HIA_JSON_DECODE_MANIFEST",
     "HEPTA_HIA_JSON_CANONICAL_MANIFEST", "HEPTA_HIA_SHA256_MANIFEST",

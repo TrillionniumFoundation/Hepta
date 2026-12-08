@@ -25,14 +25,17 @@ import sys
 import threading
 import types
 
-try:
-    from .hia_native_admission_io import resolve_path as _admission_resolve
-except ModuleNotFoundError as error:
-    if error.name != __package__ + '.hia_native_admission_io':
-        raise
-
-    def _admission_resolve(path, *, strict):
+def _admission_resolve(path, *, strict):
+    # Resolve lazily so the I/O capsule can register its own actual top-level
+    # execution regardless of which of these two modules was imported first.
+    # The selected resolver and the isolated-package fallback are unchanged.
+    try:
+        from .hia_native_admission_io import resolve_path
+    except ModuleNotFoundError as error:
+        if error.name != __package__ + '.hia_native_admission_io':
+            raise
         return Path(path).resolve(strict=strict)
+    return resolve_path(path, strict=strict)
 
 try:
     import posix as _source_io

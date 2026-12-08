@@ -203,3 +203,7 @@ class ObjectTokenDecoder:
                 raise TokenProtocolError('native final chunk has incomplete containers')
             self.complete = True
         return self.root if self.complete else None
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

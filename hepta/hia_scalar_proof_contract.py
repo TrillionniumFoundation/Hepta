@@ -16,6 +16,7 @@ import time
 # Scalar validators import this contract before clients may load Z3 themselves.
 # Install controlled admission now; the optional solver is still loaded on use.
 from . import hia_solver_environment as _solver_environment
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 
 SCHEMA = "hepta.hia.scalar-proof-scope.v1"
 STRUCTURAL_TOTALITY_CHECKER = "hia-structural-totality"
@@ -60,13 +61,13 @@ _MODULES = {
     "validate_scalar_totality": "hia_scalar_totality",
     "validate_scalar_call_totality": "hia_scalar_totality",
 }
-_DEPENDENCIES = (
+_DEPENDENCIES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | {
     "hia_scalar_proof_contract.py", "hia_translation_validation.py",
     "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
     "hia_json_preflight.py", "hia_program_composite.py", "hia_program_runtime.py",
     "hia_bounded_memory.py", "hia_optimization.py", "hia_program_llvm.py",
     "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
-)
+}))
 
 
 def _item(identity, statement):

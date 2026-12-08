@@ -112,3 +112,7 @@ ERRORS = {1: ('E_HIA_CFG', 'invalid nominal block inventory'),
  1204: ('E_HIA_FORMAT', 'enum match: expected exactly cases, op, value'),
  1205: ('E_HIA_FORMAT', 'match case: expected exactly args, target, variant'),
  1206: ('E_HIA_FORMAT', 'nominal edge: expected exactly args, target')}
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
