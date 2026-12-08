@@ -131,5 +131,56 @@ else:
         self._code_case(True)
 
 
+class SqliteDefaultWorkerSelectionTests(unittest.TestCase):
+    def test_live_worker_scope_does_not_capture_extra_package_code(self):
+        from hepta import hia_native_helpers as helpers
+        with helpers.native_helpers_scope():
+            with patch.object(default, 'capture_default_package',
+                              side_effect=AssertionError('implicit package capture')):
+                self.assertFalse(default.initialize_default_agent_store(object(), object()))
+
+    def test_foreign_thread_cannot_use_selection_to_bypass_scope_owner(self):
+        import threading
+        from hepta import hia_native_helpers as helpers
+        failures = []
+        def foreign():
+            try:
+                default.initialize_default_agent_store(object(), object())
+            except BaseException as error:
+                failures.append(error)
+        with helpers.native_helpers_scope():
+            with patch.object(default, 'capture_default_package',
+                              side_effect=AssertionError('implicit package capture')):
+                thread = threading.Thread(target=foreign)
+                thread.start()
+                thread.join(5)
+                self.assertFalse(thread.is_alive())
+        self.assertEqual(len(failures), 1)
+        self.assertIs(type(failures[0]), ValueError)
+        self.assertIn('original process and thread', str(failures[0]))
+
+    def test_direct_package_capture_still_refuses_live_worker_scope(self):
+        from hepta import hia_native_helpers as helpers
+        with helpers.native_helpers_scope():
+            with self.assertRaisesRegex(ValueError, 'outside the explicit Worker helper scope'):
+                default.PackageSqliteCapture(object(), object(), object())
+
+    def test_existing_package_capture_cannot_cross_into_worker_scope(self):
+        from hepta import hia_native_helpers as helpers
+        captured = object.__new__(default.PackageSqliteCapture)
+        with helpers.native_helpers_scope():
+            with self.assertRaisesRegex(ValueError, 'cannot enter another Worker scope'):
+                captured.check_identity()
+
+    def test_selected_package_error_outside_worker_scope_is_not_a_fallback(self):
+        from hepta import hia_native_helpers as helpers
+        self.assertIsNone(helpers._SCOPE_OWNER)
+        failure = ValueError('actual package declaration failure')
+        with patch.object(default, 'capture_default_package', side_effect=failure):
+            with self.assertRaises(ValueError) as caught:
+                default.initialize_default_agent_store(object(), object())
+        self.assertIs(caught.exception, failure)
+
+
 if __name__ == '__main__':
     unittest.main()

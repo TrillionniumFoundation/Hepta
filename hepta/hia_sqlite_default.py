@@ -427,6 +427,13 @@ def _retire_transport_files(binding):
 
 
 def initialize_default_agent_store(store, root):
+    # Package defaults cannot add executables to a Worker-owned helper scope.
+    # Select before capturing a package; a selected package still keeps all of
+    # PackageSqliteCapture's strict owner, source and installed RECORD checks.
+    from .hia_native_helpers import _SCOPE_OWNER, _check_scope_owner
+    _check_scope_owner()
+    if _SCOPE_OWNER is not None:
+        return False
     package = capture_default_package()
     if package is None:
         return False

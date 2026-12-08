@@ -303,7 +303,7 @@ jobs:
           import unittest
           names = (
               'tests.test_hia_core_only',
-              'tests.test_hia_core_source_domains',
+              'tests.test_hia_core_source_domain_history',
               'tests.test_hia_artifact_inventory_source_history',
               'tests.test_hia_delivery_source9_history',
               'tests.test_hia_retained_control_reader_successor',
@@ -399,8 +399,10 @@ jobs:
               'tests.test_hia_delivery_integration',
               'tests.test_hia_static_budget_native.StaticBudgetSourceTests',
               'tests.test_hia_patch_impact_native.PatchImpactSourceTests',
-              'tests.test_hia_cli_discovery_json.CliDiscoveryJsonSourceTests',
-              'tests.test_hia_cli_discovery_selection.CliDiscoverySelectionSourceTests',
+              'tests.test_hia_cli_discovery_source_successor',
+              'tests.test_hia_sqlite_default_package',
+              'tests.test_hia_sqlite_cold_metadata_successor',
+              'tests.test_hia_worker_ndu_workload_source',
               'tests.test_hia_selfhost_call_graph_efficiency.CallGraphSourceTests',
               'tests.test_hia_selfhost_contract.SelfhostContractTests',
               'tests.test_hia_selfhost_cli',
@@ -2611,14 +2613,72 @@ jobs:
           python -B tools/qualify_hia_patch_impact_callers.py
           --cold-report "$RUNNER_TEMP/hia-cold.json"
           --evidence "$RUNNER_TEMP/hia-patch-impact-callers"
+      - name: Build authenticated current reference fixture for complete CLI installed controls
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          from tools.hia_selfhost_process_owner import run_owned
+          from tools.build_hia_json_preflight import current_sources
+          from tools.build_hia_reference_release import verify_reference_wheel
+          folder = Path(os.environ["RUNNER_TEMP"]) / "hia-cli-reference-fixture"
+          folder.mkdir(mode=0o700)
+          cold = Path(os.environ["RUNNER_TEMP"]) / "hia-cold.json"
+          code = (
+              "import pathlib,sys\n"
+              "root=pathlib.Path(sys.argv[1]);sys.path.insert(0,str(root))\n"
+              "from tools.hia_cold_compiler import read_cold_build_inputs\n"
+              "from tools.build_hia_reference_release import build\n"
+              "cold=pathlib.Path(sys.argv[2]);inputs=read_cold_build_inputs(cold)\n"
+              "wheel=build(pathlib.Path(sys.argv[3]),inputs.compiler,cold)\n"
+              "inputs.unchanged()\n"
+              "print(wheel)\n"
+          )
+          environment = {key: value for key, value in os.environ.items()
+                         if not key.startswith("HEPTA_") and key not in ("PYTHONPATH", "PYTHONHOME")}
+          environment["PYTHONDONTWRITEBYTECODE"] = "1"
+          owner = run_owned(
+              [sys.executable, "-I", "-B", "-c", code, str(Path.cwd()), str(cold), str(folder / "build")],
+              cwd=Path.cwd(), env=environment,
+              stdout_path=folder / "stdout.raw", stderr_path=folder / "stderr.raw",
+              receipt_path=folder / "OWNER.json", qualification_seconds=1830, cleanup_seconds=3)
+          if not (owner["status"] == "OWNED_PROCESS_COMPLETED" and owner["returncode"] == 0
+                  and owner["timed_out"] is False and owner["exit_observed_before_deadline"] is True
+                  and owner["cleanup"]["complete"] is True and owner["cleanup"]["observed_echild"] is True):
+              raise ValueError("the complete current reference fixture build did not finish")
+          report = json.loads((folder / "build/reference-build.json").read_bytes())
+          wheel = Path(report["wheel"]).resolve(strict=True)
+          raw = wheel.read_bytes()
+          if report["wheel_identity"] != {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}:
+              raise ValueError("the reference fixture publication differs from its build")
+          verify_reference_wheel(wheel, current_sources())
+          if wheel.read_bytes() != raw:
+              raise ValueError("the reference fixture changed during full admission")
+          inputs = {
+              "HEPTA_HIA_TEST_PACKAGING_PYTHON": str(Path(sys.executable).absolute()),
+              "HEPTA_HIA_TEST_DISTRIBUTION_WHEEL": str(wheel),
+              "HEPTA_HIA_TEST_DISTRIBUTION_SHA256": sha256(raw).hexdigest(),
+          }
+          with (folder / "INPUTS.json").open("x") as stream:
+              stream.write(json.dumps(inputs, sort_keys=True, indent=2) + "\n")
+          with Path(os.environ["GITHUB_ENV"]).open("a") as stream:
+              for name, value in inputs.items():
+                  if "\n" in value or "\r" in value:
+                      raise ValueError("reference fixture environment value is not one line")
+                  stream.write(name + "=" + value + "\n")
+          PY
       - name: Original complete CLI discovery JSON native VM runtime and installed controls
         run: >-
-          python -B tools/qualify_hia_cli_discovery_json.py
+          python -B tools/qualify_hia_cli_discovery_current.py
           --cold-report "$RUNNER_TEMP/hia-cold.json"
           --evidence "$RUNNER_TEMP/hia-cli-discovery-json"
       - name: Complete JSON outputs through both ordinary CLI control routes
         run: >-
-          python -B tools/qualify_hia_cli_discovery_callers.py
+          python -B tools/qualify_hia_cli_discovery_current_callers.py
           --cold-report "$RUNNER_TEMP/hia-cold.json"
           --evidence "$RUNNER_TEMP/hia-cli-discovery-callers"
       - name: Native SHA stream transitions against pinned original full-buffer observations
@@ -3101,6 +3161,7 @@ jobs:
           PYREQUEST
         env:
           HEPTA_HIA_WORKER_REQUEST_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_WORKER_TERMINAL_EXECUTABLE: ${{ runner.temp }}/worker-request/hia-worker-terminal
       - name: Native worker pinned helper custody and journal composition
         run: |
           python -B - <<'PYHELPERS'

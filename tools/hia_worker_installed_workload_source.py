@@ -59,6 +59,7 @@ def capture_workload_source(root, *, take=Path.read_bytes):
     if root.resolve(strict=True) != root:
         raise ValueError("workload root must not traverse a symbolic link")
     captured, loaded, component_histories = {}, {}, []
+    component_successors = []
 
     def capture(path):
         path = Path(path).absolute()
@@ -90,7 +91,16 @@ def capture_workload_source(root, *, take=Path.read_bytes):
             compared = raw
             if pin(raw) != READERS[name] and name == 'tests/hia_component_authoring_history.py':
                 from tools import hia_component_reader_source as component_source
-                compared, review = component_source.prepare(root, raw, take=capture)
+                resource_history = capture(root / component_source.HISTORY)
+                if pin(resource_history) == component_source.HISTORY_PIN:
+                    compared, review = component_source.prepare(root, raw, take=capture)
+                else:
+                    from tools import hia_component_ndu_reader_source as ndu_source
+                    try:
+                        compared, review, successor = ndu_source.prepare(root, raw, take=capture)
+                    except OSError as error:
+                        raise ValueError('current NDU workload source is unavailable') from error
+                    component_successors.append(successor)
                 component_histories.append(review)
             if pin(compared) != READERS[name]:
                 raise ValueError("fixed workload history reader differs from captured root")
@@ -115,4 +125,6 @@ def capture_workload_source(root, *, take=Path.read_bytes):
         "reviewed_component_reader_sources": [history.review for history in component_histories],
         "historical_bytes_executed": False, "native_distribution_qualified": False,
     }
+    if component_successors:
+        admission["proof"]["current_ndu_component_sources"] = component_successors
     return admission

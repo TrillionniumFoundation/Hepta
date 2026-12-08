@@ -40,9 +40,27 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
     before = owner_sources()
     inputs = {name: (ROOT / path).read_bytes() for name, path in SOURCES.items()}
     package_binding = None
+    component_inputs = None
+    component_binding = None
+    component_captured = None
     if package_custody is None:
-        if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
-            raise ValueError("CLI bundle inputs are outside the matching current cold closure")
+        if cold_raw is not None:
+            from tools.hia_native_cold_admission import SCHEMA as NATIVE_SCHEMA, read_json
+            if read_json(cold_raw).get("schema") == NATIVE_SCHEMA:
+                from tools.hia_cold_compiler import NATIVE_CUSTODY_INPUTS, read_cold_build_inputs
+                component_inputs = read_cold_build_inputs(cold_report)
+                if (component_inputs.report_bytes != cold_raw
+                        or component_inputs.compiler_bytes != compiler_raw
+                        or component_inputs.sources != sources):
+                    raise ValueError("CLI component differs from the actual native cold inputs")
+                component_captured = {name: (ROOT / name).read_bytes()
+                                      for name in dict.fromkeys((*OWNER_FILES, *NATIVE_CUSTODY_INPUTS))}
+                if any(sha256(component_captured[name]).hexdigest() != digest
+                       for name, digest in before.items()):
+                    raise ValueError("CLI component owner sources changed during capture")
+                component_binding = component_inputs.capture_custody(component_captured, root=ROOT)
+            elif any(sources.get(name) != digest for name, digest in before.items()):
+                raise ValueError("CLI bundle inputs are outside the matching current cold closure")
     else:
         from tools.hia_native_package_custody import verify_package_build_inputs
         captured = {name: (ROOT / name).read_bytes() for name in OWNER_FILES}
@@ -51,6 +69,16 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
         package_binding = verify_package_build_inputs(
             package_custody, root=ROOT, compiler_bytes=compiler_raw,
             cold_bytes=cold_raw, sources=sources, captured=captured)
+    def check_component():
+        if component_inputs is not None:
+            component_inputs.unchanged()
+            if (any((ROOT / name).read_bytes() != raw
+                    for name, raw in component_captured.items())
+                    or component_inputs.capture_custody(component_captured, root=ROOT)
+                        != component_binding):
+                raise ValueError("CLI component input custody changed")
+
+    check_component()
     output.mkdir(mode=0o700)
     bundle = {"schema": "hepta.hia.cli-native-bundle.v1"}
     receipts = {}
@@ -78,6 +106,7 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
                 cold_bytes=cold_raw, sources=sources,
                 captured=captured) != package_binding:
             raise ValueError("CLI package custody changed")
+    check_component()
     target = output / "manifest.json"
     target.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n")
     (output / "build.json").write_text(json.dumps({
@@ -85,6 +114,7 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
         "scope": "MATCHING_SOURCE_COLD_BUILD" if cold_raw is not None else "DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD",
         "source_manifest": sources, "owner_sources_before": before, "owner_sources_after": after,
         **({} if package_binding is None else {"package_input_custody": package_binding}),
+        **({} if component_binding is None else {"component_input_custody": component_binding}),
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "cold_report_sha256": sha256(cold_raw).hexdigest() if cold_raw is not None else None,
         "children": receipts, "bundle": bundle,
@@ -100,6 +130,7 @@ def _build(output, compiler, *, cold_report=None, package_custody=None):
                 cold_bytes=cold_raw, sources=sources,
                 captured=captured) != package_binding:
             raise ValueError("CLI package custody changed at publication")
+    check_component()
     return target
 
 

@@ -209,11 +209,51 @@ ORIGINAL_OBSERVER_SHA256 = 'ff8e6d7fdf7b0403ff89665f5c7dbb859b16bdd1bc06a7e27041
 ORIGINAL_ADMISSION_SHA256 = '4e9107350c283f566e7e9f15f747444b2194d001389b005e19d90739839c2994'
 
 
+
+# Complete metadata successor of Git blob 8ac8cb06da978720e72bab5517159e95f23d7678.
+# Only three declared phase-plan rows changed; all budgets, families and checks
+# remain in the independently admitted full metadata for the selected domain.
+CURRENT_METADATA_SHA256 = 'e0f6769b8d3771dbaa1712e7d6b197b60edff74a95d1f4509d8725f672f4b2b9'
+_METADATA_SUCCESSOR = (
+    (b'        "node_count": 8220,\n        "plan_sha256": "0d9a2dce8365a026cec0c6c492174d95882e70b87995e292619915e6b138cf13"',
+     b'        "node_count": 8224,\n        "plan_sha256": "cd06dfa80f9c9ff997bff091b99e91a23242d59433fb8bd95e8b36caa9e28ca0"'),
+    (b'        "node_count": 504,\n        "plan_sha256": "1234727c5f130d51412fa2eaa7bd83d83fbc004cd1e8f86cf802a0cfedacc115"',
+     b'        "node_count": 504,\n        "plan_sha256": "c270d00e9486451cec0dcbddaaf2f9839a1818879537d449cefe82c948841125"'),
+    (b'        "node_count": 3394,\n        "plan_sha256": "c4bf8874508ff2e8a6d9da90275912c133693102f6c2fbda7cf7adf76ef9645c"',
+     b'        "node_count": 3398,\n        "plan_sha256": "d5c886a93065c30953f1f97632bbb3af456e15857cb369b8e337169015ef6cc7"'),
+)
+
+
+def retained_metadata_bytes(metadata_bytes):
+    """Verify both complete fixed profiles and return comparison bytes only."""
+    require(type(metadata_bytes) is bytes,
+            'SQLite native cold metadata differs from its fixed package profile')
+    identity = sha256(metadata_bytes).hexdigest()
+    if identity == METADATA_SHA256:
+        return metadata_bytes
+    require(identity == CURRENT_METADATA_SHA256 and len(metadata_bytes) == 139986,
+            'SQLite native cold metadata differs from its fixed package profile')
+    retained = metadata_bytes
+    for previous, current in _METADATA_SUCCESSOR:
+        require(retained.count(current) == 1,
+                'SQLite fixed metadata successor is not a unique full-source relation')
+        retained = retained.replace(current, previous, 1)
+    require(sha256(retained).hexdigest() == METADATA_SHA256,
+            'SQLite fixed metadata predecessor differs from the complete original')
+    replay = retained
+    for previous, current in _METADATA_SUCCESSOR:
+        require(replay.count(previous) == 1,
+                'SQLite fixed metadata forward source relation is ambiguous')
+        replay = replay.replace(previous, current, 1)
+    require(replay == metadata_bytes,
+            'SQLite fixed metadata complete forward replay differs')
+    return retained
+
+
 def admit_installed_cold(compiler_bytes, cold_bytes, *, contract_bytes,
                          metadata_bytes, authority_bytes):
     """Recheck the original full cold gate against independent package inputs."""
-    require(sha256(metadata_bytes).hexdigest() == METADATA_SHA256,
-            'SQLite native cold metadata differs from its fixed package profile')
+    retained_metadata_bytes(metadata_bytes)
     metadata = read_json(metadata_bytes)
     contract = read_json(contract_bytes)
     authority = read_json(authority_bytes)
