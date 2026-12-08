@@ -132,7 +132,7 @@ def restore_group(sources, modes, frozen):
     return restored, value
 
 
-def prepare(history, names):
+def _admit_current_endpoints(history, names):
     from tools import hia_frozen_component_sources as engine
     root = history.root
     if not {SELF, FIXTURE, ENGINE} <= set(names):
@@ -152,6 +152,22 @@ def prepare(history, names):
     selected = dict(actual)
     proof_caller_review = None
     from tools import hia_current_source_generation as current
+    discovery_review = {}
+    # The current generation already admitted the complete discovery group.
+    # Feed only its exact full predecessors to this unchanged 153-file reader;
+    # every unrelated endpoint still has to satisfy the original fixture.
+    for name in set(selected).intersection(history.discovery_predecessors):
+        prior = history.discovery_predecessors[name]
+        expected = {key: value['files'][name]['new'][key]
+                    for key in ('bytes', 'sha256')}
+        if pin(prior) != expected:
+            raise ValueError('Delivery Source9 discovery predecessor has another complete endpoint')
+        selected[name] = prior
+        discovery_review[name] = {
+            'physical_source': pin(actual[name]), 'complete_predecessor': pin(prior),
+            'complete_inverse_and_forward_replay_verified': True,
+            'qualification_granted': False,
+        }
     proof_caller = current.PROOF_CALLER_SOURCE
     expected_proof = {key: value['files'][proof_caller]['new'][key]
                       for key in ('bytes', 'sha256')}
@@ -160,7 +176,20 @@ def prepare(history, names):
             history, actual[proof_caller])
         if pin(selected[proof_caller]) != expected_proof:
             raise ValueError('Delivery Source9 proof caller recovered another fixed input')
+    # These complete predecessors already serve the retained source domains.
+    # Compose those same admissions here; the fixed 153-file reader below is
+    # unchanged and still checks every endpoint, mode, inverse and replay.
+    journal = current.JOURNAL_TOOLCHAIN_SOURCE
+    selected[journal], journal_review = current.journal_toolchain_source_predecessor(
+        actual[journal])
+    deadline_sources, deadline_review = current._retained_deadline_caller_source(
+        history, value['files'])
+    selected.update(deadline_sources)
+    gate_sources, gate_history = current.additive_caller_gate_predecessors(history, value['files'])
+    selected.update(gate_sources)
     restored, value = restore_group(selected, modes, frozen)
+    current.verify_additive_caller_gate_sources(history, gate_history)
+    current.verify_unchanged(history)
     proof = {
         'schema': 'hepta.hia.delivery-source9-current-history.v1', 'scope': SCOPE,
         'relation': {'path': FIXTURE, **FIXTURE_PIN},
@@ -177,7 +206,30 @@ def prepare(history, names):
         'physical_capture_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
+    if discovery_review:
+        proof['discovery_source_predecessors'] = discovery_review
+    proof['baseline_endpoint_preparations'] = {
+        'journal_toolchain_source': journal_review,
+        'deadline_caller_source': deadline_review,
+        'complete_additive_caller_gate_group': (
+            None if gate_history is None else gate_history['review']),
+    }
+    return restored, value, proof, selected, modes
+
+
+def prepare(history, names):
+    restored, value, proof, _selected, _modes = _admit_current_endpoints(history, names)
     return restored, value, proof
+
+
+def current_endpoints(history, names):
+    """Return the separately admitted fixed 153-file endpoint, never captures.
+
+    Original relation controls use this explicit data domain. Actual physical
+    sources stay in the supplied history and remain subject to terminal reads.
+    """
+    _restored, _value, _proof, selected, modes = _admit_current_endpoints(history, names)
+    return selected, modes
 
 
 @contextmanager

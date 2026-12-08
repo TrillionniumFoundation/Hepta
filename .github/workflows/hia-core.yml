@@ -31,6 +31,18 @@ jobs:
           tests.test_hia_bootstrap_proof_source_composition
           tests.test_hia_retained_proof_caller_composition
           tests.test_hia_agent_read_page_native_custody
+      - name: Complete discovery catalog templates and source predecessors
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_agent_tool_discovery.ToolDiscoveryTests \
+            tests.test_hia_agent_tool_discovery.RetainedBootstrapDiscoveryTests \
+            tests.test_hia_discovery_bootstrap.DiscoveryPlanTests \
+            tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests \
+            tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests \
+            tests.test_hia_discovery_bootstrap.WorkerBootstrapPublicationTests \
+            tests.test_hia_worker_capsule_author_profiles.CapsuleAuthorProfileTests \
+            tests.test_hia_discovery_source_history.DiscoverySourceHistoryTests
       - name: v9 fixed-width memory independent source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -2652,6 +2664,8 @@ jobs:
               'tests.test_hia_ndu_constructor_sealing',
               'tests.test_hia_cold_owner_source_root',
               'tests.test_hia_cold_owner_scan',
+              'tests.test_hia_agent_native_transport_wire',
+              'tests.test_hia_agent_native_transport_pagination',
               'tests.test_hia_elf_linker',
               'tests.test_hia_agent_identity_native',
               'tests.test_hia_scalar_reference_native',

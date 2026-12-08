@@ -7,10 +7,12 @@ from hepta.hia_agent_describe_answer_native import (
     BASE_FIELDS, MAGIC as ANSWER_MAGIC, REFERENCE_COUNT, SOURCE_NAME as ANSWER_SOURCE,
 )
 from hepta.hia_agent_discovery_native import (
-    DEFAULT_AGENT_LANGUAGE_SCHEMA, DISCOVERY_RESOURCE_NAMES, MACRO_PROFILE_ROLE, PROFILE_NAMES, WORKSPACE_BYTES,
+    DEFAULT_AGENT_LANGUAGE_SCHEMA, DISCOVERY_RESOURCE_NAMES, PROFILE_RECIPE_COUNT, PROFILE_NAMES, WORKSPACE_BYTES,
 )
+from hepta.hia_agent_contract import catalog, validate
 from hepta.hia_agent_macro_discovery import macro_policy_guidance
-from hepta.hia_agent_service import HIAAgentService, _manifest_document, _profile_documents
+from hepta.hia_agent_service import (HIAAgentService, _manifest_document, _profile_documents,
+                                     _verification_examples_document)
 from hepta.hia_agent_store import wire
 from hepta.hia_opcodes import opcode_catalog
 from hepta.hia_schema import PRIMITIVE_PROFILES, schema_registry
@@ -27,10 +29,10 @@ RESOURCE_MAGIC = int.from_bytes(b'HIADISRS', 'little')
 
 # Stable resource-role IDs in the discovery ABI; the Store binds them to issued refs.
 ROUTES = {
-    'manifest': (0,),
+    'manifest': (0, 22),
     'language': (1, 2, 3, 4),
     'backend': (5, 6, 7, 8, 9, 10, 11, 12, 13, 14),
-    'examples': (15,),
+    'examples': (15, 23),
     'diagnostics': (16,),
     'plans': (17, 18, 19, 20, 21),
 }
@@ -311,6 +313,32 @@ def profile_templates():
         matches = tuple(sorted(sentinel[key][1] for key in pattern.findall(raw)))
         assert matches == expected[name]
         yield (pattern.sub(lambda match: sentinel[match[0]], raw),)
+    yield verification_template()
+
+
+def verification_template():
+    """Check complete request schemas before authoring the native recipe."""
+    catalog_document, catalog_sha256 = catalog()
+    schema = next(tool['inputSchema'] for tool in catalog_document['tools']
+                  if tool['name'] == 'hia_verify')
+    tool_catalog = {'id': 'unissued-example-tool-catalog', 'sha256': catalog_sha256,
+                    'uri': 'hia://artifacts/unissued-example-tool-catalog'}
+    profiles = {name: {'id': 'unissued-example-' + name + '-profile',
+                       'sha256': digit * 64}
+                for name, digit in (('validation', 'a'), ('backend', 'b'), ('lowering', 'd'))}
+    document = _verification_examples_document(catalog_sha256, profiles, tool_catalog)
+    for name, example in document['examples'].items():
+        validate(example['arguments'], schema, 'verification_examples.' + name)
+    fields = (wire(tool_catalog), catalog_sha256.encode('ascii'),
+              wire(profiles['validation']), wire(profiles['backend']), wire(profiles['lowering']))
+    sentinel = {field: bytes((0, marker)) for marker, field in enumerate(fields, 1)}
+    # Match complete refs before their contained digest so the catalog binding
+    # remains one immutable reference rather than a client-invented URI.
+    pattern = re.compile(b'|'.join(re.escape(field) for field in fields))
+    raw = wire(document)
+    matches = tuple(sorted(sentinel[key][1] for key in pattern.findall(raw)))
+    assert matches == (1, 2, 2, 2, 3, 3, 3, 4, 4, 5)
+    return (pattern.sub(lambda match: sentinel[match[0]], raw),)
 
 
 def source_program():
@@ -318,13 +346,15 @@ def source_program():
     documents = [*catalogs, schema_registry()]
     resource_documents = HIAAgentService._reference_resource_documents()
     assert tuple(resource_documents) == DISCOVERY_RESOURCE_NAMES
-    profile_count = MACRO_PROFILE_ROLE
+    profile_count = PROFILE_RECIPE_COUNT
     resource_count = len(resource_documents)
     recipe_count = len(documents) + profile_count + resource_count
     recipes = [*(canonical_parts(value) for value in documents), *profile_templates(),
                *(canonical_parts(value) for value in resource_documents.values())]
     table = pack_catalog_recipes(recipes)
-    seed = pack_seed(table)
+    # Search more existing dictionary links while authoring. The native decoder
+    # and its original 72 KiB workspace stay unchanged as discovery grows.
+    seed = pack_seed(table, history=32)
     total = len(table) + len(seed)
     if total > WORKSPACE_BYTES:
         raise ValueError('Agent discovery recipes exceed the private workspace')

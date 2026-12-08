@@ -77,3 +77,36 @@ protocol/output/workspace canaries, and an actual original three-budget run.
 Those are separate from complete ordinary-caller, installed-wheel and matching
 source cold qualification. The retained encoder and unsupported foreign option
 or renderer domains described by the ordinary entry profile remain explicit.
+
+## Integrated immutable observations
+
+The immutable-summary and evicting-facts branches have different retained
+workspace layouts. Their protocol identities remain distinct:
+
+| Protocol | Selected capability |
+| --- | --- |
+| `HIAWIR02` | Original observation transport |
+| `HIAWIR03` | Immutable key cache |
+| `HIAWIR04` | Immutable summary observations with the existing summary layout |
+| `HIAWIR05` | That summary layout with adjacent dictionary-child transport |
+| `HIAWIR06` | Explicit 1024-slot evicting scalar-facts layout |
+
+The ordinary entry retains `HIAWIR05`. Explicit `_builtin_facts=True` selects
+`HIAWIR06`; it does not alias either older summary protocol or enable paired
+children. Exact builtin observer and unchanged primitive checks remain
+required. Replaced transport primitives disable summary/facts capabilities.
+Containers, runtime digit-limit observations, output/error order and original
+budgets retain their own admission and observation points.
+
+The evicting layout uses complete-handle comparisons before reusing an observed
+immutable scalar, and replaces a colliding slot only after receiving a valid
+SUMMARY. Its stores count records occupied slots. Both branches' original
+control methods remain, with additional controls for protocol separation,
+changed primitives and independent concurrent facts sessions.
+
+The earlier C4 ordinary-caller result remains a failure: 88 of 89 cases passed
+and the unchanged five-second assertion took 5.383011797006475 seconds. C5's
+expanded form exceeded the original 8192-operation limit, and C6 also failed
+the original caller bound. This integration does not reinterpret those
+receipts or establish matching-source cold, installed-wheel or whole-stack
+qualification; those require fresh complete executions for the final source.
