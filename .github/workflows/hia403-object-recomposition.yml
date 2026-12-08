@@ -1,0 +1,230 @@
+name: HIA exact Git object recomposition d26cce4a
+'on': create
+permissions:
+  contents: write
+concurrency:
+  group: hia403-object-recomposition-d26cce4a
+  cancel-in-progress: false
+jobs:
+  recompose:
+    if: >-
+      github.repository == 'TrillionniumFoundation/Hepta' &&
+      github.event.ref_type == 'branch' &&
+      github.event.ref == 'hia403-object-recomposition-d26cce4a-20261208' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - d26cce4ae7f982f82108bdee85a516642634da08
+          - 2dc3a389047967835708cf0e671b912ca4084130
+          - 781e98d887e356301e4f729d421b7b7d3f7da92e
+          - 9d2a19533d471998dab23c685f992ac7dd1aa833
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      HIA403_TRANSPORT_TARGET: ${{ matrix.target }}
+    steps:
+      - name: Publish one exact Git blob and verify every returned byte
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          python3 - <<'HIA_PUBLICATION_PY'
+          """Create one exact Git blob from fixed same-repository transport objects.
+          
+          This is a reviewed, temporary GitHub Actions transport helper.  It does not
+          update references.  A failed or ambiguous POST is never repeated by this run.
+          """
+          from __future__ import annotations
+          
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import urllib.error
+          import urllib.request
+          
+          
+          REPOSITORY = "TrillionniumFoundation/Hepta"
+          BRANCH = "hia403-object-recomposition-d26cce4a-20261208"
+          API = "https://api.github.com"
+          API_VERSION = "2026-03-10"
+          FIXED_TARGETS = {'d26cce4ae7f982f82108bdee85a516642634da08': {'target': {'bytes': 59900111, 'git_blob': 'd26cce4ae7f982f82108bdee85a516642634da08', 'sha256': '27bcc26987a5f8509d6529f2b9e79cfaa3f017ce1a11a280e85db8ecbd7b1329'}, 'parts': [{'bytes': 9999999, 'git_blob': 'dc9641c28ffa2147c1fc433032d89b49269772db', 'sha256': 'cb5dbeaa0bc43c8a4dc78b1ebf4059a2007e496350a3c8f8404d593fdd0b1196'}, {'bytes': 9999999, 'git_blob': '3d13db987b2eacc1ee2295855982c242635b2a69', 'sha256': 'fd9fdd63336698839c8e4d423b846ba1dd62e9ad114322039b697aceb82f374e'}, {'bytes': 9999999, 'git_blob': '15c9946201d87ba1cbd75378cf2f2850d39351e7', 'sha256': 'd98c073801d2a85e7beb4ec6e9bf3b38e6b1947b5d9f9337a310d87d202d03a9'}, {'bytes': 9999999, 'git_blob': '6da70d77eb27155cd885f774a2bbfad201de0508', 'sha256': 'ed8f39b3c99f7d6b5601d61d89eb2aa4e0d470b98056af8b734415eb1d1b874f'}, {'bytes': 9999999, 'git_blob': '17895e9ac4b9f87871fe1dd16e25ff23385d5dc6', 'sha256': '0e2b3f979a43376d326b794063d132d37dabc231e429d8202e3204b4b6758935'}, {'bytes': 9900116, 'git_blob': '8dfe5919917371189f5706835cae968c1259fe31', 'sha256': '8db30d7d83115f48fe7250a856ae89e20709b74195de689ea85d5783fff34d31'}]}, '2dc3a389047967835708cf0e671b912ca4084130': {'target': {'bytes': 22866817, 'git_blob': '2dc3a389047967835708cf0e671b912ca4084130', 'sha256': '24072aadca814540256423e88c4192eadab0eb8e83413049bafc523c96dbb3f1'}, 'parts': [{'bytes': 9999999, 'git_blob': 'f9685998103756f51514950603d53a49ab830d5a', 'sha256': 'a24a73e7a0c8a253b03f4e7bc76a6ffffcb2a107faf7c59f7e52441111d8a2ac'}, {'bytes': 9999999, 'git_blob': '729875551c93669847b6ee0478cf55de48021c00', 'sha256': 'f19e2a9bfae7f9c034897e3433b4eade1b89cb146bc3a042200e2abeb4a46954'}, {'bytes': 2866819, 'git_blob': '67e17fa932e872db3438d08d47efc34048197da9', 'sha256': '4ae28ccee683a9ca5a513eba0d20d2acdc8e3938061b662ef2f652109efa9e52'}]}, '781e98d887e356301e4f729d421b7b7d3f7da92e': {'target': {'bytes': 13669776, 'git_blob': '781e98d887e356301e4f729d421b7b7d3f7da92e', 'sha256': 'c81a30f092dd9f72ade8a694eeadfb1b62f492f86fadad13ec6ebf5f439d02f6'}, 'parts': [{'bytes': 9999999, 'git_blob': 'b318d62453b89ad56429d82d0a0d5afb866d2c05', 'sha256': '17db951f4deb44c0c5c01d7c784825bdd4298f2d6913a4c2063c66055e2ca4b5'}, {'bytes': 3669777, 'git_blob': '8dcb48b2b4ebacf35203fa3ff3478423201ae041', 'sha256': '8e1518e0d48a9e5698d9166e0e94f8b65921d06c3d2749fc92ad8f33ec7b4851'}]}, '9d2a19533d471998dab23c685f992ac7dd1aa833': {'target': {'bytes': 14244753, 'git_blob': '9d2a19533d471998dab23c685f992ac7dd1aa833', 'sha256': '4c61c3d3b7ec2a87a9637febf158f7332eda2c13e76967ab6553ee25d188e59e'}, 'parts': [{'bytes': 9999999, 'git_blob': '358fce56aab484603b1cb456b2e88d4e9e20d1a5', 'sha256': 'b53cf5b149d8be72173a7b70e660a7d0da8d771937c2323481d7e9219773ed46'}, {'bytes': 4244754, 'git_blob': 'ae83fee763f8b8ee4a5d7216c246556458729383', 'sha256': 'db0df7b2c116800a0c8937a4f7c860dcfffd8ab624978e031c58fc03bf806087'}]}}
+          
+          
+          def select_fixed_target(value: str):
+              if value not in FIXED_TARGETS:
+                  raise RuntimeError("Unexpected fixed transport target")
+              entry = FIXED_TARGETS[value]
+              return dict(entry["target"]), tuple(dict(part) for part in entry["parts"])
+          
+          
+          TARGET, PARTS = select_fixed_target("d26cce4ae7f982f82108bdee85a516642634da08")
+          
+          
+          class NoRedirects(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, new_url):
+                  raise RuntimeError("Unexpected API redirect; authorization was not forwarded")
+          
+          
+          def pin(data: bytes) -> dict[str, object]:
+              return {
+                  "bytes": len(data),
+                  "git_blob": hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest(),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+              }
+          
+          
+          def require_identity(data: bytes, expected: dict[str, object]) -> dict[str, object]:
+              observed = pin(data)
+              if observed != expected:
+                  raise RuntimeError("Complete Git blob identity mismatch: " + json.dumps(observed, sort_keys=True))
+              return observed
+          
+          
+          def execute() -> dict[str, object]:
+              if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY:
+                  raise RuntimeError("Unexpected repository")
+              if os.environ.get("GITHUB_EVENT_NAME") != "create":
+                  raise RuntimeError("Unexpected triggering event")
+              if os.environ.get("GITHUB_REF") != "refs/heads/" + BRANCH:
+                  raise RuntimeError("Unexpected branch")
+              if os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
+                  raise RuntimeError("Automatic or manual mutation replay is refused")
+              event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+              if event.get("ref_type") != "branch" or event.get("ref") != BRANCH:
+                  raise RuntimeError("Unexpected create payload")
+              token = os.environ["GITHUB_TOKEN"]
+              if not token:
+                  raise RuntimeError("The job's GITHUB_TOKEN is unavailable")
+              report_path = Path(os.environ["RUNNER_TEMP"]) / "hia403-large-blob-publication.json"
+              report: dict[str, object] = {
+                  "schema": "hia403.large-blob-recomposition-receipt.v1",
+                  "scope": "GIT_OBJECT_TRANSPORT_ONLY",
+                  "repository": REPOSITORY,
+                  "driver_branch": BRANCH,
+                  "workflow_head": os.environ["GITHUB_SHA"],
+                  "run_id": os.environ["GITHUB_RUN_ID"],
+                  "run_attempt": 1,
+                  "target": TARGET,
+                  "expected_parts": PARTS,
+                  "post_attempts": 0,
+                  "refs_modified": [],
+                  "http_observations": [],
+                  "root_must_anchor_verified_target_before_cleanup": True,
+              }
+              opener = urllib.request.build_opener(NoRedirects())
+              prefix = "/repos/" + REPOSITORY + "/git/blobs"
+          
+              def save() -> None:
+                  report_path.write_text(json.dumps(report, indent=2) + "\n")
+          
+              def request(method: str, suffix: str = "", data: bytes | None = None, raw: bool = False):
+                  allowed = {"/" + row["git_blob"] for row in (*PARTS, TARGET)}
+                  if (method == "GET" and suffix not in allowed) or (method == "POST" and suffix) or method not in {"GET", "POST"}:
+                      raise RuntimeError("Request is outside the fixed Git blob transport contract")
+                  headers = {
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github.raw+json" if raw else "application/vnd.github+json",
+                      "X-GitHub-Api-Version": API_VERSION,
+                      "User-Agent": "hia403-exact-git-object-publication",
+                  }
+                  if data is not None:
+                      headers["Content-Type"] = "application/json"
+                  req = urllib.request.Request(API + prefix + suffix, data=data, headers=headers, method=method)
+                  try:
+                      response = opener.open(req, timeout=300)
+                  except urllib.error.HTTPError as error:
+                      body = error.read(65536)
+                      try:
+                          message = str(json.loads(body).get("message", ""))[:512]
+                      except (UnicodeDecodeError, ValueError, AttributeError):
+                          message = "Non-JSON API error body retained by digest"
+                      report["http_observations"].append({
+                          "method": method, "path": prefix + suffix, "status": error.code,
+                          "github_request_id": error.headers.get("x-github-request-id"),
+                          "response_body_observed_bytes": len(body),
+                          "response_body_observed_sha256": hashlib.sha256(body).hexdigest(),
+                          "message": message,
+                      })
+                      save()
+                      raise
+                  report["http_observations"].append({
+                      "method": method, "path": prefix + suffix, "status": response.status,
+                      "github_request_id": response.headers.get("x-github-request-id"),
+                  })
+                  save()
+                  return response
+          
+              def read_blob(expected: dict[str, object], missing_ok: bool = False) -> bytes | None:
+                  try:
+                      with request("GET", "/" + str(expected["git_blob"]), raw=True) as response:
+                          data = response.read(int(expected["bytes"]) + 1)
+                  except urllib.error.HTTPError as error:
+                      if missing_ok and error.code == 404:
+                          return None
+                      raise
+                  require_identity(data, expected)
+                  return data
+          
+              save()
+              existing = read_blob(TARGET, missing_ok=True)
+              if existing is not None:
+                  report.update(status="ALREADY_PRESENT_AND_FULLY_VERIFIED", full_readback=pin(existing))
+                  save()
+                  return report
+          
+              parts = [read_blob(expected) for expected in PARTS]
+              report["observed_parts"] = [pin(data) for data in parts]
+              complete = b"".join(parts)
+              report["assembled_before_post"] = require_identity(complete, TARGET)
+              data = json.dumps({"content": base64.b64encode(complete).decode("ascii"), "encoding": "base64"}, separators=(",", ":")).encode("ascii")
+              report["post_body_bytes"] = len(data)
+              report["post_attempts"] = 1
+              save()
+              post_error: BaseException | None = None
+              try:
+                  with request("POST", data=data) as response:
+                      body = response.read(1048577)
+                      if len(body) > 1048576:
+                          raise RuntimeError("Unexpectedly large create-blob response")
+                      created = json.loads(body)
+                      if not isinstance(created, dict):
+                          raise RuntimeError("Create-blob response is not an object")
+                      report["post_response_sha"] = created.get("sha")
+                      report["post_response_body_sha256"] = hashlib.sha256(body).hexdigest()
+                      if response.status != 201 or created.get("sha") != TARGET["git_blob"]:
+                          raise RuntimeError("Create-blob response did not match the exact target")
+              except (OSError, ValueError, RuntimeError) as error:
+                  post_error = error
+                  report["post_error_type"] = type(error).__name__
+                  report["post_error"] = str(error)[:512]
+              finally:
+                  del data, complete, parts
+                  save()
+          
+              # A failed or ambiguous POST is observed by GET, never replayed.
+              observed = read_blob(TARGET, missing_ok=True)
+              if observed is None:
+                  report["status"] = "POST_NOT_OBSERVED_TARGET_ABSENT"
+                  save()
+                  raise RuntimeError("Target is absent after the single POST; no mutation retry was made") from post_error
+              report["full_readback"] = require_identity(observed, TARGET)
+              report["status"] = "PUBLISHED_AND_FULLY_VERIFIED" if post_error is None else "VERIFIED_AFTER_AMBIGUOUS_POST"
+              save()
+              return report
+          
+          
+          if __name__ == "__main__":
+              try:
+                  TARGET, PARTS = select_fixed_target(os.environ.get("HIA403_TRANSPORT_TARGET", ""))
+                  result = execute()
+              except BaseException as error:
+                  candidate = Path(os.environ.get("RUNNER_TEMP", ".")) / "hia403-large-blob-publication.json"
+                  if candidate.is_file():
+                      print(candidate.read_text())
+                  print(json.dumps({"terminal": "FAILED", "error_type": type(error).__name__, "message": str(error)[:512]}))
+                  raise SystemExit(1)
+              print(json.dumps(result, indent=2))
+          HIA_PUBLICATION_PY
