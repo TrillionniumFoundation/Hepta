@@ -27,8 +27,16 @@ TOOLS_PRIOR = (47052, '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac6
 TOOLS_FIXTURE_RELATION = 'tools/hia_agent_deadline_fixture_source_history.py'
 TOOLS_FIXTURE_RELATION_PIN = (4697, 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5')
 TOOLS_FIXTURE_CURRENT = (57719, 'dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb')
+MERGED_SOURCE_INPUTS = (
+    'tools/hia_merge_source_history.py',
+    'tests/fixtures/hia_merge_source_predecessors_v1.json',
+    'tools/hia_current_source_generation.py',
+)
+STORE_DELIVERY = 'tests/hia_store_delivery_successor.py'
+STORE_DELIVERY_CURRENT = (23598, 'a10fe4b0a9e850dd61c54b2fd3f2ae02730e376442276f06939fae162ecbd3ef')
+STORE_DELIVERY_PRIOR = (23058, '9369552a11e6a740af023fbdfa39826addc3c746197b93531aec165f4721a51b')
 INPUTS = (CONTRACT, PROOF_RELATION, PROOF, TOOLS_RELATION,
-          TOOLS_FIXTURE_RELATION, TOOLS, SOURCE)
+          TOOLS_FIXTURE_RELATION, TOOLS, SOURCE, *MERGED_SOURCE_INPUTS)
 GATE_RELATION = 'tools/hia_additive_caller_gate_history.py'
 GATE_FIXTURE = 'tests/fixtures/hia_additive_caller_gate_sources_v1.json'
 GATE_RELATION_PIN = (8338, '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda')
@@ -203,12 +211,16 @@ class _Stage:
         self.gate_state = self.gate_module = self.gate_path = None
         self.gate_projection = self.gate_projection_module = None
         self.gate_directory = self.gate_root = self.gate_view = None
+        self.store_projection = self.store_projection_module = None
+        store_prior, store_review = self._store_delivery_predecessor()
         gate_prior, gate_review = self._gate_predecessors()
         self.sources = dict(captured)
         self.sources[CONTRACT] = (prior, captured[CONTRACT][1])
         self.sources[PROOF] = (proof_prior, captured[PROOF][1])
         self.sources[TOOLS] = (tools_prior, captured[TOOLS][1])
         for name, raw in gate_prior.items():
+            self.sources[name] = (raw, captured[name][1])
+        for name, raw in store_prior.items():
             self.sources[name] = (raw, captured[name][1])
         self.sources_snapshot = dict(self.sources)
         self._report = {
@@ -239,6 +251,7 @@ class _Stage:
                                    'bytes': TOOLS_RELATION_PIN[0],
                                    'sha256': TOOLS_RELATION_PIN[1]}},
             'additive_gate_source_data': gate_review,
+            'store_delivery_source_data': store_review,
             'helper': {'path': SOURCE, 'bytes': len(_OWN_SOURCE[0]),
                        'sha256': pin(_OWN_SOURCE[0])[1], 'mode': _OWN_SOURCE[1]},
             'relation': 'EXACT_CURRENT_INVERSE_AND_FORWARD' if
@@ -270,6 +283,39 @@ class _Stage:
             raise ValueError('historical gate callback differs from actual bytes')
         self.physical[name] = actual
         return raw
+
+    def _store_delivery_predecessor(self):
+        if STORE_DELIVERY not in self.original:
+            return {}, None
+        raw = self._read_gate(self.root / STORE_DELIVERY)
+        observed = pin(raw)
+        expected = {'bytes': STORE_DELIVERY_PRIOR[0], 'sha256': STORE_DELIVERY_PRIOR[1]}
+        if observed == STORE_DELIVERY_PRIOR:
+            return {}, {
+                'scope': 'EXACT_RETAINED_STORE_DELIVERY_DATA',
+                'physical_source': dict(expected),
+                'historical_source': dict(expected),
+                'physical_capture_rewritten': False,
+                'current_product_execution_qualified': False,
+            }
+        if observed != STORE_DELIVERY_CURRENT:
+            raise ValueError('historical Store delivery complete source differs')
+        from tools import hia_merge_source_history as merged
+        projected, custody = merged.source_predecessors(
+            self.root, {STORE_DELIVERY: raw}, {STORE_DELIVERY: expected},
+            take=self._read_gate)
+        if (set(projected) != {STORE_DELIVERY}
+                or pin(projected[STORE_DELIVERY]) != STORE_DELIVERY_PRIOR):
+            raise ValueError('historical Store delivery inverse endpoint differs')
+        self.store_projection, self.store_projection_module = custody, merged
+        return projected, {
+            'scope': 'PRIVATE_MERGED_STORE_DELIVERY_PREDECESSOR_DATA',
+            'physical_source': {'bytes': observed[0], 'sha256': observed[1]},
+            'historical_source': dict(expected),
+            'complete_source_relation': json.loads(json.dumps(custody.review)),
+            'physical_capture_rewritten': False,
+            'current_product_execution_qualified': False,
+        }
 
     def _gate_predecessors(self):
         selected = set(self.original).intersection(GATE_PRIOR)
@@ -392,7 +438,8 @@ class _Stage:
                 id(self.gate_directory), self.gate_root,
                 None if self.gate_directory is None else self.gate_directory.name,
                 id(self.gate_view), None if self.gate_view is None else
-                tuple(sorted(self.gate_view.items())))
+                tuple(sorted(self.gate_view.items())),
+                id(self.store_projection), id(self.store_projection_module))
 
     def _verify_gate_projection(self):
         if self.gate_projection is None:
@@ -448,6 +495,9 @@ class _Stage:
             self.gate_module.verify_unchanged(self.gate_state)
             self._state()
         self._verify_gate_projection()
+        if self.store_projection is not None:
+            self.store_projection_module.verify_source_predecessors(self.store_projection)
+            self._state()
         for name, expected in self.physical.items():
             if _physical(self.root / name) != expected:
                 raise ValueError('historical fixture terminal physical input differs')

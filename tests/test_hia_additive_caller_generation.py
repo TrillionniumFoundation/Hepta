@@ -1,4 +1,5 @@
 """Current caller bytes and the full retained source view have separate custody."""
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import tempfile
@@ -11,7 +12,39 @@ from tools import hia_native_cold_caller_history as cold
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@contextmanager
+def retained_control_class(namespace):
+    """Keep these fixed-domain method bodies on authenticated D comparison data.
+
+    The executing methods and readers remain current.  The separate outer
+    scope captures actual repository files and verifies them after cleanup;
+    execution of these retained assertions does not qualify current callers.
+    """
+    from tools import hia_merge_source_history as merged
+    original = namespace['ROOT']
+    names = tuple(dict.fromkeys((gates.SELF, gates.FIXTURE, *gates.SOURCES,
+        *generation.QUALIFIER_DOMAIN_INPUTS, *generation.RETAINED_STORE_CURRENT,
+        *generation.UNIFIED393_CURRENT, generation.COMPONENT_ENTRY,
+        generation.SCOPED_READER)))
+    with merged.retained_source_root(original, names=names) as (stage, review, held):
+        if (held.root != original or stage == original
+                or review['current_product_execution_qualified'] is not False):
+            raise ValueError('retained caller controls lost their separate actual source custody')
+        namespace['ROOT'] = stage
+        try:
+            yield review
+        finally:
+            selected = namespace.get('ROOT')
+            namespace['ROOT'] = original
+            if selected != stage:
+                raise ValueError('retained caller control data root changed')
+
+
 class AdditiveCallerGenerationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.retained_source_review = cls.enterClassContext(retained_control_class(globals()))
+
     def test_original_qualifier_domain_retains_actual_capture_and_unchanged_cold_comparison(self):
         physical = generation.PhysicalHistory(ROOT, Path.read_bytes)
         restored, held = generation._qualifier_caller_sources(

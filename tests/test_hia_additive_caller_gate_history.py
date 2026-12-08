@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AdditiveCallerGateHistoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.retained_source_review = cls.enterClassContext(retained_control_class(globals()))
+
     def stage(self):
         temporary = tempfile.TemporaryDirectory(prefix='hia-caller-gate-source-controls-')
         self.addCleanup(temporary.cleanup)
@@ -125,7 +129,8 @@ class AdditiveCallerGateHistoryTests(unittest.TestCase):
                 history._splice(current, altered, reverse=True)
 
 
-from tests.test_hia_additive_caller_generation import AdditiveCallerGenerationTests
+from tests.test_hia_additive_caller_generation import (
+    AdditiveCallerGenerationTests, retained_control_class)
 
 
 if __name__ == '__main__':

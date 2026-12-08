@@ -1593,22 +1593,84 @@ def retained_installed_proof_source_predecessor(history, physical):
     if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
             or Path(engine.__file__).read_bytes() != engine_raw):
         raise ValueError('installed proof immutable inverse engine differs')
-    old = engine.history_inverse(physical, value['relation'], expected)
+    comparison, merged_state = physical, None
+    relation_current = {'bytes': value['relation']['new_bytes'],
+                        'sha256': value['relation']['new_sha256']}
+    if pin(physical) != relation_current:
+        from tools import hia_merge_source_history as merged
+        # This caller consumes three complete source members.  Keep the old
+        # proof authority and engine inside the same current physical custody
+        # as the explicitly mapped caller, including all final callbacks.
+        outer_bindings = (history.root, history.take, history.captures,
+                          history._initial, history._identities,
+                          history.prior_sources, history._prior)
+        outer_sources = tuple(sorted(history._initial.items()))
+        outer_identities = tuple(sorted(history._identities.items()))
+        outer_prior = (tuple(sorted(history.prior_sources.items())),
+                       tuple(sorted(history._prior.items())))
+        supplied = {RESOURCE_CALLER: physical,
+                    INSTALLED_PROOF_SOURCE_FIXTURE: frozen, ENGINE: engine_raw}
+        authorities = {RESOURCE_CALLER: relation_current,
+                       INSTALLED_PROOF_SOURCE_FIXTURE: INSTALLED_PROOF_SOURCE_FIXTURE_PIN,
+                       ENGINE: pin(engine_raw)}
+        try:
+            projected, merged_state = merged.source_predecessors(
+                history.root, supplied, authorities, take=history.capture)
+        except (OSError, ValueError) as error:
+            raise ValueError('installed proof current source has no complete reviewed predecessor') from error
+        if (projected[INSTALLED_PROOF_SOURCE_FIXTURE] != frozen
+                or projected[ENGINE] != engine_raw):
+            raise ValueError('installed proof fixed authorities were projected')
+        comparison = projected[RESOURCE_CALLER]
+    old = engine.history_inverse(comparison, value['relation'], expected)
     from hashlib import sha1
     blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
-    if (blob(physical) != value['current_git_blob']
+    if (blob(comparison) != value['current_git_blob']
             or blob(old) != value['original_git_blob']
-            or _forward_source_relation(old, value['relation'], engine) != physical):
+            or _forward_source_relation(old, value['relation'], engine) != comparison):
         raise ValueError('installed proof complete Git source replay differs')
-    return old, {
+    if merged_state is not None:
+        merged.verify_source_predecessors(merged_state)
+        expected_sources = dict(outer_sources)
+        expected_identities = dict(outer_identities)
+        for name, row in merged_state.captures:
+            if name in expected_sources and expected_sources[name] != row:
+                raise ValueError('installed proof earlier physical source was relabelled')
+            expected_sources[name] = row
+        for name, identity in merged_state.identities:
+            if name in expected_identities and expected_identities[name] != identity:
+                raise ValueError('installed proof earlier physical identity was relabelled')
+            expected_identities[name] = identity
+        current_bindings = (history.root, history.take, history.captures,
+                            history._initial, history._identities,
+                            history.prior_sources, history._prior)
+        if (any(now is not before for now, before in zip(
+                current_bindings, outer_bindings, strict=True))
+                or history._initial != expected_sources
+                or history._identities != expected_identities
+                or history.captures != {name: row[0] for name, row in expected_sources.items()}
+                or (tuple(sorted(history.prior_sources.items())),
+                    tuple(sorted(history._prior.items()))) != outer_prior):
+            raise ValueError('installed proof physical source custody was relabelled')
+        _terminal_physical(history)
+    review = {
         'scope': value['scope'], 'path': RESOURCE_CALLER,
         'authority': {'path': INSTALLED_PROOF_SOURCE_FIXTURE, **pin(frozen)},
         'complete_physical_current': pin(physical), 'complete_retained_comparison': pin(old),
-        'original_git_blob': value['original_git_blob'], 'current_git_blob': value['current_git_blob'],
+        'original_git_blob': value['original_git_blob'], 'current_git_blob': blob(physical),
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
+
+    if merged_state is not None:
+        review.update({
+            'complete_proof_relation_current': pin(comparison),
+            'proof_relation_current_git_blob': value['current_git_blob'],
+            'current_to_proof_relation_replay_verified': True,
+            'current_source_data_relation': merged_state.review,
+        })
+    return old, review
 
 
 def _unified393_sources(history, names):

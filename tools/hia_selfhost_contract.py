@@ -4298,11 +4298,33 @@ SOURCE_FILES = (
     'tools/qualify_hia_verified_record_state.py',
     'tools/qualify_hia_verified_record_state_policy.py',
     'tools/read_hia_store_file_capture_observations_v3.py',
+    # Current discovery and proof admission consume these physical inputs.
+    '.github/workflows/hia-formal.yml',
+    'formal/README.md',
+    'tests/fixtures/hia_bootstrap_discovery_successor_v1.json',
+    'tests/fixtures/hia_bootstrap_discovery_successor_v2.json',
+    'tests/test_hia_agent_native_transport_wire.py',
+    'tests/test_hia_current_caller_physical_inventory.py',
+    'tests/test_hia_bootstrap_discovery_source_history.py',
+    'tests/hia_bootstrap_fixed_controls.py',
+    'tests/hia_behavior_discovery_control_entry.py',
+    'tests/test_hia_behavior_discovery_entry.py',
+    'tests/test_hia_retained_proof_caller_composition.py',
+    'tests/test_hia_scalar_proof_identity.py',
+    'tests/test_hia_service_bootstrap_discovery.py',
+    'tools/generate_hia_bootstrap_discovery_history.py',
+    'tools/generate_hia_bootstrap_discovery_history_v2.py',
+    'tools/hia_bootstrap_discovery_control_view.py',
+    'tools/hia_bootstrap_discovery_source_history.py',
+    'tools/measure_hia_scalar_controller_controls.py',
 )
 
 
-def file_digests(root=ROOT):
+def source_file_digests(root=ROOT):
+    """Hash construction sources without recursively hashing the output contract."""
     root = Path(root)
+    if CONTRACT_PATH in SOURCE_FILES:
+        raise ValueError('generated contract cannot be its own construction source')
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
     # The v9 shadow/resource implementation is separately executed by Cargo;
@@ -4319,6 +4341,12 @@ def file_digests(root=ROOT):
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     })
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def file_digests(root=ROOT):
+    """Observe all physical caller inputs, including the published contract."""
+    return {**source_file_digests(root),
+            CONTRACT_PATH: sha256((Path(root) / CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
 
@@ -6227,7 +6255,7 @@ def support_contract(root=ROOT):
                 "qualification": "tools/qualify_hia_selfhost.py",
                 "cold_replay": "tools/replay_hia_selfhost_cold.py",
             },
-            "files": file_digests(root),
+            "files": source_file_digests(root),
             "seed_external_dependencies": ["CPython standard library", "GNU ld",
                                            "libc and the system dynamic loader"],
             "successor_trusted_dependencies": ["stdlib-only ctypes/mmap loader",

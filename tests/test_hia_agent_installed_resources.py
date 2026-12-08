@@ -979,6 +979,15 @@ SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_cold_archive_codec_loops_original.py.txt',
     'tools/build_hia_worker_prepare_component.py',
     'tests/test_hia_worker_prepare_component.py',
+    'tools/hia_cold_owner_source_root.py',
+    'tests/test_hia_cold_owner_source_root.py',
+    'tests/test_hia_cold_owner_scan.py',
+    'tests/test_hia_ndu_constructor_sealing.py',
+    'tests/test_hia_current_caller_physical_inventory.py',
+    'tests/test_hia_bootstrap_discovery_source_history.py',
+    'tests/hia_bootstrap_fixed_controls.py',
+    'tests/hia_behavior_discovery_control_entry.py',
+    'tests/test_hia_behavior_discovery_entry.py',
 )
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 WHEEL_PACKAGE_FILES=(

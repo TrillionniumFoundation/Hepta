@@ -17,8 +17,8 @@ import zlib
 
 SELF = 'tools/hia_merge_source_history.py'
 FIXTURE = 'tests/fixtures/hia_merge_source_predecessors_v1.json'
-FIXTURE_PIN = {'bytes': 900309,
-    'sha256': '61098e7fec7674f17b64f63cd3895887569132ecef130c32f5685b704a23dbc8'}
+FIXTURE_PIN = {'bytes': 1025001,
+    'sha256': 'd0a6880fc57cb340ea3a9ee4bfd7c1040a62f7826f1d41cdb63dafe9d15f2b53'}
 SOURCE_COMMIT = 'd5e29598a4834e65e283099c20b3cfb6cb69c0e2'
 SERVICE = 'hepta/hia_agent_service.py'
 CURRENT_SERVICE = {'bytes': 280037,
@@ -324,6 +324,13 @@ def _prepare(root, supplied, *, take, names=(), project_reader=False):
         *cold_callers.DEPENDENCIES,
         retained.QUALIFIER_DOMAIN_FIXTURE, retained.PROOF_CALLER_HISTORY,
         retained.RETAINED_STORE_FIXTURE, *retained.RETAINED_STORE_AUTHORITIES,
+        retained.STDIO_SOURCE_FIXTURE, retained.STORE_TEST_ENTRY_READER_NDU_FIXTURE,
+        retained.INSTALLED_PROOF_SOURCE_FIXTURE,
+        retained.UNIFIED393_FIXTURE, *retained.UNIFIED393_AUTHORITIES,
+        *retained.CURRENT_RESOURCE_INPUTS, *retained.SCOPED_SOURCE_AUTHORITIES,
+        retained.COMPONENT_ENTRY_READER, retained.COMPONENT_ENTRY_NDU_READER,
+        retained.STORE_TEST_ENTRY_READER,
+        'tests/fixtures/hia_retained_caller_source_fixture_v1.json',
         'tests/hia_caller_original_preparation.py',
         source8.SELF, source8.FIXTURE, source8.ENGINE, *source8.INTRODUCED_INPUTS,
         binding.SELF, binding.FIXTURE, binding.RUNTIME,

@@ -475,6 +475,77 @@ class MergeSourceHistoryTests(unittest.TestCase):
                 self.assertEqual(captured, [])
                 self.assertFalse(destination.exists())
 
+    def full_caller_names(self):
+        from tools import hia_additive_caller_gate_history as gates
+        names = tuple(dict.fromkeys((*gates.SOURCES,
+            *generation.QUALIFIER_DOMAIN_INPUTS, *generation.RETAINED_STORE_CURRENT,
+            *generation.UNIFIED393_CURRENT, generation.COMPONENT_ENTRY,
+            generation.SCOPED_READER, generation.STORE_TEST_ENTRY)))
+        for name in names:
+            path = self.root / name
+            if not path.exists():
+                source = ROOT / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(source.read_bytes())
+                path.chmod(source.stat().st_mode & 0o777)
+        return names
+
+    def test_current_full_caller_materialization_keeps_both_fixed_authorities_and_actual_custody(self):
+        from tools import hia_additive_caller_gate_history as gates
+        import json
+        names = self.full_caller_names()
+        authority = json.loads((self.root / generation.QUALIFIER_DOMAIN_FIXTURE).read_bytes())['files']
+        physical = {name: (self.root / name).read_bytes() for name in names}
+        fixed = (generation.STDIO_SOURCE_FIXTURE, generation.STORE_TEST_ENTRY_READER_NDU_FIXTURE)
+        with generation.original_source_view(
+                self.root, self.root / 'full-caller-view', names,
+                project_store_sources=True, project_qualifier_caller=True) as (view, review, held):
+            self.assertEqual(held.root, self.root)
+            for name, raw in physical.items():
+                self.assertEqual(held.captures[name], raw)
+                self.assertEqual((self.root / name).read_bytes(), raw)
+            for name in gates.SOURCES:
+                expected = (authority[name]['original'] if name in authority else
+                            generation.SCOPED_SOURCE_PRIOR.get(name, generation.ADDITIVE_GATE_PRIOR[name]))
+                self.assertEqual(generation.pin((view / name).read_bytes()), expected)
+            for name in fixed:
+                self.assertEqual(held.captures[name], (self.root / name).read_bytes())
+                self.assertNotIn(name, names)
+                self.assertFalse((view / name).exists())
+            self.assertIsNotNone(review['retained_unified393_source_history']['current_stdio_source_relation'])
+            self.assertIsNotNone(review['retained_store_test_entry_reader_source_history'][
+                'current_ndu_reader_source_successor'])
+            self.assertFalse(review['current_product_execution_qualified'])
+            self.assertFalse(review['additive_caller_gate_source_history']['physical_capture_rewritten'])
+        self.assertTrue(review['terminal_reread_identical'])
+
+    def test_fixed_stdio_and_ndu_authorities_cannot_be_missing_changed_or_relabelled(self):
+        names = self.full_caller_names()
+        for name in (generation.STDIO_SOURCE_FIXTURE,
+                     generation.STORE_TEST_ENTRY_READER_NDU_FIXTURE):
+            path = self.root / name
+            raw, mode = path.read_bytes(), path.stat().st_mode & 0o777
+            for mutation in ('missing', 'bytes', 'late_mode'):
+                destination = self.root / ('authority-' + Path(name).stem + '-' + mutation)
+                reached = False
+                with self.subTest(path=name, mutation=mutation):
+                    try:
+                        if mutation == 'missing':
+                            path.unlink()
+                        elif mutation == 'bytes':
+                            path.write_bytes(raw + b'\n')
+                        with self.assertRaises((ValueError, OSError)):
+                            with generation.original_source_view(
+                                    self.root, destination, names,
+                                    project_store_sources=True, project_qualifier_caller=True):
+                                reached = True
+                                if mutation == 'late_mode':
+                                    path.chmod(mode ^ 0o100)
+                        self.assertEqual(reached, mutation == 'late_mode')
+                    finally:
+                        path.write_bytes(raw)
+                        path.chmod(mode)
+
 
 if __name__ == '__main__':
     unittest.main()

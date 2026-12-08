@@ -246,6 +246,104 @@ class RetainedSolverContractDataTests(unittest.TestCase):
                                      expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR):
                     self.fail('unknown fixture successor relation reached projection')
 
+    def store_stage(self, raw=None):
+        root, captured = self.stage()
+        actual, mode = subject._physical(ROOT / subject.STORE_DELIVERY)
+        path = root / subject.STORE_DELIVERY
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(actual if raw is None else raw)
+        path.chmod(mode)
+        captured[subject.STORE_DELIVERY] = subject._physical(path)
+        return root, captured
+
+    def test_store_delivery_inverse_keeps_actual_capture_and_exact_D_data_separate(self):
+        root, captured = self.store_stage()
+        original = dict(captured)
+        with subject.prepare(root, captured, expected_prior=PRIOR,
+                             expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+            self.assertEqual(subject.pin(captured[subject.STORE_DELIVERY][0]),
+                             subject.STORE_DELIVERY_CURRENT)
+            self.assertEqual(subject.pin(data.sources[subject.STORE_DELIVERY][0]),
+                             subject.STORE_DELIVERY_PRIOR)
+            self.assertEqual(data.physical[subject.STORE_DELIVERY], captured[subject.STORE_DELIVERY])
+            self.assertEqual(captured, original)
+            self.assertEqual(subject._physical(root / subject.STORE_DELIVERY),
+                             captured[subject.STORE_DELIVERY])
+            self.assertEqual(data.sources[subject.STORE_DELIVERY][1], captured[subject.STORE_DELIVERY][1])
+            for name in subject.MERGED_SOURCE_INPUTS:
+                self.assertEqual(data.physical[name], subject._physical(ROOT / name))
+            report = data.report['store_delivery_source_data']
+            self.assertEqual(report['scope'], 'PRIVATE_MERGED_STORE_DELIVERY_PREDECESSOR_DATA')
+            self.assertFalse(report['physical_capture_rewritten'])
+            self.assertFalse(report['current_product_execution_qualified'])
+            self.assertFalse(report['complete_source_relation']['current_product_execution_qualified'])
+        self.assertEqual(captured, original)
+
+    def test_store_delivery_only_the_complete_current_or_D_endpoint_can_enter(self):
+        root, captured = self.store_stage()
+        with subject.prepare(root, captured, expected_prior=PRIOR,
+                             expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+            old = data.sources[subject.STORE_DELIVERY][0]
+        root, captured = self.store_stage(old)
+        with subject.prepare(root, captured, expected_prior=PRIOR,
+                             expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+            self.assertIsNone(data.store_projection)
+            self.assertEqual(data.sources[subject.STORE_DELIVERY], captured[subject.STORE_DELIVERY])
+            self.assertEqual(data.report['store_delivery_source_data']['scope'],
+                             'EXACT_RETAINED_STORE_DELIVERY_DATA')
+        current = (ROOT / subject.STORE_DELIVERY).read_bytes()
+        for raw in (current + b'\n', current[:-1], current[:-1] + bytes([current[-1] ^ 1]), old + b'\n'):
+            root, captured = self.store_stage(raw)
+            with self.subTest(bytes=len(raw)), self.assertRaisesRegex(ValueError, 'Store delivery complete source'):
+                with subject.prepare(root, captured, expected_prior=PRIOR,
+                                     expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR):
+                    self.fail('unknown Store delivery bytes entered historical fixture data')
+
+    def test_store_delivery_and_all_relation_inputs_reject_late_bytes_and_mode_changes(self):
+        for name in (subject.STORE_DELIVERY, *subject.MERGED_SOURCE_INPUTS):
+            for mutation in ('bytes', 'mode'):
+                root, captured = self.store_stage()
+                with self.subTest(path=name, mutation=mutation), self.assertRaises(ValueError):
+                    with subject.prepare(root, captured, expected_prior=PRIOR,
+                                         expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR):
+                        path = root / name
+                        if mutation == 'bytes':
+                            path.write_bytes(path.read_bytes() + b'\n')
+                        else:
+                            path.chmod(stat.S_IMODE(path.stat().st_mode) ^ stat.S_IXUSR)
+
+    def test_store_delivery_final_callback_cannot_change_earlier_current_source(self):
+        root, captured = self.store_stage()
+        target = root / subject.STORE_DELIVERY
+        trigger = root / subject.MERGED_SOURCE_INPUTS[-1]
+        raw = target.read_bytes()
+        armed, fired = False, False
+        def take(path):
+            nonlocal fired
+            actual = path.read_bytes()
+            if armed and path == trigger:
+                fired = True
+                target.write_bytes(raw + b'\n')
+            return actual
+        with self.assertRaises(ValueError):
+            with subject.prepare(root, captured, expected_prior=PRIOR,
+                                 expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR, take=take):
+                armed = True
+        self.assertTrue(fired)
+
+    def test_store_delivery_custody_owner_and_detached_review_cannot_be_replaced(self):
+        for field in ('owner', 'module', 'report'):
+            root, captured = self.store_stage()
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'captured or detached data map changed'):
+                with subject.prepare(root, captured, expected_prior=PRIOR,
+                                     expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+                    if field == 'owner':
+                        data.store_projection = None
+                    elif field == 'module':
+                        data.store_projection_module = None
+                    else:
+                        data._report['store_delivery_source_data']['physical_capture_rewritten'] = True
+
 
 from tests.test_hia_retained_additive_gate_data import RetainedAdditiveGateDataTests
 
