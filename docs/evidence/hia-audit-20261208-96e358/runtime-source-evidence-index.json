@@ -1,0 +1,463 @@
+{
+  "schema": "hia-audit-runtime-source-evidence-index-v1",
+  "client_date": "2026-12-08",
+  "status": "frozen source evidence; final merged campaign pending",
+  "sections": [
+    {
+      "id": "main_python_worker",
+      "finding": "The audited Runtime main launches a configured pinned Python worker; supplying native helpers does not replace this launch ABI.",
+      "source": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "commit": "69b34953bc4fd3bedc2170374a993df08c2fad69",
+        "path": "src/mcp/hia_provider.rs",
+        "symbols": [
+          "HiaWorkerProfile",
+          "validate_profile",
+          "prepare_request",
+          "execute"
+        ],
+        "git_blob": "56b1d74c0a4f879f0da631ec50dd8d5b3fc37232",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/69b34953bc4fd3bedc2170374a993df08c2fad69/src/mcp/hia_provider.rs"
+      },
+      "code_facts": {
+        "executable": "profile.python_executable",
+        "argv_prefix": [
+          "-B",
+          "-E",
+          "-s",
+          "-m",
+          "hepta.hia_agent_worker"
+        ],
+        "pins": [
+          "worker_sha256",
+          "backend_sha256",
+          "catalog_sha256"
+        ],
+        "optional_native_helper_pins": [
+          "native_helpers_manifest",
+          "native_helpers_sha256"
+        ],
+        "configured_host_must_be": "Platform::Linux with allow_execute and allow_write",
+        "request_has_fixed_host_executable_working_directory_and_store": true
+      },
+      "limit": "This proves the exact main consumer ABI; it is not a statement that later native candidate executables use Python."
+    },
+    {
+      "id": "hia_tool_surface",
+      "finding": "There are eleven HIA MCP tools, with schema validation before dispatch and before returning a result. The contract validator is not the HIA semantic verifier.",
+      "source": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "commit": "69b34953bc4fd3bedc2170374a993df08c2fad69",
+        "path": "src/mcp/hia_contract.rs",
+        "symbols": [
+          "TOOLS",
+          "catalog",
+          "validate_input",
+          "validate_output"
+        ],
+        "git_blob": "f5a17e918d7b4fedf0bbc220c5e9fa8f42c69f09",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/69b34953bc4fd3bedc2170374a993df08c2fad69/src/mcp/hia_contract.rs"
+      },
+      "tools": [
+        "hia_describe",
+        "hia_artifact",
+        "hia_read",
+        "hia_context",
+        "hia_inspect",
+        "hia_candidate",
+        "hia_verify",
+        "hia_emit",
+        "hia_evaluate",
+        "hia_adopt",
+        "hia_rollback"
+      ],
+      "advanced_catalog": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "commit": "d8275b3f254b7124118fec6c701e1814ff723456",
+        "path": "src/mcp/hia_tool_catalog.json",
+        "symbols": [
+          "tools"
+        ],
+        "git_blob": "ed9d54de8f0d5fb6ad0a341dc66c40add6bb33c9",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/d8275b3f254b7124118fec6c701e1814ff723456/src/mcp/hia_tool_catalog.json"
+      },
+      "advanced_catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74"
+    },
+    {
+      "id": "advanced_runtime_route_scope",
+      "finding": "The exact advanced Runtime source records 136 original declarations, 36 source-registered routes and 100 source-unregistered routes. Source registration does not qualify a complete replacement.",
+      "sources": [
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "d8275b3f254b7124118fec6c701e1814ff723456",
+          "path": "native/runtime_mcp_sources.json",
+          "symbols": [
+            "source_registration",
+            "public_hia_service_extension"
+          ],
+          "git_blob": "9f0f1fe7117b0c767d157f67821c2ab7124a2a26",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/d8275b3f254b7124118fec6c701e1814ff723456/native/runtime_mcp_sources.json"
+        },
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "d8275b3f254b7124118fec6c701e1814ff723456",
+          "path": "native/public_host_processes_frontend.hepta",
+          "symbols": [
+            "runtime_public_host_processes_frontend",
+            "f0"
+          ],
+          "git_blob": "9c4612212f9b52796fd1c223ca1ee05a681b421e",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/d8275b3f254b7124118fec6c701e1814ff723456/native/public_host_processes_frontend.hepta"
+        },
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "d8275b3f254b7124118fec6c701e1814ff723456",
+          "path": "native/public_hia_worker_gateway_v1.hepta",
+          "symbols": [
+            "runtime_public_hia_worker_gateway_v1",
+            "f0"
+          ],
+          "git_blob": "5737053f13232df05aaaee9612beac3e2450a7b6",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/d8275b3f254b7124118fec6c701e1814ff723456/native/public_hia_worker_gateway_v1.hepta"
+        }
+      ],
+      "source_registration": {
+        "declaration_count": 136,
+        "source_registered_route_count": 36,
+        "source_unregistered_route_count": 100,
+        "direct_hia_members": 165,
+        "descriptor_slots": 142,
+        "registered_tools": [
+          "batch_edit",
+          "binary_patch_inode",
+          "binary_read",
+          "binary_upload",
+          "binary_write",
+          "directory_create",
+          "directory_move",
+          "effective_config",
+          "execution_shadow_admit",
+          "extract_lines",
+          "file_info",
+          "file_move",
+          "hia_adopt",
+          "hia_artifact",
+          "hia_candidate",
+          "hia_context",
+          "hia_describe",
+          "hia_emit",
+          "hia_evaluate",
+          "hia_inspect",
+          "hia_read",
+          "hia_rollback",
+          "hia_verify",
+          "host_health",
+          "host_list",
+          "host_processes",
+          "process_list",
+          "rea_static_profiles",
+          "read_multiple_files",
+          "service_status",
+          "text_editor",
+          "text_file_write",
+          "view",
+          "weight_bellman_plan",
+          "weight_profiles",
+          "workdir"
+        ],
+        "current_product_qualified": false,
+        "whole_runtime_replaced": false,
+        "old_stack_removal_qualified": false,
+        "production_activated": false
+      },
+      "limit": "The route counts are exact source-registration data, not a claim of 36 fully qualified handlers; the referenced actual HIA source files are present and pinned."
+    },
+    {
+      "id": "original_campaign_claim_boundary",
+      "finding": "The original current-native campaign checks actual default builds, installed native Worker and MCP consumers, while intentionally leaving whole-worker/general-runtime/production claims false.",
+      "sources": [
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+          "path": "tests/hia_current_native_campaign.py",
+          "symbols": [
+            "main",
+            "ACCEPTANCE_OBSERVER_SECONDS",
+            "LIFECYCLE_OBSERVER_SECONDS",
+            "catalogs",
+            "acceptance_parent"
+          ],
+          "git_blob": "50587029a9c48190d518246a5a5794bb75752c20",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8/tests/hia_current_native_campaign.py"
+        },
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+          "path": "tests/hia_current_native_acceptance.py",
+          "symbols": [
+            "main",
+            "NATIVE_STAGES",
+            "validate_default_report",
+            "validate_distribution_receipt"
+          ],
+          "git_blob": "dd0f8ad4f0ef50e8480b84492046b1dd1184b284",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8/tests/hia_current_native_acceptance.py"
+        }
+      ],
+      "code_facts": {
+        "acceptance_observer_seconds": 43200,
+        "lifecycle_observer_seconds": 8100,
+        "required_hia_tool_count": 11,
+        "additional_audit_tools": [
+          "request_history",
+          "request_archive",
+          "usage_stats"
+        ],
+        "claims": {
+          "whole_worker_qualified": false,
+          "general_runtime_136_handlers_replaced": false,
+          "production_activated": false,
+          "historical_1146_protocol_qualified": false
+        }
+      },
+      "limit": "Even a future PASS on this campaign must retain these scope limits."
+    },
+    {
+      "id": "ndu_macro_controller",
+      "finding": "The development source retains hosted macro research sidecars that rank caller-supplied finite plans and recommend the next action. They are not installed native product entries. They do not call an agent, run a compiler pass, execute a candidate or mutate an adoption slot.",
+      "sources": [
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "hepta/hia_agent_macro_policy.py",
+          "symbols": [
+            "ordinary_plan_selection",
+            "advise_ordinary",
+            "advise_macro",
+            "assess_macro_comparison"
+          ],
+          "git_blob": "f6a09bdc6d866cd9d8b2f944ae0f22bf3ef7751f",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_agent_macro_policy.py"
+        },
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "tools/hia_agent_macro_policy.py",
+          "symbols": [
+            "main",
+            "mode choices advise/ordinary/assess"
+          ],
+          "git_blob": "4b1a462a946317877d1146fa49672d91071dba84",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/tools/hia_agent_macro_policy.py"
+        },
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "docs/HIA_AGENT_MACRO_POLICY.md",
+          "symbols": [
+            "Explicit plans and authority",
+            "Same-Agent, same-budget evidence"
+          ],
+          "git_blob": "5af20bfa73555752493da2c38d8407e50695d694",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/docs/HIA_AGENT_MACRO_POLICY.md"
+        }
+      ],
+      "code_facts": {
+        "ordinary_baseline": "all supplied plans, robust remaining cost, original wall/token budgets, incumbent wins ties",
+        "native_missing_bridge_behavior": "BLOCKED",
+        "advice_authority": "DENY_ALL",
+        "execution_authorized": false,
+        "safety_certificate": false,
+        "recursive_utility_evaluated": false,
+        "learned_macro_dynamics": false,
+        "net_benefit_established": false,
+        "forecast_is_observed_benefit": false,
+        "assessor_p1_acceptance": "HOLD",
+        "assessor_economic_benefit_established": false,
+        "assessor_input_receipts_authenticated": false,
+        "assessor_statistical_generalization_proved": false,
+        "installed_native_macro_product_entry": false
+      },
+      "limit": "The assessor unconditionally preserves HOLD/economic_benefit_established=false because supplied receipt hashes do not independently authenticate actual provider/task outcomes. Arithmetic savings are not economic attestation. D documents these hosted controllers as retired research interfaces; the current 11-tool native catalog has no separate advise_macro/advise_ordinary entry. Presence of source Python cannot be promoted to an installed native macro controller."
+    },
+    {
+      "id": "ndu_native_engine_and_discovery",
+      "finding": "At frozen D the native ranking path admits a source-owned HIA NDU bridge and executes its sealed image. The development source retains macro discovery guidance; this is not a separately registered native MCP macro tool or an installed macro-controller qualification.",
+      "sources": [
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "hepta/hia_ndu_optimizer.py",
+          "symbols": [
+            "_bridge_identity",
+            "_native_rank",
+            "_native_rank_impl"
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_ndu_optimizer.py",
+          "git_blob": "7c432bc62378f2752d3de7e613913fed3e5e627a"
+        },
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "hepta/hia_ndu_evaluator_native.py",
+          "symbols": [
+            "admit_ndu_bridge",
+            "default_ndu_bridge"
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_ndu_evaluator_native.py",
+          "git_blob": "7551b850f14b5a4c02730c5a0a2c2629503fe237"
+        },
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "examples/hia_bootstrap/ndu_evaluator.hepta",
+          "symbols": [
+            "hia-asm.v1 hepta.hia.program.v9 ndu_evaluator",
+            "f0"
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/examples/hia_bootstrap/ndu_evaluator.hepta",
+          "git_blob": "76f854d311f13ccd5640be96a31f41396b5fa700"
+        },
+        {
+          "repository": "TrillionniumFoundation/Hepta",
+          "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+          "path": "hepta/hia_agent_macro_discovery.py",
+          "symbols": [
+            "macro_policy_guidance"
+          ],
+          "git_blob": "9029a066ce976428d6effa40433bda68eb6b0da9",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/hepta/hia_agent_macro_discovery.py"
+        }
+      ],
+      "code_facts": {
+        "mcp_tool_registered": false,
+        "implicit_compiler_optimization": false,
+        "declared_implementation": "HIA",
+        "rust_reference_entry_point": "codex_hepta_ndu::evaluate_candidates_with_policy",
+        "execution_path": "admit_ndu_bridge -> sealed image -> /proc/self/fd/<fd> bounded subprocess",
+        "no_independent_benefit_established": true,
+        "native_admission_rejects_rust_build_receipts": true,
+        "source_owned_leaf_files": 11,
+        "development_discovery_is_installed_native_macro_qualification": false
+      },
+      "limit": "Do not carry an older main/Rust-bridge characterization over to D; HIA native evaluation support still does not establish macro-policy economic value."
+    },
+    {
+      "id": "platform_and_same_host_boundary",
+      "finding": "The original native campaign is explicitly non-root Linux x86_64 and requires an existing SSH endpoint to be the same filesystem, user and kernel as the local observer.",
+      "sources": [
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+          "path": "tests/hia_current_native_campaign.py",
+          "symbols": [
+            "main"
+          ],
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8/tests/hia_current_native_campaign.py"
+        },
+        {
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+          "path": "tests/hia_current_native_acceptance.py",
+          "symbols": [
+            "main",
+            "same-host probe",
+            "same-kernel probe"
+          ],
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8/tests/hia_current_native_acceptance.py"
+        }
+      ],
+      "code_facts": {
+        "platform": "linux",
+        "machine": "x86_64",
+        "operator": "non-root",
+        "ssh": [
+          "-T",
+          "BatchMode=yes",
+          "ConnectTimeout=8",
+          "StrictHostKeyChecking=yes",
+          "ForwardAgent=no"
+        ],
+        "filesystem_check": "remote stat dev:inode:uid:mode == local sentinel dev:inode:euid:600",
+        "kernel_check": "remote /proc/sys/kernel/random/boot_id + fresh random sentinel bytes == local exact bytes",
+        "disposable_sshd": "allowed only when GITHUB_ACTIONS=true and RUNNER_ENVIRONMENT=github-hosted"
+      },
+      "observations": {
+        "desktop": {
+          "same_filesystem_user_mode": true,
+          "same_kernel_nonce": true,
+          "job": "1a254a4327e-e37d-1b2ad"
+        },
+        "rog": {
+          "same_filesystem_user_mode": true,
+          "same_kernel_nonce": true,
+          "job": "1a254a40cfc-e37d-1b2ac"
+        }
+      },
+      "limit": "These successful loopback probes do not qualify arbitrary LAN/mobile execution, macOS/iOS/Android ABIs, or a single cross-platform machine-code image."
+    },
+    {
+      "id": "ndu_original_scalar64_scope",
+      "finding": "The unmodified 64-pair controller protocol measures complete selector invocation costs on eight authored nonexecuted cost/quality/artifact tables. It is not a real-task cohort or an economic-benefit experiment.",
+      "source": {
+        "repository": "TrillionniumFoundation/Hepta",
+        "commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+        "path": "tools/measure_hia_scalar_controller_controls.py",
+        "symbols": [
+          "cases",
+          "schedule",
+          "protocol",
+          "prepare",
+          "run",
+          "verify",
+          "audit_completed",
+          "audit_retained_attempt"
+        ],
+        "git_blob": "385eeba2850b6c994182f123c9036bf454b0d14a",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/d5e29598a4834e65e283099c20b3cfb6cb69c0e2/tools/measure_hia_scalar_controller_controls.py"
+      },
+      "code_facts": {
+        "pairs": 64,
+        "planned_controller_calls": 128,
+        "planned_native_calls": 64,
+        "cases": 8,
+        "repetitions_per_case": 8,
+        "ordinary_first": 32,
+        "ndu_first": 32,
+        "native_allowance_ns": 1000000000,
+        "task_scope": "authored scalar tables; quality flags and costs supplied, not observed task success",
+        "fixture_artifact_identity_domain": "nonexecuted_fixture",
+        "new_provider_calls": 0,
+        "formal_mcp_calls": 0,
+        "real_user_tasks": 0,
+        "incremental_decision_value_established": false,
+        "economic_benefit_established": false,
+        "failure_policy": "Freeze later calls after exception, mismatch, mutation or unsettled cleanup; no replacement, retry, warmup exclusion or sample extension"
+      },
+      "scope_limit": "A fresh HIA run can update the bounded selector-cost observation only. It cannot carry historical Rust timing or establish current Agent macro task benefits."
+    }
+  ],
+  "not_run_by_this_index": [
+    "No tests rerun for this source index",
+    "No final merged candidate campaign started"
+  ],
+  "evidence_already_complete": {
+    "historical_custody": {
+      "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+      "local_controls": 123,
+      "workflow_run": 48012251901,
+      "workflow_conclusion": "success"
+    },
+    "current_native_static": {
+      "local_runtime_profile_commit": "a647452f8a778deb05ec891eae7db5c42b9e019d",
+      "original_controls": 166
+    },
+    "D_source_admission": {
+      "hepta_commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+      "source_files": 1911,
+      "importable_python_files": 4042,
+      "sha256": "45ab496f171ae75c7707399bee7b20b57b403cae7ed0db41438fc11e142f640a",
+      "whole_campaign_qualified": false
+    }
+  }
+}

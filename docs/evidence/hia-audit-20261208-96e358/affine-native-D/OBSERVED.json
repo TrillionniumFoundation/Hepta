@@ -1,0 +1,218 @@
+{
+  "cold": {
+    "bytes": 263543,
+    "sha256": "036677d25fe6d5e14fde0b375a50dc266d20684641db17d63823e440b3ad5f29"
+  },
+  "compiler": {
+    "bytes": 645560,
+    "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+  },
+  "environment": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)\nbinary: rustc\ncommit-hash: 01f6ddf7588f42ae2d7eb0a2f21d44e8e96674cf\ncommit-date: 2026-02-11\nhost: x86_64-unknown-linux-gnu\nrelease: 1.93.1\nLLVM version: 21.1.8\n"
+  },
+  "finished_at": "2026-12-08T08:31:31.661231+00:00",
+  "limitations": [
+    "One scalar ABI microbenchmark, not whole programs or a universal language ranking.",
+    "Host CPU pinned but not reserved; frequency and co-tenancy are uncontrolled.",
+    "Both HIA sources use the current B3 canonical lowering, with explicit source-level add/mul alternatives.",
+    "The independent VM and loaded images exhaustively cover u8 inputs; no complete ISA/compiler proof is claimed.",
+    "Search, model, build, proof, installation and cold-start costs are excluded from per-call timing.",
+    "The Python observation harness invokes the actual native HIA compiler; GNU ld links its produced ELF object."
+  ],
+  "passed_finite_semantics": true,
+  "rust_comparison_performed": true,
+  "schema": "hia-audit.actual-native-affine-abi.v1",
+  "semantic_domain": "affine(x)=(3*x+1) modulo 256; all 256 inputs for every actual loaded image",
+  "source_commit": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+  "source_pins_after": {
+    "hepta/hia_agent_assembly.py": {
+      "bytes": 20612,
+      "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+    },
+    "hepta/hia_program.py": {
+      "bytes": 50786,
+      "sha256": "fc56ade88f1fbb89b3d486f1d4ac54b78c7090f209d28bb265312810c3ba6225"
+    },
+    "hepta/hia_program_runtime.py": {
+      "bytes": 52550,
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+    },
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7375,
+      "sha256": "da86d7cb653761cc308feee8581e9e9536db8beb990bab32ecf3e51ce92f3b10"
+    },
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+    }
+  },
+  "source_pins_before": {
+    "hepta/hia_agent_assembly.py": {
+      "bytes": 20612,
+      "sha256": "507f6f2e8f79167bf2cf38254d75753d2e700db34519623620f830afe58ea2ab"
+    },
+    "hepta/hia_program.py": {
+      "bytes": 50786,
+      "sha256": "fc56ade88f1fbb89b3d486f1d4ac54b78c7090f209d28bb265312810c3ba6225"
+    },
+    "hepta/hia_program_runtime.py": {
+      "bytes": 52550,
+      "sha256": "639eb998926598a5af1268098667c419591c3b5da983f008d30e6f9c01f226ca"
+    },
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7375,
+      "sha256": "da86d7cb653761cc308feee8581e9e9536db8beb990bab32ecf3e51ce92f3b10"
+    },
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 78866,
+      "sha256": "8c9e40d2e7b4471a6e5aa621a3fdc00ff8d4d3a6936b5e300f23d8d12b3d6efb"
+    }
+  },
+  "source_stable": true,
+  "started_at": "2026-12-08T08:31:30.200010+00:00",
+  "timing_protocol": {
+    "calls_per_variant_round": 2000000,
+    "clock": "CLOCK_MONOTONIC_RAW",
+    "cpu_affinity": 31,
+    "driver": "same unresolved function-pointer ABI call loop",
+    "order": "deterministically shuffled each round with seed 764391",
+    "rounds": 31,
+    "warmup_calls": 200000
+  },
+  "variants": [
+    {
+      "artifact": "hia_add_native_B3.so",
+      "artifact_pin": {
+        "bytes": 13096,
+        "sha256": "5ce63188b22a1c34e5a0010c1f63eea1c8a0566b6c3af5b999bf5832951cf7ad"
+      },
+      "assembly_pin": {
+        "bytes": 282,
+        "sha256": "83706733e2eff0d8d8e40083d79760235223aa7456b16c479c3e64a27a856c36"
+      },
+      "compiler_observation_pin": {
+        "bytes": 1652,
+        "sha256": "f77f327b7aada8217b6b9cd64644afde175470beee3b585a5a55e5547c17daa2"
+      },
+      "compiler_pin": {
+        "bytes": 645560,
+        "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+      },
+      "emission_owner": "actual fresh-cold HIA B3",
+      "independent_final_machine_refinement_performed": false,
+      "label": "hia_add_native_B3",
+      "max_ns_per_call": 2.5580715,
+      "median_ns_per_call": 2.4845065,
+      "min_ns_per_call": 2.4512515,
+      "object_pin": {
+        "bytes": 856,
+        "sha256": "fff9a2ce0d8c8de518547ccf5f620ebf5dd8bc4605b3b5ae0c18d01f12b4934f"
+      },
+      "paired_median_ratio_to_cpp": 1.7148012940518444,
+      "paired_ratio_bootstrap_95_percent": [
+        1.714018729102082,
+        1.7158021697061125
+      ]
+    },
+    {
+      "artifact": "hia_mul_native_B3.so",
+      "artifact_pin": {
+        "bytes": 13096,
+        "sha256": "60c45de461cd8ceb7e1ac33deb548e184c98e3ce1faf07eba4162a98990c614e"
+      },
+      "assembly_pin": {
+        "bytes": 286,
+        "sha256": "0a359ddf1aed2d893e1177cd4fdca360bc72a2658069abb96988c748a65085d4"
+      },
+      "compiler_observation_pin": {
+        "bytes": 1652,
+        "sha256": "bc2397f5b1703930e043dd0902bdc238cb009a7cd2f8cf8cafce303bb1d8c302"
+      },
+      "compiler_pin": {
+        "bytes": 645560,
+        "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+      },
+      "emission_owner": "actual fresh-cold HIA B3",
+      "independent_final_machine_refinement_performed": false,
+      "label": "hia_mul_native_B3",
+      "max_ns_per_call": 2.548732,
+      "median_ns_per_call": 2.4840365,
+      "min_ns_per_call": 2.4537915,
+      "object_pin": {
+        "bytes": 840,
+        "sha256": "401ad5f5f8cf70531e7cc0ef9888a771ab46c0fd1f5d2862351d46ad30f61009"
+      },
+      "paired_median_ratio_to_cpp": 1.7142105359480466,
+      "paired_ratio_bootstrap_95_percent": [
+        1.7131920686270068,
+        1.716397596925379
+      ]
+    },
+    {
+      "artifact": "cpp_gcc_o3_lto.so",
+      "artifact_pin": {
+        "bytes": 14984,
+        "sha256": "429139cd7d2e58faba95e5ae8a49d44ba000c8bf189b519a9a926d3902b07cbc"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O3",
+        "-flto",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-fPIC",
+        "-shared",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-Wl,--build-id=none"
+      ],
+      "label": "cpp_gcc_o3_lto",
+      "max_ns_per_call": 1.488971,
+      "median_ns_per_call": 1.448151,
+      "min_ns_per_call": 1.427691,
+      "paired_median_ratio_to_cpp": 1.0,
+      "paired_ratio_bootstrap_95_percent": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "artifact": "rust_o3_lto.so",
+      "artifact_pin": {
+        "bytes": 34976,
+        "sha256": "be2285dfdeec8c1ed72ca39b11bdb6747bd565c9868cf7d63c3094bf5d2f4bd4"
+      },
+      "flags": [
+        "--crate-type",
+        "cdylib",
+        "--edition",
+        "2021",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "lto=fat",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "panic=abort",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "link-arg=-Wl,--build-id=none"
+      ],
+      "label": "rust_o3_lto",
+      "max_ns_per_call": 1.488501,
+      "median_ns_per_call": 1.448661,
+      "min_ns_per_call": 1.428821,
+      "paired_median_ratio_to_cpp": 0.9996843457663044,
+      "paired_ratio_bootstrap_95_percent": [
+        0.9987495506033706,
+        1.0007100827009652
+      ]
+    }
+  ]
+}

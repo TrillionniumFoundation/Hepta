@@ -1,0 +1,54 @@
+
+hia_mul_native_B3.so:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000001000 <affine-0x7e>:
+    1000:	f7 c2 ff 01 00 00    	test   $0x1ff,%edx
+    1006:	74 09                	je     1011 <affine-0x6d>
+    1008:	48 81 fa 01 e0 05 00 	cmp    $0x5e001,%rdx
+    100f:	73 02                	jae    1013 <affine-0x6b>
+    1011:	0f 0b                	ud2
+    1013:	48 81 ea 01 e0 05 00 	sub    $0x5e001,%rdx
+    101a:	55                   	push   %rbp
+    101b:	48 89 e5             	mov    %rsp,%rbp
+    101e:	48 81 ec e0 02 00 00 	sub    $0x2e0,%rsp
+    1025:	48 8b 04 24          	mov    (%rsp),%rax
+    1029:	48 89 55 f0          	mov    %rdx,-0x10(%rbp)
+    102d:	48 89 75 f8          	mov    %rsi,-0x8(%rbp)
+    1031:	48 8b 47 00          	mov    0x0(%rdi),%rax
+    1035:	48 89 45 e0          	mov    %rax,-0x20(%rbp)
+    1039:	48 8b 45 e0          	mov    -0x20(%rbp),%rax
+    103d:	48 b9 03 00 00 00 00 	movabs $0x3,%rcx
+    1044:	00 00 00 
+    1047:	48 0f af c1          	imul   %rcx,%rax
+    104b:	48 25 ff 00 00 00    	and    $0xff,%rax
+    1051:	48 89 45 c0          	mov    %rax,-0x40(%rbp)
+    1055:	48 8b 45 c0          	mov    -0x40(%rbp),%rax
+    1059:	48 b9 01 00 00 00 00 	movabs $0x1,%rcx
+    1060:	00 00 00 
+    1063:	48 01 c8             	add    %rcx,%rax
+    1066:	48 25 ff 00 00 00    	and    $0xff,%rax
+    106c:	48 89 45 a0          	mov    %rax,-0x60(%rbp)
+    1070:	48 8b 45 a0          	mov    -0x60(%rbp),%rax
+    1074:	48 8b 55 f8          	mov    -0x8(%rbp),%rdx
+    1078:	48 89 42 00          	mov    %rax,0x0(%rdx)
+    107c:	c9                   	leave
+    107d:	c3                   	ret
+
+000000000000107e <affine>:
+    107e:	55                   	push   %rbp
+    107f:	48 89 e5             	mov    %rsp,%rbp
+    1082:	48 81 ec 50 00 00 00 	sub    $0x50,%rsp
+    1089:	48 89 f8             	mov    %rdi,%rax
+    108c:	48 25 ff 00 00 00    	and    $0xff,%rax
+    1092:	48 89 45 b0          	mov    %rax,-0x50(%rbp)
+    1096:	48 8d 7d b0          	lea    -0x50(%rbp),%rdi
+    109a:	48 8d 75 c0          	lea    -0x40(%rbp),%rsi
+    109e:	ba 00 01 00 c0       	mov    $0xc0000100,%edx
+    10a3:	e8 58 ff ff ff       	call   1000 <affine-0x7e>
+    10a8:	48 8b 45 c0          	mov    -0x40(%rbp),%rax
+    10ac:	48 25 ff 00 00 00    	and    $0xff,%rax
+    10b2:	c9                   	leave
+    10b3:	c3                   	ret

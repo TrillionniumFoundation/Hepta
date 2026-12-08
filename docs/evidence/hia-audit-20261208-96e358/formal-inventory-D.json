@@ -1,0 +1,827 @@
+{
+  "claims": {
+    "all_retained_lean_models_replayed": true,
+    "changed_model_rejected_by_kernel": true,
+    "isa_elf_abi_implementation_refinement_proved": false,
+    "python_checker_soundness_proved": false,
+    "reviewed_model_source_profile_matched": true,
+    "serialized_receipt_authorizes_execution": false,
+    "theorem_axiom_dependencies_checked": true,
+    "whole_language_soundness_proved": false
+  },
+  "expected_head": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+  "generated_lean_sha256": "2de539c582d0083979420f20dbc9145ca3d64572e28a99fba9c4e94c572be5ad",
+  "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+  "lean_support_manifest_sha256": "71579207c54095efa4d808d9a076274a1831735e746256bedb027b16645028a4",
+  "models": [
+    "HiaSelectedCore",
+    "HiaRegisterSafety",
+    "HiaCapabilityRenaming",
+    "HiaCapabilityLifecycle",
+    "HiaCapabilityBorrow",
+    "HiaInitializationPrefix",
+    "HiaNduBudgetErasure"
+  ],
+  "negative_mutations": [
+    {
+      "generated_lean_sha256": "a8aa91b62b47f2ef64715c2a8a9c0fc5fda0c69f110d8d5c18ff20cdf402aa60",
+      "name": "capability_kind_changed",
+      "output_sha256": "d5ef230425852e10a549439acd39d0314a92602d83449c7c165271b7d1a9f316",
+      "returncode": 1,
+      "stderr": "",
+      "stdout": "/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:207:34: error: type mismatch\n  rfl\nhas type\n  ?m.5402 = ?m.5402 : Prop\nbut is expected to have type\n  (rename f c).kind = c.kind : Prop\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:284:23: error: tactic 'rfl' failed, the left-hand side\n  rename g\n    (rename f { name := name, root := root, parent := none, kind := kind, external := external, origin := origin })\nis not definitionally equal to the right-hand side\n  rename (fun n => g (f n))\n    { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }\ncase mk.none\nf g : Nat \u2192 Nat\nname root kind : Nat\nexternal : Bool\norigin : Option Nat\n\u22a2 rename g\n      (rename f { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }) =\n    rename (fun n => g (f n))\n      { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:284:23: error: tactic 'rfl' failed, the left-hand side\n  rename g\n    (rename f { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin })\nis not definitionally equal to the right-hand side\n  rename (fun n => g (f n))\n    { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }\ncase mk.some\nf g : Nat \u2192 Nat\nname root kind : Nat\nexternal : Bool\norigin : Option Nat\nval\u271d : Nat\n\u22a2 rename g\n      (rename f\n        { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }) =\n    rename (fun n => g (f n))\n      { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:289:23: error: tactic 'rfl' failed, the left-hand side\n  rename (fun n => n)\n    { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }\nis not definitionally equal to the right-hand side\n  { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }\ncase mk.none\nname root kind : Nat\nexternal : Bool\norigin : Option Nat\n\u22a2 rename (fun n => n)\n      { name := name, root := root, parent := none, kind := kind, external := external, origin := origin } =\n    { name := name, root := root, parent := none, kind := kind, external := external, origin := origin }\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:289:23: error: tactic 'rfl' failed, the left-hand side\n  rename (fun n => n)\n    { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }\nis not definitionally equal to the right-hand side\n  { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }\ncase mk.some\nname root kind : Nat\nexternal : Bool\norigin : Option Nat\nval\u271d : Nat\n\u22a2 rename (fun n => n)\n      { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin } =\n    { name := name, root := root, parent := some val\u271d, kind := kind, external := external, origin := origin }\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:345:19: error: unsolved goals\ncase cons\nf : Nat \u2192 Nat\nc : Capability\nrest : List Capability\nih : localInventory (List.map (rename f) rest) = localInventory rest\n\u22a2 (if c.external = true then localInventory rest else (c.kind + 1, c.origin) :: localInventory rest) =\n    if c.external = true then localInventory rest else (c.kind, c.origin) :: localInventory rest\n/home/qq/hia-audit-96e358051fdd-root/formal-inventory-D-01/changed-kind.lean:893:72: error: application type mismatch\n  compatible originalA memberA originalB memberB (inj originalA.root originalB.root roots) mutable\nargument\n  mutable\nhas type\n  (rename f originalA).kind = 3 \u2228 (rename f originalB).kind = 3 : Prop\nbut is expected to have type\n  originalA.kind = 3 \u2228 originalB.kind = 3 : Prop\n'HiaSelectedCore.run_append' depends on axioms: [propext]\n'HiaSelectedCore.read_defined' depends on axioms: [propext]\n'HiaSelectedCore.evaluate_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.executeOne_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.run_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.execute_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.read_append_existing' depends on axioms: [propext]\n'HiaSelectedCore.dead_literal_preserves' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.name_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.kind_preserved' depends on axioms: [sorryAx]\n'HiaCapabilityRenaming.external_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.origin_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.name_equal_iff' does not depend on any axioms\n'HiaCapabilityRenaming.root_equal_iff' does not depend on any axioms\n'HiaCapabilityRenaming.parent_map_iff' depends on axioms: [propext]\n'HiaCapabilityRenaming.child_of_iff' depends on axioms: [propext]\n'HiaCapabilityRenaming.exclusive_alias_iff' depends on axioms: [propext, sorryAx]\n'HiaCapabilityRenaming.suspended_iff' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.closed_preserved' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.number_preserved' depends on axioms: [propext]\n'HiaCapabilityRenaming.rename_composes' depends on axioms: [sorryAx]\n'HiaCapabilityRenaming.identity_rename' depends on axioms: [sorryAx]\n'HiaCapabilityRenaming.projected_member' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_retained' depends on axioms: [propext]\n'HiaCapabilityRenaming.only_external_forgotten' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_inventory_projection' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_inventory_rename' depends on axioms: [sorryAx]\n'HiaCapabilityRenaming.parent_path_descends' does not depend on any axioms\n'HiaCapabilityRenaming.ranked_no_parent_cycle' does not depend on any axioms\n'HiaCapabilityRenaming.ranked_projection' depends on axioms: [propext]\n'HiaCapabilityRenaming.transported_rank_at' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.ranked_rename' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.transfer_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.transfer_local_inventory' depends on axioms: [propext, sorryAx]\n'HiaCapabilityRenaming.transfer_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.trace_local_inventory' depends on axioms: [propext, sorryAx]\n'HiaCapabilityRenaming.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityLifecycle.fresh_not_member' does not depend on any axioms\n'HiaCapabilityLifecycle.fresh_parent_absent' does not depend on any axioms\n'HiaCapabilityLifecycle.extend_rank_old' depends on axioms: [propext]\n'HiaCapabilityLifecycle.fresh_cons_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.owner_closed' depends on axioms: [propext]\n'HiaCapabilityLifecycle.loan_closed' depends on axioms: [propext]\n'HiaCapabilityLifecycle.owner_ranked' depends on axioms: [propext]\n'HiaCapabilityLifecycle.loan_ranked' depends on axioms: [propext]\n'HiaCapabilityLifecycle.erased_member' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_unique' depends on axioms: [propext]\n'HiaCapabilityLifecycle.step_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.step_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.step_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.unique_projection' depends on axioms: [propext]\n'HiaCapabilityLifecycle.unique_rename' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.transfer_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityLifecycle.trace_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.unique_same_name' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.path_mono' does not depend on any axioms\n'HiaCapabilityBorrow.path_endpoints' does not depend on any axioms\n'HiaCapabilityBorrow.path_retained' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.path_rename' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.comparable_mono' does not depend on any axioms\n'HiaCapabilityBorrow.comparable_symm' does not depend on any axioms\n'HiaCapabilityBorrow.compatible_owner' depends on axioms: [propext]\n'HiaCapabilityBorrow.loan_ancestor_path' depends on axioms: [propext]\n'HiaCapabilityBorrow.compatible_loan' depends on axioms: [propext]\n'HiaCapabilityBorrow.compatible_subgraph' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_erase' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_projection' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_rename' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaCapabilityBorrow.transfer_compatible' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaCapabilityBorrow.child_blocks_access' does not depend on any axioms\n'HiaCapabilityBorrow.path_last_child' does not depend on any axioms\n'HiaCapabilityBorrow.ancestor_blocks_access' does not depend on any axioms\n'HiaCapabilityBorrow.accessible_exclusive' does not depend on any axioms\n'HiaCapabilityBorrow.borrow_suspends_source' depends on axioms: [propext]\n'HiaCapabilityBorrow.end_restores_access' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_structural' does not depend on any axioms\n'HiaCapabilityBorrow.step_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_compatible' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.trace_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_compatible' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaCapabilityBorrow.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.trace_accessible_exclusive' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.keep_choose' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.keep_add' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.erase_remaining_budget' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.minimum_feasible_iff' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.cheaper_continuation_remains_feasible' depends on axioms: [propext, Quot.sound]\n",
+      "theorems": {
+        "HiaCapabilityBorrow.accessible_exclusive": [],
+        "HiaCapabilityBorrow.ancestor_blocks_access": [],
+        "HiaCapabilityBorrow.borrow_suspends_source": [
+          "propext"
+        ],
+        "HiaCapabilityBorrow.child_blocks_access": [],
+        "HiaCapabilityBorrow.comparable_mono": [],
+        "HiaCapabilityBorrow.comparable_symm": [],
+        "HiaCapabilityBorrow.compatible_erase": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.compatible_loan": [
+          "propext"
+        ],
+        "HiaCapabilityBorrow.compatible_owner": [
+          "propext"
+        ],
+        "HiaCapabilityBorrow.compatible_projection": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.compatible_rename": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.compatible_subgraph": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.end_restores_access": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.loan_ancestor_path": [
+          "propext"
+        ],
+        "HiaCapabilityBorrow.path_endpoints": [],
+        "HiaCapabilityBorrow.path_last_child": [],
+        "HiaCapabilityBorrow.path_mono": [],
+        "HiaCapabilityBorrow.path_rename": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.path_retained": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.step_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.step_compatible": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.step_ranked": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.step_structural": [],
+        "HiaCapabilityBorrow.step_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_accessible_exclusive": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_compatible": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_no_parent_cycle": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_ranked": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.trace_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.transfer_compatible": [
+          "propext",
+          "sorryAx",
+          "Quot.sound"
+        ],
+        "HiaCapabilityBorrow.unique_same_name": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.erase_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.erase_ranked": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.erase_unique": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.erased_member": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.extend_rank_old": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.fresh_cons_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.fresh_not_member": [],
+        "HiaCapabilityLifecycle.fresh_parent_absent": [],
+        "HiaCapabilityLifecycle.loan_closed": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.loan_ranked": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.owner_closed": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.owner_ranked": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.step_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.step_ranked": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.step_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.trace_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.trace_no_parent_cycle": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.trace_ranked": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.trace_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.transfer_unique": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityLifecycle.unique_projection": [
+          "propext"
+        ],
+        "HiaCapabilityLifecycle.unique_rename": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.child_of_iff": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.closed_preserved": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.exclusive_alias_iff": [
+          "propext",
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.external_preserved": [],
+        "HiaCapabilityRenaming.identity_rename": [
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.kind_preserved": [
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.local_inventory_projection": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.local_inventory_rename": [
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.local_retained": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.name_equal_iff": [],
+        "HiaCapabilityRenaming.name_preserved": [],
+        "HiaCapabilityRenaming.number_preserved": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.only_external_forgotten": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.origin_preserved": [],
+        "HiaCapabilityRenaming.parent_map_iff": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.parent_path_descends": [],
+        "HiaCapabilityRenaming.projected_member": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.ranked_no_parent_cycle": [],
+        "HiaCapabilityRenaming.ranked_projection": [
+          "propext"
+        ],
+        "HiaCapabilityRenaming.ranked_rename": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.rename_composes": [
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.root_equal_iff": [],
+        "HiaCapabilityRenaming.suspended_iff": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.trace_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.trace_local_inventory": [
+          "propext",
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.trace_no_parent_cycle": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.trace_ranked": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.transfer_closed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.transfer_local_inventory": [
+          "propext",
+          "sorryAx"
+        ],
+        "HiaCapabilityRenaming.transfer_ranked": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaCapabilityRenaming.transported_rank_at": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.completed_exit_establishes_initialized": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.completed_exit_is_exact_bound": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.completed_fill_independent_of_initial": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.completed_fill_initialized": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.completed_fill_matches_zeroed": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.incomplete_prefix_is_not_full": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.increment_within_limit": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.prefix_invariant": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.prefix_outside": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.prefix_value": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.skipped_zero_stays_uninitialized": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.stride_two_leaves_a_hole": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.write_at_index": [
+          "propext"
+        ],
+        "HiaInitializationPrefix.write_at_other": [
+          "propext"
+        ],
+        "HiaInitializationPrefix.write_extends_prefix": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaInitializationPrefix.zero_prefix": [],
+        "HiaNduBudgetErasure.cheaper_continuation_remains_feasible": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaNduBudgetErasure.erase_remaining_budget": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaNduBudgetErasure.keep_add": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaNduBudgetErasure.keep_choose": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaNduBudgetErasure.minimum_feasible_iff": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaSelectedCore.dead_literal_preserves": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaSelectedCore.evaluate_total": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaSelectedCore.executeOne_total": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaSelectedCore.execute_total": [
+          "propext",
+          "Quot.sound"
+        ],
+        "HiaSelectedCore.read_append_existing": [
+          "propext"
+        ],
+        "HiaSelectedCore.read_defined": [
+          "propext"
+        ],
+        "HiaSelectedCore.run_append": [
+          "propext"
+        ],
+        "HiaSelectedCore.run_total": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    }
+  ],
+  "ok": true,
+  "positive": {
+    "output_sha256": "7be077007c2a9937ed311d9f38fea7383450094650a46b3fc63cc3927736c914",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "'HiaSelectedCore.run_append' depends on axioms: [propext]\n'HiaSelectedCore.read_defined' depends on axioms: [propext]\n'HiaSelectedCore.evaluate_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.executeOne_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.run_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.execute_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.read_append_existing' depends on axioms: [propext]\n'HiaSelectedCore.dead_literal_preserves' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.name_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.kind_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.external_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.origin_preserved' does not depend on any axioms\n'HiaCapabilityRenaming.name_equal_iff' does not depend on any axioms\n'HiaCapabilityRenaming.root_equal_iff' does not depend on any axioms\n'HiaCapabilityRenaming.parent_map_iff' depends on axioms: [propext]\n'HiaCapabilityRenaming.child_of_iff' depends on axioms: [propext]\n'HiaCapabilityRenaming.exclusive_alias_iff' depends on axioms: [propext]\n'HiaCapabilityRenaming.suspended_iff' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.closed_preserved' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.number_preserved' depends on axioms: [propext]\n'HiaCapabilityRenaming.rename_composes' does not depend on any axioms\n'HiaCapabilityRenaming.identity_rename' does not depend on any axioms\n'HiaCapabilityRenaming.projected_member' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_retained' depends on axioms: [propext]\n'HiaCapabilityRenaming.only_external_forgotten' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_inventory_projection' depends on axioms: [propext]\n'HiaCapabilityRenaming.local_inventory_rename' depends on axioms: [propext]\n'HiaCapabilityRenaming.parent_path_descends' does not depend on any axioms\n'HiaCapabilityRenaming.ranked_no_parent_cycle' does not depend on any axioms\n'HiaCapabilityRenaming.ranked_projection' depends on axioms: [propext]\n'HiaCapabilityRenaming.transported_rank_at' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.ranked_rename' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.transfer_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.transfer_local_inventory' depends on axioms: [propext]\n'HiaCapabilityRenaming.transfer_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.trace_local_inventory' depends on axioms: [propext]\n'HiaCapabilityRenaming.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityRenaming.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityRenaming.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityLifecycle.fresh_not_member' does not depend on any axioms\n'HiaCapabilityLifecycle.fresh_parent_absent' does not depend on any axioms\n'HiaCapabilityLifecycle.extend_rank_old' depends on axioms: [propext]\n'HiaCapabilityLifecycle.fresh_cons_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.owner_closed' depends on axioms: [propext]\n'HiaCapabilityLifecycle.loan_closed' depends on axioms: [propext]\n'HiaCapabilityLifecycle.owner_ranked' depends on axioms: [propext]\n'HiaCapabilityLifecycle.loan_ranked' depends on axioms: [propext]\n'HiaCapabilityLifecycle.erased_member' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.erase_unique' depends on axioms: [propext]\n'HiaCapabilityLifecycle.step_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.step_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.step_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.unique_projection' depends on axioms: [propext]\n'HiaCapabilityLifecycle.unique_rename' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.transfer_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityLifecycle.trace_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityLifecycle.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.unique_same_name' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.path_mono' does not depend on any axioms\n'HiaCapabilityBorrow.path_endpoints' does not depend on any axioms\n'HiaCapabilityBorrow.path_retained' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.path_rename' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.comparable_mono' does not depend on any axioms\n'HiaCapabilityBorrow.comparable_symm' does not depend on any axioms\n'HiaCapabilityBorrow.compatible_owner' depends on axioms: [propext]\n'HiaCapabilityBorrow.loan_ancestor_path' depends on axioms: [propext]\n'HiaCapabilityBorrow.compatible_loan' depends on axioms: [propext]\n'HiaCapabilityBorrow.compatible_subgraph' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_erase' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_projection' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.compatible_rename' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.transfer_compatible' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.child_blocks_access' does not depend on any axioms\n'HiaCapabilityBorrow.path_last_child' does not depend on any axioms\n'HiaCapabilityBorrow.ancestor_blocks_access' does not depend on any axioms\n'HiaCapabilityBorrow.accessible_exclusive' does not depend on any axioms\n'HiaCapabilityBorrow.borrow_suspends_source' depends on axioms: [propext]\n'HiaCapabilityBorrow.end_restores_access' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_structural' does not depend on any axioms\n'HiaCapabilityBorrow.step_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_ranked' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.step_compatible' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_closed' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.trace_unique' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_compatible' depends on axioms: [propext, Quot.sound]\n'HiaCapabilityBorrow.trace_no_parent_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaCapabilityBorrow.trace_accessible_exclusive' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.write_at_index' depends on axioms: [propext]\n'HiaInitializationPrefix.write_at_other' depends on axioms: [propext]\n'HiaInitializationPrefix.zero_prefix' does not depend on any axioms\n'HiaInitializationPrefix.write_extends_prefix' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_value' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_outside' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.prefix_invariant' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_independent_of_initial' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_fill_matches_zeroed' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.increment_within_limit' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_is_exact_bound' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.completed_exit_establishes_initialized' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.incomplete_prefix_is_not_full' depends on axioms: [propext, Quot.sound]\n'HiaInitializationPrefix.skipped_zero_stays_uninitialized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HiaInitializationPrefix.stride_two_leaves_a_hole' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.keep_choose' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.keep_add' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.erase_remaining_budget' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.minimum_feasible_iff' depends on axioms: [propext, Quot.sound]\n'HiaNduBudgetErasure.cheaper_continuation_remains_feasible' depends on axioms: [propext, Quot.sound]\n"
+  },
+  "schema": "hepta.hia.formal-inventory.v1",
+  "source_checkout": {
+    "file_inventory_sha256": "faf5730007f6bc040389ae1ca7d389efbbbae06f42f4c23a0e5efc8d98c9726f",
+    "head": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+    "status": "",
+    "tracked_files": 9007,
+    "tree": "c676011df0d5e6edf312fffcc1f7d4927582d47e"
+  },
+  "source_identity": {
+    "formal/HiaCapabilityBorrow.lean": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+    "formal/HiaCapabilityLifecycle.lean": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+    "formal/HiaCapabilityRenaming.lean": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+    "formal/HiaInitializationPrefix.lean": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+    "formal/HiaNduBudgetErasure.lean": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+    "formal/HiaRegisterSafety.lean": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+    "formal/HiaSelectedCore.lean": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+    "formal/proof-dependencies.txt": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+    "formal/toolchain-lock.json": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+    "tools/hia_core_source_identity.py": "acc5ab12f54b777df7a8549fda6ee3ea317e633d43dd7cfce0667ff4162a07e1",
+    "tools/qualify_hia_formal_inventory.py": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+    "tools/qualify_hia_selected_formal.py": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f"
+  },
+  "status": "kernel_checked_abstract_models",
+  "theorem_count": 114,
+  "theorems": {
+    "HiaCapabilityBorrow.accessible_exclusive": [],
+    "HiaCapabilityBorrow.ancestor_blocks_access": [],
+    "HiaCapabilityBorrow.borrow_suspends_source": [
+      "propext"
+    ],
+    "HiaCapabilityBorrow.child_blocks_access": [],
+    "HiaCapabilityBorrow.comparable_mono": [],
+    "HiaCapabilityBorrow.comparable_symm": [],
+    "HiaCapabilityBorrow.compatible_erase": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.compatible_loan": [
+      "propext"
+    ],
+    "HiaCapabilityBorrow.compatible_owner": [
+      "propext"
+    ],
+    "HiaCapabilityBorrow.compatible_projection": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.compatible_rename": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.compatible_subgraph": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.end_restores_access": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.loan_ancestor_path": [
+      "propext"
+    ],
+    "HiaCapabilityBorrow.path_endpoints": [],
+    "HiaCapabilityBorrow.path_last_child": [],
+    "HiaCapabilityBorrow.path_mono": [],
+    "HiaCapabilityBorrow.path_rename": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.path_retained": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.step_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.step_compatible": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.step_ranked": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.step_structural": [],
+    "HiaCapabilityBorrow.step_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_accessible_exclusive": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_compatible": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_no_parent_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_ranked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.trace_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.transfer_compatible": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityBorrow.unique_same_name": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.erase_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.erase_ranked": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.erase_unique": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.erased_member": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.extend_rank_old": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.fresh_cons_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.fresh_not_member": [],
+    "HiaCapabilityLifecycle.fresh_parent_absent": [],
+    "HiaCapabilityLifecycle.loan_closed": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.loan_ranked": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.owner_closed": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.owner_ranked": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.step_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.step_ranked": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.step_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.trace_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.trace_no_parent_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.trace_ranked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.trace_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.transfer_unique": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityLifecycle.unique_projection": [
+      "propext"
+    ],
+    "HiaCapabilityLifecycle.unique_rename": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.child_of_iff": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.closed_preserved": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.exclusive_alias_iff": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.external_preserved": [],
+    "HiaCapabilityRenaming.identity_rename": [],
+    "HiaCapabilityRenaming.kind_preserved": [],
+    "HiaCapabilityRenaming.local_inventory_projection": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.local_inventory_rename": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.local_retained": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.name_equal_iff": [],
+    "HiaCapabilityRenaming.name_preserved": [],
+    "HiaCapabilityRenaming.number_preserved": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.only_external_forgotten": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.origin_preserved": [],
+    "HiaCapabilityRenaming.parent_map_iff": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.parent_path_descends": [],
+    "HiaCapabilityRenaming.projected_member": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.ranked_no_parent_cycle": [],
+    "HiaCapabilityRenaming.ranked_projection": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.ranked_rename": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.rename_composes": [],
+    "HiaCapabilityRenaming.root_equal_iff": [],
+    "HiaCapabilityRenaming.suspended_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.trace_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.trace_local_inventory": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.trace_no_parent_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.trace_ranked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.transfer_closed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.transfer_local_inventory": [
+      "propext"
+    ],
+    "HiaCapabilityRenaming.transfer_ranked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaCapabilityRenaming.transported_rank_at": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.completed_exit_establishes_initialized": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.completed_exit_is_exact_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.completed_fill_independent_of_initial": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.completed_fill_initialized": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.completed_fill_matches_zeroed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.incomplete_prefix_is_not_full": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.increment_within_limit": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.prefix_invariant": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.prefix_outside": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.prefix_value": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.skipped_zero_stays_uninitialized": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.stride_two_leaves_a_hole": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.write_at_index": [
+      "propext"
+    ],
+    "HiaInitializationPrefix.write_at_other": [
+      "propext"
+    ],
+    "HiaInitializationPrefix.write_extends_prefix": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaInitializationPrefix.zero_prefix": [],
+    "HiaNduBudgetErasure.cheaper_continuation_remains_feasible": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNduBudgetErasure.erase_remaining_budget": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNduBudgetErasure.keep_add": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNduBudgetErasure.keep_choose": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNduBudgetErasure.minimum_feasible_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.dead_literal_preserves": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.evaluate_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.executeOne_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.execute_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.read_append_existing": [
+      "propext"
+    ],
+    "HiaSelectedCore.read_defined": [
+      "propext"
+    ],
+    "HiaSelectedCore.run_append": [
+      "propext"
+    ],
+    "HiaSelectedCore.run_total": [
+      "propext",
+      "Quot.sound"
+    ]
+  }
+}
