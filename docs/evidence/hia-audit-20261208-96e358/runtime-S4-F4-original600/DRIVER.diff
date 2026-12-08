@@ -1,0 +1,85 @@
+--- published-C-original600
++++ successor-S4-F4-original600
+@@ -1,7 +1,7 @@
+ import base64,hashlib,json,os,pathlib,re,stat,subprocess,sys,sysconfig,time,traceback
+ base=pathlib.Path('/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1')
+-repo=base/'Runtime-final-C-v1'
+-out=base/'final-C-original600-v1'
++repo=base/'Runtime-successor-S4-F4-v1'
++out=base/'successor-S4-F4-original600-v1'
+ out.mkdir(mode=0o700);(out/'logs').mkdir(mode=0o700);(out/'tmp').mkdir(mode=0o700)
+ if sys.version_info[:3]!=(3,12,14) or not sys.flags.isolated or not sys.dont_write_bytecode:raise ValueError('exact isolated Python 3.12.14 -B required')
+ env=dict(os.environ);env.update(PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(out/'tmp'),GIT_OPTIONAL_LOCKS='0',GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+@@ -9,15 +9,15 @@
+ # Both complete receipts are pinned by independently reviewed launch arguments.
+ if len(sys.argv)!=5 or not all(sys.argv[i].isdigit() for i in (1,3)) or not all(re.fullmatch(r'[0-9a-f]{64}',sys.argv[i]) for i in (2,4)):
+  raise ValueError('complete external environment and final-source preparation pins required')
+-source_preparation_path=base/'final-C-source-v1/RESULT.json'
++source_preparation_path=base/'runtime-successor-S4-F4-source-v1/RESULT.json'
+ source_preparation_pin={'bytes':int(sys.argv[3]),'sha256':sys.argv[4]}
+ source_preparation_raw=source_preparation_path.read_bytes()
+ if len(source_preparation_raw)!=source_preparation_pin['bytes'] or hashlib.sha256(source_preparation_raw).hexdigest()!=source_preparation_pin['sha256']:
+  raise ValueError('fixed final Runtime source preparation changed')
+ verified=json.loads(source_preparation_raw)
+-if verified.get('status')!='READY_PRIVATE_FINAL_RUNTIME_SOURCE' or verified.get('reference_commit')!='4371867822580d8e845ae98cf628c92586314727' or verified.get('reference_tree')!='8d3d5b4f3149615ff67fcc777d1da33bb27f487b':
+- raise ValueError('final source does not descend from the reviewed complete C4 tree delta')
+-parents=['512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8','69b34953bc4fd3bedc2170374a993df08c2fad69']
++if verified.get('status')!='READY_PRIVATE_FINAL_RUNTIME_SOURCE' or verified.get('reference_commit')!='45b28f2bdd87757f03ad1c78db82964402064398' or verified.get('reference_tree')!='8f39d4fba6594f6b6a818e1aef865242d73eaf28':
++ raise ValueError('final source does not descend from the reviewed complete published C two-tuple delta')
++parents=['45b28f2bdd87757f03ad1c78db82964402064398']
+ if verified.get('parents')!=parents or verified.get('files')!=30976 or verified.get('bytes')!=1222398886:
+  raise ValueError('complete final source parents or denominator differ')
+ if verified.get('reference_source_and_metadata_unchanged') is not True or verified.get('complete_tree_modes_and_full_bytes_verified') is not True or verified.get('source_two_complete_physical_captures_identical') is not True:
+@@ -37,10 +37,10 @@
+  {'status':'FAILED','bytes':60030,'sha256':'792d94e4229afd30dd20a49dd29f91dea68fd90d33dc30cb3c7ece5bb060d075'},
+  {'status':'FAILED','bytes':67971,'sha256':'62707e3dbcd38f68c4e017735457388ae4688ed533d4861572f597768b6e89f6'},
+  {'status':'FAILED','bytes':67659,'sha256':'b2dc647c03250c87496843f63261443c0c05f98aa63fe926c81729f86a04f31d'}],
+- 'current_host':'ai395','previous_host':'desktop','source_device':repo.stat().st_dev,'output_device':out.stat().st_dev,
++ 'current_host':'ai395','previous_published_C_host':'ai395','historical_C4_host':'desktop','source_device':repo.stat().st_dev,'output_device':out.stat().st_dev,
+  'same_resource_request':{'cpu_quota_percent':200,'memory_max_bytes':4294967296,'outer_timeout_seconds':1500},
+- 'same_formal_phase_seconds':600,'source_delta_relative_to_C4':'Two exact current S3/F2 tuple JSON files; historical references retained.',
+- 'environment_changes':['Different physical host and filesystem','Existing official Actions CPython 3.12.14 installation with a new private venv','New complete final Runtime commit and physical source capture','New private output and TMPDIR'],
++ 'same_formal_phase_seconds':600,'source_delta_relative_to_published_C':'Two exact current S4/F4 tuple JSON files; historical references retained.',
++ 'changes_relative_to_published_C':['New exact current S4/F4 tuple JSON files and sole-parent Runtime commit','New complete physical source capture','New private output and TMPDIR'],'same_published_C_environment':'Existing official Actions CPython 3.12.14 private venv, fixed critical ELF/libpython/fcntl, receipt, ten wheels and actual dependency versions are reread; no qualification inherited.',
+  'performance_advantage_not_preclaimed':True,'causal_single_variable_claim':False,'cache_or_scheduler_changes':False,'external_tmpfs_prefill':False}
+ def pin(raw):return {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+ # This receipt and all declared critical physical inputs are read at both ends.
+@@ -102,7 +102,7 @@
+ tail_method_ids=json.loads("{\"historical-original-writer-controls\":[\"__main__.WriterHistoricalProjectionTests.test_all_output_bytes_modes_and_receipts_are_bound_and_current_stays_intact\",\"__main__.WriterHistoricalProjectionTests.test_all_retained_source_preimages_and_authorities_are_fixed\",\"__main__.WriterHistoricalProjectionTests.test_every_restored_or_excluded_current_preimage_is_required\",\"__main__.WriterHistoricalProjectionTests.test_original_reader_and_original_profile_are_not_redefined\",\"__main__.WriterHistoricalProjectionTests.test_source_drift_at_terminal_readback_is_refused\",\"__main__.WriterHistoricalProjectionTests.test_symbolic_sources_and_in_tree_or_existing_destinations_are_refused\",\"__main__.WriterHistoricalProjectionTests.test_unrestored_source_changes_and_new_native_inputs_are_refused\"],\"historical-original-current-controls\":[\"__main__.CurrentHistoricalProjectionTests.test_complete_current_binding_and_native_inventory_reject_uncovered_changes\",\"__main__.CurrentHistoricalProjectionTests.test_current_authority_and_restore_fixtures_cannot_redefine_the_old_inputs\",\"__main__.CurrentHistoricalProjectionTests.test_current_sources_are_reread_after_admission\",\"__main__.CurrentHistoricalProjectionTests.test_every_original_materializer_function_and_fixed_profile_remains_exact\",\"__main__.CurrentHistoricalProjectionTests.test_every_restore_and_exclusion_refuses_a_different_current_preimage\",\"__main__.CurrentHistoricalProjectionTests.test_original_196_to_195_inventory_change_is_exactly_the_bootstrap_entry\",\"__main__.CurrentHistoricalProjectionTests.test_projected_files_receipt_and_current_sources_are_independently_verified\",\"__main__.CurrentHistoricalProjectionTests.test_symbolic_links_and_in_tree_or_existing_outputs_are_refused\",\"__main__.CurrentHistoricalProjectionTests.test_workflow_changes_add_only_complete_sparse_checkout_inputs\"],\"historical-original-custody12\":[\"__main__.HistoricalSourceCustodyTests.test_all_131_materialized_original_sources_remain_exact\",\"__main__.HistoricalSourceCustodyTests.test_all_current_preimages_and_the_extra_current_source_are_exact\",\"__main__.HistoricalSourceCustodyTests.test_an_independent_source_root_captures_every_reference_without_ambient_reads\",\"__main__.HistoricalSourceCustodyTests.test_every_authority_is_reread_after_capture\",\"__main__.HistoricalSourceCustodyTests.test_every_current_reference_is_reread_after_capture\",\"__main__.HistoricalSourceCustodyTests.test_every_fixed_authority_and_original_fixture_rejects_missing_or_changed_bytes\",\"__main__.HistoricalSourceCustodyTests.test_every_materialized_original_source_is_reread_at_the_terminal_boundary\",\"__main__.HistoricalSourceCustodyTests.test_historical_native_roster_rejects_missing_extra_and_terminal_additions\",\"__main__.HistoricalSourceCustodyTests.test_optimized_parent_cannot_disable_historical_checks\",\"__main__.HistoricalSourceCustodyTests.test_reference_fixture_roster_rejects_an_extra_file_at_terminal_readback\",\"__main__.HistoricalSourceCustodyTests.test_rewriting_output_receipt_cannot_admit_modified_original_bytes\",\"__main__.HistoricalSourceCustodyTests.test_symlinked_authority_parent_cannot_supply_an_ambient_source\"]}")
+ def save():(out/'RESULT.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+ def git(*args,root=repo):return subprocess.check_output(['git','--no-replace-objects','-C',str(root),*args],env=env,stderr=subprocess.PIPE,timeout=300)
+-manifest=base/'final-C-source-v1/INPUTS.json'
++manifest=base/'runtime-successor-S4-F4-source-v1/INPUTS.json'
+ raw=manifest.read_bytes()
+ if pin(raw)!=manifest_pin:raise ValueError('fixed actual current source input manifest changed')
+ expected=json.loads(raw)
+@@ -111,7 +111,7 @@
+  if git('rev-parse','HEAD').decode().strip()!=commit or git('rev-parse','HEAD^{tree}').decode().strip()!=tree or git('status','--porcelain','--untracked-files=all').strip():raise ValueError('current source Git state changed')
+  raw_commit=git('cat-file','commit',commit)
+  if hashlib.sha1(b'commit '+str(len(raw_commit)).encode()+b'\0'+raw_commit).hexdigest()!=commit or [row[7:].decode('ascii') for row in raw_commit.split(b'\n\n',1)[0].splitlines() if row.startswith(b'parent ')]!=parents:
+-  raise ValueError('actual final Runtime raw commit or complete two-parent tuple changed')
++  raise ValueError('actual final Runtime raw commit or complete single-parent tuple changed')
+  if pin(source_preparation_path.read_bytes())!=source_preparation_pin:raise ValueError('fixed final source preparation changed')
+  if len(expected)!=30976 or sum(x['bytes'] for x in expected.values())!=1222398886:raise ValueError('current source denominator changed')
+  for name,row in expected.items():
+@@ -241,15 +241,15 @@
+  py('rea-original-ledger-controls',repo/'tests/rea_compatibility_ledger_tests.py','-v')
+  py('rea-current-mapping',repo/'scripts/rea_compatibility_ledger.py','check-mapping','--root',repo,timeout=180)
+  run('rust-original-fmt',[str(pathlib.Path.home()/'.cargo/bin/cargo'),'+1.95.0','fmt','--all','--','--check'])
+- # This original read-only admission binds the actual reviewed S3/F2 tuple.
++ # This original read-only admission binds the actual reviewed S4/F4 tuple.
+  # It does not confer native or installed-product execution qualification.
+- source=pathlib.Path('/home/qq/hia-audit-96e358051fdd-backend-source-S3-native-v5/source')
++ source=pathlib.Path('/home/qq/hia-audit-96e358051fdd-backend-source-S4-native-v2/source')
+  selection=out/'source-selection.json'
+  selected=py('source-selection-actual',repo/'.github/scripts/hia_common_candidate.py','select','--runtime-source',repo,
+-    '--expected-runtime-source',commit,'--event','workflow_dispatch','--source','e8be82adc12824b0193fb544a5d74f2df086263f',
+-    '--distribution','4ef0a2d360187b0ff05ed23257e071ff2ee25305','--github-env',out/'selected-env.txt','--output',selection)
++    '--expected-runtime-source',commit,'--event','workflow_dispatch','--source','17cd3de53a8da933cbe3425a3e5e11c2469c747e',
++    '--distribution','017242f1b0464149237165772a1d83fb01fbe3ca','--github-env',out/'selected-env.txt','--output',selection)
+  if selected:py('source-verification-actual',repo/'.github/scripts/hia_common_candidate.py','verify','--selection',selection,
+-   '--runtime-source',repo,'--hepta',source,'--distribution-root',pathlib.Path('/home/qq/hia-audit-96e358051fdd-backend-final-F2-v1/source'),'--output',out/'source-verification.json')
++   '--runtime-source',repo,'--hepta',source,'--distribution-root',pathlib.Path('/home/qq/hia-audit-96e358051fdd-backend-final-F4-v2/source'),'--output',out/'source-verification.json')
+ except BaseException as e:
+  report['error']={'type':type(e).__name__,'message':str(e),'traceback':traceback.format_exc()}
+ finally:

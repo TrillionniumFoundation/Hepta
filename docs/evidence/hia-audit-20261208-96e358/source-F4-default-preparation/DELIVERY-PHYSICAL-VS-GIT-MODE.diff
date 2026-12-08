@@ -1,0 +1,12 @@
+--- initial-draft
++++ mode-domain-corrected
+@@ -160,7 +160,8 @@
+     assert actual_changed == publication['files'] and len(actual_changed) == publication['changed_paths']
+     assert set(actual_changed) <= DELIVERY_PATHS
+     for name, expected in delivery['files'].items():
+-        assert all(after[name][key] == expected[key] for key in ('bytes', 'sha256', 'git_blob', 'git_mode', 'mode')), name
++        assert all(after[name][key] == expected[key] for key in ('bytes', 'sha256', 'git_blob', 'git_mode')), name
++        assert expected['mode'] == (0o500 if expected['git_mode'] == '100755' else 0o400), name
+     total = sum(row['bytes'] for row in after.values())
+     assert publication['complete_source_files'] == len(after) == 9324
+     assert publication['complete_source_bytes'] == total

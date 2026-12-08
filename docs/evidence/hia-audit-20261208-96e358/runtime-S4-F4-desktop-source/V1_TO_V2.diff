@@ -1,0 +1,66 @@
+--- rejected-old-workdir-reference-v1
++++ fresh-exact-C-reference-v2
+@@ -2,9 +2,10 @@
+ import hashlib, json, os, stat, subprocess, sys, time, traceback
+ 
+ BASE=Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+-OLD=BASE/'runtime-final-C-v1'
+-REPO=BASE/'runtime-successor-S4-F4-v1'
+-OUT=BASE/'runtime-successor-S4-F4-source-v1'
++CACHE=BASE/'runtime-final-C-v1'
++OLD=BASE/'runtime-published-C-reference-v2'
++REPO=BASE/'runtime-successor-S4-F4-v2'
++OUT=BASE/'runtime-successor-S4-F4-source-v2'
+ OLD_INPUTS=BASE/'runtime-final-C-source-v1/INPUTS.json'
+ OLD_RESULT=BASE/'runtime-final-C-source-v1/RESULT.json'
+ PUBLICATION_RESULT=BASE/'runtime-successor-S4-F4-publication-v3/RESULT.json'
+@@ -54,7 +55,7 @@
+  OUT.mkdir(mode=0o700);(OUT/'logs').mkdir(mode=0o700)
+  start=time.monotonic();deadline=start+1200
+  report={'schema':'hia.audit.final-runtime-desktop-source-preparation.v1','status':'PREPARING','commit':COMMIT,'tree':TREE,'parents':PARENTS,'reference_commit':C4,'reference_tree':C4_TREE,'files':30976,'bytes':1222398886,'commands':[],'claims':{'source_preparation_only':True,'fresh_source_copy':True,'compiled_target_or_test_results_reused':False,'final_release_qualified':False,'main_or_production_changed':False}}
+- owner=None;old_capture=None;inputs_before={}
++ owner=None;old_capture=None;inputs_before={};cache_identity=None;reference_manifest=None
+  def save():write(OUT/'RESULT.json',report)
+  def run(label,args,root=REPO):
+   row={'label':label,'args':args};report['commands'].append(row);began=time.monotonic()
+@@ -74,6 +75,28 @@
+    raw,identity=take(path);assert pin(raw)==required;inputs_before[str(path)]={'pin':pin(raw),'physical':identity}
+   report['inputs_before']=inputs_before
+   expected=json.loads(OLD_INPUTS.read_bytes());assert len(expected)==30976 and sum(row['bytes'] for row in expected.values())==1222398886
++  cache_identity=git('existing-cache-identity-before','rev-parse','HEAD','HEAD^{tree}',root=CACHE).decode().splitlines()
++  assert cache_identity==[C4,C4_TREE]
++  assert not OLD.exists(),'fresh reference destination already exists'
++  run('initialize-fresh-reference-repository',['git','init','--quiet',str(OLD)],OUT)
++  (OLD/'.git/objects/info/alternates').write_text(str(OBJECTS)+'\n')
++  assert git('reference-cache-nonshallow','rev-parse','--is-shallow-repository',root=CACHE).decode().strip()=='false' and not (CACHE/'.git/shallow').exists()
++  reference_raw=git('reference-raw-commit','cat-file','commit',C4,root=OLD)
++  assert hashlib.sha1(b'commit '+str(len(reference_raw)).encode()+b'\0'+reference_raw).hexdigest()==C4
++  reference_headers=reference_raw.split(b'\n\n',1)[0].decode().splitlines()
++  assert [line[5:] for line in reference_headers if line.startswith('tree ')]==[C4_TREE]
++  assert [line[7:] for line in reference_headers if line.startswith('parent ')]==['512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8','69b34953bc4fd3bedc2170374a993df08c2fad69']
++  reference_rows=git('reference-complete-tree','ls-tree','-rz',C4,root=OLD);reference_tree={}
++  for row in reference_rows.split(b'\0'):
++   if not row:continue
++   meta,name=row.split(b'\t',1);mode,kind,oid=meta.decode().split();assert kind=='blob';reference_tree[name.decode()]={'git_blob':oid,'mode':mode}
++  assert reference_tree=={name:{key:row[key] for key in ('mode','git_blob')} for name,row in expected.items()}
++  git('checkout-fresh-exact-reference','checkout','--detach',C4,root=OLD)
++  fresh_reference=capture(OLD,expected,False)
++  reference_manifest=OUT/'REFERENCE_INPUTS.json';write(reference_manifest,fresh_reference[0]);reference_manifest_before=take(reference_manifest)
++  expected=fresh_reference[0]
++  report['fresh_reference']={'root':str(OLD),'commit':C4,'tree':C4_TREE,'logical_source_manifest':expected_pins[OLD_INPUTS],'physical_manifest':pin(reference_manifest_before[0]),'old_physical_identity_relabelled':False,'compiled_outputs_copied':False,'complete_roster':len(expected)}
++  report['existing_cache_scope']='Only actual Git HEAD/tree/nonshallow state and verified object bytes are used. Old worktree extra files remain untouched and are not accepted as a pure source checkout.'
+   assert git('reference-head','rev-parse','HEAD',root=OLD).decode().strip()==C4
+   assert git('reference-tree','rev-parse','HEAD^{tree}',root=OLD).decode().strip()==C4_TREE
+   assert not git('reference-clean','status','--porcelain','--untracked-files=all',root=OLD).strip()
+@@ -138,6 +161,11 @@
+   try:
+    if old_capture is not None:
+     assert capture(OLD,expected,True)==old_capture;report['reference_source_unchanged']=True
++   if reference_manifest is not None:
++    assert take(reference_manifest)==reference_manifest_before;report['fresh_reference_manifest_unchanged']=True
++   if cache_identity is not None:
++    report['existing_cache_head_tree_unchanged']=git('existing-cache-identity-after','rev-parse','HEAD','HEAD^{tree}',root=CACHE).decode().splitlines()==cache_identity
++    assert report['existing_cache_head_tree_unchanged']
+    inputs_after={}
+    for name in inputs_before:
+     value,identity=take(Path(name));inputs_after[name]={'pin':pin(value),'physical':identity}

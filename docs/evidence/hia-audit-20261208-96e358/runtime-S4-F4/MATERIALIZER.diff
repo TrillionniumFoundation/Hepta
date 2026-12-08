@@ -1,0 +1,123 @@
+--- original-C-source-preparation.py
++++ successor-S4-F4-source-preparation.py
+@@ -1,14 +1,15 @@
+ import base64, hashlib, json, os, pathlib, stat, subprocess, sys, time, traceback
+ 
+ BASE = pathlib.Path('/home/qq/hia-audit-96e358051fdd-runtime-ai395-campaign-v1')
+-OLD = BASE / 'Runtime-C4'
+-REPO = BASE / 'Runtime-final-C-v1'
+-OUT = BASE / 'final-C-source-v1'
+-C4 = '4371867822580d8e845ae98cf628c92586314727'
+-C4_TREE = '8d3d5b4f3149615ff67fcc777d1da33bb27f487b'
+-PARENTS = ['512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8', '69b34953bc4fd3bedc2170374a993df08c2fad69']
++OLD = BASE / 'Runtime-final-C-v1'
++REPO = BASE / 'Runtime-successor-S4-F4-v1'
++OUT = BASE / 'runtime-successor-S4-F4-source-v1'
++REFERENCE_COMMIT = '45b28f2bdd87757f03ad1c78db82964402064398'
++REFERENCE_TREE = '8f39d4fba6594f6b6a818e1aef865242d73eaf28'
++PARENTS = ['45b28f2bdd87757f03ad1c78db82964402064398']
++REFERENCE_PARENTS = ['512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8', '69b34953bc4fd3bedc2170374a993df08c2fad69']
+ OWNER = BASE / 'runtime_workflow_owner_v2.py'
+-TUPLE_INPUTS = {'hia-current-native-candidate.json': b'{\n  "schema": "hepta.runtime.current-native-candidate.v1",\n  "profile": "committed_seven_roots_and_derived_native_frontend",\n  "target": "linux-x86_64",\n  "hepta": {\n    "commit": "4ef0a2d360187b0ff05ed23257e071ff2ee25305",\n    "tree": "094e7bd9a8a12a75df110fc4195bd55a16bc3371",\n    "catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74"\n  }\n}\n', 'hia-common-source-tuple.json': b'{\n  "schema": "hepta.runtime.common-native-source-tuple.v1",\n  "target": "linux-x86_64",\n  "current": {\n    "hepta_source": {\n      "commit": "e8be82adc12824b0193fb544a5d74f2df086263f",\n      "tree": "9066107abda9c24d7692c366d7be6c3a5fbab9c6",\n      "catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74"\n    },\n    "bootstrap_distribution": {\n      "commit": "4ef0a2d360187b0ff05ed23257e071ff2ee25305",\n      "tree": "094e7bd9a8a12a75df110fc4195bd55a16bc3371",\n      "parent": "e8be82adc12824b0193fb544a5d74f2df086263f"\n    }\n  },\n  "historical_references": [\n    {\n      "hepta_source_commit": "5622dafbcfa10ad0c6f99214994ee7dcf71523e0",\n      "bootstrap_distribution_commit": "10d5d035788cf61cad9db5cb83063d4d0e777fa7"\n    }\n  ]\n}\n'}
++TUPLE_INPUTS = {'hia-current-native-candidate.json': b'{\n  "schema": "hepta.runtime.current-native-candidate.v1",\n  "profile": "committed_seven_roots_and_derived_native_frontend",\n  "target": "linux-x86_64",\n  "hepta": {\n    "commit": "017242f1b0464149237165772a1d83fb01fbe3ca",\n    "tree": "d363c81b38d4b4ad4eb09f8cc648956382b67df1",\n    "catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74"\n  }\n}\n', 'hia-common-source-tuple.json': b'{\n  "schema": "hepta.runtime.common-native-source-tuple.v1",\n  "target": "linux-x86_64",\n  "current": {\n    "hepta_source": {\n      "commit": "17cd3de53a8da933cbe3425a3e5e11c2469c747e",\n      "tree": "af2d4aac2771c2867d3b4ab1657e191ef795f538",\n      "catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74"\n    },\n    "bootstrap_distribution": {\n      "commit": "017242f1b0464149237165772a1d83fb01fbe3ca",\n      "tree": "d363c81b38d4b4ad4eb09f8cc648956382b67df1",\n      "parent": "17cd3de53a8da933cbe3425a3e5e11c2469c747e"\n    }\n  },\n  "historical_references": [\n    {\n      "hepta_source_commit": "5622dafbcfa10ad0c6f99214994ee7dcf71523e0",\n      "bootstrap_distribution_commit": "10d5d035788cf61cad9db5cb83063d4d0e777fa7"\n    }\n  ]\n}\n'}
+ os.umask(0o022)
+ ENV = dict(os.environ)
+ ENV.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0', GIT_NO_LAZY_FETCH='1', LANG='C', LC_ALL='C')
+@@ -61,7 +62,7 @@
+     reference_pin = {'bytes': int(sys.argv[1]), 'sha256': sys.argv[2]}
+     OUT.mkdir(mode=0o700); (OUT / 'logs').mkdir(mode=0o700)
+     began = time.monotonic(); deadline = began + 1200
+-    report = {'schema': 'hia.audit.final-runtime-source-preparation.v1', 'status': 'PREPARING', 'reference_commit': C4, 'reference_tree': C4_TREE, 'parents': PARENTS, 'commands': [], 'claims': {'source_preparation_only': True, 'historical_original600_qualified': False, 'rust_release_qualified': False, 'native_workspace_campaign_qualified': False, 'default_main_changed': False}}
++    report = {'schema': 'hia.audit.final-runtime-source-preparation.v1', 'status': 'PREPARING', 'reference_commit': REFERENCE_COMMIT, 'reference_tree': REFERENCE_TREE, 'parents': PARENTS, 'commands': [], 'claims': {'source_preparation_only': True, 'historical_original600_qualified': False, 'rust_release_qualified': False, 'native_workspace_campaign_qualified': False, 'default_main_changed': False}}
+     owner = None; before = None
+     def save():
+         put(OUT / 'RESULT.json', report)
+@@ -84,20 +85,22 @@
+         namespace = {'__name__': 'final_runtime_source_owner', '__file__': str(OWNER)}
+         exec(compile(owner_raw, str(OWNER), 'exec', dont_inherit=True), namespace)
+         owner = namespace['WorkflowProcessOwner']()
+-        old_report_raw, old_report_id = take(BASE / 'C4-full-source-v1/RESULT.json')
++        old_report_raw, old_report_id = take(BASE / 'final-C-source-v1/RESULT.json')
+         assert pin(old_report_raw) == reference_pin
+         old_report = json.loads(old_report_raw)
+-        assert old_report['status'] == 'READY_FULL_CURRENT_C4_SOURCE'
+-        assert old_report['expected_commit'] == C4 and old_report['expected_tree'] == C4_TREE and old_report['expected_parents'] == PARENTS
+-        assert old_report['two_full_source_captures_identical'] is True and old_report['transfer_inputs_unchanged'] is True
+-        assert old_report['final_ownership']['complete'] and not old_report['final_ownership']['live_children_killed']
+-        old_manifest_raw, old_manifest_id = take(BASE / 'C4-full-source-v1/INPUTS.json')
++        assert old_report['status'] == 'READY_PRIVATE_FINAL_RUNTIME_SOURCE'
++        assert old_report['commit'] == REFERENCE_COMMIT and old_report['tree'] == REFERENCE_TREE and old_report['parents'] == REFERENCE_PARENTS
++        assert old_report['source_two_complete_physical_captures_identical'] is True and old_report['complete_tree_modes_and_full_bytes_verified'] is True
++        assert old_report['reference_source_and_metadata_unchanged'] is True
++        for field in ('process_cleanup_before_source_reread', 'terminal_process_ownership'):
++            assert old_report[field]['complete'] and not old_report[field]['live_children_killed']
++        old_manifest_raw, old_manifest_id = take(BASE / 'final-C-source-v1/INPUTS.json')
+         assert pin(old_manifest_raw) == old_report['input_manifest']
+         expected = json.loads(old_manifest_raw)
+         assert len(expected) == 30976 and sum(row['bytes'] for row in expected.values()) == 1222398886
+         before = capture(OLD, expected, existing_physical=True)
+-        assert git('baseline-HEAD', 'rev-parse', 'HEAD', root=OLD).decode().strip() == C4
+-        assert git('baseline-tree', 'rev-parse', 'HEAD^{tree}', root=OLD).decode().strip() == C4_TREE
++        assert git('baseline-HEAD', 'rev-parse', 'HEAD', root=OLD).decode().strip() == REFERENCE_COMMIT
++        assert git('baseline-tree', 'rev-parse', 'HEAD^{tree}', root=OLD).decode().strip() == REFERENCE_TREE
+         assert not git('baseline-clean', 'status', '--porcelain', '--untracked-files=all', root=OLD).strip()
+         report['reference_preparation'] = reference_pin
+         report['reference_manifest'] = pin(old_manifest_raw)
+@@ -105,12 +108,11 @@
+         run('init-private-final-repository', ['git', 'init', '--quiet', str(REPO)], root=OUT)
+         (REPO / '.git/objects/info/alternates').write_text(str(OLD / '.git/objects') + '\n')
+         shallow = (OLD / '.git/shallow').read_bytes()
+-        assert sorted(shallow.decode().splitlines()) == sorted(PARENTS)
++        assert sorted(shallow.decode().splitlines()) == sorted(REFERENCE_PARENTS)
++        report['copied_actual_shallow_boundary'] = {'commits': sorted(shallow.decode().splitlines()), **pin(shallow)}
+         (REPO / '.git/shallow').write_bytes(shallow)
+-        git('checkout-exact-baseline', 'checkout', '--detach', C4)
+-        candidates = {
+-            '.github/hia-current-native-candidate.json': ('3a327ee8f3f3e9fc8679f165bb582919e557e807578394f978728953f38f9f3d', 'd98d4d6b5aa36628ba270476001730986d8d96e8eb2ee0697a2c30ae46034212', 375),
+-            '.github/hia-common-source-tuple.json': ('a4358b12b0c8bde1b373fc17ff9b4e5dcf11eb045aa8f105bd35d9f177b35415', '793cad8925bca45d2475300ab0fe83e55e0ac76adfb1415c1b7627d2d18402e0', 764)}
++        git('checkout-exact-baseline', 'checkout', '--detach', REFERENCE_COMMIT)
++        candidates = {'.github/hia-current-native-candidate.json': ('d98d4d6b5aa36628ba270476001730986d8d96e8eb2ee0697a2c30ae46034212', 'ddb225aa5e63f2f4fd33f849669c1664003ba8373ecb9dbdb8fc8c2c17bc6aff', 375), '.github/hia-common-source-tuple.json': ('793cad8925bca45d2475300ab0fe83e55e0ac76adfb1415c1b7627d2d18402e0', '71936e94e76748d295aeff01570cd1d64fae9e26ed16e99430f6422e37991067', 764)}
+         report['tuple_changes'] = {}
+         updated = {name: dict(row) for name, row in expected.items()}
+         for name, (old_sha, new_sha, count) in candidates.items():
+@@ -121,16 +123,17 @@
+             old_value, new_value = json.loads(old_raw), json.loads(new_raw)
+             if name.endswith('hia-common-source-tuple.json'):
+                 assert old_value['historical_references'] == new_value['historical_references']
++                assert old_raw.split(b'  "historical_references": ', 1)[1] == new_raw.split(b'  "historical_references": ', 1)[1]
+             (REPO / name).write_bytes(new_raw)
+             updated[name].update(bytes=len(new_raw), sha256=new_sha, git_blob=hashlib.sha1(b'blob ' + str(len(new_raw)).encode() + b'\0' + new_raw).hexdigest())
+             report['tuple_changes'][name] = {'before': pin(old_raw), 'after': pin(new_raw)}
+         git('stage-exact-two-tuple-delta', 'add', '--', *sorted(candidates))
+-        changed = git('verify-changed-paths', 'diff', '--cached', '--name-only', C4).decode().splitlines()
++        changed = git('verify-changed-paths', 'diff', '--cached', '--name-only', REFERENCE_COMMIT).decode().splitlines()
+         assert changed == sorted(candidates)
+         tree = git('write-final-tree', 'write-tree').decode().strip()
+         message = OUT / 'COMMIT_MESSAGE.txt'
+-        message.write_text('Integrate current Runtime safety controls and bind Hepta S3/F2\n\nPreserve both exact Runtime parents and the C4 source-custody/workspace repairs.\nUpdate only the two current tuple declarations relative to C4; retain every historical reference.\nSource S3 e8be82adc12824b0193fb544a5d74f2df086263f.\nDerived distribution F2 4ef0a2d360187b0ff05ed23257e071ff2ee25305.\n')
+-        commit = git('create-final-merge-commit', '-c', 'user.name=Codex', '-c', 'user.email=codex@openai.com', '-c', 'commit.gpgsign=false', 'commit-tree', tree, '-p', PARENTS[0], '-p', PARENTS[1], '-F', str(message)).decode().strip()
++        message.write_text('Bind current Runtime to Hepta S4/F4\n\nPreserve the complete current Runtime safety, source-custody and workspace implementation.\nUpdate only the two current tuple declarations relative to 45b28f2bdd87757f03ad1c78db82964402064398.\nRetain the complete historical reference bytes.\nSource S4 17cd3de53a8da933cbe3425a3e5e11c2469c747e.\nDerived distribution F4 017242f1b0464149237165772a1d83fb01fbe3ca.\n')
++        commit = git('create-normal-single-parent-successor', '-c', 'user.name=Codex', '-c', 'user.email=codex@openai.com', '-c', 'commit.gpgsign=false', 'commit-tree', tree, '-p', PARENTS[0], '-F', str(message)).decode().strip()
+         git('checkout-final-identity', 'checkout', '--detach', commit)
+         raw_commit = git('read-final-raw-commit', 'cat-file', 'commit', commit)
+         assert hashlib.sha1(b'commit ' + str(len(raw_commit)).encode() + b'\0' + raw_commit).hexdigest() == commit
+@@ -153,7 +156,7 @@
+                 os.chmod(REPO / name, int(row['mode'][-3:], 8), follow_symlinks=False)
+         current = capture(REPO, updated, existing_physical=False)
+         put(OUT / 'INPUTS.json', current[0])
+-        (OUT / 'TUPLE.diff').write_bytes(git('final-two-file-diff', 'diff', '--no-ext-diff', C4, commit, '--', *sorted(candidates)))
++        (OUT / 'TUPLE.diff').write_bytes(git('final-two-file-diff', 'diff', '--no-ext-diff', REFERENCE_COMMIT, commit, '--', *sorted(candidates)))
+         assert not git('final-clean-status', 'status', '--porcelain', '--untracked-files=all').strip()
+         assert capture(REPO, current[0], existing_physical=True) == current
+         assert time.monotonic() <= deadline
+@@ -165,8 +168,8 @@
+         try:
+             if before is not None:
+                 assert capture(OLD, expected, existing_physical=True) == before
+-                assert take(BASE / 'C4-full-source-v1/RESULT.json') == (old_report_raw, old_report_id)
+-                assert take(BASE / 'C4-full-source-v1/INPUTS.json') == (old_manifest_raw, old_manifest_id)
++                assert take(BASE / 'final-C-source-v1/RESULT.json') == (old_report_raw, old_report_id)
++                assert take(BASE / 'final-C-source-v1/INPUTS.json') == (old_manifest_raw, old_manifest_id)
+                 report['reference_source_and_metadata_unchanged'] = True
+         except BaseException as error:
+             report['status'] = 'FAILED'; report['reference_terminal_error'] = {'type': type(error).__name__, 'message': str(error)}

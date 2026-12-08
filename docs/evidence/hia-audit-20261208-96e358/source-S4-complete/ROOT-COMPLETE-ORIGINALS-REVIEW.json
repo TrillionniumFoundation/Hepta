@@ -1,0 +1,120 @@
+{
+  "schema": "hepta.audit.root-S4-complete-original-readback.v1",
+  "passed": true,
+  "scope": "Readonly independent complete archive/retained originals and source/delivery/report/phase closure; no product execution by reviewer",
+  "archive": {
+    "bytes": 778364,
+    "sha256": "aa3a2c27a0159edf81dc804e9c9ce994b40f0145a8ccca3b4e55b6a2ebc62502"
+  },
+  "original_files": 74,
+  "original_bytes": 13015170,
+  "archive_entries_including_manifest": 75,
+  "original_job": "1a25763eca3-e37d-1e1c2",
+  "source": {
+    "head": "17cd3de53a8da933cbe3425a3e5e11c2469c747e",
+    "tree": "af2d4aac2771c2867d3b4ab1657e191ef795f538",
+    "files": 9324,
+    "bytes": 600290683
+  },
+  "elapsed_seconds": 597.9156075799838,
+  "original_total_seconds": 1200,
+  "original_constructor_seconds": [
+    180,
+    3,
+    360
+  ],
+  "phases": 15,
+  "complete_ECHILD_owners_no_kill": 17,
+  "nested_reports": {
+    "authoring/report.json": {
+      "pin": {
+        "bytes": 53739,
+        "sha256": "ee7a0d7c1e86a4d399fd911a38d277c72d1ca60495eab3b6da8367241791e9f6"
+      },
+      "passed": true,
+      "schema": "hepta.hia.native-distribution-current-authoring.v1"
+    },
+    "bootstrap.export.json": {
+      "pin": {
+        "bytes": 1436257,
+        "sha256": "e092ab2426c59deb9ada6a81e57bd497857f24fbeb2fdb91b4f209e0792cbc24"
+      },
+      "passed": true,
+      "schema": "hepta.hia.current-native-bootstrap-export-readback.v1"
+    },
+    "build/qualification.json": {
+      "pin": {
+        "bytes": 18921,
+        "sha256": "6971f99ba229b9bedd22f7e039f48c2fbb0f8592c0d9a48fd60a188ad0f4c256"
+      },
+      "passed": true,
+      "schema": "hepta.hia.public-native-production-construction.v1"
+    },
+    "frontend/qualification.json": {
+      "pin": {
+        "bytes": 35657,
+        "sha256": "effad9045c709d328147500caf3fc3531f262358eac36348a347bf30ae9997aa"
+      },
+      "passed": true,
+      "schema": "hepta.hia.native-distribution-frontend-export.v1"
+    },
+    "preparation/report.json": {
+      "pin": {
+        "bytes": 51699,
+        "sha256": "e77c82ae9658f795d476393a66016e9e0da7deea5e75cbfd51a235d390481458"
+      },
+      "passed": true,
+      "schema": "hepta.hia.current-native-source-preparation.v1"
+    },
+    "preseed/report.json": {
+      "pin": {
+        "bytes": 64567,
+        "sha256": "dde289478a7013b45e3f63f70e76439f03be70a69be72ae8a81d9cbca8792fe7"
+      },
+      "passed": true,
+      "schema": "hepta.hia.current-independent-entry-tools.v1"
+    }
+  },
+  "test_executions": 399,
+  "unique_test_methods": 390,
+  "repeat_executions": 9,
+  "test_groups": [
+    {
+      "path": "04-direct_edges.stdout",
+      "executions": 295,
+      "unique": 295
+    },
+    {
+      "path": "05-digest_memo.stdout",
+      "executions": 47,
+      "unique": 47
+    },
+    {
+      "path": "08-page_controls.stderr",
+      "executions": 17,
+      "unique": 17
+    },
+    {
+      "path": "09-worker_controls.stderr",
+      "executions": 40,
+      "unique": 40
+    }
+  ],
+  "derived_F4": "017242f1b0464149237165772a1d83fb01fbe3ca",
+  "delivery_member_count": 13,
+  "byte_changed_delivery_members": [
+    "native/bootstrap/linux-x86_64/manifest.json",
+    "native/frontend/linux-x86_64/manifest.json"
+  ],
+  "physical_and_git_mode_domains_checked_separately": true,
+  "all_product_binary_payloads_separately_downloaded_by_reviewer": false,
+  "product_bytes_qualified_by_original_derivation_protocol": true,
+  "whole_worker_qualified": false,
+  "F4_fresh_cold_qualified": false,
+  "original_github_workflow_execution": false,
+  "limitations": [
+    "Does not equate derivation to the successor candidate full qualification.",
+    "The 13 binary payloads were not separately downloaded in this archive; only 2 changed manifest payloads are included, while original producer checked full products.",
+    "The prior root local exploratory key lookup incorrectly requested steps instead of the actual phases schema; it raised before producing a review and did not run any product."
+  ]
+}

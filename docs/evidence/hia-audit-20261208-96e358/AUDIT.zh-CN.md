@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08；本版为第 9 次证据更新。最新公开 Hepta 来源 S4 为 `17cd3de53a8da933cbe3425a3e5e11c2469c747e`，原四模块 55 个方法全部通过、零跳过；S4 的完整原生派生 F4 尚待完成。上一发行 F2 的原默认 workflow 已完整通过：5,063.933212 秒，小于原 21,600 秒，两次完整原生构建及安装后比较通过，两份 wheel 全字节相同。Runtime 公开 C 为 `45b28f2bdd87757f03ad1c78db82964402064398`：原 600 秒协议通过，133 个唯一方法、零跳过；原 release 的 2,813 个测试和三个产品阶段通过，另有 50 个跳过，但外围核验器误拒 Cargo 正常硬链接输出，整流程仍保留 FAILED。读取边界修补六项控制已通过，最终组合仍须重新验收。F2 原 Source8 超时、native05 失败和私有四文件候选的来源错误均保留。本版不授予整套产品、全设备、安全性或性能的普遍资格。
+审计日期：2026-12-08；第 10 次证据快照。本次已公开的 Hepta 来源 S4 为 `17cd3de53a8da933cbe3425a3e5e11c2469c747e`，由其实际生成的发行候选 F4 为 `017242f1b0464149237165772a1d83fb01fbe3ca`；新 Runtime 为 `73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1`，唯一父为旧公开 C。S4 原始 15 阶段派生完整通过，新 Runtime 的原始 600 秒兼容性流程也已通过。F4 原生18已经真实失败，首个失败为两个Store worker测试继承环境选择变量；修复正在独立新来源中进行。已启动的F4源码12和新Runtime release继续原作业，尚未启动的formal/default及Runtime长期native/workspace等待修复范围落定。旧失败、跳过和未知启动结果保留；当前完整产品资格仍为 false。以下历史阶段各自保留原提交作用域，最新进展见文末第10次更新。
 
 ## 1. 对原目标的判断
 
@@ -32,10 +32,12 @@
 | Hepta 来源修复 S3 | `e8be82adc12824b0193fb544a5d74f2df086263f` | `9066107abda9c24d7692c366d7be6c3a5fbab9c6` / 9,324 |
 | Hepta 原生派生 F2 | `4ef0a2d360187b0ff05ed23257e071ff2ee25305` | `094e7bd9a8a12a75df110fc4195bd55a16bc3371` / 9,324 |
 | Hepta 最新来源 S4 | `17cd3de53a8da933cbe3425a3e5e11c2469c747e` | `af2d4aac2771c2867d3b4ab1657e191ef795f538` / 9,324；唯一父 F2 |
+| Hepta 当前派生 F4 | `017242f1b0464149237165772a1d83fb01fbe3ca` | `d363c81b38d4b4ad4eb09f8cc648956382b67df1` / 9,324；唯一父 S4 |
 | Hepta AArch64 compact | `ccb0fe60854599a6d1a34f3fdc096fd7709d6198` | `d12368dd8c75bfb2995ee6f4a8614c343200cf1b` / 9,013 |
 | hepta-runtime main | `69b34953bc4fd3bedc2170374a993df08c2fad69` | Python worker 消费 ABI 单独核对 |
 | hepta-runtime 原生候选 | `d8275b3f254b7124118fec6c701e1814ff723456` | 原生注册表、候选 tuple、完整验收协议单独核对 |
-| hepta-runtime 当前候选 C | `45b28f2bdd87757f03ad1c78db82964402064398` | `8f39d4fba6594f6b6a818e1aef865242d73eaf28` / 30,976；双亲保留 |
+| hepta-runtime 前一公开候选 C | `45b28f2bdd87757f03ad1c78db82964402064398` | `8f39d4fba6594f6b6a818e1aef865242d73eaf28` / 30,976；双亲保留 |
+| hepta-runtime 当前 S4/F4 候选 | `73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1` | `80735d70ccf6729b449a769de3fad19449752779` / 30,976；唯一父 C |
 
 完整清点见 [repository-inventory.json](repository-inventory.json)。运行时及 NDU 的逐项源码、Git blob、符号和提交永久链接见 [runtime-source-evidence-index.json](runtime-source-evidence-index.json)。
 
@@ -171,7 +173,9 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 
 最小 D 集成的 299 个不重复控制全部通过、0 skip。其本地提交为 `72d2ab40c7e237fb5a93f192a4077b590cb8b572`；通过 GitHub API 发布的提交为 `9680a6e9951e815125dac24fbcd97a81613db380`，二者完整 tree 同为 `a7329bcd39715ab7e2dbccc83fdba18525339be4`。测试归属于本地提交与相同树，未声称不同提交身份上的新 CI 已执行。见 [minimal-safety-publication.json](minimal-safety-publication.json)。
 
-### 当前执行队列
+### 第9次证据快照保留的执行队列
+
+本表保留第9次更新时的状态；S4派生、F4公开及Runtime后续执行以文末第10次更新为准。
 
 真实 main/D 合并有四个 merge base、21 个文本冲突，按实际 stage 1/2/3 解决；保留 main 新功能和 D 原有更强控制。此时尚未把最终合并称为完成资格。
 
@@ -423,3 +427,42 @@ C4 的完整门禁已实际结束为 failed/exit1，输出完整持久，h监督
 全语言自举、完整通用 runtime 替换、所有平台/所有设备执行、完整 ISA/实现对应证明以及 NDU 的真实任务净收益，仍各自需要实现与实测。没有把 false 改成 true、删去负控、减少控制数量、提高原始时限、将 unknown 当成功或以定时续研替代执行。
 
 下一阶段先让一个冻结的 Linux x86-64 组合完成从原始信任根到真实 agent 调用的完整可复现闭环；随后以同样协议扩展 AArch64/Android。语言扩展先解决现有编译器容量与模块边界，再逐项增加语义。安全扩展应从受限模型与实现对应入手；性能与 NDU 使用预先固定任务集、强基线和完整成本记账。每项关闭都应附真实输入、产物和原门禁，而不是一个总体“完成百分比”。
+
+## 第10次更新：实际 S4/F4 与新 Runtime 的验证状态
+
+本节记录新的实际执行，旧 F2/C 通过和失败继续保留在各自原条目中。完整候选资格尚未授予。
+
+| 工作 | 当前状态 | 证据边界 |
+| --- | --- | --- |
+| S4 原始15阶段原生派生 | 完整通过，597.915608 / 1200秒 | 74份完整原件和6份完整嵌套报告已独立回读；17个owner均ECHILD且未杀活进程；399次执行、390个不同方法，重复9次单列 |
+| F4 生成和公开 | 同一原始commit已公开 | 唯一父S4；13个实际交付成员中11个字节身份不变，只有两份来源manifest改变；不由此推定fresh cold或完整Worker通过 |
+| Runtime S4/F4 successor | 同一原始commit已公开 | 唯一父旧C；只改变两份当前tuple声明，历史参照原字节保留；完整30,976个文件核验 |
+| 新 Runtime 原600协议 | 原作业完整成功，限时阶段369.309640秒 | 来源、有限环境和16+2个外层owner封口通过；45件完整证据、20份原日志已根复核；原600秒域133项，域外控制81项，共214个不同方法，0skip；release/native/workspace另行执行 |
+| F4 原native18 | **原作业失败，正在修复实际首错** | 18步中5通过、6失败、7按原条件未执行；首错为两个Store worker测试，后5错为缺失未执行生产者的报告；44份原步骤文件完整回读，13个owner封口通过 |
+| F4 原source12 | 原作业运行中 | 12个原步骤、原21600秒总预算及6个1800秒分段上限保持；旧ROG超时不改判 |
+| F4 formal | 原输入已部署，新启动等待native18修复范围 | 原7个脚本、900秒及同次fresh cold保持；没有把旧通过结果移植到F4 |
+| F4 default | 独立原输入已准备，新启动等待native18修复范围 | 0400/0500文件、0700目录；原4脚本和21600秒保持；尚未执行产品流程 |
+| 新 Runtime desktop release | 新纯源码参考已准备，原完整release已启动 | 新source v2于92.67秒完成；原3步骤/5400秒及修正后的专用Cargo产物读取器保持，旧失败和额外成员保留 |
+
+S4完整派生可查看[公开说明](source-S4-complete/public-summary.zh-CN.md)、[完整原件档](source-S4-complete/complete-original-evidence.tar.xz)及[根复核](source-S4-complete/ROOT-COMPLETE-ORIGINALS-REVIEW.json)。新 Runtime 的公开身份、真实父提交和两文件差分见[根复核](runtime-S4-F4/ROOT-PUBLIC-CANDIDATE-REVIEW.json)。当前600秒协议的[完整结果](runtime-S4-F4-original600/RESULT.json)、[完整证据档](runtime-S4-F4-original600/complete-evidence.tar.xz)及[根复核](runtime-S4-F4-original600/ROOT-COMPLETE-REVIEW.json)保留实际来源、原600秒域133项与域外81项的全部214个不同方法及各自计时。
+
+### F4 原生门禁的实际失败与修复边界
+
+原作业 `1a2578a8183-e37d-1e409` 已以退出码1结束，完整输出和终态均已持久化；没有超时。总耗时1,245.616092秒。首个失败的第05步耗时1,029.867380秒；这个步骤没有单独的1,800秒上限，使用原21,600秒job的剩余时间，开始时余量为21,386.019698秒。后续十个明确1,800秒步骤仍保留原上限。
+
+第03步按原workflow把decoder和CNF两个 `HEPTA_HIA_*_MANIFEST` 变量传给后续步骤。第05步的两个Store测试直接调用公开worker时没有隔离这两个变量；生产worker按“原生helper只能来自显式固定bundle”的规则拒绝启动。一个调用在进程内，另一个新启动Python子进程；`-E`不会清除这类应用环境变量。因此修复落在测试调用边界，保留生产guard及原坏pin、状态不变、无SQLite连接、精确重放断言，不放宽资格条件。
+
+这也明确了上一轮修复的效果：原Core publication已报告377项CLI、发布和诊断比较通过，新增0755权限拒绝控制也通过；377不是不同测试方法数。stderr中的31项unittest属于worker_prepare。随后Store组9项实际尝试中7通过、2失败。第07/09/11/13/15步是原 `always()` 读回步骤，其对应生产者因前错未执行，故缺少report.json；它们不被计成五个已证明的独立功能缺陷。
+
+完整范围见[原失败结果](source-F4-native18-failure/RESULT.json)、[独立复核](source-F4-native18-failure/ROOT-FAILURE-REVIEW.json)、[第05步原错误输出](source-F4-native18-failure/step-05.stderr)和[全部实际执行步骤的原件档](source-F4-native18-failure/original-selected-step-records.tar.xz)。原F4失败保持不变。新来源修复后，需要重新生成并绑定候选身份，再执行受影响的完整协议；当前不授予整个Worker或最终发行资格。
+
+### 下一步仍按目标和可验证关闭条件推进
+
+1. 完成冻结 S4/F4/Runtime73d66 的现有 Linux 原始门禁；首次失败保留，按实际失败修复，再由新候选重新执行需要的完整协议。完整产品验收前，不合并main或启动生产采用。
+2. 另行实现 general Core checker 和一般对象链接所缺失的语义、模块、符号及重定位能力，保持当前有界自举的声明。编译器容量已接近现有上限，模块拆分和明确接口是前置工作，不能只扩大测试预算。
+3. 把 agent 学习入口落实在版本化语法、能力、请求schema、有效样例、拒绝原因及候选验收流程。现有11项HIA工具是基础，工具存在与整套调用链资格分开核验。
+4. 把 verifier 的目标写成明确的源语义、机器模型、实际加载字节和信任边界；扩大profile与公开agent入口必须各自实现和验证。绝对安全、消除所有可信基不是可诚实关闭的无条件承诺。
+5. AArch64完整发行、Android完整Runtime、iOS签名分发及其他ABI/OS适配各自验收。LAN发现和传输不能替代CPU/ABI/OS支持。
+6. NDU真实任务收益和性能目标继续保持未证明。当前人工selector观察不替代真实agent任务；当前有限标量测量也不支持普遍超过Rust/C++。此前被自动审批拒绝的补充性能/ABI实验未重新执行。
+
+[完整阻塞项账本](BLOCKERS.json)继续保留未实现范围与不可作无条件承诺的目标；没有创建或恢复每小时续研任务。本快照记录已经取得的结果及仍在执行或等待修复的门禁，不代表所有阻塞项关闭。

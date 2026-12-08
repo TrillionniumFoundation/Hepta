@@ -1,0 +1,73 @@
+{
+  "claims": {
+    "all_original_release_tests_passed": false,
+    "launched": false,
+    "production_activated": false,
+    "release_built": false,
+    "whole_runtime_qualified": false
+  },
+  "new_observer_conditions": {
+    "all_original_2732_executed_ids_preserved_as_additional_audit_check": true,
+    "failed_evidence_grace_extends_qualification": false,
+    "failed_terminal_evidence_reread_seconds": 300,
+    "fresh_target_directory": true,
+    "h_supervisor_seconds": 5730,
+    "ordinary_reviewed_owner_unchanged": {
+      "bytes": 7896,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "original_48_skips_not_claimed_executed": true,
+    "original_full_failing_log": {
+      "bytes": 428475,
+      "sha256": "503883c39e7ad5db2f7f40b84f19991717f78f39570a93d0083bed84fbcf476b"
+    },
+    "short_private_TMPDIR": true,
+    "single_shared_qualification_deadline_includes_source_captures": true
+  },
+  "original_product_run_blocks": [
+    {
+      "bytes": 157,
+      "file": "original-step-03.sh",
+      "index": 3,
+      "name": "Test in isolated processes",
+      "script": "umask 022\ncargo +1.95.0 nextest run --locked --all-targets --all-features \\\n  --test-threads 1 --retries 0 --no-fail-fast\npython3 tests/file_capabilities.py\n",
+      "sha256": "3d3224d2804d806822dd288c7d5fdac08841d970fbe018bdd9bd9c6c3065189d"
+    },
+    {
+      "bytes": 114,
+      "file": "original-step-04.sh",
+      "index": 4,
+      "name": "Locked Linux runtime and root-helper build",
+      "script": "cargo +1.95.0 build --locked --release\nsha256sum target/release/hepta-runtime target/release/hepta-runtime-jobctl\n",
+      "sha256": "75bf01f8e14f55dfa9ad7a81af1f01e75857e7846272192a4b8e5d49633f0fe9"
+    },
+    {
+      "bytes": 2364,
+      "file": "original-step-05.sh",
+      "index": 5,
+      "name": "Package source-bound private release",
+      "script": "python3 - <<'PY'\nimport hashlib, json, os, pathlib, shutil, subprocess, tarfile\n\nroot = pathlib.Path.cwd()\noutput = pathlib.Path(os.environ[\"HEPTA_RELEASE_OUTPUT\"])\nbundle = output / \"bundle\"\nbundle.mkdir(parents=True)\nsource_commit = subprocess.check_output(\n    [\"git\", \"rev-parse\", \"HEAD\"], text=True).strip()\nsubprocess.run(\n    [\"git\", \"diff\", \"--quiet\", \"HEAD\", \"--\",\n     \"Cargo.toml\", \"Cargo.lock\", \"src\", \"deploy\"], check=True)\n\ndef sha256(path):\n    with path.open(\"rb\") as stream:\n        return hashlib.file_digest(stream, \"sha256\").hexdigest()\n\nfiles = {}\ndef stage(relative_source, relative_target):\n    source = root / relative_source\n    target = bundle / relative_target\n    if source.is_symlink() or not source.is_file():\n        raise RuntimeError(\"Release input is not a regular file: \" + relative_source)\n    target.parent.mkdir(parents=True, exist_ok=True)\n    shutil.copy2(source, target)\n    files[relative_target] = {\n        \"sha256\": sha256(target),\n        \"bytes\": target.stat().st_size,\n        \"mode\": format(target.stat().st_mode & 0o777, \"04o\"),\n    }\n\nfor name in (\"hepta-runtime\", \"hepta-runtime-jobctl\"):\n    stage(\"target/release/\" + name, \"bin/\" + name)\ndeploy_paths = subprocess.check_output(\n    [\"git\", \"ls-files\", \"-z\", \"--\", \"deploy\"]).split(b\"\\0\")\nfor raw_path in deploy_paths:\n    if raw_path:\n        path = os.fsdecode(raw_path)\n        stage(path, path)\nmanifest = {\n    \"schema\": \"hepta-runtime-release-manifest-v1\",\n    \"source_commit\": source_commit,\n    \"source_tree\": subprocess.check_output(\n        [\"git\", \"rev-parse\", \"HEAD^{tree}\"], text=True).strip(),\n    \"cargo_lock_sha256\": sha256(root / \"Cargo.lock\"),\n    \"rustc_version\": subprocess.check_output(\n        [\"rustc\", \"+1.95.0\", \"-vV\"], text=True).strip(),\n    \"cargo_version\": subprocess.check_output(\n        [\"cargo\", \"+1.95.0\", \"--version\"], text=True).strip(),\n    \"build_command\": \"cargo +1.95.0 build --locked --release\",\n    \"files\": files,\n}\nmanifest_path = bundle / \"manifest.json\"\nmanifest_path.write_text(\n    json.dumps(manifest, sort_keys=True, indent=2) + \"\\n\", encoding=\"utf-8\")\nshutil.copy2(manifest_path, output / \"manifest.json\")\n# A tar archive preserves executable bits that an artifact ZIP does not.\nwith tarfile.open(output / \"hepta-runtime-release.tar.gz\", \"w:gz\") as archive:\n    archive.add(bundle, arcname=\"hepta-runtime\")\nPY\n",
+      "sha256": "d6adf819d765dcc9b443e74ecd34a760a13961b6dce8a1f8c5bc608a98ff4b8e"
+    }
+  ],
+  "original_setup_run_blocks_not_reexecuted_as_host_mutations": true,
+  "original_source_reference": "4371867822580d8e845ae98cf628c92586314727",
+  "original_whole_job_seconds": 5400,
+  "required_prepared_environment": {
+    "cargo_nextest": "0.9.137",
+    "integration_tools": [
+      "rg",
+      "jsonschema"
+    ],
+    "observer_python": "3.12.14",
+    "rustc_cargo": "1.95.0"
+  },
+  "schema": "hepta.audit.final-runtime-original-release-plan.v1",
+  "source_candidate_final_commit_not_yet_assigned": true,
+  "status": "FROZEN_PROTOCOL_AWAITING_FINAL_C_SOURCE",
+  "workflow": {
+    "bytes": 4872,
+    "path": ".github/workflows/release.yml",
+    "sha256": "d4a1bae5a9ed6b9e9b8bbe14f7152be41c7d57ab722e3ed457ca083db6ceef13"
+  }
+}

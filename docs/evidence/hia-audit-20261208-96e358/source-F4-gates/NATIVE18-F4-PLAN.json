@@ -1,0 +1,957 @@
+{
+  "bare_original_six": {
+    "argv": [
+      "${PYTHON}",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_service_verification_imports.ServiceVerificationImportSourceTests",
+      "tests.test_hia_service_verification_native.ServiceVerificationSourceTests"
+    ],
+    "cap_is_original_workflow_budget": false,
+    "expected_unique_methods": 6,
+    "old_operator_runner": {
+      "aggregate_timeout_in_runner": null,
+      "bytes": 8335,
+      "sha256": "bb1a4f937f19683242e6d0b537bcfbb3c987f2ddb922ae627907e30b6f1aa5bd",
+      "subprocess_timeout": null
+    },
+    "proposed_new_operator_cap_seconds": 1800,
+    "repeats_same_six_as_two_CLI_groups": true,
+    "requires_fresh_cold": false
+  },
+  "baseline_plan": {
+    "bytes": 139699,
+    "sha256": "28391ad3a7404725757a769567cd0b1279bcbc429e8a3b11c1133db2c57cd8fd",
+    "source": {
+      "bytes": 600281253,
+      "commit": "4ef0a2d360187b0ff05ed23257e071ff2ee25305",
+      "files": 9324,
+      "parent": "e8be82adc12824b0193fb544a5d74f2df086263f",
+      "tree": "094e7bd9a8a12a75df110fc4195bd55a16bc3371"
+    },
+    "workflow": {
+      "bytes": 256341,
+      "github_url": "https://github.com/TrillionniumFoundation/Hepta/blob/4ef0a2d360187b0ff05ed23257e071ff2ee25305/.github/workflows/hia-core.yml",
+      "path": ".github/workflows/hia-core.yml",
+      "sha256": "74d29fac9c14ca194ff552d6c2377ba6acc006e0cf5adc73d60baac811e86537"
+    }
+  },
+  "bootstrap_suites": {
+    "actual_complete_counts": {
+      "native": 12,
+      "source": 8
+    },
+    "actual_selectors": {
+      "native": [
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapNativeTests",
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapResourceTests"
+      ],
+      "source": [
+        "tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests",
+        "tests.test_hia_service_bootstrap_qualification.ServiceBootstrapQualificationSourceTests"
+      ]
+    },
+    "native_actual_resource_methods": 4,
+    "native_original_methods": 8,
+    "source_existing_supplements": 2,
+    "source_original_methods": 6,
+    "suite_owner_seconds": 1800
+  },
+  "budget_rules": [
+    "Every explicit original 1800-second step remains 1800; nested owners do not extend that step.",
+    "Source/native have separate original default 21600-second job limits, shared by their steps. Never sum step limits into a different total.",
+    "Executing selected existing steps qualifies only those components, not the complete original job.",
+    "Native discovery and read-page composition have no explicit step timeout; the remaining native job deadline applies.",
+    "The old bare-six operator used timeout=None and had no explicit aggregate. A new cap must be declared as a stricter operator limit."
+  ],
+  "caller_scopes": {
+    "context": {
+      "addition_explanation": "no additions in current inventory adapter",
+      "all_methods_unfiltered": true,
+      "count": 15,
+      "count_must_be_collected_from_actual_admitted_sources": true,
+      "files": {
+        "tests/test_hia_service_context_native.py": {
+          "bytes": 35307,
+          "sha256": "db7651b17a26b2606cb4c8c556b222a89f9d42b1e21b9bc97380b6f1dfdb3f9c"
+        }
+      },
+      "modules": [
+        "tests.test_hia_service_context_native"
+      ],
+      "ordered_ids": [
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_actual_installed_wheel_and_pinned_bundle_use_public_context_routes",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_all_four_actual_public_routes_use_native_with_references_poisoned",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_control_transitions_match_independent_core_vm",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_deadlines_keep_strict_boundary_floor_and_consume_route",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_empty_invalid_selector_refuses_before_context_effect",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_fork_with_custody_lock_held_cannot_block_new_child_context",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_freeze_short_circuit_rejections_and_loop_branches_match",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_integer_arithmetic_has_no_fixed_width_or_decimal_digit_cutoff",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_real_budget_create_failure_keeps_context_row_and_exception",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_real_insert_lost_ack_retains_service_and_never_replays",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_real_provider_order_and_every_foreign_failure_match_frozen_bodies",
+        "tests.test_hia_service_context_native.ServiceContextNativeTests.test_replay_cross_identity_mutated_state_and_pre_effect_capacity_refuse",
+        "tests.test_hia_service_context_native.ServiceContextSourceTests.test_absent_selector_does_not_import_optional_owner",
+        "tests.test_hia_service_context_native.ServiceContextSourceTests.test_fixed_buffer_provider_successes_are_exact_nonnegative_integers",
+        "tests.test_hia_service_context_native.ServiceContextSourceTests.test_generated_source_and_four_published_bodies_are_exact"
+      ],
+      "outer_seconds": 1800,
+      "planned_current_count_from_reviewed_additions": 15,
+      "runtime_TestLoader_must_match_all_ids": true,
+      "static_method_inventory_only": true
+    },
+    "journal": {
+      "addition_explanation": "no additions in current inventory adapter",
+      "all_methods_unfiltered": true,
+      "count": 21,
+      "count_must_be_collected_from_actual_admitted_sources": true,
+      "files": {
+        "tests/test_hia_agent_journal_native.py": {
+          "bytes": 48482,
+          "sha256": "a0a6e63291eb76ee84787b432c56eaa32bd1181b762f9593532c059d4a665077"
+        }
+      },
+      "modules": [
+        "tests.test_hia_agent_journal_native"
+      ],
+      "ordered_ids": [
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_HIA_UTF8_codec_reports_python_byte_spans_without_host_decoding",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_ack_order_conflict_unknown_and_special_verification_replay",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_explicit_selectors_are_readmitted_after_argument_snapshot",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_foreign_values_and_lazy_numeric_selector_match_reference",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_syntax_UTF8_and_budget_errors_match_reference_exactly",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_exact_reference_errors_rows_and_arbitrary_precision_clock_TEXT",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_installed_wheel_ordinary_call_no_tools_and_source_catalog_binding",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_malformed_cached_response_never_reexecutes_or_rewrites_request",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_native_ABI_canaries_and_instruction_header_refuse_corruption",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_native_protocol_failure_cannot_journal_a_rolled_back_success",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_raw_numeric_expansion_refuses_before_channel_overwrite",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_SQL_commit_fault_preserves_ack_before_commit_semantics",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_SQLite_non_TEXT_observations_preserve_conflict_before_state",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_artifact_restart_replay_alias_and_no_effect_cost_or_update",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_process_kill_after_effect_preserves_running_intent",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_request_identity_keys_unicode_binary64_and_unknown_tool_order",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_selected_source_and_catalog_drift_fail_closed_before_SQL",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_terminal_channels_do_not_add_a_combined_eight_MiB_gate",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_caller_gate_rejects_incomplete_and_expected_failure_results",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_independent_core_VM_request_identity",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged"
+      ],
+      "outer_seconds": 1800,
+      "planned_current_count_from_reviewed_additions": 21,
+      "runtime_TestLoader_must_match_all_ids": true,
+      "static_method_inventory_only": true
+    },
+    "ordinary": {
+      "addition_explanation": "seven existing deadline methods and two existing proof-custody methods",
+      "all_methods_unfiltered": true,
+      "count": 112,
+      "count_must_be_collected_from_actual_admitted_sources": true,
+      "files": {
+        "tests/test_hia_agent_buffer_lifecycle.py": {
+          "bytes": 16921,
+          "sha256": "b3f23d740436ae90c909b65a2fbca150459fe16807cf788f17825832964302bf"
+        },
+        "tests/test_hia_agent_external_roots.py": {
+          "bytes": 12136,
+          "sha256": "0874e921c742acddbc47c4495c82e044809156636f896384a263c4ca9da7c333"
+        },
+        "tests/test_hia_agent_native_campaign.py": {
+          "bytes": 9345,
+          "sha256": "472e3a0020c1532c217db21a9d087f128dcc0aec1902425698bd5c1d869b765b"
+        },
+        "tests/test_hia_agent_native_lease_snapshot.py": {
+          "bytes": 2785,
+          "sha256": "476e49225ad1b2215f08323079f3521b5b9dbcdb33edc8b619013f426643e823"
+        },
+        "tests/test_hia_agent_native_machine_choices.py": {
+          "bytes": 3840,
+          "sha256": "c35b13d6e94da9129456913ade57e362c901619e8b7d87a4a0fdfbb1d06681cc"
+        },
+        "tests/test_hia_agent_native_machine_validation.py": {
+          "bytes": 22171,
+          "sha256": "f8e60f923d5b462c3a98f11cb00b0e5a65fb9bc1db2a17a03d55933eb944aada"
+        },
+        "tests/test_hia_agent_native_proof_contract.py": {
+          "bytes": 23396,
+          "sha256": "0a9a3feb8444d33ec97afb4259a847cd6b738fc3a77cf07980b4772096c112a6"
+        },
+        "tests/test_hia_agent_native_tools.py": {
+          "bytes": 45385,
+          "sha256": "c7a3b2b486e55a600ddd5e691729e8cddc6acd5935e5aad337e27c1f20be856a"
+        },
+        "tests/test_hia_first_use.py": {
+          "bytes": 7139,
+          "sha256": "f09a5a1e2cff80bd2f50a1bcdaa8fba6e4d612ad1fdc2aa658566e72f48de2a8"
+        }
+      },
+      "modules": [
+        "tests.test_hia_agent_native_tools",
+        "tests.test_hia_agent_native_campaign",
+        "tests.test_hia_agent_buffer_lifecycle",
+        "tests.test_hia_agent_native_lease_snapshot",
+        "tests.test_hia_agent_native_machine_validation",
+        "tests.test_hia_first_use",
+        "tests.test_hia_agent_external_roots",
+        "tests.test_hia_agent_native_proof_contract",
+        "tests.test_hia_agent_native_machine_choices"
+      ],
+      "ordered_ids": [
+        "tests.test_hia_agent_native_tools.AgentStoreDirectoryPermissionTests.test_preexisting_world_writable_artifact_directory_is_rejected",
+        "tests.test_hia_agent_native_tools.AgentStoreInitializationTests.test_malformed_database_closes_connection_and_preserves_input",
+        "tests.test_hia_agent_native_tools.AgentStoreInitializationTests.test_normal_store_retains_wal_durability_and_artifact_across_reopen",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_discovery_is_readable_and_source_bound",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_exact_request_replay_survives_restart_and_changed_body_rejects",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_file_capture_enforces_roots_regular_identity_and_expected_hash",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_high_escape_pages_obey_serialized_response_bound",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_issued_reference_fields_and_actual_bytes_are_verified",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission",
+        "tests.test_hia_agent_native_tools.ArtifactContractTests.test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_allocation_resource_trace_difference_is_not_value_equivalence",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_changed_cfg_and_alpha_names_do_not_implicitly_expand_validator_domain",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_encoding_receipt_for_another_candidate_does_not_authorize_evaluation",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_equivalence_search_uses_remaining_frozen_context_budget",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_invalid_candidate_is_repaired_with_an_explicit_new_request",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_matching_return_values_do_not_hide_different_first_trap",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_patch_binds_canonical_base_and_whole_candidate_is_rechecked",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_stale_context_and_foreign_validation_profile_are_rejected",
+        "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_unknown_or_refuted_equivalence_cannot_be_reported_as_core_admission",
+        "tests.test_hia_agent_native_tools.MachinePlanTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+        "tests.test_hia_agent_native_tools.MachinePlanTests.test_one_plan_receipt_cannot_authorize_different_layout",
+        "tests.test_hia_agent_native_tools.MachinePlanTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_expired_evaluation_is_rejected_before_any_reference_or_native_runner",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_native_timeout_is_incomplete_terminated_and_not_adoptable",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_published_version_lease_survives_rollback_and_release_is_checked",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_real_native_wrong_answer_is_incorrect_and_cannot_be_adopted",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_tool_object_emission_needs_no_llvm_import_or_external_process",
+        "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_u64_generation_boundary_rejects_out_of_range_strings",
+        "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_cli_requires_explicit_campaign_before_any_transport_or_evidence",
+        "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_committed_but_lost_reply_retains_original_intent_for_recovery",
+        "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_existing_output_is_preserved_and_refused_before_dispatch",
+        "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_invalid_campaign_cannot_start_a_transport_or_use_an_arbitrary_slot",
+        "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_two_campaigns_share_store_but_not_slot_and_reconnect_does_not_reexecute",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_abort_snapshot_preserves_writes_and_detects_a_changed_prefix",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_adoption_consumer_bytes_survive_rollback_and_release_fences",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_cold_consumer_processes_preserve_lease_and_release_across_rollback",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_every_warmup_and_repetition_starts_with_fresh_owned_bytes",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_explicit_profile_exports_real_bytes_and_retains_abi_in_build",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_invalid_byte_shapes_and_extent_never_enter_native_execution",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_mixed_register_stack_scalars_and_empty_buffers_are_exact",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_normal_scalar_workload_does_not_opt_into_buffer_exports",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_refinement_stays_unsupported_and_required_proof_blocks_adoption",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_same_output_status_cannot_hide_changed_buffer_bytes",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_timeout_retains_partial_external_write_but_never_success",
+        "tests.test_hia_agent_buffer_lifecycle.BufferLifecycleTests.test_workload_byte_budget_and_duplicate_exports_are_rejected_at_context",
+        "tests.test_hia_agent_native_lease_snapshot.LeaseSnapshotTests.test_caller_mutation_during_native_call_cannot_relabel_result_or_buffers",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_proof_for_another_issued_native_artifact_does_not_satisfy_the_gate",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_a_self_consistent_wrong_backend_passes_encoding_but_fails_native_semantics",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_candidate_core_bytes_are_rejected_before_a_proof_is_issued",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_final_image_bytes_are_rejected_before_a_proof_is_issued",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_changed_retained_object_bytes_are_not_replaced_by_reemission",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_completed_queries_cannot_be_published_after_the_frozen_deadline",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_incomplete_duplicate_or_wrong_solver_obligations_cannot_be_restamped",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_less_than_minimum_budget_does_not_start_a_machine_proof",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_missing_or_rebound_retained_object_identity_is_rejected",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_multiple_functions_remain_outside_the_native_proof_profile",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_native_proof_flows_through_evaluation_adoption_and_a_consumer_lease",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_object_output_is_unsupported_by_the_shared_image_proof_profile",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_raw_proof_artifact_binding_cannot_be_transplanted_or_weakened",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_refuted_machine_evidence_cannot_be_relabelled_as_proved",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_restamped_consumer_source_digest_must_match_current_checker_files",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_reverification_and_consumption_do_not_call_the_emitter_or_linker",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_shared_scalar_proof_binds_the_actual_core_object_final_and_solver",
+        "tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_true_solver_version_with_false_library_or_bindings_is_not_a_checker_identity",
+        "tests.test_hia_first_use.FirstUseTests.test_actual_native_control_still_has_unknown_model_cost_and_hold",
+        "tests.test_hia_first_use.FirstUseTests.test_failed_namespaces_retained_and_pending_intent_never_replayed",
+        "tests.test_hia_first_use.FirstUseTests.test_fresh_directory_original_public_input_and_budget",
+        "tests.test_hia_first_use.FirstUseTests.test_no_adoption_cannot_be_success",
+        "tests.test_hia_first_use.FirstUseTests.test_raw_requests_and_malformed_attempt_are_retained",
+        "tests.test_hia_agent_external_roots.ExternalRootLifecycleTests.test_self_evaluation_reborrow_trap_matches_native_stopped_bytes",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_broken_caller_views_are_rejected_even_after_a_real_trap",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_default_raw_report_still_rejects_ownerless_live_loan",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_external_backing_does_not_relax_counter_heap_chain_or_return_contract",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_external_root_context_is_actual_distinct_active_storage_outside_vm_heap",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_normal_return_still_ends_local_loans_and_keeps_caller_storage",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_read_only_nested_loans_and_empty_external_root_can_stop",
+        "tests.test_hia_agent_external_roots.ExternalRootReportTests.test_same_frozen_core_trap_and_budget_keep_real_external_write_and_local_loan",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_a_matching_workload_example_does_not_hide_a_counterexample",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_actual_object_encoding_proof_exposes_same_implementation_limit",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_admission_is_self_contained_even_when_detached_from_response",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_legacy_result_cannot_bypass_the_current_output_contract",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_valid_shape_cannot_change_the_retained_checker_conclusion",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_canonical_lowering_unsupported_keeps_explicit_open_obligations",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_reemitted_bytes_are_refuted_without_a_semantic_safety_claim",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_subject_profile_checker_assumptions_and_obligations_are_rejected",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_conditional_machine_plan_preserves_scope_at_emission",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_discovery_teaches_scope_before_verification",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_exact_verification_replay_preserves_the_original_scoped_result",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_finite_domain_is_complete_despite_single_case_workload",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_incomplete_reference_enumeration_remains_unknown_with_full_scope",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_missing_scope_fields_and_legacy_receipts_are_rejected_by_emission",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_rebound_assumptions_or_evidence_cannot_be_substituted",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_reflexivity_retains_both_exact_program_references",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_required_acceptance_claims_reject_valid_status_with_missing_scope",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_turn_unsupported_lowering_into_a_proof",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_upgrade_incomplete_evidence",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_unsupported_scope_cannot_satisfy_a_required_lowering_property",
+        "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_verification_replay_rejects_changed_installed_checker_source",
+        "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+        "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+        "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+        "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt",
+        "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+        "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+        "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+        "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_register_lifetimes_are_retained_without_claiming_identical_slots",
+        "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_unknown_value_register_assignment_is_refused_through_domain_tools"
+      ],
+      "outer_seconds": 1800,
+      "planned_current_count_from_reviewed_additions": 121,
+      "runtime_TestLoader_must_match_all_ids": true
+    }
+  },
+  "candidate_changes": [
+    "private proof-companion fixture explicitly mode0700",
+    "native component staging includes same-build nested prover",
+    "new mode0755 refuses before child execution and publication",
+    "strict complete current-to-D source relation refresh",
+    "existing original Core source-domain matrix projection is wired into its unit fixture; actual capture and a new callback-drift control are retained"
+  ],
+  "counting": {
+    "613_is_test_count": false,
+    "builder_literal_inputs": 600,
+    "prefer_full_exact_F2_worktree_for_execution": true,
+    "previous_supplemental_envelope_members": 13,
+    "separately_declared_envelope_members": 613
+  },
+  "environment": {
+    "ROG_available_actual_python": "3.14.10",
+    "native_dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "native_job_toolchain": "original job installs clang-20/libclang-rt-20-dev, binutils, gcc, strace; prepares locked Rust dependencies",
+    "original_native_python": "3.14",
+    "original_source_python": "3.14",
+    "private_environment_preparation_or_existing_exact_tools_required": true,
+    "source_dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "z3-solver": "4.15.4.0"
+    },
+    "system_installation_not_authorized_by_plan": true
+  },
+  "fresh_native_requirements": [
+    "Use actual F2 same-source fresh-cold authority, compiler, generation index and complete immutable report; no D/F receipt inheritance.",
+    "Bootstrap Native12, Budget4 and owned callers must use cold mode, not development substitutions.",
+    "Discovery9 needs matching cold-built bootstrap, installed agent-discovery and matching agent-describe-answer manifests from the original package/read-page prerequisites.",
+    "Keep every independent reader with full raw report size/SHA and original --require-cold / --callers options.",
+    "Keep selected-route refusal of retained whole methods, actual-resource checks, full source admission and terminal physical custody."
+  ],
+  "full_original_hia_core_job_qualified": false,
+  "native_prerequisites": [
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1012,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1002,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Install qualified Clang 20 native execution prerequisites",
+      "original_yaml_block": "      - name: Install qualified Clang 20 native execution prerequisites\n        run: |\n          set -euo pipefail\n          curl --fail --location --retry 3 --output \"$RUNNER_TEMP/hia-llvm.asc\" https://apt.llvm.org/llvm-snapshot.gpg.key\n          fingerprint=$(gpg --show-keys --with-colons \"$RUNNER_TEMP/hia-llvm.asc\" | awk -F: '$1 == \"fpr\" { print $10; exit }')\n          test \"$fingerprint\" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421\n          sudo install -m 0644 \"$RUNNER_TEMP/hia-llvm.asc\" /usr/share/keyrings/hia-llvm.asc\n          printf '%s\\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list\n          sudo apt-get update\n          sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace\n          printf 'CLANG=/usr/bin/clang-20\\nHEPTA_CLANG=/usr/bin/clang-20\\n' >> \"$GITHUB_ENV\"\n",
+      "run": "set -euo pipefail\ncurl --fail --location --retry 3 --output \"$RUNNER_TEMP/hia-llvm.asc\" https://apt.llvm.org/llvm-snapshot.gpg.key\nfingerprint=$(gpg --show-keys --with-colons \"$RUNNER_TEMP/hia-llvm.asc\" | awk -F: '$1 == \"fpr\" { print $10; exit }')\ntest \"$fingerprint\" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421\nsudo install -m 0644 \"$RUNNER_TEMP/hia-llvm.asc\" /usr/share/keyrings/hia-llvm.asc\nprintf '%s\\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list\nsudo apt-get update\nsudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace\nprintf 'CLANG=/usr/bin/clang-20\\nHEPTA_CLANG=/usr/bin/clang-20\\n' >> \"$GITHUB_ENV\"\n",
+      "script": {
+        "bytes": 752,
+        "sha256": "a52e77f77ae24fe71d8731881726691fb2f74771e81ae5da429a5a692feb590f"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1013,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1013,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0",
+      "original_yaml_block": "      - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0\n",
+      "run": "python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0\n",
+      "script": {
+        "bytes": 94,
+        "sha256": "6b233c9b51adc8e07f055a8782f0b06be1d6b518022276bbe658ad3d8e9d8dd5"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1043,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1035,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Prepare original locked Rust caller dependencies",
+      "original_yaml_block": "      - name: Prepare original locked Rust caller dependencies\n        run: |\n          set -euo pipefail\n          cargo --version\n          rustc --version\n          sha256sum rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock > \"$RUNNER_TEMP/hia-rust-caller-inputs.sha256\"\n          cargo fetch --locked --manifest-path rust/hia-core-shadow/Cargo.toml\n          sha256sum --check \"$RUNNER_TEMP/hia-rust-caller-inputs.sha256\"\n          git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock\n",
+      "run": "set -euo pipefail\ncargo --version\nrustc --version\nsha256sum rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock > \"$RUNNER_TEMP/hia-rust-caller-inputs.sha256\"\ncargo fetch --locked --manifest-path rust/hia-core-shadow/Cargo.toml\nsha256sum --check \"$RUNNER_TEMP/hia-rust-caller-inputs.sha256\"\ngit diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock\n",
+      "script": {
+        "bytes": 391,
+        "sha256": "32b738c73e82c6e195ad737561f987a167bdf78dd1c6f20a06aa2ef07942d592"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1048,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1044,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "id: worker_unknown_cold_authority",
+      "original_yaml_block": "      - id: worker_unknown_cold_authority\n        run: |\n          set -euo pipefail\n          python -B -c 'import json,os; from pathlib import Path; p=Path(\"/sys/fs/cgroup\"); print(json.dumps({\"cpu_count\":os.cpu_count(),\"cpu_affinity\":sorted(os.sched_getaffinity(0)),\"load_average\":os.getloadavg(),\"cpu_model\":next((s.split(\":\",1)[1].strip() for s in Path(\"/proc/cpuinfo\").read_text().splitlines() if s.startswith(\"model name\")),None),\"cgroup\":{n:(p/n).read_text() for n in (\"cpu.max\",\"cpu.stat\",\"cpu.pressure\",\"memory.max\") if (p/n).is_file()}},sort_keys=True))'\n          python -B tools/replay_hia_native_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"\n",
+      "run": "set -euo pipefail\npython -B -c 'import json,os; from pathlib import Path; p=Path(\"/sys/fs/cgroup\"); print(json.dumps({\"cpu_count\":os.cpu_count(),\"cpu_affinity\":sorted(os.sched_getaffinity(0)),\"load_average\":os.getloadavg(),\"cpu_model\":next((s.split(\":\",1)[1].strip() for s in Path(\"/proc/cpuinfo\").read_text().splitlines() if s.startswith(\"model name\")),None),\"cgroup\":{n:(p/n).read_text() for n in (\"cpu.max\",\"cpu.stat\",\"cpu.pressure\",\"memory.max\") if (p/n).is_file()}},sort_keys=True))'\npython -B tools/replay_hia_native_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"\n",
+      "script": {
+        "bytes": 569,
+        "sha256": "7088d078d3f7c5e8f59dd16a343b89b2fc46e8135fdef60545d544eb844f7dce"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1067,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1049,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Build matching-native-cold decoder and CNF manifests",
+      "original_yaml_block": "      - name: Build matching-native-cold decoder and CNF manifests\n        run: |\n          set -euo pipefail\n          python -B - <<'PY'\n          import os\n          from pathlib import Path\n          from tools.build_hia_json_preflight import build\n          from tools.hia_cold_compiler import compiler_from_cold_report\n          parent = Path(os.environ['RUNNER_TEMP'])\n          cold = parent / 'hia-cold.json'\n          compiler = compiler_from_cold_report(cold)\n          manifests = {\n              'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST': build(parent / 'core-verified-decoder', compiler, cold, candidate='safe-core-x64-decode'),\n              'HEPTA_HIA_CNF_MANIFEST': build(parent / 'core-verified-cnf', compiler, cold, candidate='cnf'),\n          }\n          with Path(os.environ['GITHUB_ENV']).open('a') as stream:\n              for key, path in manifests.items():\n                  stream.write(key + '=' + str(path) + '\\n')\n          PY\n",
+      "run": "set -euo pipefail\npython -B - <<'PY'\nimport os\nfrom pathlib import Path\nfrom tools.build_hia_json_preflight import build\nfrom tools.hia_cold_compiler import compiler_from_cold_report\nparent = Path(os.environ['RUNNER_TEMP'])\ncold = parent / 'hia-cold.json'\ncompiler = compiler_from_cold_report(cold)\nmanifests = {\n    'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST': build(parent / 'core-verified-decoder', compiler, cold, candidate='safe-core-x64-decode'),\n    'HEPTA_HIA_CNF_MANIFEST': build(parent / 'core-verified-cnf', compiler, cold, candidate='cnf'),\n}\nwith Path(os.environ['GITHUB_ENV']).open('a') as stream:\n    for key, path in manifests.items():\n        stream.write(key + '=' + str(path) + '\\n')\nPY\n",
+      "script": {
+        "bytes": 704,
+        "sha256": "6b4269f1d35105a215d67d2bae23cc44b60fad4d9f67d94324f4ffc80f4d115a"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1122,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1080,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Build source-bound native SQLite components",
+      "original_yaml_block": "      - name: Build source-bound native SQLite components\n        run: |\n          set -euo pipefail\n          compiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\n          test -n \"$compiler\"\n          for candidate in sqlite-wal-snapshot sqlite-rowid-lookup sqlite-record-layout sqlite-agent-row-import sqlite-agent-import-batch sqlite-agent-cost-sequence sqlite-agent-artifact-catalog sqlite-agent-catalog; do\n            python -B -m tools.build_hia_json_preflight --candidate \"$candidate\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --output \"$RUNNER_TEMP/$candidate\"\n          done\n          python -B -m tools.build_hia_sqlite_pager --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/sqlite-pager\"\n          python -B -m tools.build_hia_sqlite_components --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/sqlite-components\"\n          python -B -m tests.test_hia_sqlite_pager_runtime \\\n            --executable \"$RUNNER_TEMP/sqlite-pager/hia-sqlite-pager\" \\\n            --component-root \"$RUNNER_TEMP/sqlite-components\" --test-root \"$RUNNER_TEMP\"\n          python -B -m tools.build_hia_agent_batch_commit --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-batch-commit\"\n          python -B -m tools.build_hia_agent_batch_commit --kind sealed --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-sealed-commit\"\n          python -B -m tools.build_hia_agent_batch_commit --kind initialize --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store-init\"\n          python -B -m tools.build_hia_agent_store --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store\"\n          python -B -m tools.build_hia_agent_artifact_capture --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-artifact-capture\"\n          python -B -m tools.build_hia_artifact_publication --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store-artifact\"\n          python -B -m tools.build_hia_sqlite_migration_publish --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --artifact \"$RUNNER_TEMP/agent-store-artifact\" \\\n            --writer \"$RUNNER_TEMP/agent-batch-commit\" --output \"$RUNNER_TEMP/sqlite-publisher\"\n          python -B -m tools.build_hia_sqlite_migrate --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --pager \"$RUNNER_TEMP/sqlite-pager\" \\\n            --staging \"$RUNNER_TEMP/sqlite-components\" --initializer \"$RUNNER_TEMP/agent-store-init\" \\\n            --publisher \"$RUNNER_TEMP/sqlite-publisher\" --output \"$RUNNER_TEMP/sqlite-migrate\"\n          python -B -m tests.test_hia_agent_store_runtime \\\n            --executable \"$RUNNER_TEMP/agent-store/hia-agent-store\" \\\n            --module-root \"$RUNNER_TEMP/agent-store/module-root\" \\\n            --initializer \"$RUNNER_TEMP/agent-store-init/hia-agent-store-init\" \\\n            --batch \"$RUNNER_TEMP/agent-batch-commit/hia-agent-batch-commit\" \\\n            --cost-sequence \"$RUNNER_TEMP/sqlite-components/hia-sqlite-agent-cost-sequence\" \\\n            --test-root \"$RUNNER_TEMP\"\n",
+      "run": "set -euo pipefail\ncompiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\ntest -n \"$compiler\"\nfor candidate in sqlite-wal-snapshot sqlite-rowid-lookup sqlite-record-layout sqlite-agent-row-import sqlite-agent-import-batch sqlite-agent-cost-sequence sqlite-agent-artifact-catalog sqlite-agent-catalog; do\n  python -B -m tools.build_hia_json_preflight --candidate \"$candidate\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --output \"$RUNNER_TEMP/$candidate\"\ndone\npython -B -m tools.build_hia_sqlite_pager --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/sqlite-pager\"\npython -B -m tools.build_hia_sqlite_components --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/sqlite-components\"\npython -B -m tests.test_hia_sqlite_pager_runtime \\\n  --executable \"$RUNNER_TEMP/sqlite-pager/hia-sqlite-pager\" \\\n  --component-root \"$RUNNER_TEMP/sqlite-components\" --test-root \"$RUNNER_TEMP\"\npython -B -m tools.build_hia_agent_batch_commit --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-batch-commit\"\npython -B -m tools.build_hia_agent_batch_commit --kind sealed --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-sealed-commit\"\npython -B -m tools.build_hia_agent_batch_commit --kind initialize --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store-init\"\npython -B -m tools.build_hia_agent_store --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store\"\npython -B -m tools.build_hia_agent_artifact_capture --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-artifact-capture\"\npython -B -m tools.build_hia_artifact_publication --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-store-artifact\"\npython -B -m tools.build_hia_sqlite_migration_publish --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --artifact \"$RUNNER_TEMP/agent-store-artifact\" \\\n  --writer \"$RUNNER_TEMP/agent-batch-commit\" --output \"$RUNNER_TEMP/sqlite-publisher\"\npython -B -m tools.build_hia_sqlite_migrate --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --pager \"$RUNNER_TEMP/sqlite-pager\" \\\n  --staging \"$RUNNER_TEMP/sqlite-components\" --initializer \"$RUNNER_TEMP/agent-store-init\" \\\n  --publisher \"$RUNNER_TEMP/sqlite-publisher\" --output \"$RUNNER_TEMP/sqlite-migrate\"\npython -B -m tests.test_hia_agent_store_runtime \\\n  --executable \"$RUNNER_TEMP/agent-store/hia-agent-store\" \\\n  --module-root \"$RUNNER_TEMP/agent-store/module-root\" \\\n  --initializer \"$RUNNER_TEMP/agent-store-init/hia-agent-store-init\" \\\n  --batch \"$RUNNER_TEMP/agent-batch-commit/hia-agent-batch-commit\" \\\n  --cost-sequence \"$RUNNER_TEMP/sqlite-components/hia-sqlite-agent-cost-sequence\" \\\n  --test-root \"$RUNNER_TEMP\"\n",
+      "script": {
+        "bytes": 3033,
+        "sha256": "9625ecaf71c200921ed908fa37de0fbd0eff78ddc4bb4ff41c0761aef228ea61"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 1528,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 1123,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Package, select and run the native Core, Agent Store and migration components",
+      "original_yaml_block": "      - name: Package, select and run the native Core, Agent Store and migration components\n        run: |\n          set -euo pipefail\n          compiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\n          test -n \"$compiler\"\n          package=\"$RUNNER_TEMP/agent-store-package\"\n          mkdir -m 0700 \"$package\" \"$package/stage\" \"$package/installed\"\n          python -B -m tools.build_hia_release_install --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/installer\"\n          python -B -m tools.build_hia_release_install --kind directory --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/packager\"\n          python -B -m tools.build_hia_release_selection --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/selector\"\n          python -B -m tools.build_hia_core_admission_cli --suite --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-suite\"\n          python -B -m tools.build_hia_core_admission_cli --totality --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-totality\"\n          python -B -m tools.build_hia_proof_cnf --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/proof-cnf\"\n          python -B -m tools.build_hia_agent_stdio --output-profile portable --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-stdio\"\n          python -B -m tools.build_hia_source_build --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/source-build\"\n          python -B -m tools.build_hia_elf_linker --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-linker\"\n          python -B -m tools.build_hia_elf_linker --kind verified-shared --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-verified-linker-cli\"\n          python -B -m tools.build_hia_elf_linker --kind direct-shared --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-direct-linker-cli\"\n          python -B -m tools.build_hia_core_workspace_pipeline --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/workspace-pipeline\"\n          python -B -m tools.build_hia_core_patch_result_cli --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/patch-result\"\n          python -B -m tools.build_hia_worker_prepare --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/worker-prepare\"\n          python -B -m tools.build_hia_worker_request_cli --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/worker-request\"\n          python -B -m tools.build_hia_core_edit --release-only --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-edit\"\n          python -B -m tools.build_hia_core_json_cli --output-profile elf --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/public-selfhost\"\n          python -B -m tools.build_hia_nominal_json --standalone --compiler \"$compiler\" \\\n            --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/nominal-packet\"\n          agent_helpers=(agent-schema agent-response-schema agent-verify-response-schema agent-discovery agent-inspection agent-identity elf-shared-linker scalar-reference)\n          for profile in \"${agent_helpers[@]}\"; do\n            python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --output \"$RUNNER_TEMP/$profile\"\n            install -m 0400 \"$RUNNER_TEMP/$profile/$profile.image.bin\" \"$package/stage\"\n            install -m 0400 \"$RUNNER_TEMP/$profile/manifest.json\" \"$package/stage/$profile-manifest.json\"\n          done\n          source_roles=(selfhost.hepta source_build_policy.hepta source_build_packer.hepta)\n          install -m 0500 \"$package/installer/hia-release\" \\\n            \"$package/packager/hia-directory-package-build\" \\\n            \"$package/selector/hia-select\" \\\n            \"$RUNNER_TEMP/core-suite/hia-core\" \\\n            \"$RUNNER_TEMP/core-totality/hia-totality-core\" \\\n            \"$RUNNER_TEMP/proof-cnf/hia-proof-cnf\" \\\n            \"$RUNNER_TEMP/agent-stdio/hia-native\" \\\n            \"$RUNNER_TEMP/source-build/hia-source-build\" \\\n            \"$RUNNER_TEMP/elf-linker/hia-elf-link\" \\\n            \"$RUNNER_TEMP/elf-verified-linker-cli/hia-elf-link-shared\" \\\n            \"$RUNNER_TEMP/elf-direct-linker-cli/hia-elf-link-direct-shared\" \\\n            \"$RUNNER_TEMP/workspace-pipeline/hia-workspace-compile\" \\\n            \"$RUNNER_TEMP/patch-result/hia-patch-result\" \\\n            \"$RUNNER_TEMP/worker-prepare/hia-worker-prepare\" \\\n            \"$RUNNER_TEMP/worker-request/hia-worker-admit\" \\\n            \"$RUNNER_TEMP/worker-request/hia-worker-terminal\" \\\n            \"$RUNNER_TEMP/core-edit\"/hia* \\\n            \"$RUNNER_TEMP/core-edit/supplied-proof/hia-safe-core-prove\" \\\n            \"$RUNNER_TEMP/agent-store/hia-agent-store\" \\\n            \"$RUNNER_TEMP/agent-store-init/hia-agent-store-init\" \\\n            \"$RUNNER_TEMP/agent-batch-commit/hia-agent-batch-commit\" \\\n            \"$RUNNER_TEMP/agent-sealed-commit/hia-agent-sealed-commit\" \\\n            \"$RUNNER_TEMP/agent-store-artifact/hia-artifact\" \\\n            \"$RUNNER_TEMP/agent-artifact-capture/hia-agent-artifact-capture\" \\\n            \"$RUNNER_TEMP/sqlite-pager/hia-sqlite-pager\" \\\n            \"$RUNNER_TEMP/sqlite-publisher/hia-sqlite-migration-publish\" \\\n            \"$RUNNER_TEMP/sqlite-migrate/hia-sqlite-migrate\" \\\n            \"$RUNNER_TEMP/nominal-packet/hia-nominal-packet\" \\\n            \"$RUNNER_TEMP/core-edit/nominal-constructor/hia-nominal-constructor\" \\\n            \"$RUNNER_TEMP\"/sqlite-components/hia-sqlite-* \"$package/stage\"\n          install -m 0400 \"$RUNNER_TEMP\"/agent-store/module-root/module-*.bin \"$package/stage\"\n          for role in \"${source_roles[@]}\"; do\n            install -m 0400 \"examples/hia_bootstrap/$role\" \"$package/stage\"\n          done\n          install -m 0400 \"$RUNNER_TEMP/public-selfhost/hia-core-json\" \\\n            \"$RUNNER_TEMP/public-selfhost/compiler-manifest.json\" \\\n            examples/hia_bootstrap/core_json_frontend.hepta \\\n            examples/hia_bootstrap/core_json_cli_packer.hepta \\\n            docs/HIA_SELFHOST_CORE_SUPPORT.json \"$package/stage\"\n          for profile in mcp-request mcp-reply mcp-terminal mcp-negotiation mcp-catalog mcp-uri mcp-connection; do\n            python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --output \"$RUNNER_TEMP/$profile-image\"\n            python -B -m tools.build_hia_agent_read_page --kind \"$profile\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --manifest \"$RUNNER_TEMP/$profile-image/manifest.json\" --output \"$RUNNER_TEMP/$profile-stdio\"\n            install -m 0500 \"$RUNNER_TEMP/$profile-stdio/hia-agent-$profile\" \"$package/stage\"\n          done\n          for pair in mcp-input-schema:agent-schema mcp-response-schema:agent-response-schema mcp-proof-schema:agent-verify-response-schema; do\n            profile=\"${pair%%:*}\"\n            source=\"${pair#*:}\"\n            python -B -m tools.build_hia_agent_read_page --kind \"$profile\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --manifest \"$RUNNER_TEMP/$source/manifest.json\" --output \"$RUNNER_TEMP/$profile-stdio\"\n            install -m 0500 \"$RUNNER_TEMP/$profile-stdio/hia-agent-$profile\" \"$package/stage\"\n          done\n          install -m 0400 docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json \"$package/stage\"\n          env -i PATH= \"$package/packager/hia-directory-package-build\" \"$package/stage\" \\\n            > \"$package/store.hiapack\" 2> \"$package/store.sha256\"\n          read -r digest < \"$package/store.sha256\"\n          [[ \"$digest\" =~ ^[0-9a-f]{64}$ ]]\n          env -i PATH= \"$package/installer/hia-release\" install \"$package/installed\" \"$digest\" \\\n            < \"$package/store.hiapack\" > \"$package/install.json\"\n          installed=\"$package/installed/$digest\"\n          test \"$(stat -c '%a' \"$installed\")\" = 500\n          test ! -e \"$installed/hia-emit-object\"\n          env -i PATH= \"$installed/hia-directory-package-build\" \"$installed\" \\\n            > \"$package/repacked.hiapack\" 2> \"$package/repacked.sha256\"\n          cmp \"$package/store.hiapack\" \"$package/repacked.hiapack\"\n          cmp \"$package/store.sha256\" \"$package/repacked.sha256\"\n          mkdir -m 0700 \"$package/reinstalled\"\n          env -i PATH= \"$installed/hia-release\" install \"$package/reinstalled\" \"$digest\" \\\n            < \"$package/repacked.hiapack\" > \"$package/reinstall.json\"\n          installed=\"$package/reinstalled/$digest\"\n          env -i PATH= \"$installed/hia-release\" verify \"$package/reinstalled\" \"$digest\" \\\n            < \"$package/repacked.hiapack\" > \"$package/verify.json\"\n          env -i PATH= \"$installed/hia-select\" activate \"$package/reinstalled\" 0 - \"$digest\" \\\n            < \"$package/repacked.hiapack\" > \"$package/activate.json\"\n          env -i PATH= \"$installed/hia-select\" verify \"$package/reinstalled\" 1 \"$digest\" \\\n            < \"$package/repacked.hiapack\" > \"$package/selected.json\"\n          mkdir -m 0700 \"$package/compiler-sources\"\n          for role in \"${source_roles[@]}\"; do\n            install -m 0400 \"$installed/$role\" \"$package/compiler-sources\"\n          done\n          env -i PATH= \"$installed/hia-directory-package-build\" \"$package/compiler-sources\" \\\n            > \"$package/compiler-sources.hiapack\" 2> \"$package/compiler-sources.sha256\"\n          env -i PATH= \"$installed/hia-source-build\" build < \"$package/compiler-sources.hiapack\" \\\n            > \"$package/compiler-sourcekit.hiapack\"\n          env -i PATH= \"$installed/hia-source-build\" pack < \"$package/compiler-sourcekit.hiapack\" \\\n            > \"$package/rebuilt-source-build\"\n          cmp \"$installed/hia-source-build\" \"$package/rebuilt-source-build\"\n          chmod 0500 \"$package/rebuilt-source-build\"\n          env -i PATH= \"$package/rebuilt-source-build\" build < \"$package/compiler-sources.hiapack\" \\\n            > \"$package/rebuilt-compiler-sourcekit.hiapack\"\n          cmp \"$package/compiler-sourcekit.hiapack\" \"$package/rebuilt-compiler-sourcekit.hiapack\"\n          env -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/selfhost.hepta \\\n            > \"$package/installed-compiler.image.bin\"\n          cmp \"$compiler\" \"$package/installed-compiler.image.bin\"\n          env -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/core_inspect_json.hepta \\\n            > \"$package/installed-core-inspector.image.bin\"\n          cmp \"$RUNNER_TEMP/core-suite/core-inspect-json.image.bin\" \"$package/installed-core-inspector.image.bin\"\n          env -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/core_structural_totality.hepta \\\n            > \"$package/installed-core-totality.image.bin\"\n          cmp \"$RUNNER_TEMP/core-totality/core-structural-totality.image.bin\" \"$package/installed-core-totality.image.bin\"\n          env -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/sqlite_migration_plan.hepta \\\n            > \"$package/installed-migration-plan.image.bin\"\n          cmp \"$RUNNER_TEMP/sqlite-components/sqlite-migration-plan/sqlite-migration-plan.image.bin\" \\\n            \"$package/installed-migration-plan.image.bin\"\n          for profile in elf exec; do\n            sed \"1s/ selfhost$/ selfhost_$profile/\" examples/hia_bootstrap/bytesum.hepta \\\n              > \"$package/bytesum-$profile.hepta\"\n            env -i PATH= \"$installed/hia-native\" assemble \"--output-profile=$profile\" \\\n              < \"$package/bytesum-$profile.hepta\" > \"$package/bytesum-$profile.bin\"\n          done\n          readelf -h \"$package/bytesum-elf.bin\" | grep -E 'Type: +REL'\n          readelf -h \"$package/bytesum-exec.bin\" | grep -E 'Type: +EXEC'\n          env -i PATH= \"$installed/hia-native\" assemble \\\n            < examples/hia_bootstrap/components.hepta > \"$package/bootstrap-components.image.bin\"\n          env -i PATH= \"$installed/hia-native\" assemble --output-profile=elf \\\n            < tests/fixtures/hia_host_region/scalars.hepta > \"$package/region-scalars.o\"\n          readelf --syms --wide \"$package/region-scalars.o\" > \"$package/region-scalars.symbols\"\n          grep -E 'GLOBAL.*hia_region_fold$' \"$package/region-scalars.symbols\"\n          grep -E 'GLOBAL.*hia_region_byte$' \"$package/region-scalars.symbols\"\n          python -B - \"$package/bootstrap-components.image.bin\" <<'PYBOOTSTRAP'\n          from ctypes import create_string_buffer\n          from hashlib import sha256\n          from pathlib import Path\n          import sys\n          from hepta.hia_json_preflight_native import NativeHiaJsonImage\n          from tests.test_hia_bootstrap_components import constant_source\n\n          image = Path(sys.argv[1]).read_bytes()\n          bootstrap = NativeHiaJsonImage(image, sha256(image).hexdigest())\n          for value in (37, 0xfedcba9876543210):\n              wire = constant_source(value)\n              source = create_string_buffer(wire)\n              result = create_string_buffer(b'\\xa5' * 32, 32)\n              scratch = create_string_buffer(1)\n              size = bootstrap._entry(source, len(wire), result, len(result), scratch, len(scratch))\n              assert size == 11\n              assert result.raw == b'\\x48\\xb8' + value.to_bytes(8, 'little') + b'\\xc3' + b'\\xa5' * 21\n          print('installed HIA compiler built and ran the original bootstrap component')\n          PYBOOTSTRAP\n          cat > \"$package/link-entry.hepta\" <<'HIA'\n          hia-asm.v1 hepta.hia.program.v8 linker_entry\n          exports(entry)\n          fn entry() -> (u64) effects() entry(b0)\n          block b0()\n            status:u64 = const() {\"value\":37}\n            ret(status)\n          end\n          HIA\n          env -i PATH= \"$installed/hia-native\" assemble --output-profile=elf \\\n            --input-file \"$package/link-entry.hepta\" > \"$package/link-entry.o\"\n          env -i PATH= \"$installed/hia-elf-link\" entry \"$package/link-entry.o\" \\\n            > \"$package/linked-entry\"\n          chmod 0500 \"$package/linked-entry\"\n          exit_status=0\n          env -i PATH= \"$package/linked-entry\" || exit_status=$?\n          test \"$exit_status\" -eq 37\n          python -B - \"$installed\" \"$package\" <<'PYWORKSPACE'\n          import json\n          from pathlib import Path\n          import subprocess\n          import sys\n          from tests.test_hia_core_workspace_pipeline import executable_project\n\n          installed, package = map(Path, sys.argv[1:])\n          environment = {'PATH': ''}\n          workspaces = package / 'workspaces'\n          workspaces.mkdir()\n          for version, increment in ((6, 1), (7, 7), (8, 1), (8, 7)):\n              source = workspaces / f'project-v{version}-{increment}.json'\n              source.write_text(json.dumps(executable_project(increment, version)))\n              with source.open('rb') as input_stream:\n                  compiled = subprocess.run([installed / 'hia-workspace-compile'],\n                                            stdin=input_stream, capture_output=True,\n                                            env=environment, timeout=20, check=True)\n              assert not compiled.stderr\n              obj = source.with_suffix('.o')\n              obj.write_bytes(compiled.stdout)\n              linked = subprocess.run([installed / 'hia-elf-link', 'start', obj],\n                                      capture_output=True, env=environment, timeout=20, check=True)\n              assert not linked.stderr\n              binary = source.with_suffix('.elf')\n              binary.write_bytes(linked.stdout)\n              binary.chmod(0o500)\n              outcome = subprocess.run([binary], capture_output=True, env=environment, timeout=5)\n              assert (outcome.returncode, outcome.stdout, outcome.stderr) == (41 + increment, b'', b'')\n              print(f'{source.name}: native executable exit {outcome.returncode}')\n          invalid = executable_project(1)\n          invalid['modules'][1]['exports'] = []\n          refused = subprocess.run([installed / 'hia-workspace-compile'],\n                                   input=json.dumps(invalid).encode(), capture_output=True,\n                                   env=environment, timeout=20)\n          assert (refused.returncode, refused.stdout, refused.stderr) == (2, b'', b'')\n          print('unexported import: refused without object output')\n          PYWORKSPACE\n          python -B - \"$installed\" \"$package\" <<'PYPATCH'\n          from pathlib import Path\n          import subprocess\n          import sys\n          from tests.test_hia_core_patch_native import four_kinds, request_wire\n          from tests.test_hia_core_patch_result_cli import expected_result, split_result\n\n          installed, package = map(Path, sys.argv[1:])\n          patches = package / 'patches'\n          patches.mkdir()\n          base, requests = four_kinds()\n          for index, request in enumerate(requests):\n              version = request['schema'].rsplit('.', 1)[-1]\n              raw = request_wire(base, request)\n              command = [installed / 'hia-patch-result', version]\n              result = subprocess.run(command, input=raw, capture_output=True,\n                                      env={'PATH': ''}, timeout=20, check=True)\n              assert (result.stdout, result.stderr) == (expected_result(base, request), b'')\n              (patches / f'request-{index}.json').write_bytes(raw)\n              (patches / f'result-{index}.bin').write_bytes(result.stdout)\n              candidate, _ = split_result(result.stdout)\n              subprocess.run([installed / 'hia-core', 'verify'], input=candidate,\n                             env={'PATH': ''}, timeout=20, check=True)\n              stale = {**request, 'expected_sha256': '0' * 64}\n              refused = subprocess.run(command, input=request_wire(base, stale),\n                                       capture_output=True, env={'PATH': ''}, timeout=20)\n              assert (refused.returncode, refused.stdout, refused.stderr) == (2, b'', b'')\n          print(f'{len(requests)} installed patch results matched, and stale requests produced no output')\n          PYPATCH\n          python -B - \"$installed/hia-worker-admit\" <<'PYWR'\n          from pathlib import Path\n          import struct\n          import subprocess\n          import sys\n          from hepta.hia_agent_store import wire\n          from tests.test_hia_worker_request_native import request\n\n          executable = Path(sys.argv[1])\n          catalog = '2' * 64\n          value = request({'name': '\u6c49\u5b57', 'negative_zero': -0.0, 'decimal': 1.25}, catalog=catalog)\n          raw = wire(value)\n          digest_input = wire({key: item for key, item in value.items() if key != 'request_sha256'})\n\n          def run(header, raw):\n              return subprocess.run([executable], input=header + raw, capture_output=True,\n                                    env={'PATH': ''}, timeout=20)\n\n          header = struct.pack('<8sQ64s', b'HIAWRA01', 4300, catalog.encode())\n          exact = raw.ljust(8 << 20, b' ')\n          for payload in (raw, exact):\n              accepted = run(header, payload)\n              assert (accepted.returncode, accepted.stdout, accepted.stderr) == (0, digest_input, b'')\n          invalid = (\n              (header, wire({**value, 'request_sha256': '0' * 64}), 2),\n              (header[:16] + b'a' * 64, raw, 2),\n              (header[:8] + struct.pack('<Q', 639) + header[16:], raw, 2),\n              (b'bad' + header[3:], raw, 2),\n              (header[:64], b'', 2),\n              (header, exact + b' ', 3),\n          )\n          for bad_header, payload, status in invalid:\n              refused = run(bad_header, payload)\n              assert (refused.returncode, refused.stdout, refused.stderr) == (status, b'', b'')\n          print('installed worker admission: exact digest input, full 8 MiB, invalid inputs suppressed')\n          PYWR\n          HIA_TEST_WORKER_PREPARE_EXE=\"$installed/hia-worker-prepare\" \\\n            python -B -m unittest tests.test_hia_worker_prepare\n          HIA_TEST_CORE_TOTALITY_EXE=\"$installed/hia-totality-core\" \\\n            python -B -m unittest tests.test_hia_core_admission_cli.CoreTotalityExecutableTests\n          env -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/mcp_connection.hepta \\\n            > \"$package/installed-mcp-connection.image.bin\"\n          cmp \"$RUNNER_TEMP/mcp-connection-image/mcp-connection.image.bin\" \"$package/installed-mcp-connection.image.bin\"\n          HIA_TEST_MCP_CONNECTION_EXE=\"$installed/hia-agent-mcp-connection\" \\\n            python -B -m unittest -v tests.test_hia_mcp_connection_native\n          HEPTA_HIA_PROOF_CNF_EXECUTABLE=\"$installed/hia-proof-cnf\" \\\n            python -B -m unittest tests.test_hia_cnf_native.CnfStandaloneTests\n          python -B -m tests.test_hia_worker_terminal_runtime \"$installed/hia-worker-terminal\"\n          (\n            # The native-only cold export excludes this Python observation harness.\n            cd \"$GITHUB_WORKSPACE\"\n            unset PYTHONPATH\n            python -B -m tests.test_hia_core_edit_runtime \"$installed\"\n            python -B -m tests.test_hia_core_publication_runtime \"$installed\"\n            python -B - \"$installed\" \"$package\" <<'PYPRIVATE'\n          from pathlib import Path\n          import json\n          import os\n          import re\n          import shutil\n          import stat\n          import subprocess\n          import sys\n          from tests.test_hia_program_tools import scalar_program\n\n          release, package = map(Path, sys.argv[1:])\n          root = package / 'private-role-directory-control'\n          root.mkdir(mode=0o700)\n          roles = root / 'public-readable-roles'\n          roles.mkdir(mode=0o755)\n          roles.chmod(0o755)\n          for name in ('hia', 'hia-build-object'):\n              shutil.copy2(release / name, roles / name)\n              assert (roles / name).read_bytes() == (release / name).read_bytes()\n              assert stat.S_IMODE((roles / name).stat().st_mode) == 0o500\n          assert {path.name for path in roles.iterdir()} == {'hia', 'hia-build-object'}\n          program = scalar_program()\n          program['schema'] = 'hepta.hia.program.v8'\n          source = root / 'source.hepta'\n          source.write_text(json.dumps(program, sort_keys=True, separators=(',', ':')))\n          target = root / 'refused.so'\n          trace = root / 'directory-admission.strace'\n          result = subprocess.run([\n              '/usr/bin/strace', '-f', '-s', '256', '-o', str(trace),\n              '-e', 'trace=process,file,desc', str(roles / 'hia'),\n              'build', str(source), '--kind', 'shared', '-o', str(target),\n          ], capture_output=True, env={'PATH': ''}, timeout=20, check=False)\n          assert (result.returncode, result.stdout, result.stderr) == (4, b'', b'')\n          assert not os.path.lexists(target)\n          events = trace.read_text()\n          assert len(re.findall(r'(?m)^\\d+\\s+execve\\(', events)) == 1, events\n          assert not re.search(r'\\b(?:clone3?|fork|vfork|execveat)\\(', events), events\n          assert re.search(r'fstat\\([^\\n]*st_mode=S_IFDIR\\|0755', events), events\n          assert 'hia-build-object' not in events, events\n          print('Core companion directory 0755 refused before child execution and artifact publication')\n          PYPRIVATE\n          )\n          core_fixture=examples/hia_program/parameter_loan_return_v8.hepta\n          env -i PATH= \"$installed/hia-core\" verify < \"$core_fixture\"\n          for action in normalize inspect verify-report; do\n            reference_action=\"$action\"\n            if [[ \"$action\" == verify-report ]]; then reference_action=verify; fi\n            python -B -c 'from hepta.cli import hia_main; raise SystemExit(hia_main())' \\\n              \"$reference_action\" \"$core_fixture\" > \"$package/core-$action-expected.json\"\n            env -i PATH= \"$installed/hia-core\" \"$action\" \"$core_fixture\" > \"$package/core-$action.json\"\n            cmp \"$package/core-$action-expected.json\" \"$package/core-$action.json\"\n          done\n          python -B -m tests.test_hia_agent_artifact_capture_runtime \\\n            --executable \"$installed/hia-agent-artifact-capture\" --test-root \"$package\" \\\n            --manifest \"$RUNNER_TEMP/agent-artifact-capture/build.json\"\n          python -B -m tests.test_hia_agent_store_runtime \\\n            --executable \"$installed/hia-agent-store\" --module-root \"$installed\" \\\n            --initializer \"$installed/hia-agent-store-init\" \\\n            --batch \"$installed/hia-agent-batch-commit\" \\\n            --worker-request-manifest \"$RUNNER_TEMP/worker-request/worker-request/manifest.json\" \\\n            --cost-sequence \"$installed/hia-sqlite-agent-cost-sequence\" --test-root \"$package\"\n          python -B -m tests.test_hia_sqlite_pager_runtime \\\n            --executable \"$installed/hia-sqlite-pager\" \\\n            --component-root \"$installed\" --test-root \"$package\" --migration-publisher\n          python -B -m tests.test_hia_nominal_packet_runtime \"$installed/hia-nominal-packet\"\n          HEPTA_HIA_VERIFIED_LINKER_EXECUTABLE=\"$installed/hia-elf-link-shared\" \\\n            python -B -m unittest -v tests.test_hia_elf_verified_linker_native.StandaloneVerifiedLinkerTests\n          HEPTA_HIA_DIRECT_SHARED_LINKER_EXECUTABLE=\"$installed/hia-elf-link-direct-shared\" \\\n          HEPTA_HIA_DIRECT_SHARED_CORE_CLI=\"$installed/hia\" \\\n            python -B -m tools.run_hia_unittest_gate tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests\n          python -B -m tests.test_hia_nominal_constructor_runtime \"$installed/hia-nominal-constructor\" \\\n            --oracle-images \"$RUNNER_TEMP/core-edit/nominal-constructor\" --ordinary \"$installed/hia\"\n",
+      "run": "set -euo pipefail\ncompiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\ntest -n \"$compiler\"\npackage=\"$RUNNER_TEMP/agent-store-package\"\nmkdir -m 0700 \"$package\" \"$package/stage\" \"$package/installed\"\npython -B -m tools.build_hia_release_install --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/installer\"\npython -B -m tools.build_hia_release_install --kind directory --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/packager\"\npython -B -m tools.build_hia_release_selection --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$package/selector\"\npython -B -m tools.build_hia_core_admission_cli --suite --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-suite\"\npython -B -m tools.build_hia_core_admission_cli --totality --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-totality\"\npython -B -m tools.build_hia_proof_cnf --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/proof-cnf\"\npython -B -m tools.build_hia_agent_stdio --output-profile portable --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/agent-stdio\"\npython -B -m tools.build_hia_source_build --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/source-build\"\npython -B -m tools.build_hia_elf_linker --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-linker\"\npython -B -m tools.build_hia_elf_linker --kind verified-shared --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-verified-linker-cli\"\npython -B -m tools.build_hia_elf_linker --kind direct-shared --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/elf-direct-linker-cli\"\npython -B -m tools.build_hia_core_workspace_pipeline --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/workspace-pipeline\"\npython -B -m tools.build_hia_core_patch_result_cli --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/patch-result\"\npython -B -m tools.build_hia_worker_prepare --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/worker-prepare\"\npython -B -m tools.build_hia_worker_request_cli --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/worker-request\"\npython -B -m tools.build_hia_core_edit --release-only --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/core-edit\"\npython -B -m tools.build_hia_core_json_cli --output-profile elf --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/public-selfhost\"\npython -B -m tools.build_hia_nominal_json --standalone --compiler \"$compiler\" \\\n  --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/nominal-packet\"\nagent_helpers=(agent-schema agent-response-schema agent-verify-response-schema agent-discovery agent-inspection agent-identity elf-shared-linker scalar-reference)\nfor profile in \"${agent_helpers[@]}\"; do\n  python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --output \"$RUNNER_TEMP/$profile\"\n  install -m 0400 \"$RUNNER_TEMP/$profile/$profile.image.bin\" \"$package/stage\"\n  install -m 0400 \"$RUNNER_TEMP/$profile/manifest.json\" \"$package/stage/$profile-manifest.json\"\ndone\nsource_roles=(selfhost.hepta source_build_policy.hepta source_build_packer.hepta)\ninstall -m 0500 \"$package/installer/hia-release\" \\\n  \"$package/packager/hia-directory-package-build\" \\\n  \"$package/selector/hia-select\" \\\n  \"$RUNNER_TEMP/core-suite/hia-core\" \\\n  \"$RUNNER_TEMP/core-totality/hia-totality-core\" \\\n  \"$RUNNER_TEMP/proof-cnf/hia-proof-cnf\" \\\n  \"$RUNNER_TEMP/agent-stdio/hia-native\" \\\n  \"$RUNNER_TEMP/source-build/hia-source-build\" \\\n  \"$RUNNER_TEMP/elf-linker/hia-elf-link\" \\\n  \"$RUNNER_TEMP/elf-verified-linker-cli/hia-elf-link-shared\" \\\n  \"$RUNNER_TEMP/elf-direct-linker-cli/hia-elf-link-direct-shared\" \\\n  \"$RUNNER_TEMP/workspace-pipeline/hia-workspace-compile\" \\\n  \"$RUNNER_TEMP/patch-result/hia-patch-result\" \\\n  \"$RUNNER_TEMP/worker-prepare/hia-worker-prepare\" \\\n  \"$RUNNER_TEMP/worker-request/hia-worker-admit\" \\\n  \"$RUNNER_TEMP/worker-request/hia-worker-terminal\" \\\n  \"$RUNNER_TEMP/core-edit\"/hia* \\\n  \"$RUNNER_TEMP/core-edit/supplied-proof/hia-safe-core-prove\" \\\n  \"$RUNNER_TEMP/agent-store/hia-agent-store\" \\\n  \"$RUNNER_TEMP/agent-store-init/hia-agent-store-init\" \\\n  \"$RUNNER_TEMP/agent-batch-commit/hia-agent-batch-commit\" \\\n  \"$RUNNER_TEMP/agent-sealed-commit/hia-agent-sealed-commit\" \\\n  \"$RUNNER_TEMP/agent-store-artifact/hia-artifact\" \\\n  \"$RUNNER_TEMP/agent-artifact-capture/hia-agent-artifact-capture\" \\\n  \"$RUNNER_TEMP/sqlite-pager/hia-sqlite-pager\" \\\n  \"$RUNNER_TEMP/sqlite-publisher/hia-sqlite-migration-publish\" \\\n  \"$RUNNER_TEMP/sqlite-migrate/hia-sqlite-migrate\" \\\n  \"$RUNNER_TEMP/nominal-packet/hia-nominal-packet\" \\\n  \"$RUNNER_TEMP/core-edit/nominal-constructor/hia-nominal-constructor\" \\\n  \"$RUNNER_TEMP\"/sqlite-components/hia-sqlite-* \"$package/stage\"\ninstall -m 0400 \"$RUNNER_TEMP\"/agent-store/module-root/module-*.bin \"$package/stage\"\nfor role in \"${source_roles[@]}\"; do\n  install -m 0400 \"examples/hia_bootstrap/$role\" \"$package/stage\"\ndone\ninstall -m 0400 \"$RUNNER_TEMP/public-selfhost/hia-core-json\" \\\n  \"$RUNNER_TEMP/public-selfhost/compiler-manifest.json\" \\\n  examples/hia_bootstrap/core_json_frontend.hepta \\\n  examples/hia_bootstrap/core_json_cli_packer.hepta \\\n  docs/HIA_SELFHOST_CORE_SUPPORT.json \"$package/stage\"\nfor profile in mcp-request mcp-reply mcp-terminal mcp-negotiation mcp-catalog mcp-uri mcp-connection; do\n  python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --output \"$RUNNER_TEMP/$profile-image\"\n  python -B -m tools.build_hia_agent_read_page --kind \"$profile\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --manifest \"$RUNNER_TEMP/$profile-image/manifest.json\" --output \"$RUNNER_TEMP/$profile-stdio\"\n  install -m 0500 \"$RUNNER_TEMP/$profile-stdio/hia-agent-$profile\" \"$package/stage\"\ndone\nfor pair in mcp-input-schema:agent-schema mcp-response-schema:agent-response-schema mcp-proof-schema:agent-verify-response-schema; do\n  profile=\"${pair%%:*}\"\n  source=\"${pair#*:}\"\n  python -B -m tools.build_hia_agent_read_page --kind \"$profile\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --manifest \"$RUNNER_TEMP/$source/manifest.json\" --output \"$RUNNER_TEMP/$profile-stdio\"\n  install -m 0500 \"$RUNNER_TEMP/$profile-stdio/hia-agent-$profile\" \"$package/stage\"\ndone\ninstall -m 0400 docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json \"$package/stage\"\nenv -i PATH= \"$package/packager/hia-directory-package-build\" \"$package/stage\" \\\n  > \"$package/store.hiapack\" 2> \"$package/store.sha256\"\nread -r digest < \"$package/store.sha256\"\n[[ \"$digest\" =~ ^[0-9a-f]{64}$ ]]\nenv -i PATH= \"$package/installer/hia-release\" install \"$package/installed\" \"$digest\" \\\n  < \"$package/store.hiapack\" > \"$package/install.json\"\ninstalled=\"$package/installed/$digest\"\ntest \"$(stat -c '%a' \"$installed\")\" = 500\ntest ! -e \"$installed/hia-emit-object\"\nenv -i PATH= \"$installed/hia-directory-package-build\" \"$installed\" \\\n  > \"$package/repacked.hiapack\" 2> \"$package/repacked.sha256\"\ncmp \"$package/store.hiapack\" \"$package/repacked.hiapack\"\ncmp \"$package/store.sha256\" \"$package/repacked.sha256\"\nmkdir -m 0700 \"$package/reinstalled\"\nenv -i PATH= \"$installed/hia-release\" install \"$package/reinstalled\" \"$digest\" \\\n  < \"$package/repacked.hiapack\" > \"$package/reinstall.json\"\ninstalled=\"$package/reinstalled/$digest\"\nenv -i PATH= \"$installed/hia-release\" verify \"$package/reinstalled\" \"$digest\" \\\n  < \"$package/repacked.hiapack\" > \"$package/verify.json\"\nenv -i PATH= \"$installed/hia-select\" activate \"$package/reinstalled\" 0 - \"$digest\" \\\n  < \"$package/repacked.hiapack\" > \"$package/activate.json\"\nenv -i PATH= \"$installed/hia-select\" verify \"$package/reinstalled\" 1 \"$digest\" \\\n  < \"$package/repacked.hiapack\" > \"$package/selected.json\"\nmkdir -m 0700 \"$package/compiler-sources\"\nfor role in \"${source_roles[@]}\"; do\n  install -m 0400 \"$installed/$role\" \"$package/compiler-sources\"\ndone\nenv -i PATH= \"$installed/hia-directory-package-build\" \"$package/compiler-sources\" \\\n  > \"$package/compiler-sources.hiapack\" 2> \"$package/compiler-sources.sha256\"\nenv -i PATH= \"$installed/hia-source-build\" build < \"$package/compiler-sources.hiapack\" \\\n  > \"$package/compiler-sourcekit.hiapack\"\nenv -i PATH= \"$installed/hia-source-build\" pack < \"$package/compiler-sourcekit.hiapack\" \\\n  > \"$package/rebuilt-source-build\"\ncmp \"$installed/hia-source-build\" \"$package/rebuilt-source-build\"\nchmod 0500 \"$package/rebuilt-source-build\"\nenv -i PATH= \"$package/rebuilt-source-build\" build < \"$package/compiler-sources.hiapack\" \\\n  > \"$package/rebuilt-compiler-sourcekit.hiapack\"\ncmp \"$package/compiler-sourcekit.hiapack\" \"$package/rebuilt-compiler-sourcekit.hiapack\"\nenv -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/selfhost.hepta \\\n  > \"$package/installed-compiler.image.bin\"\ncmp \"$compiler\" \"$package/installed-compiler.image.bin\"\nenv -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/core_inspect_json.hepta \\\n  > \"$package/installed-core-inspector.image.bin\"\ncmp \"$RUNNER_TEMP/core-suite/core-inspect-json.image.bin\" \"$package/installed-core-inspector.image.bin\"\nenv -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/core_structural_totality.hepta \\\n  > \"$package/installed-core-totality.image.bin\"\ncmp \"$RUNNER_TEMP/core-totality/core-structural-totality.image.bin\" \"$package/installed-core-totality.image.bin\"\nenv -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/sqlite_migration_plan.hepta \\\n  > \"$package/installed-migration-plan.image.bin\"\ncmp \"$RUNNER_TEMP/sqlite-components/sqlite-migration-plan/sqlite-migration-plan.image.bin\" \\\n  \"$package/installed-migration-plan.image.bin\"\nfor profile in elf exec; do\n  sed \"1s/ selfhost$/ selfhost_$profile/\" examples/hia_bootstrap/bytesum.hepta \\\n    > \"$package/bytesum-$profile.hepta\"\n  env -i PATH= \"$installed/hia-native\" assemble \"--output-profile=$profile\" \\\n    < \"$package/bytesum-$profile.hepta\" > \"$package/bytesum-$profile.bin\"\ndone\nreadelf -h \"$package/bytesum-elf.bin\" | grep -E 'Type: +REL'\nreadelf -h \"$package/bytesum-exec.bin\" | grep -E 'Type: +EXEC'\nenv -i PATH= \"$installed/hia-native\" assemble \\\n  < examples/hia_bootstrap/components.hepta > \"$package/bootstrap-components.image.bin\"\nenv -i PATH= \"$installed/hia-native\" assemble --output-profile=elf \\\n  < tests/fixtures/hia_host_region/scalars.hepta > \"$package/region-scalars.o\"\nreadelf --syms --wide \"$package/region-scalars.o\" > \"$package/region-scalars.symbols\"\ngrep -E 'GLOBAL.*hia_region_fold$' \"$package/region-scalars.symbols\"\ngrep -E 'GLOBAL.*hia_region_byte$' \"$package/region-scalars.symbols\"\npython -B - \"$package/bootstrap-components.image.bin\" <<'PYBOOTSTRAP'\nfrom ctypes import create_string_buffer\nfrom hashlib import sha256\nfrom pathlib import Path\nimport sys\nfrom hepta.hia_json_preflight_native import NativeHiaJsonImage\nfrom tests.test_hia_bootstrap_components import constant_source\n\nimage = Path(sys.argv[1]).read_bytes()\nbootstrap = NativeHiaJsonImage(image, sha256(image).hexdigest())\nfor value in (37, 0xfedcba9876543210):\n    wire = constant_source(value)\n    source = create_string_buffer(wire)\n    result = create_string_buffer(b'\\xa5' * 32, 32)\n    scratch = create_string_buffer(1)\n    size = bootstrap._entry(source, len(wire), result, len(result), scratch, len(scratch))\n    assert size == 11\n    assert result.raw == b'\\x48\\xb8' + value.to_bytes(8, 'little') + b'\\xc3' + b'\\xa5' * 21\nprint('installed HIA compiler built and ran the original bootstrap component')\nPYBOOTSTRAP\ncat > \"$package/link-entry.hepta\" <<'HIA'\nhia-asm.v1 hepta.hia.program.v8 linker_entry\nexports(entry)\nfn entry() -> (u64) effects() entry(b0)\nblock b0()\n  status:u64 = const() {\"value\":37}\n  ret(status)\nend\nHIA\nenv -i PATH= \"$installed/hia-native\" assemble --output-profile=elf \\\n  --input-file \"$package/link-entry.hepta\" > \"$package/link-entry.o\"\nenv -i PATH= \"$installed/hia-elf-link\" entry \"$package/link-entry.o\" \\\n  > \"$package/linked-entry\"\nchmod 0500 \"$package/linked-entry\"\nexit_status=0\nenv -i PATH= \"$package/linked-entry\" || exit_status=$?\ntest \"$exit_status\" -eq 37\npython -B - \"$installed\" \"$package\" <<'PYWORKSPACE'\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\nfrom tests.test_hia_core_workspace_pipeline import executable_project\n\ninstalled, package = map(Path, sys.argv[1:])\nenvironment = {'PATH': ''}\nworkspaces = package / 'workspaces'\nworkspaces.mkdir()\nfor version, increment in ((6, 1), (7, 7), (8, 1), (8, 7)):\n    source = workspaces / f'project-v{version}-{increment}.json'\n    source.write_text(json.dumps(executable_project(increment, version)))\n    with source.open('rb') as input_stream:\n        compiled = subprocess.run([installed / 'hia-workspace-compile'],\n                                  stdin=input_stream, capture_output=True,\n                                  env=environment, timeout=20, check=True)\n    assert not compiled.stderr\n    obj = source.with_suffix('.o')\n    obj.write_bytes(compiled.stdout)\n    linked = subprocess.run([installed / 'hia-elf-link', 'start', obj],\n                            capture_output=True, env=environment, timeout=20, check=True)\n    assert not linked.stderr\n    binary = source.with_suffix('.elf')\n    binary.write_bytes(linked.stdout)\n    binary.chmod(0o500)\n    outcome = subprocess.run([binary], capture_output=True, env=environment, timeout=5)\n    assert (outcome.returncode, outcome.stdout, outcome.stderr) == (41 + increment, b'', b'')\n    print(f'{source.name}: native executable exit {outcome.returncode}')\ninvalid = executable_project(1)\ninvalid['modules'][1]['exports'] = []\nrefused = subprocess.run([installed / 'hia-workspace-compile'],\n                         input=json.dumps(invalid).encode(), capture_output=True,\n                         env=environment, timeout=20)\nassert (refused.returncode, refused.stdout, refused.stderr) == (2, b'', b'')\nprint('unexported import: refused without object output')\nPYWORKSPACE\npython -B - \"$installed\" \"$package\" <<'PYPATCH'\nfrom pathlib import Path\nimport subprocess\nimport sys\nfrom tests.test_hia_core_patch_native import four_kinds, request_wire\nfrom tests.test_hia_core_patch_result_cli import expected_result, split_result\n\ninstalled, package = map(Path, sys.argv[1:])\npatches = package / 'patches'\npatches.mkdir()\nbase, requests = four_kinds()\nfor index, request in enumerate(requests):\n    version = request['schema'].rsplit('.', 1)[-1]\n    raw = request_wire(base, request)\n    command = [installed / 'hia-patch-result', version]\n    result = subprocess.run(command, input=raw, capture_output=True,\n                            env={'PATH': ''}, timeout=20, check=True)\n    assert (result.stdout, result.stderr) == (expected_result(base, request), b'')\n    (patches / f'request-{index}.json').write_bytes(raw)\n    (patches / f'result-{index}.bin').write_bytes(result.stdout)\n    candidate, _ = split_result(result.stdout)\n    subprocess.run([installed / 'hia-core', 'verify'], input=candidate,\n                   env={'PATH': ''}, timeout=20, check=True)\n    stale = {**request, 'expected_sha256': '0' * 64}\n    refused = subprocess.run(command, input=request_wire(base, stale),\n                             capture_output=True, env={'PATH': ''}, timeout=20)\n    assert (refused.returncode, refused.stdout, refused.stderr) == (2, b'', b'')\nprint(f'{len(requests)} installed patch results matched, and stale requests produced no output')\nPYPATCH\npython -B - \"$installed/hia-worker-admit\" <<'PYWR'\nfrom pathlib import Path\nimport struct\nimport subprocess\nimport sys\nfrom hepta.hia_agent_store import wire\nfrom tests.test_hia_worker_request_native import request\n\nexecutable = Path(sys.argv[1])\ncatalog = '2' * 64\nvalue = request({'name': '\u6c49\u5b57', 'negative_zero': -0.0, 'decimal': 1.25}, catalog=catalog)\nraw = wire(value)\ndigest_input = wire({key: item for key, item in value.items() if key != 'request_sha256'})\n\ndef run(header, raw):\n    return subprocess.run([executable], input=header + raw, capture_output=True,\n                          env={'PATH': ''}, timeout=20)\n\nheader = struct.pack('<8sQ64s', b'HIAWRA01', 4300, catalog.encode())\nexact = raw.ljust(8 << 20, b' ')\nfor payload in (raw, exact):\n    accepted = run(header, payload)\n    assert (accepted.returncode, accepted.stdout, accepted.stderr) == (0, digest_input, b'')\ninvalid = (\n    (header, wire({**value, 'request_sha256': '0' * 64}), 2),\n    (header[:16] + b'a' * 64, raw, 2),\n    (header[:8] + struct.pack('<Q', 639) + header[16:], raw, 2),\n    (b'bad' + header[3:], raw, 2),\n    (header[:64], b'', 2),\n    (header, exact + b' ', 3),\n)\nfor bad_header, payload, status in invalid:\n    refused = run(bad_header, payload)\n    assert (refused.returncode, refused.stdout, refused.stderr) == (status, b'', b'')\nprint('installed worker admission: exact digest input, full 8 MiB, invalid inputs suppressed')\nPYWR\nHIA_TEST_WORKER_PREPARE_EXE=\"$installed/hia-worker-prepare\" \\\n  python -B -m unittest tests.test_hia_worker_prepare\nHIA_TEST_CORE_TOTALITY_EXE=\"$installed/hia-totality-core\" \\\n  python -B -m unittest tests.test_hia_core_admission_cli.CoreTotalityExecutableTests\nenv -i PATH= \"$installed/hia-native\" assemble < examples/hia_bootstrap/mcp_connection.hepta \\\n  > \"$package/installed-mcp-connection.image.bin\"\ncmp \"$RUNNER_TEMP/mcp-connection-image/mcp-connection.image.bin\" \"$package/installed-mcp-connection.image.bin\"\nHIA_TEST_MCP_CONNECTION_EXE=\"$installed/hia-agent-mcp-connection\" \\\n  python -B -m unittest -v tests.test_hia_mcp_connection_native\nHEPTA_HIA_PROOF_CNF_EXECUTABLE=\"$installed/hia-proof-cnf\" \\\n  python -B -m unittest tests.test_hia_cnf_native.CnfStandaloneTests\npython -B -m tests.test_hia_worker_terminal_runtime \"$installed/hia-worker-terminal\"\n(\n  # The native-only cold export excludes this Python observation harness.\n  cd \"$GITHUB_WORKSPACE\"\n  unset PYTHONPATH\n  python -B -m tests.test_hia_core_edit_runtime \"$installed\"\n  python -B -m tests.test_hia_core_publication_runtime \"$installed\"\n  python -B - \"$installed\" \"$package\" <<'PYPRIVATE'\nfrom pathlib import Path\nimport json\nimport os\nimport re\nimport shutil\nimport stat\nimport subprocess\nimport sys\nfrom tests.test_hia_program_tools import scalar_program\n\nrelease, package = map(Path, sys.argv[1:])\nroot = package / 'private-role-directory-control'\nroot.mkdir(mode=0o700)\nroles = root / 'public-readable-roles'\nroles.mkdir(mode=0o755)\nroles.chmod(0o755)\nfor name in ('hia', 'hia-build-object'):\n    shutil.copy2(release / name, roles / name)\n    assert (roles / name).read_bytes() == (release / name).read_bytes()\n    assert stat.S_IMODE((roles / name).stat().st_mode) == 0o500\nassert {path.name for path in roles.iterdir()} == {'hia', 'hia-build-object'}\nprogram = scalar_program()\nprogram['schema'] = 'hepta.hia.program.v8'\nsource = root / 'source.hepta'\nsource.write_text(json.dumps(program, sort_keys=True, separators=(',', ':')))\ntarget = root / 'refused.so'\ntrace = root / 'directory-admission.strace'\nresult = subprocess.run([\n    '/usr/bin/strace', '-f', '-s', '256', '-o', str(trace),\n    '-e', 'trace=process,file,desc', str(roles / 'hia'),\n    'build', str(source), '--kind', 'shared', '-o', str(target),\n], capture_output=True, env={'PATH': ''}, timeout=20, check=False)\nassert (result.returncode, result.stdout, result.stderr) == (4, b'', b'')\nassert not os.path.lexists(target)\nevents = trace.read_text()\nassert len(re.findall(r'(?m)^\\d+\\s+execve\\(', events)) == 1, events\nassert not re.search(r'\\b(?:clone3?|fork|vfork|execveat)\\(', events), events\nassert re.search(r'fstat\\([^\\n]*st_mode=S_IFDIR\\|0755', events), events\nassert 'hia-build-object' not in events, events\nprint('Core companion directory 0755 refused before child execution and artifact publication')\nPYPRIVATE\n)\ncore_fixture=examples/hia_program/parameter_loan_return_v8.hepta\nenv -i PATH= \"$installed/hia-core\" verify < \"$core_fixture\"\nfor action in normalize inspect verify-report; do\n  reference_action=\"$action\"\n  if [[ \"$action\" == verify-report ]]; then reference_action=verify; fi\n  python -B -c 'from hepta.cli import hia_main; raise SystemExit(hia_main())' \\\n    \"$reference_action\" \"$core_fixture\" > \"$package/core-$action-expected.json\"\n  env -i PATH= \"$installed/hia-core\" \"$action\" \"$core_fixture\" > \"$package/core-$action.json\"\n  cmp \"$package/core-$action-expected.json\" \"$package/core-$action.json\"\ndone\npython -B -m tests.test_hia_agent_artifact_capture_runtime \\\n  --executable \"$installed/hia-agent-artifact-capture\" --test-root \"$package\" \\\n  --manifest \"$RUNNER_TEMP/agent-artifact-capture/build.json\"\npython -B -m tests.test_hia_agent_store_runtime \\\n  --executable \"$installed/hia-agent-store\" --module-root \"$installed\" \\\n  --initializer \"$installed/hia-agent-store-init\" \\\n  --batch \"$installed/hia-agent-batch-commit\" \\\n  --worker-request-manifest \"$RUNNER_TEMP/worker-request/worker-request/manifest.json\" \\\n  --cost-sequence \"$installed/hia-sqlite-agent-cost-sequence\" --test-root \"$package\"\npython -B -m tests.test_hia_sqlite_pager_runtime \\\n  --executable \"$installed/hia-sqlite-pager\" \\\n  --component-root \"$installed\" --test-root \"$package\" --migration-publisher\npython -B -m tests.test_hia_nominal_packet_runtime \"$installed/hia-nominal-packet\"\nHEPTA_HIA_VERIFIED_LINKER_EXECUTABLE=\"$installed/hia-elf-link-shared\" \\\n  python -B -m unittest -v tests.test_hia_elf_verified_linker_native.StandaloneVerifiedLinkerTests\nHEPTA_HIA_DIRECT_SHARED_LINKER_EXECUTABLE=\"$installed/hia-elf-link-direct-shared\" \\\nHEPTA_HIA_DIRECT_SHARED_CORE_CLI=\"$installed/hia\" \\\n  python -B -m tools.run_hia_unittest_gate tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests\npython -B -m tests.test_hia_nominal_constructor_runtime \"$installed/hia-nominal-constructor\" \\\n  --oracle-images \"$RUNNER_TEMP/core-edit/nominal-constructor\" --ordinary \"$installed/hia\"\n",
+      "script": {
+        "bytes": 22398,
+        "sha256": "95dc4a30914f9849574ed966b31d8031ca132853fb5969fea924d970b7b818c9"
+      }
+    }
+  ],
+  "old611_or595_result_inherited": false,
+  "original_jobs": {
+    "native": {
+      "default_provenance": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes",
+      "effective_github_job_budget_seconds": 21600,
+      "yaml_job_timeout_minutes": null
+    },
+    "source": {
+      "default_provenance": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes",
+      "effective_github_job_budget_seconds": 21600,
+      "yaml_job_timeout_minutes": null
+    }
+  },
+  "plan_only": true,
+  "qualified_scope_after_selected_gates": "Only exact named methods/finite/native component domains actually completed. Whole Worker, whole native stack, all-device portability, agent learning and absolute safety remain separate.",
+  "schema": "hepta.audit.exact-F4-selected-native-protocol-plan.v1",
+  "selected_native_successor_only": true,
+  "selected_original_steps": [
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 833,
+      "env": {
+        "HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE": "${{ runner.temp }}/hia-service-verification-source"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 825,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete verification Source control and immutable original observations",
+      "original_yaml_block": "      - name: Complete verification Source control and immutable original observations\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-verification-source\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source-entry-controls.log\"\n          python -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output \"$RUNNER_TEMP/hia-service-verification-source\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source-entry-controls.log\"\npython -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output \"$RUNNER_TEMP/hia-service-verification-source\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source.log\"\n",
+      "script": {
+        "bytes": 391,
+        "sha256": "8eaec9ecd67a332c6ba80887e20f4cf50f7d0fbc8e378343d43facdf01b8023f"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 851,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 845,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete seven verification import capsule contracts",
+      "original_yaml_block": "      - name: Complete seven verification import capsule contracts\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-import-entry-controls.log\"\n          python -B tools/qualify_hia_behavior_imports.py --source . --output \"$RUNNER_TEMP/hia-service-verification-imports\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-imports.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-import-entry-controls.log\"\npython -B tools/qualify_hia_behavior_imports.py --source . --output \"$RUNNER_TEMP/hia-service-verification-imports\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-imports.log\"\n",
+      "script": {
+        "bytes": 351,
+        "sha256": "5a4c6e85701c0e7c7d5e6bd198978ab52b5b75c5496aa5c00ed891c09f25a998"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 870,
+      "env": {
+        "HEPTA_HIA_SERVICE_BOOTSTRAP_FIXED_WORD_EVIDENCE": "${{ runner.temp }}/hia-service-bootstrap-fixed-words"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 863,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Bootstrap fixed-word original and complete packet Source controls",
+      "original_yaml_block": "      - name: Bootstrap fixed-word original and complete packet Source controls\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_BOOTSTRAP_FIXED_WORD_EVIDENCE: ${{ runner.temp }}/hia-service-bootstrap-fixed-words\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_fixed_words.ServiceBootstrapFixedWordSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-fixed-words.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_fixed_words.ServiceBootstrapFixedWordSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-fixed-words.log\"\n",
+      "script": {
+        "bytes": 205,
+        "sha256": "b4f6e82adfcb8a6ce4815d3780ddca29e3a9c7a76608370579100d28731e6279"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 887,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 882,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete bootstrap static Source contracts",
+      "original_yaml_block": "      - name: Complete bootstrap static Source contracts\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-source.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-source.log\"\n",
+      "script": {
+        "bytes": 193,
+        "sha256": "060ddda98dfb35bdeee4e594667ad08947fe3d200bc74d75fa7b141ca508b572"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 902,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 896,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete bootstrap original-first runtime Source six methods",
+      "original_yaml_block": "      - name: Complete bootstrap original-first runtime Source six methods\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B tools/qualify_hia_service_bootstrap.py --suite source \\\n            --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\"\n",
+      "run": "set -euo pipefail\npython -I -B tools/qualify_hia_service_bootstrap.py --suite source \\\n  --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\"\n",
+      "script": {
+        "bytes": 150,
+        "sha256": "b3d5bcbbeb4ec62a67fb7b88d8a33875e44a50beb8466b192d2ee10944c8bf5b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 920,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 903,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read complete bootstrap Source original-first evidence",
+      "original_yaml_block": "      - name: Read complete bootstrap Source original-first evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\")]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\")]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 652,
+        "sha256": "45facc059f698c06b094948ab59a3bb2b928cc7eacf0ac2b6c8b0c925cce575c"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2452,
+      "env": {
+        "HEPTA_HIA_SERVICE_BOOTSTRAP_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2445,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete bootstrap Native eight and real resource four methods",
+      "original_yaml_block": "      - name: Complete bootstrap Native eight and real resource four methods\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_BOOTSTRAP_COLD_REPORT: ${{ runner.temp }}/hia-cold.json\n        run: |\n          set -euo pipefail\n          python -I -B tools/qualify_hia_service_bootstrap.py --suite native \\\n            --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-native\"\n",
+      "run": "set -euo pipefail\npython -I -B tools/qualify_hia_service_bootstrap.py --suite native \\\n  --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-native\"\n",
+      "script": {
+        "bytes": 150,
+        "sha256": "a0a282cb669b159a5f93633754edd56be042b3f0ea861137a1a76824eaad8c83"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2470,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2453,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read complete bootstrap Native and actual resources",
+      "original_yaml_block": "      - name: Read complete bootstrap Native and actual resources\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-native\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\"]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-native\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\"]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 670,
+        "sha256": "8f47aec4d46614a89ba8490bf189a51f207338aa850e24611ae19e24f5a3cbce"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2478,
+      "env": {
+        "HEPTA_HIA_SERVICE_BOOTSTRAP_COLD_REPORT": "${{ runner.temp }}/hia-cold.json"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2471,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete actual Budget B retirement Native four methods",
+      "original_yaml_block": "      - name: Complete actual Budget B retirement Native four methods\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_BOOTSTRAP_COLD_REPORT: ${{ runner.temp }}/hia-cold.json\n        run: |\n          set -euo pipefail\n          python -I -B tools/qualify_hia_budget_resource_retirement.py --suite native \\\n            --output \"$RUNNER_TEMP/hia-budget-resource-retirement\"\n",
+      "run": "set -euo pipefail\npython -I -B tools/qualify_hia_budget_resource_retirement.py --suite native \\\n  --output \"$RUNNER_TEMP/hia-budget-resource-retirement\"\n",
+      "script": {
+        "bytes": 153,
+        "sha256": "c9840fcf35dbaf01ce3b2c399858177fc10fa03e3563741890d77da8bed5363b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2496,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2479,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read complete Budget B actual resource and installed evidence",
+      "original_yaml_block": "      - name: Read complete Budget B actual resource and installed evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-budget-resource-retirement\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_budget_resource_retirement.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\")]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"Budget producer report changed during readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-budget-resource-retirement\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_budget_resource_retirement.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\")]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"Budget producer report changed during readback\")\nPY\n",
+      "script": {
+        "bytes": 640,
+        "sha256": "b2142c6bc856dd26a5db062bf4e0c2874d8ab99581578ea374ce44b6ffe38275"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2512,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2505,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete original bootstrap ordinary 112 caller methods",
+      "original_yaml_block": "      - name: Complete original bootstrap ordinary 112 caller methods\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n            --scope ordinary --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --evidence \"$RUNNER_TEMP/hia-service-bootstrap-ordinary\" \\\n            2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-ordinary.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n  --scope ordinary --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --evidence \"$RUNNER_TEMP/hia-service-bootstrap-ordinary\" \\\n  2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-ordinary.log\"\n",
+      "script": {
+        "bytes": 271,
+        "sha256": "a529ae52f8d2f24fefa7070e5ecdafeedf7d807fb24a7863ce248ddf4ad950f9"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2530,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2513,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read full bootstrap ordinary original caller evidence",
+      "original_yaml_block": "      - name: Read full bootstrap ordinary original caller evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-ordinary\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-ordinary\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 677,
+        "sha256": "05a33b5ce60350439b7180f3fa97599b498fe1025120676f64e82d9992d1b77d"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2538,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2531,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete original bootstrap journal 21 caller methods",
+      "original_yaml_block": "      - name: Complete original bootstrap journal 21 caller methods\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n            --scope journal --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --evidence \"$RUNNER_TEMP/hia-service-bootstrap-journal\" \\\n            2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-journal.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n  --scope journal --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --evidence \"$RUNNER_TEMP/hia-service-bootstrap-journal\" \\\n  2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-journal.log\"\n",
+      "script": {
+        "bytes": 268,
+        "sha256": "5c910cc82765eea9465c9b8b66988b8e92e662163cb5f05746e706b8c3bf3102"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2556,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2539,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read full bootstrap journal original caller evidence",
+      "original_yaml_block": "      - name: Read full bootstrap journal original caller evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-journal\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-journal\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 676,
+        "sha256": "84ff16c2c60c67e57ceeefc8645550a6b34cd67f0dadb09916e3d0e5756cbcee"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2564,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2557,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete original bootstrap context 15 caller methods",
+      "original_yaml_block": "      - name: Complete original bootstrap context 15 caller methods\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n            --scope context --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --evidence \"$RUNNER_TEMP/hia-service-bootstrap-context\" \\\n            2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-context.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/qualify_hia_service_bootstrap_callers_owned.py \\\n  --scope context --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --evidence \"$RUNNER_TEMP/hia-service-bootstrap-context\" \\\n  2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-context.log\"\n",
+      "script": {
+        "bytes": 268,
+        "sha256": "88c027e6d5333804c51ef036f21cb6c1290eb0cc886f0c1b59641fc769c13953"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 2582,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2565,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read full bootstrap context original caller evidence",
+      "original_yaml_block": "      - name: Read full bootstrap context original caller evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-context\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-context\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\"), \"--require-cold\", \"--callers\"]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 676,
+        "sha256": "a4e3d03604e1a6e4b3eb24f1a10595e263cd58fc8f6d1b5d4dbcf793a2b2ad31"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 2675,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2642,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Native artifact read-page and ordinary Agent callers",
+      "original_yaml_block": "      - name: Native artifact read-page and ordinary Agent callers\n        run: |\n          set -euo pipefail\n          compiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\n          python -B -m tools.build_hia_json_preflight --candidate agent-read-page \\\n            --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --output \"$RUNNER_TEMP/agent-read-page\"\n          python -B -m tools.build_hia_agent_read_page --manifest \"$RUNNER_TEMP/agent-read-page/manifest.json\" \\\n            --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --output \"$RUNNER_TEMP/agent-read-page-stdio\"\n          installed=$(find \"$RUNNER_TEMP/agent-store-package/installed\" -mindepth 1 -maxdepth 1 -type d -print -quit)\n          python -B -m tests.test_hia_agent_read_page_native \\\n            --manifest \"$RUNNER_TEMP/agent-read-page/manifest.json\" --test-root \"$RUNNER_TEMP\" \\\n            --executable \"$RUNNER_TEMP/agent-read-page-stdio/hia-agent-read-page\" \\\n            --native-release \"$installed\"\n          for profile in agent-schema agent-response-schema agent-verify-response-schema agent-discovery agent-inspection agent-identity elf-shared-linker scalar-reference; do\n            cmp \"$RUNNER_TEMP/$profile/$profile.image.bin\" \"$installed/$profile.image.bin\"\n            cmp \"$RUNNER_TEMP/$profile/manifest.json\" \"$installed/$profile-manifest.json\"\n          done\n          for profile in agent-describe-answer agent-payload-schema agent-plan-schema; do\n            python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n              --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n              --output \"$RUNNER_TEMP/$profile\"\n          done\n          python -B -m tests.test_hia_agent_schema_native \\\n            --manifest \"$installed/agent-schema-manifest.json\" --test-root \"$RUNNER_TEMP\" \\\n            --payload-manifest \"$RUNNER_TEMP/agent-payload-schema/manifest.json\" \\\n            --plan-manifest \"$RUNNER_TEMP/agent-plan-schema/manifest.json\" \\\n            --response-manifest \"$installed/agent-response-schema-manifest.json\" \\\n            --proof-manifest \"$installed/agent-verify-response-schema-manifest.json\" \\\n            --discovery-manifest \"$installed/agent-discovery-manifest.json\" \\\n            --describe-answer-manifest \"$RUNNER_TEMP/agent-describe-answer/manifest.json\" \\\n            --inspection-manifest \"$installed/agent-inspection-manifest.json\" \\\n            --native-release \"$installed\"\n",
+      "run": "set -euo pipefail\ncompiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\npython -B -m tools.build_hia_json_preflight --candidate agent-read-page \\\n  --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --output \"$RUNNER_TEMP/agent-read-page\"\npython -B -m tools.build_hia_agent_read_page --manifest \"$RUNNER_TEMP/agent-read-page/manifest.json\" \\\n  --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --output \"$RUNNER_TEMP/agent-read-page-stdio\"\ninstalled=$(find \"$RUNNER_TEMP/agent-store-package/installed\" -mindepth 1 -maxdepth 1 -type d -print -quit)\npython -B -m tests.test_hia_agent_read_page_native \\\n  --manifest \"$RUNNER_TEMP/agent-read-page/manifest.json\" --test-root \"$RUNNER_TEMP\" \\\n  --executable \"$RUNNER_TEMP/agent-read-page-stdio/hia-agent-read-page\" \\\n  --native-release \"$installed\"\nfor profile in agent-schema agent-response-schema agent-verify-response-schema agent-discovery agent-inspection agent-identity elf-shared-linker scalar-reference; do\n  cmp \"$RUNNER_TEMP/$profile/$profile.image.bin\" \"$installed/$profile.image.bin\"\n  cmp \"$RUNNER_TEMP/$profile/manifest.json\" \"$installed/$profile-manifest.json\"\ndone\nfor profile in agent-describe-answer agent-payload-schema agent-plan-schema; do\n  python -B -m tools.build_hia_json_preflight --candidate \"$profile\" \\\n    --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n    --output \"$RUNNER_TEMP/$profile\"\ndone\npython -B -m tests.test_hia_agent_schema_native \\\n  --manifest \"$installed/agent-schema-manifest.json\" --test-root \"$RUNNER_TEMP\" \\\n  --payload-manifest \"$RUNNER_TEMP/agent-payload-schema/manifest.json\" \\\n  --plan-manifest \"$RUNNER_TEMP/agent-plan-schema/manifest.json\" \\\n  --response-manifest \"$installed/agent-response-schema-manifest.json\" \\\n  --proof-manifest \"$installed/agent-verify-response-schema-manifest.json\" \\\n  --discovery-manifest \"$installed/agent-discovery-manifest.json\" \\\n  --describe-answer-manifest \"$RUNNER_TEMP/agent-describe-answer/manifest.json\" \\\n  --inspection-manifest \"$installed/agent-inspection-manifest.json\" \\\n  --native-release \"$installed\"\n",
+      "script": {
+        "bytes": 2142,
+        "sha256": "cdf61973859774f117d7b15848162f8be4a3f787d5dde0a5e42458a205a3835b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 2689,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "native",
+      "line": 2676,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Current discovery through native bootstrap and native templates",
+      "original_yaml_block": "      - name: Current discovery through native bootstrap and native templates\n        run: |\n          set -euo pipefail\n          compiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\n          installed=$(find \"$RUNNER_TEMP/agent-store-package/installed\" -mindepth 1 -maxdepth 1 -type d -print -quit)\n          python -B -m tools.build_hia_service_bootstrap \\\n            --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n            --output \"$RUNNER_TEMP/hia-service-bootstrap-discovery-component\"\n          python -B -m tests.test_hia_service_bootstrap_discovery \\\n            --manifest \"$RUNNER_TEMP/hia-service-bootstrap-discovery-component/manifest.json\" \\\n            --discovery-manifest \"$installed/agent-discovery-manifest.json\" \\\n            --answer-manifest \"$RUNNER_TEMP/agent-describe-answer/manifest.json\" \\\n            --test-root \"$RUNNER_TEMP/hia-service-bootstrap-discovery-cases\" \\\n            2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-discovery.log\"\n",
+      "run": "set -euo pipefail\ncompiler=$(python -B -m tools.hia_cold_compiler --cold-report \"$RUNNER_TEMP/hia-cold.json\")\ninstalled=$(find \"$RUNNER_TEMP/agent-store-package/installed\" -mindepth 1 -maxdepth 1 -type d -print -quit)\npython -B -m tools.build_hia_service_bootstrap \\\n  --compiler \"$compiler\" --cold-report \"$RUNNER_TEMP/hia-cold.json\" \\\n  --output \"$RUNNER_TEMP/hia-service-bootstrap-discovery-component\"\npython -B -m tests.test_hia_service_bootstrap_discovery \\\n  --manifest \"$RUNNER_TEMP/hia-service-bootstrap-discovery-component/manifest.json\" \\\n  --discovery-manifest \"$installed/agent-discovery-manifest.json\" \\\n  --answer-manifest \"$RUNNER_TEMP/agent-describe-answer/manifest.json\" \\\n  --test-root \"$RUNNER_TEMP/hia-service-bootstrap-discovery-cases\" \\\n  2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-discovery.log\"\n",
+      "script": {
+        "bytes": 823,
+        "sha256": "8fa2a96e70ea126a4170517880692c8c9efe1fc530e0a37213127d357688ab3f"
+      }
+    }
+  ],
+  "source": {
+    "bytes": 600290683,
+    "commit": "017242f1b0464149237165772a1d83fb01fbe3ca",
+    "files": 9324,
+    "parent": "17cd3de53a8da933cbe3425a3e5e11c2469c747e",
+    "tree": "d363c81b38d4b4ad4eb09f8cc648956382b67df1"
+  },
+  "source_custody_workflow": {
+    "bytes": 3241,
+    "execution": "Exact published F4 original source-custody workflow is pending; earlier F2/private-source results are not inherited",
+    "expected_current_unique_methods": 180,
+    "groups": {
+      "bootstrap_source_controls": 51,
+      "reference_entry_controls": 27
+    },
+    "original_job_seconds": 900,
+    "original_run_blocks": 8,
+    "path": ".github/workflows/hia-merged-source-controls.yml",
+    "preserved_original_unique_methods": 173,
+    "sha256": "857d178052812a93dcdc655c9fab0e5832f3b088e0c780092aea85df0897fdcf"
+  },
+  "source_prerequisites": [
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 12,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 11,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Install the frozen caller inventory dependency",
+      "original_yaml_block": "      - name: Install the frozen caller inventory dependency\n        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0\n",
+      "run": "python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0\n",
+      "script": {
+        "bytes": 80,
+        "sha256": "8604b6ad350f12284a3c0591e35df96cb639b235d6a988cb3ba58247657ef80d"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 19,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 13,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Regenerate actual HIA sources",
+      "original_yaml_block": "      - name: Regenerate actual HIA sources\n        run: |\n          set -eu\n          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do\n            python3 -B -m \"tools.generate_hia_$component\"\n          done\n          git diff --exit-code\n",
+      "run": "set -eu\nfor component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do\n  python3 -B -m \"tools.generate_hia_$component\"\ndone\ngit diff --exit-code\n",
+      "script": {
+        "bytes": 2261,
+        "sha256": "ce07d6eb35e63f6a618852a6ce769887ffb3066d380ee6d57511cef7e531b111"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 20,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 20,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tools/check_hia_core_only.py",
+      "original_yaml_block": "      - run: python -B tools/check_hia_core_only.py\n",
+      "run": "python -B tools/check_hia_core_only.py\n",
+      "script": {
+        "bytes": 39,
+        "sha256": "8e208142a8b07d3a8cb650a228dd060e3205bae68d74b4af5d267d8975f450ba"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 21,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 21,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tools/generate_hia_selfhost_contract.py --check",
+      "original_yaml_block": "      - run: python -B tools/generate_hia_selfhost_contract.py --check\n",
+      "run": "python -B tools/generate_hia_selfhost_contract.py --check\n",
+      "script": {
+        "bytes": 58,
+        "sha256": "d22b0cdeffd9e188089e04261fd1d3399009828826c50eacf4646ae4b9939d2b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 22,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 22,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+      "original_yaml_block": "      - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory\n",
+      "run": "python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory\n",
+      "script": {
+        "bytes": 76,
+        "sha256": "aea55d3cd0b67e709491d9f6f94f0f29018488c6ff18ceaeea0c934e2c4e524e"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 24,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_F2_BY_THIS_PLAN",
+      "job": "source",
+      "line": 23,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: git diff --exit-code",
+      "original_yaml_block": "      - run: git diff --exit-code\n        id: source_prerequisites\n",
+      "run": "git diff --exit-code\n",
+      "script": {
+        "bytes": 21,
+        "sha256": "744c2b584cc245f5b3beb4743aea4e0f8e4073ba57a8243dcf55af695c91d9d7"
+      }
+    }
+  ],
+  "verification_finite_domain": {
+    "VM_and_unselected_cases_per_lane": 185,
+    "import_methods": 3,
+    "import_subtest_counts": [
+      7,
+      14,
+      308
+    ],
+    "not_same_as_native_bootstrap_15830_domain": true,
+    "original_repeats_per_lane": 2,
+    "source_methods": 3
+  },
+  "workflow": {
+    "bytes": 258579,
+    "github_url": "https://github.com/TrillionniumFoundation/Hepta/blob/017242f1b0464149237165772a1d83fb01fbe3ca/.github/workflows/hia-core.yml",
+    "path": ".github/workflows/hia-core.yml",
+    "sha256": "3e92131861880824bc06021e72d0804122b2accbc380715bea3a0038a94034bc"
+  }
+}

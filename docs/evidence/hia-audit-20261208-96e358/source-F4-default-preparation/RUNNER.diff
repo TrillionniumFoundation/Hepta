@@ -1,0 +1,20 @@
+--- original-F2-runner
++++ actual-F4-runner
+@@ -335,7 +335,7 @@
+     return result
+ 
+ 
+-BASELINE_SHA256 = '4a71966dc92ed816f89e313aa6a3be8a5d40f64f8ecffdf50237ec6197fd91f6'
++BASELINE_SHA256 = '54b3f74e5a9d78d0250c5a065364b81834d38664c075579385b5069eb9fe7314'
+ 
+ 
+ def physical_pin(path, maximum=2 * 1024 * 1024 * 1024):
+@@ -491,7 +491,7 @@
+             'whole_worker_business_qualified': False}
+ 
+ 
+-p = argparse.ArgumentParser(description='Original native-default workflow on the exact published F2.')
++p = argparse.ArgumentParser(description='Original native-default workflow on the exact published F4.')
+ for name in ('source', 'output', 'head', 'tree', 'parent', 'python'):
+     p.add_argument('--' + name, required=True)
+ p.add_argument('--expected-source-files', type=int, required=True)

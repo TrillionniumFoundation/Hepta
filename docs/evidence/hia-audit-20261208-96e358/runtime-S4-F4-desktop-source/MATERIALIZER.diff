@@ -1,0 +1,84 @@
+--- original-desktop-C
++++ successor-desktop-S4-F4
+@@ -2,17 +2,18 @@
+ import hashlib, json, os, stat, subprocess, sys, time, traceback
+ 
+ BASE=Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+-OLD=BASE/'runtime-main-convergence-author-C4'
+-REPO=BASE/'runtime-final-C-v1'
+-OUT=BASE/'runtime-final-C-source-v1'
+-OLD_INPUTS=BASE/'runtime-main-convergence-source-C4/INPUTS.json'
+-OLD_RESULT=BASE/'runtime-main-convergence-source-C4/RESULT.json'
+-PACK=BASE/'runtime-final-C-transfer-v1.pack'
+-COMMIT='45b28f2bdd87757f03ad1c78db82964402064398'
+-TREE='8f39d4fba6594f6b6a818e1aef865242d73eaf28'
+-C4='4371867822580d8e845ae98cf628c92586314727'
+-C4_TREE='8d3d5b4f3149615ff67fcc777d1da33bb27f487b'
+-PARENTS=['512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8','69b34953bc4fd3bedc2170374a993df08c2fad69']
++OLD=BASE/'runtime-final-C-v1'
++REPO=BASE/'runtime-successor-S4-F4-v1'
++OUT=BASE/'runtime-successor-S4-F4-source-v1'
++OLD_INPUTS=BASE/'runtime-final-C-source-v1/INPUTS.json'
++OLD_RESULT=BASE/'runtime-final-C-source-v1/RESULT.json'
++PUBLICATION_RESULT=BASE/'runtime-successor-S4-F4-publication-v3/RESULT.json'
++OBJECTS=BASE/'runtime-successor-S4-F4-publication-v3/repository.git/objects'
++COMMIT='73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1'
++TREE='80735d70ccf6729b449a769de3fad19449752779'
++C4='45b28f2bdd87757f03ad1c78db82964402064398'
++C4_TREE='8f39d4fba6594f6b6a818e1aef865242d73eaf28'
++PARENTS=['45b28f2bdd87757f03ad1c78db82964402064398']
+ os.umask(0o022)
+ ENV=dict(os.environ)
+ ENV.update(PYTHONDONTWRITEBYTECODE='1',GIT_OPTIONAL_LOCKS='0',GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0',LANG='C',LC_ALL='C')
+@@ -68,7 +69,7 @@
+   assert pin(owner_raw)=={'bytes':7896,'sha256':'62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f'}
+   ns={'__name__':'final_desktop_source_owner','__file__':str(owner_path)};exec(compile(owner_raw,str(owner_path),'exec',dont_inherit=True),ns);owner=ns['WorkflowProcessOwner']()
+   v=os.statvfs(BASE);report['initial_available_bytes']=v.f_bavail*v.f_frsize;assert report['initial_available_bytes']>8*(1<<30)
+-  expected_pins={OLD_INPUTS:{'bytes':12857622,'sha256':'7fceb809a53b501e4fb4f68c348c4c4b61b276c24b6e3fa5ee7081dd8efa06b2'},OLD_RESULT:{'bytes':45259,'sha256':'6202a59f49b0c7d67e0134ec2f10cac5d47a9161b906220253d63344d0c54b38'},PACK:{'bytes':407374,'sha256':'0259ce9bcbbb7e830ba4d77f58f43d4efcfb9b947fc3d3d00d8ebdb39b89aa58'}}
++  expected_pins={OLD_INPUTS:{'bytes':12857622,'sha256':'8bbf701af38048d2f24e9c00ac12ac4906036da57a78a2126bd14416c8b2e947'},OLD_RESULT:{'bytes':18555,'sha256':'f4e910f6887881ac76ec1f02e259094a888c8e395d8a3c9d71141bf145c06c38'},PUBLICATION_RESULT:{'bytes':22833,'sha256':'f1c547171f37ce127bb667ef6b95e1701382d25bdeac9f0672857cce0c37627b'}}
+   for path,required in expected_pins.items():
+    raw,identity=take(path);assert pin(raw)==required;inputs_before[str(path)]={'pin':pin(raw),'physical':identity}
+   report['inputs_before']=inputs_before
+@@ -80,27 +81,35 @@
+   report['reference_full_physical_manifest']=pin((json.dumps(old_capture[0],sort_keys=True,indent=2)+'\n').encode())
+   assert not REPO.exists(),'fresh final source destination already exists'
+   run('initialize-new-final-repository',['git','init','--quiet',str(REPO)],OUT)
+-  (REPO/'.git/objects/info/alternates').write_text(str(OLD/'.git/objects')+'\n')
++  (REPO/'.git/objects/info/alternates').write_text(str(OBJECTS)+'\n')
+   if (OLD/'.git/shallow').exists():
+    shallow,_=take(OLD/'.git/shallow');(REPO/'.git/shallow').write_bytes(shallow);report['copied_actual_shallow_boundary']=pin(shallow)
+   else:report['copied_actual_shallow_boundary']=None
+-  pack,_=take(PACK);assert pack[:8]==b'PACK\0\0\0\2' and hashlib.sha1(pack[:-20]).digest()==pack[-20:]
+-  pack_path=REPO/'.git/objects/pack'/('pack-'+pack[-20:].hex()+'.pack');pack_path.write_bytes(pack)
+-  git('strict-current-nonthin-pack','index-pack','--strict','--index-version=2',str(pack_path))
++  publication=json.loads(take(PUBLICATION_RESULT)[0])
++  assert publication['status']=='PUBLISHED_EXACT_RAW_COMMIT' and publication['commit']==COMMIT and publication['tree']==TREE and publication['parents']==PARENTS
++  assert publication['reference_head_tree_shallow_unchanged'] is True and publication['reference_nonshallow_verified'] is True
++  for command in publication['commands']:
++   assert command['exit_code']==0 and command['process_ownership']['complete'] and command['process_ownership']['live_children_killed']==[]
++  for field in ('process_cleanup_before_receipt_reread','terminal_process_ownership'):
++   assert publication[field]['complete'] and publication[field]['live_children_killed']==[]
++  report['published_object_cache']=str(OBJECTS)
+   raw=git('complete-final-raw-commit','cat-file','commit',COMMIT)
+-  assert pin(raw)=={'bytes':605,'sha256':'e75db12cd47bd3cc79c5799f16678e8271294371d64ffad56d37a76687c70cf8'}
++  assert pin(raw)=={'bytes':591,'sha256':'76098c08f4f44bb1f915b0dd11c123c3df3d4b18fbdbc07bbe751d3c1c54b45e'}
+   assert hashlib.sha1(b'commit '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==COMMIT
+   headers=raw.split(b'\n\n',1)[0].decode().splitlines();assert [s[5:] for s in headers if s.startswith('tree ')]==[TREE]
+   assert [s[7:] for s in headers if s.startswith('parent ')]==PARENTS
+   (OUT/'COMMIT.raw').write_bytes(raw);report['raw_commit']=pin(raw)
+-  changes={'.github/hia-current-native-candidate.json':('d98d4d6b5aa36628ba270476001730986d8d96e8eb2ee0697a2c30ae46034212',375),'.github/hia-common-source-tuple.json':('793cad8925bca45d2475300ab0fe83e55e0ac76adfb1415c1b7627d2d18402e0',764)}
++  changes={'.github/hia-current-native-candidate.json':('ddb225aa5e63f2f4fd33f849669c1664003ba8373ecb9dbdb8fc8c2c17bc6aff',375),'.github/hia-common-source-tuple.json':('71936e94e76748d295aeff01570cd1d64fae9e26ed16e99430f6422e37991067',764)}
+   updated={name:dict(row) for name,row in expected.items()}
+   changed=git('exact-current-path-delta','diff','--name-only',C4,COMMIT).decode().splitlines();assert changed==sorted(changes)
+   report['tuple_changes']={}
+   for number,(name,(sha,size)) in enumerate(sorted(changes.items())):
+    value=git('current-tuple-%d'%number,'show',COMMIT+':'+name)
+    assert pin(value)=={'bytes':size,'sha256':sha}
+-   if name.endswith('hia-common-source-tuple.json'):assert json.loads(value)['historical_references']==json.loads((OLD/name).read_bytes())['historical_references']
++   if name.endswith('hia-common-source-tuple.json'):
++    old_tuple=take(OLD/name)[0]
++    assert json.loads(value)['historical_references']==json.loads(old_tuple)['historical_references']
++    assert value.split(b'  "historical_references": ',1)[1]==old_tuple.split(b'  "historical_references": ',1)[1]
+    updated[name].update(bytes=len(value),sha256=sha,git_blob=hashlib.sha1(b'blob '+str(len(value)).encode()+b'\0'+value).hexdigest())
+    report['tuple_changes'][name]={'before':{key:expected[name][key] for key in ('bytes','sha256','git_blob','mode')},'after':{key:updated[name][key] for key in ('bytes','sha256','git_blob','mode')}}
+   rows=git('complete-current-tree','ls-tree','-rz',COMMIT);tree_map={}

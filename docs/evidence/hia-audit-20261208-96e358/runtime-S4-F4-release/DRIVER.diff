@@ -1,0 +1,23 @@
+--- reviewed-Cargo-reader-fix-v2
++++ public-73d66-S4-F4-release
+@@ -27,9 +27,9 @@
+ OLD_LOG_SHA256 = "503883c39e7ad5db2f7f40b84f19991717f78f39570a93d0083bed84fbcf476b"
+ FINAL_TUPLES = {
+     ".github/hia-common-source-tuple.json":
+-        (764, "793cad8925bca45d2475300ab0fe83e55e0ac76adfb1415c1b7627d2d18402e0"),
++        (764, "71936e94e76748d295aeff01570cd1d64fae9e26ed16e99430f6422e37991067"),
+     ".github/hia-current-native-candidate.json":
+-        (375, "d98d4d6b5aa36628ba270476001730986d8d96e8eb2ee0697a2c30ae46034212"),
++        (375, "ddb225aa5e63f2f4fd33f849669c1664003ba8373ecb9dbdb8fc8c2c17bc6aff"),
+ }
+ QUALIFICATION_SECONDS = 5400
+ FAILED_EVIDENCE_SECONDS = 300
+@@ -623,7 +623,7 @@
+             safe_relative(name)
+         for name, (size, sha256) in FINAL_TUPLES.items():
+             require(expected[name]["bytes"] == size and expected[name]["sha256"] == sha256,
+-                    "final source does not contain the exact S3/F2 tuple patch")
++                    "final source does not contain the exact S4/F4 tuple patch")
+         require(expected[".github/workflows/release.yml"]["bytes"] == 4872
+                 and expected[".github/workflows/release.yml"]["sha256"] == WORKFLOW_SHA256,
+                 "original release workflow bytes changed")
