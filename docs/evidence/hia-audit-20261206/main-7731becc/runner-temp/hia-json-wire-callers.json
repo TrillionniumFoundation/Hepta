@@ -1,0 +1,738 @@
+{
+  "actual_native_step_returns": {
+    "1": 11653815,
+    "101": 3,
+    "103": 5,
+    "104": 1,
+    "106": 2,
+    "107": 15,
+    "108": 13,
+    "109": 2,
+    "110": 3,
+    "112": 7,
+    "113": 3,
+    "115": 4101,
+    "116": 14,
+    "2": 73831
+  },
+  "agent_tools_with_native_wire": {
+    "hia_adopt": 15,
+    "hia_artifact": 345,
+    "hia_candidate": 85,
+    "hia_context": 70,
+    "hia_describe": 75,
+    "hia_emit": 63,
+    "hia_evaluate": 16,
+    "hia_inspect": 4,
+    "hia_read": 231,
+    "hia_rollback": 7,
+    "hia_verify": 108
+  },
+  "agent_tools_without_native_wire": {},
+  "all_eleven_agent_tools_entered_selected_wire": true,
+  "chosen_test_ids": [
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_cycle_nan_invalid_objects_and_encoded_escapes_are_rejected",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_escaped_json_string_exceeding_budget_is_refused_before_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_patch_is_bounded_without_changing_patch_semantics",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_query_batch_and_response_limits",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_large_string_and_container_refused_before_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nested_shared_fanout_refused_before_queuing_excess_nodes",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nesting_depth_refused_before_recursive_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_original_canonical_wire_and_number_identity_remain_exact",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_string_preflight_matches_encoder_with_ascii_and_unicode",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_every_isolated_surrogate_refused_regardless_of_ascii_setting",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_surrogate_nested_value_and_object_key_refuse_before_encoder",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_valid_unicode_scalars_and_literal_escape_roundtrip",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_key_subclasses_cannot_supply_conversion_hooks",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nested_collision_is_also_refused_before_encoding",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_noncolliding_typed_keys_keep_the_existing_json_conversion",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nonfinite_numeric_key_remains_rejected",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_numeric_boolean_null_and_float_key_aliases_refuse_before_encoder",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_oversized_integer_keys_reject_before_decimal_materialization_or_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_dense_inmemory_input_refused_before_json_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_exact_shared_text_and_inmemory_node_boundary",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_shared_subtree_expansion_refused_before_encoding",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_tighter_caller_byte_node_limit_remains_enforced",
+    "tests.test_hia_agent_native_tools.AgentStoreDirectoryPermissionTests.test_preexisting_world_writable_artifact_directory_is_rejected",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_discovery_is_readable_and_source_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_exact_request_replay_survives_restart_and_changed_body_rejects",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_file_capture_enforces_roots_regular_identity_and_expected_hash",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_high_escape_pages_obey_serialized_response_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_issued_reference_fields_and_actual_bytes_are_verified",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_allocation_resource_trace_difference_is_not_value_equivalence",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_changed_cfg_and_alpha_names_do_not_implicitly_expand_validator_domain",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_encoding_receipt_for_another_candidate_does_not_authorize_evaluation",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_equivalence_search_uses_remaining_frozen_context_budget",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_invalid_candidate_is_repaired_with_an_explicit_new_request",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_matching_return_values_do_not_hide_different_first_trap",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_patch_binds_canonical_base_and_whole_candidate_is_rechecked",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_stale_context_and_foreign_validation_profile_are_rejected",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_unknown_or_refuted_equivalence_cannot_be_reported_as_core_admission",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_expired_evaluation_is_rejected_before_any_reference_or_native_runner",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_native_timeout_is_incomplete_terminated_and_not_adoptable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_published_version_lease_survives_rollback_and_release_is_checked",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_real_native_wrong_answer_is_incorrect_and_cannot_be_adopted",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_tool_object_emission_needs_no_llvm_import_or_external_process",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_u64_generation_boundary_rejects_out_of_range_strings",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_a_matching_workload_example_does_not_hide_a_counterexample",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_actual_object_encoding_proof_exposes_same_implementation_limit",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_admission_is_self_contained_even_when_detached_from_response",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_requires_its_original_native_selection",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_selection_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_legacy_result_cannot_bypass_the_current_output_contract",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_valid_shape_cannot_change_the_retained_checker_conclusion",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_canonical_lowering_unsupported_keeps_explicit_open_obligations",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_reemitted_bytes_are_refuted_without_a_semantic_safety_claim",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_subject_profile_checker_assumptions_and_obligations_are_rejected",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_conditional_machine_plan_preserves_scope_at_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_discovery_teaches_scope_before_verification",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_exact_verification_replay_preserves_the_original_scoped_result",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_finite_domain_is_complete_despite_single_case_workload",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_incomplete_reference_enumeration_remains_unknown_with_full_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_missing_scope_fields_and_legacy_receipts_are_rejected_by_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_rebound_assumptions_or_evidence_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_reflexivity_retains_both_exact_program_references",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_required_acceptance_claims_reject_valid_status_with_missing_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_turn_unsupported_lowering_into_a_proof",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_upgrade_incomplete_evidence",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_unsupported_scope_cannot_satisfy_a_required_lowering_property",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_verification_replay_rejects_changed_installed_checker_source",
+    "tests.test_hia_agent_native_lease_snapshot.LeaseSnapshotTests.test_caller_mutation_during_native_call_cannot_relabel_result_or_buffers",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_register_lifetimes_are_retained_without_claiming_identical_slots",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_unknown_value_register_assignment_is_refused_through_domain_tools",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_cli_requires_explicit_campaign_before_any_transport_or_evidence",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_committed_but_lost_reply_retains_original_intent_for_recovery",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_existing_output_is_preserved_and_refused_before_dispatch",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_invalid_campaign_cannot_start_a_transport_or_use_an_arbitrary_slot",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_two_campaigns_share_store_but_not_slot_and_reconnect_does_not_reexecute"
+  ],
+  "default_whole_regression_claimed": false,
+  "errors": [],
+  "evidence_dir": "/tmp/hepta-hia-audit-main-7731becc/runner-temp/hia-json-wire-callers",
+  "evidence_dir_retained": true,
+  "executable": "/tmp/hepta-hia-audit-main-7731becc/venv/bin/python",
+  "executed_test_ids": [
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_cycle_nan_invalid_objects_and_encoded_escapes_are_rejected",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_escaped_json_string_exceeding_budget_is_refused_before_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_patch_is_bounded_without_changing_patch_semantics",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_query_batch_and_response_limits",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_large_string_and_container_refused_before_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nested_shared_fanout_refused_before_queuing_excess_nodes",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nesting_depth_refused_before_recursive_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_original_canonical_wire_and_number_identity_remain_exact",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_string_preflight_matches_encoder_with_ascii_and_unicode",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_every_isolated_surrogate_refused_regardless_of_ascii_setting",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_surrogate_nested_value_and_object_key_refuse_before_encoder",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_valid_unicode_scalars_and_literal_escape_roundtrip",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_key_subclasses_cannot_supply_conversion_hooks",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nested_collision_is_also_refused_before_encoding",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_noncolliding_typed_keys_keep_the_existing_json_conversion",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nonfinite_numeric_key_remains_rejected",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_numeric_boolean_null_and_float_key_aliases_refuse_before_encoder",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_oversized_integer_keys_reject_before_decimal_materialization_or_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_dense_inmemory_input_refused_before_json_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_exact_shared_text_and_inmemory_node_boundary",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_shared_subtree_expansion_refused_before_encoding",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_tighter_caller_byte_node_limit_remains_enforced",
+    "tests.test_hia_agent_native_tools.AgentStoreDirectoryPermissionTests.test_preexisting_world_writable_artifact_directory_is_rejected",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_discovery_is_readable_and_source_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_exact_request_replay_survives_restart_and_changed_body_rejects",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_file_capture_enforces_roots_regular_identity_and_expected_hash",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_high_escape_pages_obey_serialized_response_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_issued_reference_fields_and_actual_bytes_are_verified",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_allocation_resource_trace_difference_is_not_value_equivalence",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_changed_cfg_and_alpha_names_do_not_implicitly_expand_validator_domain",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_encoding_receipt_for_another_candidate_does_not_authorize_evaluation",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_equivalence_search_uses_remaining_frozen_context_budget",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_invalid_candidate_is_repaired_with_an_explicit_new_request",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_matching_return_values_do_not_hide_different_first_trap",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_patch_binds_canonical_base_and_whole_candidate_is_rechecked",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_stale_context_and_foreign_validation_profile_are_rejected",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_unknown_or_refuted_equivalence_cannot_be_reported_as_core_admission",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_expired_evaluation_is_rejected_before_any_reference_or_native_runner",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_native_timeout_is_incomplete_terminated_and_not_adoptable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_published_version_lease_survives_rollback_and_release_is_checked",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_real_native_wrong_answer_is_incorrect_and_cannot_be_adopted",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_tool_object_emission_needs_no_llvm_import_or_external_process",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_u64_generation_boundary_rejects_out_of_range_strings",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_a_matching_workload_example_does_not_hide_a_counterexample",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_actual_object_encoding_proof_exposes_same_implementation_limit",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_admission_is_self_contained_even_when_detached_from_response",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_requires_its_original_native_selection",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_selection_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_legacy_result_cannot_bypass_the_current_output_contract",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_valid_shape_cannot_change_the_retained_checker_conclusion",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_canonical_lowering_unsupported_keeps_explicit_open_obligations",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_reemitted_bytes_are_refuted_without_a_semantic_safety_claim",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_subject_profile_checker_assumptions_and_obligations_are_rejected",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_conditional_machine_plan_preserves_scope_at_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_discovery_teaches_scope_before_verification",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_exact_verification_replay_preserves_the_original_scoped_result",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_finite_domain_is_complete_despite_single_case_workload",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_incomplete_reference_enumeration_remains_unknown_with_full_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_missing_scope_fields_and_legacy_receipts_are_rejected_by_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_rebound_assumptions_or_evidence_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_reflexivity_retains_both_exact_program_references",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_required_acceptance_claims_reject_valid_status_with_missing_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_turn_unsupported_lowering_into_a_proof",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_upgrade_incomplete_evidence",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_unsupported_scope_cannot_satisfy_a_required_lowering_property",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_verification_replay_rejects_changed_installed_checker_source",
+    "tests.test_hia_agent_native_lease_snapshot.LeaseSnapshotTests.test_caller_mutation_during_native_call_cannot_relabel_result_or_buffers",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_register_lifetimes_are_retained_without_claiming_identical_slots",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_unknown_value_register_assignment_is_refused_through_domain_tools",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_cli_requires_explicit_campaign_before_any_transport_or_evidence",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_committed_but_lost_reply_retains_original_intent_for_recovery",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_existing_output_is_preserved_and_refused_before_dispatch",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_invalid_campaign_cannot_start_a_transport_or_use_an_arbitrary_slot",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_two_campaigns_share_store_but_not_slot_and_reconnect_does_not_reexecute"
+  ],
+  "expected_failures": [],
+  "explicit_development_exclusions": {},
+  "failures": [],
+  "host_encoder_entries": [],
+  "host_encoder_forbidden_inside_native_owner": true,
+  "image_sha256": "028ccffef05a50f66912d83257c5eff46a6383aac0bbcdc89ba6fbcea4b2de36",
+  "loaded_test_ids": [
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_cycle_nan_invalid_objects_and_encoded_escapes_are_rejected",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_escaped_json_string_exceeding_budget_is_refused_before_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_patch_is_bounded_without_changing_patch_semantics",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_query_batch_and_response_limits",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_large_string_and_container_refused_before_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nested_shared_fanout_refused_before_queuing_excess_nodes",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nesting_depth_refused_before_recursive_json_encoder",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_original_canonical_wire_and_number_identity_remain_exact",
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_string_preflight_matches_encoder_with_ascii_and_unicode",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_every_isolated_surrogate_refused_regardless_of_ascii_setting",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_surrogate_nested_value_and_object_key_refuse_before_encoder",
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_valid_unicode_scalars_and_literal_escape_roundtrip",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_key_subclasses_cannot_supply_conversion_hooks",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nested_collision_is_also_refused_before_encoding",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_noncolliding_typed_keys_keep_the_existing_json_conversion",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nonfinite_numeric_key_remains_rejected",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_numeric_boolean_null_and_float_key_aliases_refuse_before_encoder",
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_oversized_integer_keys_reject_before_decimal_materialization_or_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_dense_inmemory_input_refused_before_json_encoder",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_exact_shared_text_and_inmemory_node_boundary",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_shared_subtree_expansion_refused_before_encoding",
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_tighter_caller_byte_node_limit_remains_enforced",
+    "tests.test_hia_agent_native_tools.AgentStoreDirectoryPermissionTests.test_preexisting_world_writable_artifact_directory_is_rejected",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_discovery_is_readable_and_source_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_exact_request_replay_survives_restart_and_changed_body_rejects",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_file_capture_enforces_roots_regular_identity_and_expected_hash",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_high_escape_pages_obey_serialized_response_bound",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_issued_reference_fields_and_actual_bytes_are_verified",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission",
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_allocation_resource_trace_difference_is_not_value_equivalence",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_changed_cfg_and_alpha_names_do_not_implicitly_expand_validator_domain",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_encoding_receipt_for_another_candidate_does_not_authorize_evaluation",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_equivalence_search_uses_remaining_frozen_context_budget",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_invalid_candidate_is_repaired_with_an_explicit_new_request",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_matching_return_values_do_not_hide_different_first_trap",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_patch_binds_canonical_base_and_whole_candidate_is_rechecked",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_stale_context_and_foreign_validation_profile_are_rejected",
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_unknown_or_refuted_equivalence_cannot_be_reported_as_core_admission",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_expired_evaluation_is_rejected_before_any_reference_or_native_runner",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_native_timeout_is_incomplete_terminated_and_not_adoptable",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_published_version_lease_survives_rollback_and_release_is_checked",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_real_native_wrong_answer_is_incorrect_and_cannot_be_adopted",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_tool_object_emission_needs_no_llvm_import_or_external_process",
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_u64_generation_boundary_rejects_out_of_range_strings",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_a_matching_workload_example_does_not_hide_a_counterexample",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_actual_object_encoding_proof_exposes_same_implementation_limit",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_admission_is_self_contained_even_when_detached_from_response",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_requires_its_original_native_selection",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_selection_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_legacy_result_cannot_bypass_the_current_output_contract",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_valid_shape_cannot_change_the_retained_checker_conclusion",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_canonical_lowering_unsupported_keeps_explicit_open_obligations",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_reemitted_bytes_are_refuted_without_a_semantic_safety_claim",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_subject_profile_checker_assumptions_and_obligations_are_rejected",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_conditional_machine_plan_preserves_scope_at_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_discovery_teaches_scope_before_verification",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_exact_verification_replay_preserves_the_original_scoped_result",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_finite_domain_is_complete_despite_single_case_workload",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_incomplete_reference_enumeration_remains_unknown_with_full_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_missing_scope_fields_and_legacy_receipts_are_rejected_by_emission",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_rebound_assumptions_or_evidence_cannot_be_substituted",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_reflexivity_retains_both_exact_program_references",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_required_acceptance_claims_reject_valid_status_with_missing_scope",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_turn_unsupported_lowering_into_a_proof",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_upgrade_incomplete_evidence",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_unsupported_scope_cannot_satisfy_a_required_lowering_property",
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_verification_replay_rejects_changed_installed_checker_source",
+    "tests.test_hia_agent_native_lease_snapshot.LeaseSnapshotTests.test_caller_mutation_during_native_call_cannot_relabel_result_or_buffers",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_register_lifetimes_are_retained_without_claiming_identical_slots",
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_unknown_value_register_assignment_is_refused_through_domain_tools",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_cli_requires_explicit_campaign_before_any_transport_or_evidence",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_committed_but_lost_reply_retains_original_intent_for_recovery",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_existing_output_is_preserved_and_refused_before_dispatch",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_invalid_campaign_cannot_start_a_transport_or_use_an_arbitrary_slot",
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_two_campaigns_share_store_but_not_slot_and_reconnect_does_not_reexecute"
+  ],
+  "manifest": {
+    "compiler_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+    "image_path": "json-wire.image.bin",
+    "image_sha256": "028ccffef05a50f66912d83257c5eff46a6383aac0bbcdc89ba6fbcea4b2de36",
+    "schema": "hepta.hia.json-wire-native.v1",
+    "source_sha256": "9fea4950eb77bcfdcd6ffef8b4a1e321468ebe188b8d0ed624e48a6de6d5bf4a"
+  },
+  "manifest_path": "/tmp/hepta-hia-audit-main-7731becc/runner-temp/hia-json-wire-callers/wire/manifest.json",
+  "matching_cold_source_closure_stable": true,
+  "ordinary_entry_profile": {
+    "arbitrary_renderer_callbacks": "explicit_native_profile_refusal",
+    "budget_before_option_and_renderer_profile": true,
+    "entire_python_call_domain_replaced": false,
+    "foreign_truth_hooks_and_mutable_option_objects": "explicit_native_profile_refusal",
+    "immutable_key_cache": "HIAWIR03_or_HIAWIR04_for_fresh_stable_builtin_observer_without_renderer",
+    "immutable_summary_cache": "HIAWIR04_only_for_exact_None_bool_int_float_str_facts",
+    "immutable_summary_cache_collision": "replace_after_validated_immutable_summary",
+    "immutable_summary_cache_entries": 1024,
+    "immutable_summary_cache_stores_counter": "occupied_slots_not_cumulative_writes",
+    "option_exact_types": [
+      "NoneType",
+      "bool",
+      "int",
+      "float",
+      "str",
+      "bytes",
+      "tuple",
+      "frozenset"
+    ],
+    "option_truth_owner": "HIA_from_exact_type_and_magnitude_or_length_bits",
+    "ordinary_renderer": "None_or_exact_SelectedBinary64Renderer_after_source_admission",
+    "schema": "hepta.hia.ordinary-json-wire-product-profile.v1",
+    "selector": "HEPTA_HIA_JSON_WIRE_MANIFEST",
+    "unselected_owner": "retained_reference"
+  },
+  "ordinary_wire_calls": 78000,
+  "per_test_entries": {
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_committed_but_lost_reply_retains_original_intent_for_recovery": {
+      "native_step_returns": 43244,
+      "ordinary_wire_calls": 134
+    },
+    "tests.test_hia_agent_native_campaign.QualificationCampaignTests.test_two_campaigns_share_store_but_not_slot_and_reconnect_does_not_reexecute": {
+      "native_step_returns": 1448999,
+      "ordinary_wire_calls": 9955
+    },
+    "tests.test_hia_agent_native_lease_snapshot.LeaseSnapshotTests.test_caller_mutation_during_native_call_cannot_relabel_result_or_buffers": {
+      "native_step_returns": 172333,
+      "ordinary_wire_calls": 906
+    },
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor": {
+      "native_step_returns": 136181,
+      "ordinary_wire_calls": 808
+    },
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout": {
+      "native_step_returns": 99985,
+      "ordinary_wire_calls": 521
+    },
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused": {
+      "native_step_returns": 131908,
+      "ordinary_wire_calls": 606
+    },
+    "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt": {
+      "native_step_returns": 99032,
+      "ordinary_wire_calls": 428
+    },
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor": {
+      "native_step_returns": 137314,
+      "ordinary_wire_calls": 982
+    },
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout": {
+      "native_step_returns": 100968,
+      "ordinary_wire_calls": 695
+    },
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused": {
+      "native_step_returns": 132644,
+      "ordinary_wire_calls": 790
+    },
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_register_lifetimes_are_retained_without_claiming_identical_slots": {
+      "native_step_returns": 99557,
+      "ordinary_wire_calls": 486
+    },
+    "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_unknown_value_register_assignment_is_refused_through_domain_tools": {
+      "native_step_returns": 84844,
+      "ordinary_wire_calls": 408
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_a_matching_workload_example_does_not_hide_a_counterexample": {
+      "native_step_returns": 172647,
+      "ordinary_wire_calls": 680
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_actual_object_encoding_proof_exposes_same_implementation_limit": {
+      "native_step_returns": 110493,
+      "ordinary_wire_calls": 589
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_admission_is_self_contained_even_when_detached_from_response": {
+      "native_step_returns": 97673,
+      "ordinary_wire_calls": 380
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_requires_its_original_native_selection": {
+      "native_step_returns": 81986,
+      "ordinary_wire_calls": 328
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_checker_selection_cannot_be_substituted": {
+      "native_step_returns": 87492,
+      "ordinary_wire_calls": 366
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_legacy_result_cannot_bypass_the_current_output_contract": {
+      "native_step_returns": 81887,
+      "ordinary_wire_calls": 328
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_cached_valid_shape_cannot_change_the_retained_checker_conclusion": {
+      "native_step_returns": 99789,
+      "ordinary_wire_calls": 449
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_canonical_lowering_unsupported_keeps_explicit_open_obligations": {
+      "native_step_returns": 92712,
+      "ordinary_wire_calls": 423
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_reemitted_bytes_are_refuted_without_a_semantic_safety_claim": {
+      "native_step_returns": 107345,
+      "ordinary_wire_calls": 433
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_changed_subject_profile_checker_assumptions_and_obligations_are_rejected": {
+      "native_step_returns": 167065,
+      "ordinary_wire_calls": 672
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_compositional_proof_names_the_actual_solver_and_excluded_vm_ticks": {
+      "native_step_returns": 104959,
+      "ordinary_wire_calls": 436
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_conditional_machine_plan_preserves_scope_at_emission": {
+      "native_step_returns": 131609,
+      "ordinary_wire_calls": 592
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_discovery_teaches_scope_before_verification": {
+      "native_step_returns": 54052,
+      "ordinary_wire_calls": 156
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_exact_verification_replay_preserves_the_original_scoped_result": {
+      "native_step_returns": 97867,
+      "ordinary_wire_calls": 395
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_finite_domain_is_complete_despite_single_case_workload": {
+      "native_step_returns": 172489,
+      "ordinary_wire_calls": 703
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_incomplete_reference_enumeration_remains_unknown_with_full_scope": {
+      "native_step_returns": 104258,
+      "ordinary_wire_calls": 440
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_missing_scope_fields_and_legacy_receipts_are_rejected_by_emission": {
+      "native_step_returns": 138852,
+      "ordinary_wire_calls": 436
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_rebound_assumptions_or_evidence_cannot_be_substituted": {
+      "native_step_returns": 119804,
+      "ordinary_wire_calls": 493
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_reflexivity_retains_both_exact_program_references": {
+      "native_step_returns": 104049,
+      "ordinary_wire_calls": 425
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_required_acceptance_claims_reject_valid_status_with_missing_scope": {
+      "native_step_returns": 104924,
+      "ordinary_wire_calls": 456
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_turn_unsupported_lowering_into_a_proof": {
+      "native_step_returns": 100040,
+      "ordinary_wire_calls": 431
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_restamping_metadata_cannot_upgrade_incomplete_evidence": {
+      "native_step_returns": 111641,
+      "ordinary_wire_calls": 450
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_unsupported_scope_cannot_satisfy_a_required_lowering_property": {
+      "native_step_returns": 97722,
+      "ordinary_wire_calls": 493
+    },
+    "tests.test_hia_agent_native_proof_contract.ProofContractTests.test_verification_replay_rejects_changed_installed_checker_source": {
+      "native_step_returns": 81380,
+      "ordinary_wire_calls": 347
+    },
+    "tests.test_hia_agent_native_tools.AgentStoreDirectoryPermissionTests.test_preexisting_world_writable_artifact_directory_is_rejected": {
+      "native_step_returns": 5350,
+      "ordinary_wire_calls": 1
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_discovery_is_readable_and_source_bound": {
+      "native_step_returns": 252931,
+      "ordinary_wire_calls": 645
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_exact_request_replay_survives_restart_and_changed_body_rejects": {
+      "native_step_returns": 65181,
+      "ordinary_wire_calls": 197
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_file_capture_enforces_roots_regular_identity_and_expected_hash": {
+      "native_step_returns": 71505,
+      "ordinary_wire_calls": 178
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_high_escape_pages_obey_serialized_response_bound": {
+      "native_step_returns": 76326,
+      "ordinary_wire_calls": 231
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_issued_reference_fields_and_actual_bytes_are_verified": {
+      "native_step_returns": 59804,
+      "ordinary_wire_calls": 146
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays": {
+      "native_step_returns": 43623,
+      "ordinary_wire_calls": 138
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_unknown_fields_stale_catalog_and_profile_do_not_gain_admission": {
+      "native_step_returns": 43954,
+      "ordinary_wire_calls": 139
+    },
+    "tests.test_hia_agent_native_tools.ArtifactContractTests.test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor": {
+      "native_step_returns": 160766,
+      "ordinary_wire_calls": 458
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_allocation_resource_trace_difference_is_not_value_equivalence": {
+      "native_step_returns": 97598,
+      "ordinary_wire_calls": 1406
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_changed_cfg_and_alpha_names_do_not_implicitly_expand_validator_domain": {
+      "native_step_returns": 104934,
+      "ordinary_wire_calls": 410
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_encoding_receipt_for_another_candidate_does_not_authorize_evaluation": {
+      "native_step_returns": 177401,
+      "ordinary_wire_calls": 2871
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_equivalence_search_uses_remaining_frozen_context_budget": {
+      "native_step_returns": 98958,
+      "ordinary_wire_calls": 1411
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_invalid_candidate_is_repaired_with_an_explicit_new_request": {
+      "native_step_returns": 96821,
+      "ordinary_wire_calls": 1376
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_matching_return_values_do_not_hide_different_first_trap": {
+      "native_step_returns": 158083,
+      "ordinary_wire_calls": 1658
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_patch_binds_canonical_base_and_whole_candidate_is_rechecked": {
+      "native_step_returns": 100336,
+      "ordinary_wire_calls": 1362
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_stale_context_and_foreign_validation_profile_are_rejected": {
+      "native_step_returns": 88588,
+      "ordinary_wire_calls": 1322
+    },
+    "tests.test_hia_agent_native_tools.CandidateAndVerificationTests.test_unknown_or_refuted_equivalence_cannot_be_reported_as_core_admission": {
+      "native_step_returns": 99733,
+      "ordinary_wire_calls": 1435
+    },
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor": {
+      "native_step_returns": 135531,
+      "ordinary_wire_calls": 736
+    },
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_one_plan_receipt_cannot_authorize_different_layout": {
+      "native_step_returns": 99557,
+      "ordinary_wire_calls": 449
+    },
+    "tests.test_hia_agent_native_tools.MachinePlanTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused": {
+      "native_step_returns": 131600,
+      "ordinary_wire_calls": 529
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload": {
+      "native_step_returns": 651946,
+      "ordinary_wire_calls": 4705
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_expired_evaluation_is_rejected_before_any_reference_or_native_runner": {
+      "native_step_returns": 138186,
+      "ordinary_wire_calls": 2612
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable": {
+      "native_step_returns": 846976,
+      "ordinary_wire_calls": 6564
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_native_timeout_is_incomplete_terminated_and_not_adoptable": {
+      "native_step_returns": 414828,
+      "ordinary_wire_calls": 3953
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_published_version_lease_survives_rollback_and_release_is_checked": {
+      "native_step_returns": 476674,
+      "ordinary_wire_calls": 3988
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_real_native_wrong_answer_is_incorrect_and_cannot_be_adopted": {
+      "native_step_returns": 469848,
+      "ordinary_wire_calls": 3952
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline": {
+      "native_step_returns": 137844,
+      "ordinary_wire_calls": 674
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_tool_object_emission_needs_no_llvm_import_or_external_process": {
+      "native_step_returns": 90299,
+      "ordinary_wire_calls": 1338
+    },
+    "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_u64_generation_boundary_rejects_out_of_range_strings": {
+      "native_step_returns": 76667,
+      "ordinary_wire_calls": 1251
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_cycle_nan_invalid_objects_and_encoded_escapes_are_rejected": {
+      "native_step_returns": 49,
+      "ordinary_wire_calls": 6
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_escaped_json_string_exceeding_budget_is_refused_before_encoder": {
+      "native_step_returns": 57,
+      "ordinary_wire_calls": 8
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_patch_is_bounded_without_changing_patch_semantics": {
+      "native_step_returns": 161,
+      "ordinary_wire_calls": 2
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_inprocess_query_batch_and_response_limits": {
+      "native_step_returns": 14149,
+      "ordinary_wire_calls": 31
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_large_string_and_container_refused_before_json_encoder": {
+      "native_step_returns": 9,
+      "ordinary_wire_calls": 2
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nested_shared_fanout_refused_before_queuing_excess_nodes": {
+      "native_step_returns": 3205,
+      "ordinary_wire_calls": 2
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_nesting_depth_refused_before_recursive_json_encoder": {
+      "native_step_returns": 1295,
+      "ordinary_wire_calls": 4
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_original_canonical_wire_and_number_identity_remain_exact": {
+      "native_step_returns": 105,
+      "ordinary_wire_calls": 4
+    },
+    "tests.test_hia_bounded_agent_json.BoundedAgentJSONTests.test_string_preflight_matches_encoder_with_ascii_and_unicode": {
+      "native_step_returns": 336,
+      "ordinary_wire_calls": 28
+    },
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_dense_inmemory_input_refused_before_json_encoder": {
+      "native_step_returns": 2,
+      "ordinary_wire_calls": 1
+    },
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_exact_shared_text_and_inmemory_node_boundary": {
+      "native_step_returns": 786433,
+      "ordinary_wire_calls": 1
+    },
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_shared_subtree_expansion_refused_before_encoding": {
+      "native_step_returns": 131080,
+      "ordinary_wire_calls": 1
+    },
+    "tests.test_hia_inmemory_agent_node_ceiling.InMemoryAgentNodeCeilingTests.test_tighter_caller_byte_node_limit_remains_enforced": {
+      "native_step_returns": 36,
+      "ordinary_wire_calls": 2
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_key_subclasses_cannot_supply_conversion_hooks": {
+      "native_step_returns": 12,
+      "ordinary_wire_calls": 3
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nested_collision_is_also_refused_before_encoding": {
+      "native_step_returns": 18,
+      "ordinary_wire_calls": 1
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_noncolliding_typed_keys_keep_the_existing_json_conversion": {
+      "native_step_returns": 758,
+      "ordinary_wire_calls": 28
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_nonfinite_numeric_key_remains_rejected": {
+      "native_step_returns": 12,
+      "ordinary_wire_calls": 3
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_numeric_boolean_null_and_float_key_aliases_refuse_before_encoder": {
+      "native_step_returns": 118,
+      "ordinary_wire_calls": 14
+    },
+    "tests.test_hia_inmemory_json_key_collisions.InMemoryJSONKeyCollisionTests.test_oversized_integer_keys_reject_before_decimal_materialization_or_encoder": {
+      "native_step_returns": 8,
+      "ordinary_wire_calls": 2
+    },
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_every_isolated_surrogate_refused_regardless_of_ascii_setting": {
+      "native_step_returns": 12288,
+      "ordinary_wire_calls": 4096
+    },
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_surrogate_nested_value_and_object_key_refuse_before_encoder": {
+      "native_step_returns": 32,
+      "ordinary_wire_calls": 4
+    },
+    "tests.test_hia_inmemory_surrogate_wire.InMemoryAgentSurrogateWireTests.test_valid_unicode_scalars_and_literal_escape_roundtrip": {
+      "native_step_returns": 60,
+      "ordinary_wire_calls": 2
+    }
+  },
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "retained_owner_entries": [],
+  "retained_owner_forbidden": true,
+  "schema": "hepta.hia.json-wire-selected-callers.v1",
+  "scope": "MATCHING_SOURCE_COLD_SELECTED_CALLERS",
+  "skipped": [],
+  "source_manifest_image_stable": true,
+  "source_sha256": {
+    "examples/hia_bootstrap/json_wire.hepta": "9fea4950eb77bcfdcd6ffef8b4a1e321468ebe188b8d0ed624e48a6de6d5bf4a",
+    "hepta/hia_agent_store.py": "d51503beefbf043075deb7e626f1810b42d8842a51da21f4f71abddf1a3f0f9e",
+    "hepta/hia_json_wire_native.py": "8568519312ba2134d3d722027e1402590a955eb6e8ff5714f6cb8604fd62ba89",
+    "hepta/hia_program_tools.py": "273106e522628b1218b928a641d86400936c8a11bf98317f5ffc9577671e8b5d",
+    "tools/generate_hia_json_wire.py": "a9252e43507f1c39964e730f2204d83f53244555175370328a2634f3304fab65",
+    "tools/qualify_hia_json_wire_native_callers.py": "3207d6398a40b1ed7412e65184d353a5f0a8694b70e0ed7acfa45d2b1c4ae928"
+  },
+  "sqlite_durability_replaced": false,
+  "status": "PASS",
+  "subprocess_entries_in_parent_counters": false,
+  "subprocesses_inherit_selector": true,
+  "tests_chosen": 91,
+  "tests_loaded": 91,
+  "tests_run": 91,
+  "unexpected_successes": [],
+  "wall_seconds": 125.08768528606743
+}

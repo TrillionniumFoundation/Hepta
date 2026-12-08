@@ -10,6 +10,7 @@ from pathlib import Path
 import os
 import stat
 import json
+from tempfile import TemporaryDirectory
 
 SOURCE = 'tests/hia_retained_solver_contract_data.py'
 CONTRACT = 'hepta/hia_agent_contract.py'
@@ -23,7 +24,11 @@ TOOLS_RELATION = 'tools/hia_agent_deadline_source_history.py'
 TOOLS_RELATION_PIN = (13604, 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8')
 TOOLS_CURRENT = (57234, 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769')
 TOOLS_PRIOR = (47052, '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2')
-INPUTS = (CONTRACT, PROOF_RELATION, PROOF, TOOLS_RELATION, TOOLS, SOURCE)
+TOOLS_FIXTURE_RELATION = 'tools/hia_agent_deadline_fixture_source_history.py'
+TOOLS_FIXTURE_RELATION_PIN = (4697, 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5')
+TOOLS_FIXTURE_CURRENT = (57719, 'dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb')
+INPUTS = (CONTRACT, PROOF_RELATION, PROOF, TOOLS_RELATION,
+          TOOLS_FIXTURE_RELATION, TOOLS, SOURCE)
 GATE_RELATION = 'tools/hia_additive_caller_gate_history.py'
 GATE_FIXTURE = 'tests/fixtures/hia_additive_caller_gate_sources_v1.json'
 GATE_RELATION_PIN = (8338, '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda')
@@ -96,8 +101,10 @@ _OWN_PATH = Path(__file__).absolute()
 _OWN_SOURCE = _physical(_OWN_PATH)
 from tools import hia_agent_proof_source_history as _proof
 from tools import hia_agent_deadline_source_history as _tools
+from tools import hia_agent_deadline_fixture_source_history as _tools_fixture
 _PROOF_PATH = Path(_proof.__file__).absolute()
 _TOOLS_PATH = Path(_tools.__file__).absolute()
+_TOOLS_FIXTURE_PATH = Path(_tools_fixture.__file__).absolute()
 
 
 def predecessor(raw, expected_prior):
@@ -147,6 +154,16 @@ class _Stage:
                 or _physical(_TOOLS_PATH) != self.physical[TOOLS_RELATION]):
             raise ValueError('historical fixture deadline relation source differs')
         _tools.verify_executed_source(self.physical[TOOLS_RELATION][0])
+        if (pin(self.physical[TOOLS_FIXTURE_RELATION][0]) != TOOLS_FIXTURE_RELATION_PIN
+                or _physical(_TOOLS_FIXTURE_PATH) != self.physical[TOOLS_FIXTURE_RELATION]
+                or _tools_fixture.SELF != TOOLS_FIXTURE_RELATION
+                or _tools_fixture.CALLER != TOOLS
+                or _tools_fixture.CURRENT != {'bytes': TOOLS_FIXTURE_CURRENT[0],
+                                              'sha256': TOOLS_FIXTURE_CURRENT[1]}
+                or _tools_fixture.PRIOR != {'bytes': TOOLS_CURRENT[0],
+                                            'sha256': TOOLS_CURRENT[1]}):
+            raise ValueError('historical fixture deadline successor relation source differs')
+        _tools_fixture.verify_executed_source(self.physical[TOOLS_FIXTURE_RELATION][0])
         prior = predecessor(self.physical[CONTRACT][0], expected_prior)
         if (type(expected_proof) is not dict
                 or expected_proof != {'bytes': PROOF_PRIOR[0], 'sha256': PROOF_PRIOR[1]}):
@@ -167,10 +184,15 @@ class _Stage:
                 or expected_tools != {'bytes': TOOLS_PRIOR[0], 'sha256': TOOLS_PRIOR[1]}):
             raise ValueError('historical fixture deadline endpoint differs')
         tools_raw = self.physical[TOOLS][0]
-        if pin(tools_raw) == TOOLS_CURRENT:
-            tools_prior, tools_review = _tools.predecessor(tools_raw)
-        elif pin(tools_raw) == TOOLS_PRIOR:
-            tools_prior = tools_raw
+        tools_current, tools_fixture_review = tools_raw, None
+        if pin(tools_current) == TOOLS_FIXTURE_CURRENT:
+            tools_current, tools_fixture_review = _tools_fixture.predecessor(tools_current)
+            if pin(tools_current) != TOOLS_CURRENT:
+                raise ValueError('historical fixture deadline successor inverse endpoint differs')
+        if pin(tools_current) == TOOLS_CURRENT:
+            tools_prior, tools_review = _tools.predecessor(tools_current)
+        elif pin(tools_current) == TOOLS_PRIOR:
+            tools_prior = tools_current
             tools_review = {'scope': 'EXACT_RETAINED_HISTORICAL_DATA',
                             'prior_projection_is_physical_source': False,
                             'current_product_execution_qualified': False}
@@ -179,6 +201,8 @@ class _Stage:
         if pin(tools_prior) != TOOLS_PRIOR:
             raise ValueError('historical fixture deadline inverse endpoint differs')
         self.gate_state = self.gate_module = self.gate_path = None
+        self.gate_projection = self.gate_projection_module = None
+        self.gate_directory = self.gate_root = self.gate_view = None
         gate_prior, gate_review = self._gate_predecessors()
         self.sources = dict(captured)
         self.sources[CONTRACT] = (prior, captured[CONTRACT][1])
@@ -206,6 +230,11 @@ class _Stage:
             'deadline_caller': {'path': TOOLS, 'physical_current': {
                 'bytes': len(tools_raw), 'sha256': pin(tools_raw)[1]},
                 'historical_fixture': dict(expected_tools), 'relation': tools_review,
+                'fixture_successor': None if tools_fixture_review is None else {
+                    'relation': tools_fixture_review,
+                    'relation_source': {'path': TOOLS_FIXTURE_RELATION,
+                                        'bytes': TOOLS_FIXTURE_RELATION_PIN[0],
+                                        'sha256': TOOLS_FIXTURE_RELATION_PIN[1]}},
                 'relation_source': {'path': TOOLS_RELATION,
                                    'bytes': TOOLS_RELATION_PIN[0],
                                    'sha256': TOOLS_RELATION_PIN[1]}},
@@ -222,6 +251,7 @@ class _Stage:
         self._scope = (self.root, self.take, id(self.original), id(self.sources), id(self.physical))
         self._physical_snapshot = dict(self.physical)
         self._gate_snapshot = self._gate_identity()
+        self._projection_snapshot = self._projection_identity()
         self._report_snapshot = json.dumps(self._report, sort_keys=True)
         self.verify()
 
@@ -270,7 +300,56 @@ class _Stage:
                 or len(gates.SOURCES) != 13):
             raise ValueError('historical gate relation loaded another complete source')
         gates.verify_executed_source(reader)
-        prior, state = gates.prepare(self.root, selected, take=self._read_gate)
+        complete = {name: self._read_gate(self.root / name) for name in gates.SOURCES}
+        relation = json.loads(frozen)
+        fixed_current = {name: row['current'] for name, row in relation['files'].items()}
+        if set(fixed_current) != set(gates.SOURCES):
+            raise ValueError('historical gate complete source group differs')
+        complete_observed = {name: {'bytes': pin(raw)[0], 'sha256': pin(raw)[1]}
+                             for name, raw in complete.items()}
+        gate_root, gate_take = self.root, self._read_gate
+        if complete_observed != fixed_current:
+            from tools import hia_merge_source_history as merged
+            try:
+                projected, custody = merged.source_predecessors(
+                    self.root, complete, fixed_current, take=self._read_gate)
+            except (ValueError, OSError) as error:
+                raise ValueError('historical gate complete source group is mixed or unreviewed') from error
+            rows = merged.relation(self.physical[merged.FIXTURE][0])['entries']
+            complete_current = {
+                name: ({key: rows[name]['current'][key] for key in ('bytes', 'sha256')}
+                       if name in rows else fixed_current[name]) for name in gates.SOURCES}
+            if complete_observed != complete_current:
+                raise ValueError('historical gate complete source group is mixed or unreviewed')
+            self.gate_projection, self.gate_projection_module = custody, merged
+            self.gate_directory = TemporaryDirectory(prefix='hia-retained-gate-predecessor-')
+            self.gate_root = gate_root = Path(self.gate_directory.name).absolute()
+            self.gate_view = {name: (raw, self.physical[name][1])
+                              for name, raw in projected.items()}
+            self.gate_view[GATE_RELATION] = self.physical[GATE_RELATION]
+            self.gate_view[GATE_FIXTURE] = self.physical[GATE_FIXTURE]
+            try:
+                for name, (raw, mode) in self.gate_view.items():
+                    path = gate_root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with path.open('xb') as stream:
+                        stream.write(raw)
+                    path.chmod(mode)
+                def gate_take(path):
+                    name = Path(path).relative_to(gate_root).as_posix()
+                    if name not in self.gate_view:
+                        raise ValueError('historical gate private view requested another source')
+                    self._read_gate(self.root / name)
+                    actual = _physical(path)
+                    if actual != self.gate_view[name]:
+                        raise ValueError('historical gate private predecessor data changed')
+                    return actual[0]
+                prior, state = gates.prepare(gate_root, selected, take=gate_take)
+            except BaseException:
+                self.gate_directory.cleanup()
+                raise
+        else:
+            prior, state = gates.prepare(gate_root, selected, take=gate_take)
         if (state is None or {name: pin(raw) for name, raw in prior.items()} != GATE_PRIOR
                 or set(state['review']['complete_physical_sources']) != set(gates.SOURCES)):
             raise ValueError('historical gate complete inverse endpoint differs')
@@ -278,6 +357,9 @@ class _Stage:
         return prior, {
             'scope': 'PRIVATE_CURRENT_GATE_PAIR_WITH_COMPLETE_THIRTEEN_SOURCE_RELATION',
             'complete_source_relation': json.loads(json.dumps(state['review'])),
+            'merged_source_data': (None if self.gate_projection is None else
+                                   json.loads(json.dumps(self.gate_projection.review))),
+            'complete_actual_physical_sources': complete_observed,
             'selected_physical_sources': {name: {'bytes': row[0], 'sha256': row[1]}
                                           for name, row in observed.items()},
             'selected_historical_sources': {name: {'bytes': row[0], 'sha256': row[1]}
@@ -305,6 +387,41 @@ class _Stage:
                 tuple(sorted(state['prior_sources'].items())),
                 id(self.gate_module), self.gate_path, self.gate_module.__file__)
 
+    def _projection_identity(self):
+        return (id(self.gate_projection), id(self.gate_projection_module),
+                id(self.gate_directory), self.gate_root,
+                None if self.gate_directory is None else self.gate_directory.name,
+                id(self.gate_view), None if self.gate_view is None else
+                tuple(sorted(self.gate_view.items())))
+
+    def _verify_gate_projection(self):
+        if self.gate_projection is None:
+            return
+        self.gate_projection_module.verify_source_predecessors(self.gate_projection)
+        self._state()
+        root = self.gate_root
+        if root != root.resolve(strict=True) or not root.is_dir():
+            raise ValueError('historical gate private predecessor root was redirected')
+        names = set()
+        for path in root.rglob('*'):
+            if path.is_symlink():
+                raise ValueError('historical gate private predecessor uses a symlink')
+            if not path.is_dir():
+                names.add(path.relative_to(root).as_posix())
+        if names != set(self.gate_view):
+            raise ValueError('historical gate private predecessor inventory changed')
+        frozen = self.physical[GATE_FIXTURE][0]
+        if pin(frozen) != GATE_FIXTURE_PIN:
+            raise ValueError('historical gate private predecessor authority changed')
+        expected = {name: row['current'] for name, row in json.loads(frozen)['files'].items()}
+        expected[GATE_RELATION] = {'bytes': GATE_RELATION_PIN[0], 'sha256': GATE_RELATION_PIN[1]}
+        expected[GATE_FIXTURE] = {'bytes': GATE_FIXTURE_PIN[0], 'sha256': GATE_FIXTURE_PIN[1]}
+        for name, authority in expected.items():
+            actual = _physical(root / name)
+            if (actual != self.gate_view[name] or actual[1] != self.physical[name][1]
+                    or {'bytes': pin(actual[0])[0], 'sha256': pin(actual[0])[1]} != authority):
+                raise ValueError('historical gate private complete predecessor differs')
+
     @property
     def report(self):
         import copy
@@ -315,6 +432,7 @@ class _Stage:
                 or self.original != self.original_snapshot or self.sources != self.sources_snapshot
                 or self.physical != self._physical_snapshot
                 or self._gate_identity() != self._gate_snapshot
+                or self._projection_identity() != self._projection_snapshot
                 or json.dumps(self._report, sort_keys=True) != self._report_snapshot):
             raise ValueError('historical fixture captured or detached data map changed')
 
@@ -329,6 +447,7 @@ class _Stage:
             self.gate_module.verify_executed_source(self.physical[GATE_RELATION][0])
             self.gate_module.verify_unchanged(self.gate_state)
             self._state()
+        self._verify_gate_projection()
         for name, expected in self.physical.items():
             if _physical(self.root / name) != expected:
                 raise ValueError('historical fixture terminal physical input differs')
@@ -340,6 +459,9 @@ class _Stage:
         if _physical(_TOOLS_PATH) != self.physical[TOOLS_RELATION]:
             raise ValueError('historical fixture executing deadline relation changed')
         _tools.verify_executed_source(self.physical[TOOLS_RELATION][0])
+        if _physical(_TOOLS_FIXTURE_PATH) != self.physical[TOOLS_FIXTURE_RELATION]:
+            raise ValueError('historical fixture executing deadline successor relation changed')
+        _tools_fixture.verify_executed_source(self.physical[TOOLS_FIXTURE_RELATION][0])
         if self.gate_state is not None:
             if _physical(self.gate_path) != self.physical[GATE_RELATION]:
                 raise ValueError('historical fixture executing gate relation changed')
@@ -350,7 +472,12 @@ class _Stage:
 @contextmanager
 def prepare(root, captured, *, expected_prior, expected_proof, expected_tools, take=Path.read_bytes):
     state = _Stage(root, captured, expected_prior, expected_proof, expected_tools, take)
+    directory = state.gate_directory
     try:
         yield state
     finally:
-        state.verify()
+        try:
+            state.verify()
+        finally:
+            if directory is not None:
+                directory.cleanup()

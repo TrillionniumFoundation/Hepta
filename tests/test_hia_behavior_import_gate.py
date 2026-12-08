@@ -186,5 +186,8 @@ class BehaviorImportGateTests(unittest.TestCase):
                 self.assertEqual(json.loads((output / "result.json").read_bytes())["status"], "FAIL")
 
 
+from tests.hia_behavior_discovery_control_entry import bind_fixed_controls
+bind_fixed_controls(globals(), 'BehaviorImportGateTests')
+
 if __name__ == "__main__":
     unittest.main()

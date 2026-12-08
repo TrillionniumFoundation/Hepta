@@ -21,6 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BootstrapCarrierPredecessorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Keep the original fixed-domain methods and all of their pins intact.
+        from tests.hia_bootstrap_fixed_controls import retained_class
+        cls.enterClassContext(retained_class(globals()))
+
     def stage(self):
         _, _, actual = history.capture(ROOT)
         temporary = TemporaryDirectory(prefix='hia-bootstrap-carrier-control-')

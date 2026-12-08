@@ -658,7 +658,7 @@ def run(lane, inputs_path, output, *, expected=None, expected_pin=None, manifest
     if source_after != source_before:
         raise ValueError("bootstrap source changed during complete finite observations")
     if backend is not None:
-        from tools.hia_bootstrap_source_history import unchanged
+        from tools.hia_bootstrap_discovery_source_history import unchanged
         unchanged(ROOT, backend.history_captures)
     support.write_json(output/"source-after.json",source_after)
     support.exact_reread(inputs_path,input_raw)

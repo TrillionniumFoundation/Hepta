@@ -1011,6 +1011,27 @@ jobs:
           sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Complete agent tool discovery and independent native proof requests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery
+      - name: Original build and execution deadlines
+        run: |
+          python -B - <<'PY'
+          import unittest
+          names = (
+              'tests.test_hia_program_native',
+              'tests.test_hia_program_native_review',
+              'tests.test_hia_agent_runner_deadline',
+              'tests.test_hia_agent_runner_sealed',
+              'tests.test_hia_agent_native_transport_pagination',
+          )
+          suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PY
       - name: Prepare original locked Rust caller dependencies
         run: |
           set -euo pipefail
@@ -2609,6 +2630,30 @@ jobs:
             --describe-answer-manifest "$RUNNER_TEMP/agent-describe-answer/manifest.json" \
             --inspection-manifest "$installed/agent-inspection-manifest.json" \
             --native-release "$installed"
+      - name: Current discovery through native bootstrap and native templates
+        run: |
+          set -euo pipefail
+          compiler=$(python -B -m tools.hia_cold_compiler --cold-report "$RUNNER_TEMP/hia-cold.json")
+          installed=$(find "$RUNNER_TEMP/agent-store-package/installed" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          python -B -m tools.build_hia_service_bootstrap \
+            --compiler "$compiler" --cold-report "$RUNNER_TEMP/hia-cold.json" \
+            --output "$RUNNER_TEMP/hia-service-bootstrap-discovery-component"
+          python -B -m tests.test_hia_service_bootstrap_discovery \
+            --manifest "$RUNNER_TEMP/hia-service-bootstrap-discovery-component/manifest.json" \
+            --discovery-manifest "$installed/agent-discovery-manifest.json" \
+            --answer-manifest "$RUNNER_TEMP/agent-describe-answer/manifest.json" \
+            --test-root "$RUNNER_TEMP/hia-service-bootstrap-discovery-cases" \
+            2>&1 | tee "$RUNNER_TEMP/hia-service-bootstrap-discovery.log"
+      - name: Preserve native bootstrap discovery composition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: service-bootstrap-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-service-bootstrap-discovery.log
+            ${{ runner.temp }}/hia-service-bootstrap-discovery-component/
       - name: Cold-built standalone HIA direct call
         run: |
           compiler=$(python -B -m tools.hia_cold_compiler --cold-report "$RUNNER_TEMP/hia-cold.json")

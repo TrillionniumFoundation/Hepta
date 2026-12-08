@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
-from tools import hia_bootstrap_source_history as history
+from tools import hia_bootstrap_discovery_source_history as history
 
 OPTIONS = ('native_store', 'native_edit_query', 'native_candidate_import')
 PROGRAM_CASES = (

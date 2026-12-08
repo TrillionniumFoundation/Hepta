@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 from tools import hia_current_source_generation as current
 from tools import hia_delivery_source9_history as subject
+from tests.hia_delivery_source9_control_data import fixture_data
+from tests.test_hia_delivery_source9_control_data import DeliverySource9ControlDataTests
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,26 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class DeliverySource9HistoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        _, history = current.prepare(ROOT, project_reader=True)
-        cls.frozen = (ROOT / subject.FIXTURE).read_bytes()
-        cls.relation = subject.relation(cls.frozen)
-        names = sorted(set(cls.relation['files']) | {subject.SELF, subject.FIXTURE, subject.ENGINE})
-        cls.prior, _, _ = subject.prepare(history, names)
-        current.verify_unchanged(history)
-        cls.sources = dict(history.captures)
-        # These original controls exercise the immutable 153-file endpoint.
-        # Keep that fixture distinct from the current physical proof caller;
-        # the added composition controls exercise the physical successor.
-        caller = current.PROOF_CALLER_SOURCE
-        expected = {key: cls.relation['files'][caller]['new'][key]
-                    for key in ('bytes', 'sha256')}
-        if current.pin(cls.sources[caller]) != expected:
-            cls.sources[caller], _ = current.proof_caller_source_predecessor(
-                history, cls.sources[caller])
-        if current.pin(cls.sources[caller]) != expected:
-            raise ValueError('original Delivery Source9 fixture has another complete caller')
-        current.verify_unchanged(history)
-        cls.modes = {name: row[1] for name, row in history._initial.items()}
+        context = fixture_data(ROOT)
+        data = context.__enter__()
+        cls.addClassCleanup(context.__exit__, None, None, None)
+        cls.frozen, cls.relation, cls.prior = data['frozen'], data['relation'], data['prior']
+        cls.sources, cls.modes = data['sources'], data['modes']
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix='hia-delivery-source9-control-')

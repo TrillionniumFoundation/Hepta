@@ -35,6 +35,12 @@ def prior_files():
 
 
 class BootstrapCurrentServiceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Keep the original fixed-domain methods and all of their pins intact.
+        from tests.hia_bootstrap_fixed_controls import retained_class
+        cls.enterClassContext(retained_class(globals()))
+
     def stage(self):
         original, proof, saved = history.capture(ROOT)
         directory = TemporaryDirectory(prefix="hia-bootstrap-current-group-")

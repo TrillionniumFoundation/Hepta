@@ -17,6 +17,8 @@ VERSIONS = tuple(PRIMITIVE_PROFILES)
 DEFAULT_AGENT_LANGUAGE_SCHEMA = "hepta.hia.program.v8"
 PROFILE_NAMES = ('compiler', 'target', 'backend', 'artifact', 'validation', 'lowering', 'plan')
 MACRO_PROFILE_ROLE = len(PROFILE_NAMES) + 2
+VERIFICATION_EXAMPLES_PROFILE_ROLE = MACRO_PROFILE_ROLE + 1
+PROFILE_ROLE_COUNT = VERIFICATION_EXAMPLES_PROFILE_ROLE
 DISCOVERY_RESOURCE_NAMES = ('workload_schema', 'objective_schema', 'cost_policy_schema', 'plan_schema',
                             'proof_contract', 'examples', 'diagnostics')
 PROFILE_REQUEST = struct.Struct('<8s8Q')
@@ -47,6 +49,8 @@ RESOURCE_ROLES = (
     ('resources', 'machine_plan_guide'),
     ('resources', 'macro_policy'),
     ('resources', 'macro_policy_guide'),
+    ('resources', 'tool_catalog'),
+    ('resources', 'verification_examples'),
 )
 
 REFUSALS = {
@@ -97,11 +101,19 @@ class NativeAgentDiscovery(NativeHiaJsonImage):
     def macro_policy(self, identities):
         return self._profile(MACRO_PROFILE_ROLE, (wire(identities),) + (b'',) * 6)
 
+    def verification_examples(self, catalog_sha256, profiles, tool_catalog):
+        if not canonical_digest(catalog_sha256):
+            raise ValueError('invalid installed HIA Agent catalog digest')
+        fields = (catalog_sha256.encode('ascii'), wire(profiles['validation']),
+                  wire(profiles['backend']), wire(profiles['lowering']),
+                  wire(tool_catalog), b'', b'')
+        return self._profile(VERIFICATION_EXAMPLES_PROFILE_ROLE, fields)
+
     def resources(self):
         bodies = {}
         for role, name in enumerate(DISCOVERY_RESOURCE_NAMES, 1):
             header, body = self._render(RESOURCE_REQUEST.pack(b'HIADISRS', role))
-            if header[:3] != (len(VERSIONS) + 1 + MACRO_PROFILE_ROLE + role, 0, 0):
+            if header[:3] != (len(VERSIONS) + 1 + PROFILE_ROLE_COUNT + role, 0, 0):
                 raise ValueError('invalid native HIA Agent discovery resource header')
             bodies[name] = body
         return bodies

@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ServiceBootstrapHistoricalMatrixTests(unittest.TestCase):
     def stage(self, root, paths):
+        paths = tuple(paths)
+        if set(paths).intersection(matrix.PAIR_SOURCES):
+            from tools import hia_merge_source_history as merged
+            paths += (merged.SELF, merged.FIXTURE, generation.SELF)
         for name in paths:
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -202,3 +206,112 @@ class ServiceBootstrapHistoricalMatrixTests(unittest.TestCase):
                             path.write_bytes(path.read_bytes() + b'\n')
                         else:
                             review['retained_bootstrap_matrix_source_history']['physical_capture_rewritten'] = True
+
+    def deadline_inputs(self):
+        capture = matrix._Capture(ROOT)
+        actual = capture.current(matrix.TOOLS, (ROOT / matrix.TOOLS).read_bytes())
+        prior = matrix._additive_predecessor(capture, matrix.TOOLS, actual)
+        capture.verify()
+        self.assertEqual(matrix.pin(prior), matrix.REVIEWED[matrix.TOOLS])
+        return dict(capture.saved), prior
+
+    def test_deadline_fixture_successor_keeps_actual_capture_and_exact_D_endpoint(self):
+        physical, prior = self.deadline_inputs()
+        actual = physical[matrix.TOOLS]
+        self.assertEqual(matrix.pin(actual), matrix.CURRENT[matrix.TOOLS])
+        self.assertEqual(matrix.diagnostic_predecessor(ROOT, actual), prior)
+        from tools import hia_agent_deadline_fixture_source_history as fixture
+        from tools import hia_agent_deadline_source_history as original
+        self.assertEqual(matrix.pin(physical[fixture.SELF]), {
+            'bytes': 4697, 'sha256': 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5'})
+        self.assertEqual(matrix.pin(physical[original.SELF]), {
+            'bytes': 13604, 'sha256': 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'})
+        with self.assertRaises(ValueError):
+            original.predecessor(actual)
+        retained, review = fixture.predecessor(actual)
+        self.assertEqual(matrix.pin(retained), matrix.DEADLINE_CURRENT)
+        self.assertTrue(review['complete_inverse_and_forward_replay_verified'])
+        self.assertFalse(review['current_product_execution_qualified'])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.stage(root, physical)
+            (root / matrix.TOOLS).write_bytes(retained)
+            self.assertEqual(matrix.diagnostic_predecessor(root, retained), prior)
+            self.assertEqual((root / matrix.TOOLS).read_bytes(), retained)
+
+    def test_unknown_deadline_fixture_caller_or_reader_is_refused(self):
+        physical, _ = self.deadline_inputs()
+        helper = matrix.DEADLINE_FIXTURE_READER.replace('.', '/') + '.py'
+        for name in (matrix.TOOLS, helper):
+            for kind in ('append', 'same_length', 'symlink'):
+                with self.subTest(path=name, kind=kind), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    self.stage(root, physical)
+                    path = root / name
+                    raw = path.read_bytes()
+                    if kind == 'append':
+                        path.write_bytes(raw + b'\n')
+                    elif kind == 'same_length':
+                        path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+                    else:
+                        path.unlink()
+                        path.symlink_to(ROOT / name)
+                    with self.assertRaises(ValueError):
+                        matrix.diagnostic_predecessor(root, (root / matrix.TOOLS).read_bytes())
+
+    def test_late_deadline_fixture_relation_mutation_is_caught_by_physical_reread(self):
+        physical, _ = self.deadline_inputs()
+        helper = matrix.DEADLINE_FIXTURE_READER.replace('.', '/') + '.py'
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.stage(root, physical)
+            capture = matrix._Capture(root)
+            actual = capture.current(matrix.TOOLS, physical[matrix.TOOLS])
+            matrix._additive_predecessor(capture, matrix.TOOLS, actual)
+            path = root / helper
+            path.write_bytes(path.read_bytes() + b'\n')
+            with self.assertRaises(ValueError):
+                capture.verify()
+
+    def test_merged_pair_keeps_both_actual_sources_and_the_complete_fixed_relation(self):
+        before = {name: (ROOT / name).read_bytes() for name in matrix.PAIR_SOURCES}
+        prior, review = matrix.caller_pair_source_predecessors(ROOT, matrix.PAIR_SOURCES)
+        self.assertEqual(review['complete_physical_sources'],
+                         {name: matrix.pin(raw) for name, raw in before.items()})
+        self.assertEqual(set(review['merged_source_data']['complete_file_relations']),
+                         set(matrix.PAIR_SOURCES))
+        self.assertEqual(set(prior), set(matrix.PAIR_SOURCES))
+        self.assertFalse(review['current_product_execution_qualified'])
+        self.assertEqual(before, {name: (ROOT / name).read_bytes() for name in matrix.PAIR_SOURCES})
+
+    def test_merged_pair_rejects_current_and_D_mixtures_and_late_authority_changes(self):
+        import json
+        from tools import hia_merge_source_history as merged
+        before = {name: (ROOT / name).read_bytes() for name in matrix.PAIR_SOURCES}
+        fixed = json.loads((ROOT / matrix.PAIR_FIXTURE).read_bytes())['files']
+        predecessor, custody = merged.source_predecessors(
+            ROOT, before, {name: fixed[name]['current'] for name in matrix.PAIR_SOURCES})
+        merged.verify_source_predecessors(custody)
+        for name in matrix.PAIR_SOURCES:
+            with self.subTest(path=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.stage(root, (matrix.SELF, matrix.PAIR_FIXTURE, *matrix.PAIR_SOURCES))
+                (root / name).write_bytes(predecessor[name])
+                with self.assertRaisesRegex(ValueError, 'mixed or unreviewed'):
+                    matrix.caller_pair_source_predecessors(root, matrix.PAIR_SOURCES)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.stage(root, (matrix.SELF, matrix.PAIR_FIXTURE, *matrix.PAIR_SOURCES))
+            trigger = root / matrix.PAIR_SOURCES[-1]
+            changed = False
+            def take(path):
+                nonlocal changed
+                raw = path.read_bytes()
+                if path == trigger and not changed:
+                    changed = True
+                    target = root / merged.FIXTURE
+                    target.write_bytes(target.read_bytes() + b'\n')
+                return raw
+            with self.assertRaises(ValueError):
+                matrix.caller_pair_source_predecessors(root, matrix.PAIR_SOURCES, take=take)
+            self.assertTrue(changed)

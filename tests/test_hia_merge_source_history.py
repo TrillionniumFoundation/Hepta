@@ -1,0 +1,343 @@
+"""Current merged-source custody; retained controls never qualify the product."""
+from copy import deepcopy
+from pathlib import Path
+import gc
+import os
+import tempfile
+import unittest
+
+from tools import hia_current_source_generation as generation
+from tools import hia_merge_source_history as merged
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MergeSourceHistoryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        _, held = generation.prepare(ROOT)
+        try:
+            generation.verify_unchanged(held)
+            cls.sources = dict(held._initial)
+        finally:
+            held.merge_history.directory.cleanup()
+
+    def setUp(self):
+        # The historical readers hold callback cycles containing full source
+        # bytes.  Reclaim completed probes before allocating another fixture.
+        gc.collect()
+        self.addCleanup(gc.collect)
+        owner = tempfile.TemporaryDirectory(prefix='hia-merged-source-control-')
+        self.addCleanup(owner.cleanup)
+        self.root = Path(owner.name).resolve(strict=True)
+        for name, (raw, mode) in self.sources.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(mode)
+
+    def prepare(self, supplied=None, **options):
+        result, held = generation.prepare(self.root, supplied, **options)
+        self.addCleanup(held.merge_history.directory.cleanup)
+        return result, held
+
+    def test_current_prepare_keeps_complete_physical_sources_and_separate_predecessors(self):
+        physical = (self.root / generation.SERVICE).read_bytes()
+        value, held = self.prepare({generation.SERVICE: physical})
+        self.assertEqual(held.captures[generation.SERVICE], physical)
+        self.assertEqual(generation.pin(physical), generation.MERGED_SERVICE)
+        self.assertEqual(generation.pin(value[generation.SERVICE]),
+                         generation.PRIOR[generation.SERVICE])
+        self.assertNotEqual(held.merge_history.stage, self.root)
+        self.assertEqual(generation.pin((held.merge_history.stage /
+                         generation.SERVICE).read_bytes()), generation.CURRENT[generation.SERVICE])
+        review = held.review()
+        self.assertFalse(review['physical_capture_rewritten'])
+        self.assertFalse(review['current_product_execution_qualified'])
+        self.assertFalse(review['merged_source_history']['historical_methods_modified'])
+        self.assertFalse(review['merged_source_history']['current_product_execution_qualified'])
+        generation.verify_unchanged(held)
+
+    def test_default_and_explicit_reader_projection_keep_the_original_distinction(self):
+        _, ordinary = self.prepare()
+        self.assertNotIn(generation.STORE_READER, ordinary.prior_sources)
+        _, explicit = self.prepare(project_reader=True)
+        self.assertEqual(generation.pin(explicit.prior_sources[generation.STORE_READER]),
+                         generation.PRIOR[generation.STORE_READER])
+
+    def test_new_matrix_executes_current_reader_and_its_old_identity_is_only_data(self):
+        _, held = self.prepare()
+        name = generation.BOOTSTRAP_MATRIX_READER
+        raw = held.captures[name]
+        row = merged.relation(held.captures[merged.FIXTURE])['entries'][name]
+        self.assertEqual(generation.pin(merged.predecessor(raw, row)),
+                         generation.BOOTSTRAP_MATRIX_READER_PIN)
+        self.assertEqual((held.merge_history.stage / name).read_bytes(), raw)
+        self.assertNotEqual(generation.pin(raw), generation.BOOTSTRAP_MATRIX_READER_PIN)
+
+    def test_maybe_prepare_admits_actual_current_and_unknown_arguments_borrow_nothing(self):
+        physical = (self.root / generation.SERVICE).read_bytes()
+        value, held = generation.maybe_prepare(self.root, {generation.SERVICE: physical})
+        self.addCleanup(held.merge_history.directory.cleanup)
+        self.assertEqual(generation.pin(value[generation.SERVICE]),
+                         generation.PRIOR[generation.SERVICE])
+        def forbidden(path):
+            self.fail('unknown service borrowed a current physical read: ' + str(path))
+        value, absent = generation.maybe_prepare(self.root,
+            {generation.SERVICE: b'unreviewed service'}, take=forbidden)
+        self.assertIsNone(absent)
+        self.assertEqual(value, {generation.SERVICE: b'unreviewed service'})
+
+    def test_unreviewed_fixture_reader_and_physical_sources_are_rejected(self):
+        for name in (merged.FIXTURE, merged.SELF, generation.SERVICE,
+                     generation.BOOTSTRAP_MATRIX_READER, generation.BOOTSTRAP):
+            with self.subTest(path=name):
+                path = self.root / name
+                raw = path.read_bytes()
+                path.write_bytes(raw + b'\n')
+                try:
+                    with self.assertRaises(ValueError):
+                        generation.prepare(self.root)
+                finally:
+                    path.write_bytes(raw)
+
+    def test_prior_bytes_cannot_be_supplied_or_returned_as_current_capture(self):
+        _, held = self.prepare()
+        prior = held.prior_sources[generation.SERVICE]
+        with self.assertRaises(ValueError):
+            generation.prepare(self.root, {generation.SERVICE: prior})
+        def forged(path):
+            return prior if path == self.root / generation.SERVICE else path.read_bytes()
+        with self.assertRaises(ValueError):
+            generation.prepare(self.root, take=forged)
+
+    def test_complete_relation_rejects_truncation_wrong_splice_and_wrong_whole_endpoint(self):
+        document = merged.relation((self.root / merged.FIXTURE).read_bytes())
+        raw = (self.root / generation.SERVICE).read_bytes()
+        good = document['entries'][generation.SERVICE]
+        for kind in ('current', 'prior', 'offset', 'trailing', 'truncated'):
+            row = deepcopy(good)
+            with self.subTest(change=kind):
+                if kind in ('current', 'prior'):
+                    row[kind]['sha256'] = '0' * 64
+                elif kind == 'offset':
+                    row['prefix_bytes'] += 1
+                elif kind == 'trailing':
+                    row['prior_middle']['zlib_base64'] += 'AAAA'
+                else:
+                    row['prior_middle']['zlib_base64'] = row['prior_middle']['zlib_base64'][:-4]
+                with self.assertRaises((ValueError, __import__('zlib').error)):
+                    merged.predecessor(raw, row)
+
+    def test_terminal_physical_bytes_mode_and_equal_inode_replacement_are_rejected(self):
+        name = generation.SERVICE
+        path = self.root / name
+        raw, mode = self.sources[name]
+        for change in ('bytes', 'mode', 'inode'):
+            _, held = self.prepare()
+            with self.subTest(change=change):
+                try:
+                    if change == 'bytes':
+                        path.write_bytes(raw + b'\n')
+                    elif change == 'mode':
+                        path.chmod(0o600)
+                    else:
+                        replacement = path.with_suffix('.replacement')
+                        replacement.write_bytes(raw)
+                        replacement.chmod(mode)
+                        replacement.replace(path)
+                    with self.assertRaises(ValueError):
+                        generation.verify_unchanged(held)
+                finally:
+                    path.write_bytes(raw)
+                    path.chmod(mode)
+
+    def test_private_predecessor_bytes_and_report_cannot_be_relabelled(self):
+        _, held = self.prepare()
+        state = held.merge_history
+        path = state.stage / generation.SERVICE
+        raw = path.read_bytes()
+        path.write_bytes(raw + b'\n')
+        with self.assertRaises(ValueError):
+            generation.verify_unchanged(held)
+        path.write_bytes(raw)
+        state.review['current_product_execution_qualified'] = True
+        with self.assertRaises(ValueError):
+            generation.verify_unchanged(held)
+
+    def test_late_owner_saved_retained_and_directory_swaps_are_rejected(self):
+        for member in ('owner', 'saved', 'retained', 'directory', 'root', 'captures'):
+            holder, armed = {}, {'value': False, 'fired': False}
+            def take(path):
+                raw = path.read_bytes()
+                if armed['value'] and not armed['fired']:
+                    armed['fired'] = True
+                    held, state = holder['held'], holder['state']
+                    if member == 'owner':
+                        held.merge_history = None
+                    elif member == 'saved':
+                        held.bootstrap_saved = object()
+                    elif member == 'retained':
+                        state.retained = object()
+                    elif member == 'directory':
+                        state.directory = object()
+                    elif member == 'root':
+                        state.root = state.stage
+                    else:
+                        held.captures = dict(held.captures)
+                return raw
+            _, held = self.prepare(take=take)
+            holder.update(held=held, state=held.merge_history)
+            armed['value'] = True
+            with self.subTest(member=member):
+                with self.assertRaises((ValueError, AttributeError, TypeError)):
+                    merged.verify_unchanged(held)
+                self.assertTrue(armed['fired'])
+
+    def test_missing_current_owner_cannot_fall_back_to_the_retained_verifier(self):
+        _, held = self.prepare()
+        held.merge_history = None
+        with self.assertRaises(ValueError):
+            generation.verify_unchanged(held)
+
+    def test_late_callback_cannot_rewrite_physical_bytes_and_their_visible_seals(self):
+        holder, armed = {}, {'value': False, 'fired': False}
+        target = generation.SERVICE
+        def take(path):
+            raw = path.read_bytes()
+            if armed['value'] and not armed['fired']:
+                armed['fired'] = True
+                held, state = holder['held'], holder['held'].merge_history
+                changed = held.captures[target] + b'\n'
+                (self.root / target).write_bytes(changed)
+                mode = held._initial[target][1]
+                held.captures[target] = changed
+                held._initial[target] = (changed, mode)
+                state.capture_seal = tuple(sorted(held._initial.items()))
+            return raw
+        _, held = self.prepare(take=take)
+        holder['held'] = held
+        armed['value'] = True
+        with self.assertRaises(ValueError):
+            merged.verify_unchanged(held)
+        self.assertTrue(armed['fired'])
+
+    def test_symlink_hardlink_and_fifo_never_enter_current_physical_custody(self):
+        path = self.root / generation.SERVICE
+        raw, mode = self.sources[generation.SERVICE]
+        for kind in ('symlink', 'hardlink', 'fifo'):
+            with self.subTest(kind=kind):
+                path.unlink()
+                target = self.root / ('service-target-' + kind)
+                if kind == 'fifo':
+                    os.mkfifo(path)
+                else:
+                    target.write_bytes(raw)
+                    if kind == 'symlink':
+                        path.symlink_to(target)
+                    else:
+                        os.link(target, path)
+                try:
+                    with self.assertRaises((ValueError, OSError)):
+                        generation.prepare(self.root)
+                finally:
+                    path.unlink()
+                    path.write_bytes(raw)
+                    path.chmod(mode)
+
+    def test_data_scope_rejects_qualified_report_and_cleans_its_trusted_owner(self):
+        stage = None
+        with self.assertRaises(ValueError):
+            with merged.retained_source_root(self.root) as (stage, review, held):
+                self.assertEqual(held.root, self.root)
+                self.assertEqual(generation.pin((stage / generation.SERVICE).read_bytes()),
+                                 generation.CURRENT[generation.SERVICE])
+                review['current_product_execution_qualified'] = True
+        self.assertIsNotNone(stage)
+        self.assertFalse(stage.exists())
+
+    def test_data_scope_cleanup_uses_original_owner_even_after_a_binding_swap(self):
+        class Substitute:
+            called = False
+            def cleanup(self):
+                self.called = True
+        substitute = Substitute()
+        stage = None
+        with self.assertRaises(ValueError):
+            with merged.retained_source_root(self.root) as (stage, review, held):
+                held.merge_history.directory = substitute
+        self.assertFalse(substitute.called)
+        self.assertFalse(stage.exists())
+
+    def data_group(self):
+        names = ('tools/qualify_hia_service_bootstrap_callers.py',
+                 'tools/read_hia_service_bootstrap.py')
+        document = merged.relation((self.root / merged.FIXTURE).read_bytes())
+        supplied = {name: (self.root / name).read_bytes() for name in names}
+        expected = {name: {key: document['entries'][name]['prior'][key]
+                          for key in ('bytes', 'sha256')} for name in names}
+        name = generation.BOOTSTRAP
+        supplied[name] = (self.root / name).read_bytes()
+        expected[name] = generation.pin(supplied[name])
+        return supplied, expected
+
+    def test_file_data_api_retains_the_complete_pair_and_unchanged_fixed_member(self):
+        supplied, expected = self.data_group()
+        projected, state = merged.source_predecessors(self.root, supplied, expected)
+        self.assertEqual({name: generation.pin(raw) for name, raw in projected.items()}, expected)
+        self.assertEqual({name: state.custody.captures[name] for name in supplied}, supplied)
+        self.assertEqual(state.review['unchanged_caller_authority_members'], [generation.BOOTSTRAP])
+        self.assertFalse(state.review['current_product_execution_qualified'])
+        self.assertFalse(state.review['physical_capture_rewritten'])
+        merged.verify_source_predecessors(state)
+
+    def test_file_data_api_rejects_partial_group_wrong_authority_and_mutated_result(self):
+        supplied, expected = self.data_group()
+        short = dict(supplied)
+        short.pop(generation.BOOTSTRAP)
+        with self.assertRaises(ValueError):
+            merged.source_predecessors(self.root, short, expected)
+        wrong = deepcopy(expected)
+        wrong[generation.BOOTSTRAP]['sha256'] = '0' * 64
+        with self.assertRaises(ValueError):
+            merged.source_predecessors(self.root, supplied, wrong)
+        forged = dict(supplied)
+        forged[generation.BOOTSTRAP] += b'\n'
+        with self.assertRaises(ValueError):
+            merged.source_predecessors(self.root, forged, expected)
+        mutable = dict(supplied)
+        mutable[generation.BOOTSTRAP] = bytearray(mutable[generation.BOOTSTRAP])
+        with self.assertRaises(ValueError):
+            merged.source_predecessors(self.root, mutable, expected)
+        projected, state = merged.source_predecessors(self.root, supplied, expected)
+        projected[generation.BOOTSTRAP] += b'\n'
+        with self.assertRaises(ValueError):
+            merged.verify_source_predecessors(state)
+
+    def test_file_data_last_callback_cannot_rewrite_an_earlier_source_and_all_visible_seals(self):
+        supplied, expected = self.data_group()
+        holder, armed = {}, {'active': False, 'fired': False}
+        target = 'tools/qualify_hia_service_bootstrap_callers.py'
+        def take(path):
+            raw = path.read_bytes()
+            if (armed['active'] and not armed['fired']
+                    and path == self.root / 'tools/read_hia_service_bootstrap.py'):
+                armed['fired'] = True
+                state = holder['state']
+                changed = state.custody.captures[target] + b'\n'
+                (self.root / target).write_bytes(changed)
+                mode = state.custody._initial[target][1]
+                state.custody.captures[target] = changed
+                state.custody._initial[target] = (changed, mode)
+                state.captures = tuple(sorted(state.custody._initial.items()))
+            return raw
+        _, state = merged.source_predecessors(self.root, supplied, expected, take=take)
+        holder['state'] = state
+        armed['active'] = True
+        with self.assertRaises(ValueError):
+            merged.verify_source_predecessors(state)
+        self.assertTrue(armed['fired'])
+
+
+if __name__ == '__main__':
+    unittest.main()

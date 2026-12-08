@@ -265,6 +265,11 @@ class ServiceBootstrapFrame:
             raise TypeError('service bootstrap requires its admitted image')
         if type(mode) is not int or mode not in MODE_RANGES:
             raise ValueError('unknown bootstrap mode')
+        if mode == PROFILES and service_options is not None:
+            if (type(service_options) is not dict
+                    or set(service_options) != {'discovery_resources'}
+                    or service_options['discovery_resources'] is not True):
+                raise ValueError('unknown current bootstrap profile options')
         from . import hia_agent_service
         canonical_imports = hia_agent_service._SERVICE_BOOTSTRAP_IMPORT_PORTS
         if local_layouts is None:
@@ -307,6 +312,7 @@ class ServiceBootstrapFrame:
             self.data['.0'] = initial['iterator']
         self.result = None
         self.service_options = service_options
+        self._discovery_resources = mode == PROFILES and service_options is not None
         self.identity = struct.unpack('<2Q', os.urandom(16))
         self.buffer = ctypes.create_string_buffer(STATE_BYTES + 16)
         ctypes.memmove(ctypes.addressof(self.buffer) + STATE_BYTES, b'\xb7' * 16, 16)
@@ -987,6 +993,8 @@ class ServiceBootstrapFrame:
     def _port_profiles_resources(self):
         d=self.data
         self.import_ports['profiles_resources'](d['self'],d['schema_registry'])
+        if self._discovery_resources:
+            self.namespace['_service_bootstrap_discovery_resources'](d['self'])
         return 0
 
     def _port_profiles_docs_begin(self):
@@ -1032,7 +1040,10 @@ class ServiceBootstrapFrame:
         return 0
 
     def _port_profiles_manifest(self):
-        self.import_ports['profiles_manifest'](self.data['self'])
+        if self._discovery_resources:
+            self.namespace['_service_bootstrap_discovery_manifest'](self.data['self'])
+        else:
+            self.import_ports['profiles_manifest'](self.data['self'])
         return 0
 
     def _port_profiles_return_none(self):

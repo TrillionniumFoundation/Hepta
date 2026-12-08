@@ -80,6 +80,11 @@ _DEADLINE_CURRENT = {"bytes": 57234,
 _DEADLINE_HISTORY = "tools/hia_agent_deadline_source_history.py"
 _DEADLINE_HISTORY_PIN = {"bytes": 13604,
     "sha256": "f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8"}
+_DEADLINE_FIXTURE_CURRENT = {"bytes": 57719,
+    "sha256": "dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb"}
+_DEADLINE_FIXTURE_HISTORY = "tools/hia_agent_deadline_fixture_source_history.py"
+_DEADLINE_FIXTURE_HISTORY_PIN = {"bytes": 4697,
+    "sha256": "dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5"}
 
 
 _SCOPED_HISTORY = 'tools/hia_scoped_caller_source_history.py'
@@ -179,17 +184,32 @@ def admit_original_scope(root, scope_name):
         journal_history = None
         proof_projection = None
         deadline_projection = None
-        if name == _DEADLINE_CALLER and _source_pin(physical) == _DEADLINE_CURRENT:
+        deadline_fixture_projection = None
+        deadline_selected = physical
+        if name == _DEADLINE_CALLER and _source_pin(physical) == _DEADLINE_FIXTURE_CURRENT:
+            fixture_helper = capture(_DEADLINE_FIXTURE_HISTORY)
+            if _source_pin(fixture_helper) != _DEADLINE_FIXTURE_HISTORY_PIN:
+                raise ValueError("bootstrap deadline fixture complete source relation changed")
+            from tools import hia_agent_deadline_fixture_source_history as fixture_history
+            fixture_history.verify_executed_source(fixture_helper)
+            deadline_selected, deadline_fixture_projection = fixture_history.predecessor(physical)
+            deadline_fixture_projection = {
+                "reader": {"path": _DEADLINE_FIXTURE_HISTORY, **_source_pin(fixture_helper)},
+                **deadline_fixture_projection,
+            }
+        if name == _DEADLINE_CALLER and _source_pin(deadline_selected) == _DEADLINE_CURRENT:
             helper = capture(_DEADLINE_HISTORY)
             if _source_pin(helper) != _DEADLINE_HISTORY_PIN:
                 raise ValueError("bootstrap deadline caller complete source relation changed")
             from tools import hia_agent_deadline_source_history as deadline_history
             deadline_history.verify_executed_source(helper)
-            selected, deadline_projection = deadline_history.predecessor(physical)
+            selected, deadline_projection = deadline_history.predecessor(deadline_selected)
             deadline_projection = {
                 "reader": {"path": _DEADLINE_HISTORY, **_source_pin(helper)},
                 **deadline_projection,
             }
+            if deadline_fixture_projection is not None:
+                deadline_projection["fixture_successor"] = deadline_fixture_projection
             def deadline_take(path, *, caller=name, current=physical, prior=selected):
                 observed = capture_path(path)
                 if Path(path).relative_to(root).as_posix() == caller:
@@ -394,7 +414,9 @@ def current_caller_inventory(scope, proof):
     for history, class_name, slot in (
             (deadline, 'AgentRunnerDeadlineTests', 'additive_deadline_caller_source_history'),
             (checker, 'ProofContractTests', 'additive_proof_caller_source_history')):
-        if proof['captured_files'].get(history.CALLER) != history.CURRENT:
+        physical_pin = proof['captured_files'].get(history.CALLER)
+        fixture_current = (history is deadline and physical_pin == _DEADLINE_FIXTURE_CURRENT)
+        if physical_pin != history.CURRENT and not fixture_current:
             continue
         relation = relations.get(history.CALLER, {}).get(slot)
         if (type(relation) is not dict
@@ -402,6 +424,20 @@ def current_caller_inventory(scope, proof):
                 or relation.get('complete_predecessor') != history.PRIOR
                 or relation.get('exact_additional_test_methods') != list(history.ADDED_METHODS)):
             raise ValueError('current caller methods lack their complete admitted source relation')
+        fixture_relation = relation.get('fixture_successor')
+        if fixture_current:
+            if (type(fixture_relation) is not dict
+                    or fixture_relation.get('physical_current') != _DEADLINE_FIXTURE_CURRENT
+                    or fixture_relation.get('complete_predecessor') != _DEADLINE_CURRENT
+                    or fixture_relation.get('reader') != {
+                        'path': _DEADLINE_FIXTURE_HISTORY, **_DEADLINE_FIXTURE_HISTORY_PIN}
+                    or proof['captured_files'].get(_DEADLINE_FIXTURE_HISTORY)
+                        != _DEADLINE_FIXTURE_HISTORY_PIN
+                    or fixture_relation.get('complete_inverse_and_forward_replay_verified') is not True
+                    or fixture_relation.get('current_product_execution_qualified') is not False):
+                raise ValueError('current deadline inventory lost its exact fixture source relation')
+        elif fixture_relation is not None:
+            raise ValueError('retained deadline input has an unrelated fixture source relation')
         module = history.CALLER[:-3].replace('/', '.')
         if module not in scope['modules']:
             raise ValueError('additional caller module is outside its original scope')

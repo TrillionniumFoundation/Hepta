@@ -14,20 +14,26 @@ ROOT = Path(__file__).resolve().parents[1]
 class CurrentSourceGenerationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        supplied = {n: (ROOT / n).read_bytes() for n in frozen.CURRENT}
-        _, history = current.restore(supplied, root=ROOT)
+        root = ROOT
+        if generation._merged_source(root):
+            from tools import hia_merge_source_history as merged
+            scope = merged.retained_source_root(root)
+            root, _, _ = scope.__enter__()
+            cls.addClassCleanup(scope.__exit__, None, None, None)
+        supplied = {n: (root / n).read_bytes() for n in frozen.CURRENT}
+        _, history = current.restore(supplied, root=root)
         current.verify_unchanged(history)
         cls.sources = dict(history['captures'])
         cls.prior = dict(history['generation_history'].prior_sources)
         def capture_registry(path):
-            name = path.relative_to(ROOT).as_posix()
+            name = path.relative_to(root).as_posix()
             raw = path.read_bytes()
             if name in cls.sources and cls.sources[name] != raw:
                 raise ValueError('actual registry fixture capture changed')
             cls.sources[name] = raw
             return raw
-        current.reviewed_source(ROOT, generation.REGISTRY,
-            (ROOT / generation.REGISTRY).read_bytes(), take=capture_registry)
+        current.reviewed_source(root, generation.REGISTRY,
+            (root / generation.REGISTRY).read_bytes(), take=capture_registry)
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix='hia-current-generation-control-')

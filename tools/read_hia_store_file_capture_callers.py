@@ -42,6 +42,7 @@ QUALIFIER = 'tools/qualify_hia_store_file_capture_callers.py'
 READER = 'tools/read_hia_store_file_capture_callers.py'
 _ADDITIVE_HISTORY = 'tools/hia_additive_caller_source_history.py'
 _ADDITIVE_HISTORY_PIN = {'bytes': 8628, 'sha256': '25d8cd345221f0ba06b135ce281935061eae908a3c8ac550a5203c638c1b3e70'}
+_ADDITIVE_FIXTURE_HISTORY_PIN = {'bytes': 11075, 'sha256': 'ee08d7a3e915206061d8210cd143d735c9c38febc1d1080cfdadd291086b3cf3'}
 _CALLER_VIEW_HISTORY = 'tools/hia_caller_view_source_history.py'
 _CALLER_VIEW_HISTORY_PIN = {'bytes': 12966, 'sha256': 'b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5'}
 COLD_CHECKS = {
@@ -658,9 +659,9 @@ def original_callers(repository, captures, *, terminal_evidence=None):
         caller_sources[name] = digest(raw)
         from tools import hia_additive_caller_source_history as additive
         selected_take = captures.take
-        if name in additive.SOURCES and pin(raw) == additive.SOURCES[name]['physical']:
+        if additive.matches_physical_source(name, pin(raw)):
             helper = captures.take(relative(repository, _ADDITIVE_HISTORY))
-            require(pin(helper) == _ADDITIVE_HISTORY_PIN,
+            require(pin(helper) == _ADDITIVE_FIXTURE_HISTORY_PIN,
                     'complete additive caller source reader differs')
             additive.verify_executed_source(helper)
             raw, selected_take, state = additive.additive_predecessor(
@@ -761,14 +762,28 @@ def current_caller_inventory(original, retained_ids, source_proof, report):
     modules = original['ordinary_modules']
     physical_sources = source_proof['actual_original_source_sha256']
     expected_paths = {name for name, declaration in history.SOURCES.items()
-                      if physical_sources.get(name) == declaration['physical']['sha256']}
+                      if any(physical_sources.get(name) == item['sha256']
+                             for item in history.physical_domains(name))}
     require(set(source_proof.get('additive_caller_source_admission', {})) == expected_paths,
             'current inventory omits an admitted physical additive source relation')
     additions = []
     for name, relation in source_proof.get('additive_caller_source_admission', {}).items():
         declaration = history.SOURCES.get(name)
-        require(declaration is not None and relation.get('physical_current') == declaration['physical'],
+        require(declaration is not None
+                and history.matches_physical_source(name, relation.get('physical_current'))
+                and physical_sources.get(name) == relation['physical_current']['sha256'],
                 'current inventory has an unreviewed physical source')
+        if name == history.FIXTURE_CALLER and relation['physical_current'] == history.FIXTURE_CURRENT:
+            fixture = relation.get('fixture_successor')
+            require(type(fixture) is dict
+                    and fixture.get('physical_current') == history.FIXTURE_CURRENT
+                    and fixture.get('complete_predecessor') == declaration['physical']
+                    and fixture.get('reader') == {
+                        'path': history.FIXTURE_HISTORY, **history.FIXTURE_HISTORY_PIN}
+                    and fixture.get('current_product_execution_qualified') is False,
+                    'current inventory lost its independently admitted fixture successor')
+        elif relation.get('fixture_successor') is not None:
+            raise ValueError('retained caller has an unrelated fixture successor')
         expected = [name[:-3].replace('/', '.') + '.' + declaration['class'] + '.' + method
                     for method in declaration['methods']]
         require(relation.get('additional_method_ids') == expected,

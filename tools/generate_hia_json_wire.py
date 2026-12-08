@@ -215,6 +215,18 @@ def facts_restore(w:mutbuf, handle:u64) -> u64:
         return 0
     slot = get(w, FACTS_BASE) + (handle & 1023) * 40
     if get(w, slot) != handle:
+        # An admitted immutable string key also owns its original length.
+        # Compare the complete retained handle; the low bits only select a slot.
+        # This never supplies container facts or skips HIA admission.
+        if get(w, CACHE_BASE) != 0:
+            key_slot = get(w, CACHE_BASE) + (handle & 1023) * 160
+            if get(w, key_slot) == handle:
+                put(w, FACT_KIND, 4)
+                put(w, FACT_SIZE, get(w, key_slot + 8))
+                put(w, FACT_A, 0)
+                put(w, FACT_B, 0)
+                put(w, FACT_HITS, get(w, FACT_HITS) + 1)
+                return 1
         put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
         return 0
     put(w, FACT_KIND, get(w, slot + 8))

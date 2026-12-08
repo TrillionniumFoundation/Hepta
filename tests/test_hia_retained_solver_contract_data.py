@@ -157,7 +157,8 @@ class RetainedSolverContractDataTests(unittest.TestCase):
     def test_exact_retained_endpoint_remains_explicit_historical_data(self):
         previous = subject.predecessor((ROOT / subject.CONTRACT).read_bytes(), PRIOR)
         proof_previous, _ = subject._proof.predecessor((ROOT / subject.PROOF).read_bytes())
-        tools_previous, _ = subject._tools.predecessor((ROOT / subject.TOOLS).read_bytes())
+        tools_current, _ = subject._tools_fixture.predecessor((ROOT / subject.TOOLS).read_bytes())
+        tools_previous, _ = subject._tools.predecessor(tools_current)
         root, captured = self.stage(previous, proof_previous, tools_previous)
         with subject.prepare(root, captured, expected_prior=PRIOR, expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
             self.assertEqual(data.sources, captured)
@@ -180,6 +181,70 @@ class RetainedSolverContractDataTests(unittest.TestCase):
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 with subject.prepare(root, captured, expected_prior=PRIOR, expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR):
                     self.fail('nonprivate input reached staging')
+
+    def test_fixture_successor_retains_physical_capture_and_both_fixed_relations(self):
+        root, captured = self.stage()
+        actual = captured[subject.TOOLS]
+        self.assertEqual(subject.pin(actual[0]), subject.TOOLS_FIXTURE_CURRENT)
+        self.assertEqual(subject.pin((ROOT / subject.TOOLS_RELATION).read_bytes()),
+                         subject.TOOLS_RELATION_PIN)
+        with self.assertRaises(ValueError):
+            subject._tools.predecessor(actual[0])
+        with subject.prepare(root, captured, expected_prior=PRIOR,
+                             expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+            self.assertEqual(data.physical[subject.TOOLS], actual)
+            self.assertEqual(captured[subject.TOOLS], actual)
+            self.assertEqual(subject.pin(data.sources[subject.TOOLS][0]), subject.TOOLS_PRIOR)
+            report = data.report['deadline_caller']
+            self.assertEqual(report['physical_current'], {
+                'bytes': subject.TOOLS_FIXTURE_CURRENT[0],
+                'sha256': subject.TOOLS_FIXTURE_CURRENT[1]})
+            successor = report['fixture_successor']
+            self.assertEqual(successor['relation_source'], {
+                'path': subject.TOOLS_FIXTURE_RELATION,
+                'bytes': subject.TOOLS_FIXTURE_RELATION_PIN[0],
+                'sha256': subject.TOOLS_FIXTURE_RELATION_PIN[1]})
+            self.assertEqual(successor['relation']['complete_predecessor'], {
+                'bytes': subject.TOOLS_CURRENT[0], 'sha256': subject.TOOLS_CURRENT[1]})
+            self.assertEqual(report['relation']['physical_current'],
+                             successor['relation']['complete_predecessor'])
+            for relation in (report['relation'], successor['relation']):
+                self.assertTrue(relation['complete_inverse_and_forward_replay_verified'])
+                self.assertFalse(relation['physical_capture_rewritten'])
+                self.assertFalse(relation['prior_projection_is_physical_source'])
+                self.assertFalse(relation['current_product_execution_qualified'])
+        self.assertEqual(subject._physical(root / subject.TOOLS), actual)
+
+    def test_exact_D_deadline_endpoint_remains_a_separate_historical_input(self):
+        previous, _ = subject._tools_fixture.predecessor((ROOT / subject.TOOLS).read_bytes())
+        self.assertEqual(subject.pin(previous), subject.TOOLS_CURRENT)
+        root, captured = self.stage(tools_raw=previous)
+        with subject.prepare(root, captured, expected_prior=PRIOR,
+                             expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR) as data:
+            self.assertIsNone(data.report['deadline_caller']['fixture_successor'])
+            self.assertEqual(data.physical[subject.TOOLS], captured[subject.TOOLS])
+            self.assertEqual(subject.pin(data.sources[subject.TOOLS][0]), subject.TOOLS_PRIOR)
+
+    def test_unknown_deadline_fixture_reader_is_refused_before_projection(self):
+        for kind in ('append', 'same_length', 'symlink', 'hardlink'):
+            root, captured = self.stage()
+            path = root / subject.TOOLS_FIXTURE_RELATION
+            raw = path.read_bytes()
+            if kind == 'append':
+                path.write_bytes(raw + b'\n')
+            elif kind == 'same_length':
+                path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            else:
+                saved = path.with_suffix('.kept')
+                path.rename(saved)
+                if kind == 'symlink':
+                    path.symlink_to(saved)
+                else:
+                    os.link(saved, path)
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                with subject.prepare(root, captured, expected_prior=PRIOR,
+                                     expected_proof=PROOF_PRIOR, expected_tools=TOOLS_PRIOR):
+                    self.fail('unknown fixture successor relation reached projection')
 
 
 from tests.test_hia_retained_additive_gate_data import RetainedAdditiveGateDataTests

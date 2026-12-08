@@ -233,7 +233,8 @@ class WireCacheNativeTests(unittest.TestCase):
         seen = []
         original = native.WireSession.run
         def run(session):
-            seen.append((session.key_cache, session._protocol_magic))
+            seen.append((session.key_cache, session.summary_cache, session.fact_cache,
+                         session.paired_children, session._protocol_magic))
             return original(session)
         value = [{'b': 1, 'a': 2}] * 4
         expected = program_tools._reference_bounded_json_wire(value, 4096, ensure_ascii=False)
@@ -241,7 +242,7 @@ class WireCacheNativeTests(unittest.TestCase):
                 patch.object(program_tools, '_reference_bounded_json_wire', side_effect=AssertionError('retained owner entered')), \
                 patch.object(json.JSONEncoder, 'iterencode', side_effect=AssertionError('host encoder entered')):
             self.assertEqual(self.image.encode_ordinary(value, 4096, ensure_ascii=False), expected)
-        self.assertEqual(seen, [(True, native.PAIRED_MAGIC)])
+        self.assertEqual(seen, [(True, True, False, True, native.PAIRED_MAGIC)])
 
 
 
@@ -754,7 +755,7 @@ class WireCacheNativeTests(unittest.TestCase):
 
 
     def test_summary_cache_capacity_conflicts_keep_the_original_domain(self):
-        keys = ['key-' + str(index).zfill(4) for index in range(1025)]
+        keys = ['key-' + str(index).zfill(4) for index in range(2049)]
         value = {key: None for key in keys}
         observer = native.ForeignGraphObserver()
         for index, key in enumerate(keys, 1):
@@ -777,11 +778,15 @@ class WireCacheNativeTests(unittest.TestCase):
                 self.assertEqual(handle & 1023, slot)
                 self.assertEqual(tuple(facts), observer.summary(handle))
         self.assertEqual(occupied, stores)
-        # The original first key must be observed again after a collision
-        # evicts its fact. The complete result still equals the original wire.
-        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        # The first admitted key entry can supply its immutable length after
+        # a fact-slot collision. A third colliding key evicts the middle key
+        # from the fact cache while its key-cache slot still belongs to the
+        # first key, so the middle full handle must be observed again.
+        self.assertEqual(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1025 for row in trace), 1)
         self.assertEqual(observer.value(1), keys[0])
-        self.assertIs(observer.value(1025), keys[-1])
+        self.assertIs(observer.value(1025), keys[1024])
+        self.assertIs(observer.value(2049), keys[-1])
 
 
     def test_summary_cache_custom_observers_and_changed_primitives_fall_back(self):
@@ -803,7 +808,8 @@ class WireCacheNativeTests(unittest.TestCase):
         actual_len = len
         with patch.object(native, 'len', lambda value: actual_len(value), create=True):
             old = run_observed(self.image, graph, cache=True)
-            new = run_observed(self.image, graph, cache=True, facts=True)
+            new = run_observed(self.image, graph, cache=True, facts=True, paired=True)
+            self.assertFalse(new[3].paired_children)
             self.assertTrue(new[3].key_cache)
             self.assertFalse(new[3].fact_cache)
             self.assertEqual(new[3]._protocol_magic, native.CACHED_MAGIC)
@@ -811,7 +817,8 @@ class WireCacheNativeTests(unittest.TestCase):
                              (old[0], old[1], bytes(old[3].workspace)))
         original_unpack = struct.unpack
         with patch.object(native.struct, 'unpack', lambda *args: original_unpack(*args)):
-            new = run_observed(self.image, graph, cache=True, facts=True)
+            new = run_observed(self.image, graph, cache=True, facts=True, paired=True)
+            self.assertFalse(new[3].paired_children)
             self.assertTrue(new[3].key_cache)
             self.assertFalse(new[3].fact_cache)
         for facts in (False, True):
@@ -912,3 +919,94 @@ class WireCacheNativeTests(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=4) as pool:
                 actual = list(pool.map(execute, values))
         self.assertEqual(actual, [('ok', value) for value in expected])
+
+    # Main replacement-cache controls retain their original assertions and
+    # budgets under the distinct HIAWIR06 profile. HIAWIR04/05 controls above
+    # continue to exercise their existing summary workspace layout.
+    def compare_facts(self, value, maximum=4096, **options):
+        expected = outcome(lambda: program_tools._reference_bounded_json_wire(value, maximum, **options))
+        old = run_observed(self.image, value, maximum, cache=True, facts=False, **options)
+        new = run_observed(self.image, value, maximum, cache=True, facts=True, **options)
+        self.assertEqual(old[0], expected)
+        self.assertEqual(new[0], expected)
+        self.assertFalse(old[3].fact_cache)
+        self.assertTrue(new[3].fact_cache)
+        # Callback sequence numbers change when redundant summaries disappear.
+        # Every non-summary foreign observation must keep its exact order/args.
+        project = lambda trace: [(r[0], *r[2:]) for r in trace if r[0] != native.SUMMARY]
+        self.assertEqual(project(old[1]), project(new[1]))
+        return old, new
+
+
+    def test_fact_profile_removes_only_observed_immutable_facts(self):
+        shared = {'gamma': 17, 'alpha': 'value', '雪': None, 'bool': True}
+        value = [shared, dict(shared), shared]
+        for ascii_flag in (False, True):
+            for sort_flag in (False, True):
+                old, new = self.compare_facts(
+                    value, ensure_ascii=ascii_flag, sort_keys=sort_flag)
+                old_summaries = [r for r in old[1] if r[0] == native.SUMMARY]
+                new_summaries = [r for r in new[1] if r[0] == native.SUMMARY]
+                saved, = struct.unpack_from('<Q', new[3].workspace, 720)
+                self.assertEqual(saved, len(old_summaries) - len(new_summaries))
+                self.assertGreater(saved, 0)
+                self.assertEqual(struct.unpack_from('<3Q', old[3].workspace, 720), (0, 0, 0))
+                self.assertEqual(new[3]._protocol_magic, native.FACTS_MAGIC)
+                # Container summaries own fresh cursors and may never disappear.
+                containers = lambda run: [
+                    (r[0], *r[2:]) for r in run[1]
+                    if r[0] == native.SUMMARY and
+                    type(run[3].observer.value(r[2])) in (list, tuple, dict)]
+                self.assertEqual(containers(old), containers(new))
+
+
+    def test_fact_profile_keeps_container_and_digit_limit_observations(self):
+        scalars = [None, True, False, 123456789, -123456789, 1.25, -0.0, 'value', '🧪']
+        value = [{'repeat': scalars * 2}] * 3
+        old, new = self.compare_facts(value, 20000, ensure_ascii=False, sort_keys=True)
+        self.assertGreater(sum(r[0] == native.DIGIT_LIMIT for r in old[1]), 0)
+        self.assertEqual(
+            [(r[0], *r[2:]) for r in old[1] if r[0] == native.DIGIT_LIMIT],
+            [(r[0], *r[2:]) for r in new[1] if r[0] == native.DIGIT_LIMIT])
+        hits, _misses, stores = struct.unpack_from('<3Q', new[3].workspace, 720)
+        self.assertGreater(stores, 0)
+        self.assertGreater(hits, 0)
+        base, = struct.unpack_from('<Q', new[3].workspace, 680)
+        for slot in range(1024):
+            record = struct.unpack_from('<5Q', new[3].workspace, base + slot * 40)
+            if record[0] == 0:
+                self.assertEqual(record, (0, 0, 0, 0, 0))
+                continue
+            self.assertEqual(slot, record[0] & 1023)
+            self.assertIn(type(new[3].observer.value(record[0])), (type(None), bool, int, float, str))
+            self.assertEqual(record[1:], new[3].observer.summary(record[0]))
+
+
+    def test_fact_profile_numeric_collisions_keep_original_domain(self):
+        values = [1000000 + i for i in range(1025)]
+        graph = [values, values]
+        runs = []
+        for summaries in (False, True):
+            observer = native.ForeignGraphObserver()
+            for handle, value in enumerate(values, 1):
+                self.assertEqual(observer.register(value), handle)
+            runs.append(run_observed(
+                self.image, graph, 60000, cache=True, facts=summaries,
+                observer=observer, ensure_ascii=False, sort_keys=True))
+        expected = outcome(lambda: program_tools._reference_bounded_json_wire(
+            graph, 60000, ensure_ascii=False, sort_keys=True))
+        self.assertEqual(runs[0][0], expected)
+        self.assertEqual(runs[1][0], expected)
+        last = {}
+        for opcode, sequence, handle, index, count, part in runs[1][1]:
+            if opcode == native.SUMMARY and type(runs[1][3].observer.value(handle)) is int:
+                last[handle & 1023] = handle
+        self.assertEqual(len(last), 1024)
+        self.assertEqual(struct.unpack_from('<Q', runs[1][3].workspace, 736)[0], 1024)
+        base, = struct.unpack_from('<Q', runs[1][3].workspace, 680)
+        for slot, handle in last.items():
+            self.assertEqual(
+                struct.unpack_from('<Q', runs[1][3].workspace, base + slot * 40)[0],
+                handle)
+        non_summary = lambda run: [(r[0], *r[2:]) for r in run[1] if r[0] != native.SUMMARY]
+        self.assertEqual(non_summary(runs[0]), non_summary(runs[1]))

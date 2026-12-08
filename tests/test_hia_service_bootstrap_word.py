@@ -97,7 +97,7 @@ class ServiceBootstrapWordSourceTests(unittest.TestCase):
         reader.unchanged(captured)
 
     def test_complete_source_relation_and_current_control_domain_refuse_changed_inputs(self):
-        from tools import hia_bootstrap_source_history as history
+        from tools import hia_bootstrap_discovery_source_history as history
         from tools.read_hia_service_bootstrap import _read_current_dispatch_control
         historical, proof, captured = history.capture(ROOT)
         binding = history.graph_bindings(captured[history.SOURCE], historical)

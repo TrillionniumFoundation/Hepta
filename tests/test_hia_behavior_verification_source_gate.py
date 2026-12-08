@@ -182,5 +182,8 @@ class BehaviorVerificationSourceGateTests(unittest.TestCase):
             self.assertFalse(report["whole_native_stack_qualified"])
 
 
+from tests.hia_behavior_discovery_control_entry import bind_fixed_controls
+bind_fixed_controls(globals(), 'BehaviorVerificationSourceGateTests')
+
 if __name__ == "__main__":
     unittest.main()

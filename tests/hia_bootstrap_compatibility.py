@@ -7,7 +7,7 @@ from __future__ import annotations
 import ast
 from hashlib import sha256
 from types import FunctionType
-from tools import hia_bootstrap_source_history as history
+from tools import hia_bootstrap_discovery_source_history as history
 
 def functions(root, namespace, api):
     historical, proof, saved = history.capture(root)

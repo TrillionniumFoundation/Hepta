@@ -41,6 +41,8 @@ CURRENT = {
     BUILDER: {'bytes': 30952, 'sha256': 'd0e5f770166ed9bfb7834ccc1834404d50b1f2b7ff4e1b6172ca113813ce03f8'},
     VERIFICATION_TEST: {'bytes': 18906, 'sha256': 'ab20469d9dcf60b3e021a32303ddcae5fc1a89fd9f5574fb1a45619c4c4d3571'},
 }
+MERGED_SERVICE = {'bytes': 280037,
+    'sha256': 'dab69c23852ed03c337fe44ff9eeb77086a97bc9931d0f9856f850229464c5cf'}
 PRIOR = {
     SERVICE: {'bytes': 268730, 'sha256': '353bd2673cc4f269c9c2d6cbf226d8956703d434ca960214864f56689d8f82c1'},
     REGISTRY: {'bytes': 30812, 'sha256': 'a692a261bcc86943526f93f2ff5fb76c5351ad6a0ce5683ddf46cbdc132a13a9'},
@@ -134,6 +136,7 @@ class PhysicalHistory:
         self.project_reader = False
         self.source8_builder_history = None
         self.source8_dispatch_binding = False
+        self.merge_history = None
 
     def capture(self, path):
         path, name = _name(self.root, path)
@@ -186,6 +189,8 @@ class PhysicalHistory:
                 pin(self.captures[STORE_READER]) == REGISTERED_STORE_READER_CURRENT),
             'source8_builder_history': (self.source8_builder_history.review()
                 if self.source8_builder_history is not None else None),
+            'merged_source_history': (self.merge_history.review
+                if self.merge_history is not None else None),
             'physical_capture_rewritten': False,
             'prior_projection_is_physical_source': False,
             'current_product_execution_qualified': False,
@@ -196,6 +201,9 @@ class PhysicalHistory:
 def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
     if type(project_reader) is not bool:
         raise ValueError('source generation reader projection must be explicit')
+    if _merged_source(root):
+        from tools import hia_merge_source_history as merged
+        return merged.prepare(root, supplied, take=take, project_reader=project_reader)
     h = PhysicalHistory(root, take)
     if (h.capture(h.root / SELF) != _EXECUTED_SOURCE
             or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
@@ -288,6 +296,10 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
 
 
 def verify_unchanged(history):
+    if type(history) is PhysicalHistory and (history.merge_history is not None
+            or pin(history.captures.get(SERVICE, b'')) == MERGED_SERVICE):
+        from tools import hia_merge_source_history as merged
+        return merged.verify_unchanged(history)
     if (type(history) is not PhysicalHistory or history.prior_sources != history._prior
             or history.captures != {n: row[0] for n, row in history._initial.items()}
             or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
@@ -351,9 +363,10 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
         return dict(supplied), None
     direct = any((name in CURRENT and pin(raw) == CURRENT[name])
                  or (name == BUILDER and pin(raw) == SOURCE8_BUILDER)
+                 or (name == SERVICE and pin(raw) == MERGED_SERVICE)
                  for name, raw in supplied.items())
     if SERVICE in supplied and pin(supplied[SERVICE]) not in (
-            CURRENT[SERVICE], PRIOR[SERVICE],
+            CURRENT[SERVICE], PRIOR[SERVICE], MERGED_SERVICE,
             {'bytes': 268278, 'sha256': 'afc92b555bd0dfa23f25c4f9c2661af30853474342f4e32a036d37c1ce663a57'}):
         return dict(supplied), None
     from tools import hia_frozen_component_sources as engine
@@ -361,13 +374,27 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
     if not direct and set(supplied).intersection(eligible):
         service = Path(root) / SERVICE
         if service.is_file():
-            direct = pin(take(service)) == CURRENT[SERVICE]
+            direct = pin(take(service)) in (CURRENT[SERVICE], MERGED_SERVICE)
             if not direct:
                 registry = Path(root) / REGISTRY
                 direct = registry.is_file() and pin(take(registry)) == CURRENT[REGISTRY]
     if not direct:
         return dict(supplied), None
     return prepare(root, supplied, take=take)
+
+
+def _merged_source(root):
+    """Select the new scope without lending it to unknown physical sources."""
+    source = Path(root).resolve(strict=True) / SERVICE
+    info = source.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        return False
+    if info.st_size != MERGED_SERVICE['bytes']:
+        return False
+    raw = source.read_bytes()
+    if _stamp(source.lstat()) != _stamp(info):
+        raise ValueError('merged source selection changed during its physical read')
+    return pin(raw) == MERGED_SERVICE
 
 
 
@@ -636,12 +663,26 @@ def _retained_deadline_caller_source(history, names):
         raise ValueError('retained deadline caller complete source relation changed')
     from tools import hia_agent_deadline_source_history as deadline
     deadline.verify_executed_source(helper)
-    prior, review = deadline.predecessor(physical)
+    selected = physical
+    fixture_review = None
+    if pin(physical) == {'bytes': 57719,
+            'sha256': 'dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb'}:
+        name = 'tools/hia_agent_deadline_fixture_source_history.py'
+        fixture_helper = history.capture(history.root / name)
+        if pin(fixture_helper) != {'bytes': 4697,
+                'sha256': 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5'}:
+            raise ValueError('retained deadline fixture successor reader changed')
+        from tools import hia_agent_deadline_fixture_source_history as fixture
+        fixture.verify_executed_source(fixture_helper)
+        selected, fixture_review = fixture.predecessor(physical)
+    prior, review = deadline.predecessor(selected)
     if pin(prior) != DEADLINE_CALLER_RETAINED_PIN:
         raise ValueError('retained deadline caller recovered another complete predecessor')
     return {DEADLINE_CALLER_SOURCE: prior}, {
         'scope': 'EXPLICIT_RETAINED_DEADLINE_CALLER_SOURCE_DATA_ONLY',
-        'reader': {'path': DEADLINE_CALLER_HISTORY, **pin(helper)}, **review}
+        'reader': {'path': DEADLINE_CALLER_HISTORY, **pin(helper)}, **review,
+        'physical_current_caller': pin(physical),
+        'fixture_source_successor': fixture_review}
 
 
 RELEASE_INSTALL_SOURCE = "tests/test_hia_release_install.py"
@@ -1377,7 +1418,12 @@ BOOTSTRAP_MATRIX_READER_PIN = {'bytes': 13988,
 def _bootstrap_matrix_reader(history):
     raw = history.capture(history.root / BOOTSTRAP_MATRIX_READER)
     if pin(raw) != BOOTSTRAP_MATRIX_READER_PIN:
-        raise ValueError('Bootstrap complete historical matrix reader changed')
+        from tools import hia_merge_source_history as merged
+        merged._loaded(history)
+        document = merged.relation(history.capture(history.root / merged.FIXTURE))
+        row = document['entries'].get(BOOTSTRAP_MATRIX_READER)
+        if row is None or pin(merged.predecessor(raw, row)) != BOOTSTRAP_MATRIX_READER_PIN:
+            raise ValueError('Bootstrap complete historical matrix reader changed')
     from tests import hia_bootstrap_historical_matrix as matrix
     if Path(matrix.__file__).read_bytes() != raw:
         raise ValueError('Bootstrap matrix source relation imported another reader')
@@ -2442,6 +2488,19 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     if project_native_cold_ci and (project_artifact_inventory or project_delivery_source9
                                    or project_qualifier_caller):
         raise ValueError('original393 native-CI cannot mix a different retained domain')
+    if _merged_source(root):
+        from tools import hia_merge_source_history as merged
+        with merged.original_source_view(root, destination, names, take=take,
+                project_registration=project_registration,
+                project_store_sources=project_store_sources,
+                project_qualifier_caller=project_qualifier_caller,
+                project_caller_entries=project_caller_entries,
+                project_artifact_inventory=project_artifact_inventory,
+                project_delivery_source9=project_delivery_source9,
+                project_native_cold_ci=project_native_cold_ci,
+                project_bootstrap_matrix=project_bootstrap_matrix) as result:
+            yield result
+        return
     if project_delivery_source9:
         if any((project_registration, project_store_sources, project_qualifier_caller,
                 project_caller_entries, project_artifact_inventory)):

@@ -353,7 +353,9 @@ def _manifest_document(identities, catalog_sha256, profiles, profile_artifacts, 
         "status": "implemented_bounded_profiles", "catalog_sha256": catalog_sha256,
         "installation": identities, "profiles": profiles,
         "profile_manifests": profile_artifacts, "resources": resources,
-        "cold_start": ["read assembly_grammar/core_language and an exact opcode catalog",
+        "cold_start": ["read tool_catalog for complete inputSchema/outputSchema; its exact bytes hash to catalog_sha256",
+            "read verification_examples for request shapes; replace every unissued example reference with the indicated actual result",
+            "read assembly_grammar/core_language and an exact opcode catalog",
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject",
             "emit using canonical lowering or a checked explicit machine plan", "verify actual encoding and, when admitted, independent native refinement",
@@ -363,6 +365,48 @@ def _manifest_document(identities, catalog_sha256, profiles, profile_artifacts, 
         "consumer_api": "HIAAgentService.acquire_slot/invoke_lease/release_slot",
         "initial_slot": "expected 0/0 retains the evaluation baseline at generation 0; candidate starts generation 1",
         "unknown_external_costs": "null and incomplete, never inferred as zero"}
+
+
+def _verification_examples_document(catalog_sha256, profiles, tool_catalog):
+    def artifact(name):
+        return {"id": "unissued-example-" + name, "sha256": "0" * 64,
+                "uri": "hia://artifacts/unissued-example-" + name}
+
+    common = {"catalog_sha256": catalog_sha256,
+        "context": {"id": "unissued-example-context", "sha256": "0" * 64},
+        "candidate": artifact("candidate"), "base_program": None,
+        "validation_profile": profiles["validation"]}
+    bindings = {"/request_key": "a unique key for this request; retain it for accepted/unknown recovery",
+        "/context": "hia_context.result.context",
+        "/candidate": "hia_candidate.result.candidate for the candidate being checked"}
+    examples = {
+        "canonical_lowering": {
+            "arguments": {**common, "request_key": "replace-example-canonical-request-key",
+                "subject": {"kind": "canonical_lowering", "backend_profile": profiles["backend"],
+                            "lowering_profile": profiles["lowering"]},
+                "claims": ["core_admission", "lowering_refinement"]},
+            "bindings": dict(bindings),
+            "scope": "A valid request shape; canonical whole-Core lowering refinement is unsupported in the current validation profile."},
+        "core_equivalence": {
+            "arguments": {**common, "request_key": "replace-example-equivalence-request-key",
+                "base_program": artifact("baseline"), "subject": {"kind": "core"},
+                "claims": ["core_admission", "behavior_equivalence"]},
+            "bindings": {**bindings, "/base_program": "hia_candidate.result.candidate for the baseline"},
+            "scope": "Behavior equivalence requires the exact non-null baseline; Core admission alone does not prove equivalence."},
+        "emitted_native": {
+            "arguments": {**common, "request_key": "replace-example-native-request-key",
+                "subject": {"kind": "native_artifact", "backend_profile": profiles["backend"],
+                            "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                "claims": ["encoding_check", "lowering_refinement"]},
+            "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                "/subject/build_receipt": "hia_emit.result.build_receipt from that same candidate/context build"},
+            "scope": "Encoding rederivation and independent native refinement are distinct checks; the latter requires the discovered shared-only Safe Core profile."},
+    }
+    return {"schema": "hepta.hia.agent.verification-request-examples.v1", "tool": "hia_verify",
+        "input_schema_resource": tool_catalog,
+        "example_references_issued": False, "execution_authority_granted": False,
+        "instructions": "These are schema-valid request templates, not issued context/artifact references or proof results. Replace every JSON-pointer binding with the complete actual value. Validate with the discovered tool_catalog; never weaken oneOf/allOf or infer an execution permission from schema validity.",
+        "examples": examples}
 
 
 class HIAAgentService:
@@ -428,7 +472,12 @@ class HIAAgentService:
         for name, body in bodies.items():
             ref, artifact = self.store.profile_bytes("hia-" + name + "-v1", body)
             self.profiles[name], self.profile_artifacts[name] = ref, artifact
-        self.resources = {"schema_registry": self.store.put(registry_bytes, "discovery")}
+        # Publish the exact contract bytes bound to every request identity.
+        catalog_bytes = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes()
+        if sha256(catalog_bytes).hexdigest() != self.catalog_sha256:
+            reject("E_HIA_CATALOG_STALE", "tool catalog changed before discovery publication")
+        self.resources = {"schema_registry": self.store.put(registry_bytes, "discovery"),
+                          "tool_catalog": self.store.put(catalog_bytes, "discovery")}
         if selected:
             resource_bodies = discovery.resources()
             macro_policy = discovery.macro_policy(self.identities)
@@ -449,6 +498,10 @@ class HIAAgentService:
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
         self.resources["macro_policy"] = self.store.put(macro_policy, "discovery")
+        verification_examples = (discovery.verification_examples(
+            self.catalog_sha256, self.profiles, self.resources["tool_catalog"])
+            if selected else wire(self._verification_examples()))
+        self.resources["verification_examples"] = self.store.put(verification_examples, "discovery")
         if selected:
             body = discovery.manifest(self.identities, self.catalog_sha256, self.profiles,
                                       self.profile_artifacts, self.resources)
@@ -495,6 +548,14 @@ class HIAAgentService:
                 "cost_policy": {"schema": "hepta.hia.agent.cost-policy.v1", "external_costs": {
                     "model_tokens": None, "model_wall_ns": None, "discovery_wall_ns": None},
                     "external_costs_complete": False, "expected_invocations": "0"}}
+
+    def _verification_examples(self):
+        document = _verification_examples_document(
+            self.catalog_sha256, self.profiles, self.resources["tool_catalog"])
+        for name, example in document["examples"].items():
+            validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
+                     "verification_examples." + name)
+        return document
 
     def _error(self, request_id, exc):
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
@@ -804,14 +865,14 @@ class HIAAgentService:
         profile, language_ref = self.store.profile(language_schema, language)
         section = args["section"]
         resources = {
-            "manifest": [self.manifest],
+            "manifest": [self.manifest, self.resources["tool_catalog"]],
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
                         self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
                         self.resources["buffer_lifecycle_guide"]],
-            "examples": [self.resources["examples"]], "diagnostics": [self.resources["diagnostics"]],
+            "examples": [self.resources["examples"], self.resources["verification_examples"]], "diagnostics": [self.resources["diagnostics"]],
             "plans": [self.profile_artifacts["plan"], self.resources["plan_schema"],
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
@@ -863,14 +924,14 @@ class HIAAgentService:
         profile, language_ref = self.store.profile(language_schema, language)
         section = args["section"]
         resources = {
-            "manifest": [self.manifest],
+            "manifest": [self.manifest, self.resources["tool_catalog"]],
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
             "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
                         self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
                         self.resources["buffer_lifecycle_guide"]],
-            "examples": [self.resources["examples"]], "diagnostics": [self.resources["diagnostics"]],
+            "examples": [self.resources["examples"], self.resources["verification_examples"]], "diagnostics": [self.resources["diagnostics"]],
             "plans": [self.profile_artifacts["plan"], self.resources["plan_schema"],
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
@@ -4286,6 +4347,20 @@ def _service_bootstrap_dispatch_close(self):
 
 HIAAgentService.close = _service_bootstrap_dispatch_close
 
+def _service_bootstrap_discovery_resources(self):
+    # Current discovery providers execute inside the original HIA resource
+    # port. Historical wrappers keep their original forty literal providers.
+    catalog_bytes = _agent_resource_path('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+    if sha256(catalog_bytes).hexdigest() != self.catalog_sha256:
+        reject('E_HIA_CATALOG_STALE', 'tool catalog changed before discovery publication')
+    self.resources['tool_catalog'] = self.store.put(catalog_bytes, 'discovery')
+    self.resources['verification_examples'] = self.store.put(wire(self._verification_examples()), 'discovery')
+
+def _service_bootstrap_discovery_manifest(self):
+    self.manifest = self.store.json(_manifest_document(
+        self.identities, self.catalog_sha256, self.profiles,
+        self.profile_artifacts, self.resources), 'discovery')
+
 def _service_bootstrap_dispatch__profiles(self):
     selected = _service_bootstrap_os.environ.get('HEPTA_HIA_SERVICE_BOOTSTRAP_MANIFEST')
     if selected is None:
@@ -4297,8 +4372,11 @@ def _service_bootstrap_dispatch__profiles(self):
     adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
     image = adapter.installed_service_bootstrap(selected)
     if 'HEPTA_HIA_AGENT_DISCOVERY_MANIFEST' in _service_bootstrap_os.environ:
+        if not _service_bootstrap_os.environ['HEPTA_HIA_AGENT_DISCOVERY_MANIFEST']:
+            raise ValueError('agent discovery selector must not be empty')
         return _SERVICE_BOOTSTRAP_REFERENCES[3](self)
-    frame = adapter.ServiceBootstrapFrame(image, 3, {'self': self})
+    frame = adapter.ServiceBootstrapFrame(image, 3, {'self': self},
+                                          service_options={'discovery_resources': True})
     del self
     return frame.finish()
 

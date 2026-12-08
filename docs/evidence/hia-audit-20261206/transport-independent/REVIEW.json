@@ -1,0 +1,71 @@
+{
+  "schema": "hepta.hia.audit.transport-independent-review.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "scope": "Independent bounded stdio review using JSON-RPC fixtures and controlled deadline probes; not HIA native execution or rollback qualification.",
+  "original_subject": {
+    "base_commit": "b9c685b9bb8d1f2657dc8fd98def0bff0352455d",
+    "sha256": "a02d547dfa41f38c76938483d6d94a752e62a7979a06fbd1c2b89aecb843520e"
+  },
+  "intermediate_subject_sha256": "f0c9ae21e535b7ef75ed8ec91cd0b09fd0342b83247cd7935dfd9d2be693098e",
+  "final_subject_sha256": "4b1ccd5a029fb0544b5753cf0a180e44c57db009f6d4983f7dbb866f3ee7f649",
+  "observations": [
+    {
+      "before": "accepted-broken-pipe-before.json",
+      "after": "accepted-broken-pipe-after.json",
+      "conclusion": "Real server accepted original job then closed its input. Original client lost the handle; fixed client retained it, fenced stdin and rejected reuse. Recorded event remains after fixture cleanup."
+    },
+    {
+      "before": "buffered-deadline-before.json",
+      "after": "buffered-deadline-after.json",
+      "conclusion": "Expired deadline previously admitted a pending complete response; fixed reader refused it."
+    },
+    {
+      "before": "late-select-before.json",
+      "after": "late-select-after.json",
+      "conclusion": "First writer patch emitted 18 bytes after writable select returned beyond the deadline; final patch emitted zero bytes and fenced the channel."
+    }
+  ],
+  "static_review": [
+    "Initialize, initialized notification, individual writes and reads use the enclosing absolute deadline.",
+    "Whole-frame writer advances by actual os.write count, and fences on a partial-frame failure.",
+    "Only TimeoutError and MCPTransportFailure preserve an already accepted result; protocol and domain errors remain errors.",
+    "Retries keep the original domain arguments and request key; JSON-RPC correlation IDs may advance.",
+    "Closing stdin is not treated as cancellation or proof that an accepted effect was revoked."
+  ],
+  "limits": [
+    "close() cleanup still has its separately bounded process-wait policy; operation-deadline evidence does not claim that cleanup completes within that budget.",
+    "These fixtures do not prove the state of an actual HIA operation or qualify a platform.",
+    "Final after JSON files contain unmodified observed fields serialized from captured stdout; no timing or outcome was synthesized."
+  ],
+  "accepted_pipe_replay": "python -B accepted_broken_pipe_probe.py /path/to/tools/hia_agent_native_transport.py /path/to/new-observation.json",
+  "files": {
+    "accepted_broken_pipe_probe.py": {
+      "sha256": "722737269f899f35e2f0ed17dc4061634a0951a376224374b511bf8c9b1d0fc8",
+      "bytes": 3893
+    },
+    "accepted-broken-pipe-before.json": {
+      "sha256": "b57d39395270bfec84d7acbd7509019a18a0f97e25b1545a895447a7a73c99cd",
+      "bytes": 926
+    },
+    "buffered-deadline-before.json": {
+      "sha256": "aec6904183a8324d69e6d65174c292da8b2db82d760f4cbc02ae62f79830d21b",
+      "bytes": 414
+    },
+    "late-select-before.json": {
+      "sha256": "8b8993499788537aed2f2173ae819ad43829021231ee83eaa5255ddaef1119ab",
+      "bytes": 517
+    },
+    "accepted-broken-pipe-after.json": {
+      "sha256": "3529fe5d6bffadf3ff37bf813e927aebabd0c908c9bc00a01afc8cc07aca51fc",
+      "bytes": 1103
+    },
+    "buffered-deadline-after.json": {
+      "sha256": "8d24212803553585c019e67fec5b6fce9ca8dfb4b76af16a63a8d5e67bf50f81",
+      "bytes": 447
+    },
+    "late-select-after.json": {
+      "sha256": "fcb5a49ae4d084a9e18920d0640bda79eb5d97691a2d2df03c2455ce9940a4ae",
+      "bytes": 522
+    }
+  }
+}

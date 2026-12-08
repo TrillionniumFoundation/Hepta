@@ -7,7 +7,7 @@ from pathlib import Path
 from tests import hia_caller_terminal_admission as retained
 from tools.hia_additive_caller_source_history import (
     SOURCES, _pin, additive_predecessor, verify_unchanged, complete_current_inventory,
-    bind_source_capture,
+    bind_source_capture, matches_physical_source,
 )
 
 SELF = 'tools/hia_additive_caller_source_admission.py'
@@ -113,7 +113,7 @@ def capture_caller_terminal_admission(root, records, *, authority):
     # Unknown current bytes are not projected: the retained reader must reject
     # them through its unchanged original-source and whole-authority checks.
     if not any(
-            name in records and _pin((Path(root) / name).read_bytes()) == declaration['physical']
+            name in records and matches_physical_source(name, _pin((Path(root) / name).read_bytes()))
             for name, declaration in SOURCES.items()):
         return retained.capture_caller_terminal_admission(root, records, authority=authority)
     return _CurrentAdmission(root, records, authority)

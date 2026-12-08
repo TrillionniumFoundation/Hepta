@@ -19,8 +19,10 @@ PROOF = 'tests/test_hia_agent_native_proof_contract.py'
 JOURNAL = 'tests/test_hia_agent_journal_native.py'
 AUTHORITY = 'tests/fixtures/hia_service_bootstrap_original_r12/caller-scopes.json'
 AUTHORITY_PIN = {'bytes': 28102, 'sha256': 'b8056f8c056409952ff219d4e1b789d40d754de4718023c9fcb467c02c893af4'}
+DEADLINE_CURRENT = {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'}
+DEADLINE_FIXTURE_READER = 'tools.hia_agent_deadline_fixture_source_history'
 CURRENT = {
-    TOOLS: {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'},
+    TOOLS: {'bytes': 57719, 'sha256': 'dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb'},
     PROOF: {'bytes': 25975, 'sha256': 'b11263806603e5c3c28c14f2ff5a3633bdf18405444744cdac99d2c013936bcb'},
     JOURNAL: {'bytes': 49278, 'sha256': 'ddbde0d7acad16eb5b5229078dafe53e93cc527377de95951f047f27a9c32d64'},
 }
@@ -30,6 +32,7 @@ REVIEWED = {
     JOURNAL: {'bytes': 48798, 'sha256': '7d5cebde72523ade809346a30916a48611e18a157230b4f2f6129c0d16b8715c'},
 }
 READERS = {
+    DEADLINE_FIXTURE_READER: (4697, 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5'),
     'tools.hia_agent_deadline_source_history': (13604, 'f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8'),
     'tools.hia_agent_proof_source_history': (4000, '96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7'),
     'tools.hia_scoped_caller_source_history': (7154, '608b2a291cfe41d5314d15da320d835c03ee5453b9987e76d383a80ce94fe773'),
@@ -83,7 +86,9 @@ class _Capture:
 
     def current(self, name, supplied):
         actual = self.take(self.root / name)
-        if supplied != actual or pin(actual) != CURRENT[name]:
+        expected = (DEADLINE_CURRENT if name == TOOLS and pin(actual) == DEADLINE_CURRENT
+                    else CURRENT[name])
+        if supplied != actual or pin(actual) != expected:
             raise ValueError('historical Bootstrap supplied source is not its complete current file')
         return actual
 
@@ -104,12 +109,25 @@ class _Capture:
 
 
 def _additive_predecessor(capture, name, physical):
+    selected = physical
+    if name == TOOLS:
+        if pin(selected) == CURRENT[TOOLS]:
+            fixture = capture.reader(DEADLINE_FIXTURE_READER)
+            helper = capture.take(capture.root / fixture.SELF)
+            if (fixture.SELF != DEADLINE_FIXTURE_READER.replace('.', '/') + '.py'
+                    or fixture.CALLER != TOOLS or fixture.CURRENT != CURRENT[TOOLS]
+                    or fixture.PRIOR != DEADLINE_CURRENT):
+                raise ValueError('historical Bootstrap deadline successor relation endpoints differ')
+            fixture.verify_executed_source(helper)
+            selected, _ = fixture.predecessor(selected)
+        if pin(selected) != DEADLINE_CURRENT:
+            raise ValueError('historical Bootstrap complete deadline predecessor differs')
     module = ('tools.hia_agent_deadline_source_history' if name == TOOLS
               else 'tools.hia_agent_proof_source_history')
     addition = capture.reader(module)
     helper = capture.take(capture.root / addition.SELF)
     addition.verify_executed_source(helper)
-    prior, _ = addition.predecessor(physical)
+    prior, _ = addition.predecessor(selected)
 
     def take(path):
         raw = capture.take(path)
@@ -187,6 +205,7 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
     if not selected:
         return {}, None
     capture = _Capture(root, take)
+    merged = custody = None
     try:
         frozen = capture.take(capture.root / fixture)
         if pin(frozen) != expected:
@@ -200,13 +219,25 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
         current = {name: row['current'] for name, row in relation['files'].items()}
         if observed == prior:
             return {}, None
+        relation_inputs = physical
         if observed != current:
-            raise ValueError('historical Bootstrap complete source group is mixed or unreviewed')
+            if tuple(sources) != PAIR_SOURCES:
+                raise ValueError('historical Bootstrap complete source group is mixed or unreviewed')
+            from tools import hia_merge_source_history as merged
+            relation_inputs, custody = merged.source_predecessors(
+                capture.root, physical, current, take=capture.take)
+            merged_rows = merged.relation(capture.saved[merged.FIXTURE])['entries']
+            complete_current = {
+                name: ({key: merged_rows[name]['current'][key] for key in ('bytes', 'sha256')}
+                       if name in merged_rows else current[name]) for name in sources}
+            if (observed != complete_current
+                    or {name: pin(raw) for name, raw in relation_inputs.items()} != current):
+                raise ValueError('historical Bootstrap complete source group is mixed or unreviewed')
         restored = {}
         for name, row in relation['files'].items():
-            old = _apply_splices(physical[name], row['splices'], reverse=True)
+            old = _apply_splices(relation_inputs[name], row['splices'], reverse=True)
             if (pin(old) != prior[name]
-                    or _apply_splices(old, row['splices']) != physical[name]):
+                    or _apply_splices(old, row['splices']) != relation_inputs[name]):
                 raise ValueError('historical Bootstrap complete source replay differs')
             restored[name] = old
         return {name: restored[name] for name in selected}, {
@@ -214,6 +245,9 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
             'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
             'authority': {'path': fixture, **pin(frozen)},
             'complete_physical_sources': observed,
+            'complete_fixed_relation_inputs': current,
+            'merged_source_data': (None if custody is None else
+                                   json.loads(json.dumps(custody.review))),
             'complete_original_sources': prior,
             'complete_inverse_and_forward_replay_verified': True,
             'physical_capture_rewritten': False,
@@ -222,6 +256,8 @@ def _complete_source_predecessors(root, names, *, fixture, expected, sources, ta
         }
     finally:
         capture.verify()
+        if custody is not None:
+            merged.verify_source_predecessors(custody)
 
 
 def matrix_source_predecessors(root, names, *, take=Path.read_bytes):

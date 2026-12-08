@@ -8,7 +8,7 @@ import tempfile
 from types import CodeType
 import unittest
 
-from tools import hia_bootstrap_source_history as history
+from tools import hia_bootstrap_discovery_source_history as history
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = (history.HELPER, history.SOURCE, history.FIXTURE, history.SUCCESSOR_FIXTURE)

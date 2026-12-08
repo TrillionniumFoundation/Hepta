@@ -50,6 +50,7 @@ ORDINARY_PROFILE = {
     'evicting_summary_cache_entries': 1024,
     'evicting_summary_cache_collision': 'replace_after_validated_immutable_summary',
     'evicting_summary_cache_stores_counter': 'occupied_slots_not_cumulative_writes',
+    'evicting_summary_key_fallback': 'full_handle_match_in_an_admitted_immutable_string_key_entry',
 }
 
 REASONS = {

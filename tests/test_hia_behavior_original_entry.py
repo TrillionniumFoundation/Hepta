@@ -187,5 +187,8 @@ class BehaviorOriginalEntryTests(unittest.TestCase):
         self.assertTrue(report['physical_and_projected_unchanged'])
 
 
+from tests.hia_behavior_discovery_control_entry import bind_fixed_controls
+bind_fixed_controls(globals(), 'BehaviorOriginalEntryTests')
+
 if __name__ == '__main__':
     unittest.main()

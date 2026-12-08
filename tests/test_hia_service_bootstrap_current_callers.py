@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import hia_agent_deadline_source_history as deadline
+from tools import hia_agent_deadline_fixture_source_history as deadline_fixture
 from tools import qualify_hia_service_bootstrap_callers as producer
 from tools import read_hia_service_bootstrap as reader
 from tools.run_hia_unittest_gate import load_declared_suite
@@ -29,7 +30,11 @@ class ServiceBootstrapCurrentCallerTests(unittest.TestCase):
         return scope, proof, inner
 
     def test_exact_deadline_addition_preserves_all_preexisting_bytes_and_methods(self):
-        physical = (ROOT / deadline.CALLER).read_bytes()
+        current_physical = (ROOT / deadline.CALLER).read_bytes()
+        # These unchanged original assertions cover the fixed D additive domain.
+        # The current physical fixture has its own complete source controls.
+        physical, fixture_review = deadline_fixture.predecessor(current_physical)
+        self.assertFalse(fixture_review['prior_projection_is_physical_source'])
         prior, review = deadline.predecessor(physical)
         self.assertEqual(len(physical), 57234)
         self.assertEqual(sha256(physical).hexdigest(),

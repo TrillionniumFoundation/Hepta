@@ -247,7 +247,7 @@ def _verify_view(source, view, modes):
             raise ValueError("original import view bytes or mode changed")
 
 
-def qualify(root, output, *, domain="imports"):
+def _qualify_fixed(root, output, *, domain="imports"):
     test_source, test_pin, _, _, _, ids, _ = _domain(domain)
     root, output = Path(root).resolve(), Path(output).resolve()
     if output.exists() or output.is_relative_to(root):
@@ -320,6 +320,63 @@ def qualify(root, output, *, domain="imports"):
                                      if (output / name).is_file()}
             _write(output / "result.json", record)
     return record
+
+
+def _current_result(output, record, relation, *, error=None):
+    """Publish current custody only after the fixed run and terminal checks."""
+    value = dict(record or {})
+    value['schema'] = 'hepta.hia.discovery-to-original-behavior-gate.v2'
+    value['physical_before_scope'] = 'FIXED_D_DATA_VIEW'
+    value['actual_discovery_preparation'] = relation
+    value['current_graph_qualified'] = False
+    value['whole_native_stack_qualified'] = False
+    if error is not None:
+        value['status'], value['terminal_error'] = 'FAIL', repr(error)
+    captures = {}
+    child = output / 'fixed'
+    if (child / 'result.json').is_file():
+        raw = carrier._read(child, 'result.json', Path.read_bytes, captures)
+        value['fixed_domain_result'] = {'relative': 'fixed/result.json', **_pin(raw)}
+    for name in ('stdout', 'stderr', 'consumption.json'):
+        if not (child / name).is_file():
+            continue
+        raw = carrier._read(child, name, Path.read_bytes, captures)
+        expected = value.get('raw_results', {}).get(name)
+        if expected is not None and _pin(raw) != expected:
+            value['status'] = 'FAIL'
+            value['terminal_error'] = 'fixed raw result changed before current-source publication'
+        with (output / name).open('xb') as stream:
+            stream.write(raw)
+    _write(output / 'result.json', value)
+    return value
+
+
+def qualify(root, output, *, domain="imports"):
+    _domain(domain)
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if output.exists() or output.is_relative_to(root):
+        raise ValueError('import evidence requires a new directory outside its source root')
+    entry = {}
+    _same_entry(root, entry)
+    from tools import hia_bootstrap_source_history as fixed
+    physical = carrier._read(root, fixed.SOURCE, Path.read_bytes, entry)
+    if fixed.identity(physical) == fixed.CURRENT_SERVICE:
+        return _qualify_fixed(root, output, domain=domain)
+    # Imports stay out of the original business-module child. Preparation
+    # authenticates current data and does not execute predecessor product code.
+    from tools.hia_bootstrap_discovery_control_view import predecessor_view
+    record = relation = None
+    try:
+        with predecessor_view(root, extra_inputs=(SELF,)) as (stage, relation):
+            output.mkdir(mode=0o700)
+            record = _qualify_fixed(stage, output / 'fixed', domain=domain)
+    except BaseException as error:
+        if output.is_dir():
+            if record is None and (output / 'fixed/result.json').is_file():
+                record = json.loads((output / 'fixed/result.json').read_bytes())
+            _current_result(output, record, relation, error=error)
+        raise
+    return _current_result(output, record, relation)
 
 
 def main():

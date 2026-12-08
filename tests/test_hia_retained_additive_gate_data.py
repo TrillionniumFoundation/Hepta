@@ -1,5 +1,6 @@
 """A selected current pair needs the complete thirteen-source data relation."""
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -19,14 +20,28 @@ class RetainedAdditiveGateDataTests(unittest.TestCase):
         return {name: subject._physical(root / name) for name in
                 (subject.CONTRACT, subject.PROOF, subject.TOOLS, *subject.GATE_PRIOR)}
 
-    def stage(self):
+    def stage(self, *, current=False):
         temporary = tempfile.TemporaryDirectory(prefix='hia-retained-gate-data-')
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        for name in (*subject.INPUTS, gates.SELF, gates.FIXTURE, *gates.SOURCES):
+        sources = {name: subject._physical(ROOT / name) for name in
+                   (*subject.INPUTS, gates.SELF, gates.FIXTURE, *gates.SOURCES)}
+        from tools import hia_merge_source_history as merged
+        from tools import hia_current_source_generation as generation
+        if current:
+            for name in (merged.SELF, merged.FIXTURE, generation.SELF):
+                sources[name] = subject._physical(ROOT / name)
+        else:
+            authority = json.loads(sources[gates.FIXTURE][0])['files']
+            expected = {name: row['current'] for name, row in authority.items()}
+            projected, custody = merged.source_predecessors(
+                ROOT, {name: sources[name][0] for name in gates.SOURCES}, expected)
+            for name, raw in projected.items():
+                sources[name] = (raw, sources[name][1])
+            merged.verify_source_predecessors(custody)
+        for name, (raw, mode) in sources.items():
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            raw, mode = subject._physical(ROOT / name)
             path.write_bytes(raw)
             path.chmod(mode)
         return root
@@ -132,6 +147,70 @@ class RetainedAdditiveGateDataTests(unittest.TestCase):
         finally:
             armed = False
             target.write_bytes(before)
+
+    def test_merged_complete_group_keeps_actual_custody_and_private_fixed_reader(self):
+        root = self.stage(current=True)
+        before = {name: subject._physical(root / name) for name in gates.SOURCES}
+        with subject.prepare(root, self.captured(root), **self.endpoints()) as state:
+            self.assertIsNotNone(state.gate_projection)
+            private = state.gate_root
+            self.assertNotEqual(private, root)
+            self.assertEqual(state.gate_state['capture'].root, private)
+            authority = json.loads((root / gates.FIXTURE).read_bytes())['files']
+            for name in gates.SOURCES:
+                self.assertEqual(state.physical[name], before[name])
+                self.assertEqual(subject.pin((private / name).read_bytes()),
+                                 (authority[name]['current']['bytes'],
+                                  authority[name]['current']['sha256']))
+            review = state.report['additive_gate_source_data']
+            self.assertEqual(review['merged_source_data']['scope'],
+                             'EXPLICIT_MERGED_SOURCE_FILE_DATA_ONLY')
+            self.assertFalse(review['current_product_execution_qualified'])
+        self.assertFalse(private.exists())
+        self.assertEqual(before, {name: subject._physical(root / name) for name in gates.SOURCES})
+
+    def test_merged_private_view_inventory_and_owner_changes_are_rejected(self):
+        for change in ('bytes', 'extra', 'symlink', 'owner'):
+            with self.subTest(change=change):
+                root = self.stage(current=True)
+                with self.assertRaises(ValueError):
+                    with subject.prepare(root, self.captured(root), **self.endpoints()) as state:
+                        private = state.gate_root
+                        target = private / gates.SOURCES[-1]
+                        if change == 'bytes':
+                            target.write_bytes(target.read_bytes() + b'\n')
+                        elif change == 'extra':
+                            (private / 'extra.py').write_bytes(b'pass\n')
+                        elif change == 'symlink':
+                            target.unlink()
+                            target.symlink_to(root / gates.SOURCES[-1])
+                        else:
+                            state.gate_projection = None
+                self.assertFalse(private.exists())
+
+    def test_merged_source_authorities_and_late_actual_mutation_are_rejected(self):
+        from tools import hia_merge_source_history as merged
+        from tools import hia_current_source_generation as generation
+        for name in (merged.SELF, merged.FIXTURE, generation.SELF, gates.SOURCES[-1]):
+            with self.subTest(path=name):
+                root = self.stage(current=True)
+                with self.assertRaises(ValueError):
+                    with subject.prepare(root, self.captured(root), **self.endpoints()):
+                        path = root / name
+                        path.write_bytes(path.read_bytes() + b'\n')
+        root = self.stage(current=True)
+        armed = False
+        target = root / gates.SOURCES[-1]
+        trigger = root / merged.FIXTURE
+        before = target.read_bytes()
+        def take(path):
+            raw = path.read_bytes()
+            if armed and path == trigger:
+                target.write_bytes(before + b'\n')
+            return raw
+        with self.assertRaises(ValueError):
+            with subject.prepare(root, self.captured(root), take=take, **self.endpoints()):
+                armed = True
 
 
 if __name__ == '__main__':

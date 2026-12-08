@@ -27,6 +27,39 @@ SOURCES = {
     },
 }
 
+FIXTURE_CALLER = 'tests/test_hia_agent_native_tools.py'
+FIXTURE_CURRENT = {'bytes': 57719, 'sha256': 'dc45d1f6f0ab0106b1fbcf01bd8d5165cac4be07cfaf157099f0a261105f19eb'}
+FIXTURE_HISTORY = 'tools/hia_agent_deadline_fixture_source_history.py'
+FIXTURE_HISTORY_PIN = {'bytes': 4697, 'sha256': 'dca374a29554acfa0fd3768c43771fc1acfd4716a212bca39e8c699015efb9f5'}
+
+
+def physical_domains(name):
+    declaration = SOURCES.get(name)
+    if declaration is None:
+        return ()
+    return ((declaration['physical'], FIXTURE_CURRENT) if name == FIXTURE_CALLER
+            else (declaration['physical'],))
+
+
+def matches_physical_source(name, identity):
+    return identity in physical_domains(name)
+
+
+def _verify_fixture_inventory(name, relation, captured):
+    fixture = relation.get('fixture_successor')
+    if name == FIXTURE_CALLER and captured.get(name) == FIXTURE_CURRENT:
+        if (type(fixture) is not dict
+                or fixture.get('physical_current') != FIXTURE_CURRENT
+                or fixture.get('complete_predecessor') != SOURCES[name]['physical']
+                or fixture.get('reader') != {'path': FIXTURE_HISTORY, **FIXTURE_HISTORY_PIN}
+                or captured.get(FIXTURE_HISTORY) != FIXTURE_HISTORY_PIN
+                or fixture.get('complete_inverse_and_forward_replay_verified') is not True
+                or fixture.get('current_product_execution_qualified') is not False):
+            raise ValueError('additive inventory lost its exact deadline fixture successor')
+    elif fixture is not None:
+        raise ValueError('retained additive input has an unrelated fixture successor')
+
+
 RETAINED_ADDITIONS = {
     'tests/test_hia_execution_budget_native.py': {
         'physical': {'bytes': 59209, 'sha256': '0643d25bd07bcf3a48b9b40e20c9c11f373e5e9c46f090eb812aa1fa80daff78'},
@@ -53,7 +86,7 @@ def verify_executed_source(raw):
 def additive_predecessor(root, name, raw, *, take=Path.read_bytes):
     """Produce a labelled historical input while retaining every physical read."""
     declaration = SOURCES.get(name)
-    if declaration is None or _pin(raw) != declaration['physical']:
+    if not matches_physical_source(name, _pin(raw)):
         return raw, take, None
     root, captured = Path(root), {}
     def capture(path):
@@ -79,7 +112,17 @@ def additive_predecessor(root, name, raw, *, take=Path.read_bytes):
     history.verify_executed_source(helper)
     if tuple(history.ADDED_METHODS) != declaration['methods']:
         raise ValueError('additive caller method declaration differs from the fixed inverse')
-    prior, relation = history.predecessor(raw)
+    selected, fixture_relation = raw, None
+    if name == FIXTURE_CALLER and _pin(raw) == FIXTURE_CURRENT:
+        fixture_raw = capture(root / FIXTURE_HISTORY)
+        if _pin(fixture_raw) != FIXTURE_HISTORY_PIN:
+            raise ValueError('additive caller deadline fixture source reader differs')
+        from tools import hia_agent_deadline_fixture_source_history as fixture_history
+        fixture_history.verify_executed_source(fixture_raw)
+        selected, fixture_relation = fixture_history.predecessor(raw)
+        fixture_relation = {
+            'reader': {'path': FIXTURE_HISTORY, **_pin(fixture_raw)}, **fixture_relation}
+    prior, relation = history.predecessor(selected)
     review = {
         'schema': 'hepta.hia.additive-current-caller-source-admission.v1',
         'path': name, 'physical_current': _pin(raw), 'complete_predecessor': _pin(prior),
@@ -92,6 +135,8 @@ def additive_predecessor(root, name, raw, *, take=Path.read_bytes):
         'prior_projection_is_physical_source': False,
         'whole_native_qualified': False,
     }
+    if fixture_relation is not None:
+        review['fixture_successor'] = fixture_relation
     def previous_take(path):
         observed = capture(path)
         return prior if Path(path).relative_to(root).as_posix() == name else observed
@@ -109,16 +154,18 @@ def verify_unchanged(state):
 def complete_current_inventory(modules, original_ids, admission):
     """Retain the complete frozen inventory and all admitted additive methods."""
     expected_paths = {name for name, declaration in SOURCES.items()
-                      if admission['captured_files'].get(name) == declaration['physical']}
+                      if matches_physical_source(name, admission['captured_files'].get(name))}
     relations = admission.get('additive_caller_source_admission', {})
     if set(relations) != expected_paths:
         raise ValueError('current caller inventory omits its physical additive source relation')
     added = []
     for name, relation in relations.items():
         declaration = SOURCES.get(name)
-        if (declaration is None or relation.get('physical_current') != declaration['physical']
-                or admission['captured_files'].get(name) != declaration['physical']):
+        if (declaration is None
+                or not matches_physical_source(name, relation.get('physical_current'))
+                or admission['captured_files'].get(name) != relation.get('physical_current')):
             raise ValueError('current caller inventory is not bound to its complete physical source')
+        _verify_fixture_inventory(name, relation, admission['captured_files'])
         expected = [name[:-3].replace('/', '.') + '.' + declaration['class'] + '.' + method
                     for method in declaration['methods']]
         if relation.get('additional_method_ids') != expected:
