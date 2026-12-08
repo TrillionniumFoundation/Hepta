@@ -13,6 +13,8 @@ from pathlib import Path
 import platform
 import time
 
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+
 SCHEMA = "hepta.hia.scalar-proof-scope.v1"
 FIELDS = ("subject", "property", "profile", "assumptions", "checker", "unproved_obligations")
 PROVED_MEANING = (
@@ -54,9 +56,8 @@ _MODULES = {
 }
 _DEPENDENCIES = (
     "hia_scalar_proof_contract.py", "hia_translation_validation.py",
-    "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
-    "hia_json_preflight.py", "hia_program_composite.py", "hia_program_runtime.py",
-    "hia_bounded_memory.py", "hia_optimization.py", "hia_program_llvm.py",
+    "hia_program_runtime.py", "hia_bounded_memory.py",
+    "hia_optimization.py", "hia_program_llvm.py", *CORE_ADMISSION_SOURCE_FILES,
 )
 
 
