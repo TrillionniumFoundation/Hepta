@@ -154,7 +154,7 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 4. **快照与 proof 来源**：D 修复 165 个不重复控制通过，原生 SafeCore 与 loaded-byte 88 项全部执行；主线单独 proof 来源修复已建立 [PR #1231](https://github.com/TrillionniumFoundation/Hepta/pull/1231)。
 5. **runtime 历史 custody**：严格区分精确 current/historical 六文件 tuple，拒绝混合、不明与错误模式。123 项控制通过，原六阶段 GitHub workflow 成功：[run 48012251901](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48012251901)。
 
-6. **deadline fixture 与严格来源关系**：同一死循环只在原三秒上下文内构建一次，保留源码验证、发码、独立 encoding 检查及既有 wall-window/created_ns 控制。合并后的原 NativeLifecycle 9 项全部通过。新增两处固定编辑的整文件逆向/正向重放，保留原 57,234 B additive authority 和七个 deadline 方法；当前物理文件为 57,719 B，未冒称历史字节就是当前文件。Bootstrap 原 5 项 static、原 5 项 current-caller 和新增 8 项来源控制全部通过，112 个原 ordinary 方法与全部 9 个新增方法仍共同加载为 121 项，原 1,800 秒预算保留。其他历史 consumer 的接线与全模块回归继续进行。
+6. **deadline fixture 与严格来源关系**：同一死循环只在原三秒上下文内构建一次，保留源码验证、发码、独立 encoding 检查及既有 wall-window/created_ns 控制。合并后的原 NativeLifecycle 9 项全部通过。新增两处固定编辑的整文件逆向/正向重放，保留原 57,234 B additive authority 和七个 deadline 方法；当前物理文件为 57,719 B，未冒称历史字节就是当前文件。Bootstrap 原 5 项 static、原 5 项 current-caller 和新增 8 项来源控制全部通过，112 个原 ordinary 方法与全部 9 个新增方法仍共同加载为 121 项，原 1,800 秒预算保留。后续已经补入完整 Bootstrap 生产器/读取器 pair 与完整十三文件 gate 关系：22 项相关控制通过；旧矩阵完整 13 项在保留报告接口后通过。所有原方法字节与固定 authority 保留，最终统一候选仍单独执行完整回归。
 
 最小 D 集成的 299 个不重复控制全部通过、0 skip。其本地提交为 `72d2ab40c7e237fb5a93f192a4077b590cb8b572`；通过 GitHub API 发布的提交为 `9680a6e9951e815125dac24fbcd97a81613db380`，二者完整 tree 同为 `a7329bcd39715ab7e2dbccc83fdba18525339be4`。测试归属于本地提交与相同树，未声称不同提交身份上的新 CI 已执行。见 [minimal-safety-publication.json](minimal-safety-publication.json)。
 
@@ -162,16 +162,41 @@ Android 官方 ABI 指南本身就区分架构、调用约定和对应二进制�
 
 真实 main/D 合并有四个 merge base、21 个文本冲突，按实际 stage 1/2/3 解决；保留 main 新功能和 D 原有更强控制。此时尚未把最终合并称为完成资格。
 
-构建准备期间还发现一次入口选择错误：基础 prepare 自身通过，但其较小 profile 在 stage 3 只生成 295 个节点，缺少当前目录中的四项产物。没有发布这个候选，也没有把其旧 entry 拒绝解释成 D 实现损坏。改用仓库已有 `hia_native_front_word_c2_service_prepare.py` 后，完整 7 stage 的节点数恢复为 `[1187, 1198, 1305, 939, 307, 307, 151]`，75 个 publication、完整 build plan 与 D 基线逐字一致；59 个构建 artifact root、60 个 phase 和 907 条 binding 保留。59 个构建 root 不等于七个原始信任根。错误入口的 checkpoint 与诊断保留，最终源码身份仍需在严格源码关系接线完成后冻结。 目录核对见 [完整 profile 数据](native-service-prepare-domain-summary.json)。
+构建准备期间还发现一次入口选择错误：基础 prepare 自身通过，但其较小 profile 在 stage 3 只生成 295 个节点，缺少当前目录中的四项产物。没有发布这个候选，也没有把其旧 entry 拒绝解释成 D 实现损坏。改用仓库已有 `hia_native_front_word_c2_service_prepare.py` 后，完整 7 stage 的节点数恢复为 `[1187, 1198, 1305, 939, 307, 307, 151]`，75 个 publication、完整 build plan 与 D 基线逐字一致；59 个构建 artifact root、60 个 phase 和 907 条 binding 保留。59 个构建 root 不等于七个原始信任根。错误入口的 checkpoint 与诊断当时单独保留且未发布；执行器重建后，未持久化的本地原件目前无法重新读取。正确 profile 的完整数据已先前发布，最终源码身份仍需冻结后重验。 目录核对见 [完整 profile 数据](native-service-prepare-domain-summary.json)。
 
 | blocker | 关闭条件 | 当前状态 |
 | --- | --- | --- |
 | discovery 独立 selector 组合 | bootstrap-only、discovery-only、共同启用均无缺键且 owner/资源一致 | 组合 9 项和来源关系 20 项通过；595 输入下原完整有限域通过，最终源码新增输入仍单独核验 |
-| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | 已改用仓库既有完整 profile 入口，7 stage / 75 publication 与 D 目录逐项一致；等待新源码关系接线收束后冻结、派生和最终重验 |
+| 完整历史源码门禁 | 全部实际输入、原 393 方法、原 900 秒预算与终态重读 | 9,320 文件的工作候选已通过原 393 项；47 个原 selector 保留，尚非最终发布 HEAD 或产品资格 |
+| 当前行为入口 | 原 imports / verification-source 协议、裸入口与完整来源控制 | 冻结 611 输入在 Python 3.14.4 的 3/3/6/51/22 各组均通过，重复方法不重复计数；最终 613 与完整候选单独验收 |
+| 最终原生源码身份 | 原七根 preseed；当前完整 profile 的 native source-contract；完整产品目录；提交与 tree 冻结 | 完整 profile 与 D 目录逐项一致；原 393 已通过，正在整合最后 Source9 与报告接口修复后冻结 S、派生 F 并重验 |
 | main 的完整 author 控制 | 原冻结 178 样本及 GCC、Clang 均实际执行 | GCC 178 样本已通过；双编译器完整门禁待最终源码 |
 | 最终公开发行入口 | omitted/false 两次真实 native build、cold、安装、重建、全包比对及 CLI | 原 campaign 准备中；未借用旧 D 结果 |
 | 最终 runtime tuple 与原协议 | 精确 Hepta commit/tree/catalog 配对，原 reader 和完整原 campaign | 桌面 Runtime 18,754 个输入已就绪，原 identity/import 检查通过；等待最终 F 配对，43200/8100 秒原观察预算保留 |
 | 七个 Lean 模型实际重放 | 固定检查器、真实 kernel、axiom 清单、原正负控和匹配源码身份 | 冻结 D 的 114 theorem 与语义负控已经通过；最终合并提交门禁待执行，PR CI 仍排队 |
+
+
+### 完整源码与当前行为入口的后续实测
+
+**原 393 项已在完整工作候选上真实通过。** 输入是 9,320 个文件、600,061,803 字节，实际索引 tree 为 `56fac26693e41d7bc1855997ee2dd74f0d8f5251`。原测试模块逐字一致，原 900 秒预算保留；报告的 unittest 耗时为 46.812 秒，子过程为 47.218655 秒，包括完整来源前后核验的外层为 60.394397 秒。原 stderr 83,436 字节，末尾明确 `Ran 393 tests` 和 `OK`，没有跳过摘要。完整输入的字节、模式与索引在执行前后相同。见 [原393完整源码公开读回](original393-full-source-public-v1.json)。
+
+此结果关闭的是这份工作候选的历史来源控制门禁。真实 current 文件始终单独捕获，原控制在明确、完整、可逆的数据视图中执行。原报告的 `physical_current_source_qualified`、`current_product_execution_qualified` 与 `whole_native_stack_qualified` 仍为 false；没有把历史控制通过转换成当前产品的全部语义正确性或最终发行资格。
+
+新来源适配还经历了独立破坏测试：验证前和回调中丢失 owner 不能退回旧分支；第三个 preparer 文件不能通过同时改写保存的字节、initial 和 rows 元数据来逃过终态核验；完整 pair 不能混用 current/D 文件；十三文件关系必须核对全部成员，私有数据目录的额外文件、软链接、改码和 owner 替换均遭拒绝。这些修复发生在合并适配阶段，未把尚未发布的中间代码描述为已经合格的产品。
+
+**行为入口的 Python 3.14 复验也已完成。** 冻结 611 输入后，原 imports CLI 的 3 方法、verification-source CLI 的 3 方法、6 个裸入口、51 个来源控制与22 个保留行为控制全通过，零跳过。两个 CLI 与裸入口重放同一组原六个方法，不能把重复运行累加成新增唯一测试。VM 与未选择后端分别保留完整 185 案例及两次原基线；六份实际观察文件均为647,974字节、SHA-256 `4150e4da2d74e4caab07696c227fd43c1fa9d2bc922a6b74e33645144baab66b`，候选均零差异。32,572 次入口明确属于 VM，不算原生机器码证明。完整口径见 [Python3.14复验说明](behavior-entry-python314-public-v2.md) 和 [对应证据](behavior-entry-python314-public-v2.json)。
+
+先前 Python 3.12 的真实失败不被覆盖：verification-source 为1通过、2错误，裸六方法为4通过、2失败；VM185中的106案例出现406项终结阶段删除事件差异。主机与解释器同时变化，本轮不能证明解释器版本是唯一原因，也不能宣称所有 Python 版本兼容。遗漏依赖的609输入副本同样保留为失败，不拿后来611的通过回填它；最终613输入及完整源码还要按自己的身份验收。
+
+**Source9 原入口的最后一组来源适配已完成组件验证。** 在单独的728文件、20,399,066字节来源范围中，原5项与新增6项共同经原direct runner执行，11/11通过、零跳过，耗时61.408秒；全部输入字节与模式执行前后一致。原153文件 authority、49项转换及5个原方法的字节/AST均保持，current→D→固定历史关系逐层校验。新方法覆盖实际 current capture、未知/混合来源、晚回调与返回数据破坏。这里依然只是来源custody资格，最终产品与运行时字段保持false。两个本地SIGKILL137尝试未完整通过，也不被远端结果回填。见 [Source9公开证据](source9-audit-summary-v3.json)。
+
+### 执行器重建后的恢复与证据可用性
+
+本轮执行器掉线并重建后，先前本地 `/` 与 `/tmp` 的任务目录已不存在。已发布的31份审计文件从原完整 Git tree `e66f19bff01aaee7e9755a7f45f093102ec0b012` 恢复，仍为370,220字节；没有重新生成并冒充原证据。当前源码的376文件增量包在掉线前已完整传出并核对 SHA-256 `7292439874133b82bfb4191fc42de117262faa1f78fb7933fe4f0c4fea86153d`。据此和逐 Git blob 核验的原 D 树恢复全部9,320个文件，未删输入；最后的报告接口修改与独立CI脚本也另行保存并核对了确切字节。
+
+原本地大 manifest 未传出。恢复后生成的是新的独立 manifest，2,811,635字节、SHA-256 `5ac3a76b726e4f9ca9f6c44a65abc7149e9bc4529b791509bba54c94cd13d990`，不声称复现原 `8e29…` 文件。最初恢复脚本因私有 checkout 的0600/0700权限与预期0644/0755不一致，在写入产品文件前失败；核对完整 D 内容和执行位、规范化独立副本权限后才成功。原 D 工作目录未改。
+
+部分未持久化的本地 OOM、来源适配失败与Python3.12失败 raw 目前无法重新读取，只保留已观察结果、哈希和对话记录；不能声称仍可下载，也不会重造文件当作原件。当前远端393、Python3.14完整重放及其源码、完整 raw 与结果仍可核验。旧的 HIA 小时续研任务已核实处于暂停状态；本轮未创建或恢复续研调度。
 
 ### 尚不能伪装成已关闭的研究和产品目标
 
