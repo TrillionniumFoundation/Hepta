@@ -36,6 +36,10 @@ jobs:
               --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
               --output-directory "$RUNNER_TEMP/hia-$profile"
           done
+      - name: Verify standalone scalar proof source identities
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_scalar_proof_identity
       - name: Replay matching native cold and build required proof helpers
         run: |
           set -euo pipefail
@@ -62,6 +66,7 @@ jobs:
           tests.test_hia_formal_inventory
           tests.test_hia_safe_core
           tests.test_hia_safe_core_artifact
+          tests.test_hia_safe_core_snapshot
           tests.test_hia_safe_core_loader_contract
           tests.test_hia_safe_core_unsigned_casts
           tests.test_hia_safe_core_cmovne
