@@ -1,0 +1,92 @@
+{
+  "schema": "hepta.hia.aarch64-darwin-host4-observer-author.v1",
+  "source": {
+    "bytes": 4766,
+    "sha256": "68c298b369a38adf8344fbbf8eb89870e0a00629e6ce05515bfb7cdcd633d577"
+  },
+  "prior": {
+    "bytes": 4328,
+    "sha256": "11bab6697f1d72bc4cdf9d1a1d980ba48c4b531af1e4cba02edf4c59c900fe0c"
+  },
+  "changes": [
+    {
+      "before": "#define MAX_BYTES (UINT64_C(4) << 20)\n",
+      "after": "#define MAX_BYTES (UINT64_C(4) << 20)\n#define SOURCE_BYTES (UINT64_C(1) << 20)\n",
+      "count": 1
+    },
+    {
+      "before": "    if (argc != 5) fail(\"four explicit observation arguments required\");",
+      "after": "    if (argc != 6) fail(\"five explicit compiler observation arguments required\");",
+      "count": 1
+    },
+    {
+      "before": "        (uint64_t)st.st_size > MAX_BYTES) fail(\"input extent\");",
+      "after": "        (uint64_t)st.st_size > SOURCE_BYTES) fail(\"compiler source extent\");",
+      "count": 1
+    },
+    {
+      "before": "    printf(\"{\\\"return_u64\\\":%\" PRIu64 ",
+      "after": "    FILE *work_destination = fopen(argv[5], \"wbx\");\n    if (!work_destination || fwrite(workspace + GUARD, 1, (size_t)workspace_size, work_destination) != workspace_size ||\n        fclose(work_destination)) fail(\"complete exclusive workspace write\");\n    printf(\"{\\\"profile\\\":\\\"hepta.hia.aarch64-darwin-host4-compiler-observer.v1\\\",\\\"return_u64\\\":%\" PRIu64 ",
+      "count": 1
+    },
+    {
+      "before": "    return source_unchanged && workspace_unchanged && guards ? 0 : 3;",
+      "after": "    /* Compiler scratch is mutable; retain every workspace byte separately. */\n    return source_unchanged && guards ? 0 : 3;",
+      "count": 1
+    }
+  ],
+  "whole_original_source_inverse_exact": true,
+  "new_scope": "bounded 1 MiB compiler input / 4 MiB output / mutable 1 MiB scratch captured completely",
+  "original_packer_profile_unchanged": true,
+  "external_macho_owner_source_commit": "f9016febc5549107aaa677f4cf81cc372bf72b60",
+  "external_macho_owner_complete_source_available": false,
+  "observed_original_object_fields": {
+    "header": [
+      4277009103,
+      16777228,
+      0,
+      1,
+      2,
+      176,
+      0,
+      0
+    ],
+    "segment": [
+      25,
+      152,
+      "",
+      0,
+      55368,
+      208,
+      55368,
+      7,
+      7,
+      1,
+      0
+    ],
+    "section": [
+      "__text",
+      "__TEXT",
+      0,
+      55368,
+      208,
+      4,
+      0,
+      0,
+      2147484672,
+      0,
+      0,
+      0
+    ],
+    "symtab": [
+      2,
+      24,
+      55576,
+      1,
+      55592,
+      16
+    ],
+    "tail_hex": "010000000f0100000000000000000000005f6869615f656e7472790000000000"
+  },
+  "qualification_claimed": false
+}

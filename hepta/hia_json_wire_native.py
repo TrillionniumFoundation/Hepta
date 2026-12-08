@@ -25,6 +25,9 @@ SUMMARY_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
 # Main's independently authored fact layout has its own wire version.
 FACTS_MAGIC = int.from_bytes(b'HIAWIR06', 'little')
+FACT_KEYS_MAGIC = int.from_bytes(b'HIAWIR07', 'little')
+FACT_SUMMARY_MAGIC = FACT_KEYS_MAGIC
+FACT_PAIRED_MAGIC = int.from_bytes(b'HIAWIR08', 'little')
 KEY_CACHE_BYTES = 1024 * 160
 FACT_CACHE_BYTES = 1024 * 40
 MAXIMUM = 8 << 20
@@ -50,6 +53,9 @@ ORDINARY_PROFILE = {
     'evicting_summary_cache_entries': 1024,
     'evicting_summary_cache_collision': 'replace_after_validated_immutable_summary',
     'evicting_summary_cache_stores_counter': 'occupied_slots_not_cumulative_writes',
+    'evicting_summary_key_fallback': 'explicit_HIAWIR07_or_HIAWIR08_only_after_full_retained_key_handle_match',
+    'evicting_summary_paired_children': 'explicit_HIAWIR08_under_the_same_immutable_builtin_capability',
+    'ordinary_wire_version': 'HIAWIR05',
 }
 
 REASONS = {
@@ -313,15 +319,23 @@ class WireSession:
     """Opaque HIA continuation plus protocol transport, independently testable."""
     def __init__(self, image, observer, root, maximum, *, ensure_ascii, sort_keys,
                  float_renderer=None, _renderer_profile=None, _builtin_keys=False,
-                 _immutable_summaries=False, _paired_children=False, _builtin_facts=False):
+                 _immutable_summaries=False, _paired_children=False, _builtin_facts=False,
+                 _fact_key_fallback=False):
         self.image, self.observer = image, observer
         self.float_renderer = float_renderer
         self.key_cache = (_builtin_keys is True or _builtin_facts is True) and _immutable_key_capability(observer, float_renderer)
         facts_admitted = self.key_cache and _immutable_fact_capability()
-        self.fact_cache = facts_admitted and _builtin_facts is True
-        self.summary_cache = facts_admitted and _immutable_summaries is True and not self.fact_cache
+        # New fact/key composition is explicit. Versions 04/05/06 retain
+        # their original layouts, collision policy and observation counts.
+        self.fact_key_fallback = (facts_admitted and _fact_key_fallback is True
+                                  and (_builtin_facts is True or _immutable_summaries is True))
+        self.fact_cache = facts_admitted and (_builtin_facts is True or self.fact_key_fallback)
+        self.summary_cache = (self.fact_key_fallback or
+                              (facts_admitted and _immutable_summaries is True and not self.fact_cache))
         self.paired_children = self.summary_cache and _paired_children is True
-        self._protocol_magic = (FACTS_MAGIC if self.fact_cache else
+        self._protocol_magic = (FACT_PAIRED_MAGIC if self.fact_key_fallback and self.paired_children else
+                               FACT_KEYS_MAGIC if self.fact_key_fallback else
+                               FACTS_MAGIC if self.fact_cache else
                                PAIRED_MAGIC if self.paired_children else
                                SUMMARY_MAGIC if self.summary_cache else
                                CACHED_MAGIC if self.key_cache else MAGIC)
@@ -446,6 +460,18 @@ class NativeJsonWire(NativeHiaJsonImage):
                            ensure_ascii=ensure_ascii, sort_keys=sort_keys,
                            float_renderer=float_renderer, _renderer_profile=profile,
                            _builtin_keys=True, _immutable_summaries=True, _paired_children=True).run()
+
+
+    def encode_fact_ordinary(self, value, maximum, *, ensure_ascii=True, sort_keys=True, float_renderer=None):
+        """Explicit fact/key/paired product profile; the ordinary default stays 05."""
+        observer = ForeignGraphObserver()
+        profile = (0 if float_renderer is None else
+                   1 if type(float_renderer) is SelectedBinary64Renderer else 2)
+        return WireSession(self, observer, observer.register(value), maximum,
+                           ensure_ascii=ensure_ascii, sort_keys=sort_keys,
+                           float_renderer=float_renderer, _renderer_profile=profile,
+                           _builtin_keys=True, _immutable_summaries=True, _paired_children=True,
+                           _fact_key_fallback=True).run()
 
 
 def installed_json_wire(path):

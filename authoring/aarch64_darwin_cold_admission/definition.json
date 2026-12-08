@@ -1,0 +1,1741 @@
+{
+  "arbitrary_descendant_adoption_claimed": false,
+  "author": {
+    "bytes": 9352,
+    "sha256": "244df3d2b7dc5459469cac55f54f2672bf9abc9f6b10488e9cf3d37606c88852"
+  },
+  "authored_complete_source": "def admit(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    if length(s) != 4224:\n        return 4294967295\n    if length(o) < 128:\n        return 4294967294\n    if length(w) < 8192:\n        return 4294967293\n    if request_valid(s) == 0 or summary_valid(s) == 0:\n        return 4294967295\n    i = 0\n    while i < 6:\n        if stage_valid(s, i) == 0:\n            return 4294967295\n        i = i + 1\n    if identities_valid(s) == 0:\n        return 4294967295\n    copy_input(s, w, 32, 2048, 224)\n    if hash_blob(w, 2048, 224, 1088) != 32:\n        return 4294967293\n    if digest_equal(s, 4128, w, 1088) == 0:\n        return 4294967295\n    copy_input(s, w, 256, 2048, 3968)\n    if hash_blob(w, 2048, 3968, 1120) != 32:\n        return 4294967293\n    if digest_equal(s, 0, w, 1120) == 0:\n        return 4294967295\n    put(o, 0, 3544407953832692040)\n    put(o, 8, 1)\n    put(o, 16, uint(s, 3736))\n    put(o, 24, uint(s, 3744))\n    put(o, 32, 6)\n    put(o, 40, 4)\n    put(o, 48, uint(s, 3784))\n    put(o, 56, uint(s, 3800))\n    i = 0\n    while i < 64:\n        store(o, 64 + i, byte(w, 1088 + i))\n        i = i + 1\n    return 128\n\ndef request_valid(s:readbuf) -> u64:\n    if uint(s, 32) != 3544426649825331528 or uint(s, 48) != 180:\n        return 0\n    if pid_valid(uint(s, 40)) == 0:\n        return 0\n    if uint(s, 112) != 1007372 or uint(s, 120) != 476671 or uint(s, 128) != 115724:\n        return 0\n    if uint(s, 136) != 16777216 or uint(s, 144) != 0 or uint(s, 152) != 1:\n        return 0\n    i = 0\n    while i < 7:\n        fd = uint(s, 56 + i * 8)\n        if fd < 3 or fd >= 32:\n            return 0\n        j = 0\n        while j < i:\n            if fd == uint(s, 56 + j * 8):\n                return 0\n            j = j + 1\n        i = i + 1\n    if compiler_digest(s, 160) == 0 or source_digest(s, 192) == 0 or packer_digest(s, 224) == 0:\n        return 0\n    return 1\n\ndef summary_valid(s:readbuf) -> u64:\n    z = 3712\n    if uint(s, z) != 3544423351290448200 or uint(s, z + 8) != 1 or uint(s, z + 16) != 0:\n        return 0\n    owner = uint(s, z + 24)\n    parent = uint(s, z + 32)\n    if pid_valid(owner) == 0 or parent != uint(s, 40) or owner == parent:\n        return 0\n    if uint(s, z + 40) != 6 or uint(s, z + 48) != 4 or uint(s, z + 56) != 180 or uint(s, z + 64) != 3:\n        return 0\n    if uint(s, z + 112) != 3 or uint(s, z + 120) != 1048576:\n        return 0\n    numer = uint(s, z + 96)\n    denom = uint(s, z + 104)\n    if numer == 0 or numer > 4294967295 or denom == 0 or denom > 4294967295:\n        return 0\n    span = duration(numer, denom, 180)\n    start = uint(s, z + 72)\n    end = uint(s, z + 88)\n    if span == 0 or start > 18446744073709551615 - span:\n        return 0\n    if uint(s, z + 80) != start + span or end < start or end >= start + span:\n        return 0\n    if equal(s, z + 128, 192, 32) == 0 or equal(s, z + 160, 160, 32) == 0 or equal(s, z + 192, 224, 32) == 0:\n        return 0\n    if uint(s, z + 448) != 1007372 or uint(s, z + 456) != 476671 or uint(s, z + 464) != 115724 or uint(s, z + 472) != 1007372:\n        return 0\n    if zero(s, z + 480, 32) == 0:\n        return 0\n    return 1\n\ndef stage_valid(s:readbuf, stage:u64) -> u64:\n    birth = 256 + stage * 576\n    leaf = birth + 64\n    z = 3712\n    if uint(s, birth) != 3544427762221861192 or uint(s, birth + 8) != 1 or uint(s, birth + 56) != 0:\n        return 0\n    if uint(s, leaf) != 3544423407125023048 or uint(s, leaf + 8) != 1 or uint(s, leaf + 16) != 0:\n        return 0\n    owner = uint(s, z + 24)\n    parent = uint(s, z + 32)\n    child = uint(s, birth + 16)\n    if pid_valid(child) == 0 or child == owner or child == parent:\n        return 0\n    if uint(s, birth + 24) == 0 or uint(s, birth + 32) >= 1000000:\n        return 0\n    if uint(s, birth + 40) != owner or uint(s, leaf + 24) != owner or uint(s, leaf + 32) != parent:\n        return 0\n    if equal(s, birth + 16, leaf + 40, 24) == 0:\n        return 0\n    if uint(s, leaf + 64) != 0 or uint(s, leaf + 72) != 1 or uint(s, leaf + 80) != 1:\n        return 0\n    numer = uint(s, z + 96)\n    denom = uint(s, z + 104)\n    if uint(s, leaf + 88) != numer or uint(s, leaf + 96) != denom:\n        return 0\n    seconds = 20\n    if stage & 1 != 0:\n        seconds = 15\n    if uint(s, leaf + 104) != seconds:\n        return 0\n    start = uint(s, leaf + 112)\n    previous = uint(s, z + 72)\n    if stage > 0:\n        previous = uint(s, leaf - 576 + 144)\n    if start < previous:\n        return 0\n    span = duration(numer, denom, seconds)\n    if span == 0 or start > 18446744073709551615 - span:\n        return 0\n    deadline = start + span\n    if deadline > uint(s, z + 80):\n        deadline = uint(s, z + 80)\n    if deadline <= start or uint(s, leaf + 120) != deadline:\n        return 0\n    forked = uint(s, birth + 48)\n    cleanup = uint(s, leaf + 128)\n    end = uint(s, leaf + 144)\n    if forked < start or forked >= deadline or cleanup < forked or end < cleanup or end > uint(s, z + 88):\n        return 0\n    span = duration(numer, denom, 3)\n    if span == 0 or cleanup > 18446744073709551615 - span:\n        return 0\n    if uint(s, leaf + 136) != cleanup + span or end >= cleanup + span:\n        return 0\n    if zero(s, leaf + 152, 40) == 0:\n        return 0\n    if uint(s, leaf + 216) != 1 or uint(s, leaf + 224) != 10 or uint(s, leaf + 232) != 16777216 or uint(s, leaf + 240) != 32 or uint(s, leaf + 248) != 0:\n        return 0\n    if stage & 1 == 0:\n        if uint(s, leaf + 192) != 1007372 or uint(s, leaf + 200) != 476671 or uint(s, leaf + 208) != 975332:\n            return 0\n        if equal(s, leaf + 256, 160, 32) == 0 or equal(s, leaf + 288, 192, 32) == 0 or flat_digest(s, leaf + 320) == 0:\n            return 0\n    else:\n        if uint(s, leaf + 192) != 115724 or uint(s, leaf + 200) != 975364 or uint(s, leaf + 208) != 1007372:\n            return 0\n        if equal(s, leaf + 256, 224, 32) == 0 or wire_digest(s, leaf + 288) == 0 or equal(s, leaf + 320, 160, 32) == 0:\n            return 0\n    if equal(s, leaf + 320, z + 224 + stage * 32, 32) == 0:\n        return 0\n    if uint(s, leaf + 352) != 1 or uint(s, leaf + 360) != 0 or uint(s, leaf + 368) != 192:\n        return 0\n    if uint(s, leaf + 376) != 1 or uint(s, leaf + 384) != 1 or uint(s, leaf + 392) != 1:\n        return 0\n    if uint(s, leaf + 400) != 4194304 or uint(s, leaf + 408) != 1048576 or uint(s, leaf + 416) != 4:\n        return 0\n    if zero(s, leaf + 472, 40) == 0:\n        return 0\n    i = 0\n    while i < stage:\n        if child == uint(s, 256 + i * 576 + 16):\n            return 0\n        i = i + 1\n    return 1\n\ndef identities_valid(s:readbuf) -> u64:\n    index = 0\n    while index < 18:\n        stage = divide(index, 3)\n        field = index - stage * 3\n        at = 320 + stage * 576 + 424 + field * 16\n        if uint(s, at) > 4294967295 or uint(s, at + 8) == 0:\n            return 0\n        role = file_role(stage, field)\n        prior = 0\n        while prior < index:\n            old_stage = divide(prior, 3)\n            old_field = prior - old_stage * 3\n            old_at = 320 + old_stage * 576 + 424 + old_field * 16\n            same = equal(s, at, old_at, 16)\n            if role == file_role(old_stage, old_field):\n                if same == 0:\n                    return 0\n            else:\n                if same != 0:\n                    return 0\n            prior = prior + 1\n        index = index + 1\n    return 1\n\ndef file_role(stage:u64, field:u64) -> u64:\n    if field == 2:\n        return 3 + stage\n    if field == 1:\n        if stage & 1 == 0:\n            return 1\n        return 9 + (stage >> 1)\n    if stage & 1 != 0:\n        return 2\n    if stage == 0:\n        return 0\n    return 2 + stage\n\ndef pid_valid(value:u64) -> u64:\n    if value < 2 or value > 2147483647:\n        return 0\n    return 1\n\ndef duration(numerator:u64, denominator:u64, seconds:u64) -> u64:\n    ns = seconds * 1000000000\n    q = divide(ns, numerator)\n    rem = ns - q * numerator\n    tail = divide(rem * denominator + numerator - 1, numerator)\n    if q > divide(18446744073709551615 - tail, denominator):\n        return 0\n    return q * denominator + tail\n\ndef divide(a:u64, b:u64) -> u64:\n    q = 0\n    rem = 0\n    bit = 64\n    while bit > 0:\n        bit = bit - 1\n        rem = (rem << 1) | ((a >> bit) & 1)\n        if rem >= b:\n            rem = rem - b\n            q = q | (1 << bit)\n    return q\n\ndef equal(s:readbuf, a:u64, b:u64, count:u64) -> u64:\n    i = 0\n    while i < count:\n        if byte(s, a + i) != byte(s, b + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef zero(s:readbuf, at:u64, count:u64) -> u64:\n    i = 0\n    while i < count:\n        if byte(s, at + i) != 0:\n            return 0\n        i = i + 1\n    return 1\n\ndef digest_equal(s:readbuf, a:u64, w:mutbuf, b:u64) -> u64:\n    i = 0\n    while i < 32:\n        if byte(s, a + i) != byte(w, b + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef copy_input(s:readbuf, w:mutbuf, source:u64, target:u64, count:u64) -> u64:\n    i = 0\n    while i < count:\n        store(w, target + i, byte(s, source + i))\n        i = i + 1\n    return 0\n\ndef uint(s:readbuf, at:u64) -> u64:\n    value = 0\n    i = 0\n    while i < 8:\n        value = value | (byte(s, at + i) << (i * 8))\n        i = i + 1\n    return value\n\ndef put(o:mutbuf, at:u64, value:u64) -> u64:\n    i = 0\n    while i < 8:\n        store(o, at + i, value & 255)\n        value = value >> 8\n        i = i + 1\n    return 0\n\ndef compiler_digest(s:readbuf, at:u64) -> u64:\n    if uint(s, at + 0) != 6693044313340183116 or uint(s, at + 8) != 16315848631721677100 or uint(s, at + 16) != 13202564457894450828 or uint(s, at + 24) != 2139683781485658038:\n        return 0\n    return 1\n\ndef source_digest(s:readbuf, at:u64) -> u64:\n    if uint(s, at + 0) != 10334902135078752399 or uint(s, at + 8) != 4476252646815044577 or uint(s, at + 16) != 2758759335575595754 or uint(s, at + 24) != 15191044207140454220:\n        return 0\n    return 1\n\ndef packer_digest(s:readbuf, at:u64) -> u64:\n    if uint(s, at + 0) != 18410397218049805751 or uint(s, at + 8) != 16484035558289697554 or uint(s, at + 16) != 214181567146454987 or uint(s, at + 24) != 14263665075584580699:\n        return 0\n    return 1\n\ndef flat_digest(s:readbuf, at:u64) -> u64:\n    if uint(s, at + 0) != 7025852656887082651 or uint(s, at + 8) != 9467584621763416592 or uint(s, at + 16) != 13268423566303955057 or uint(s, at + 24) != 4112776772348782443:\n        return 0\n    return 1\n\ndef wire_digest(s:readbuf, at:u64) -> u64:\n    if uint(s, at + 0) != 16303971099372033810 or uint(s, at + 8) != 12325220776293274601 or uint(s, at + 16) != 1167559688476958012 or uint(s, at + 24) != 11933654330598614746:\n        return 0\n    return 1\n\ndef hash_blob(w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 1048576 or base > length(w) or count > length(w) - base or (digest > length(w)) or (32 > length(w) - digest) or (length(w) < 1088):\n        return 4294967293\n    word_store(w, 0 + 0, 1116352408)\n    word_store(w, 0 + 8, 1899447441)\n    word_store(w, 0 + 16, 3049323471)\n    word_store(w, 0 + 24, 3921009573)\n    word_store(w, 0 + 32, 961987163)\n    word_store(w, 0 + 40, 1508970993)\n    word_store(w, 0 + 48, 2453635748)\n    word_store(w, 0 + 56, 2870763221)\n    word_store(w, 0 + 64, 3624381080)\n    word_store(w, 0 + 72, 310598401)\n    word_store(w, 0 + 80, 607225278)\n    word_store(w, 0 + 88, 1426881987)\n    word_store(w, 0 + 96, 1925078388)\n    word_store(w, 0 + 104, 2162078206)\n    word_store(w, 0 + 112, 2614888103)\n    word_store(w, 0 + 120, 3248222580)\n    word_store(w, 0 + 128, 3835390401)\n    word_store(w, 0 + 136, 4022224774)\n    word_store(w, 0 + 144, 264347078)\n    word_store(w, 0 + 152, 604807628)\n    word_store(w, 0 + 160, 770255983)\n    word_store(w, 0 + 168, 1249150122)\n    word_store(w, 0 + 176, 1555081692)\n    word_store(w, 0 + 184, 1996064986)\n    word_store(w, 0 + 192, 2554220882)\n    word_store(w, 0 + 200, 2821834349)\n    word_store(w, 0 + 208, 2952996808)\n    word_store(w, 0 + 216, 3210313671)\n    word_store(w, 0 + 224, 3336571891)\n    word_store(w, 0 + 232, 3584528711)\n    word_store(w, 0 + 240, 113926993)\n    word_store(w, 0 + 248, 338241895)\n    word_store(w, 0 + 256, 666307205)\n    word_store(w, 0 + 264, 773529912)\n    word_store(w, 0 + 272, 1294757372)\n    word_store(w, 0 + 280, 1396182291)\n    word_store(w, 0 + 288, 1695183700)\n    word_store(w, 0 + 296, 1986661051)\n    word_store(w, 0 + 304, 2177026350)\n    word_store(w, 0 + 312, 2456956037)\n    word_store(w, 0 + 320, 2730485921)\n    word_store(w, 0 + 328, 2820302411)\n    word_store(w, 0 + 336, 3259730800)\n    word_store(w, 0 + 344, 3345764771)\n    word_store(w, 0 + 352, 3516065817)\n    word_store(w, 0 + 360, 3600352804)\n    word_store(w, 0 + 368, 4094571909)\n    word_store(w, 0 + 376, 275423344)\n    word_store(w, 0 + 384, 430227734)\n    word_store(w, 0 + 392, 506948616)\n    word_store(w, 0 + 400, 659060556)\n    word_store(w, 0 + 408, 883997877)\n    word_store(w, 0 + 416, 958139571)\n    word_store(w, 0 + 424, 1322822218)\n    word_store(w, 0 + 432, 1537002063)\n    word_store(w, 0 + 440, 1747873779)\n    word_store(w, 0 + 448, 1955562222)\n    word_store(w, 0 + 456, 2024104815)\n    word_store(w, 0 + 464, 2227730452)\n    word_store(w, 0 + 472, 2361852424)\n    word_store(w, 0 + 480, 2428436474)\n    word_store(w, 0 + 488, 2756734187)\n    word_store(w, 0 + 496, 3204031479)\n    word_store(w, 0 + 504, 3329325298)\n    word_store(w, 0 + 1024, 1779033703)\n    word_store(w, 0 + 1032, 3144134277)\n    word_store(w, 0 + 1040, 1013904242)\n    word_store(w, 0 + 1048, 2773480762)\n    word_store(w, 0 + 1056, 1359893119)\n    word_store(w, 0 + 1064, 2600822924)\n    word_store(w, 0 + 1072, 528734635)\n    word_store(w, 0 + 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | sha_padded_byte(w, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 0 + (512 + i * 8), value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 0 + (512 + (i - 15) * 8))\n            y = word_load(w, 0 + (512 + (i - 2) * 8))\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 0 + (512 + (i - 16) * 8)) + sx + word_load(w, 0 + (512 + (i - 7) * 8)) + sy & 4294967295\n            word_store(w, 0 + (512 + i * 8), value)\n            i = i + 1\n        a = word_load(w, 0 + 1024)\n        b = word_load(w, 0 + 1032)\n        c = word_load(w, 0 + 1040)\n        d = word_load(w, 0 + 1048)\n        e = word_load(w, 0 + 1056)\n        f = word_load(w, 0 + 1064)\n        g = word_load(w, 0 + 1072)\n        h = word_load(w, 0 + 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, 0 + i * 8) + word_load(w, 0 + (512 + i * 8)) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 0 + 1024, word_load(w, 0 + 1024) + a & 4294967295)\n        word_store(w, 0 + 1032, word_load(w, 0 + 1032) + b & 4294967295)\n        word_store(w, 0 + 1040, word_load(w, 0 + 1040) + c & 4294967295)\n        word_store(w, 0 + 1048, word_load(w, 0 + 1048) + d & 4294967295)\n        word_store(w, 0 + 1056, word_load(w, 0 + 1056) + e & 4294967295)\n        word_store(w, 0 + 1064, word_load(w, 0 + 1064) + f & 4294967295)\n        word_store(w, 0 + 1072, word_load(w, 0 + 1072) + g & 4294967295)\n        word_store(w, 0 + 1080, word_load(w, 0 + 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 0 + (1024 + i * 8))\n        j = 0\n        while j < 4:\n            store(w, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef sha_padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef sha_rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef sha_get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, 0 + index)\n\ndef sha_put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, 0 + index, value)\n    return 0\n",
+  "bound_profile": {
+    "compiler": {
+      "bytes": 1007372,
+      "sha256": "4c02977a5778e25c2c51d0aee2896de28c16ff9c6cee38b7b6ff1d0f10afb11d"
+    },
+    "flat": {
+      "bytes": 975332,
+      "sha256": "9b2efd51c4d7806110d228550d9e63837108f836efe822b86ba7531caf841339"
+    },
+    "packer": {
+      "bytes": 115724,
+      "sha256": "b7cdb233bade7eff12ebc30c010fc3e4cb6f332300edf8025b3c5d69d0b7f2c5"
+    },
+    "source": {
+      "bytes": 476671,
+      "sha256": "8f90cb35bcf26c8fe11350ea10d81e3eeaaac6c9ff1449264cbfdc85386ed1d2"
+    },
+    "wire": {
+      "bytes": 975364,
+      "sha256": "12174e2e555743e2e9933985fefa0bab3c1dbcc559013410dae6a1ef62db9ca5"
+    }
+  },
+  "caller_must_supply_trusted_prior_trace_digest": true,
+  "counts": {
+    "blocks": 382,
+    "functions": 25,
+    "operations": 1663
+  },
+  "current_compiler_is_explicit_seed": true,
+  "fixtures": {
+    "positive.request": {
+      "bytes": 224,
+      "sha256": "d49cf1310bd4fa2f346e8bde13b849a5c8ceea8035c399e5053568a189ce526f"
+    },
+    "positive.trace": {
+      "bytes": 3968,
+      "sha256": "cc3057d2bff23f969a1092ee9bf117b19d465a004323480bf347550311428b44"
+    }
+  },
+  "full_darwin_cold_qualified": false,
+  "input": {
+    "bytes": 4224,
+    "prior_trace_sha256_offset": 0,
+    "request_offset": 32,
+    "trace_offset": 256
+  },
+  "installation_qualified": false,
+  "native_admission_qualified": false,
+  "output": {
+    "bytes": 128,
+    "magic": "HIDCAD01",
+    "request_sha256_offset": 64,
+    "trace_sha256_offset": 96
+  },
+  "producer_after_summary_fsync_clock_recoverable_from_receipt": false,
+  "producer_definition": {
+    "bytes": 279315,
+    "sha256": "350f30d56c0ed9ffe33481b811b50858680dc72697ba189aad03a66f9bf657bc"
+  },
+  "producer_evidence_head": "32f8febf4011c81800552f0da5f33866e066294d",
+  "producer_hia_source": {
+    "bytes": 266389,
+    "sha256": "cbc639bf6915d1b224231c4c51828c25d044299dfd54f2f32981dc78a1882388"
+  },
+  "producer_source_head": "9095ba6b65ac784d676672b893ffa9ff1533d978",
+  "receipt_data_proves_os_execution": false,
+  "schema": "hepta.hia.darwin-construction-receipt-admission-source.v1",
+  "scope": "Admission of a prior-digest-bound success receipt for this exact six-stage Darwin construction profile.",
+  "sha_relation": {
+    "complete_hash_rounds_schedule_and_padding_retained": true,
+    "complete_original_ast_inverse_exact": true,
+    "constant_relocations": [
+      {
+        "after": 1088,
+        "before": 3146816,
+        "path": [
+          "body",
+          0,
+          "body",
+          0,
+          "test",
+          "values",
+          5,
+          "comparators",
+          0
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          1,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          2,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          3,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          4,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          5,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          6,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          7,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          8,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          9,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          10,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          11,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          12,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          13,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          14,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          15,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          16,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          17,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          18,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          19,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          20,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          21,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          22,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          23,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          24,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          25,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          26,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          27,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          28,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          29,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          30,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          31,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          32,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          33,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          34,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          35,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          36,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          37,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          38,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          39,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          40,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          41,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          42,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          43,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          44,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          45,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          46,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          47,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          48,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          49,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          50,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          51,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          52,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          53,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          54,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          55,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          56,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          57,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          58,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          59,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          60,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          61,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          62,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          63,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          64,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          65,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          66,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          67,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          68,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          69,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          70,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          71,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          72,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          1,
+          "body",
+          3,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          0,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          1,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          4,
+          "value",
+          "left",
+          "left",
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          4,
+          "value",
+          "left",
+          "left",
+          "right",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          5,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          3,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          4,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          5,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          6,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          7,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          8,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          9,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          10,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          12,
+          "body",
+          2,
+          "value",
+          "left",
+          "left",
+          "right",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          12,
+          "body",
+          2,
+          "value",
+          "left",
+          "right",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          13,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          13,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          14,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          14,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          15,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          15,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          16,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          16,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          17,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          17,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          18,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          18,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          19,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          19,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          20,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          20,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          0,
+          "body",
+          77,
+          "body",
+          0,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          3,
+          "body",
+          0,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      },
+      {
+        "after": 0,
+        "before": 3145728,
+        "path": [
+          "body",
+          4,
+          "body",
+          0,
+          "value",
+          "args",
+          1,
+          "left"
+        ]
+      }
+    ],
+    "derived_complete_source": "def hash_blob(w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 1048576 or base > length(w) or count > length(w) - base or (digest > length(w)) or (32 > length(w) - digest) or (length(w) < 1088):\n        return 4294967293\n    word_store(w, 0 + 0, 1116352408)\n    word_store(w, 0 + 8, 1899447441)\n    word_store(w, 0 + 16, 3049323471)\n    word_store(w, 0 + 24, 3921009573)\n    word_store(w, 0 + 32, 961987163)\n    word_store(w, 0 + 40, 1508970993)\n    word_store(w, 0 + 48, 2453635748)\n    word_store(w, 0 + 56, 2870763221)\n    word_store(w, 0 + 64, 3624381080)\n    word_store(w, 0 + 72, 310598401)\n    word_store(w, 0 + 80, 607225278)\n    word_store(w, 0 + 88, 1426881987)\n    word_store(w, 0 + 96, 1925078388)\n    word_store(w, 0 + 104, 2162078206)\n    word_store(w, 0 + 112, 2614888103)\n    word_store(w, 0 + 120, 3248222580)\n    word_store(w, 0 + 128, 3835390401)\n    word_store(w, 0 + 136, 4022224774)\n    word_store(w, 0 + 144, 264347078)\n    word_store(w, 0 + 152, 604807628)\n    word_store(w, 0 + 160, 770255983)\n    word_store(w, 0 + 168, 1249150122)\n    word_store(w, 0 + 176, 1555081692)\n    word_store(w, 0 + 184, 1996064986)\n    word_store(w, 0 + 192, 2554220882)\n    word_store(w, 0 + 200, 2821834349)\n    word_store(w, 0 + 208, 2952996808)\n    word_store(w, 0 + 216, 3210313671)\n    word_store(w, 0 + 224, 3336571891)\n    word_store(w, 0 + 232, 3584528711)\n    word_store(w, 0 + 240, 113926993)\n    word_store(w, 0 + 248, 338241895)\n    word_store(w, 0 + 256, 666307205)\n    word_store(w, 0 + 264, 773529912)\n    word_store(w, 0 + 272, 1294757372)\n    word_store(w, 0 + 280, 1396182291)\n    word_store(w, 0 + 288, 1695183700)\n    word_store(w, 0 + 296, 1986661051)\n    word_store(w, 0 + 304, 2177026350)\n    word_store(w, 0 + 312, 2456956037)\n    word_store(w, 0 + 320, 2730485921)\n    word_store(w, 0 + 328, 2820302411)\n    word_store(w, 0 + 336, 3259730800)\n    word_store(w, 0 + 344, 3345764771)\n    word_store(w, 0 + 352, 3516065817)\n    word_store(w, 0 + 360, 3600352804)\n    word_store(w, 0 + 368, 4094571909)\n    word_store(w, 0 + 376, 275423344)\n    word_store(w, 0 + 384, 430227734)\n    word_store(w, 0 + 392, 506948616)\n    word_store(w, 0 + 400, 659060556)\n    word_store(w, 0 + 408, 883997877)\n    word_store(w, 0 + 416, 958139571)\n    word_store(w, 0 + 424, 1322822218)\n    word_store(w, 0 + 432, 1537002063)\n    word_store(w, 0 + 440, 1747873779)\n    word_store(w, 0 + 448, 1955562222)\n    word_store(w, 0 + 456, 2024104815)\n    word_store(w, 0 + 464, 2227730452)\n    word_store(w, 0 + 472, 2361852424)\n    word_store(w, 0 + 480, 2428436474)\n    word_store(w, 0 + 488, 2756734187)\n    word_store(w, 0 + 496, 3204031479)\n    word_store(w, 0 + 504, 3329325298)\n    word_store(w, 0 + 1024, 1779033703)\n    word_store(w, 0 + 1032, 3144134277)\n    word_store(w, 0 + 1040, 1013904242)\n    word_store(w, 0 + 1048, 2773480762)\n    word_store(w, 0 + 1056, 1359893119)\n    word_store(w, 0 + 1064, 2600822924)\n    word_store(w, 0 + 1072, 528734635)\n    word_store(w, 0 + 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | sha_padded_byte(w, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 0 + (512 + i * 8), value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 0 + (512 + (i - 15) * 8))\n            y = word_load(w, 0 + (512 + (i - 2) * 8))\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 0 + (512 + (i - 16) * 8)) + sx + word_load(w, 0 + (512 + (i - 7) * 8)) + sy & 4294967295\n            word_store(w, 0 + (512 + i * 8), value)\n            i = i + 1\n        a = word_load(w, 0 + 1024)\n        b = word_load(w, 0 + 1032)\n        c = word_load(w, 0 + 1040)\n        d = word_load(w, 0 + 1048)\n        e = word_load(w, 0 + 1056)\n        f = word_load(w, 0 + 1064)\n        g = word_load(w, 0 + 1072)\n        h = word_load(w, 0 + 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, 0 + i * 8) + word_load(w, 0 + (512 + i * 8)) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 0 + 1024, word_load(w, 0 + 1024) + a & 4294967295)\n        word_store(w, 0 + 1032, word_load(w, 0 + 1032) + b & 4294967295)\n        word_store(w, 0 + 1040, word_load(w, 0 + 1040) + c & 4294967295)\n        word_store(w, 0 + 1048, word_load(w, 0 + 1048) + d & 4294967295)\n        word_store(w, 0 + 1056, word_load(w, 0 + 1056) + e & 4294967295)\n        word_store(w, 0 + 1064, word_load(w, 0 + 1064) + f & 4294967295)\n        word_store(w, 0 + 1072, word_load(w, 0 + 1072) + g & 4294967295)\n        word_store(w, 0 + 1080, word_load(w, 0 + 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 0 + (1024 + i * 8))\n        j = 0\n        while j < 4:\n            store(w, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef sha_padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef sha_rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef sha_get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, 0 + index)\n\ndef sha_put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, 0 + index, value)\n    return 0\n",
+    "entry_workspace_minimum": 8192,
+    "input_copy_maximum_bytes": 3968,
+    "input_copy_offset": 2048,
+    "original_complete_source": "def hash_blob(w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 1048576 or base > length(w) or count > length(w) - base or (digest > length(w)) or (32 > length(w) - digest) or (length(w) < 3146816):\n        return 4294967293\n    word_store(w, 3145728 + 0, 1116352408)\n    word_store(w, 3145728 + 8, 1899447441)\n    word_store(w, 3145728 + 16, 3049323471)\n    word_store(w, 3145728 + 24, 3921009573)\n    word_store(w, 3145728 + 32, 961987163)\n    word_store(w, 3145728 + 40, 1508970993)\n    word_store(w, 3145728 + 48, 2453635748)\n    word_store(w, 3145728 + 56, 2870763221)\n    word_store(w, 3145728 + 64, 3624381080)\n    word_store(w, 3145728 + 72, 310598401)\n    word_store(w, 3145728 + 80, 607225278)\n    word_store(w, 3145728 + 88, 1426881987)\n    word_store(w, 3145728 + 96, 1925078388)\n    word_store(w, 3145728 + 104, 2162078206)\n    word_store(w, 3145728 + 112, 2614888103)\n    word_store(w, 3145728 + 120, 3248222580)\n    word_store(w, 3145728 + 128, 3835390401)\n    word_store(w, 3145728 + 136, 4022224774)\n    word_store(w, 3145728 + 144, 264347078)\n    word_store(w, 3145728 + 152, 604807628)\n    word_store(w, 3145728 + 160, 770255983)\n    word_store(w, 3145728 + 168, 1249150122)\n    word_store(w, 3145728 + 176, 1555081692)\n    word_store(w, 3145728 + 184, 1996064986)\n    word_store(w, 3145728 + 192, 2554220882)\n    word_store(w, 3145728 + 200, 2821834349)\n    word_store(w, 3145728 + 208, 2952996808)\n    word_store(w, 3145728 + 216, 3210313671)\n    word_store(w, 3145728 + 224, 3336571891)\n    word_store(w, 3145728 + 232, 3584528711)\n    word_store(w, 3145728 + 240, 113926993)\n    word_store(w, 3145728 + 248, 338241895)\n    word_store(w, 3145728 + 256, 666307205)\n    word_store(w, 3145728 + 264, 773529912)\n    word_store(w, 3145728 + 272, 1294757372)\n    word_store(w, 3145728 + 280, 1396182291)\n    word_store(w, 3145728 + 288, 1695183700)\n    word_store(w, 3145728 + 296, 1986661051)\n    word_store(w, 3145728 + 304, 2177026350)\n    word_store(w, 3145728 + 312, 2456956037)\n    word_store(w, 3145728 + 320, 2730485921)\n    word_store(w, 3145728 + 328, 2820302411)\n    word_store(w, 3145728 + 336, 3259730800)\n    word_store(w, 3145728 + 344, 3345764771)\n    word_store(w, 3145728 + 352, 3516065817)\n    word_store(w, 3145728 + 360, 3600352804)\n    word_store(w, 3145728 + 368, 4094571909)\n    word_store(w, 3145728 + 376, 275423344)\n    word_store(w, 3145728 + 384, 430227734)\n    word_store(w, 3145728 + 392, 506948616)\n    word_store(w, 3145728 + 400, 659060556)\n    word_store(w, 3145728 + 408, 883997877)\n    word_store(w, 3145728 + 416, 958139571)\n    word_store(w, 3145728 + 424, 1322822218)\n    word_store(w, 3145728 + 432, 1537002063)\n    word_store(w, 3145728 + 440, 1747873779)\n    word_store(w, 3145728 + 448, 1955562222)\n    word_store(w, 3145728 + 456, 2024104815)\n    word_store(w, 3145728 + 464, 2227730452)\n    word_store(w, 3145728 + 472, 2361852424)\n    word_store(w, 3145728 + 480, 2428436474)\n    word_store(w, 3145728 + 488, 2756734187)\n    word_store(w, 3145728 + 496, 3204031479)\n    word_store(w, 3145728 + 504, 3329325298)\n    word_store(w, 3145728 + 1024, 1779033703)\n    word_store(w, 3145728 + 1032, 3144134277)\n    word_store(w, 3145728 + 1040, 1013904242)\n    word_store(w, 3145728 + 1048, 2773480762)\n    word_store(w, 3145728 + 1056, 1359893119)\n    word_store(w, 3145728 + 1064, 2600822924)\n    word_store(w, 3145728 + 1072, 528734635)\n    word_store(w, 3145728 + 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | sha_padded_byte(w, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 3145728 + (512 + (i - 15) * 8))\n            y = word_load(w, 3145728 + (512 + (i - 2) * 8))\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 3145728 + (512 + (i - 16) * 8)) + sx + word_load(w, 3145728 + (512 + (i - 7) * 8)) + sy & 4294967295\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        a = word_load(w, 3145728 + 1024)\n        b = word_load(w, 3145728 + 1032)\n        c = word_load(w, 3145728 + 1040)\n        d = word_load(w, 3145728 + 1048)\n        e = word_load(w, 3145728 + 1056)\n        f = word_load(w, 3145728 + 1064)\n        g = word_load(w, 3145728 + 1072)\n        h = word_load(w, 3145728 + 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, 3145728 + i * 8) + word_load(w, 3145728 + (512 + i * 8)) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 3145728 + 1024, word_load(w, 3145728 + 1024) + a & 4294967295)\n        word_store(w, 3145728 + 1032, word_load(w, 3145728 + 1032) + b & 4294967295)\n        word_store(w, 3145728 + 1040, word_load(w, 3145728 + 1040) + c & 4294967295)\n        word_store(w, 3145728 + 1048, word_load(w, 3145728 + 1048) + d & 4294967295)\n        word_store(w, 3145728 + 1056, word_load(w, 3145728 + 1056) + e & 4294967295)\n        word_store(w, 3145728 + 1064, word_load(w, 3145728 + 1064) + f & 4294967295)\n        word_store(w, 3145728 + 1072, word_load(w, 3145728 + 1072) + g & 4294967295)\n        word_store(w, 3145728 + 1080, word_load(w, 3145728 + 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 3145728 + (1024 + i * 8))\n        j = 0\n        while j < 4:\n            store(w, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef sha_padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef sha_rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef sha_get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, 3145728 + index)\n\ndef sha_put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, 3145728 + index, value)\n    return 0\n",
+    "predecessor_definition": {
+      "bytes": 185815,
+      "sha256": "b00b22eecf791d2c3d45926bb6cec4e9c5a6215307216af56ffc390a85939109"
+    },
+    "request_digest_offset": 1088,
+    "scratch_bytes": 1088,
+    "scratch_offset": 0,
+    "trace_digest_offset": 1120
+  },
+  "source": {
+    "bytes": 98491,
+    "sha256": "8770b89ba57d62b6376e9701adfd5f2e6af2c14ca82f8182ce40e0574e1fdfc7"
+  },
+  "target_independent_preseed_claimed": false,
+  "whole_native_delivery_qualified": false,
+  "workspace_bytes": 8192
+}

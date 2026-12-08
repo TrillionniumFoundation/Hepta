@@ -1,0 +1,122 @@
+{
+  "darwin_full_cold_qualified": false,
+  "files": {
+    "authoring/aarch64_darwin_macho/qualify_cross.py": {
+      "changes": [
+        {
+          "after": "    p.add_argument(\"--output\", type=Path, required=True)\n    p.add_argument(\"--macho-linux-report\", type=Path, required=True)\n    p.add_argument(\"--macho-darwin-report\", type=Path, required=True)\n",
+          "before": "    p.add_argument(\"--output\", type=Path, required=True)\n",
+          "count": 1
+        },
+        {
+          "after": "    profile_path=Path(__file__).with_name(\"current_owner_profile.json\")\n    profile_raw=profile_path.read_bytes();profile=json.loads(profile_raw)\n    assert profile[\"schema\"]==\"hepta.hia.current-darwin-macho-owner-profile.v1\"\n    assert profile[\"unavailable_f901_hia_owner_or_image_used\"] is False\n    linux_raw=a.macho_linux_report.read_bytes();native_raw=a.macho_darwin_report.read_bytes()\n    assert pin(linux_raw)==profile[\"linux_qualification\"]\n    assert pin(native_raw)==profile[\"darwin_qualification\"]\n    linux=json.loads(linux_raw);native=json.loads(native_raw)\n    assert linux[\"status\"]==native[\"status\"]==\"PASS\"\n    assert linux[\"source_identity\"]==profile[\"source_identity\"]\n    assert linux[\"complete_current_source_inputs\"]==profile[\"complete_source_inputs\"]\n    assert linux[\"source\"]==native[\"source\"]==profile[\"source\"]\n    assert linux[\"aarch64_image\"]==native[\"aarch64_flat_image\"]==profile[\"aarch64_image\"]\n    assert linux[\"macho_object\"]==native[\"macho_object\"]==profile[\"macho_object\"]\n    assert len(linux[\"complete_buffer_cases\"])==len(native[\"complete_buffer_cases\"])==41\n    assert native[\"observer_refusals\"]==[\"negative\",\"leading-zero\",\"output-limit\",\"workspace-limit\"]\n    assert len(profile[\"complete_source_inputs\"])==10\n    selected_files={}\n    for index,(name,expected) in enumerate(sorted(profile[\"complete_source_inputs\"].items())):\n        raw=(root/name).read_bytes();assert pin(raw)==expected,name\n        filename=\"current-macho-source-%02d.bin\"%index\n        (output/filename).write_bytes(raw);selected_files[name]=filename\n    (output/\"current-macho-profile.json\").write_bytes(profile_raw)\n    (output/\"current-macho-linux-qualification.json\").write_bytes(linux_raw)\n    (output/\"current-macho-darwin-qualification.json\").write_bytes(native_raw)\n    report.update(current_macho_profile=pin(profile_raw),current_macho_source_files=selected_files,\n                  complete_current_macho_source_inputs_compared=True,\n                  unavailable_f901_hia_owner_or_image_used=False)\n    def save():\n        (output/\"CROSS.json\").write_text(json.dumps(report, sort_keys=True, indent=2)+\"\\n\")\n",
+          "before": "    def save():\n        (output/\"CROSS.json\").write_text(json.dumps(report, sort_keys=True, indent=2)+\"\\n\")\n",
+          "count": 1
+        },
+        {
+          "after": "        assert a.compiler.read_bytes()==compiler and a.cold_report.read_bytes()==cold\n        assert profile_path.read_bytes()==profile_raw\n        assert a.macho_linux_report.read_bytes()==linux_raw and a.macho_darwin_report.read_bytes()==native_raw\n        assert all(pin((root/name).read_bytes())==expected for name,expected in profile[\"complete_source_inputs\"].items())\n",
+          "before": "        assert a.compiler.read_bytes()==compiler and a.cold_report.read_bytes()==cold\n",
+          "count": 1
+        },
+        {
+          "after": "    names += [\"current-macho-profile.json\",\"current-macho-linux-qualification.json\",\"current-macho-darwin-qualification.json\",*selected_files.values()]\n    package=output/\"darwin-fixedpoint-inputs.tar.gz\"\n",
+          "before": "    package=output/\"darwin-fixedpoint-inputs.tar.gz\"\n",
+          "count": 1
+        }
+      ],
+      "current": {
+        "bytes": 9651,
+        "sha256": "6c888704c7bf5a7a15507b7b20820f0eea22dd8aec0631e461d0e012333a6bc1"
+      },
+      "prior": {
+        "bytes": 7045,
+        "sha256": "6a6b2206cb3c9f491cb3833099cefc1497e32651bf899f808bbf06bac9df708d"
+      },
+      "prior_path": "authoring/aarch64_darwin_fixedpoint/qualify_cross.py",
+      "whole_original_source_inverse_exact": true
+    },
+    "authoring/aarch64_darwin_macho/qualify_darwin_fixedpoint.py": {
+      "changes": [
+        {
+          "after": "\"\"\"Qualify the bounded Darwin ARM64 host4 fixed point with a complete HIA owner.\n\nThe selected current Mach-O owner has its complete source, both native target\nimages and every original full-buffer case bound before compiler execution.\nThis qualifies the explicit host4 fixed point, not a Darwin cold delivery or\nthe complete public export ABI.\n\"\"\"",
+          "before": "\"\"\"Observe an actual native Darwin ARM64 host4 fixed point.\n\nThe declared f901 Mach-O component is a development dependency. Its complete\nsource commit is currently unavailable; no whole-source or public-delivery\nqualification is granted by this observation.\n\"\"\"",
+          "count": 1
+        },
+        {
+          "after": "    p.add_argument(\"--output\",type=Path,required=True)\n    p.add_argument(\"--macho-native-root\",type=Path,required=True)\n",
+          "before": "    p.add_argument(\"--output\",type=Path,required=True)\n",
+          "count": 1
+        },
+        {
+          "after": "    profile_raw=(inputs/\"current-macho-profile.json\").read_bytes()\n    assert pin(profile_raw)==cross[\"current_macho_profile\"]\n    profile=json.loads(profile_raw)\n    assert profile[\"schema\"]==\"hepta.hia.current-darwin-macho-owner-profile.v1\"\n    assert profile[\"unavailable_f901_hia_owner_or_image_used\"] is False\n    complete=profile[\"complete_source_inputs\"]\n    assert len(complete)==10 and set(cross[\"current_macho_source_files\"])==set(complete)\n    for name,expected in complete.items():\n        filename=cross[\"current_macho_source_files\"][name]\n        assert Path(filename).name==filename\n        assert pin((inputs/filename).read_bytes())==expected,name\n    assert complete[\"examples/hia_bootstrap/darwin_macho_current.hepta\"]==profile[\"source\"]\n    linux_raw=(inputs/\"current-macho-linux-qualification.json\").read_bytes()\n    assert pin(linux_raw)==profile[\"linux_qualification\"]\n    linux=json.loads(linux_raw)\n    assert linux[\"status\"]==\"PASS\" and linux[\"complete_current_source_inputs\"]==complete\n    assert linux[\"source_identity\"]==profile[\"source_identity\"]\n    assert linux[\"source\"]==profile[\"source\"] and linux[\"aarch64_image\"]==profile[\"aarch64_image\"]\n    assert linux[\"macho_object\"]==profile[\"macho_object\"]\n    native_root=a.macho_native_root.resolve()\n    native_report_raw=(native_root/\"QUALIFICATION.json\").read_bytes()\n    assert pin(native_report_raw)==profile[\"darwin_qualification\"]\n    old_report=json.loads(native_report_raw);assert old_report[\"status\"]==\"PASS\"\n    assert old_report[\"source\"]==profile[\"source\"]\n    assert old_report[\"aarch64_flat_image\"]==profile[\"aarch64_image\"]\n    assert old_report[\"macho_object\"]==profile[\"macho_object\"]\n    packer=native_root/\"darwin-hia-observer\"\n    packer_pin=profile[\"native_executable\"]\n    assert old_report[\"executable\"]==packer_pin and pin(packer.read_bytes())==packer_pin\n    assert pin((native_root/\"inputs/macho-owner.o\").read_bytes())==profile[\"macho_object\"]\n    manifest=json.loads((native_root/\"inputs/corpus.json\").read_bytes())\n    cases={row[\"name\"]:row for row in manifest[\"cases\"]}\n    observed={row[\"name\"]:row for row in old_report[\"complete_buffer_cases\"]}\n    assert len(cases)==len(observed)==41 and set(cases)==set(observed)\n    assert manifest[\"source\"]==profile[\"source\"] and manifest[\"aarch64_image\"]==profile[\"aarch64_image\"]\n    assert old_report[\"observer_refusals\"]==[\"negative\",\"leading-zero\",\"output-limit\",\"workspace-limit\"]\n    for name,case in cases.items():\n        raw=(native_root/\"inputs\"/case[\"input\"]).read_bytes()\n        expected=(native_root/\"inputs\"/case[\"expected\"]).read_bytes()\n        actual=(native_root/name/\"output.bin\").read_bytes()\n        assert hashlib.sha256(raw).hexdigest()==case[\"input_sha256\"]\n        assert hashlib.sha256(expected).hexdigest()==case[\"expected_sha256\"]\n        assert actual==expected and pin(actual)==observed[name][\"complete_output\"]\n        receipt=observed[name][\"receipt\"]\n        assert receipt[\"return_u64\"]==case[\"expected_return\"]\n        assert receipt[\"source_unchanged\"] and receipt[\"workspace_unchanged\"] and receipt[\"boundary_canaries_unchanged\"]\n        assert receipt[\"cpu_seconds\"]==10 and receipt[\"file_bytes\"]==16<<20 and receipt[\"descriptors\"]==32 and receipt[\"core_bytes\"]==0\n",
+          "before": "    native_root=Path(\"/Users/qianqi/hia-macho-f901-24a982-20261207/native-v1\")\n    native_report_raw=(native_root/\"QUALIFICATION.json\").read_bytes()\n    assert pin(native_report_raw)=={\"bytes\":26146,\"sha256\":\"151a3cdb765974b4e142d655466a062297d60368623e174d739fd9dc5de97f11\"}\n    old_report=json.loads(native_report_raw);assert old_report[\"status\"]==\"PASS\"\n    packer=native_root/\"darwin-hia-observer\"\n    packer_pin={\"bytes\":84592,\"sha256\":\"ab6782f210fb9e191ef2ee60c8035857d76f6e1fd0406763d3e9acb2deaebfa8\"}\n    assert pin(packer.read_bytes())==packer_pin\n",
+          "count": 1
+        },
+        {
+          "after": "    assert pin(original_link_stderr)==profile[\"native_link_stderr\"]\n",
+          "before": "    assert pin(original_link_stderr)=={\"bytes\":142,\"sha256\":\"250f9c5bbd310973b82572a514858ce787977654774106500a5042405f8a7ba0\"}\n",
+          "count": 1
+        },
+        {
+          "after": "\"schema\":\"hepta.hia.darwin-arm64-host4-current-owner-fixedpoint.v1\"",
+          "before": "\"schema\":\"hepta.hia.darwin-arm64-host4-native-fixedpoint-development.v1\"",
+          "count": 1
+        },
+        {
+          "after": "            \"external_macho_owner_source_commit\":profile[\"source_identity\"][\"head\"],\n            \"external_macho_owner_complete_source_available\":True,\n            \"current_macho_source_inputs\":complete,\"current_macho_profile\":pin(profile_raw),\n            \"current_macho_original_41_buffers_rechecked\":True,\n            \"source_closure_scope\":\"selected current Mach-O owner and host4 self-compiler\",\n",
+          "before": "            \"external_macho_owner_source_commit\":\"f9016febc5549107aaa677f4cf81cc372bf72b60\",\n            \"external_macho_owner_complete_source_available\":False,\n",
+          "count": 1
+        },
+        {
+          "after": "        report.update(status=\"PASS\",native_fixed_point_observed=True,native_fixed_point_qualified=True,\n                      native_fixed_point_qualification_scope=\"bounded host4 three generations and original selected controls\",\n                      three_generation_image=pin(b1),\n",
+          "before": "        report.update(status=\"PASS\",native_fixed_point_observed=True,three_generation_image=pin(b1),\n",
+          "count": 1
+        },
+        {
+          "after": "\"source_closure_qualified\":True,\"source_closure_scope\":report[\"source_closure_scope\"]}),flush=True)",
+          "before": "\"source_closure_qualified\":False}),flush=True)",
+          "count": 1
+        },
+        {
+          "after": "    assert pin(native_report_raw)==profile[\"darwin_qualification\"]\n    assert native_report_raw==(inputs/\"current-macho-darwin-qualification.json\").read_bytes()\n",
+          "before": "    assert pin(native_report_raw)==profile[\"darwin_qualification\"]\n",
+          "count": 1
+        }
+      ],
+      "current": {
+        "bytes": 16256,
+        "sha256": "da5eedc67bc38e7d2652b2f6b9beefa552e9cb245ee9fb5ebfb666b48255bc45"
+      },
+      "prior": {
+        "bytes": 12898,
+        "sha256": "bf54e97baa7184b04cf69c0ecf6c74875783445ec45cf7bdd72365b78e36e850"
+      },
+      "prior_path": "authoring/aarch64_darwin_fixedpoint/qualify_darwin_fixedpoint.py",
+      "whole_original_source_inverse_exact": true
+    }
+  },
+  "new_source_paths": [
+    "authoring/aarch64_darwin_macho/current_owner_profile.json",
+    "authoring/aarch64_darwin_macho/qualify_cross.py",
+    "authoring/aarch64_darwin_macho/qualify_darwin_fixedpoint.py",
+    "authoring/aarch64_darwin_macho/qualify_source_refusals.py",
+    "authoring/aarch64_darwin_macho/fixedpoint_relation.json"
+  ],
+  "original_complete_native_gate_body": {
+    "bytes": 2254,
+    "sha256": "f9c48e954582fee9b3914800e169a209d808150014efcaf52b5b290cbbfe1685"
+  },
+  "original_selected_native_gates_unchanged": true,
+  "qualified_domain": "bounded host4 native three generations with current complete Mach-O owner",
+  "schema": "hepta.hia.current-darwin-fixedpoint-source-relation.v1",
+  "unchanged_complete_function_ast": [
+    "pin",
+    "canonical",
+    "expected_object",
+    "invoke",
+    "link",
+    "compile_call"
+  ],
+  "whole_delivery_qualified": false,
+  "whole_original_source_inverse_exact": true
+}

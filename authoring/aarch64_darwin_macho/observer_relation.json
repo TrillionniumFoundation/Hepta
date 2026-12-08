@@ -1,0 +1,31 @@
+{
+  "added_linux_nondumpable_address_and_stack_readback": true,
+  "all_original_cpu_file_descriptor_core_limits_retained": true,
+  "changes": [
+    {
+      "after": "#include <sys/stat.h>\n#include <sys/prctl.h>\n",
+      "before": "#include <sys/stat.h>\n",
+      "count": 1
+    },
+    {
+      "after": "    limit(RLIMIT_AS, 256U << 20); limit(RLIMIT_STACK, 8U << 20);\n    if (prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) || prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) != 0)\n        fail(\"nondumpable readback\");\n",
+      "before": "    /* Darwin's virtual-address limit is not equated with the Linux observer.\n     * Every allocation below has its own explicit byte bound. */\n",
+      "count": 1
+    },
+    {
+      "after": "           \"\\\"core_bytes\\\":0,\\\"darwin_address_limit_claimed\\\":false,\"\n           \"\\\"linux_address_limit_bytes\\\":268435456,\\\"stack_bytes\\\":8388608,\"\n           \"\\\"dumpable\\\":0}\\n\", result,\n",
+      "before": "           \"\\\"core_bytes\\\":0,\\\"darwin_address_limit_claimed\\\":false}\\n\", result,\n",
+      "count": 1
+    }
+  ],
+  "linux": {
+    "bytes": 4504,
+    "sha256": "0fad2f6772dba573641180a69e38eebda74020657d44e8e9b00459691ed1c19a"
+  },
+  "original_darwin": {
+    "bytes": 4328,
+    "sha256": "11bab6697f1d72bc4cdf9d1a1d980ba48c4b531af1e4cba02edf4c59c900fe0c"
+  },
+  "schema": "hepta.hia.current-macho-linux-observer-relation.v1",
+  "whole_original_source_inverse_exact": true
+}

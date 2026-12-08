@@ -78,53 +78,68 @@ Those are separate from complete ordinary-caller, installed-wheel and matching
 source cold qualification. The retained encoder and unsupported foreign option
 or renderer domains described by the ordinary entry profile remain explicit.
 
-## Integrated immutable observations
 
-The immutable-summary and evicting-facts branches have different retained
-workspace layouts. Their protocol identities remain distinct:
+## Explicit integration of the independent fact profiles
 
-| Protocol | Selected capability |
-| --- | --- |
-| `HIAWIR02` | Original observation transport |
-| `HIAWIR03` | Immutable key cache |
-| `HIAWIR04` | Immutable summary observations with the existing summary layout |
-| `HIAWIR05` | That summary layout with adjacent dictionary-child transport |
-| `HIAWIR06` | Explicit 1024-slot evicting scalar-facts layout |
+The D5/main integration preserves the three already separate protocol domains.
+The main branch's combined fact cache and admitted-key fallback receives new
+versions instead of changing an existing wire definition or cache counter.
 
-The ordinary entry retains `HIAWIR05`. Explicit `_builtin_facts=True` selects
-`HIAWIR06`; it does not alias either older summary protocol or enable paired
-children. Exact builtin observer and unchanged primitive checks remain
-required. Replaced transport primitives disable summary/facts capabilities.
-Containers, runtime digit-limit observations, output/error order and original
-budgets retain their own admission and observation points.
+| Version | Scalar facts | Key fallback for facts | Paired encoding children |
+| --- | --- | --- | --- |
+| HIAWIR02 | Original observations | No | No |
+| HIAWIR03 | Original observations | No | No |
+| HIAWIR04 | Original 256 non-evicting slots | Original admitted-key summary fallback | No |
+| HIAWIR05 | Original 256 non-evicting slots | Original admitted-key summary fallback | Yes |
+| HIAWIR06 | 1024 evicting slots | No; an evicted full handle is observed again | No |
+| HIAWIR07 | 1024 evicting slots | Only after an admitted key's complete retained handle matches | No |
+| HIAWIR08 | 1024 evicting slots | Same as HIAWIR07 | Yes |
 
-The evicting layout uses complete-handle comparisons before reusing an observed
-immutable scalar, and replaces a colliding slot only after receiving a valid
-SUMMARY. Its stores count records occupied slots. Both branches' original
-control methods remain, with additional controls for protocol separation,
-changed primitives and independent concurrent facts sessions.
+Versions 06/07/08 have a separate 40960-byte facts region in addition to the
+163840-byte key region and original printer workspace. Their header slots
+680, 688, 696, 704 and 712 contain the facts base and current kind, size, a and
+b. Slots 720, 728 and 736 count hits, misses and occupied scalar slots; the
+last counter does not count replacements. Versions 04/05 retain their former
+header layout, workspace extent, 256-slot policy and counter meanings.
 
-The earlier C4 ordinary-caller result remains a failure: 88 of 89 cases passed
-and the unchanged five-second assertion took 5.383011797006475 seconds. C5's
-expanded form exceeded the original 8192-operation limit, and C6 also failed
-the original caller bound. This integration does not reinterpret those
-receipts or establish matching-source cold, installed-wheel or whole-stack
-qualification; those require fresh complete executions for the final source.
+The new fallback never supplies a container or subtype fact. On a fact-slot
+miss it compares the complete nonzero handle against the admitted immutable
+key slot, restores only string kind and its original codepoint length, and
+clears the two remaining summary words. A third colliding key cannot borrow
+the first key's identity. Failed lookup resumes the original observation and
+every original HIA admission step still runs. No value bytes, container cursor,
+digit-limit observation or graph decision enters the cache.
 
-### Version 06 immutable-key fallback
+The new versions use the original 112-byte capability frame, exact reply
+sequence/opcode/length admission and stable builtin transport capability.
+Version 08 requests the same adjacent key-then-value callback pair, only at
+encoding phases 115 and 145. Preflight key admission and the subsequent value
+observation retain their order. Custom observers, changed primitives, explicit
+renderers and unsupported capability values retain the original fallback or
+refusal. Neither foreign callback nor numeric/output/compiler budget changes.
 
-Version 06 alone reserves 1,024 forty-byte evicting fact slots before the final
-8,192-byte printer workspace. A fact miss may reuse the kind and original
-codepoint length of an already admitted immutable string key only when the
-complete retained handle matches its key-cache slot. A low-bit slot collision
-never establishes that match. Versions 04 and 05 retain their original fixed
-256-slot summary layout and header offsets. The ordinary paired route remains
-version 05.
+`WireSession` selects this composition only with the explicit private
+`_fact_key_fallback=True` option and an admitted facts/summary capability.
+`NativeJsonWire.encode_fact_ordinary` is the explicit version-08 entry.
+`encode_ordinary` still selects the original version 05 while the integration
+undergoes complete source-bound cold, ordinary-caller and default-distribution
+qualification. The new entry is not a claim that the Python transport or the
+whole repository has been replaced.
 
-The integration retains the original 1,025-key collision input and adds the
-2,049-key case from main, which checks that the middle full handle must be
-observed again after a third colliding key replaces its fact slot. Distinct
-version-04/05 tests keep their original layouts and every input domain.
-Duplicate methods introduced by textual merging are reconciled explicitly;
-identical test bodies execute once and differing controls remain collected.
-These source changes require fresh native regeneration and qualification.
+The complete D5 cache suite remains in `test_hia_json_wire_cache.py`.
+The complete main suite is retained in `test_hia_json_wire_fact_profiles.py`
+with explicit 07/08 selection and its own evidence directory. Its original
+inputs, assertions, collision counts, callback order and refusal controls are
+preserved. In particular, the original 06 test requires a colliding first
+handle to be observed again, while the new 07 test requires that first admitted
+key to survive through key fallback and the middle of three colliding handles
+to be observed again. Both domains must pass on the same actual native image.
+
+Earlier main-branch development results remain historical: reconstructed C4
+source was 360431 bytes with SHA-256
+`f8c6f109def6a1202351880292230489aab141757802f29facf2149a1e4de497`;
+its original 89-case run passed 88 and failed the unchanged five-second caller
+assertion at 5.383011797006475 seconds. The missing-dependency run was
+incomplete; expanded C5 exceeded the original 8192-operation limit, its bounded
+form was slower, and C6 also failed that original five-second case. Those
+results are not receipts for versions 07/08 or for this merged source tree.

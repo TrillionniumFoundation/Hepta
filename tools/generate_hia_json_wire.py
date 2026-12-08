@@ -18,10 +18,13 @@ CACHED_MAGIC = int.from_bytes(b'HIAWIR03', 'little')
 SUMMARY_MAGIC = int.from_bytes(b'HIAWIR04', 'little')
 PAIRED_MAGIC = int.from_bytes(b'HIAWIR05', 'little')
 FACTS_MAGIC = int.from_bytes(b'HIAWIR06', 'little')
+FACT_KEYS_MAGIC = int.from_bytes(b'HIAWIR07', 'little')
+FACT_PAIRED_MAGIC = int.from_bytes(b'HIAWIR08', 'little')
 # Header slots are part of the versioned continuation protocol. Arrays follow
 # the fixed header; the last 8192 bytes are the independently authored printer.
 FIELDS = {
-    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'SUMMARY_MAGIC': SUMMARY_MAGIC, 'PAIRED_MAGIC': PAIRED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
+    'MAGIC': MAGIC, 'CACHED_MAGIC': CACHED_MAGIC, 'SUMMARY_MAGIC': SUMMARY_MAGIC, 'PAIRED_MAGIC': PAIRED_MAGIC, 'FACTS_MAGIC': FACTS_MAGIC,
+    'FACT_KEYS_MAGIC': FACT_KEYS_MAGIC, 'FACT_PAIRED_MAGIC': FACT_PAIRED_MAGIC, 'AWAIT': 8, 'SEQ': 16, 'PHASE': 24,
     'MAX': 32, 'BUDGET': 40, 'ASCII': 48, 'SORT': 56, 'RENDERER': 64,
     'ROOT': 72, 'NODES': 80, 'QUEUED': 88, 'SP': 96, 'ACTIVE': 104,
     'OUT': 112, 'H': 120, 'DEPTH': 128, 'KIND': 136, 'SIZE': 144,
@@ -63,7 +66,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if read64(s, 0) == MAGIC:
             if length(s) != 104:
                 return 199
-        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == SUMMARY_MAGIC or read64(s, 0) == PAIRED_MAGIC or read64(s, 0) == FACTS_MAGIC:
+        elif read64(s, 0) == CACHED_MAGIC or read64(s, 0) == SUMMARY_MAGIC or read64(s, 0) == PAIRED_MAGIC or read64(s, 0) == FACTS_MAGIC or read64(s, 0) == FACT_KEYS_MAGIC or read64(s, 0) == FACT_PAIRED_MAGIC:
             if length(s) != 112 or read64(s, 104) != 1:
                 return 199
         else:
@@ -106,7 +109,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, CACHE_BASE, 0)
         if read64(s, 0) != MAGIC:
             put(w, CACHE_BASE, required - 8192 - CACHE_BYTES - facts_extent(s))
-        if read64(s, 0) == FACTS_MAGIC:
+        if read64(s, 0) == FACTS_MAGIC or read64(s, 0) == FACT_KEYS_MAGIC or read64(s, 0) == FACT_PAIRED_MAGIC:
             put(w, FACTS_BASE, required - 8192 - FACT_BYTES)
         put(w, MAX, maximum)
         put(w, BUDGET, budget)
@@ -125,7 +128,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         push(w, read64(s, 24), 0, 0)
         put(w, PHASE, 1)
     else:
-        if (workspace_magic != MAGIC and workspace_magic != CACHED_MAGIC and workspace_magic != SUMMARY_MAGIC and workspace_magic != PAIRED_MAGIC and workspace_magic != FACTS_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
+        if (workspace_magic != MAGIC and workspace_magic != CACHED_MAGIC and workspace_magic != SUMMARY_MAGIC and workspace_magic != PAIRED_MAGIC and workspace_magic != FACTS_MAGIC and workspace_magic != FACT_KEYS_MAGIC and workspace_magic != FACT_PAIRED_MAGIC) or get(w, AWAIT) == 0 or length(s) < 56:
             return 199
         opcode = get(w, AWAIT)
         if read64(s, 0) != workspace_magic or read64(s, 8) != get(w, SEQ) or read64(s, 16) != opcode:
@@ -144,7 +147,7 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if opcode == 1 and (workspace_magic == SUMMARY_MAGIC or workspace_magic == PAIRED_MAGIC):
             summary_receive(s, w)
         put(w, AWAIT, 0)
-        if opcode == 1 and workspace_magic == FACTS_MAGIC:
+        if opcode == 1 and (workspace_magic == FACTS_MAGIC or workspace_magic == FACT_KEYS_MAGIC or workspace_magic == FACT_PAIRED_MAGIC):
             facts_receive(s, w)
     while True:
         phase = get(w, PHASE)
@@ -162,10 +165,8 @@ def json_wire(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 199
 
 def facts_extent(s:readbuf) -> u64:
-    # Keep version branching outside the crowded initialization live set.
-    # The caller has already admitted this complete initial frame.
     version = read64(s, 0)
-    if version == FACTS_MAGIC:
+    if version == FACTS_MAGIC or version == FACT_KEYS_MAGIC or version == FACT_PAIRED_MAGIC:
         return FACT_BYTES
     return 0
 
@@ -223,18 +224,18 @@ def facts_restore(w:mutbuf, handle:u64) -> u64:
         return 0
     slot = get(w, FACTS_BASE) + (handle & 1023) * 40
     if get(w, slot) != handle:
-        # An admitted immutable string key also owns its original length.
-        # Compare the complete retained handle; the low bits only select a slot.
-        # This never supplies container facts or skips HIA admission.
-        if get(w, CACHE_BASE) != 0:
-            key_slot = get(w, CACHE_BASE) + (handle & 1023) * 160
-            if get(w, key_slot) == handle:
-                put(w, FACT_KIND, 4)
-                put(w, FACT_SIZE, get(w, key_slot + 8))
-                put(w, FACT_A, 0)
-                put(w, FACT_B, 0)
-                put(w, FACT_HITS, get(w, FACT_HITS) + 1)
-                return 1
+        # Only new 07/08 compose facts with an admitted immutable key.
+        # Keep 06 eviction/re-observation and 04/05 layouts unchanged.
+        if get(w, 0) == FACT_KEYS_MAGIC or get(w, 0) == FACT_PAIRED_MAGIC:
+            if get(w, CACHE_BASE) != 0:
+                key_slot = get(w, CACHE_BASE) + (handle & 1023) * 160
+                if get(w, key_slot) == handle:
+                    put(w, FACT_KIND, 4)
+                    put(w, FACT_SIZE, get(w, key_slot + 8))
+                    put(w, FACT_A, 0)
+                    put(w, FACT_B, 0)
+                    put(w, FACT_HITS, get(w, FACT_HITS) + 1)
+                    return 1
         put(w, FACT_MISSES, get(w, FACT_MISSES) + 1)
         return 0
     put(w, FACT_KIND, get(w, slot + 8))
@@ -264,7 +265,7 @@ def summary_receive(s:readbuf, w:mutbuf) -> u64:
     return 0
 
 def summary_field(s:readbuf, w:mutbuf, at:u64) -> u64:
-    if get(w, 0) == FACTS_MAGIC:
+    if get(w, 0) == FACTS_MAGIC or get(w, 0) == FACT_KEYS_MAGIC or get(w, 0) == FACT_PAIRED_MAGIC:
         return get(w, FACT_KIND + at - 24)
     if get(w, 0) == SUMMARY_MAGIC or get(w, 0) == PAIRED_MAGIC:
         source = get(w, SUMMARY_SOURCE)
@@ -279,7 +280,7 @@ def summary_field(s:readbuf, w:mutbuf, at:u64) -> u64:
     return read64(s, at)
 
 def ask_summary(w:mutbuf, handle:u64, phase:u64) -> u64:
-    if get(w, 0) == FACTS_MAGIC:
+    if get(w, 0) == FACTS_MAGIC or get(w, 0) == FACT_KEYS_MAGIC or get(w, 0) == FACT_PAIRED_MAGIC:
         if facts_restore(w, handle) != 0:
             put(w, PHASE, phase)
             return 0
@@ -1045,7 +1046,7 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
                 put(w, SORT_WIDTH, 1)
                 put(w, PHASE, 120)
                 return 0
-            if get(w, 0) == PAIRED_MAGIC:
+            if get(w, 0) == PAIRED_MAGIC or get(w, 0) == FACT_PAIRED_MAGIC:
                 return ask(w, 7, get(w, frame), index, 0, 0, 115)
             return ask(w, 2, get(w, frame), index, 0, 0, 112)
         if phase == 112:
@@ -1087,7 +1088,7 @@ def encode(s:readbuf, o:mutbuf, w:mutbuf, phase:u64) -> u64:
             put(w, frame + 56, get(w, record + 8))
             put(w, frame + 40, get(w, record + 48))
             return ask_summary(w, get(w, record), 143)
-        if get(w, 0) == PAIRED_MAGIC:
+        if get(w, 0) == PAIRED_MAGIC or get(w, 0) == FACT_PAIRED_MAGIC:
             return ask(w, 7, get(w, frame), index, 0, 0, 145)
         return ask(w, 2, get(w, frame), index, 0, 0, 141)
     if phase == 141:

@@ -1,0 +1,38 @@
+{
+  "source": "/home/qian-qi/hia-aarch64-compact-branch-review-20261207/darwin-compact-source-v1/authoring/aarch64_darwin_macho/qualify_source_refusals.py",
+  "changes": [
+    {
+      "before": "    p.add_argument('--output',type=Path,required=True)\n",
+      "after": "    p.add_argument('--output',type=Path,required=True)\n    p.add_argument('--qualifier',type=Path,required=True)\n",
+      "count": 1
+    },
+    {
+      "before": "assert len(positive['rows'])==11 and len(positive['observer_refusals'])==4",
+      "after": "assert len(positive['rows'])==20 and len(positive['observer_refusals'])==7",
+      "count": 1
+    },
+    {
+      "before": "assert positive['whole_output_equal_bytes']==4<<20",
+      "after": "assert positive['whole_output_equal_bytes']==1<<20",
+      "count": 1
+    },
+    {
+      "before": "    qualifier=Path(__file__).with_name('qualify_darwin_fixedpoint.py')",
+      "after": "    qualifier=a.qualifier",
+      "count": 1
+    },
+    {
+      "before": "    rows=[]\n",
+      "after": "    complete=cross['complete_compact_source_inputs']\n    complete_guard='assert pin((inputs/filename).read_bytes())=={k:expected[k] for k in (\"bytes\",\"sha256\")}'\n    scenarios += [\n        ('compact-compiler-source',complete['examples/hia_bootstrap/selfhost_aarch64_compact.hepta']['filename'],complete_guard),\n        ('compact-compiler-observer','darwin_compact_compiler_observer.c','assert pin(observer.read_bytes())==cross[\"compiler_observer\"]'),\n        ('compact-complete-definition',complete['authoring/aarch64_darwin_compact/origin.json']['filename'],complete_guard),\n    ]\n    rows=[]\n",
+      "count": 1
+    },
+    {
+      "before": "hepta.hia.current-darwin-fixedpoint-source-refusals.v1",
+      "after": "hepta.hia.current-darwin-compact-fixedpoint-source-refusals.v1",
+      "count": 1
+    }
+  ],
+  "whole_original_inverse_exact": true,
+  "original_controls_retained": 4,
+  "additional_controls": 3
+}

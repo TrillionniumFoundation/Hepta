@@ -35,12 +35,15 @@ def _run(case, identifier, *, compiler=None):
            if not key.startswith('HEPTA_HIA_')}
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     env['HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE'] = str(output / 'observations')
+    native_tools = None
     if compiler is not None:
+        from tools.hia_behavior_native_support import selected_tools
+        native_tools = selected_tools(os.environ)
         # This intentionally qualifies the predecessor as a development
         # component. It never transfers the current cold source's qualification.
         env['HEPTA_HIA_SERVICE_VERIFICATION_DEVELOPMENT_COMPILER'] = str(compiler)
         env['HEPTA_HIA_SERVICE_VERIFICATION_EVIDENCE'] = str(output / 'historical-native')
-    with original_view(ROOT, output / 'source') as (source, report, history):
+    with original_view(ROOT, output / 'source', native_tools=native_tools) as (source, report, history):
         command = [sys.executable, '-m', 'unittest', '-v', identifier]
         with (output / 'stdout').open('xb') as stdout, (output / 'stderr').open('xb') as stderr:
             process = subprocess.run(command, cwd=source, env=env, stdout=stdout, stderr=stderr,
@@ -73,6 +76,8 @@ def bind_original_verification_tests(namespace):
         _run(self, identifier, compiler=self.compiler)
     historical_native.__name__ = name
     setattr(native, name, historical_native)
+    from tests.hia_service_verification_lazy_preparation import bind
+    bind(namespace, _run)
 
 
 def bind_original_import_tests(namespace):

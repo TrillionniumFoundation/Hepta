@@ -1,0 +1,1911 @@
+{
+  "allowed_native_leafs": [
+    {
+      "bytes": 1007372,
+      "label": "current-a2d7-C2",
+      "sha256": "4c02977a5778e25c2c51d0aee2896de28c16ff9c6cee38b7b6ff1d0f10afb11d"
+    },
+    {
+      "bytes": 115724,
+      "label": "retained-profile3-P2",
+      "sha256": "b7cdb233bade7eff12ebc30c010fc3e4cb6f332300edf8025b3c5d69d0b7f2c5"
+    },
+    {
+      "bytes": 132236,
+      "label": "current-a2d7-object-writer",
+      "sha256": "23d6b6449f0b0cff6540442ead8725e1c116026179d4eb2097328db09629a8d8"
+    },
+    {
+      "bytes": 99212,
+      "label": "974b-profile4-entry-packer",
+      "sha256": "c3b968e325462e44dc0d840d9be481241b6c824f9a1933c07616b7728bc9229e"
+    }
+  ],
+  "full_darwin_cold_qualified": false,
+  "installation_qualified": false,
+  "mechanical_adapter": {
+    "author_argv": [
+      "/usr/lib/llvm-21/bin/llvm-mc",
+      "-triple=aarch64-unknown-linux-gnu",
+      "-filetype=obj",
+      "/home/qian-qi/hia-aarch64-compact-branch-review-20261207/darwin-leaf-owner-source-v3/authoring/aarch64_darwin_leaf_owner/syscalls.S",
+      "-o",
+      "/home/qian-qi/hia-aarch64-compact-branch-review-20261207/darwin-leaf-owner-definition-v3/author/capsule.o"
+    ],
+    "author_tools": {
+      "llvm-mc": {
+        "bytes": 96496,
+        "sha256": "500b83140384a0b1c997ea0c9caac21557fc5cd6a8d2374d823c46043eb3f6ad"
+      },
+      "llvm-nm": {
+        "bytes": 141168,
+        "sha256": "b7b34e58c3c5c37bd9abe58d8bb9269f6bbe0a2ec6a16f8827315e90b9229ebd"
+      },
+      "llvm-objcopy": {
+        "bytes": 202200,
+        "sha256": "0de5f7adbb648ed88aa04f2d91bd05c08306b99a27741540cc0473cbac0a0b40"
+      },
+      "llvm-readobj": {
+        "bytes": 1941432,
+        "sha256": "35716d1eaa870ee4a723aa89c843df941d00645e734da803d797f230c31de50b"
+      }
+    },
+    "native_code": {
+      "bytes": 656,
+      "sha256": "8803408a2b65839c96f72759272339b89b575a418b5e652078164a83269c89c4"
+    },
+    "object": {
+      "bytes": 1856,
+      "sha256": "6ab3b4ef7791d88f87144768220d3e8d04b58902fa1fc87937ffe833b9b4fffa"
+    },
+    "policy_call_offset": 328,
+    "source": {
+      "bytes": 3911,
+      "sha256": "59dcbbe6ea57257019eee431ec9fe3a344e661dfc43fa1737836a5725160dadb"
+    },
+    "symbols": {
+      "MAPPING_BYTES": 4489216,
+      "PLAN_BYTES": 128,
+      "REQUEST_BYTES": 262144,
+      "REQUEST_MAP": 278528,
+      "STATE_BYTES": 4194304,
+      "_hia_policy_hole": 328,
+      "_start": 0,
+      "advance": 304,
+      "argument": 368,
+      "argument_ready": 452,
+      "invalid": 640,
+      "null_word": 604,
+      "plan_pointer": 412,
+      "read_done": 264,
+      "read_ok": 244,
+      "read_request": 204,
+      "relocate_action": 508,
+      "relocate_word": 576,
+      "state_pointer": 436,
+      "store_word": 608,
+      "syscall_action": 360
+    },
+    "whole_relocation_read": "\nFile: /home/qian-qi/hia-aarch64-compact-branch-review-20261207/darwin-leaf-owner-definition-v3/author/capsule.o\nFormat: elf64-littleaarch64\nArch: aarch64\nAddressSize: 64bit\nLoadName: <Not found>\nRelocations [\n]\n"
+  },
+  "native_owner_qualified": false,
+  "native_policy": [
+    {
+      "authored_source": "def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    if length(o) != 128 or length(w) != 4194304:\n        return 0\n    p = get(w, 0)\n    r = get(w, 8)\n    if p < 20:\n        return admission(s, o, w, p, r)\n    if p < 100:\n        return copying(s, o, w, p, r)\n    if p < 200:\n        return child(s, o, w, p, r)\n    if p < 300:\n        return watching(s, o, w, p, r)\n    return publishing(s, o, w, p, r)\n\ndef admission(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:\n    if p == 0:\n        if admit(s) == 0:\n            return finish(o, w, 65)\n        constants(w)\n        return call(o, w, 1, 39, 0, 0, 0, 0, 0, 0, 0)\n    if p != 4 and p != 5 and get(w, 24) != 0:\n        return finish(o, w, 74)\n    if p == 1:\n        if r != uint(s, 8):\n            return finish(o, w, 65)\n        put(w, 40, r)\n        return call(o, w, 2, 20, 0, 0, 0, 0, 0, 0, 0)\n    if p == 2:\n        if r < 2 or r > 2147483647:\n            return finish(o, w, 65)\n        put(w, 32, r)\n        return call(o, w, 3, 24, 0, 0, 0, 0, 0, 0, 0)\n    if p == 3:\n        put(w, 48, r)\n        return call(o, w, 4, 18446744073709551527, 512, 0, 0, 0, 0, 0, 3)\n    if p == 4:\n        if r != 0 or getn(w, 512, 4) == 0 or getn(w, 516, 4) == 0:\n            return finish(o, w, 74)\n        put(w, 160, getn(w, 512, 4))\n        put(w, 168, getn(w, 516, 4))\n        put(w, 176, duration(w, uint(s, 16)))\n        put(w, 184, duration(w, 3))\n        if get(w, 176) == 0 or get(w, 184) == 0:\n            return finish(o, w, 65)\n        return clock(o, w, 5)\n    if p == 5:\n        if r > 18446744073709551615 - get(w, 176):\n            return finish(o, w, 65)\n        put(w, 120, r)\n        put(w, 128, r + get(w, 176))\n        put(w, 336, r)\n        put(w, 192, 0)\n        return call(o, w, 6, 339, uint(s, 24), 2048, 0, 0, 0, 0, 12)\n    if p == 6:\n        index = get(w, 192)\n        if r != 0 or validate_stat(s, w, index) == 0:\n            return finish(o, w, 65)\n        copy(w, 2048, 4096 + index * 160, 144)\n        return call(o, w, 7, 92, uint(s, 24 + index * 8), 3, 0, 0, 0, 0, 0)\n    if p == 7:\n        index = get(w, 192)\n        if r & 12 != 0:\n            return finish(o, w, 65)\n        wanted = 0\n        if index >= 2 and index <= 4:\n            wanted = 2\n        if r & 3 != wanted:\n            return finish(o, w, 65)\n        index = index + 1\n        put(w, 192, index)\n        if index < 6:\n            return call(o, w, 6, 339, uint(s, 24 + index * 8), 2048, 0, 0, 0, 0, 12)\n        put(w, 200, 0)\n        return set_limit(o, w)\n    if p == 8:\n        if r != 0:\n            return finish(o, w, 74)\n        return call(o, w, 9, 194, limit_resource(get(w, 200)), 528, 0, 0, 0, 0, 12)\n    if p == 9:\n        value = limit_value(get(w, 200))\n        if r != 0 or get(w, 528) != value or get(w, 536) != value:\n            return finish(o, w, 74)\n        index = get(w, 200) + 1\n        put(w, 200, index)\n        if index < 4:\n            return set_limit(o, w)\n        put(w, 576, 16386)\n        return call(o, w, 10, 48, 1, 576, 584, 0, 0, 0, 60)\n    if p == 10:\n        if r != 0:\n            return finish(o, w, 74)\n        return call(o, w, 11, 362, 0, 0, 0, 0, 0, 0, 0)\n    if p == 11:\n        if r < 3 or r >= 32:\n            return finish(o, w, 74)\n        put(w, 272, r)\n        event(w, 8192, 2, 65530, 0)\n        event(w, 8224, 15, 65530, 0)\n        event(w, 8256, get(w, 40), 65531, 2147483648)\n        put(w, 592, 0)\n        put(w, 600, 0)\n        return call(o, w, 12, 363, r, 8192, 3, 0, 0, 592, 3084)\n    if p == 12:\n        if r != 0:\n            return finish(o, w, 74)\n        return call(o, w, 13, 39, 0, 0, 0, 0, 0, 0, 0)\n    if p == 13:\n        if r != get(w, 40):\n            return finish(o, w, 65)\n        return call(o, w, 14, 13, uint(s, 64), 0, 0, 0, 0, 0, 0)\n    if p == 14:\n        if r != 0:\n            return finish(o, w, 74)\n        return read_start(s, o, w, 0)\n    return finish(o, w, 65)\n\ndef admit(s:readbuf) -> u64:\n    if length(s) != 192 or uint(s, 0) != 3544428904683161928:\n        return 0\n    seconds = uint(s, 16)\n    if seconds != 15 and seconds != 20 and seconds != 180:\n        return 0\n    if uint(s, 8) < 2 or uint(s, 8) > 2147483647:\n        return 0\n    if uint(s, 72) != 1 or uint(s, 80) == 0 or uint(s, 80) > 1048576 or uint(s, 88) > 1048576:\n        return 0\n    if uint(s, 96) != 16777216 or uint(s, 104) != 0 or uint(s, 112) != 0 or uint(s, 120) != 0:\n        return 0\n    i = 0\n    while i < 6:\n        fd = uint(s, 24 + i * 8)\n        if fd < 3 or fd >= 32:\n            return 0\n        j = 0\n        while j < i:\n            if fd == uint(s, 24 + j * 8):\n                return 0\n            j = j + 1\n        i = i + 1\n    return allowed_target(s)\n\ndef validate_stat(s:readbuf, w:mutbuf, index:u64) -> u64:\n    mode = getn(w, 2052, 2)\n    if getn(w, 2064, 4) != get(w, 48) or mode & 63 != 0:\n        return 0\n    if index == 5:\n        if mode & 61440 != 16384 or mode & 448 != 448:\n            return 0\n    else:\n        if mode & 61440 != 32768 or getn(w, 2054, 2) != 1:\n            return 0\n        expected = 0\n        if index == 0:\n            expected = uint(s, 80)\n        if index == 1:\n            expected = uint(s, 88)\n        if get(w, 2144) != expected:\n            return 0\n    j = 0\n    while j < index:\n        if getn(w, 2048, 4) == getn(w, 4096 + j * 160, 4) and get(w, 2056) == get(w, 4104 + j * 160):\n            return 0\n        j = j + 1\n    return 1\n\ndef set_limit(o:mutbuf, w:mutbuf) -> u32:\n    value = limit_value(get(w, 200))\n    put(w, 528, value)\n    put(w, 536, value)\n    return call(o, w, 8, 195, limit_resource(get(w, 200)), 528, 0, 0, 0, 0, 12)\n\ndef limit_resource(index:u64) -> u64:\n    if index == 0:\n        return 0\n    if index == 1:\n        return 1\n    if index == 2:\n        return 8\n    return 4\n\ndef limit_value(index:u64) -> u64:\n    if index == 0:\n        return 10\n    if index == 1:\n        return 16777216\n    if index == 2:\n        return 32\n    return 0\n\ndef duration(w:mutbuf, seconds:u64) -> u64:\n    numerator = get(w, 160)\n    denominator = get(w, 168)\n    ns = seconds * 1000000000\n    q = divide(ns, numerator)\n    rem = ns - q * numerator\n    tail = divide(rem * denominator + numerator - 1, numerator)\n    if q > divide(18446744073709551615 - tail, denominator):\n        return 0\n    return q * denominator + tail\n\ndef read_start(s:readbuf, o:mutbuf, w:mutbuf, mode:u64) -> u32:\n    put(w, 192, mode)\n    put(w, 232, 0)\n    return call(o, w, 20, 199, data_fd(s, w), 0, 0, 0, 0, 0, 0)\n\ndef data_fd(s:readbuf, w:mutbuf) -> u64:\n    mode = get(w, 192)\n    if mode == 3:\n        return get(w, 296)\n    if mode == 4:\n        return get(w, 304)\n    return uint(s, 24 + mode * 8)\n\ndef data_size(s:readbuf, w:mutbuf) -> u64:\n    mode = get(w, 192)\n    if mode == 0 or mode == 3:\n        return uint(s, 80)\n    if mode == 1 or mode == 4:\n        return uint(s, 88)\n    return get(w, 248)\n\ndef read_more(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    at = get(w, 232)\n    return call(o, w, 21, 3, data_fd(s, w), 1048576 + at, data_size(s, w) - at + 1, 0, 0, 0, 12)\n\ndef copying(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:\n    if p == 21 and get(w, 24) != 0 and r == 4:\n        return read_more(s, o, w)\n    if p == 24 and get(w, 24) != 0 and r == 4:\n        return write_more(s, o, w)\n    if p == 36:\n        if get(w, 24) != 1 or r != 10:\n            return finish(o, w, 65)\n        put(w, 112, 1)\n        return clock(o, w, 37)\n    if p != 37 and get(w, 24) != 0:\n        if p >= 40 and p <= 42:\n            put(w, 104, p)\n            return cleanup_start(o, w)\n        return finish(o, w, 74)\n    if p == 20:\n        if r != 0:\n            return finish(o, w, 74)\n        return read_more(s, o, w)\n    if p == 21:\n        at = get(w, 232)\n        size = data_size(s, w)\n        if r > size - at:\n            return finish(o, w, 65)\n        if r != 0:\n            put(w, 232, at + r)\n            return read_more(s, o, w)\n        if at != size:\n            return finish(o, w, 65)\n        mode = get(w, 192)\n        slot = mode\n        if mode >= 3:\n            slot = mode - 3\n        if hash_blob(w, 1048576, size, 9000 + slot * 32) != 32:\n            return finish(o, w, 74)\n        if mode != 2 and same_digest(s, w, 128 + slot * 32, 9000 + slot * 32) == 0:\n            return finish(o, w, 65)\n        return call(o, w, 22, 339, data_fd(s, w), 2048, 0, 0, 0, 0, 12)\n    if p == 22:\n        mode = get(w, 192)\n        if r != 0:\n            return finish(o, w, 74)\n        if mode < 3:\n            if same_stat(w, 2048, 4096 + mode * 160) == 0:\n                return finish(o, w, 65)\n        else:\n            if get(w, 2144) != data_size(s, w) or getn(w, 2054, 2) != 1 or getn(w, 2064, 4) != get(w, 48):\n                return finish(o, w, 65)\n            wanted = 33024\n            if mode == 3:\n                wanted = 33088\n            if getn(w, 2052, 2) != wanted:\n                return finish(o, w, 65)\n        if mode == 2:\n            return clock(o, w, 300)\n        if mode >= 3:\n            return call(o, w, 34, 6, get(w, 288), 0, 0, 0, 0, 0, 0)\n        return call(o, w, 23, 5, 65536 + mode * 16, 16780034, 384, 0, 0, 0, 3)\n    if p == 23:\n        if r < 3 or r >= 32:\n            return finish(o, w, 74)\n        put(w, 288, r)\n        put(w, 240, 0)\n        if data_size(s, w) != 0:\n            return write_more(s, o, w)\n        return copy_permissions(o, w)\n    if p == 24:\n        at = get(w, 240)\n        size = data_size(s, w)\n        if r == 0 or r > size - at:\n            return finish(o, w, 74)\n        put(w, 240, at + r)\n        if at + r < size:\n            return write_more(s, o, w)\n        return copy_permissions(o, w)\n    if p == 25:\n        if r != 0:\n            return finish(o, w, 74)\n        return call(o, w, 26, 95, get(w, 288), 0, 0, 0, 0, 0, 0)\n    if p == 26:\n        if r != 0:\n            return finish(o, w, 74)\n        return call(o, w, 27, 5, 65536 + get(w, 192) * 16, 16777472, 0, 0, 0, 0, 3)\n    if p == 27:\n        if r < 3 or r >= 32:\n            return finish(o, w, 74)\n        mode = get(w, 192)\n        put(w, 296 + mode * 8, r)\n        return read_start(s, o, w, mode + 3)\n    if p == 34:\n        if r != 0:\n            return finish(o, w, 74)\n        if get(w, 192) == 3:\n            put(w, 384, 1)\n            return read_start(s, o, w, 1)\n        return call(o, w, 35, 10, 65552, 0, 0, 0, 0, 0, 3)\n    if p == 35:\n        if r != 0:\n            return finish(o, w, 74)\n        put(w, 376, 1)\n        return call(o, w, 43, 199, get(w, 304), 0, 0, 0, 0, 0, 0)\n    if p == 43:\n        if r != 0:\n            return finish(o, w, 74)\n        clear(w, 640, 8)\n        return call(o, w, 36, 7, 18446744073709551615, 640, 1, 0, 0, 0, 12)\n    if p == 37:\n        if r < get(w, 336):\n            return finish(o, w, 74)\n        put(w, 336, r)\n        if r >= get(w, 128):\n            put(w, 96, 1)\n            return clock(o, w, 300)\n        put(w, 600, 0)\n        return call(o, w, 38, 363, get(w, 272), 0, 0, 8320, 4, 592, 3264)\n    if p == 38:\n        if r != 0:\n            put(w, 104, 38)\n            return clock(o, w, 300)\n        return call(o, w, 39, 2, 0, 0, 0, 0, 0, 0, 0)\n    if p == 39:\n        if get(w, 16) != 0:\n            return call(o, w, 100, 39, 0, 0, 0, 0, 0, 0, 0)\n        if r < 2 or r > 2147483647:\n            return finish(o, w, 74)\n        put(w, 56, r)\n        put(w, 112, 0)\n        return call(o, w, 40, 336, 2, r, 3, 0, 1024, 136, 768)\n    if p == 40:\n        if r != 136 or getn(w, 1036, 4) != get(w, 56) or getn(w, 1040, 4) != get(w, 32) or get(w, 1144) == 0:\n            put(w, 104, 40)\n            return cleanup_start(o, w)\n        put(w, 64, get(w, 1144))\n        put(w, 72, get(w, 1152))\n        clear(w, 16384, 64)\n        put(w, 16384, 3544427762221861192)\n        put(w, 16392, 1)\n        put(w, 16400, get(w, 56))\n        put(w, 16408, get(w, 64))\n        put(w, 16416, get(w, 72))\n        put(w, 16424, get(w, 32))\n        put(w, 16432, get(w, 336))\n        put(w, 232, 0)\n        return birth_write(s, o, w)\n    if p == 41:\n        at = get(w, 232)\n        if r == 0 or r > 64 - at:\n            put(w, 104, 41)\n            return cleanup_start(o, w)\n        put(w, 232, at + r)\n        if at + r < 64:\n            return birth_write(s, o, w)\n        put(w, 352, 1)\n        return call(o, w, 42, 95, uint(s, 56), 0, 0, 0, 0, 0, 0)\n    if p == 42:\n        if r != 0:\n            put(w, 104, 42)\n            return cleanup_start(o, w)\n        return wait_child(o, w, 200)\n    return finish(o, w, 65)\n\ndef birth_write(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    at = get(w, 232)\n    return call(o, w, 41, 4, uint(s, 56), 16384 + at, 64 - at, 0, 0, 0, 12)\n\ndef copy_permissions(o:mutbuf, w:mutbuf) -> u32:\n    mode = 256\n    if get(w, 192) == 0:\n        mode = 320\n    return call(o, w, 25, 124, get(w, 288), mode, 0, 0, 0, 0, 0)\n\ndef write_more(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    at = get(w, 240)\n    return call(o, w, 24, 4, get(w, 288), 1048576 + at, data_size(s, w) - at, 0, 0, 0, 12)\n\ndef child(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:\n    if get(w, 24) != 0 and (p != 104 or r != 9):\n        return finish(o, w, 127)\n    if p == 100:\n        if r != get(w, 32):\n            return finish(o, w, 127)\n        return call(o, w, 101, 90, get(w, 304), 0, 0, 0, 0, 0, 0)\n    if p == 101:\n        if r != 0:\n            return finish(o, w, 127)\n        return call(o, w, 102, 90, uint(s, 40), 1, 0, 0, 0, 0, 0)\n    if p == 102:\n        if r != 1:\n            return finish(o, w, 127)\n        return call(o, w, 103, 90, uint(s, 48), 2, 0, 0, 0, 0, 0)\n    if p == 103:\n        if r != 2:\n            return finish(o, w, 127)\n        put(w, 264, 3)\n        return call(o, w, 104, 6, 3, 0, 0, 0, 0, 0, 0)\n    if p == 104:\n        at = get(w, 264) + 1\n        put(w, 264, at)\n        if at < 32:\n            return call(o, w, 104, 6, at, 0, 0, 0, 0, 0, 0)\n        put(w, 7168, 65536)\n        put(w, 7176, 18446744073709551615)\n        put(w, 7184, 18446744073709551615)\n        put(w, 0, 105)\n        put(o, 0, 7168)\n        put(o, 8, 3)\n        put(o, 16, 7232)\n        return 2\n    if p == 105:\n        return call(o, w, 106, 48, 3, 584, 0, 0, 0, 0, 12)\n    if p == 106:\n        if r != 0:\n            return finish(o, w, 127)\n        return call(o, w, 107, 59, 65536, 7232, 7248, 0, 0, 0, 63)\n    return finish(o, w, 127)\n\ndef wait_child(o:mutbuf, w:mutbuf, phase:u64) -> u32:\n    clear(w, 640, 8)\n    return call(o, w, phase, 7, get(w, 56), 640, 1, 0, 0, 0, 12)\n\ndef cleanup_start(o:mutbuf, w:mutbuf) -> u32:\n    return clock(o, w, 220)\n\ndef watching(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:\n    if p == 200 or p == 223:\n        if get(w, 24) != 0:\n            if r == 4:\n                return wait_child(o, w, p)\n            put(w, 104, p)\n            return clock(o, w, 300)\n        if r == get(w, 56):\n            put(w, 80, getn(w, 640, 4))\n            put(w, 88, 1)\n            if p == 200:\n                return cleanup_start(o, w)\n            return no_children(o, w)\n        if r != 0:\n            put(w, 104, p)\n            return cleanup_start(o, w)\n        if p == 200:\n            return clock(o, w, 201)\n        return clock(o, w, 224)\n    if p == 201:\n        if r < get(w, 336):\n            put(w, 104, 201)\n            return cleanup_start(o, w)\n        put(w, 336, r)\n        if r >= get(w, 128):\n            put(w, 96, 1)\n            return cleanup_start(o, w)\n        put(w, 600, 10000000)\n        return call(o, w, 202, 363, get(w, 272), 0, 0, 8320, 4, 592, 3264)\n    if p == 202:\n        if get(w, 24) != 0:\n            if r == 4:\n                return wait_child(o, w, 200)\n            put(w, 104, 202)\n            return cleanup_start(o, w)\n        if r == 0:\n            return wait_child(o, w, 200)\n        if r > 4:\n            put(w, 104, 202)\n            return cleanup_start(o, w)\n        i = 0\n        while i < r:\n            at = 8320 + i * 32\n            ident = get(w, at)\n            filt = getn(w, at + 8, 2)\n            flags = getn(w, at + 10, 2)\n            if flags & 16384 != 0:\n                put(w, 104, 202)\n            elif filt == 65530 and (ident == 2 or ident == 15):\n                put(w, 312, ident)\n            elif filt == 65531 and ident == get(w, 40) and getn(w, at + 12, 4) & 2147483648 != 0:\n                put(w, 320, 1)\n            else:\n                put(w, 104, 202)\n            i = i + 1\n        return cleanup_start(o, w)\n    if p == 220:\n        put(w, 136, r)\n        if r > 18446744073709551615 - get(w, 184):\n            put(w, 104, 220)\n            return clock(o, w, 300)\n        put(w, 144, r + get(w, 184))\n        if get(w, 88) == 1:\n            return no_children(o, w)\n        return call(o, w, 221, 336, 2, get(w, 56), 3, 0, 1024, 136, 768)\n    if p == 221:\n        if get(w, 24) != 0 or r != 136:\n            put(w, 104, 221)\n            return wait_child(o, w, 223)\n        if getn(w, 1036, 4) != get(w, 56) or getn(w, 1040, 4) != get(w, 32) or get(w, 1144) != get(w, 64) or get(w, 1152) != get(w, 72):\n            put(w, 104, 221)\n            return clock(o, w, 300)\n        return call(o, w, 222, 37, get(w, 56), 9, 0, 0, 0, 0, 0)\n    if p == 222:\n        if get(w, 24) != 0 and r != 3:\n            put(w, 104, 222)\n        return wait_child(o, w, 223)\n    if p == 224:\n        if r >= get(w, 144):\n            put(w, 104, 224)\n            return clock(o, w, 300)\n        return call(o, w, 225, 230, 0, 0, 10, 0, 0, 0, 0)\n    if p == 225:\n        return wait_child(o, w, 223)\n    if p == 226:\n        if get(w, 24) != 1 or r != 10:\n            put(w, 104, 226)\n            return clock(o, w, 300)\n        put(w, 112, 1)\n        return call(o, w, 240, 339, uint(s, 40), 2048, 0, 0, 0, 0, 12)\n    if p == 240:\n        if get(w, 24) != 0 or r != 0 or get(w, 2144) > 1048576 or same_identity(w, 2048, 4416) == 0:\n            put(w, 104, 240)\n            return clock(o, w, 300)\n        put(w, 248, get(w, 2144))\n        copy(w, 2048, 4416, 144)\n        return call(o, w, 241, 339, uint(s, 48), 2048, 0, 0, 0, 0, 12)\n    if p == 241:\n        if get(w, 24) != 0 or r != 0 or get(w, 2144) != 0 or same_identity(w, 2048, 4576) == 0:\n            put(w, 104, 241)\n            return clock(o, w, 300)\n        return read_start(s, o, w, 2)\n    put(w, 104, p)\n    return clock(o, w, 300)\n\ndef no_children(o:mutbuf, w:mutbuf) -> u32:\n    clear(w, 640, 8)\n    return call(o, w, 226, 7, 18446744073709551615, 640, 1, 0, 0, 0, 12)\n\ndef publishing(s:readbuf, o:mutbuf, w:mutbuf, p:u64, r:u64) -> u32:\n    if p == 300:\n        put(w, 152, r)\n        status = 0\n        if get(w, 80) != 0:\n            status = 1\n        if get(w, 96) != 0:\n            status = 2\n        if get(w, 312) != 0 or get(w, 320) != 0:\n            status = 3\n        if get(w, 104) != 0:\n            status = 4\n        if get(w, 56) != 0 and (get(w, 88) != 1 or get(w, 112) != 1 or r >= get(w, 144)):\n            status = 5\n        put(w, 360, status)\n        receipt(s, w)\n        put(w, 232, 0)\n        return receipt_write(s, o, w)\n    if get(w, 24) != 0:\n        return finish(o, w, 74)\n    if p == 301:\n        at = get(w, 232)\n        if r == 0 or r > 512 - at:\n            return finish(o, w, 74)\n        put(w, 232, at + r)\n        if at + r < 512:\n            return receipt_write(s, o, w)\n        return call(o, w, 302, 95, uint(s, 56), 0, 0, 0, 0, 0, 0)\n    if p == 302:\n        if r != 0:\n            return finish(o, w, 74)\n        if get(w, 360) == 0:\n            return finish(o, w, 0)\n        return finish(o, w, 1)\n    return finish(o, w, 74)\n\ndef receipt_write(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    at = get(w, 232)\n    return call(o, w, 301, 4, uint(s, 56), 16384 + at, 512 - at, 0, 0, 0, 12)\n\ndef receipt(s:readbuf, w:mutbuf) -> u64:\n    clear(w, 16384, 512)\n    put(w, 16384, 3544423407125023048)\n    put(w, 16392, 1)\n    put(w, 16400, get(w, 360))\n    put(w, 16408, get(w, 32))\n    put(w, 16416, get(w, 40))\n    put(w, 16424, get(w, 56))\n    put(w, 16432, get(w, 64))\n    put(w, 16440, get(w, 72))\n    put(w, 16448, get(w, 80))\n    put(w, 16456, get(w, 88))\n    put(w, 16464, get(w, 112))\n    put(w, 16472, get(w, 160))\n    put(w, 16480, get(w, 168))\n    put(w, 16488, uint(s, 16))\n    put(w, 16496, get(w, 120))\n    put(w, 16504, get(w, 128))\n    put(w, 16512, get(w, 136))\n    put(w, 16520, get(w, 144))\n    put(w, 16528, get(w, 152))\n    put(w, 16536, get(w, 96))\n    put(w, 16544, get(w, 312))\n    put(w, 16552, get(w, 320))\n    put(w, 16560, get(w, 104))\n    put(w, 16576, uint(s, 80))\n    put(w, 16584, uint(s, 88))\n    put(w, 16592, get(w, 248))\n    put(w, 16600, 1)\n    put(w, 16608, 10)\n    put(w, 16616, 16777216)\n    put(w, 16624, 32)\n    copy(w, 9000, 16640, 96)\n    put(w, 16736, get(w, 352))\n    put(w, 16752, 192)\n    put(w, 16760, get(w, 376))\n    put(w, 16768, get(w, 384))\n    put(w, 16776, 1)\n    put(w, 16784, 4194304)\n    put(w, 16792, 1048576)\n    put(w, 16800, 4)\n    put(w, 16808, getn(w, 4096, 4))\n    put(w, 16816, get(w, 4104))\n    put(w, 16824, getn(w, 4256, 4))\n    put(w, 16832, get(w, 4264))\n    put(w, 16840, getn(w, 4416, 4))\n    put(w, 16848, get(w, 4424))\n    return 0\n\ndef event(w:mutbuf, at:u64, ident:u64, filt:u64, flags:u64) -> u64:\n    clear(w, at, 32)\n    put(w, at, ident)\n    put(w, at + 8, filt | 2162688 | (flags << 32))\n    return 0\n\ndef same_stat(w:mutbuf, a:u64, b:u64) -> u64:\n    i = 0\n    while i < 144:\n        if (i < 32 or i >= 48) and byte(w, a + i) != byte(w, b + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef same_identity(w:mutbuf, a:u64, b:u64) -> u64:\n    i = 0\n    while i < 24:\n        if byte(w, a + i) != byte(w, b + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef same_digest(s:readbuf, w:mutbuf, a:u64, b:u64) -> u64:\n    i = 0\n    while i < 32:\n        if byte(s, a + i) != byte(w, b + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef copy(w:mutbuf, source:u64, target:u64, size:u64) -> u64:\n    i = 0\n    while i < size:\n        store(w, target + i, byte(w, source + i))\n        i = i + 1\n    return 0\n\ndef clear(w:mutbuf, at:u64, size:u64) -> u64:\n    i = 0\n    while i < size:\n        store(w, at + i, 0)\n        i = i + 1\n    return 0\n\ndef divide(a:u64, b:u64) -> u64:\n    q = 0\n    rem = 0\n    bit = 64\n    while bit > 0:\n        bit = bit - 1\n        rem = (rem << 1) | ((a >> bit) & 1)\n        if rem >= b:\n            rem = rem - b\n            q = q | (1 << bit)\n    return q\n\ndef clock(o:mutbuf, w:mutbuf, phase:u64) -> u32:\n    return call(o, w, phase, 18446744073709551612, 0, 0, 0, 0, 0, 0, 0)\n\ndef call(o:mutbuf, w:mutbuf, phase:u64, number:u64, a:u64, b:u64, c:u64, d:u64, e:u64, f:u64, mask:u64) -> u32:\n    put(w, 0, phase)\n    put(o, 0, number)\n    put(o, 8, a)\n    put(o, 16, b)\n    put(o, 24, c)\n    put(o, 32, d)\n    put(o, 40, e)\n    put(o, 48, f)\n    put(o, 56, mask)\n    return 1\n\ndef finish(o:mutbuf, w:mutbuf, code:u64) -> u32:\n    return call(o, w, 999, 1, code, 0, 0, 0, 0, 0, 0)\n\ndef uint(s:readbuf, at:u64) -> u64:\n    value = 0\n    i = 0\n    while i < 8:\n        value = value | (byte(s, at + i) << (i * 8))\n        i = i + 1\n    return value\n\ndef get(w:mutbuf, at:u64) -> u64:\n    return getn(w, at, 8)\n\ndef getn(w:mutbuf, at:u64, size:u64) -> u64:\n    value = 0\n    i = 0\n    while i < size:\n        value = value | (byte(w, at + i) << (i * 8))\n        i = i + 1\n    return value\n\ndef put(w:mutbuf, at:u64, value:u64) -> u64:\n    i = 0\n    while i < 8:\n        store(w, at + i, (value >> (i * 8)) & 255)\n        i = i + 1\n    return 0\n\ndef allowed_target(s:readbuf) -> u64:\n    if uint(s, 80) == 1007372 and uint(s, 128) == 6693044313340183116 and uint(s, 136) == 16315848631721677100 and uint(s, 144) == 13202564457894450828 and uint(s, 152) == 2139683781485658038:\n        return 1\n    if uint(s, 80) == 115724 and uint(s, 128) == 18410397218049805751 and uint(s, 136) == 16484035558289697554 and uint(s, 144) == 214181567146454987 and uint(s, 152) == 14263665075584580699:\n        return 1\n    if uint(s, 80) == 132236 and uint(s, 128) == 18378076958072690211 and uint(s, 136) == 16223522410547396709 and uint(s, 144) == 2372223246524356289 and uint(s, 152) == 15611773835463701143:\n        return 1\n    if uint(s, 80) == 99212 and uint(s, 128) == 4912941372050815427 and uint(s, 136) == 2630635011958902236 and uint(s, 144) == 13849441429644012571 and uint(s, 152) == 11394891607963014774:\n        return 1\n    return 0\n\ndef constants(w:mutbuf) -> u64:\n    store(w, 65536, 104)\n    store(w, 65537, 105)\n    store(w, 65538, 97)\n    store(w, 65539, 45)\n    store(w, 65540, 108)\n    store(w, 65541, 101)\n    store(w, 65542, 97)\n    store(w, 65543, 102)\n    store(w, 65544, 0)\n    store(w, 65552, 104)\n    store(w, 65553, 105)\n    store(w, 65554, 97)\n    store(w, 65555, 45)\n    store(w, 65556, 105)\n    store(w, 65557, 110)\n    store(w, 65558, 112)\n    store(w, 65559, 117)\n    store(w, 65560, 116)\n    store(w, 65561, 0)\n    return 0\n\ndef hash_blob(w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 1048576 or base > length(w) or count > length(w) - base or (digest > length(w)) or (32 > length(w) - digest) or (length(w) < 3146816):\n        return 4294967293\n    word_store(w, 3145728 + 0, 1116352408)\n    word_store(w, 3145728 + 8, 1899447441)\n    word_store(w, 3145728 + 16, 3049323471)\n    word_store(w, 3145728 + 24, 3921009573)\n    word_store(w, 3145728 + 32, 961987163)\n    word_store(w, 3145728 + 40, 1508970993)\n    word_store(w, 3145728 + 48, 2453635748)\n    word_store(w, 3145728 + 56, 2870763221)\n    word_store(w, 3145728 + 64, 3624381080)\n    word_store(w, 3145728 + 72, 310598401)\n    word_store(w, 3145728 + 80, 607225278)\n    word_store(w, 3145728 + 88, 1426881987)\n    word_store(w, 3145728 + 96, 1925078388)\n    word_store(w, 3145728 + 104, 2162078206)\n    word_store(w, 3145728 + 112, 2614888103)\n    word_store(w, 3145728 + 120, 3248222580)\n    word_store(w, 3145728 + 128, 3835390401)\n    word_store(w, 3145728 + 136, 4022224774)\n    word_store(w, 3145728 + 144, 264347078)\n    word_store(w, 3145728 + 152, 604807628)\n    word_store(w, 3145728 + 160, 770255983)\n    word_store(w, 3145728 + 168, 1249150122)\n    word_store(w, 3145728 + 176, 1555081692)\n    word_store(w, 3145728 + 184, 1996064986)\n    word_store(w, 3145728 + 192, 2554220882)\n    word_store(w, 3145728 + 200, 2821834349)\n    word_store(w, 3145728 + 208, 2952996808)\n    word_store(w, 3145728 + 216, 3210313671)\n    word_store(w, 3145728 + 224, 3336571891)\n    word_store(w, 3145728 + 232, 3584528711)\n    word_store(w, 3145728 + 240, 113926993)\n    word_store(w, 3145728 + 248, 338241895)\n    word_store(w, 3145728 + 256, 666307205)\n    word_store(w, 3145728 + 264, 773529912)\n    word_store(w, 3145728 + 272, 1294757372)\n    word_store(w, 3145728 + 280, 1396182291)\n    word_store(w, 3145728 + 288, 1695183700)\n    word_store(w, 3145728 + 296, 1986661051)\n    word_store(w, 3145728 + 304, 2177026350)\n    word_store(w, 3145728 + 312, 2456956037)\n    word_store(w, 3145728 + 320, 2730485921)\n    word_store(w, 3145728 + 328, 2820302411)\n    word_store(w, 3145728 + 336, 3259730800)\n    word_store(w, 3145728 + 344, 3345764771)\n    word_store(w, 3145728 + 352, 3516065817)\n    word_store(w, 3145728 + 360, 3600352804)\n    word_store(w, 3145728 + 368, 4094571909)\n    word_store(w, 3145728 + 376, 275423344)\n    word_store(w, 3145728 + 384, 430227734)\n    word_store(w, 3145728 + 392, 506948616)\n    word_store(w, 3145728 + 400, 659060556)\n    word_store(w, 3145728 + 408, 883997877)\n    word_store(w, 3145728 + 416, 958139571)\n    word_store(w, 3145728 + 424, 1322822218)\n    word_store(w, 3145728 + 432, 1537002063)\n    word_store(w, 3145728 + 440, 1747873779)\n    word_store(w, 3145728 + 448, 1955562222)\n    word_store(w, 3145728 + 456, 2024104815)\n    word_store(w, 3145728 + 464, 2227730452)\n    word_store(w, 3145728 + 472, 2361852424)\n    word_store(w, 3145728 + 480, 2428436474)\n    word_store(w, 3145728 + 488, 2756734187)\n    word_store(w, 3145728 + 496, 3204031479)\n    word_store(w, 3145728 + 504, 3329325298)\n    word_store(w, 3145728 + 1024, 1779033703)\n    word_store(w, 3145728 + 1032, 3144134277)\n    word_store(w, 3145728 + 1040, 1013904242)\n    word_store(w, 3145728 + 1048, 2773480762)\n    word_store(w, 3145728 + 1056, 1359893119)\n    word_store(w, 3145728 + 1064, 2600822924)\n    word_store(w, 3145728 + 1072, 528734635)\n    word_store(w, 3145728 + 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | sha_padded_byte(w, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 3145728 + (512 + (i - 15) * 8))\n            y = word_load(w, 3145728 + (512 + (i - 2) * 8))\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 3145728 + (512 + (i - 16) * 8)) + sx + word_load(w, 3145728 + (512 + (i - 7) * 8)) + sy & 4294967295\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        a = word_load(w, 3145728 + 1024)\n        b = word_load(w, 3145728 + 1032)\n        c = word_load(w, 3145728 + 1040)\n        d = word_load(w, 3145728 + 1048)\n        e = word_load(w, 3145728 + 1056)\n        f = word_load(w, 3145728 + 1064)\n        g = word_load(w, 3145728 + 1072)\n        h = word_load(w, 3145728 + 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, 3145728 + i * 8) + word_load(w, 3145728 + (512 + i * 8)) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 3145728 + 1024, word_load(w, 3145728 + 1024) + a & 4294967295)\n        word_store(w, 3145728 + 1032, word_load(w, 3145728 + 1032) + b & 4294967295)\n        word_store(w, 3145728 + 1040, word_load(w, 3145728 + 1040) + c & 4294967295)\n        word_store(w, 3145728 + 1048, word_load(w, 3145728 + 1048) + d & 4294967295)\n        word_store(w, 3145728 + 1056, word_load(w, 3145728 + 1056) + e & 4294967295)\n        word_store(w, 3145728 + 1064, word_load(w, 3145728 + 1064) + f & 4294967295)\n        word_store(w, 3145728 + 1072, word_load(w, 3145728 + 1072) + g & 4294967295)\n        word_store(w, 3145728 + 1080, word_load(w, 3145728 + 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 3145728 + (1024 + i * 8))\n        j = 0\n        while j < 4:\n            store(w, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef sha_padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef sha_rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef sha_get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, 3145728 + index)\n\ndef sha_put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, 3145728 + index, value)\n    return 0\n",
+      "counts": {
+        "blocks": 619,
+        "functions": 45,
+        "operations": 2879
+      },
+      "name": "darwin_leaf_process_owner",
+      "source": {
+        "bytes": 169312,
+        "sha256": "9dad71b47896367473ca162d8b0ccd42d0944e8ff9af26de3564b0b448091fe5"
+      }
+    },
+    {
+      "authored_source": "def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    if length(s) < 20 or length(s) > 1048592 or uint(s, 0) != 3544421208101767496:\n        return 4294967295\n    size = uint(s, 8)\n    if size == 0 or size > 1048576 or size & 3 != 0 or length(s) != size + 16:\n        return 4294967295\n    total = size + 656\n    if total > 1048576 or length(o) < total or length(o) > 1048576:\n        return 4294967294\n    put(o, 0, 6052859760317826079)\n    put(o, 8, 15168123548490531839)\n    put(o, 16, 15168123557105369185)\n    put(o, 24, 15276227536053341072)\n    put(o, 32, 10538427527502762754)\n    put(o, 40, 15168123548020511424)\n    put(o, 48, 15168170207941297121)\n    put(o, 56, 6052857839980908545)\n    put(o, 64, 1302680663996009449)\n    put(o, 72, 7712978683305132042)\n    put(o, 80, 17960447622799954305)\n    put(o, 88, 6052856745250914975)\n    put(o, 96, 16936070759160217737)\n    put(o, 104, 15168123546393120968)\n    put(o, 112, 17482983107128721409)\n    put(o, 120, 15168686786231664738)\n    put(o, 128, 15168123568916529156)\n    put(o, 136, 15276227536053344432)\n    put(o, 144, 12249795330068975490)\n    put(o, 152, 17482974345394913289)\n    put(o, 160, 15177139581318922871)\n    put(o, 168, 15168123547316454133)\n    put(o, 176, 15168123557105369089)\n    put(o, 184, 15276227536053344496)\n    put(o, 192, 13042439777998081538)\n    put(o, 200, 15168123548515434521)\n    put(o, 208, 14634731223819813473)\n    put(o, 216, 15168124028452865090)\n    put(o, 224, 6052838465383436289)\n    put(o, 232, 6124894397755559967)\n    put(o, 240, 12970367614357340260)\n    put(o, 248, 16939167669897134905)\n    put(o, 256, 1729382198190017544)\n    put(o, 264, 6052850689247544127)\n    put(o, 272, 15170375351945855968)\n    put(o, 280, 15168123695083290753)\n    put(o, 288, 15276227536053340496)\n    put(o, 296, 13042436204585290434)\n    put(o, 304, 12255424753737860064)\n    put(o, 312, 15168141152908280802)\n    put(o, 320, 15177139564660065252)\n    put(o, 328, 8142512659959382016)\n    put(o, 336, 8142517056932151488)\n    put(o, 344, 8142525853025174816)\n    put(o, 352, 1441152187127299712)\n    put(o, 360, 15168123592115232425)\n    put(o, 368, 17900253171838624427)\n    put(o, 376, 15223008045454853420)\n    put(o, 384, 17365886346618470956)\n    put(o, 392, 16939165744829038753)\n    put(o, 400, 10019104456009844610)\n    put(o, 408, 17365890741980626955)\n    put(o, 416, 17366444759475814561)\n    put(o, 424, 10019104730887751362)\n    put(o, 432, 15177139596501712901)\n    put(o, 440, 6052844646228099455)\n    put(o, 448, 17882241522008261355)\n    put(o, 456, 17365908061385917770)\n    put(o, 464, 13042430470820723971)\n    put(o, 472, 12195756453755093680)\n    put(o, 480, 12196337011732320226)\n    put(o, 488, 11141685506331381761)\n    put(o, 496, 17942357337939412704)\n    put(o, 504, 17960358239228919758)\n    put(o, 512, 17960367047690946218)\n    put(o, 520, 17366453419740496842)\n    put(o, 528, 15177139593280488328)\n    put(o, 536, 6052841347693150527)\n    put(o, 544, 6052841072815243647)\n    put(o, 552, 16936914220816665901)\n    put(o, 560, 10018835084250972808)\n    put(o, 568, 6052840273951326655)\n    put(o, 576, 12754200466777795309)\n    put(o, 584, 16936914219893260448)\n    put(o, 592, 10019667964309012866)\n    put(o, 600, 15168123601153949698)\n    put(o, 608, 10448387599640521453)\n    put(o, 616, 17365885980959056235)\n    put(o, 624, 12178013765005999745)\n    put(o, 632, 1729381904605515519)\n    put(o, 640, 15168123754673866784)\n    put(o, 648, 15285217138852237313)\n    store(o, 328, 82)\n    store(o, 329, 0)\n    store(o, 330, 0)\n    store(o, 331, 148)\n    i = 0\n    while i < size:\n        store(o, 656 + i, byte(s, 16 + i))\n        i = i + 1\n    return total\n\ndef uint(s:readbuf, at:u64) -> u64:\n    value = 0\n    i = 0\n    while i < 8:\n        value = value | (byte(s, at + i) << (i * 8))\n        i = i + 1\n    return value\n\ndef put(w:mutbuf, at:u64, value:u64) -> u64:\n    i = 0\n    while i < 8:\n        store(w, at + i, (value >> (i * 8)) & 255)\n        i = i + 1\n    return 0\n",
+      "counts": {
+        "blocks": 32,
+        "functions": 3,
+        "operations": 341
+      },
+      "name": "darwin_leaf_process_owner_packer",
+      "source": {
+        "bytes": 17944,
+        "sha256": "ff3825bc939d4edb35271d9553c534ab34ebe83f6f667593125a358264704ce9"
+      }
+    }
+  ],
+  "original_cleanup_seconds": 3,
+  "original_native_compiler_source_output_workspace_bytes": 1048576,
+  "original_work_seconds": [
+    15,
+    20,
+    180
+  ],
+  "plan_bytes": 128,
+  "policy_template": {
+    "bytes": 23449,
+    "sha256": "19e336d504f61220501c9dfb6d7ec98340a77427efec3112005d85daef28cddc"
+  },
+  "request_bytes": 192,
+  "schema": "hepta.hia.darwin-leaf-owner-source.v1",
+  "scope": "Exact native compiler/packer leafs, private copied input and target; no arbitrary descendant adoption claim.",
+  "sha_relation": {
+    "complete_ast_changes": [
+      {
+        "after": "arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='digest', annotation=Name(id='u64', ctx=Load()))])",
+        "before": "arguments(args=[arg(arg='o', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='digest', annotation=Name(id='u64', ctx=Load()))])",
+        "path": [
+          "body",
+          0,
+          "args"
+        ],
+        "reason": "One state buffer with separately reserved SHA scratch, input, digest regions."
+      },
+      {
+        "after": "If(test=BoolOp(op=Or(), values=[Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[Constant(value=1048576)]), Compare(left=Name(id='base', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='base', ctx=Load()))]), Compare(left=Name(id='digest', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Constant(value=32), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='digest', ctx=Load()))]), Compare(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), ops=[Lt()], comparators=[Constant(value=3146816)])]), body=[Return(value=Constant(value=4294967293))])",
+        "before": "If(test=BoolOp(op=Or(), values=[Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[Constant(value=4096)]), Compare(left=Name(id='base', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='o', ctx=Load())])]), Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='o', ctx=Load())]), op=Sub(), right=Name(id='base', ctx=Load()))]), Compare(left=Name(id='digest', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='o', ctx=Load())])]), Compare(left=Constant(value=32), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='o', ctx=Load())]), op=Sub(), right=Name(id='digest', ctx=Load()))]), Compare(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), ops=[Lt()], comparators=[Constant(value=1088)])]), body=[Return(value=Constant(value=4294967293))])",
+        "path": [
+          "body",
+          0,
+          "body",
+          0
+        ],
+        "reason": "Original one-MiB full-file bound and complete reserved scratch bound."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=0))",
+        "before": "Constant(value=0)",
+        "path": [
+          "body",
+          0,
+          "body",
+          1,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=8))",
+        "before": "Constant(value=8)",
+        "path": [
+          "body",
+          0,
+          "body",
+          2,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=16))",
+        "before": "Constant(value=16)",
+        "path": [
+          "body",
+          0,
+          "body",
+          3,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=24))",
+        "before": "Constant(value=24)",
+        "path": [
+          "body",
+          0,
+          "body",
+          4,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=32))",
+        "before": "Constant(value=32)",
+        "path": [
+          "body",
+          0,
+          "body",
+          5,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=40))",
+        "before": "Constant(value=40)",
+        "path": [
+          "body",
+          0,
+          "body",
+          6,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=48))",
+        "before": "Constant(value=48)",
+        "path": [
+          "body",
+          0,
+          "body",
+          7,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=56))",
+        "before": "Constant(value=56)",
+        "path": [
+          "body",
+          0,
+          "body",
+          8,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=64))",
+        "before": "Constant(value=64)",
+        "path": [
+          "body",
+          0,
+          "body",
+          9,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=72))",
+        "before": "Constant(value=72)",
+        "path": [
+          "body",
+          0,
+          "body",
+          10,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=80))",
+        "before": "Constant(value=80)",
+        "path": [
+          "body",
+          0,
+          "body",
+          11,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=88))",
+        "before": "Constant(value=88)",
+        "path": [
+          "body",
+          0,
+          "body",
+          12,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=96))",
+        "before": "Constant(value=96)",
+        "path": [
+          "body",
+          0,
+          "body",
+          13,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=104))",
+        "before": "Constant(value=104)",
+        "path": [
+          "body",
+          0,
+          "body",
+          14,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=112))",
+        "before": "Constant(value=112)",
+        "path": [
+          "body",
+          0,
+          "body",
+          15,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=120))",
+        "before": "Constant(value=120)",
+        "path": [
+          "body",
+          0,
+          "body",
+          16,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=128))",
+        "before": "Constant(value=128)",
+        "path": [
+          "body",
+          0,
+          "body",
+          17,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=136))",
+        "before": "Constant(value=136)",
+        "path": [
+          "body",
+          0,
+          "body",
+          18,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=144))",
+        "before": "Constant(value=144)",
+        "path": [
+          "body",
+          0,
+          "body",
+          19,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=152))",
+        "before": "Constant(value=152)",
+        "path": [
+          "body",
+          0,
+          "body",
+          20,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=160))",
+        "before": "Constant(value=160)",
+        "path": [
+          "body",
+          0,
+          "body",
+          21,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=168))",
+        "before": "Constant(value=168)",
+        "path": [
+          "body",
+          0,
+          "body",
+          22,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=176))",
+        "before": "Constant(value=176)",
+        "path": [
+          "body",
+          0,
+          "body",
+          23,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=184))",
+        "before": "Constant(value=184)",
+        "path": [
+          "body",
+          0,
+          "body",
+          24,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=192))",
+        "before": "Constant(value=192)",
+        "path": [
+          "body",
+          0,
+          "body",
+          25,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=200))",
+        "before": "Constant(value=200)",
+        "path": [
+          "body",
+          0,
+          "body",
+          26,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=208))",
+        "before": "Constant(value=208)",
+        "path": [
+          "body",
+          0,
+          "body",
+          27,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=216))",
+        "before": "Constant(value=216)",
+        "path": [
+          "body",
+          0,
+          "body",
+          28,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=224))",
+        "before": "Constant(value=224)",
+        "path": [
+          "body",
+          0,
+          "body",
+          29,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=232))",
+        "before": "Constant(value=232)",
+        "path": [
+          "body",
+          0,
+          "body",
+          30,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=240))",
+        "before": "Constant(value=240)",
+        "path": [
+          "body",
+          0,
+          "body",
+          31,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=248))",
+        "before": "Constant(value=248)",
+        "path": [
+          "body",
+          0,
+          "body",
+          32,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=256))",
+        "before": "Constant(value=256)",
+        "path": [
+          "body",
+          0,
+          "body",
+          33,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=264))",
+        "before": "Constant(value=264)",
+        "path": [
+          "body",
+          0,
+          "body",
+          34,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=272))",
+        "before": "Constant(value=272)",
+        "path": [
+          "body",
+          0,
+          "body",
+          35,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=280))",
+        "before": "Constant(value=280)",
+        "path": [
+          "body",
+          0,
+          "body",
+          36,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=288))",
+        "before": "Constant(value=288)",
+        "path": [
+          "body",
+          0,
+          "body",
+          37,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=296))",
+        "before": "Constant(value=296)",
+        "path": [
+          "body",
+          0,
+          "body",
+          38,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=304))",
+        "before": "Constant(value=304)",
+        "path": [
+          "body",
+          0,
+          "body",
+          39,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=312))",
+        "before": "Constant(value=312)",
+        "path": [
+          "body",
+          0,
+          "body",
+          40,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=320))",
+        "before": "Constant(value=320)",
+        "path": [
+          "body",
+          0,
+          "body",
+          41,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=328))",
+        "before": "Constant(value=328)",
+        "path": [
+          "body",
+          0,
+          "body",
+          42,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=336))",
+        "before": "Constant(value=336)",
+        "path": [
+          "body",
+          0,
+          "body",
+          43,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=344))",
+        "before": "Constant(value=344)",
+        "path": [
+          "body",
+          0,
+          "body",
+          44,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=352))",
+        "before": "Constant(value=352)",
+        "path": [
+          "body",
+          0,
+          "body",
+          45,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=360))",
+        "before": "Constant(value=360)",
+        "path": [
+          "body",
+          0,
+          "body",
+          46,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=368))",
+        "before": "Constant(value=368)",
+        "path": [
+          "body",
+          0,
+          "body",
+          47,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=376))",
+        "before": "Constant(value=376)",
+        "path": [
+          "body",
+          0,
+          "body",
+          48,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=384))",
+        "before": "Constant(value=384)",
+        "path": [
+          "body",
+          0,
+          "body",
+          49,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=392))",
+        "before": "Constant(value=392)",
+        "path": [
+          "body",
+          0,
+          "body",
+          50,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=400))",
+        "before": "Constant(value=400)",
+        "path": [
+          "body",
+          0,
+          "body",
+          51,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=408))",
+        "before": "Constant(value=408)",
+        "path": [
+          "body",
+          0,
+          "body",
+          52,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=416))",
+        "before": "Constant(value=416)",
+        "path": [
+          "body",
+          0,
+          "body",
+          53,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=424))",
+        "before": "Constant(value=424)",
+        "path": [
+          "body",
+          0,
+          "body",
+          54,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=432))",
+        "before": "Constant(value=432)",
+        "path": [
+          "body",
+          0,
+          "body",
+          55,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=440))",
+        "before": "Constant(value=440)",
+        "path": [
+          "body",
+          0,
+          "body",
+          56,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=448))",
+        "before": "Constant(value=448)",
+        "path": [
+          "body",
+          0,
+          "body",
+          57,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=456))",
+        "before": "Constant(value=456)",
+        "path": [
+          "body",
+          0,
+          "body",
+          58,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=464))",
+        "before": "Constant(value=464)",
+        "path": [
+          "body",
+          0,
+          "body",
+          59,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=472))",
+        "before": "Constant(value=472)",
+        "path": [
+          "body",
+          0,
+          "body",
+          60,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=480))",
+        "before": "Constant(value=480)",
+        "path": [
+          "body",
+          0,
+          "body",
+          61,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=488))",
+        "before": "Constant(value=488)",
+        "path": [
+          "body",
+          0,
+          "body",
+          62,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=496))",
+        "before": "Constant(value=496)",
+        "path": [
+          "body",
+          0,
+          "body",
+          63,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=504))",
+        "before": "Constant(value=504)",
+        "path": [
+          "body",
+          0,
+          "body",
+          64,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))",
+        "before": "Constant(value=1024)",
+        "path": [
+          "body",
+          0,
+          "body",
+          65,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))",
+        "before": "Constant(value=1032)",
+        "path": [
+          "body",
+          0,
+          "body",
+          66,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))",
+        "before": "Constant(value=1040)",
+        "path": [
+          "body",
+          0,
+          "body",
+          67,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))",
+        "before": "Constant(value=1048)",
+        "path": [
+          "body",
+          0,
+          "body",
+          68,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))",
+        "before": "Constant(value=1056)",
+        "path": [
+          "body",
+          0,
+          "body",
+          69,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))",
+        "before": "Constant(value=1064)",
+        "path": [
+          "body",
+          0,
+          "body",
+          70,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))",
+        "before": "Constant(value=1072)",
+        "path": [
+          "body",
+          0,
+          "body",
+          71,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))",
+        "before": "Constant(value=1080)",
+        "path": [
+          "body",
+          0,
+          "body",
+          72,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          1,
+          "body",
+          3,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=15)), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=15)), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          0,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=2)), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=2)), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          1,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=16)), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=16)), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          4,
+          "value",
+          "left",
+          "left",
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=7)), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=7)), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          4,
+          "value",
+          "left",
+          "left",
+          "right",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          2,
+          "body",
+          5,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))",
+        "before": "Constant(value=1024)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          3,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))",
+        "before": "Constant(value=1032)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          4,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))",
+        "before": "Constant(value=1040)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          5,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))",
+        "before": "Constant(value=1048)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          6,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))",
+        "before": "Constant(value=1056)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          7,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))",
+        "before": "Constant(value=1064)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          8,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))",
+        "before": "Constant(value=1072)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          9,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))",
+        "before": "Constant(value=1080)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          10,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))",
+        "before": "BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          12,
+          "body",
+          2,
+          "value",
+          "left",
+          "left",
+          "right",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          12,
+          "body",
+          2,
+          "value",
+          "left",
+          "right",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))",
+        "before": "Constant(value=1024)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          13,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))",
+        "before": "Constant(value=1024)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          13,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))",
+        "before": "Constant(value=1032)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          14,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))",
+        "before": "Constant(value=1032)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          14,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))",
+        "before": "Constant(value=1040)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          15,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))",
+        "before": "Constant(value=1040)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          15,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))",
+        "before": "Constant(value=1048)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          16,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))",
+        "before": "Constant(value=1048)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          16,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))",
+        "before": "Constant(value=1056)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          17,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))",
+        "before": "Constant(value=1056)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          17,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))",
+        "before": "Constant(value=1064)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          18,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))",
+        "before": "Constant(value=1064)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          18,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))",
+        "before": "Constant(value=1072)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          19,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))",
+        "before": "Constant(value=1072)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          19,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))",
+        "before": "Constant(value=1080)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          20,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))",
+        "before": "Constant(value=1080)",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          20,
+          "value",
+          "args",
+          2,
+          "left",
+          "left",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=1024), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))",
+        "before": "BinOp(left=Constant(value=1024), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))",
+        "path": [
+          "body",
+          0,
+          "body",
+          77,
+          "body",
+          0,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load()))",
+        "before": "Name(id='index', ctx=Load())",
+        "path": [
+          "body",
+          3,
+          "body",
+          0,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load()))",
+        "before": "Name(id='index', ctx=Load())",
+        "path": [
+          "body",
+          4,
+          "body",
+          0,
+          "value",
+          "args",
+          1
+        ],
+        "reason": "Relocate original complete SHA scratch to state offset 3 MiB."
+      },
+      {
+        "after": "FunctionDef(name='hash_blob', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='digest', annotation=Name(id='u64', ctx=Load()))]), body=[If(test=BoolOp(op=Or(), values=[Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[Constant(value=1048576)]), Compare(left=Name(id='base', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='base', ctx=Load()))]), Compare(left=Name(id='digest', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Constant(value=32), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='digest', ctx=Load()))]), Compare(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), ops=[Lt()], comparators=[Constant(value=3146816)])]), body=[Return(value=Constant(value=4294967293))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=0)), Constant(value=1116352408)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=8)), Constant(value=1899447441)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=16)), Constant(value=3049323471)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=24)), Constant(value=3921009573)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=32)), Constant(value=961987163)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=40)), Constant(value=1508970993)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=48)), Constant(value=2453635748)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=56)), Constant(value=2870763221)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=64)), Constant(value=3624381080)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=72)), Constant(value=310598401)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=80)), Constant(value=607225278)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=88)), Constant(value=1426881987)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=96)), Constant(value=1925078388)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=104)), Constant(value=2162078206)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=112)), Constant(value=2614888103)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=120)), Constant(value=3248222580)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=128)), Constant(value=3835390401)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=136)), Constant(value=4022224774)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=144)), Constant(value=264347078)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=152)), Constant(value=604807628)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=160)), Constant(value=770255983)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=168)), Constant(value=1249150122)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=176)), Constant(value=1555081692)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=184)), Constant(value=1996064986)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=192)), Constant(value=2554220882)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=200)), Constant(value=2821834349)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=208)), Constant(value=2952996808)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=216)), Constant(value=3210313671)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=224)), Constant(value=3336571891)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=232)), Constant(value=3584528711)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=240)), Constant(value=113926993)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=248)), Constant(value=338241895)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=256)), Constant(value=666307205)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=264)), Constant(value=773529912)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=272)), Constant(value=1294757372)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=280)), Constant(value=1396182291)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=288)), Constant(value=1695183700)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=296)), Constant(value=1986661051)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=304)), Constant(value=2177026350)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=312)), Constant(value=2456956037)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=320)), Constant(value=2730485921)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=328)), Constant(value=2820302411)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=336)), Constant(value=3259730800)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=344)), Constant(value=3345764771)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=352)), Constant(value=3516065817)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=360)), Constant(value=3600352804)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=368)), Constant(value=4094571909)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=376)), Constant(value=275423344)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=384)), Constant(value=430227734)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=392)), Constant(value=506948616)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=400)), Constant(value=659060556)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=408)), Constant(value=883997877)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=416)), Constant(value=958139571)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=424)), Constant(value=1322822218)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=432)), Constant(value=1537002063)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=440)), Constant(value=1747873779)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=448)), Constant(value=1955562222)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=456)), Constant(value=2024104815)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=464)), Constant(value=2227730452)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=472)), Constant(value=2361852424)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=480)), Constant(value=2428436474)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=488)), Constant(value=2756734187)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=496)), Constant(value=3204031479)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=504)), Constant(value=3329325298)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024)), Constant(value=1779033703)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032)), Constant(value=3144134277)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040)), Constant(value=1013904242)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048)), Constant(value=2773480762)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056)), Constant(value=1359893119)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064)), Constant(value=2600822924)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072)), Constant(value=528734635)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080)), Constant(value=1541459225)])), Assign(targets=[Name(id='padded', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='count', ctx=Load()), op=Add(), right=Constant(value=72)), op=BitAnd(), right=Constant(value=18446744073709551552))), Assign(targets=[Name(id='block', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='block', ctx=Load()), ops=[Lt()], comparators=[Name(id='padded', ctx=Load())]), body=[Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=16)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=Constant(value=0)), Assign(targets=[Name(id='j', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='j', ctx=Load()), ops=[Lt()], comparators=[Constant(value=4)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=LShift(), right=Constant(value=8)), op=BitOr(), right=Call(func=Name(id='padded_byte', ctx=Load()), args=[Name(id='o', ctx=Load()), Name(id='base', ctx=Load()), Name(id='count', ctx=Load()), BinOp(left=BinOp(left=Name(id='block', ctx=Load()), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=4))), op=Add(), right=Name(id='j', ctx=Load())), Name(id='padded', ctx=Load())]))), Assign(targets=[Name(id='j', ctx=Store())], value=BinOp(left=Name(id='j', ctx=Load()), op=Add(), right=Constant(value=1)))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))), Name(id='value', ctx=Load())])), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=64)]), body=[Assign(targets=[Name(id='x', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=15)), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='y', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=2)), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='sx', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=7)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=LShift(), right=Constant(value=25)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=18)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=LShift(), right=Constant(value=14)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=3)))), Assign(targets=[Name(id='sy', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=17)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=LShift(), right=Constant(value=15)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=19)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=LShift(), right=Constant(value=13)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=10)))), Assign(targets=[Name(id='value', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=16)), op=Mult(), right=Constant(value=8))))]), op=Add(), right=Name(id='sx', ctx=Load())), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=7)), op=Mult(), right=Constant(value=8))))])), op=Add(), right=Name(id='sy', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))), Name(id='value', ctx=Load())])), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Assign(targets=[Name(id='a', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))])), Assign(targets=[Name(id='b', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))])), Assign(targets=[Name(id='c', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))])), Assign(targets=[Name(id='d', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))])), Assign(targets=[Name(id='e', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))])), Assign(targets=[Name(id='f', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))])), Assign(targets=[Name(id='g', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))])), Assign(targets=[Name(id='h', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))])), Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=64)]), body=[Assign(targets=[Name(id='s1', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=6)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=26)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=11)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=21)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=25)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=7)), op=BitAnd(), right=Constant(value=4294967295))))), Assign(targets=[Name(id='choose_bits', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=BitAnd(), right=Name(id='f', ctx=Load())), op=BitXor(), right=BinOp(left=BinOp(left=Constant(value=4294967295), op=BitXor(), right=Name(id='e', ctx=Load())), op=BitAnd(), right=Name(id='g', ctx=Load())))), Assign(targets=[Name(id='t1', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='h', ctx=Load()), op=Add(), right=Name(id='s1', ctx=Load())), op=Add(), right=Name(id='choose_bits', ctx=Load())), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))])), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))])), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='s0', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=2)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=30)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=13)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=19)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=22)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=10)), op=BitAnd(), right=Constant(value=4294967295))))), Assign(targets=[Name(id='majority', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=BitAnd(), right=Name(id='b', ctx=Load())), op=BitXor(), right=BinOp(left=Name(id='a', ctx=Load()), op=BitAnd(), right=Name(id='c', ctx=Load()))), op=BitXor(), right=BinOp(left=Name(id='b', ctx=Load()), op=BitAnd(), right=Name(id='c', ctx=Load())))), Assign(targets=[Name(id='t2', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='s0', ctx=Load()), op=Add(), right=Name(id='majority', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='h', ctx=Store())], value=Name(id='g', ctx=Load())), Assign(targets=[Name(id='g', ctx=Store())], value=Name(id='f', ctx=Load())), Assign(targets=[Name(id='f', ctx=Store())], value=Name(id='e', ctx=Load())), Assign(targets=[Name(id='e', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='d', ctx=Load()), op=Add(), right=Name(id='t1', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='d', ctx=Store())], value=Name(id='c', ctx=Load())), Assign(targets=[Name(id='c', ctx=Store())], value=Name(id='b', ctx=Load())), Assign(targets=[Name(id='b', ctx=Store())], value=Name(id='a', ctx=Load())), Assign(targets=[Name(id='a', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='t1', ctx=Load()), op=Add(), right=Name(id='t2', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))]), op=Add(), right=Name(id='a', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))]), op=Add(), right=Name(id='b', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))]), op=Add(), right=Name(id='c', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))]), op=Add(), right=Name(id='d', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))]), op=Add(), right=Name(id='e', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))]), op=Add(), right=Name(id='f', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))]), op=Add(), right=Name(id='g', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))]), op=Add(), right=Name(id='h', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Assign(targets=[Name(id='block', ctx=Store())], value=BinOp(left=Name(id='block', ctx=Load()), op=Add(), right=Constant(value=64)))]), Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=8)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=1024), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='j', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='j', ctx=Load()), ops=[Lt()], comparators=[Constant(value=4)]), body=[Expr(value=Call(func=Name(id='store', ctx=Load()), args=[Name(id='o', ctx=Load()), BinOp(left=Name(id='digest', ctx=Load()), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=4)), op=Add(), right=Name(id='j', ctx=Load()))), BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=RShift(), right=BinOp(left=BinOp(left=Constant(value=3), op=Sub(), right=Name(id='j', ctx=Load())), op=Mult(), right=Constant(value=8))), op=BitAnd(), right=Constant(value=255))])), Assign(targets=[Name(id='j', ctx=Store())], value=BinOp(left=Name(id='j', ctx=Load()), op=Add(), right=Constant(value=1)))]), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Return(value=Constant(value=32))], returns=Name(id='u64', ctx=Load()))",
+        "before": "FunctionDef(name='hash_page', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='digest', annotation=Name(id='u64', ctx=Load()))]), body=[If(test=BoolOp(op=Or(), values=[Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[Constant(value=1048576)]), Compare(left=Name(id='base', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Name(id='count', ctx=Load()), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='base', ctx=Load()))]), Compare(left=Name(id='digest', ctx=Load()), ops=[Gt()], comparators=[Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())])]), Compare(left=Constant(value=32), ops=[Gt()], comparators=[BinOp(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), op=Sub(), right=Name(id='digest', ctx=Load()))]), Compare(left=Call(func=Name(id='length', ctx=Load()), args=[Name(id='w', ctx=Load())]), ops=[Lt()], comparators=[Constant(value=3146816)])]), body=[Return(value=Constant(value=4294967293))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=0)), Constant(value=1116352408)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=8)), Constant(value=1899447441)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=16)), Constant(value=3049323471)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=24)), Constant(value=3921009573)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=32)), Constant(value=961987163)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=40)), Constant(value=1508970993)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=48)), Constant(value=2453635748)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=56)), Constant(value=2870763221)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=64)), Constant(value=3624381080)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=72)), Constant(value=310598401)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=80)), Constant(value=607225278)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=88)), Constant(value=1426881987)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=96)), Constant(value=1925078388)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=104)), Constant(value=2162078206)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=112)), Constant(value=2614888103)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=120)), Constant(value=3248222580)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=128)), Constant(value=3835390401)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=136)), Constant(value=4022224774)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=144)), Constant(value=264347078)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=152)), Constant(value=604807628)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=160)), Constant(value=770255983)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=168)), Constant(value=1249150122)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=176)), Constant(value=1555081692)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=184)), Constant(value=1996064986)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=192)), Constant(value=2554220882)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=200)), Constant(value=2821834349)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=208)), Constant(value=2952996808)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=216)), Constant(value=3210313671)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=224)), Constant(value=3336571891)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=232)), Constant(value=3584528711)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=240)), Constant(value=113926993)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=248)), Constant(value=338241895)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=256)), Constant(value=666307205)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=264)), Constant(value=773529912)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=272)), Constant(value=1294757372)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=280)), Constant(value=1396182291)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=288)), Constant(value=1695183700)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=296)), Constant(value=1986661051)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=304)), Constant(value=2177026350)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=312)), Constant(value=2456956037)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=320)), Constant(value=2730485921)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=328)), Constant(value=2820302411)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=336)), Constant(value=3259730800)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=344)), Constant(value=3345764771)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=352)), Constant(value=3516065817)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=360)), Constant(value=3600352804)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=368)), Constant(value=4094571909)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=376)), Constant(value=275423344)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=384)), Constant(value=430227734)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=392)), Constant(value=506948616)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=400)), Constant(value=659060556)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=408)), Constant(value=883997877)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=416)), Constant(value=958139571)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=424)), Constant(value=1322822218)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=432)), Constant(value=1537002063)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=440)), Constant(value=1747873779)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=448)), Constant(value=1955562222)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=456)), Constant(value=2024104815)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=464)), Constant(value=2227730452)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=472)), Constant(value=2361852424)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=480)), Constant(value=2428436474)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=488)), Constant(value=2756734187)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=496)), Constant(value=3204031479)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=504)), Constant(value=3329325298)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024)), Constant(value=1779033703)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032)), Constant(value=3144134277)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040)), Constant(value=1013904242)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048)), Constant(value=2773480762)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056)), Constant(value=1359893119)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064)), Constant(value=2600822924)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072)), Constant(value=528734635)])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080)), Constant(value=1541459225)])), Assign(targets=[Name(id='padded', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='count', ctx=Load()), op=Add(), right=Constant(value=72)), op=BitAnd(), right=Constant(value=18446744073709551552))), Assign(targets=[Name(id='block', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='block', ctx=Load()), ops=[Lt()], comparators=[Name(id='padded', ctx=Load())]), body=[Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=16)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=Constant(value=0)), Assign(targets=[Name(id='j', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='j', ctx=Load()), ops=[Lt()], comparators=[Constant(value=4)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=LShift(), right=Constant(value=8)), op=BitOr(), right=Call(func=Name(id='padded_byte', ctx=Load()), args=[Name(id='o', ctx=Load()), Name(id='base', ctx=Load()), Name(id='count', ctx=Load()), BinOp(left=BinOp(left=Name(id='block', ctx=Load()), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=4))), op=Add(), right=Name(id='j', ctx=Load())), Name(id='padded', ctx=Load())]))), Assign(targets=[Name(id='j', ctx=Store())], value=BinOp(left=Name(id='j', ctx=Load()), op=Add(), right=Constant(value=1)))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))), Name(id='value', ctx=Load())])), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=64)]), body=[Assign(targets=[Name(id='x', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=15)), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='y', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=2)), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='sx', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=7)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=LShift(), right=Constant(value=25)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=18)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='x', ctx=Load()), op=LShift(), right=Constant(value=14)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=Name(id='x', ctx=Load()), op=RShift(), right=Constant(value=3)))), Assign(targets=[Name(id='sy', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=17)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=LShift(), right=Constant(value=15)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=19)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='y', ctx=Load()), op=LShift(), right=Constant(value=13)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=Name(id='y', ctx=Load()), op=RShift(), right=Constant(value=10)))), Assign(targets=[Name(id='value', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=16)), op=Mult(), right=Constant(value=8))))]), op=Add(), right=Name(id='sx', ctx=Load())), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Sub(), right=Constant(value=7)), op=Mult(), right=Constant(value=8))))])), op=Add(), right=Name(id='sy', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))), Name(id='value', ctx=Load())])), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Assign(targets=[Name(id='a', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))])), Assign(targets=[Name(id='b', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))])), Assign(targets=[Name(id='c', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))])), Assign(targets=[Name(id='d', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))])), Assign(targets=[Name(id='e', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))])), Assign(targets=[Name(id='f', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))])), Assign(targets=[Name(id='g', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))])), Assign(targets=[Name(id='h', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))])), Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=64)]), body=[Assign(targets=[Name(id='s1', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=6)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=26)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=11)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=21)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=RShift(), right=Constant(value=25)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=LShift(), right=Constant(value=7)), op=BitAnd(), right=Constant(value=4294967295))))), Assign(targets=[Name(id='choose_bits', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='e', ctx=Load()), op=BitAnd(), right=Name(id='f', ctx=Load())), op=BitXor(), right=BinOp(left=BinOp(left=Constant(value=4294967295), op=BitXor(), right=Name(id='e', ctx=Load())), op=BitAnd(), right=Name(id='g', ctx=Load())))), Assign(targets=[Name(id='t1', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='h', ctx=Load()), op=Add(), right=Name(id='s1', ctx=Load())), op=Add(), right=Name(id='choose_bits', ctx=Load())), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8)))])), op=Add(), right=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=512), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))])), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='s0', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=2)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=30)), op=BitAnd(), right=Constant(value=4294967295))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=13)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=19)), op=BitAnd(), right=Constant(value=4294967295)))), op=BitXor(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=RShift(), right=Constant(value=22)), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=LShift(), right=Constant(value=10)), op=BitAnd(), right=Constant(value=4294967295))))), Assign(targets=[Name(id='majority', ctx=Store())], value=BinOp(left=BinOp(left=BinOp(left=Name(id='a', ctx=Load()), op=BitAnd(), right=Name(id='b', ctx=Load())), op=BitXor(), right=BinOp(left=Name(id='a', ctx=Load()), op=BitAnd(), right=Name(id='c', ctx=Load()))), op=BitXor(), right=BinOp(left=Name(id='b', ctx=Load()), op=BitAnd(), right=Name(id='c', ctx=Load())))), Assign(targets=[Name(id='t2', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='s0', ctx=Load()), op=Add(), right=Name(id='majority', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='h', ctx=Store())], value=Name(id='g', ctx=Load())), Assign(targets=[Name(id='g', ctx=Store())], value=Name(id='f', ctx=Load())), Assign(targets=[Name(id='f', ctx=Store())], value=Name(id='e', ctx=Load())), Assign(targets=[Name(id='e', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='d', ctx=Load()), op=Add(), right=Name(id='t1', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='d', ctx=Store())], value=Name(id='c', ctx=Load())), Assign(targets=[Name(id='c', ctx=Store())], value=Name(id='b', ctx=Load())), Assign(targets=[Name(id='b', ctx=Store())], value=Name(id='a', ctx=Load())), Assign(targets=[Name(id='a', ctx=Store())], value=BinOp(left=BinOp(left=Name(id='t1', ctx=Load()), op=Add(), right=Name(id='t2', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1024))]), op=Add(), right=Name(id='a', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1032))]), op=Add(), right=Name(id='b', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1040))]), op=Add(), right=Name(id='c', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1048))]), op=Add(), right=Name(id='d', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1056))]), op=Add(), right=Name(id='e', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1064))]), op=Add(), right=Name(id='f', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1072))]), op=Add(), right=Name(id='g', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080)), BinOp(left=BinOp(left=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Constant(value=1080))]), op=Add(), right=Name(id='h', ctx=Load())), op=BitAnd(), right=Constant(value=4294967295))])), Assign(targets=[Name(id='block', ctx=Store())], value=BinOp(left=Name(id='block', ctx=Load()), op=Add(), right=Constant(value=64)))]), Assign(targets=[Name(id='i', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='i', ctx=Load()), ops=[Lt()], comparators=[Constant(value=8)]), body=[Assign(targets=[Name(id='value', ctx=Store())], value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=BinOp(left=Constant(value=1024), op=Add(), right=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=8))))])), Assign(targets=[Name(id='j', ctx=Store())], value=Constant(value=0)), While(test=Compare(left=Name(id='j', ctx=Load()), ops=[Lt()], comparators=[Constant(value=4)]), body=[Expr(value=Call(func=Name(id='store', ctx=Load()), args=[Name(id='o', ctx=Load()), BinOp(left=Name(id='digest', ctx=Load()), op=Add(), right=BinOp(left=BinOp(left=Name(id='i', ctx=Load()), op=Mult(), right=Constant(value=4)), op=Add(), right=Name(id='j', ctx=Load()))), BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=RShift(), right=BinOp(left=BinOp(left=Constant(value=3), op=Sub(), right=Name(id='j', ctx=Load())), op=Mult(), right=Constant(value=8))), op=BitAnd(), right=Constant(value=255))])), Assign(targets=[Name(id='j', ctx=Store())], value=BinOp(left=Name(id='j', ctx=Load()), op=Add(), right=Constant(value=1)))]), Assign(targets=[Name(id='i', ctx=Store())], value=BinOp(left=Name(id='i', ctx=Load()), op=Add(), right=Constant(value=1)))]), Return(value=Constant(value=32))], returns=Name(id='u64', ctx=Load()))",
+        "path": [
+          "body",
+          0
+        ],
+        "reason": "Keep every original helper under an explicit SHA namespace."
+      },
+      {
+        "after": "Name(id='sha_padded_byte', ctx=Load())",
+        "before": "Name(id='padded_byte', ctx=Load())",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          1,
+          "body",
+          2,
+          "body",
+          0,
+          "value",
+          "right",
+          "func"
+        ],
+        "reason": "Rename complete helper call."
+      },
+      {
+        "after": "Name(id='w', ctx=Load())",
+        "before": "Name(id='o', ctx=Load())",
+        "path": [
+          "body",
+          0,
+          "body",
+          75,
+          "body",
+          1,
+          "body",
+          2,
+          "body",
+          0,
+          "value",
+          "right",
+          "args",
+          0
+        ],
+        "reason": "Use bounded state for input and digest outside reserved scratch."
+      },
+      {
+        "after": "Name(id='w', ctx=Load())",
+        "before": "Name(id='o', ctx=Load())",
+        "path": [
+          "body",
+          0,
+          "body",
+          77,
+          "body",
+          2,
+          "body",
+          0,
+          "value",
+          "args",
+          0
+        ],
+        "reason": "Use bounded state for input and digest outside reserved scratch."
+      },
+      {
+        "after": "FunctionDef(name='sha_padded_byte', args=arguments(args=[arg(arg='s', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load())), arg(arg='total', annotation=Name(id='u64', ctx=Load()))]), body=[If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Lt()], comparators=[Name(id='count', ctx=Load())]), body=[Return(value=Call(func=Name(id='byte', ctx=Load()), args=[Name(id='s', ctx=Load()), BinOp(left=Name(id='base', ctx=Load()), op=Add(), right=Name(id='index', ctx=Load()))]))]), If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Eq()], comparators=[Name(id='count', ctx=Load())]), body=[Return(value=Constant(value=128))]), If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Lt()], comparators=[BinOp(left=Name(id='total', ctx=Load()), op=Sub(), right=Constant(value=8))]), body=[Return(value=Constant(value=0))]), Return(value=BinOp(left=BinOp(left=BinOp(left=Name(id='count', ctx=Load()), op=LShift(), right=Constant(value=3)), op=RShift(), right=BinOp(left=BinOp(left=BinOp(left=Name(id='total', ctx=Load()), op=Sub(), right=Constant(value=1)), op=Sub(), right=Name(id='index', ctx=Load())), op=Mult(), right=Constant(value=8))), op=BitAnd(), right=Constant(value=255)))], returns=Name(id='u64', ctx=Load()))",
+        "before": "FunctionDef(name='padded_byte', args=arguments(args=[arg(arg='s', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='base', annotation=Name(id='u64', ctx=Load())), arg(arg='count', annotation=Name(id='u64', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load())), arg(arg='total', annotation=Name(id='u64', ctx=Load()))]), body=[If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Lt()], comparators=[Name(id='count', ctx=Load())]), body=[Return(value=Call(func=Name(id='byte', ctx=Load()), args=[Name(id='s', ctx=Load()), BinOp(left=Name(id='base', ctx=Load()), op=Add(), right=Name(id='index', ctx=Load()))]))]), If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Eq()], comparators=[Name(id='count', ctx=Load())]), body=[Return(value=Constant(value=128))]), If(test=Compare(left=Name(id='index', ctx=Load()), ops=[Lt()], comparators=[BinOp(left=Name(id='total', ctx=Load()), op=Sub(), right=Constant(value=8))]), body=[Return(value=Constant(value=0))]), Return(value=BinOp(left=BinOp(left=BinOp(left=Name(id='count', ctx=Load()), op=LShift(), right=Constant(value=3)), op=RShift(), right=BinOp(left=BinOp(left=BinOp(left=Name(id='total', ctx=Load()), op=Sub(), right=Constant(value=1)), op=Sub(), right=Name(id='index', ctx=Load())), op=Mult(), right=Constant(value=8))), op=BitAnd(), right=Constant(value=255)))], returns=Name(id='u64', ctx=Load()))",
+        "path": [
+          "body",
+          1
+        ],
+        "reason": "Keep every original helper under an explicit SHA namespace."
+      },
+      {
+        "after": "FunctionDef(name='sha_rotate', args=arguments(args=[arg(arg='value', annotation=Name(id='u64', ctx=Load())), arg(arg='shift', annotation=Name(id='u64', ctx=Load()))]), body=[Return(value=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=RShift(), right=Name(id='shift', ctx=Load())), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=LShift(), right=BinOp(left=Constant(value=32), op=Sub(), right=Name(id='shift', ctx=Load()))), op=BitAnd(), right=Constant(value=4294967295))))], returns=Name(id='u64', ctx=Load()))",
+        "before": "FunctionDef(name='rotate', args=arguments(args=[arg(arg='value', annotation=Name(id='u64', ctx=Load())), arg(arg='shift', annotation=Name(id='u64', ctx=Load()))]), body=[Return(value=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=RShift(), right=Name(id='shift', ctx=Load())), op=BitOr(), right=BinOp(left=BinOp(left=Name(id='value', ctx=Load()), op=LShift(), right=BinOp(left=Constant(value=32), op=Sub(), right=Name(id='shift', ctx=Load()))), op=BitAnd(), right=Constant(value=4294967295))))], returns=Name(id='u64', ctx=Load()))",
+        "path": [
+          "body",
+          2
+        ],
+        "reason": "Keep every original helper under an explicit SHA namespace."
+      },
+      {
+        "after": "FunctionDef(name='sha_get', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load()))]), body=[Return(value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load()))]))], returns=Name(id='u64', ctx=Load()))",
+        "before": "FunctionDef(name='get', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load()))]), body=[Return(value=Call(func=Name(id='word_load', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load()))]))], returns=Name(id='u64', ctx=Load()))",
+        "path": [
+          "body",
+          3
+        ],
+        "reason": "Keep every original helper under an explicit SHA namespace."
+      },
+      {
+        "after": "FunctionDef(name='sha_put', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load())), arg(arg='value', annotation=Name(id='u64', ctx=Load()))]), body=[Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load())), Name(id='value', ctx=Load())])), Return(value=Constant(value=0))], returns=Name(id='u64', ctx=Load()))",
+        "before": "FunctionDef(name='put', args=arguments(args=[arg(arg='w', annotation=Name(id='mutbuf', ctx=Load())), arg(arg='index', annotation=Name(id='u64', ctx=Load())), arg(arg='value', annotation=Name(id='u64', ctx=Load()))]), body=[Expr(value=Call(func=Name(id='word_store', ctx=Load()), args=[Name(id='w', ctx=Load()), BinOp(left=Constant(value=3145728), op=Add(), right=Name(id='index', ctx=Load())), Name(id='value', ctx=Load())])), Return(value=Constant(value=0))], returns=Name(id='u64', ctx=Load()))",
+        "path": [
+          "body",
+          4
+        ],
+        "reason": "Keep every original helper under an explicit SHA namespace."
+      }
+    ],
+    "complete_original_ast_inverse_exact": true,
+    "derived_complete_source": "def hash_blob(w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 1048576 or base > length(w) or count > length(w) - base or (digest > length(w)) or (32 > length(w) - digest) or (length(w) < 3146816):\n        return 4294967293\n    word_store(w, 3145728 + 0, 1116352408)\n    word_store(w, 3145728 + 8, 1899447441)\n    word_store(w, 3145728 + 16, 3049323471)\n    word_store(w, 3145728 + 24, 3921009573)\n    word_store(w, 3145728 + 32, 961987163)\n    word_store(w, 3145728 + 40, 1508970993)\n    word_store(w, 3145728 + 48, 2453635748)\n    word_store(w, 3145728 + 56, 2870763221)\n    word_store(w, 3145728 + 64, 3624381080)\n    word_store(w, 3145728 + 72, 310598401)\n    word_store(w, 3145728 + 80, 607225278)\n    word_store(w, 3145728 + 88, 1426881987)\n    word_store(w, 3145728 + 96, 1925078388)\n    word_store(w, 3145728 + 104, 2162078206)\n    word_store(w, 3145728 + 112, 2614888103)\n    word_store(w, 3145728 + 120, 3248222580)\n    word_store(w, 3145728 + 128, 3835390401)\n    word_store(w, 3145728 + 136, 4022224774)\n    word_store(w, 3145728 + 144, 264347078)\n    word_store(w, 3145728 + 152, 604807628)\n    word_store(w, 3145728 + 160, 770255983)\n    word_store(w, 3145728 + 168, 1249150122)\n    word_store(w, 3145728 + 176, 1555081692)\n    word_store(w, 3145728 + 184, 1996064986)\n    word_store(w, 3145728 + 192, 2554220882)\n    word_store(w, 3145728 + 200, 2821834349)\n    word_store(w, 3145728 + 208, 2952996808)\n    word_store(w, 3145728 + 216, 3210313671)\n    word_store(w, 3145728 + 224, 3336571891)\n    word_store(w, 3145728 + 232, 3584528711)\n    word_store(w, 3145728 + 240, 113926993)\n    word_store(w, 3145728 + 248, 338241895)\n    word_store(w, 3145728 + 256, 666307205)\n    word_store(w, 3145728 + 264, 773529912)\n    word_store(w, 3145728 + 272, 1294757372)\n    word_store(w, 3145728 + 280, 1396182291)\n    word_store(w, 3145728 + 288, 1695183700)\n    word_store(w, 3145728 + 296, 1986661051)\n    word_store(w, 3145728 + 304, 2177026350)\n    word_store(w, 3145728 + 312, 2456956037)\n    word_store(w, 3145728 + 320, 2730485921)\n    word_store(w, 3145728 + 328, 2820302411)\n    word_store(w, 3145728 + 336, 3259730800)\n    word_store(w, 3145728 + 344, 3345764771)\n    word_store(w, 3145728 + 352, 3516065817)\n    word_store(w, 3145728 + 360, 3600352804)\n    word_store(w, 3145728 + 368, 4094571909)\n    word_store(w, 3145728 + 376, 275423344)\n    word_store(w, 3145728 + 384, 430227734)\n    word_store(w, 3145728 + 392, 506948616)\n    word_store(w, 3145728 + 400, 659060556)\n    word_store(w, 3145728 + 408, 883997877)\n    word_store(w, 3145728 + 416, 958139571)\n    word_store(w, 3145728 + 424, 1322822218)\n    word_store(w, 3145728 + 432, 1537002063)\n    word_store(w, 3145728 + 440, 1747873779)\n    word_store(w, 3145728 + 448, 1955562222)\n    word_store(w, 3145728 + 456, 2024104815)\n    word_store(w, 3145728 + 464, 2227730452)\n    word_store(w, 3145728 + 472, 2361852424)\n    word_store(w, 3145728 + 480, 2428436474)\n    word_store(w, 3145728 + 488, 2756734187)\n    word_store(w, 3145728 + 496, 3204031479)\n    word_store(w, 3145728 + 504, 3329325298)\n    word_store(w, 3145728 + 1024, 1779033703)\n    word_store(w, 3145728 + 1032, 3144134277)\n    word_store(w, 3145728 + 1040, 1013904242)\n    word_store(w, 3145728 + 1048, 2773480762)\n    word_store(w, 3145728 + 1056, 1359893119)\n    word_store(w, 3145728 + 1064, 2600822924)\n    word_store(w, 3145728 + 1072, 528734635)\n    word_store(w, 3145728 + 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | sha_padded_byte(w, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 3145728 + (512 + (i - 15) * 8))\n            y = word_load(w, 3145728 + (512 + (i - 2) * 8))\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 3145728 + (512 + (i - 16) * 8)) + sx + word_load(w, 3145728 + (512 + (i - 7) * 8)) + sy & 4294967295\n            word_store(w, 3145728 + (512 + i * 8), value)\n            i = i + 1\n        a = word_load(w, 3145728 + 1024)\n        b = word_load(w, 3145728 + 1032)\n        c = word_load(w, 3145728 + 1040)\n        d = word_load(w, 3145728 + 1048)\n        e = word_load(w, 3145728 + 1056)\n        f = word_load(w, 3145728 + 1064)\n        g = word_load(w, 3145728 + 1072)\n        h = word_load(w, 3145728 + 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, 3145728 + i * 8) + word_load(w, 3145728 + (512 + i * 8)) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 3145728 + 1024, word_load(w, 3145728 + 1024) + a & 4294967295)\n        word_store(w, 3145728 + 1032, word_load(w, 3145728 + 1032) + b & 4294967295)\n        word_store(w, 3145728 + 1040, word_load(w, 3145728 + 1040) + c & 4294967295)\n        word_store(w, 3145728 + 1048, word_load(w, 3145728 + 1048) + d & 4294967295)\n        word_store(w, 3145728 + 1056, word_load(w, 3145728 + 1056) + e & 4294967295)\n        word_store(w, 3145728 + 1064, word_load(w, 3145728 + 1064) + f & 4294967295)\n        word_store(w, 3145728 + 1072, word_load(w, 3145728 + 1072) + g & 4294967295)\n        word_store(w, 3145728 + 1080, word_load(w, 3145728 + 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 3145728 + (1024 + i * 8))\n        j = 0\n        while j < 4:\n            store(w, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef sha_padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef sha_rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef sha_get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, 3145728 + index)\n\ndef sha_put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, 3145728 + index, value)\n    return 0\n",
+    "original_author": {
+      "bytes": 16319,
+      "sha256": "d909e079e0f873bc4a09edbc36fb684c0625b26926325fec798d599ec3c3db70"
+    },
+    "original_complete_source": "def hash_page(o: mutbuf, w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 4096 or base > length(o) or count > length(o) - base or (digest > length(o)) or (32 > length(o) - digest) or (length(w) < 1088):\n        return 4294967293\n    word_store(w, 0, 1116352408)\n    word_store(w, 8, 1899447441)\n    word_store(w, 16, 3049323471)\n    word_store(w, 24, 3921009573)\n    word_store(w, 32, 961987163)\n    word_store(w, 40, 1508970993)\n    word_store(w, 48, 2453635748)\n    word_store(w, 56, 2870763221)\n    word_store(w, 64, 3624381080)\n    word_store(w, 72, 310598401)\n    word_store(w, 80, 607225278)\n    word_store(w, 88, 1426881987)\n    word_store(w, 96, 1925078388)\n    word_store(w, 104, 2162078206)\n    word_store(w, 112, 2614888103)\n    word_store(w, 120, 3248222580)\n    word_store(w, 128, 3835390401)\n    word_store(w, 136, 4022224774)\n    word_store(w, 144, 264347078)\n    word_store(w, 152, 604807628)\n    word_store(w, 160, 770255983)\n    word_store(w, 168, 1249150122)\n    word_store(w, 176, 1555081692)\n    word_store(w, 184, 1996064986)\n    word_store(w, 192, 2554220882)\n    word_store(w, 200, 2821834349)\n    word_store(w, 208, 2952996808)\n    word_store(w, 216, 3210313671)\n    word_store(w, 224, 3336571891)\n    word_store(w, 232, 3584528711)\n    word_store(w, 240, 113926993)\n    word_store(w, 248, 338241895)\n    word_store(w, 256, 666307205)\n    word_store(w, 264, 773529912)\n    word_store(w, 272, 1294757372)\n    word_store(w, 280, 1396182291)\n    word_store(w, 288, 1695183700)\n    word_store(w, 296, 1986661051)\n    word_store(w, 304, 2177026350)\n    word_store(w, 312, 2456956037)\n    word_store(w, 320, 2730485921)\n    word_store(w, 328, 2820302411)\n    word_store(w, 336, 3259730800)\n    word_store(w, 344, 3345764771)\n    word_store(w, 352, 3516065817)\n    word_store(w, 360, 3600352804)\n    word_store(w, 368, 4094571909)\n    word_store(w, 376, 275423344)\n    word_store(w, 384, 430227734)\n    word_store(w, 392, 506948616)\n    word_store(w, 400, 659060556)\n    word_store(w, 408, 883997877)\n    word_store(w, 416, 958139571)\n    word_store(w, 424, 1322822218)\n    word_store(w, 432, 1537002063)\n    word_store(w, 440, 1747873779)\n    word_store(w, 448, 1955562222)\n    word_store(w, 456, 2024104815)\n    word_store(w, 464, 2227730452)\n    word_store(w, 472, 2361852424)\n    word_store(w, 480, 2428436474)\n    word_store(w, 488, 2756734187)\n    word_store(w, 496, 3204031479)\n    word_store(w, 504, 3329325298)\n    word_store(w, 1024, 1779033703)\n    word_store(w, 1032, 3144134277)\n    word_store(w, 1040, 1013904242)\n    word_store(w, 1048, 2773480762)\n    word_store(w, 1056, 1359893119)\n    word_store(w, 1064, 2600822924)\n    word_store(w, 1072, 528734635)\n    word_store(w, 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | padded_byte(o, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 512 + (i - 15) * 8)\n            y = word_load(w, 512 + (i - 2) * 8)\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 512 + (i - 16) * 8) + sx + word_load(w, 512 + (i - 7) * 8) + sy & 4294967295\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        a = word_load(w, 1024)\n        b = word_load(w, 1032)\n        c = word_load(w, 1040)\n        d = word_load(w, 1048)\n        e = word_load(w, 1056)\n        f = word_load(w, 1064)\n        g = word_load(w, 1072)\n        h = word_load(w, 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, i * 8) + word_load(w, 512 + i * 8) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 1024, word_load(w, 1024) + a & 4294967295)\n        word_store(w, 1032, word_load(w, 1032) + b & 4294967295)\n        word_store(w, 1040, word_load(w, 1040) + c & 4294967295)\n        word_store(w, 1048, word_load(w, 1048) + d & 4294967295)\n        word_store(w, 1056, word_load(w, 1056) + e & 4294967295)\n        word_store(w, 1064, word_load(w, 1064) + f & 4294967295)\n        word_store(w, 1072, word_load(w, 1072) + g & 4294967295)\n        word_store(w, 1080, word_load(w, 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 1024 + i * 8)\n        j = 0\n        while j < 4:\n            store(o, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, index)\n\ndef put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, index, value)\n    return 0\n",
+    "predecessor_relation": {
+      "complete_original_ast_inverse_exact": true,
+      "composed_complete_source": "def hash_page(o: mutbuf, w: mutbuf, base: u64, count: u64, digest: u64) -> u64:\n    if count > 4096 or base > length(o) or count > length(o) - base or (digest > length(o)) or (32 > length(o) - digest) or (length(w) < 1088):\n        return 4294967293\n    word_store(w, 0, 1116352408)\n    word_store(w, 8, 1899447441)\n    word_store(w, 16, 3049323471)\n    word_store(w, 24, 3921009573)\n    word_store(w, 32, 961987163)\n    word_store(w, 40, 1508970993)\n    word_store(w, 48, 2453635748)\n    word_store(w, 56, 2870763221)\n    word_store(w, 64, 3624381080)\n    word_store(w, 72, 310598401)\n    word_store(w, 80, 607225278)\n    word_store(w, 88, 1426881987)\n    word_store(w, 96, 1925078388)\n    word_store(w, 104, 2162078206)\n    word_store(w, 112, 2614888103)\n    word_store(w, 120, 3248222580)\n    word_store(w, 128, 3835390401)\n    word_store(w, 136, 4022224774)\n    word_store(w, 144, 264347078)\n    word_store(w, 152, 604807628)\n    word_store(w, 160, 770255983)\n    word_store(w, 168, 1249150122)\n    word_store(w, 176, 1555081692)\n    word_store(w, 184, 1996064986)\n    word_store(w, 192, 2554220882)\n    word_store(w, 200, 2821834349)\n    word_store(w, 208, 2952996808)\n    word_store(w, 216, 3210313671)\n    word_store(w, 224, 3336571891)\n    word_store(w, 232, 3584528711)\n    word_store(w, 240, 113926993)\n    word_store(w, 248, 338241895)\n    word_store(w, 256, 666307205)\n    word_store(w, 264, 773529912)\n    word_store(w, 272, 1294757372)\n    word_store(w, 280, 1396182291)\n    word_store(w, 288, 1695183700)\n    word_store(w, 296, 1986661051)\n    word_store(w, 304, 2177026350)\n    word_store(w, 312, 2456956037)\n    word_store(w, 320, 2730485921)\n    word_store(w, 328, 2820302411)\n    word_store(w, 336, 3259730800)\n    word_store(w, 344, 3345764771)\n    word_store(w, 352, 3516065817)\n    word_store(w, 360, 3600352804)\n    word_store(w, 368, 4094571909)\n    word_store(w, 376, 275423344)\n    word_store(w, 384, 430227734)\n    word_store(w, 392, 506948616)\n    word_store(w, 400, 659060556)\n    word_store(w, 408, 883997877)\n    word_store(w, 416, 958139571)\n    word_store(w, 424, 1322822218)\n    word_store(w, 432, 1537002063)\n    word_store(w, 440, 1747873779)\n    word_store(w, 448, 1955562222)\n    word_store(w, 456, 2024104815)\n    word_store(w, 464, 2227730452)\n    word_store(w, 472, 2361852424)\n    word_store(w, 480, 2428436474)\n    word_store(w, 488, 2756734187)\n    word_store(w, 496, 3204031479)\n    word_store(w, 504, 3329325298)\n    word_store(w, 1024, 1779033703)\n    word_store(w, 1032, 3144134277)\n    word_store(w, 1040, 1013904242)\n    word_store(w, 1048, 2773480762)\n    word_store(w, 1056, 1359893119)\n    word_store(w, 1064, 2600822924)\n    word_store(w, 1072, 528734635)\n    word_store(w, 1080, 1541459225)\n    padded = count + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | padded_byte(o, base, count, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 512 + (i - 15) * 8)\n            y = word_load(w, 512 + (i - 2) * 8)\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 512 + (i - 16) * 8) + sx + word_load(w, 512 + (i - 7) * 8) + sy & 4294967295\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        a = word_load(w, 1024)\n        b = word_load(w, 1032)\n        c = word_load(w, 1040)\n        d = word_load(w, 1048)\n        e = word_load(w, 1056)\n        f = word_load(w, 1064)\n        g = word_load(w, 1072)\n        h = word_load(w, 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, i * 8) + word_load(w, 512 + i * 8) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 1024, word_load(w, 1024) + a & 4294967295)\n        word_store(w, 1032, word_load(w, 1032) + b & 4294967295)\n        word_store(w, 1040, word_load(w, 1040) + c & 4294967295)\n        word_store(w, 1048, word_load(w, 1048) + d & 4294967295)\n        word_store(w, 1056, word_load(w, 1056) + e & 4294967295)\n        word_store(w, 1064, word_load(w, 1064) + f & 4294967295)\n        word_store(w, 1072, word_load(w, 1072) + g & 4294967295)\n        word_store(w, 1080, word_load(w, 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 1024 + i * 8)\n        j = 0\n        while j < 4:\n            store(o, digest + (i * 4 + j), value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef padded_byte(s: mutbuf, base: u64, count: u64, index: u64, total: u64) -> u64:\n    if index < count:\n        return byte(s, base + index)\n    if index == count:\n        return 128\n    if index < total - 8:\n        return 0\n    return count << 3 >> (total - 1 - index) * 8 & 255\n\ndef rotate(value: u64, shift: u64) -> u64:\n    return value >> shift | value << 32 - shift & 4294967295\n\ndef get(w: mutbuf, index: u64) -> u64:\n    return word_load(w, index)\n\ndef put(w: mutbuf, index: u64, value: u64) -> u64:\n    word_store(w, index, value)\n    return 0\n",
+      "original_complete_source": "def sha256(s: readbuf, o: mutbuf, w: mutbuf) -> u32:\n    if length(s) > 8388608 or length(o) < 32 or length(w) < 1088:\n        return 4294967293\n    word_store(w, 0, 1116352408)\n    word_store(w, 8, 1899447441)\n    word_store(w, 16, 3049323471)\n    word_store(w, 24, 3921009573)\n    word_store(w, 32, 961987163)\n    word_store(w, 40, 1508970993)\n    word_store(w, 48, 2453635748)\n    word_store(w, 56, 2870763221)\n    word_store(w, 64, 3624381080)\n    word_store(w, 72, 310598401)\n    word_store(w, 80, 607225278)\n    word_store(w, 88, 1426881987)\n    word_store(w, 96, 1925078388)\n    word_store(w, 104, 2162078206)\n    word_store(w, 112, 2614888103)\n    word_store(w, 120, 3248222580)\n    word_store(w, 128, 3835390401)\n    word_store(w, 136, 4022224774)\n    word_store(w, 144, 264347078)\n    word_store(w, 152, 604807628)\n    word_store(w, 160, 770255983)\n    word_store(w, 168, 1249150122)\n    word_store(w, 176, 1555081692)\n    word_store(w, 184, 1996064986)\n    word_store(w, 192, 2554220882)\n    word_store(w, 200, 2821834349)\n    word_store(w, 208, 2952996808)\n    word_store(w, 216, 3210313671)\n    word_store(w, 224, 3336571891)\n    word_store(w, 232, 3584528711)\n    word_store(w, 240, 113926993)\n    word_store(w, 248, 338241895)\n    word_store(w, 256, 666307205)\n    word_store(w, 264, 773529912)\n    word_store(w, 272, 1294757372)\n    word_store(w, 280, 1396182291)\n    word_store(w, 288, 1695183700)\n    word_store(w, 296, 1986661051)\n    word_store(w, 304, 2177026350)\n    word_store(w, 312, 2456956037)\n    word_store(w, 320, 2730485921)\n    word_store(w, 328, 2820302411)\n    word_store(w, 336, 3259730800)\n    word_store(w, 344, 3345764771)\n    word_store(w, 352, 3516065817)\n    word_store(w, 360, 3600352804)\n    word_store(w, 368, 4094571909)\n    word_store(w, 376, 275423344)\n    word_store(w, 384, 430227734)\n    word_store(w, 392, 506948616)\n    word_store(w, 400, 659060556)\n    word_store(w, 408, 883997877)\n    word_store(w, 416, 958139571)\n    word_store(w, 424, 1322822218)\n    word_store(w, 432, 1537002063)\n    word_store(w, 440, 1747873779)\n    word_store(w, 448, 1955562222)\n    word_store(w, 456, 2024104815)\n    word_store(w, 464, 2227730452)\n    word_store(w, 472, 2361852424)\n    word_store(w, 480, 2428436474)\n    word_store(w, 488, 2756734187)\n    word_store(w, 496, 3204031479)\n    word_store(w, 504, 3329325298)\n    word_store(w, 1024, 1779033703)\n    word_store(w, 1032, 3144134277)\n    word_store(w, 1040, 1013904242)\n    word_store(w, 1048, 2773480762)\n    word_store(w, 1056, 1359893119)\n    word_store(w, 1064, 2600822924)\n    word_store(w, 1072, 528734635)\n    word_store(w, 1080, 1541459225)\n    padded = length(s) + 72 & 18446744073709551552\n    block = 0\n    while block < padded:\n        i = 0\n        while i < 16:\n            value = 0\n            j = 0\n            while j < 4:\n                value = value << 8 | padded_byte(s, block + i * 4 + j, padded)\n                j = j + 1\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        while i < 64:\n            x = word_load(w, 512 + (i - 15) * 8)\n            y = word_load(w, 512 + (i - 2) * 8)\n            sx = (x >> 7 | x << 25 & 4294967295) ^ (x >> 18 | x << 14 & 4294967295) ^ x >> 3\n            sy = (y >> 17 | y << 15 & 4294967295) ^ (y >> 19 | y << 13 & 4294967295) ^ y >> 10\n            value = word_load(w, 512 + (i - 16) * 8) + sx + word_load(w, 512 + (i - 7) * 8) + sy & 4294967295\n            word_store(w, 512 + i * 8, value)\n            i = i + 1\n        a = word_load(w, 1024)\n        b = word_load(w, 1032)\n        c = word_load(w, 1040)\n        d = word_load(w, 1048)\n        e = word_load(w, 1056)\n        f = word_load(w, 1064)\n        g = word_load(w, 1072)\n        h = word_load(w, 1080)\n        i = 0\n        while i < 64:\n            s1 = (e >> 6 | e << 26 & 4294967295) ^ (e >> 11 | e << 21 & 4294967295) ^ (e >> 25 | e << 7 & 4294967295)\n            choose_bits = e & f ^ (4294967295 ^ e) & g\n            t1 = h + s1 + choose_bits + word_load(w, i * 8) + word_load(w, 512 + i * 8) & 4294967295\n            s0 = (a >> 2 | a << 30 & 4294967295) ^ (a >> 13 | a << 19 & 4294967295) ^ (a >> 22 | a << 10 & 4294967295)\n            majority = a & b ^ a & c ^ b & c\n            t2 = s0 + majority & 4294967295\n            h = g\n            g = f\n            f = e\n            e = d + t1 & 4294967295\n            d = c\n            c = b\n            b = a\n            a = t1 + t2 & 4294967295\n            i = i + 1\n        word_store(w, 1024, word_load(w, 1024) + a & 4294967295)\n        word_store(w, 1032, word_load(w, 1032) + b & 4294967295)\n        word_store(w, 1040, word_load(w, 1040) + c & 4294967295)\n        word_store(w, 1048, word_load(w, 1048) + d & 4294967295)\n        word_store(w, 1056, word_load(w, 1056) + e & 4294967295)\n        word_store(w, 1064, word_load(w, 1064) + f & 4294967295)\n        word_store(w, 1072, word_load(w, 1072) + g & 4294967295)\n        word_store(w, 1080, word_load(w, 1080) + h & 4294967295)\n        block = block + 64\n    i = 0\n    while i < 8:\n        value = word_load(w, 1024 + i * 8)\n        j = 0\n        while j < 4:\n            store(o, i * 4 + j, value >> (3 - j) * 8 & 255)\n            j = j + 1\n        i = i + 1\n    return 32\n\ndef padded_byte(s:readbuf, index:u64, total:u64) -> u64:\n    if index < length(s):\n        return byte(s, index)\n    if index == length(s):\n        return 128\n    if index < total - 8:\n        return 0\n    return ((length(s) << 3) >> ((total - 1 - index) * 8)) & 255\n\ndef rotate(value:u64, shift:u64) -> u64:\n    return (value >> shift) | ((value << (32 - shift)) & 4294967295)\n\ndef get(w:mutbuf, index:u64) -> u64:\n    return word_load(w, index)\n\ndef put(w:mutbuf, index:u64, value:u64) -> u64:\n    word_store(w, index, value)\n    return 0\n",
+      "private_u32_result_zero_extended_to_u64": true,
+      "retained_author": {
+        "bytes": 8998,
+        "sha256": "f35639e95c4aaeacb7f7bf9532c962eca9c90f957c763e4f8f5da2cca0463393"
+      },
+      "rounds_and_schedule_unchanged": true,
+      "scope": "SHA-256 of a checked image page, digest written outside the covered image"
+    },
+    "rounds_schedule_and_constants_unchanged": true,
+    "scratch_state_offset": 3145728
+  },
+  "state_bytes": 4194304,
+  "whole_native_delivery_qualified": false
+}

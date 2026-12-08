@@ -388,5 +388,122 @@ class NativePackageCustodyTests(unittest.TestCase):
                 custody._inventory(self.root, native_sources=native_sources)
 
 
+class OptionalTargetPackageCustodyTests(unittest.TestCase):
+    """Actual Git package custody never lends Linux authority to another target."""
+
+    setUp = NativePackageCustodyTests.setUp
+    git = NativePackageCustodyTests.git
+    commit = NativePackageCustodyTests.commit
+    capture = NativePackageCustodyTests.capture
+    _builder_fixture = NativePackageCustodyTests._builder_fixture
+    _verify_builder_fixture = NativePackageCustodyTests._verify_builder_fixture
+
+    def add_targets(self, names=None, *, declared=True):
+        names = sorted(custody.OPTIONAL_TARGET_SOURCES if names is None else names)
+        for name in names:
+            self.captured[name] = b"package-only target fixture; never executed\n"
+        self.captured["MANIFEST.in"] = "".join(
+            "include " + name + "\n" for name in names if declared).encode()
+        for name, raw in self.captured.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        self.names = tuple(sorted(self.captured))
+        self.commit()
+        return names
+
+    def test_declared_target_sources_have_separate_exact_git_custody(self):
+        names = self.add_targets()
+        original_report = deepcopy(self.report)
+        value = self.capture()
+        self.assertEqual(self.report, original_report)
+        self.assertEqual(set(value["native_inputs"]), set(self.sources))
+        self.assertEqual(set(value["optional_target_package_inputs"]), set(names))
+        self.assertFalse(value["optional_target_package_is_native_qualified"])
+        self.assertFalse(value["host_package_is_native_qualified"])
+        self.assertFalse(value["whole_native_delivery_qualified"])
+        domains = ("native_inputs", "optional_target_package_inputs",
+                   "host_package_and_authoring_inputs")
+        self.assertEqual(sum(len(value[key]) for key in domains), len(self.captured))
+        for name, row in value["optional_target_package_inputs"].items():
+            self.assertNotIn(name, value["native_inputs"])
+            self.assertNotIn(name, value["host_package_and_authoring_inputs"])
+            self.assertEqual(self.git("cat-file", "blob", row["git_blob"]),
+                             self.captured[name])
+            self.assertEqual(row["git_mode"], "100644")
+
+    def test_known_target_name_requires_its_exact_manifest_declaration(self):
+        name = "examples/hia_bootstrap/selfhost_aarch64.hepta"
+        self.add_targets([name], declared=False)
+        with self.assertRaisesRegex(ValueError, "exact declared package member"):
+            self.capture()
+        raw = ("include " + name + "\n") * 2
+        self.captured["MANIFEST.in"] = raw.encode()
+        (self.root / "MANIFEST.in").write_bytes(raw.encode())
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "exact declared package member"):
+            self.capture()
+
+    def test_optional_source_must_be_in_the_captured_package_member_set(self):
+        name = self.add_targets(["tests/hia_aarch64_codegen_abi_caller.S"])[0]
+        with self.assertRaisesRegex(ValueError, "exact declared package member"):
+            self.capture(names=tuple(n for n in self.names if n != name))
+        without_manifest = {n: raw for n, raw in self.captured.items()
+                            if n != "MANIFEST.in"}
+        with self.assertRaisesRegex(ValueError, "captured package manifest"):
+            self.capture(captured=without_manifest, names=tuple(sorted(without_manifest)))
+
+    def test_manifest_cannot_add_an_unknown_native_target_or_hia_author(self):
+        names = (
+            "examples/hia_bootstrap/selfhost_aarch64_unknown.hepta",
+            "authoring/aarch64_darwin_leaf_owner/unknown.hia",
+            "authoring/aarch64_darwin_abi/unknown.S",
+            "hepta/native/unknown_target.inc",
+        )
+        for name in names:
+            with self.subTest(name=name):
+                self.add_targets([name])
+                with self.assertRaisesRegex(ValueError, "absent from native authority"):
+                    self.capture()
+
+    def test_optional_source_cannot_use_nonexplicit_manifest_directives(self):
+        self.add_targets(["examples/hia_bootstrap/selfhost_aarch64.hepta"])
+        self.captured["MANIFEST.in"] += b"recursive-include examples *.hepta\n"
+        (self.root / "MANIFEST.in").write_bytes(self.captured["MANIFEST.in"])
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "explicit source manifest"):
+            self.capture()
+
+    def test_optional_source_physical_mode_and_hidden_dirty_bytes_are_bound(self):
+        name = self.add_targets(["examples/hia_bootstrap/selfhost_aarch64.hepta"])[0]
+        path = self.root / name
+        self.git("config", "core.filemode", "false")
+        path.chmod(0o755)
+        with self.assertRaises(ValueError):
+            self.capture()
+        path.chmod(0o644)
+        self.git("update-index", "--assume-unchanged", name)
+        path.write_bytes(self.captured[name] + b"changed")
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=no"), b"")
+        with self.assertRaises(ValueError):
+            self.capture()
+
+    def test_optional_package_sources_cannot_enter_native_builder_inputs(self):
+        name = self.add_targets(["examples/hia_bootstrap/selfhost_aarch64.hepta"])[0]
+        value = self._builder_fixture()
+        native_and_host = {n: raw for n, raw in self.captured.items() if n != name}
+        result = self._verify_builder_fixture(value, captured=native_and_host)
+        self.assertEqual(set(result["native_inputs"]), set(self.sources))
+        with self.assertRaisesRegex(ValueError, "outside this native builder authority"):
+            self._verify_builder_fixture(value, captured={name: self.captured[name]})
+
+
+
+def load_tests(loader, tests, pattern):
+    # Preserve the complete original class and its original guard input domain.
+    from tools.hia_native_package_source_history import retain_original_guard_suite
+    return retain_original_guard_suite(tests, Path(__file__).resolve().parents[1])
+
+
 if __name__ == "__main__":
     unittest.main()

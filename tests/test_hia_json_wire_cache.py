@@ -22,12 +22,13 @@ FIXTURE_EVIDENCE = 'HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE'
 
 
 def run_observed(image, value, maximum=4096, *, cache, ensure_ascii=False,
-                 sort_keys=True, observer=None, renderer=None, summaries=False, paired=False, facts=False):
+                 sort_keys=True, observer=None, renderer=None, summaries=False, paired=False, facts=False, fact_keys=False):
     observer = native.ForeignGraphObserver() if observer is None else observer
     session = native.WireSession(image, observer, observer.register(value), maximum,
                                  ensure_ascii=ensure_ascii, sort_keys=sort_keys,
                                  float_renderer=renderer, _builtin_keys=cache,
-                                 _immutable_summaries=summaries, _paired_children=paired, _builtin_facts=facts)
+                                 _immutable_summaries=summaries, _paired_children=paired, _builtin_facts=facts,
+                                 _fact_key_fallback=fact_keys)
     trace = []
     original = session.step
 
@@ -761,6 +762,7 @@ class WireCacheNativeTests(unittest.TestCase):
             self.assertEqual(observer.register(key), index)
         result, trace, _, session = run_observed(
             self.image, value, 230000, cache=True, facts=True, observer=observer)
+        self.assertEqual(session._protocol_magic, native.FACTS_MAGIC)
         self.assertEqual(result, outcome(lambda: program_tools._reference_bounded_json_wire(
             value, 230000, ensure_ascii=False, sort_keys=True)))
         hits, misses, stores = struct.unpack_from('<3Q', session.workspace, 720)
@@ -777,9 +779,9 @@ class WireCacheNativeTests(unittest.TestCase):
                 self.assertEqual(handle & 1023, slot)
                 self.assertEqual(tuple(facts), observer.summary(handle))
         self.assertEqual(occupied, stores)
-        # The admitted first key retains its immutable length after a fact-slot
-        # collision. Full-handle fallback preserves this original input domain.
-        self.assertEqual(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
+        # Version 06 evicts a colliding fact and observes it again.
+        # Explicit version 07 supplies the separate full-key fallback profile.
+        self.assertGreater(sum(row[0] == native.SUMMARY and row[2] == 1 for row in trace), 1)
         self.assertEqual(observer.value(1), keys[0])
         self.assertIs(observer.value(1025), keys[-1])
 
@@ -793,7 +795,8 @@ class WireCacheNativeTests(unittest.TestCase):
         for index, key in enumerate(keys, 1):
             self.assertEqual(observer.register(key), index)
         result, trace, _, session = run_observed(
-            self.image, value, 230000, cache=True, facts=True, observer=observer)
+            self.image, value, 230000, cache=True, facts=True, fact_keys=True, observer=observer)
+        self.assertEqual(session._protocol_magic, native.FACT_KEYS_MAGIC)
         self.assertEqual(result, outcome(lambda: program_tools._reference_bounded_json_wire(
             value, 230000, ensure_ascii=False, sort_keys=True)))
         hits, misses, stores = struct.unpack_from('<3Q', session.workspace, 720)

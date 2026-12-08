@@ -27,12 +27,14 @@ _RUNTIME_OLD = b'        elif op in {f"int.{a}.{m}" for a in ("add", "sub", "mul
 _RUNTIME_NEW = b'        elif op in ({"int.add.checked", "int.add.wrap", "int.sub.checked",\n                     "int.sub.wrap", "int.mul.checked", "int.mul.wrap"}\n                    # Literal types avoid mutable type/str globals and opcode hooks.\n                    if ().__class__.__class__(op) is "".__class__ else\n                    {f"int.{a}.{m}" for a in ("add", "sub", "mul") for m in ("checked", "wrap")}):\n'
 
 # The public test preparation retains its original methods and child limits.
-# Only its import selects this complete current-to-v7 preparation.
+# Its complete source relation includes native support and both lazy domains.
 PREPARATION = 'tests/hia_behavior_original_preparation.py'
-PREPARATION_CURRENT = {'bytes': 4533, 'sha256': 'bd7bd67b309a414e95b5225acc24599d88041dcbb2bc8568df43dbf8f4273f2d', 'git_blob': '9d2d94d5ccdbdeaba6b03120ce8b038ef0cdc94c'}
+PREPARATION_CURRENT = {'bytes': 4798, 'sha256': 'fbe6d2ba4a75ec1502266a8518ffd7fba9bb0e773d8028e91ae62c87f62a674d', 'git_blob': 'f8b210a256977d01b4c175436d220588b1a3cb29'}
 PREPARATION_PRIOR = {'bytes': 4527, 'sha256': '90329d03eac4a6cc2b725061e2749421c25ddf402d9c7c68f2a3ec1c28a86e6e', 'git_blob': '189e75a5459ad75b244a5c5acfc9e3e06082878b'}
-_PREPARATION_OLD = b'from tools.hia_behavior_source_history import original_view\n'
-_PREPARATION_NEW = b'from tools.hia_bootstrap_carrier_predecessor import original_view\n'
+_PREPARATION_OLD = b"ehavior_source_history import original_view\n\nROOT = Path(__file__).resolve().parents[1]\n_PREPARATION = Path(__file__).resolve()\n_IMPORTED_PREPARATION = _PREPARATION.read_bytes()\n\n\ndef _same_preparation():\n    if _PREPARATION.read_bytes() != _IMPORTED_PREPARATION:\n        raise ValueError('loaded behavior preparation differs from its physical source')\n\n\ndef _run(case, identifier, *, compiler=None):\n    _same_preparation()\n    # Preserve the original supervisor's 600 s original / 1800 s candidate\n    # child limits and its complete process-group cleanup. No replacement\n    # per-method timeout is introduced by this source-view preparation.\n    evidence = os.environ.get('HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE')\n    parent = None if evidence is None else Path(evidence)\n    if parent is not None:\n        parent.mkdir(mode=0o700, parents=True, exist_ok=True)\n    output = Path(tempfile.mkdtemp(prefix='behavior-predecessor-', dir=parent))\n    env = {key: value for key, value in os.environ.items()\n           if not key.startswith('HEPTA_HIA_')}\n    env['PYTHONDONTWRITEBYTECODE'] = '1'\n    env['HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE'] = str(output / 'observations')\n    if compiler is not None:\n        # This intentionally qualifies the predecessor as a development\n        # component. It never transfers the current cold source's qualification.\n        env['HEPTA_HIA_SERVICE_VERIFICATION_DEVELOPMENT_COMPILER'] = str(compiler)\n        env['HEPTA_HIA_SERVICE_VERIFICATION_EVIDENCE'] = str(output / 'historical-native')\n    with original_view(ROOT, output / 'source') as (source, report, history):\n        command = [sys.executable, '-m', 'unittest', '-v', identifier]\n        with (output / 'stdout').open('xb') as stdout, (output / 'stderr').open('xb') as stderr:\n            process = subprocess.run(command, cwd=source, env=env, stdout=stdout, stderr=stderr,\n                                     timeout=None)\n        report['original_method_id'] = identifier\n        report['returncode'] = process.returncode\n        report['stdout_sha256'] = sha256((output / 'stdout').read_bytes()).hexdigest()\n        report['stderr_sha256'] = sha256((output / 'stderr').read_bytes()).hexdigest()\n    _same_preparation()\n    (output / 'preparation.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\\n')\n    case.assertEqual(process.returncode, 0, (output / 'stderr').read_text()[-16000:])\n\n\ndef bind_original_verification_tests(namespace):\n    original = namespace['ServiceVerificationSourceTests']\n    methods = {}\n    for name in unittest.defaultTestLoader.getTestCaseNames(original):\n        identifier = original.__module__ + '.' + original.__name__ + '.' + name\n        def invoke(self, identifier=identifier):\n            _run(self, identifier)\n        invoke.__name__ = name\n        methods[name] = invoke\n    methods['__module__'] = original.__module__\n    methods['__doc__'] = 'Explicit predecessor Source domain; not current graph qualification.'\n    namespace['ServiceVerificationSourceTests'] = type(original.__name__, (unittest.TestCase,), methods)\n    native = namespace['ServiceVerificationNativeTests']\n    name = 'test_01_complete_original_first_base_and_every_declared_fault_native'\n    identifier = native.__module__ + '.' + native.__name__ + '.' + name\n    def historical_native(self):\n        _run(self, identifier, compiler=self.compiler)\n    historical_native.__name__ = name\n    setattr(native, name, historical_native"
+_PREPARATION_NEW = b"ootstrap_carrier_predecessor import original_view\n\nROOT = Path(__file__).resolve().parents[1]\n_PREPARATION = Path(__file__).resolve()\n_IMPORTED_PREPARATION = _PREPARATION.read_bytes()\n\n\ndef _same_preparation():\n    if _PREPARATION.read_bytes() != _IMPORTED_PREPARATION:\n        raise ValueError('loaded behavior preparation differs from its physical source')\n\n\ndef _run(case, identifier, *, compiler=None):\n    _same_preparation()\n    # Preserve the original supervisor's 600 s original / 1800 s candidate\n    # child limits and its complete process-group cleanup. No replacement\n    # per-method timeout is introduced by this source-view preparation.\n    evidence = os.environ.get('HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE')\n    parent = None if evidence is None else Path(evidence)\n    if parent is not None:\n        parent.mkdir(mode=0o700, parents=True, exist_ok=True)\n    output = Path(tempfile.mkdtemp(prefix='behavior-predecessor-', dir=parent))\n    env = {key: value for key, value in os.environ.items()\n           if not key.startswith('HEPTA_HIA_')}\n    env['PYTHONDONTWRITEBYTECODE'] = '1'\n    env['HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE'] = str(output / 'observations')\n    native_tools = None\n    if compiler is not None:\n        from tools.hia_behavior_native_support import selected_tools\n        native_tools = selected_tools(os.environ)\n        # This intentionally qualifies the predecessor as a development\n        # component. It never transfers the current cold source's qualification.\n        env['HEPTA_HIA_SERVICE_VERIFICATION_DEVELOPMENT_COMPILER'] = str(compiler)\n        env['HEPTA_HIA_SERVICE_VERIFICATION_EVIDENCE'] = str(output / 'historical-native')\n    with original_view(ROOT, output / 'source', native_tools=native_tools) as (source, report, history):\n        command = [sys.executable, '-m', 'unittest', '-v', identifier]\n        with (output / 'stdout').open('xb') as stdout, (output / 'stderr').open('xb') as stderr:\n            process = subprocess.run(command, cwd=source, env=env, stdout=stdout, stderr=stderr,\n                                     timeout=None)\n        report['original_method_id'] = identifier\n        report['returncode'] = process.returncode\n        report['stdout_sha256'] = sha256((output / 'stdout').read_bytes()).hexdigest()\n        report['stderr_sha256'] = sha256((output / 'stderr').read_bytes()).hexdigest()\n    _same_preparation()\n    (output / 'preparation.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\\n')\n    case.assertEqual(process.returncode, 0, (output / 'stderr').read_text()[-16000:])\n\n\ndef bind_original_verification_tests(namespace):\n    original = namespace['ServiceVerificationSourceTests']\n    methods = {}\n    for name in unittest.defaultTestLoader.getTestCaseNames(original):\n        identifier = original.__module__ + '.' + original.__name__ + '.' + name\n        def invoke(self, identifier=identifier):\n            _run(self, identifier)\n        invoke.__name__ = name\n        methods[name] = invoke\n    methods['__module__'] = original.__module__\n    methods['__doc__'] = 'Explicit predecessor Source domain; not current graph qualification.'\n    namespace['ServiceVerificationSourceTests'] = type(original.__name__, (unittest.TestCase,), methods)\n    native = namespace['ServiceVerificationNativeTests']\n    name = 'test_01_complete_original_first_base_and_every_declared_fault_native'\n    identifier = native.__module__ + '.' + native.__name__ + '.' + name\n    def historical_native(self):\n        _run(self, identifier, compiler=self.compiler)\n    historical_native.__name__ = name\n    setattr(native, name, historical_native)\n    from tests.hia_service_verification_lazy_preparation import bind\n    bind(namespace, _run"
+
+
 
 BASE_READER = 'tools/hia_bootstrap_source_history.py'
 BEHAVIOR_READER = 'tools/hia_behavior_source_history.py'
@@ -132,7 +134,7 @@ def runtime_predecessor(raw):
 
 
 def preparation_predecessor(raw):
-    """Restore the complete v7 preparation without changing an original method."""
+    """Restore every byte of the fixed v7 preparation through one exact span."""
     actual = identity(raw)
     if actual == PREPARATION_PRIOR:
         return raw
@@ -487,7 +489,7 @@ def _verify_original_view(root, expected):
 
 
 @contextmanager
-def original_view(root, destination, *, take=Path.read_bytes):
+def original_view(root, destination, *, take=Path.read_bytes, native_tools=None):
     """Execute the unchanged original methods from this explicit carrier domain.
 
     A complete old v7 checkout retains its original preparation and reader. This
@@ -501,6 +503,12 @@ def original_view(root, destination, *, take=Path.read_bytes):
     view, history = prepare(root, take=take)
     physical = dict(history['captures'])
     expected = {name: (raw, physical[name][1]) for name, raw in view.items()}
+    fixed_predecessor = dict(expected)
+    support = None
+    if native_tools is not None:
+        from tools.hia_behavior_native_support import NativeSupport
+        support = NativeSupport(root, view, physical, history, native_tools, take=take)
+        expected = support.expected
     destination.mkdir(mode=0o700)
     for name, (raw, mode) in expected.items():
         path = destination / name
@@ -508,14 +516,18 @@ def original_view(root, destination, *, take=Path.read_bytes):
         with path.open('xb') as stream:
             stream.write(raw)
         path.chmod(mode)
+    if support is not None:
+        support.build_contract(destination)
     _verify_original_view(destination, expected)
     _verify_physical_view(root, physical)
     report = {'schema': 'hepta.hia.carrier-original-entry-preparation.v1',
               'scope': SCOPE, 'current_graph_qualified': False,
               'whole_native_stack_qualified': False,
               'physical_current_before': _pins(physical),
-              'complete_predecessor': _pins(expected),
+              'complete_predecessor': _pins(fixed_predecessor),
               'physical_predecessor_preparation': history['preparation']}
+    if support is not None:
+        report['native_support'] = support.report
     frozen = json.loads(json.dumps(report, sort_keys=True, separators=(',', ':')))
     try:
         yield destination, report, history
@@ -525,5 +537,7 @@ def original_view(root, destination, *, take=Path.read_bytes):
         _verify_original_view(destination, expected)
         if any(report.get(name) != value for name, value in frozen.items()):
             raise ValueError('carrier original entry source proof or scope changed')
+        if support is not None:
+            support.finish()
         report['physical_current_after'] = _pins(physical)
         report['physical_and_projected_unchanged'] = True

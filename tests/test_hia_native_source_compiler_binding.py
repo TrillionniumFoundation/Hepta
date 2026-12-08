@@ -37,6 +37,27 @@ def nodes(raw):
     return result
 
 
+def compiler_binding_v2_input(relative, current):
+    """Read the exact v2 graph through the separately frozen v3 binding."""
+    from tools import hia_native_toolchain_binding as toolchain
+    from tests.test_hia_native_toolchain_binding import predecessor
+
+    prefix = "examples/hia_bootstrap/release_stage_"
+    stages = ("value", "llvm_engine", "llvm_budget", "llvm_public", "proof")
+    names = {prefix + stage + ".hiastd": stage for stage in stages}
+    if relative not in names:
+        raise ValueError("recipe is outside the original source-compiler binding domain")
+    profile = toolchain.load_profile(ROOT)
+    stage = names[relative]
+    record = profile["graphs"][stage]
+    if toolchain.pin(current) != record["current"]:
+        raise ValueError("current recipe differs from the exact toolchain successor")
+    original = predecessor(current, record)
+    if toolchain.bind_graph(original, stage, profile=profile) != current:
+        raise ValueError("source-compiler predecessor does not reproduce the complete current graph")
+    return original
+
+
 class NativeSourceCompilerBindingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -90,6 +111,7 @@ class NativeSourceCompilerBindingTests(unittest.TestCase):
             with self.subTest(recipe=item["path"]):
                 before = (ROOT / item["predecessor_fixture"]).read_bytes()
                 after = (ROOT / item["path"]).read_bytes()
+                after = compiler_binding_v2_input(item["path"], after)
                 old_nodes, new_nodes = nodes(before), nodes(after)
                 self.assertEqual(len(old_nodes), len(new_nodes))
                 restored, changed = bytearray(after), []
@@ -168,6 +190,52 @@ class NativeSourceCompilerBindingTests(unittest.TestCase):
         retained = deepcopy(original)
         current_source_compiler(original)
         self.assertEqual(original, retained)
+
+
+class NativeSourceCompilerBindingCompositionTests(unittest.TestCase):
+    """The retained two-literal domain accepts only the exact later profile."""
+
+    def test_current_stage_cannot_be_substituted_or_named_outside_the_original_domain(self):
+        value = (ROOT / "examples/hia_bootstrap/release_stage_value.hiastd").read_bytes()
+        engine = "examples/hia_bootstrap/release_stage_llvm_engine.hiastd"
+        with self.assertRaisesRegex(ValueError, "exact toolchain successor"):
+            compiler_binding_v2_input(engine, value)
+        for name in ("examples/hia_bootstrap/release_stage_value_extension.hiastd",
+                     "../examples/hia_bootstrap/release_stage_value.hiastd"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "original source-compiler"):
+                compiler_binding_v2_input(name, value)
+
+    def test_changed_business_literal_cannot_be_hidden_by_the_inverse(self):
+        from tools import hia_native_toolchain_binding as toolchain
+        name = "examples/hia_bootstrap/release_stage_value.hiastd"
+        current = (ROOT / name).read_bytes()
+        profile = toolchain.load_profile(ROOT)
+        published, graph = toolchain.parse_graph(current)
+        edited = {entry["node"] for entry in profile["graphs"]["value"]["edits"]}
+        index = next(i for i, row in enumerate(graph)
+                     if i not in edited and row[0] == 12 and row[3])
+        op, handle, args, payload = graph[index]
+        graph[index] = (op, handle, args, bytes([payload[0] ^ 1]) + payload[1:])
+        changed = toolchain.encode_graph(published, graph)
+        with self.assertRaisesRegex(ValueError, "exact toolchain successor"):
+            compiler_binding_v2_input(name, changed)
+
+    def test_current_caller_requires_the_complete_frozen_profile(self):
+        import tempfile
+        from unittest.mock import patch
+        from tools import hia_native_toolchain_binding as toolchain
+
+        name = "examples/hia_bootstrap/release_stage_value.hiastd"
+        current = (ROOT / name).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / toolchain.PROFILE_PATH
+            path.parent.mkdir(parents=True)
+            path.write_bytes((ROOT / toolchain.PROFILE_PATH).read_bytes() + b" ")
+            with patch(__name__ + ".ROOT", root):
+                with self.assertRaisesRegex(ValueError, "unqualified native toolchain"):
+                    compiler_binding_v2_input(name, current)
+
 
 
 if __name__ == "__main__":

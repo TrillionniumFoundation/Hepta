@@ -1766,6 +1766,7 @@ include tests/test_hia_bootstrap_carrier_predecessor.py
 include tests/test_hia_bootstrap_case_terminal.py
 include tests/test_hia_bootstrap_current_service_history.py
 include tools/hia_bootstrap_carrier_predecessor.py
+include tools/hia_behavior_native_support.py
 
 include hepta/hia_carrier_default.py
 include tests/test_hia_carrier_default_install.py
@@ -2457,3 +2458,103 @@ include tools/qualify_hia_selfhost_owned_elf.py
 
 # Retain the main deadline preparation variant outside original caller authorities.
 include tests/test_hia_agent_main_deadline_profile.py
+
+# Independent current-input qualification accompanying the unchanged R12 domain.
+include tests/hia_service_verification_lazy_current.py
+include tests/hia_service_verification_lazy_preparation.py
+
+# Darwin native source, control, and qualification evidence inputs.
+include authoring/aarch64_darwin_compact/qualify_cross.py
+include authoring/aarch64_darwin_compact/qualify_darwin_fixedpoint.py
+include authoring/aarch64_darwin_compact/darwin_compact_compiler_observer.c
+include authoring/aarch64_darwin_compact/observer-relation.json
+include authoring/aarch64_darwin_compact/current_owner_profile.json
+include authoring/aarch64_darwin_compact/origin.json
+include authoring/aarch64_darwin_compact/qualify_source_refusals.py
+include authoring/aarch64_darwin_compact/source_refusals_relation.json
+include authoring/aarch64_darwin_executable/author.json
+include authoring/aarch64_darwin_executable/generate.py
+include authoring/aarch64_darwin_executable/profile.json
+include authoring/aarch64_darwin_executable/reference.py
+include examples/hia_bootstrap/darwin_compact_executable.hepta
+include authoring/aarch64_darwin_executable/qualify_native_executable.py
+include authoring/aarch64_darwin_abi/generate.py
+include authoring/aarch64_darwin_abi/caller.S
+include authoring/aarch64_darwin_abi/transform.hepta
+include authoring/aarch64_darwin_abi/relation.json
+include authoring/aarch64_darwin_abi/qualify_native.py
+include authoring/aarch64_darwin_scalar/generate.py
+include authoring/aarch64_darwin_scalar/relation.json
+include examples/hia_bootstrap/selfhost_aarch64_darwin_compact.hepta
+include authoring/aarch64_darwin_object/generate.py
+include authoring/aarch64_darwin_object/reference.py
+include authoring/aarch64_darwin_object/relation.json
+include examples/hia_bootstrap/darwin_macho_scalar_object.hepta
+include authoring/aarch64_darwin_cold_admission/PROVENANCE.json
+include authoring/aarch64_darwin_cold_admission/README.md
+include authoring/aarch64_darwin_cold_admission/admission.hia
+include authoring/aarch64_darwin_cold_admission/batch_observer.c
+include authoring/aarch64_darwin_cold_admission/cases.py
+include authoring/aarch64_darwin_cold_admission/definition.json
+include authoring/aarch64_darwin_cold_admission/fixtures/positive.request
+include authoring/aarch64_darwin_cold_admission/fixtures/positive.trace
+include authoring/aarch64_darwin_cold_admission/generate.py
+include authoring/aarch64_darwin_cold_admission/qualify.py
+include authoring/aarch64_darwin_cold_construction/construction.hia
+include authoring/aarch64_darwin_cold_construction/definition.json
+include authoring/aarch64_darwin_cold_construction/generate.py
+include authoring/aarch64_darwin_entry/definition.json
+include authoring/aarch64_darwin_entry/generate.py
+include authoring/aarch64_darwin_fixedpoint/darwin_host4_compiler_observer.c
+include authoring/aarch64_darwin_fixedpoint/observer-relation.json
+include authoring/aarch64_darwin_fixedpoint/origin.json
+include authoring/aarch64_darwin_fixedpoint/qualify_cross.py
+include authoring/aarch64_darwin_fixedpoint/qualify_darwin_fixedpoint.py
+include authoring/aarch64_darwin_leaf_owner/definition.json
+include authoring/aarch64_darwin_leaf_owner/generate.py
+include authoring/aarch64_darwin_leaf_owner/policy.hia
+include authoring/aarch64_darwin_leaf_owner/syscalls.S
+include authoring/aarch64_darwin_macho/SDK_HEADERS.json
+include authoring/aarch64_darwin_macho/author.json
+include authoring/aarch64_darwin_macho/current_owner_profile.json
+include authoring/aarch64_darwin_macho/darwin_observer.c
+include authoring/aarch64_darwin_macho/fixedpoint_relation.json
+include authoring/aarch64_darwin_macho/generate.py
+include authoring/aarch64_darwin_macho/linux_observer.c
+include authoring/aarch64_darwin_macho/observer_relation.json
+include authoring/aarch64_darwin_macho/origin.json
+include authoring/aarch64_darwin_macho/qualify_cross.py
+include authoring/aarch64_darwin_macho/qualify_darwin_fixedpoint.py
+include authoring/aarch64_darwin_macho/qualify_darwin_original.py
+include authoring/aarch64_darwin_macho/qualify_linux.py
+include authoring/aarch64_darwin_macho/qualify_source_refusals.py
+include examples/hia_bootstrap/darwin_cold_construction_admit.hepta
+include examples/hia_bootstrap/darwin_cold_construction_owner.hepta
+include examples/hia_bootstrap/darwin_leaf_process_owner.hepta
+include examples/hia_bootstrap/darwin_leaf_process_owner_packer.hepta
+include examples/hia_bootstrap/darwin_macho_current.hepta
+include examples/hia_bootstrap/darwin_macho_entry_executable.hepta
+include tests/test_hia_darwin_cold_admission.py
+include docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/QUALIFICATION.json
+include docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/README.md
+include docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/complete-evidence.tar.gz
+include docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/first-sdk-failure.tar.gz
+include tests/test_hia_darwin_cold_admission_evidence.py
+include tests/test_hia_json_wire_fact_profiles.py
+include tools/qualify_hia_byte_wrapper_callers.py
+include tools/qualify_hia_core_emitter_callers.py
+include tools/qualify_hia_core_lowering_callers.py
+include tools/qualify_hia_machine_object_callers.py
+include tools/hia_native_service_entry_binding.py
+include tests/test_hia_native_service_entry_binding.py
+include tools/qualify_hia_native_service_entry_binding.py
+include docs/HIA_NATIVE_SERVICE_ENTRY_BINDING_V1.json
+
+# Complete retained package source-map controls and current input refusals.
+include docs/HIA_NATIVE_PACKAGE_SOURCE_HISTORY.md
+include tools/hia_native_package_source_history.py
+include tests/test_hia_native_package_source_history.py
+include tests/fixtures/hia_native_package_source_map_cdc4f9.json
+include tools/hia_native_service_entry_prepare.py
+include tests/test_hia_native_service_entry_preparation.py
+include docs/HIA_NATIVE_SERVICE_ENTRY_PREPARATION_V1.json

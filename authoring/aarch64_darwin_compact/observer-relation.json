@@ -1,0 +1,57 @@
+{
+  "changes": [
+    {
+      "after": "#define MAX_BYTES (UINT64_C(4) << 20)\n#define SOURCE_BYTES (UINT64_C(1) << 20)\n",
+      "before": "#define MAX_BYTES (UINT64_C(4) << 20)\n",
+      "count": 1
+    },
+    {
+      "after": "    if (argc != 6) fail(\"five explicit compiler observation arguments required\");",
+      "before": "    if (argc != 5) fail(\"four explicit observation arguments required\");",
+      "count": 1
+    },
+    {
+      "after": "        (uint64_t)st.st_size > SOURCE_BYTES) fail(\"compiler source extent\");",
+      "before": "        (uint64_t)st.st_size > MAX_BYTES) fail(\"input extent\");",
+      "count": 1
+    },
+    {
+      "after": "    FILE *work_destination = fopen(argv[5], \"wbx\");\n    if (!work_destination || fwrite(workspace + GUARD, 1, (size_t)workspace_size, work_destination) != workspace_size ||\n        fclose(work_destination)) fail(\"complete exclusive workspace write\");\n    printf(\"{\\\"profile\\\":\\\"hepta.hia.aarch64-darwin-host4-compiler-observer.v1\\\",\\\"return_u64\\\":%\" PRIu64 ",
+      "before": "    printf(\"{\\\"return_u64\\\":%\" PRIu64 ",
+      "count": 1
+    },
+    {
+      "after": "    /* Compiler scratch is mutable; retain every workspace byte separately. */\n    return source_unchanged && guards ? 0 : 3;",
+      "before": "    return source_unchanged && workspace_unchanged && guards ? 0 : 3;",
+      "count": 1
+    },
+    {
+      "after": "#define MAX_BYTES (UINT64_C(1) << 20)",
+      "before": "#define MAX_BYTES (UINT64_C(4) << 20)",
+      "count": 1
+    },
+    {
+      "after": "hepta.hia.aarch64-darwin-compact-compiler-observer.v1",
+      "before": "hepta.hia.aarch64-darwin-host4-compiler-observer.v1",
+      "count": 1
+    }
+  ],
+  "core_bytes": 0,
+  "cpu_seconds": 10,
+  "darwin_address_limit_claimed": false,
+  "descriptors": 32,
+  "file_bytes": 16777216,
+  "new_scope": "bounded original 1 MiB compiler source, output and complete mutable scratch",
+  "original_host4_definition_retained": true,
+  "prior": {
+    "bytes": 4328,
+    "sha256": "11bab6697f1d72bc4cdf9d1a1d980ba48c4b531af1e4cba02edf4c59c900fe0c"
+  },
+  "qualification_claimed": false,
+  "schema": "hepta.hia.aarch64-darwin-compact-observer-author.v1",
+  "source": {
+    "bytes": 4768,
+    "sha256": "8e89eae11f1b2ea1405aff598bb9865ae20fb07b0ee06d67a41dc5ee28fd0036"
+  },
+  "whole_original_source_inverse_exact": true
+}

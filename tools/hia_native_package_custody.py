@@ -28,6 +28,36 @@ HOST_TRANSPORT_INCLUDES = frozenset({
     "hepta/native/carrier_cell_dispatch.inc",
     "hepta/native/carrier_image_dispatch.inc",
 })
+# These explicitly named target-development sources may travel in an sdist.
+# MANIFEST.in remains the inclusion authority, and Git binds their actual bytes.
+# Their presence does not qualify them for the admitted native compiler target.
+OPTIONAL_TARGET_SOURCES = frozenset({
+    "authoring/aarch64_darwin_abi/caller.S",
+    "authoring/aarch64_darwin_abi/transform.hepta",
+    "authoring/aarch64_darwin_cold_admission/admission.hia",
+    "authoring/aarch64_darwin_cold_construction/construction.hia",
+    "authoring/aarch64_darwin_leaf_owner/policy.hia",
+    "authoring/aarch64_darwin_leaf_owner/syscalls.S",
+    "examples/hia_bootstrap/core_json_cli_aarch64_host4_packer.hepta",
+    "examples/hia_bootstrap/darwin_cold_construction_admit.hepta",
+    "examples/hia_bootstrap/darwin_cold_construction_owner.hepta",
+    "examples/hia_bootstrap/darwin_compact_executable.hepta",
+    "examples/hia_bootstrap/darwin_leaf_process_owner.hepta",
+    "examples/hia_bootstrap/darwin_leaf_process_owner_packer.hepta",
+    "examples/hia_bootstrap/darwin_macho_current.hepta",
+    "examples/hia_bootstrap/darwin_macho_entry_executable.hepta",
+    "examples/hia_bootstrap/darwin_macho_scalar_object.hepta",
+    "examples/hia_bootstrap/flat_cli_aarch64_compact_packer.hepta",
+    "examples/hia_bootstrap/flat_cli_aarch64_host4_packer.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64_compact.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64_darwin_compact.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64_host4.hepta",
+    "tests/hia_aarch64_codegen_abi_caller.S",
+    "tests/hia_aarch64_compact_finite_entry.S",
+})
+PACKAGE_SOURCE_SUFFIXES = SOURCE_SUFFIXES | {".hia"}
+
 
 
 def _require(condition, message):
@@ -113,6 +143,20 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
              and type(compiler_bytes) is bytes
              and report.get("generation_sha256") == [sha256(compiler_bytes).hexdigest()] * 3,
              "package native inputs differ from independent cold admission")
+    optional = set(captured) & OPTIONAL_TARGET_SOURCES - set(sources)
+    if optional:
+        manifest = captured.get(MANIFEST)
+        _require(type(manifest) is bytes and MANIFEST in package_names,
+                 "optional target source requires the captured package manifest")
+        lines = manifest.decode("utf-8").splitlines()
+        for line in lines:
+            if line.startswith("include "):
+                _name(line.removeprefix("include "))
+            elif line.strip() and not line.startswith("#"):
+                raise ValueError("native package requires the explicit source manifest")
+        for name in sorted(optional):
+            _require(name in package_names and lines.count("include " + name) == 1,
+                     "optional target source is not an exact declared package member: " + name)
     for name, raw in captured.items():
         _name(name)
         _require(type(raw) is bytes, "package input must be immutable bytes: " + name)
@@ -120,8 +164,8 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
             _require(sha256(raw).hexdigest() == sources[name],
                      "package native source differs from the original cold: " + name)
         else:
-            _require(Path(name).suffix not in SOURCE_SUFFIXES
-                     or name in HOST_TRANSPORT_INCLUDES,
+            _require(Path(name).suffix not in PACKAGE_SOURCE_SUFFIXES
+                     or name in HOST_TRANSPORT_INCLUDES or name in optional,
                      "package HIA implementation is absent from native authority: " + name)
     head, tree, entries = _git_inputs(root, captured)
     return {
@@ -134,8 +178,12 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
         "native_source_manifest_sha256": sha256(_canonical(sources)).hexdigest(),
         "package_names": list(package_names),
         "native_inputs": {n: entries[n] for n in sorted(captured) if n in sources},
+        "optional_target_package_inputs": {
+            n: entries[n] for n in sorted(optional)},
         "host_package_and_authoring_inputs": {
-            n: entries[n] for n in sorted(captured) if n not in sources},
+            n: entries[n] for n in sorted(captured)
+            if n not in sources and n not in optional},
+        "optional_target_package_is_native_qualified": False,
         "host_package_is_native_qualified": False,
         "whole_native_delivery_qualified": False,
     }
@@ -250,6 +298,8 @@ def verify_package_build_inputs(custody, *, root, compiler_bytes, cold_bytes,
         _name(name)
         _require(name in custody._captured and custody._captured[name] == raw,
                  "builder input differs from complete package custody: " + name)
+        _require(name in sources or name not in OPTIONAL_TARGET_SOURCES,
+                 "package-only target source is outside this native builder authority: " + name)
         if name in sources:
             _require(sources[name] == sha256(raw).hexdigest(),
                      "builder native input differs from actual cold: " + name)

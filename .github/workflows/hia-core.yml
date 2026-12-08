@@ -22,6 +22,18 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Original package custody and current input refusal controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          if ! git cat-file -e 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin 036a05d9ac86884b0a2402999b27e927998ac8c7
+          fi
+          test "$(git rev-parse 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py)" = 73172d50d1f1317e7ab54d5c37d8b05cb163e978
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_native_package_custody \
+            tests.test_hia_native_package_imports \
+            tests.test_hia_native_package_source_history
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
@@ -3352,12 +3364,13 @@ jobs:
           HEPTA_HIA_NOMINAL_JSON_INGRESS_EVIDENCE: ${{ runner.temp }}/hia-nominal-json-ingress
 
       - name: Native JSON wire entry, exact graph budgets, key cache and installed resources
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_json_wire_native tests.test_hia_json_wire_entry tests.test_hia_json_wire_cache
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_json_wire_native tests.test_hia_json_wire_entry tests.test_hia_json_wire_cache tests.test_hia_json_wire_fact_profiles
         env:
           HEPTA_HIA_JSON_WIRE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_JSON_WIRE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-fixture
           HEPTA_HIA_JSON_WIRE_ENTRY_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-entry-fixture
           HEPTA_HIA_JSON_WIRE_CACHE_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-cache-fixture
+          HEPTA_HIA_JSON_WIRE_FACT_PROFILES_FIXTURE_EVIDENCE: ${{ runner.temp }}/json-wire-fact-profiles-fixture
       - name: Explicit Slot legacy and v5 captured route Native controls
         if: always()
         timeout-minutes: 30
