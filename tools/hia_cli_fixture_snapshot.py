@@ -13,7 +13,7 @@ import json
 import os
 from pathlib import Path
 import stat
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType
 
 def require(ok, message):
     if not ok:
@@ -191,7 +191,7 @@ class GitInputs(_Frozen):
 import mmap
 import ctypes
 import sys
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType
 class _Buffer(ctypes.Structure):
     _fields_ = [('buf', ctypes.c_void_p), ('obj', ctypes.c_void_p),
                 ('len', ctypes.c_ssize_t), ('itemsize', ctypes.c_ssize_t),
@@ -341,8 +341,24 @@ def _reader(root, rows):
     namespace = {'__name__': 'tools._hia_cli_complete_fixture_reader',
                  '__package__': 'tools', '__file__': str(root / QUALIFIER)}
     exec(compile(raw, str(root / QUALIFIER), 'exec'), namespace)
-    require(namespace['ROOT'] == root and namespace['custody'].ROOT == root,
+    # The fixed reader imports these functions directly; it never binds a
+    # module named custody. Check their real module and globals without adding
+    # names to, or replacing any part of, the complete reader.
+    from tools import hia_cli_discovery_custody as custody
+    custody_path = root / 'tools/hia_cli_discovery_custody.py'
+    require(namespace['ROOT'] == root and custody.ROOT == root
+            and Path(custody.__file__).absolute() == custody_path
+            and custody_path.resolve(strict=True) == custody_path,
             'complete original CLI fixture admission selected another source root')
+    imported = ('admit_cold', 'admit_compilation', 'binding', 'check_bindings',
+                'encoded', 'guard_authority', 'owner_sources', 'publish',
+                'read_json', 'require')
+    require(all(isinstance(namespace[name], FunctionType)
+                and namespace[name] is getattr(custody, name)
+                and namespace[name].__globals__ is vars(custody)
+                and namespace[name].__code__.co_filename == str(custody_path)
+                for name in imported),
+            'complete original CLI fixture custody imports changed')
     return namespace['admit_fixture']
 
 

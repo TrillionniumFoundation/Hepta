@@ -14,6 +14,7 @@ import stat
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 from tools import hia_cli_fixture_snapshot as snapshot
@@ -313,6 +314,48 @@ class CompleteFixtureSelectionTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     snapshot._rows(bad)
+
+    def reader_rows(self):
+        names = (snapshot.SELF, snapshot.QUALIFIER)
+        return snapshot._rows({name: ((snapshot.ROOT / name).read_bytes(),
+                                     stat.S_IMODE((snapshot.ROOT / name).stat().st_mode))
+                               for name in names})
+
+    def test_complete_original_reader_uses_its_actual_direct_function_imports(self):
+        from tools import hia_cli_discovery_custody as custody
+        reader = snapshot._reader(snapshot.ROOT, self.reader_rows())
+        self.assertEqual(reader.__name__, 'admit_fixture')
+        self.assertEqual(reader.__globals__['ROOT'], snapshot.ROOT)
+        self.assertNotIn('custody', reader.__globals__)
+        for name in ('admit_cold', 'admit_compilation', 'binding', 'check_bindings',
+                     'encoded', 'guard_authority', 'owner_sources', 'publish',
+                     'read_json', 'require'):
+            with self.subTest(imported=name):
+                selected = reader.__globals__[name]
+                self.assertIs(selected, getattr(custody, name))
+                self.assertIs(selected.__globals__, vars(custody))
+                self.assertEqual(selected.__code__.co_filename,
+                                 str(snapshot.ROOT / 'tools/hia_cli_discovery_custody.py'))
+
+    def test_complete_original_reader_rejects_a_foreign_custody_root(self):
+        from tools import hia_cli_discovery_custody as custody
+        with patch.object(custody, 'ROOT', snapshot.ROOT.parent):
+            with self.assertRaisesRegex(ValueError, 'selected another source root'):
+                snapshot._reader(snapshot.ROOT, self.reader_rows())
+
+    def test_complete_original_reader_rejects_a_foreign_custody_module_path(self):
+        from tools import hia_cli_discovery_custody as custody
+        with patch.object(custody, '__file__', str(snapshot.ROOT.parent / 'other-custody.py')):
+            with self.assertRaisesRegex(ValueError, 'selected another source root'):
+                snapshot._reader(snapshot.ROOT, self.reader_rows())
+
+    def test_complete_original_reader_rejects_an_import_with_other_globals(self):
+        from tools import hia_cli_discovery_custody as custody
+        original = custody.admit_cold
+        foreign = type(original)(original.__code__, dict(vars(custody)), original.__name__)
+        with patch.object(custody, 'admit_cold', foreign):
+            with self.assertRaisesRegex(ValueError, 'custody imports changed'):
+                snapshot._reader(snapshot.ROOT, self.reader_rows())
 
     def test_arbitrary_reader_source_cannot_replace_complete_original_admission(self):
         with self.assertRaisesRegex(ValueError, 'selected complete physical source'):
