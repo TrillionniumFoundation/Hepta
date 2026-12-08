@@ -33,8 +33,17 @@ from .object_symbols import inspect_object_symbols
 SCHEMA = "hepta.hia.program-selfhost-compiler.v1"
 PROFILE = "hepta.hia.program.selfhost-elf-linux-x86_64.v1"
 TARGET = "x86_64-unknown-linux-gnu"
+AARCH64_SCHEMA = "hepta.hia.program-selfhost-cross-compiler.v1"
+AARCH64_PROFILE = "hepta.hia.program.selfhost-elf-linux-aarch64.v1"
+AARCH64_TARGET = "aarch64-unknown-linux-gnu"
 SOURCE_FILES = (
     "examples/hia_bootstrap/selfhost.hepta",
+    "examples/hia_bootstrap/core_json_frontend.hepta",
+    "examples/hia_bootstrap/core_json_cli_packer.hepta",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+)
+AARCH64_SOURCE_FILES = (
+    "examples/hia_bootstrap/selfhost_aarch64.hepta",
     "examples/hia_bootstrap/core_json_frontend.hepta",
     "examples/hia_bootstrap/core_json_cli_packer.hepta",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json",
@@ -185,7 +194,8 @@ def _inspect_executable(raw):
 
 
 def manifest_value(executable, *, compiler_sha256, frontend_sha256, packer_sha256,
-                   source_sha256, cold_report_sha256):
+                   source_sha256, cold_report_sha256, target=TARGET,
+                   bootstrap_compiler_sha256=None, bootstrap_cold_report_sha256=None):
     """Build a selection record; callers retain their actual qualification scope.
 
     A null cold digest is a development build, never a fabricated cold pass.
@@ -194,16 +204,29 @@ def manifest_value(executable, *, compiler_sha256, frontend_sha256, packer_sha25
     """
     raw = Path(executable).read_bytes()
     _inspect_executable(raw)
-    return {"schema": SCHEMA, "profile": PROFILE, "target": TARGET,
+    if target not in {TARGET, AARCH64_TARGET}:
+        _reject("E_HIA_SELFHOST_TARGET", "unsupported native compiler output target")
+    result = {"schema": SCHEMA, "profile": PROFILE, "target": target,
             "output_profile": "elf", "executable_path": Path(executable).name,
             "executable_sha256": sha256(raw).hexdigest(), "executable_bytes": len(raw),
             "compiler_sha256": compiler_sha256, "frontend_sha256": frontend_sha256,
             "packer_sha256": packer_sha256, "source_sha256": source_sha256,
             "cold_report_sha256": cold_report_sha256}
+    if target == AARCH64_TARGET:
+        if (cold_report_sha256 is not None or not _digest(bootstrap_compiler_sha256)
+                or bootstrap_cold_report_sha256 is not None and not _digest(bootstrap_cold_report_sha256)):
+            _reject("E_HIA_SELFHOST_MANIFEST", "A64 compiler and bootstrap cold provenance must remain separate")
+        result.update({"schema": AARCH64_SCHEMA, "profile": AARCH64_PROFILE,
+                       "compiler_host_target": TARGET,
+                       "bootstrap_compiler_sha256": bootstrap_compiler_sha256,
+                       "bootstrap_cold_report_sha256": bootstrap_cold_report_sha256})
+    return result
 
 
 class _Selection:
-    def __init__(self, path, expected_sha256):
+    def __init__(self, path, expected_sha256, *, target=TARGET):
+        if target not in {TARGET, AARCH64_TARGET}:
+            _reject("E_HIA_SELFHOST_TARGET", "unsupported native compiler output target")
         if (sys.platform != "linux" or platform.machine().lower() not in {"x86_64", "amd64"}
                 or sys.byteorder != "little" or ctypes.sizeof(ctypes.c_void_p) != 8
                 or not hasattr(os, "memfd_create")):
@@ -217,9 +240,20 @@ class _Selection:
         fields = {"schema", "profile", "target", "output_profile", "executable_path",
                   "executable_sha256", "executable_bytes", "compiler_sha256",
                   "frontend_sha256", "packer_sha256", "source_sha256", "cold_report_sha256"}
+        schema, profile, source_files = SCHEMA, PROFILE, SOURCE_FILES
+        if target == AARCH64_TARGET:
+            fields = fields | {"compiler_host_target", "bootstrap_compiler_sha256",
+                               "bootstrap_cold_report_sha256"}
+            schema, profile, source_files = AARCH64_SCHEMA, AARCH64_PROFILE, AARCH64_SOURCE_FILES
         if (type(value) is not dict or set(value) != fields
-                or value["schema"] != SCHEMA or value["profile"] != PROFILE
-                or value["target"] != TARGET or value["output_profile"] != "elf"
+                or value["schema"] != schema or value["profile"] != profile
+                or value["target"] != target or value["output_profile"] != "elf"
+                or target == AARCH64_TARGET and value["compiler_host_target"] != TARGET
+                or target == AARCH64_TARGET and (
+                    value["cold_report_sha256"] is not None
+                    or not _digest(value["bootstrap_compiler_sha256"])
+                    or value["bootstrap_cold_report_sha256"] is not None
+                       and not _digest(value["bootstrap_cold_report_sha256"]))
                 or type(value["executable_path"]) is not str or not value["executable_path"]
                 or Path(value["executable_path"]).name != value["executable_path"]
                 or value["executable_path"] in {".", ".."}
@@ -228,12 +262,12 @@ class _Selection:
                 or type(value["executable_bytes"]) is not int
                 or not 176 < value["executable_bytes"] <= MAX_EXECUTABLE_BYTES
                 or type(value["source_sha256"]) is not dict
-                or set(value["source_sha256"]) != set(SOURCE_FILES)
+                or set(value["source_sha256"]) != set(source_files)
                 or any(not _digest(digest) for digest in value["source_sha256"].values())
                 or value["cold_report_sha256"] is not None and not _digest(value["cold_report_sha256"])):
             _reject("E_HIA_SELFHOST_MANIFEST", "unsupported native compiler selection contract")
         self.snapshots = [(manifest, MAX_MANIFEST_BYTES)]
-        for name in SOURCE_FILES:
+        for name in source_files:
             snapshot = _read(_source_resource_path(name), MAX_SOURCE_BYTES)
             if sha256(snapshot.raw).hexdigest() != value["source_sha256"][name]:
                 _reject("E_HIA_SELFHOST_SOURCE", "installed compiler source differs: " + name)
@@ -412,7 +446,7 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                            timeout_seconds=30, target=TARGET, kind="object",
                            machine_plan=None, foreign_buffer_exports=()):
     """Compile bounded Core or native-lowered nominal inputs without the Python emitter."""
-    if (target != TARGET or kind != "object" or machine_plan is not None
+    if (target not in {TARGET, AARCH64_TARGET} or kind != "object" or machine_plan is not None
             or foreign_buffer_exports):
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost supports canonical scalar ELF objects only")
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
@@ -447,9 +481,11 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
         _reject("E_HIA_SELFHOST_PROFILE", "native Core wire exceeds 8 MiB")
     directory = _OutputDirectory(destination.parent)
     try:
-        selection = _Selection(manifest, manifest_sha256)
+        selection = _Selection(manifest, manifest_sha256, target=target)
         if nominal_capture:
-            if nominal_capture["compiler_sha256"] != selection.value["compiler_sha256"]:
+            admission_compiler = (selection.value["bootstrap_compiler_sha256"]
+                                  if target == AARCH64_TARGET else selection.value["compiler_sha256"])
+            if nominal_capture["compiler_sha256"] != admission_compiler:
                 _reject("E_HIA_SELFHOST_NOMINAL", "nominal and compiler selections differ: compiler_sha256")
             contract = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
             if nominal_capture["source_sha256"][contract] != selection.value["source_sha256"][contract]:
@@ -459,7 +495,7 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
             directory.check()
             with tempfile.TemporaryDirectory(prefix=".hia-selfhost-", dir=directory.anchor) as temporary:
                 data, capture = _run(fd, wire, timeout_seconds, temporary)
-                symbols = inspect_object_symbols(data, "ELF64", 62)
+                symbols = inspect_object_symbols(data, "ELF64", 183 if target == AARCH64_TARGET else 62)
                 if symbols["defined"] != frozenset(exports) or not symbols["undefined"] <= IMPORTS:
                     _reject("E_HIA_SELFHOST_OBJECT", "native object import/export inventory differs")
                 selection.check()
@@ -484,8 +520,8 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     finally:
         directory.close()
     report = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
-            "status": "native_emitted_not_executed", "profile": PROFILE,
-            "target": TARGET, "kind": "object", "output": str(destination),
+            "status": "native_emitted_not_executed", "profile": selection.value["profile"],
+            "target": target, "kind": "object", "output": str(destination),
             "input_sha256": program.input_sha256, "core_sha256": program.sha256,
             "compiler_wire_sha256": sha256(wire).hexdigest(),
             "compiler_manifest_sha256": selection.sha256,
@@ -511,4 +547,10 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
             "input_schema": nominal_schema, "core_schema": value["schema"],
             "semantic_owners": "selected-complete-HIA", "host_semantic_fallback": False,
             "primitive_core_reverified": True, "nominal_public_abi_promoted": False}
+    if target == AARCH64_TARGET:
+        report["compiler_host_target"] = TARGET
+        report["output_abi"] = "AAPCS64 scalar exports; borrowed and owned resources remain internal"
+        report["bootstrap_provenance"] = {"compiler_sha256": selection.value["bootstrap_compiler_sha256"],
+            "cold_report_sha256": selection.value["bootstrap_cold_report_sha256"],
+            "new_a64_compiler_cold_qualified": False}
     return report

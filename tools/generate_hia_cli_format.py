@@ -73,7 +73,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if cursor != length(s):
         return 199
     if get(w, 8) == 3:
-        if get(w, 32) < 1 or get(w, 32) > 11 or get(w, 40) >= FIELD_COUNT:
+        if get(w, 32) < 1 or get(w, 32) > 12 or get(w, 40) >= FIELD_COUNT:
             return 199
         if get(w, 48) > length(s) or get(w, 56) > (length(s) - get(w, 48)) >> 2:
             return 199
@@ -677,6 +677,8 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return literal(o, w, L_SELFHOST_OBJECT)
     if reason == 11:
         return literal(o, w, L_TARGET_ISA_SHARED)
+    if reason == 12:
+        return literal(o, w, L_AARCH64_SELFHOST)
     if reason == 1:
         return required_error(o, w)
     if reason == 7:
@@ -789,6 +791,7 @@ def _metadata():
         "L_SELFHOST_BACKEND": "selfhost compiler options require --backend selfhost",
         "L_SELFHOST_OBJECT": "--backend selfhost requires --kind object",
         "L_TARGET_ISA_SHARED": "--target-isa requires --backend auto --kind shared",
+        "L_AARCH64_SELFHOST": "--target aarch64-unknown-linux-gnu requires --backend selfhost",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",

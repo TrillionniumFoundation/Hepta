@@ -34,6 +34,8 @@ def agent_capabilities():
                   "selfhost": {"input": "bounded primitive Core v8/v9 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
+                               "output_targets": ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"],
+                               "aarch64_scope": "explicit development cross compiler, scalar ELF object; no installation qualification",
                                "hosted_cli_and_publication": True}},
         "edits": {"snapshot_bound": True, "entire_module_reverified": True,
                   "publication": "new_path_only"},
@@ -86,7 +88,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
         if action=="build":
             command.add_argument("--backend", choices=["auto", "native", "selfhost"], default="auto")
             command.add_argument("--kind", choices=["object", "shared"], default="object")
-            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
             command.add_argument("--target-isa", choices=["native", "sse2", "avx2", "avx512"],
@@ -115,6 +117,8 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 args.target_isa = "native"
         elif args.target_isa is not None:
             parser.error("--target-isa requires --backend auto --kind shared")
+        if args.target == "aarch64-unknown-linux-gnu" and args.backend != "selfhost":
+            parser.error("--target aarch64-unknown-linux-gnu requires --backend selfhost")
     try:
         if args.hia_action=="capabilities":
             from .hia_cli_discovery_selection import selected_json

@@ -528,8 +528,9 @@ class _Function:
         self.parent.frames.append((self.fn["name"], self.frame))
 
 class _Emitter:
-    def __init__(self, document, allowed_exports):
+    def __init__(self, document, allowed_exports, foreign_buffer_exports=()):
         self.document, self.allowed_exports = document, allowed_exports
+        self.foreign_buffer_exports = dict(foreign_buffer_exports)
         self.c, self.symbols, self.exports, self.frames = A64Code(), [], [], []
         self.machine_plan = None
         self.indices = {fn["name"]: i for i, fn in enumerate(document["functions"])}
@@ -547,6 +548,10 @@ class _Emitter:
 
     def wrapper(self, fn):
         name = fn["name"]
+        if name in self.foreign_buffer_exports:
+            from .hia_native_aarch64_byte_abi import emit_wrapper
+            emit_wrapper(self, fn, self.foreign_buffer_exports[name])
+            return
         if (name not in self.allowed_exports
                 or any(p["type"] not in set(WIDTHS) | {"bool"} for p in fn["params"])
                 or len(fn["returns"]) > 1
@@ -609,7 +614,7 @@ class _Emitter:
             _reject("explicit exports are outside the scalar AAPCS64 ABI: " + ", ".join(sorted(missing)),
                     "E_HIA_PROGRAM_ABI")
         if not 1 <= len(self.exports) <= 128:
-            _reject("between 1 and 128 scalar entrypoints are required")
+            _reject("between 1 and 128 admitted entrypoints are required")
         text, relocations = self.c.finalize()
         return text, write_elf_object(text, self.symbols, relocations)
 
@@ -625,7 +630,7 @@ def _implementation_identity():
     from .hia_loaded_source import loaded_source_identity
     from .hia_verified_input_identity import INPUT_SOURCE_FILES
     files = ("hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
-             "hia_program_aarch64_direct.py", "object_symbols.py",
+             "hia_program_aarch64_direct.py", "hia_native_aarch64_byte_abi.py", "object_symbols.py",
              "object_structure.py", "hia_default_native.py", *INPUT_SOURCE_FILES)
     identity = loaded_source_identity(__name__, files)
     return sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -635,8 +640,8 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
                                  foreign_buffer_exports=()):
     """Reverify immutable Core and return deterministic A64 ELF object bytes.
 
-    Plan and foreign-buffer ABI extensions are deliberately explicit refusals;
-    the x86-only machine-plan format is never reinterpreted as an A64 plan.
+    Borrowed-byte exports require a separate explicit immutable manifest. The
+    x86-only machine-plan format is never reinterpreted as an A64 plan.
     A caller-owned admission callable has no declared input-source binding in
     this reference profile. It must not replace the complete current verifier.
     """
@@ -644,10 +649,11 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
     from .hia_verified_input_identity import input_execution_scope
     from .hia_json_preflight_native import _CURRENT_CHECKER_IMAGE_OBSERVERS
     from .object_symbols import inspect_object_symbols
+    from .hia_native_aarch64_byte_abi import PROFILE as BYTE_PROFILE, normalize_exports
     if target != TARGET:
         _reject("this explicit backend requires the Linux AArch64 LP64 target", "E_HIA_PROGRAM_TARGET")
-    if machine_plan is not None or foreign_buffer_exports != ():
-        _reject("machine plans and foreign-buffer public wrappers are not in this profile")
+    if machine_plan is not None:
+        _reject("machine plans are not in this profile")
     if not isinstance(program, VerifiedProgram):
         _reject("an immutable VerifiedProgram is required")
     if program.structured_bytes is not None:
@@ -668,7 +674,8 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
             if (checked.canonical_bytes != program.canonical_bytes
                     or checked.input_sha256 != program.input_sha256):
                 _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
-            emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints)
+            byte_exports = normalize_exports(foreign_buffer_exports, checked)
+            emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints, byte_exports)
             text, obj = emitter.render()
             if len(obj) > MAX_ARTIFACT_BYTES:
                 _reject("AArch64 object exceeds the retained artifact bound")
@@ -684,10 +691,116 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
             input_execution = json.dumps(input_scope.finish(), sort_keys=True,
                 separators=(",", ":"), ensure_ascii=True).encode("utf-8")
             return HIAProgramAArch64Machine(obj, text, object_digest, core_digest,
-                before, exports, PROFILE, target, input_digest, tuple(emitter.frames),
+                before, exports, BYTE_PROFILE if byte_exports else PROFILE,
+                target, input_digest, tuple(emitter.frames),
+                foreign_buffer_exports=byte_exports,
                 input_execution_bytes=input_execution)
         finally:
             _CURRENT_CHECKER_IMAGE_OBSERVERS.reset(observer_token)
+
+
+def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET):
+    """Reverify the exact Core/image and publish a new relocatable A64 object.
+
+    This profile does not link or execute an image. Local publication retains
+    the package's existing exact-byte, no-replace publication owner.
+    """
+    import os
+    from pathlib import Path
+    import tempfile
+    from .artifact_publication import publish_verified, verify_published, withdraw_own_link
+    from .object_symbols import inspect_object_symbols
+    if target != TARGET or kind != "object":
+        _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
+                "E_HIA_PROGRAM_TARGET")
+    if type(image) is not HIAProgramAArch64Machine or image.target != target:
+        _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
+    if image != emit_program_aarch64_direct(program, target=target,
+                                          foreign_buffer_exports=image.foreign_buffer_exports):
+        _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
+    destination = Path(os.path.abspath(output))
+    if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
+            or destination.parent.resolve() != destination.parent):
+        _reject("a new output path with an ordinary existing parent is required")
+    inventory = inspect_object_symbols(image.object_bytes, "ELF64", 183)
+    if (inventory["defined"] != frozenset(image.exports)
+            or not inventory["undefined"] <= IMPORTS):
+        _reject("AArch64 public ABI inventory changed", "E_HIA_PROGRAM_ORIGIN")
+
+    def recheck():
+        if _implementation_identity() != image.implementation_sha256:
+            _reject("loaded verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
+
+    with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
+        stage = Path(temporary) / "program.o"
+        with stage.open("xb") as stream:
+            stream.write(image.object_bytes)
+            stream.flush()
+            os.fsync(stream.fileno())
+        recheck()
+        publication = publish_verified(stage, destination, image.object_bytes)
+        try:
+            recheck()
+            verify_published(stage, destination, image.object_bytes)
+        except BaseException:
+            withdraw_own_link(stage, destination)
+            raise
+    return {
+        "schema": "hepta.hia.program.direct-native.v1",
+        "ok": True, "status": "native_emitted_not_executed",
+        "profile": image.profile, "target": image.target, "kind": "object",
+        "output": str(destination), "artifact_bytes": publication["bytes"],
+        "artifact_sha256": publication["sha256"], "object_sha256": image.sha256,
+        "machine_text_sha256": sha256(image.text_bytes).hexdigest(),
+        "machine_text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
+        "input_sha256": image.input_sha256, "implementation_sha256": image.implementation_sha256,
+        "input_execution": json.loads(image.input_execution_bytes),
+        "source_identity_scope": image.source_identity_scope,
+        "exports": list(image.exports), "function_frames": dict(image.function_frames),
+        "foreign_buffer_exports": [[name, extent] for name, extent in image.foreign_buffer_exports],
+        "binary_inventory": {key: sorted(value) for key, value in inventory.items()},
+        "supported_core_schemas": sorted(CORE_SCHEMAS),
+        "supported_opcodes": sorted(SUPPORTED_OPCODES),
+        "external_abi": ("AAPCS64 scalar C functions and explicit synchronous borrowed-byte functions; "
+                         "borrowed calls return (ABI status << 32) | Core u32 status"
+                         if image.foreign_buffer_exports else
+                         "AAPCS64 scalar C functions; resources and multiple results are internal"),
+        "toolchain": None, "flags": [],
+        "runtime_assumptions": [
+            "Linux AArch64 LP64 and the scalar AAPCS64 C ABI",
+            "allocator, memory and abort imports obey their declared C semantics",
+            "linker, loader, libc and physical hardware remain separate execution owners",
+            "local exact-byte publication is a point-in-time check, not a later execution receipt",
+        ] + ([
+            "borrowed pointers name live correctly sized caller allocations for the entire synchronous call",
+            "mutable ranges are exclusive and readonly ranges are not concurrently mutated",
+            "numeric pointer guards do not establish provenance, liveness, termination or a native quota",
+        ] if image.foreign_buffer_exports else []),
+        "claims": {
+            "standalone_core_reverified": True, "direct_machine_code": True,
+            "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
+            "source_ast_required": False, "rust_reference_required": False,
+            "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
+            "external_linker_used": False, "native_execution_qualified": False,
+            "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+            "self_hosted": False, "final_loaded_image_validated": False,
+            "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports),
+        },
+    }
+
+
+def build_program_aarch64_direct(document, output, *, kind="object", target=TARGET,
+                                 foreign_buffer_exports=()):
+    """Build the explicitly selected hosted AArch64 object profile."""
+    # Refuse unsupported profile combinations before parsing or publishing input.
+    if target != TARGET or kind != "object":
+        _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
+                "E_HIA_PROGRAM_TARGET")
+    from .hia_program import verify_program
+    program = verify_program(document)
+    image = emit_program_aarch64_direct(program, target=target,
+                                       foreign_buffer_exports=foreign_buffer_exports)
+    return compile_program_aarch64_direct(image, program=program, output=output, kind=kind, target=target)
 
 
 from .hia_loaded_source import register_loaded_module as _register_loaded_source
