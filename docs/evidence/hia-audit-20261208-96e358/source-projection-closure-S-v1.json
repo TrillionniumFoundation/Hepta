@@ -1,0 +1,891 @@
+{
+  "schema": "hepta.audit.source-projection-closure-S.v1",
+  "scope": "READ_ONLY_STATIC_REVIEW_OF_ALL_EIGHT_PUBLIC_PROJECTION_OPTIONS_AND_EXISTING_FAILURE_EVIDENCE",
+  "source": {
+    "commit": "2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5",
+    "tree": "245c8d19029b2c7631643b84d19455e15cf80803",
+    "public_source_url": "https://github.com/TrillionniumFoundation/Hepta/tree/2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5"
+  },
+  "actions": {
+    "source_modified": false,
+    "new_product_execution": false,
+    "new_gate_execution": false,
+    "retained_predecessor_product_executed": false
+  },
+  "reviewed_public_options": [
+    {
+      "option": "project_registration",
+      "entry_lines": [
+        2528,
+        2537
+      ],
+      "groups": [
+        "registration"
+      ],
+      "request_contract": "registration.SOURCE must be explicitly present in names; prior/current endpoint remains strict.",
+      "finding": "No extra reader dependency gap found beyond the pre-existing base stage for the declared registration route."
+    },
+    {
+      "option": "project_store_sources",
+      "entry_lines": [
+        2559,
+        2576
+      ],
+      "groups": [
+        "additive13",
+        "store_base",
+        "store_test_entry",
+        "store_unified",
+        "store_component",
+        "store_scoped",
+        "native_cold",
+        "matrix"
+      ],
+      "request_contract": "Four RETAINED_STORE_CURRENT sources are mandatory. Other complete groups activate only when the original request intersects them; the default branch must leave their sources unchanged.",
+      "finding": "The minimal four-source route additionally needs RETAINED_STORE_FIXTURE and all three RETAINED_STORE_AUTHORITIES. Richer requested domains need the declared retained test fixture, unified/resource/component/scoped relations listed separately; stage-only support files must not implicitly activate these optional domains."
+    },
+    {
+      "option": "project_qualifier_caller",
+      "entry_lines": [
+        2522,
+        2523,
+        2593,
+        2594
+      ],
+      "groups": [
+        "additive13",
+        "caller_view",
+        "journal",
+        "native_cold",
+        "qualifier_extra"
+      ],
+      "request_contract": "All 43 QUALIFIER_DOMAIN_INPUTS must be explicitly requested. One changed additive source requires admission of the complete 13-source additive group.",
+      "finding": "The S original failure is confirmed. Static expansion identifies 21 required supporting paths absent from S base stage plus the 43 requested files. The first observed missing path is the additive history reader."
+    },
+    {
+      "option": "project_caller_entries",
+      "entry_lines": [
+        2598,
+        2599
+      ],
+      "groups": [
+        "caller_entries"
+      ],
+      "request_contract": "Retain source selection over entry.ENTRIES; bind the executing entry reader before producing any predecessor.",
+      "finding": "tests/hia_caller_original_preparation.py is an implicit executing-reader dependency and is absent from the S basic stage unless supplied separately."
+    },
+    {
+      "option": "project_artifact_inventory",
+      "entry_lines": [
+        2512,
+        2519
+      ],
+      "groups": [
+        "artifact"
+      ],
+      "request_contract": "All nine artifact.REQUIRED members must be explicitly requested; the unchanged four-caller/63-method original inventory remains fixed.",
+      "finding": "Its indirect cold.prepare needs cold.DEPENDENCIES; the two native-cold fixture authorities are missing from S basic stage plus the nine explicitly declared Artifact members."
+    },
+    {
+      "option": "project_delivery_source9",
+      "entry_lines": [
+        2504,
+        2511
+      ],
+      "groups": [
+        "source9"
+      ],
+      "request_contract": "SELF/FIXTURE/ENGINE plus all 153 original relation files are explicitly required.",
+      "finding": "The current 25,975-byte proof caller must be projected to the fixed 24,953-byte endpoint through PROOF_CALLER_HISTORY. That reader is absent from both the 153-file relation and the S basic stage."
+    },
+    {
+      "option": "project_native_cold_ci",
+      "entry_lines": [
+        2604,
+        2607
+      ],
+      "groups": [
+        "native_ci"
+      ],
+      "request_contract": "Preserve required<=names checks for the original cold-driver/FileCapture group, current-test fixture group and optional complete install-test group; reject incompatible domains.",
+      "finding": "These groups explicitly declare their selection requirements. The full-repository original393 caller supplies them. A sparse request must be refused rather than repaired by support-stage membership."
+    },
+    {
+      "option": "project_bootstrap_matrix",
+      "entry_lines": [
+        2574,
+        2576
+      ],
+      "groups": [
+        "matrix"
+      ],
+      "request_contract": "Preserve the complete matrix group and separate deadline source projection; matrix source and caller pair authorities remain distinct.",
+      "finding": "The matrix executing reader and both matrix/pair fixtures are already present in S _prepare. The exact D stage deadline endpoint does not enter the newer fixture-successor branch. No additional direct missing-reader path was identified for the normal matrix request."
+    }
+  ],
+  "full_caller_search": {
+    "query": "original_source_view",
+    "file_pattern": "*.py",
+    "search_id": "fe3681cb63bcd58901d3c55d4e0afba53d8bb509d801a12b6a67cd254cf7a865",
+    "state": "completed",
+    "statistics": {
+      "bytes": 56360913,
+      "coverage_complete": true,
+      "coverage_reasons": [],
+      "coverage_scope": "selected_authorized_regular_single_link_files",
+      "entries": 9671,
+      "extracted_documents": 0,
+      "files": 4195,
+      "results": 79,
+      "skipped_binary_or_non_utf8": 0,
+      "skipped_document_invalid": 0,
+      "skipped_document_limited": 0,
+      "skipped_document_unavailable": 0,
+      "skipped_hardlinks": 0,
+      "skipped_large": 0,
+      "skipped_protected": 0,
+      "skipped_special": 0,
+      "skipped_symlinks": 0,
+      "traversal_complete": true,
+      "unreadable": 0
+    },
+    "all_79_match_records_read": true,
+    "scope_is_only_selected_regular_single_link_Python_files": true
+  },
+  "S_stage_construction": {
+    "implementation": {
+      "path": "tools/hia_merge_source_history.py",
+      "function": "_prepare",
+      "lines": [
+        280,
+        380
+      ]
+    },
+    "relation_entry_count": 63,
+    "base_names_sources": [
+      "discovery.capture: fixed behavior stage_files plus carrier.RELATED_INPUTS plus APPROVED_INPUTS and their complete reader/fixture/generator inputs",
+      "merge relation entries and unchanged_readers",
+      "_prepare declared dependencies, including retained/source8/binding/frozen component input groups"
+    ],
+    "static_expanded_base_path_count": 590,
+    "static_count_is_not_a_test_or_qualification_denominator": true,
+    "captures_all_requested_paths": true,
+    "original_selection_bug": {
+      "path": "tools/hia_merge_source_history.py",
+      "line": 487,
+      "expression": "complete_names = sorted(set(names) | set(state.projected))",
+      "effect": "Support-stage files can satisfy omitted explicit request members and can activate optional projection groups that were not requested.",
+      "status_in_this_review": "STATIC_SOURCE_FINDING",
+      "subsequent_implementation_owner_report": "A separate S2 private probe reported that two 42-member requests were accepted after their missing members were supplied by the stage; its logs and new tests require separate identity-bound review."
+    }
+  },
+  "confirmed_original_failure": {
+    "summary": "native-S-derivation-failure-public-v1.json",
+    "job_id": "1a255727104-e37d-1c0a2",
+    "original_log": {
+      "path": "04-direct_edges.stdout",
+      "bytes": 62934,
+      "sha256": "f902d3a34ab1c39e645082140f7ca476779a865cdd9aef71a1e2b7ff178d7eeb"
+    },
+    "missing": "tools/hia_additive_caller_gate_history.py",
+    "option": "project_qualifier_caller=True",
+    "original_gate_passed": false
+  },
+  "qualifier_43_hidden_dependencies": {
+    "requested_files": [
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "tests/__init__.py",
+      "tests/fixtures/caller_deadline_diagnostics_v1.json",
+      "tests/fixtures/caller_qualifier_successor_provenance_v1.json",
+      "tests/fixtures/caller_terminal_diagnostics_dependency_v1.json",
+      "tests/fixtures/delivery_typed_sql_source.json",
+      "tests/fixtures/evaluation_typed_store_successor.json",
+      "tests/fixtures/evaluation_worker_terminal_v2_provenance.json",
+      "tests/fixtures/hia_emission_original_73f1634/original-freeze.json",
+      "tests/fixtures/hia_native_build_admission_callers_aac7550.json",
+      "tests/fixtures/hia_store_artifact_profile_callers_73f1634.json",
+      "tests/fixtures/native_delivery_original_9c46166.json",
+      "tests/fixtures/native_transport_worker_terminal_v2_provenance.json",
+      "tests/fixtures/store_native_delivery_original_c019.json",
+      "tests/hia_caller_diagnostics_admission.py",
+      "tests/hia_caller_terminal_admission.py",
+      "tests/hia_historical_diagnostic_controls.py",
+      "tests/hia_native_delivery_sql.py",
+      "tests/hia_native_transport_worker_successor.py",
+      "tests/test_hia_agent_journal_native.py",
+      "tests/test_hia_agent_native_machine_validation.py",
+      "tests/test_hia_agent_native_proof_contract.py",
+      "tests/test_hia_caller_qualifier_successor.py",
+      "tests/test_hia_candidate_budget_native.py",
+      "tests/test_hia_cost_ledger_native.py",
+      "tests/test_hia_emission_native.py",
+      "tests/test_hia_evaluation_native.py",
+      "tests/test_hia_evaluation_worker_successor.py",
+      "tests/test_hia_execution_budget_native.py",
+      "tests/test_hia_execution_observation_native.py",
+      "tests/test_hia_native_build_admission_native.py",
+      "tests/test_hia_native_delivery.py",
+      "tests/test_hia_native_transport_failures.py",
+      "tests/test_hia_service_context_native.py",
+      "tests/test_hia_slot_ledger_native_integration.py",
+      "tests/test_hia_store_artifact_profile_native.py",
+      "tests/test_hia_store_lifecycle_native.py",
+      "tests/test_hia_store_native_delivery.py",
+      "tests/test_hia_worker_native_helpers.py",
+      "tools/qualify_hia_emission_callers.py",
+      "tools/qualify_hia_evaluation_callers.py",
+      "tools/qualify_hia_native_build_admission_callers.py",
+      "tools/qualify_hia_store_artifact_profile_callers.py"
+    ],
+    "complete_additive_source_members": [
+      "tools/qualify_hia_emission_callers.py",
+      "tools/qualify_hia_native_build_admission_callers.py",
+      "tools/qualify_hia_service_artifact_callers.py",
+      "tools/qualify_hia_service_discovery_callers.py",
+      "tools/qualify_hia_service_inspection_callers.py",
+      "tools/qualify_hia_service_lease_callers.py",
+      "tools/qualify_hia_service_read_callers.py",
+      "tools/qualify_hia_service_slot_callers.py",
+      "tools/qualify_hia_service_verification_callers.py",
+      "tools/qualify_hia_store_artifact_profile_callers.py",
+      "tools/qualify_hia_store_file_capture_callers.py",
+      "tools/qualify_hia_store_transaction_callers.py",
+      "tools/read_hia_store_file_capture_callers.py"
+    ],
+    "additional_missing_paths_in_static_S_stage_plus_request": [
+      "tests/fixtures/hia_additive_caller_gate_sources_v1.json",
+      "tests/fixtures/hia_caller_view_source_history_v1.json",
+      "tests/fixtures/hia_caller_view_source_history_v2.json",
+      "tests/fixtures/hia_journal_caller_source_history_v1.json",
+      "tests/fixtures/hia_native_cold_caller_integration_20261127.json",
+      "tests/fixtures/hia_native_cold_caller_relations_20261127.json",
+      "tests/fixtures/hia_original_qualifier_source_domain_v1.json",
+      "tests/hia_caller_original_preparation.py",
+      "tools/hia_additive_caller_gate_history.py",
+      "tools/hia_agent_proof_source_history.py",
+      "tools/hia_caller_view_source_history.py",
+      "tools/hia_journal_caller_source_history.py",
+      "tools/qualify_hia_agent_journal_callers.py",
+      "tools/qualify_hia_service_artifact_callers.py",
+      "tools/qualify_hia_service_discovery_callers.py",
+      "tools/qualify_hia_service_inspection_callers.py",
+      "tools/qualify_hia_service_lease_callers.py",
+      "tools/qualify_hia_service_read_callers.py",
+      "tools/qualify_hia_service_slot_callers.py",
+      "tools/qualify_hia_store_file_capture_callers.py",
+      "tools/qualify_hia_store_transaction_callers.py"
+    ],
+    "additional_missing_count": 21,
+    "paths_are_real_members_of_frozen_S": true,
+    "requires_repair_and_actual_successor_execution": true
+  },
+  "declared_reader_and_fixture_groups": {
+    "additive13": [
+      "tests/fixtures/hia_additive_caller_gate_sources_v1.json",
+      "tools/hia_additive_caller_gate_history.py",
+      "tools/qualify_hia_emission_callers.py",
+      "tools/qualify_hia_native_build_admission_callers.py",
+      "tools/qualify_hia_service_artifact_callers.py",
+      "tools/qualify_hia_service_discovery_callers.py",
+      "tools/qualify_hia_service_inspection_callers.py",
+      "tools/qualify_hia_service_lease_callers.py",
+      "tools/qualify_hia_service_read_callers.py",
+      "tools/qualify_hia_service_slot_callers.py",
+      "tools/qualify_hia_service_verification_callers.py",
+      "tools/qualify_hia_store_artifact_profile_callers.py",
+      "tools/qualify_hia_store_file_capture_callers.py",
+      "tools/qualify_hia_store_transaction_callers.py",
+      "tools/read_hia_store_file_capture_callers.py"
+    ],
+    "caller_view": [
+      "tests/fixtures/hia_caller_view_source_history_v1.json",
+      "tests/fixtures/hia_caller_view_source_history_v2.json",
+      "tests/hia_caller_terminal_admission.py",
+      "tests/hia_native_transport_worker_successor.py",
+      "tests/test_hia_execution_budget_native.py",
+      "tools/hia_caller_view_source_history.py"
+    ],
+    "journal": [
+      "tests/fixtures/hia_caller_view_source_history_v1.json",
+      "tests/fixtures/hia_caller_view_source_history_v2.json",
+      "tests/fixtures/hia_journal_caller_source_history_v1.json",
+      "tests/fixtures/hia_native_cold_caller_integration_20261127.json",
+      "tests/fixtures/hia_native_cold_caller_relations_20261127.json",
+      "tests/hia_caller_terminal_admission.py",
+      "tests/hia_native_transport_worker_successor.py",
+      "tests/test_hia_agent_journal_native.py",
+      "tests/test_hia_execution_budget_native.py",
+      "tools/hia_caller_view_source_history.py",
+      "tools/hia_frozen_component_sources.py",
+      "tools/hia_journal_caller_source_history.py",
+      "tools/hia_native_cold_caller_history.py",
+      "tools/qualify_hia_agent_journal_callers.py"
+    ],
+    "native_cold": [
+      "tools/hia_native_cold_caller_history.py",
+      "tools/hia_cold_caller_sources.py",
+      "tests/fixtures/hia_native_cold_caller_integration_20261127.json",
+      "tests/fixtures/hia_native_cold_caller_relations_20261127.json"
+    ],
+    "qualifier_extra": [
+      "tests/fixtures/hia_original_qualifier_source_domain_v1.json",
+      "tests/hia_caller_original_preparation.py",
+      "tools/hia_agent_proof_source_history.py"
+    ],
+    "store_base": [
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "hepta/hia_agent_store.py",
+      "hepta/hia_execution_budget_native.py",
+      "hepta/hia_store_lifecycle_selection.py",
+      "tests/fixtures/delivery_component_successor.json",
+      "tests/fixtures/hia_retained393_store_sources_v1.json",
+      "tests/fixtures/hia_sqlite_connection_source_successor_v1.json",
+      "tests/fixtures/store_delivery_successor_provenance.json"
+    ],
+    "store_test_entry": [
+      "tests/fixtures/hia_retained_caller_source_fixture_v1.json",
+      "tests/fixtures/hia_retained_fixture_ndu_reader_source_v1.json",
+      "tests/hia_retained_caller_source_fixture.py",
+      "tests/test_hia_store_transaction_native.py",
+      "tools/hia_frozen_component_sources.py"
+    ],
+    "store_unified": [
+      "tests/fixtures/hia_installed_resource_component_history_v1.json",
+      "tests/fixtures/hia_installed_resource_successors_v2.json",
+      "tests/fixtures/hia_native_cold_original_test_view_v1.json",
+      "tests/fixtures/hia_retained393_unified_sources_v1.json",
+      "tests/fixtures/hia_retained_fixture_ndu_reader_source_v1.json",
+      "tests/fixtures/hia_retained_installed_proof_source_v1.json",
+      "tests/fixtures/hia_retained_stdio_source_v1.json",
+      "tests/hia_component_authoring_history.py",
+      "tests/hia_installed_resource_history.py",
+      "tests/hia_native_cold_original_fixture.py",
+      "tests/hia_retained_caller_source_fixture.py",
+      "tests/test_hia_agent_installed_resources.py",
+      "tests/test_hia_agent_stdio.py",
+      "tests/test_hia_machine_instructions_native.py",
+      "tests/test_hia_machine_state_native.py",
+      "tools/hia_component_reader_source.py",
+      "tools/hia_frozen_component_sources.py",
+      "tools/hia_native_cold_caller_history.py",
+      "tools/qualify_hia_store_transaction.py"
+    ],
+    "store_component": [
+      "tests/fixtures/hia_installed_resource_component_history_v1.json",
+      "tests/hia_component_authoring_history.py",
+      "tests/hia_installed_resource_history.py",
+      "tools/hia_component_ndu_reader_source.py",
+      "tools/hia_component_reader_source.py"
+    ],
+    "store_scoped": [
+      "tests/fixtures/hia_installed_resource_component_history_v1.json",
+      "tests/fixtures/hia_installed_resource_successors_v2.json",
+      "tests/fixtures/hia_retained_fixture_ndu_reader_source_v1.json",
+      "tests/fixtures/hia_scoped_evaluation_cold_preparation_v1.json",
+      "tests/fixtures/hia_scoped_evaluation_cold_preparation_v2.json",
+      "tests/hia_component_authoring_history.py",
+      "tests/hia_installed_resource_history.py",
+      "tests/hia_retained_caller_source_fixture.py",
+      "tests/hia_scoped_evaluation_cold_preparation.py",
+      "tools/hia_component_reader_source.py",
+      "tools/qualify_hia_service_discovery_callers.py",
+      "tools/qualify_hia_service_verification_callers.py"
+    ],
+    "registration": [
+      "hepta/hia_store_lifecycle_native.py",
+      "tools/hia_store_registration_source_history.py"
+    ],
+    "artifact": [
+      "tests/fixtures/hia_artifact_delivery_generator_5da589f0.py.txt",
+      "tests/fixtures/hia_artifact_delivery_original_5da589f0.json",
+      "tests/fixtures/hia_native_cold_caller_integration_20261127.json",
+      "tests/fixtures/hia_native_cold_caller_relations_20261127.json",
+      "tests/test_artifact_publication.py",
+      "tests/test_hia_agent_artifact_store_native.py",
+      "tests/test_hia_artifact_delivery.py",
+      "tests/test_hia_artifact_publication_native.py",
+      "tests/test_hia_artifact_publication_route.py",
+      "tools/generate_hia_artifact_publication.py",
+      "tools/hia_artifact_inventory_source_history.py",
+      "tools/hia_cold_caller_sources.py",
+      "tools/hia_native_cold_caller_history.py"
+    ],
+    "source9": [
+      "docs/HIA_NATIVE_DELIVERY_CAUSALITY.md",
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "examples/hia_bootstrap/candidate_budget.hepta",
+      "examples/hia_bootstrap/cost_ledger.hepta",
+      "examples/hia_bootstrap/emission.hepta",
+      "examples/hia_bootstrap/evaluation.hepta",
+      "examples/hia_bootstrap/execution_budget.hepta",
+      "examples/hia_bootstrap/native_build_admission.hepta",
+      "examples/hia_bootstrap/service_context.hepta",
+      "examples/hia_bootstrap/store_artifact_profile.hepta",
+      "examples/hia_bootstrap/store_lifecycle.hepta",
+      "hepta/__init__.py",
+      "hepta/artifact_publication_native.py",
+      "hepta/hia_agent_journal_native.py",
+      "hepta/hia_agent_service.py",
+      "hepta/hia_agent_store.py",
+      "hepta/hia_agent_worker.py",
+      "hepta/hia_candidate_budget_native.py",
+      "hepta/hia_cost_ledger_native.py",
+      "hepta/hia_emission_native.py",
+      "hepta/hia_evaluation_native.py",
+      "hepta/hia_execution_budget_native.py",
+      "hepta/hia_loaded_source.py",
+      "hepta/hia_native_build_admission_native.py",
+      "hepta/hia_native_delivery.py",
+      "hepta/hia_native_helpers.py",
+      "hepta/hia_service_context_native.py",
+      "hepta/hia_store_artifact_profile_native.py",
+      "hepta/hia_store_artifact_profile_protocol.py",
+      "hepta/hia_store_lifecycle_native.py",
+      "hepta/hia_store_lifecycle_selection.py",
+      "hepta/hia_worker_report_native.py",
+      "tests/__init__.py",
+      "tests/fixtures/AgentStore._ref.py.txt",
+      "tests/fixtures/AgentStore.check_profile.py.txt",
+      "tests/fixtures/AgentStore.get.py.txt",
+      "tests/fixtures/AgentStore.get_json.py.txt",
+      "tests/fixtures/AgentStore.json.py.txt",
+      "tests/fixtures/AgentStore.profile.py.txt",
+      "tests/fixtures/AgentStore.put.py.txt",
+      "tests/fixtures/AgentStore.resolve_uri.py.txt",
+      "tests/fixtures/caller_deadline_diagnostics_v1.json",
+      "tests/fixtures/caller_qualifier_successor_provenance_v1.json",
+      "tests/fixtures/caller_terminal_diagnostics_dependency_v1.json",
+      "tests/fixtures/caller_terminal_store_composition_v1.json",
+      "tests/fixtures/cost_context_caller_source_successors_v1.json",
+      "tests/fixtures/cost_ledger_b569c210.py.txt",
+      "tests/fixtures/cost_ledger_callers_b569c210.json",
+      "tests/fixtures/delivery_component_successor.json",
+      "tests/fixtures/delivery_diagnostic_source_successors_v1.json",
+      "tests/fixtures/delivery_machine_receipt_test_successor.json",
+      "tests/fixtures/delivery_sqlite_boundary_source_v3.json",
+      "tests/fixtures/delivery_typed_sql_source.json",
+      "tests/fixtures/evaluation_callers_19065.json",
+      "tests/fixtures/evaluation_typed_store_successor.json",
+      "tests/fixtures/evaluation_worker_terminal_v2_provenance.json",
+      "tests/fixtures/hia_agent_store_73f1634.py.txt",
+      "tests/fixtures/hia_delivery_source9_current_to_original_v1.json",
+      "tests/fixtures/hia_emission_original_73f1634/cases.json",
+      "tests/fixtures/hia_emission_original_73f1634/hia_emission_compile_73f1634.py.txt",
+      "tests/fixtures/hia_emission_original_73f1634/hia_emission_emit_73f1634.py.txt",
+      "tests/fixtures/hia_emission_original_73f1634/hia_emission_original_oracle.py",
+      "tests/fixtures/hia_emission_original_73f1634/original-freeze.json",
+      "tests/fixtures/hia_evaluation_value_19065.py.txt",
+      "tests/fixtures/hia_installed_distribution_sources.json",
+      "tests/fixtures/hia_native_build_admission_callers_aac7550.json",
+      "tests/fixtures/hia_native_build_dispatch_cases_aac7550.json",
+      "tests/fixtures/hia_native_build_inputs_aac7550.py.txt",
+      "tests/fixtures/hia_native_build_native_aac7550.py.txt",
+      "tests/fixtures/hia_native_build_receipt_aac7550.py.txt",
+      "tests/fixtures/hia_native_build_signatures_aac7550.py.txt",
+      "tests/fixtures/hia_store_artifact_profile_callers_73f1634.json",
+      "tests/fixtures/hia_store_artifact_profile_cases_73f1634.json",
+      "tests/fixtures/journal_installed_preparation_v1.py.txt",
+      "tests/fixtures/journal_installed_preparation_v2.json",
+      "tests/fixtures/native_delivery_original_9c46166.json",
+      "tests/fixtures/native_transport_worker_terminal_v2_provenance.json",
+      "tests/fixtures/service_context_b569c21.py.txt",
+      "tests/fixtures/service_context_callers_b569c21.json",
+      "tests/fixtures/store_delivery_composition_successor.json",
+      "tests/fixtures/store_delivery_successor_provenance.json",
+      "tests/fixtures/store_evaluate_delivery_successor.json",
+      "tests/fixtures/store_lifecycle_ad352ee.py.txt",
+      "tests/fixtures/store_lifecycle_callers_ad352ee.json",
+      "tests/fixtures/store_native_delivery_original_c019.json",
+      "tests/fixtures/store_retained_read_successor.json",
+      "tests/fixtures/store_worker_cost_successor.json",
+      "tests/fixtures/worker_journal_cost_successor.json",
+      "tests/fixtures/worker_report_stream_successor.json",
+      "tests/hia_caller_diagnostics_admission.py",
+      "tests/hia_caller_terminal_admission.py",
+      "tests/hia_evaluation_oracle.py",
+      "tests/hia_evaluation_scenarios.py",
+      "tests/hia_installed_distribution_history.py",
+      "tests/hia_journal_installed_preparation.py",
+      "tests/hia_native_build_admission_oracle.py",
+      "tests/hia_native_build_admission_scenarios.py",
+      "tests/hia_native_build_dispatch_oracle.py",
+      "tests/hia_native_delivery_cases.py",
+      "tests/hia_native_delivery_sql.py",
+      "tests/hia_native_transport_worker_successor.py",
+      "tests/hia_service_context_fixtures.py",
+      "tests/hia_store_artifact_profile_oracle.py",
+      "tests/hia_store_delivery_successor.py",
+      "tests/hia_store_lifecycle_fixtures.py",
+      "tests/hia_store_limit_oracle.py",
+      "tests/hia_store_literal_call_oracle.py",
+      "tests/test_hia_agent_artifact_store_native.py",
+      "tests/test_hia_agent_buffer_lifecycle.py",
+      "tests/test_hia_agent_external_roots.py",
+      "tests/test_hia_agent_journal_native.py",
+      "tests/test_hia_agent_native_campaign.py",
+      "tests/test_hia_agent_native_lease_snapshot.py",
+      "tests/test_hia_agent_native_machine_choices.py",
+      "tests/test_hia_agent_native_machine_validation.py",
+      "tests/test_hia_agent_native_proof_contract.py",
+      "tests/test_hia_agent_native_tools.py",
+      "tests/test_hia_candidate_budget_native.py",
+      "tests/test_hia_cost_context_caller_delivery_source.py",
+      "tests/test_hia_cost_ledger_native.py",
+      "tests/test_hia_delivery_diagnostic_sources.py",
+      "tests/test_hia_delivery_journal_preparation.py",
+      "tests/test_hia_emission_native.py",
+      "tests/test_hia_evaluation_native.py",
+      "tests/test_hia_execution_budget_native.py",
+      "tests/test_hia_execution_observation_native.py",
+      "tests/test_hia_first_use.py",
+      "tests/test_hia_native_build_admission_native.py",
+      "tests/test_hia_native_build_dispatch.py",
+      "tests/test_hia_native_delivery.py",
+      "tests/test_hia_native_transport_failures.py",
+      "tests/test_hia_service_context_native.py",
+      "tests/test_hia_slot_ledger_native_integration.py",
+      "tests/test_hia_store_artifact_profile_native.py",
+      "tests/test_hia_store_lifecycle_native.py",
+      "tests/test_hia_store_native_delivery.py",
+      "tests/test_hia_worker_native_helpers.py",
+      "tools/build_hia_cost_ledger.py",
+      "tools/build_hia_emission.py",
+      "tools/build_hia_evaluation.py",
+      "tools/build_hia_native_build_admission.py",
+      "tools/build_hia_service_context.py",
+      "tools/build_hia_store_lifecycle.py",
+      "tools/generate_hia_store_artifact_profile.py",
+      "tools/hia_agent_proof_source_history.py",
+      "tools/hia_delivery_source9_history.py",
+      "tools/hia_frozen_component_sources.py",
+      "tools/qualify_hia_agent_journal_callers.py",
+      "tools/qualify_hia_cost_ledger_callers.py",
+      "tools/qualify_hia_emission_callers.py",
+      "tools/qualify_hia_evaluation_callers.py",
+      "tools/qualify_hia_native_build_admission_callers.py",
+      "tools/qualify_hia_native_delivery.py",
+      "tools/qualify_hia_service_context_callers.py",
+      "tools/qualify_hia_store_artifact_profile_callers.py",
+      "tools/qualify_hia_store_lifecycle_callers.py",
+      "tools/run_hia_unittest_gate.py"
+    ],
+    "caller_entries": [
+      "tests/hia_caller_original_preparation.py"
+    ],
+    "native_ci": [
+      "tests/fixtures/hia_original393_current_test_predecessors_v1.json",
+      "tests/fixtures/hia_original393_install_test_predecessors_v1.json",
+      "tests/hia_store_file_capture_observer_v3.py",
+      "tests/test_hia_cli_native.py",
+      "tests/test_hia_cold_compiler.py",
+      "tests/test_hia_core_workspace_pipeline.py",
+      "tests/test_hia_json_wire_native.py",
+      "tests/test_hia_native_cold_ci.py",
+      "tests/test_hia_release_install.py",
+      "tests/test_hia_store_file_capture_native.py",
+      "tests/test_hia_store_file_capture_observations_v3.py",
+      "tools/build_hia_store_file_capture.py",
+      "tools/hia_cold_compiler.py",
+      "tools/qualify_hia_cold_native_transport.py",
+      "tools/qualify_hia_store_file_capture_observations_v3.py",
+      "tools/read_hia_store_file_capture_observations_v3.py"
+    ],
+    "matrix": [
+      "tests/fixtures/hia_bootstrap_current_caller_reader_sources_v1.json",
+      "tests/fixtures/hia_bootstrap_historical_matrix_sources_v1.json",
+      "tests/hia_bootstrap_historical_matrix.py",
+      "tests/test_hia_agent_native_tools.py",
+      "tests/test_hia_service_bootstrap_caller_admission.py",
+      "tests/test_hia_service_bootstrap_caller_readback.py",
+      "tests/test_hia_service_bootstrap_journal_preparation.py",
+      "tools/hia_agent_deadline_source_history.py",
+      "tools/qualify_hia_service_bootstrap_callers.py",
+      "tools/read_hia_service_bootstrap.py"
+    ]
+  },
+  "original_tests_to_retain": {
+    "qualifier": {
+      "module": "tests.test_hia_caller_qualifier_source_gate",
+      "original_methods": 9,
+      "projection_class_methods": 4,
+      "source2_declared_files": 43
+    },
+    "merge": {
+      "module": "tests.test_hia_merge_source_history",
+      "original_methods": 18
+    },
+    "store4": {
+      "selector": "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests",
+      "original_methods": 8,
+      "explicit_names": [
+        "hepta/hia_agent_store.py",
+        "examples/hia_bootstrap/agent_journal.hepta",
+        "hepta/hia_execution_budget_native.py",
+        "hepta/hia_store_lifecycle_selection.py"
+      ]
+    },
+    "proof_composition": {
+      "module": "tests.test_hia_retained_proof_caller_composition",
+      "classes": {
+        "RetainedProofCallerCompositionTests": 5,
+        "RetainedReleaseInstallerCompositionTests": 3,
+        "DeliveryProofCallerCompositionTests": 3
+      }
+    },
+    "original393": {
+      "selector_owner": "tools/qualify_hia_current_source_generation.py",
+      "domain": "original393",
+      "expected_methods": 393,
+      "original_timeout_seconds": 900,
+      "full_source_inventory_selection_must_be_retained": true
+    }
+  },
+  "repair_constraints": [
+    "Materialize all required support files in the private data stage while leaving actual source captures in the current physical root.",
+    "Keep the caller's explicit requested projection names separate from support-stage membership.",
+    "Do not relax fixed source pins, complete group checks, independent inverse/forward byte replay, file-mode/symlink/missing-file checks or terminal physical rereads.",
+    "Do not replace public current captures with D captures to satisfy historical tests.",
+    "Where a retained test assumes the D comparison domain, build its fixture through the authenticated retained_source_root and preserve all original method bodies, assertions and budgets; separately test actual current public behavior.",
+    "Rerun full original gates on an independently identified successor; neither a static closure review nor old S results qualify S2/F."
+  ],
+  "other_static_combination_risks": [
+    {
+      "path": "tools/hia_current_source_generation.py",
+      "lines": [
+        2504,
+        2518
+      ],
+      "description": "The Source9 and Artifact early-return conflict lists omit project_bootstrap_matrix. Simultaneously requesting one of these domains and the matrix can silently skip the matrix branch.",
+      "observed_matching_current_call_site": false,
+      "new_execution_performed": false,
+      "classification": "UNEXECUTED_STATIC_COMBINATION_RISK"
+    }
+  ],
+  "reviewed_S_source_pins": [
+    {
+      "path": "tools/hia_current_source_generation.py",
+      "git_mode": "100644",
+      "git_blob_sha": "5f40ac99ec85edecc577e57de06c4dbda8fdfbf6",
+      "bytes": 226725,
+      "sha256": "e3ef3d2a273bcb840ebf54a35f719c02372be55ac89805e1ab8d3c7baf067731"
+    },
+    {
+      "path": "tools/hia_merge_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "0a88290e37bbfdbb22a018f0843a58feded4d8b7",
+      "bytes": 26108,
+      "sha256": "83118adad8b0fc234b8660314d0d978a6500db27e0e5f070e0d40f801b20b4c9"
+    },
+    {
+      "path": "tools/hia_additive_caller_gate_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "b5c8d5640a23fe389b3a523a39549f357642914a",
+      "bytes": 8338,
+      "sha256": "8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda"
+    },
+    {
+      "path": "tests/fixtures/hia_additive_caller_gate_sources_v1.json",
+      "git_mode": "100644",
+      "git_blob_sha": "c22e4c45635c2afef9b5a2df048e4d9a6d65688c",
+      "bytes": 61611,
+      "sha256": "b1662cf134bc0063b070b1ae1190be03239215efcde08232760c286a814d758d"
+    },
+    {
+      "path": "tools/hia_caller_view_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "a8d633085169ab2b343cf59d7018fb9038d42e48",
+      "bytes": 12966,
+      "sha256": "b3d3046167f13d7a5a61e07c64b7159f2c670beabf4ef5141e1997f087da59e5"
+    },
+    {
+      "path": "tools/hia_journal_caller_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "6ba5238f77eff0ecb3987801c5e73539b66f7dec",
+      "bytes": 13777,
+      "sha256": "9de412cde4c51471d83ba0327098cc7a0b2e27f2b53a104a56330822a9228191"
+    },
+    {
+      "path": "tools/hia_native_cold_caller_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "2fe4994f75652c208908ab6beb2355b6deb87a47",
+      "bytes": 44659,
+      "sha256": "0beac4d7b6f9ca0f87aa7b8f6b63cf2ec0a234228e7358d8ff0f33f8e78ee6e1"
+    },
+    {
+      "path": "tools/hia_store_registration_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "9332c310d5967bf8240863dbed7d077c3e2fcf05",
+      "bytes": 12043,
+      "sha256": "f7b11b7c81e256304da56adda48b6ba1f0087654662653e45a64f6be84ed2cb2"
+    },
+    {
+      "path": "tools/hia_artifact_inventory_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "abc5d866dfc4d420a9da9b67875d503a89181099",
+      "bytes": 10024,
+      "sha256": "473daecda5da2f84d89e4ce6cb3a540fcbc80dee2aac4790432d663cb076640e"
+    },
+    {
+      "path": "tools/hia_delivery_source9_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "62727f4ff0d3ebcb2cf01582b2d7063862089183",
+      "bytes": 12384,
+      "sha256": "1e4e46080088d740daf5bcba5011ef54c7b22b3509adb610738d346bf392d991"
+    },
+    {
+      "path": "tools/hia_agent_proof_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "f4c283d27ffa3ef9f94b49646ea16e0a9d078e18",
+      "bytes": 4000,
+      "sha256": "96cbd4f82fd93212e7dd726aaecb575c0390b4223b2a86e8cefc9b6ede5f92b7"
+    },
+    {
+      "path": "tools/hia_agent_deadline_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "29f593bc3b65de80127f009c5e78a63b15d7456a",
+      "bytes": 13604,
+      "sha256": "f2ba8868d80e0902842965eb0b1cf376f0253e460e223df80a22ae8f99637cf8"
+    },
+    {
+      "path": "tools/hia_component_reader_source.py",
+      "git_mode": "100644",
+      "git_blob_sha": "a21a74f18f97bbe92b05dd8a8cf8c5dba227ce6d",
+      "bytes": 62012,
+      "sha256": "d4ae73f0e068366cac458f155b40dfadb7afe7ca4744dbe732a2e916eea7d14a"
+    },
+    {
+      "path": "tools/hia_component_ndu_reader_source.py",
+      "git_mode": "100644",
+      "git_blob_sha": "a55f01a1b4416ae60ca959d5c417390bb6bd487d",
+      "bytes": 6142,
+      "sha256": "8b7464205bc7803246e5cca85621af69d88d27a946b54bb17afd2f4267edb128"
+    },
+    {
+      "path": "tests/hia_retained_caller_source_fixture.py",
+      "git_mode": "100644",
+      "git_blob_sha": "6b99b1b57cdbd61d7c8958aa1951f3647d510a58",
+      "bytes": 231441,
+      "sha256": "029fb3389d819efd07cf882da0ccd555af00048e3ed4741ae4f48e02a804c5e0"
+    },
+    {
+      "path": "tests/hia_installed_resource_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "19e5d48809d0d0e7b3f4d97498597dc1bf5e6632",
+      "bytes": 35287,
+      "sha256": "779f30ac16c569f6c782ff194346ddfa2a85c923d9beae92f923a82f8cde4894"
+    },
+    {
+      "path": "tests/hia_scoped_evaluation_cold_preparation.py",
+      "git_mode": "100644",
+      "git_blob_sha": "1d5be2ff004de2312b2ec5fb58494bc8b54bd5f1",
+      "bytes": 19504,
+      "sha256": "17f2060aa98ec1fcb299182380e1f59e084850a042a14d38940489b7caad14e3"
+    },
+    {
+      "path": "tests/hia_caller_original_preparation.py",
+      "git_mode": "100644",
+      "git_blob_sha": "e5966b2411834e03deca8d3f2cc6a83775be9975",
+      "bytes": 26917,
+      "sha256": "a937f9749ff5b87ac5ca3813509c8ed0724bc3bc03893bb2ef5f74b59f702c0f"
+    },
+    {
+      "path": "tests/hia_bootstrap_historical_matrix.py",
+      "git_mode": "100644",
+      "git_blob_sha": "64e9594ba12ebbe151e74e977c3c8d8c3d9bd84e",
+      "bytes": 16344,
+      "sha256": "ef76ac8b82e1c40b7631aa29d1fd6b515186cd0341cf20e97d11508402deea2d"
+    },
+    {
+      "path": "tests/test_hia_caller_qualifier_source_gate.py",
+      "git_mode": "100644",
+      "git_blob_sha": "fe3ef80fc40b7f8760406fccb0c6cb1e8507b3f6",
+      "bytes": 15368,
+      "sha256": "3660a1e1e00fd49f70d54a873602abf1acdbf14ad821db3dab34b9b6f930ae4f"
+    },
+    {
+      "path": "tests/test_hia_retained393_store_sources.py",
+      "git_mode": "100644",
+      "git_blob_sha": "86ae3a6f360a5ff773f68978a3a9fec8bac09a96",
+      "bytes": 9946,
+      "sha256": "89b49add9272f4504f336f83afc4f6b0f1e00af2fa1b09502768d166872f9297"
+    },
+    {
+      "path": "tests/test_hia_retained_proof_caller_composition.py",
+      "git_mode": "100644",
+      "git_blob_sha": "d113a0fcd4e7cb84de639b1273559b1a696e6ede",
+      "bytes": 16743,
+      "sha256": "8f0f4c3018c26899ea57521265bb1bc7a6b3c9d0e148092e08bedd52c81cd017"
+    },
+    {
+      "path": "tools/qualify_hia_current_source_generation.py",
+      "git_mode": "100644",
+      "git_blob_sha": "bbf7250d1cca9dd662303114848cf3df444d9837",
+      "bytes": 44683,
+      "sha256": "bd4621fb2a83d9582b9c0f2e2a9faa8e42b38d7468e1594d30bb4269d178232e"
+    },
+    {
+      "path": "tools/hia_bootstrap_discovery_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "58620c25dc9be50c591b046fb82a9410ff1b0c65",
+      "bytes": 13350,
+      "sha256": "6d88a1b56f15658a751f9ba68fcdb03ca69cd8b2f9252c4bc317073d0da48235"
+    },
+    {
+      "path": "tools/hia_bootstrap_source_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "91133190a154f6c79b3e45231b39ba4fb5c1fadb",
+      "bytes": 21051,
+      "sha256": "705ef96364a4a6f2f6a93c2983719f59b1c92764c591cb571a66e755367c9775"
+    },
+    {
+      "path": "tools/hia_bootstrap_carrier_predecessor.py",
+      "git_mode": "100644",
+      "git_blob_sha": "593955b5bf87efffe19920c5c129a78bd4a2cb89",
+      "bytes": 23997,
+      "sha256": "8f0f9390cc648dd6dcbb0bd3e8787df93b8ab440e8d6c4f3697231bfee2debbb"
+    },
+    {
+      "path": "tools/hia_source8_builder_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "4b07e54a580419fe976e37865ee4274f00318f7b",
+      "bytes": 10320,
+      "sha256": "917d3cec041891638f71f48ac931bbf3a7476ff297a062070d1dbc5d3afc185f"
+    },
+    {
+      "path": "tools/hia_source8_dispatch_binding_history.py",
+      "git_mode": "100644",
+      "git_blob_sha": "13ce188d6f462bea5361ad2d5de1261a143d1087",
+      "bytes": 15108,
+      "sha256": "28356140232e96337b8172ad2465210b8c6467a59f61d2b9175f81cc95b5bbf1"
+    },
+    {
+      "path": "tools/hia_frozen_component_sources.py",
+      "git_mode": "100644",
+      "git_blob_sha": "2b0e86b2676fbedb0ca696eb7f6f77afe9ad91d1",
+      "bytes": 15561,
+      "sha256": "60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774"
+    },
+    {
+      "path": "tests/fixtures/hia_merge_source_predecessors_v1.json",
+      "git_mode": "100644",
+      "git_blob_sha": "3d8d4ee9b9adb6e6167d69c88716e09b25de1199",
+      "bytes": 883426,
+      "sha256": "015cf9f2893dfeb022f52f0bdda0c1646c0fc5e51a32643a98ef2baf537f62c4"
+    },
+    {
+      "path": "tests/fixtures/hia_behavior_input_history_v7.json",
+      "git_mode": "100644",
+      "git_blob_sha": "283cf68f9eae2e903b269dd2e0e2f56f17903e37",
+      "bytes": 378805,
+      "sha256": "6215141499231dca05b9edf889d8113ea0745dbfe081d2f6db7c1224adbc215c"
+    }
+  ],
+  "limits": {
+    "all_option_branches_inspected": true,
+    "arbitrary_dynamic_input_combinations_executed": false,
+    "all_possible_transitive_product_imports_proven": false,
+    "source_custody_is_machine_code_semantic_proof": false,
+    "whole_native_stack_qualified": false,
+    "source_S2_or_F_qualified": false
+  }
+}

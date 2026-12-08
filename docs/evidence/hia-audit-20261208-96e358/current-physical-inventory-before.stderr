@@ -1,0 +1,64 @@
+test_complete_hosted_constructor_keeps_generated_contract_out_of_identity (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_complete_hosted_constructor_keeps_generated_contract_out_of_identity) ... ok
+test_generated_contract_is_observed_but_not_its_own_construction_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_generated_contract_is_observed_but_not_its_own_construction_source) ... FAIL
+test_independent_reader_includes_reviewed_inputs_without_unrelated_reports (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_includes_reviewed_inputs_without_unrelated_reports) ... FAIL
+test_independent_reader_refuses_changed_reviewed_bytes_before_return (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_changed_reviewed_bytes_before_return) ... FAIL
+test_independent_reader_refuses_different_inventory_and_external_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_different_inventory_and_external_source) ... 
+  test_independent_reader_refuses_different_inventory_and_external_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_different_inventory_and_external_source) (fault='different-inventory') ... FAIL
+  test_independent_reader_refuses_different_inventory_and_external_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_different_inventory_and_external_source) (fault='external-source') ... FAIL
+test_physical_observation_tracks_and_requires_generated_contract_bytes (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_physical_observation_tracks_and_requires_generated_contract_bytes) ... FAIL
+
+======================================================================
+FAIL: test_generated_contract_is_observed_but_not_its_own_construction_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_generated_contract_is_observed_but_not_its_own_construction_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 35, in test_generated_contract_is_observed_but_not_its_own_construction_source
+    self.assertIn(contract.CONTRACT_PATH, observed)
+AssertionError: 'docs/HIA_SELFHOST_CORE_SUPPORT.json' not found in {'rust/hia-core-shadow/Cargo.lock': '127e6d8888482022d00e7daddbd7e6d52d50f97417aea788e62fd1f0e243c1b5', 'rust/hia-core-shadow/Cargo.toml': '1b97515c9243fb9fe3a1320051c50507da5eebca6e4bff9d2d2336d6efe046ee', 'source.txt': '155393007ff7beeb9acb719fb2b32c9a8f943446110701d23bc5796e904b001d'}
+
+======================================================================
+FAIL: test_independent_reader_includes_reviewed_inputs_without_unrelated_reports (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_includes_reviewed_inputs_without_unrelated_reports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 95, in test_independent_reader_includes_reviewed_inputs_without_unrelated_reports
+    self.assertIn('reviewed/late-input.txt', observed)
+AssertionError: 'reviewed/late-input.txt' not found in {'examples/hia_bootstrap/store_file_capture.hepta': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'rust/hia-core-shadow/Cargo.lock': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'rust/hia-core-shadow/Cargo.toml': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'tests/caller.py': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'tests/fixtures/hia_emission_original_73f1634/original-freeze.json': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'tools/qualify_hia_emission_callers.py': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'tools/qualify_hia_store_file_capture_callers.py': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432', 'tools/read_hia_store_file_capture_callers.py': '7cefb9aa217c81555befc729d7fa5d70dbc83bfe20d91eaac7e8af9aee481432'}
+
+======================================================================
+FAIL: test_independent_reader_refuses_changed_reviewed_bytes_before_return (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_changed_reviewed_bytes_before_return)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 110, in test_independent_reader_refuses_changed_reviewed_bytes_before_return
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_independent_reader_refuses_different_inventory_and_external_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_different_inventory_and_external_source) (fault='different-inventory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 121, in test_independent_reader_refuses_different_inventory_and_external_source
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_independent_reader_refuses_different_inventory_and_external_source (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_independent_reader_refuses_different_inventory_and_external_source) (fault='external-source')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 121, in test_independent_reader_refuses_different_inventory_and_external_source
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_physical_observation_tracks_and_requires_generated_contract_bytes (tests.test_hia_current_caller_physical_inventory.CurrentCallerPhysicalInventoryTests.test_physical_observation_tracks_and_requires_generated_contract_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/hia-audit-F-callers-fix-96e358/Hepta/tests/test_hia_current_caller_physical_inventory.py", line 49, in test_physical_observation_tracks_and_requires_generated_contract_bytes
+    self.assertNotEqual(before, after)
+AssertionError: {'rust/hia-core-shadow/Cargo.lock': '127e6d8888482022d00e7daddbd7e6d52d50f97417aea788e62fd1f0e243c1b5', 'rust/hia-core-shadow/Cargo.toml': '1b97515c9243fb9fe3a1320051c50507da5eebca6e4bff9d2d2336d6efe046ee', 'source.txt': '155393007ff7beeb9acb719fb2b32c9a8f943446110701d23bc5796e904b001d'} == {'rust/hia-core-shadow/Cargo.lock': '127e6d8888482022d00e7daddbd7e6d52d50f97417aea788e62fd1f0e243c1b5', 'rust/hia-core-shadow/Cargo.toml': '1b97515c9243fb9fe3a1320051c50507da5eebca6e4bff9d2d2336d6efe046ee', 'source.txt': '155393007ff7beeb9acb719fb2b32c9a8f943446110701d23bc5796e904b001d'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.221s
+
+FAILED (failures=6)

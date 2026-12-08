@@ -1,0 +1,121 @@
+{
+  "schema": "hepta.audit.private-source-current-caller-failure.v1",
+  "source": {
+    "commit": "709035f21bea4d335053eecc7a8e82532542cf7a",
+    "tree": "b3b78ad863dd6ef856acc168cba13bc7b2178576",
+    "parent": "e7b6c509119027c7d52e5535572a7960104dd9ae",
+    "private_checkpoint": true,
+    "files": 9324,
+    "bytes": 600260794
+  },
+  "job": {
+    "host": "rog",
+    "id": "1a255f9046b-e37d-1c8eb",
+    "digest": "431dfcf3de4a281c521b8190b8fb4fad5fa067196c23a32ec0a17c19920a897f",
+    "terminal": {
+      "at_unix_ms": 1796738875619,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 1,
+      "job_id": "1a255f9046b-e37d-1c8eb",
+      "launch_nonce": "e19031ad54ff778753d9e77c3d3a2bf6",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 504,
+          "stored": 504
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "failed",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    }
+  },
+  "workflow": ".github/workflows/hia-current-caller-sources.yml",
+  "workflow_pin": {
+    "bytes": 2090,
+    "sha256": "8ce07ee7765860b721f45d2bf927cf70eb0fd53b28171928a870a9d2521e97dd"
+  },
+  "original_selectors_retained": 18,
+  "current_selectors": 19,
+  "original_methods_retained": 185,
+  "added_methods": 13,
+  "total_unique_methods": 198,
+  "ok_methods": 194,
+  "error_methods": 4,
+  "skipped": 0,
+  "failed_methods": [
+    "tests.test_hia_retained_stdio_source.RetainedStdioSourceTests.test_full_current_module_and_unified_group_replay_the_complete_old_endpoint",
+    "tests.test_hia_retained_installed_proof_source.RetainedInstalledProofSourceTests.test_complete_original_methods_and_current_proof_are_both_preserved",
+    "tests.test_hia_retained_installed_proof_source.RetainedInstalledProofSourceTests.test_complete_unified_group_keeps_actual_bytes_and_fixed_old_endpoints",
+    "tests.test_hia_retained_installed_proof_source.RetainedInstalledProofSourceTests.test_terminal_readback_rejects_equal_byte_inode_replacement"
+  ],
+  "cause": "The changed complete installed-resource source reaches the fixed retained-installed-proof relation without its exact merged-source predecessor. All four errors reject Store history complete source identity. The original assertions remain failures; no broad current source admission is granted.",
+  "unittest_seconds": 156.736,
+  "outer_seconds": 161.12029163300758,
+  "original_budget_seconds": 600,
+  "source_stable": true,
+  "source_manifest": {
+    "bytes": 2755862,
+    "file_bytes": 600260794,
+    "files": 9324,
+    "sha256": "98490da28476645c6d80fad588457ce598f3e525f86c9f8c1c01bd310f1707b2"
+  },
+  "python": {
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv/bin/python",
+    "version": "3.14.10 (main, Dec  8 2026, 07:39:08) [GCC 15.2.0]"
+  },
+  "terminal_process_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.011871088005136698,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "evidence": [
+    {
+      "path": "private-S3-v4-current198-failure-result.json",
+      "bytes": 5944,
+      "sha256": "e42af3bec33ef0a4965fe17901a5bbd0ec971108f08bb25ed50071ebf3902d9e"
+    },
+    {
+      "path": "private-S3-v4-current198-failure.stdout",
+      "bytes": 50632,
+      "sha256": "a4f974e28e8bec8442f6d5f98728e67d1eb40830795d34ba061a0d7f766d9f93"
+    }
+  ],
+  "published_head_qualified": false,
+  "full_product_qualified": false,
+  "repair_status": "in_progress",
+  "all_blockers_closed": false
+}

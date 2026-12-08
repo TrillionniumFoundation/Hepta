@@ -1,0 +1,78 @@
+{
+  "schema": "hia.audit.runtime512-original-nextest-failure-traces.v2",
+  "source_commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+  "source_tree": "4c33502f27703d04e6e766522bd5390acd753b43",
+  "job_id": "1a255cdac37-e37d-1c671",
+  "command_returncode": 100,
+  "process_exit_code": 1,
+  "executed": 2732,
+  "passed": 2728,
+  "failed": 4,
+  "skipped": 48,
+  "log": {
+    "bytes": 428475,
+    "sha256": "503883c39e7ad5db2f7f40b84f19991717f78f39570a93d0083bed84fbcf476b"
+  },
+  "release_build_executed": false,
+  "release_packaging_executed": false,
+  "traces": [
+    {
+      "header": "FAIL [   0.063s] (1336/2732) hepta-runtime mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding",
+      "line": 1657,
+      "trace": "        FAIL [   0.063s] (1336/2732) hepta-runtime mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding\n  stdout ───\n\n    running 1 test\n    test mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding ... FAILED\n\n    failures:\n\n    failures:\n        mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.05s\n\n  stderr ───\n\n    thread 'mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding' (2705692) panicked at src/mcp/runtime/jobs_observe_request_tests.rs:41:9:\n\n    running 1 test\n    test mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding ... FAILED\n\n    failures:\n\n    ---- mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding stdout ----\n\n    thread 'mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding' (2705705) panicked at src/mcp/runtime/jobs_observe_request_tests.rs:152:9:\n    assertion `left == right` failed\n      left: String(\"status_unavailable\")\n     right: \"running\"\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\n    failures:\n        mcp::runtime::jobs::observe_request_tests::lost_ack_observation_never_launches_and_preserves_original_binding\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.04s\n\n\n\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "header": "FAIL [   0.022s] (2291/2732) hepta-runtime mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean",
+      "line": 2661,
+      "trace": "        FAIL [   0.022s] (2291/2732) hepta-runtime mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean\n  stdout ───\n\n    running 1 test\n    test mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean ... FAILED\n\n    failures:\n\n    failures:\n        mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.01s\n\n  stderr ───\n\n    thread 'mcp::runtime::ssh::direct::master::tests::changed_private_directory_is_reported_and_never_claimed_clean' (2824226) panicked at src/mcp/runtime/ssh_direct_master_tests.rs:180:43:\n    called `Result::unwrap()` on an `Err` value: owned SSH socket path exceeds platform publication bound; no command submitted\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "header": "FAIL [   0.013s] (2292/2732) hepta-runtime mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap",
+      "line": 2680,
+      "trace": "        FAIL [   0.013s] (2292/2732) hepta-runtime mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap\n  stdout ───\n\n    running 1 test\n    test mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap ... FAILED\n\n    failures:\n\n    failures:\n        mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.00s\n\n  stderr ───\n\n    thread 'mcp::runtime::ssh::direct::master::tests::diagnostic_error_still_removes_confirmed_private_root_after_original_reap' (2824229) panicked at src/mcp/runtime/ssh_direct_master_tests.rs:142:43:\n    called `Result::unwrap()` on an `Err` value: owned SSH socket path exceeds platform publication bound; no command submitted\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "header": "FAIL [   0.115s] (2584/2732) hepta-runtime native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches",
+      "line": 2990,
+      "trace": "        FAIL [   0.115s] (2584/2732) hepta-runtime native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches\n  stdout ───\n\n    running 1 test\n    test native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches ... FAILED\n\n    failures:\n\n    failures:\n        native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.10s\n\n  stderr ───\n\n    thread 'native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches' (2836640) panicked at src/native_entry_tests.rs:258:5:\n    assertion `left == right` failed: pending controller did not exit at final entry:\n\n    running 1 test\n    test native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches ... FAILED\n\n    failures:\n\n    failures:\n        native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches\n\n    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2669 filtered out; finished in 0.08s\n\n\n\n    thread 'native::entry_tests::checked_native_entry_retains_original_job_and_never_relaunches' (2836644) panicked at src/native_entry_tests.rs:176:51:\n    called `Result::unwrap()` on an `Err` value: pending fixture unexpectedly returned from its final spawn entry\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n      left: Some(101)\n     right: Some(73)\n    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    }
+  ],
+  "toolchain": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "nextest": "cargo-nextest 0.9.137 (75ddba7e9 2026-05-26)\nrelease: 0.9.137\ncommit-hash: 75ddba7e911b44c5c0700dac0415d824403de9bd\ncommit-date: 2026-05-26\nhost: x86_64-unknown-linux-gnu",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "original_whole_release_job_seconds": 5400,
+  "original_nextest_observer_seconds": 5376.310937580885,
+  "observed_nextest_command_wall_seconds": 2987.195440300042,
+  "nextest_summary_seconds": 2377.472,
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "nextest",
+    "run",
+    "--locked",
+    "--all-targets",
+    "--all-features",
+    "--test-threads",
+    "1",
+    "--retries",
+    "0",
+    "--no-fail-fast"
+  ],
+  "skipped_scope": "48 reported by the original nextest selection; original default ignored/filter behavior was unchanged. This invocation did not use --run-ignored or --ignore-default-filter and does not qualify skipped cases.",
+  "original_result": {
+    "bytes": 4317,
+    "sha256": "0b0ae29d87176822697ab21aa5c61fd833247e05d94ac6f53f4d933e89fe9b56"
+  },
+  "source_files": 30928,
+  "source_bytes": 1221476559,
+  "source_before_manifest_sha256": "8874dce74fc2380ae00986ada83b9a1eaed517b8a924006f4100a03b4ac33e7b",
+  "source_terminal_reread_in_failed_driver": false,
+  "qualification": {
+    "release_prefix_passed": false,
+    "release_artifact_produced": false,
+    "whole_current_runtime_qualified": false,
+    "C1_inherits_results": false
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "hia-audit-S2-final-projection-combination-static-review-v1",
+  "scope": "Read-only review of the complete frozen controls50-to-final helper and test blobs, bound to all-seven-file PUBLICATION manifest; no test rerun or live source reads.",
+  "prior_review_correction": "The first hunk review used the earlier controls31 helper 09a71caa. It established local guard logic only and did not bind the complete final helper. This record supersedes that file-identity scope.",
+  "publication": {
+    "bytes": 5461,
+    "sha256": "baef6ec13103b13bea4701265d3583dac6ab9829b52610ee95f2f7392aa8c33e",
+    "base_commit": "2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5",
+    "base_tree": "245c8d19029b2c7631643b84d19455e15cf80803",
+    "final_tree": "0afa7e5ceb4664af3bd3ca2c6dd4c4155de99d0b",
+    "delta_count": 7,
+    "delta": [
+      {
+        "blob": "b88f7e6e45039059ef9a07bc52339a7b5379edb3",
+        "bytes": 3241,
+        "mode": "100644",
+        "old_blob": "bddcd0010fb1ca3f1e59a4d596239e4732f55332",
+        "path": ".github/workflows/hia-merged-source-controls.yml",
+        "sha256": "857d178052812a93dcdc655c9fab0e5832f3b088e0c780092aea85df0897fdcf",
+        "type": "blob"
+      },
+      {
+        "blob": "de0f40a3b8a0476a93a7a902c357d6eea0861ab2",
+        "bytes": 900309,
+        "mode": "100644",
+        "old_blob": "3d8d4ee9b9adb6e6167d69c88716e09b25de1199",
+        "path": "tests/fixtures/hia_merge_source_predecessors_v1.json",
+        "sha256": "61098e7fec7674f17b64f63cd3895887569132ecef130c32f5685b704a23dbc8",
+        "type": "blob"
+      },
+      {
+        "blob": "7d7f023d9ef5a642c6a08f3e48c42b342206119c",
+        "bytes": 15981,
+        "mode": "100644",
+        "old_blob": "fe3ef80fc40b7f8760406fccb0c6cb1e8507b3f6",
+        "path": "tests/test_hia_caller_qualifier_source_gate.py",
+        "sha256": "f5f68f62ec8fc5584a5dbf4f08de81faa35b8b0d0c12f981f04c3ede6f172ebd",
+        "type": "blob"
+      },
+      {
+        "blob": "1c33e36ff3539edfa20ea1c2fd864fabfd8d2c5d",
+        "bytes": 24091,
+        "mode": "100644",
+        "old_blob": "c1669ca6076ba2d354e085b6fa640efb4a64f99a",
+        "path": "tests/test_hia_merge_source_history.py",
+        "sha256": "53f86d3c7451b4979dd6a84c72c6e4e06dbf275d1da0d716e1295a6e80988348",
+        "type": "blob"
+      },
+      {
+        "blob": "76b691910f4b4daffd194f8a878b994aa72f2d42",
+        "bytes": 10310,
+        "mode": "100644",
+        "old_blob": "86ae3a6f360a5ff773f68978a3a9fec8bac09a96",
+        "path": "tests/test_hia_retained393_store_sources.py",
+        "sha256": "9be39c487a2a0a399ffa4bde2e2c8d664036035dfb4832e3b631ad01fb9cd180",
+        "type": "blob"
+      },
+      {
+        "blob": "b33ba67815811e498c4268ff4f50812df44bf24e",
+        "bytes": 17845,
+        "mode": "100644",
+        "old_blob": "d113a0fcd4e7cb84de639b1273559b1a696e6ede",
+        "path": "tests/test_hia_retained_proof_caller_composition.py",
+        "sha256": "1e17f475918853a7eeafac385611df0aea69035700e92585536d139a33c87ae6",
+        "type": "blob"
+      },
+      {
+        "blob": "241d0dee1d6d5c06f4c65b39c64a9c1a550b60a1",
+        "bytes": 27417,
+        "mode": "100644",
+        "old_blob": "0a88290e37bbfdbb22a018f0843a58feded4d8b7",
+        "path": "tools/hia_merge_source_history.py",
+        "sha256": "98b1b5d2efee3fbb1a27e2b3e8ff52816da4e9a6b9c7b97d012544266a436a09",
+        "type": "blob"
+      }
+    ],
+    "archive": {
+      "bytes": 673344,
+      "sha256": "e7399fd417c235a2574cd3eb75e9a08b55661f3331e167103728ca827e0e9e20",
+      "all_archive_bytes_independently_read_in_this_review": false
+    },
+    "scope": {
+      "final_product_qualified": false,
+      "native_derivation_complete": false,
+      "native_elf_changed": false,
+      "native_production_sources_changed": false,
+      "remote_commit_qualified": false
+    }
+  },
+  "controls31_to_controls50": {
+    "earlier_helper_sha256": "09a71caa92a54782f83f159984e20eeca561e8062f2c89c827e53dcd72b09122",
+    "actual_controls50_helper_sha256": "caf301f3d3e6be765d67768c4752ca81cd19793bde8dd1fd08294718d6299ee6",
+    "full_source_line_count_before_and_after": 539,
+    "complete_file_comparison_done": true,
+    "only_differences": [
+      {
+        "line": 20,
+        "controls31": "FIXTURE_PIN = {'bytes': 889965,",
+        "controls50": "FIXTURE_PIN = {'bytes': 900309,"
+      },
+      {
+        "line": 21,
+        "controls31": "    'sha256': '09cdc4bfc626e6df3e3cc8b09d7cb0b61cff5ca6abc2eedc30b7ccbf59fef5e7'}",
+        "controls50": "    'sha256': '61098e7fec7674f17b64f63cd3895887569132ecef130c32f5685b704a23dbc8'}"
+      }
+    ],
+    "explanation": "The sole intervening changes are the complete source-relation fixture byte length and SHA256, moving from the 64-relation fixture to the 66-relation fixture. No other helper text differs."
+  },
+  "actual_controls50_to_final": [
+    {
+      "path": "tools/hia_merge_source_history.py",
+      "before": {
+        "bytes": 27086,
+        "sha256": "caf301f3d3e6be765d67768c4752ca81cd19793bde8dd1fd08294718d6299ee6"
+      },
+      "after": {
+        "bytes": 27417,
+        "sha256": "98b1b5d2efee3fbb1a27e2b3e8ff52816da4e9a6b9c7b97d012544266a436a09",
+        "git_blob": "241d0dee1d6d5c06f4c65b39c64a9c1a550b60a1",
+        "mode": "100644"
+      },
+      "patch": {
+        "bytes": 766,
+        "sha256": "421038153b85ab3ec4e488f3965bb2695cd59ef488979a512b815c1da27e9066"
+      },
+      "complete_before_and_after_read": true,
+      "actual_patch_replay_equals_complete_after": true,
+      "publication_entry_matches_complete_after": true,
+      "original_test_methods": 0,
+      "final_test_methods": 0,
+      "all_original_method_text_unchanged": true,
+      "added_methods": []
+    },
+    {
+      "path": "tests/test_hia_merge_source_history.py",
+      "before": {
+        "bytes": 23124,
+        "sha256": "456ec9b54ddd215f1816d571e550b6ccc3c21905070f8b248eed42760cd05adc"
+      },
+      "after": {
+        "bytes": 24091,
+        "sha256": "53f86d3c7451b4979dd6a84c72c6e4e06dbf275d1da0d716e1295a6e80988348",
+        "git_blob": "1c33e36ff3539edfa20ea1c2fd864fabfd8d2c5d",
+        "mode": "100644"
+      },
+      "patch": {
+        "bytes": 1151,
+        "sha256": "9134e7dd79eb84a6f12632e24a1ba6dc3bc6b0a33e4fd50ef431642c805402aa"
+      },
+      "complete_before_and_after_read": true,
+      "actual_patch_replay_equals_complete_after": true,
+      "publication_entry_matches_complete_after": true,
+      "original_test_methods": 22,
+      "final_test_methods": 23,
+      "all_original_method_text_unchanged": true,
+      "added_methods": [
+        "test_exclusive_source_domains_reject_bootstrap_matrix_before_capture"
+      ]
+    }
+  ],
+  "decisions": {
+    "reject_matrix_with_artifact_or_delivery_before_requested_name_materialization_and_prepare": true,
+    "original_public_eight_boolean_type_checks_still_precede_dispatch": true,
+    "original_22_methods_are_byte_identical": true,
+    "one_added_method_has_two_combination_subtests": true,
+    "added_control_checks_no_take_callback_and_no_destination": true,
+    "fixture_66_pin_preserved_in_final_helper_and_publication": true,
+    "current_merged_entry_scope_only": true,
+    "frozen_historical_D_reader_not_changed": true,
+    "additional_static_blocker_found": false
+  },
+  "tests_and_publication": {
+    "new173_and295_not_executed_by_reviewer": true,
+    "earlier172_or31_results_not_inherited_to_final_tree": true,
+    "publication_manifest_status_at_creation": "PENDING",
+    "owner_must_use_exact_final_tree_results": true,
+    "final_product_or_native_derivation_qualified": false
+  }
+}

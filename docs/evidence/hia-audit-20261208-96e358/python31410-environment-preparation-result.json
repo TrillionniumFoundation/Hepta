@@ -1,0 +1,369 @@
+{
+  "additional_previous_failure": {
+    "corrected_digest_source": "full machine-read official PyPI metadata agrees with the original complete desktop environment summary",
+    "job_id": "1a255c51996-e37d-1c5db",
+    "reason": "operator copied a 62-character Z3 hash literal; strict official metadata equality rejected it before cache use or download",
+    "result_sha256": "020b0faca2a611648b85bc850fc94b987b84d871d9955fc9e71f372526b8f231"
+  },
+  "base_identity": {
+    "ssl": "OpenSSL 3.5.5 27 Jan 2026",
+    "version": "3.14.10 (main, Dec  8 2026, 07:39:08) [GCC 15.2.0]",
+    "version_info": [
+      3,
+      14,
+      10
+    ]
+  },
+  "base_interpreter": {
+    "bytes": 36006096,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/bin/python3.14",
+    "sha256": "7907620464bf626ef0c253ad305a0bedb059e1efe4edafdbca28dbdbdde95202"
+  },
+  "cache_lookup": {
+    "entry_limit": 30000,
+    "limited": false,
+    "matched_complete_wheels": [
+      "setuptools-78.1.1-py3-none-any.whl",
+      "wheel-0.46.3-py3-none-any.whl",
+      "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "attrs-26.1.0-py3-none-any.whl",
+      "z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "jsonschema-4.26.0-py3-none-any.whl",
+      "referencing-0.37.0-py3-none-any.whl",
+      "packaging-26.4-py3-none-any.whl"
+    ],
+    "metadata_entries_scanned": 340,
+    "roots": [
+      "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/pip-cache",
+      "/home/qian-qi/.cache/pip"
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/bin/python3.14",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,ssl,zlib,lzma,bz2,sqlite3,ctypes;assert sys.version_info[:3]==(3,14,10);print(json.dumps({'version':sys.version,'version_info':list(sys.version_info[:3]),'ssl':ssl.OPENSSL_VERSION}))"
+      ],
+      "elapsed_seconds": 0.06407634902279824,
+      "exit_code": 0,
+      "label": "base-identity",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 131,
+        "sha256": "77c0a85a1326e6e46f93740270244e478d1974c615780b28f040f9d61dd72521"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/bin/python3.14",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv"
+      ],
+      "elapsed_seconds": 1.6675718610058539,
+      "exit_code": 0,
+      "label": "venv",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--find-links",
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/wheels",
+        "setuptools==78.1.1",
+        "wheel==0.46.3",
+        "z3-solver==4.15.4.0",
+        "jsonschema==4.26.0"
+      ],
+      "elapsed_seconds": 1.2665863779839128,
+      "exit_code": 0,
+      "label": "fixed-dependencies-offline",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1118,
+        "sha256": "723f8ed29a93a80ac6c52973e8562a77bcc5df920002a637728c4bc26ce2534b"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "elapsed_seconds": 0.16421313799219206,
+      "exit_code": 0,
+      "label": "pip-check",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 30,
+        "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata as m,z3,jsonschema,ssl; expected={'setuptools':'78.1.1','wheel':'0.46.3','z3-solver':'4.15.4.0','jsonschema':'4.26.0'};actual={k:m.version(k) for k in expected};assert actual==expected and sys.version_info[:3]==(3,14,10);x=z3.Int('x');s=z3.Solver();s.add(x>1,x<0);assert s.check()==z3.unsat;jsonschema.validate({'value':3},{'type':'object','properties':{'value':{'type':'integer'}},'required':['value'],'additionalProperties':False});print(json.dumps({'version':sys.version,'version_info':list(sys.version_info[:3]),'executable':sys.executable,'fixed_dependencies':actual,'z3':z3.get_version_string(),'ssl':ssl.OPENSSL_VERSION,'real_z3_unsat':True,'real_schema_validation':True},sort_keys=True))"
+      ],
+      "elapsed_seconds": 0.11444977001519874,
+      "exit_code": 0,
+      "label": "final-identity",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 408,
+        "sha256": "70d18beccb1859f22e9f2b73a76fe0361b6e02e3eb12c32c078957b6efb19dd0"
+      },
+      "timeout_seconds": 30
+    }
+  ],
+  "download": {
+    "completed": [
+      {
+        "attempts": [
+          {
+            "accepted": true,
+            "attempt": 1,
+            "bytes": 45571,
+            "content_range": "bytes 0-45570/45571",
+            "end": 45570,
+            "etag": "\"aaa249e7f620bbcecbcbf2b7b11fbd12\"",
+            "file": "chunks/typing-extensions/00000000-attempt1.bin",
+            "offset": 0,
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+            "status": 206,
+            "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+          }
+        ],
+        "bytes": 45571,
+        "file": "chunks/typing-extensions/00000000-attempt1.bin",
+        "offset": 0,
+        "package": "typing-extensions",
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+      }
+    ],
+    "environment_only_budget_seconds": 1800,
+    "maximum_attempts_per_range": 3,
+    "range_bytes": 1048576,
+    "scheme": "ordinary HTTPS byte ranges; complete official PyPI digest required",
+    "workers": 4
+  },
+  "elapsed_seconds": 30.032068105996586,
+  "identity": {
+    "executable": "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v5/venv/bin/python",
+    "fixed_dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "real_schema_validation": true,
+    "real_z3_unsat": true,
+    "ssl": "OpenSSL 3.5.5 27 Jan 2026",
+    "version": "3.14.10 (main, Dec  8 2026, 07:39:08) [GCC 15.2.0]",
+    "version_info": [
+      3,
+      14,
+      10
+    ],
+    "z3": "4.15.4"
+  },
+  "passed": true,
+  "previous_failed_attempt": {
+    "job_id": "1a255a961ad-e37d-1c45c",
+    "reason": "original 900-second environment dependency installation timed out after interrupted Z3 wheel download; verified interpreter build retained",
+    "result_sha256": "27698562fa2c06656682fbe945fd11552ca7b426a87ecd042dd3c8001bae9dc3"
+  },
+  "schema": "hepta.audit.python31410-dependency-recovery.v1",
+  "scope": "private exact qualification environment only; no HIA product qualification",
+  "wheels": [
+    {
+      "bytes": 1256462,
+      "complete_official_digest_verified": true,
+      "filename": "setuptools-78.1.1-py3-none-any.whl",
+      "metadata": {
+        "bytes": 15391,
+        "sha256": "30a52575e43ded7b595a359f707a13798274f6a7f9239a8756ff8ef8741140d4",
+        "url": "https://pypi.org/pypi/setuptools/78.1.1/json"
+      },
+      "package": "setuptools",
+      "reused_verified_cache": "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/pip-cache/http-v2/b/6/9/4/3/b6943280fc126ebfef16c99d53ee0ed834b11ff536478bb7ffad5fa7.body",
+      "sha256": "c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561",
+      "url": "https://files.pythonhosted.org/packages/90/99/158ad0609729111163fc1f674a5a42f2605371a4cf036d0441070e2f7455/setuptools-78.1.1-py3-none-any.whl",
+      "version": "78.1.1"
+    },
+    {
+      "bytes": 30557,
+      "complete_official_digest_verified": true,
+      "filename": "wheel-0.46.3-py3-none-any.whl",
+      "metadata": {
+        "bytes": 4473,
+        "sha256": "fab1ef024a0366d42bcb3b5455d4a45bedd65c243987b229c935e40eaa360cd7",
+        "url": "https://pypi.org/pypi/wheel/0.46.3/json"
+      },
+      "package": "wheel",
+      "reused_verified_cache": "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/pip-cache/http-v2/b/1/4/f/a/b14faea3e0fd14d658ed6722d9b2eb58e5bf77b873d0fe2e8c253683.body",
+      "sha256": "4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d",
+      "url": "https://files.pythonhosted.org/packages/87/22/b76d483683216dde3d67cba61fb2444be8d5be289bf628c13fc0fd90e5f9/wheel-0.46.3-py3-none-any.whl",
+      "version": "0.46.3"
+    },
+    {
+      "bytes": 29268352,
+      "complete_official_digest_verified": true,
+      "filename": "z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "metadata": {
+        "bytes": 7431,
+        "sha256": "a1bcb584ecfd9ef62b200346a3198ff5f2a4e945ce992182b290c4ec299606c8",
+        "url": "https://pypi.org/pypi/z3-solver/4.15.4.0/json"
+      },
+      "package": "z3-solver",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/5/d/a/c/0/5dac0e19924804f5537ffd8bc98d7d4a17352f50ba84488ba447ce39.body",
+      "sha256": "7e103a6f203f505b8b8b8e5c931cc407c95b61556512d4921c1ddc0b3f41b08e",
+      "url": "https://files.pythonhosted.org/packages/21/c9/bb51a96af0091324c81b803f16c49f719f9f6ea0b0bb52200f5c97ec4892/z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "4.15.4.0"
+    },
+    {
+      "bytes": 90630,
+      "complete_official_digest_verified": true,
+      "filename": "jsonschema-4.26.0-py3-none-any.whl",
+      "metadata": {
+        "bytes": 9468,
+        "sha256": "d0c9ccdfa30c3cdc57b048c2be21123dfb0c2f4d6bef2e8324dcb4eac985cfcf",
+        "url": "https://pypi.org/pypi/jsonschema/4.26.0/json"
+      },
+      "package": "jsonschema",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/1/1/2/7/e/1127e3d2d646b8b978b6f86221cfed3abb713e990a117406d3ce6b47.body",
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+      "version": "4.26.0"
+    },
+    {
+      "bytes": 140049,
+      "complete_official_digest_verified": true,
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "metadata": {
+        "bytes": 5714,
+        "sha256": "43555127cd40135ada16366b068cce77e01f3837e4c26113ca553b3847fad4a1",
+        "url": "https://pypi.org/pypi/packaging/26.4/json"
+      },
+      "package": "packaging",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/8/1/1/a/c/811acc7bc3c18a813b9c2d76ae97cfc0399639b38e2e79272c41058b.body",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+      "version": "26.4"
+    },
+    {
+      "bytes": 67548,
+      "complete_official_digest_verified": true,
+      "filename": "attrs-26.1.0-py3-none-any.whl",
+      "metadata": {
+        "bytes": 11038,
+        "sha256": "a882bf941fb4a0bb748d0194df544121cc130f5fb15a710ab6b804c17d2899b7",
+        "url": "https://pypi.org/pypi/attrs/26.1.0/json"
+      },
+      "package": "attrs",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/b/1/4/e/c/b14ec1286f8ec83b268f9c52cdccd1001d22496d6e01ba5b4fd8aeb4.body",
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+      "version": "26.1.0"
+    },
+    {
+      "bytes": 18437,
+      "complete_official_digest_verified": true,
+      "filename": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "metadata": {
+        "bytes": 5037,
+        "sha256": "91810d8f79384375ad0c0cf631e06903e2790b030d3fad2f1ad657b20ddd839e",
+        "url": "https://pypi.org/pypi/jsonschema-specifications/2025.9.1/json"
+      },
+      "package": "jsonschema-specifications",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/c/9/2/3/4/c92343c66b0dc7638b486b828ba26c07e51fe308e9da38034706d11f.body",
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+      "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "version": "2025.9.1"
+    },
+    {
+      "bytes": 26766,
+      "complete_official_digest_verified": true,
+      "filename": "referencing-0.37.0-py3-none-any.whl",
+      "metadata": {
+        "bytes": 4842,
+        "sha256": "a67968d8e03aa45e650fc2ff0d07796676db1a7841ce8e810bf2dba5af689464",
+        "url": "https://pypi.org/pypi/referencing/0.37.0/json"
+      },
+      "package": "referencing",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/9/8/0/6/4/9806464430c23d93c717be0a494a22ece76de403154ebf770ebd0e44.body",
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+      "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+      "version": "0.37.0"
+    },
+    {
+      "bytes": 371623,
+      "complete_official_digest_verified": true,
+      "filename": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "metadata": {
+        "bytes": 116828,
+        "sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b",
+        "url": "https://pypi.org/pypi/rpds-py/2026.9.1/json"
+      },
+      "package": "rpds-py",
+      "reused_verified_cache": "/home/qian-qi/.cache/pip/http-v2/5/6/4/f/a/564fafc50453f2af68f5236fd4817d4061ea7bfebed486dbfc5c5a94.body",
+      "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "url": "https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "version": "2026.9.1"
+    },
+    {
+      "bytes": 45571,
+      "complete_official_digest_verified": true,
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "metadata": {
+        "bytes": 5631,
+        "sha256": "2140da00d62dde967f52d0be0ae28444f1d6a3fe603f52c83c23988c32122d5a",
+        "url": "https://pypi.org/pypi/typing-extensions/4.16.0/json"
+      },
+      "package": "typing-extensions",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "version": "4.16.0"
+    }
+  ]
+}

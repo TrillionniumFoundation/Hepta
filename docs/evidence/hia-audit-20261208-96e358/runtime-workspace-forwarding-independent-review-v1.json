@@ -1,0 +1,625 @@
+{
+  "schema": "hia-audit-runtime-workspace-forwarding-independent-review-v1",
+  "finding": "The reviewed outer campaign lacked the existing workspace option and its selected workflow did not forward the committed manifest. The patch forwards the existing selection and retains the original workspace consumer's full validation before Rust and at terminal.",
+  "review_result": "No additional blocker found within this static patch and saved-control evidence review.",
+  "review_limits": {
+    "source_edited": false,
+    "new_tests_executed": false,
+    "product_native_rust_or_lean_executed": false,
+    "live_editing_tree_read": false,
+    "entire_runtime_repository_reaudited": false
+  },
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "base": {
+    "commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+    "tree_recorded_in_source_review": "4c33502f27703d04e6e766522bd5390acd753b43",
+    "immutable_Git_blobs_independently_read": true
+  },
+  "changed_files": [
+    {
+      "path": ".agents/release.md",
+      "complete_patch_reconstruction_equals_saved_fixed": true,
+      "base_git_blob": "90bdd96487f9a17719c9d0c8371edb1f84bc193b",
+      "fixed_bytes": 21047,
+      "fixed_sha256": "364894fcb92027e9f8376781990368b7e1976085f8c80a2728c5745a540e91ce"
+    },
+    {
+      "path": ".github/workflows/hia-current-rust-native-campaign.yml",
+      "complete_patch_reconstruction_equals_saved_fixed": true,
+      "base_git_blob": "58664d1e4c9062869cc660aa8e899c9b5ff8ee8e",
+      "fixed_bytes": 12064,
+      "fixed_sha256": "170a6095b7ed3c888bb25b67655ca2b63f58fb92016599aabf534f10c01eb2b1"
+    },
+    {
+      "path": "tests/hia_current_rust_native_campaign.py",
+      "complete_patch_reconstruction_equals_saved_fixed": true,
+      "base_git_blob": "b3aeb0fe27622aee75227b761be72d9b48a7de5c",
+      "fixed_bytes": 23439,
+      "fixed_sha256": "84075d9fdb3fabfe175f4a22a0bc0746215d21eeb4d77c339102e56d88b281c8"
+    },
+    {
+      "path": "tests/test_hia_current_rust_native_workspace.py",
+      "complete_patch_reconstruction_equals_saved_fixed": true,
+      "base_git_blob": null,
+      "fixed_bytes": 16335,
+      "fixed_sha256": "ff089d6101d5cbd1a86da6a0ab4a94451e523396f2ed2c3d06c40b31bf34938d"
+    }
+  ],
+  "whole_patch": {
+    "bytes": 24412,
+    "sha256": "0f06eaf2eddce2bb916df4ceb630e607806c670db1316b22d0d09b1f5bd7e52c",
+    "path": "workspace-forwarding.diff",
+    "all_four_files_reconstructed_from_exact_base_and_equal_saved_fixed": true
+  },
+  "preserved_original_tests": [
+    {
+      "path": "tests/test_hia_current_rust_native_campaign.py",
+      "method_count": 18,
+      "bytes": 15466,
+      "sha256": "9d94688c34e42bc509ffa4e014715ceb7c432369f71df83666dc73d60e66863f",
+      "baseline_fixed_and_exact_Git_base_whole_file_equal": true
+    },
+    {
+      "path": "tests/test_hia_current_native_workspace.py",
+      "method_count": 15,
+      "bytes": 21833,
+      "sha256": "98588b65609ec7e6bb885c9fa81252bdfe1e10a9914236daa429e070cf04e8fb",
+      "baseline_fixed_and_exact_Git_base_whole_file_equal": true
+    }
+  ],
+  "new_control_file": {
+    "path": "tests/test_hia_current_rust_native_workspace.py",
+    "bytes": 16335,
+    "sha256": "ff089d6101d5cbd1a86da6a0ab4a94451e523396f2ed2c3d06c40b31bf34938d",
+    "baseline_and_fixed_whole_file_equal": true,
+    "note": "The same new additive test file is placed next to the old and fixed implementations; it was not part of the base commit."
+  },
+  "controls": {
+    "original_job_id": "1a255a75981-e37d-1c43c",
+    "authoritative_status": {
+      "at_unix_ms": 1796733375181,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 0,
+      "job_id": "1a255a75981-e37d-1c43c",
+      "launch_nonce": "e42d7d7862ca5fce31f65e179e0e97c9",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 536,
+          "stored": 536
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "succeeded",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "interpreter": {
+      "executable": {
+        "bytes": 31894896,
+        "git_blob": "c3f77c8c6537d08a22c317fb24cad179649c0cc6",
+        "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+      },
+      "version": "3.12.14 (main, Dec  8 2026, 06:58:06) [GCC 13.3.0]"
+    },
+    "original_terminal_stdout_binds_result_patch_and_source_review": true,
+    "baseline_original_outer": 18,
+    "baseline_original_workspace": 15,
+    "baseline_new_domain": {
+      "methods": 8,
+      "unique_method_ids": 8,
+      "ok_methods": 1,
+      "failed_methods": 1,
+      "methods_with_errors": 6,
+      "error_records": 13,
+      "failure_records": 1,
+      "distinction": "Thirteen error records include subtests; they are not thirteen methods. All thirteen are argparse SystemExit(2) because the old outer CLI lacks --workspace-inputs. The single failure is the absent selected-workflow forwarding. The optional-omission route already passes."
+    },
+    "fixed": {
+      "outer_original": 18,
+      "workspace_original": 15,
+      "new_controls": 8,
+      "total_unique_methods": 41,
+      "ok": 41,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "cases": [
+      {
+        "path": "baseline-test_hia_current_rust_native_campaign.py.log",
+        "bytes": 3004,
+        "sha256": "1d8ad22466e7ad7c2bd98fb249d4a1be3d5e8162f23a0d8a9885b30d934e744a",
+        "started": 18,
+        "unique_started": 18,
+        "finished_outcomes": {
+          "ok": 18
+        },
+        "error_records": 0,
+        "unique_methods_with_errors": 0,
+        "failure_records": 0,
+        "unique_failed_methods": 0,
+        "summary": [
+          "Ran 18 tests in 0.111s",
+          "OK"
+        ],
+        "test_ids": [
+          "__main__.CompleteArchive.test_all_complete_bytes_modes_and_inside_manifest_survive",
+          "__main__.CompleteArchive.test_duplicate_missing_and_additional_members_do_not_pass",
+          "__main__.CompleteArchive.test_permissions_and_declared_length_are_not_repaired",
+          "__main__.CompleteArchive.test_same_length_payload_tampering_fails_before_any_executable_write",
+          "__main__.CompleteArchive.test_symlink_hardlink_and_special_file_cannot_supply_a_member",
+          "__main__.CompleteArchive.test_terminal_custody_detects_same_bytes_on_a_new_inode",
+          "__main__.CompleteArchive.test_terminal_custody_rejects_extra_directories_and_symlinks",
+          "__main__.CompleteArchive.test_the_inside_manifest_must_match_the_complete_outside_copy",
+          "__main__.CompleteArchive.test_traversal_absolute_and_ambiguous_member_names_are_refused",
+          "__main__.CompleteChildReports.test_complete_mode8_admission_and_private_profile_cannot_be_omitted",
+          "__main__.CompleteChildReports.test_complete_original_consumers_bind_the_same_pair_parent_and_release",
+          "__main__.CompleteChildReports.test_every_original_check_is_required_and_integer_true_is_rejected",
+          "__main__.CompleteChildReports.test_exact_actual_private_profile_binding_is_required",
+          "__main__.CompleteChildReports.test_failed_cleanup_or_another_source_cannot_be_relabelled",
+          "__main__.CompleteChildReports.test_legacy_campaign_and_rust_schemas_are_not_promoted",
+          "__main__.CompleteChildReports.test_nested_boolean_integer_installation_transplant_is_rejected",
+          "__main__.CompleteChildReports.test_rust_cannot_substitute_another_parent_release_or_partial_tool_scenario",
+          "__main__.PreservedWorkflowGates.test_complete_original_private_release_job_is_an_unchanged_prefix"
+        ]
+      },
+      {
+        "path": "baseline-test_hia_current_native_workspace.py.log",
+        "bytes": 2733,
+        "sha256": "d3fc72a3122f88101a6b73ca124da5e2dca35ef5a69d0a9022619a030b6d0708",
+        "started": 15,
+        "unique_started": 15,
+        "finished_outcomes": {
+          "ok": 15
+        },
+        "error_records": 0,
+        "unique_methods_with_errors": 0,
+        "failure_records": 0,
+        "unique_failed_methods": 0,
+        "summary": [
+          "Ran 15 tests in 0.901s",
+          "OK"
+        ],
+        "test_ids": [
+          "__main__.CurrentNativeWorkspaceTests.test_changed_command_owner_stream_or_package_cannot_reuse_success",
+          "__main__.CurrentNativeWorkspaceTests.test_complete_descriptor_refuses_coherent_metadata_drift",
+          "__main__.CurrentNativeWorkspaceTests.test_complete_record_rereads_actual_files_and_keeps_original_key_set",
+          "__main__.CurrentNativeWorkspaceTests.test_disabled_loaded_and_later_imported_host_paths_restore_cleanly",
+          "__main__.CurrentNativeWorkspaceTests.test_expected_refusal_cannot_mask_success_wrong_exit_or_owner_cancellation",
+          "__main__.CurrentNativeWorkspaceTests.test_failed_owner_keeps_original_files_and_never_imports_partial_stdout",
+          "__main__.CurrentNativeWorkspaceTests.test_input_mutated_during_owner_is_rejected_at_terminal_readback",
+          "__main__.CurrentNativeWorkspaceTests.test_mismatched_installed_member_is_rejected_before_owner",
+          "__main__.CurrentNativeWorkspaceTests.test_missing_tools_imports_workload_adoption_or_replay_are_refused",
+          "__main__.CurrentNativeWorkspaceTests.test_native_elf_requires_exact_isa_and_no_host_interpreter",
+          "__main__.CurrentNativeWorkspaceTests.test_native_trace_refuses_host_reads_children_and_second_execution",
+          "__main__.CurrentNativeWorkspaceTests.test_original_owner_receives_real_held_file_and_exact_frozen_stdin",
+          "__main__.CurrentNativeWorkspaceTests.test_redirected_and_oversized_physical_inputs_are_rejected",
+          "__main__.CurrentNativeWorkspaceTests.test_whole_frozen_inputs_and_explicit_path_are_required",
+          "__main__.CurrentNativeWorkspaceTests.test_workflow_runs_the_explicit_case_and_both_cli_parsers_accept_it"
+        ]
+      },
+      {
+        "path": "baseline-test_hia_current_rust_native_workspace.py.log",
+        "bytes": 51750,
+        "sha256": "462d9a6fbf1399ec498ec78ac085f0e33d08a32dcb9624dca6c778d82cf7bfb9",
+        "started": 8,
+        "unique_started": 8,
+        "finished_outcomes": {
+          "ok": 1,
+          "FAIL": 1
+        },
+        "error_records": 13,
+        "unique_methods_with_errors": 6,
+        "failure_records": 1,
+        "unique_failed_methods": 1,
+        "summary": [
+          "Ran 8 tests in 0.687s",
+          "FAILED (failures=1, errors=13)"
+        ],
+        "test_ids": [
+          "__main__.CurrentRustNativeWorkspaceTests.test_changed_frozen_payload_is_rejected_before_any_child",
+          "__main__.CurrentRustNativeWorkspaceTests.test_explicit_cli_keeps_six_inputs_and_original_validation_before_and_after_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_missing_partial_changed_or_type_coerced_child_inputs_stop_before_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_omitted_optional_workspace_preserves_original_outer_route",
+          "__main__.CurrentRustNativeWorkspaceTests.test_original_cases_budget_tools_and_rollback_are_required_before_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_other_manifest_is_rejected_before_any_child",
+          "__main__.CurrentRustNativeWorkspaceTests.test_same_bytes_on_new_inode_during_rust_fail_original_terminal_readback",
+          "__main__.CurrentRustNativeWorkspaceTests.test_selected_workflow_passes_explicit_workspace_and_runs_all_original_controls"
+        ]
+      },
+      {
+        "path": "fixed-test_hia_current_rust_native_campaign.py.log",
+        "bytes": 3004,
+        "sha256": "9ec9cc3cecd3f7fab0077f546fe8e86b0802beb1245d0ca9d25c4a78ef7578a8",
+        "started": 18,
+        "unique_started": 18,
+        "finished_outcomes": {
+          "ok": 18
+        },
+        "error_records": 0,
+        "unique_methods_with_errors": 0,
+        "failure_records": 0,
+        "unique_failed_methods": 0,
+        "summary": [
+          "Ran 18 tests in 0.056s",
+          "OK"
+        ],
+        "test_ids": [
+          "__main__.CompleteArchive.test_all_complete_bytes_modes_and_inside_manifest_survive",
+          "__main__.CompleteArchive.test_duplicate_missing_and_additional_members_do_not_pass",
+          "__main__.CompleteArchive.test_permissions_and_declared_length_are_not_repaired",
+          "__main__.CompleteArchive.test_same_length_payload_tampering_fails_before_any_executable_write",
+          "__main__.CompleteArchive.test_symlink_hardlink_and_special_file_cannot_supply_a_member",
+          "__main__.CompleteArchive.test_terminal_custody_detects_same_bytes_on_a_new_inode",
+          "__main__.CompleteArchive.test_terminal_custody_rejects_extra_directories_and_symlinks",
+          "__main__.CompleteArchive.test_the_inside_manifest_must_match_the_complete_outside_copy",
+          "__main__.CompleteArchive.test_traversal_absolute_and_ambiguous_member_names_are_refused",
+          "__main__.CompleteChildReports.test_complete_mode8_admission_and_private_profile_cannot_be_omitted",
+          "__main__.CompleteChildReports.test_complete_original_consumers_bind_the_same_pair_parent_and_release",
+          "__main__.CompleteChildReports.test_every_original_check_is_required_and_integer_true_is_rejected",
+          "__main__.CompleteChildReports.test_exact_actual_private_profile_binding_is_required",
+          "__main__.CompleteChildReports.test_failed_cleanup_or_another_source_cannot_be_relabelled",
+          "__main__.CompleteChildReports.test_legacy_campaign_and_rust_schemas_are_not_promoted",
+          "__main__.CompleteChildReports.test_nested_boolean_integer_installation_transplant_is_rejected",
+          "__main__.CompleteChildReports.test_rust_cannot_substitute_another_parent_release_or_partial_tool_scenario",
+          "__main__.PreservedWorkflowGates.test_complete_original_private_release_job_is_an_unchanged_prefix"
+        ]
+      },
+      {
+        "path": "fixed-test_hia_current_native_workspace.py.log",
+        "bytes": 2733,
+        "sha256": "2b2ed875f25f9199786c8d0e07d123991a93799b0797763e4163c9174d675f34",
+        "started": 15,
+        "unique_started": 15,
+        "finished_outcomes": {
+          "ok": 15
+        },
+        "error_records": 0,
+        "unique_methods_with_errors": 0,
+        "failure_records": 0,
+        "unique_failed_methods": 0,
+        "summary": [
+          "Ran 15 tests in 0.913s",
+          "OK"
+        ],
+        "test_ids": [
+          "__main__.CurrentNativeWorkspaceTests.test_changed_command_owner_stream_or_package_cannot_reuse_success",
+          "__main__.CurrentNativeWorkspaceTests.test_complete_descriptor_refuses_coherent_metadata_drift",
+          "__main__.CurrentNativeWorkspaceTests.test_complete_record_rereads_actual_files_and_keeps_original_key_set",
+          "__main__.CurrentNativeWorkspaceTests.test_disabled_loaded_and_later_imported_host_paths_restore_cleanly",
+          "__main__.CurrentNativeWorkspaceTests.test_expected_refusal_cannot_mask_success_wrong_exit_or_owner_cancellation",
+          "__main__.CurrentNativeWorkspaceTests.test_failed_owner_keeps_original_files_and_never_imports_partial_stdout",
+          "__main__.CurrentNativeWorkspaceTests.test_input_mutated_during_owner_is_rejected_at_terminal_readback",
+          "__main__.CurrentNativeWorkspaceTests.test_mismatched_installed_member_is_rejected_before_owner",
+          "__main__.CurrentNativeWorkspaceTests.test_missing_tools_imports_workload_adoption_or_replay_are_refused",
+          "__main__.CurrentNativeWorkspaceTests.test_native_elf_requires_exact_isa_and_no_host_interpreter",
+          "__main__.CurrentNativeWorkspaceTests.test_native_trace_refuses_host_reads_children_and_second_execution",
+          "__main__.CurrentNativeWorkspaceTests.test_original_owner_receives_real_held_file_and_exact_frozen_stdin",
+          "__main__.CurrentNativeWorkspaceTests.test_redirected_and_oversized_physical_inputs_are_rejected",
+          "__main__.CurrentNativeWorkspaceTests.test_whole_frozen_inputs_and_explicit_path_are_required",
+          "__main__.CurrentNativeWorkspaceTests.test_workflow_runs_the_explicit_case_and_both_cli_parsers_accept_it"
+        ]
+      },
+      {
+        "path": "fixed-test_hia_current_rust_native_workspace.py.log",
+        "bytes": 1596,
+        "sha256": "1992cdec487a3b1b21b5eec5466a9444f537d038b101fed6082e61830b78f2eb",
+        "started": 8,
+        "unique_started": 8,
+        "finished_outcomes": {
+          "ok": 8
+        },
+        "error_records": 0,
+        "unique_methods_with_errors": 0,
+        "failure_records": 0,
+        "unique_failed_methods": 0,
+        "summary": [
+          "Ran 8 tests in 3.107s",
+          "OK"
+        ],
+        "test_ids": [
+          "__main__.CurrentRustNativeWorkspaceTests.test_changed_frozen_payload_is_rejected_before_any_child",
+          "__main__.CurrentRustNativeWorkspaceTests.test_explicit_cli_keeps_six_inputs_and_original_validation_before_and_after_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_missing_partial_changed_or_type_coerced_child_inputs_stop_before_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_omitted_optional_workspace_preserves_original_outer_route",
+          "__main__.CurrentRustNativeWorkspaceTests.test_original_cases_budget_tools_and_rollback_are_required_before_rust",
+          "__main__.CurrentRustNativeWorkspaceTests.test_other_manifest_is_rejected_before_any_child",
+          "__main__.CurrentRustNativeWorkspaceTests.test_same_bytes_on_new_inode_during_rust_fail_original_terminal_readback",
+          "__main__.CurrentRustNativeWorkspaceTests.test_selected_workflow_passes_explicit_workspace_and_runs_all_original_controls"
+        ]
+      }
+    ],
+    "qualification": {
+      "actual_native_execution": false,
+      "actual_rust_execution": false,
+      "installed_mcp_campaign": false,
+      "product_qualified": false
+    },
+    "controlled_dependencies": "The new tests replace expensive child execution and unrelated source/installation admission. The original workspace input reader and require_completed remain real, as do the outer receipt and archive checks; synthetic owner observations execute no ELF or MCP tool."
+  },
+  "workspace_input_provenance": {
+    "origin": "Six pre-existing committed Runtime fixtures, obtained by the selected workflow's full checkout; not generated by this patch or read from a missing future output.",
+    "files": [
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/manifest.json",
+        "bytes": 1622,
+        "sha256": "8da24775019dad00721a9c875a373e73983cce35136e28ff08a3f1ce37db4ca0",
+        "base_git_blob": "918985c4ca61a75a6ebacc0a8542f4ccc87f2d58",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      },
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/baseline.json",
+        "bytes": 15916,
+        "sha256": "8d3b8a40bd0f37d241b3361a8c5430d28c3c457eb33ffc513a82929eef2b94ef",
+        "base_git_blob": "92955adac00680c8f2692e32798651c58f22fcb7",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      },
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/candidate.json",
+        "bytes": 1544,
+        "sha256": "063414371216aa9b72273decbe80b92a37ccc3b01f50b08f61bfb3cb5d688218",
+        "base_git_blob": "4730eba480336301ee7fafb29fbb36633f662cf7",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      },
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/unresolved-import.json",
+        "bytes": 1551,
+        "sha256": "92d163d095379db30283bd3f702dfc995532b42012d15304f45ffede5b21fb94",
+        "base_git_blob": "944d6d3aa650884706a19c2eaf3e9118f246294e",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      },
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/invalid-admission.json",
+        "bytes": 1544,
+        "sha256": "6118c86e62dfbfdeb3ffca60bc8c7632003ee81ef9edc3f692fa38cf5ca30b4f",
+        "base_git_blob": "a5321604a21153f196ad8973e554138d50d65b33",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      },
+      {
+        "path": "tests/fixtures/hia_current_native_workspace/workload.json",
+        "bytes": 23165,
+        "sha256": "92200ada4e8c593bb512a9a29a2c3feddb21424b7809d7ed0d7bc0565575dfd3",
+        "base_git_blob": "f8d3ad9e0f704583c0efa97edbff8bc2804d0591",
+        "git_bytes_equal_fixed": true,
+        "base_and_fixed_recorded_pins_equal": true,
+        "git_blob_matches_recorded": true,
+        "fixed_full_pin_matches_input_record": true,
+        "manifest_payload_pin_matches": true
+      }
+    ],
+    "manifest_hard_pin_unchanged": "8da24775019dad00721a9c875a373e73983cce35136e28ff08a3f1ce37db4ca0",
+    "all_five_payload_paths_lengths_and_sha256_match_manifest": true,
+    "full_Git_base_bytes_equal_saved_fixed_for_all_six": true,
+    "path_chain": [
+      {
+        "path": ".github/workflows/hia-current-rust-native-campaign.yml",
+        "location": "installed-rust-native checkout at lines 142-148",
+        "meaning": "RUNTIME_SOURCE_SHA=${github.sha}; full actions/checkout places tracked fixtures at GITHUB_WORKSPACE with no sparse or alternate path."
+      },
+      {
+        "path": ".github/workflows/hia-current-rust-native-campaign.yml",
+        "location": "line 245",
+        "meaning": "Passes --workspace-inputs at the canonical committed manifest path under the same runtime root."
+      },
+      {
+        "path": "tests/hia_current_rust_native_campaign.py",
+        "location": "lines 261-267, 303-304",
+        "meaning": "Loads the exact-commit workspace reader, freezes six inputs, forwards the selected manifest unchanged to the original native campaign."
+      },
+      {
+        "path": "tests/hia_current_native_campaign.py",
+        "location": "workspace_options and acceptance argv",
+        "meaning": "The unchanged native campaign loads the same reader, freezes the selection and passes the same manifest to acceptance."
+      },
+      {
+        "path": "tests/hia_current_native_acceptance.py",
+        "location": "lines 987-1007",
+        "meaning": "The unchanged acceptance path invokes compile_installed inside disabled_host_workspace; native stdout feeds the existing eleven-tool scripted loop."
+      },
+      {
+        "path": "tests/hia_current_native_workspace.py",
+        "location": "read_inputs / compile_installed / require_completed",
+        "meaning": "The unchanged helper reads committed input pins, retains physical identities, owns the four existing cases and checks terminal physical readback."
+      }
+    ],
+    "static_chain_is_not_an_actual_new_installed_campaign": true
+  },
+  "preserved_limits_and_contracts": {
+    "native_cases": [
+      [
+        "baseline",
+        0
+      ],
+      [
+        "candidate",
+        0
+      ],
+      [
+        "unresolved-import",
+        2
+      ],
+      [
+        "invalid-admission",
+        2
+      ]
+    ],
+    "each_compile_wall_seconds": 20,
+    "cpu_soft_hard_seconds": [
+      10,
+      10
+    ],
+    "address_space_soft_hard_bytes": [
+      268435456,
+      268435456
+    ],
+    "core_soft_hard_bytes": [
+      0,
+      0
+    ],
+    "native_acceptance_observer_seconds": 43200,
+    "lifecycle_observer_seconds": 8100,
+    "native_outer_observer_seconds": 51300,
+    "rust_observer_seconds": 3600,
+    "workflow_minutes": {
+      "verify_release": 90,
+      "installed_rust_native_job": 360,
+      "combined_execution_step": 330
+    },
+    "all_original_eleven_tools": [
+      "hia_describe",
+      "hia_read",
+      "hia_artifact",
+      "hia_context",
+      "hia_candidate",
+      "hia_inspect",
+      "hia_verify",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_adopt",
+      "hia_rollback"
+    ],
+    "complete_original_request_key_response_hash_sequence_and_same_nonempty_job_history": true,
+    "rollback_active_artifact_must_equal_baseline_native_artifact": true,
+    "original_owner_closure_waitpid_echild_and_no_retry_or_cancel": true,
+    "six_input_content_and_physical_identity_must_equal_native_receipt": true,
+    "exact_commit_dependency_loading_preserved": true,
+    "same_source_catalog_mode8_parent_release_guards_preserved": true,
+    "workspace_require_completed_before_rust_and_after_all_original_terminal_checks": true,
+    "final_parent_native_rust_report_pins_release_bytes_and_full_checkout_custody_checks_preserved": true,
+    "descriptor_package_executable_source_and_all_stream_actual_physical_rereads_preserved": true,
+    "omitted_optional_workspace_keeps_existing_outer_route": true
+  },
+  "unchanged_consumers_independently_compared_to_exact_base": [
+    {
+      "path": "tests/hia_current_native_workspace.py",
+      "base_git_blob": "13a131374fc1b5b99b01854be7fe5f85dfbc6a91",
+      "bytes": 22021,
+      "sha256": "4e4b722837b05c6f00bad94dae7ba49269dbd49210befd0188c8040ac5c60bff",
+      "entire_source_equal": true
+    },
+    {
+      "path": "tests/hia_current_native_campaign.py",
+      "base_git_blob": "50587029a9c48190d518246a5a5794bb75752c20",
+      "bytes": 18456,
+      "sha256": "6c8214a82618cace8505a62d3768df4d55c0c7ef928a91ae0d3eec168862ac75",
+      "entire_source_equal": true
+    },
+    {
+      "path": "tests/hia_current_native_acceptance.py",
+      "base_git_blob": "dd0f8ad4f0ef50e8480b84492046b1dd1184b284",
+      "bytes": 64073,
+      "sha256": "2eff41f7c61786df0eeee62233c4c5302eb1c30ec098031b3d02fa38b27254fa",
+      "entire_source_equal": true
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "base_git_blob": "50cebfbd543f6d182cbd97995e52dc6313b9a3ba",
+      "bytes": 4872,
+      "sha256": "d4a1bae5a9ed6b9e9b8bbe14f7152be41c7d57ab722e3ed457ca083db6ceef13",
+      "entire_source_equal": true
+    }
+  ],
+  "evidence": [
+    {
+      "bytes": 6447,
+      "sha256": "4801b7457d809aad11d91e3e9cd36828ea3e68d7897baf5953e9566f7c0a4580",
+      "path": "RESULT.json"
+    },
+    {
+      "bytes": 2942,
+      "sha256": "eba7a4249ce45207edf8b014472ab0adcce40f0c5ed946ec3a06b4ba0e995090",
+      "path": "SOURCE_REVIEW.json"
+    },
+    {
+      "bytes": 8724,
+      "sha256": "4a749d7cbbe98434b7fef7274a5ad60a2b0cacb9ac0aff6eb7c7c01ad9e9c9e1",
+      "path": "INPUTS.json"
+    },
+    {
+      "bytes": 24412,
+      "sha256": "0f06eaf2eddce2bb916df4ceb630e607806c670db1316b22d0d09b1f5bd7e52c",
+      "path": "workspace-forwarding.diff"
+    },
+    {
+      "bytes": 3004,
+      "sha256": "1d8ad22466e7ad7c2bd98fb249d4a1be3d5e8162f23a0d8a9885b30d934e744a",
+      "path": "baseline-test_hia_current_rust_native_campaign.py.log"
+    },
+    {
+      "bytes": 2733,
+      "sha256": "d3fc72a3122f88101a6b73ca124da5e2dca35ef5a69d0a9022619a030b6d0708",
+      "path": "baseline-test_hia_current_native_workspace.py.log"
+    },
+    {
+      "bytes": 51750,
+      "sha256": "462d9a6fbf1399ec498ec78ac085f0e33d08a32dcb9624dca6c778d82cf7bfb9",
+      "path": "baseline-test_hia_current_rust_native_workspace.py.log"
+    },
+    {
+      "bytes": 3004,
+      "sha256": "9ec9cc3cecd3f7fab0077f546fe8e86b0802beb1245d0ca9d25c4a78ef7578a8",
+      "path": "fixed-test_hia_current_rust_native_campaign.py.log"
+    },
+    {
+      "bytes": 2733,
+      "sha256": "2b2ed875f25f9199786c8d0e07d123991a93799b0797763e4163c9174d675f34",
+      "path": "fixed-test_hia_current_native_workspace.py.log"
+    },
+    {
+      "bytes": 1596,
+      "sha256": "1992cdec487a3b1b21b5eec5466a9444f537d038b101fed6082e61830b78f2eb",
+      "path": "fixed-test_hia_current_rust_native_workspace.py.log"
+    }
+  ],
+  "scope": {
+    "current_product_qualified": false,
+    "actual_native_execution_qualified": false,
+    "actual_rust_execution_qualified": false,
+    "installed_MCP_campaign_qualified": false,
+    "unseen_agent_qualified": false,
+    "NDU_advantage_qualified": false,
+    "fresh_cold_or_final_F_qualified": false
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "actual_control_python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "candidate_source": {
+    "bytes": 17231,
+    "path": "/tmp/hia-root-source-workflow-runner-v2.py",
+    "sha256": "d96db5898534a1e67d2fb9ab3e1406d68d1350dbfb96018f84e6f80a65b1be60"
+  },
+  "control_host": [
+    "Linux",
+    "9901e917497d",
+    "6.18.64",
+    "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "x86_64"
+  ],
+  "current_product_execution_qualified": false,
+  "fifo_control": {
+    "fifo_open_did_not_block_seconds": 0.00860154299880378,
+    "fifo_race_rejected": true,
+    "passed": true,
+    "regular_capture_passed": true,
+    "restored_exact_capture_equal": true,
+    "scope": "Actual capture function in a new one-file Git fixture; no HIA source or workflow executed",
+    "wrapper_sha256": "d96db5898534a1e67d2fb9ab3e1406d68d1350dbfb96018f84e6f80a65b1be60"
+  },
+  "files": [
+    {
+      "bytes": 9314,
+      "path": "/tmp/hia-root-source-workflow-runner-v1.py",
+      "sha256": "fc24a7704b6ba2f91b4d726e0efa5595274a85495c0a29316a6b28dcc22e9989"
+    },
+    {
+      "bytes": 17231,
+      "path": "/tmp/hia-root-source-workflow-runner-v2.py",
+      "sha256": "d96db5898534a1e67d2fb9ab3e1406d68d1350dbfb96018f84e6f80a65b1be60"
+    },
+    {
+      "bytes": 15482,
+      "path": "/tmp/hia-root-source-workflow-wrapper-review-96e358/v1-to-v2-final.patch",
+      "sha256": "f5f37053101bd80bb117b10cb96c7d23cf908a4cc2b996fa231aed7647634f89"
+    },
+    {
+      "bytes": 5783,
+      "path": "/tmp/hia-root-source-workflow-wrapper-review-96e358/final-controls/test_owner_controls.py",
+      "sha256": "66c1fe8f5fe95b8c492e473513a4239ccd8af1ba649709b817dd997b12fe398c"
+    },
+    {
+      "bytes": 8084,
+      "path": "/tmp/hia-root-source-workflow-wrapper-review-96e358/final-controls/CONTROLS.json",
+      "sha256": "6ba5c29a53675c5f1ad93e5b8e34f4f5ecaeed17ef5d5570a9146e96481a0080"
+    },
+    {
+      "bytes": 2790,
+      "path": "/tmp/hia-root-source-workflow-wrapper-review-96e358/final-controls/test_capture_control.py",
+      "sha256": "4e5445e8eb06f40c57710fd9484da46ee961dfd9962dfda4321c228fbcbac7dd"
+    },
+    {
+      "bytes": 375,
+      "path": "/tmp/hia-root-source-workflow-wrapper-review-96e358/final-controls/CAPTURE_CONTROL.json",
+      "sha256": "bc7372c871e9e8885cfa79ef12c177aca51c40aeb0fb903529ed0994b62e7a26"
+    }
+  ],
+  "github_actions_execution": false,
+  "limits": [
+    "ordinary Linux descendants only; privileged PID namespace changes and external interference not isolated",
+    "failure to confirm cleanup is an explicit HOLD requiring external operator unit cleanup",
+    "no final-F workflow or formal result is claimed"
+  ],
+  "literal_block_extractor_byte_identical": true,
+  "mechanism_reference": "tools/hia_selfhost_process_owner.py single-threaded subreaper/waitid retained identity and ECHILD algorithm; audit budgets separate from product180+3",
+  "original_1200_600_spec_byte_identical": true,
+  "original_900_inner_not_modified": true,
+  "original_v1_preserved": true,
+  "process_controls": [
+    {
+      "cleanup_seconds": 0.0003574959991965443,
+      "detached_child_reaped": null,
+      "exception": null,
+      "kernel_echild": true,
+      "name": "normal",
+      "passed": true
+    },
+    {
+      "cleanup_seconds": 0.010788207000587136,
+      "detached_child_reaped": true,
+      "exception": "AssertionError: phase leader exited with live descendants",
+      "kernel_echild": true,
+      "name": "leader_exits",
+      "passed": true
+    },
+    {
+      "cleanup_seconds": 0.021557210995524656,
+      "detached_child_reaped": true,
+      "exception": "TimeoutExpired: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-I', '-B', '-c', \"from pathlib import Path\\nimport json, os, signal, sys, time\\nmode, marker = sys.argv[1:]\\nsupervisor = os.getppid()\\npid = os.fork()\\nif pid == 0:\\n    os.setsid()\\n    signal.signal(signal.SIGTERM, signal.SIG_IGN)\\n    Path(marker).write_text(json.dumps({'pid':os.getpid(),'ppid':os.getppid(),'sid':os.getsid(0),'pgid':os.getpgrp()}))\\n    while True:\\n        signal.pause()\\nwhile not Path(marker).exists():\\n    time.sleep(0.001)\\nif mode == 'generic_interrupt':\\n    os.kill(supervisor, signal.SIGINT)\\nelif mode == 'leader_exits':\\n    sys.exit(0)\\nwhile True:\\n    signal.pause()\\n\", 'timeout', '/tmp/hia-root-source-workflow-wrapper-review-96e358/final-controls/timeout/detached-child.json']' timed out after 0.39941206599905854 seconds",
+      "kernel_echild": true,
+      "name": "timeout",
+      "passed": true
+    },
+    {
+      "cleanup_seconds": 0.021544161994825117,
+      "detached_child_reaped": true,
+      "exception": "WorkflowInterrupted: received signal 2",
+      "kernel_echild": true,
+      "name": "generic_interrupt",
+      "passed": true
+    }
+  ],
+  "schema": "hepta.audit.source-workflow-wrapper-review.v1",
+  "scope": "Audit wrapper helpers only; complete original source workflows and final F formal have not executed",
+  "whole_native_stack_qualified": false
+}

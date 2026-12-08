@@ -1,0 +1,303 @@
+{
+  "schema": "hia.audit.runtime-workspace-forwarding-controls.v1",
+  "status": "CONTROLS_PASS",
+  "source": {
+    "base_commit": "512bf0a9fde9e97ba3b1c1f97e42f3481b6dbab8",
+    "base_tree": "4c33502f27703d04e6e766522bd5390acd753b43",
+    "repair_commit": null,
+    "repair_state": "REVIEWED_PATCH_NOT_YET_FINAL_CANDIDATE",
+    "changed_files": {
+      ".agents/release.md": {
+        "current": {
+          "bytes": 21047,
+          "git_blob": "a23116bf5f6170cda61fac8183dab90ebfff11be",
+          "sha256": "364894fcb92027e9f8376781990368b7e1976085f8c80a2728c5745a540e91ce"
+        },
+        "prior": {
+          "bytes": 20582,
+          "git_blob": "90bdd96487f9a17719c9d0c8371edb1f84bc193b",
+          "sha256": "f6a6b4357fdc230b5911adf329e655cc0b98254ce37f921f9096a021c08445e6"
+        }
+      },
+      ".github/workflows/hia-current-rust-native-campaign.yml": {
+        "current": {
+          "bytes": 12064,
+          "git_blob": "710de7b00d2569193aec9c5a6cbd4811ad984a7d",
+          "sha256": "170a6095b7ed3c888bb25b67655ca2b63f58fb92016599aabf534f10c01eb2b1"
+        },
+        "prior": {
+          "bytes": 11880,
+          "git_blob": "58664d1e4c9062869cc660aa8e899c9b5ff8ee8e",
+          "sha256": "f2b0657e0e64c495bdb509c82a6d5231357fec99975e3c79b3b8e1baefbeb9dc"
+        }
+      },
+      "tests/hia_current_rust_native_campaign.py": {
+        "current": {
+          "bytes": 23439,
+          "git_blob": "0de66f38d6f964f51e24e58162f205a57d3d88c5",
+          "sha256": "84075d9fdb3fabfe175f4a22a0bc0746215d21eeb4d77c339102e56d88b281c8"
+        },
+        "prior": {
+          "bytes": 22205,
+          "git_blob": "b3aeb0fe27622aee75227b761be72d9b48a7de5c",
+          "sha256": "5491aa57f33e18b7fee7e0aff22c6831a119b7d4e1c7e5476afd4a6e6b073f3b"
+        }
+      },
+      "tests/test_hia_current_rust_native_workspace.py": {
+        "current": {
+          "bytes": 16335,
+          "git_blob": "0139453ab9ac5e2af985e9f5a577e4ffc35de99a",
+          "sha256": "ff089d6101d5cbd1a86da6a0ab4a94451e523396f2ed2c3d06c40b31bf34938d"
+        },
+        "prior": null
+      }
+    }
+  },
+  "verification": {
+    "interpreter": {
+      "executable": {
+        "bytes": 31894896,
+        "git_blob": "c3f77c8c6537d08a22c317fb24cad179649c0cc6",
+        "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+      },
+      "version": "3.12.14 (main, Dec  8 2026, 06:58:06) [GCC 13.3.0]"
+    },
+    "original_methods_unchanged": 33,
+    "new_test_methods": 8,
+    "fixed_unique_methods_passed": 41,
+    "fixed_skips": 0,
+    "baseline_new_methods": {
+      "total": 8,
+      "passed": 1,
+      "failed": 1,
+      "error_methods": 6,
+      "error_records_including_subtests": 13,
+      "error_boundary": "SystemExit 2: original CLI does not recognize --workspace-inputs"
+    },
+    "cases": [
+      {
+        "scope": "baseline",
+        "module": "test_hia_current_rust_native_campaign.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_rust_native_campaign.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "wall_seconds": 2.1220762089360505,
+        "log": {
+          "bytes": 3004,
+          "git_blob": "2e8cbaef00cecf7f58d07fde9a5fb29e62f4fd47",
+          "sha256": "1d8ad22466e7ad7c2bd98fb249d4a1be3d5e8162f23a0d8a9885b30d934e744a"
+        },
+        "log_name": "baseline-test_hia_current_rust_native_campaign.py.log",
+        "summary": [
+          "Ran 18 tests in 0.111s",
+          "",
+          "OK"
+        ]
+      },
+      {
+        "scope": "baseline",
+        "module": "test_hia_current_native_workspace.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_native_workspace.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "wall_seconds": 2.462769660865888,
+        "log": {
+          "bytes": 2733,
+          "git_blob": "0e90b79e340820fcf363543585cff65e80376970",
+          "sha256": "d3fc72a3122f88101a6b73ca124da5e2dca35ef5a69d0a9022619a030b6d0708"
+        },
+        "log_name": "baseline-test_hia_current_native_workspace.py.log",
+        "summary": [
+          "Ran 15 tests in 0.901s",
+          "",
+          "OK"
+        ]
+      },
+      {
+        "scope": "baseline",
+        "module": "test_hia_current_rust_native_workspace.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_rust_native_workspace.py",
+          "-v"
+        ],
+        "returncode": 1,
+        "wall_seconds": 0.917532138992101,
+        "log": {
+          "bytes": 51750,
+          "git_blob": "0bc3b9d9f10b63c6dc7d743141355759e73ce097",
+          "sha256": "462d9a6fbf1399ec498ec78ac085f0e33d08a32dcb9624dca6c778d82cf7bfb9"
+        },
+        "log_name": "baseline-test_hia_current_rust_native_workspace.py.log",
+        "summary": [
+          "Ran 8 tests in 0.687s",
+          "",
+          "FAILED (failures=1, errors=13)"
+        ]
+      },
+      {
+        "scope": "fixed",
+        "module": "test_hia_current_rust_native_campaign.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_rust_native_campaign.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "wall_seconds": 0.2239697731565684,
+        "log": {
+          "bytes": 3004,
+          "git_blob": "dbea7c0998989cfcd37d4b5470ba25d5fcf586b1",
+          "sha256": "9ec9cc3cecd3f7fab0077f546fe8e86b0802beb1245d0ca9d25c4a78ef7578a8"
+        },
+        "log_name": "fixed-test_hia_current_rust_native_campaign.py.log",
+        "summary": [
+          "Ran 18 tests in 0.056s",
+          "",
+          "OK"
+        ]
+      },
+      {
+        "scope": "fixed",
+        "module": "test_hia_current_native_workspace.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_native_workspace.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "wall_seconds": 1.1179806529544294,
+        "log": {
+          "bytes": 2733,
+          "git_blob": "2f9a6ddedfc421ef4da4af2123ca625c64269428",
+          "sha256": "2b2ed875f25f9199786c8d0e07d123991a93799b0797763e4163c9174d675f34"
+        },
+        "log_name": "fixed-test_hia_current_native_workspace.py.log",
+        "summary": [
+          "Ran 15 tests in 0.913s",
+          "",
+          "OK"
+        ]
+      },
+      {
+        "scope": "fixed",
+        "module": "test_hia_current_rust_native_workspace.py",
+        "command": [
+          "python",
+          "-I",
+          "-B",
+          "tests/test_hia_current_rust_native_workspace.py",
+          "-v"
+        ],
+        "returncode": 0,
+        "wall_seconds": 3.3904937950428575,
+        "log": {
+          "bytes": 1596,
+          "git_blob": "9899763e7ea698dca422ce9f64c0ffd44a167d00",
+          "sha256": "1992cdec487a3b1b21b5eec5466a9444f537d038b101fed6082e61830b78f2eb"
+        },
+        "log_name": "fixed-test_hia_current_rust_native_workspace.py.log",
+        "summary": [
+          "Ran 8 tests in 3.107s",
+          "",
+          "OK"
+        ]
+      }
+    ]
+  },
+  "preserved": {
+    "files": {
+      ".github/workflows/release.yml": {
+        "bytes": 4872,
+        "git_blob": "50cebfbd543f6d182cbd97995e52dc6313b9a3ba",
+        "sha256": "d4a1bae5a9ed6b9e9b8bbe14f7152be41c7d57ab722e3ed457ca083db6ceef13"
+      },
+      "tests/hia_current_native_acceptance.py": {
+        "bytes": 64073,
+        "git_blob": "dd0f8ad4f0ef50e8480b84492046b1dd1184b284",
+        "sha256": "2eff41f7c61786df0eeee62233c4c5302eb1c30ec098031b3d02fa38b27254fa"
+      },
+      "tests/hia_current_native_campaign.py": {
+        "bytes": 18456,
+        "git_blob": "50587029a9c48190d518246a5a5794bb75752c20",
+        "sha256": "6c8214a82618cace8505a62d3768df4d55c0c7ef928a91ae0d3eec168862ac75"
+      },
+      "tests/hia_current_native_workspace.py": {
+        "bytes": 22021,
+        "git_blob": "13a131374fc1b5b99b01854be7fe5f85dfbc6a91",
+        "sha256": "4e4b722837b05c6f00bad94dae7ba49269dbd49210befd0188c8040ac5c60bff"
+      }
+    },
+    "original_outer_test_file": {
+      "bytes": 15466,
+      "sha256": "9d94688c34e42bc509ffa4e014715ceb7c432369f71df83666dc73d60e66863f"
+    },
+    "original_workspace_test_file": {
+      "bytes": 21833,
+      "sha256": "98588b65609ec7e6bb885c9fa81252bdfe1e10a9914236daa429e070cf04e8fb"
+    },
+    "workspace_cases": 4,
+    "expected_exits": [
+      0,
+      0,
+      2,
+      2
+    ],
+    "process_seconds": 20,
+    "cpu_seconds": 10,
+    "address_space_bytes": 268435456,
+    "required_tools": 11,
+    "request_key_recovery": true,
+    "adopt_and_rollback": true,
+    "terminal_physical_reread": true,
+    "native_observer_seconds": 51300,
+    "rust_observer_seconds": 3600,
+    "workflow_job_minutes": 360,
+    "workflow_step_minutes": 330,
+    "private_release_job_prefix_byte_identical": true,
+    "current_source_tuple_files_unchanged": true
+  },
+  "evidence": {
+    "result": {
+      "bytes": 6447,
+      "sha256": "4801b7457d809aad11d91e3e9cd36828ea3e68d7897baf5953e9566f7c0a4580"
+    },
+    "source_review": {
+      "bytes": 2942,
+      "sha256": "eba7a4249ce45207edf8b014472ab0adcce40f0c5ed946ec3a06b4ba0e995090"
+    },
+    "inputs": {
+      "bytes": 8724,
+      "sha256": "4a749d7cbbe98434b7fef7274a5ad60a2b0cacb9ac0aff6eb7c7c01ad9e9c9e1"
+    },
+    "diff": {
+      "bytes": 24412,
+      "sha256": "0f06eaf2eddce2bb916df4ceb630e607806c670db1316b22d0d09b1f5bd7e52c"
+    }
+  },
+  "claims": {
+    "actual_native_execution": false,
+    "actual_rust_execution": false,
+    "installed_mcp_campaign": false,
+    "final_runtime_candidate_qualified": false,
+    "fresh_agent": false,
+    "NDU_economic_benefit": false,
+    "production_services_modified": false
+  }
+}

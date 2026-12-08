@@ -1,0 +1,286 @@
+{
+  "schema": "hia-audit-existing-s2-control-evidence-review-v1",
+  "review_scope": "Read-only review of already completed S2 working-tree jobs; no source edits, new execution, product binary execution, native derivation, or formal qualification.",
+  "source_scope": {
+    "published_parent_commit": "2bb265f9f7833fe0b541e20337a75ad8a6c8a7c5",
+    "published_parent_tree": "245c8d19029b2c7631643b84d19455e15cf80803",
+    "tested_scope": "Independent S2 working tree with projection dependency and requested-name repairs; this report does not identify it as a published S2 or final F.",
+    "helper": {
+      "path": "tools/hia_merge_source_history.py",
+      "sha256": "09a71caa92a54782f83f159984e20eeca561e8062f2c89c827e53dcd72b09122"
+    },
+    "changed_test": {
+      "path": "tests/test_hia_merge_source_history.py",
+      "sha256": "456ec9b54ddd215f1816d571e550b6ccc3c21905070f8b248eed42760cd05adc"
+    },
+    "formal_or_cold_qualified": false
+  },
+  "method": "Complete independent small-file reads of both RESULT files and both stderr logs; exact original process statuses and complete process stdout reads; parsed process stdout objects equal the RESULT objects. No test rerun.",
+  "gates": [
+    {
+      "name": "explicit-projection-selection-v2",
+      "job_id": "1a2558d1ff4-e37d-1c288",
+      "status": {
+        "at_unix_ms": 1796731711375,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a2558d1ff4-e37d-1c288",
+        "launch_nonce": "986289f9b3b7ede324cdb2aa531ae659",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 534,
+            "stored": 534
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "command": [
+        "isolated-python-3.12.14",
+        "-I",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_caller_qualifier_source_gate",
+        "tests.test_hia_merge_source_history"
+      ],
+      "test_count": 31,
+      "unique_test_ids": 31,
+      "ok": 31,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "errors": 0,
+      "failures": 0,
+      "unittest_seconds": 68.41,
+      "outer_seconds": 68.64671652717516,
+      "original_method_count": 27,
+      "new_method_count": 4,
+      "scope": "current source requested projection and retained original methods; no product qualification",
+      "test_ids": [
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierProjectionTests.test_all_captured_inputs_and_modes_are_physically_reread_at_terminal",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierProjectionTests.test_all_declared_inputs_reject_unknown_truncated_reverted_missing_or_partial_groups",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierProjectionTests.test_only_explicit_domain_uses_complete_original_git_sources_and_existing_cold_chain",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierProjectionTests.test_review_and_projected_bytes_do_not_replace_current_physical_custody",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierSourceGateTests.test_changed_or_missing_complete_original_module_refuses_before_any_method",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierSourceGateTests.test_incomplete_receipts_and_altered_control_counts_are_rejected",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierSourceGateTests.test_missing_duplicate_extra_and_reordered_ids_never_begin",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierSourceGateTests.test_original393_stays_separate_from_exact_two_complete_qualifier_methods",
+        "tests.test_hia_caller_qualifier_source_gate.CallerQualifierSourceGateTests.test_real_skips_expected_failures_exceptions_and_last_observation_cannot_pass",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_complete_relation_rejects_truncation_wrong_splice_and_wrong_whole_endpoint",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_current_minimal_store_request_does_not_select_unrequested_groups",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_current_prepare_keeps_complete_physical_sources_and_separate_predecessors",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_data_scope_cleanup_uses_original_owner_even_after_a_binding_swap",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_data_scope_rejects_qualified_report_and_cleans_its_trusted_owner",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_default_and_explicit_reader_projection_keep_the_original_distinction",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_file_data_api_rejects_partial_group_wrong_authority_and_mutated_result",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_file_data_api_retains_the_complete_pair_and_unchanged_fixed_member",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_file_data_last_callback_cannot_rewrite_an_earlier_source_and_all_visible_seals",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_late_callback_cannot_rewrite_physical_bytes_and_their_visible_seals",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_late_owner_saved_retained_and_directory_swaps_are_rejected",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_maybe_prepare_admits_actual_current_and_unknown_arguments_borrow_nothing",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_missing_current_owner_cannot_fall_back_to_the_retained_verifier",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_new_matrix_executes_current_reader_and_its_old_identity_is_only_data",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_prior_bytes_cannot_be_supplied_or_returned_as_current_capture",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_private_predecessor_bytes_and_report_cannot_be_relabelled",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_public_qualifier_projection_keeps_current_custody_and_complete_additive_group",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_requested_qualifier_domain_cannot_borrow_omitted_stage_dependencies",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_symlink_hardlink_and_fifo_never_enter_current_physical_custody",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_terminal_physical_bytes_mode_and_equal_inode_replacement_are_rejected",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_unreviewed_fixture_reader_and_physical_sources_are_rejected",
+        "tests.test_hia_merge_source_history.MergeSourceHistoryTests.test_unselected_additive_member_stays_under_current_terminal_custody"
+      ],
+      "process_stdout_equals_result": true,
+      "files": [
+        {
+          "path": "explicit-projection-selection-v2/RESULT.json",
+          "bytes": 576,
+          "sha256": "c3bc5a8edc37c705e606be0f6b1b98ec76de912285365587657031403b3b52d9",
+          "complete_read": true
+        },
+        {
+          "path": "explicit-projection-selection-v2/stderr.log",
+          "bytes": 6890,
+          "sha256": "6bf07d3d52131cbcc4186004d24f5ef34708410e98cb7023446a873319c9f064",
+          "complete_read": true
+        },
+        {
+          "path": "explicit-projection-selection-v2/stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "complete_read": true
+        }
+      ]
+    },
+    {
+      "name": "store-proof-original-controls-v1",
+      "job_id": "1a2558efc1e-e37d-1c2a1",
+      "status": {
+        "at_unix_ms": 1796731890457,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 1,
+        "job_id": "1a2558efc1e-e37d-1c2a1",
+        "launch_nonce": "f7a21c35e5314d003d94cb8171353dcd",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 480,
+            "stored": 480
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "failed",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "command": [
+        "isolated-python-3.12.14",
+        "-I",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_retained393_store_sources",
+        "tests.test_hia_retained_proof_caller_composition"
+      ],
+      "planned_source_method_count": 19,
+      "planned_count_basis": "Eight Store, five retained proof, three retained release installer and three Delivery methods in the unchanged original classes; 19 is the source-defined domain, not the executed count.",
+      "actual_methods_started": 16,
+      "unique_started_method_ids": 16,
+      "ok_methods": 13,
+      "method_errors": 2,
+      "methods_with_failed_subtests": 1,
+      "failed_subtests": 10,
+      "class_setup_errors": 1,
+      "reported_errors": 3,
+      "reported_failures": 10,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "unittest_seconds": 123.675,
+      "outer_seconds": 124.27147700311616,
+      "unstarted_methods": [
+        "tests.test_hia_retained_proof_caller_composition.DeliveryProofCallerCompositionTests.test_complete_physical_caller_composes_into_the_unchanged_153_file_domain",
+        "tests.test_hia_retained_proof_caller_composition.DeliveryProofCallerCompositionTests.test_unknown_or_missing_current_caller_and_relation_fail_before_materialization",
+        "tests.test_hia_retained_proof_caller_composition.DeliveryProofCallerCompositionTests.test_complete_physical_successor_and_its_relation_remain_bound_at_terminal"
+      ],
+      "started_test_ids": [
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_every_new_source_authority_and_reader_is_reread_at_terminal",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_explicit_domain_restores_whole_files_and_keeps_physical_custody",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_fixed_authorities_and_executing_readers_are_required_before_output",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_materialized_sources_and_review_cannot_be_changed_after_admission",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_original_relations_and_complete_393_program_are_unchanged",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_projection_is_explicit_and_default_view_keeps_all_current_sources",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_selected_sources_are_complete_and_projection_flag_is_boolean",
+        "tests.test_hia_retained393_store_sources.Retained393StoreSourceTests.test_unknown_truncated_or_reverted_current_source_never_creates_a_view",
+        "tests.test_hia_retained_proof_caller_composition.RetainedProofCallerCompositionTests.test_final_reader_capture_cannot_rewrite_the_original_physical_caller",
+        "tests.test_hia_retained_proof_caller_composition.RetainedProofCallerCompositionTests.test_only_explicit_retained_view_projects_the_two_added_methods",
+        "tests.test_hia_retained_proof_caller_composition.RetainedProofCallerCompositionTests.test_physical_bytes_modes_and_returned_relation_are_reread_at_terminal",
+        "tests.test_hia_retained_proof_caller_composition.RetainedProofCallerCompositionTests.test_the_complete_prior_domain_requires_no_new_reader",
+        "tests.test_hia_retained_proof_caller_composition.RetainedProofCallerCompositionTests.test_unknown_missing_and_truncated_caller_or_reader_never_reach_controls",
+        "tests.test_hia_retained_proof_caller_composition.RetainedReleaseInstallerCompositionTests.test_current_setup_and_its_complete_historical_metadata_remain_separate",
+        "tests.test_hia_retained_proof_caller_composition.RetainedReleaseInstallerCompositionTests.test_original_complete_fixture_needs_no_successor_authority",
+        "tests.test_hia_retained_proof_caller_composition.RetainedReleaseInstallerCompositionTests.test_unknown_sources_and_terminal_source_or_review_drift_are_refused"
+      ],
+      "errors": [
+        {
+          "test": "Retained393StoreSourceTests.test_projection_is_explicit_and_default_view_keeps_all_current_sources",
+          "exception": "FileNotFoundError",
+          "missing_fixture_path": "tests/fixtures/hia_retained393_store_sources_v1.json",
+          "scope": "A deliberately partial old temporary comparison domain enters the new current-source wrapper."
+        },
+        {
+          "test": "RetainedProofCallerCompositionTests.test_the_complete_prior_domain_requires_no_new_reader",
+          "exception": "FileNotFoundError",
+          "missing_fixture_path": "tools/hia_agent_proof_source_history.py",
+          "scope": "A deliberately reader-free prior comparison domain enters the new current-source wrapper."
+        },
+        {
+          "test": "DeliveryProofCallerCompositionTests.setUpClass",
+          "exception": "ValueError",
+          "message": "Delivery Source9 physical source is mixed or unknown: examples/hia_bootstrap/agent_journal.hepta",
+          "scope": "The fixed Delivery reader rejects the current source endpoint during old class fixture preparation."
+        }
+      ],
+      "failed_subtest_parent": "Retained393StoreSourceTests.test_every_new_source_authority_and_reader_is_reread_at_terminal",
+      "failed_subtest_assertion": "assertFalse(report['retained_store_source_history']['terminal_reread_identical'])",
+      "failed_subtest_paths": [
+        "hepta/hia_agent_store.py",
+        "examples/hia_bootstrap/agent_journal.hepta",
+        "hepta/hia_execution_budget_native.py",
+        "hepta/hia_store_lifecycle_selection.py",
+        "tests/fixtures/hia_retained393_store_sources_v1.json",
+        "tools/hia_current_source_generation.py",
+        "tools/hia_frozen_component_sources.py",
+        "tests/fixtures/delivery_component_successor.json",
+        "tests/fixtures/hia_sqlite_connection_source_successor_v1.json",
+        "tests/fixtures/store_delivery_successor_provenance.json"
+      ],
+      "interpretation": "The old test reads the retained inner-stage report. A current physical terminal rejection and this historical stage report are different scopes; adapting a retained-data fixture must preserve both the original assertions and independent current-custody controls.",
+      "source_unchanged_asserted_by_original_observer": true,
+      "original_observer_source_count": 9323,
+      "original_observer_source_bytes": 600104947,
+      "independent_9323_file_rehash_in_this_review": false,
+      "scope": "unmodified retained Store/proof/release/Delivery original control classes on S2 working source; no product qualification",
+      "process_stdout_equals_result": true,
+      "files": [
+        {
+          "path": "store-proof-original-controls-v1/RESULT.json",
+          "bytes": 524,
+          "sha256": "4dabd17f716b04a2cca1658c5daec40487b51b6d49c3b726226c42f4253bc8af",
+          "complete_read": true
+        },
+        {
+          "path": "store-proof-original-controls-v1/stderr.log",
+          "bytes": 20783,
+          "sha256": "751f0eedf62cf459596f2480fb8036b69f02bb51fb7e30399c9b2492246d541a",
+          "complete_read": true
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "The complete original S native-derivation failure remains failed and preserved in native-S-derivation-failure-public-v1; this 31-method success does not overwrite it.",
+    "The 19-method original Store/proof domain is not complete or passing in this observed job: only 16 methods started.",
+    "No S2 whole-product, final F, fresh cold, installed-distribution or exact-head formal qualification is claimed.",
+    "The source-integrity claim for the 19-method job is the original observer RESULT assertion; this review did not independently rehash its entire input tree."
+  ]
+}
