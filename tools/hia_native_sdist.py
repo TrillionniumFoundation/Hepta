@@ -620,6 +620,31 @@ def stage_source_snapshot(destination, root=ROOT):
              "source contract changed during admission")
     admitted = {**contract["source_identity"]["files"],
                 CONTRACT_PATH: contract_before["sha256"]}
+    # MANIFEST.in is also the explicit development-source catalog. Those
+    # optional target authors and qualification inputs are not native runtime
+    # authority, but must survive a source snapshot just as they survive sdist.
+    manifest_sources = set()
+    manifest_before = None
+    manifest_path = root / "MANIFEST.in"
+    if manifest_path.exists() or manifest_path.is_symlink():
+        manifest_before = fingerprint(manifest_path)
+        manifest_raw = manifest_path.read_bytes()
+        _require(_pin(manifest_raw) == {key: manifest_before[key]
+                                      for key in ("bytes", "sha256")},
+                 "source manifest changed while being read")
+        for line in manifest_raw.decode("utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            fields = line.split()
+            _require(len(fields) == 2 and fields[0] == "include"
+                     and not any(char in fields[1] for char in "*?["),
+                     "source snapshot requires exact manifest include paths")
+            _safe(fields[1])
+            manifest_sources.add(fields[1])
+        manifest_sources.add("MANIFEST.in")
+        _require(fingerprint(manifest_path) == manifest_before,
+                 "source manifest changed during selection")
     # The hosted source contract also captures the complete Python package.
     # Its static tuple alone omits build-time helpers such as the Slot extension
     # builder. Keep those development inputs under the same physical-file
@@ -629,7 +654,8 @@ def stage_source_snapshot(destination, root=ROOT):
     # Reference packaging changes the wheel profile, not the current cold
     # source domain. Preserve every admitted native or hosted input, including
     # files absent from the historical hosted frontend's static inventory.
-    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources | set(admitted))
+    names = sorted(set(SOURCE_FILES) | set(REQUIRED) | package_sources
+                   | set(admitted) | manifest_sources)
     files, captures = {}, {}
     for name in names:
         _safe(name)
@@ -637,6 +663,8 @@ def stage_source_snapshot(destination, root=ROOT):
         before = fingerprint(original)
         if name == CONTRACT_PATH:
             _require(before == contract_before, "source contract changed during staging")
+        if name == "MANIFEST.in" and manifest_before is not None:
+            _require(before == manifest_before, "source manifest changed during staging")
         if name in admitted:
             _require(before["sha256"] == admitted[name],
                      "source input differs from the admitted contract: " + name)
