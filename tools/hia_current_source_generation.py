@@ -1884,18 +1884,22 @@ def retained_installed_proof_source_predecessor(history, physical):
         raise ValueError('installed proof immutable inverse engine differs')
     relation_current = {'bytes': value['relation']['new_bytes'],
                         'sha256': value['relation']['new_sha256']}
-    selected, package_review, package_inputs = physical, None, set()
+    selected, package_review, package_support_review, package_inputs = physical, None, None, set()
     catalog_current = {'bytes': CURRENT_INSTALLED_PROOF_SOURCE_RELATION['new_bytes'],
                        'sha256': CURRENT_INSTALLED_PROOF_SOURCE_RELATION['new_sha256']}
     if pin(physical) not in (relation_current, catalog_current):
         from tools import hia_borrowed_u64_ndu as package_successor
+        from tools import hia_release_package_support as support_successor
         try:
-            selected, package_review = package_successor.consumer_predecessor(
+            selected, package_support_review = support_successor.consumer_predecessor(
                 RESOURCE_CALLER, physical, lambda path: history.capture(history.root / path))
+            selected, package_review = package_successor.consumer_predecessor(
+                RESOURCE_CALLER, selected, lambda path: history.capture(history.root / path))
         except OSError as error:
             raise ValueError('current package caller source authority is unavailable') from error
         package_inputs = {package_successor.SELF, package_successor.PROFILE,
-                          'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json'}
+                          'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json',
+                          support_successor.SELF, support_successor.PROFILE}
     comparison = selected
     if pin(selected) != relation_current:
         comparison = engine.history_inverse(
@@ -1926,6 +1930,7 @@ def retained_installed_proof_source_predecessor(history, physical):
         'original_git_blob': value['original_git_blob'], 'current_git_blob': blob(physical),
         'complete_inverse_and_forward_replay_verified': True,
         'current_package_caller_relation': package_review,
+        'current_package_support_relation': package_support_review,
         'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }

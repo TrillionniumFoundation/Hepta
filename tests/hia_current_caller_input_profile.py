@@ -118,7 +118,7 @@ def profile(capture=None, *, current_package=False):
             or value['historical_assertions_changed'] is not False):
         raise ValueError('current caller history profile scope differs')
     if current_package:
-        from tools import hia_borrowed_u64_ndu as package_successor
+        from tools import hia_release_package_support as package_successor
         value = package_successor.extend_caller_profile(value, capture.read)
     capture.verify()
     return value

@@ -16,6 +16,12 @@ jobs:
       - name: Check complete current inventories and retained source relations
         run: |
           set -euo pipefail
+          # Preserve the complete original 15 caller and 12 NDU methods in their
+          # explicit physical fixture, alongside separate actual current controls.
+          python -B tools/qualify_hia_release_package_support.py \
+            --source "$GITHUB_WORKSPACE" \
+            --output "$RUNNER_TEMP/hia-release-package-support" \
+            2>&1 | tee "$RUNNER_TEMP/hia-current-caller-sources.log"
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_additive_caller_source_admission \
             tests.test_hia_additive_caller_gate_history \
@@ -34,11 +40,12 @@ jobs:
             tests.test_hia_cold_lz_dictionary \
             tests.test_hia_worker_prepare_component.WorkerPrepareComponentAdmissionTests \
             tests.test_hia_current_caller_physical_inventory \
-            tests.test_hia_current_caller_input_profile \
             tests.test_hia_native_distribution_trace \
-            2>&1 | tee "$RUNNER_TEMP/hia-current-caller-sources.log"
+            2>&1 | tee -a "$RUNNER_TEMP/hia-current-caller-sources.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hia-current-caller-source-log
-          path: ${{ runner.temp }}/hia-current-caller-sources.log
+          path: |
+            ${{ runner.temp }}/hia-current-caller-sources.log
+            ${{ runner.temp }}/hia-release-package-support
