@@ -55,9 +55,15 @@ unsupported versions or invalid syntax fail without trying another input format.
 Every translated module still undergoes complete Core verification. The Core
 `verify_program` API continues to accept its original Core representations.
 
-The default native wheel has a separate executable dispatch path; this hosted
-entry change does not qualify that path. Its Core consumers currently require
-the explicit `import-assembly` step before `verify` or `build`.
+The standalone native source path now selects explicit assembly in its public
+verification, inspection, normalization, assembly rendering and object-build
+consumers. HIA code performs header selection and syntax translation before each
+consumer's existing complete Core admission.
+
+Current-source development checks cover the native source owner and standalone
+constructor. Qualification of the rebuilt installed wheel's direct `hia verify`
+and `hia build` entry is still pending; the development evidence has that narrower
+scope.
 
 Consult actual command help for argument and field names. Edits bind the exact
 source snapshot and revision; stale or invalid candidates publish no changed

@@ -168,7 +168,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             return 0
         if args.hia_action == 'build' and args.backend == 'selfhost':
             from .hia_program_selfhost import _verify_selfhost_input
-            program, _nominal_schema = _verify_selfhost_input(read_bounded(args.input))
+            program, _nominal_schema = verify_program_input(read_bounded(args.input), verifier=_verify_selfhost_input)
         else:
             program = verify_program_input(read_bounded(args.input), verifier=verify_program)
         if args.hia_action == 'edit-batch-query':

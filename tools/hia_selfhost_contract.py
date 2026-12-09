@@ -1013,6 +1013,9 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'tools/generate_hia_explicit_source_input.py',
+    'tools/hia_darwin_authoring_templates.py',
+    'examples/hia_bootstrap/core_cli/source_input.hepta',
     '.github/workflows/hia-front-inline-c2-cold-profile.yml',
     'benchmarks/hia_agent_public_tools/PROTOCOL.json',
     'docs/HIA_CURRENT_SOURCE_GENERATION.md',
@@ -3015,6 +3018,8 @@ SOURCE_FILES = (
     'tools/hia_cli_unicode_tables.json',
     'tests/test_hia_cli_native.py',
     'tests/test_hia_cli_source_input.py',
+    'tests/test_hia_explicit_source_input.py',
+    'tests/test_hia_darwin_authoring_templates.py',
     'examples/hia_bootstrap/cli_control.hepta',
     'examples/hia_bootstrap/cli_format.hepta',
     'docs/HIA_CLI_NATIVE.md',

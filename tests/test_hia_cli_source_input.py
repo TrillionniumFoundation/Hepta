@@ -21,6 +21,27 @@ from tests.test_hia_agent_entry import fixture
 
 
 class CliSourceInputTests(unittest.TestCase):
+    def test_cli_history_successor_requires_complete_current_owner_bytes(self):
+        from tools import hia_native_package_cli_history as cli_history
+        from tools import hia_native_package_source_history as history
+        root = Path(__file__).resolve().parents[1]
+        profile = cli_history.load_profile(root)
+        names = ("hepta/cli.py", "hepta/hia_cli_native.py",
+                 "tools/hia_cli_control_phases.py", "examples/hia_bootstrap/cli_control.hepta")
+        inputs = {name: (root / name).read_bytes() for name in names}
+        expected = {name: profile["current_input_sources"][name] for name in names}
+        records = cli_history._support_input_history(inputs, expected)
+        self.assertEqual(set(records), set(names))
+        for name in names:
+            self.assertEqual(records[name]["complete_current"], history.pin(inputs[name]))
+            self.assertEqual(records[name]["complete_predecessor"], expected[name])
+            self.assertTrue(records[name]["materialized_owner_is_current_physical_source"])
+            for raw in (inputs[name] + b"\n", inputs[name][:-1], bytearray(inputs[name])):
+                with self.subTest(name=name, size=len(raw)), self.assertRaises(ValueError):
+                    cli_history._support_input_history({**inputs, name: raw}, expected)
+        with self.assertRaises(ValueError):
+            cli_history._support_input_history(inputs, {**expected, "absent.py": expected[names[0]]})
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="hia-cli-source-")
         self.addCleanup(self.temporary.cleanup)
@@ -39,6 +60,71 @@ class CliSourceInputTests(unittest.TestCase):
               redirect_stdout(output), redirect_stderr(errors)):
             status = cli._reference_hia_main(list(map(str, arguments)))
         return status, output.getvalue(), errors.getvalue()
+
+    def test_selfhost_entry_selects_source_before_native_preverification(self):
+        import hepta.hia_program_selfhost as compiler
+        import hepta.hia_program_native as direct
+        target = self.root / "selfhost.o"
+        options = ("--backend", "selfhost", "--selfhost-manifest",
+                   str(self.root / "missing-compiler.json"),
+                   "--selfhost-manifest-sha256", "c" * 64, "-o", target)
+        calls = []
+        def observe(program, output, **selected):
+            calls.append((program.sha256, output, selected))
+            return {"ok": True, "scope": "selfhost-source-dispatch-control"}
+        with (patch.object(compiler, "build_program_selfhost", side_effect=observe),
+              patch.object(direct, "build_program_machine",
+                           side_effect=AssertionError("direct emitter entered"))):
+            expected = self.invoke("build", self.core, *options)
+            for source in (self.assembly, "\r\n \t" + self.assembly.replace("\n", "\r\n")):
+                self.source.write_text(source)
+                actual = self.invoke("build", self.source, *options)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], 0, actual)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls, [calls[0]] * 3)
+        self.assertEqual(calls[0][0], verify_program(fixture()).sha256)
+        self.assertEqual(calls[0][2]["manifest_sha256"], "c" * 64)
+        self.assertFalse(target.exists())
+
+        # The actual pinned backend must now receive both forms and issue the
+        # same absent-manifest refusal. No object is manufactured by this test.
+        expected = self.invoke("build", self.core, *options)
+        actual = self.invoke("build", self.source, *options)
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual[0], 2, actual)
+        self.assertNotIn("E_HIA_FORMAT", actual[1] + actual[2])
+        self.assertFalse(target.exists())
+        self.source.write_text(self.assembly.replace("hia-asm.v1", "hia-asm.v99", 1))
+        with (patch.object(compiler, "_verify_selfhost_input",
+                           side_effect=AssertionError("invalid assembly reached Core admission")),
+              patch.object(compiler, "build_program_selfhost",
+                           side_effect=AssertionError("invalid assembly reached backend"))):
+            refused = self.invoke("build", self.source, *options)
+        self.assertEqual(refused[0], 2, refused)
+        self.assertFalse(target.exists())
+
+    def test_selfhost_entry_preserves_nominal_json_for_native_owner(self):
+        import hepta.hia_program_selfhost as compiler
+        from tests.test_hia_program_composite import scalar_task_program
+        raw = json.dumps(scalar_task_program()).encode("utf-8")
+        self.source.write_bytes(raw)
+        captured = []
+        class ReachedNativeOwner(ValueError):
+            pass
+        def observe(value):
+            captured.append(value)
+            raise ReachedNativeOwner("native nominal owner selected")
+        with patch.object(compiler, "_verify_selfhost_input", side_effect=observe):
+            result = self.invoke("build", self.source, "--backend", "selfhost",
+                                 "--selfhost-manifest", self.root / "missing.json",
+                                 "--selfhost-manifest-sha256", "c" * 64,
+                                 "-o", self.root / "nominal.o")
+        self.assertEqual(result[0], 2, result)
+        self.assertEqual(captured, [raw])
+        self.assertIs(type(captured[0]), bytes)
+        self.assertIn("native nominal owner selected", result[1] + result[2])
+        self.assertFalse((self.root / "nominal.o").exists())
 
     def test_explicit_source_matches_core_for_user_actions(self):
         cases = [

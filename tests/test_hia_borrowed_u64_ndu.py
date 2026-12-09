@@ -167,10 +167,18 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         self.assertEqual(actual_roles - old_baseline, added)
         baseline = old_baseline | actual_roles
         sources, images, current = successor.current_package_inventory(ROOT, baseline)
-        self.assertEqual((len(baseline), len(sources), len(images), len(current)), (408, 104, 5, 495))
-        self.assertEqual(current, old_complete | added)
-        self.assertEqual(current - old_complete, added)
-        self.assertTrue(old_complete <= current)
+        from tools.hia_darwin_authoring_templates import SOURCE_INPUT_RESOURCE
+        prior_sources = tuple(name for name in sources if name != SOURCE_INPUT_RESOURCE)
+        prior_current = current - {SOURCE_INPUT_RESOURCE}
+        self.assertEqual((len(baseline), len(prior_sources), len(images), len(prior_current)),
+                         (408, 104, 5, 495))
+        self.assertEqual(prior_current, old_complete | added)
+        self.assertEqual(prior_current - old_complete, added)
+        self.assertTrue(old_complete <= prior_current)
+        self.assertEqual((len(sources), len(current)), (105, 496))
+        self.assertEqual(current, prior_current | {SOURCE_INPUT_RESOURCE})
+        self.assertEqual(sources.count(SOURCE_INPUT_RESOURCE), 1)
+        self.assertNotIn(SOURCE_INPUT_RESOURCE, baseline)
         row = successor.profile(lambda name: (ROOT / name).read_bytes())['aarch64_resource_successor']
         self.assertIs(row['in_native_source_authority'], False)
         self.assertIs(row['native_architecture_qualification_claimed'], False)
@@ -183,7 +191,9 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
             with self.subTest(baseline=selected ^ baseline), self.assertRaises(ValueError):
                 successor.current_package_inventory(ROOT, selected)
         for name in (resource, 'hepta/hia_agent_contract.py', 'MANIFEST.in',
-                     'tests/hia_retained_solver_contract_data.py'):
+                     'tests/hia_retained_solver_contract_data.py',
+                     'hepta/hia_nominal_program_native.py',
+                     'examples/hia_bootstrap/core_cli/source_input.hepta'):
             for terminal in (False, True):
                 calls = 0
                 def take(path):
@@ -200,7 +210,7 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
     def test_retained_ndu_additions_and_current_template_names_are_both_bound(self):
         from tests.hia_current_caller_input_profile import profile
         from tests.test_hia_agent_installed_resources import RESOURCES, SDIST_SUPPORT_FILES
-        from tools.hia_darwin_authoring_templates import predecessor, current_path, SUPPORT_FILES
+        from tools.hia_darwin_authoring_templates import predecessor, current_path, SUPPORT_FILES, SOURCE_INPUT_FILES
         selected = successor.profile(lambda name: (ROOT / name).read_bytes())
         current = profile(current_package=True)
         physical_manifest = (ROOT / 'MANIFEST.in').read_bytes()
@@ -214,7 +224,7 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         current_lines = physical_manifest.decode().splitlines()
         expected_lines = [('include ' + current_path(line.removeprefix('include ')))
                           if line.startswith('include ') else line for line in lines]
-        self.assertEqual(current_lines, expected_lines + ['include ' + name for name in SUPPORT_FILES])
+        self.assertEqual(current_lines, expected_lines + ['include ' + name for name in (*SUPPORT_FILES, *SOURCE_INPUT_FILES)])
         declarations = [line.removeprefix('include ') for line in current_lines if line.startswith('include ')]
         self.assertEqual(set(declarations), set(RESOURCES) | set(SDIST_SUPPORT_FILES))
         self.assertEqual(len(declarations), len(set(declarations)))

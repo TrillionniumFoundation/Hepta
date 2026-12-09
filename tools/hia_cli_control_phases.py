@@ -193,6 +193,8 @@ def control_initial(w:mutbuf) -> u64:
     if phase == 2:
         return control_ask(w, 3, 10, get(w, C_NS), 15, 8388608, 0)
     if phase == 10:
+        if action == 9 and get(w, C_BACKEND) == 1:
+            return control_ask(w, 42, 24, value, get(w, C_NS), 0, 0)
         if action == 3:
             return control_ask(w, 5, 11, value, 0, 0, 0)
         if action == 5:

@@ -22,6 +22,41 @@ SUPPORT_FILES = (
     'tests/test_hia_darwin_authoring_templates.py',
     SELF,
 )
+SOURCE_INPUT_FILES = (
+    'tests/test_hia_cli_source_input.py',
+    'tools/generate_hia_explicit_source_input.py',
+    'examples/hia_bootstrap/core_cli/source_input.hepta',
+    'tests/test_hia_explicit_source_input.py',
+)
+TEMPLATE_MANIFEST = {
+    'bytes': 210455,
+    'sha256': 'fa3deb7f7e241c94f6a9c96bad163aa0e10cbfb876551e855646210d16c45bcb',
+}
+SOURCE_INPUT_PRODUCER = 'hepta/hia_nominal_program_native.py'
+SOURCE_INPUT_CALLER = 'tests/test_hia_agent_installed_resources.py'
+SOURCE_INPUT_RESOURCE = 'examples/hia_bootstrap/core_cli/source_input.hepta'
+SOURCE_INPUT_RESOURCE_PIN = {'bytes': 243504, 'sha256': '59f9f8450844ed1c74e015f3d645c35ac03409b2e62e0f6d7d04bc624606f9f3'}
+SOURCE_INPUT_ORIGINAL = {
+    SOURCE_INPUT_PRODUCER:
+        (26012, '3a19ddd7a995188fd5d954e1e70bd3744d8543fda2149c32011fdbb09eac4d53'),
+    SOURCE_INPUT_CALLER:
+        (116998, '39d82cab36749d97ccd575a80337da9ef43c5046fe91041720eb013914f1f3ee'),
+}
+SOURCE_INPUT_SOURCE_EDITS = {
+    SOURCE_INPUT_PRODUCER: (
+        ('    "core_edit/publication_assembly", "elf_static_linker",',
+         '    "core_edit/publication_assembly", "core_cli/source_input", "elf_static_linker",'),
+        ('    "examples/hia_bootstrap/core_nominal_report_json.hepta",\n'
+         '    "examples/hia_bootstrap/core_edit/publication_frontend.hepta",',
+         '    "examples/hia_bootstrap/core_nominal_report_json.hepta",\n'
+         '    "examples/hia_bootstrap/core_cli/source_input.hepta",\n'
+         '    "examples/hia_bootstrap/core_edit/publication_frontend.hepta",'),
+    ),
+    SOURCE_INPUT_CALLER: (
+        ('            self.assertEqual(len(expected),495)',
+         '            self.assertEqual(len(expected),496)'),
+    ),
+}
 ORIGINAL = {
     'MANIFEST.in': (210345, 'b85bc40fda3d86441c3dccf417be5d4e2ecb9c4743d49ac91cb8969e74762873'),
     'tools/hia_native_package_custody.py':
@@ -67,7 +102,76 @@ def current_path(previous):
     return RENAMES.get(previous, previous)
 
 
+def source_input_manifest_predecessor(raw):
+    """Recover the complete name-migrated manifest before four explicit inputs."""
+    pin(raw)
+    suffix = ''.join('include ' + name + '\n' for name in SOURCE_INPUT_FILES).encode()
+    if not raw.endswith(suffix):
+        raise ValueError('explicit source-input support suffix differs')
+    previous = raw[:-len(suffix)]
+    if pin(previous) != TEMPLATE_MANIFEST or previous + suffix != raw:
+        raise ValueError('complete explicit source-input manifest predecessor differs')
+    return previous
+
+
 def predecessor(name, raw):
+    """Compose two exact data relations, retaining the physical current capture."""
+    if name == 'MANIFEST.in':
+        raw = source_input_manifest_predecessor(raw)
+    if name in SOURCE_INPUT_ORIGINAL:
+        return source_input_source_predecessor(name, raw)
+    return template_predecessor(name, raw)
+
+
+def source_input_source_predecessor(name, raw):
+    """Recover one exact full source before its separately declared input addition."""
+    pin(raw)
+    if name not in SOURCE_INPUT_ORIGINAL:
+        raise ValueError('unknown explicit source-input producer')
+    previous = raw
+    for before, after in SOURCE_INPUT_SOURCE_EDITS[name]:
+        before, after = before.encode(), after.encode()
+        if previous.count(after) != 1 or before in previous:
+            raise ValueError('explicit source-input producer splice differs: ' + name)
+        previous = previous.replace(after, before)
+    if (len(previous), sha256(previous).hexdigest()) != SOURCE_INPUT_ORIGINAL[name]:
+        raise ValueError('complete explicit source-input producer predecessor differs: ' + name)
+    replay = previous
+    for before, after in SOURCE_INPUT_SOURCE_EDITS[name]:
+        replay = replay.replace(before.encode(), after.encode())
+    if replay != raw:
+        raise ValueError('complete explicit source-input producer replay differs: ' + name)
+    return previous
+
+
+def nominal_resource_views(raw):
+    """Return explicit retained/current tuples from their complete source bytes."""
+    import ast
+    identity = pin(raw)
+    original = SOURCE_INPUT_ORIGINAL[SOURCE_INPUT_PRODUCER]
+    if (identity['bytes'], identity['sha256']) == original:
+        previous = raw
+    else:
+        previous = source_input_source_predecessor(SOURCE_INPUT_PRODUCER, raw)
+    def resources(source):
+        nodes = [node.value for node in ast.parse(source).body
+                 if isinstance(node, ast.Assign) and any(
+                     isinstance(target, ast.Name) and target.id == 'PACKAGE_RESOURCES'
+                     for target in node.targets)]
+        if len(nodes) != 1:
+            raise ValueError('one complete nominal resource declaration required')
+        return ast.literal_eval(nodes[0])
+    retained, current = resources(previous), resources(raw)
+    expected = retained if raw == previous else (
+        *retained[:1], SOURCE_INPUT_RESOURCE, *retained[1:])
+    if (type(retained) is not tuple or len(retained) != 10
+            or len(set(retained)) != 10 or SOURCE_INPUT_RESOURCE in retained
+            or current != expected):
+        raise ValueError('complete nominal source-input resource relation differs')
+    return retained, current
+
+
+def template_predecessor(name, raw):
     """Recover only the named exact predecessor; never change physical capture."""
     pin(raw)
     if name not in ORIGINAL:
@@ -104,18 +208,38 @@ def extend_profile(previous, raw_manifest):
         raise ValueError('authoring migration caller endpoint differs')
     result = deepcopy(previous)
     names = result['additional_sdist_support']
+    if set(SOURCE_INPUT_FILES).intersection(names + result['original_sdist_support']):
+        raise ValueError('explicit source-input support already declared')
     if (any(names.count(name) != 1 for name in RENAMES)
             or set(RENAMES.values()).intersection(names)
             or set(SUPPORT_FILES).intersection(names)):
         raise ValueError('authoring migration caller path inventory differs')
-    result['additional_sdist_support'] = [current_path(name) for name in names] + list(SUPPORT_FILES)
+    result['additional_sdist_support'] = ([current_path(name) for name in names]
+                                          + list(SUPPORT_FILES) + list(SOURCE_INPUT_FILES))
     result['current_manifest'] = pin(raw_manifest)
     result['authoring_template_successor'] = {
         'source_base': SOURCE_BASE, 'renames': dict(RENAMES),
         'complete_physical_current': pin(raw_manifest),
         'complete_retained_comparison': pin(prior),
+        'complete_name_migration_manifest': dict(TEMPLATE_MANIFEST),
         'complete_inverse_and_forward_replay_verified': True,
         'historical_execution_records_changed': False,
         'native_execution_qualified': False,
+    }
+    result['source_input_package_successor'] = {
+        'additional_sdist_support': list(SOURCE_INPUT_FILES),
+        'reference_wheel_nominal_resource': SOURCE_INPUT_RESOURCE,
+        'reference_wheel_resource_pin': SOURCE_INPUT_RESOURCE_PIN,
+        'retained_nominal_resource_count': 10,
+        'current_nominal_resource_count': 11,
+        'current_baseline_count': 408,
+        'retained_complete_inventory_count': 495,
+        'current_complete_inventory_count': 496,
+        'complete_physical_current': pin(raw_manifest),
+        'complete_retained_comparison': dict(TEMPLATE_MANIFEST),
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'native_execution_claimed': False,
+        'whole_native_delivery_qualified': False,
     }
     return result

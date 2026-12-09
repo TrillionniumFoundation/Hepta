@@ -31,7 +31,7 @@ def core_packed_assets(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     # Each additional input is the exact 48-byte runtime descriptor plus raw DEFLATE.
     cursor = 16 + size
     i = 0
-    while i < 4:
+    while i < PACKED_COUNT:
         if length(s) - cursor < 48:
             return 16
         encoded = word_load(s, cursor + 8)
@@ -43,7 +43,7 @@ def core_packed_assets(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         i = i + 1
     if cursor != length(s):
         return 16
-    # Verify all four physical .rodata images before publishing the first object.
+    # Verify every selected physical .rodata image before publishing the first object.
     cursor = 54
     seen = 0
     index = 0
@@ -54,23 +54,25 @@ def core_packed_assets(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         origin = cursor + 8
         if extent < 64 or extent > 16 + size - origin:
             return 16
-        if index >= 17 and index <= 20:
-            slot = index - 17
+        slot = packed_slot(index)
+        if slot != 0:
+            slot = slot - 1
             meta = word_load(w, 512 + slot * 8)
             if check_object(s, o, w, origin, extent, slot, meta) == 0:
                 return 19
             seen = seen + 1
         cursor = origin + extent
         index = index + 1
-    if cursor != 16 + size or seen != 4:
+    if cursor != 16 + size or seen != PACKED_COUNT:
         return 16
     at = copy(s, o, 16, 0, 38)
     cursor = 54
     index = 0
     while index < count:
         extent = word_load(s, cursor)
-        if index >= 17 and index <= 20:
-            slot = index - 17
+        slot = packed_slot(index)
+        if slot != 0:
+            slot = slot - 1
             meta = word_load(w, 512 + slot * 8)
             at = rewrite(s, o, cursor + 8, extent, at, meta)
             if at == 0:
@@ -272,13 +274,29 @@ def put(w:mutbuf, at:u64, value:u64) -> u64:
 
 
 def render():
-    from tools.build_hia_core_edit import PACKED_BUILD_IMAGES
+    from tools.build_hia_core_edit import (
+        PACKED_BUILD_IMAGES, NOMINAL_IMAGE_LABELS, NOMINAL_BUILD_IMAGES,
+        NOMINAL_BUILD_SOURCES, NOMINAL_CLI_IMAGES,
+    )
     from tools.generate_hia_elf_embed import SECTIONS
 
     constants = {'PACK_MAGIC': b'HIACPA01', 'LINK_MAGIC': b'HIALNK01', 'START_NAME': b'_start',
                  'ELF_ID': b'\x7fELF\x02\x01\x01\0', 'ELF_TYPE': b'\x01\0\x3e\0\x01\0\0\0',
                  'START_SUFFIX': b'_start\0', 'END_SUFFIX': b'_end\0'}
+    labels = {**NOMINAL_IMAGE_LABELS, **NOMINAL_BUILD_IMAGES}
+    common = {NOMINAL_BUILD_SOURCES[key]: label for key, label in labels.items()}
+    payloads = {**common, **NOMINAL_CLI_IMAGES['build_object']}
+    positions = tuple(list(payloads).index(path) + 2 for path in PACKED_BUILD_IMAGES)
+    expected = ('build_simd_subject', 'build_simd_object', 'build_scalar_subject',
+                'build_scalar_object', 'explicit_source_input')
+    if tuple(PACKED_BUILD_IMAGES.values()) != expected or positions != (17, 18, 19, 20, 33):
+        raise ValueError('reviewed packed build object identities or physical positions changed')
     src = SOURCE.replace('SECTION_TABLE_ROUND', str(len(SECTIONS) + 7))
+    src = src.replace('PACKED_COUNT', str(len(positions)))
+    src += '\ndef packed_slot(index:u64) -> u64:\n'
+    for slot, index in enumerate(positions, 1):
+        src += f'    if index == {index}:\n        return {slot}\n'
+    src += '    return 0\n'
     for name, value in constants.items():
         src = src.replace(name, str(int.from_bytes(value, 'little')))
     names = list(PACKED_BUILD_IMAGES.values())

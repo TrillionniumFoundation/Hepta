@@ -51,7 +51,7 @@ SOURCE_FILES = tuple("examples/hia_bootstrap/" + name + ".hepta" for name in (
     "core_admission", "json_canonical", "core_nominal_report_json",
     "core_edit/publication_frontend", "core_edit/publication_program",
     "core_edit/publication_policy", "core_edit/publication_render",
-    "core_edit/publication_assembly", "elf_static_linker",
+    "core_edit/publication_assembly", "core_cli/source_input", "elf_static_linker",
     "nominal_constructor_transport_adapters", "nominal_constructor_transport_tail",
     "nominal_constructor_publication_adapters",
 )) + (CONTRACT,)
@@ -61,6 +61,7 @@ SOURCE_FILES = tuple("examples/hia_bootstrap/" + name + ".hepta" for name in (
 # The remaining SOURCE_FILES are already in the explicit Agent resource list.
 PACKAGE_RESOURCES = (
     "examples/hia_bootstrap/core_nominal_report_json.hepta",
+    "examples/hia_bootstrap/core_cli/source_input.hepta",
     "examples/hia_bootstrap/core_edit/publication_frontend.hepta",
     "examples/hia_bootstrap/core_edit/publication_program.hepta",
     "examples/hia_bootstrap/core_edit/publication_policy.hepta",

@@ -72,6 +72,54 @@ class DarwinAuthoringTemplateTests(unittest.TestCase):
              '95f2cede06ca1f9555e94d89db57e2eb1f71d550573968c92f29bbf691750c40')):
             self.assertEqual(sha256((ROOT / name).read_bytes()).hexdigest(), digest)
 
+    def test_explicit_source_input_addition_has_an_independent_complete_predecessor(self):
+        from tests.hia_current_caller_input_profile import profile
+        physical = (ROOT / 'MANIFEST.in').read_bytes()
+        retained = migration.source_input_manifest_predecessor(physical)
+        self.assertEqual(migration.pin(retained), migration.TEMPLATE_MANIFEST)
+        self.assertEqual(migration.template_predecessor('MANIFEST.in', retained),
+                         migration.predecessor('MANIFEST.in', physical))
+        self.assertEqual(physical, retained + ''.join(
+            'include ' + name + '\n' for name in migration.SOURCE_INPUT_FILES).encode())
+        lines = physical.decode().splitlines()
+        for name in migration.SOURCE_INPUT_FILES:
+            self.assertEqual(lines.count('include ' + name), 1)
+            self.assertTrue((ROOT / name).is_file(), name)
+        current = profile(current_package=True)['source_input_package_successor']
+        self.assertEqual(current['additional_sdist_support'], list(migration.SOURCE_INPUT_FILES))
+        self.assertEqual(current['complete_physical_current'], migration.pin(physical))
+        self.assertEqual(current['complete_retained_comparison'], migration.TEMPLATE_MANIFEST)
+        self.assertFalse(current['physical_capture_rewritten'])
+        self.assertFalse(current['native_execution_claimed'])
+        self.assertFalse(current['whole_native_delivery_qualified'])
+        for changed in (retained, physical + b'\n', physical[:-1],
+                        b'# unreviewed\n' + physical, bytearray(physical)):
+            with self.subTest(kind=type(changed).__name__):
+                with self.assertRaises(ValueError):
+                    migration.source_input_manifest_predecessor(changed)
+
+    def test_nominal_and_resource_callers_have_exact_complete_source_predecessors(self):
+        for name, expected in migration.SOURCE_INPUT_ORIGINAL.items():
+            raw = (ROOT / name).read_bytes()
+            before = migration.source_input_source_predecessor(name, raw)
+            self.assertEqual((len(before), sha256(before).hexdigest()), expected)
+            self.assertNotEqual(before, raw)
+            for changed in (raw + b'\n', raw[:-1], bytearray(raw)):
+                with self.subTest(path=name, kind=type(changed).__name__):
+                    with self.assertRaises(ValueError):
+                        migration.source_input_source_predecessor(name, changed)
+        previous, current = migration.nominal_resource_views(
+            (ROOT / migration.SOURCE_INPUT_PRODUCER).read_bytes())
+        self.assertEqual((len(previous), len(current)), (10, 11))
+        self.assertEqual(set(current) - set(previous), {migration.SOURCE_INPUT_RESOURCE})
+        self.assertEqual(migration.pin((ROOT / migration.SOURCE_INPUT_RESOURCE).read_bytes()),
+                         migration.SOURCE_INPUT_RESOURCE_PIN)
+        from tests.hia_current_caller_input_profile import profile
+        selected = profile(current_package=True)
+        self.assertEqual(selected['current_resource_caller'], migration.pin(
+            (ROOT / migration.SOURCE_INPUT_CALLER).read_bytes()))
+        self.assertFalse(selected['source_input_package_successor']['native_execution_claimed'])
+
     def test_all_four_generated_hia_sources_are_byte_identical(self):
         from hepta.hia_agent_assembly import render_assembly
         from authoring.aarch64_darwin_cold_admission import generate as admission

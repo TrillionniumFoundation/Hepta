@@ -901,7 +901,11 @@ def document(source, *, module='cli_discovery_json', word_memory=False):
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     total=total_scalar_functions(nodes);functions=[]
-    inline = current_linear_helpers(nodes) if word_memory else {}
+    # Generic word-memory authors may use unrelated helpers with these names.
+    # The complete reviewed group retains its exact-body check and probe lowering.
+    helper_group = ('record', 'u16', 'u32', 'sha_get32', 'sha_put32', 'put')
+    inline = (current_linear_helpers(nodes)
+              if word_memory and all(name in names for name in helper_group) else {})
     for node in nodes:
         b=DiscoveryBuilder(node,names,signatures,total,inline_functions=inline,
                            table_calls=table_calls,bounded_current=bounded is not None);b.statements(node.body)

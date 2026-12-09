@@ -4,8 +4,10 @@ This successor changes the compiler support declaration, the current bundle's
 typed report-profile field and one independently checked reference-core
 block-count expectation. Complete prior metadata, bundle and phase-plan
 bytes and all sixty-phase checks are recoverable byte for byte. The
-original C2 service authors, guarded VM sources, authority, stage topology,
-input limits and native qualification budgets remain unchanged. This module
+original C2 service authors, guarded VM sources, stage topology, input limits
+and native qualification budgets remain unchanged. The explicit assembly-input
+source is the sole new authority member; its complete inverse recovers the
+unchanged 1911-source service authority. This module
 performs source preparation; it cannot grant a cold or delivery qualification.
 """
 from __future__ import annotations
@@ -296,9 +298,53 @@ def graph(root=ROOT, *, entry=True):
     return selected(root, entry=entry, current=True)
 
 
+EXPLICIT_SOURCE_INPUT = "examples/hia_bootstrap/core_cli/source_input.hepta"
+EXPLICIT_SOURCE_AUTHORITY_PIN = (115203, "abd770906747327917747b7076bd78a25341808edea3b07de7b45d3b35ce6709")
+
+
+def source_authority_predecessor(raw):
+    """Recover the whole service authority from exactly one reviewed input addition."""
+    require(pin(raw) == EXPLICIT_SOURCE_AUTHORITY_PIN,
+            "unreviewed complete explicit-source authority")
+    value = json.loads(raw)
+    paths = value["paths"]
+    require(type(value) is dict and set(value) == {"schema", "paths"}
+            and value["schema"] == "hepta.hia.native-source-authority.v1"
+            and type(paths) is list and len(paths) == 1912
+            and all(type(path) is str for path in paths)
+            and paths == sorted(set(paths))
+            and paths.count(EXPLICIT_SOURCE_INPUT) == 1
+            and service.encoded(value) == raw,
+            "explicit-source authority canonical domain differs")
+    previous = service.encoded(dict(value, paths=[path for path in paths
+                                                if path != EXPLICIT_SOURCE_INPUT]))
+    require(pin(previous) == service.AUTHORITY_PIN
+            and service.compose_authority(previous) == previous,
+            "complete service source authority inverse differs")
+    replay = service.encoded(dict(json.loads(previous),
+                                  paths=sorted([*json.loads(previous)["paths"], EXPLICIT_SOURCE_INPUT])))
+    require(replay == raw, "complete explicit-source authority forward replay differs")
+    return previous
+
+
+def compose_source_authority(raw):
+    """Keep the original service author intact and append one source, never a root."""
+    if pin(raw) == EXPLICIT_SOURCE_AUTHORITY_PIN:
+        source_authority_predecessor(raw)
+        return raw
+    previous = service.compose_authority(raw)
+    value = json.loads(previous)
+    require(EXPLICIT_SOURCE_INPUT not in value["paths"],
+            "explicit source input already belongs to predecessor")
+    current = service.encoded(dict(value, paths=sorted([*value["paths"], EXPLICIT_SOURCE_INPUT])))
+    require(source_authority_predecessor(current) == previous,
+            "complete explicit-source authority composition differs")
+    return current
+
+
 def generate(root=ROOT, entry=True):
     selected = service.retained_function(service.prior, "generate", service.PRIOR_PROFILE_PIN,
-        {"compose_authority": service.compose_authority, "PROFILE": PROFILE, "graph": graph})
+        {"compose_authority": compose_source_authority, "PROFILE": PROFILE, "graph": graph})
     return selected(root, entry=entry)
 
 

@@ -495,7 +495,7 @@ def _word_inventory_successor(capture, value):
 
 
 def reviewed_inventory(root, current_expected, *, take=Path.read_bytes):
-    """Derive and verify current data names from independently frozen producers."""
+    """Verify retained inventory while binding an exact current nominal successor."""
     capture = _Capture(root, take)
     try:
         original = _parse(capture.read(FIXTURE))
@@ -508,13 +508,15 @@ def reviewed_inventory(root, current_expected, *, take=Path.read_bytes):
         if not set(original['legacy_domain']['names']) <= baseline:
             raise ValueError('the complete original 261-resource domain was not retained')
         nominal = tuple(domain['nominal_sources'])
-        if (_literal(capture, 'hepta/hia_nominal_program_native.py', 'PACKAGE_RESOURCES')
-                != nominal or len(nominal) != 10
+        from tools.hia_darwin_authoring_templates import nominal_resource_views
+        retained_nominal, current_nominal = nominal_resource_views(
+            capture.read('hepta/hia_nominal_program_native.py'))
+        if (retained_nominal != nominal or len(nominal) != 10
                 or list(nominal) != original['reviewed_additional']['nominal']):
             raise ValueError('the complete original ten nominal resources differ')
         namespace = {'ast': ast, 'Path': Path, 'ROOT': Path(root)}
         nominal_hook = _function(capture, 'setup.py', 'nominal_program_resources', namespace)
-        if nominal_hook(()) != nominal:
+        if nominal_hook(()) != current_nominal:
             raise ValueError('actual nominal packaging source hook changed its domain')
         boundary = tuple(domain['nominal_byte_sources'])
         if (_literal(capture, 'setup.py', 'NOMINAL_BYTE_BOUNDARY_RESOURCES') != boundary

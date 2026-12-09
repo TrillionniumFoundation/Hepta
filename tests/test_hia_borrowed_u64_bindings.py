@@ -119,5 +119,52 @@ class BorrowedU64BindingTests(unittest.TestCase):
             prepare.select_main(raw + b"\n")
 
 
+    def test_explicit_source_authority_recovers_all_original_service_bytes(self):
+        physical = (ROOT / cold.service.AUTHORITY).read_bytes()
+        current = cold.compose_source_authority(physical)
+        previous = cold.source_authority_predecessor(current)
+        self.assertEqual(cold.pin(previous), cold.service.AUTHORITY_PIN)
+        self.assertEqual(cold.service.compose_authority(previous), previous)
+        self.assertEqual(cold.compose_source_authority(previous), current)
+        self.assertEqual(cold.compose_source_authority(current), current)
+        before, after = json.loads(previous), json.loads(current)
+        self.assertEqual(len(before["paths"]), 1911)
+        self.assertEqual(len(after["paths"]), 1912)
+        self.assertEqual(set(after["paths"]) - set(before["paths"]), {cold.EXPLICIT_SOURCE_INPUT})
+        self.assertEqual(set(before["paths"]) - set(after["paths"]), set())
+        self.assertEqual(cold.compose_source_authority(cold.service.inverse_authority(previous)), current)
+
+    def test_explicit_source_authority_rejects_any_other_complete_domain(self):
+        current = cold.compose_source_authority((ROOT / cold.service.AUTHORITY).read_bytes())
+        previous = cold.source_authority_predecessor(current)
+        changed = [current[:-1], current + b"\n", previous[:-1], previous + b"\n"]
+        for raw in (previous, current):
+            document = json.loads(raw)
+            for field, value in (("schema", True), ("extra", []),
+                                 ("paths", document["paths"][1:]),
+                                 ("paths", sorted([*document["paths"], "tools/undeclared.py"])),
+                                 ("paths", [*document["paths"], document["paths"][-1]])):
+                altered = deepcopy(document)
+                altered[field] = value
+                changed.append(cold.service.encoded(altered))
+        for raw in changed:
+            with self.subTest(bytes=len(raw)):
+                with self.assertRaises(ValueError):
+                    cold.compose_source_authority(raw)
+                with self.assertRaises(ValueError):
+                    cold.source_authority_predecessor(raw)
+        for raw in (bytearray(current), memoryview(current), None):
+            with self.assertRaises(ValueError):
+                cold.compose_source_authority(raw)
+
+    def test_original_service_authority_reader_still_refuses_new_domain(self):
+        current = cold.compose_source_authority((ROOT / cold.service.AUTHORITY).read_bytes())
+        with self.assertRaises(ValueError):
+            cold.service.inverse_authority(current)
+        with self.assertRaises(ValueError):
+            cold.service.compose_authority(current)
+
+
+
 if __name__ == "__main__":
     unittest.main()

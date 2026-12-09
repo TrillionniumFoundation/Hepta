@@ -74,6 +74,26 @@ def _checked_hia_sources(root, problems):
         sources[relative.as_posix()] = sha256(raw).hexdigest()
     return sources
 
+
+def _has_removed_cli_instruction(text):
+    """Distinguish the retired console from the explicit reference module.
+
+    ``python -m hepta`` is the current reference CLI. Its build and
+    check-assembly actions must not be mistaken for removed console commands.
+    Other old actions and any separate retired console invocation still fail.
+    """
+    module_prefix = re.compile(
+        r'(?<![\w./-])(?:[A-Za-z0-9_./-]+/)?python(?:[23](?:\.[0-9]+)?)?'
+        r'(?:[ \t]+-(?:B|I|s|S|E|u))*[ \t]+-m[ \t]+$')
+    for match in re.finditer(
+            r'(?<![\w.])hepta[ \t]+(hia|check|build|run|lower)\b', text):
+        command = re.match(r'[A-Za-z0-9_-]+', text[match.start(1):]).group()
+        prefix = text[text.rfind('\n', 0, match.start()) + 1:match.start()]
+        if command in {'build', 'check-assembly'} and module_prefix.search(prefix):
+            continue
+        return True
+    return False
+
 def check(root=ROOT):
     root=Path(root); problems=[]
     hia_sources = _checked_hia_sources(root, problems)
@@ -130,7 +150,7 @@ def check(root=ROOT):
             # A source suffix is not an executable token, and adjacent
             # commands on separate lines do not form one removed CLI call.
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
-            if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
+            if _has_removed_cli_instruction(text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
             # Capture the complete path before checking Python references;
             # a .py or .py.txt prefix cannot stand in for .py.txt.gz or .py.old.

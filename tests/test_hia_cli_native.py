@@ -305,6 +305,73 @@ class CliNativeTests(unittest.TestCase):
         self.assertEqual(actual[0], ("return", 2), actual)
         self.assertFalse(target.exists())
 
+    def test_hia_continuation_routes_explicit_assembly_to_selfhost(self):
+        from tests.test_hia_agent_entry import fixture
+        from hepta.hia_agent_assembly import render_assembly
+        import hepta.hia_program_selfhost as compiler
+        import hepta.hia_program_native as direct
+        source = self.folder / "selected-selfhost-assembly.hepta"
+        target = self.folder / "selected-selfhost-assembly.o"
+        source.write_text(render_assembly(fixture()))
+        argv = ["build", str(source), "-o", str(target), "--backend", "selfhost",
+                "--selfhost-manifest", "compiler.json",
+                "--selfhost-manifest-sha256", "c" * 64]
+        calls = []
+        def observe(program, output, **options):
+            calls.append((program.sha256, output, options))
+            return {"ok": True, "scope": "explicit-assembly-selfhost-routing-control"}
+        with (patch.dict(os.environ, environment(), clear=True),
+              patch.object(compiler, "build_program_selfhost", side_effect=observe),
+              patch.object(direct, "build_program_machine",
+                           side_effect=AssertionError("direct emitter fallback"))):
+            expected = entry_outcome(argv)
+            actual = entry_outcome(argv, self.manifest)
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual[0], ("return", 0), actual)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0], calls[1])
+        self.assertFalse(target.exists())
+        self.observations.append({"test": self.id(), "calls": calls,
+                                  "native_build_semantics_qualified_by_this_control": False})
+
+    def test_hia_continuation_selfhost_preserves_native_nominal_owner(self):
+        from hepta.hia_program import verify_program
+        from tests.test_hia_agent_entry import fixture
+        from tests.test_hia_program_composite import scalar_task_program
+        import hepta.hia_program_composite as composite
+        import hepta.hia_program_selfhost as compiler
+        source = self.folder / "selected-selfhost-nominal.json"
+        raw = json.dumps(scalar_task_program()).encode("utf-8")
+        source.write_bytes(raw)
+        target = self.folder / "selected-selfhost-nominal.o"
+        checked = verify_program(fixture())
+        owners, builds = [], []
+        def preverify(value):
+            owners.append(value)
+            return checked, "hepta.hia.composite.v2"
+        def build(program, output, **options):
+            builds.append((program.sha256, output, options))
+            return {"ok": True, "scope": "native-selfhost-nominal-routing-control"}
+        argv = ["build", str(source), "-o", str(target), "--backend", "selfhost",
+                "--selfhost-manifest", "compiler.json",
+                "--selfhost-manifest-sha256", "c" * 64]
+        with (patch.dict(os.environ, environment(), clear=True),
+              patch.object(compiler, "_verify_selfhost_input", side_effect=preverify),
+              patch.object(compiler, "build_program_selfhost", side_effect=build),
+              patch.object(composite, "elaborate_program",
+                           side_effect=AssertionError("retained nominal elaborator entered"))):
+            expected = entry_outcome(argv)
+            actual = entry_outcome(argv, self.manifest)
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual[0], ("return", 0), actual)
+        self.assertEqual(owners, [raw, raw])
+        self.assertTrue(all(type(value) is bytes for value in owners))
+        self.assertEqual(len(builds), 2)
+        self.assertEqual(builds[0], builds[1])
+        self.assertFalse(target.exists())
+        self.observations.append({"test": self.id(), "raw_nominal_selected_twice": True,
+                                  "native_build_semantics_qualified_by_this_control": False})
+
     def test_hia_continuation_routes_selfhost_without_entering_direct_emitter(self):
         from tests.test_hia_agent_entry import fixture
         import hepta.hia_program_selfhost as compiler

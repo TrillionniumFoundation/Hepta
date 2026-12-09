@@ -252,6 +252,37 @@ class CoreOnlyTests(unittest.TestCase):
             self.assertEqual(result['status'],'PASS')
             self.assertEqual(result['hia_source_files'],2)
 
+    def test_explicit_reference_module_build_is_not_the_retired_console(self):
+        from tests.test_hia_source_suffix import source_tree
+        for command in (
+                'python -m hepta build program.hepta --backend native -o program.o',
+                'python3 -B -m hepta build program.hepta',
+                '/usr/bin/python3.12 -I -B -m hepta build program.hepta',
+                'python -m hepta check-assembly program.hepta'):
+            with self.subTest(command=command), source_tree() as root:
+                (root / 'docs/REFERENCE.md').write_text('```sh\n' + command + '\n```\n')
+                self.assertEqual(check(root)['status'], 'PASS')
+
+    def test_reference_module_does_not_authorize_separate_or_removed_commands(self):
+        from tests.test_hia_source_suffix import source_tree
+        commands = (
+            'python -m hepta build input.hepta; hepta build input.hepta',
+            'python -m hepta build input.hepta\n./hepta lower input.hepta',
+            'notpython -m hepta build input.hepta',
+            'python -m other; hepta build input.hepta',
+            'python -m\nhepta build input.hepta',
+            'python -m ./hepta build input.hepta',
+            'python -m hepta hia build input.hepta',
+            'python -m hepta check input.hepta',
+            'python -m hepta run input.hepta',
+            'python -m hepta lower input.hepta',
+        )
+        for command in commands:
+            with self.subTest(command=command), source_tree() as root:
+                (root / 'docs/REFERENCE.md').write_text(command)
+                with self.assertRaisesRegex(ValueError, 'removed CLI instruction'):
+                    check(root)
+
     def test_actual_tree_has_no_high_level_source_or_import(self):
         self.assertEqual(check()['status'],'PASS')
 

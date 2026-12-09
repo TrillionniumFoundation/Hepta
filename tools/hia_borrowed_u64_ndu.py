@@ -221,7 +221,7 @@ def consumer_predecessor(name, raw, read):
     """Recover one complete prior reader without changing captured source data."""
     from tools.hia_darwin_authoring_templates import predecessor
     physical = raw
-    if name == 'MANIFEST.in':
+    if name in ('MANIFEST.in', 'tests/test_hia_agent_installed_resources.py'):
         raw = predecessor(name, raw)
     selected = profile(read)
     row = selected['consumer_source_relations'][name]
@@ -288,6 +288,30 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
         require(len(current) == row['complete_after']
                 and current - complete == {row['resource']},
                 'current package resource addition differs')
+        from tools.hia_darwin_authoring_templates import (
+            SOURCE_INPUT_PRODUCER, SOURCE_INPUT_RESOURCE, SOURCE_INPUT_RESOURCE_PIN,
+            source_input_source_predecessor, nominal_resource_views)
+        producer = capture.read(SOURCE_INPUT_PRODUCER)
+        source_input_source_predecessor(SOURCE_INPUT_PRODUCER, producer)
+        retained_nominal, actual_nominal = nominal_resource_views(producer)
+        require(len(retained_nominal) == 10 and len(actual_nominal) == 11
+                and set(actual_nominal) - set(retained_nominal) == {SOURCE_INPUT_RESOURCE},
+                'complete current nominal source-input domain differs')
+        current_source = capture.read(SOURCE_INPUT_RESOURCE)
+        require(pin(current_source) == SOURCE_INPUT_RESOURCE_PIN
+                and manifest['source_identity']['files'].get(SOURCE_INPUT_RESOURCE)
+                    == SOURCE_INPUT_RESOURCE_PIN['sha256']
+                and package_manifest.decode().splitlines().count(
+                    'include ' + SOURCE_INPUT_RESOURCE) == 1,
+                'complete current source-input resource custody differs')
+        require(SOURCE_INPUT_RESOURCE not in current
+                and SOURCE_INPUT_RESOURCE not in sources
+                and len(sources) == 104 and len(current) == 495,
+                'retained package inventory differs before its one-resource addition')
+        sources = (*sources, SOURCE_INPUT_RESOURCE)
+        current = current | {SOURCE_INPUT_RESOURCE}
+        require(len(sources) == 105 and len(current) == 496,
+                'complete current source-input package inventory differs')
         return sources, images, current
     finally:
         capture.verify()
@@ -295,13 +319,30 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
 
 def extend_caller_profile(previous, read):
     """Declare current package inputs after verifying both whole source relations."""
-    from tools.hia_darwin_authoring_templates import predecessor, extend_profile
+    from tools.hia_darwin_authoring_templates import (
+        predecessor, extend_profile, SOURCE_INPUT_CALLER)
     physical = read('MANIFEST.in')
     prior = predecessor('MANIFEST.in', physical)
+    physical_caller = read(SOURCE_INPUT_CALLER)
+    prior_caller = predecessor(SOURCE_INPUT_CALLER, physical_caller)
     def retained_read(name):
-        return prior if name == 'MANIFEST.in' else read(name)
+        if name == 'MANIFEST.in':
+            return prior
+        if name == SOURCE_INPUT_CALLER:
+            return prior_caller
+        return read(name)
     retained = _extend_retained_caller_profile(previous, retained_read)
-    return extend_profile(retained, physical)
+    result = extend_profile(retained, physical)
+    require(result['current_resource_caller'] == pin(prior_caller),
+            'source-input caller endpoint differs from the retained NDU relation')
+    result['current_resource_caller'] = pin(physical_caller)
+    result['source_input_package_successor']['consumer_source_relation'] = {
+        'path': SOURCE_INPUT_CALLER,
+        'complete_physical_current': pin(physical_caller),
+        'complete_retained_comparison': pin(prior_caller),
+        'complete_inverse_and_forward_replay_verified': True,
+    }
+    return result
 
 
 def _extend_retained_caller_profile(previous, read):
