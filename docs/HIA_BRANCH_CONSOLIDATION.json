@@ -3022,5 +3022,518 @@
       "reviewed_complete_endpoints": 135,
       "unique_historical_paths": 115
     }
+  ],
+  "subsequent_native_manifest_history_reviews": [
+    {
+      "source_head": "79f1c28fc20e02f3d3515b3aca13fccdc3fd48c1",
+      "source_tree": "ada0a93be630c5f416db14eb4d30c6b4d51d8a05",
+      "scope": "Four complete branch tips change only the two native bootstrap/frontend manifests; every non-receipt and non-source-identity JSON field remains identical to each actual predecessor.",
+      "heads": [
+        {
+          "branch": "codex/hia-unified-native-delivery-d26-20261204-a0c846c577cc",
+          "expected_head": "4cbb60195bc18eb7c9d82d08a5813b2e6b3de64f",
+          "tree": "58c0fd66fe006cba4925273971bec23b716a371f",
+          "merge_bases": [
+            "3e09c2e943706e049a8bfdc65a85aaa705ce9e6b"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "9a974cdbf97a2d75a11b88d13c608f2e78c29c36",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c73bd2c42d194b5c2f90da10678c98e9a6d83ade",
+                "mode": "100644"
+              },
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "status": "M"
+            },
+            {
+              "after": {
+                "blob": "4da4223a2e4865bac71f13811a8e47f26e530559",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dbd3eb248793d8d50652f527e56bcfe0443b1fd9",
+                "mode": "100644"
+              },
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "status": "M"
+            }
+          ],
+          "complete_semantic_deltas": [
+            {
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "beforeBlob": "c73bd2c42d194b5c2f90da10678c98e9a6d83ade",
+              "afterBlob": "9a974cdbf97a2d75a11b88d13c608f2e78c29c36",
+              "beforeSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "afterSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "delta": [
+                {
+                  "path": "/construction/reports/construction/bytes",
+                  "before": 18002,
+                  "after": 18005
+                },
+                {
+                  "path": "/construction/reports/construction/sha256",
+                  "before": "ed2434c7bc357cbe3145261f33a99eb51b82b9fd5b9dbfd2ed795292665bbf46",
+                  "after": "e80ee387ddcb4afd3ba213e9e690302d5f83e03fc6b3c2d6b3cb27365f8f02f8"
+                },
+                {
+                  "path": "/construction/reports/preparation/bytes",
+                  "before": 9780,
+                  "after": 10506
+                },
+                {
+                  "path": "/construction/reports/preparation/sha256",
+                  "before": "d070440b51c1dd7385cfb8f7c0e0660f7e72039e0ce5c8caab8da68fa2fedf2f",
+                  "after": "d4d2cde06bbb06925815ce33e2ec7c8252398f34cf8ad5268c577ff2574359c5"
+                },
+                {
+                  "path": "/construction/reports/preseed/bytes",
+                  "before": 53471,
+                  "after": 53495
+                },
+                {
+                  "path": "/construction/reports/preseed/sha256",
+                  "before": "03bcf917c22b4a17d201993b67f9986f0fe140ab0bffad9919763ae163e0a1df",
+                  "after": "192b2864d64a122250d9e368b817944369853b849af4cb8b9b6aa10540bcd561"
+                },
+                {
+                  "path": "/source/commit",
+                  "before": "299fd1af52044dbd68e9710a7235744d09a159fd",
+                  "after": "3e09c2e943706e049a8bfdc65a85aaa705ce9e6b"
+                },
+                {
+                  "path": "/source/tree",
+                  "before": "37823d85a410062d908d28e2c9e92928deebde8a",
+                  "after": "a1e9a0546f6a5a4c5932a4d1535f991f50087266"
+                },
+                {
+                  "path": "/source_manifest/sha256",
+                  "before": "bf9b91375a2721c2c62d845250e9d7343a7b259c1596cae5d15eab49e19519ab",
+                  "after": "8eb89c03f9a7182ca9731f2a0d9083c7de909eb1c4195f6abf409e5ed34d3832"
+                }
+              ]
+            },
+            {
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "beforeBlob": "dbd3eb248793d8d50652f527e56bcfe0443b1fd9",
+              "afterBlob": "4da4223a2e4865bac71f13811a8e47f26e530559",
+              "beforeSchema": "hepta.hia.native-distribution-frontend.v1",
+              "afterSchema": "hepta.hia.native-distribution-frontend.v1",
+              "delta": [
+                {
+                  "path": "/bootstrap/manifest/bytes",
+                  "before": 5547,
+                  "after": 5548
+                },
+                {
+                  "path": "/bootstrap/manifest/sha256",
+                  "before": "7bf083bc8fa3d504ebd768fdf6a9183d0c3043292b9515ece9ca6104dc8bf2c4",
+                  "after": "76befa1af048a9427bf3b911faab3ab6f06c62c0b18cbeb623c4f1f5add0a854"
+                },
+                {
+                  "path": "/construction/receipts",
+                  "before": [
+                    {
+                      "bytes": 53450,
+                      "sha256": "81b4a431d8f9eea932942e8ead4734c7229eecfaf74018ec147d1ef3552c2d03"
+                    },
+                    {
+                      "bytes": 53450,
+                      "sha256": "86769a9683e14fe82aca0ce08324adae270b7b1df17251e14859f259e0e1cf6f"
+                    }
+                  ],
+                  "after": [
+                    {
+                      "bytes": 53477,
+                      "sha256": "682321d203486ca5bfcd8c075c13da72f357b91bbac118cf87ebb17c2919d766"
+                    },
+                    {
+                      "bytes": 53477,
+                      "sha256": "4781f0e64690eae062aca07027c0d583e2217ffa7c61110f507bef413cc24a4a"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "branch": "codex/hia-unified-native-delivery-d30-20261204-a0c846c577cc",
+          "expected_head": "cebadcf62caa95c50ba989751963c5edc82b42de",
+          "tree": "a9d166a94f1398bee7841a74c4b65b53fece69af",
+          "merge_bases": [
+            "cba82f3bfc9b9ca849d48227d4fcc38dedc5f113"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "50e74dd2ead0eda0012ae8cb3dc1de8fc7822c83",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "85012c102513d8a32b27f2aeba24220a23dc0d22",
+                "mode": "100644"
+              },
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "status": "M"
+            },
+            {
+              "after": {
+                "blob": "79e2d5ea36f680db9e63bd5d5d64496163df0ff8",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "613c50f9787893b03def2f0b8fd750e94851508b",
+                "mode": "100644"
+              },
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "status": "M"
+            }
+          ],
+          "complete_semantic_deltas": [
+            {
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "beforeBlob": "85012c102513d8a32b27f2aeba24220a23dc0d22",
+              "afterBlob": "50e74dd2ead0eda0012ae8cb3dc1de8fc7822c83",
+              "beforeSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "afterSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "delta": [
+                {
+                  "path": "/construction/reports/construction/sha256",
+                  "before": "fa36cc2706e15031982c2fbc52f3aa4edafbb145d6babf822f6943302355b2ae",
+                  "after": "6ac5ba473bd64308217d0b5962c6f31ed2e5bc504868669b201940435a6d3978"
+                },
+                {
+                  "path": "/construction/reports/preparation/sha256",
+                  "before": "aa6858e530834573583f46322d417aa4952d9c511a1d6b67314395520a5d3e57",
+                  "after": "b086f1c6d919d33769501fc9e3a0258aad407c4c92a85eca3a42e5312609ed66"
+                },
+                {
+                  "path": "/construction/reports/preseed/bytes",
+                  "before": 53482,
+                  "after": 53485
+                },
+                {
+                  "path": "/construction/reports/preseed/sha256",
+                  "before": "b4be7fa2321ebaec6c0af11ab491b23c02b3535c12e79e8a7f5e4ac20df99a13",
+                  "after": "155b13e64b464ede4ddb48cb4ec37438f6c0f3bc50a93ece61bf8b5dc862bcda"
+                },
+                {
+                  "path": "/source/commit",
+                  "before": "1d17ce8134866bf737cbdb595f7779a735153e21",
+                  "after": "cba82f3bfc9b9ca849d48227d4fcc38dedc5f113"
+                },
+                {
+                  "path": "/source/tree",
+                  "before": "54b331580154dbe37902e4cba9ac246a026d9b46",
+                  "after": "84329d15a34fdbc7c39f90936e6504bb4e6e2aec"
+                }
+              ]
+            },
+            {
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "beforeBlob": "613c50f9787893b03def2f0b8fd750e94851508b",
+              "afterBlob": "79e2d5ea36f680db9e63bd5d5d64496163df0ff8",
+              "beforeSchema": "hepta.hia.native-distribution-frontend.v1",
+              "afterSchema": "hepta.hia.native-distribution-frontend.v1",
+              "delta": [
+                {
+                  "path": "/bootstrap/manifest/sha256",
+                  "before": "fe171a692c8c51f231632b2e943ce683fab17c63ae3a5d5af88b92e1e50f74b7",
+                  "after": "ce0ad1f176cb0b0613f0ae59738ce886f74a75eb1dca68e16271ea82d3b837ca"
+                },
+                {
+                  "path": "/construction/receipts",
+                  "before": [
+                    {
+                      "bytes": 53461,
+                      "sha256": "da9d470f41665e9f9810f6025a195ce2adf6759558490c0ffafc1cf70e3f8187"
+                    },
+                    {
+                      "bytes": 53461,
+                      "sha256": "93b3d373cbe19afc94f0b78b98c5e6349c1b477501a65438c1b14c92cbf50666"
+                    }
+                  ],
+                  "after": [
+                    {
+                      "bytes": 53462,
+                      "sha256": "08b29e24abb408ab7420e5684dce30508e105924d56a4eb7a52c9a0f5ff6d73a"
+                    },
+                    {
+                      "bytes": 53461,
+                      "sha256": "0059a72721caef979cee277d21cecc8d1b37973f8821089bd58e65d37ae7e1b5"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "branch": "codex/hia-unified-native-derived-u29-20261204-a0c846c577cc",
+          "expected_head": "e8a5be5ee8da35f89abd7205ca7da2af1e03c105",
+          "tree": "b013f5220880fd9b579a657f894378d23d454f06",
+          "merge_bases": [
+            "ab64d469e4ea90e8196cc8e2c95c499dd3e90dd9"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "cda7f30316acdc063acd11ddc6f2a76ec4cc645d",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "85012c102513d8a32b27f2aeba24220a23dc0d22",
+                "mode": "100644"
+              },
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "status": "M"
+            },
+            {
+              "after": {
+                "blob": "d5b5558010b7a114514a5ba31bf48bd2292359f2",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "613c50f9787893b03def2f0b8fd750e94851508b",
+                "mode": "100644"
+              },
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "status": "M"
+            }
+          ],
+          "complete_semantic_deltas": [
+            {
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "beforeBlob": "85012c102513d8a32b27f2aeba24220a23dc0d22",
+              "afterBlob": "cda7f30316acdc063acd11ddc6f2a76ec4cc645d",
+              "beforeSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "afterSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "delta": [
+                {
+                  "path": "/construction/reports/construction/bytes",
+                  "before": 18003,
+                  "after": 18005
+                },
+                {
+                  "path": "/construction/reports/construction/sha256",
+                  "before": "fa36cc2706e15031982c2fbc52f3aa4edafbb145d6babf822f6943302355b2ae",
+                  "after": "41ce1179b6cbf0a8affcf617d4344b239c625dd36ffc1870257b62ef9ea2e587"
+                },
+                {
+                  "path": "/construction/reports/preparation/sha256",
+                  "before": "aa6858e530834573583f46322d417aa4952d9c511a1d6b67314395520a5d3e57",
+                  "after": "f22821c438df7c847c5b3e2573c012c49daf0a92e6f2492fdf60459700174479"
+                },
+                {
+                  "path": "/construction/reports/preseed/bytes",
+                  "before": 53482,
+                  "after": 53498
+                },
+                {
+                  "path": "/construction/reports/preseed/sha256",
+                  "before": "b4be7fa2321ebaec6c0af11ab491b23c02b3535c12e79e8a7f5e4ac20df99a13",
+                  "after": "3b9f5efa97b6ad9df8d8547e7f2edd01d4ebe807201478be913a687e44b9e614"
+                },
+                {
+                  "path": "/source/commit",
+                  "before": "1d17ce8134866bf737cbdb595f7779a735153e21",
+                  "after": "ab64d469e4ea90e8196cc8e2c95c499dd3e90dd9"
+                },
+                {
+                  "path": "/source/tree",
+                  "before": "54b331580154dbe37902e4cba9ac246a026d9b46",
+                  "after": "2333c1f60b154adc8512c117bd6ca19e76b72ccf"
+                }
+              ]
+            },
+            {
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "beforeBlob": "613c50f9787893b03def2f0b8fd750e94851508b",
+              "afterBlob": "d5b5558010b7a114514a5ba31bf48bd2292359f2",
+              "beforeSchema": "hepta.hia.native-distribution-frontend.v1",
+              "afterSchema": "hepta.hia.native-distribution-frontend.v1",
+              "delta": [
+                {
+                  "path": "/bootstrap/manifest/sha256",
+                  "before": "fe171a692c8c51f231632b2e943ce683fab17c63ae3a5d5af88b92e1e50f74b7",
+                  "after": "d54e4f369f52eb9e68263a44202fe746896cdbd59afb327821d8dcb8e47d8975"
+                },
+                {
+                  "path": "/construction/receipts",
+                  "before": [
+                    {
+                      "bytes": 53461,
+                      "sha256": "da9d470f41665e9f9810f6025a195ce2adf6759558490c0ffafc1cf70e3f8187"
+                    },
+                    {
+                      "bytes": 53461,
+                      "sha256": "93b3d373cbe19afc94f0b78b98c5e6349c1b477501a65438c1b14c92cbf50666"
+                    }
+                  ],
+                  "after": [
+                    {
+                      "bytes": 53477,
+                      "sha256": "b2d141a370f280ccaa5244386bfdc38cd4faa817ebd0d67458d8f5217e5d739c"
+                    },
+                    {
+                      "bytes": 53477,
+                      "sha256": "e01b646e989d03090ef364c7dc79c90f0ed7f595e5e05ea4925496d242b49ef9"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "branch": "codex/hia-unified-native-delivery-u16-20261204-a0c846c577cc",
+          "expected_head": "fc526f913dc38bbeca037711df48863363449f92",
+          "tree": "bea3c131e7079da80d20b5f0e21592bcccc9447e",
+          "merge_bases": [
+            "f407afdc6c19bc08ad8d87441ebac761e1fffa55"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "2ba6743c40577ce97aa5dfa0c5dec8401c22792c",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c73bd2c42d194b5c2f90da10678c98e9a6d83ade",
+                "mode": "100644"
+              },
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "status": "M"
+            },
+            {
+              "after": {
+                "blob": "199bc49d44e8edd4c231b41957d25987b7b9c255",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dbd3eb248793d8d50652f527e56bcfe0443b1fd9",
+                "mode": "100644"
+              },
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "status": "M"
+            }
+          ],
+          "complete_semantic_deltas": [
+            {
+              "path": "native/bootstrap/linux-x86_64/manifest.json",
+              "beforeBlob": "c73bd2c42d194b5c2f90da10678c98e9a6d83ade",
+              "afterBlob": "2ba6743c40577ce97aa5dfa0c5dec8401c22792c",
+              "beforeSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "afterSchema": "hepta.hia.native-bootstrap-distribution.v1",
+              "delta": [
+                {
+                  "path": "/construction/reports/construction/bytes",
+                  "before": 18002,
+                  "after": 18004
+                },
+                {
+                  "path": "/construction/reports/construction/sha256",
+                  "before": "ed2434c7bc357cbe3145261f33a99eb51b82b9fd5b9dbfd2ed795292665bbf46",
+                  "after": "9dd551e7d24c786baecff4daee1188e49a0daca11f4ff2956810f986ce7c629b"
+                },
+                {
+                  "path": "/construction/reports/preparation/sha256",
+                  "before": "d070440b51c1dd7385cfb8f7c0e0660f7e72039e0ce5c8caab8da68fa2fedf2f",
+                  "after": "07d90590c696c7319b01b32e60e92ab076a8303b0b771a5656c4bbc1214eeb1b"
+                },
+                {
+                  "path": "/construction/reports/preseed/bytes",
+                  "before": 53471,
+                  "after": 53495
+                },
+                {
+                  "path": "/construction/reports/preseed/sha256",
+                  "before": "03bcf917c22b4a17d201993b67f9986f0fe140ab0bffad9919763ae163e0a1df",
+                  "after": "58b42c5adca286be35ef73087f8458dc1c5075d8a20f42c25cf8bd49045360e1"
+                },
+                {
+                  "path": "/source/commit",
+                  "before": "299fd1af52044dbd68e9710a7235744d09a159fd",
+                  "after": "f407afdc6c19bc08ad8d87441ebac761e1fffa55"
+                },
+                {
+                  "path": "/source/tree",
+                  "before": "37823d85a410062d908d28e2c9e92928deebde8a",
+                  "after": "3cb3819ecf0c6a6255078c6a1a0b5e3f1ce6805c"
+                },
+                {
+                  "path": "/source_manifest/sha256",
+                  "before": "bf9b91375a2721c2c62d845250e9d7343a7b259c1596cae5d15eab49e19519ab",
+                  "after": "1fecf092c2db67fc7cfc9550f23773c69a86b293156361f92d53fc5a4406d2ca"
+                }
+              ]
+            },
+            {
+              "path": "native/frontend/linux-x86_64/manifest.json",
+              "beforeBlob": "dbd3eb248793d8d50652f527e56bcfe0443b1fd9",
+              "afterBlob": "199bc49d44e8edd4c231b41957d25987b7b9c255",
+              "beforeSchema": "hepta.hia.native-distribution-frontend.v1",
+              "afterSchema": "hepta.hia.native-distribution-frontend.v1",
+              "delta": [
+                {
+                  "path": "/bootstrap/manifest/sha256",
+                  "before": "7bf083bc8fa3d504ebd768fdf6a9183d0c3043292b9515ece9ca6104dc8bf2c4",
+                  "after": "b8be5505bf87d487b68ddfa08e4f5f071a5a928b238afbf81f4756bc16eaecb6"
+                },
+                {
+                  "path": "/construction/receipts",
+                  "before": [
+                    {
+                      "bytes": 53450,
+                      "sha256": "81b4a431d8f9eea932942e8ead4734c7229eecfaf74018ec147d1ef3552c2d03"
+                    },
+                    {
+                      "bytes": 53450,
+                      "sha256": "86769a9683e14fe82aca0ce08324adae270b7b1df17251e14859f259e0e1cf6f"
+                    }
+                  ],
+                  "after": [
+                    {
+                      "bytes": 53476,
+                      "sha256": "9789a6bf38e09f29f8f756c2c9866b2018b7d67ec190dc93a28eab53305fd38f"
+                    },
+                    {
+                      "bytes": 53476,
+                      "sha256": "6e585adae6241c3d012856a01b2e90fc129854381e3074ffff514857db7c46fe"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "current_manifests": [
+        {
+          "path": "native/bootstrap/linux-x86_64/manifest.json",
+          "git_blob": "f9f758c3daf60b384d7e5382e4c1d6c811030cb0",
+          "sha256": "90df1a31b0a423af6488f3502f4605c71a63c2fb8d61e036ffd0953d87cb5c31",
+          "bytes": 12870
+        },
+        {
+          "path": "native/frontend/linux-x86_64/manifest.json",
+          "git_blob": "d77af5d54c8735e61627d6cb6795e9223d9cfbfc",
+          "sha256": "1bce42211064e657c7ed1753a34616d933c2818f9e992d79317d49c6633f945d",
+          "bytes": 8223
+        }
+      ],
+      "decision": "Retain the exact four historical manifest updates as merge parents. Preserve the current separately constructed native manifests and executables byte for byte; do not copy old source commit labels or construction receipt hashes onto current products.",
+      "historical_native_runs_replayed": false,
+      "historical_qualification_transferred": false,
+      "current_product_tree_modified": false,
+      "current_whole_release_qualified": false,
+      "branch_deletion_performed": false,
+      "whole_hia_rewrite_complete": false
+    }
   ]
 }
