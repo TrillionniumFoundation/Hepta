@@ -63,6 +63,29 @@ def read_bounded(path, limit=MAX_INPUT_BYTES):
         raise HIAEditRejected("E_HIA_EDIT: cannot read ordinary input") from exc
 
 
+def verify_program_input(payload, *, verifier=None):
+    """Admit explicitly marked assembly at the user-facing Core entry.
+
+    The Core verifier API stays unchanged. Select assembly only by its explicit
+    versioned header, then use the existing bounded parser and complete Core
+    admission. Invalid assembly never falls back to a different input format.
+    A caller-selected verifier receives ordinary JSON unchanged and receives
+    the immutable checked program for assembly.
+    """
+    if verifier is None:
+        from .hia_program import verify_program
+        verifier = verify_program
+    explicit = False
+    if type(payload) is bytes and len(payload) <= MAX_INPUT_BYTES:
+        explicit = payload.lstrip(b" \t\r\n").startswith(b"hia-asm.")
+    elif type(payload) is str and len(payload) <= MAX_INPUT_BYTES:
+        explicit = payload.lstrip(" \t\r\n").startswith("hia-asm.")
+    if explicit:
+        from .hia_agent_assembly import assemble_program
+        payload = assemble_program(payload)
+    return verifier(payload)
+
+
 _RETAINED_READ_BOUNDED = read_bounded
 
 _READ_BOUNDED_REFERENCE = read_bounded

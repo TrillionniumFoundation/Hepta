@@ -1,4 +1,4 @@
-"""Verify retained hardware evidence against the current complete source bytes.
+"""Verify unchanged native sources and exact authoring source predecessors.
 
 These checks read actual retained Darwin results; they do not claim to run
 Darwin hardware on the machine executing this test suite.
@@ -12,6 +12,7 @@ import tarfile
 import unittest
 
 from authoring.aarch64_darwin_cold_admission.cases import cases
+from tools.hia_darwin_authoring_templates import current_path, predecessor
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403"
@@ -35,7 +36,7 @@ class DarwinColdAdmissionEvidenceTests(unittest.TestCase):
     def read(cls, name):
         return cls.archive.extractfile(name).read()
 
-    def test_current_sources_equal_the_hardware_inputs(self):
+    def test_current_native_outputs_and_exact_authoring_predecessors_match_hardware_inputs(self):
         manifest_raw = self.read("inputs/MANIFEST.json")
         self.assertEqual(pin(manifest_raw), self.report["source_manifest"])
         manifest = json.loads(manifest_raw)
@@ -47,7 +48,9 @@ class DarwinColdAdmissionEvidenceTests(unittest.TestCase):
         for name, wanted in manifest["files"].items():
             raw = self.read("inputs/" + name)
             self.assertEqual(pin(raw), wanted, name)
-            self.assertEqual((ROOT / manifest["repository_paths"][name]).read_bytes(), raw, name)
+            previous_path = manifest["repository_paths"][name]
+            current = (ROOT / current_path(previous_path)).read_bytes()
+            self.assertEqual(predecessor(previous_path, current), raw, name)
         self.assertEqual(pin(self.read("admission.flat")), self.report["native_flat"])
         self.assertEqual(pin(self.read("admission.exe")), self.report["native_executable"])
 

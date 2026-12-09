@@ -84,6 +84,26 @@ reject before import completes; mutations after import but before the first
 proof have no opportunity to establish a new baseline. Scalar and SIMD proof
 completion repeat the identity check before publication.
 
+## Public scalar result completion
+
+The public translation, direct-call and bounded-loop entries repeat the actual
+Z3 identity observation after their real query and any counterexample replay.
+Both `proved` and `disproved` results require the fresh identity to equal the
+admitted one. Missing modules, unreadable or changed bindings and libraries
+withdraw publication: the result becomes `unknown`, its counterexample is
+cleared, and its proof claims are false. The scoped diagnostics remain available
+with `scope_solver_identity_changed_or_unavailable`.
+
+The two totality entries already have mandatory final solver identity checks.
+Their initial observation now comes directly from the same complete qualified
+load, avoiding an immediate duplicate wheel capture. This is per-call evidence,
+never a cache; the independent final observation, original proof deadlines and
+all package pins remain unchanged.
+
+Private complete-wheel controls mutate the actual solver source after genuine
+SAT and UNSAT queries in all five public scalar entry families. A returned
+solver answer alone cannot retain authority after that mutation.
+
 ## Receipt fields
 
 The original `name`, `version`, `binding_sha256`, and `library_sha256` fields

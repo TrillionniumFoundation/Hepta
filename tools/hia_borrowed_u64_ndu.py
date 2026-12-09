@@ -37,6 +37,8 @@ def canonical(value):
 
 
 def profile(read):
+    from tools.hia_darwin_authoring_templates import bind_reader
+    bind_reader(read)
     require(read(SELF) == EXECUTED_SOURCE, "executing NDU successor source differs")
     raw = read(PROFILE)
     require(pin(raw) == PROFILE_PIN, "complete NDU successor profile differs")
@@ -217,13 +219,17 @@ def graph_predecessor(recipe, *, read=None):
 
 def consumer_predecessor(name, raw, read):
     """Recover one complete prior reader without changing captured source data."""
+    from tools.hia_darwin_authoring_templates import predecessor
+    physical = raw
+    if name == 'MANIFEST.in':
+        raw = predecessor(name, raw)
     selected = profile(read)
     row = selected['consumer_source_relations'][name]
     if pin(raw) != row['after']:
         return raw, None
     previous = source_predecessor(raw, row)
     return previous, {
-        'path': name, 'complete_physical_current': pin(raw),
+        'path': name, 'complete_physical_current': pin(physical),
         'complete_retained_comparison': pin(previous),
         'profile': {'path': PROFILE, **PROFILE_PIN},
         'complete_inverse_and_forward_replay_verified': True,
@@ -256,9 +262,11 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
                 'complete current AArch64 compiler resource differs')
         manifest = json.loads(capture.read('docs/HIA_SELFHOST_CORE_SUPPORT.json'))
         package_manifest = capture.read('MANIFEST.in')
+        from tools.hia_darwin_authoring_templates import predecessor
+        retained_manifest = predecessor('MANIFEST.in', package_manifest)
         require(row['in_native_source_authority'] is False
                 and row['resource'] not in manifest['source_identity']['files']
-                and pin(package_manifest) == selected['consumer_source_relations']['MANIFEST.in']['after']
+                and pin(retained_manifest) == selected['consumer_source_relations']['MANIFEST.in']['after']
                 and package_manifest.decode().splitlines().count(
                     'include ' + row['resource']) == 1,
                 'AArch64 development resource membership differs')
@@ -287,6 +295,17 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
 
 def extend_caller_profile(previous, read):
     """Declare current package inputs after verifying both whole source relations."""
+    from tools.hia_darwin_authoring_templates import predecessor, extend_profile
+    physical = read('MANIFEST.in')
+    prior = predecessor('MANIFEST.in', physical)
+    def retained_read(name):
+        return prior if name == 'MANIFEST.in' else read(name)
+    retained = _extend_retained_caller_profile(previous, retained_read)
+    return extend_profile(retained, physical)
+
+
+def _extend_retained_caller_profile(previous, read):
+    """Original NDU addition over its explicitly recovered prior manifest."""
     selected = profile(read)
     result = deepcopy(previous)
     for name, field in (('MANIFEST.in', 'current_manifest'),

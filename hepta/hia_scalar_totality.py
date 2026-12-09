@@ -17,6 +17,7 @@ from .hia_scalar_proof_contract import (
 )
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_scalar_symbolic_native import selected_scalar_symbolic
+from .hia_solver_environment import SolverEnvironmentError
 from . import hia_translation_validation as semantics
 
 SCHEMA = "hepta.hia.scalar-totality.v1"
@@ -171,11 +172,10 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
                 return result
         if _native_circuit_totality(result, scope, program, fn, graph, started + timeout_ms * 1_000_000):
             return result
-        z = semantics._z3_module()
+        z, solver_identity = semantics._z3_module(with_identity=True)
         result["solver"]["version"] = z.get_version_string()
         if z.get_version_string() != PINNED_Z3_VERSION:
             raise semantics._OutsideProfile("pinned_solver_required")
-        solver_identity = _solver_identity(z)
         result["solver"]["identity"] = solver_identity
         encoder = semantics._Encoder(z)
         inputs = [encoder.input(i, p["type"]) for i, p in enumerate(fn["params"])]
@@ -217,6 +217,11 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
         result.update(reason="invalid_program", validation_error={"code": exc.code, "message": str(exc)})
     except semantics._OutsideProfile as exc:
         result["reason"] = str(exc)
+    except SolverEnvironmentError as exc:
+        # Qualified loading rejects an incompatible version before the
+        # explicit version check above. Preserve the public pin diagnostic.
+        result["reason"] = ("pinned_solver_required" if exc.code in {
+            "distribution_version", "loaded_solver_version"} else "solver_unavailable")
     except ImportError:
         result["reason"] = "solver_unavailable"
     except OSError as exc:
@@ -347,11 +352,10 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         if _native_call_totality(result, scope, program, fn, ((functions, graphs),),
                                  started + timeout_ms * 1_000_000):
             return result
-        z = semantics._z3_module()
+        z, solver_identity = semantics._z3_module(with_identity=True)
         result["solver"]["version"] = z.get_version_string()
         if z.get_version_string() != PINNED_Z3_VERSION:
             raise semantics._OutsideProfile("pinned_solver_required")
-        solver_identity = _solver_identity(z)
         result["solver"]["identity"] = solver_identity
         encoder = calls._Calls(z)
         encoder.configure(functions, graphs)
@@ -397,6 +401,10 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         result.update(reason="invalid_program", validation_error={"code": exc.code, "message": str(exc)})
     except semantics._OutsideProfile as exc:
         result["reason"] = str(exc)
+    except SolverEnvironmentError as exc:
+        result.update(reason="pinned_solver_required" if exc.code in {
+            "distribution_version", "loaded_solver_version"} else "solver_or_implementation_unavailable",
+                      error_type=type(exc).__name__)
     except (ImportError, OSError) as exc:
         result.update(reason="solver_or_implementation_unavailable", error_type=type(exc).__name__)
     except Exception as exc:

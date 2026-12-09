@@ -197,18 +197,25 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
                 with self.subTest(path=name, terminal=terminal), self.assertRaises(ValueError):
                     successor.current_package_inventory(ROOT, baseline, take=take)
 
-    def test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once(self):
+    def test_retained_ndu_additions_and_current_template_names_are_both_bound(self):
         from tests.hia_current_caller_input_profile import profile
         from tests.test_hia_agent_installed_resources import RESOURCES, SDIST_SUPPORT_FILES
+        from tools.hia_darwin_authoring_templates import predecessor, current_path, SUPPORT_FILES
         selected = successor.profile(lambda name: (ROOT / name).read_bytes())
         current = profile(current_package=True)
-        lines = (ROOT / 'MANIFEST.in').read_text().splitlines()
-        previous = successor.source_predecessor((ROOT / 'MANIFEST.in').read_bytes(),
+        physical_manifest = (ROOT / 'MANIFEST.in').read_bytes()
+        retained_manifest = predecessor('MANIFEST.in', physical_manifest)
+        lines = retained_manifest.decode().splitlines()
+        previous = successor.source_predecessor(retained_manifest,
             selected['consumer_source_relations']['MANIFEST.in']).decode().splitlines()
         added = selected['additional_sdist_support']
         self.assertEqual(len(added), 19)
         self.assertEqual(lines, previous + ['include ' + name for name in added])
-        declarations = [line.removeprefix('include ') for line in lines if line.startswith('include ')]
+        current_lines = physical_manifest.decode().splitlines()
+        expected_lines = [('include ' + current_path(line.removeprefix('include ')))
+                          if line.startswith('include ') else line for line in lines]
+        self.assertEqual(current_lines, expected_lines + ['include ' + name for name in SUPPORT_FILES])
+        declarations = [line.removeprefix('include ') for line in current_lines if line.startswith('include ')]
         self.assertEqual(set(declarations), set(RESOURCES) | set(SDIST_SUPPORT_FILES))
         self.assertEqual(len(declarations), len(set(declarations)))
         self.assertEqual(current['package_input_successor']['additional_sdist_support'], added)

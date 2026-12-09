@@ -35,9 +35,9 @@ HOST_TRANSPORT_INCLUDES = frozenset({
 OPTIONAL_TARGET_SOURCES = frozenset({
     "authoring/aarch64_darwin_abi/caller.S",
     "authoring/aarch64_darwin_abi/transform.hepta",
-    "authoring/aarch64_darwin_cold_admission/admission.hia",
-    "authoring/aarch64_darwin_cold_construction/construction.hia",
-    "authoring/aarch64_darwin_leaf_owner/policy.hia",
+    "authoring/aarch64_darwin_cold_admission/admission.py.txt",
+    "authoring/aarch64_darwin_cold_construction/construction.py.txt",
+    "authoring/aarch64_darwin_leaf_owner/policy.py.txt",
     "authoring/aarch64_darwin_leaf_owner/syscalls.S",
     "examples/hia_bootstrap/core_json_cli_aarch64_host4_packer.hepta",
     "examples/hia_bootstrap/darwin_cold_construction_admit.hepta",
