@@ -1,0 +1,96 @@
+{
+  "schema": "hepta.audit.runtime-v6-schema-source-root-peer-review.v1",
+  "status": "PASS_STATIC_EXPLICIT_V6_SCHEMA_DELTA_WITH_NATIVE_RELATION_SUCCESSOR_STILL_REQUIRED",
+  "scope": "Independent full bytes of both test files, current catalog/deployed contract and old/new server; no Rust/native/Worker/MCP execution.",
+  "actual_runtime_methods_executed": 0,
+  "current_methods_authored": 21,
+  "previous_methods": 19,
+  "body_identical_previous_test_methods": [
+    "all_tools_expose_the_exact_reviewed_schemas",
+    "deployed_catalog_binds_the_actual_embedded_bytes_and_all_eleven_tools",
+    "deployed_catalog_digest_domains_and_rehashed_tool_drift_are_rejected",
+    "arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+    "equivalence_and_refinement_cannot_omit_their_actual_subjects",
+    "version_numbers_remain_lossless_and_bounded",
+    "accepted_operations_cannot_claim_a_completed_result",
+    "emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+    "resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+    "a_new_schema_constraint_cannot_be_silently_ignored",
+    "maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+    "every_proof_outcome_carries_its_scope_without_global_authority",
+    "legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+    "proof_results_cannot_erase_obligations_or_claim_global_safety",
+    "lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+    "typed_workspace_import_keeps_artifact_and_context_authority_closed",
+    "typed_workspace_discovery_keeps_original_bounded_versioned_reads"
+  ],
+  "updated_existing_test": "embedded_catalog_matches_the_current_hepta_native_profile",
+  "renamed_versioned_import_test": {
+    "prior": "typed_workspace_v3_is_the_only_additional_import_format",
+    "current": "typed_workspace_import_formats_are_explicitly_versioned",
+    "newly_allowed_format": "typed-workspace-json.v6",
+    "additional_refused_format": "typed-workspace-json.v7",
+    "prior_accept_and_reject_cases_retained": true
+  },
+  "new_tests": [
+    "typed_workspace_v6_keeps_artifact_and_worker_authority_closed",
+    "typed_workspace_v6_keeps_original_versioned_resource_page_limits"
+  ],
+  "updated_non_test_helper": "deployed_digest_matches_registered_tools: only new canonical contract digest",
+  "catalog": {
+    "catalog_bytes": 234463,
+    "catalog_sha256": "b15a2a2a6019c1efc0acf631e73f35d07414237d20d1d75422eeca9c87903846",
+    "deployed_tools_sha256": "b33aa02ac69aebcde15d8aa92614b966ac08f704bb8bad6443ed33ae3bd9912b",
+    "tools": 11,
+    "full_tool_definitions_equal": true,
+    "server_changed_lines": 2,
+    "server_only_description_changes": true,
+    "server_descriptions": [
+      {
+        "tool": "hia_describe",
+        "line": 572,
+        "description": "Discover exact HIA language and backend contracts before authoring code. Read the manifest and issued version resources with hia_read pagination. Primitive language, selected native capability and qualified target support are separate. For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, examples and current Worker capability artifacts; metadata grants no execution authority."
+      },
+      {
+        "tool": "hia_candidate",
+        "line": 647,
+        "description": "Create an isolated candidate from a retained source artifact or exact-base Core patch. Success admits the resulting Core; it does not prove equivalence, execute the admitted program or adopt it. Reuse a request key only with identical arguments. typed-workspace-json.v3 retains its six-helper/complete-nominal Worker contract. typed-workspace-json.v6 requires a separately pinned whole native program and the same Worker nominal authority. Read its issued version index and complete artifacts first. Diagnostics bind exact workspace/Core bytes; later patches inherit no proof."
+      }
+    ],
+    "numeric_precision_precheck": "All164 numeric JSON tokens are safe integers, maximum100000000; canonical derivation did not round JSON integers."
+  },
+  "catalog_structural_changes": [
+    {
+      "path": "/tools/0/description",
+      "before": "Discover the exact HIA language and direct-backend contracts before authoring code. Read the compact manifest first, then request definitions/examples by section and cursor. Language support and qualified native target support are separate. Returned digests identify retained contracts; they are not execution permissions. For the separately selected typed-workspace-json.v3 development capability, request language or examples with language_schema=hepta.hia.core-workspace.v3 and read its exact guide, examples and bundle capability; language discovery does not assert an installed native selection.",
+      "after": "Discover exact HIA language and backend contracts before authoring code. Read the manifest and issued version resources with hia_read pagination. Primitive language, selected native capability and qualified target support are separate. For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, examples and current Worker capability artifacts; metadata grants no execution authority."
+    },
+    {
+      "path": "/tools/5/description",
+      "before": "Create an isolated candidate by importing source or applying an exact-base structured Core patch from a retained artifact. Existing HIA patch schemas define permitted edits and interface policy. Recheck the whole resulting Core. Success means admission only; it does not prove equivalence, execute native code, or adopt the candidate. Reuse a request key only with identical arguments. The explicit typed-workspace-json.v3 format requires the complete pinned native type/function/JSON and nominal Worker owners; read the versioned typed workspace capability, grammar and examples first. Its diagnostics bind the exact workspace-to-Core admission and do not transfer a proof to later Core edits.",
+      "after": "Create an isolated candidate from a retained source artifact or exact-base Core patch. Success admits the resulting Core; it does not prove equivalence, execute the admitted program or adopt it. Reuse a request key only with identical arguments. typed-workspace-json.v3 retains its six-helper/complete-nominal Worker contract. typed-workspace-json.v6 requires a separately pinned whole native program and the same Worker nominal authority. Read its issued version index and complete artifacts first. Diagnostics bind exact workspace/Core bytes; later patches inherit no proof."
+    },
+    {
+      "path": "/tools/5/inputSchema/properties/change/oneOf/0/properties/format/enum",
+      "before": [
+        "hia-asm.v1",
+        "core-json",
+        "typed-workspace-json.v3"
+      ],
+      "after": [
+        "hia-asm.v1",
+        "core-json",
+        "typed-workspace-json.v3",
+        "typed-workspace-json.v6"
+      ]
+    }
+  ],
+  "remaining_native_source_gap": "The public904 source graph/current-catalog-v3 native validator/history projectors remain bound to the old catalog; a separate explicit v6 relation successor is required. This static Rust/schema review does not qualify those native paths.",
+  "required_full_release_gates_not_granted": [
+    "Rust fmt",
+    "locked check and clippy in both feature configurations",
+    "isolated full nextest suites in both feature configurations",
+    "release bins/examples",
+    "matching native/cold/installed Worker/external MCP"
+  ]
+}

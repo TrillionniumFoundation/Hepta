@@ -1,6 +1,6 @@
 # HIA 当前判断、已经实现的能力与下一段工程目标
 
-这是第17次证据快照。**HIA是独立的、带类型与资源约束的抽象汇编语言，已有直接机器码后端，有限Core的后端也确实已有HIA实现和有界自举。** 本次纠正“仍需任意新增语法才算有限Core完整”和“默认产品仍由Python发码”两种过宽判断。当前优先缺口是新增typed能力进入正式原生入口、同一冻结来源的产品闭环及匹配Agent/Runtime调用。链式工作区源码、S6来源修复和Runtime来源兼容修复已分别发布；它们的组件证据仍保留各自来源身份，整链尚未全部通过。具体原件见[第17次更新](AUDIT-UPDATE-v17.zh-CN.md)、[逐项状态](BLOCKERS.json)和[索引](INDEX.json)。
+这是第18次证据快照。**HIA是独立的、带类型与资源约束的抽象汇编语言，已有直接机器码后端，有限Core的后端也确实已有HIA实现和有界自举。** 本次纠正“仍需任意新增语法才算有限Core完整”和“默认产品仍由Python发码”两种过宽判断。当前优先缺口是新增typed能力进入正式原生入口、同一冻结来源的产品闭环及匹配Agent/Runtime调用。链式工作区源码、S6来源修复、F6同树API提交和Runtime来源兼容修复已分别发布。新的Hepta合流源码已实际生成目录和五份HIA schema；新的Runtime完整源码物化也已通过。它们的源码、组件和历史执行证据仍保留各自来源身份，匹配cold、正式安装、Worker和外部MCP整链尚未全部通过。具体原件见[第18次更新](AUDIT-UPDATE-v18.zh-CN.md)、[逐项状态](BLOCKERS.json)和[索引](INDEX.json)。
 
 ## 1. HIA 是独立语言，也已有直接机器码后端
 
@@ -50,7 +50,9 @@ v6源码已发布为[5be2d4a](https://github.com/TrillionniumFoundation/Hepta/co
 
 正式发布侧已新增用HIA写的canonical JSON清单生成器，26项实际原生控制全部通过；发布DAG捕获38项原生来源、双编译11份HIA输入、全字节核对完整ELF，再产生可执行文件及两份清单。原35阶段/152产物条目原样保留，新增第36阶段后为155产物。四份发布/安装owner与DAG代码已实际原生编译成功，140项注册与导入计划控制通过。完整DAG、同一来源cold、安装后重建及v6 Worker仍需要实际执行；新增目录不是这些门禁已经通过的证据。[发布作者及原生控制检查点](typed-native-coordinator/release-author-v3/RELEASE-AUTHOR-CHECKPOINT-v3.tar.xz)
 
-独立复核另外发现宿主Python包的数据来源闭包缺口：旧setup资源并集384项，缺少生产coordinator所读取38项来源中的11项，也未包含新的两份v6说明/例子。原生command wheel包含三项新产物，并不表示宿主绑定包已经具有这些来源文件。已开始补齐显式_data资源清单并保留旧条目；最终须验证安装包中的真实路径，不能把Python文件混进原生authority来掩盖缺口。[安装来源闭包复核](typed-native-coordinator/release-author-v3/INSTALLED-SOURCE-CLOSURE-v1.json)；[原生发布与wheel路径复核](typed-native-coordinator/release-author-v3/PEER-STATIC-REVIEW-v1.json)
+宿主包的来源资源缺口已经修复：资源并集从384项变为397项，原条目保留，补齐此前缺少的11项原生来源及两份v6说明。4项实际setuptools构建控制通过；独立数据检查实际确认38项生产来源全部在内。这个结果仍需最终wheel的真实安装验收，不能用声明列表替代实际包内容。[397项实际资源检查](typed-native-coordinator/release-author-v4/RESOURCE-CLOSURE-RESULT.json)
+
+随后发现第二个真实安装问题：生产coordinator的布局检查导入了wheel不包含的`tools`模块。已将严格ELF布局与适配器绑定检查收拢到安装包内，原176字节ELF头及完整`.S`来源身份保持精确绑定，未增加宿主HIA解析或发码。旧版本在同一隔离环境实际报缺模块；修复版10项隔离布局控制和2项仓库回归方法通过，覆盖布局/角色篡改及已加载来源变化的拒绝。这里使用的是实际来源绑定加合成布局夹具，尚不等于完整wheel或生产构造器通过。[安装修复与10项控制](typed-native-coordinator/installed-layout-v5-r2/HOST10-RESULT.json)；[2项安装回归](typed-native-coordinator/installed-layout-v5-r2/REPOSITORY-HOST2-RESULT.json)
 
 另一条来源修复已发布[S6：4eb0ef0](https://github.com/TrillionniumFoundation/Hepta/commit/4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2)，树4713bf94d2d44a323e34d446aff605441c85f210，唯一父提交F5。完整来源9375文件，109项改动；当前123组件和58项历史关系组件已实际通过，完整源码与Git对象已独立复核。S6含typed-v3/Agent接线，尚不含v4–v6；不能将两条开发分支的资格互借。[来源原件复核](S6-native1918/source/ROOT-COMPLETE-REVIEW-v1.json)
 
@@ -58,7 +60,9 @@ S6原15项自举流程第三次实际通过：唯一作业1a25ba73c73-e37d-23cbd
 
 通过后已真实组装并私有冻结F6：63556a782010db777c3eca52e8484701366f7348，树ea319e286ff3cd5c87820136606ae92d5346ce2f，唯一父S6；13项原生交付物中4个路径变化。raw commit已经独立核对Git对象散列。该派生结果保持自身来源，不能把S6通过继承成F6、v6合流版或整个Worker的cold资格。[实际冻结结果](backend-F6/private-freeze-v1/COMMIT-RESULT.json)；[原commit字节](backend-F6/private-freeze-v1/COMMIT.raw)
 
-F6的两次公开传输未完成：原ROG推送在180秒时限后复查远端仍为S6；本地恢复完整导入同一thin pack并核对raw commit/tree后，因现有Git环境缺写入凭据而拒绝，远端仍为S6。两次失败、原命令流和完整来源末核均保留。此快照仍将F6记为私有冻结，未把传输失败改写成产品失败或发布成功。[原传输失败](backend-F6/publication-failure-v1/RESULT.json)；[本地恢复结果](backend-F6/local-publication-failure-v1/RESULT.json)
+F6原raw提交的三次普通Git传输均未完成：ROG原180秒尝试、本地缺用户名凭据，以及随后ROG缺密码凭据的尝试均保留。最终通过已授权的GitHub接口发布了**明确不同raw身份、相同完整源码树**的[F6-API：85d684b](https://github.com/TrillionniumFoundation/Hepta/commit/85d684b9f79759e60050225c2cac343f2572b519)，唯一父仍是S6。主审独立重算9375文件的完整树、完整核对4份变化正文及公开读回；没有把63556a的raw身份改写成85d684b。发布缺口已按这份新提交闭合，产品资格没有因此继承。[同树新提交公开读回](backend-F6/API-publication-v1/PUBLICATION-READBACK.json)；[S6/F6完整原件复核](backend-S6-F6-full-originals-v1/ROOT-COMPLETE-ARCHIVE-REVIEW.json)
+
+以F6实际派生结果为基础，合入typed40、协调器、发行和Agent接线后，目录及五份HIA schema已经实际生成成功：3条作者命令、95项不同schema/夹具检查、5个严格owner全部通过，完整9439来源的末态逻辑树为`ab5522ea4e99aa282c3868a09b43eb7fb7a1f3b3`。生成目录完整字节与Runtime v6目录一致。最紧的`agent_schema.hepta`为122函数、1524块、6016条赋值指令，仍在原128/1536/8192容量内，但只有12块余量；词法计数不是原生编译通过。后继还要显式加入最新安装修复、刷新NativeSupport并冻结完整产品来源。[生成原件与全归档独立复核](integrated-source/catalog-schema-complete-v1/ROOT-COMPLETE-ARCHIVE-REVIEW.json)
 
 ## 3. hepta-runtime 的 MCP/tools 是合适的 Agent 入口，但要覆盖完整闭环
 
@@ -70,7 +74,7 @@ F6的两次公开传输未完成：原ROG推送在180秒时限后复查远端仍
 
 本轮已修复目录变动导致的原生来源图与server历史关系不一致问题。Runtime新源码发布为[9043171](https://github.com/TrillionniumFoundation/hepta-runtime/commit/90431713506d19b98409f6874b7ae09941a08b3d)，唯一父提交73d66a1；全树30998文件，14修改、22新增。实际源码控制为70 prepare、15 registry和17 history，共102不同方法、零跳过，162.594361秒，原300秒预算；3768份选定来源前后完整相等。旧reader的接受路径保留，新增元数据预检只允许提早拒绝。[102项原结果](runtime-history-successor/v5/RESULT.json)；[独立静态复核](runtime-history-successor/v5/PEER-STATIC-REVIEW-v1.json)
 
-这个提交保留public73的两份发行版本声明原字节，没有预写F6。S6派生F6现已真实产生，但包含v6正式发布/Worker的合流来源仍在形成，因此最终目录与发行tuple继续HOLD，待对应产品具备匹配资格后绑定。102项源码控制不能替代Rust、原生Runtime、Worker或外部MCP资格；同样，固定767加四份目录/说明修改的Rust实验保持自己的来源身份，不会自动变成9043171的整仓验收。[源码发布与范围](runtime-history-successor/source36/PUBLICATION-READBACK.json)
+这个提交保留public73的两份发行版本声明原字节，没有预写F6。S6派生F6已实际产生并另以同树API提交公开；包含v6正式发布/Worker的最终合流产品仍未取得完整资格，因此两份发行tuple继续HOLD，待对应产品实际通过后绑定。102项源码控制不能替代Rust、原生Runtime、Worker或外部MCP资格；同样，固定767加四份目录/说明修改的Rust实验保持自己的来源身份，不会自动变成9043171的整仓验收。[源码发布与范围](runtime-history-successor/source36/PUBLICATION-READBACK.json)
 
 Rust原19项×两种feature模式的前两次尝试在4 GiB编译内存限额处失败；一次后续启动证据遗失保持未知；完整重建来源后的第四次fresh尝试在1800秒预算内未完成首个编译/列举阶段，实际执行0/38。其source前后完整相等，但清理过3个编译后代，不能标记为无kill通过。失败、原限额、完整归档和终态均保留。[fresh失败原件](runtime-mcp-typed-v3/rust19x2/v4/RESULT.original.json)
 
@@ -78,7 +82,13 @@ Rust原19项×两种feature模式的前两次尝试在4 GiB编译内存限额处
 
 随后两次独立8 GiB后继输入准备均在原900+60秒数据预算内失败，尚未启动8 GiB Rust产品。第二次保留逐文件fsync而调整复制顺序，源读取阶段已耗466秒，复制和完整末核未能全部完成；CoW功能探测返回errno95。失败副本没有用于下一产品。下一步按实际I/O任务量固定独立数据准备profile，保持完整来源/缓存末核和产品原1800+300秒门限；不能用准备超时替代产品失败结论，也不能把warm通过当fresh通过。[第二次完整数据失败](runtime-mcp-typed-v3/batched-preparation-v2-failure/RESULT.original.json)；[复制与外部协议作者检查点](runtime-mcp-typed-v3/batched-copy-external-wire-v1/CHECKPOINT.tar.xz)
 
-v6 Agent/Worker正在实现独立显式schema分派、生产版子进程所有权与五项外部来源pin；原v3六个helper及1 MiB边界保留。语言说明和例子通过分页artifact提供，完整原目录表保留。外部MCP客户端的27项wire观察控制通过仍只属于客户端控制，stdio/HTTP实际整链和对应Worker尚未获PASS。
+v6 Agent/Worker接线已经完成源码和宿主控制：独立显式schema分派、生产版子进程所有权、五项外部来源pin、分页说明和例子均已纳入；原v3六个helper及1 MiB边界保留。34项宿主控制实际通过、零跳过，包含中断收尾与“子进程退出2但结果声称成功”的拒绝；这轮没有执行HIA构造器、Worker或外部MCP。第一轮32项中的6个环境错误保留。[34项实际宿主控制](typed-native-coordinator/agent-v6-host-controls-v2/RESULT.original.json)
+
+Runtime另已形成28路径后继：显式v6目录/历史分派、14个新文件、2113项原生绑定来源；原v3 helper、relation及深层历史reader保留。两个独立静态复核未发现新的阻断问题；新原生validator仅改变9个目录身份常量，不构成v6工作区语义的独立实现证明。105项源码控制和原`bind_sources`完整复算仍待实际执行。[新源码完整检查点](runtime-native-v6-source-author-v2/RUNTIME-NATIVE-V6-AUTHOR-v2.tar.xz)；[独立完整静态复核](runtime-native-v6-source-author-v2/VERIFIER-PEER-STATIC-REVIEW-v2.json)
+
+这份Runtime后继已经从固定public904与28项覆盖真实物化：31,012文件、1,226,423,159字节，完整逻辑树`ecab2a5a4237d5a309cf34b83d80635bdaf8b44a`；177.219751/1200秒内通过15条Git命令、17个严格owner及完整源码/Git输入末核，零kill。HEAD仍为public904、28项覆盖位于独立index，没有新建产品提交。先前SSH错误与随后读到的真实成功终态分别保留。[完整源码物化实际结果](runtime-v6-source-materialization-v1/RESULT.original.json)
+
+当前Rust源码合同为21项×两种feature模式，即42次执行；旧19×2尝试不改名、不改结果。两份变动Rust文件已由固定rustfmt实际格式化并二次一致，21个测试标识保留；格式化不是Rust测试。新的缓存数据profile保留七次完整缓存遍历、两份独立拷贝及5742次逐文件fsync，预算明确为3600+失败取证300秒，后续产品仍为原1800+失败取证300秒、8 GiB、jobs=1。缓存、Rust42、对应Worker和外部stdio/HTTP仍分别需要实际通过。[格式化原结果](runtime-v6-rustfmt-v1/RESULT.original.json)；[缓存准备固定请求](runtime-v6-current-source-cache-author-v1/CURRENT-CACHE-REQUEST-v1.json)
 
 全Runtime另有136个声明工具，其中36个源码注册、100个尚未原生注册。语言后端自举、当前HIA工具闭环和整个Runtime全部由HIA替代，是不同交付范围；目前不能把其中一层通过当成另一层已经完成。
 
@@ -126,10 +136,10 @@ Linux x86-64 已有较完整的有界原生链。Android ARM64 手机上也已�
 
 | 工作线 | 已完成的关键前置 | 接下来关闭的实际缺口 |
 | --- | --- | --- |
-| 后端来源与自举 | S6原15第三轮完整通过；实际F6已冻结 | 固定同raw派生提交与新合流来源，重新取得对应产品资格 |
-| 原生typed入口 | 单原生coordinator的51方法与main42链通过；HIA清单26控制、四发布角色和140注册控制通过 | 同一冻结来源执行完整三产物发布DAG，再接正式Worker与CLI |
+| 后端来源与自举 | S6原15通过；F6以明确不同raw的同树API提交公开；目录和五schema实际生成 | 追加最新安装修复，刷新NativeSupport并冻结完整合流来源，重新取得匹配产品资格 |
+| 原生typed入口 | 单coordinator的51方法与main42通过；HIA清单26控制、四角色编译和140注册控制；安装修复10+2方法通过 | 同一冻结来源执行完整三产物发布DAG，再接正式Worker与CLI |
 | 同一来源交付 | 既有F5默认发行、源码构建和安装后重建已有实际通过 | 合流后的实际冻结来源重新取得适用cold、发行、安装后重建和Worker资格；旧F5通过不能继承 |
-| Agent与Runtime | 102来源控制；外部wire控制；v6独立接口正在接入 | 完成新的声明数据准备、实际19×2、v6 Worker和外部stdio/HTTP，并核最终发行tuple |
+| Agent与Runtime | 历史102来源控制；v6宿主34控制；新28路径源码及完整31,012文件物化通过 | 实际105来源控制及绑定复算、缓存准备、21×2 Rust、v6 Worker和外部stdio/HTTP，最后绑定匹配发行tuple |
 | 更强安全保证 | 有限校验、114个Lean模型定理和受限最终机器码验证 | 为实际缺少的调用、分配与chain语义定义独立证明范围和实现精化，不能以测试数量代替证明 |
 | 跨平台产品 | Linux有限原生链、Android compact实机自举已执行 | 各声明平台独立完成完整发行、装载、安装、服务和来源闭环；LAN远程执行能力另行标明 |
 
