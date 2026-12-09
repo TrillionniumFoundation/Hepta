@@ -10,13 +10,17 @@ import argparse
 import json
 import os
 import re
-import signal
 import stat
 import struct
 import subprocess
+import sys
 import threading
 import time
 import traceback
+
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def pin(raw):
@@ -187,6 +191,76 @@ class ResourceObserver:
             return dict(complete=False, reason="read-only resource observer did not terminate")
         self.stream.close()
         return dict(complete=self.error is None, error=self.error, path=str(self.path), **pin(self.path.read_bytes()))
+
+
+def capture_chain_command(command, evidence, output, label, row, save, *,
+                          timeout, packet=None, packet_path=None):
+    """Close the complete native process group under the original stage bound.
+
+    Detached tracing may outlive the entry process. Content pins are final only
+    after both the entry and its group have terminated. Failed or interrupted
+    observations retain the original exception and bounded cleanup evidence.
+    """
+    from tools.build_hia_native_distribution import (
+        _cleanup_process_group, _wait_process_group,
+    )
+
+    assert packet is None or packet_path is None
+    stdout_path, stderr_path = evidence / (label + ".stdout"), evidence / (label + ".stderr")
+    started = time.monotonic_ns()
+    deadline_ns = started + int(timeout * 1_000_000_000)
+    child, resources, input_stream = None, None, None
+    group_terminal = False
+    row.update(observer_timeout_seconds=timeout, observer_started_ns=started,
+               observer_deadline_ns=deadline_ns)
+    try:
+        with stdout_path.open("xb") as stdout, stderr_path.open("xb") as stderr:
+            input_stream = packet_path.open("rb") if packet_path is not None else None
+            child = subprocess.Popen(
+                command,
+                stdin=input_stream if input_stream is not None else (
+                    subprocess.PIPE if packet is not None else subprocess.DEVNULL),
+                stdout=stdout, stderr=stderr,
+                env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"},
+                start_new_session=True)
+            row["pid"] = child.pid
+            resources = ResourceObserver(evidence / (label + ".resources.jsonl"),
+                                         child.pid, [output, evidence])
+            resources.start()
+            save()
+            if packet is not None:
+                child.communicate(input=packet, timeout=max(
+                    0, (deadline_ns - time.monotonic_ns()) / 1_000_000_000))
+            _wait_process_group(child, command, deadline_ns, timeout)
+            group_terminal = True
+        return child
+    except BaseException as error:
+        if isinstance(error, subprocess.TimeoutExpired):
+            row["observer_timeout"] = True
+        if child is not None and not group_terminal:
+            group_terminal = _cleanup_process_group(child, row)
+        row["error"] = traceback.format_exc()
+        raise
+    finally:
+        if resources is not None:
+            try:
+                row["read_only_resource_observation"] = resources.close()
+            except BaseException as error:
+                row["read_only_resource_observation"] = dict(
+                    complete=False, error=type(error).__name__ + ": " + str(error))
+        if input_stream is not None:
+            input_stream.close()
+        leader_terminal = child is not None and child.returncode is not None
+        row.update(returncode=None if child is None else child.returncode,
+                   observed_entry_process_terminal=leader_terminal,
+                   leader_terminal=leader_terminal,
+                   process_group_terminal=group_terminal,
+                   terminal=leader_terminal and group_terminal,
+                   elapsed_ns=time.monotonic_ns() - started)
+        # Unknown cleanup means these files may still receive late writes.
+        if row["terminal"]:
+            row.update(stdout=pin(stdout_path.read_bytes()), stderr=pin(stderr_path.read_bytes()))
+        save()
 
 
 COLLECTION_LIMIT = 1073872896
@@ -383,51 +457,9 @@ def main():
         report["commands"].append(row)
         save()
         print("CURRENT_NATIVE_CHAIN_BEGIN", label, flush=True)
-        start = time.monotonic_ns()
-        with stdout_path.open("xb") as stdout, stderr_path.open("xb") as stderr:
-            input_stream = packet_path.open("rb") if packet_path is not None else None
-            child = None
-            resources = None
-            try:
-                child = subprocess.Popen(command, stdin=input_stream if input_stream is not None else (subprocess.PIPE if packet is not None else subprocess.DEVNULL),
-                                         stdout=stdout, stderr=stderr, env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"}, start_new_session=True)
-                row["pid"] = child.pid
-                resources = ResourceObserver(evidence / (label + ".resources.jsonl"), child.pid,
-                                             [output, evidence])
-                resources.start()
-                save()
-                try:
-                    child.communicate(input=packet, timeout=timeout)
-                except subprocess.TimeoutExpired:
-                    row["observer_timeout"] = True
-                    row["observer_termination_requests"] = ["SIGTERM"]
-                    os.killpg(child.pid, signal.SIGTERM)
-                    try:
-                        child.wait(timeout=3)
-                    except subprocess.TimeoutExpired:
-                        row["observer_termination_requests"].append("SIGKILL")
-                        os.killpg(child.pid, signal.SIGKILL)
-                        child.wait()
-                    raise
-            except BaseException:
-                row["error"] = traceback.format_exc()
-                raise
-            finally:
-                if resources is not None:
-                    row["read_only_resource_observation"] = resources.close()
-                if input_stream is not None:
-                    input_stream.close()
-                stdout.flush()
-                stderr.flush()
-                row.update(returncode=None if child is None else child.poll(),
-                           observed_entry_process_terminal=child is not None and child.returncode is not None,
-                           elapsed_ns=time.monotonic_ns() - start,
-                           stdout=pin(stdout_path.read_bytes()), stderr=pin(stderr_path.read_bytes()))
-                save()
+        child = capture_chain_command(command, evidence, output, label, row, save,
+                                      timeout=timeout, packet=packet, packet_path=packet_path)
         stdout, stderr = stdout_path.read_bytes(), stderr_path.read_bytes()
-        row.update(returncode=child.returncode, elapsed_ns=time.monotonic_ns() - start,
-                   stdout=pin(stdout), stderr=pin(stderr))
-        save()
         print("CURRENT_NATIVE_CHAIN_TERMINAL", label, child.returncode, row["elapsed_ns"], len(stdout), len(stderr), flush=True)
         assert child.returncode == 0 and not stderr, row
         trace_text = trace.read_text()
