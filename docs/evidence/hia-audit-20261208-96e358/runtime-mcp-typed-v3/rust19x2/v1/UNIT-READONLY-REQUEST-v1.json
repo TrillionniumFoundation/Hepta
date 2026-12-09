@@ -1,0 +1,14 @@
+{
+  "host": "desktop",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-I",
+    "-B",
+    "-c",
+    "import subprocess,json,time\ncommands=[[\"/usr/bin/systemctl\",\"--user\",\"show\",\"hepta-runtime-job-1a25a760083-e37d-22873\",\"--property=Id,LoadState,ActiveState,SubState,Result,ExecMainCode,ExecMainStatus,OOMPolicy,MemoryMax,MemoryPeak,MemoryCurrent,CPUUsageNSec,InvocationID,InactiveEnterTimestampMonotonic,ActiveEnterTimestampMonotonic,StateChangeTimestampMonotonic\"],[\"/usr/bin/journalctl\",\"--user\",\"--unit=hepta-runtime-job-1a25a760083-e37d-22873\",\"--since=@1796814010\",\"--until=@1796814530\",\"--no-pager\",\"-o\",\"json\",\"-n\",\"80\"]]\nfor c in commands:\n s=time.monotonic()\n try:\n  r=subprocess.run(c,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15,check=False)\n  print(json.dumps({\"argv\":c,\"exit_code\":r.returncode,\"elapsed\":time.monotonic()-s,\"stdout\":r.stdout.decode(\"utf-8\",\"replace\"),\"stderr\":r.stderr.decode(\"utf-8\",\"replace\")},sort_keys=True),flush=True)\n except BaseException as e:print(json.dumps({\"argv\":c,\"error_type\":type(e).__name__,\"error\":str(e)},sort_keys=True),flush=True)\n"
+  ],
+  "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign",
+  "idempotency_key": "hia-audit-96e358-runtime-mcp-rust19x2-v1-unit-readonly-cancellation-v1",
+  "timeout_seconds": 60,
+  "nice": 10
+}

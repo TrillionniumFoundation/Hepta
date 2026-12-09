@@ -1,0 +1,132 @@
+{
+  "schema": "hepta.audit.returned-loan-functional-e2e.root-products-recovery-static-review.v2",
+  "reviewed": true,
+  "review_scope": "Independent full-text static review and literal/AST reconstruction completed before author approval; this record does not convert an unobserved native run to PASS.",
+  "inputs": [
+    {
+      "path": "prepare-returned-e2e-products-recovery-v2.py",
+      "bytes": 12926,
+      "sha256": "c2ee053935c5419e5181b29b0c0925426c7cd79b553db6a24796b680782d521d"
+    },
+    {
+      "path": "PREPARATION-METADATA.json",
+      "bytes": 2728,
+      "sha256": "e6809bc7a8db23a52e92e295d17a77e2ec1e9c51becaaf1dacb5bb9bc9a7c007"
+    },
+    {
+      "path": "PREPARATION-REQUEST.json",
+      "bytes": 648,
+      "sha256": "bd9e377f8e1e2c7fb8abcf50aa9c010030cf53b451c12b29fab100577e84144d"
+    },
+    {
+      "path": "BASELINE-v1-to-v2.diff",
+      "bytes": 1622,
+      "sha256": "8c5f47cbe111aced735b02d8d8aef81fdb76c988c18f0d8c9c1c8d7afdb1ea7a"
+    },
+    {
+      "path": "REQUEST-v1-to-v2.diff",
+      "bytes": 1032,
+      "sha256": "94865820bd745ea972f91bab3e9581796f1c5639a9eeb65c740ec1813318650c"
+    },
+    {
+      "path": "HELPER-COMPARISON.json",
+      "bytes": 2114,
+      "sha256": "150e0fb9c6405abb5c49344686437e640daeab3a1a994f3d2f71617ab2c1e59f"
+    },
+    {
+      "path": "INPUTS.json",
+      "bytes": 1731,
+      "sha256": "ffde957849f9a4484aa33f6edfc6890040a804a2908dfaf124814ca15a723727"
+    }
+  ],
+  "prior_failure": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-recovery-v1/RESULT.json",
+    "bytes": 3910,
+    "sha256": "a58398c4521a7974b710a467720325b2ea68f36d55b7a6d3ba8761fb4a4073aa",
+    "state": "FAILED before product steps; retain failure and exact requests"
+  },
+  "independent_checks": {
+    "full_text_read": true,
+    "syntax": "PASS",
+    "preserved_pure_helpers": [
+      "pin",
+      "physical",
+      "read",
+      "write",
+      "encoded",
+      "logical_tree"
+    ],
+    "helper_comparison": "All six definitions AST-identical to the prior preparation helper; no product execution or source modification.",
+    "baseline_reconstruction": "Independently reconstruct exact new bytes from old baseline via only compiler.path, nominal.path and output path JSON literals.",
+    "baseline": {
+      "bytes": 54217,
+      "sha256": "5078d73b8cc69baaa6b0245f18c2f76620b55ae07463919261f16ebd337bb184"
+    },
+    "request_reconstruction": "Independently reconstruct exact new request from old request via baseline path, baseline digest and fresh idempotency key literals.",
+    "request": {
+      "bytes": 856,
+      "sha256": "3218aad78e9205aef9fe3cecda9ec1a71ec8d9ae2500c101aa93a755fcbe9b09"
+    },
+    "manifest_dependency": "Prior component's retained manifest uses relative executable_path hia-nominal-constructor. Its current retained executable already has the exact required bytes. No descriptor or manifest derivation is necessary or authorized by this recovery.",
+    "archive": {
+      "bytes": 4883224,
+      "sha256": "69c0f89e9160372a414c6b7d0dedd3258e382f422ad39670ad4f96f0ae23e24e",
+      "root_complete_reader": "PASS",
+      "members_read": 449,
+      "original_members": 447,
+      "original_bytes": 76867145,
+      "root_result_bytes": 3924,
+      "root_result_sha256": "7f645c3a78ec9148554e1c1f79af25db0b51efd70de4fcd44f1f8a3390bd72f1"
+    },
+    "recovery_members": [
+      "prior-products/compiler",
+      "prior-products/nominal"
+    ],
+    "compiler": {
+      "bytes": 645560,
+      "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+      "mode": "0400"
+    },
+    "nominal": {
+      "bytes": 5980873,
+      "sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6",
+      "mode": "0500"
+    },
+    "owner": {
+      "bytes": 27757,
+      "sha256": "351726b2175e40bb9feafc9cd03c4fd4718f7a9c7b62429b2d4d8a530d90be0e",
+      "changed": false
+    },
+    "component": {
+      "bytes": 17720,
+      "sha256": "ac8abb7394c144e908603506d26c71fb75cbd7764525593f073aa2606adb8d59",
+      "changed": false
+    },
+    "original_inputs": 21,
+    "retained_products": 115,
+    "physical_provenance": "New private recovery copies have new physical identities. This does not assert continuous presence at deleted old tmp paths or modify historical 319-test evidence."
+  },
+  "authorized_execution": {
+    "pure_preparation": true,
+    "pure_preparation_budget_seconds": 120,
+    "pure_preparation_hard_seconds": 150,
+    "native_condition": "Preparation must pass its full pinned archive/member, all21 input and all115 product before/after physical/byte checks, relative manifest binding, source logical tree, final checks and exact baseline/request publication. Do not bypass a failure or wait for a duplicate large MCP copy after complete readback has already succeeded.",
+    "native_request_key": "hia-96e358-returned-record-e2e-recovery-v2",
+    "native_budget_seconds": 300,
+    "native_hard_seconds": 330,
+    "compiler_calls": 3,
+    "compiler_budget_each_seconds": 20,
+    "nominal_budget_seconds": 30,
+    "actual_call_budget_seconds": 20,
+    "same_functional_case": "three_module_nested_mutable_then_read_return",
+    "actual_call": "Original u64 main(u64) interface, one input 42 and expected output 42; no all-u64 identity claim.",
+    "negative_cases": "Two original returned-loan refusals must occur before compilation.",
+    "no_expansion": [
+      "no new performance or ABI research",
+      "no cold or whole-language qualification",
+      "no source/owner/component/manifest changes",
+      "no budget increase",
+      "no restoration to old tmp paths"
+    ]
+  }
+}

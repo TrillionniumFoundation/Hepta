@@ -1,0 +1,973 @@
+{
+  "F5_or_delivery_qualification": false,
+  "budgets": {
+    "actual_machine_call_seconds": 20,
+    "aggregate_seconds": 300,
+    "each_nominal_subprocess_seconds": 30,
+    "each_original_native_compile_seconds": 20,
+    "process_cleanup_seconds": 3,
+    "supervisor_seconds": 330
+  },
+  "component_driver": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-protocol-recovery-v1/returned-record-e2e-component-v1.py",
+    "bytes": 17720,
+    "sha256": "ac8abb7394c144e908603506d26c71fb75cbd7764525593f073aa2606adb8d59"
+  },
+  "e2e_original_source_pins": {
+    "examples/hia_bootstrap/core_json_frontend.hepta": {
+      "bytes": 168248,
+      "git_blob": "9c93173f062b2dbbac81f284b31d20566d477ddc",
+      "git_mode": "100644",
+      "sha256": "91018730644dd2db22d7a6966e17de777024786bfde41510618c0ca8f62d423c"
+    },
+    "examples/hia_bootstrap/elf_shared_linker.hepta": {
+      "bytes": 129380,
+      "git_blob": "b0a58ca352d8ac53a65e5fce2c652f5abf88bc38",
+      "git_mode": "100644",
+      "sha256": "5c80643de02b58ab1af800fd0dfc0224aa77d351d6a00dfc11fa21c37d96e9cb"
+    },
+    "hepta/elf_shared_abi.py": {
+      "bytes": 12544,
+      "git_blob": "deb5ea62065b59d7b6b78364205381703453575d",
+      "git_mode": "100644",
+      "sha256": "7c63baabf65df97717fe85ac64d12e572001b05f199ed7625d84dba2a56dc749"
+    },
+    "hepta/hia_core_json_frontend_native.py": {
+      "bytes": 2734,
+      "git_blob": "7ea051dbdb2ae94355eab8a93773b10399dee983",
+      "git_mode": "100644",
+      "sha256": "95c27ab69d433a4f935bddabefe454d54fddb8d14284341caa24ba71bceff616"
+    },
+    "hepta/hia_elf_shared_linker_native.py": {
+      "bytes": 2822,
+      "git_blob": "463be43e95883178c5ca27c3e339ddd439a314c7",
+      "git_mode": "100644",
+      "sha256": "d73a267836f377b5060a0a4e55654a1885233fb254209be66723bd8fa66783c2"
+    },
+    "tests/test_hia_core_json_frontend_native.py": {
+      "bytes": 23498,
+      "git_blob": "5ff2c22226ef10c7affacc7842129e61743a712d",
+      "git_mode": "100644",
+      "sha256": "0d9da9e780ad28ecdc0726d7e0379db0e2d30b213938a638eef75445c72430f6"
+    },
+    "tests/test_hia_selfhost_shared_linker.py": {
+      "bytes": 6918,
+      "git_blob": "be701b2cb09f96dbdc79243e895a4ac13477ace1",
+      "git_mode": "100644",
+      "sha256": "70e6682e2730f701138325cfd38518a135b8f26a3d6066106700875ab7437bd7"
+    },
+    "tools/build_hia_core_json_frontend.py": {
+      "bytes": 928,
+      "git_blob": "ccdf964c2074de71026759fe07dc663a42eb96d3",
+      "git_mode": "100644",
+      "sha256": "2d177f5c7ddee9ee5192f99a5f9b33f9ae77b865444875d03b3ba795211ddae0"
+    },
+    "tools/compile_hia_core_json.py": {
+      "bytes": 3517,
+      "git_blob": "e6f78542cbc7e5610f3bec0329e092a6ae6aa193",
+      "git_mode": "100644",
+      "sha256": "03a9746b59199e7c083e2095bf7716b54f570aa46e53e433b92cf6d1ef1ce797"
+    },
+    "tools/generate_hia_shared_linker.py": {
+      "bytes": 21662,
+      "git_blob": "e7d94877753ef523f66bd73ee5df185bf257aa03",
+      "git_mode": "100644",
+      "sha256": "9699c8ab319a48acd459e51b0db84814a566bf2c75c00a3ae0eeeb05d9cb3c75"
+    },
+    "hepta/hia_program_selfhost.py": {
+      "bytes": 25995,
+      "sha256": "4112cd6ab36d3cdec41d8756e83edc62545250e898eb9a526093fb6b0fb1cc8d"
+    }
+  },
+  "environment_scope": "EXISTING_PRIVATE_PYTHON_3.14.4_VENV_AND_INTERPRETER_FILE; NOT_ALL_SYSTEM_STDLIB_OR_LOADER",
+  "expected_absent_library_exports": [
+    "read_leaf",
+    "read_envelope",
+    "mut_leaf",
+    "mut_envelope",
+    "f1",
+    "f2",
+    "f3",
+    "f4"
+  ],
+  "expected_argument": 42,
+  "expected_entry_exports": [
+    "main"
+  ],
+  "expected_return_value": 42,
+  "fresh_cold_qualified": false,
+  "head": "0745c5828b32ef4f755b2986c5b9863fc6764002",
+  "host_IR_resolver_or_emitter_allowed": false,
+  "input": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-protocol-recovery-v1/input-workspace.json",
+    "bytes": 6762,
+    "sha256": "5fa47144c77840a44d3b325cdb092b9ec099deaf1ab297b90ca1dda5cd71d9d1"
+  },
+  "native_support_sources": {
+    "frontend": {
+      "bytes": 168248,
+      "git_blob": "9c93173f062b2dbbac81f284b31d20566d477ddc",
+      "git_mode": "100644",
+      "path": "examples/hia_bootstrap/core_json_frontend.hepta",
+      "sha256": "91018730644dd2db22d7a6966e17de777024786bfde41510618c0ca8f62d423c"
+    },
+    "shared-linker": {
+      "bytes": 129380,
+      "git_blob": "b0a58ca352d8ac53a65e5fce2c652f5abf88bc38",
+      "git_mode": "100644",
+      "path": "examples/hia_bootstrap/elf_shared_linker.hepta",
+      "sha256": "5c80643de02b58ab1af800fd0dfc0224aa77d351d6a00dfc11fa21c37d96e9cb"
+    }
+  },
+  "new_files": {
+    "docs/HIA_TYPED_WORKSPACE_RETURNED_LOANS.md": {
+      "bytes": 10555,
+      "git_blob": "a6afb49c72c98ccef939573785e7f3a51283febb",
+      "sha256": "5bc383c3db455e65e492e94ce4b6c00f1c7e9c02f95c1f050178a1ed79116332"
+    },
+    "examples/hia_bootstrap/core_returned_workspace.hepta": {
+      "bytes": 100870,
+      "git_blob": "e93b42240f261d3d4b51b0f36adab39ee8cad3ba",
+      "sha256": "f4308f88949ff29a53e271319e1a6383cce06ad45451b6d7a414918747056add"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_json.hepta": {
+      "bytes": 181655,
+      "git_blob": "1257b5f5cd21bf7972c9fa5de40702e32cf9e92f",
+      "sha256": "687df9851f4ef3dd8b4771b640038557294b0c6d330c138865b25bdebce4bbf5"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_materializer.hepta": {
+      "bytes": 261460,
+      "git_blob": "2e260f18ef44a7e92d57924c12437973c4a3eaf2",
+      "sha256": "75780b9c9472a3e40277c955e8ce1c4269e8754fd9aee83413054bce1a0f3125"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_projector.hepta": {
+      "bytes": 142470,
+      "git_blob": "3db3875c08563b7bb79e5a31a3e1134231540ec3",
+      "sha256": "e3248fe3261fded423b24eeceb534195e56939da5ff7418bbd2c24984fef3c7b"
+    },
+    "hepta/hia_returned_workspace_json_native.py": {
+      "bytes": 12873,
+      "git_blob": "bebbdfd5dbd05cf0e3cf61d189af3206ae32083c",
+      "sha256": "944e0daaa8603cfb1ca611c83be112d6d08af779ddd8dcc4a1c2740986963af2"
+    },
+    "tests/fixtures/hia_returned_workspace_vectors_v1.json": {
+      "bytes": 949175,
+      "git_blob": "4d8c4aa2584b3a40d1125116824f060fbb606ce2",
+      "sha256": "ed9a2e30a920669fce141a9fad7f133c29e69719684e4c429d54b24f9a14c637"
+    },
+    "tests/hia_returned_workspace_cases.py": {
+      "bytes": 25316,
+      "git_blob": "edd71633822a0ce2f1d9cc1a00a1f816486e75df",
+      "sha256": "474cfaeb9432439b1495fb7960026b17b5dd8d465492cd08395d9697212d018d"
+    },
+    "tests/test_hia_returned_workspace_native.py": {
+      "bytes": 27165,
+      "git_blob": "227092b6985f1d2ac72504b1857dd2c0f28cea9a",
+      "sha256": "f32302e102ee731dd7d07bd953b6dc32612efe16dc77b4f9dd5555a70ff01f28"
+    },
+    "tools/build_hia_returned_workspace.py": {
+      "bytes": 7287,
+      "git_blob": "12372aa2f13f69f592738a4c6e03a06fbfe3a37f",
+      "sha256": "adf5042c8dd248b0e1a5b376f45fb6d67c02857d148048b1069d59a216f8b7eb"
+    },
+    "tools/generate_hia_returned_workspace.py": {
+      "bytes": 22278,
+      "git_blob": "bd4791fb00bcfe837f49ae48b8fccb9d95312017",
+      "sha256": "5b661a1560465af5a85b0da1e1da129532ce1426ae4655f7abfd6955fa25ff88"
+    },
+    "tools/generate_hia_returned_workspace_json.py": {
+      "bytes": 21743,
+      "git_blob": "17dd82cd4717aae6eddc7b37748b8fec8eff3dd5",
+      "sha256": "9f69f72ffe193bfc8c15dedbd821b6190701f4e9b65e097a56cae58415740915"
+    },
+    "tools/generate_hia_returned_workspace_materializer.py": {
+      "bytes": 13485,
+      "git_blob": "466b1cd723354da80724568738ef9509af72c30c",
+      "sha256": "5ac4a6e6b9bf33f79bf0df0179f05d45b76743b39b7bf5d871d96b43c071ed96"
+    },
+    "tools/generate_hia_returned_workspace_projector.py": {
+      "bytes": 8513,
+      "git_blob": "9fbe370d4ca2b36959ef232961fe538e9975f1cb",
+      "sha256": "3a113a293dbf3e8e2b29905fe62307c13d547e657e7006ea55de3e7352f94cb3"
+    }
+  },
+  "new_product_execution_performed_by_this_freezer": false,
+  "original_map": {
+    "bytes": 2765733,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/DEVELOPMENT-INPUTS-before.json",
+    "sha256": "a1fa8a7563153dcd0ec582a46cd321efc02a849bd622c490016a7c909d70e402"
+  },
+  "output": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-recovery-v1",
+  "parent": "0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f",
+  "planned_functional_programs": 1,
+  "planned_native_compile_calls": 3,
+  "planned_native_refusal_programs": 2,
+  "prior_actual_primitive_core": {
+    "bytes": 4192,
+    "sha256": "d820f155bfa1989b6bf0bf1be77954ef42d41a2032db4f230d7790fc9878ed28"
+  },
+  "prior_component": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/returned-component.json",
+    "bytes": 1929,
+    "sha256": "642ceafcb579ec2f3b3ae563c95e1399e299bf583ebf5949ec35be57b3948f65"
+  },
+  "products": {
+    "compiler": {
+      "bytes": 645560,
+      "mode": 256,
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-F2-default-native-v1/campaign/tmp/hia-native-default-install/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+      "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+    },
+    "nominal": {
+      "bytes": 5980873,
+      "mode": 320,
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-F2-default-native-v1/campaign/tmp/hia-native-default-install/omitted/work-0/release/depot/d183d9f7cbbd541834415052a9ab0707376899bc8905404f6789a7667a1fdc4d/hia-nominal-constructor",
+      "sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6"
+    },
+    "returned319-build:BUILD-RESULT.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/BUILD-RESULT.json",
+      "bytes": 30147,
+      "sha256": "cb4436f6596235781a6f7bf181b5ec97e391bebb8025395d720e0f795e939894",
+      "mode": 384
+    },
+    "returned319-build:component.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/component.json",
+      "bytes": 1422,
+      "sha256": "06fa196144aa03ed0aeab816250aba161a7df6cd1cec87e8bfad920c57ca9118",
+      "mode": 384
+    },
+    "returned319-build:native/build.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/build.json",
+      "bytes": 29832,
+      "sha256": "5e8e130d892ccd5f93584bf52f01cde1b8fd0b25d2df5ba8cf8e7573e41266be",
+      "mode": 384
+    },
+    "returned319-build:native/previous/build.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/build.json",
+      "bytes": 23412,
+      "sha256": "018eb65c47108eeaccdce05479ec18d6c5a6d3d863f90b170ce994ce9aae7a86",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/build.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/build.json",
+      "bytes": 23252,
+      "sha256": "4c257cb5dc3c43e0770039ac612494b9fba4d5b3bbf318f5fc7364ae5f8d210b",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/exports-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports-manifest.json",
+      "bytes": 368,
+      "sha256": "966227da69aa63a9debda9762c51f94fefed2406559782baa029e3094e52c4ce",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/exports.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.image.bin",
+      "bytes": 207648,
+      "sha256": "44c3c99d6c2a0a36a68d5eb6a5ca6a81e66911ba9f6361cf0cc27cfc411b5063",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.input.bin",
+      "bytes": 142467,
+      "sha256": "b57904e4017328eac25e44a67506280e2881a36b0b63f671e79b864107bdbdf4",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.output.bin",
+      "bytes": 1048576,
+      "sha256": "35902ab0f6fd8dff0be42a4eebc84fabc437b907c143744addc2b78a5b639d86",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.receipt.json",
+      "bytes": 1747,
+      "sha256": "f3d336f494e2f204176517192e5b2b14e74c80241369be09be6d0e901facb1eb",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.request.json",
+      "bytes": 769,
+      "sha256": "ee8612be86e9071bafcd2e7ef97b9eecc7064a91aa0d7e7447c59f9f6ea9d517",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/exports.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/exports.stdout.log",
+      "bytes": 958,
+      "sha256": "0919c2595411e9d0450b83d567fe05ea14ffabace27c97e7afbe7bf4aede786c",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing-manifest.json",
+      "bytes": 364,
+      "sha256": "26d0821044b55b393e56455ec2551b482d6cfb0831cb230ea3f784a0d00793c9",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/framing.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.image.bin",
+      "bytes": 245597,
+      "sha256": "3a253630171a13af076fbaad69099c3a33cac36faec9b88565caeb0d537615d6",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.input.bin",
+      "bytes": 179797,
+      "sha256": "24d14f54d365b875769c16bffb84f8b08b9c5efeb434415e8863d086e15e3ab7",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.output.bin",
+      "bytes": 1048576,
+      "sha256": "e6b2f7429d2b5582b3d39b61912363280c9bad7c0fb1ca3b4c80bf28e54505a7",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.receipt.json",
+      "bytes": 1749,
+      "sha256": "b1c5ca3526332d09aee4e68aa221279403c7fabcd74eda1fba77c761c1ec9ba6",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.request.json",
+      "bytes": 769,
+      "sha256": "d2c46afea2ab8e3b763cebf708c9d7ad8cde4afe07f866c7cf55df5684cdb550",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/framing.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/framing.stdout.log",
+      "bytes": 960,
+      "sha256": "83fd7a776f3be909a9c064182431fae673bf45f2c0236fd6c56cc81fb3c3e37a",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions-manifest.json",
+      "bytes": 357,
+      "sha256": "56cc889194a29bf252329e356c36e3a765d137f7dc25b43c4e1c2e60a3bc080e",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/functions.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.image.bin",
+      "bytes": 93980,
+      "sha256": "fd4781d50114135cffb3a5b8c779da454521946d3b0f5972b615d277f152d394",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.input.bin",
+      "bytes": 61190,
+      "sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.output.bin",
+      "bytes": 1048576,
+      "sha256": "de3294972cf5b8da84496e5f363b280ab5b57cbcfcfbc553e2784678ee925c33",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.receipt.json",
+      "bytes": 1742,
+      "sha256": "4a52fc7f4373385b32bdf9235c514d109272e8b55c61b4514e25ceafb2f09bf4",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.request.json",
+      "bytes": 773,
+      "sha256": "53efefdce0de4fc94790daa3d354a3a865e95adee538ea7499959c2101982b17",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/functions.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/functions.stdout.log",
+      "bytes": 952,
+      "sha256": "911423b962e7b6a222e3336974c75c6a2484d3abddce3612be4a276ce4727749",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer-manifest.json",
+      "bytes": 376,
+      "sha256": "d14a262b04f79953594ec5bf6a8a566288fa8737d70b2ca25a5d84f6629c42ab",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/materializer.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.image.bin",
+      "bytes": 364702,
+      "sha256": "90eb27a1b3ff67d28efd43143ace5492e67125257a1bea42697f8ad87810bea9",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.input.bin",
+      "bytes": 257810,
+      "sha256": "5b5304d69cdc9703ec87b2f824219333f565249aaa155d8a49ff2a5b45868935",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.output.bin",
+      "bytes": 1048576,
+      "sha256": "8a5682d9b3e0af1c70ba71f75c4a7fbfcedafdb91384591e6d007e794a303fb6",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.receipt.json",
+      "bytes": 1762,
+      "sha256": "e617b0971fa95f9b2ca82579ccb12395d49a57548eca202a6affa8998ae90185",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.request.json",
+      "bytes": 779,
+      "sha256": "86b0af8e80c6566e2e883166971eaee898c5f27d8cd79fd2e3d04c8ae3a362bd",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/materializer.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/materializer.stdout.log",
+      "bytes": 963,
+      "sha256": "f8afe4c0f86d8e518ef44f90896c4730dfc4403dda1c6c271547e85eecc5304a",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive-manifest.json",
+      "bytes": 354,
+      "sha256": "640576eaf747a6bc02b2568e9bb331de04ecc9595f0e3ee7213560f5189910c7",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/primitive.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.image.bin",
+      "bytes": 561405,
+      "sha256": "3e9bde68624660d0266cafe29fb5d62428afd64b2b282958d82545fa19d232c9",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.input.bin",
+      "bytes": 448506,
+      "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.output.bin",
+      "bytes": 1048576,
+      "sha256": "561569db1de1e58c064cfdb75332a9c4a965513280a87b7a72857f4012536847",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.receipt.json",
+      "bytes": 1757,
+      "sha256": "205f5f11f678ef688a435895476c147996fe7055830410a4ed030ee4c13fe872",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.request.json",
+      "bytes": 773,
+      "sha256": "f3aace488b1f9ccc97b89c1f051dcc618689596dd9c2787c0cf43abf73cedd15",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/primitive.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/primitive.stdout.log",
+      "bytes": 964,
+      "sha256": "def0737f356ec2202da9ba9d368b807a72c6b42c7ae133137c990f9d0bf39b8d",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types-manifest.json",
+      "bytes": 351,
+      "sha256": "69cb953a4f0138130e0d664e9a53d617a68dd7f9db98381e1cd6714214c21f79",
+      "mode": 384
+    },
+    "returned319-build:native/previous/legacy/types.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.image.bin",
+      "bytes": 147465,
+      "sha256": "a966a2ce65d917a13a6148a358b5f8a63292695c2f61c50e2b96a2076a191d86",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.input.bin",
+      "bytes": 99668,
+      "sha256": "7990dcb6564102e025273ab61d3d6fe0625ad384f148924786bed84ccc9ff5eb",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.output.bin",
+      "bytes": 1048576,
+      "sha256": "bfd300796657fd6bcfa2c55462fa173c6114f0ac3f53e6deb7e3b3b72adcb328",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.receipt.json",
+      "bytes": 1740,
+      "sha256": "75b5066cd93584d4705850aa5b5217541d04ba310e7afb9af93c2a33285e7a49",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.request.json",
+      "bytes": 765,
+      "sha256": "3e5c645104fc7943ccb62a87ee2c595fd0a3417762ff8d2f2150bdb441fbdcd0",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/legacy/types.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/legacy/types.stdout.log",
+      "bytes": 956,
+      "sha256": "ab26dccdbca11e1065950395885f5eee3e1be83de9c6ae2913ef190e7cb954fc",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing-manifest.json",
+      "bytes": 367,
+      "sha256": "261e092f81d75c9e442fce7aaf9e894e3d828f9b5a46cc747e3a9ecfd254832f",
+      "mode": 384
+    },
+    "returned319-build:native/previous/resource/framing.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.image.bin",
+      "bytes": 248374,
+      "sha256": "86e2416373b3bfcd26a1bd14e0b118e724887448f175cd09b8c140f5e5c2b1eb",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.input.bin",
+      "bytes": 182023,
+      "sha256": "608587619ccdff63031434d5dbfb9a8b33bb68482f78fb0a49e49b6366b48733",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.output.bin",
+      "bytes": 1048576,
+      "sha256": "03e7dcbe0fcbeca50a06535eabdda665ebe1134a0e31e23117dece4ddbf1aac4",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.receipt.json",
+      "bytes": 1751,
+      "sha256": "bfb369cc2aab51ca9b763b39dc8d4a36203d9f0be3dde3135dbe6163fd76b94e",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.request.json",
+      "bytes": 773,
+      "sha256": "a62dd67c2fb3ad45585d65beb63196a9fac72b5afcfb54054da7c04a5b1c120d",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/framing.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/framing.stdout.log",
+      "bytes": 960,
+      "sha256": "06ea0f5251b796b509b268e8789c7cfd5906b26211ea4a28b79d5a931131fe3f",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer-manifest.json",
+      "bytes": 379,
+      "sha256": "22ad4f2be3f00e60e72b8f73bbc5b15be6d64e2e054d3d91db14b58f3b75fc12",
+      "mode": 384
+    },
+    "returned319-build:native/previous/resource/materializer.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.image.bin",
+      "bytes": 369482,
+      "sha256": "c7eebdb34a0d4d50976493a7fe0050ed5d4b7f2dcd3553eb5cba8ee14e040d48",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.input.bin",
+      "bytes": 261828,
+      "sha256": "1d0bad29977da6819e4e16f43babadab90a5cb4961d9f862efa93e668c01d3ab",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.output.bin",
+      "bytes": 1048576,
+      "sha256": "b6657d6d3bf423edece1f248aca76fcd700f310aaeda2f9556fd32439d1676f5",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.receipt.json",
+      "bytes": 1764,
+      "sha256": "ba4baaab3bd97fc48a7d6c8c2c8d727dd0d475c2d8a4f667e5714ef2fe05abf3",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.request.json",
+      "bytes": 783,
+      "sha256": "cc2eb7b8751be0635e220eab05ded054872a2c0311ee11962bf0faf4a058b6b5",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/materializer.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/materializer.stdout.log",
+      "bytes": 963,
+      "sha256": "f2c536e68472d27ae562c08ae0f1e9e4b8ec1eeba93b9548be58121fdf12b3c7",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types-manifest.json",
+      "bytes": 354,
+      "sha256": "520628d0dedeb683bae2afb3df5497d1afe1bf72f5c63a65fcd9d08deaebb6e2",
+      "mode": 384
+    },
+    "returned319-build:native/previous/resource/types.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.image.bin",
+      "bytes": 149989,
+      "sha256": "6ae200e4ac42eb880522eb31537bc623224d66cf3e0a815e2426f06f09657f24",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.input.bin",
+      "bytes": 101444,
+      "sha256": "d85369f00171e2810b6267338a304791f7d7b6534da24329ff274e4ca8e83d0d",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.output.bin",
+      "bytes": 1048576,
+      "sha256": "b95164e7acee9e34096723e7d4b1a03a7de55acaf5596b36f5f3eaf6185b45a1",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.receipt.json",
+      "bytes": 1745,
+      "sha256": "b3478d01e6f40e11a82aa874b891adf85fa674dde83fdd4356857739ddd33e3f",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.request.json",
+      "bytes": 769,
+      "sha256": "418ca32ac6540af7ff993b18c89350c7f2b0371b6ae14aab54bab4439b7aaa5c",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/previous/resource/types.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/previous/resource/types.stdout.log",
+      "bytes": 958,
+      "sha256": "b9f6b7ce31e6708534a680765daf59aac34f51a1ac944eafdf9cf4d0f5e10023",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports-manifest.json",
+      "bytes": 371,
+      "sha256": "9f30cf6f71893f421ac2ede3912ae4feead612d7b15175ac95925b4c2a25c5b0",
+      "mode": 384
+    },
+    "returned319-build:native/returned/exports.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.image.bin",
+      "bytes": 207648,
+      "sha256": "df23382f6c5eb4d73307b06ea0741a6e2759e134e29ecce4d815f5a4a246c79e",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.input.bin",
+      "bytes": 142470,
+      "sha256": "e3248fe3261fded423b24eeceb534195e56939da5ff7418bbd2c24984fef3c7b",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.output.bin",
+      "bytes": 1048576,
+      "sha256": "8a70be189520c759a589608572501e33aa35fd63f15f886c6fa8eaf9d6ac6444",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.receipt.json",
+      "bytes": 1741,
+      "sha256": "42af3e2db16608e8f2d12b93594b8f2460515ffc19d4f74ac4e8a8ca8b5d8d29",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.request.json",
+      "bytes": 755,
+      "sha256": "0aaf0a8ad91b18b5ce1b26589e8a7f8dde2f13526e9e131d5b772b7e8e3dfb18",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/returned/exports.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/exports.stdout.log",
+      "bytes": 959,
+      "sha256": "f710445654146ce9b2f88baf9ec6c6ec12294982d8117b4055f24b6da186618b",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing-manifest.json",
+      "bytes": 367,
+      "sha256": "d6a84b4824d7967d1d3db69290221b87cd835bb98c85d3903e9e3db6c740609b",
+      "mode": 384
+    },
+    "returned319-build:native/returned/framing.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.image.bin",
+      "bytes": 247883,
+      "sha256": "3186c4cf7e6a07fa9d916ddf073dd2b7ed91074b68fb881d091402ed791dbf50",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.input.bin",
+      "bytes": 181655,
+      "sha256": "687df9851f4ef3dd8b4771b640038557294b0c6d330c138865b25bdebce4bbf5",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.output.bin",
+      "bytes": 1048576,
+      "sha256": "3415e7320a28cecc32a3c07084dc6d4e9e5e2a6243b076a2737e448da101f16d",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.receipt.json",
+      "bytes": 1742,
+      "sha256": "fed0640091c95e9790c12d4cecc39948db3296881812bca6420660ae983b84ef",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.request.json",
+      "bytes": 755,
+      "sha256": "5cba9085366e6fbdaa056f19a1e03816d113be450932b9a335ec5219249a176d",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/returned/framing.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/framing.stdout.log",
+      "bytes": 960,
+      "sha256": "3bd05b9e9af892db2807dacec93b541f59231cb0f6874898ad39572e63db2cb4",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer-manifest.json",
+      "bytes": 379,
+      "sha256": "a998650d71b0993346d0d06dfd19f14c83afcde785ee47f43bb80bfc11cbb967",
+      "mode": 384
+    },
+    "returned319-build:native/returned/materializer.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.image.bin",
+      "bytes": 368991,
+      "sha256": "e422313593b9395bee83899e4f38e18daf2d9b2c6730241823a3df638c1426ff",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.input.bin",
+      "bytes": 261460,
+      "sha256": "75780b9c9472a3e40277c955e8ce1c4269e8754fd9aee83413054bce1a0f3125",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.output.bin",
+      "bytes": 1048576,
+      "sha256": "168683f8d36f2c56c638df2346f5ae95861b6f6c004937c5a967874eb61e26aa",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.receipt.json",
+      "bytes": 1755,
+      "sha256": "852a24f4384eefb27acc13a5f627455cb8317fe182e0c89b4b52bdd4011e62df",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.request.json",
+      "bytes": 765,
+      "sha256": "211e559563720f2a3be0378dc8409a7f3fc350c7042dff98296c31e70f4f73ce",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/returned/materializer.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/materializer.stdout.log",
+      "bytes": 963,
+      "sha256": "270143b808aaa55313d0699b09c0f5314107f55d725a6a5e63d3e7b88cfb4e3f",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types-manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types-manifest.json",
+      "bytes": 354,
+      "sha256": "01aea8a9df48baff3da15178ce46eda101bd486494abc3c7e746c7b779cc83f2",
+      "mode": 384
+    },
+    "returned319-build:native/returned/types.image.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.image.bin",
+      "bytes": 149193,
+      "sha256": "161e7841ec4f038027558d9c0774a7d292f038859ebf3fe70b9caf607aaa9945",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.input.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.input.bin",
+      "bytes": 100870,
+      "sha256": "f4308f88949ff29a53e271319e1a6383cce06ad45451b6d7a414918747056add",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.output.bin": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.output.bin",
+      "bytes": 1048576,
+      "sha256": "a1d8f21691b4c1ab45fda6c6d42a681448d0e5a5edbb5eb52648962104c7ffe3",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.receipt.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.receipt.json",
+      "bytes": 1736,
+      "sha256": "13251c963264baceacb5502f5a868caae9d169de9277e64d3ab4f905a006bfc7",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.request.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.request.json",
+      "bytes": 751,
+      "sha256": "97ae3648551bde1a3ad68dc1bb2e6b868ef0669617f18cf2a1eb11f39b92101c",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.stderr.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    "returned319-build:native/returned/types.stdout.log": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/native/returned/types.stdout.log",
+      "bytes": 958,
+      "sha256": "e6a5abb28e20a1b209dd2e04823cc604d6ff53754b1dd599da92712c55a41a9e",
+      "mode": 420
+    },
+    "returned319-build:nested-component.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/nested-component.json",
+      "bytes": 1424,
+      "sha256": "b124977552208b5056cfcadef678eb7bf9a4e11fc023aa9a47165e1fd27dded8",
+      "mode": 384
+    },
+    "returned319-build:nominal/hia-nominal-constructor": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/nominal/hia-nominal-constructor",
+      "bytes": 5980873,
+      "sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6",
+      "mode": 320
+    },
+    "returned319-build:nominal/manifest.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/nominal/manifest.json",
+      "bytes": 3650,
+      "sha256": "6af5fa1a31f43fc1cd18166f3bed48644907a2a3b0c35436868e2c6d7258cae1",
+      "mode": 384
+    },
+    "returned319-build:prior-component.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/prior-component.json",
+      "bytes": 903,
+      "sha256": "a1ed74f4c8bfd7dfd0c2ad6a96348e6f7b697310bf96feb41a1f4253de54f6e3",
+      "mode": 384
+    },
+    "returned319-build:resource-component.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/resource-component.json",
+      "bytes": 1605,
+      "sha256": "2625761ef23fd662cb74f241a7b4101ff0c44ad6854adb51af7b1c8e05380705",
+      "mode": 384
+    },
+    "returned319-build:returned-component.json": {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/build/returned-component.json",
+      "bytes": 1929,
+      "sha256": "642ceafcb579ec2f3b3ae563c95e1399e299bf583ebf5949ec35be57b3948f65",
+      "mode": 384
+    }
+  },
+  "public_scalar_ABI_changed": false,
+  "python": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/venv/bin/python",
+  "raw_commit": {
+    "bytes": 1761,
+    "sha256": "73e61a3d5111f18360c8c5816172c330e840053af6e24294ed5a8f74d48b9a16"
+  },
+  "runtime_semantic_resolver": "EXISTING_HIA_NATIVE_OWNERS; HOST_ONLY_MANIFEST_BUFFER_AND_FINAL_ELF_INSPECTION",
+  "schema": "hepta.audit.returned-workspace-native-machine-functional-baseline.v1",
+  "single_executable_pipeline": false,
+  "source": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/source",
+  "source_case_name": "three_module_nested_mutable_then_read_return",
+  "source_scope": "PUBLISHED_0745_FULL_9358_TRACKED_PLUS14; ACTUAL319_DEVELOPMENT_COMPONENT",
+  "system_C_compiler_or_linker_allowed": false,
+  "tree": "0563162099c63bdf794db55e90212e74becd2d92",
+  "venv": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/venv",
+  "whole_language_selfhost_qualified": false,
+  "returned_loan_origin_checked_by_native_nominal": true,
+  "refused_inputs": [
+    {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-protocol-recovery-v1/refused-local-escape.json",
+      "case": "local_owned_storage_cannot_escape_as_parameter_loan",
+      "bytes": 7347,
+      "sha256": "fb009f215e4f9d31b96a4a08eaefe7aa422a4c0e25ecb016d367e451469aaf8f",
+      "diagnostic": {
+        "code": "E_HIA_LOAN",
+        "message": "returned loan must be its declared parameter or a direct child"
+      }
+    },
+    {
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-protocol-recovery-v1/refused-borrowed-owner.json",
+      "case": "caller_cannot_drop_owner_while_returned_mutable_is_live",
+      "bytes": 5849,
+      "sha256": "f6f0b4087783eec53c8b1ce22383795d53f73a18127d000e5d8828bd5ba1f607",
+      "diagnostic": {
+        "code": "E_HIA_LOAN",
+        "message": "owner moved/dropped/returned while borrowed"
+      }
+    }
+  ],
+  "prior_319_result": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/RESULT.json",
+    "bytes": 22811,
+    "sha256": "ac19b08f8e514a5819693611918ae5d5f5b68cf6fd9250a1c09934856ac63731"
+  },
+  "prior_returned60_report": {
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1/RETURNED-NATIVE-TESTS.json",
+    "bytes": 140744,
+    "sha256": "5b9e2d4a1aa147036c17f2bec993437a51b41ad0e4defadfdb740ce9fc89ecde"
+  },
+  "external_C_allocator_and_dynamic_loader_in_TCB": true,
+  "exact_allocator_imports": [
+    "calloc",
+    "free"
+  ],
+  "returned_source_document": "Three modules: main allocates one byte, mutable loan returns through MutEnvelope/MutLeaf and two functions, caller stores its u64 argument after narrowing to u8, ends child then parent loan, obtains and uses an analogous returned read loan, ends loans, drops the owner, and returns the loaded byte as u64."
+}

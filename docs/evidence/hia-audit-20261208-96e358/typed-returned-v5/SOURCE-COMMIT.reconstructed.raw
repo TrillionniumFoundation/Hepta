@@ -1,0 +1,52 @@
+tree 7f09534e3ceb4c540da839b7f44119b3173c9b40
+parent 0745c5828b32ef4f755b2986c5b9863fc6764002
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1796814875 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1796814875 -0500
+
+Add bounded native returned-loan workspace v5 development slice
+
+Workspace calls need to preserve the origin of a loan returned from a nested
+record field. Add a separate explicit workspace.v5 entry with four native HIA
+owners for framing, type policy, materialization, and entry export projection.
+Keep complete nominal admission before erasure and primitive admission after
+projection. Bind primitive returned loans to original parameters and exact
+field paths; preserve mandatory rejection of local-owner escape and moving or
+dropping an owner while its returned loan remains live.
+
+This commit adds exactly 14 paths on sole parent
+0745c5828b32ef4f755b2986c5b9863fc6764002. All original source bytes and old v3/v4
+owner selections remain unchanged. The reconstructed complete tree is
+7f09534e3ceb4c540da839b7f44119b3173c9b40: 9372 source files, 605946454 bytes.
+New source bodies were independently read from the full 101244-byte archive;
+every path, mode, SHA256 and Git blob was checked against the executed overlay.
+
+Actual finite component job 1a25a38318e-e37d-22220 passed 319 unique methods
+without skips in 46.569045545 seconds within its original 900-second budget:
+the original 77+82+50+50 methods against their old owners, plus 60 new methods.
+This does not claim that the new owners passed all old-owner methods.
+
+Actual functional E2E job 1a25a7d3a02-e37d-228f9 passed in 8.068713055 seconds
+within the original 300-second budget. The three-module nested mutable-then-read
+case passed native JSON/type/function/materializer/nominal/projector/admission
+stages, native JSON frontend and machine-code compilation, and the native
+shared linker. The emitted ELF's original scalar main(u64)->u64 entry was
+actually called with 42 and returned 42. Two exact E_HIA_LOAN cases were refused
+before program compilation. Three original compile calls retained 20-second
+limits, nominal calls retained 30 seconds, and actual execution retained
+20 seconds. All four outer phases and final owner terminated cleanly;
+complete source/environment/product/support/pipeline before/after seals matched.
+
+The prior E2E attempt failed before product steps because old temporary
+compiler/nominal paths were absent. Preserve that failure. Recovery copied only
+the exact two pinned original archive members into a new private directory;
+it did not alter the owner, component, source, retained relative nominal
+manifest, deadlines or old paths. The recovered copies have new physical
+identities. This result does not rewrite historical temporary-file custody.
+
+The existing scalar public ABI and calloc/free import contract remain.
+libc, the loader, host byte transport and the pinned development compiler are
+still trusted dependencies. This is development evidence, not fresh matching
+cold construction, F5 qualification, a single-ELF toolchain, whole-language
+self-hosting, a backend refinement proof, new ABI/performance research, or
+production activation. Source review documents retain their frozen planned
+wording; actual executions and original failures are recorded separately.
