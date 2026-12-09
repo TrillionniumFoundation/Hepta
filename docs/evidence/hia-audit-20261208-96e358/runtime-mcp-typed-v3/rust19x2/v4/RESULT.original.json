@@ -1,0 +1,1745 @@
+{
+  "Worker_started": false,
+  "absent_tool_configuration_paths": [
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/config",
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/config.toml"
+  ],
+  "actual_tool_versions": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "nextest": "cargo-nextest 0.9.137 (75ddba7e9 2026-05-26)\nrelease: 0.9.137\ncommit-hash: 75ddba7e911b44c5c0700dac0415d824403de9bd\ncommit-date: 2026-05-26\nhost: x86_64-unknown-linux-gnu",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "actual_toolchain_sysroot": "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu",
+  "base_head": "767f97a6d224611545b3e0f41c379ad326c5916a",
+  "base_tree": "4e4ba027318c86545daaaacf4bb9aad1c8da5b0c",
+  "cargo_build_jobs": 1,
+  "cleanup_after_git_before_source": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.12835300900042057,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "cleanup_before_source_readback": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.13925523310899734,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/systemctl",
+        "--user",
+        "show",
+        "hepta-runtime-job-1a25ac5de37-e37d-22e64",
+        "--no-pager",
+        "--property=LoadState,ActiveState,SubState,MainPID,ControlGroup,InvocationID"
+      ],
+      "budget_seconds": 15.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.19929181411862373,
+      "exit_code": 0,
+      "label": "original-v3-unit-state",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.14846974378451705,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 0.10588092729449272,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/000-original-v3-unit-state.stderr",
+        "physical": [
+          2050,
+          54527824,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821454476195124,
+          1796821454477233390
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 93,
+        "git_blob": "1b5f9e4392391817f86e0843d085ffae4e5f9265",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/000-original-v3-unit-state.stdout",
+        "physical": [
+          2050,
+          54527823,
+          33152,
+          1000,
+          1000,
+          1,
+          93,
+          1796821454489194717,
+          1796821454489194717
+        ],
+        "physical_mode": 384,
+        "sha256": "8637aa2d4f8a5c2699dca7bb5b07db2c01b5f3ac203c646e8c6a9884f9b6d1fe"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.29323025420308113,
+      "exit_code": 0,
+      "label": "before-raw-commit",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17055465327575803,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1.7810101830400527,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/001-before-raw-commit.stderr",
+        "physical": [
+          2050,
+          54527826,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821456124143592,
+          1796821456125915341
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 659,
+        "git_blob": "92fa9bc05b42dcd6616e69c30197b664b0e5cd19",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/001-before-raw-commit.stdout",
+        "physical": [
+          2050,
+          54527825,
+          33152,
+          1000,
+          1000,
+          1,
+          659,
+          1796821456193141435,
+          1796821456193141435
+        ],
+        "physical_mode": 384,
+        "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.1501056388951838,
+      "exit_code": 0,
+      "label": "before-head",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1280471128411591,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 2.080240763258189,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/002-before-head.stderr",
+        "physical": [
+          2050,
+          54527828,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821456421134305,
+          1796821456422939145
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 82,
+        "git_blob": "d222fbcc94b0532330b02e8ebed8339162dffe50",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/002-before-head.stdout",
+        "physical": [
+          2050,
+          54527827,
+          33152,
+          1000,
+          1000,
+          1,
+          82,
+          1796821456431133992,
+          1796821456431133992
+        ],
+        "physical_mode": 384,
+        "sha256": "36fff94891af8d06af4159fc5f14348b52de25346aa83c8547d31976378a190a"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.22906911140307784,
+      "exit_code": 0,
+      "label": "before-staged",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.15869021462276578,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 2.2368227019906044,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/003-before-staged.stderr",
+        "physical": [
+          2050,
+          54527830,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821456578129396,
+          1796821456579709452
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4042149,
+        "git_blob": "7f3a0fdf764bb478346a55e4ee52b957a1e8c819",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/003-before-staged.stdout",
+        "physical": [
+          2050,
+          54527829,
+          33152,
+          1000,
+          1000,
+          1,
+          4042149,
+          1796821456638169311,
+          1796821456638169311
+        ],
+        "physical_mode": 384,
+        "sha256": "4c3f847aba748fbf2fec275e294a3f32dab291c48a322447eec83dfbaabaa524"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z",
+        "767f97a6d224611545b3e0f41c379ad326c5916a"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.17074854066595435,
+      "exit_code": 0,
+      "label": "before-delta",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.13168682716786861,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 2.606658924371004,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/004-before-delta.stderr",
+        "physical": [
+          2050,
+          54527832,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821456949117794,
+          1796821456950420311
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 126,
+        "git_blob": "009f33076faebbceb8c210d05ee86b57241aa36b",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/004-before-delta.stdout",
+        "physical": [
+          2050,
+          54527831,
+          33152,
+          1000,
+          1000,
+          1,
+          126,
+          1796821456968117200,
+          1796821456968117200
+        ],
+        "physical_mode": 384,
+        "sha256": "28f1d874ae3918d858f1355cffb201b8e1634896ca43f97f444aed88bf2aabc8"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "--version"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.35720425099134445,
+      "exit_code": 0,
+      "label": "version-cargo",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18604488903656602,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 40.970650580246,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/005-version-cargo.stderr",
+        "physical": [
+          2050,
+          54527837,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821495312917588,
+          1796821495313940291
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 36,
+        "git_blob": "7bd2e87f6aad3217bce2f274a01d37a3b4b4e74a",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/005-version-cargo.stdout",
+        "physical": [
+          2050,
+          54527833,
+          33152,
+          1000,
+          1000,
+          1,
+          36,
+          1796821495426914020,
+          1796821495426914020
+        ],
+        "physical_mode": 384,
+        "sha256": "c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/rustc",
+        "+1.95.0",
+        "-vV"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.4864270891994238,
+      "exit_code": 0,
+      "label": "version-rustc",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1647865129634738,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 41.33626995421946,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/006-version-rustc.stderr",
+        "physical": [
+          2050,
+          54527849,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821495678906133,
+          1796821495679491236
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 196,
+        "git_blob": "b246e451c7cb89baf52e49a5c7995e70184fa73d",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/006-version-rustc.stdout",
+        "physical": [
+          2050,
+          54527846,
+          33152,
+          1000,
+          1000,
+          1,
+          196,
+          1796821495936898059,
+          1796821495936898059
+        ],
+        "physical_mode": 384,
+        "sha256": "4fdff2578428e9c5c08ddd7a0d3079c1a106b1cdaa46e73e46f7cd32b0fb9cad"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "nextest",
+        "--version"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.20905725983902812,
+      "exit_code": 0,
+      "label": "version-nextest",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.13546418398618698,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 41.829392140265554,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/007-version-nextest.stderr",
+        "physical": [
+          2050,
+          54527851,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821496174890610,
+          1796821496175163798
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 171,
+        "git_blob": "dd1614345e0d9a8dd9b85d8ce8c08590f64c742c",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/007-version-nextest.stdout",
+        "physical": [
+          2050,
+          54527850,
+          33152,
+          1000,
+          1000,
+          1,
+          171,
+          1796821496228888920,
+          1796821496228888920
+        ],
+        "physical_mode": 384,
+        "sha256": "f9bbf8f98ffb4c662e103de86c7afbec7f846fb9eb4b8cb7e5d5e9c05a06ee8e"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/rustc",
+        "+1.95.0",
+        "--print",
+        "sysroot"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.27624825621023774,
+      "exit_code": 0,
+      "label": "rustc-sysroot",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.15394960204139352,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 42.044953022152185,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/008-rustc-sysroot.stderr",
+        "physical": [
+          2050,
+          54527853,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821496388883912,
+          1796821496389433871
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 65,
+        "git_blob": "b46c8ecebf45fac0066f86535e441670f330a4be",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/008-rustc-sysroot.stdout",
+        "physical": [
+          2050,
+          54527852,
+          33152,
+          1000,
+          1000,
+          1,
+          65,
+          1796821496452881909,
+          1796821496452881909
+        ],
+        "physical_mode": 384,
+        "sha256": "1487047a34753d4eafa78aa97693d98ab5ea8d9e428839bfbf10dc9f40926223"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "nextest",
+        "list",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--all-features",
+        "-E",
+        "test(::hia_contract::tests::)",
+        "--message-format",
+        "json"
+      ],
+      "budget_seconds": 1757.4684737059288,
+      "cargo_target_dir": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/target/all-features",
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 1758.383247656282,
+      "exit_code": -9,
+      "label": "all-features-list",
+      "process_error": "TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1757.4612426529638 seconds",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.8768627461977303,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [
+          {
+            "pgid": 3989993,
+            "pid": 3989993,
+            "ppid": 3988115,
+            "sid": 3989993,
+            "start_ticks": 217159986
+          },
+          {
+            "pgid": 3989993,
+            "pid": 3990062,
+            "ppid": 3988115,
+            "sid": 3989993,
+            "start_ticks": 217160095
+          },
+          {
+            "pgid": 3989993,
+            "pid": 4126379,
+            "ppid": 3988115,
+            "sid": 3989993,
+            "start_ticks": 217327939
+          }
+        ],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pgid": 3989993,
+            "pid": 3989993,
+            "ppid": 3988115,
+            "returncode": -9,
+            "sid": 3989993,
+            "start_ticks": 217159986
+          },
+          {
+            "pgid": 3989993,
+            "pid": 3990062,
+            "ppid": 3988115,
+            "returncode": -9,
+            "sid": 3989993,
+            "start_ticks": 217160095
+          },
+          {
+            "pgid": 3989993,
+            "pid": 4126379,
+            "ppid": 3988115,
+            "returncode": -9,
+            "sid": 3989993,
+            "start_ticks": 217327939
+          }
+        ],
+        "remaining_direct_children": []
+      },
+      "product_command": true,
+      "started_after_seconds": 42.53152629407123,
+      "status": "FAILED",
+      "stderr": {
+        "bytes": 10059,
+        "git_blob": "f52a408a4b72434d8f60d3e29f1ac7542f90b275",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/009-all-features-list.stderr",
+        "physical": [
+          2050,
+          54527856,
+          33152,
+          1000,
+          1000,
+          1,
+          10059,
+          1796822981145166097,
+          1796822981145166097
+        ],
+        "physical_mode": 384,
+        "sha256": "62bc296093cde1379ff80c48651be943a17c34e66e23741d6c0dd1c00af95945"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/009-all-features-list.stdout",
+        "physical": [
+          2050,
+          54527855,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796821496873868733,
+          1796821496874992631
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": true
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.14520066138356924,
+      "exit_code": 0,
+      "label": "after-raw-commit",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.12166330078616738,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1801.0659594680183,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/010-after-raw-commit.stderr",
+        "physical": [
+          2050,
+          54561425,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796823255408824430,
+          1796823255409825194
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 659,
+        "git_blob": "92fa9bc05b42dcd6616e69c30197b664b0e5cd19",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/010-after-raw-commit.stdout",
+        "physical": [
+          2050,
+          54561423,
+          33152,
+          1000,
+          1000,
+          1,
+          659,
+          1796823255422823911,
+          1796823255422823911
+        ],
+        "physical_mode": 384,
+        "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.13887552917003632,
+      "exit_code": 0,
+      "label": "after-head",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.12412532791495323,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1801.23004533723,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/011-after-head.stderr",
+        "physical": [
+          2050,
+          54561428,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796823255572818350,
+          1796823255573457536
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 82,
+        "git_blob": "d222fbcc94b0532330b02e8ebed8339162dffe50",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/011-after-head.stdout",
+        "physical": [
+          2050,
+          54561426,
+          33152,
+          1000,
+          1000,
+          1,
+          82,
+          1796823255579818090,
+          1796823255579818090
+        ],
+        "physical_mode": 384,
+        "sha256": "36fff94891af8d06af4159fc5f14348b52de25346aa83c8547d31976378a190a"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.20471343817189336,
+      "exit_code": 0,
+      "label": "after-staged",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1335709923878312,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1801.3882366861217,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/012-after-staged.stderr",
+        "physical": [
+          2050,
+          54561430,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796823255730812492,
+          1796823255731864822
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4042149,
+        "git_blob": "7f3a0fdf764bb478346a55e4ee52b957a1e8c819",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/012-after-staged.stdout",
+        "physical": [
+          2050,
+          54561429,
+          33152,
+          1000,
+          1000,
+          1,
+          4042149,
+          1796823255781626908,
+          1796823255781626908
+        ],
+        "physical_mode": 384,
+        "sha256": "4c3f847aba748fbf2fec275e294a3f32dab291c48a322447eec83dfbaabaa524"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z",
+        "767f97a6d224611545b3e0f41c379ad326c5916a"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+      "elapsed_seconds": 0.17098728008568287,
+      "exit_code": 0,
+      "label": "after-delta",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1303251562640071,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1801.7995677352883,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/013-after-delta.stderr",
+        "physical": [
+          2050,
+          54561433,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796823256143797181,
+          1796823256144737764
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 126,
+        "git_blob": "009f33076faebbceb8c210d05ee86b57241aa36b",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/logs/013-after-delta.stdout",
+        "physical": [
+          2050,
+          54561431,
+          33152,
+          1000,
+          1000,
+          1,
+          126,
+          1796823256162796477,
+          1796823256162796477
+        ],
+        "physical_mode": 384,
+        "sha256": "28f1d874ae3918d858f1355cffb201b8e1634896ca43f97f444aed88bf2aabc8"
+      }
+    }
+  ],
+  "complete_input_preflight_job": "1a25adf9706-e37d-22fff",
+  "complete_input_preflight_reference": {
+    "bytes": 49952,
+    "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+  },
+  "complete_source_unchanged": true,
+  "elapsed_seconds": 1838.3197355014272,
+  "environment": {
+    "cleared_keys": [
+      "HEPTA_RUNTIME_JOB_ID",
+      "PYTHONDONTWRITEBYTECODE"
+    ],
+    "dependency_installation": false,
+    "environment_scope": "finite actual ELF/tool/config captures; not a full OS/toolchain/registry inventory",
+    "fresh_target_subdirectory_for_each_feature_mode": true,
+    "selected_environment": {
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_HOME": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_NET_OFFLINE": "true",
+      "GIT_NO_LAZY_FETCH": "1",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PATH": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin:/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin:/home/qian-qi/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "TMPDIR": "/tmp/hia-mcp19-96e358-v4"
+    }
+  },
+  "external_mcp_qualified": false,
+  "failed_evidence_seconds": 300,
+  "failure_evidence_cannot_grant_qualification": true,
+  "failure_evidence_is_best_effort_under_external_kill": true,
+  "failures": [
+    {
+      "message": "Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1757.4612426529638 seconds",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py\", line 468, in run\n    owner_ns['run_owned_workflow_step'](owner,row['argv'],cwd=REPO,env=actual_env,\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py\", line 147, in run_owned_workflow_step\n    child.wait(timeout=remaining)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1757.4612426529638 seconds\n",
+      "type": "TimeoutExpired",
+      "where": "all-features-list"
+    },
+    {
+      "message": "Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1757.4612426529638 seconds",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py\", line 642, in main\n    listing,_,_=run(mode+'-list',[CARGO,'+1.95.0','nextest','list',*common,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py\", line 488, in run\n    if pending is not None:raise pending\n                           ^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py\", line 468, in run\n    owner_ns['run_owned_workflow_step'](owner,row['argv'],cwd=REPO,env=actual_env,\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py\", line 147, in run_owned_workflow_step\n    child.wait(timeout=remaining)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1757.4612426529638 seconds\n",
+      "type": "TimeoutExpired",
+      "where": "qualification"
+    }
+  ],
+  "feature_modes": [
+    "all-features",
+    "no-default-features"
+  ],
+  "finite_input_and_tool_seals_unchanged": true,
+  "first_failure_after_seconds": 1800.8888351521455,
+  "future_Hepta_tuple_written": false,
+  "git_after": {
+    "four_file_delta": {
+      "bytes": 126,
+      "sha256": "28f1d874ae3918d858f1355cffb201b8e1634896ca43f97f444aed88bf2aabc8"
+    },
+    "head": {
+      "bytes": 82,
+      "sha256": "36fff94891af8d06af4159fc5f14348b52de25346aa83c8547d31976378a190a"
+    },
+    "raw_commit": {
+      "bytes": 659,
+      "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+    },
+    "raw_index_observation_only": {
+      "bytes": 4691236,
+      "git_blob": "ac14292d265f2cd92f95ef4af7ea24d1e334309e",
+      "physical": [
+        2050,
+        54062612,
+        33152,
+        1000,
+        1000,
+        1,
+        4691236,
+        1796818692927541573,
+        1796818693028538148
+      ],
+      "physical_mode": 384,
+      "sha256": "4f67e7a1fc3f523e1d1c2558d4a0709ea36027ba199cf2b1e2294db7f5f4a7a3"
+    },
+    "staged": {
+      "bytes": 4042149,
+      "sha256": "4c3f847aba748fbf2fec275e294a3f32dab291c48a322447eec83dfbaabaa524"
+    }
+  },
+  "git_before": {
+    "four_file_delta": {
+      "bytes": 126,
+      "sha256": "28f1d874ae3918d858f1355cffb201b8e1634896ca43f97f444aed88bf2aabc8"
+    },
+    "head": {
+      "bytes": 82,
+      "sha256": "36fff94891af8d06af4159fc5f14348b52de25346aa83c8547d31976378a190a"
+    },
+    "raw_commit": {
+      "bytes": 659,
+      "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+    },
+    "raw_index_observation_only": {
+      "bytes": 4691236,
+      "git_blob": "ac14292d265f2cd92f95ef4af7ea24d1e334309e",
+      "physical": [
+        2050,
+        54062612,
+        33152,
+        1000,
+        1000,
+        1,
+        4691236,
+        1796818692927541573,
+        1796818693028538148
+      ],
+      "physical_mode": 384,
+      "sha256": "4f67e7a1fc3f523e1d1c2558d4a0709ea36027ba199cf2b1e2294db7f5f4a7a3"
+    },
+    "staged": {
+      "bytes": 4042149,
+      "sha256": "4c3f847aba748fbf2fec275e294a3f32dab291c48a322447eec83dfbaabaa524"
+    }
+  },
+  "global_zero_skip_claimed": false,
+  "inputs_after": {
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-input-preflight-v4/RESULT.json": {
+      "bytes": 49952,
+      "git_blob": "50ce6266b8fa766048d5133e3fd2e5616bab4beb",
+      "physical": [
+        2050,
+        54527819,
+        33152,
+        1000,
+        1000,
+        1,
+        49952,
+        1796821001361285920,
+        1796821001365261360
+      ],
+      "physical_mode": 384,
+      "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py": {
+      "bytes": 45416,
+      "git_blob": "5399d483bb11a5bb1bade06f469d3f584de6a531",
+      "physical": [
+        2050,
+        54062643,
+        33152,
+        1000,
+        1000,
+        1,
+        45416,
+        1796821320400317265,
+        1796821320412380112
+      ],
+      "physical_mode": 384,
+      "sha256": "97589b2e421314a3f748e8c59906fd7c533206242fe6a3f37797bf64d2ea1a96"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/RESULT.json": {
+      "bytes": 53170,
+      "git_blob": "dd7ffee1059f56afedaa06c4c6710f5e67bf3169",
+      "physical": [
+        2050,
+        54062623,
+        33152,
+        1000,
+        1000,
+        1,
+        53170,
+        1796818727603943639,
+        1796818727603943639
+      ],
+      "physical_mode": 384,
+      "sha256": "95fe7c57f1f7cfa419947fdce9b5526e03f17e0455c59bbad75c345479902fab"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/SOURCE-INPUTS-AFTER.json": {
+      "bytes": 12857622,
+      "git_blob": "b27ac65cda1f517527d4ed1357fb39b59deeab9e",
+      "physical": [
+        2050,
+        54062622,
+        33152,
+        1000,
+        1000,
+        1,
+        12857622,
+        1796818726932268152,
+        1796818726942389876
+      ],
+      "physical_mode": 384,
+      "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/HEAD": {
+      "bytes": 41,
+      "git_blob": "2dd72be408237a946fa68ff7740ef4d23fcc2891",
+      "physical": [
+        2050,
+        54001835,
+        33152,
+        1000,
+        1000,
+        1,
+        41,
+        1796818619607980502,
+        1796818619607980502
+      ],
+      "physical_mode": 384,
+      "sha256": "4476d2bdface322c0d20236cf7de9b088613e67499842172889eec8f919bd036"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/config": {
+      "bytes": 90,
+      "git_blob": "1fff7c2c0c4b8bf399a5a66118dbed956dc80dd6",
+      "physical": [
+        2050,
+        54001834,
+        33152,
+        1000,
+        1000,
+        1,
+        90,
+        1796818619607493961,
+        1796818619607493961
+      ],
+      "physical_mode": 384,
+      "sha256": "203d515806117ccc308c16a8e65d51c9ad7516662e26fe7f64ace0984aa6d23b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/objects/info/alternates": {
+      "bytes": 826,
+      "git_blob": "eeaa63c0a863783270e354ef43789032354ffcfb",
+      "physical": [
+        2050,
+        54001836,
+        33152,
+        1000,
+        1000,
+        1,
+        826,
+        1796818619608483000,
+        1796818619608483000
+      ],
+      "physical_mode": 384,
+      "sha256": "0ce6d8d6fa4dcdca94032763fbed5d19d27f980c9c6f4ba67bb364644a8c6b9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "physical": [
+        2050,
+        54043510,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "physical_mode": 384,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    }
+  },
+  "inputs_before": {
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-input-preflight-v4/RESULT.json": {
+      "bytes": 49952,
+      "git_blob": "50ce6266b8fa766048d5133e3fd2e5616bab4beb",
+      "physical": [
+        2050,
+        54527819,
+        33152,
+        1000,
+        1000,
+        1,
+        49952,
+        1796821001361285920,
+        1796821001365261360
+      ],
+      "physical_mode": 384,
+      "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py": {
+      "bytes": 45416,
+      "git_blob": "5399d483bb11a5bb1bade06f469d3f584de6a531",
+      "physical": [
+        2050,
+        54062643,
+        33152,
+        1000,
+        1000,
+        1,
+        45416,
+        1796821320400317265,
+        1796821320412380112
+      ],
+      "physical_mode": 384,
+      "sha256": "97589b2e421314a3f748e8c59906fd7c533206242fe6a3f37797bf64d2ea1a96"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/RESULT.json": {
+      "bytes": 53170,
+      "git_blob": "dd7ffee1059f56afedaa06c4c6710f5e67bf3169",
+      "physical": [
+        2050,
+        54062623,
+        33152,
+        1000,
+        1000,
+        1,
+        53170,
+        1796818727603943639,
+        1796818727603943639
+      ],
+      "physical_mode": 384,
+      "sha256": "95fe7c57f1f7cfa419947fdce9b5526e03f17e0455c59bbad75c345479902fab"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/SOURCE-INPUTS-AFTER.json": {
+      "bytes": 12857622,
+      "git_blob": "b27ac65cda1f517527d4ed1357fb39b59deeab9e",
+      "physical": [
+        2050,
+        54062622,
+        33152,
+        1000,
+        1000,
+        1,
+        12857622,
+        1796818726932268152,
+        1796818726942389876
+      ],
+      "physical_mode": 384,
+      "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/HEAD": {
+      "bytes": 41,
+      "git_blob": "2dd72be408237a946fa68ff7740ef4d23fcc2891",
+      "physical": [
+        2050,
+        54001835,
+        33152,
+        1000,
+        1000,
+        1,
+        41,
+        1796818619607980502,
+        1796818619607980502
+      ],
+      "physical_mode": 384,
+      "sha256": "4476d2bdface322c0d20236cf7de9b088613e67499842172889eec8f919bd036"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/config": {
+      "bytes": 90,
+      "git_blob": "1fff7c2c0c4b8bf399a5a66118dbed956dc80dd6",
+      "physical": [
+        2050,
+        54001834,
+        33152,
+        1000,
+        1000,
+        1,
+        90,
+        1796818619607493961,
+        1796818619607493961
+      ],
+      "physical_mode": 384,
+      "sha256": "203d515806117ccc308c16a8e65d51c9ad7516662e26fe7f64ace0984aa6d23b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source/.git/objects/info/alternates": {
+      "bytes": 826,
+      "git_blob": "eeaa63c0a863783270e354ef43789032354ffcfb",
+      "physical": [
+        2050,
+        54001836,
+        33152,
+        1000,
+        1000,
+        1,
+        826,
+        1796818619608483000,
+        1796818619608483000
+      ],
+      "physical_mode": 384,
+      "sha256": "0ce6d8d6fa4dcdca94032763fbed5d19d27f980c9c6f4ba67bb364644a8c6b9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "physical": [
+        2050,
+        54043510,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "physical_mode": 384,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    }
+  },
+  "modes": [
+    {
+      "feature_flag": "--all-features",
+      "mode": "all-features",
+      "selected_expected": 19,
+      "status": "RUNNING"
+    }
+  ],
+  "native_source_profile_complete": false,
+  "new_commit_created": false,
+  "ordinary_Linux_subprocess_scope_not_security_isolation": true,
+  "original600_qualified": false,
+  "original_release_qualified": false,
+  "original_v3_current_unit_state": {
+    "ActiveState": "inactive",
+    "ControlGroup": "",
+    "InvocationID": "",
+    "LoadState": "not-found",
+    "MainPID": "0",
+    "SubState": "dead"
+  },
+  "output": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4",
+  "overlay_tree": "c85b2c03aa7399d742e5a60f82d8ab376f0ff32c",
+  "planned_distinct_method_ids": [
+    "mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas",
+    "mcp::hia_contract::tests::embedded_catalog_matches_the_current_hepta_native_profile",
+    "mcp::hia_contract::tests::deployed_catalog_binds_the_actual_embedded_bytes_and_all_eleven_tools",
+    "mcp::hia_contract::tests::deployed_catalog_digest_domains_and_rehashed_tool_drift_are_rejected",
+    "mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+    "mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects",
+    "mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded",
+    "mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result",
+    "mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+    "mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+    "mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored",
+    "mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+    "mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority",
+    "mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+    "mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety",
+    "mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+    "mcp::hia_contract::tests::typed_workspace_v3_is_the_only_additional_import_format",
+    "mcp::hia_contract::tests::typed_workspace_import_keeps_artifact_and_context_authority_closed",
+    "mcp::hia_contract::tests::typed_workspace_discovery_keeps_original_bounded_versioned_reads"
+  ],
+  "planned_executions": 38,
+  "prior_attempt": {
+    "job_id": "1a25a760083-e37d-22873",
+    "result_sha256": "7dad6fac7b69a923079821fd336c43cdbd8479092e6fa8cd5e432ce3e0cd2cf2",
+    "status": "FAILED_OOM_CANCELLED"
+  },
+  "prior_attempt_v2": {
+    "authority": "cancelled",
+    "exit_code": -9,
+    "job_id": "1a25a95bbb6-e37d-22aa6",
+    "last_result_sha256": "d828856a13c8b800e97a53ff78f87589bab3100e2cce64ad5ea94d3df64acc70",
+    "last_result_status": "RUNNING",
+    "methods_executed": 0,
+    "terminal_source_not_completed": true,
+    "timed_out": false
+  },
+  "prior_attempt_v3": {
+    "job_id": "1a25ac5de37-e37d-22e64",
+    "launch_sha256": "d1bbf9121aeb360566a9c77f42e3eb355dc9a394ece25149f755fad7d6574c69",
+    "observed_test_executions": null,
+    "planned_cargo_jobs": 1,
+    "product_outcome": null,
+    "status": "UNKNOWN_EVIDENCE_LOST",
+    "unit_reconcile_result_sha256": "39f3feb7102da6a316922dd858a79391d70372b463a564c01122a21054c40c62"
+  },
+  "prior_cargo_build_jobs": 2,
+  "production_activated": false,
+  "qualification_budget_seconds": 1800,
+  "refs_published": false,
+  "schema": "hepta.audit.runtime-typed-v3-rust-contract-component.v1",
+  "scope": "FOUR_FILE_OVERLAY_RUST_CONTRACT_COMPONENT; NOT_NATIVE_OR_EXTERNAL_MCP",
+  "selection_not_full_repository_suite": true,
+  "short_tmp": "/tmp/hia-mcp19-96e358-v4",
+  "source": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+  "source_after": {
+    "bytes": 12857622,
+    "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+  },
+  "source_before": {
+    "bytes": 12857622,
+    "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+  },
+  "source_directories_after": {
+    "bytes": 935613,
+    "sha256": "01654bf769a09ad712945629ce420a9fc27ae601be66ac920492dc3dd40830f5"
+  },
+  "source_directories_before": {
+    "bytes": 935613,
+    "sha256": "01654bf769a09ad712945629ce420a9fc27ae601be66ac920492dc3dd40830f5"
+  },
+  "source_reconstructed_with_new_physical_identity": true,
+  "status": "FAILED",
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.12481059227138758,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "tools_after": {
+    "/home/qian-qi/.cargo/bin/rustup": {
+      "bytes": 21347088,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        51582113,
+        33261,
+        1000,
+        1000,
+        1,
+        21347088,
+        1794902783289482752,
+        1794902783289482752
+      ],
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo": {
+      "bytes": 42185192,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        52078417,
+        33261,
+        1000,
+        1000,
+        1,
+        42185192,
+        1780478086630618093,
+        1780478086736615146
+      ],
+      "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc": {
+      "bytes": 644784,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        53251088,
+        33261,
+        1000,
+        1000,
+        1,
+        644784,
+        1780478130630397229,
+        1780478138110065338
+      ],
+      "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin/cargo-nextest": {
+      "bytes": 27799800,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56259981,
+        33261,
+        1000,
+        1000,
+        1,
+        27799800,
+        1796731603471581452,
+        1796731603484918574
+      ],
+      "sha256": "c30eb94a67e43308fafce4c755fe65f23798e0a4182111013dd5274ef1150b7a"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "tools_before": {
+    "/home/qian-qi/.cargo/bin/rustup": {
+      "bytes": 21347088,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        51582113,
+        33261,
+        1000,
+        1000,
+        1,
+        21347088,
+        1794902783289482752,
+        1794902783289482752
+      ],
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo": {
+      "bytes": 42185192,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        52078417,
+        33261,
+        1000,
+        1000,
+        1,
+        42185192,
+        1780478086630618093,
+        1780478086736615146
+      ],
+      "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc": {
+      "bytes": 644784,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        53251088,
+        33261,
+        1000,
+        1000,
+        1,
+        644784,
+        1780478130630397229,
+        1780478138110065338
+      ],
+      "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin/cargo-nextest": {
+      "bytes": 27799800,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56259981,
+        33261,
+        1000,
+        1000,
+        1,
+        27799800,
+        1796731603471581452,
+        1796731603484918574
+      ],
+      "sha256": "c30eb94a67e43308fafce4c755fe65f23798e0a4182111013dd5274ef1150b7a"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "whole_repository_suite_qualified": false
+}

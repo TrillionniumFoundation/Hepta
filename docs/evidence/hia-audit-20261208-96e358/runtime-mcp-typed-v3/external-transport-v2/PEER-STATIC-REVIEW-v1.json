@@ -1,0 +1,243 @@
+{
+  "facts": {
+    "actual_executions_in_review": 0,
+    "discovery_bytes": 73618,
+    "discovery_cap": 73728,
+    "hia_tools": 11,
+    "native_or_transport_qualification": false,
+    "observation_groups": {
+      "http_only": 3,
+      "is_test_method_count": false,
+      "per_transport": 20,
+      "total": 43,
+      "transports": 2
+    },
+    "positive_tools": [
+      "hia_describe",
+      "hia_artifact",
+      "hia_read",
+      "hia_context",
+      "hia_inspect",
+      "hia_candidate",
+      "hia_verify",
+      "hia_emit"
+    ],
+    "proposed_new_budget": {
+      "aggregate_seconds": 1800,
+      "cpu_quota_percent": 200,
+      "failed_evidence_only_seconds": 300,
+      "memory_max_bytes": 4294967296,
+      "not_an_extension_of_any_old_gate": true,
+      "supervisor_seconds": 2130
+    },
+    "remaining_bytes": 110,
+    "schema_objects": 22,
+    "schema_refusal_only_tools": [
+      "hia_evaluate",
+      "hia_adopt",
+      "hia_rollback"
+    ]
+  },
+  "findings": [
+    {
+      "finding": "Positive requests are the real Service Session inputs and all eight positive tools. evaluate/adopt/rollback have schema-refusal coverage only; object emission invokes a native owner but does not execute the emitted object.",
+      "id": "P01",
+      "source": "worker frozen test_worker_typed_service_native.py:209-263,364-420,572-590",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Schema-negative cases must call actual transport rpc tools/call, bypassing local ToolClient prevalidation; otherwise they would only test the client. The supplementary document makes this mandatory.",
+      "id": "P02",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Runtime hia_contract.wire writes identical text JSON and structured_content. It explicitly sets is_error true for rejected or unknown, false otherwise. JSON-RPC errors and resources/read are separate shapes and must not be forced into this CallToolResult rule.",
+      "id": "P03",
+      "source": "src/mcp/hia_contract.rs:358-398",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Compare resources/read contents[0].text parsed page value with the hia_read domain response result, not their different outer MCP envelopes. Runtime read_resource serializes response[result], while hia_read carries the whole typed domain envelope. No protocol scope or cap change is needed.",
+      "id": "P04",
+      "source": "src/mcp/server.rs:4435-4468",
+      "status": "CLARIFICATION_FOR_IMPLEMENTATION"
+    },
+    {
+      "finding": "Original resources/read uses a fixed max_bytes=65536 and issued URI; continuation belongs to hia_read. Preserve original 512..65536 bound, complete artifact identity and final bytes/hash. Do not fabricate resource cursors or assume resources/list enumerates every HIA artifact.",
+      "id": "P05",
+      "source": "src/mcp/server.rs:4435-4468; src/mcp/hia_contract.rs:335-378",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Existing MCPStdio protocol_records contain parsed objects, not raw byte frames. A future bounded tee is required before evidence can claim raw wire. Strict JSON uses duplicate-key rejection and arbitrary precision integers, and accepted/unknown handling preserves original key.",
+      "id": "P06",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Cross-context receipt refusal and conflicting replay use real valid contexts/artifacts. Durable Worker jobs need independent terminal reconciliation; closing Runtime is not Worker termination.",
+      "id": "P07",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "No future Runtime or Worker identity is fabricated. Exact full source, controller/profile, same-source1918 cold, Worker209+15 evidence, executable/environment and concrete client/owner/request are explicit prelaunch requirements. A four-file overlay or static document grants none of these.",
+      "id": "P08",
+      "status": "SUPPORTED"
+    },
+    {
+      "finding": "Actual new HTTP framer, tee, aggregate-deadline enforcement, owner cleanup and baseline/request do not yet exist in the reviewed packet. Their eventual implementation still requires byte/identity and behavior review. This plan PASS does not approve a future executable implicitly.",
+      "id": "P09",
+      "status": "NOT_REVIEWED_AS_EXECUTABLE"
+    }
+  ],
+  "full_selected_source_pins_checked": [
+    {
+      "bytes": 13019,
+      "git_blob": "3425f304916dd268a2cef0ec126b3826cfffacd6",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/main.rs",
+      "sha256": "e9a8954e641a8f126d385b7bc62d06a21a7b6a727fb7db6dfe1be0a9dccfad8a"
+    },
+    {
+      "bytes": 5716,
+      "git_blob": "0cc98b53b15b9500f06639e5c7de6d98892ff927",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/cli.rs",
+      "sha256": "fca9a07b292cbdcb56ba8609051d85b57b5692be826c3a01f23667c8136e6cfd"
+    },
+    {
+      "bytes": 199746,
+      "git_blob": "c3a8d6697c76230245e1032ac4f3f46a0a2aa3e8",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/server.rs",
+      "sha256": "2b235581513774df35c8c25c02fadaf156018f8a80f897fb9fb3412937f29935"
+    },
+    {
+      "bytes": 35290,
+      "git_blob": "cf6e9b777411bb182bd9ab9ec0fc7fb1d414e775",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_provider.rs",
+      "sha256": "5eb446eaaa8a397e47076a51ce9478af30778a192068286d5228f8ea93fe82a4"
+    },
+    {
+      "bytes": 11740,
+      "git_blob": "f5a17e918d7b4fedf0bbc220c5e9fa8f42c69f09",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_contract.rs",
+      "sha256": "6e1995f70190b81a63ece083127193c602043288af89eb838e37cbc9588a0bcf"
+    },
+    {
+      "bytes": 20874,
+      "git_blob": "1ad46aaa96d280358113367c7faf77015f23d3d5",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_wire_candidate.rs",
+      "sha256": "48afacfd78ce2c8b42cb76e49e3c9329a69db6bfd34277e755e2f3a212d86d63"
+    },
+    {
+      "bytes": 36437,
+      "git_blob": "15f8e847f895dc3e62d56409b86d489d541b0129",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_request_prepare.rs",
+      "sha256": "337dfe9c3fabef24d1a58e8251efedc2407e431645aa05e13a4f2893bab7faa2"
+    },
+    {
+      "bytes": 16050,
+      "git_blob": "16bee70390aed920d65e9bf8d337e45a7810e78e",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_controller_release.rs",
+      "sha256": "4cdd185f8903e6a3cd7262c41fdf77d079b2fcdd88ece9fdb65bdb590bb15df0"
+    },
+    {
+      "bytes": 18578,
+      "git_blob": "b277f0f1f483e93a1f4c74c0843e438a765f5857",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/rea_mcp_transport.rs",
+      "sha256": "5d69ad100b550fe128ded272ebcfc015be940db3a455b3ef5086736d55077961"
+    },
+    {
+      "bytes": 10625,
+      "git_blob": "064be46511ae6383a6054910f5fa313ef73f0e9c",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/rea_response_frame.rs",
+      "sha256": "4e39a9362ae18be96be631c653185956ff29b0c60ccbd50c7abb013abce9207f"
+    },
+    {
+      "bytes": 11053,
+      "git_blob": "c5fa6d0cc691db42355b9d535484f3f8e38868c8",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/rea_structured_wire.rs",
+      "sha256": "bdb635fd9654bb2ed04a8e4de1cf13694f2a13a7427cff6f006cffe1f36e9900"
+    },
+    {
+      "bytes": 11228,
+      "git_blob": "e9c33e7226318e0bd7e37eca59517dd7ee55479c",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/runtime/caller_scope.rs",
+      "sha256": "fc534d0e289e2f8dfb7d48f1648ac31d1e61f0c65f32865c86394db057b37425"
+    },
+    {
+      "bytes": 31782,
+      "git_blob": "4d946dd6a16934c329553e5ee42914ef5417db2d",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/runtime/config.rs",
+      "sha256": "08a7813377c1a58cd055f1bf1d0b27ffba32f59234c1b6da4e39af657290fda5"
+    },
+    {
+      "bytes": 234631,
+      "git_blob": "2bc26d92d49e62432ca14b4b7b96e07ca6a3edbb",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_tool_catalog.json",
+      "sha256": "ef5f340c5cfb09855528cc3183b96171669aa0f3ca7c10336657573eb86fce58"
+    },
+    {
+      "bytes": 233695,
+      "git_blob": "c3179d4bb4c8e3918cbaaf891427d78376faa128",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/deploy/contracts/hepta-hia-agent-native-v1.json",
+      "sha256": "b8b6a050519e1f65d07642aac1c5c1a01d15b4da10fa1951288088e87e9152ce"
+    },
+    {
+      "bytes": 17262,
+      "git_blob": "16f2aa96cdbe4d5d5117f6da61d82c9cf721d8f9",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/hia_contract_tests.rs",
+      "sha256": "b137a852feb53fee4f02e24d514ba14f8632df77448bda1a7d639fdc23fbf72f"
+    },
+    {
+      "bytes": 3827,
+      "git_blob": "893be2b85944b041e8db4c119e2b17bc25785bff",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/mcp/server_hia_helper_tests.rs",
+      "sha256": "12691b6c8491537d53e473482709874b7614b3cda759893f2b5361dee44daf58"
+    },
+    {
+      "bytes": 4492,
+      "git_blob": "a14ad26adedbff7624c67f5b89672e54fe60918e",
+      "path": "/home/agent/hia-runtime-native-history-successor-96e358/full-source-component-v2/source/src/utils/truncation.rs",
+      "sha256": "3967bee0b0a897d470737c64dd735ee8f206c00d87f3778dee212f326334283e"
+    }
+  ],
+  "limits": [
+    "No products, MCP transports, Rust tests, Worker tests or additional oracles executed.",
+    "The 95-item inventory and full repository source/cold/controller proof are required future inputs, not independently executed qualification here.",
+    "18 selected Runtime source pins are not a complete repository checkout.",
+    "Original five documents remain unchanged."
+  ],
+  "outcome": "PASS_STATIC_PLAN_ONLY",
+  "reviewed_documents": [
+    {
+      "bytes": 12745,
+      "git_blob": "dc655990b689c79fd90650a6382613b76ecd60ac",
+      "path": "/home/agent/hia-runtime-external-mcp-recovery-96e358/external-transport-author-v1/PROTOCOL.zh-CN.md",
+      "sha256": "a70fd32edbb1f29ad0094f047e295de42db953060d1b01085c688c6b48a9f336"
+    },
+    {
+      "bytes": 7581,
+      "git_blob": "3ca8594b8396bdde9547137f11017f1984fb9ff1",
+      "path": "/home/agent/hia-runtime-external-mcp-recovery-96e358/external-transport-author-v1/CONTROL-PLAN.json",
+      "sha256": "22781ac8cc6e83f93a10a11b51ad517f424b0d901da54b7c737e6b64a03b7ae6"
+    },
+    {
+      "bytes": 4683,
+      "git_blob": "6f510076684a1096c1aa8f86bb51a2c8ffa958fb",
+      "path": "/home/agent/hia-runtime-external-mcp-recovery-96e358/external-transport-author-v1/INPUT-REQUIREMENTS.json",
+      "sha256": "94a680860f0d9b777ac7d9863dd7abf710ed6e930e9f528dccbe3179b17c32df"
+    },
+    {
+      "bytes": 1479,
+      "git_blob": "e4a60f4105f441375d9d1d70bba843fc414e47a8",
+      "path": "/home/agent/hia-runtime-external-mcp-recovery-96e358/external-transport-author-v1/REQUEST-CONSTRUCTION-REFERENCE.json",
+      "sha256": "43ca73311fcdbf272dabc978c9186afca4974a44da0c76af175fd892535b753c"
+    },
+    {
+      "bytes": 3190,
+      "git_blob": "84f0367416c70d3de8bfd673546e0ec28498dd31",
+      "path": "/home/agent/hia-runtime-external-mcp-recovery-96e358/external-transport-author-v1/RAW-WIRE-AND-REFUSAL-BOUNDARIES.zh-CN.md",
+      "sha256": "10b3e558e1288bf6b30e6069de090873e99f531f0c52d1084397dae5fb8fb664"
+    }
+  ],
+  "schema": "hepta.audit.external-mcp-protocol-independent-static-peer.v1",
+  "scope": "Five complete planning documents plus full identity checks of the 18 explicitly selected Runtime sources. Relevant client, Service, resource-read and response-envelope functions read. No transport/client/owner execution; no launchable packet exists."
+}

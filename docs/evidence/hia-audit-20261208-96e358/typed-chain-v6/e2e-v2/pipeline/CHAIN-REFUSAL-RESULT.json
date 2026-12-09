@@ -1,0 +1,111 @@
+{
+  "all_refused_before_program_compile": true,
+  "cases": [
+    {
+      "actual_refusal": "E_HIA_RESOURCE: use of consumed nominal value",
+      "case": "chain_owner_used_after_push",
+      "exact_native_stdin_and_stdout_retained": true,
+      "expected_diagnostic": {
+        "code": "E_HIA_RESOURCE",
+        "message": "use of consumed nominal value"
+      },
+      "input": {
+        "bytes": 9561,
+        "sha256": "03c1352a5f5a6e0618ba3e9f39e434ffd4bc0f4b135d903e226f22a6f0d2df27"
+      },
+      "native_capture": {
+        "admission": {
+          "execution": "sealed-memfd-exec",
+          "leader_reaped": true,
+          "returncode": 2,
+          "runtime_executable_dependencies": [],
+          "stderr_bytes": 0,
+          "stderr_complete": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdin_bytes": 8526,
+          "stdin_sha256": "6ec7f7d02c9dcc843794d146dd7534821d2d98e7696033c090416aa8e1038c77",
+          "stdin_written_bytes": 8526,
+          "stdout_bytes": 0,
+          "stdout_complete": true,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wall_seconds": 0.042349984869360924
+        },
+        "diagnostic": {
+          "execution": "sealed-memfd-exec",
+          "leader_reaped": true,
+          "returncode": 2,
+          "runtime_executable_dependencies": [],
+          "stderr_bytes": 0,
+          "stderr_complete": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdin_bytes": 8526,
+          "stdin_sha256": "6ec7f7d02c9dcc843794d146dd7534821d2d98e7696033c090416aa8e1038c77",
+          "stdin_written_bytes": 8526,
+          "stdout_bytes": 191,
+          "stdout_complete": true,
+          "stdout_sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f",
+          "wall_seconds": 0.04672802006825805
+        },
+        "executable_sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6"
+      },
+      "object_or_library_created": false,
+      "passed": true,
+      "program_compile_started": false,
+      "stage": "nominal"
+    },
+    {
+      "actual_refusal": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+      "case": "drop_chain_with_live_read_head",
+      "exact_native_stdin_and_stdout_retained": true,
+      "expected_diagnostic": {
+        "code": "E_HIA_LOAN",
+        "message": "owner moved/dropped/returned while borrowed"
+      },
+      "input": {
+        "bytes": 9671,
+        "sha256": "3479fa69487db34023bc27ae6ecb41a2077803723c4d627c460e2b291eb81cf9"
+      },
+      "native_capture": {
+        "admission": {
+          "execution": "sealed-memfd-exec",
+          "leader_reaped": true,
+          "returncode": 2,
+          "runtime_executable_dependencies": [],
+          "stderr_bytes": 0,
+          "stderr_complete": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdin_bytes": 8636,
+          "stdin_sha256": "0a2b18e7d4d095533d24689795e0463b7fcea4dfd992ebcd398bcb58f89784dd",
+          "stdin_written_bytes": 8636,
+          "stdout_bytes": 0,
+          "stdout_complete": true,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wall_seconds": 0.05991746298968792
+        },
+        "diagnostic": {
+          "execution": "sealed-memfd-exec",
+          "leader_reaped": true,
+          "returncode": 2,
+          "runtime_executable_dependencies": [],
+          "stderr_bytes": 0,
+          "stderr_complete": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdin_bytes": 8636,
+          "stdin_sha256": "0a2b18e7d4d095533d24689795e0463b7fcea4dfd992ebcd398bcb58f89784dd",
+          "stdin_written_bytes": 8636,
+          "stdout_bytes": 201,
+          "stdout_complete": true,
+          "stdout_sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472",
+          "wall_seconds": 0.062392125837504864
+        },
+        "executable_sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6"
+      },
+      "object_or_library_created": false,
+      "passed": true,
+      "program_compile_started": false,
+      "stage": "nominal"
+    }
+  ],
+  "native_refused_programs": 2,
+  "passed": true
+}

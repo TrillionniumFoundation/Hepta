@@ -1,0 +1,349 @@
+{
+  "actual_machine_call_seconds": 20,
+  "actual_python": {
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv/bin/python",
+    "prefix": "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "z3_runtime": "4.15.4"
+  },
+  "aggregate_budget_seconds": 300,
+  "base_head": "a5669cc24b26e524a57a8487032cb6b14850d03f",
+  "base_parent": "0745c5828b32ef4f755b2986c5b9863fc6764002",
+  "base_tree": "7f09534e3ceb4c540da839b7f44119b3173c9b40",
+  "chain_refusal_result": {
+    "bytes": 4414,
+    "sha256": "9a449f7c20fd73c54dcced917953fe3ce2dbb4613bdbf81eef2b75e20e4c3ee1"
+  },
+  "cleared_inherited_keys": [
+    "GIT_NO_LAZY_FETCH",
+    "GIT_OPTIONAL_LOCKS",
+    "GIT_TERMINAL_PROMPT"
+  ],
+  "elapsed_seconds": 8.024897428695112,
+  "environment_before": {
+    "bytes": 889528,
+    "sha256": "d9e63bdc9e0533d81ee75f3f44c85a324f53e5d794d73de5e0db29e7b733e3b7"
+  },
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-owner-v1.py\", line 386, in main\n    phase('03-actual-native-entry',command+['execute'])\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-owner-v1.py\", line 298, in phase\n    assert child.returncode==0,'component phase returned nonzero'\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: component phase returned nonzero\n"
+  ],
+  "failure_environment_after": {
+    "bytes": 889528,
+    "sha256": "d9e63bdc9e0533d81ee75f3f44c85a324f53e5d794d73de5e0db29e7b733e3b7"
+  },
+  "failure_products_after": {
+    "bytes": 73530,
+    "sha256": "2850099e70874fcb45aac62b41cc2c1fadfd52b88add7489edd112e7a8d31113"
+  },
+  "failure_source_after": {
+    "bytes": 5875818,
+    "sha256": "6025453d95af1dd2c87ddca8f7d6e52b1344a400e29495f42ba5709d73d33a70"
+  },
+  "git_stderr_observations": [],
+  "github_actions_executed": false,
+  "new_source_matching_cold": false,
+  "nominal_call_seconds": 30,
+  "original_compile_seconds": 20,
+  "passed": false,
+  "performance_or_ABI_research": false,
+  "pipeline_before": {
+    "bytes": 8209,
+    "sha256": "d70ce9c3ff74b936aa822839bf1d28f3125004662f2c642937cf8a63dea31a65"
+  },
+  "production_activated": false,
+  "products_before": {
+    "bytes": 73530,
+    "sha256": "2850099e70874fcb45aac62b41cc2c1fadfd52b88add7489edd112e7a8d31113"
+  },
+  "schema": "hepta.audit.chain-workspace-machine-functional-component.v1",
+  "scope": "ONE_NATIVE_OWNED_CHAIN_FUNCTIONAL_PROGRAM_AND_TWO_NOMINAL_REFUSALS; PUBLISHED_a566_PLUS_14_FILES; DEVELOPMENT_ONLY",
+  "single_executable_pipeline": false,
+  "source": "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/source",
+  "source_before": {
+    "bytes": 5875818,
+    "sha256": "6025453d95af1dd2c87ddca8f7d6e52b1344a400e29495f42ba5709d73d33a70"
+  },
+  "source_bytes": 607641566,
+  "source_file_count": 9386,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata,z3,jsonschema; assert sys.version_info[:3]==(3,14,4); print(json.dumps({'version':sys.version,'executable':sys.executable,'prefix':sys.prefix,'z3_runtime':z3.get_version_string(),'dependencies':{k:importlib.metadata.version(k) for k in ['setuptools','wheel','z3-solver','jsonschema']}}))"
+      ],
+      "elapsed_seconds": 0.13423683820292354,
+      "errors": [],
+      "label": "00-environment",
+      "passed": true,
+      "pid": 2658289,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01992768282070756,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3848707.561663564,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/00-environment.stderr",
+        "physical": [
+          66306,
+          46824511,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822945905136228,
+          1796822945905136228
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 392,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/00-environment.stdout",
+        "physical": [
+          66306,
+          46824510,
+          33188,
+          1,
+          1000,
+          1000,
+          392,
+          1796822945975793865,
+          1796822945975793865
+        ],
+        "sha256": "4959e281ed4172bfd9a5f0805fbdee26647aaca9db1c77e535f4b8adfa57e469"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "build"
+      ],
+      "elapsed_seconds": 0.43821278121322393,
+      "errors": [],
+      "label": "01-support-native-compiles",
+      "passed": true,
+      "pid": 2658297,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.0232359878718853,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3848707.70624305,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/01-support-native-compiles.stderr",
+        "physical": [
+          66306,
+          46824514,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822946049791229,
+          1796822946049791229
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/01-support-native-compiles.stdout",
+        "physical": [
+          66306,
+          46824513,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822946049791229,
+          1796822946049791229
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "pipeline"
+      ],
+      "elapsed_seconds": 1.0399840641766787,
+      "errors": [],
+      "label": "02-typed-json-to-native-ELF",
+      "passed": true,
+      "pid": 2658300,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.023340463638305664,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3848708.156951014,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/02-typed-json-to-native-ELF.stderr",
+        "physical": [
+          66306,
+          46824536,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822946500482076,
+          1796822946500482076
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/02-typed-json-to-native-ELF.stdout",
+        "physical": [
+          66306,
+          46824535,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822946500482076,
+          1796822946500482076
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-workspace-native-dev-v1/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "execute"
+      ],
+      "elapsed_seconds": 0.13342001615092158,
+      "errors": [
+        "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-protocol-v1/chain-record-e2e-owner-v1.py\", line 298, in phase\n    assert child.returncode==0,'component phase returned nonzero'\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: component phase returned nonzero\n"
+      ],
+      "label": "03-actual-native-entry",
+      "passed": false,
+      "pid": 2658308,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017566086258739233,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 1,
+      "started_monotonic": 3848709.204947948,
+      "stderr": {
+        "bytes": 816,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/03-actual-native-entry.stderr",
+        "physical": [
+          66306,
+          46824553,
+          33188,
+          1,
+          1000,
+          1000,
+          816,
+          1796822947626735050,
+          1796822947626735050
+        ],
+        "sha256": "7f29ee6fc07e8d6861ef7e5e7e93abc7b7963e39d32579b8fcca9589f3d7d9a0"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-chain-record-e2e-v1/03-actual-native-entry.stdout",
+        "physical": [
+          66306,
+          46824552,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796822947548506148,
+          1796822947548506148
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "support_before": {
+    "bytes": 5106,
+    "sha256": "6658d342f83d34ca361ef9a8671eb54d2d0dc6d2ad65c7aac3321c22d86b5d89"
+  },
+  "terminal_process_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.01747178891673684,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "whole_language_selfhost_qualified": false
+}

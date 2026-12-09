@@ -1,0 +1,228 @@
+--- returned_e2e_reader_v1.py
++++ chain_e2e_reader_v1.py
+@@ -1,14 +1,15 @@
+-"""Independently inspect all returned-loan E2E archive bytes and ELF; data only."""
++"""Independently inspect all owned-chain E2E archive bytes and ELF; data only."""
+ from pathlib import Path,PurePosixPath
+ from hashlib import sha1,sha256
+ import argparse,io,json,os,stat,struct,tarfile,time,traceback
+-BASE=Path('/home/qq/hia-audit-96e358051fdd-verifier-returned-e2e-complete-evidence-v1')
+-OUT=Path('/home/qq/hia-audit-96e358051fdd-root-returned-e2e-complete-review-v1')
+-PINS={'originals.tar.xz':(5032984,'977b5672784270ec38b81ffaab455cf158423c45aa4a8386abee168fac106efe'),
+-'MANIFEST.json':(210431,'4fc1c3ae6cab93a08a5b07738119a886111c682e76844292cc17f03d8d16fd06'),
+-'DATA-REVIEW.json':(3118,'c9382d13f040fa69599b3825138a9a875594d64855f905c5a712b7c2d656416c')}
++BASE=Path('/home/qq/hia-audit-96e358051fdd-verifier-chain-e2e-complete-evidence-v1')
++OUT=Path('/home/qq/hia-audit-96e358051fdd-root-chain-e2e-complete-review-v1')
++PINS={'originals.tar.xz':(4595760,'00969cb52ac49bcef19bddf57c1b2c19238d21e3cd8265f095ef3ed19b3572ab'),
++'MANIFEST.json':(254457,'a2c1ab91aee6face651a90123a97482714439584b252cb83a0e9d5b634d09465'),
++'DATA-REVIEW.json':(3105,'6cf58428ad9a9edf04845a0e4c71245d02b59df011e25ba0b596a09055e96e02'),
++'RESULT.json':(712,'17ad19cf4a47012525d0439cc0f0d9e64e5ecba597f1bc674320fe5b1f43ad70')}
+ START=time.monotonic();DEADLINE=START+180;HELD={};BODIES={};created=False
+-report={'schema':'hepta.audit.returned-e2e.root-complete-archive-review.v1','passed':False,'data_only':True,'product_execution':False,'source_writes':False,'budget_seconds':180,'errors':[]}
++report={'schema':'hepta.audit.chain-e2e.root-complete-archive-review.v1','passed':False,'data_only':True,'product_execution':False,'source_writes':False,'budget_seconds':180,'errors':[]}
+ def need(ok,message):
+     if not ok:raise ValueError(message)
+ def tick():need(time.monotonic()<DEADLINE,'data180 deadline')
+@@ -110,9 +111,14 @@
+     self_path=Path(__file__).resolve(strict=True);read(self_path,(self_path.stat().st_size,a.self_sha256))
+     bodies={n:read(BASE/n,p) for n,p in PINS.items()}
+     manifest=doc(bodies['MANIFEST.json']);need(manifest['schema']=='hepta.audit.exact-original-evidence-archive.v1','manifest schema')
+-    original=manifest['files'];need(len(original)==manifest['original_members']==405,'original count')
+-    need(sum(x['bytes'] for x in original.values())==86444568,'original bytes')
++    original=manifest['files'];need(len(original)==manifest['original_members']==503,'original count')
++    need(sum(x['bytes'] for x in original.values())==91660076,'original bytes')
+     need(pin(bodies['DATA-REVIEW.json'])==manifest['data_review'],'collector review pin')
++    collection=doc(bodies['RESULT.json'])
++    need(collection['passed'] and collection['product_executed'] is False
++         and collection['archive_members']==505 and collection['original_members']==503
++         and collection['uncompressed_bytes']==91917638 and collection['elapsed_seconds']<180,'bounded complete collection')
++    need(pin(bodies['originals.tar.xz'])=={k:collection['archive'][k] for k in ('bytes','sha256')},'collection archive binding')
+     expected=set(original)|{'MANIFEST.json','DATA-REVIEW.json'};seen=set();total=0;inventory={}
+     with tarfile.open(fileobj=io.BytesIO(bodies['originals.tar.xz']),mode='r:xz') as archive:
+         for member in archive:
+@@ -122,10 +128,10 @@
+             row=original.get(name,{'bytes':PINS[name][0],'sha256':PINS[name][1],'mode':0o444}) if name not in original else original[name]
+             need(member.size==row['bytes'] and 0<=member.size<=16<<20 and member.mode==row['mode'],'tar extent/mode')
+             raw=archive.extractfile(member).read(member.size+1);need(pin(raw)=={k:row[k] for k in ('bytes','sha256')},'tar body '+name)
+-            seen.add(name);total+=len(raw);need(total<=86658117,'tar total bound');BODIES[name]=raw;inventory[name]=pin(raw)
+-    need(seen==expected and len(seen)==407 and total==86658117,'complete archive coverage')
++            seen.add(name);total+=len(raw);need(total<=91917638,'tar total bound');BODIES[name]=raw;inventory[name]=pin(raw)
++    need(seen==expected and len(seen)==505 and total==91917638,'complete archive coverage')
+     need(BODIES['MANIFEST.json']==bodies['MANIFEST.json'] and BODIES['DATA-REVIEW.json']==bodies['DATA-REVIEW.json'],'outer/inner metadata equal')
+-    result=obj('current/RESULT.json');baseline=obj('protocol/product-recovery/BASELINE.json')
++    result=obj('current/RESULT.json');baseline=obj('protocol/v2/BASELINE.json')
+     need(result['passed'] and not result['errors'] and result['elapsed_seconds']<300,'actual outer success')
+     need(result['aggregate_budget_seconds']==300 and result['original_compile_seconds']==20 and result['nominal_call_seconds']==30 and result['actual_machine_call_seconds']==20,'original budgets')
+     labels=['00-environment','01-support-native-compiles','02-typed-json-to-native-ELF','03-actual-native-entry']
+@@ -140,17 +146,17 @@
+         before='current/'+stem+'-before.json';after='current/'+stem+'-after.json'
+         match(before,result[key+'_before']);match(after,result[key+'_after']);need(BODIES[before]==BODIES[after],'complete map pair '+key);maps[stem]=obj(before)
+     source=maps['INPUTS'];rows=source['files'];base={r['path']:r for r in obj('source-authority/DEVELOPMENT-INPUTS-before.json')['files']}
+-    need(len(rows)==9372 and sum(r['bytes'] for r in rows.values())==605946454 and len(base)==9358,'complete source sizes')
+-    need(source['head']==baseline['head']=='0745c5828b32ef4f755b2986c5b9863fc6764002','actual head')
+-    need(source['tree']==baseline['tree']=='0563162099c63bdf794db55e90212e74becd2d92','actual base tree')
++    need(len(rows)==9386 and sum(r['bytes'] for r in rows.values())==607641566 and len(base)==9372,'complete source sizes')
++    need(source['head']==baseline['head']=='a5669cc24b26e524a57a8487032cb6b14850d03f','actual head')
++    need(source['tree']==baseline['tree']=='7f09534e3ceb4c540da839b7f44119b3173c9b40','actual base tree')
+     need(set(rows)==set(base)|set(baseline['new_files']) and not set(base)&set(baseline['new_files']) and len(baseline['new_files'])==14,'complete overlay domain')
+     need(source['staged']=={n:{k:r[k] for k in ('git_mode','git_blob')} for n,r in base.items()},'actual index graph')
+     for name,row in base.items():need(all(rows[name][k]==row[k] for k in ('bytes','sha256','git_mode','git_blob','mode')),'unchanged base '+name)
+-    need(tree(base)==baseline['tree'] and tree(rows)=='7f09534e3ceb4c540da839b7f44119b3173c9b40','complete logical trees')
++    need(tree(base)==baseline['tree'] and tree(rows)=='542f38c0e18eb2deddb3bb774bad2fd3f5d92e89','complete logical trees')
+     commit=BODIES['source-authority/DEVELOPMENT-BASE-COMMIT.reconstructed.raw'];match('source-authority/DEVELOPMENT-BASE-COMMIT.reconstructed.raw',baseline['raw_commit'])
+     need(sha1(b'commit '+str(len(commit)).encode()+b'\0'+commit).hexdigest()==source['head'],'raw commit identity')
+     selected={n[7:]:b for n,b in BODIES.items() if n.startswith('source/')}
+-    need(len(selected)==148,'selected source count')
++    need(len(selected)==166,'selected source count')
+     need(set(baseline['new_files'])<=set(selected),'all fourteen new source bodies')
+     for name,raw in selected.items():
+         need(pin(raw)=={k:rows[name][k] for k in ('bytes','sha256')},'selected source bytes')
+@@ -160,9 +166,9 @@
+         data=maps[directory.upper()];need(len(data)==count,'pipeline data count')
+         need({n for n in BODIES if n.startswith('current/'+directory+'/')}=={'current/'+directory+'/'+n for n in data},'complete pipeline domain')
+         for name,row in data.items():match('current/'+directory+'/'+name,row)
+-    products=maps['PRODUCTS'];need(set(products)==set(baseline['products']) and len(products)==117,'complete reused products')
++    products=maps['PRODUCTS'];need(set(products)==set(baseline['products']) and len(products)==151,'complete reused products')
+     for name,row in products.items():match('prior-products/'+name,row)
+-    pipeline=obj('current/pipeline/PIPELINE-RESULT.json');call=obj('current/EXECUTION-RESULT.json');actual=call['actual_call'];negative=obj('current/pipeline/RETURNED-REFUSAL-RESULT.json')
++    pipeline=obj('current/pipeline/PIPELINE-RESULT.json');call=obj('current/EXECUTION-RESULT.json');actual=call['actual_call'];negative=obj('current/pipeline/CHAIN-REFUSAL-RESULT.json')
+     need(pipeline['passed'] and pipeline['native_json_frontend'] and pipeline['native_machine_code_emission'] and pipeline['native_shared_linker'],'native pipeline facts')
+     need(not pipeline['host_IR_resolver_or_emitter'] and not pipeline['system_C_compiler_or_linker'] and pipeline['external_allocator_and_dynamic_loader_in_trusted_runtime'] and not pipeline['freestanding_allocation'],'TCB scope')
+     need(call['passed'] and call['returncode']==0 and call['execution_timeout_seconds']==20 and actual['actual_ctypes_machine_code_call'] and actual['sealed_memfd'],'actual call facts')
+@@ -170,16 +176,16 @@
+     match('current/actual-call.stdout',call['stdout']);match('current/actual-call.stderr',call['stderr']);need(obj('current/actual-call.stdout')==actual,'actual call original')
+     library=BODIES['current/pipeline/record-example.so'];need(library==BODIES['current/pipeline/linked-unadmitted.bin'],'unadmitted/admitted bytes')
+     need(pin(library)==actual['native_shared_library']=={k:pipeline['shared_library'][k] for k in ('bytes','sha256')},'loaded binary pin')
+-    need(pin(library)=={'bytes':13072,'sha256':'e7741594cd06f88ccc4f951d387c73f3704bcbf3a164afe513e23bf57c427f95'},'known binary')
++    need(pin(library)=={'bytes':13072,'sha256':'3ea50f6922c349904a08293a9a4f448814960059e50e794dc70b2dc316b7826e'},'known binary')
+     elf_shared=elf(library,3);elf_object=elf(BODIES['current/pipeline/compile/core-json-program.o'],1)
+     need(negative['passed'] and negative['all_refused_before_program_compile']
+          and negative['native_refused_programs']==2 and len(negative['cases'])==2,'two original refusals')
+-    expected_errors={'local_owned_storage_cannot_escape_as_parameter_loan':'returned loan must be its declared parameter or a direct child',
+-                     'caller_cannot_drop_owner_while_returned_mutable_is_live':'owner moved/dropped/returned while borrowed'}
++    expected_errors={'chain_owner_used_after_push':('E_HIA_RESOURCE','use of consumed nominal value'),
++                     'drop_chain_with_live_read_head':('E_HIA_LOAN','owner moved/dropped/returned while borrowed')}
+     need({case['case'] for case in negative['cases']}==set(expected_errors),'exact negative case domain')
+     for case in negative['cases']:
+         prefix='current/pipeline/refusal-'+case['case']+'/'
+-        wanted='E_HIA_LOAN: '+expected_errors[case['case']]
++        wanted=': '.join(expected_errors[case['case']])
+         need(case['passed'] and case['stage']=='nominal' and case['actual_refusal']==wanted
+              and case['exact_native_stdin_and_stdout_retained']
+              and not case['program_compile_started'] and not case['object_or_library_created'],'precompile refusal boundary')
+@@ -230,9 +236,9 @@
+     need(pin(BODIES['current/pipeline/positive-nominal/nominal-admission.stdout'])
+          =={'bytes':capture['stdout_bytes'],'sha256':capture['stdout_sha256']},'complete positive native stdout')
+     metadata=obj('collector/METADATA.json')
+-    need(pin(BODIES['collector/collector.py'])=={'bytes':28943,'sha256':'e991768c9908140fa6ce14f540284a168040531253c1ade82781667a9d5b2792'}
+-         and pin(BODIES['collector/METADATA.json'])=={'bytes':52836,'sha256':'0efbe3bd98bd1e568241330ab11de5d73b9ae7488faf2ca0ceb12bfeb2ff4dcc'},'complete fixed collector inputs')
+-    need(set(selected)==set(metadata['source_bodies']) and len(selected)==148,'exact declared source domain')
++    need(pin(BODIES['collector/collector.py'])=={'bytes':29262,'sha256':'8d2b530049b562d0bf9af59b1b6326f935c930b48953292812bfe43ebe02cc7a'}
++         and pin(BODIES['collector/METADATA.json'])=={'bytes':150358,'sha256':'c72d05a5aa34d5fd27f568122c74396329516ceb80424ae590ea78bd294ddb38'},'complete fixed collector inputs')
++    need(set(selected)==set(metadata['source_bodies']) and len(selected)==166,'exact declared source domain')
+     for name,row in metadata['source_bodies'].items():match('source/'+name,row)
+     for name,digest in nominal['source_sha256'].items():
+         need(rows[name]['sha256']==digest and 'source/'+name in BODIES,'complete nominal source')
+@@ -245,8 +251,8 @@
+         need(any(v['sha256']==row['image_sha256'] and n.endswith('.image.bin') for n,v in products.items()),'actual native image binding')
+     status=carrier(BODIES['authority/native-v2-status.original.json'])
+     launch=carrier(BODIES['authority/native-v2-launch.original.json'])
+-    need(status['job_id']=='1a25a7d3a02-e37d-228f9' and status['state']=='succeeded' and status['exit_code']==0,'actual E2E job')
+-    need(launch['job']['request_digest']=='9661cf00bd4ca1fb4a0577c7bad00bfd74e1605cfa2c73dddd7881e9558d2f4e','exact native request')
++    need(status['job_id']=='1a25b080a6b-e37d-232b7' and status['state']=='succeeded' and status['exit_code']==0,'actual E2E job')
++    need(launch['job']['request_digest']=='53870a0d4b373be6ca2f3a244bc9326251cab459c706259caac1f0524f6654e8','exact native request')
+     for label,job in metadata['jobs'].items():
+         state=carrier(BODIES['authority/'+label+'-status.original.json'])
+         begin=carrier(BODIES['authority/'+label+'-launch.original.json'])
+@@ -256,34 +262,60 @@
+         need(state['output_complete'] and state['output_durable']
+              and state['terminal_publication_confirmed'] and not state['timed_out'],'complete authority publication')
+     old=obj('history/native-v1/RESULT.json')
+-    need(not old['passed'] and old['errors'] and old['steps']==[] and old['elapsed_seconds']<300,'old preproduct failure retained')
++    need(not old['passed'] and old['errors'] and old['elapsed_seconds']<300,'old whole E2E failure retained')
++    need([s['label'] for s in old['steps']]==labels,'old exact four phases')
++    for i,step in enumerate(old['steps']):
++        need(step['passed']==(i<3) and (step['returncode']==0)==(i<3),'original stage03 failed')
++        strict(step['process_owner'])
++        need(obj('history/native-v1/'+step['label']+'.RESULT.json')==step,'old original phase')
++        for stream in ('stdout','stderr'):match('history/native-v1/'+step['label']+'.'+stream,step[stream])
+     strict(old['terminal_process_owner'])
+-    prep=obj('preparation/original/PREPARATION.json');recovery=obj('preparation/product-recovery/PREPARATION.json')
+-    for prior in (prep,recovery):
+-        need(prior['passed'] and not prior['product_executed'] and prior['budget_seconds']==120
+-             and prior['elapsed_seconds']<120,'original pure preparations')
+-    need(prep['input_count']==21 and prep['original_all_bytes_physical_unchanged']
+-         and recovery['original_all_captured_bytes_physical_unchanged']
+-         and recovery['old_temporary_paths_restored'] is False and recovery['nominal_descriptor_derived'] is False
+-         and recovery['prior_component_unchanged'],'explicit same-byte product recovery')
+-    need(set(recovery['old_protocol_inputs'])==set(prep['inputs']) and len(prep['inputs'])==21,'exact original21 scope')
+-    for name,row in prep['inputs'].items():
+-        match('protocol/original21/'+name,row)
+-        need(row==recovery['old_protocol_inputs'][name],'unchanged old protocol physical tuple')
+-    need(set(recovery['created'])=={'B3.flat','hia-nominal-constructor','BASELINE.json','NATIVE-REQUEST.json'},'exact four recovered inputs')
+-    for name,row in recovery['created'].items():match('protocol/product-recovery/'+name,row)
+-    need(BODIES['prior-products/returned319-build:nominal/hia-nominal-constructor']==BODIES['prior-products/nominal'],'same complete nominal owner')
++    for stem,key in [('INPUTS','source'),('ENVIRONMENT','environment'),('PRODUCTS','products')]:
++        before='history/native-v1/'+stem+'-before.json'
++        after='history/native-v1/failure_'+key+'_after.json'
++        match(before,old[key+'_before']);match(after,old['failure_'+key+'_after'])
++        need(BODIES[before]==BODIES[after]==BODIES['current/'+stem+'-before.json'],'old exact failure after map')
++    for directory in ('support','pipeline'):
++        old_map=obj('history/native-v1/'+directory.upper()+'-before.json')
++        prefix='history/native-v1/'+directory+'/'
++        need({n[len(prefix):] for n in BODIES if n.startswith(prefix)}==set(old_map),'old complete product domain')
++        for name,row in old_map.items():match(prefix+name,row)
++    need(not BODIES['history/native-v1/actual-call.stdout']
++         and b'non-entry library export escaped: write' in BODIES['history/native-v1/actual-call.stderr'],'full original observer error')
++    need('history/native-v1/EXECUTION-RESULT.json' not in BODIES,'no invented v1 successful execution report')
++    need(BODIES['history/native-v1/pipeline/record-example.so']==library,'same full original v1 and v2 machine code')
++    need(BODIES['protocol/v1/chain-record-e2e-owner-v1.py']==BODIES['protocol/v2/chain-record-e2e-owner-v1.py'],'entire owner unchanged')
++    need(actual['private_export_scope']=='THIS_ELF_DEFINED_DYNAMIC_SYMBOLS'
++         and actual['private_library_exports_absent']==baseline['expected_absent_library_exports']
++         and set(actual['private_library_exports_absent']).isdisjoint(elf_shared['defined']),'own ELF private exports scope')
++    need(actual['shared_elf_inspection_at_call']==pipeline['shared_elf_inspection']
++         and actual['shared_elf_inspection_at_call']['dynamic_exports']==elf_shared['defined']
++         and actual['shared_elf_inspection_at_call']['unresolved_imports']==elf_shared['undefined'],'independent symbols match actual call')
++    for version in ('v1','v2'):
++        prep=obj('preparation/'+version+'/PREPARATION.json')
++        need(prep['passed'] and not prep['errors'] and not prep['product_execution_performed']
++             and prep['aggregate_seconds']==120 and prep['elapsed_seconds']<120
++             and prep['input_count']==11 and len(prep['inputs'])==11,'two bounded pure preparations')
++        for name,row in prep['inputs'].items():
++            match('protocol/'+version+'/'+name,row)
++            need(original['protocol/'+version+'/'+name]['mode']==0o600,'full protocol private mode')
++    prep=obj('preparation/v2/PREPARATION.json')
++    need(prep['prior_product_count']==151 and prep['originals_and_new_inputs_full_bytes_physical_unchanged']
++         and prep['full9386_source_rechecked_against_actual362_physical_and_bytes']
++         and prep['nominal_manifest_relative_executable_bound'],'same actual source and nominal manifest')
++    need(prep['correction_scope']=='ELF_DEFINED_DYNAMIC_EXPORTS; NOT_DYNAMIC_HANDLE_DEPENDENCY_LOOKUP','only explicit observer scope repair')
++    need(BODIES['prior-products/chain362:nominal/hia-nominal-constructor']==BODIES['prior-products/nominal'],'same complete nominal owner')
+     put('MEMBER-READBACK.json',encode(inventory))
+-    report.update(archive_pin=pin(bodies['originals.tar.xz']),manifest_pin=pin(bodies['MANIFEST.json']),all407_members_read_and_matched=True,
+-      original_members=405,original_member_bytes=86444568,total_members=407,total_uncompressed_bytes=total,
++    report.update(archive_pin=pin(bodies['originals.tar.xz']),manifest_pin=pin(bodies['MANIFEST.json']),all505_members_read_and_matched=True,
++      original_members=503,original_member_bytes=91660076,total_members=505,total_uncompressed_bytes=total,
+       actual_job=status['job_id'],exact_request_digest=launch['job']['request_digest'],actual_elapsed_seconds=result['elapsed_seconds'],
+       actual_four_steps_and_five_strict_owners=True,all_five_full_map_pairs_byte_equal=True,
+-      full_source_files=9372,full_source_bytes=605946454,logical_tree='7f09534e3ceb4c540da839b7f44119b3173c9b40',
+-      selected_source_bodies_read=148,reused_product_bodies_read=117,support_bodies_read=17,pipeline_bodies_read=26,
++      full_source_files=9386,full_source_bytes=607641566,logical_tree='542f38c0e18eb2deddb3bb774bad2fd3f5d92e89',
++      selected_source_bodies_read=166,reused_product_bodies_read=151,support_bodies_read=17,pipeline_bodies_read=26,
+       original_three_compile_complete_buffers=compiles,independent_ELF_object=elf_object,independent_ELF_shared=elf_shared,
+       actual_argument=42,actual_return=42,exact_precompile_nominal_refusals={c['case']:c['actual_refusal'] for c in negative['cases']},independent_raw_diagnostic_decode=True,
+-      historical_failures_preserved=True,external_C_allocator_and_dynamic_loader_in_TCB=True,
+-      full_source606MB_bodies_read=False,full_venv_bodies_read=False,negative_raw_diagnostic_stdout_retained=True,nominal_intermediate_payloads_retained=True,
++      historical_failures_preserved=True,v1_same_ELF_and_original_stage03_error_retained=True,v1_whole_E2E_pass=False,v1_resolved_write_pointer_provider_observed=False,external_C_allocator_and_dynamic_loader_in_TCB=True,
++      full_source608MB_bodies_read=False,full_venv_bodies_read=False,negative_raw_diagnostic_stdout_retained=True,nominal_intermediate_payloads_retained=True,
+       fresh_cold_qualified=False,whole_language_qualified=False,performance_or_new_ABI_qualified=False,production_activated=False)
+ os.umask(0o077)
+ try:
+@@ -301,7 +333,7 @@
+         tick();report['all_archive_and_protocol_input_bytes_physical_unchanged']=True
+     except BaseException as error:report['errors'].append('terminal '+type(error).__name__+': '+str(error))
+     report['elapsed_seconds']=time.monotonic()-START
+-    report['passed']=not report['errors'] and report.get('all407_members_read_and_matched') is True and report.get('terminal_echild') is True and report['elapsed_seconds']<180
++    report['passed']=not report['errors'] and report.get('all505_members_read_and_matched') is True and report.get('terminal_echild') is True and report['elapsed_seconds']<180
+     if created:put('RESULT.json',encode(report))
+     print(json.dumps({'passed':report['passed'],'output':str(OUT),'elapsed_seconds':report['elapsed_seconds'],'errors':report['errors']},sort_keys=True))
+ raise SystemExit(0 if report['passed'] else 1)

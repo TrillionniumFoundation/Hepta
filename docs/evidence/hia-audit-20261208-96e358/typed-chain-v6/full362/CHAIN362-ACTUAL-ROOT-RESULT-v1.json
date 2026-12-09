@@ -1,0 +1,630 @@
+{
+  "actual_native_elapsed_seconds": 58.46093740686774,
+  "actual_native_job": {
+    "digest": "9c7d3690bf14c8d1cb9139b4e59f306a0e4cc1be1f6d289e4a3199a02ba51ddc",
+    "id": "1a25ae5d4ef-e37d-23080",
+    "key": "hia-96e358-chain-workspace-native-component-v1"
+  },
+  "actual_unique_methods": 362,
+  "all2307_members_read_and_matched": true,
+  "all_archive_and_protocol_input_bytes_physical_unchanged": true,
+  "all_four_full_map_pairs_byte_equal": true,
+  "archive": {
+    "bytes": 4795256,
+    "sha256": "4decc9f4b6c798104a3edd028f423b1eb5e884af681e44e92bd9e3607b78be37"
+  },
+  "budget_seconds": 180,
+  "chain_controls": 9,
+  "complete_149_built_files": true,
+  "complete_reused_predecessor_products": [
+    {
+      "identity": {
+        "bytes": 645560,
+        "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+      },
+      "original_path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-products-recovery-v2/B3.flat",
+      "role": "compiler"
+    },
+    {
+      "identity": {
+        "bytes": 5980873,
+        "sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6"
+      },
+      "original_path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-record-e2e-products-recovery-v2/hia-nominal-constructor",
+      "role": "nominal"
+    }
+  ],
+  "current_original_product_paths_reobserved": false,
+  "current_products_executed": false,
+  "data_only": true,
+  "elapsed_seconds": 1.8624401120468974,
+  "errors": [],
+  "exact132_source_bodies": true,
+  "exact_chain_nominal_raw_captures": [
+    {
+      "case": "chain_owner_used_after_pop",
+      "diagnostic": "E_HIA_RESOURCE: use of consumed nominal value",
+      "diagnostic_stdout": {
+        "bytes": 191,
+        "sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f"
+      },
+      "stdin": {
+        "bytes": 8526,
+        "sha256": "99513a3e8afa676486b5393a26c2575b438d8ec44b49681353e56f48fa75a7f4"
+      }
+    },
+    {
+      "case": "chain_owner_used_after_push",
+      "diagnostic": "E_HIA_RESOURCE: use of consumed nominal value",
+      "diagnostic_stdout": {
+        "bytes": 191,
+        "sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f"
+      },
+      "stdin": {
+        "bytes": 8526,
+        "sha256": "6ec7f7d02c9dcc843794d146dd7534821d2d98e7696033c090416aa8e1038c77"
+      }
+    },
+    {
+      "case": "drop_chain_with_live_read_head",
+      "diagnostic": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+      "diagnostic_stdout": {
+        "bytes": 201,
+        "sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472"
+      },
+      "stdin": {
+        "bytes": 8636,
+        "sha256": "0a2b18e7d4d095533d24689795e0463b7fcea4dfd992ebcd398bcb58f89784dd"
+      }
+    },
+    {
+      "case": "head_load_requires_read_effect",
+      "diagnostic": "E_HIA_EFFECT: missing effects ['read']",
+      "diagnostic_stdout": {
+        "bytes": 184,
+        "sha256": "5e1a1192dbd8b8ec498add51aaf6e3e8f22151163d0d7b224099166f03ccfce2"
+      },
+      "stdin": {
+        "bytes": 8462,
+        "sha256": "f593f4f1354e198cbb717ac80bfba0a5e83adcc87ba076eee8d8306fba15bff6"
+      }
+    },
+    {
+      "case": "head_loan_cannot_escape_consumed_chain_parameter",
+      "diagnostic": "E_HIA_LOAN: returned-loan origin requires an incoming loan-only parameter",
+      "diagnostic_stdout": {
+        "bytes": 219,
+        "sha256": "8c8e06208565029967e538897e4e36c90e8d63fbb26004c3c804270bbc7091b9"
+      },
+      "stdin": {
+        "bytes": 8840,
+        "sha256": "258454120fde188abfea745e5c0f6ff3e7cc4a9706e9b878b89a2553f299e11f"
+      }
+    },
+    {
+      "case": "head_read_cannot_mint_mutable_permission",
+      "diagnostic": "E_HIA_TYPE: chain.head_read: output types must match ('readbuf',)",
+      "diagnostic_stdout": {
+        "bytes": 211,
+        "sha256": "e056b3bdbff2a708b49c71d7e5b02bb1de863ce2714744bf25e66a009e5b57df"
+      },
+      "stdin": {
+        "bytes": 8468,
+        "sha256": "1510465a74f755ec447f37d2eab309d353915cf3df3d5a236cdd326b4c71abc1"
+      }
+    },
+    {
+      "case": "head_store_requires_write_effect",
+      "diagnostic": "E_HIA_EFFECT: missing effects ['write']",
+      "diagnostic_stdout": {
+        "bytes": 185,
+        "sha256": "49eb441eb1cb801d1e6e0a59b61cba90ac8cb2a5ac3107893d5ed880e5212325"
+      },
+      "stdin": {
+        "bytes": 8461,
+        "sha256": "1cd2421b2ff4bc1e40d0a02c7f4b72ec7d38a0dcb00e4160645929983c6a9c91"
+      }
+    },
+    {
+      "case": "move_chain_with_live_mutable_head",
+      "diagnostic": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+      "diagnostic_stdout": {
+        "bytes": 201,
+        "sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472"
+      },
+      "stdin": {
+        "bytes": 8577,
+        "sha256": "4696ecdd2674473e3089c04bc5ffd6b8f3e568abd8645bffcf5bd077c8fdd2ae"
+      }
+    },
+    {
+      "case": "mutable_head_conflicts_with_read_head",
+      "diagnostic": "E_HIA_LOAN: conflicting live borrow",
+      "diagnostic_stdout": {
+        "bytes": 181,
+        "sha256": "8c192a746f0abab1dab0dba65abdbf4e4012562c0e8c0eb3c31ca4f45fcaa3ec"
+      },
+      "stdin": {
+        "bytes": 8619,
+        "sha256": "81a69cb22c829f7006d35951d98eeae21a3b573a178952a84d3bedd15460f1c9"
+      }
+    },
+    {
+      "case": "ordinary_borrow_does_not_accept_chain_owner",
+      "diagnostic": "E_HIA_LOAN: borrow.mut: operand types must match ('mutable_source',)",
+      "diagnostic_stdout": {
+        "bytes": 214,
+        "sha256": "d8744ac3ffd11bd80ba6ba600db1e9b71d7335e7a47849f32b53f5bcb9805ceb"
+      },
+      "stdin": {
+        "bytes": 8465,
+        "sha256": "61405158a7d59b42c91621ef2cea0d10094ce111a6453f8eb7b0fd919673c02a"
+      }
+    },
+    {
+      "case": "payload_used_after_push",
+      "diagnostic": "E_HIA_RESOURCE: use of consumed nominal value",
+      "diagnostic_stdout": {
+        "bytes": 191,
+        "sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f"
+      },
+      "stdin": {
+        "bytes": 8528,
+        "sha256": "9dcfa499c22f0d3c1c065c1b3d81b83b55f60fdb1272a490c68fef8fc4c7ee03"
+      }
+    },
+    {
+      "case": "pop_chain_with_live_read_head",
+      "diagnostic": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+      "diagnostic_stdout": {
+        "bytes": 201,
+        "sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472"
+      },
+      "stdin": {
+        "bytes": 8706,
+        "sha256": "4b137ec14c630018fab3192b6af4090a206ae38d69cb5126b6f542b786ad5a21"
+      }
+    },
+    {
+      "case": "pop_requires_existing_allocation_effect",
+      "diagnostic": "E_HIA_EFFECT: missing effects ['alloc']",
+      "diagnostic_stdout": {
+        "bytes": 185,
+        "sha256": "8f92b743e7e4577ec71f01561df1b21ff4fc3af00c5ce5547effd5127618a88e"
+      },
+      "stdin": {
+        "bytes": 8462,
+        "sha256": "634731470d9095796d0b3db636877fda77566825c118169e9d12f60fe9ffbb73"
+      }
+    },
+    {
+      "case": "push_requires_existing_allocation_effect",
+      "diagnostic": "E_HIA_EFFECT: missing effects ['alloc']",
+      "diagnostic_stdout": {
+        "bytes": 185,
+        "sha256": "8f92b743e7e4577ec71f01561df1b21ff4fc3af00c5ce5547effd5127618a88e"
+      },
+      "stdin": {
+        "bytes": 8462,
+        "sha256": "673cd98666246bd7591878b3e02f08833a006dc288bbcff22d8a1826230fd263"
+      }
+    },
+    {
+      "case": "push_result_buffer_cannot_be_ignored_on_edges",
+      "diagnostic": "E_HIA_RESOURCE: edge drops a live nominal value",
+      "diagnostic_stdout": {
+        "bytes": 193,
+        "sha256": "6a8834ededbf1c2c35588db8a84d5bfcc764a664f5dc8c4335ff10741d562aee"
+      },
+      "stdin": {
+        "bytes": 8405,
+        "sha256": "23061c3f4f67f46dc3b974c45ae16e064f3dcbd1cce2331e381b398e6ff585d8"
+      }
+    },
+    {
+      "case": "read_head_conflicts_with_mutable_head",
+      "diagnostic": "E_HIA_LOAN: conflicting live borrow",
+      "diagnostic_stdout": {
+        "bytes": 181,
+        "sha256": "8c192a746f0abab1dab0dba65abdbf4e4012562c0e8c0eb3c31ca4f45fcaa3ec"
+      },
+      "stdin": {
+        "bytes": 8621,
+        "sha256": "52e8c61a531d1484d5701337bd4ab4a73e27b80c2b471e2b8d54fcf8fa410b48"
+      }
+    },
+    {
+      "case": "same_layout_inner_chain_record_origin_is_distinct",
+      "diagnostic": "E_HIA_TYPE: record fields differ from nominal declaration",
+      "diagnostic_stdout": {
+        "bytes": 203,
+        "sha256": "596b668a9a9180815e811dabf59184b8605d623d74dcea64c8ef4a94d4d67cef"
+      },
+      "stdin": {
+        "bytes": 8584,
+        "sha256": "a9464c9986800f8f5b477563c904bdb135a6be4ad9f31d0eb72aa77cc02e9ca4"
+      }
+    },
+    {
+      "case": "second_mutable_head_conflicts",
+      "diagnostic": "E_HIA_LOAN: conflicting live borrow",
+      "diagnostic_stdout": {
+        "bytes": 181,
+        "sha256": "8c192a746f0abab1dab0dba65abdbf4e4012562c0e8c0eb3c31ca4f45fcaa3ec"
+      },
+      "stdin": {
+        "bytes": 8619,
+        "sha256": "f45f2c3dc37cb6301c38571fa5218309ec8d9b7d7d136e92e9dec5569018c9c5"
+      }
+    }
+  ],
+  "fresh_cold_qualified": false,
+  "full_source608MB_bodies_read": false,
+  "full_venv_bodies_read": false,
+  "groups": [
+    77,
+    82,
+    50,
+    50,
+    60,
+    43
+  ],
+  "historical259_are_tests_of_returned_owners": false,
+  "historical319_are_tests_of_chain_owners": false,
+  "independent_logical_tree": "542f38c0e18eb2deddb3bb774bad2fd3f5d92e89",
+  "manifest": {
+    "bytes": 1319351,
+    "sha256": "738e6d610e1ae95291df4752beed62d43cee36d7761589f769b0fa0d7400309d"
+  },
+  "new_fixture_outcomes": {
+    "accepted": 7,
+    "framing": 4,
+    "nominal": 18,
+    "types": 5
+  },
+  "nine_native_strict_owners": true,
+  "original_member_bytes": 96955898,
+  "original_members": 2305,
+  "passed": true,
+  "performance_or_new_ABI_qualified": false,
+  "product_execution": false,
+  "production_activated": false,
+  "schema": "hepta.audit.chain362.root-complete-archive-review.v1",
+  "seventeen_full_input_output_image_compile_receipts": [
+    {
+      "image": {
+        "bytes": 207648,
+        "sha256": "df23382f6c5eb4d73307b06ea0741a6e2759e134e29ecce4d815f5a4a246c79e"
+      },
+      "input": {
+        "bytes": 142467,
+        "sha256": "57a975d69fed4600bbb7732c7089040f1a7aa406308b10800f0f4f0e13ccc0dd"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "8a70be189520c759a589608572501e33aa35fd63f15f886c6fa8eaf9d6ac6444"
+      },
+      "role": "chain/exports",
+      "source_paths": [
+        "examples/hia_bootstrap/core_chain_workspace_projector.hepta"
+      ],
+      "wall_elapsed_ns": 130224830
+    },
+    {
+      "image": {
+        "bytes": 247883,
+        "sha256": "27f208258504c8287c9c6a12448c93bed3072af7948425abc8e646ab3cf3dea5"
+      },
+      "input": {
+        "bytes": 181652,
+        "sha256": "ff824dcc043c7a6f4e3990b6e328d4da336e662e8a715662e93b837017de5ff0"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "db804bdb80867d71eed87729e86c825e614d7975cf6bc9a173310c50a4b9b392"
+      },
+      "role": "chain/framing",
+      "source_paths": [
+        "examples/hia_bootstrap/core_chain_workspace_json.hepta"
+      ],
+      "wall_elapsed_ns": 169034821
+    },
+    {
+      "image": {
+        "bytes": 369404,
+        "sha256": "f751f51ed6f08365f961e5ede1aed2e78de3930251b2e29ed6fec88bdba1319e"
+      },
+      "input": {
+        "bytes": 261791,
+        "sha256": "e26de663d727221e4807769be210e493e91f88cc2b7aa5a796e5e66ebdfda810"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "61e9716d26d201931ba4896d2947db008b2f84d921e52e87169f14ed4943427d"
+      },
+      "role": "chain/materializer",
+      "source_paths": [
+        "examples/hia_bootstrap/core_chain_workspace_materializer.hepta"
+      ],
+      "wall_elapsed_ns": 205729450
+    },
+    {
+      "image": {
+        "bytes": 149440,
+        "sha256": "0cc0593d34d45e7ed92b76c94f91b4d97b324534e5278122e418592b853a45c4"
+      },
+      "input": {
+        "bytes": 101089,
+        "sha256": "f1efc899d2e819e2e323a54262f051d50bc30bb5cb522098d708f1f1df96b37e"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "51287954875970d2f3804037d5101aa350649a2f30d2059e5cb42a6a08aa2abb"
+      },
+      "role": "chain/types",
+      "source_paths": [
+        "examples/hia_bootstrap/core_chain_workspace.hepta"
+      ],
+      "wall_elapsed_ns": 106238037
+    },
+    {
+      "image": {
+        "bytes": 207648,
+        "sha256": "44c3c99d6c2a0a36a68d5eb6a5ca6a81e66911ba9f6361cf0cc27cfc411b5063"
+      },
+      "input": {
+        "bytes": 142467,
+        "sha256": "b57904e4017328eac25e44a67506280e2881a36b0b63f671e79b864107bdbdf4"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "35902ab0f6fd8dff0be42a4eebc84fabc437b907c143744addc2b78a5b639d86"
+      },
+      "role": "legacy/exports",
+      "source_paths": [
+        "examples/hia_bootstrap/core_typed_workspace_projector.hepta"
+      ],
+      "wall_elapsed_ns": 133717802
+    },
+    {
+      "image": {
+        "bytes": 245597,
+        "sha256": "3a253630171a13af076fbaad69099c3a33cac36faec9b88565caeb0d537615d6"
+      },
+      "input": {
+        "bytes": 179797,
+        "sha256": "24d14f54d365b875769c16bffb84f8b08b9c5efeb434415e8863d086e15e3ab7"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "e6b2f7429d2b5582b3d39b61912363280c9bad7c0fb1ca3b4c80bf28e54505a7"
+      },
+      "role": "legacy/framing",
+      "source_paths": [
+        "examples/hia_bootstrap/core_typed_workspace_json.hepta"
+      ],
+      "wall_elapsed_ns": 152826573
+    },
+    {
+      "image": {
+        "bytes": 93980,
+        "sha256": "fd4781d50114135cffb3a5b8c779da454521946d3b0f5972b615d277f152d394"
+      },
+      "input": {
+        "bytes": 61190,
+        "sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "de3294972cf5b8da84496e5f363b280ab5b57cbcfcfbc553e2784678ee925c33"
+      },
+      "role": "legacy/functions",
+      "source_paths": [
+        "examples/hia_bootstrap/core_module_graph.hepta"
+      ],
+      "wall_elapsed_ns": 76042970
+    },
+    {
+      "image": {
+        "bytes": 364702,
+        "sha256": "90eb27a1b3ff67d28efd43143ace5492e67125257a1bea42697f8ad87810bea9"
+      },
+      "input": {
+        "bytes": 257810,
+        "sha256": "5b5304d69cdc9703ec87b2f824219333f565249aaa155d8a49ff2a5b45868935"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "8a5682d9b3e0af1c70ba71f75c4a7fbfcedafdb91384591e6d007e794a303fb6"
+      },
+      "role": "legacy/materializer",
+      "source_paths": [
+        "examples/hia_bootstrap/core_typed_workspace_materializer.hepta"
+      ],
+      "wall_elapsed_ns": 210328661
+    },
+    {
+      "image": {
+        "bytes": 561405,
+        "sha256": "3e9bde68624660d0266cafe29fb5d62428afd64b2b282958d82545fa19d232c9"
+      },
+      "input": {
+        "bytes": 448506,
+        "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "561569db1de1e58c064cfdb75332a9c4a965513280a87b7a72857f4012536847"
+      },
+      "role": "legacy/primitive",
+      "source_paths": [
+        "examples/hia_bootstrap/core_admission.hepta"
+      ],
+      "wall_elapsed_ns": 339063486
+    },
+    {
+      "image": {
+        "bytes": 147465,
+        "sha256": "a966a2ce65d917a13a6148a358b5f8a63292695c2f61c50e2b96a2076a191d86"
+      },
+      "input": {
+        "bytes": 99668,
+        "sha256": "7990dcb6564102e025273ab61d3d6fe0625ad384f148924786bed84ccc9ff5eb"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "bfd300796657fd6bcfa2c55462fa173c6114f0ac3f53e6deb7e3b3b72adcb328"
+      },
+      "role": "legacy/types",
+      "source_paths": [
+        "examples/hia_bootstrap/core_typed_workspace.hepta"
+      ],
+      "wall_elapsed_ns": 102526462
+    },
+    {
+      "image": {
+        "bytes": 248374,
+        "sha256": "86e2416373b3bfcd26a1bd14e0b118e724887448f175cd09b8c140f5e5c2b1eb"
+      },
+      "input": {
+        "bytes": 182023,
+        "sha256": "608587619ccdff63031434d5dbfb9a8b33bb68482f78fb0a49e49b6366b48733"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "03e7dcbe0fcbeca50a06535eabdda665ebe1134a0e31e23117dece4ddbf1aac4"
+      },
+      "role": "resource/framing",
+      "source_paths": [
+        "examples/hia_bootstrap/core_resource_workspace_json.hepta"
+      ],
+      "wall_elapsed_ns": 161998498
+    },
+    {
+      "image": {
+        "bytes": 369482,
+        "sha256": "c7eebdb34a0d4d50976493a7fe0050ed5d4b7f2dcd3553eb5cba8ee14e040d48"
+      },
+      "input": {
+        "bytes": 261828,
+        "sha256": "1d0bad29977da6819e4e16f43babadab90a5cb4961d9f862efa93e668c01d3ab"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "b6657d6d3bf423edece1f248aca76fcd700f310aaeda2f9556fd32439d1676f5"
+      },
+      "role": "resource/materializer",
+      "source_paths": [
+        "examples/hia_bootstrap/core_resource_workspace_materializer.hepta"
+      ],
+      "wall_elapsed_ns": 216146849
+    },
+    {
+      "image": {
+        "bytes": 149989,
+        "sha256": "6ae200e4ac42eb880522eb31537bc623224d66cf3e0a815e2426f06f09657f24"
+      },
+      "input": {
+        "bytes": 101444,
+        "sha256": "d85369f00171e2810b6267338a304791f7d7b6534da24329ff274e4ca8e83d0d"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "b95164e7acee9e34096723e7d4b1a03a7de55acaf5596b36f5f3eaf6185b45a1"
+      },
+      "role": "resource/types",
+      "source_paths": [
+        "examples/hia_bootstrap/core_resource_workspace.hepta"
+      ],
+      "wall_elapsed_ns": 109935621
+    },
+    {
+      "image": {
+        "bytes": 207648,
+        "sha256": "df23382f6c5eb4d73307b06ea0741a6e2759e134e29ecce4d815f5a4a246c79e"
+      },
+      "input": {
+        "bytes": 142470,
+        "sha256": "e3248fe3261fded423b24eeceb534195e56939da5ff7418bbd2c24984fef3c7b"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "8a70be189520c759a589608572501e33aa35fd63f15f886c6fa8eaf9d6ac6444"
+      },
+      "role": "returned/exports",
+      "source_paths": [
+        "examples/hia_bootstrap/core_returned_workspace_projector.hepta"
+      ],
+      "wall_elapsed_ns": 135651781
+    },
+    {
+      "image": {
+        "bytes": 247883,
+        "sha256": "3186c4cf7e6a07fa9d916ddf073dd2b7ed91074b68fb881d091402ed791dbf50"
+      },
+      "input": {
+        "bytes": 181655,
+        "sha256": "687df9851f4ef3dd8b4771b640038557294b0c6d330c138865b25bdebce4bbf5"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "3415e7320a28cecc32a3c07084dc6d4e9e5e2a6243b076a2737e448da101f16d"
+      },
+      "role": "returned/framing",
+      "source_paths": [
+        "examples/hia_bootstrap/core_returned_workspace_json.hepta"
+      ],
+      "wall_elapsed_ns": 164831665
+    },
+    {
+      "image": {
+        "bytes": 368991,
+        "sha256": "e422313593b9395bee83899e4f38e18daf2d9b2c6730241823a3df638c1426ff"
+      },
+      "input": {
+        "bytes": 261460,
+        "sha256": "75780b9c9472a3e40277c955e8ce1c4269e8754fd9aee83413054bce1a0f3125"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "168683f8d36f2c56c638df2346f5ae95861b6f6c004937c5a967874eb61e26aa"
+      },
+      "role": "returned/materializer",
+      "source_paths": [
+        "examples/hia_bootstrap/core_returned_workspace_materializer.hepta"
+      ],
+      "wall_elapsed_ns": 213910061
+    },
+    {
+      "image": {
+        "bytes": 149193,
+        "sha256": "161e7841ec4f038027558d9c0774a7d292f038859ebf3fe70b9caf607aaa9945"
+      },
+      "input": {
+        "bytes": 100870,
+        "sha256": "f4308f88949ff29a53e271319e1a6383cce06ad45451b6d7a414918747056add"
+      },
+      "output": {
+        "bytes": 1048576,
+        "sha256": "a1d8f21691b4c1ab45fda6c6d42a681448d0e5a5edbb5eb52648962104c7ffe3"
+      },
+      "role": "returned/types",
+      "source_paths": [
+        "examples/hia_bootstrap/core_returned_workspace.hepta"
+      ],
+      "wall_elapsed_ns": 109549215
+    }
+  ],
+  "skipped": 0,
+  "source_bytes": 607641566,
+  "source_files": 9386,
+  "source_packet": {
+    "bytes": 441832,
+    "sha256": "bf29ebc23fd30a0f66c763409a3c5391ece563c14da8a03e0d8f5a15df554081"
+  },
+  "source_writes": false,
+  "terminal_echild": true,
+  "total_uncompressed_bytes": 98360278,
+  "transport_observation_failure_preserved": true,
+  "whole_language_qualified": false
+}
