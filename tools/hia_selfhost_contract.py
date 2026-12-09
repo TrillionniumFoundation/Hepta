@@ -4326,6 +4326,14 @@ SOURCE_FILES = (
     'tools/read_hia_store_file_capture_observations_v3.py',
     'tools/hia_cli_fixture_snapshot.py',
     'tests/test_hia_cli_fixture_snapshot.py',
+    '.github/workflows/hia-native-package-custody.yml',
+    'docs/HIA_PACKAGE_DEVELOPMENT_SOURCE_CUSTODY.md',
+    'tests/fixtures/hia_package_development_source_predecessor.json',
+    'tests/test_hia_native_package_development.py',
+    'docs/HIA_NATIVE_PACKAGE_CLI_SOURCE_HISTORY.md',
+    'tests/fixtures/hia_native_package_cli_source_cdc4f9.json',
+    'tests/test_hia_native_package_cli_history.py',
+    'tools/hia_native_package_cli_history.py',
 )
 
 

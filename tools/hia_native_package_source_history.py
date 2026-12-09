@@ -240,11 +240,15 @@ class OriginalSourceMapSuite(unittest.TestSuite):
         super().__init__([test])
         self.root = Path(root)
         self.review = None
+        self.cli_review = None
 
     def run(self, result, debug=False):
+        from tools.hia_native_package_cli_history import original_cli_guard_view
         with original_builder_view(self.root) as (_, review, _):
-            super().run(result, debug=debug)
+            with original_cli_guard_view(self.root) as (_, cli_review, _):
+                super().run(result, debug=debug)
         self.review = review
+        self.cli_review = cli_review
         return result
 
 

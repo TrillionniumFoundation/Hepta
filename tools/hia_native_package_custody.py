@@ -11,6 +11,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+import stat
 import sys
 
 from tools.hia_cold_compiler import _regular, read_cold_build_inputs
@@ -56,6 +57,33 @@ OPTIONAL_TARGET_SOURCES = frozenset({
     "tests/hia_aarch64_codegen_abi_caller.S",
     "tests/hia_aarch64_compact_finite_entry.S",
 })
+# These exact archived development implementations are outside this cold
+# target. Inclusion binds their bytes and Git identity, never their execution.
+# They cannot become inputs of a native package builder through this receipt.
+DEVELOPMENT_PACKAGE_SOURCES = frozenset({
+    "examples/hia_bootstrap/cold_qualification_codec.hepta",
+    "examples/hia_bootstrap/cold_report_admit.hepta",
+    "examples/hia_bootstrap/multiversion_future_packer.hepta",
+    "examples/hia_bootstrap/multiversion_intake_packer.hepta",
+    "examples/hia_bootstrap/multiversion_measurement_packer.hepta",
+    "examples/hia_bootstrap/multiversion_prepare_build_packer.hepta",
+    "examples/hia_bootstrap/multiversion_prepare_owner_packer.hepta",
+    "examples/hia_bootstrap/multiversion_prepare_proof_packer.hepta",
+    "examples/hia_bootstrap/multiversion_probe_packer.hepta",
+    "examples/hia_bootstrap/multiversion_retirement_packer.hepta",
+    "examples/hia_bootstrap/multiversion_runtime_generation_packer.hepta",
+    "examples/hia_bootstrap/multiversion_runtime_handles_packer.hepta",
+    "examples/hia_bootstrap/multiversion_runtime_identity_packer.hepta",
+    "examples/hia_bootstrap/multiversion_runtime_numbers_packer.hepta",
+    "tests/fixtures/hia_kernel_frame_boot.S",
+    "tests/fixtures/hia_kernel_invlpg_qemu_boot.S",
+    "tests/fixtures/hia_kernel_iretq_user_boot.S",
+    "tests/fixtures/hia_kernel_irq_boot.S",
+    "tests/fixtures/hia_kernel_tr_qemu_boot.S",
+    "tests/x86_privileged_qemu/boot.S",
+    "tools/hia_cell_bridge_entry.S",
+    "tools/hia_core_unpack_transaction.S",
+})
 PACKAGE_SOURCE_SUFFIXES = SOURCE_SUFFIXES | {".hia"}
 
 
@@ -63,6 +91,42 @@ PACKAGE_SOURCE_SUFFIXES = SOURCE_SUFFIXES | {".hia"}
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def _development_physical_sources(root, captured, names):
+    """Read every declared development file and retain physical boundary identity."""
+    states = {}
+
+    def retain(path, label, directory):
+        info = path.lstat()
+        if directory:
+            _require(stat.S_ISDIR(info.st_mode),
+                     "development package parent is not a physical directory: " + label)
+        else:
+            _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                     and stat.S_IMODE(info.st_mode) in (0o644, 0o755),
+                     "development package source has noncanonical mode or links: " + label)
+        value = (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+                 info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        _require(states.setdefault(label, value) == value,
+                 "development package path changed during capture: " + label)
+
+    try:
+        for name in sorted(names):
+            path = root
+            retain(path, "directory:", True)
+            parts = _name(name).split("/")
+            for part in parts[:-1]:
+                path = path / part
+                retain(path, "directory:" + path.relative_to(root).as_posix(), True)
+            path = path / parts[-1]
+            retain(path, "file:" + name, False)
+            _require(_regular(path, 64 << 20, allow_empty=True) == captured[name],
+                     "development package bytes differ from capture: " + name)
+            retain(path, "file:" + name, False)
+    except OSError as exc:
+        raise ValueError("development package source is missing or redirected") from exc
+    return states
 
 
 def _inventory(root, *, native_sources=None):
@@ -157,6 +221,20 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
         for name in sorted(optional):
             _require(name in package_names and lines.count("include " + name) == 1,
                      "optional target source is not an exact declared package member: " + name)
+    development = set(captured) & DEVELOPMENT_PACKAGE_SOURCES - set(sources)
+    if development:
+        manifest = captured.get(MANIFEST)
+        _require(type(manifest) is bytes and MANIFEST in package_names,
+                 "development source requires the captured package manifest")
+        lines = manifest.decode("utf-8").splitlines()
+        for line in lines:
+            if line.startswith("include "):
+                _name(line.removeprefix("include "))
+            elif line.strip() and not line.startswith("#"):
+                raise ValueError("native package requires the explicit source manifest")
+        for name in sorted(development):
+            _require(name in package_names and lines.count("include " + name) == 1,
+                     "development source is not an exact declared package member: " + name)
     for name, raw in captured.items():
         _name(name)
         _require(type(raw) is bytes, "package input must be immutable bytes: " + name)
@@ -165,9 +243,13 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
                      "package native source differs from the original cold: " + name)
         else:
             _require(Path(name).suffix not in PACKAGE_SOURCE_SUFFIXES
-                     or name in HOST_TRANSPORT_INCLUDES or name in optional,
+                     or name in HOST_TRANSPORT_INCLUDES or name in optional
+                     or name in development,
                      "package HIA implementation is absent from native authority: " + name)
+    physical = _development_physical_sources(root, captured, development)
     head, tree, entries = _git_inputs(root, captured)
+    _require(_development_physical_sources(root, captured, development) == physical,
+             "complete development package source changed during Git custody")
     return {
         "schema": SCHEMA,
         "cold_source_head": cold_source_head,
@@ -180,9 +262,12 @@ def capture_package_custody(compiler_bytes, cold_bytes, sources, captured,
         "native_inputs": {n: entries[n] for n in sorted(captured) if n in sources},
         "optional_target_package_inputs": {
             n: entries[n] for n in sorted(optional)},
+        "development_package_inputs": {
+            n: entries[n] for n in sorted(development)},
         "host_package_and_authoring_inputs": {
             n: entries[n] for n in sorted(captured)
-            if n not in sources and n not in optional},
+            if n not in sources and n not in optional and n not in development},
+        "development_package_is_native_qualified": False,
         "optional_target_package_is_native_qualified": False,
         "host_package_is_native_qualified": False,
         "whole_native_delivery_qualified": False,
@@ -300,6 +385,8 @@ def verify_package_build_inputs(custody, *, root, compiler_bytes, cold_bytes,
                  "builder input differs from complete package custody: " + name)
         _require(name in sources or name not in OPTIONAL_TARGET_SOURCES,
                  "package-only target source is outside this native builder authority: " + name)
+        _require(name in sources or name not in DEVELOPMENT_PACKAGE_SOURCES,
+                 "package-only development source is outside this native builder authority: " + name)
         if name in sources:
             _require(sources[name] == sha256(raw).hexdigest(),
                      "builder native input differs from actual cold: " + name)
