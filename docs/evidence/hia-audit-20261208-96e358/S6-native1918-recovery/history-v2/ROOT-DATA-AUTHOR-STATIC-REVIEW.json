@@ -1,0 +1,58 @@
+{
+  "schema": "hepta.audit.S6.history-v2.data-author.root-static-review.v1",
+  "reviewed": true,
+  "data_author_may_execute_after_exact_deployment_readback": true,
+  "inputs": [
+    {
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-S6-history-v2.DATA-AUTHOR-final.py",
+      "bytes": 19046,
+      "sha256": "59dacdc6cebcbdca16fcf37dfd97cb9adf292c99ed0e22798d6f22cc8d5b0a13"
+    },
+    {
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-S6-history-v2.REQUEST.json",
+      "bytes": 387,
+      "sha256": "58d59549902eb60c9ce57e3035c12d9c720f601e22d5fd6b4c66d6fac9f6fd78"
+    }
+  ],
+  "review_scope": "Full 19046-byte source and complete 387-byte operator request independently read. This review authorizes only the exact create-only data author, conditional on all exact protocol inputs existing on configured host rog.",
+  "approved_fixed_input_domain": {
+    "F5": "18fe607db5f0c0b0b1ff950c7115e5d15e282095",
+    "F5_tree": "d7a247203c0a9237d73e170483f6de5a1235ad39",
+    "D": "d5e29598a4834e65e283099c20b3cfb6cb69c0e2",
+    "D_tree": "c676011df0d5e6edf312fffcc1f7d4927582d47e",
+    "current_tree": "52c9db2b22909119299e14105f287a097b44b6af",
+    "future_input_bytes": 7065,
+    "future_input_sha256": "3ee3d5535428a976d69c89ee70a59cdcadd0882af3e4167a0dce219a5b140d6e",
+    "future_input_correct_host_readback_required": true
+  },
+  "checks": [
+    "Exact full source-map and D-table logical Git trees, cardinalities and byte totals are checked.",
+    "Original v1 75-entry fixture is independently replayed inverse and forward with complete endpoint identities; old75 remain a subset of current112.",
+    "New37 D endpoints are derived only where the full F5 Gitblob equals D.",
+    "All8 retained original readers and original fixture/generator/source bytes remain unchanged.",
+    "Version2 fixture is a new file in a new private output. Existing v1 reader and96 bound are not changed.",
+    "New data bound128 is explicit and fixed; actual current112 plus26 known future paths with empty D intersection are checked. Future existing-D edits need a newly pinned exact fixture.",
+    "Physical reads reject nonregular files, hardlinks, wrong uid, symlinks, changing descriptors and path identities. All captured inputs are re-read completely.",
+    "No Hepta import, subprocess, Git invocation, source mutation, product compilation or cold execution is present.",
+    "Create-only output failure leaves existing output untouched; any data or terminal failure remains failed.",
+    "Terminal ECHILD, original data budget300s, host timeout330s, nice19 and2GiB are retained."
+  ],
+  "constraints": {
+    "data_author_seconds": 300,
+    "operator_timeout_seconds": 330,
+    "memory_bytes": 2147483648,
+    "nice": 19,
+    "HIA_compiler_limits_unchanged": true,
+    "old_v1_bound": 96,
+    "new_v2_data_bound": 128
+  },
+  "qualifications": {
+    "v2_reader_validated": false,
+    "original15_passed": false,
+    "native_cold_qualified": false,
+    "whole_core_selfhost_qualified": false,
+    "production_activated": false
+  },
+  "deployment_mismatch_recorded": "Future input had first been copied to desktop; that copy is not treated as rog availability. Exact rog input is required before launch.",
+  "product_execution_by_review": false
+}

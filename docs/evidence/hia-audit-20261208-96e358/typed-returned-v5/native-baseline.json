@@ -1,0 +1,892 @@
+{
+  "base_bytes": 604161609,
+  "base_file_count": 9358,
+  "budgets": {
+    "aggregate_seconds": 900,
+    "each_nominal_subprocess_seconds": 30,
+    "each_original_native_compile_seconds": 20,
+    "process_cleanup_seconds": 3,
+    "supervisor_seconds": 930
+  },
+  "compile_plan": {
+    "each_original_seconds": 20,
+    "legacy_owners": 6,
+    "resource_owners": 3,
+    "returned_owners": 4
+  },
+  "compiler_source_and_output_capacity_bytes": 1048576,
+  "complete_development_bytes": 605946454,
+  "complete_development_file_count": 9372,
+  "component_builder": {
+    "bytes": 6837,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-protocol-recovery-v1/build-returned-workspace-native-components-v1.py",
+    "sha256": "34d6d5caa05bf29c2e23c01635e074277696ac3ae9d3f9b2d50e4ae8571a4f11"
+  },
+  "development_parent_commit": "0745c5828b32ef4f755b2986c5b9863fc6764002",
+  "development_parent_tree": "0563162099c63bdf794db55e90212e74becd2d92",
+  "exact_nominal_diagnostics": {
+    "same_layout_different_nominal_argument": {
+      "code": "E_HIA_CALL",
+      "message": "nominal call argument types differ"
+    },
+    "two_empty_records_are_distinct": {
+      "code": "E_HIA_CALL",
+      "message": "nominal call argument types differ"
+    },
+    "unused_nominal_return_mismatch": {
+      "code": "E_HIA_TYPE",
+      "message": "nominal return types differ"
+    }
+  },
+  "existing_source_pins": {
+    "examples/hia_bootstrap/core_admission.hepta": {
+      "bytes": 448506,
+      "git_blob": "bc2325a7039fd3c1fdda637a089264c3134a4be4",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_admission.hepta",
+      "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+    },
+    "examples/hia_bootstrap/core_module_graph.hepta": {
+      "bytes": 61190,
+      "git_blob": "c4c433885802c1d71d4c911a4117b335e09fcd77",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_module_graph.hepta",
+      "sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452"
+    }
+  },
+  "expected_case_names": [
+    "scalar_record_alias",
+    "empty_record_alias",
+    "two_aliases_one_identity",
+    "same_spelling_distinct_unused_local_type",
+    "module_inventory_order_is_not_name_identity",
+    "unused_empty_declaration_is_retained",
+    "public_name_collision_avoiding_copy",
+    "unit_field_is_one_internal_slot",
+    "origin_public_type_in_intermediate_library_signature",
+    "private_helper_may_use_private_record",
+    "private_type_even_when_import_unused",
+    "missing_imported_type",
+    "missing_imported_module",
+    "duplicate_type_alias",
+    "local_type_alias_collision",
+    "scalar_type_alias_collision",
+    "resource_type_alias_collision",
+    "duplicate_local_type",
+    "resource_declaration_shadow",
+    "duplicate_record_field",
+    "unsupported_unused_kind",
+    "recursive_record_is_outside_slice",
+    "unknown_unused_field_type",
+    "duplicate_type_export",
+    "type_alias_cannot_be_reexported",
+    "unknown_operation_output_type",
+    "unknown_uncalled_function_type",
+    "non_ascii_identifier",
+    "reserved_identifier_prefix",
+    "mixed_function_and_type_dependency_cycle",
+    "missing_entry_module",
+    "nominal_public_parameter",
+    "unit_public_parameter",
+    "multiple_public_results",
+    "empty_record_public_result",
+    "unused_exported_signature_cannot_expose_private_type",
+    "private_function_import",
+    "same_layout_different_nominal_argument",
+    "two_empty_records_are_distinct",
+    "unused_nominal_return_mismatch",
+    "generic_declaration_outside_slice",
+    "v1_not_silently_reinterpreted",
+    "type_only_module_with_empty_record",
+    "literal_scalar_module_is_not_primitive_identity",
+    "unused_type_only_cycle",
+    "self_type_import_even_unused",
+    "duplicate_target_edges_are_not_a_cycle",
+    "type_and_function_namespaces_are_separate",
+    "same_layout_three_declaring_modules",
+    "public_name_order_and_internal_collision",
+    "empty_public_export_selection",
+    "unused_private_nominal_return_export",
+    "entry_empty_record_parameter_zero_slots",
+    "private_sixteen_empty_parameters",
+    "private_record_parameters_exact_sixteen_slots",
+    "private_record_parameters_seventeen_slots",
+    "private_record_result_6_slots",
+    "private_record_result_7_slots",
+    "dead_block_type_reference_is_not_ignored",
+    "resource_reference_even_unused",
+    "duplicate_function_export_unused_library",
+    "duplicate_uncalled_local_function",
+    "unresolved_call_in_uncalled_function",
+    "unused_function_import_is_not_ignored",
+    "mixed_dependency_diamond_stable_order",
+    "identifier_96_bytes",
+    "identifier_97_bytes",
+    "embedded_nul_identifier"
+  ],
+  "expected_json_methods": 82,
+  "expected_native_methods": 319,
+  "expected_nested_case_names": [
+    "three_module_nested_record",
+    "three_module_nested_empty_record",
+    "two_aliases_of_same_nested_origin",
+    "module_order_does_not_change_nested_identity",
+    "private_nested_helper_is_legal",
+    "repeated_child_fields_count_separately",
+    "nested_unit_leaf_has_one_slot",
+    "empty_parameter_occurrences_16",
+    "empty_parameter_occurrences_17",
+    "empty_result_occurrences_6",
+    "empty_result_occurrences_7",
+    "expanded_parameter_slots_16",
+    "expanded_parameter_slots_17",
+    "expanded_result_slots_6",
+    "expanded_result_slots_7",
+    "unused_flat_layout_512",
+    "unused_flat_layout_513",
+    "unused_empty_chain_depth_32",
+    "unused_empty_chain_depth_33",
+    "unused_scalar_chain_depth_32",
+    "unused_scalar_chain_depth_33",
+    "shared_empty_dag_longest_path_32",
+    "shared_empty_dag_longest_path_33",
+    "unused_direct_cycle",
+    "unused_indirect_cycle",
+    "unused_cycle_beside_acyclic_declarations",
+    "unknown_unused_nested_field",
+    "unused_public_wrapper_exposes_private_origin",
+    "transitive_public_field_privacy",
+    "nested_imported_origin_is_private",
+    "unused_exported_signature_with_private_nested_type",
+    "same_layout_distinct_inner_origin",
+    "nested_record_get_cannot_relabel_inner_origin",
+    "same_layout_distinct_nested_wrapper_argument",
+    "empty_nested_wrapper_identities_are_distinct",
+    "unused_nested_return_identity_mismatch",
+    "nested_record_is_not_public_scalar_parameter",
+    "zero_width_nested_record_is_not_public_result",
+    "v3_multiple_public_results_remain_refused",
+    "v2_nested_fields_still_refused",
+    "v1_is_not_reinterpreted",
+    "generic_nested_declaration_remains_outside_slice",
+    "unused_enum_remains_outside_slice",
+    "resource_field_remains_outside_slice"
+  ],
+  "expected_nested_methods": 50,
+  "expected_old_native_methods": 259,
+  "expected_prior_methods": 77,
+  "expected_resource_case_names": [
+    "three_module_owner_reader_writer",
+    "second_alias_preserves_owner_identity",
+    "caller_loan_record_survives_two_calls",
+    "unused_private_owner_helper_is_checked_and_legal",
+    "stored_mutable_view_reborrow_then_parent_resumes",
+    "old_v2_does_not_resolve_buffer",
+    "old_v2_does_not_resolve_readbuf",
+    "old_v2_does_not_resolve_mutbuf",
+    "old_v3_does_not_resolve_buffer",
+    "old_v3_does_not_resolve_readbuf",
+    "old_v3_does_not_resolve_mutbuf",
+    "public_buffer_parameter_refused",
+    "public_buffer_return_refused",
+    "public_readbuf_parameter_refused",
+    "public_readbuf_return_refused",
+    "public_mutbuf_parameter_refused",
+    "public_mutbuf_return_refused",
+    "chain_remains_outside_resource_slice",
+    "unused_exported_owner_signature_cannot_expose_private_origin",
+    "public_record_cannot_hide_private_resource_wrapper",
+    "unused_resource_record_cycle",
+    "unused_resource_neighbor_unknown_type",
+    "record_get_cannot_copy_owned_field",
+    "record_get_cannot_copy_loan_field",
+    "owner_record_cannot_be_used_after_consuming_call",
+    "record_cannot_be_unpacked_twice",
+    "borrowing_aggregate_field_is_not_primitive_field_borrow",
+    "invalid_field_borrow_mode",
+    "equal_resource_layout_does_not_merge_origin",
+    "mutable_field_requires_exact_declared_permission",
+    "unused_reader_return_cannot_escape",
+    "unused_readbuf_return_cannot_escape",
+    "callee_cannot_end_incoming_record_loan",
+    "borrowed_owner_cannot_be_dropped",
+    "second_exclusive_borrow_conflicts",
+    "borrowed_record_parent_is_suspended_at_cross_module_call",
+    "stored_parent_loan_cannot_end_before_child",
+    "required_write_effect_is_not_erased",
+    "generic_resource_record_still_refused",
+    "workspace_v4_does_not_select_composite_v4",
+    "old_untyped_v1_remains_refused"
+  ],
+  "expected_resource_methods": 50,
+  "expected_returned_case_names": [
+    "three_module_nested_mutable_then_read_return",
+    "alias_keeps_declared_nested_origin",
+    "formal_name_is_not_internal_function_renaming",
+    "field_name_is_not_internal_type_renaming",
+    "unused_exported_primitive_parameter_return",
+    "mutable_parameter_may_return_read_child",
+    "scalar_return_requires_only_null_origin",
+    "record_leaf_may_return_direct_read_child",
+    "CFG_rename_preserves_original_parameter_origin",
+    "separate_v5_rejects_workspace_v2",
+    "separate_v5_rejects_workspace_v3",
+    "separate_v5_rejects_workspace_v4",
+    "separate_v5_rejects_workspace_v6",
+    "v5_requires_explicit_composite_v4_input",
+    "entry_readbuf_return_is_not_scalar_ABI",
+    "entry_mutbuf_return_is_not_scalar_ABI",
+    "entry_buffer_return_is_not_scalar_ABI",
+    "unused_signature_unknown_type_refused",
+    "nested_public_origin_cannot_be_made_private",
+    "unused_by_value_record_cycle_still_refused",
+    "chain_is_not_added_by_composite_v4_schema",
+    "missing_return_origin",
+    "null_return_origin",
+    "annotation_arity_is_exact",
+    "annotation_outer_type_is_exact",
+    "origin_rejects_caller_supplied_slot",
+    "origin_names_original_parameter_not_unpack_alias",
+    "origin_unknown_parameter",
+    "origin_unknown_nested_field",
+    "origin_cannot_skip_nominal_field",
+    "origin_path_ends_on_scalar",
+    "origin_path_cannot_traverse_primitive",
+    "origin_path_is_list",
+    "origin_path_preserves_depth_32_limit",
+    "read_parameter_cannot_upgrade_mutable_return",
+    "owned_parameter_is_not_incoming_loan_origin",
+    "local_owned_storage_cannot_escape_as_parameter_loan",
+    "stored_loan_aggregate_return_is_not_added",
+    "nonloan_result_rejects_origin_object",
+    "returned_value_must_match_declared_original_parameter",
+    "CFG_join_cannot_merge_different_original_parameter_origins",
+    "returned_grandchild_is_not_direct_child",
+    "callee_cannot_end_its_original_parameter_loan",
+    "caller_cannot_drop_owner_while_returned_mutable_is_live",
+    "caller_cannot_move_owner_while_returned_mutable_is_live",
+    "caller_cannot_take_second_mutable_loan",
+    "caller_parent_cannot_be_used_while_child_is_live",
+    "caller_cannot_end_parent_before_returned_child",
+    "same_layout_inner_nominal_origin_cannot_fill_envelope",
+    "nested_unpack_out_must_keep_original_inner_identity",
+    "unused_exported_bad_origin_is_not_filtered"
+  ],
+  "expected_returned_methods": 60,
+  "first_native_type_observations": 66,
+  "framing_only_cases": 2,
+  "fresh_cold_qualification": false,
+  "head": "0745c5828b32ef4f755b2986c5b9863fc6764002",
+  "host_oracle_is_test_data_only": true,
+  "independent_fixture_comparison": {
+    "bytes": 31313,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-typed-workspace-dev-v1/typed-source-v4-independent-comparison.json",
+    "sha256": "5bc79986df7aca9fabc26ab17c8f69be27a4d7a72e793486e3aeac6c230866b1"
+  },
+  "legacy_209_are_tests_of_resource_owners": false,
+  "lost_draft_results_inherited": false,
+  "machine_code_positive_followup_executed": false,
+  "nested_exact_nominal_diagnostics": {
+    "empty_nested_wrapper_identities_are_distinct": {
+      "code": "E_HIA_CALL",
+      "message": "nominal call argument types differ"
+    },
+    "nested_record_get_cannot_relabel_inner_origin": {
+      "code": "E_HIA_TYPE",
+      "message": "nominal output type/arity mismatch"
+    },
+    "same_layout_distinct_inner_origin": {
+      "code": "E_HIA_TYPE",
+      "message": "record fields differ from nominal declaration"
+    },
+    "same_layout_distinct_nested_wrapper_argument": {
+      "code": "E_HIA_CALL",
+      "message": "nominal call argument types differ"
+    },
+    "unused_nested_return_identity_mismatch": {
+      "code": "E_HIA_TYPE",
+      "message": "nominal return types differ"
+    }
+  },
+  "nested_machine_code_followup_executed": false,
+  "nested_vectors_pin": {
+    "bytes": 331341,
+    "sha256": "d91c3dc705255b5d3d50dbeb2b995a6155b8a1d21994fbc69f278ccb3944a974"
+  },
+  "new_file_count": 14,
+  "new_files": {
+    "docs/HIA_TYPED_WORKSPACE_RETURNED_LOANS.md": {
+      "bytes": 10555,
+      "git_blob": "a6afb49c72c98ccef939573785e7f3a51283febb",
+      "sha256": "5bc383c3db455e65e492e94ce4b6c00f1c7e9c02f95c1f050178a1ed79116332"
+    },
+    "examples/hia_bootstrap/core_returned_workspace.hepta": {
+      "bytes": 100870,
+      "git_blob": "e93b42240f261d3d4b51b0f36adab39ee8cad3ba",
+      "sha256": "f4308f88949ff29a53e271319e1a6383cce06ad45451b6d7a414918747056add"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_json.hepta": {
+      "bytes": 181655,
+      "git_blob": "1257b5f5cd21bf7972c9fa5de40702e32cf9e92f",
+      "sha256": "687df9851f4ef3dd8b4771b640038557294b0c6d330c138865b25bdebce4bbf5"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_materializer.hepta": {
+      "bytes": 261460,
+      "git_blob": "2e260f18ef44a7e92d57924c12437973c4a3eaf2",
+      "sha256": "75780b9c9472a3e40277c955e8ce1c4269e8754fd9aee83413054bce1a0f3125"
+    },
+    "examples/hia_bootstrap/core_returned_workspace_projector.hepta": {
+      "bytes": 142470,
+      "git_blob": "3db3875c08563b7bb79e5a31a3e1134231540ec3",
+      "sha256": "e3248fe3261fded423b24eeceb534195e56939da5ff7418bbd2c24984fef3c7b"
+    },
+    "hepta/hia_returned_workspace_json_native.py": {
+      "bytes": 12873,
+      "git_blob": "bebbdfd5dbd05cf0e3cf61d189af3206ae32083c",
+      "sha256": "944e0daaa8603cfb1ca611c83be112d6d08af779ddd8dcc4a1c2740986963af2"
+    },
+    "tests/fixtures/hia_returned_workspace_vectors_v1.json": {
+      "bytes": 949175,
+      "git_blob": "4d8c4aa2584b3a40d1125116824f060fbb606ce2",
+      "sha256": "ed9a2e30a920669fce141a9fad7f133c29e69719684e4c429d54b24f9a14c637"
+    },
+    "tests/hia_returned_workspace_cases.py": {
+      "bytes": 25316,
+      "git_blob": "edd71633822a0ce2f1d9cc1a00a1f816486e75df",
+      "sha256": "474cfaeb9432439b1495fb7960026b17b5dd8d465492cd08395d9697212d018d"
+    },
+    "tests/test_hia_returned_workspace_native.py": {
+      "bytes": 27165,
+      "git_blob": "227092b6985f1d2ac72504b1857dd2c0f28cea9a",
+      "sha256": "f32302e102ee731dd7d07bd953b6dc32612efe16dc77b4f9dd5555a70ff01f28"
+    },
+    "tools/build_hia_returned_workspace.py": {
+      "bytes": 7287,
+      "git_blob": "12372aa2f13f69f592738a4c6e03a06fbfe3a37f",
+      "sha256": "adf5042c8dd248b0e1a5b376f45fb6d67c02857d148048b1069d59a216f8b7eb"
+    },
+    "tools/generate_hia_returned_workspace.py": {
+      "bytes": 22278,
+      "git_blob": "bd4791fb00bcfe837f49ae48b8fccb9d95312017",
+      "sha256": "5b661a1560465af5a85b0da1e1da129532ce1426ae4655f7abfd6955fa25ff88"
+    },
+    "tools/generate_hia_returned_workspace_json.py": {
+      "bytes": 21743,
+      "git_blob": "17dd82cd4717aae6eddc7b37748b8fec8eff3dd5",
+      "sha256": "9f69f72ffe193bfc8c15dedbd821b6190701f4e9b65e097a56cae58415740915"
+    },
+    "tools/generate_hia_returned_workspace_materializer.py": {
+      "bytes": 13485,
+      "git_blob": "466b1cd723354da80724568738ef9509af72c30c",
+      "sha256": "5ac4a6e6b9bf33f79bf0df0179f05d45b76743b39b7bf5d871d96b43c071ed96"
+    },
+    "tools/generate_hia_returned_workspace_projector.py": {
+      "bytes": 8513,
+      "git_blob": "9fbe370d4ca2b36959ef232961fe538e9975f1cb",
+      "sha256": "3a113a293dbf3e8e2b29905fe62307c13d547e657e7006ea55de3e7352f94cb3"
+    }
+  },
+  "new_native_execution_at_authoring": false,
+  "new_returned_files_are_untracked_development_overlay": true,
+  "no_new_development_git_commit_created": true,
+  "nominal_original_F2_map": {
+    "bytes": 2755863,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-F2-default-native-v1/campaign/INPUTS-before.json",
+    "sha256": "b9405e936659e5ae7817db0fca81c1ea757f8732d8dc456d50be7139e3531470"
+  },
+  "nominal_source_compatibility_scope": "25 complete source bytes/SHA/Gitblob/Gitmode match; F2 0400/0500 and F4 0644/0755 physical modes are separately retained",
+  "nominal_source_pins": {
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 373435,
+      "git_blob": "85a701e4ee552154b7e8ebeeeb20eda23e4a1e12",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "sha256": "ec8e29fa5cf5b9702edb992845cc190506fe36ccc4646c6fd30bd321fc0799aa"
+    },
+    "examples/hia_bootstrap/composite_constructor_owner.hepta": {
+      "bytes": 159090,
+      "git_blob": "b76df286384f58ddd1ef4c63f4b723c3b0c311ca",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_constructor_owner.hepta",
+      "sha256": "477ca1ecd2c831d02f7fc1c144abfb2056d1e6f10b53ebd755fb226cbf3e45bf"
+    },
+    "examples/hia_bootstrap/composite_constructor_render.hepta": {
+      "bytes": 20920,
+      "git_blob": "fb848a77c2fdc45eac212163b45b6a5baf5abdef",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_constructor_render.hepta",
+      "sha256": "24493cfe761d233bd2fe9d39e701ae828f8b3fa4f6f23fb8a9b38eb2c2cc50ab"
+    },
+    "examples/hia_bootstrap/composite_function_admit.hepta": {
+      "bytes": 193107,
+      "git_blob": "a2e861aa3d0e1aa139b19dbfa83792d801831429",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_function_admit.hepta",
+      "sha256": "fd2baf862136b745d0d53e2040794143742e750f3f777712a6c8dfff6e498e0d"
+    },
+    "examples/hia_bootstrap/composite_function_advanced.hepta": {
+      "bytes": 208259,
+      "git_blob": "dbff263e0e3cf54c554aea6d360272ba2fe63e38",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_function_advanced.hepta",
+      "sha256": "99814c9a2e6fadee16b20d743fd974c4feb59358ebd2e206fa404a5949c33a24"
+    },
+    "examples/hia_bootstrap/composite_function_records.hepta": {
+      "bytes": 239206,
+      "git_blob": "d7d0b113c2150318b6349f121041f57c7d6e0729",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_function_records.hepta",
+      "sha256": "e9bddcc0083efd8c740d3d7aa12ccb09390bf734e8a95f239c5fb7c1648dfaa7"
+    },
+    "examples/hia_bootstrap/composite_function_render.hepta": {
+      "bytes": 137591,
+      "git_blob": "c41ab0f9c691004e9a61fb8babb2f98a863eaf90",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_function_render.hepta",
+      "sha256": "cc1b716efab2a0dc33cea652cce2f3c4418e45b9a7713abee20374dc43c62450"
+    },
+    "examples/hia_bootstrap/composite_function_terms.hepta": {
+      "bytes": 220931,
+      "git_blob": "cda3c99721e8d9df8f86d535fd64e270da2998a8",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_function_terms.hepta",
+      "sha256": "c782c521153da28b3359b5ffa5f52722775890b66660c47e28a9c42991cff547"
+    },
+    "examples/hia_bootstrap/composite_outer_owner.hepta": {
+      "bytes": 125031,
+      "git_blob": "88b8a89715f27ff0f655d1c7725d05bed65a61c3",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_outer_owner.hepta",
+      "sha256": "dd2f870e2214994cc7f3cad502da5a70c5151d20f27f29eefe0deb1fc2e67af8"
+    },
+    "examples/hia_bootstrap/composite_outer_render.hepta": {
+      "bytes": 62671,
+      "git_blob": "48f256ef71131429d28e185d3d2fccbf837996e9",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_outer_render.hepta",
+      "sha256": "6c1e86ef40159161aeaa37abe17f3bd7772a58378fb60439a70e82b639eab5cd"
+    },
+    "examples/hia_bootstrap/composite_types.hepta": {
+      "bytes": 397648,
+      "git_blob": "232c2783083b9a165e3c51d27c06cd4bb66b01ec",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/composite_types.hepta",
+      "sha256": "13a7eb1fddf58ace4586cdaa4008320ef212b4f98906d2031d3fd4b01de1e1ad"
+    },
+    "examples/hia_bootstrap/core_admission.hepta": {
+      "bytes": 448506,
+      "git_blob": "bc2325a7039fd3c1fdda637a089264c3134a4be4",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_admission.hepta",
+      "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+    },
+    "examples/hia_bootstrap/core_edit/publication_assembly.hepta": {
+      "bytes": 273081,
+      "git_blob": "ec9a40987350ae8eb8cee16ebe4c32e7af6232c4",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_edit/publication_assembly.hepta",
+      "sha256": "3053c3d8733c635367bc1dfa271d4e8e372bbe633c30f8cf7475fa36758317b0"
+    },
+    "examples/hia_bootstrap/core_edit/publication_frontend.hepta": {
+      "bytes": 393291,
+      "git_blob": "435a1e759525329dfd8f2f3a270d9f4ab1d398c9",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_edit/publication_frontend.hepta",
+      "sha256": "45be68cfb3a6530290e7573ad18dea345eb92980df239d9fb4cfead5e097d985"
+    },
+    "examples/hia_bootstrap/core_edit/publication_policy.hepta": {
+      "bytes": 90735,
+      "git_blob": "a20cae8f5a78e79b10e00ecdc5f86cf92eb5186c",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+      "sha256": "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a"
+    },
+    "examples/hia_bootstrap/core_edit/publication_program.hepta": {
+      "bytes": 118585,
+      "git_blob": "d92c89af5afee97e144f70fdaeb577535afe1b74",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_edit/publication_program.hepta",
+      "sha256": "a32a12100b0b2e2e1610df981fe9ddad2389c8961ee2523b7c4219b9a4fb653a"
+    },
+    "examples/hia_bootstrap/core_edit/publication_render.hepta": {
+      "bytes": 324585,
+      "git_blob": "fb39ecf3033d382f1f4392e576de195dc6e087ea",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_edit/publication_render.hepta",
+      "sha256": "5e9835678b511cf4b6b699510ce8b6411c43f9bb58979e2a4f427b0fd59d82aa"
+    },
+    "examples/hia_bootstrap/core_nominal_report_json.hepta": {
+      "bytes": 470016,
+      "git_blob": "3503853f78812e808c1f91ccb9a0cc986f2aae54",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/core_nominal_report_json.hepta",
+      "sha256": "a48c6c69b5db9a874454542d2bb4f918eb1cbb7e1bd4f08563088296375bdbee"
+    },
+    "examples/hia_bootstrap/elf_static_linker.hepta": {
+      "bytes": 95933,
+      "git_blob": "57b5b51e4714ba9f9f304e8cb3c04cbbee0ae3c2",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/elf_static_linker.hepta",
+      "sha256": "66063b0e8d9b244a8ccec27a31554fe8e77f309ac1fc981286e63befa7559cef"
+    },
+    "examples/hia_bootstrap/json_canonical.hepta": {
+      "bytes": 111109,
+      "git_blob": "ca144e47223f13fc375af29e3871acc84961eee0",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/json_canonical.hepta",
+      "sha256": "c224e05b5f57dae96cd7894438a5097f305a1420eccab035b6f4ee7824274064"
+    },
+    "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta": {
+      "bytes": 186782,
+      "git_blob": "06453972d30e13ccdb641c9c0c541ad1d8b860e2",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta",
+      "sha256": "c1a0cd86b01bd7e27757f3328ff97cc871d2db886ef8670fa86bf1bae8231799"
+    },
+    "examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta": {
+      "bytes": 240362,
+      "git_blob": "2f20975eb6288cfdeb629dec045052408e745dc7",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta",
+      "sha256": "b282e1148750e7cfba6e67a0e89d5f29f66679956eb2037d763374b0547145b0"
+    },
+    "examples/hia_bootstrap/nominal_constructor_transport_tail.hepta": {
+      "bytes": 239663,
+      "git_blob": "7a31d19f59b74c26ba0fdb3c9d34334ca8278ef6",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/nominal_constructor_transport_tail.hepta",
+      "sha256": "2a07344d9ee35f3cfaa06a70e6c00ff52c6e1873f18d8d3f0088d4a077b2c362"
+    },
+    "examples/hia_bootstrap/nominal_json.hepta": {
+      "bytes": 168481,
+      "git_blob": "c4f82624ca3d14725f39b6e3553fb9d8cae89e0e",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/nominal_json.hepta",
+      "sha256": "c12a8f73a7406aef08f2abf56c7dbf539d8a930bd92f0942855088fa06d49979"
+    },
+    "examples/hia_bootstrap/task_helpers.hepta": {
+      "bytes": 123801,
+      "git_blob": "d416709de7463a7dec6c48f2a508b0e5ef1d8b02",
+      "git_mode": "100644",
+      "mode": 420,
+      "path": "examples/hia_bootstrap/task_helpers.hepta",
+      "sha256": "fe5e251d5ab3d28f51b5d2c6d8fd6fdca39ab943ce50cfcc212075529560cc2f"
+    }
+  },
+  "old_259_are_tests_of_returned_owners": false,
+  "original_map": {
+    "bytes": 2765733,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/DEVELOPMENT-INPUTS-before.json",
+    "sha256": "a1fa8a7563153dcd0ec582a46cd321efc02a849bd622c490016a7c909d70e402"
+  },
+  "output": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/native-component-v1",
+  "parent": "0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f",
+  "physical_source_git_HEAD_is_exact_published_development_parent": true,
+  "planned_acceptances": 22,
+  "planned_refusals": 46,
+  "prior_159_component": {
+    "job_id": "1a2588d332a-e37d-1f423",
+    "methods": 159,
+    "passed": true,
+    "qualification_not_inherited": true,
+    "result_sha256": "ee2a9072204914f11dbac97f037add38fd3b451fab1dddfe3702ed0fe219d478"
+  },
+  "prior_209_component": {
+    "job_id": "1a258e400b7-e37d-1ff14",
+    "methods": 209,
+    "passed": true,
+    "qualification_not_inherited": true,
+    "result_sha256": "c307a472585f4b4fea6cd66c7fabd191451797f1b37dfa4e9e747e1f2a89966e"
+  },
+  "prior_attempt_preserved": {
+    "job_id": "1a2581d1e30-e37d-1eb19",
+    "original_source_archive_sha256": "6590786c32f072180c5d6026b3e174a9fb927840833fe91545307bcaec26eb7f",
+    "output": "/home/qq/hia-audit-96e358051fdd-verifier-typed-workspace-dev-v1/native-component-v1",
+    "passed": false,
+    "source": "/home/qq/hia-audit-96e358051fdd-verifier-typed-workspace-dev-v1/source",
+    "state": "failed"
+  },
+  "prior_native_component": {
+    "files": 8,
+    "head": "806b9a6a2fb49dc81103ede55727607ebf971d3a",
+    "job_id": "1a2583402d7-e37d-1ec7f",
+    "methods": 77,
+    "passed": true,
+    "result_sha256": "863260160943a3f055adef8f3b5e483abff4920f1325394f7aab68ef2da2e8e0",
+    "source_bytes_reused_qualification_not_inherited": true
+  },
+  "products": {
+    "compiler": {
+      "bytes": 645560,
+      "mode": 256,
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-F2-default-native-v1/campaign/tmp/hia-native-default-install/omitted/work-0/cold.native-cold/cold/qualification/base/B3.flat",
+      "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+    },
+    "nominal": {
+      "bytes": 5980873,
+      "mode": 320,
+      "path": "/home/qq/hia-audit-96e358051fdd-verifier-F2-default-native-v1/campaign/tmp/hia-native-default-install/omitted/work-0/release/depot/d183d9f7cbbd541834415052a9ab0707376899bc8905404f6789a7667a1fdc4d/hia-nominal-constructor",
+      "sha256": "84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6"
+    }
+  },
+  "publication_or_production_qualification": false,
+  "python": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/venv/bin/python",
+  "raw_commit": {
+    "bytes": 1761,
+    "sha256": "73e61a3d5111f18360c8c5816172c330e840053af6e24294ed5a8f74d48b9a16"
+  },
+  "raw_commit_provenance": "API_FIELDS_AND_OFFSETS_RECONSTRUCTED_EXACT_GIT_SHA; NOT_ORIGINAL_RAW_CARRIER",
+  "resource_exact_nominal_diagnostics": {
+    "borrowed_owner_cannot_be_dropped": {
+      "code": "E_HIA_LOAN",
+      "message": "owner moved/dropped/returned while borrowed"
+    },
+    "borrowed_record_parent_is_suspended_at_cross_module_call": {
+      "code": "E_HIA_LOAN",
+      "message": "parent view is suspended until child loans end"
+    },
+    "borrowing_aggregate_field_is_not_primitive_field_borrow": {
+      "code": "E_HIA_TYPE",
+      "message": "record.borrow requires a primitive owner/view field"
+    },
+    "callee_cannot_end_incoming_record_loan": {
+      "code": "E_HIA_LOAN",
+      "message": "callee cannot end its caller's loan"
+    },
+    "equal_resource_layout_does_not_merge_origin": {
+      "code": "E_HIA_CALL",
+      "message": "nominal call argument types differ"
+    },
+    "invalid_field_borrow_mode": {
+      "code": "E_HIA_LOAN",
+      "message": "record.borrow mode must be read or mut"
+    },
+    "mutable_field_requires_exact_declared_permission": {
+      "code": "E_HIA_TYPE",
+      "message": "record fields differ from nominal declaration"
+    },
+    "owner_record_cannot_be_used_after_consuming_call": {
+      "code": "E_HIA_RESOURCE",
+      "message": "use of consumed nominal value"
+    },
+    "record_cannot_be_unpacked_twice": {
+      "code": "E_HIA_RESOURCE",
+      "message": "use of consumed nominal value"
+    },
+    "record_get_cannot_copy_loan_field": {
+      "code": "E_HIA_RESOURCE",
+      "message": "linear fields require consuming record.unpack/take"
+    },
+    "record_get_cannot_copy_owned_field": {
+      "code": "E_HIA_RESOURCE",
+      "message": "linear fields require consuming record.unpack/take"
+    },
+    "required_write_effect_is_not_erased": {
+      "code": "E_HIA_EFFECT",
+      "message": "missing effects ['write']"
+    },
+    "second_exclusive_borrow_conflicts": {
+      "code": "E_HIA_LOAN",
+      "message": "conflicting live borrow"
+    },
+    "stored_parent_loan_cannot_end_before_child": {
+      "code": "E_HIA_LOAN",
+      "message": "end child loans before their parent"
+    },
+    "unused_readbuf_return_cannot_escape": {
+      "code": "E_HIA_LOAN",
+      "message": "stored loans may not escape a function"
+    },
+    "unused_reader_return_cannot_escape": {
+      "code": "E_HIA_LOAN",
+      "message": "stored loans may not escape a function"
+    }
+  },
+  "resource_machine_code_followup_executed": false,
+  "resource_vectors_pin": {
+    "bytes": 1469933,
+    "sha256": "71a6c3008af36c82ebab2e0cb1fd64a80f6cf32087013cd287e06f9ff72d7f6f"
+  },
+  "returned_case_stage_counts": {
+    "accepted": 9,
+    "framing": 5,
+    "nominal": 30,
+    "types": 7
+  },
+  "returned_exact_nominal_diagnostics": {
+    "CFG_join_cannot_merge_different_original_parameter_origins": {
+      "code": "E_HIA_LOAN",
+      "message": "predecessors disagree on loan origins/permissions"
+    },
+    "annotation_arity_is_exact": {
+      "code": "E_HIA_LOAN",
+      "message": "nominal return_loans must match return arity"
+    },
+    "annotation_outer_type_is_exact": {
+      "code": "E_HIA_LOAN",
+      "message": "nominal return_loans must match return arity"
+    },
+    "callee_cannot_end_its_original_parameter_loan": {
+      "code": "E_HIA_LOAN",
+      "message": "callee cannot end its caller's loan"
+    },
+    "caller_cannot_drop_owner_while_returned_mutable_is_live": {
+      "code": "E_HIA_LOAN",
+      "message": "owner moved/dropped/returned while borrowed"
+    },
+    "caller_cannot_end_parent_before_returned_child": {
+      "code": "E_HIA_LOAN",
+      "message": "end child loans before their parent"
+    },
+    "caller_cannot_move_owner_while_returned_mutable_is_live": {
+      "code": "E_HIA_LOAN",
+      "message": "owner moved/dropped/returned while borrowed"
+    },
+    "caller_cannot_take_second_mutable_loan": {
+      "code": "E_HIA_LOAN",
+      "message": "conflicting live borrow"
+    },
+    "caller_parent_cannot_be_used_while_child_is_live": {
+      "code": "E_HIA_LOAN",
+      "message": "parent view is suspended until child loans end"
+    },
+    "local_owned_storage_cannot_escape_as_parameter_loan": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan must be its declared parameter or a direct child"
+    },
+    "missing_return_origin": {
+      "code": "E_HIA_FORMAT",
+      "message": "nominal returned-loan origin: expected exactly fields, param"
+    },
+    "nested_unpack_out_must_keep_original_inner_identity": {
+      "code": "E_HIA_TYPE",
+      "message": "nominal output type/arity mismatch"
+    },
+    "nonloan_result_rejects_origin_object": {
+      "code": "E_HIA_LOAN",
+      "message": "nonloan nominal result requires a null origin"
+    },
+    "null_return_origin": {
+      "code": "E_HIA_FORMAT",
+      "message": "nominal returned-loan origin: expected exactly fields, param"
+    },
+    "origin_cannot_skip_nominal_field": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan path names no record field"
+    },
+    "origin_names_original_parameter_not_unpack_alias": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan names no original parameter"
+    },
+    "origin_path_cannot_traverse_primitive": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan path must traverse record fields"
+    },
+    "origin_path_ends_on_scalar": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan field must be an incoming loan with sufficient permission"
+    },
+    "origin_path_is_list": {
+      "code": "E_HIA_LIMIT",
+      "message": "returned-loan field path exceeds finite budget"
+    },
+    "origin_path_preserves_depth_32_limit": {
+      "code": "E_HIA_LIMIT",
+      "message": "returned-loan field path exceeds finite budget"
+    },
+    "origin_rejects_caller_supplied_slot": {
+      "code": "E_HIA_FORMAT",
+      "message": "nominal returned-loan origin: expected exactly fields, param"
+    },
+    "origin_unknown_nested_field": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan path names no record field"
+    },
+    "origin_unknown_parameter": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan names no original parameter"
+    },
+    "owned_parameter_is_not_incoming_loan_origin": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan origin requires an incoming loan-only parameter"
+    },
+    "read_parameter_cannot_upgrade_mutable_return": {
+      "code": "E_HIA_LOAN",
+      "message": "returned-loan field must be an incoming loan with sufficient permission"
+    },
+    "returned_grandchild_is_not_direct_child": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan must be its declared parameter or a direct child"
+    },
+    "returned_value_must_match_declared_original_parameter": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan must be its declared parameter or a direct child"
+    },
+    "same_layout_inner_nominal_origin_cannot_fill_envelope": {
+      "code": "E_HIA_TYPE",
+      "message": "record fields differ from nominal declaration"
+    },
+    "stored_loan_aggregate_return_is_not_added": {
+      "code": "E_HIA_LOAN",
+      "message": "stored loans may not escape a function"
+    },
+    "unused_exported_bad_origin_is_not_filtered": {
+      "code": "E_HIA_LOAN",
+      "message": "returned loan names no original parameter"
+    }
+  },
+  "returned_machine_code_followup_executed": false,
+  "returned_reference_scope": {
+    "expected_function_policy_calls": 39,
+    "expected_nominal_calls": 39,
+    "expected_type_calls": 46,
+    "full_expected_fact_wires": 92,
+    "native_methods_executed": 0,
+    "reference_accepts": 9,
+    "reference_exact_nominal_refusals": 30,
+    "reference_paths": 39
+  },
+  "returned_vectors_pin": {
+    "bytes": 949175,
+    "sha256": "ed9a2e30a920669fce141a9fad7f133c29e69719684e4c429d54b24f9a14c637"
+  },
+  "schema": "hepta.audit.returned-workspace-native-component-baseline-recovery.v1",
+  "selected_reference_source_body_count": 113,
+  "source": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/source",
+  "source_archive": {
+    "bytes": 101220,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-protocol-recovery-v1/returned-workspace-new-source-v1.tar.xz",
+    "sha256": "be03ffef8148a2306de1aa01141ae03801d0e5a5e3352bfef69095d7d53510a5"
+  },
+  "source_archive_member_data_limit_bytes": 2097152,
+  "source_cases": 68,
+  "tree": "0563162099c63bdf794db55e90212e74becd2d92",
+  "venv": "/home/qq/hia-audit-96e358051fdd-verifier-returned-workspace-native-dev-recovery-v1/venv",
+  "whole_pipeline_single_executable": false
+}

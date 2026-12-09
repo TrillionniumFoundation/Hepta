@@ -1,0 +1,70 @@
+{
+  "all_queries_succeeded": false,
+  "architecture": "x86_64",
+  "budget_seconds": 30,
+  "command": 2147485440,
+  "elapsed_seconds": 0.002513247018214315,
+  "errors": [],
+  "headers": {
+    "/usr/include/linux/quota.h": {
+      "bytes": 6312,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-S6-native1918-quota-read-v1/quota.h",
+      "sha256": "ce5484b654f33927e42fcd1eaa59cdb0f33237032a845a2c85770b52b3dd212d"
+    },
+    "/usr/include/x86_64-linux-gnu/asm/unistd_64.h": {
+      "bytes": 10430,
+      "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-S6-native1918-quota-read-v1/unistd_64.h",
+      "sha256": "261fc370ad799ba94c342ce4a3f8a83232e5e76339ca3cea5e5090efcc22370a"
+    }
+  },
+  "historical_causality_claimed": false,
+  "limit_block_bytes": 1024,
+  "observation_complete": true,
+  "product_processes_started": 0,
+  "queries": [
+    {
+      "device": 51,
+      "errno": 0,
+      "errno_name": null,
+      "error_text": null,
+      "fs_available_bytes_after": 13174288384,
+      "fs_available_bytes_before": 13174288384,
+      "inode": 1,
+      "observation_unix_ns": 1796807944751286839,
+      "path": "/tmp",
+      "raw_quota": {
+        "dqb_bhardlimit": 51460527,
+        "dqb_bsoftlimit": 51460527,
+        "dqb_btime": 0,
+        "dqb_curinodes": 399775,
+        "dqb_curspace": 52694241280,
+        "dqb_ihardlimit": 0,
+        "dqb_isoftlimit": 0,
+        "dqb_itime": 0,
+        "dqb_valid": 63
+      },
+      "returncode": 0
+    },
+    {
+      "device": 66306,
+      "errno": 3,
+      "errno_name": "ESRCH",
+      "error_text": "No such process",
+      "fs_available_bytes_after": 113002840064,
+      "fs_available_bytes_before": 113002840064,
+      "inode": 27000834,
+      "observation_unix_ns": 1796807944751391104,
+      "path": "/home/qian-qi",
+      "raw_quota": null,
+      "returncode": -1
+    }
+  ],
+  "query_kind": "Q_GETQUOTA / USRQUOTA / current UID only",
+  "quota_changes_performed": false,
+  "schema": "hepta.audit.S6.own-user-quota-observation.v1",
+  "source_writes_performed": false,
+  "syscall_number": 443,
+  "temporary_probe_writes_performed": false,
+  "terminal_echild": true,
+  "uid": 1000
+}

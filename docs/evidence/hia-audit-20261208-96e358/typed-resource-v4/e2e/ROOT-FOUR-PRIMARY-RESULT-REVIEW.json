@@ -1,0 +1,83 @@
+{
+  "schema": "hepta.audit.resource-workspace-e2e.root-four-primary-result-review.v1",
+  "passed": true,
+  "scope": "Independent full-body review of four actual primary JSON results. Full archive and body-level native pipeline/ELF review are not granted by this report.",
+  "actual_job": "1a259bd40e1-e37d-2182c",
+  "actual_digest": "999b2bd878d33cf54d9e50212f2af5bc5fe0d3d27fc6c288793ba8a00bc78d1b",
+  "inputs": [
+    {
+      "path": "typed-resource-v4/e2e/RESULT.json",
+      "bytes": 12746,
+      "sha256": "d96e042aec9e51a65c588eb55168078196db66186747244beac9603c24790b14",
+      "git_blob": "19123ff23ab8a972b38d5194acba8c625f987bc7"
+    },
+    {
+      "path": "typed-resource-v4/e2e/EXECUTION-RESULT.json",
+      "bytes": 1191,
+      "sha256": "ed8de4acb9d76613c77f1f43d6892a4ffff0a3333bd55ae9046d010ab375ea39",
+      "git_blob": "7816d422ea339252cfc252f0207d51f2a103fe3f"
+    },
+    {
+      "path": "typed-resource-v4/e2e/pipeline/PIPELINE-RESULT.json",
+      "bytes": 5991,
+      "sha256": "451ce76df7f43876f2f1fabe080abe87cf0b28a1f369cc29b06e01196ef84f86",
+      "git_blob": "358acdb72e24e2f205bac677bf7ebd5d125f9477"
+    },
+    {
+      "path": "typed-resource-v4/e2e/pipeline/RESOURCE-REFUSAL-RESULT.json",
+      "bytes": 1913,
+      "sha256": "2e9fb56160b0250c5256f56cd97190344ba64c71a5f2dcbf3f003410a73d2674",
+      "git_blob": "ee544158027bf0d2db71dcf3137c2a9bdb0dda51"
+    }
+  ],
+  "actual_elapsed_seconds": 11.543688285164535,
+  "original_budgets": {
+    "outer": 300,
+    "compile": 20,
+    "nominal": 30,
+    "machine_call": 20,
+    "cleanup": 3
+  },
+  "actual_phases": 4,
+  "strict_owners": 5,
+  "pin_pairs_reported_equal": [
+    "source",
+    "environment",
+    "products",
+    "support",
+    "pipeline"
+  ],
+  "actual_entry": "u64 main(u64)",
+  "argument": 42,
+  "return_value": 42,
+  "sealed_memfd_actual_call_reported": true,
+  "native_type_policy_before_erasure": true,
+  "negative_diagnostic": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+  "negative_before_compilation": true,
+  "actual_library": {
+    "bytes": 13072,
+    "path": "/home/qq/hia-audit-96e358051fdd-verifier-resource-record-e2e-v3-recovery-v1/pipeline/record-example.so",
+    "sha256": "16cbb1e2a6e21e9129a4ff66077b100a59a5fa9367237f5886013467076c727b"
+  },
+  "external_allocator_imports": [
+    "calloc",
+    "free"
+  ],
+  "external_allocator_and_dynamic_loader_in_trusted_runtime": true,
+  "source_head": "0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f",
+  "source_tree": "e8272498015ac076ce1c105b455fd9e427ecad1e",
+  "source_files": 9358,
+  "source_bytes": 604161609,
+  "declared_full_source_after_map": {
+    "bytes": 5858613,
+    "sha256": "3a79935e6aab443238ec3456bc05048460b35ce893385f717b3111ba72273922"
+  },
+  "full_source_map_bodies_re_read_by_this_report": false,
+  "full_archive_read_by_this_report": false,
+  "full_binary_body_read_by_this_report": false,
+  "raw_intermediate_nominal_payloads_and_diagnostic_stdout_independently_present": false,
+  "fresh_source_cold_qualified": false,
+  "whole_language_selfhost_qualified": false,
+  "performance_or_new_ABI_qualified": false,
+  "production_activated": false
+}
