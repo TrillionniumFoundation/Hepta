@@ -1,0 +1,535 @@
+{
+  "additional_source_preflight": {
+    "aarch64_contract_controls": 9,
+    "actual_selected_head": "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d",
+    "actual_selected_tree": "1dcb327f5d5f586dceaab795b71502dba7560672",
+    "current_controls": 11,
+    "included_in_aggregate_charge": true,
+    "original_cli_test_method_count_unchanged": true,
+    "package_report": {
+      "bytes": 2044170,
+      "sha256": "d0935612c68743543d13a0183e819cc0639836c7a993dcf7f25f84d926d22beb"
+    },
+    "package_report_path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/package-source-controls/report.json",
+    "scope": "SOURCE_ONLY_NOT_NATIVE_OR_INSTALLATION_QUALIFICATION",
+    "target_log": {
+      "bytes": 1987,
+      "sha256": "1f41ee5c18941d414d6849b94d54638c4f5131ba7a7476922275e02fb29034b1"
+    },
+    "unchanged_historical_controls": 27
+  },
+  "cold": {
+    "bytes": 263544,
+    "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/hia-cli-native-cold.json",
+    "sha256": "7880e1a7f94cf9b8a7d9a6ff59e3ef2c5294ba603a480b00755fbac88d1cc7b2"
+  },
+  "commands": [
+    {
+      "allowed_by_remaining_aggregate_seconds": 21152.684536204,
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<actual561-native-installation-worktree>/source",
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "--negotiation-tip=457ee5a698558c54891f8e1d9b4ff59f75e41f74",
+        "--no-recurse-submodules",
+        "https://github.com/TrillionniumFoundation/Hepta.git",
+        "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 4.55277214,
+      "label": "selected-commit-fetch",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 263237,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 131,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/selected-commit-fetch.stderr",
+        "sha256": "d0603043af8da902dcfad125ef7d4d7ead2ec50ffb326b8c5d66bc8df22a3bca"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/selected-commit-fetch.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21147.797799202,
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<actual561-native-installation-worktree>/source",
+        "-c",
+        "core.autocrlf=false",
+        "checkout",
+        "--detach",
+        "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 0.392385838,
+      "label": "selected-checkout",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 263514,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 205,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/selected-checkout.stderr",
+        "sha256": "336f255e42c4fd26fca6122198304e24054b8b2271f302c2fad45ddae24b67b2"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/selected-checkout.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21145.176696341,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "-"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 0.28026215,
+      "label": "original-prerequisite-versions",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 263632,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/original-prerequisite-versions.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 235,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/original-prerequisite-versions.stdout",
+        "sha256": "c9bbecb321d22b972bf4e25a3a61afc1371ab58141b1b7369161aa9302a9a7eb"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 300,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_release_package_support.py",
+        "--source",
+        "<actual561-native-installation-worktree>/source",
+        "--output",
+        "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/package-source-controls"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 8.481245732,
+      "label": "additional-current-package-source-controls",
+      "original_inner_timeout_seconds": 300,
+      "passed": true,
+      "pid": 263788,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/additional-current-package-source-controls.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/additional-current-package-source-controls.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 120,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-I",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_program_selfhost_target_contract"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 0.185230063,
+      "label": "additional-aarch64-source-contract-controls",
+      "original_inner_timeout_seconds": 120,
+      "passed": true,
+      "pid": 264363,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 1987,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/additional-aarch64-source-contract-controls.stderr",
+        "sha256": "1f41ee5c18941d414d6849b94d54638c4f5131ba7a7476922275e02fb29034b1"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/additional-aarch64-source-contract-controls.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21136.100048652,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_cli_installed_source_fixture"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 0.441649383,
+      "label": "complete-source-fixture-controls",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 264386,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 2291,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/complete-source-fixture-controls.stderr",
+        "sha256": "e6d9ab4af7091a8b2a9d899e4ab420e49891033b2813850f28359314ed6407e3"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/complete-source-fixture-controls.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21135.621857306,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_source_compiler_binding"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 1.986913985,
+      "label": "current-source-binding-controls",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 264638,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 2343,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/current-source-binding-controls.stderr",
+        "sha256": "f42b8e8a2c189b9e228d03ea4df3130979c401626186f7b446bce9e859f98431"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/current-source-binding-controls.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21133.591644571,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "tools/qualify_hia_current_source_compiler_binding.py",
+        "--output",
+        "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/hia-source-compiler-binding"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 0.738011706,
+      "label": "current-and-original-source-binding",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 264710,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/current-and-original-source-binding.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 266,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/current-and-original-source-binding.stdout",
+        "sha256": "45ac3d9f40a4c68abc1bb1c134bf87346edc55783afe5d1d52b6ddea8811e958"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21131.082020158,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "-"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 4.066654808,
+      "label": "capture-complete-selected-source",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 264799,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/capture-complete-selected-source.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 97,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/capture-complete-selected-source.stdout",
+        "sha256": "ee4ba3fd0eb956e8837915cfe33de54409c1bde941058c8b5bec18b738411819"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 21127.008472528,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "-"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "elapsed_seconds": 196.278760657,
+      "label": "construct-original-current-cold",
+      "original_inner_timeout_seconds": null,
+      "passed": true,
+      "pid": 265524,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/construct-original-current-cold.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 409,
+        "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/construct-original-current-cold.stdout",
+        "sha256": "13de5ce28d886abcfb9333e72430185d61af3ccb436c4f27404b7981c84af154"
+      }
+    },
+    {
+      "allowed_by_remaining_aggregate_seconds": 20930.72619273,
+      "argv": [
+        "<packaging-prerequisite-worktree>/packaging-python314-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_cli_native"
+      ],
+      "cwd": "<actual561-native-installation-worktree>/source",
+      "label": "all-original-native-cli-controls",
+      "original_inner_timeout_seconds": null,
+      "passed": false
+    }
+  ],
+  "complete_source_capture": {
+    "bytes": 2521470,
+    "sha256": "852ca714e5c3fe42213a8756971be5823c48ca45d15d981c9edbeca848a7eca1"
+  },
+  "driver_elapsed_seconds": 223.86311188,
+  "events": [
+    {
+      "driver_elapsed_seconds": 0.002245818,
+      "name": "aggregate_started",
+      "precharged_seconds": 445.41070194,
+      "remaining_seconds": 21154.587053202
+    },
+    {
+      "driver_elapsed_seconds": 1.904781105,
+      "label": "selected-commit-fetch",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 6.457692331,
+      "elapsed_seconds": 4.55277214,
+      "label": "selected-commit-fetch",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 6.791514847,
+      "label": "selected-checkout",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 7.183980814,
+      "elapsed_seconds": 0.392385838,
+      "label": "selected-checkout",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 9.375545805,
+      "name": "selected_complete_source_verified",
+      "source_head": "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d",
+      "source_tree": "1dcb327f5d5f586dceaab795b71502dba7560672",
+      "tracked_count": 9593
+    },
+    {
+      "driver_elapsed_seconds": 9.412610669,
+      "label": "original-prerequisite-versions",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 9.692972186,
+      "elapsed_seconds": 0.28026215,
+      "label": "original-prerequisite-versions",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 9.733907748,
+      "label": "additional-current-package-source-controls",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 18.215287186,
+      "elapsed_seconds": 8.481245732,
+      "label": "additional-current-package-source-controls",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 18.253704899,
+      "label": "additional-aarch64-source-contract-controls",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 18.439098866,
+      "elapsed_seconds": 0.185230063,
+      "label": "additional-aarch64-source-contract-controls",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 18.464783463,
+      "name": "additional_source_preflight_completed",
+      "source_head": "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d",
+      "tests": 47
+    },
+    {
+      "driver_elapsed_seconds": 18.489257758,
+      "label": "complete-source-fixture-controls",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 18.931032717,
+      "elapsed_seconds": 0.441649383,
+      "label": "complete-source-fixture-controls",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 18.967444784,
+      "label": "current-source-binding-controls",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 20.954559773,
+      "elapsed_seconds": 1.986913985,
+      "label": "current-source-binding-controls",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 20.997658288,
+      "label": "current-and-original-source-binding",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 21.73582203,
+      "elapsed_seconds": 0.738011706,
+      "label": "current-and-original-source-binding",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 23.507288832,
+      "label": "capture-complete-selected-source",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 27.574107675,
+      "elapsed_seconds": 4.066654808,
+      "label": "capture-complete-selected-source",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "driver_elapsed_seconds": 27.580832552,
+      "label": "construct-original-current-cold",
+      "name": "command_started"
+    },
+    {
+      "driver_elapsed_seconds": 223.859818561,
+      "elapsed_seconds": 196.278760657,
+      "label": "construct-original-current-cold",
+      "name": "command_finished",
+      "returncode": 0
+    },
+    {
+      "bytes": 263544,
+      "driver_elapsed_seconds": 223.862046953,
+      "name": "original_current_cold_completed",
+      "path": "<actual561-native-installation-worktree>/evidence/current-native-cli-installation-561de993-01/hia-cli-native-cold.json",
+      "sha256": "7880e1a7f94cf9b8a7d9a6ff59e3ef2c5294ba603a480b00755fbac88d1cc7b2"
+    },
+    {
+      "driver_elapsed_seconds": 223.8631109,
+      "label": "all-original-native-cli-controls",
+      "name": "command_started"
+    }
+  ],
+  "extra_source_preflight_is_original_cli_workflow_step": false,
+  "github_actions_exact_environment_qualified": false,
+  "github_actions_execution": false,
+  "github_actions_python_profile": "3.12.14",
+  "host": "ai395",
+  "matching_proof_qualified": false,
+  "native_installation_qualified": false,
+  "operator_execution": true,
+  "operator_python_profile": "3.14.4",
+  "original_inner_cleanup_seconds": 3,
+  "original_inner_cold_seconds": 180,
+  "original_native_stage_deadlines_changed": false,
+  "original_total_budget_seconds": 21600,
+  "original_workflow": ".github/workflows/hia-cli-native-installation.yml",
+  "passed": false,
+  "prior_charged_seconds": 445.41070194,
+  "prior_charges": [
+    {
+      "elapsed_ns": 437977705663,
+      "job_id": "1a25b0005c2-e37d-2323d",
+      "label": "original-fixed-packaging-dependencies",
+      "receipt": "<packaging-prerequisite-worktree>/evidence/packaging-python314-01/report.json",
+      "receipt_pin": {
+        "bytes": 2546,
+        "sha256": "15a83dd7456733df2f592e8d78bc248c969ae3442fb59e279956d495391907f4"
+      }
+    },
+    {
+      "elapsed_ns": 7432996277,
+      "job_id": "1a25c327485-e37d-243e1",
+      "label": "new-independent-fixed457-base-source-clone",
+      "receipt": "<actual561-native-installation-worktree>/evidence/source-base-clone-01/report.json",
+      "receipt_pin": {
+        "bytes": 2227,
+        "sha256": "6bb75b8a7a7298262176b2d34c1a45b9ab1983bf063bc1fcf292400902965112"
+      }
+    }
+  ],
+  "schema": "hia.audit.complete-current-cli-installation.v1",
+  "selected": {
+    "head": "561de993e1355ba6c104da7d10b0dd5ff6cd3b2d",
+    "tracked_status": "",
+    "tree": "1dcb327f5d5f586dceaab795b71502dba7560672"
+  },
+  "selected_complete_files": {
+    "bytes": 2405704,
+    "sha256": "53a85bceb0bb6db9b5a5696874af07a48c6e90bc75d09cd6829f93d458d5807b"
+  },
+  "selected_file_count": 9593,
+  "selected_total_bytes": 610745191,
+  "source": "<actual561-native-installation-worktree>/source",
+  "total_charged_seconds": 669.27381424,
+  "within_original_aggregate_budget": true
+}

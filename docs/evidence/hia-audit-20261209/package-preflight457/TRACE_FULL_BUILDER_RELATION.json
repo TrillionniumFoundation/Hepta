@@ -1,0 +1,66 @@
+{
+  "after": {
+    "bytes": 51201,
+    "sha256": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174"
+  },
+  "after_commit": "457ee5a698558c54891f8e1d9b4ff59f75e41f74",
+  "after_git_blob": "3c37759a235be3858843164ce07383aca2da25f6",
+  "before": {
+    "bytes": 48886,
+    "sha256": "14605d2456af74e4c2b188c4d6ebc4311daa6d141aa7b71f5a38affc34dd8f06"
+  },
+  "before_commit": "50353c4c7fe12bdaf79f9c043b570231c92a6e24",
+  "before_git_blob": "d98c78c6fbc83473c3fd864b6d739dc13f38ce72",
+  "native_execution_claimed": false,
+  "path": "tools/build_hia_native_distribution.py",
+  "schema": "hepta.audit.current-trace-source-full-relation.v1",
+  "scope": "EXPLICIT_SOURCE_DATA_ONLY_NOT_EXECUTION_QUALIFICATION",
+  "splices": [
+    {
+      "after": "def _open_bound_input(path, expected, *, follow_symlinks=False):\n    \"\"\"Admit the actual regular descriptor before any read; transfer ownership once.\"\"\"\n    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK\n    if not follow_symlinks:\n        flags |= os.O_NOFOLLOW\n    descriptor = os.open(path, flags)\n    try:\n        opened = os.fstat(descriptor)\n        _require(stat.S_ISREG(opened.st_mode) and _identity(opened) == expected,\n                 \"native distribution input changed before readback: \" + str(path))\n        return os.fdopen(descriptor, \"rb\", buffering=0)\n    except BaseException:\n        try:\n            os.close(descriptor)\n        except OSError:\n            pass\n        raise\n\n\ndef _bounded_chunks(stream, limit):\n    \"\"\"Never chase a growing input beyond the original admitted extent.\"\"\"\n    remaining = limit\n    while remaining:\n        part = stream.read(min(1048576, remaining))\n        if not part:\n            break\n        remaining -= len(part)\n        yield part\n\n\ndef fingerprint(path, *, maximum=None):\n",
+      "before": "def fingerprint(path):\n",
+      "offset": 1994
+    },
+    {
+      "after": "    _require(maximum is None or (type(maximum) is int and 0 <= before.st_size <= maximum),\n             \"native distribution input exceeds its admitted extent: \" + str(path))\n",
+      "before": "",
+      "offset": 2415
+    },
+    {
+      "after": "    with _open_bound_input(path, _identity(before)) as stream:\n        for part in _bounded_chunks(stream, before.st_size + 1):\n",
+      "before": "    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)\n    with os.fdopen(descriptor, \"rb\") as stream:\n        opened = os.fstat(stream.fileno())\n        while part := stream.read(1048576):\n",
+      "offset": 2446
+    },
+    {
+      "after": "    _require(_identity(before) == _identity(after)\n",
+      "before": "    _require(_identity(before) == _identity(opened) == _identity(after)\n",
+      "offset": 2776
+    },
+    {
+      "after": "    with _open_bound_input(path, before[\"identity\"]) as inp, zipfile.ZipFile(inp) as archive:\n",
+      "before": "    with zipfile.ZipFile(path) as archive:\n",
+      "offset": 13751
+    },
+    {
+      "after": "        _require(_identity(os.fstat(inp.fileno())) == before[\"identity\"],\n                 \"native wheel descriptor changed during complete readback\")\n",
+      "before": "",
+      "offset": 20115
+    },
+    {
+      "after": "    for name, expected in ((\"METADATA\", METADATA), (\"WHEEL\", WHEEL_SET)):\n        path = root / name\n        before = path.stat()\n        _require(stat.S_ISREG(before.st_mode) and before.st_size == len(expected),\n                 \"prepared metadata is not a bounded regular file\")\n        # PEP 517 metadata has historically accepted stable symlinks. Preserve\n        # that behavior while binding the opened regular descriptor and extent.\n        with _open_bound_input(path, _identity(before), follow_symlinks=True) as inp:\n            raw = b\"\".join(_bounded_chunks(inp, len(expected) + 1))\n            _require(_identity(os.fstat(inp.fileno())) == _identity(before)\n                     == _identity(path.stat()), \"prepared metadata changed during readback\")\n        _require(raw == expected, \"prepared metadata differs from the default native wheel\")\n",
+      "before": "    _require((root / \"METADATA\").read_bytes() == METADATA\n             and (root / \"WHEEL\").read_bytes() == WHEEL_SET,\n             \"prepared metadata differs from the default native wheel\")\n",
+      "offset": 21207
+    },
+    {
+      "after": "    _require(type(row[\"bytes\"]) is int and 0 <= row[\"bytes\"] <= maximum,\n             \"native receipt file extent differs: \" + str(path))\n    before = fingerprint(path, maximum=row[\"bytes\"])\n    _require(_content_pin(before) == _content_pin(row),\n",
+      "before": "    before = fingerprint(path)\n    _require(type(row[\"bytes\"]) is int and 0 <= row[\"bytes\"] <= maximum\n             and _content_pin(before) == _content_pin(row),\n",
+      "offset": 23499
+    },
+    {
+      "after": "    with _open_bound_input(path, before[\"identity\"]) as inp:\n        raw = b\"\".join(_bounded_chunks(inp, before[\"bytes\"] + 1))\n        _require(_identity(os.fstat(inp.fileno())) == before[\"identity\"],\n                 \"native receipt descriptor changed during readback: \" + str(path))\n    _require(_pin(raw) == _content_pin(before)\n             and fingerprint(path, maximum=row[\"bytes\"]) == before,\n",
+      "before": "    raw = path.read_bytes()\n    _require(_pin(raw) == _content_pin(before) and fingerprint(path) == before,\n",
+      "offset": 23886
+    }
+  ],
+  "whole_inverse_and_forward_verified": true
+}
