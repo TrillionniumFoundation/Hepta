@@ -17,6 +17,7 @@ from pathlib import Path
 import tempfile
 import time
 
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact
 from .hia_safe_core_x64 import Executor
@@ -86,8 +87,7 @@ UNPROVED_OBLIGATIONS = [
 ]
 CHECKER_SOURCE_FILES = (
     "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
-    "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
-    "hia_json_preflight.py", "elf_shared_abi.py",
+    "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
 )
 
 
@@ -110,10 +110,8 @@ def require(condition, message):
 
 
 def _source_identity():
-    names = ("hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
-             "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
-             "hia_json_preflight.py", "hia_program_native.py", "hia_machine_x64.py",
-             "hia_machine_elf.py", "hia_native_byte_abi.py", "elf_shared_abi.py")
+    names = (*CHECKER_SOURCE_FILES, "hia_program_native.py", "hia_machine_x64.py",
+             "hia_machine_elf.py", "hia_native_byte_abi.py")
     return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
 
 
