@@ -1,0 +1,188 @@
+{
+  "actual_105_pass_claimed": false,
+  "blocking_findings": [],
+  "data_checks": {
+    "added": [
+      ".github/scripts/hia_runtime_typed_catalog_history_v6.py",
+      "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/hia_native_prepare.py",
+      "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/test_hia_native_prepare.py",
+      "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/test_hia_runtime_typed_catalog_history.py",
+      "authoring/typed_workspace_catalog_v6/public_base/deploy/contracts/hepta-hia-agent-native-v1.json",
+      "authoring/typed_workspace_catalog_v6/public_base/scripts/public_nine_build.py",
+      "authoring/typed_workspace_catalog_v6/public_base/scripts/test_hia_native_route_registry.py",
+      "authoring/typed_workspace_catalog_v6/public_base/src/mcp/hia_contract_tests.rs",
+      "authoring/typed_workspace_catalog_v6/public_base/src/mcp/hia_tool_catalog.json",
+      "authoring/typed_workspace_catalog_v6/public_base/src/mcp/server.rs",
+      "native/config_validation_span_native_jobs_current_catalog_v6.hepta",
+      "native/config_validation_span_native_jobs_current_catalog_v6_composition.json",
+      "native/hia_typed_workspace_v6_catalog_relation.json",
+      "scripts/hia_native_typed_catalog_v6.py"
+    ],
+    "functional_budget_seconds": 300,
+    "method_source": {
+      "/home/agent/hia-runtime-native-v6-integration-recovery-96e358/after/.github/scripts/test_hia_native_prepare.py": {
+        "bytes": 105788,
+        "git_blob": "3b26b8765e30ec2645ab2e8cdf2942b143d2f6d4",
+        "method_count": 70,
+        "sha256": "fc06f17ec7c7ba141cdbbd35957650e09958c5973a4e232fb18a0f8714363e90"
+      },
+      "/home/agent/hia-runtime-native-v6-integration-recovery-96e358/after/.github/scripts/test_hia_runtime_typed_catalog_history.py": {
+        "bytes": 13098,
+        "git_blob": "16823749f616b6e979766eb605ce08bcda622d79",
+        "method_count": 20,
+        "sha256": "768ac953e85becf96d1d502c2911580e2cf2a7497a8e5f382653ac880e8f60ef"
+      },
+      "/home/agent/hia-runtime-native-v6-integration-recovery-96e358/after/scripts/test_hia_native_route_registry.py": {
+        "bytes": 14307,
+        "git_blob": "219be9a7763f8842c6637e1fae73ad49ebfc48fb",
+        "method_count": 15,
+        "sha256": "47d18be59513f0863aedfb407267a66ebbc94fd22bd89230fbe42d1de6385922"
+      }
+    },
+    "native_selected_files": 889,
+    "new_methods": [
+      "test_hia_runtime_typed_catalog_history.TypedCatalogHistoricalSourceTests.test_both_successor_layers_keep_their_own_source_scope",
+      "test_hia_runtime_typed_catalog_history.TypedCatalogHistoricalSourceTests.test_preceding_native_program_and_composition_remain_complete_inputs",
+      "test_hia_runtime_typed_catalog_history.TypedCatalogHistoricalSourceTests.test_unchanged_preceding_readers_are_pinned_before_execution"
+    ],
+    "nine_helper_bodies_equal": [
+      "require",
+      "encoded",
+      "identity",
+      "stamp",
+      "take",
+      "snapshot",
+      "methods",
+      "put",
+      "write_result"
+    ],
+    "old_selected_files": 3768,
+    "original102_ids_retained": true,
+    "replaced": [
+      ".github/scripts/hia_native_prepare.py",
+      ".github/scripts/hia_runtime_public_source_relation.json",
+      ".github/scripts/test_hia_native_prepare.py",
+      ".github/scripts/test_hia_runtime_typed_catalog_history.py",
+      "deploy/contracts/hepta-hia-agent-native-v1.json",
+      "native/README.md",
+      "native/runtime_mcp_sources.json",
+      "scripts/hia_native_public_source.py",
+      "scripts/hia_native_route_registry.py",
+      "scripts/public_nine_build.py",
+      "scripts/test_hia_native_route_registry.py",
+      "src/mcp/hia_contract_tests.rs",
+      "src/mcp/hia_tool_catalog.json",
+      "src/mcp/server.rs"
+    ],
+    "request_is_pending_template": true,
+    "selected_bytes": 165399030,
+    "selected_files": 3782,
+    "strict_owner_full_prefix_equal": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    }
+  },
+  "findings": [
+    {
+      "area": "Complete test domain",
+      "conclusion": "All 102 old method IDs are retained exactly, with exactly three new history method IDs. Frozen current source ASTs produce the declared 70/15/20 lists; runtime acceptance requires each list equal unique unittest ok lines, complete Ran N/OK terminal and zero exit. No skip or count-only success is accepted. Retained IDs alone do not claim every old body is byte-identical."
+    },
+    {
+      "area": "Time and ownership",
+      "conclusion": "The original 300-second aggregate begins before main. Source/receipt admission, three groups, independent binding replay and final source/input/interpreter reads are included. Every child gets the same START+300-3 deadline, with the exact original 7896-byte subreaper prefix and three-second cleanup. Final pass requires elapsed<=300, no failures, no terminal errors, ECHILD, no live kills, no signals and no remaining direct children."
+    },
+    {
+      "area": "Source custody",
+      "conclusion": "The selected source is a separate 3782-file/165399030-byte projection, preserving all 3768 old paths and applying exactly the fixed 28 overlay rows. Initial physical snapshot must equal actual prepared source map; selected logical bytes/modes/Gitblob must equal frozen manifest. Full selected-file snapshot, all observed protocol inputs and exact interpreter are checked again. This does not reclassify the selected projection as a 31012-file snapshot during the 300-second component."
+    },
+    {
+      "area": "Original binding replay",
+      "conclusion": "The fixed helper is read by full bytes/mode/Gitblob and executed with its actual selected-source __file__. Its bind_sources performs prior relation/inverse/current source checks and native registry construction. Driver requires complete output bytes equal the original bound file and exactly 2113 source rows. It writes only a fresh BIND-SOURCES.actual.json in the component output, then rereads the manifest/helper/binding. Outer final snapshot separately covers all selected source files. No native compiler, Rust or production activation occurs."
+    },
+    {
+      "area": "Failure evidence limits",
+      "conclusion": "Terminal domains are attempted separately while the shared 300-second budget remains. A domain can stop at its first failed member; timeout can prevent a full after snapshot. Such failures keep passed=false. This review does not assert every file is reread after an arbitrary earlier failure or that the final source seal exists before actual execution."
+    },
+    {
+      "area": "Future identity",
+      "conclusion": "Baseline is explicitly WAITING_FOR_ACTUAL_PREPARATION and request contains ACTUAL_BASELINE_SHA256_PENDING. Functional runner requires state FROZEN, actual successful preparation/terminal and exact prepared physical map. The baseline freezer and source preparer are Root review scope. The selected Python 3.12.14 and new h resource profile are declared separately from old local102 Python3.12.16; original external h request is not fabricated."
+    }
+  ],
+  "inputs": {
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/AUTHORING-REVIEW.json": {
+      "bytes": 7910,
+      "git_blob": "e6add563a230d2b4b27d96dfd8a21c084af4a8bf",
+      "sha256": "8522f21e4c884e60ed8041562f85bd8fbbb28bf879ae8d9fa96feb7dd7457207"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/BASELINE.template.json": {
+      "bytes": 15784,
+      "git_blob": "aaa138bbcdc1a73fe9eb398d4c0182de031e2094",
+      "sha256": "41638dd7775f04be72dbe2a1ac3e0375ccb298828564253e7f03755d62a86bbc"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/FUNCTIONAL-REQUEST.template.json": {
+      "bytes": 834,
+      "git_blob": "7c6da9108d544885afc5a7ff37a09189873d9a26",
+      "sha256": "b79d0732554660ea9c7ef79632fc1dd4940169d58093e30b8294067697c92822"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/METHODS.json": {
+      "bytes": 15072,
+      "git_blob": "0148b6cf93bbd72dc58fcc5818fc8fee803a8c0d",
+      "sha256": "e3f8f3b0233780d58e28ada134e81b246d03e5164880d58a84f212ba8118b3b7"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/SELECTED-SOURCE.json": {
+      "bytes": 975198,
+      "git_blob": "35a2cfd1d18eb0d022219e6c0d42f9cd2121bd90",
+      "sha256": "982fc7b070689f93f52467d6d01916440f6f53646b5282f46bdb784d0380ab08"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/bind_current_sources.py": {
+      "bytes": 3787,
+      "git_blob": "7ae3bd23c84f7d0ff63305bd7c538a5804fbc82b",
+      "sha256": "3f84ac3984c27ae08b558559c6b0445258e0b9dca3d5db88602ef57debd60ef0"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/references/CURRENT-ROOT-AUTHOR-v2.json": {
+      "bytes": 15209,
+      "git_blob": "97090f751d3b9cf7d67066f786784268e7c18ce1",
+      "sha256": "8c0f413ffced2bfa4d020994b7c6a27c5aacbf78e47b0cf4dc18928981304684"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/references/ORIGINAL-102-MANIFEST.json": {
+      "bytes": 978427,
+      "git_blob": "25ac9b7ece208d45234b4a56fdff7a3772edaeee",
+      "sha256": "b52a720cfa1487cec16f095e5c42db34b67c4ac6fbebc70bae28220546077a2b"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/references/ORIGINAL-102-OBSERVER.py": {
+      "bytes": 8598,
+      "git_blob": "36b026dfc60a39c99bc2f27347fade1f04a87a38",
+      "sha256": "b0a480ce9dcb28ef0a4bc7c28d7706d3a6f052e8ac40d23dfbf2b6fcb68d82e0"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/references/ORIGINAL-102-RESULT.json": {
+      "bytes": 30072,
+      "git_blob": "e34ac46151ab1a779a782054dd9f3773bf43d8a1",
+      "sha256": "99d3dad7eadd09cc8e6e1ab964929ee1a07d62d3e0c93321acb2ffa673bf76cc"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/references/ORIGINAL-STRICT-PROCESS-OWNER.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/runtime-controls105-author-v1/fixed-protocol-v1/run_controls105.py": {
+      "bytes": 25269,
+      "git_blob": "042b1884a1f056b021fb960cb7953c29bdc1fd41",
+      "sha256": "694ea509c6a1d80bd3488fa6214b1b5aaec06538fce64dbd6fd56b77a156f039"
+    }
+  },
+  "new_protocol_modified": false,
+  "old_source_modified": false,
+  "products_or_controls_executed_by_reviewer": 0,
+  "pure_data_reader": {
+    "/home/agent/hia-runtime-current21-preparation-96e358/runtime105-peer-v1/review_protocol.py": {
+      "bytes": 4161,
+      "git_blob": "afed6bca883d78cce9c50f545ec8932e7a4f1aa1",
+      "sha256": "1435fb0a38e881fed0e2b9dcc5c50a32418d52554771465c7f3f7e6918c7b660"
+    }
+  },
+  "schema": "hia.audit.runtime105-functional-narrow-peer.v1",
+  "scope": "Full read of fixed functional observer and bind driver, retained observer/owner, complete method inventories, selected manifest derivation and the fixed original binding call path. Preparer/freezer execution and future frozen baseline are not covered.",
+  "status": "PASS_STATIC_NARROW",
+  "whole_runtime_qualification_claimed": false
+}
