@@ -235,9 +235,13 @@ def consumer_predecessor(name, raw, read):
 
 def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
     """Add the exact declared AArch64 input to the retained complete inventory."""
+    from tests import hia_current_caller_input_profile as caller
     from tests import hia_installed_resource_history as history
-    capture = history._Capture(root, take)
+    capture = caller.Capture(root, take)
     try:
+        require(capture.read(caller.SELF) == caller._EXECUTED_SOURCE
+                and caller._read(caller._EXECUTED_PATH)[0] == caller._EXECUTED_SOURCE,
+                'executing current inventory capture source differs')
         selected = profile(capture.read)
         row = selected['aarch64_resource_successor']
         require(row['resource'] == 'examples/hia_bootstrap/selfhost_aarch64.hepta'
@@ -275,7 +279,7 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
         def captured_take(path):
             return capture.read(str(Path(path).relative_to(capture.root)))
         sources, images, complete = history.reviewed_inventory(
-            root, previous_baseline, take=captured_take)
+            capture.root, previous_baseline, take=captured_take)
         require(complete == previous_complete,
                 'complete retained package inventory changed during current admission')
         current = complete | {row['resource']}
