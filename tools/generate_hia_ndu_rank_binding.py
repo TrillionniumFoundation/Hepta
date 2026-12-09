@@ -1,4 +1,10 @@
-"""Bind fresh rank proof and native response bytes to the owner's exact request."""
+"""Bind fresh rank proof and native response bytes to the owner's exact request.
+
+The current response contract admits an integer generation, literal false
+claims, and an explicitly present null or string recommendation.  The old
+numeric-equality helpers and error identifiers remain available to historical
+binding qualifications; they do not decide current response admission.
+"""
 from pathlib import Path
 import ast,json,re
 from hepta.hia_agent_assembly import render_assembly
@@ -8,7 +14,7 @@ from tools.generate_hia_ndu_rank_selection import literal_function
 from tools.generate_hia_worker_request import decimal_program
 ROOT=Path(__file__).resolve().parents[1]
 LABELS={1:'schema',2:'upstream_commit',3:'entry_point',4:'reference_entry_point',5:'authority',6:'objective_sha256',7:'generation',8:'request_sha256',9:'proves_program_safety',10:'global_optimality_established',11:'evaluation_digest_v2',12:'evaluation_policy_digest',13:'utility_profile_digest',14:'advisory_recommendation',15:'candidates',16:'id',17:'hard_violation',18:'profile',19:'status',20:'scope',21:'function',22:'before_sha256',23:'after_sha256',24:'before_input_sha256',25:'after_input_sha256',101:'hepta.hia.ndu-native-response.v1',102:'d3c2d760eca5065fc966820379c35c6e8d56e855',103:'hepta.hia.ndu_evaluator.v1',104:'codex_hepta_ndu::evaluate_candidates_with_policy',105:'ADVISORY_ONLY',106:'hepta.hia.translation-validation.v1',107:'hia.scalar-acyclic-bitvector-traps.v1',108:'proved',109:'selected_public_scalar_function'}
-ERRORS={1:('OptimizationRejected','E_HIA_NDU: native evaluator response does not bind the exact request'),2:('OptimizationRejected','E_HIA_NDU: native evaluator returned a malformed digest'),3:('OptimizationRejected','E_HIA_NDU: native evaluator recommended an unavailable or unproved candidate'),4:('TypeError',"cannot use 'list' as a dict key (unhashable type: 'list')"),5:('TypeError',"cannot use 'dict' as a dict key (unhashable type: 'dict')")}
+ERRORS={1:('OptimizationRejected','E_HIA_NDU: native evaluator response does not bind the exact request'),2:('OptimizationRejected','E_HIA_NDU: native evaluator returned a malformed digest'),3:('OptimizationRejected','E_HIA_NDU: native evaluator recommended an unavailable or unproved candidate'),4:('TypeError',"cannot use 'list' as a dict key (unhashable type: 'list')"),5:('TypeError',"cannot use 'dict' as a dict key (unhashable type: 'dict')"),6:('OptimizationRejected','E_HIA_NDU: native evaluator omitted its recommendation field'),7:('OptimizationRejected','E_HIA_NDU: native evaluator returned a malformed recommendation')}
 SOURCE=r'''
 def rank_binding(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(s)<256 or length(w)<131072 or read64(s,0)!=REQUEST or read64(s,8)>1:
@@ -66,7 +72,7 @@ def rank_binding(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         return 4294967294
     zero(o,128)
     put(o,0,REPLY)
-    put(o,8,choose(error==0,0,choose(error<4,1,2)))
+    put(o,8,choose(error==0,0,choose(error==4 or error==5,2,1)))
     put(o,16,choose(proved,1,0))
     put(o,24,error)
     put(o,32,n)
@@ -104,9 +110,10 @@ def response_binding(s:readbuf,w:mutbuf) -> u64:
         key=key+1
     if same_node(s,a,field(s,a,0,6),q,field(s,q,0,6))==False or digest_binding(s,a,field(s,a,0,8),64)==False:
         return 1
-    if numeric_equal(s,w,get(w,16),a,field(s,a,0,7),read64(s,48))==False:
+    generation=integer(s,w,get(w,16),a,field(s,a,0,7),18446744073709551615)
+    if get(w,520)!=1 or generation!=read64(s,48):
         return 1
-    if numeric_equal(s,w,get(w,16),a,field(s,a,0,9),0)==False or numeric_equal(s,w,get(w,16),a,field(s,a,0,10),0)==False:
+    if nodeword(s,a,field(s,a,0,9),0)!=1 or nodeword(s,a,field(s,a,0,10),0)!=1:
         return 1
     key=11
     while key<=13:
@@ -114,15 +121,13 @@ def response_binding(s:readbuf,w:mutbuf) -> u64:
             return 2
         key=key+1
     recommendation=field(s,a,0,14)
-    if recommendation==18446744073709551615 or nodeword(s,a,recommendation,0)==0:
-        return 0
+    if recommendation==18446744073709551615:
+        return 6
     kind=nodeword(s,a,recommendation,0)
-    if kind==5:
-        return 4
-    if kind==6:
-        return 5
+    if kind==0:
+        return 0
     if kind!=4:
-        return 3
+        return 7
     candidates=field(s,q,0,15)
     if nodeword(s,q,candidates,0)!=5:
         return 1

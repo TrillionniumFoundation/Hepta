@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from tests import hia_installed_resource_history as history
 from tools import hia_borrowed_u64_ndu as successor
+from tools import hia_ndu_binding_successor as strict_binding
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -15,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class BorrowedU64NduPackageTests(unittest.TestCase):
     def test_current_inventory_retains_all_names_and_advances_exactly_four_identities(self):
         previous_sources, previous = history.ndu_compiler_predecessor_inputs(ROOT)
-        current = history.current_records(ROOT)
+        # This assertion retains the exact borrowed-u64 inventory endpoint.
+        # Current strict-response identities have separate successor controls.
+        current = strict_binding.borrowed_records(ROOT)
         old, new = previous['inventory'], current['inventory']
         self.assertEqual(set(old), set(new))
         self.assertEqual({key for key in old if old[key] != new[key]},
@@ -51,7 +54,8 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         self.assertEqual({name: sha256(raw).hexdigest() for name, raw in previous.items()}, expected)
         self.assertEqual(retained['ndu_compiler_successor'], history.NDU_COMPILER_SUCCESSOR)
         old = json.loads(previous[successor.RANK])
-        new = json.loads((ROOT / successor.RANK).read_bytes())
+        retained_inputs, _ = strict_binding.predecessors(lambda name: (ROOT / name).read_bytes())
+        new = json.loads(retained_inputs[successor.RANK])
         self.assertEqual(len(old['source_files']), 89)
         self.assertEqual(set(old['source_files']), set(new['source_files']))
         self.assertEqual([a['role'] for a, b in zip(old['rank_roles'], new['rank_roles'], strict=True)
@@ -67,9 +71,11 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         from tools import hia_ndu_package as package
         from tools import hia_ndu_release_members as release
         self.assertEqual(package.CONTRACTS, author.contracts(author.CURRENT_PROFILE))
-        self.assertEqual(package.CONTRACTS[1], (successor.RANK, successor.CURRENT_RANK['sha256']))
-        self.assertEqual(installed.CONTRACT_SHA256, successor.CURRENT_RANK['sha256'])
-        self.assertEqual(release.RANK_CONTRACT_SHA256, successor.CURRENT_RANK['sha256'])
+        self.assertEqual(author.contracts('borrowed-u64-v96')[1],
+                         (successor.RANK, successor.CURRENT_RANK['sha256']))
+        self.assertEqual(package.CONTRACTS[1], (successor.RANK, strict_binding.CURRENT_RANK['sha256']))
+        self.assertEqual(installed.CONTRACT_SHA256, strict_binding.CURRENT_RANK['sha256'])
+        self.assertEqual(release.RANK_CONTRACT_SHA256, strict_binding.CURRENT_RANK['sha256'])
         selected = author.inventory(ROOT)
         self.assertEqual(len(selected), 99)
         self.assertEqual(len({row['name'] for row in selected}), 99)
@@ -139,7 +145,9 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
 
     def test_contract_business_fields_cannot_be_relabelled_as_the_successor(self):
         selected = successor.profile(lambda name: (ROOT / name).read_bytes())
-        current = json.loads((ROOT / successor.RANK).read_bytes())
+        retained_inputs, _ = strict_binding.predecessors(lambda name: (ROOT / name).read_bytes())
+        retained_rank = retained_inputs[successor.RANK]
+        current = json.loads(retained_rank)
         for field in ('native_protocols', 'source_kit_transport', 'products', 'rank_roles'):
             changed = deepcopy(current)
             changed[field] = None
@@ -148,7 +156,7 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         changed = deepcopy(selected)
         changed['rank_contract']['edits'][0]['after'] = True
         with self.assertRaises(ValueError):
-            successor.contract_predecessor((ROOT / successor.RANK).read_bytes(), changed)
+            successor.contract_predecessor(retained_rank, changed)
 
     def test_current_resource_review_preserves_complete_original_inventory(self):
         frozen = history._current((ROOT / history.CURRENT_FIXTURE).read_bytes())

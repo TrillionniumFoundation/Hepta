@@ -132,8 +132,14 @@ def source_predecessor(raw, relation):
     return result
 
 
-def predecessors(read):
+def predecessors(read, *, strict_binding=True):
     """Capture current inputs and return only explicitly labelled prior data."""
+    strict_profile = None
+    if strict_binding:
+        from tools import hia_ndu_binding_successor as strict
+        strict_inputs, strict_profile = strict.predecessors(read)
+        physical_read = read
+        read = lambda name: strict_inputs[name] if name in strict_inputs else physical_read(name)
     selected = profile(read)
     retained = selected["retained_compiler_reader"]
     reader_raw = read(retained["path"])
@@ -162,6 +168,8 @@ def predecessors(read):
         require(current["source_files"][name] == pin(actual)["sha256"],
                 "NDU current source is outside its complete contract")
         previous[name] = source_predecessor(actual, relation)
+    if strict_profile is not None:
+        selected = {**selected, "strict_binding_successor": strict_profile}
     return previous, selected
 
 
@@ -187,12 +195,18 @@ def inventory_successor(previous, selected):
         "inventory_membership_changed": False, "native_execution_claimed": False,
         "whole_native_delivery_qualified": False,
     }
+    if "strict_binding_successor" in selected:
+        from tools import hia_ndu_binding_successor as strict
+        return strict.inventory_successor(result, selected["strict_binding_successor"])
     return result
 
 
 def graph_predecessor(recipe, *, read=None):
     """Recover the exact preceding complete 1211-node/eight-publication DAG."""
-    selected = profile(read or (lambda name: (ROOT / name).read_bytes()))
+    read = read or (lambda name: (ROOT / name).read_bytes())
+    from tools import hia_ndu_binding_successor as strict
+    recipe = strict.graph_predecessor(recipe, read=read)
+    selected = profile(read)
     relation = selected["ndu_graph_relation"]
     raw = recipe.binary()
     if pin(raw) == relation["before"]:

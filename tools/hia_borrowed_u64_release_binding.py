@@ -166,7 +166,11 @@ def load_profile(root=ROOT):
     for name, expected in profile["retained_authors"].items():
         require(pin((root / name).read_bytes()) == expected, "retained author changed: " + name)
     for name, expected in profile["current_sources"].items():
-        require(pin((root / name).read_bytes()) == expected, "current u64 source differs: " + name)
+        raw_source = (root / name).read_bytes()
+        if name == "docs/HIA_NATIVE_NDU_RANK_BUILD.json":
+            from tools.hia_ndu_binding_successor import retained_contract
+            raw_source = retained_contract(raw_source, read=lambda path: (root / path).read_bytes())
+        require(pin(raw_source) == expected, "current u64 source differs: " + name)
     require({stage: row["previous"] for stage, row in profile["graphs"].items()} == legacy_endpoints(root, profile),
             "new inverse does not end at the complete retained lineage")
     return profile
