@@ -1,0 +1,73 @@
+{
+  "commit": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+  "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+  "parent": "8d8963d06360252184c384ecd61f6fe157fc81d6",
+  "paths": [
+    "tools/hia_borrowed_u64_ndu.py",
+    "tests/test_hia_audit_package_successor.py"
+  ],
+  "session_id": 38201,
+  "status": "UNKNOWN",
+  "observed_steps": [
+    "independent VM prechecks",
+    "source staging",
+    "sdist generation"
+  ],
+  "unobserved_steps": [
+    "tar content comparison completion",
+    "wheel build",
+    "pip install",
+    "native image construction",
+    "installed-resource and worker-identity test result"
+  ],
+  "rerun_started": false,
+  "diagnostic": {
+    "schema": "hepta.hia.audit.gzip-read-order-diagnostic.v1",
+    "scope": "Read-only analysis of the original installed-resource setUpClass archive comparison. This is not a test result, benchmark, timeout change, or replacement assertion.",
+    "head": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+    "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+    "archive": {
+      "path": "hia-ndu-physical-capture-installed-observations/hia_core-0.3.0.tar.gz",
+      "bytes": 78507067,
+      "sha256": "59f2d4048852f2ac8054f9497a1646bead6725c5790f02ad5c6d7b959c7adb3c"
+    },
+    "original_test_source": "tests/test_hia_agent_installed_resources.py",
+    "archive_members": 5136,
+    "original_asserted_files": 3744,
+    "resource_files": 347,
+    "support_files": 3397,
+    "backward_member_offsets": 541,
+    "estimated_decoded_bytes": 200991256308,
+    "estimated_decoded_gib": 187.1876942999661,
+    "measured_one_index_and_position_analysis_seconds": 1.9937271830003738,
+    "method_python": "with tarfile.open(archive) as tar:\n    rows = tar.getmembers()\n    prefix = rows[0].name.split('/')[0] + '/'\n    table = {row.name: row for row in rows}\n    cursor = max(row.offset_data + row.size for row in rows)\n    rewinds = 0\n    decoded = 0\n    for name in (*RESOURCES, *SDIST_SUPPORT_FILES):\n        row = table[prefix + name]\n        end = row.offset_data + row.size\n        if row.offset_data < cursor:\n            rewinds += 1\n            decoded += end\n        else:\n            decoded += end - cursor\n        cursor = end\n",
+    "assumptions": [
+      "The original tar.getnames() call has already consumed the compressed archive before member assertions.",
+      "Each backwards member offset is modeled as decoding again from the start of the gzip stream.",
+      "Buffering may avoid short backwards seeks; header padding, read-ahead, and block decoding are not modeled.",
+      "The byte sum is a read-order estimate, not measured decompression traffic or elapsed test time.",
+      "The reported 1.993727183 s measured one independent index read and position analysis, not completion of the original gate."
+    ],
+    "original_installed_method_modified": false,
+    "original_installed_gate_terminal": "UNKNOWN",
+    "original_session_id": 38201,
+    "terminal_failure": "write_stdin failed: Unified exec process failed: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s",
+    "last_observed_stage": "sdist process completed; original tar member content assertions pending before wheel command",
+    "rerun_started": false
+  },
+  "recovery_observation": {
+    "original_session_lookup": "Unknown process id 38201",
+    "worktree_present": true,
+    "clean_head": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+    "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+    "test_log_bytes": 0,
+    "terminal_report_present": false,
+    "sdist_backup_bytes": 78507067,
+    "sdist_stage_log_bytes": 459018,
+    "wheel_stage_log_present": false,
+    "install_stage_log_present": false,
+    "original_session_reattachable": false,
+    "original_test_exit": "UNKNOWN",
+    "restarted": false
+  }
+}

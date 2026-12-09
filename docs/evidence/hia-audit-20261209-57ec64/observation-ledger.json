@@ -230,12 +230,49 @@
   },
   "latest_native_cold": {
     "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
-    "status": "UNKNOWN",
-    "last_observation_seconds": 35.531,
-    "final_exit_code_observed": false,
-    "final_report_observed": false,
-    "reason": "execution environment restarted; no terminal result recovered and original /tmp cold output was lost",
-    "qualification_transferred_from_construction": false
+    "tree": "130667e9d57b92df699d141ce003bfbfa786fa96",
+    "host": "rog",
+    "run_root": "/var/tmp/hia-audit-57ec64-native7d-run001",
+    "status": "PASS",
+    "public_entry_exit_code": 0,
+    "full_original_cold_readback_passed": true,
+    "phases": 60,
+    "qualification_nodes": 479890,
+    "native_seconds": 85.89254077,
+    "public_entry_seconds": 111.302363673,
+    "execution_limit_seconds": 180,
+    "cleanup_limit_seconds": 3,
+    "final_report": {
+      "bytes": 263544,
+      "sha256": "ca2b3ae374a0e46d5f43ba7f0cb25c5a60e0bb707b12c82ee26b256db1b33bca"
+    },
+    "cold_admission": {
+      "bytes": 42336,
+      "sha256": "9f9c7bd87201ed4cc1051b3dc5a7405ddb09646b534706e16e0ed5df99ef51ab"
+    },
+    "native_descendants_only": true,
+    "trace": {
+      "execve": 1,
+      "execveat": 50312,
+      "bytes": 12845390,
+      "sha256": "507c4fa2af02c413ec6a162e401df4f077a284965b0cd78eb3044eb81a070257"
+    },
+    "original_whole_cold_chain_main_executed": false,
+    "original_preparation_build_export_reports": {
+      "build/qualification.json": {
+        "created_by_observer": false,
+        "status": "MISSING_NOT_EXECUTED_BY_THIS_ROUTE"
+      },
+      "export/qualification.json": {
+        "created_by_observer": false,
+        "status": "MISSING_NOT_EXECUTED_BY_THIS_ROUTE"
+      },
+      "preparation/report.json": {
+        "created_by_observer": false,
+        "status": "MISSING_NOT_EXECUTED_BY_THIS_ROUTE"
+      }
+    },
+    "whole_native_delivery_qualified": false
   },
   "main_cold": {
     "source": "56a6b17d4a01da4b11ebba547575e9b7981a9600",
@@ -319,13 +356,15 @@
     "latest_cold_timeout_proved": false,
     "forty_hours_completed": false,
     "automations_created": 0,
-    "automations_enabled": 0
+    "automations_enabled": 0,
+    "second_environment_disconnect_observed": true,
+    "old_installed_session_recoverable": false
   },
-  "evidence_note": "The report update includes exact recovered construction records, original integrated test logs and terminal metadata, including a preserved truncated failed run. It is not a complete raw native qualification bundle. Construction, component checks, integrated source checks, historical evidence and current service health retain separate scopes.",
+  "evidence_note": "Complete raw final-cold.json, cold-admission and bounded construction/execution records retained. Full native journals, phase archives and binaries remain in the durable remote run; this publication is not the complete qualification bundle. Prior local UNKNOWN results are preserved separately. No whole-native, installed service or platform qualification is transferred.",
   "remote_native_continuation": {
     "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
     "host": "rog",
-    "status": "EXACT_DOMAIN_DELTA_UPLOADED_PREPARING_NATIVE_EXECUTION",
+    "status": "CONSTRUCTION_COLD_POST_BOOTSTRAP_PASS_ORDINARY_RELEASE_FAILED",
     "declared_source_files": 1911,
     "bootstrap_assets": 8,
     "total_input_files": 1919,
@@ -355,6 +394,49 @@
       "raw_bytes": 10140849,
       "compressed_bytes": 945376,
       "sha256": "2fb5134ff77754a7d1572acebe1e21a36de4fd936648646ffa48830dfbbc5dc4"
+    },
+    "run_root": "/var/tmp/hia-audit-57ec64-native7d-run001",
+    "all_1919_inputs_physically_rehashed": true,
+    "construction": {
+      "status": "PASS",
+      "source_count": 1911,
+      "installed_count": 51,
+      "stages": 7,
+      "nodes": 5394,
+      "entry_seconds": 56.472664175,
+      "native_owner_seconds": 40.158960929,
+      "cleanup_seconds": 0.017662844,
+      "execve": 1,
+      "execveat": 987,
+      "result": {
+        "bytes": 14917,
+        "sha256": "ac2c85ec2f2b9140c06d82613aaa3589059e2ada2d2a4020c0d7e8f193491c35"
+      }
+    },
+    "post": {
+      "job_id": "1a25a9e1166-e37d-22b23",
+      "status": "FAILED",
+      "directory": "/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001",
+      "post_bootstrap": {
+        "status": "PASS",
+        "returncode": 0,
+        "seconds": 30.379650902,
+        "installed_tools": 9
+      },
+      "ordinary_release": {
+        "status": "FAIL",
+        "returncode": 65,
+        "elapsed_seconds": 711.952494342,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "outer_timeout": false,
+        "root_cause": "UNDER_INVESTIGATION"
+      },
+      "installation": "NOT_STARTED",
+      "installed_rebuild": "NOT_STARTED",
+      "ordinary_release_native_timeout_seconds": 1800,
+      "whole_native_delivery_qualified": false,
+      "durable_job_exit_code": 1
     }
   },
   "runtime_native_route_registration": {
@@ -369,7 +451,7 @@
     "old_stack_removal_qualified": false
   },
   "followup_custody_review": {
-    "status": "FIX_PUBLISHED_FOCUSED_GATES_PASS_INSTALLED_GATE_RUNNING",
+    "status": "FIX_PUBLISHED_FOCUSED_GATES_PASS_INSTALLED_RETRY_RUNNING",
     "commit": "843301d133e26a05b30f956afa8e4a2d432f9114",
     "local_commit": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
     "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
@@ -389,7 +471,7 @@
       "seconds": 13.479,
       "log_sha256": "0beae11e19b1203ec696356c8ea87bfd357fce1eccc815ac538f896c13a5f526"
     },
-    "installed_test": "RUNNING",
+    "installed_test": "PREVIOUS_SESSION_UNKNOWN_NEW_ORIGINAL_GATE_RUNNING",
     "scope": "Independent current physical file identity and callback agreement; not a Python or OS security sandbox",
     "raw_historical_source_history": {
       "tests": 7,
@@ -397,6 +479,96 @@
       "failed_negative_subcases": 9,
       "prior_base_same_result": true,
       "original_projected_393_test_gate_rerun": false
+    },
+    "previous_installed_observation": {
+      "commit": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+      "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+      "parent": "8d8963d06360252184c384ecd61f6fe157fc81d6",
+      "paths": [
+        "tools/hia_borrowed_u64_ndu.py",
+        "tests/test_hia_audit_package_successor.py"
+      ],
+      "session_id": 38201,
+      "status": "UNKNOWN",
+      "observed_steps": [
+        "independent VM prechecks",
+        "source staging",
+        "sdist generation"
+      ],
+      "unobserved_steps": [
+        "tar content comparison completion",
+        "wheel build",
+        "pip install",
+        "native image construction",
+        "installed-resource and worker-identity test result"
+      ],
+      "rerun_started": false,
+      "diagnostic": {
+        "schema": "hepta.hia.audit.gzip-read-order-diagnostic.v1",
+        "scope": "Read-only analysis of the original installed-resource setUpClass archive comparison. This is not a test result, benchmark, timeout change, or replacement assertion.",
+        "head": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+        "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+        "archive": {
+          "path": "hia-ndu-physical-capture-installed-observations/hia_core-0.3.0.tar.gz",
+          "bytes": 78507067,
+          "sha256": "59f2d4048852f2ac8054f9497a1646bead6725c5790f02ad5c6d7b959c7adb3c"
+        },
+        "original_test_source": "tests/test_hia_agent_installed_resources.py",
+        "archive_members": 5136,
+        "original_asserted_files": 3744,
+        "resource_files": 347,
+        "support_files": 3397,
+        "backward_member_offsets": 541,
+        "estimated_decoded_bytes": 200991256308,
+        "estimated_decoded_gib": 187.1876942999661,
+        "measured_one_index_and_position_analysis_seconds": 1.9937271830003738,
+        "method_python": "with tarfile.open(archive) as tar:\n    rows = tar.getmembers()\n    prefix = rows[0].name.split('/')[0] + '/'\n    table = {row.name: row for row in rows}\n    cursor = max(row.offset_data + row.size for row in rows)\n    rewinds = 0\n    decoded = 0\n    for name in (*RESOURCES, *SDIST_SUPPORT_FILES):\n        row = table[prefix + name]\n        end = row.offset_data + row.size\n        if row.offset_data < cursor:\n            rewinds += 1\n            decoded += end\n        else:\n            decoded += end - cursor\n        cursor = end\n",
+        "assumptions": [
+          "The original tar.getnames() call has already consumed the compressed archive before member assertions.",
+          "Each backwards member offset is modeled as decoding again from the start of the gzip stream.",
+          "Buffering may avoid short backwards seeks; header padding, read-ahead, and block decoding are not modeled.",
+          "The byte sum is a read-order estimate, not measured decompression traffic or elapsed test time.",
+          "The reported 1.993727183 s measured one independent index read and position analysis, not completion of the original gate."
+        ],
+        "original_installed_method_modified": false,
+        "original_installed_gate_terminal": "UNKNOWN",
+        "original_session_id": 38201,
+        "terminal_failure": "write_stdin failed: Unified exec process failed: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s",
+        "last_observed_stage": "sdist process completed; original tar member content assertions pending before wheel command",
+        "rerun_started": false
+      },
+      "recovery_observation": {
+        "original_session_lookup": "Unknown process id 38201",
+        "worktree_present": true,
+        "clean_head": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+        "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+        "test_log_bytes": 0,
+        "terminal_report_present": false,
+        "sdist_backup_bytes": 78507067,
+        "sdist_stage_log_bytes": 459018,
+        "wheel_stage_log_present": false,
+        "install_stage_log_present": false,
+        "original_session_reattachable": false,
+        "original_test_exit": "UNKNOWN",
+        "restarted": false
+      }
+    },
+    "new_installed_run": {
+      "session_id": 49828,
+      "run": "/workspace/scratch/57ec64a5ddd3/hia-ndu-reference-original-retry-20261209",
+      "status": "RUNNING",
+      "original_test_unchanged": true,
+      "reuses_previous_temp": false,
+      "profile": "EXPLICIT_REFERENCE_WHEEL_NOT_DEFAULT_NATIVE_WHEEL"
     }
+  },
+  "previous_local_native_cold": {
+    "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
+    "status": "UNKNOWN",
+    "last_observation_seconds": 35.531,
+    "final_exit_code_observed": false,
+    "final_report_observed": false,
+    "reason": "execution environment restarted; no terminal result recovered and original /tmp cold output was lost",
+    "qualification_transferred_from_construction": false
   }
 }

@@ -2,15 +2,15 @@
 
 ## 结论与交付状态
 
-HIA 已具备独立语言、直接机器码生成和有实际执行证据的有界原生自举。本轮实际完成固定原生分支的七阶段冷构造，并独立核验来源、安装文件和执行收据。
+HIA 已具备独立语言、直接机器码生成和有实际执行证据的有界原生自举。本轮在 ROG 上完成固定 7dffa867 来源的七阶段构造、完整 60 阶段 cold 及全部原始读回检查，随后 source-bootstrap 也通过。60 阶段包含 479,890 个 qualification nodes；原生内部用时 85.892540770 秒，保留原 180+3 秒预算。普通发行随后在 711.952494342 秒后退出 65，未触发超时；安装和安装后重建未开始。该失败正在定位，整套产品交付仍未通过。
 
 “整门语言及整个产品完全自举”“全部平台完整交付”“任意程序绝对安全”“普遍快于 Rust/C++”“一套源码已经覆盖局域网全部设备”仍没有完整证据。具体语言范围、来源、目标、输入域、机器产物和安装链必须分别验收。
 
 本轮修复了六类实际缺陷。主线 macro 安装身份修复已发布 [PR #1232](https://github.com/TrillionniumFoundation/Hepta/pull/1232)；通用 checked-word author、跨 Python 版本 AST 身份、开发模板后缀、实际源码包缺件及来源关系，以及独立复核新增的物理来源校验缺口，均已发布 [PR #1235](https://github.com/TrillionniumFoundation/Hepta/pull/1235)。后者当前远端 commit 为 843301d133e26a05b30f956afa8e4a2d432f9114，Git tree 46a4caf6aad6a84939c1f7abfd5d77f35786d832，与本地 9d9ec3a569ea9846f750c2812d31b453f3002f68 完全相同。两个 PR 均未合并；修复 PR 在实际安装测试完成前保持 draft。
 
-第一版集成树 f7097344 已通过 46 项 package/current-caller/NDU 控制、完整 71 项 discovery source-successor 历史回归、11 项真实源码包与解包生成测试，以及原始全物理树 core-only 门禁。全树门禁检查 1,752 份 HIA 和 4,237 份 Python 源；检查前后候选均干净、tree 未变。原生 source contract 也通过，保持 1,910 项来源与 v96 契约不变。后续物理来源修复只改两个 Python 文件；当前 46a4caf6 树的原组加新负控共 53 项全部通过，实际 installed-wheel 测试正在运行。前一树的完整运行不默默转成后一树的新运行结果。
+第一版集成树 f7097344 已通过 46 项 package/current-caller/NDU 控制、完整 71 项 discovery source-successor 历史回归、11 项真实源码包与解包生成测试，以及原始全物理树 core-only 门禁。全树门禁检查 1,752 份 HIA 和 4,237 份 Python 源；检查前后候选均干净、tree 未变。原生 source contract 也通过，保持 1,910 项来源与 v96 契约不变。后续物理来源修复只改两个 Python 文件；当前 46a4caf6 树的原组加新负控共 53 项全部通过；实际 reference-wheel 安装测试遇到第二次环境中断，旧会话不能恢复，终态仍为 UNKNOWN。新的隔离目录已启动原始门禁，使用同一干净候选和原测试字节，结果另行记录。前一树的完整运行不默默转成后一树的新运行结果。
 
-执行环境曾离线，现已恢复。旧 60-phase cold 的终态没有取回，且该次 /tmp 输出已丢失，仍记 UNKNOWN；七阶段构造的九份小型原始记录和独立 readback 已恢复并随本报告保存。完整 stage journals 和二进制不在这份恢复包内。新的远程原生验收继续使用固定 7dffa867。ROG 缓存中 1,843 项完整 Git blob 与声明域一致，剩余 76 项的 945,376 字节压缩包已上传；实际构造前仍须在独立目录核对全部 1,919 项。缓存和传输成功不计为原生执行成功。
+执行环境曾两次中断，现已恢复。旧本地 60-phase cold 的终态没有取回，且该次 /tmp 输出已丢失，仍记 UNKNOWN；新的 ROG 执行有独立 run 身份和真实终态，不覆盖旧记录。构造前在新私有目录逐个核对全部 1,919 项输入：1,911 项声明来源加八个 bootstrap assets。随后实际运行并取得 native 构造、完整 cold 和 source-bootstrap 的成功证据。报告保存原始 final-cold.json、完整 cold-admission 读回记录、构造和执行记录；完整 phase journals、archives 和二进制仍在远端原 run 目录，本报告不是整个原生 qualification bundle。
 
 ## 1. 审计范围与固定来源
 
@@ -84,7 +84,7 @@ main 的支持 profile 为 v92p-native-closed-output-before-exec；native 的支
 - whole_native_qualified = false
 - production_activation_claimed = false
 
-### 3.3 本轮最新原生七阶段构造实跑
+### 3.3 本轮较早本地构造及中断记录
 
 固定来源 7dffa867，逐个验证 bootstrap manifest 的八个可执行文件。实际调用 hia-cold-build，环境 PATH 为空、LANG/LC_ALL 为 C。外部 Python 只负责启动和保存观察；构造本身通过原生入口执行。
 
@@ -113,11 +113,34 @@ main 的支持 profile 为 v92p-native-closed-output-before-exec；native 的支
 - toolchain manifest：f97db1a76ba81d2855e580b5501ea08ae8e627cb846f178f8fa7bbc93b98d451
 - 新 hia-cold：18f96a2ea630c837d439e33d7ab647012e01622416efd5249a6cf5a748728523
 
-ptrace 在当前环境被拒绝，因此 syscall/exec trace 未取得，不能宣称原 trace harness 全过。该成功是 public entry 与完整 receipt/readback 的成功。
+ptrace 在当时的本地环境被拒绝，因此 syscall/exec trace 未取得，不能宣称原 trace harness 全过。该成功是 public entry 与完整 receipt/readback 的成功。
 
 随后立即启动原 60-phase cold；最后观察为 35.531 秒时 reference phases 运行，已有两个 .hiaqar。环境离线后未取得退出码或 final-cold.json，状态 UNKNOWN。source-bootstrap、ordinary release、installation、installed rebuild 尚未启动，不能用七阶段构造替代它们。
 
 另一次旧 main 的完整 cold 有确定失败：原 180+3 预算下 180.494 s timeout，完成 10/38 phases。B1=B2=B3 与 M2=M3 的局部固定点成立，但完整 cold 仍是 FAIL；它也不能代表最新 60-phase 分支的结果。
+
+### 3.4 ROG 新 run：完整 60 阶段 cold 已通过
+
+新 run 为 rog:/var/tmp/hia-audit-57ec64-native7d-run001，来源固定为 7dffa867f8fa6cea68ecc1eafb373196850c0468，tree 130667e9d57b92df699d141ce003bfbfa786fa96。已有缓存只用来减少传输，复制后逐个重算 Git blob 与 SHA-256；全部 1,919 个输入、完整 native source contract、bootstrap 八个 executable 和入口嵌入 pins 均核对成功。没有借用旧 run 的资格。
+
+| 实际执行与读回 | 结果 |
+|---|---|
+| 新七阶段 hia-cold-build | PASS，exit 0；外部 56.472664175 s，原生 owner 40.158960929 s，cleanup 0.017662844 s |
+| 构造完整 readback | 1,911 sources、51 installed members、7 stages、5,394 nodes；关键产物字节与本轮早先本地构造完全相同 |
+| 构造真实 exec trace | 1 execve、987 execveat；声明的 native descendants only |
+| 新 hia-cold 公共入口 | exit 0；外部 111.302363673 s；stdout 为完整 263,544 字节 final-cold.json |
+| 完整 cold 原始读回 | PASS；60 phases、479,890 nodes、全部原 case counts、source/generation/observer、journals 和 lossless phase archives 检查 |
+| cold 原生预算与内部时间 | 原 180 s + 3 s；85.892540770 s；未修改预算、case 数或断言 |
+| cold 真实 exec trace | 1 execve、50,312 execveat；12,845,390 字节 trace |
+| 之后的 source-bootstrap | PASS，exit 0；30.379650902 s、128 字节 receipt、九个产物完整读回 |
+| ordinary release | FAIL：入口 exit 65，711.952494342 s，stdout/stderr 均零字节；原 1,800 秒预算未触发超时 |
+| install / verify / installed rebuild | NOT_STARTED：原始 run 在发行非零退出时拒绝继续 |
+
+原始 final-cold.json SHA-256 为 ca2b3ae374a0e46d5f43ba7f0cb25c5a60e0bb707b12c82ee26b256db1b33bca；完整 cold-admission.json 为 9f9c7bd87201ed4cc1051b3dc5a7405ddb09646b534706e16e0ed5df99ef51ab。新 B1/B2/B3 均为 646,696 字节、cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03；M2/M3 亦一致。固定点只是完整 cold 的其中一部分，不能代替该阶段全量检查。
+
+读回与后续调用复用冻结的原 hia_native_cold_chain.py 中完整 run、cold 与 post 连续代码块，保留 4+31+38 个原断言。唯一 tail 适配是把原 bootstrap 参数路径替换为本次已核验的 bootstrap 路径，并检查逆变换后 AST 与原块完全一致；外部 observer 的输入负控已通过。本路线没有执行原脚本整个 main，也没有伪造其 preparation/report.json、build/qualification.json 和 export/qualification.json 三份记录。这三份缺项明确保留为 MISSING_NOT_EXECUTED_BY_THIS_ROUTE；因此这里证明的是当前公共 native 入口及完整原 cold/post 读回合同，不是宣称原整个 Python harness 已执行成功。
+
+cold-admission 先单独 fsync 保存，后续发行失败不抹掉已经取得的 cold PASS。ordinary release 保持原 1,800 秒 native 预算及 cleanup 条件；实际运行 711.952494342 秒后入口退出 65，stdout/stderr 均零字节。外部 durable job 以 exit 1 保存原始断言失败，明确不是 timeout；失败根因尚在检查，不能从返回码单独推断是 OOM、来源拒绝或任何具体子阶段。whole_native_delivery_qualified、production_activated 与 whole_stack_rewritten_in_hia 仍为 false。当前固定 7d 原生域的成功，也不自动成为修复候选 46a4、默认 PEP517 wheel、已安装 Worker/MCP 或其他目标平台的成功。
 
 ## 4. Agent、MCP 与 contextual AI native
 
@@ -250,7 +273,7 @@ C++ median 为 2.47045 ns/call；四条 HIA 路线为 4.54849–4.83471 ns/call�
 
 | 目标 | 已有证据 | 未闭合边界 |
 |---|---|---|
-| Linux x86-64 | 直接后端、有界自举、native 产品链；本轮七阶段构造成功 | 当前完整 cold、安装、installed rebuild 与接口联合验收 |
+| Linux x86-64 | 直接后端、有界自举；本轮七阶段构造、完整 60-phase cold、source-bootstrap 已通过 | 普通发行、安装、installed rebuild、默认 wheel 与 Worker/MCP 联合验收 |
 | AArch64 / Android | 直接 A64 后端、compact HIA compiler、历史实体 Android 自举与 encoder mutation | 当前共同 cold、完整 Core-JSON 交付、安装与 runtime/MCP 整链 |
 | Darwin arm64 | HIA Mach-O/packer/admission 等；历史实体 Mac construction-receipt admission | 完整 60-phase Darwin cold、安装、任意 descendant adoption；不能外推 iOS |
 | RISC-V | RV64GC/LP64D LLVM object 路线，较早有限 QEMU 记录 | 直接 native emitter、自举 compiler、当前完整发行 |
@@ -321,18 +344,24 @@ F6 保留旧 history._Capture 与全部历史投影，仅加强 current_package_
 | Darwin retained hardware evidence readback | 4 PASS；不是新实体 Mac 执行 |
 | 第一版 f709 package/current-caller/NDU | 46 PASS，11.375 s |
 | 当前 46a4 package/current-caller/NDU 与 F6 新负控 | 53 PASS，13.479 s；原先可重现的六个负向子例现在均拒绝 |
-| 当前 46a4 实际 installed-wheel 使用 | RUNNING；不得用来源层测试代替安装成功 |
+| 当前 46a4 实际 reference-wheel 安装 | 旧 session 38201 UNKNOWN；新隔离原始门禁 session 49828 RUNNING；不能代表默认 native wheel |
 | 第一版 f709 完整 discovery source-successor | 71 PASS、0 skip，unittest 53.886 s；包含原 source19、历史 v8/v9 与真实 Python 3.12/3.13 |
 | 第一版 f709 实际 A64 sdist / declared sources | 11 PASS，225.466 s；生成真实 archive，解包后生成，含缺失、变更、路径拒绝 |
 | 第一版 f709 全物理树 core-only | PASS，347.902625 s；1,752 .hepta、4,237 Python checked、349 package Python；不翻转 whole_native_delivery_qualified |
 | frozen native 七阶段构造 | PASS；7 stages / 5,394 nodes，独立 readback |
-| frozen native 原 60-phase cold | UNKNOWN：原执行环境重启，终态与 /tmp 产物未恢复 |
+| frozen native 旧本地 60-phase cold | UNKNOWN：原执行环境重启，终态与 /tmp 产物未恢复 |
+| frozen native 新 ROG 七阶段构造 | PASS；exit 0、完整来源/产物/journal 读回和真实 exec trace |
+| frozen native 新 ROG 完整 60-phase cold | PASS；60 phases / 479,890 nodes，原预算、原 case counts、完整读回和实际 exec trace |
+| frozen native 新 ROG source-bootstrap | PASS；exit 0、九个产物完整读回 |
+| frozen native 新 ROG 普通发行 | FAIL：原生入口 exit 65，711.952494342 s，未 timeout；安装和重建未开始 |
 
 全树 gate 文件 SHA256 为 eea7801639360049a86edbcae462a8ff2c74f29d011a4395da89774e8eb62040；成功 TERMINAL.json 为 1125aac46e17ec5e46aec9611dcd3af07ec99e20d604fed7e817207325234856；71 项完整日志为 c14cbf71e3bb4308feb9ec00e213773ebb7777a0de8807d0e575aa407a4f5608。各测试组可能重叠，不相加成覆盖率。
 
 原始失败继续保留：main cold 的确定 timeout；A64 emulator 并发时 wall bound 失败，后在不改原 2 秒/指令限制下原 35 项全过；打包初次 missing-doc 与 native-authority doc pin 拒绝；AST component 曾 exit137；集成 71 项第一次 exit120、仅留下 4,096 字节截断日志，同期另一个写入观察到 ENOSPC。恢复可用空间后，同一干净候选和原测试全部通过。Exit137 不能单独证明 OOM；exit120 与 ENOSPC 同期也不冒称取得了缺失的 Python traceback。
 
 F6 扩展检查中另直接执行了 raw tests.test_hia_current_caller_source_history：七个方法中四个失败、涉及九个负控子例；在未修改的 8d8963 基线得到完全相同结果。该历史域在 tools/qualify_hia_current_source_generation.py 的原 47-selector / 393-test 投影视图中有独立入口，本轮尚未重跑整个 900 秒 gate。保留两个直接运行的失败日志，不把它们写成 F6 导致的回归，也不声称历史完整 gate 已通过。
+
+F6 原安装测试 session 38201 的恢复查询为 Unknown process id，测试主 log 为零字节，没有终态报告、wheel log 或 install log。已完成 sdist 的独立备份为 78,507,067 字节，SHA-256 59f2d4048852f2ac8054f9497a1646bead6725c5790f02ad5c6d7b959c7adb3c；这只能证明所观察的源码包产物。只读分析显示原 tar 核对顺序覆盖 3,744 个文件，有 541 次成员 offset 回退，估算 gzip 重复解码约 187.19 GiB。该值是读取顺序估算，未计缓冲与 read-ahead，不是实际流量、计时或测试通过结果；原测试字节和断言均未修改。
 
 F1 独立发布在 main。曾尝试带入 native 工作树，但其 hosted/reference 文档身份影响 native contract，已整体 revert；native 候选不含 F1。原 native authority 和生成 HIA bytes 均未重写。
 
@@ -342,13 +371,13 @@ F1 独立发布在 main。曾尝试带入 native 工作树，但其 hosted/refer
 
 ### P0：六项代码修复已发布，继续实际安装验收
 
-F1 位于 PR #1232；F2/F3/F4/F5/F6 位于 PR #1235。当前 F6 树的 53 项相关测试已通过，真实 installed-wheel 路径仍在运行。精确 Git tree、源码关系、负控以及前一树的真实源码包和全树门禁分别记录。接下来处理评审与实际 CI 结果；queued 不能写成通过。这些修复关闭对应源码与打包缺陷，不关闭整个 native 产品或全平台资格。
+F1 位于 PR #1232；F2/F3/F4/F5/F6 位于 PR #1235。当前 F6 树的 53 项相关测试已通过，真实 reference-wheel 安装旧执行终态 UNKNOWN；原始门禁在新的隔离目录继续，终态另行保存。精确 Git tree、源码关系、负控以及前一树的真实源码包和全树门禁分别记录。接下来处理评审与实际 CI 结果；queued 不能写成通过。这些修复关闭对应源码与打包缺陷，不关闭整个 native 产品或全平台资格。
 
 ### P1：继续 Linux x86-64 共同交付门禁
 
 旧 run-004 的终态已无法恢复，保留 UNKNOWN。新的 ROG 验收使用独立目录、固定 7dffa867 来源和同一 bootstrap roots。公共 cold-build 的完整输入域为 1,911 项声明来源加八个 bootstrap executable assets；压缩、传输和逐文件核对该 1,919 文件域，不删任何门禁输入。它不冒充在远端重跑了 9,501 文件整仓审计。完整仓库清点另有固定 Git blob 清单。
 
-构造后按原 60 phases、原 case counts、180+3 秒与 cleanup 条件验收；然后完成 source-bootstrap、ordinary release、默认 wheel/install、installed rebuild、Worker/MCP、adopt/rollback 和旧引用退役。任何缺失、skip 或 unknown 均阻止 whole_native_qualified 翻转。不得用局部固定点或七阶段构造代替整链。
+新构造、原 60 phases / case counts / 180+3 秒和 source-bootstrap 已实际通过。ordinary release 的 exit 65 是当前确定 blocker；保全失败输入、原 trace 和阶段产物，定位并修复后按原预算复验，再继续安装与 installed rebuild。随后仍须分别完成默认 wheel/install、Worker/MCP、adopt/rollback 和旧引用退役。任何缺失、skip 或 unknown 均阻止 whole_native_qualified 翻转。不得用局部固定点或七阶段构造代替整链。
 
 main、native product、source package、installed service、MCP discovery 和 receipts 必须形成可追溯的同代安装路径。已发布集成候选的树与冻结 native 验收来源分别标识；不能默默互相转移资格。
 
