@@ -154,7 +154,7 @@ class DecoderPackageSuccessorTests(unittest.TestCase):
                 'actual_production': actual,
             }
             with self.subTest(case=case), self.assertRaisesRegex(ValueError, message):
-                current.validate_production(fabricated, self.read(current.CONTRACT),
+                current.validate_production(fabricated, retained(current.CONTRACT),
                                             selected, retained, read=self.read)
         self.assertEqual(self.read(old.EVIDENCE), old_raw)
 
