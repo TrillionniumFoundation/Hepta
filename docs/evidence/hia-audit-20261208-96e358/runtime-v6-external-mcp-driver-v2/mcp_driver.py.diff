@@ -1,0 +1,23 @@
+--- v1-12-local-controls/mcp_driver.py
++++ v2-17-local-controls/mcp_driver.py
+@@ -592,6 +592,7 @@
+             self.write_failed = True
+             raise
+         finally:
++            header_error = None
+             if header:
+                 try:
+                     self.journal.record('http.response.header.byte_digest', wire.json_bytes({
+@@ -600,9 +601,12 @@
+                 except BaseException as error:
+                     self._record_failure('http_header_digest', error)
+                     self.write_failed = True
++                    header_error = error
+             if connection is not None:
+                 connection.close()
+             self.active_socket = None
++            if header_error is not None:
++                raise MCPTransportFailure('HTTP header evidence was not durable; current observation refused') from header_error
+ 
+     def _post(self, message, deadline):
+         self.sequence.outgoing(message)

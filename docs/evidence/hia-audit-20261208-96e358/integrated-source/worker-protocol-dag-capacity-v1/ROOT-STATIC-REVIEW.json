@@ -1,0 +1,86 @@
+{
+  "approved_for_unique_declared_probe_after_complete_deployment_readback": true,
+  "budget_seconds": 300,
+  "candidate_generator": {
+    "bytes": 57592,
+    "sha256": "cd5da9ceef6e9d16336d155e429ef623b8949910168a68248e26d7b3ed1e9be7"
+  },
+  "changed_definition": "policy_source",
+  "complete_source_git_and_seven_roots_before_after_required": true,
+  "existing_compact_artifact_header_complete_bytes_unchanged": true,
+  "full_candidate_inverse_exact": true,
+  "limits_unchanged": {
+    "assignment_instructions": 8192,
+    "blocks": 1536,
+    "functions": 128
+  },
+  "original_author_failure": {
+    "capacity_observations": {
+      "bytes": 28098,
+      "sha256": "619716e63abfaa9899d87c86b17b9b86bb5a182d7562c5a9a75f35fe9556a013"
+    },
+    "elapsed_seconds": 118.74726271099644,
+    "failed_entries": [
+      {
+        "assignment_instructions": 7507,
+        "blocks": 1539,
+        "bytes": 445330,
+        "compiled": false,
+        "functions": 81,
+        "limits": {
+          "assignment_instructions": 8192,
+          "blocks": 1536,
+          "functions": 128
+        },
+        "path": "examples/hia_bootstrap/worker_install_v1_dag.hepta",
+        "semantic_admission_verified": false,
+        "sha256": "1886f9e639236ac44a03cf900a7cd514841cc36dde1f5f8ce85787e79f8b143b",
+        "terminators": 1539,
+        "within_original_limits": false
+      },
+      {
+        "assignment_instructions": 7507,
+        "blocks": 1539,
+        "bytes": 445330,
+        "compiled": false,
+        "functions": 81,
+        "limits": {
+          "assignment_instructions": 8192,
+          "blocks": 1536,
+          "functions": 128
+        },
+        "path": "examples/hia_bootstrap/worker_install_v2_dag.hepta",
+        "semantic_admission_verified": false,
+        "sha256": "bb68509867f1f73fb9cbcdb47003a5bce78451c118f1759f826064350bf1ae72",
+        "terminators": 1539,
+        "within_original_limits": false
+      }
+    ],
+    "job_id": "1a25c7ec81d-e37d-246c1",
+    "observed_entries": 59,
+    "result": {
+      "bytes": 19065,
+      "sha256": "0d02559fe6693e7878a56751c01a3718801d45ec4ee270816098d0e7bcf4ef64"
+    }
+  },
+  "original_complete_custody_helpers_unchanged": 13,
+  "original_definitions": 10,
+  "original_failure_qualification_unchanged": true,
+  "original_generator": {
+    "bytes": 57611,
+    "sha256": "9970e210bfca67ebaf879921ed5f5dbc2dc422393b2ec124ac9084e9c73118dc"
+  },
+  "outer_timeout_seconds": 330,
+  "probe": {
+    "bytes": 22063,
+    "sha256": "503eb582b329a2414e7409d40708438d47767eb267fa82462a44b3bcfe1a22cc"
+  },
+  "probe_complete_source_reviewed": true,
+  "purpose": "Reproduce both original 1539-block failures, verify exact fixed-header AST inverse and unchanged other functions, default DAG and all three owners; does not confer native compiler/Worker acceptance.",
+  "python_generator_and_existing_renderer_in_memory_authorized": true,
+  "schema": "hepta.audit.root-worker-protocol-dag-capacity-probe-review.v1",
+  "semantic_precondition": "Existing stage ABI provides an exclusive complete 4 MiB workspace; only fixed read-only words at 49176..49503 are moved to their own preceding guard locals. No supplied program or compiler transformation.",
+  "source_writes_authorized": false,
+  "subprocesses_authorized": false,
+  "unchanged_complete_definitions": 9
+}

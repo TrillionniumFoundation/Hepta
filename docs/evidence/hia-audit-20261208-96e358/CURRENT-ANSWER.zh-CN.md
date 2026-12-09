@@ -1,6 +1,6 @@
 # HIA 当前判断、已经实现的能力与下一段工程目标
 
-这是第19次证据快照。**HIA是独立的、带类型与资源约束的抽象汇编语言，已有直接机器码后端；有限Core的后端已有HIA实现和有界自举。** 当前仍有三个有限交付blocker：新增typed能力的正式原生产品、同一冻结来源的cold/安装/Worker闭环，以及匹配的Runtime外部MCP调用。本次取得9445文件完整源码准备和11项宿主控制通过，Runtime完整缓存准备也已通过；同时保留两项实际失败：Hepta原生作者因输出清单不完整被末态检查拒绝，Runtime的105项来源控制在原300秒预算内未完成。原作者的14步全部完成，不等于整轮通过；缓存可用，也不等于Rust42已经通过。同机旧102项诊断随后也在原预算内失败，显示旧跨环境耗时不能用来单独归因v6；Rust42第一轮随后在Python路径身份准入失败，实际0/42，正在修正启动器路径和取证顺序。具体原件见[第19次更新](AUDIT-UPDATE-v19.zh-CN.md)、[逐项状态](BLOCKERS.json)和[索引](INDEX.json)。
+这是第20次证据快照。**HIA是独立的、带类型与资源约束的抽象汇编语言，已有直接机器码后端；有限Core的后端已有HIA实现和有界自举。** 三个当前有限交付blocker仍未全部闭合。本轮已修复作者输出清单与两份Worker DAG容量问题，全新来源的完整作者在原1200秒门限内实际通过；Runtime的Rust42后继完成输入准入，但首个编译/列举阶段耗尽原1800秒资格预算，实际0/42。105项来源验证的夹具后继也再次耗尽原300秒预算，65项完成、第66项开始，后续组与绑定尚未执行。 MCP目录路径与HTTP失败传播缺陷也已修复并有本地控制，真实匹配Runtime/Worker外部联调仍待完成。完整结果见[第20次更新](AUDIT-UPDATE-v20.zh-CN.md)、[逐项账本](BLOCKERS.json)和[原件索引](INDEX.json)。
 
 ## 1. HIA 是独立语言，也已有直接机器码后端
 
@@ -12,9 +12,9 @@ HIA 具备自己的语法、版本化 Core、类型与资源语义、控制流�
 
 ## 2. 有限 Core 的后端已由 HIA 实现；当前缺口是新能力的产品闭环
 
-这次复核需要纠正上一版报告的一处范围判断：**当前有限 Core 已有由 HIA 实现的解析、类型与资源检查、控制流检查、x86-64 编码、重定位和 ELF 对象写入**，并已有有界自举固定点、修改传播、恢复和拒绝实测。不能因为支持表中的 general_core_checker 或 general_object_linking 对更一般输入仍写未实现，就反推现有 primitive Core 检查器或整个后端不存在。[有限 Core 逐阶段源码复核](finite-core/FINITE-CORE-CLOSURE.zh-CN.md)
+前期复核已纠正较早报告的一处范围判断：**当前有限 Core 已有由 HIA 实现的解析、类型与资源检查、控制流检查、x86-64 编码、重定位和 ELF 对象写入**，并已有有界自举固定点、修改传播、恢复和拒绝实测。不能因为支持表中的 general_core_checker 或 general_object_linking 对更一般输入仍写未实现，就反推现有 primitive Core 检查器或整个后端不存在。[有限 Core 逐阶段源码复核](finite-core/FINITE-CORE-CLOSURE.zh-CN.md)
 
-默认发行的判断也需要纠正：当前普通 PEP 517 wheel 选择原生 command/Worker；Python import API 和 emitter 属于显式 reference 路径。Python 构建兼容入口、开发作者和观察器仍存在，但它们不等于默认目标程序必须经过 Python 发码器。必须沿具体调用链判断语义、发码、文件与进程调度分别由谁负责。[44份完整源码与12份执行原件清单](finite-core/AUDIT-INPUTS.json)
+默认发行的判断也已按实际调用链纠正：当前普通 PEP 517 wheel 选择原生 command/Worker；Python import API 和 emitter 属于显式 reference 路径。Python 构建兼容入口、开发作者和观察器仍存在，但它们不等于默认目标程序必须经过 Python 发码器。必须沿具体调用链判断语义、发码、文件与进程调度分别由谁负责。[44份完整源码与12份执行原件清单](finite-core/AUDIT-INPUTS.json)
 
 因此，用户所说“自行写自己的后端整套 core”，对仓库已经声明的**有限 Linux x86-64 Core**，实现和有界自举已有实质基础；对“包含本轮全部新增工作区能力、可从同一冻结源码构建、安装、重建并经 Agent/Runtime 使用”的产品，尚未全部闭合。这两个判断可以同时成立。
 
@@ -62,12 +62,20 @@ S6原15项自举流程第三次实际通过：唯一作业1a25ba73c73-e37d-23cbd
 
 F6原raw提交的三次普通Git传输均未完成：ROG原180秒尝试、本地缺用户名凭据，以及随后ROG缺密码凭据的尝试均保留。最终通过已授权的GitHub接口发布了**明确不同raw身份、相同完整源码树**的[F6-API：85d684b](https://github.com/TrillionniumFoundation/Hepta/commit/85d684b9f79759e60050225c2cac343f2572b519)，唯一父仍是S6。主审独立重算9375文件的完整树、完整核对4份变化正文及公开读回；没有把63556a的raw身份改写成85d684b。发布缺口已按这份新提交闭合，产品资格没有因此继承。[同树新提交公开读回](backend-F6/API-publication-v1/PUBLICATION-READBACK.json)；[S6/F6完整原件复核](backend-S6-F6-full-originals-v1/ROOT-COMPLETE-ARCHIVE-REVIEW.json)
 
-以F6实际派生结果为基础，合入typed40、协调器、发行和Agent接线后，目录及五份HIA schema已经实际生成成功：3条作者命令、95项不同schema/夹具检查、5个严格owner全部通过，完整9439来源的末态逻辑树为`ab5522ea4e99aa282c3868a09b43eb7fb7a1f3b3`。生成目录完整字节与Runtime v6目录一致。最紧的`agent_schema.hepta`为122函数、1524块、6016条赋值指令，仍在原128/1536/8192容量内，但只有12块余量；词法计数不是原生编译通过。这份9439文件历史作者之后，最新安装修复和1926来源选择已合入新的9445文件来源；后者仍需完整的原生生成与冻结验收。[生成原件与全归档独立复核](integrated-source/catalog-schema-complete-v1/ROOT-COMPLETE-ARCHIVE-REVIEW.json)
+以F6实际派生结果为基础，合入typed40、协调器、发行和Agent接线后，目录及五份HIA schema已经实际生成成功：3条作者命令、95项不同schema/夹具检查、5个严格owner全部通过，完整9439来源的末态逻辑树为`ab5522ea4e99aa282c3868a09b43eb7fb7a1f3b3`。生成目录完整字节与Runtime v6目录一致。最紧的`agent_schema.hepta`为122函数、1524块、6016条赋值指令，仍在原128/1536/8192容量内，但只有12块余量；词法计数不是原生编译通过。这份9439文件历史作者之后，最新安装修复和1926来源选择已合入新的9445文件来源；其后第三轮已完成原生生成与末核，冻结及完整产品验收继续见下文。[生成原件与全归档独立复核](integrated-source/catalog-schema-complete-v1/ROOT-COMPLETE-ARCHIVE-REVIEW.json)
 
 
 新的完整准备实际通过：9445文件、610833613字节，逻辑树`e5da338f4c5338b5adf3a507424ff8db9cdff825`；准备38.016314/900秒，之后11项宿主方法16.964959/300秒通过。原生作者的61次预生成调用和14项完整生成步骤均返回0，54项source-builder方法通过，但外层在133.132118/1200秒发现未声明的来源变更并判失败。没有取得原作者完整末态来源封存，因此不能宣布NativeSupport产品生成闭合。[准备原件](integrated-source/coordinator-native-source-author-v1/PREPARE.RESULT.json)；[宿主11项](integrated-source/coordinator-native-source-author-v1/HOST.RESULT.json)；[原作者失败](integrated-source/coordinator-native-source-author-v1/AUTHOR.RESULT.json)
 
-随后独立只读诊断两次完整读取9445文件，确认无新增或删除文件、26处内容变化、112处内容不变的物理重写。超出原内容允许集合的两处是`docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json`和`examples/hia_bootstrap/cold_report_admit.hepta`。正在把每条变更与原生成器的实际输出绑定，形成严格区分内容变化和仅物理重写的新观察器；不能因生成步骤返回0就重分类原失败，也不能直接在已变动来源上重跑冒充新的完整生成。[完整变化清单](integrated-source/coordinator-native-source-author-v1/failure-observation-v1/CHANGED.json)；[只读诊断结果](integrated-source/coordinator-native-source-author-v1/failure-observation-v1/RESULT.json)
+随后独立只读诊断两次完整读取9445文件，确认无新增或删除文件、26处内容变化、112处内容不变的物理重写。超出原内容允许集合的两处是`docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json`和`examples/hia_bootstrap/cold_report_admit.hepta`。随后已完成每条变更与原生成器实际输出的绑定，并形成严格区分内容变化和仅物理重写的新观察器；不能因生成步骤返回0就重分类原失败，也不能直接在已变动来源上重跑冒充新的完整生成。[完整变化清单](integrated-source/coordinator-native-source-author-v1/failure-observation-v1/CHANGED.json)；[只读诊断结果](integrated-source/coordinator-native-source-author-v1/failure-observation-v1/RESULT.json)
+
+### 本轮生成阻断的实际修复
+
+第19次的作者失败保留为失败。随后对完整生成器输出建立138条来源关系，只补入两项合法内容输出和五项必须保持内容不变的物理重写。新观察器在全新来源上继续执行后，又实际发现协议01/02的两份Worker DAG各为1539块，超过原1536块限制；这次容量失败也完整保留。[完整输出来源](integrated-source/coordinator-native-source-author-v2/WRITE-PROVENANCE.json)；[第二轮容量原件](integrated-source/coordinator-native-source-author-v2/CAPACITY-OBSERVATIONS.json)
+
+实际修复只改已有生成器的一处条件，让协议01/02也使用已经用于03的固定header紧凑展开。没有增加编译器容量：两份DAG现均为81函数、1503块、7518条赋值、443263字节；03的完整来源及assembly字节不变，仍为1533块。完整反向变换、其他函数等价及实际只读生成观察均通过。这里证明的是这处有限生成变换及原容量检查，不能扩张为任意程序全局优化或原生执行资格。[最小修改](integrated-source/worker-protocol-dag-capacity-v1/GENERATOR.MINIMAL.diff)；[实际生成观察](integrated-source/worker-protocol-dag-capacity-v1/RESULT.json)
+
+第三轮从原始来源重新准备，9445文件、610833594字节；准备42.860393/900秒、11项宿主检查20.145984/300秒、完整作者115.192836/1200秒全部通过。61次预生成、14步作者、54个不同source-builder方法和59项原容量检查均完成；产生1926项原生来源、1925项support输入，26处合法内容变化，末态树为`ca4bef83dbfed79d49d8f5dc9fcc6f134d3b101f`。来源、Git、七个原根、固定输入和子进程末态均封存。此后仍须在同一冻结来源执行完整历史/原15/cold/native18/发行/安装重建/Worker，作者通过不会代替这些门禁。[第三轮实际结果](integrated-source/coordinator-native-source-author-v3/AUTHOR.RESULT.json)；[独立复核及边界](integrated-source/coordinator-native-source-author-v3/ROOT-ACTUAL-PASS-REVIEW.json)
 
 ## 3. hepta-runtime 的 MCP/tools 是合适的 Agent 入口，但要覆盖完整闭环
 
@@ -85,7 +93,7 @@ Rust原19项×两种feature模式的前两次尝试在4 GiB编译内存限额处
 
 原warm数据准备879.798541/900秒通过仍保留其范围。一次启动UNKNOWN后来以原子输出围栏封住可能的迟到启动，历史状态保持UNKNOWN_FENCED；它没有被改写为成功或确定未执行。后续4 GiB/jobs=1的真实warm产品在首个编译阶段发生自身cgroup OOM，实际仍0/38。完整内核原件确认该作业的4 GiB限额，不能把之前别处的2 GiB峰值误当作其上限。[warm产品与OOM原件检查点](runtime-mcp-typed-v3/warm-8g-preparation-v1/CHECKPOINT.tar.xz)
 
-随后两次独立8 GiB后继输入准备均在原900+60秒数据预算内失败，尚未启动8 GiB Rust产品。第二次保留逐文件fsync而调整复制顺序，源读取阶段已耗466秒，复制和完整末核未能全部完成；CoW功能探测返回errno95。失败副本没有用于下一产品。下一步按实际I/O任务量固定独立数据准备profile，保持完整来源/缓存末核和产品原1800+300秒门限；不能用准备超时替代产品失败结论，也不能把warm通过当fresh通过。[第二次完整数据失败](runtime-mcp-typed-v3/batched-preparation-v2-failure/RESULT.original.json)；[复制与外部协议作者检查点](runtime-mcp-typed-v3/batched-copy-external-wire-v1/CHECKPOINT.tar.xz)
+随后两次独立8 GiB后继输入准备均在原900+60秒数据预算内失败，尚未启动8 GiB Rust产品。第二次保留逐文件fsync而调整复制顺序，源读取阶段已耗466秒，复制和完整末核未能全部完成；CoW功能探测返回errno95。失败副本没有用于下一产品。其后已按实际I/O任务量固定独立数据准备profile，保持完整来源/缓存末核和产品原1800+300秒门限；不能用准备超时替代产品失败结论，也不能把warm通过当fresh通过。[第二次完整数据失败](runtime-mcp-typed-v3/batched-preparation-v2-failure/RESULT.original.json)；[复制与外部协议作者检查点](runtime-mcp-typed-v3/batched-copy-external-wire-v1/CHECKPOINT.tar.xz)
 
 v6 Agent/Worker接线已经完成源码和宿主控制：独立显式schema分派、生产版子进程所有权、五项外部来源pin、分页说明和例子均已纳入；原v3六个helper及1 MiB边界保留。34项宿主控制实际通过、零跳过，包含中断收尾与“子进程退出2但结果声称成功”的拒绝；这轮没有执行HIA构造器、Worker或外部MCP。第一轮32项中的6个环境错误保留。[34项实际宿主控制](typed-native-coordinator/agent-v6-host-controls-v2/RESULT.original.json)
 
@@ -93,7 +101,7 @@ Runtime另已形成28路径后继：显式v6目录/历史分派、14个新文件
 
 这份Runtime后继已经从固定public904与28项覆盖真实物化：31,012文件、1,226,423,159字节，完整逻辑树`ecab2a5a4237d5a309cf34b83d80635bdaf8b44a`；177.219751/1200秒内通过15条Git命令、17个严格owner及完整源码/Git输入末核，零kill。HEAD仍为public904、28项覆盖位于独立index，没有新建产品提交。先前SSH错误与随后读到的真实成功终态分别保留。[完整源码物化实际结果](runtime-v6-source-materialization-v1/RESULT.original.json)
 
-当前Rust源码合同为21项×两种feature模式，即42次执行；旧19×2尝试不改名、不改结果。两份变动Rust文件已由固定rustfmt实际格式化并二次一致，21个测试标识保留；格式化不是Rust测试。新的缓存数据profile保留七次完整缓存遍历、两份独立拷贝及5742次逐文件fsync，预算明确为3600+失败取证300秒，后续产品仍为原1800+失败取证300秒、8 GiB、jobs=1。缓存现已实际通过791.155208/3600秒：2871文件、3202097663字节的原缓存及两份独立拷贝均完成完整校验，31,012文件来源与固定输入前后相等，两个末态owner均零kill。Rust42的原1800+300秒、8 GiB、jobs=1请求已实际执行，但在140.772152秒因`PATH executable differs: python3`准入失败：缓存尚未准入，编译、列举、具体方法均未开始，实际0/42。13条非产品命令完成、16个严格owner零kill，完整来源/Git前后相等。这不是Rust代码测试失败；启动器需要恢复与既有preflight一致的Python别名目录，仍保留完整身份检查。[格式化原结果](runtime-v6-rustfmt-v1/RESULT.original.json)；[缓存准备固定请求](runtime-v6-current-source-cache-author-v1/CURRENT-CACHE-REQUEST-v1.json)
+当前Rust源码合同为21项×两种feature模式，即42次执行；旧19×2尝试不改名、不改结果。两份变动Rust文件已由固定rustfmt实际格式化并二次一致，21个测试标识保留；格式化不是Rust测试。新的缓存数据profile保留七次完整缓存遍历、两份独立拷贝及5742次逐文件fsync，预算明确为3600+失败取证300秒，后续产品仍为原1800+失败取证300秒、8 GiB、jobs=1。缓存现已实际通过791.155208/3600秒：2871文件、3202097663字节的原缓存及两份独立拷贝均完成完整校验，31,012文件来源与固定输入前后相等，两个末态owner均零kill。Rust42的原1800+300秒、8 GiB、jobs=1请求已实际执行，但在140.772152秒因`PATH executable differs: python3`准入失败：缓存尚未准入，编译、列举、具体方法均未开始，实际0/42。13条非产品命令完成、16个严格owner零kill，完整来源/Git前后相等。这不是Rust代码测试失败；该首轮问题随后已通过恢复与既有preflight一致的Python别名目录修复，完整身份检查保留；后继实际结果见下文。[格式化原结果](runtime-v6-rustfmt-v1/RESULT.original.json)；[缓存准备固定请求](runtime-v6-current-source-cache-author-v1/CURRENT-CACHE-REQUEST-v1.json)
 
 
 来源105项失败的总观察耗时为317.482034秒。最后完整来源映射虽然相等，但已超过功能预算，固定协议与Python的末核没有完成，故不是“仅日志超时、产品实际通过”。旧102项是在另一运行环境完成，不能据127秒旧组耗时和282秒新组耗时直接断言全部差异来自v6。已在失败105的同一Desktop和Python3.12.14上建立独立旧来源投影：3768文件、163845202字节，保留旧70/15/17方法及300/h330原门限。准备31.849771/180秒通过，102项功能诊断随后也失败：65项完成、第66项开始，首组290.663182秒，整轮302.415619/300秒。末态来源虽相等但晚于预算，协议/Python末核未完成，组owner清理1个leader。第65项在旧版本这次完成，不能将两次停止位置混同。旧版本在同一环境也未能完成，因而不能把此前127秒跨环境基准到282秒新组的差异全部归因v6；这仍未证明新增检查无成本。该诊断不为当前105授予资格。[失败原件](runtime-controls105-functional-v1/RESULT.original.json)；[逐路径静态诊断](runtime-controls105-diagnosis-v2/DIAGNOSIS.zh-CN.md)；[同机诊断失败完整复核](runtime-old102-same-host-diagnostic-v1/functional/ROOT-ACTUAL-FAILED-REVIEW.json)
@@ -101,9 +109,21 @@ Runtime另已形成28路径后继：显式v6目录/历史分派、14个新文件
 缓存通过与Rust请求完整原件已单独封存并逐成员独立复核。新数据profile是根据完整输入复制和七次遍历固定的3600秒范围，原来两次900+60秒数据准备失败、4 GiB产品OOM及UNKNOWN围栏均保留，未被改成成功。42项Rust若通过，也仍须注明warm输入和21×两种feature范围。[缓存实际结果](runtime-v6-current-cache-v1/RESULT.original.json)；[完整检查点复核](runtime-v6-current-cache-v1/ROOT-CACHE-PASS-RUST42-READY-CHECKPOINT-REVIEW.json)
 
 
-Rust首轮还暴露一个取证范围问题：失败收尾在补入历史UNKNOWN围栏的6份输入之前就记录了33份输入的末核，最终before清单因此为39、after为33。33份共同输入及6个工具全文相等，但原结果中的整体unchanged标志不能解释成39份全部闭合。原失败和原JSON保持原样；后继会先完成全部输入准入，再对精确相同的完整键域做末核。[Rust资格流程原失败](runtime-v6-rust42-functional-v1/RESULT.original.json)；[主审独立范围纠正](runtime-v6-rust42-functional-v1/ROOT-ACTUAL-FAILED-REVIEW.json)
+Rust首轮还暴露一个取证范围问题：失败收尾在补入历史UNKNOWN围栏的6份输入之前就记录了33份输入的末核，最终before清单因此为39、after为33。33份共同输入及6个工具全文相等，但原结果中的整体unchanged标志不能解释成39份全部闭合。原失败和原JSON保持原样；后继第三轮已先完成全部输入准入，再对精确相同的60份完整键域做末核，原首轮失败没有因此改写。[Rust资格流程原失败](runtime-v6-rust42-functional-v1/RESULT.original.json)；[主审独立范围纠正](runtime-v6-rust42-functional-v1/ROOT-ACTUAL-FAILED-REVIEW.json)
 
 全Runtime另有136个声明工具，其中36个源码注册、100个尚未原生注册。语言后端自举、当前HIA工具闭环和整个Runtime全部由HIA替代，是不同交付范围；目前不能把其中一层通过当成另一层已经完成。
+
+### 本轮Runtime后继与真实终态
+
+Rust首轮的Python路径和39/33输入末核缺陷已经修复。第二轮原请求遇到无法确认的执行状态，已按原身份封住可能迟到的启动；历史执行结果仍是未知，没有改写成未执行或成功，也没有重放原请求。第三轮用独立输出重新完整准入31,012来源、工具和两份warm缓存，实际进入编译。[完整后继协议与原始状态检查点](runtime-v6-rust42-v3-and-wire-v2/RUNTIME-V3-RUNNING-AND-WIRE-PATHFIX-CHECKPOINT-v1.tar.xz)
+
+第三轮随后在原1800秒资格预算内未完成首个`all-features-list`，实际0/42；`no-default-features`尚未开始。命令超时后严格owner清理并回收3个所属进程，完整失败取证在1923.357611秒结束。60份输入和6个工具的首末完整键域及值相等，来源、目录、Git和retained缓存的末核也一致，最终owner到达ECHILD且无剩余进程。原JSON内层mode仍保留未更新的RUNNING字段，但整体及权威终态都是FAILED；不会据内层标签继续报告任务在运行。观测memory.peak为6716727296字节，原上限8GiB，不能把超时清理的-9直接解释为OOM。[完整失败结果](runtime-v6-rust42-owner-v3/FINAL-RESULT.original.json)；[主审末态复核](runtime-v6-rust42-owner-v3/ROOT-FINAL-FAILED-REVIEW.json)
+
+105项来源控制的修复保留所有70＋15＋20方法和原300秒门限。具体改动是将重复54次的历史产品夹具构造替换为三份完整固定正文；模块开始和结束仍实际重建历史产品并全字节核对，每次测试仍检查三份夹具及目标写入身份。六份现有文件和三份新增夹具组成新的逻辑来源：31,015文件、1,226,891,586字节、树`28853b0ac2acf151528dd2b169223f8bce4ace39`，完整原生绑定从2113变为2116。这份新来源与上述Rust的31,012来源明确区分。[完整来源独立重算](runtime-v6-controls105-fixture-candidate-v1/integration-v1/full-source-v1/ROOT-FULL-LOGICAL-REVIEW.json)；[候选及完整协议](runtime-v6-controls105-fixture-candidate-v1/FIXTURE105-CANDIDATE-v1-COMPLETE.tar.xz)
+
+新的固定数据准备实际通过：3785文件、165867457字节的独立投影，46.212044/180秒，17份输入首末一致，两个owner正常回收；它不是整份31,015来源的物理checkout。接续的原105项功能轮仍失败：总304.499595/300秒，65项完成，第66项`test_source_relation_and_complete_new_members_cannot_be_substituted`开始但未完成；registry15、history20和2116项完整绑定均未执行。末态来源映射虽相等但已晚于预算，固定协议和Python末核过期，组owner清理1个leader后回到ECHILD。夹具优化尚未关闭这个blocker，下一步针对实际公共来源投影链定位；不增加预算或重分类失败。[实际准备](runtime-v6-controls105-fixture-candidate-v1/preparation-v1/RESULT.original.json)；[原105失败](runtime-v6-controls105-fixture-candidate-v1/functional-v1/RESULT.original.json)；[主审完整stderr复核](runtime-v6-controls105-fixture-candidate-v1/functional-v1/ROOT-ACTUAL-FAILED-REVIEW.json)
+
+外部MCP观察器已修复捕获目录被改名或替换后仍可能接受声明路径的问题，32项本地控制通过。新的stdio/HTTP客户端也已完成17项本地控制：实际7个stdio和5个HTTP夹具子进程、17个本机TCP连接，12个owner全部正常回收；同一RPC的header证据写入失败现在会拒绝当前结果并关闭socket。原43组控制及新增12组v6计划仍需由真实Runtime/Worker执行；这些本地夹具结果不授予55组产品资格。[观察器复核](runtime-v6-external-wire-observer-v2/ROOT-STATIC-AND-PATH-REVIEW.json)；[驱动完整原件复核](runtime-v6-external-mcp-driver-v2/ROOT-STATIC-AND-LOCAL-ORIGINALS-REVIEW.json)
 
 ## 4. Agent 可以主导优化，确定性的翻译仍然不可少
 
@@ -149,10 +169,10 @@ Linux x86-64 已有较完整的有界原生链。Android ARM64 手机上也已�
 
 | 工作线 | 已完成的关键前置 | 接下来关闭的实际缺口 |
 | --- | --- | --- |
-| 后端来源与自举 | S6原15通过；F6同树API提交已公开；新9445来源准备及11项宿主方法通过 | 精确修复作者输出清单，在全新相同输入来源完成原生生成与末核，再冻结来源并执行原完整门禁 |
+| 后端来源与自举 | S6原15、F6同树公开、最新9445完整作者/1926来源及原59容量检查均有各自实际PASS | 完成当前历史映射、冻结和原15，再执行同一来源cold、native18、完整发行及安装重建/Worker |
 | 原生typed入口 | 单coordinator的51方法与main42通过；HIA清单26控制、四角色编译和140注册控制；安装修复10+2方法通过 | 同一冻结来源执行完整三产物发布DAG，再接正式Worker与CLI |
 | 同一来源交付 | 既有F5默认发行、源码构建和安装后重建已有实际通过 | 合流后的实际冻结来源重新取得适用cold、发行、安装后重建和Worker资格；旧F5通过不能继承 |
-| Agent与Runtime | v6宿主34控制、完整31,012文件来源及3600秒profile缓存准备通过；Rust42首轮准入失败，已定位路径及末核顺序缺陷 | 修复启动器准入，并根据同机102也失败的证据定位共有开销，修复105门限问题并完整绑定，执行21×2 Rust、v6 Worker及外部stdio/HTTP，最后绑定匹配发行tuple |
+| Agent与Runtime | v6宿主34及31,012来源/cache准备通过；Rust v3编译列举超时0/42；夹具105状态：原300秒失败：65完成、66开始，完整绑定未运行 | 保持完整来源身份，定位编译阶段具体阻断，完成当前Rust/Worker及真实外部stdio/HTTP，最后绑定匹配发行tuple |
 | 更强安全保证 | 有限校验、114个Lean模型定理和受限最终机器码验证 | 为实际缺少的调用、分配与chain语义定义独立证明范围和实现精化，不能以测试数量代替证明 |
 | 跨平台产品 | Linux有限原生链、Android compact实机自举已执行 | 各声明平台独立完成完整发行、装载、安装、服务和来源闭环；LAN远程执行能力另行标明 |
 

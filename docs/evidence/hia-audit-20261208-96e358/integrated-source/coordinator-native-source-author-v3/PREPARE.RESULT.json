@@ -1,0 +1,605 @@
+{
+  "base_after": {
+    "bytes": 4725411,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/BASE-after.json",
+    "sha256": "941b56fc51e21db0253ba64c99f1e8799f7b6dee7a8a8347608d65c9aa3320c3"
+  },
+  "base_before": {
+    "bytes": 4725411,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/BASE-before.json",
+    "sha256": "941b56fc51e21db0253ba64c99f1e8799f7b6dee7a8a8347608d65c9aa3320c3"
+  },
+  "base_source_unchanged": true,
+  "body_completed": true,
+  "budget_seconds": 900,
+  "catalog_after": {
+    "bytes": 4757167,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/CATALOG-after.json",
+    "sha256": "22f6783ef07d653a37eca679475305828dac610ac316302ce06b5eb7292a0574"
+  },
+  "catalog_before": {
+    "bytes": 4757167,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/CATALOG-before.json",
+    "sha256": "22f6783ef07d653a37eca679475305828dac610ac316302ce06b5eb7292a0574"
+  },
+  "catalog_source_unchanged": true,
+  "cold_qualified": false,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "init",
+        "--template=/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/empty-git-template",
+        "--initial-branch=development",
+        "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared",
+      "elapsed_seconds": 0.05224176897900179,
+      "exit_code": 0,
+      "label": "00-git-init",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.02033580798888579,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 12.6578990269918,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/00-git-init.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 139,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/00-git-init.stdout",
+        "sha256": "fc33161c63492d006ca9509f2e0e8d214af36d91174882e2fc8f9e5a1991b1d6"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "update-ref",
+        "refs/heads/development",
+        "85d684b9f79759e60050225c2cac343f2572b519"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.019997277995571494,
+      "exit_code": 0,
+      "label": "01-git-head",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.016513550945091993,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.58811966900248,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/01-git-head.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/01-git-head.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "read-tree",
+        "85d684b9f79759e60050225c2cac343f2572b519"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.03170356497867033,
+      "exit_code": 0,
+      "label": "02-git-index",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01618021004833281,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.60832230997039,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/02-git-index.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/02-git-index.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "write-tree"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.018329587997868657,
+      "exit_code": 0,
+      "label": "03-git-tree",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01491343800444156,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.64026939898031,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/03-git-tree.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/03-git-tree.stdout",
+        "sha256": "8a7ef7cd0aacc9d8bfb7ad07b5379d0bfa03ec7926e1e11c9eb45c0f99a9b027"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.017574088997207582,
+      "exit_code": 0,
+      "label": "04-git-stages",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01418045099126175,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.658816752955317,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/04-git-stages.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 955383,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/04-git-stages.stdout",
+        "sha256": "867e22ae1c96b692df575cf6bfb4e8013adf1b14308afcd7838a830b146ea19b"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.017000899999402463,
+      "exit_code": 0,
+      "label": "05-git-commit",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01562434301013127,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.680384829000104,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/05-git-commit.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 985,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/05-git-commit.stdout",
+        "sha256": "fde7c14c87f935f0148f2a5c5859ff3e13dda87d43fbd63163a2ff0fda49ab67"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cap_seconds": 30,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+      "elapsed_seconds": 0.8836101180058904,
+      "exit_code": 0,
+      "label": "06-git-status",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01831461995607242,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 26.697603404987603,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/06-git-status.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4775,
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/06-git-status.stdout",
+        "sha256": "af086fc53abaa0d9070bfe76504dade91255b8b80798751a7597d53bd49cc65e"
+      }
+    }
+  ],
+  "elapsed_seconds": 42.86039255000651,
+  "environment": {
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_KEY_0": "maintenance.autoDetach",
+    "GIT_CONFIG_KEY_1": "gc.autoDetach",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_CONFIG_SYSTEM": "/dev/null",
+    "GIT_CONFIG_VALUE_0": "false",
+    "GIT_CONFIG_VALUE_1": "false",
+    "GIT_NO_LAZY_FETCH": "1",
+    "GIT_NO_REPLACE_OBJECTS": "1",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_TERMINAL_PROMPT": "0",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TMPDIR": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/tmp"
+  },
+  "errors": [],
+  "git_head": "85d684b9f79759e60050225c2cac343f2572b519",
+  "git_small_seal": {
+    "HEAD": {
+      "physical": [
+        66306,
+        29005821,
+        33152,
+        1,
+        28,
+        1796849320782223825,
+        1796849320782223825,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 28,
+        "sha256": "d2a070ef25bc18207f6ad3afb5a0c9a00f1b56b66daa8efbe9d2c736ddea72b9"
+      }
+    },
+    "config": {
+      "physical": [
+        66306,
+        29005822,
+        33152,
+        1,
+        92,
+        1796849320780918408,
+        1796849320780918408,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 92,
+        "sha256": "cfe7ba1238c9a78be7535d7c63bcaf5a4d5011d46b07c9b45d3bbf7d6c312dfe"
+      }
+    },
+    "index": {
+      "physical": [
+        66306,
+        29005832,
+        33152,
+        1,
+        1116962,
+        1796849334744833539,
+        1796849334745093747,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 1116962,
+        "sha256": "a6571bebcf810d0b84ab36934381c809c194112a1bedd9135610b52edaefccd1"
+      }
+    },
+    "refs/heads/development": {
+      "physical": [
+        66306,
+        30051111,
+        33152,
+        1,
+        41,
+        1796849334691833860,
+        1796849334692342857,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 41,
+        "sha256": "03c9eee2b00a64af2511d3ce88c9d0a93a4bd26537d40f2898a6bde38a59ac86"
+      }
+    },
+    "shallow": {
+      "physical": [
+        66306,
+        28991105,
+        33152,
+        1,
+        41,
+        1796849334689746255,
+        1796849334689746255,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 41,
+        "sha256": "074fa85a0206eadda0ba475f4119a61c2e5be5486518e6f691bc2efe51df10ee"
+      }
+    }
+  },
+  "git_tree": "ea319e286ff3cd5c87820136606ae92d5346ce2f",
+  "inputs_unchanged": true,
+  "native_executions": 0,
+  "network_requests": 0,
+  "objects_complete": true,
+  "objects_manifest": {
+    "bytes": 5260712,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/GIT-OBJECTS-complete.json",
+    "sha256": "e937ff5bd3dc6b90a9b3bb12de55ae7cfc850e865053bd952426b8d2f05f5d2f"
+  },
+  "observed_free_space_before": {
+    "bytes": 93443366912,
+    "inodes": 52575861
+  },
+  "old_index_read_or_modified": false,
+  "original_roots": {
+    "receipt": {
+      "physical": [
+        66306,
+        28335920,
+        33152,
+        1,
+        2140,
+        1796849337790154822,
+        1796849337790154822,
+        1000,
+        1000
+      ],
+      "pin": {
+        "bytes": 2140,
+        "sha256": "13ad002b19c7a7cda96de99ebd1ae567eb6a45f3c028208315019799e41a328f"
+      }
+    },
+    "roots": [
+      {
+        "bytes": 2253647,
+        "name": "hia-seed-assembly",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-seed-assembly",
+        "physical": [
+          66306,
+          28335913,
+          33088,
+          1,
+          2253647,
+          1796849337785015409,
+          1796849337785015409,
+          1000,
+          1000
+        ],
+        "sha256": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"
+      },
+      {
+        "bytes": 418284,
+        "name": "hia-seed-projector",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-seed-projector",
+        "physical": [
+          66306,
+          28335914,
+          33088,
+          1,
+          418284,
+          1796849337787986579,
+          1796849337787986579,
+          1000,
+          1000
+        ],
+        "sha256": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+      },
+      {
+        "bytes": 150975,
+        "name": "hia-seed-backend",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-seed-backend",
+        "physical": [
+          66306,
+          28335915,
+          33088,
+          1,
+          150975,
+          1796849337788594242,
+          1796849337788594242,
+          1000,
+          1000
+        ],
+        "sha256": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"
+      },
+      {
+        "bytes": 14373,
+        "name": "hia-seed-filter-pack",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-seed-filter-pack",
+        "physical": [
+          66306,
+          28335916,
+          33088,
+          1,
+          14373,
+          1796849337788828238,
+          1796849337788828238,
+          1000,
+          1000
+        ],
+        "sha256": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"
+      },
+      {
+        "bytes": 515477,
+        "name": "hia-cold-qualification-driver",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-cold-qualification-driver",
+        "physical": [
+          66306,
+          28335917,
+          33088,
+          1,
+          515477,
+          1796849337788899291,
+          1796849337788899291,
+          1000,
+          1000
+        ],
+        "sha256": "a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de"
+      },
+      {
+        "bytes": 155730,
+        "name": "hia-independent-subprocess",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-independent-subprocess",
+        "physical": [
+          66306,
+          28335918,
+          33088,
+          1,
+          155730,
+          1796849337789563930,
+          1796849337789563930,
+          1000,
+          1000
+        ],
+        "sha256": "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"
+      },
+      {
+        "bytes": 169691,
+        "name": "hia-cold-process-owner",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/original-roots/hia-cold-process-owner",
+        "physical": [
+          66306,
+          28335919,
+          33088,
+          1,
+          169691,
+          1796849337789824706,
+          1796849337789824706,
+          1000,
+          1000
+        ],
+        "sha256": "c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6"
+      }
+    ]
+  },
+  "original_seven_roots_complete": true,
+  "owner_after_body": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.019673423026688397,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "owner_terminal": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.021059718972537667,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "passed": true,
+  "project_imports": 0,
+  "schema": "hepta.audit.coordinator-private-source-preparation.v1",
+  "shallow_boundary": "4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2",
+  "source": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/source",
+  "source_bytes": 610833594,
+  "source_complete": {
+    "bytes": 4760366,
+    "mode": 384,
+    "path": "/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v3-prepared/SOURCE-complete.json",
+    "sha256": "eadb10c9922f741814a62177abccf6f0552f09b06dbddd6168a4a8e1305b4782"
+  },
+  "source_count": 9445,
+  "source_is_explicit_dirty_development_overlay_on_public_F6": true,
+  "source_tree": "77e47b02081cfc9a0af36f1bc0f876bc8eb6b144",
+  "worker_qualified": false
+}

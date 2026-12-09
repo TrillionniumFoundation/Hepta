@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "accepted_seal": true,
+      "all_supplied_bytes_and_records_reread": true,
+      "declared_path_contains_original": false,
+      "declared_path_exists": false,
+      "replace_directory": false
+    },
+    {
+      "accepted_seal": true,
+      "all_supplied_bytes_and_records_reread": true,
+      "declared_path_contains_original": false,
+      "declared_path_exists": true,
+      "replace_directory": true
+    }
+  ],
+  "external_mcp_qualified": false,
+  "finding": "The retained FD preserves raw bytes, but the declared capture pathname can be absent or refer to a replacement directory while seal succeeds. Outer owner must bind exact path through final seal or observer must enforce that identity itself.",
+  "observer": {
+    "bytes": 25532,
+    "sha256": "c565afa2220e8e211611c16e397ecf3c0eb66fa8dc04fa6b02de31bf1e31a661"
+  },
+  "schema": "hepta.audit.root-wire-capture-path-observation.v1",
+  "scope": "local byte observer only; no network, HIA, product or child process"
+}

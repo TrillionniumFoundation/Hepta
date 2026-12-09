@@ -1,0 +1,87 @@
+--- run-current-v6-warm-rust42-v2.py
++++ run-current-v6-warm-rust42-v3.py
+@@ -15,8 +15,16 @@
+ BASE = Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+ PREP = BASE/'runtime-current-v6-source-materialization-v1'
+ REPO = PREP/'source'
+-OUT = BASE/'runtime-current-v6-warm-rust42-v2'
+-SHORT = Path('/tmp/hia-current42-96e358-warm2')
++OUT = BASE/'runtime-current-v6-warm-rust42-v3'
++SHORT = Path('/tmp/hia-current42-96e358-warm3')
++PRIOR_CURRENT_V2_OUT = BASE/'runtime-current-v6-warm-rust42-v2'
++PRIOR_CURRENT_V2_SHORT = Path('/tmp/hia-current42-96e358-warm2')
++PRIOR_CURRENT_V2_RETIREMENTS = (
++    ('runtime-current-v6-warm-rust42-v2-RETIRE.original.json',
++     (1160,'46834e3f7f60fb33d177401d8645acf3b270c38d98f0863b5bd65446956b702b'),False),
++    ('runtime-current-v6-warm-rust42-v2-RETIRE-RECONCILE.original.json',
++     (1159,'4c1c437b9e77f2cddc2cac44c96a2dcc3c6268020f4072db6c5e6251f7f24363'),True),
++)
+ OWNER = BASE/'runtime_workflow_owner_v2.py'
+ PYTHON = BASE/'python31214-v3/install/bin/python3.12'
+ CARGO = Path('/home/qian-qi/.cargo/bin/cargo')
+@@ -654,6 +662,13 @@
+             'warm_rust_contract_qualified':False,'prior_failures_replaced':False,
+              'finite_input_and_tool_seals_unchanged':False,
+              'terminal_input_key_domain_equal':False,'terminal_input_values_equal':False,
++             'prior_current_v2':{'job_id':'1a25c70ddd1-e37d-2464a',
++                 'request_digest':'e3b9d79fe199104100fad151adcf7cd6fa1f1961b7a6efff6d429d116b51d944',
++                 'state':'UNKNOWN_FENCED','historical_execution_outcome':'unknown',
++                 'current_process_quiescence_verified':False,'business_effects_reverted':False,
++                 'original_request_must_not_be_replayed':True,
++                 'cache_cleanliness_inherited':False,'current_method_executions':None},
++             'prior_current_v2_management_receipts_admitted':False,
+              'prior_current_v1':{'job_id':'1a25c6316c6-e37d-245bd',
+                  'status':'FAILED_PATH_PYTHON3_ADMISSION','methods_executed':0,
+                  'result_sha256':'c9789261f7d374296515b9903107a253abf27cf18d9c947baacf90193d8263ff',
+@@ -721,6 +736,35 @@
+         if str(path) in inputs:require(inputs[str(path)]==item,'input rebound: '+str(path))
+         inputs[str(path)]=item
+         return raw
++    def admit_prior_current_v2():
++        # These are immutable management observations, not a claim that the
++        # retired request never executed or that its earlier effects are known.
++        observations=[]
++        for name,pinned,reused in PRIOR_CURRENT_V2_RETIREMENTS:
++            value=strict_json(read_input(BASE/name,pinned))
++            require(value['schema']=='hepta.process-retire-unobserved-result.v1'
++                    and value['job_id']=='1a25c70ddd1-e37d-2464a'
++                    and value['request_digest']=='e3b9d79fe199104100fad151adcf7cd6fa1f1961b7a6efff6d429d116b51d944'
++                    and value['state']=='retired_unobserved'
++                    and value['fence_bytes']==823
++                    and value['fence_sha256']=='45a52ba893a45116cc963b909c025e3742d403186cbd98b05d295c6ec3735981'
++                    and value['future_original_launch_fenced'] is True
++                    and value['retirement_publication_confirmed'] is True
++                    and value['original_request_must_not_be_replayed'] is True
++                    and value['historical_execution_outcome']=='unknown'
++                    and value['current_process_quiescence_verified'] is False
++                    and value['business_effects_reverted'] is False
++                    and value['reused_retirement'] is reused,
++                    'prior current-v2 immutable retirement observation differs')
++            observations.append(value)
++        require(observations[0]['directory_identity']==observations[1]['directory_identity']
++                and observations[0]['launch_lock_identity']==observations[1]['launch_lock_identity']
++                and observations[0]['created_unix_ms']==observations[1]['created_unix_ms'],
++                'prior current-v2 management reconciliation changed its original fence identity')
++        for path in (PRIOR_CURRENT_V2_OUT,PRIOR_CURRENT_V2_SHORT):
++            require(not path.exists() and not path.is_symlink(),
++                    'prior current-v2 workload artifact appeared; observe original history: '+str(path))
++        report['prior_current_v2_management_receipts_admitted']=True
+     def observe_tool(path):
+         resolved=path.resolve(strict=True)
+         item=tool_file(resolved,active_deadline())
+@@ -1041,6 +1085,7 @@
+         owner_ns={'__name__':'runtime_mcp_contract_component_process_owner','__file__':str(OWNER)}
+         exec(compile(owner_raw,str(OWNER),'exec',dont_inherit=True),owner_ns)
+         owner=owner_ns['WorkflowProcessOwner']()
++        admit_prior_current_v2()
+         preflight=strict_json(read_input(PREFLIGHT_RESULT,PREFLIGHT_PIN))
+         require(preflight['schema']=='hepta.audit.runtime-typed-v3-rust-input-preflight.v4'
+                 and preflight['status']=='READY_COMPLETE_INPUT_PREFLIGHT_ONLY'
+@@ -1264,6 +1309,7 @@
+             ('terminal tool readback',tools_after),
+             ('complete declared cache readback',retained_cache_after),
+             ('terminal unknown-launch fence readback',admit_unknown_fence),
++            ('terminal prior current-v2 retirement and artifact readback',admit_prior_current_v2),
+             ('terminal declared resource profile readback',resource_profile_after),
+             ('terminal process ownership',terminal_owner),
+             ('terminal complete input readback',inputs_after),

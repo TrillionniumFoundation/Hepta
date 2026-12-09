@@ -1,0 +1,55 @@
+{
+  "actual_agent32_receipt": {
+    "bytes": 8921,
+    "sha256": "b842b0e1e2be18dec1ddc89f607cfeec3ded0b69abf8e6fbee65954353dc8f0f"
+  },
+  "all_other_complete_function_bodies_identical": true,
+  "approved_as_byte_observer_component_for_driver_integration": true,
+  "changed_complete_functions": [
+    "CaptureJournal.__init__",
+    "CaptureJournal._check",
+    "CaptureJournal.close",
+    "CaptureJournal.record",
+    "CaptureJournal.seal"
+  ],
+  "current_observer": {
+    "bytes": 28874,
+    "sha256": "78199602787b7dd95542f00a26c55804c4bca39122a4820132c30087e340fc3c"
+  },
+  "current_tests": {
+    "bytes": 21697,
+    "sha256": "66abe96c0a5834d6d7d46018d798b780f935c1d500e1b39252e9a382a9348594"
+  },
+  "external_MCP_qualified": false,
+  "new_functions": [
+    "CaptureJournal._directory_identity",
+    "CaptureJournal._remember_directory"
+  ],
+  "observed_root_local_network_connections": 0,
+  "observed_root_local_subprocesses": 0,
+  "old_finding_scope": "Old FD retained data but original declared pathname could become absent/replaced; v2 checks the full parent chain including after terminal inventory. No lock against later renames or remote product safety is asserted.",
+  "original27_and_intermediate28_test_method_bodies_unchanged": true,
+  "original_28_observer": {
+    "bytes": 25918,
+    "sha256": "2aeda4616b5b6496b60189277f5f14230cd94f4912c7a46e4fb65755de79aa5b"
+  },
+  "original_complete_functions": 31,
+  "root_targeted_reproduction_results": [
+    {
+      "case": "normal",
+      "expected": true,
+      "seal_accepted": true
+    },
+    {
+      "case": "rename",
+      "expected": false,
+      "seal_accepted": false
+    },
+    {
+      "case": "rename_and_replace",
+      "expected": false,
+      "seal_accepted": false
+    }
+  ],
+  "schema": "hepta.audit.root-wire-capture-v2-review.v1"
+}

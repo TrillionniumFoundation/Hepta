@@ -1,0 +1,3966 @@
+{
+  "Worker_started": false,
+  "absent_tool_configuration_paths": [
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/config",
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/config.toml"
+  ],
+  "actual_tool_versions": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "nextest": "cargo-nextest 0.9.137 (75ddba7e9 2026-05-26)\nrelease: 0.9.137\ncommit-hash: 75ddba7e911b44c5c0700dac0415d824403de9bd\ncommit-date: 2026-05-26\nhost: x86_64-unknown-linux-gnu",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "actual_toolchain_sysroot": "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu",
+  "base_head": "90431713506d19b98409f6874b7ae09941a08b3d",
+  "base_tree": "42e27626efd63a2395a7c410c3427e4b9d649ee3",
+  "cache_snapshot_is_new_observation_not_timeout_producer_attestation": true,
+  "cargo_build_jobs": 1,
+  "cleanup_after_git_before_source": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.141634379979223,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "cleanup_before_source_readback": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.1651551970280707,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/systemctl",
+        "--user",
+        "show",
+        "hepta-runtime-job-1a25ac5de37-e37d-22e64",
+        "--no-pager",
+        "--property=LoadState,ActiveState,SubState,MainPID,ControlGroup,InvocationID"
+      ],
+      "budget_seconds": 15.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.24011448863893747,
+      "exit_code": 0,
+      "label": "original-v3-unit-state",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1641562646254897,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 0.20803664810955524,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/000-original-v3-unit-state.stderr",
+        "physical": [
+          2050,
+          54571140,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848031428336990,
+          1796848031429157237
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 93,
+        "git_blob": "1b5f9e4392391817f86e0843d085ffae4e5f9265",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/000-original-v3-unit-state.stdout",
+        "physical": [
+          2050,
+          54571139,
+          33152,
+          1000,
+          1000,
+          1,
+          93,
+          1796848031464335798,
+          1796848031464335798
+        ],
+        "physical_mode": 384,
+        "sha256": "8637aa2d4f8a5c2699dca7bb5b07db2c01b5f3ac203c646e8c6a9884f9b6d1fe"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.24695886112749577,
+      "exit_code": 0,
+      "label": "before-raw-commit",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16781052108854055,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 4.171190188731998,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/001-before-raw-commit.stderr",
+        "physical": [
+          2050,
+          54571142,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848035394205768,
+          1796848035395921217
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1791,
+        "git_blob": "7111b5329c2821c10b5d8bb20aaafd411ecde0bf",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/001-before-raw-commit.stdout",
+        "physical": [
+          2050,
+          54571141,
+          33152,
+          1000,
+          1000,
+          1,
+          1791,
+          1796848035458203650,
+          1796848035458203650
+        ],
+        "physical_mode": 384,
+        "sha256": "e140e1fb2a8574892630a2a24b5588709fc0f6ccc97a2d11b6f3fe5b073171a1"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.22211099788546562,
+      "exit_code": 0,
+      "label": "before-head",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17721412517130375,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 4.428730721119791,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/002-before-head.stderr",
+        "physical": [
+          2050,
+          54571144,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848035649197331,
+          1796848035650827381
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 82,
+        "git_blob": "4f47c58e13dcd970eefc59161cda8eaae7505819",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/002-before-head.stdout",
+        "physical": [
+          2050,
+          54571143,
+          33152,
+          1000,
+          1000,
+          1,
+          82,
+          1796848035667196736,
+          1796848035667196736
+        ],
+        "physical_mode": 384,
+        "sha256": "d65d700789c2832102e2a5904c91d04c45614783be3a0e1a00957230cc88ff63"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.2521840436384082,
+      "exit_code": 0,
+      "label": "before-staged",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17596025485545397,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 4.664476388134062,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/003-before-staged.stderr",
+        "physical": [
+          2050,
+          54571146,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848035884189557,
+          1796848035885869735
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4046710,
+        "git_blob": "9dc79daf4fb2336212a20bdf39337d16f227e2e7",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/003-before-staged.stdout",
+        "physical": [
+          2050,
+          54571145,
+          33152,
+          1000,
+          1000,
+          1,
+          4046710,
+          1796848035917516412,
+          1796848035917516412
+        ],
+        "physical_mode": 384,
+        "sha256": "069b888e8dfdd10c17ca872e60d4d9bc60a175c546798da955110e460cd8c3c1"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z",
+        "90431713506d19b98409f6874b7ae09941a08b3d"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.26026249025017023,
+      "exit_code": 0,
+      "label": "before-delta",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18303408101201057,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 5.223503979854286,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/004-before-delta.stderr",
+        "physical": [
+          2050,
+          54571148,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848036445170998,
+          1796848036446201943
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1583,
+        "git_blob": "0c1fee3ed249edcd11647ae560fb8912248e6359",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/004-before-delta.stdout",
+        "physical": [
+          2050,
+          54571147,
+          33152,
+          1000,
+          1000,
+          1,
+          1583,
+          1796848036490169510,
+          1796848036490169510
+        ],
+        "physical_mode": 384,
+        "sha256": "784382df15e9eea240c86f44ee78ef9a0e66471a2cc7ae077ebab09d708fbfb7"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "--version"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.5015422939322889,
+      "exit_code": 0,
+      "label": "version-cargo",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.20087939500808716,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 56.028470729943365,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/005-version-cargo.stderr",
+        "physical": [
+          2050,
+          54571152,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848087272491950,
+          1796848087273183712
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 36,
+        "git_blob": "7bd2e87f6aad3217bce2f274a01d37a3b4b4e74a",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/005-version-cargo.stdout",
+        "physical": [
+          2050,
+          54571149,
+          33152,
+          1000,
+          1000,
+          1,
+          36,
+          1796848087498484496,
+          1796848087498484496
+        ],
+        "physical_mode": 384,
+        "sha256": "c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/rustc",
+        "+1.95.0",
+        "-vV"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.5145872919820249,
+      "exit_code": 0,
+      "label": "version-rustc",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16499664261937141,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 56.54226694488898,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/006-version-rustc.stderr",
+        "physical": [
+          2050,
+          54571154,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848087786421144,
+          1796848087786510600
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 196,
+        "git_blob": "b246e451c7cb89baf52e49a5c7995e70184fa73d",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/006-version-rustc.stdout",
+        "physical": [
+          2050,
+          54571153,
+          33152,
+          1000,
+          1000,
+          1,
+          196,
+          1796848088043466518,
+          1796848088043466518
+        ],
+        "physical_mode": 384,
+        "sha256": "4fdff2578428e9c5c08ddd7a0d3079c1a106b1cdaa46e73e46f7cd32b0fb9cad"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "nextest",
+        "--version"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.3869650987908244,
+      "exit_code": 0,
+      "label": "version-nextest",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.2128043337725103,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 57.133133633993566,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/007-version-nextest.stderr",
+        "physical": [
+          2050,
+          54571156,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848088351456358,
+          1796848088352489963
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 171,
+        "git_blob": "dd1614345e0d9a8dd9b85d8ce8c08590f64c742c",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/007-version-nextest.stdout",
+        "physical": [
+          2050,
+          54571155,
+          33152,
+          1000,
+          1000,
+          1,
+          171,
+          1796848088478452169,
+          1796848088478452169
+        ],
+        "physical_mode": 384,
+        "sha256": "f9bbf8f98ffb4c662e103de86c7afbec7f846fb9eb4b8cb7e5d5e9c05a06ee8e"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/rustc",
+        "+1.95.0",
+        "--print",
+        "sysroot"
+      ],
+      "budget_seconds": 30.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.40556777408346534,
+      "exit_code": 0,
+      "label": "rustc-sysroot",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18068439094349742,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 57.8054040200077,
+      "status": "PASSED",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/008-rustc-sysroot.stderr",
+        "physical": [
+          2050,
+          54571158,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848089123430894,
+          1796848089124553658
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 65,
+        "git_blob": "b46c8ecebf45fac0066f86535e441670f330a4be",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/008-rustc-sysroot.stdout",
+        "physical": [
+          2050,
+          54571157,
+          33152,
+          1000,
+          1000,
+          1,
+          65,
+          1796848089208428091,
+          1796848089208428091
+        ],
+        "physical_mode": 384,
+        "sha256": "1487047a34753d4eafa78aa97693d98ab5ea8d9e428839bfbf10dc9f40926223"
+      }
+    },
+    {
+      "argv": [
+        "/home/qian-qi/.cargo/bin/cargo",
+        "+1.95.0",
+        "nextest",
+        "list",
+        "--locked",
+        "--offline",
+        "--all-targets",
+        "--all-features",
+        "-E",
+        "test(::hia_contract::tests::)",
+        "--message-format",
+        "json"
+      ],
+      "budget_seconds": 1677.3833241411485,
+      "cargo_target_dir": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/targets/all-features",
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 1679.109659675043,
+      "exit_code": -9,
+      "label": "all-features-list",
+      "process_error": "TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1677.373895948287 seconds",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 1.6928482549265027,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [
+          {
+            "pgid": 3351733,
+            "pid": 3351733,
+            "ppid": 3339398,
+            "sid": 3351733,
+            "start_ticks": 219825682
+          },
+          {
+            "pgid": 3351733,
+            "pid": 3351893,
+            "ppid": 3339398,
+            "sid": 3351733,
+            "start_ticks": 219825879
+          },
+          {
+            "pgid": 3351733,
+            "pid": 3504594,
+            "ppid": 3339398,
+            "sid": 3351733,
+            "start_ticks": 219945480
+          }
+        ],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [
+          {
+            "pgid": 3351733,
+            "pid": 3351733,
+            "ppid": 3339398,
+            "returncode": -9,
+            "sid": 3351733,
+            "start_ticks": 219825682
+          },
+          {
+            "pgid": 3351733,
+            "pid": 3351893,
+            "ppid": 3339398,
+            "returncode": -9,
+            "sid": 3351733,
+            "start_ticks": 219825879
+          },
+          {
+            "pgid": 3351733,
+            "pid": 3504594,
+            "ppid": 3339398,
+            "returncode": -9,
+            "sid": 3351733,
+            "start_ticks": 219945480
+          }
+        ],
+        "remaining_direct_children": []
+      },
+      "product_command": true,
+      "started_after_seconds": 122.61667585885152,
+      "status": "FAILED",
+      "stderr": {
+        "bytes": 291,
+        "git_blob": "bdb2e42d3f21a2e9476e58d213a007195222d59c",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/009-all-features-list.stderr",
+        "physical": [
+          2050,
+          54571163,
+          33152,
+          1000,
+          1000,
+          1,
+          291,
+          1796848171813709015,
+          1796848171813709015
+        ],
+        "physical_mode": 384,
+        "sha256": "c858259094f2bc6515108110fb9fa5b0b857d983aa5eac3c2f238c117067acb1"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/009-all-features-list.stdout",
+        "physical": [
+          2050,
+          54571162,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796848153834299912,
+          1796848153835487535
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": true
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "cat-file",
+        "commit",
+        "HEAD"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.26548209181055427,
+      "exit_code": 0,
+      "label": "after-raw-commit",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1884538121521473,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1801.9127381099388,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/010-after-raw-commit.stderr",
+        "physical": [
+          2050,
+          54571185,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796849833132120056,
+          1796849833133849347
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1791,
+        "git_blob": "7111b5329c2821c10b5d8bb20aaafd411ecde0bf",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/010-after-raw-commit.stdout",
+        "physical": [
+          2050,
+          54571184,
+          33152,
+          1000,
+          1000,
+          1,
+          1791,
+          1796849833185118408,
+          1796849833185118408
+        ],
+        "physical_mode": 384,
+        "sha256": "e140e1fb2a8574892630a2a24b5588709fc0f6ccc97a2d11b6f3fe5b073171a1"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.17306321393698454,
+      "exit_code": 0,
+      "label": "after-head",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1465744418092072,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1802.1879644598812,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/011-after-head.stderr",
+        "physical": [
+          2050,
+          54571187,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796849833406111532,
+          1796849833407888254
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 82,
+        "git_blob": "4f47c58e13dcd970eefc59161cda8eaae7505819",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/011-after-head.stdout",
+        "physical": [
+          2050,
+          54571186,
+          33152,
+          1000,
+          1000,
+          1,
+          82,
+          1796849833415111253,
+          1796849833415111253
+        ],
+        "physical_mode": 384,
+        "sha256": "d65d700789c2832102e2a5904c91d04c45614783be3a0e1a00957230cc88ff63"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.33434676099568605,
+      "exit_code": 0,
+      "label": "after-staged",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.18757496355101466,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1802.371607911773,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/012-after-staged.stderr",
+        "physical": [
+          2050,
+          54571189,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796849833612069020,
+          1796849833612288606
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4046710,
+        "git_blob": "9dc79daf4fb2336212a20bdf39337d16f227e2e7",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/012-after-staged.stdout",
+        "physical": [
+          2050,
+          54571188,
+          33152,
+          1000,
+          1000,
+          1,
+          4046710,
+          1796849833700102387,
+          1796849833700102387
+        ],
+        "physical_mode": 384,
+        "sha256": "069b888e8dfdd10c17ca872e60d4d9bc60a175c546798da955110e460cd8c3c1"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z",
+        "90431713506d19b98409f6874b7ae09941a08b3d"
+      ],
+      "budget_seconds": 60.0,
+      "cwd": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+      "elapsed_seconds": 0.22592023760080338,
+      "exit_code": 0,
+      "label": "after-delta",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1517435680143535,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "product_command": false,
+      "started_after_seconds": 1802.9387107971124,
+      "status": "EVIDENCE_READ_AFTER_FAILURE",
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/013-after-delta.stderr",
+        "physical": [
+          2050,
+          54571191,
+          33152,
+          1000,
+          1000,
+          1,
+          0,
+          1796849834156088201,
+          1796849834157955659
+        ],
+        "physical_mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1583,
+        "git_blob": "0c1fee3ed249edcd11647ae560fb8912248e6359",
+        "path": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3/logs/013-after-delta.stdout",
+        "physical": [
+          2050,
+          54571190,
+          33152,
+          1000,
+          1000,
+          1,
+          1583,
+          1796849834189087174,
+          1796849834189087174
+        ],
+        "physical_mode": 384,
+        "sha256": "784382df15e9eea240c86f44ee78ef9a0e66471a2cc7ae077ebab09d708fbfb7"
+      }
+    }
+  ],
+  "complete_source_unchanged": true,
+  "current_source_preparation": {
+    "base_head": "90431713506d19b98409f6874b7ae09941a08b3d",
+    "base_tree": "42e27626efd63a2395a7c410c3427e4b9d649ee3",
+    "current_tree": "ecab2a5a4237d5a309cf34b83d80635bdaf8b44a",
+    "job_id": "1a25c188898-e37d-242a6",
+    "request_digest": "fd5223fd4041ce04ef60564227e410fd14d2704417936aeb63623a53fdb49983",
+    "request_fingerprint": 18253691810297794052,
+    "source": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+    "source_directories": {
+      "bytes": 935440,
+      "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+    },
+    "source_map": {
+      "bytes": 12841521,
+      "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+    },
+    "source_producer_inputs_rechecked": 22,
+    "source_scope": "actual current source-only full-byte preparation; no inherited Rust or native qualification",
+    "status": "READY_COMPLETE_CURRENT_RUNTIME_SOURCE_ONLY",
+    "tuple_state": "HOLD: both actual public904 declaration bodies are retained"
+  },
+  "declared_memory_max_bytes": 8589934592,
+  "elapsed_seconds": 1923.3576114480384,
+  "environment": {
+    "cleared_keys": [
+      "HEPTA_RUNTIME_JOB_ID"
+    ],
+    "dependency_installation": false,
+    "environment_scope": "finite actual ELF/tool/config captures; not a full OS/toolchain/registry inventory",
+    "fresh_empty_target_subdirectory_for_each_feature_mode": false,
+    "independently_prepared_cache_copy_for_each_feature_mode": true,
+    "selected_environment": {
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_HOME": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home",
+      "CARGO_INCREMENTAL": "0",
+      "CARGO_NET_OFFLINE": "true",
+      "GIT_NO_LAZY_FETCH": "1",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PATH": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/venv/bin:/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin:/home/qian-qi/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "RUSTUP_AUTO_INSTALL": "0",
+      "TMPDIR": "/tmp/hia-current42-96e358-warm3"
+    }
+  },
+  "external_mcp_qualified": false,
+  "failed_evidence_seconds": 300,
+  "failure_evidence_cannot_grant_qualification": true,
+  "failure_evidence_is_best_effort_under_external_kill": true,
+  "failures": [
+    {
+      "message": "Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1677.373895948287 seconds",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py\", line 816, in run\n    owner_ns['run_owned_workflow_step'](owner,row['argv'],cwd=REPO,env=actual_env,\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py\", line 147, in run_owned_workflow_step\n    child.wait(timeout=remaining)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1677.373895948287 seconds\n",
+      "type": "TimeoutExpired",
+      "where": "all-features-list"
+    },
+    {
+      "message": "Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1677.373895948287 seconds",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py\", line 1200, in main\n    listing,_,_=run(mode+'-list',[CARGO,'+1.95.0','nextest','list',*common,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py\", line 836, in run\n    if pending is not None:raise pending\n                           ^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py\", line 816, in run\n    owner_ns['run_owned_workflow_step'](owner,row['argv'],cwd=REPO,env=actual_env,\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py\", line 147, in run_owned_workflow_step\n    child.wait(timeout=remaining)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/home/qian-qi/.cargo/bin/cargo', '+1.95.0', 'nextest', 'list', '--locked', '--offline', '--all-targets', '--all-features', '-E', 'test(::hia_contract::tests::)', '--message-format', 'json']' timed out after 1677.373895948287 seconds\n",
+      "type": "TimeoutExpired",
+      "where": "qualification"
+    }
+  ],
+  "feature_modes": [
+    "all-features",
+    "no-default-features"
+  ],
+  "finite_input_and_tool_seals_unchanged": true,
+  "first_failure_after_seconds": 1801.7055952828377,
+  "fresh_build_qualified": false,
+  "future_Hepta_tuple_written": false,
+  "git_after": {
+    "head": {
+      "bytes": 82,
+      "sha256": "d65d700789c2832102e2a5904c91d04c45614783be3a0e1a00957230cc88ff63"
+    },
+    "raw_commit": {
+      "bytes": 1791,
+      "sha256": "e140e1fb2a8574892630a2a24b5588709fc0f6ccc97a2d11b6f3fe5b073171a1"
+    },
+    "raw_index_observation_only": {
+      "bytes": 4697179,
+      "git_blob": "59aad739789d57aa501da2ca488ae2c51c187e95",
+      "physical": [
+        2050,
+        56930109,
+        33152,
+        1000,
+        1000,
+        1,
+        4697179,
+        1796841537269183910,
+        1796841537534176184
+      ],
+      "physical_mode": 384,
+      "sha256": "5eba5ea3659da18048204041b8bb41029ca3a035f6eee3d469a478d249430f62"
+    },
+    "staged": {
+      "bytes": 4046710,
+      "sha256": "069b888e8dfdd10c17ca872e60d4d9bc60a175c546798da955110e460cd8c3c1"
+    },
+    "staged_delta": {
+      "bytes": 1583,
+      "sha256": "784382df15e9eea240c86f44ee78ef9a0e66471a2cc7ae077ebab09d708fbfb7"
+    }
+  },
+  "git_before": {
+    "head": {
+      "bytes": 82,
+      "sha256": "d65d700789c2832102e2a5904c91d04c45614783be3a0e1a00957230cc88ff63"
+    },
+    "raw_commit": {
+      "bytes": 1791,
+      "sha256": "e140e1fb2a8574892630a2a24b5588709fc0f6ccc97a2d11b6f3fe5b073171a1"
+    },
+    "raw_index_observation_only": {
+      "bytes": 4697179,
+      "git_blob": "59aad739789d57aa501da2ca488ae2c51c187e95",
+      "physical": [
+        2050,
+        56930109,
+        33152,
+        1000,
+        1000,
+        1,
+        4697179,
+        1796841537269183910,
+        1796841537534176184
+      ],
+      "physical_mode": 384,
+      "sha256": "5eba5ea3659da18048204041b8bb41029ca3a035f6eee3d469a478d249430f62"
+    },
+    "staged": {
+      "bytes": 4046710,
+      "sha256": "069b888e8dfdd10c17ca872e60d4d9bc60a175c546798da955110e460cd8c3c1"
+    },
+    "staged_delta": {
+      "bytes": 1583,
+      "sha256": "784382df15e9eea240c86f44ee78ef9a0e66471a2cc7ae077ebab09d708fbfb7"
+    }
+  },
+  "global_zero_skip_claimed": false,
+  "historical_finite_tool_preflight_job": "1a25adf9706-e37d-22fff",
+  "historical_tool_preflight_is_not_current_source_qualification": true,
+  "historical_tool_preflight_reference": {
+    "bytes": 49952,
+    "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+  },
+  "inputs_after": {
+    "/home/qian-qi/hia-audit-96e358051fdd-root-runtime-native-v6-author-v2.tar.xz": {
+      "bytes": 395472,
+      "git_blob": "dfa994c5b6461d6aad9ce199a7bdab3f332588be",
+      "physical": [
+        2050,
+        49992336,
+        33152,
+        1000,
+        1000,
+        1,
+        395472,
+        1796840542590023411,
+        1796840542899361551
+      ],
+      "physical_mode": 384,
+      "sha256": "d554ebc607e2d333ec8aa877f34ad80ccfe8c6e4c62e73d9cf901dbf1eac1262"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/fence-warm-v2-unknown-v1.py": {
+      "bytes": 7872,
+      "git_blob": "fc644274b6b4c4bca47b8dd56dfd4e4fae430ff5",
+      "physical": [
+        2050,
+        54062681,
+        33152,
+        1000,
+        1000,
+        1,
+        7872,
+        1796829897646607209,
+        1796829897727604260
+      ],
+      "physical_mode": 384,
+      "sha256": "43da3112e538f7f7d5418b6e647a32800b4c0b298e551873cb6364b359c5770d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/materialize-current-runtime-v2.py": {
+      "bytes": 33531,
+      "git_blob": "f6c9205d9a4c54642fdec7f2f7f868bbc62c8094",
+      "physical": [
+        2050,
+        54062767,
+        33152,
+        1000,
+        1000,
+        1,
+        33531,
+        1796841416009583797,
+        1796841416015463463
+      ],
+      "physical_mode": 384,
+      "sha256": "57656491f196e2a86c22a8c5e34e25c6018ed99eabd307d3b3f04e7efeeaf51f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/prepare-current-v6-warm-cache-v1.py": {
+      "bytes": 35349,
+      "git_blob": "90f91eda0490f7f90e41e3385fffa654150e9ef2",
+      "physical": [
+        2050,
+        54062783,
+        33152,
+        1000,
+        1000,
+        1,
+        35349,
+        1796842486388484926,
+        1796842486440956436
+      ],
+      "physical_mode": 384,
+      "sha256": "a888951b4ee2e08821c3c900596e4e17cafe8772587beb9633f028de38d8776e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "git_blob": "c3f77c8c6537d08a22c317fb24cad179649c0cc6",
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "physical_mode": 493,
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py": {
+      "bytes": 90579,
+      "git_blob": "0720c0d0d3fc5db614be5b4e6a78a5fc6c39c9ab",
+      "physical": [
+        2050,
+        54062829,
+        33152,
+        1000,
+        1000,
+        1,
+        90579,
+        1796847674062581238,
+        1796847674097321504
+      ],
+      "physical_mode": 384,
+      "sha256": "475c35e87e24148dea3f947cc20eb3e9fb9be365308c774d06f92cda697f6e08"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-configuration-v1.json": {
+      "bytes": 602,
+      "git_blob": "f9edbd34a760f423a8df6c2392d7184153949fe0",
+      "physical": [
+        2050,
+        54062775,
+        33152,
+        1000,
+        1000,
+        1,
+        602,
+        1796841428711937603,
+        1796841428715335539
+      ],
+      "physical_mode": 384,
+      "sha256": "fd965d45212ee6b87e5d9b257da3744c7afd98e37eac4ee57504edc5efa5bd1d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-AUTHORITY.original.json": {
+      "bytes": 730,
+      "git_blob": "e96c9fe62244b7ff40ce0f2a045cc874e3b78cf3",
+      "physical": [
+        2050,
+        54062781,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796842221291446961,
+        1796842221295912519
+      ],
+      "physical_mode": 384,
+      "sha256": "f690252ac15b8d3f80c6d26dfadf475580a6f852e516045afcd9a302fbee25e3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-LAUNCH.original.json": {
+      "bytes": 1549,
+      "git_blob": "305954d3e1a52e6190f1abe034c3c9f246794e04",
+      "physical": [
+        2050,
+        54062779,
+        33152,
+        1000,
+        1000,
+        1,
+        1549,
+        1796842219012216168,
+        1796842219055979591
+      ],
+      "physical_mode": 384,
+      "sha256": "8574f6e101d930ecdf8f040b2a84032ae057d6ac6f16323e01725a9d537cac53"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-REQUEST-v1.json": {
+      "bytes": 841,
+      "git_blob": "e22d2bb008d67fe84e899b1221c2ee755bfc7f88",
+      "physical": [
+        2050,
+        54062769,
+        33152,
+        1000,
+        1000,
+        1,
+        841,
+        1796841418123460963,
+        1796841418983616680
+      ],
+      "physical_mode": 384,
+      "sha256": "2d392c5fda79a9ac9f65750ebf8fcb5cb282f8bef27d86c4a241d7685a8eaaef"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/OBJECTS.txt": {
+      "bytes": 570597,
+      "git_blob": "66eebb29cb7cb31ecc2459795d0d79809f49d309",
+      "physical": [
+        2050,
+        56930011,
+        33152,
+        1000,
+        1000,
+        1,
+        570597,
+        1796841447649736848,
+        1796841447649787841
+      ],
+      "physical_mode": 384,
+      "sha256": "b7c5eb7a4a8355737dbe7ba903f6702b8ac6200396d645bd2ed0b6baf0508797"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/RESULT.json": {
+      "bytes": 70205,
+      "git_blob": "4935151a4f84d72d65abc67ed9aa86158bdec3ba",
+      "physical": [
+        2050,
+        56930133,
+        33152,
+        1000,
+        1000,
+        1,
+        70205,
+        1796841620430132589,
+        1796841620441752149
+      ],
+      "physical_mode": 384,
+      "sha256": "281374bb35869b0efc08a965a86d3101b355e6fa2d0414edeb37c336ab7c6be0"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-DIRECTORIES-after.json": {
+      "bytes": 935440,
+      "git_blob": "3941c9b40fbeccded31dd8c4041e0533e2ab8c84",
+      "physical": [
+        2050,
+        56930132,
+        33152,
+        1000,
+        1000,
+        1,
+        935440,
+        1796841619895467697,
+        1796841619895467697
+      ],
+      "physical_mode": 384,
+      "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-DIRECTORIES-before.json": {
+      "bytes": 935440,
+      "git_blob": "3941c9b40fbeccded31dd8c4041e0533e2ab8c84",
+      "physical": [
+        2050,
+        56930122,
+        33152,
+        1000,
+        1000,
+        1,
+        935440,
+        1796841604880432426,
+        1796841604880432426
+      ],
+      "physical_mode": 384,
+      "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-INPUTS-AFTER.json": {
+      "bytes": 12841521,
+      "git_blob": "1a76fde4f260ddac12a769de52580bdf8ccba228",
+      "physical": [
+        2050,
+        56930121,
+        33152,
+        1000,
+        1000,
+        1,
+        12841521,
+        1796841619722297071,
+        1796841619812952153
+      ],
+      "physical_mode": 384,
+      "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-INPUTS.json": {
+      "bytes": 12841521,
+      "git_blob": "1a76fde4f260ddac12a769de52580bdf8ccba228",
+      "physical": [
+        2050,
+        56922948,
+        33152,
+        1000,
+        1000,
+        1,
+        12841521,
+        1796841604644509239,
+        1796841604706213225
+      ],
+      "physical_mode": 384,
+      "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/HEAD": {
+      "bytes": 41,
+      "git_blob": "a0f666faeb5b0403ece8e4b5a535daa9c5080830",
+      "physical": [
+        2050,
+        56922956,
+        33152,
+        1000,
+        1000,
+        1,
+        41,
+        1796841445308353293,
+        1796841445308353293
+      ],
+      "physical_mode": 384,
+      "sha256": "58a587e5bb6b1938c691e25fb01f40714102944a21c815955e5a79bc17865871"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/config": {
+      "bytes": 90,
+      "git_blob": "1fff7c2c0c4b8bf399a5a66118dbed956dc80dd6",
+      "physical": [
+        2050,
+        56922955,
+        33152,
+        1000,
+        1000,
+        1,
+        90,
+        1796841445307953666,
+        1796841445307953666
+      ],
+      "physical_mode": 384,
+      "sha256": "203d515806117ccc308c16a8e65d51c9ad7516662e26fe7f64ace0984aa6d23b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/index": {
+      "bytes": 4697179,
+      "git_blob": "59aad739789d57aa501da2ca488ae2c51c187e95",
+      "physical": [
+        2050,
+        56930109,
+        33152,
+        1000,
+        1000,
+        1,
+        4697179,
+        1796841537269183910,
+        1796841537534176184
+      ],
+      "physical_mode": 384,
+      "sha256": "5eba5ea3659da18048204041b8bb41029ca3a035f6eee3d469a478d249430f62"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/objects/info/alternates": {
+      "bytes": 826,
+      "git_blob": "eeaa63c0a863783270e354ef43789032354ffcfb",
+      "physical": [
+        2050,
+        56923292,
+        33152,
+        1000,
+        1000,
+        1,
+        826,
+        1796841445308777651,
+        1796841445308777651
+      ],
+      "physical_mode": 384,
+      "sha256": "0ce6d8d6fa4dcdca94032763fbed5d19d27f980c9c6f4ba67bb364644a8c6b9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-AUTHORITY.original.json": {
+      "bytes": 730,
+      "git_blob": "b855b8086d097bf0b202b254ab3f1c441c3ef171",
+      "physical": [
+        2050,
+        54062814,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796845344070158370,
+        1796845344082301928
+      ],
+      "physical_mode": 384,
+      "sha256": "9573a7ae58f493e2fb1007bdc9112f05f62bddaad699e1c4a89ac2de3dd7f36a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-LAUNCH.original.json": {
+      "bytes": 1576,
+      "git_blob": "4d2cb0e854bbc52ddc7edf861d3b0f7dacf39340",
+      "physical": [
+        2050,
+        54062808,
+        33152,
+        1000,
+        1000,
+        1,
+        1576,
+        1796844470248008752,
+        1796844470558343612
+      ],
+      "physical_mode": 384,
+      "sha256": "8f2fcd209cd4bf002d29697e2bcf0b4084ce326dac50cbfc97dcb776a49b295c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-REQUEST-v1.json": {
+      "bytes": 869,
+      "git_blob": "cc490b37b986e861249ba59b0a88a970303dadeb",
+      "physical": [
+        2050,
+        54062787,
+        33152,
+        1000,
+        1000,
+        1,
+        869,
+        1796842492756766585,
+        1796842492766766285
+      ],
+      "physical_mode": 384,
+      "sha256": "fe1f549ec7a5aa9e9cbcb4e9312aa8ce118b952c81bc97bc2a6900ae381046e4"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-SOURCE-RECEIPTS-v1.json": {
+      "bytes": 845,
+      "git_blob": "cc0bc88588b283bb132babdd5f78bc64b74463eb",
+      "physical": [
+        2050,
+        54062785,
+        33152,
+        1000,
+        1000,
+        1,
+        845,
+        1796842490138136605,
+        1796842490156844739
+      ],
+      "physical_mode": 384,
+      "sha256": "1526216c0970d190c25946ccb857b8b52390a0ba548a4bd12b4ee618a56757d2"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/CACHE-COPY-all-features.json": {
+      "bytes": 1314992,
+      "git_blob": "67a39f8b79faff4b8dfa803b0b3f8fd2fc97b06d",
+      "physical": [
+        2050,
+        54312050,
+        33152,
+        1000,
+        1000,
+        1,
+        1314992,
+        1796845002501716505,
+        1796845002501716505
+      ],
+      "physical_mode": 384,
+      "sha256": "aeff42e6a0ef0d0024a34a542ee6ca9220e92c30af3498fe74b919b93e3d4e41"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/CACHE-COPY-no-default-features.json": {
+      "bytes": 1314988,
+      "git_blob": "006ef843e6fb5d08b218c207d8da3b4fbee97121",
+      "physical": [
+        2050,
+        54316104,
+        33152,
+        1000,
+        1000,
+        1,
+        1314988,
+        1796845002721383918,
+        1796845002721383918
+      ],
+      "physical_mode": 384,
+      "sha256": "c0b2ec0a31ba7da56c6876a31dbeeac80309c2ea7e6aabb554eaf6db3b8aaeee"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/RESULT.json": {
+      "bytes": 51741,
+      "git_blob": "75c5f6bbc56a5c12cfc2c8b7974bfa9c5f02dbdd",
+      "physical": [
+        2050,
+        54316110,
+        33152,
+        1000,
+        1000,
+        1,
+        51741,
+        1796845149118853186,
+        1796845149134734890
+      ],
+      "physical_mode": 384,
+      "sha256": "9958782373cce70b02b9ef36f15c4430b95aa17cb10a00ad0fc010ddd26a5e47"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/RETAINED-CACHE-before.json": {
+      "bytes": 1327713,
+      "git_blob": "aca58835e09e43940b8f7ef54ab04357d484be4d",
+      "physical": [
+        2050,
+        54312045,
+        33152,
+        1000,
+        1000,
+        1,
+        1327713,
+        1796844570715350802,
+        1796844570715350802
+      ],
+      "physical_mode": 384,
+      "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-BASELINE-v1.json": {
+      "bytes": 1083,
+      "git_blob": "5c90d29239c071e541a45eac470ed434f85fc8a4",
+      "physical": [
+        2050,
+        54062812,
+        33152,
+        1000,
+        1000,
+        1,
+        1083,
+        1796845339867951228,
+        1796845339912437714
+      ],
+      "physical_mode": 384,
+      "sha256": "2415c6a290e4ff1d68842b0934faa40de94f12e174001682b173354ae6fc734c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v2-RETIRE-RECONCILE.original.json": {
+      "bytes": 1159,
+      "git_blob": "c1e4d5fa99f6e96f133bedca7b1c4297a34f95ec",
+      "physical": [
+        2050,
+        54062835,
+        33152,
+        1000,
+        1000,
+        1,
+        1159,
+        1796847684024791756,
+        1796847684071197106
+      ],
+      "physical_mode": 384,
+      "sha256": "4c1c437b9e77f2cddc2cac44c96a2dcc3c6268020f4072db6c5e6251f7f24363"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v2-RETIRE.original.json": {
+      "bytes": 1160,
+      "git_blob": "9be0ea6fe1e41a08fde69dd9e56093c2e52e70a8",
+      "physical": [
+        2050,
+        54062833,
+        33152,
+        1000,
+        1000,
+        1,
+        1160,
+        1796847680518102617,
+        1796847680524102413
+      ],
+      "physical_mode": 384,
+      "sha256": "46834e3f7f60fb33d177401d8645acf3b270c38d98f0863b5bd65446956b702b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-final-C-v1/.git/objects/info/alternates": {
+      "bytes": 102,
+      "git_blob": "2354fbdeffb38ade65b1622c12265db476fb92e3",
+      "physical": [
+        2050,
+        56917680,
+        33188,
+        1000,
+        1000,
+        1,
+        102,
+        1796755235021632335,
+        1796755235021632335
+      ],
+      "physical_mode": 420,
+      "sha256": "d2079514745a25592ac3487aef069bf086e8f93670c8fb152c264322fcf64f2c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C2-v2/.git/objects/info/alternates": {
+      "bytes": 103,
+      "git_blob": "fa3583a68e8bc3d7c8fd769ea02bf701c235dd32",
+      "physical": [
+        2050,
+        55995641,
+        33188,
+        1000,
+        1000,
+        1,
+        103,
+        1796740429387781080,
+        1796740429387781080
+      ],
+      "physical_mode": 420,
+      "sha256": "54e39a970233244a1de0fc6b9ce2ead01c0f15146f925bcd78518b109ff8b53f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C3/.git/objects/info/alternates": {
+      "bytes": 105,
+      "git_blob": "d43a7e572f56524cb426266dd346908312251043",
+      "physical": [
+        2050,
+        55062480,
+        33188,
+        1000,
+        1000,
+        1,
+        105,
+        1796741313343327770,
+        1796741313343327770
+      ],
+      "physical_mode": 420,
+      "sha256": "2fc23ddaad6d8b0262789a02148f93810a4cfb727532d091689b9fd95c562a67"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.git/objects/info/alternates": {
+      "bytes": 102,
+      "git_blob": "7a8b5d87d8e948718df93c34bf25f8a7530f3bc3",
+      "physical": [
+        2050,
+        58755072,
+        33188,
+        1000,
+        1000,
+        1,
+        102,
+        1796744284926964501,
+        1796744284926964501
+      ],
+      "physical_mode": 420,
+      "sha256": "4f03b5d37c85b6e040f9c04288a055c6228a49494c5167062dd072cc9ddc8e30"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-input-preflight-v4/RESULT.json": {
+      "bytes": 49952,
+      "git_blob": "50ce6266b8fa766048d5133e3fd2e5616bab4beb",
+      "physical": [
+        2050,
+        54527819,
+        33152,
+        1000,
+        1000,
+        1,
+        49952,
+        1796821001361285920,
+        1796821001365261360
+      ],
+      "physical_mode": 384,
+      "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py": {
+      "bytes": 45416,
+      "git_blob": "5399d483bb11a5bb1bade06f469d3f584de6a531",
+      "physical": [
+        2050,
+        54062643,
+        33152,
+        1000,
+        1000,
+        1,
+        45416,
+        1796821320400317265,
+        1796821320412380112
+      ],
+      "physical_mode": 384,
+      "sha256": "97589b2e421314a3f748e8c59906fd7c533206242fe6a3f37797bf64d2ea1a96"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/RESULT.json": {
+      "bytes": 60479,
+      "git_blob": "090a13d640ae43c899a87d23b86e3cbc03fbe4f4",
+      "physical": [
+        2050,
+        54561437,
+        33152,
+        1000,
+        1000,
+        1,
+        60479,
+        1796823292659491146,
+        1796823292663445777
+      ],
+      "physical_mode": 384,
+      "sha256": "625a5523425691acf68988ca8507a668da93d54e4369a345cb8be4f6b550374e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-warm-rust-v2/FENCED_UNKNOWN.json": {
+      "bytes": 595,
+      "git_blob": "45185052236cdb87781efc5fa971b9f550d5fd24",
+      "physical": [
+        2050,
+        56649450,
+        33152,
+        1000,
+        1000,
+        1,
+        595,
+        1796829958288538483,
+        1796829958288538483
+      ],
+      "physical_mode": 384,
+      "sha256": "52bb58c3faa3ffffda6fbd35e5ef6e15f2fba91e6c9755ea61bf35b661de988c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-rust-v4-terminal-for-warm-v1.json": {
+      "bytes": 727,
+      "git_blob": "096485b035f83bff867b8533994150ccdceeb55c",
+      "physical": [
+        2050,
+        54062665,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796827526766591689,
+        1796827526778430167
+      ],
+      "physical_mode": 384,
+      "sha256": "fefa7431ef1d4c4629df31936881b0548b5552c7cf66e85c94f7fd090caeeb00"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparation-v5-8g-batched/RESULT.json": {
+      "bytes": 14472,
+      "git_blob": "20390f7231c92449d693b28fcea01ed96f0c4bfa",
+      "physical": [
+        2050,
+        54703210,
+        33152,
+        1000,
+        1000,
+        1,
+        14472,
+        1796835147357316953,
+        1796835147538384611
+      ],
+      "physical_mode": 384,
+      "sha256": "c82d1cc486b09ebfa6eb0f0c0d517d7c9f6503345eef1d8fc9cf70ffefe44f05"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparation-v5-8g-batched/RETAINED-CACHE-before.json": {
+      "bytes": 1327713,
+      "git_blob": "aca58835e09e43940b8f7ef54ab04357d484be4d",
+      "physical": [
+        2050,
+        54702887,
+        33152,
+        1000,
+        1000,
+        1,
+        1327713,
+        1796834932023890460,
+        1796834932023890460
+      ],
+      "physical_mode": 384,
+      "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py": {
+      "bytes": 11379,
+      "git_blob": "3f06f06ae3ca574b0012a281ab8bd396e89cea6e",
+      "physical": [
+        2050,
+        54062717,
+        33152,
+        1000,
+        1000,
+        1,
+        11379,
+        1796834085567632085,
+        1796834085978621566
+      ],
+      "physical_mode": 384,
+      "sha256": "5dfb0ff4ba812b7c12cafd873d680f42315e95bbc8a308423a6dcb09b4f7b919"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-owner-v2.py": {
+      "bytes": 57022,
+      "git_blob": "d07447e9ccd2ae1f3d41dbc5133f76774588d3f5",
+      "physical": [
+        2050,
+        54062671,
+        33152,
+        1000,
+        1000,
+        1,
+        57022,
+        1796829240729993408,
+        1796829240772301910
+      ],
+      "physical_mode": 384,
+      "sha256": "41f7b1c3c6e057841bee7bfc4e68b0cd47ab9634ccd5e3bc409c4ed5e39c5b04"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-AUTHORITY-v1.json": {
+      "bytes": 730,
+      "git_blob": "e3558fac7176453db43f9539d8a329260da2c805",
+      "physical": [
+        2050,
+        54062692,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796830158703090545,
+        1796830158963158239
+      ],
+      "physical_mode": 384,
+      "sha256": "44f50caa1bc95b0a209869cdbabfffc1e7213f8a760895d88abf9a4c99249017"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-LAUNCH-v1.json": {
+      "bytes": 1332,
+      "git_blob": "66ead8c78ffca043ca7c97e6c1bf89e9a593f045",
+      "physical": [
+        2050,
+        54062694,
+        33152,
+        1000,
+        1000,
+        1,
+        1332,
+        1796830163996535407,
+        1796830164093973809
+      ],
+      "physical_mode": 384,
+      "sha256": "9ab415cd518d0881d4fdb5edbf2adb1d157b6c9f9ac9e6db448670148c952843"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-RESULT-v1.json": {
+      "bytes": 2675,
+      "git_blob": "c79413807010f58770557a21b4904cf135b4e025",
+      "physical": [
+        2050,
+        54062688,
+        33152,
+        1000,
+        1000,
+        1,
+        2675,
+        1796829958337401548,
+        1796829958337401548
+      ],
+      "physical_mode": 384,
+      "sha256": "a4563372078082449a6e34f3c932e46b18d8cf31212853c8c1494a5fe3779ef3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-AUTHORITY.original.json": {
+      "bytes": 726,
+      "git_blob": "9299688acfd25eb78cee9b51bfa7a6938062af62",
+      "physical": [
+        2050,
+        54062709,
+        33152,
+        1000,
+        1000,
+        1,
+        726,
+        1796831976614724648,
+        1796831976630724084
+      ],
+      "physical_mode": 384,
+      "sha256": "338608246a7c6c1dc0cf5a768ec821c8f7076afaf4dc976a2c9dceb473cef37e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-KERNEL-WINDOW.original.jsonl": {
+      "bytes": 109121,
+      "git_blob": "dbf9ce6a17f257f646a5058c581648a7cc63f801",
+      "physical": [
+        2050,
+        54062711,
+        33152,
+        1000,
+        1000,
+        1,
+        109121,
+        1796831985804727861,
+        1796831985859398495
+      ],
+      "physical_mode": 384,
+      "sha256": "b944286f33d5ca8f2900b5cb9ca4b31a84140721defd40c9238de38c524126e7"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-successor-S4-F4-publication-v3/repository.git/objects/info/alternates": {
+      "bytes": 86,
+      "git_blob": "33a86319736d78caa2c45c6522e2fa3befdeb4f7",
+      "physical": [
+        2050,
+        56256454,
+        33152,
+        1000,
+        1000,
+        1,
+        86,
+        1796764796950424909,
+        1796764796950424909
+      ],
+      "physical_mode": 384,
+      "sha256": "dbd0320288dc8cf4c0f0571720f4c7693cebfb04cd12671771b127ea41ce2e98"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-successor-after-clean73-v2/source/.git/objects/info/alternates": {
+      "bytes": 717,
+      "git_blob": "00f3abb1394f46eef1da075b668b85ef31d48923",
+      "physical": [
+        2050,
+        58484561,
+        33188,
+        1000,
+        1000,
+        1,
+        717,
+        1796779854116519109,
+        1796779854116519109
+      ],
+      "physical_mode": 420,
+      "sha256": "63620f80dd9b1f486f87e27d516acb525f2727f0f5d6a14490afc2c35924528f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-AUTHORITY.original.json": {
+      "bytes": 727,
+      "git_blob": "59cfa2567b773d66c704c559cc442fafcc845149",
+      "physical": [
+        2050,
+        54062723,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796834100047950476,
+        1796834100222256643
+      ],
+      "physical_mode": 384,
+      "sha256": "8af01144bf4b42717ce8f307a774d5d6c4281a023a821776c99995d83a1c9e9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-RESULT.original.json": {
+      "bytes": 7908,
+      "git_blob": "0c52c2dbe3fa144e59d1485d95f9b7711d85b8fd",
+      "physical": [
+        2050,
+        54062725,
+        33152,
+        1000,
+        1000,
+        1,
+        7908,
+        1796834113472939564,
+        1796834113791908341
+      ],
+      "physical_mode": 384,
+      "sha256": "fe3189900a66e7768f1927a6c502edce1acce6c7b337397f1d28e03f52e6543a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v5-batched-FAILED-AUTHORITY.original.json": {
+      "bytes": 727,
+      "git_blob": "2d4d40f869bf2174729ffafd786e069f83e89556",
+      "physical": [
+        2050,
+        54062777,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796841505772962853,
+        1796841505834099344
+      ],
+      "physical_mode": 384,
+      "sha256": "9371536310ec809822fa1a6b75aa26fdf445e4ad17a665233a5b0b61959e2c30"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime73-clean-reference-v1/source/.git/objects/info/alternates": {
+      "bytes": 116,
+      "git_blob": "87393407428753221c17238765aee9ed8bd0b27e",
+      "physical": [
+        2050,
+        55206342,
+        33188,
+        1000,
+        1000,
+        1,
+        116,
+        1796771828217878351,
+        1796771828217878351
+      ],
+      "physical_mode": 420,
+      "sha256": "15acd0c33fc1f2086d43b70b31de40823b589da9e3a227415facff50227e2196"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/PUBLIC904-FULL-LOGICAL-MAP.json": {
+      "bytes": 8517829,
+      "git_blob": "094c03a1307cadca4b8b6631171d25e12699b68e",
+      "physical": [
+        2050,
+        54312006,
+        33152,
+        1000,
+        1000,
+        1,
+        8517829,
+        1796839675850802380,
+        1796839675850802380
+      ],
+      "physical_mode": 384,
+      "sha256": "14f496eca4d5623dedb429b56e316ffdacbae543157d74cfb6b80428b88314a6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/RESULT.json": {
+      "bytes": 13090,
+      "git_blob": "91c3f665ecb1fe82670940a0c1886ceb6206e5f3",
+      "physical": [
+        2050,
+        54312009,
+        33152,
+        1000,
+        1000,
+        1,
+        13090,
+        1796839677559236762,
+        1796839677559236762
+      ],
+      "physical_mode": 384,
+      "sha256": "dc76163b8cd53328177d33bec5ef6b26ad2fc03c64d666fde6fa1c07cdf0cc50"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source36-v6-four-payload-v1.tar.xz": {
+      "bytes": 317268,
+      "git_blob": "e819755bee3d78e1b146d77413be911e0b67e959",
+      "physical": [
+        2050,
+        54062747,
+        33152,
+        1000,
+        1000,
+        1,
+        317268,
+        1796839518720155122,
+        1796839518735008554
+      ],
+      "physical_mode": 384,
+      "sha256": "20f01233c6d7c96fc5038ed184e41695e317ad5c768de0e01dbd6c46fb8e3600"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "physical": [
+        2050,
+        54043510,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "physical_mode": 384,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "git_blob": "3deb4188297f4d88b44650dad42941651e6201f0",
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "physical_mode": 493,
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "inputs_before": {
+    "/home/qian-qi/hia-audit-96e358051fdd-root-runtime-native-v6-author-v2.tar.xz": {
+      "bytes": 395472,
+      "git_blob": "dfa994c5b6461d6aad9ce199a7bdab3f332588be",
+      "physical": [
+        2050,
+        49992336,
+        33152,
+        1000,
+        1000,
+        1,
+        395472,
+        1796840542590023411,
+        1796840542899361551
+      ],
+      "physical_mode": 384,
+      "sha256": "d554ebc607e2d333ec8aa877f34ad80ccfe8c6e4c62e73d9cf901dbf1eac1262"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/fence-warm-v2-unknown-v1.py": {
+      "bytes": 7872,
+      "git_blob": "fc644274b6b4c4bca47b8dd56dfd4e4fae430ff5",
+      "physical": [
+        2050,
+        54062681,
+        33152,
+        1000,
+        1000,
+        1,
+        7872,
+        1796829897646607209,
+        1796829897727604260
+      ],
+      "physical_mode": 384,
+      "sha256": "43da3112e538f7f7d5418b6e647a32800b4c0b298e551873cb6364b359c5770d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/materialize-current-runtime-v2.py": {
+      "bytes": 33531,
+      "git_blob": "f6c9205d9a4c54642fdec7f2f7f868bbc62c8094",
+      "physical": [
+        2050,
+        54062767,
+        33152,
+        1000,
+        1000,
+        1,
+        33531,
+        1796841416009583797,
+        1796841416015463463
+      ],
+      "physical_mode": 384,
+      "sha256": "57656491f196e2a86c22a8c5e34e25c6018ed99eabd307d3b3f04e7efeeaf51f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/prepare-current-v6-warm-cache-v1.py": {
+      "bytes": 35349,
+      "git_blob": "90f91eda0490f7f90e41e3385fffa654150e9ef2",
+      "physical": [
+        2050,
+        54062783,
+        33152,
+        1000,
+        1000,
+        1,
+        35349,
+        1796842486388484926,
+        1796842486440956436
+      ],
+      "physical_mode": 384,
+      "sha256": "a888951b4ee2e08821c3c900596e4e17cafe8772587beb9633f028de38d8776e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "git_blob": "c3f77c8c6537d08a22c317fb24cad179649c0cc6",
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "physical_mode": 493,
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/run-current-v6-warm-rust42-v3.py": {
+      "bytes": 90579,
+      "git_blob": "0720c0d0d3fc5db614be5b4e6a78a5fc6c39c9ab",
+      "physical": [
+        2050,
+        54062829,
+        33152,
+        1000,
+        1000,
+        1,
+        90579,
+        1796847674062581238,
+        1796847674097321504
+      ],
+      "physical_mode": 384,
+      "sha256": "475c35e87e24148dea3f947cc20eb3e9fb9be365308c774d06f92cda697f6e08"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-configuration-v1.json": {
+      "bytes": 602,
+      "git_blob": "f9edbd34a760f423a8df6c2392d7184153949fe0",
+      "physical": [
+        2050,
+        54062775,
+        33152,
+        1000,
+        1000,
+        1,
+        602,
+        1796841428711937603,
+        1796841428715335539
+      ],
+      "physical_mode": 384,
+      "sha256": "fd965d45212ee6b87e5d9b257da3744c7afd98e37eac4ee57504edc5efa5bd1d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-AUTHORITY.original.json": {
+      "bytes": 730,
+      "git_blob": "e96c9fe62244b7ff40ce0f2a045cc874e3b78cf3",
+      "physical": [
+        2050,
+        54062781,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796842221291446961,
+        1796842221295912519
+      ],
+      "physical_mode": 384,
+      "sha256": "f690252ac15b8d3f80c6d26dfadf475580a6f852e516045afcd9a302fbee25e3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-LAUNCH.original.json": {
+      "bytes": 1549,
+      "git_blob": "305954d3e1a52e6190f1abe034c3c9f246794e04",
+      "physical": [
+        2050,
+        54062779,
+        33152,
+        1000,
+        1000,
+        1,
+        1549,
+        1796842219012216168,
+        1796842219055979591
+      ],
+      "physical_mode": 384,
+      "sha256": "8574f6e101d930ecdf8f040b2a84032ae057d6ac6f16323e01725a9d537cac53"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-REQUEST-v1.json": {
+      "bytes": 841,
+      "git_blob": "e22d2bb008d67fe84e899b1221c2ee755bfc7f88",
+      "physical": [
+        2050,
+        54062769,
+        33152,
+        1000,
+        1000,
+        1,
+        841,
+        1796841418123460963,
+        1796841418983616680
+      ],
+      "physical_mode": 384,
+      "sha256": "2d392c5fda79a9ac9f65750ebf8fcb5cb282f8bef27d86c4a241d7685a8eaaef"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/OBJECTS.txt": {
+      "bytes": 570597,
+      "git_blob": "66eebb29cb7cb31ecc2459795d0d79809f49d309",
+      "physical": [
+        2050,
+        56930011,
+        33152,
+        1000,
+        1000,
+        1,
+        570597,
+        1796841447649736848,
+        1796841447649787841
+      ],
+      "physical_mode": 384,
+      "sha256": "b7c5eb7a4a8355737dbe7ba903f6702b8ac6200396d645bd2ed0b6baf0508797"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/RESULT.json": {
+      "bytes": 70205,
+      "git_blob": "4935151a4f84d72d65abc67ed9aa86158bdec3ba",
+      "physical": [
+        2050,
+        56930133,
+        33152,
+        1000,
+        1000,
+        1,
+        70205,
+        1796841620430132589,
+        1796841620441752149
+      ],
+      "physical_mode": 384,
+      "sha256": "281374bb35869b0efc08a965a86d3101b355e6fa2d0414edeb37c336ab7c6be0"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-DIRECTORIES-after.json": {
+      "bytes": 935440,
+      "git_blob": "3941c9b40fbeccded31dd8c4041e0533e2ab8c84",
+      "physical": [
+        2050,
+        56930132,
+        33152,
+        1000,
+        1000,
+        1,
+        935440,
+        1796841619895467697,
+        1796841619895467697
+      ],
+      "physical_mode": 384,
+      "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-DIRECTORIES-before.json": {
+      "bytes": 935440,
+      "git_blob": "3941c9b40fbeccded31dd8c4041e0533e2ab8c84",
+      "physical": [
+        2050,
+        56930122,
+        33152,
+        1000,
+        1000,
+        1,
+        935440,
+        1796841604880432426,
+        1796841604880432426
+      ],
+      "physical_mode": 384,
+      "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-INPUTS-AFTER.json": {
+      "bytes": 12841521,
+      "git_blob": "1a76fde4f260ddac12a769de52580bdf8ccba228",
+      "physical": [
+        2050,
+        56930121,
+        33152,
+        1000,
+        1000,
+        1,
+        12841521,
+        1796841619722297071,
+        1796841619812952153
+      ],
+      "physical_mode": 384,
+      "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/SOURCE-INPUTS.json": {
+      "bytes": 12841521,
+      "git_blob": "1a76fde4f260ddac12a769de52580bdf8ccba228",
+      "physical": [
+        2050,
+        56922948,
+        33152,
+        1000,
+        1000,
+        1,
+        12841521,
+        1796841604644509239,
+        1796841604706213225
+      ],
+      "physical_mode": 384,
+      "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/HEAD": {
+      "bytes": 41,
+      "git_blob": "a0f666faeb5b0403ece8e4b5a535daa9c5080830",
+      "physical": [
+        2050,
+        56922956,
+        33152,
+        1000,
+        1000,
+        1,
+        41,
+        1796841445308353293,
+        1796841445308353293
+      ],
+      "physical_mode": 384,
+      "sha256": "58a587e5bb6b1938c691e25fb01f40714102944a21c815955e5a79bc17865871"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/config": {
+      "bytes": 90,
+      "git_blob": "1fff7c2c0c4b8bf399a5a66118dbed956dc80dd6",
+      "physical": [
+        2050,
+        56922955,
+        33152,
+        1000,
+        1000,
+        1,
+        90,
+        1796841445307953666,
+        1796841445307953666
+      ],
+      "physical_mode": 384,
+      "sha256": "203d515806117ccc308c16a8e65d51c9ad7516662e26fe7f64ace0984aa6d23b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/index": {
+      "bytes": 4697179,
+      "git_blob": "59aad739789d57aa501da2ca488ae2c51c187e95",
+      "physical": [
+        2050,
+        56930109,
+        33152,
+        1000,
+        1000,
+        1,
+        4697179,
+        1796841537269183910,
+        1796841537534176184
+      ],
+      "physical_mode": 384,
+      "sha256": "5eba5ea3659da18048204041b8bb41029ca3a035f6eee3d469a478d249430f62"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source/.git/objects/info/alternates": {
+      "bytes": 826,
+      "git_blob": "eeaa63c0a863783270e354ef43789032354ffcfb",
+      "physical": [
+        2050,
+        56923292,
+        33152,
+        1000,
+        1000,
+        1,
+        826,
+        1796841445308777651,
+        1796841445308777651
+      ],
+      "physical_mode": 384,
+      "sha256": "0ce6d8d6fa4dcdca94032763fbed5d19d27f980c9c6f4ba67bb364644a8c6b9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-AUTHORITY.original.json": {
+      "bytes": 730,
+      "git_blob": "b855b8086d097bf0b202b254ab3f1c441c3ef171",
+      "physical": [
+        2050,
+        54062814,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796845344070158370,
+        1796845344082301928
+      ],
+      "physical_mode": 384,
+      "sha256": "9573a7ae58f493e2fb1007bdc9112f05f62bddaad699e1c4a89ac2de3dd7f36a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-LAUNCH.original.json": {
+      "bytes": 1576,
+      "git_blob": "4d2cb0e854bbc52ddc7edf861d3b0f7dacf39340",
+      "physical": [
+        2050,
+        54062808,
+        33152,
+        1000,
+        1000,
+        1,
+        1576,
+        1796844470248008752,
+        1796844470558343612
+      ],
+      "physical_mode": 384,
+      "sha256": "8f2fcd209cd4bf002d29697e2bcf0b4084ce326dac50cbfc97dcb776a49b295c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-REQUEST-v1.json": {
+      "bytes": 869,
+      "git_blob": "cc490b37b986e861249ba59b0a88a970303dadeb",
+      "physical": [
+        2050,
+        54062787,
+        33152,
+        1000,
+        1000,
+        1,
+        869,
+        1796842492756766585,
+        1796842492766766285
+      ],
+      "physical_mode": 384,
+      "sha256": "fe1f549ec7a5aa9e9cbcb4e9312aa8ce118b952c81bc97bc2a6900ae381046e4"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-SOURCE-RECEIPTS-v1.json": {
+      "bytes": 845,
+      "git_blob": "cc0bc88588b283bb132babdd5f78bc64b74463eb",
+      "physical": [
+        2050,
+        54062785,
+        33152,
+        1000,
+        1000,
+        1,
+        845,
+        1796842490138136605,
+        1796842490156844739
+      ],
+      "physical_mode": 384,
+      "sha256": "1526216c0970d190c25946ccb857b8b52390a0ba548a4bd12b4ee618a56757d2"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/CACHE-COPY-all-features.json": {
+      "bytes": 1314992,
+      "git_blob": "67a39f8b79faff4b8dfa803b0b3f8fd2fc97b06d",
+      "physical": [
+        2050,
+        54312050,
+        33152,
+        1000,
+        1000,
+        1,
+        1314992,
+        1796845002501716505,
+        1796845002501716505
+      ],
+      "physical_mode": 384,
+      "sha256": "aeff42e6a0ef0d0024a34a542ee6ca9220e92c30af3498fe74b919b93e3d4e41"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/CACHE-COPY-no-default-features.json": {
+      "bytes": 1314988,
+      "git_blob": "006ef843e6fb5d08b218c207d8da3b4fbee97121",
+      "physical": [
+        2050,
+        54316104,
+        33152,
+        1000,
+        1000,
+        1,
+        1314988,
+        1796845002721383918,
+        1796845002721383918
+      ],
+      "physical_mode": 384,
+      "sha256": "c0b2ec0a31ba7da56c6876a31dbeeac80309c2ea7e6aabb554eaf6db3b8aaeee"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/RESULT.json": {
+      "bytes": 51741,
+      "git_blob": "75c5f6bbc56a5c12cfc2c8b7974bfa9c5f02dbdd",
+      "physical": [
+        2050,
+        54316110,
+        33152,
+        1000,
+        1000,
+        1,
+        51741,
+        1796845149118853186,
+        1796845149134734890
+      ],
+      "physical_mode": 384,
+      "sha256": "9958782373cce70b02b9ef36f15c4430b95aa17cb10a00ad0fc010ddd26a5e47"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/RETAINED-CACHE-before.json": {
+      "bytes": 1327713,
+      "git_blob": "aca58835e09e43940b8f7ef54ab04357d484be4d",
+      "physical": [
+        2050,
+        54312045,
+        33152,
+        1000,
+        1000,
+        1,
+        1327713,
+        1796844570715350802,
+        1796844570715350802
+      ],
+      "physical_mode": 384,
+      "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-BASELINE-v1.json": {
+      "bytes": 1083,
+      "git_blob": "5c90d29239c071e541a45eac470ed434f85fc8a4",
+      "physical": [
+        2050,
+        54062812,
+        33152,
+        1000,
+        1000,
+        1,
+        1083,
+        1796845339867951228,
+        1796845339912437714
+      ],
+      "physical_mode": 384,
+      "sha256": "2415c6a290e4ff1d68842b0934faa40de94f12e174001682b173354ae6fc734c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v2-RETIRE-RECONCILE.original.json": {
+      "bytes": 1159,
+      "git_blob": "c1e4d5fa99f6e96f133bedca7b1c4297a34f95ec",
+      "physical": [
+        2050,
+        54062835,
+        33152,
+        1000,
+        1000,
+        1,
+        1159,
+        1796847684024791756,
+        1796847684071197106
+      ],
+      "physical_mode": 384,
+      "sha256": "4c1c437b9e77f2cddc2cac44c96a2dcc3c6268020f4072db6c5e6251f7f24363"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v2-RETIRE.original.json": {
+      "bytes": 1160,
+      "git_blob": "9be0ea6fe1e41a08fde69dd9e56093c2e52e70a8",
+      "physical": [
+        2050,
+        54062833,
+        33152,
+        1000,
+        1000,
+        1,
+        1160,
+        1796847680518102617,
+        1796847680524102413
+      ],
+      "physical_mode": 384,
+      "sha256": "46834e3f7f60fb33d177401d8645acf3b270c38d98f0863b5bd65446956b702b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-final-C-v1/.git/objects/info/alternates": {
+      "bytes": 102,
+      "git_blob": "2354fbdeffb38ade65b1622c12265db476fb92e3",
+      "physical": [
+        2050,
+        56917680,
+        33188,
+        1000,
+        1000,
+        1,
+        102,
+        1796755235021632335,
+        1796755235021632335
+      ],
+      "physical_mode": 420,
+      "sha256": "d2079514745a25592ac3487aef069bf086e8f93670c8fb152c264322fcf64f2c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C2-v2/.git/objects/info/alternates": {
+      "bytes": 103,
+      "git_blob": "fa3583a68e8bc3d7c8fd769ea02bf701c235dd32",
+      "physical": [
+        2050,
+        55995641,
+        33188,
+        1000,
+        1000,
+        1,
+        103,
+        1796740429387781080,
+        1796740429387781080
+      ],
+      "physical_mode": 420,
+      "sha256": "54e39a970233244a1de0fc6b9ce2ead01c0f15146f925bcd78518b109ff8b53f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C3/.git/objects/info/alternates": {
+      "bytes": 105,
+      "git_blob": "d43a7e572f56524cb426266dd346908312251043",
+      "physical": [
+        2050,
+        55062480,
+        33188,
+        1000,
+        1000,
+        1,
+        105,
+        1796741313343327770,
+        1796741313343327770
+      ],
+      "physical_mode": 420,
+      "sha256": "2fc23ddaad6d8b0262789a02148f93810a4cfb727532d091689b9fd95c562a67"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-main-convergence-author-C4/.git/objects/info/alternates": {
+      "bytes": 102,
+      "git_blob": "7a8b5d87d8e948718df93c34bf25f8a7530f3bc3",
+      "physical": [
+        2050,
+        58755072,
+        33188,
+        1000,
+        1000,
+        1,
+        102,
+        1796744284926964501,
+        1796744284926964501
+      ],
+      "physical_mode": 420,
+      "sha256": "4f03b5d37c85b6e040f9c04288a055c6228a49494c5167062dd072cc9ddc8e30"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-input-preflight-v4/RESULT.json": {
+      "bytes": 49952,
+      "git_blob": "50ce6266b8fa766048d5133e3fd2e5616bab4beb",
+      "physical": [
+        2050,
+        54527819,
+        33152,
+        1000,
+        1000,
+        1,
+        49952,
+        1796821001361285920,
+        1796821001365261360
+      ],
+      "physical_mode": 384,
+      "sha256": "a71e2f6454f92663cdca01eeefc87cac513fae0cb2a76ed8537b0ce56546a11a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py": {
+      "bytes": 45416,
+      "git_blob": "5399d483bb11a5bb1bade06f469d3f584de6a531",
+      "physical": [
+        2050,
+        54062643,
+        33152,
+        1000,
+        1000,
+        1,
+        45416,
+        1796821320400317265,
+        1796821320412380112
+      ],
+      "physical_mode": 384,
+      "sha256": "97589b2e421314a3f748e8c59906fd7c533206242fe6a3f37797bf64d2ea1a96"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/RESULT.json": {
+      "bytes": 60479,
+      "git_blob": "090a13d640ae43c899a87d23b86e3cbc03fbe4f4",
+      "physical": [
+        2050,
+        54561437,
+        33152,
+        1000,
+        1000,
+        1,
+        60479,
+        1796823292659491146,
+        1796823292663445777
+      ],
+      "physical_mode": 384,
+      "sha256": "625a5523425691acf68988ca8507a668da93d54e4369a345cb8be4f6b550374e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-warm-rust-v2/FENCED_UNKNOWN.json": {
+      "bytes": 595,
+      "git_blob": "45185052236cdb87781efc5fa971b9f550d5fd24",
+      "physical": [
+        2050,
+        56649450,
+        33152,
+        1000,
+        1000,
+        1,
+        595,
+        1796829958288538483,
+        1796829958288538483
+      ],
+      "physical_mode": 384,
+      "sha256": "52bb58c3faa3ffffda6fbd35e5ef6e15f2fba91e6c9755ea61bf35b661de988c"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-rust-v4-terminal-for-warm-v1.json": {
+      "bytes": 727,
+      "git_blob": "096485b035f83bff867b8533994150ccdceeb55c",
+      "physical": [
+        2050,
+        54062665,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796827526766591689,
+        1796827526778430167
+      ],
+      "physical_mode": 384,
+      "sha256": "fefa7431ef1d4c4629df31936881b0548b5552c7cf66e85c94f7fd090caeeb00"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparation-v5-8g-batched/RESULT.json": {
+      "bytes": 14472,
+      "git_blob": "20390f7231c92449d693b28fcea01ed96f0c4bfa",
+      "physical": [
+        2050,
+        54703210,
+        33152,
+        1000,
+        1000,
+        1,
+        14472,
+        1796835147357316953,
+        1796835147538384611
+      ],
+      "physical_mode": 384,
+      "sha256": "c82d1cc486b09ebfa6eb0f0c0d517d7c9f6503345eef1d8fc9cf70ffefe44f05"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparation-v5-8g-batched/RETAINED-CACHE-before.json": {
+      "bytes": 1327713,
+      "git_blob": "aca58835e09e43940b8f7ef54ab04357d484be4d",
+      "physical": [
+        2050,
+        54702887,
+        33152,
+        1000,
+        1000,
+        1,
+        1327713,
+        1796834932023890460,
+        1796834932023890460
+      ],
+      "physical_mode": 384,
+      "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py": {
+      "bytes": 11379,
+      "git_blob": "3f06f06ae3ca574b0012a281ab8bd396e89cea6e",
+      "physical": [
+        2050,
+        54062717,
+        33152,
+        1000,
+        1000,
+        1,
+        11379,
+        1796834085567632085,
+        1796834085978621566
+      ],
+      "physical_mode": 384,
+      "sha256": "5dfb0ff4ba812b7c12cafd873d680f42315e95bbc8a308423a6dcb09b4f7b919"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-owner-v2.py": {
+      "bytes": 57022,
+      "git_blob": "d07447e9ccd2ae1f3d41dbc5133f76774588d3f5",
+      "physical": [
+        2050,
+        54062671,
+        33152,
+        1000,
+        1000,
+        1,
+        57022,
+        1796829240729993408,
+        1796829240772301910
+      ],
+      "physical_mode": 384,
+      "sha256": "41f7b1c3c6e057841bee7bfc4e68b0cd47ab9634ccd5e3bc409c4ed5e39c5b04"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-AUTHORITY-v1.json": {
+      "bytes": 730,
+      "git_blob": "e3558fac7176453db43f9539d8a329260da2c805",
+      "physical": [
+        2050,
+        54062692,
+        33152,
+        1000,
+        1000,
+        1,
+        730,
+        1796830158703090545,
+        1796830158963158239
+      ],
+      "physical_mode": 384,
+      "sha256": "44f50caa1bc95b0a209869cdbabfffc1e7213f8a760895d88abf9a4c99249017"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-LAUNCH-v1.json": {
+      "bytes": 1332,
+      "git_blob": "66ead8c78ffca043ca7c97e6c1bf89e9a593f045",
+      "physical": [
+        2050,
+        54062694,
+        33152,
+        1000,
+        1000,
+        1,
+        1332,
+        1796830163996535407,
+        1796830164093973809
+      ],
+      "physical_mode": 384,
+      "sha256": "9ab415cd518d0881d4fdb5edbf2adb1d157b6c9f9ac9e6db448670148c952843"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v2-FENCE-RESULT-v1.json": {
+      "bytes": 2675,
+      "git_blob": "c79413807010f58770557a21b4904cf135b4e025",
+      "physical": [
+        2050,
+        54062688,
+        33152,
+        1000,
+        1000,
+        1,
+        2675,
+        1796829958337401548,
+        1796829958337401548
+      ],
+      "physical_mode": 384,
+      "sha256": "a4563372078082449a6e34f3c932e46b18d8cf31212853c8c1494a5fe3779ef3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-AUTHORITY.original.json": {
+      "bytes": 726,
+      "git_blob": "9299688acfd25eb78cee9b51bfa7a6938062af62",
+      "physical": [
+        2050,
+        54062709,
+        33152,
+        1000,
+        1000,
+        1,
+        726,
+        1796831976614724648,
+        1796831976630724084
+      ],
+      "physical_mode": 384,
+      "sha256": "338608246a7c6c1dc0cf5a768ec821c8f7076afaf4dc976a2c9dceb473cef37e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-KERNEL-WINDOW.original.jsonl": {
+      "bytes": 109121,
+      "git_blob": "dbf9ce6a17f257f646a5058c581648a7cc63f801",
+      "physical": [
+        2050,
+        54062711,
+        33152,
+        1000,
+        1000,
+        1,
+        109121,
+        1796831985804727861,
+        1796831985859398495
+      ],
+      "physical_mode": 384,
+      "sha256": "b944286f33d5ca8f2900b5cb9ca4b31a84140721defd40c9238de38c524126e7"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-successor-S4-F4-publication-v3/repository.git/objects/info/alternates": {
+      "bytes": 86,
+      "git_blob": "33a86319736d78caa2c45c6522e2fa3befdeb4f7",
+      "physical": [
+        2050,
+        56256454,
+        33152,
+        1000,
+        1000,
+        1,
+        86,
+        1796764796950424909,
+        1796764796950424909
+      ],
+      "physical_mode": 384,
+      "sha256": "dbd0320288dc8cf4c0f0571720f4c7693cebfb04cd12671771b127ea41ce2e98"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-successor-after-clean73-v2/source/.git/objects/info/alternates": {
+      "bytes": 717,
+      "git_blob": "00f3abb1394f46eef1da075b668b85ef31d48923",
+      "physical": [
+        2050,
+        58484561,
+        33188,
+        1000,
+        1000,
+        1,
+        717,
+        1796779854116519109,
+        1796779854116519109
+      ],
+      "physical_mode": 420,
+      "sha256": "63620f80dd9b1f486f87e27d516acb525f2727f0f5d6a14490afc2c35924528f"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-AUTHORITY.original.json": {
+      "bytes": 727,
+      "git_blob": "59cfa2567b773d66c704c559cc442fafcc845149",
+      "physical": [
+        2050,
+        54062723,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796834100047950476,
+        1796834100222256643
+      ],
+      "physical_mode": 384,
+      "sha256": "8af01144bf4b42717ce8f307a774d5d6c4281a023a821776c99995d83a1c9e9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-RESULT.original.json": {
+      "bytes": 7908,
+      "git_blob": "0c52c2dbe3fa144e59d1485d95f9b7711d85b8fd",
+      "physical": [
+        2050,
+        54062725,
+        33152,
+        1000,
+        1000,
+        1,
+        7908,
+        1796834113472939564,
+        1796834113791908341
+      ],
+      "physical_mode": 384,
+      "sha256": "fe3189900a66e7768f1927a6c502edce1acce6c7b337397f1d28e03f52e6543a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v5-batched-FAILED-AUTHORITY.original.json": {
+      "bytes": 727,
+      "git_blob": "2d4d40f869bf2174729ffafd786e069f83e89556",
+      "physical": [
+        2050,
+        54062777,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796841505772962853,
+        1796841505834099344
+      ],
+      "physical_mode": 384,
+      "sha256": "9371536310ec809822fa1a6b75aa26fdf445e4ad17a665233a5b0b61959e2c30"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime73-clean-reference-v1/source/.git/objects/info/alternates": {
+      "bytes": 116,
+      "git_blob": "87393407428753221c17238765aee9ed8bd0b27e",
+      "physical": [
+        2050,
+        55206342,
+        33188,
+        1000,
+        1000,
+        1,
+        116,
+        1796771828217878351,
+        1796771828217878351
+      ],
+      "physical_mode": 420,
+      "sha256": "15acd0c33fc1f2086d43b70b31de40823b589da9e3a227415facff50227e2196"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/PUBLIC904-FULL-LOGICAL-MAP.json": {
+      "bytes": 8517829,
+      "git_blob": "094c03a1307cadca4b8b6631171d25e12699b68e",
+      "physical": [
+        2050,
+        54312006,
+        33152,
+        1000,
+        1000,
+        1,
+        8517829,
+        1796839675850802380,
+        1796839675850802380
+      ],
+      "physical_mode": 384,
+      "sha256": "14f496eca4d5623dedb429b56e316ffdacbae543157d74cfb6b80428b88314a6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/RESULT.json": {
+      "bytes": 13090,
+      "git_blob": "91c3f665ecb1fe82670940a0c1886ceb6206e5f3",
+      "physical": [
+        2050,
+        54312009,
+        33152,
+        1000,
+        1000,
+        1,
+        13090,
+        1796839677559236762,
+        1796839677559236762
+      ],
+      "physical_mode": 384,
+      "sha256": "dc76163b8cd53328177d33bec5ef6b26ad2fc03c64d666fde6fa1c07cdf0cc50"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source36-v6-four-payload-v1.tar.xz": {
+      "bytes": 317268,
+      "git_blob": "e819755bee3d78e1b146d77413be911e0b67e959",
+      "physical": [
+        2050,
+        54062747,
+        33152,
+        1000,
+        1000,
+        1,
+        317268,
+        1796839518720155122,
+        1796839518735008554
+      ],
+      "physical_mode": 384,
+      "sha256": "20f01233c6d7c96fc5038ed184e41695e317ad5c768de0e01dbd6c46fb8e3600"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "physical": [
+        2050,
+        54043510,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "physical_mode": 384,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "git_blob": "3deb4188297f4d88b44650dad42941651e6201f0",
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "physical_mode": 493,
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "memory_resource_profile": "declared-warm-functional-8GiB-v1",
+  "modes": [
+    {
+      "feature_flag": "--all-features",
+      "mode": "all-features",
+      "selected_expected": 21,
+      "status": "RUNNING"
+    }
+  ],
+  "mutable_cache_outputs_after": {
+    "all-features": {
+      "snapshot": {
+        "bytes": 1329043,
+        "sha256": "7be21dd04f1d72ac6f2bfec178275d0215fd20f61145d45997a20e5015d850af"
+      },
+      "target": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/targets/all-features"
+    },
+    "no-default-features": {
+      "snapshot": {
+        "bytes": 1314988,
+        "sha256": "c0b2ec0a31ba7da56c6876a31dbeeac80309c2ea7e6aabb554eaf6db3b8aaeee"
+      },
+      "target": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/targets/no-default-features"
+    }
+  },
+  "native_source_profile_complete": false,
+  "new_commit_created": false,
+  "ordinary_Linux_subprocess_scope_not_security_isolation": true,
+  "original600_qualified": false,
+  "original_4GiB_qualified": false,
+  "original_release_qualified": false,
+  "original_v3_current_unit_state": {
+    "ActiveState": "inactive",
+    "ControlGroup": "",
+    "InvocationID": "",
+    "LoadState": "not-found",
+    "MainPID": "0",
+    "SubState": "dead"
+  },
+  "output": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-rust42-v3",
+  "overlay_tree": "ecab2a5a4237d5a309cf34b83d80635bdaf8b44a",
+  "planned_distinct_method_ids": [
+    "mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas",
+    "mcp::hia_contract::tests::embedded_catalog_matches_the_current_hepta_native_profile",
+    "mcp::hia_contract::tests::deployed_catalog_binds_the_actual_embedded_bytes_and_all_eleven_tools",
+    "mcp::hia_contract::tests::deployed_catalog_digest_domains_and_rehashed_tool_drift_are_rejected",
+    "mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+    "mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects",
+    "mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded",
+    "mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result",
+    "mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+    "mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+    "mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored",
+    "mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+    "mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority",
+    "mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+    "mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety",
+    "mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+    "mcp::hia_contract::tests::typed_workspace_import_formats_are_explicitly_versioned",
+    "mcp::hia_contract::tests::typed_workspace_import_keeps_artifact_and_context_authority_closed",
+    "mcp::hia_contract::tests::typed_workspace_discovery_keeps_original_bounded_versioned_reads",
+    "mcp::hia_contract::tests::typed_workspace_v6_keeps_artifact_and_worker_authority_closed",
+    "mcp::hia_contract::tests::typed_workspace_v6_keeps_original_versioned_resource_page_limits"
+  ],
+  "planned_executions": 42,
+  "prepared_cache_targets": {
+    "all-features": {
+      "initial_snapshot": {
+        "bytes": 1314992,
+        "sha256": "aeff42e6a0ef0d0024a34a542ee6ca9220e92c30af3498fe74b919b93e3d4e41"
+      },
+      "target": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/targets/all-features"
+    },
+    "no-default-features": {
+      "initial_snapshot": {
+        "bytes": 1314988,
+        "sha256": "c0b2ec0a31ba7da56c6876a31dbeeac80309c2ea7e6aabb554eaf6db3b8aaeee"
+      },
+      "target": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-warm-cache-preparation-v1/targets/no-default-features"
+    }
+  },
+  "prior_19_component_pass_claimed": false,
+  "prior_attempt": {
+    "job_id": "1a25a760083-e37d-22873",
+    "result_sha256": "7dad6fac7b69a923079821fd336c43cdbd8479092e6fa8cd5e432ce3e0cd2cf2",
+    "status": "FAILED_OOM_CANCELLED"
+  },
+  "prior_attempt_v2": {
+    "authority": "cancelled",
+    "exit_code": -9,
+    "job_id": "1a25a95bbb6-e37d-22aa6",
+    "last_result_sha256": "d828856a13c8b800e97a53ff78f87589bab3100e2cce64ad5ea94d3df64acc70",
+    "last_result_status": "RUNNING",
+    "methods_executed": 0,
+    "terminal_source_not_completed": true,
+    "timed_out": false
+  },
+  "prior_attempt_v3": {
+    "job_id": "1a25ac5de37-e37d-22e64",
+    "launch_sha256": "d1bbf9121aeb360566a9c77f42e3eb355dc9a394ece25149f755fad7d6574c69",
+    "observed_test_executions": null,
+    "planned_cargo_jobs": 1,
+    "product_outcome": null,
+    "status": "UNKNOWN_EVIDENCE_LOST",
+    "unit_reconcile_result_sha256": "39f3feb7102da6a316922dd858a79391d70372b463a564c01122a21054c40c62"
+  },
+  "prior_attempt_v4": {
+    "job_id": "1a25ae78951-e37d-230a1",
+    "methods_executed": 0,
+    "result_sha256": "625a5523425691acf68988ca8507a668da93d54e4369a345cb8be4f6b550374e",
+    "status": "FAILED_TIMEOUT"
+  },
+  "prior_cargo_build_jobs": 2,
+  "prior_current_v1": {
+    "authority_sha256": "81598d694d2be991b90fb84e0da06ea05af8ad9d776d7e755a83fb466617b903",
+    "job_id": "1a25c6316c6-e37d-245bd",
+    "methods_executed": 0,
+    "original_terminal_input_counts": {
+      "after": 33,
+      "before": 39
+    },
+    "original_terminal_input_gap_rewritten": false,
+    "result_sha256": "c9789261f7d374296515b9903107a253abf27cf18d9c947baacf90193d8263ff",
+    "status": "FAILED_PATH_PYTHON3_ADMISSION"
+  },
+  "prior_current_v2": {
+    "business_effects_reverted": false,
+    "cache_cleanliness_inherited": false,
+    "current_method_executions": null,
+    "current_process_quiescence_verified": false,
+    "historical_execution_outcome": "unknown",
+    "job_id": "1a25c70ddd1-e37d-2464a",
+    "original_request_must_not_be_replayed": true,
+    "request_digest": "e3b9d79fe199104100fad151adcf7cd6fa1f1961b7a6efff6d429d116b51d944",
+    "state": "UNKNOWN_FENCED"
+  },
+  "prior_current_v2_management_receipts_admitted": true,
+  "prior_failures_replaced": false,
+  "prior_warm_attempt_v2": {
+    "fence_job_id": "1a25b6949d5-e37d-23887",
+    "fence_result_pin": {
+      "bytes": 2675,
+      "sha256": "a4563372078082449a6e34f3c932e46b18d8cf31212853c8c1494a5fe3779ef3"
+    },
+    "historical_unknown_not_resolved": true,
+    "job_id": "1a25b600053-e37d-237aa",
+    "late_frozen_owner_blocked_before_Cargo": true,
+    "observed_test_executions": null,
+    "original_launch_sha256": "f22c798a4073bc633c598bc3ab912b4b84a6a46be2c383c64199de31479a71aa",
+    "product_outcome": null,
+    "status": "UNKNOWN_FENCED"
+  },
+  "prior_warm_attempt_v3": {
+    "authority_sha256": "338608246a7c6c1dc0cf5a768ec821c8f7076afaf4dc976a2c9dceb473cef37e",
+    "cache_outputs_reused": false,
+    "complete_source_after": false,
+    "job_id": "1a25b6d386d-e37d-238f1",
+    "kernel_window_sha256": "b944286f33d5ca8f2900b5cb9ca4b31a84140721defd40c9238de38c524126e7",
+    "methods_executed": 0,
+    "status": "FAILED_OOM_CANCELLED",
+    "timed_out": false
+  },
+  "production_activated": false,
+  "qualification_budget_seconds": 1800,
+  "refs_published": false,
+  "resource_profile_after": {
+    "ancestry": [
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "07eb5019b2babb019fbbfe1cb328ec5b7affac5e07da4b94ebedb5e110dfab69",
+            "value": "200000 100000"
+          },
+          "memory.current": {
+            "sha256": "0117e99c210c636173314f3361e1fe140eba37cfa0a57d7aba8a916d9827b4f1",
+            "value": "1299972096"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "8528d39f97fdd9c9689c4373fe4c7b18f2c3bef6b044a2c4be74b07bf9cd07d8",
+            "value": "8589934592"
+          },
+          "memory.peak": {
+            "sha256": "308d88c5306e92826d82a9b24f4fb46f15acd23cff90912f509f3a0342c7e506",
+            "value": "6716727296"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hepta-runtime-job-1a25c7d0cb0-e37d-246b7.service"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "c246ed1cce17049a6a5027a5019a26330e368c1cefa4423d8e437c7563ac6bef",
+            "value": "97367457792"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "c930e3afa32076ef8035ed6ddf7999702853d80c41fe87ae0ff2bd9581983c82",
+            "value": "117197418496"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "bb6e8475ee8a9dff8f216f5df4ff57ccfae39dbcb9a00000d9f236fb0b69a6c8",
+            "value": "99732201472"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "5f0653627e05707a297195c401eb665d8bfe9da2dd0e9e68ff0d7ab64706e5bf",
+            "value": "119693746176"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "a87616dd93c26bbc5318e3cfa749d8553ca666aed31eec994594bb287d4f2443",
+            "value": "104568606720"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "9de50a70601e9e9c8d8bf1bac19914e894b8d7266b16d32d45f294cfda4472fe",
+            "value": "126096949248"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "b9ecb3b6bf0d89aafa74cf1f82a4786fad0371bd5dbf774ccf69afa3d471bff0",
+            "value": "104593346560"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "e9fe8c147382d3818def6a09ffa2e90b862410dc0be1be79b5636972e5850bfc",
+            "value": "126393974784"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice"
+      }
+    ],
+    "current_cgroup_sha256": "07798b88c336c41e4cfb2a921d656165fe7b8b913d088968bae5ea0bceea5608",
+    "effective_memory_max_bytes": 8589934592,
+    "headroom_required_at_this_observation": false,
+    "host_or_ancestor_limits_modified": false,
+    "mem_available_bytes": 26011000832,
+    "mem_total_bytes": 134923042816,
+    "meminfo_sha256": "893f94776b8f6326321fde6f8851b110020c8dfdbb05b60d87b8da98cf1c71ab",
+    "memory_max_bytes": 8589934592,
+    "observed_unix_ns": 1796849953868253582,
+    "original_4GiB_failure_replaced": false,
+    "profile": "declared-warm-functional-8GiB-v1",
+    "required_available_bytes_before_products": 17179869184
+  },
+  "resource_profile_before_products": {
+    "ancestry": [
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "07eb5019b2babb019fbbfe1cb328ec5b7affac5e07da4b94ebedb5e110dfab69",
+            "value": "200000 100000"
+          },
+          "memory.current": {
+            "sha256": "b4e95687428f3c18be0ac3d4784ad30ee0b680898e9f41d290a75c0c1a2efc8d",
+            "value": "1287987200"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "8528d39f97fdd9c9689c4373fe4c7b18f2c3bef6b044a2c4be74b07bf9cd07d8",
+            "value": "8589934592"
+          },
+          "memory.peak": {
+            "sha256": "bd60a452bc23288d43dd7e22fb750bcc9f5b62c5c2752995c1a1bd8700941c8b",
+            "value": "1382899712"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hepta-runtime-job-1a25c7d0cb0-e37d-246b7.service"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "d0803dcefa68a9cc4e5e30a4f759004fdebac16e9487106f1877180f76f35721",
+            "value": "100695105536"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "c930e3afa32076ef8035ed6ddf7999702853d80c41fe87ae0ff2bd9581983c82",
+            "value": "117197418496"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "6309191114d5d2b1dfdf67cfb6c953fdc4f0972072d8682d78c39ff6d859bf75",
+            "value": "103036682240"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "5f0653627e05707a297195c401eb665d8bfe9da2dd0e9e68ff0d7ab64706e5bf",
+            "value": "119693746176"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "6a57c2bc154ee88205171ba8704b5fec2bc8948afacef2cc9ac971eb18b80b86",
+            "value": "107874037760"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "9de50a70601e9e9c8d8bf1bac19914e894b8d7266b16d32d45f294cfda4472fe",
+            "value": "126096949248"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice/user-1000.slice"
+      },
+      {
+        "files": {
+          "cpu.max": {
+            "sha256": "04afe0d058a8924a172509ae2f711347aca93cbca3879c64bd8d3d1b2e559ee7",
+            "value": "max 100000"
+          },
+          "memory.current": {
+            "sha256": "2a0522d4c36612f42405345a9bdab341dcc4160d95c69b2366d3f72bd03e67f4",
+            "value": "107897823232"
+          },
+          "memory.high": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.max": {
+            "sha256": "dbe7218fd3953d71eac340668b850fe4b57278326a462a0cf0ad506efbf8b02e",
+            "value": "max"
+          },
+          "memory.peak": {
+            "sha256": "e9fe8c147382d3818def6a09ffa2e90b862410dc0be1be79b5636972e5850bfc",
+            "value": "126393974784"
+          }
+        },
+        "path": "/sys/fs/cgroup/user.slice"
+      }
+    ],
+    "current_cgroup_sha256": "07798b88c336c41e4cfb2a921d656165fe7b8b913d088968bae5ea0bceea5608",
+    "effective_memory_max_bytes": 8589934592,
+    "headroom_required_at_this_observation": true,
+    "host_or_ancestor_limits_modified": false,
+    "mem_available_bytes": 26537742336,
+    "mem_total_bytes": 134923042816,
+    "meminfo_sha256": "02ba910082d0e2740a05b569f9d129e80e29f34bfa1847f6287bb89019dbfbc7",
+    "memory_max_bytes": 8589934592,
+    "observed_unix_ns": 1796848153814964909,
+    "original_4GiB_failure_replaced": false,
+    "profile": "declared-warm-functional-8GiB-v1",
+    "required_available_bytes_before_products": 17179869184
+  },
+  "retained_cache_after": {
+    "bytes": 1327713,
+    "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+  },
+  "retained_cache_before": {
+    "bytes": 1327713,
+    "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+  },
+  "retained_cache_unchanged": true,
+  "reused_reader_override_domain": {
+    "EXPECTED_BYTES": 1226423159,
+    "EXPECTED_FILES": 31012,
+    "REPO": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+    "helper_bodies_unchanged": true,
+    "original_v4_MAP_PIN_retained_for_history_only": true
+  },
+  "schema": "hepta.audit.runtime-current-v6-warm-rust42-component.v1",
+  "scope": "CURRENT904_PLUS28_DECLARED_CACHE_WARM_RUST42_COMPONENT; NOT_FRESH_NATIVE_OR_EXTERNAL_MCP",
+  "selection_not_full_repository_suite": true,
+  "short_tmp": "/tmp/hia-current42-96e358-warm3",
+  "source": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-current-v6-source-materialization-v1/source",
+  "source_after": {
+    "bytes": 12841521,
+    "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+  },
+  "source_before": {
+    "bytes": 12841521,
+    "sha256": "272812c5625a0e385765e8e6fbced3946ce239f8d7d144bd9d85409deb3ca834"
+  },
+  "source_directories_after": {
+    "bytes": 935440,
+    "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+  },
+  "source_directories_before": {
+    "bytes": 935440,
+    "sha256": "c623d2836f110792a86fe1e97c3d7ab7160797e17683a8fa547d67bfdf30992d"
+  },
+  "source_overlay_paths": [
+    ".github/scripts/hia_native_prepare.py",
+    ".github/scripts/hia_runtime_public_source_relation.json",
+    ".github/scripts/hia_runtime_typed_catalog_history_v6.py",
+    ".github/scripts/test_hia_native_prepare.py",
+    ".github/scripts/test_hia_runtime_typed_catalog_history.py",
+    "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/hia_native_prepare.py",
+    "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/test_hia_native_prepare.py",
+    "authoring/typed_workspace_catalog_v6/public_base/.github/scripts/test_hia_runtime_typed_catalog_history.py",
+    "authoring/typed_workspace_catalog_v6/public_base/deploy/contracts/hepta-hia-agent-native-v1.json",
+    "authoring/typed_workspace_catalog_v6/public_base/scripts/public_nine_build.py",
+    "authoring/typed_workspace_catalog_v6/public_base/scripts/test_hia_native_route_registry.py",
+    "authoring/typed_workspace_catalog_v6/public_base/src/mcp/hia_contract_tests.rs",
+    "authoring/typed_workspace_catalog_v6/public_base/src/mcp/hia_tool_catalog.json",
+    "authoring/typed_workspace_catalog_v6/public_base/src/mcp/server.rs",
+    "deploy/contracts/hepta-hia-agent-native-v1.json",
+    "native/README.md",
+    "native/config_validation_span_native_jobs_current_catalog_v6.hepta",
+    "native/config_validation_span_native_jobs_current_catalog_v6_composition.json",
+    "native/hia_typed_workspace_v6_catalog_relation.json",
+    "native/runtime_mcp_sources.json",
+    "scripts/hia_native_public_source.py",
+    "scripts/hia_native_route_registry.py",
+    "scripts/hia_native_typed_catalog_v6.py",
+    "scripts/public_nine_build.py",
+    "scripts/test_hia_native_route_registry.py",
+    "src/mcp/hia_contract_tests.rs",
+    "src/mcp/hia_tool_catalog.json",
+    "src/mcp/server.rs"
+  ],
+  "source_reconstructed_with_new_physical_identity": true,
+  "source_tuple_state": "HOLD_PUBLIC904_DECLARATIONS_UNCHANGED",
+  "status": "FAILED",
+  "terminal_input_key_domain_equal": true,
+  "terminal_input_values_equal": true,
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.14727657567709684,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "tools_after": {
+    "/home/qian-qi/.cargo/bin/rustup": {
+      "bytes": 21347088,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        51582113,
+        33261,
+        1000,
+        1000,
+        1,
+        21347088,
+        1794902783289482752,
+        1794902783289482752
+      ],
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo": {
+      "bytes": 42185192,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        52078417,
+        33261,
+        1000,
+        1000,
+        1,
+        42185192,
+        1780478086630618093,
+        1780478086736615146
+      ],
+      "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc": {
+      "bytes": 644784,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        53251088,
+        33261,
+        1000,
+        1000,
+        1,
+        644784,
+        1780478130630397229,
+        1780478138110065338
+      ],
+      "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin/cargo-nextest": {
+      "bytes": 27799800,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56259981,
+        33261,
+        1000,
+        1000,
+        1,
+        27799800,
+        1796731603471581452,
+        1796731603484918574
+      ],
+      "sha256": "c30eb94a67e43308fafce4c755fe65f23798e0a4182111013dd5274ef1150b7a"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "tools_before": {
+    "/home/qian-qi/.cargo/bin/rustup": {
+      "bytes": 21347088,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        51582113,
+        33261,
+        1000,
+        1000,
+        1,
+        21347088,
+        1794902783289482752,
+        1794902783289482752
+      ],
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo": {
+      "bytes": 42185192,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        52078417,
+        33261,
+        1000,
+        1000,
+        1,
+        42185192,
+        1780478086630618093,
+        1780478086736615146
+      ],
+      "sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66"
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc": {
+      "bytes": 644784,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        53251088,
+        33261,
+        1000,
+        1000,
+        1,
+        644784,
+        1780478130630397229,
+        1780478138110065338
+      ],
+      "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/python31214-v3/install/bin/python3.12": {
+      "bytes": 31894896,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56106494,
+        33261,
+        1000,
+        1000,
+        1,
+        31894896,
+        1796731096882877409,
+        1796731096882877409
+      ],
+      "sha256": "d7f690b52aa0dd8d5da387185160cf34dfef6a9b168dee389a55beb7610dfca3"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/rust-tooling-v1/cargo-home/bin/cargo-nextest": {
+      "bytes": 27799800,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        56259981,
+        33261,
+        1000,
+        1000,
+        1,
+        27799800,
+        1796731603471581452,
+        1796731603484918574
+      ],
+      "sha256": "c30eb94a67e43308fafce4c755fe65f23798e0a4182111013dd5274ef1150b7a"
+    },
+    "/usr/bin/git": {
+      "bytes": 4066232,
+      "observed_hardlink_count": 1,
+      "physical": [
+        2050,
+        36440653,
+        33261,
+        0,
+        0,
+        1,
+        4066232,
+        1796047321000000000,
+        1796210598726427196
+      ],
+      "sha256": "2aec6b5c6b431d8d8dee3ef02158dc01547392f57c6255a27c6d77ecacd2308a"
+    }
+  },
+  "warm_cache_input_baseline_sha256": "2415c6a290e4ff1d68842b0934faa40de94f12e174001682b173354ae6fc734c",
+  "warm_cache_preparation_job_id": "1a25c44df9a-e37d-24488",
+  "warm_cache_preparation_request_digest": "466e28996a12f512dcc40dfcb63144aefff7ffd72b1433f826316b78f2880532",
+  "warm_inputs_admitted": true,
+  "warm_rust_contract_qualified": false,
+  "whole_repository_suite_qualified": false
+}
