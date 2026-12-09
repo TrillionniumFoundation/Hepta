@@ -132,6 +132,38 @@ def restore_group(sources, modes, frozen):
     return restored, value
 
 
+
+_LOADED_SOURCE = 'hepta/hia_loaded_source.py'
+_LOADED_PRIOR = {'bytes': 9828, 'sha256': 'f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a'}
+_LOADED_CURRENT = {'bytes': 10098, 'sha256': '5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781'}
+_LOADED_OLD_BLOCK = b"try:\n    from .hia_native_admission_io import resolve_path as _admission_resolve\nexcept ModuleNotFoundError as error:\n    if error.name != __package__ + '.hia_native_admission_io':\n        raise\n\n    def _admission_resolve(path, *, strict):\n        return Path(path).resolve(strict=strict)\n\n"
+_LOADED_NEW_BLOCK = b"def _admission_resolve(path, *, strict):\n    # Resolve lazily so the I/O capsule can register its own actual top-level\n    # execution regardless of which of these two modules was imported first.\n    # The selected resolver and the isolated-package fallback are unchanged.\n    try:\n        from .hia_native_admission_io import resolve_path\n    except ModuleNotFoundError as error:\n        if error.name != __package__ + '.hia_native_admission_io':\n            raise\n        return Path(path).resolve(strict=strict)\n    return resolve_path(path, strict=strict)\n\n"
+
+
+def loaded_source_predecessor(raw):
+    """Recover the complete fixed resolver source before the original 153 reader."""
+    observed = pin(raw)
+    if observed == _LOADED_PRIOR:
+        return raw, {'scope': 'EXACT_RETAINED_LOADED_SOURCE_DATA',
+                     'current_product_execution_qualified': False}
+    if observed != _LOADED_CURRENT or raw.count(_LOADED_NEW_BLOCK) != 1:
+        raise ValueError('Delivery Source9 complete loaded-source successor differs')
+    previous = raw.replace(_LOADED_NEW_BLOCK, _LOADED_OLD_BLOCK, 1)
+    if (pin(previous) != _LOADED_PRIOR
+            or blob(previous) != 'ddd5cd9e080cf27143bdc90a14e36008ff133039'
+            or previous.count(_LOADED_OLD_BLOCK) != 1
+            or previous.replace(_LOADED_OLD_BLOCK, _LOADED_NEW_BLOCK, 1) != raw):
+        raise ValueError('Delivery Source9 complete loaded-source inverse differs')
+    return previous, {
+        'scope': 'EXPLICIT_COMPLETE_LAZY_RESOLVER_SOURCE_PREDECESSOR',
+        'physical_current': observed, 'complete_predecessor': pin(previous),
+        'prior_commit': CURRENT,
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+    }
+
+
 def _admit_current_endpoints(history, names):
     from tools import hia_frozen_component_sources as engine
     root = history.root
@@ -187,6 +219,7 @@ def _admit_current_endpoints(history, names):
     selected.update(deadline_sources)
     gate_sources, gate_history = current.additive_caller_gate_predecessors(history, value['files'])
     selected.update(gate_sources)
+    selected[_LOADED_SOURCE], loaded_review = loaded_source_predecessor(actual[_LOADED_SOURCE])
     restored, value = restore_group(selected, modes, frozen)
     current.verify_additive_caller_gate_sources(history, gate_history)
     current.verify_unchanged(history)
@@ -209,6 +242,7 @@ def _admit_current_endpoints(history, names):
     if discovery_review:
         proof['discovery_source_predecessors'] = discovery_review
     proof['baseline_endpoint_preparations'] = {
+        'loaded_python_source': loaded_review,
         'journal_toolchain_source': journal_review,
         'deadline_caller_source': deadline_review,
         'complete_additive_caller_gate_group': (

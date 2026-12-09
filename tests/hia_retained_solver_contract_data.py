@@ -25,9 +25,9 @@ TOOLS_CURRENT = (57234, 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752
 TOOLS_PRIOR = (47052, '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2')
 INPUTS = (CONTRACT, PROOF_RELATION, PROOF, TOOLS_RELATION, TOOLS, SOURCE)
 GATE_RELATION = 'tools/hia_additive_caller_gate_history.py'
-GATE_FIXTURE = 'tests/fixtures/hia_additive_caller_gate_sources_v1.json'
-GATE_RELATION_PIN = (8338, '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda')
-GATE_FIXTURE_PIN = (61611, 'b1662cf134bc0063b070b1ae1190be03239215efcde08232760c286a814d758d')
+GATE_FIXTURE = 'tests/fixtures/hia_additive_caller_gate_sources_v2.json'
+GATE_RELATION_PIN = (13682, '078d346ba1deb787f6cb177fa4677ac760ba3dfaad026d0409ec062f2d4ed962')
+GATE_FIXTURE_PIN = (79594, 'fd91b1567be5204dac4652a6000b7cef532f2ae65fcee3a6825c01c7fde35ecf')
 GATE_PRIOR = {
     'tools/qualify_hia_service_discovery_callers.py':
         (21093, 'cf1bb6aee879b4c4fc46ebca7941e0b6d06f2f4b7c776b7534aba19c73388c27'),
@@ -40,7 +40,13 @@ GATE_CURRENT = {
     'tools/qualify_hia_service_verification_callers.py':
         (21761, 'cf0522ea0fd87241f51fc0a3e2340a741ce479c37a4c3987e3e74fe0e90f067b'),
 }
-CURRENT = (36858, '1785cd075d914d9ed48ff24c7c15d68cb23fc772228989120474058e40e41166')
+PREVIOUS_CURRENT = (36858, '1785cd075d914d9ed48ff24c7c15d68cb23fc772228989120474058e40e41166')
+CURRENT = (36917, 'fae36f9fa1c80cd7849721ba3992a3a5743fffc01ee33666681cb1b6588c4d13')
+COMPILER_OLD = b"COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)\n"
+COMPILER_NEW = (b"COMPILER_BUILD_FILES = (\n"
+                b"    'examples/hia_bootstrap/core_json_cli_packer.hepta',\n"
+                b"    'examples/hia_bootstrap/selfhost_aarch64.hepta',\n"
+                b")\n")
 PRIOR = (36698, '8fd46b95221c8890250127cd89fb24bbdf426eecfd9602a8bdf15dea99596a6a')
 PRIOR_COMMIT = 'a6ad4c563dffce86214a018b77c0659040e76349'
 OLD_DOC = b'    """Hash actual installed source bytes, never infer a clean Git commit."""\n'
@@ -48,6 +54,14 @@ NEW_DOC = b'    """Hash installed source and optional solver inputs, never infer
 ANCHOR = b'    from .hia_native_helpers import native_helpers_identity\n'
 ADDITION = (b'    from .hia_solver_environment import solver_installation_fingerprint\n'
             b'    entries["dependencies/z3-solver"] = solver_installation_fingerprint()\n')
+
+
+STORE = 'tests/hia_store_delivery_successor.py'
+STORE_PRIOR = (23058, '9369552a11e6a740af023fbdfa39826addc3c746197b93531aec165f4721a51b')
+STORE_CURRENT = (23150, '344cd9261bd15a008dbfe9d3c7e2e772e5d6c748bbbc13a9827c5631b021ab62')
+STORE_PRIOR_COMMIT = '7694a7785a3187bf636c94af7381bad027acc297'
+STORE_OLD_BLOCK = b"    if (type(raw) is bytes and len(raw) == 274230\n            and sha256(raw).hexdigest() == '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'):\n"
+STORE_NEW_BLOCK = b"    if (type(raw) is bytes and (len(raw), sha256(raw).hexdigest()) in (\n            (274230, '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525'),\n            (279188, '9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8'))):\n"
 
 
 def pin(raw):
@@ -100,25 +114,77 @@ _PROOF_PATH = Path(_proof.__file__).absolute()
 _TOOLS_PATH = Path(_tools.__file__).absolute()
 
 
+def compiler_predecessor(raw):
+    """Restore the exact pre-A64 complete contract, then replay all bytes."""
+    if pin(raw) != CURRENT or raw.count(COMPILER_NEW) != 1:
+        raise ValueError('historical contract optional compiler current source differs')
+    previous = raw.replace(COMPILER_NEW, COMPILER_OLD, 1)
+    if (pin(previous) != PREVIOUS_CURRENT or previous.count(COMPILER_OLD) != 1
+            or previous.replace(COMPILER_OLD, COMPILER_NEW, 1) != raw):
+        raise ValueError('historical contract optional compiler complete inverse differs')
+    return previous
+
+
+def compiler_current(raw):
+    """Replay only the declared optional compiler source change."""
+    if pin(raw) != PREVIOUS_CURRENT or raw.count(COMPILER_OLD) != 1:
+        raise ValueError('historical contract optional compiler predecessor differs')
+    current = raw.replace(COMPILER_OLD, COMPILER_NEW, 1)
+    if pin(current) != CURRENT or compiler_predecessor(current) != raw:
+        raise ValueError('historical contract optional compiler complete replay differs')
+    return current
+
+
 def predecessor(raw, expected_prior):
-    """Reverse both fixed edits and replay the whole file to the physical end."""
+    """Reverse the optional compiler and both fixed solver edits completely."""
     if (type(expected_prior) is not dict
             or expected_prior != {'bytes': PRIOR[0], 'sha256': PRIOR[1]}):
         raise ValueError('historical contract original endpoint differs')
     identity = pin(raw)
     if identity == PRIOR:
         return raw
-    if identity != CURRENT:
+    if identity not in (CURRENT, PREVIOUS_CURRENT):
         raise ValueError('historical contract complete current source differs')
+    physical = raw
+    optional = identity == CURRENT
+    if optional:
+        raw = compiler_predecessor(raw)
     if raw.count(NEW_DOC) != 1 or raw.count(ADDITION) != 1 or raw.count(ANCHOR) != 1:
         raise ValueError('historical contract exact inverse differs')
     prior = raw.replace(NEW_DOC, OLD_DOC, 1).replace(ADDITION, b'', 1)
     if pin(prior) != PRIOR or prior.count(OLD_DOC) != 1 or prior.count(ANCHOR) != 1:
         raise ValueError('historical contract complete predecessor differs')
     replay = prior.replace(OLD_DOC, NEW_DOC, 1).replace(ANCHOR, ANCHOR + ADDITION, 1)
-    if replay != raw:
+    if optional:
+        replay = compiler_current(replay)
+    if replay != physical:
         raise ValueError('historical contract complete forward replay differs')
     return prior
+
+
+
+def store_delivery_predecessor(raw):
+    """Restore the complete retained Store reader without executing either view."""
+    observed = pin(raw)
+    if observed == STORE_PRIOR:
+        prior = raw
+        scope = 'EXACT_RETAINED_STORE_DELIVERY_DATA'
+    elif observed == STORE_CURRENT and raw.count(STORE_NEW_BLOCK) == 1:
+        prior = raw.replace(STORE_NEW_BLOCK, STORE_OLD_BLOCK, 1)
+        if (pin(prior) != STORE_PRIOR or prior.count(STORE_OLD_BLOCK) != 1
+                or prior.replace(STORE_OLD_BLOCK, STORE_NEW_BLOCK, 1) != raw):
+            raise ValueError('historical Store delivery complete inverse differs')
+        scope = 'PRIVATE_COMPLETE_STORE_DELIVERY_PREDECESSOR'
+    else:
+        raise ValueError('historical Store delivery complete source differs')
+    return prior, {
+        'scope': scope, 'path': STORE, 'prior_commit': STORE_PRIOR_COMMIT,
+        'physical_input': {'bytes': observed[0], 'sha256': observed[1]},
+        'complete_predecessor': {'bytes': STORE_PRIOR[0], 'sha256': STORE_PRIOR[1]},
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rewritten': False,
+        'current_product_execution_qualified': False,
+    }
 
 
 class _Stage:
@@ -180,11 +246,14 @@ class _Stage:
             raise ValueError('historical fixture deadline inverse endpoint differs')
         self.gate_state = self.gate_module = self.gate_path = None
         gate_prior, gate_review = self._gate_predecessors()
+        store_prior, store_review = self._store_predecessor()
         self.sources = dict(captured)
         self.sources[CONTRACT] = (prior, captured[CONTRACT][1])
         self.sources[PROOF] = (proof_prior, captured[PROOF][1])
         self.sources[TOOLS] = (tools_prior, captured[TOOLS][1])
         for name, raw in gate_prior.items():
+            self.sources[name] = (raw, captured[name][1])
+        for name, raw in store_prior.items():
             self.sources[name] = (raw, captured[name][1])
         self.sources_snapshot = dict(self.sources)
         self._report = {
@@ -197,6 +266,12 @@ class _Stage:
             'historical_fixture': {'bytes': PRIOR[0], 'sha256': PRIOR[1],
                                    'mode': captured[CONTRACT][1]},
             'prior_commit': PRIOR_COMMIT,
+            'optional_compiler_source': {
+                'physical_current': {'bytes': CURRENT[0], 'sha256': CURRENT[1]},
+                'retained_intermediate': {'bytes': PREVIOUS_CURRENT[0], 'sha256': PREVIOUS_CURRENT[1]},
+                'applied': pin(self.physical[CONTRACT][0]) == CURRENT,
+                'complete_inverse_and_forward_replay_verified': True,
+                'current_product_execution_qualified': False},
             'proof_caller': {'path': PROOF, 'physical_current': {
                 'bytes': len(proof_raw), 'sha256': pin(proof_raw)[1]},
                 'historical_fixture': dict(expected_proof), 'relation': proof_review,
@@ -210,10 +285,14 @@ class _Stage:
                                    'bytes': TOOLS_RELATION_PIN[0],
                                    'sha256': TOOLS_RELATION_PIN[1]}},
             'additive_gate_source_data': gate_review,
+            'store_delivery_source_data': store_review,
             'helper': {'path': SOURCE, 'bytes': len(_OWN_SOURCE[0]),
                        'sha256': pin(_OWN_SOURCE[0])[1], 'mode': _OWN_SOURCE[1]},
-            'relation': 'EXACT_CURRENT_INVERSE_AND_FORWARD' if
-                        pin(self.physical[CONTRACT][0]) == CURRENT else 'EXACT_RETAINED_DATA',
+            'relation': ('EXACT_CURRENT_INVERSE_AND_FORWARD' if
+                         pin(self.physical[CONTRACT][0]) == CURRENT else
+                         'EXACT_PREVIOUS_CURRENT_INVERSE_AND_FORWARD' if
+                         pin(self.physical[CONTRACT][0]) == PREVIOUS_CURRENT else
+                         'EXACT_RETAINED_DATA'),
             'physical_capture_rewritten': False,
             'historical_data_is_repository_source': False,
             'product_qualification_transferred': False,
@@ -240,6 +319,16 @@ class _Stage:
             raise ValueError('historical gate callback differs from actual bytes')
         self.physical[name] = actual
         return raw
+
+
+    def _store_predecessor(self):
+        if STORE not in self.original:
+            return {}, None
+        raw = self._read_gate(self.root / STORE)
+        if self.physical[STORE][1] != 0o644:
+            raise ValueError('historical Store delivery physical mode differs')
+        prior, review = store_delivery_predecessor(raw)
+        return {STORE: prior}, review
 
     def _gate_predecessors(self):
         selected = set(self.original).intersection(GATE_PRIOR)

@@ -1013,6 +1013,10 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    'docs/HIA_INSTALLED_RESOURCE_SOURCE_DOMAINS.md',
+    'tests/fixtures/hia_installed_resource_source_domains_v1.json',
+    'tests/hia_installed_resource_source_domains.py',
+    'tests/test_hia_installed_resource_source_domains.py',
     '.github/workflows/hia-front-inline-c2-cold-profile.yml',
     'benchmarks/hia_agent_public_tools/PROTOCOL.json',
     'docs/HIA_CURRENT_SOURCE_GENERATION.md',
@@ -1339,6 +1343,11 @@ SOURCE_FILES = (
     'tests/test_hia_additive_caller_gate_history.py',
     'tests/test_hia_additive_caller_generation.py',
     'tests/fixtures/hia_additive_caller_gate_sources_v1.json',
+    'tests/fixtures/hia_additive_caller_gate_sources_v2.json',
+    'tests/fixtures/hia_current_caller_inventory_program_sources_v1.json',
+    'tests/hia_retained_solver_contract_domains.py',
+    'tests/test_hia_retained_solver_contract_current.py',
+    'docs/HIA_CALLER_INVENTORY_HISTORY.md',
     'tests/test_hia_additive_caller_source_admission.py',
     'tests/fixtures/delivery_machine_receipt_test_successor.json',
     'tests/fixtures/evaluation_typed_store_successor.json',

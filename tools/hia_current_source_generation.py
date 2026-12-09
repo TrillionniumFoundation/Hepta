@@ -1032,8 +1032,7 @@ QUALIFIER_CALLER_SOURCES = (
 
 
 ADDITIVE_GATE_HISTORY = 'tools/hia_additive_caller_gate_history.py'
-ADDITIVE_GATE_HISTORY_PIN = {'bytes': 8338,
-    'sha256': '8758ceaa089de80e8d4b04209e76536623faada21a03938bdf6dea1cc0fe6fda'}
+ADDITIVE_GATE_HISTORY_PIN = {'bytes': 13682, 'sha256': '078d346ba1deb787f6cb177fa4677ac760ba3dfaad026d0409ec062f2d4ed962'}
 ADDITIVE_GATE_PRIOR = {'tools/qualify_hia_emission_callers.py': {'bytes': 10831,
                                            'sha256': 'fd676590a944d191d8d06eff1b421ccb183c3d06c43d96445c6f92461453d90d'},
  'tools/qualify_hia_native_build_admission_callers.py': {'bytes': 11036,
