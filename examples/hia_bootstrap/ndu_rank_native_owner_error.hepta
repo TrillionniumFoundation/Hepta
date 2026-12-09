@@ -1,4 +1,22 @@
-hia-asm.v1 hepta.hia.program.v9 ndu_rank_native_owner_error
+hia-asm.v1 hepta.hia.program.v9 selfhost_flat_u64
+fn error_size(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:u32 = call(v0,v1,v2) {"function":"f0"}
+  v4:u32 = const() {"value":0}
+  v5:bool = compare.eq(v3,v4)
+  branch v5 b1(v2) b2(v3)
+block b1(v6:mutbuf)
+  v7:usize = const() {"value":0}
+  v8:u64 = buffer.load.u64.le(v6,v7)
+  ret(v8)
+block b2(v9:u32)
+  v10:u32 = const() {"value":4294967294}
+  v11:bool = compare.eq(v9,v10)
+  v12:u64 = const() {"value":18446744073709551614}
+  v13:u64 = const() {"value":18446744073709551615}
+  v14:u64 = select(v11,v12,v13)
+  ret(v14)
+end
 fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
 block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
   v3:usize = buffer.len(v2)

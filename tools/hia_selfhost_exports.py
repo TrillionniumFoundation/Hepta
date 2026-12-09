@@ -52,7 +52,7 @@ def read_exports(s:readbuf, w:mutbuf) -> u64:
                 return fail(w, 68)
     expect(s, w, 41)
     expect(s, w, 10)
-    if n == 0 or get(w, 232) == 2:
+    if n == 0 or get(w, 232) >= 2:
         return fail(w, 68)
     # Explicit native scalar exports select an ELF object independently of the
     # ordinary module label. Flat/stdio ABI would be ambiguous for this list.

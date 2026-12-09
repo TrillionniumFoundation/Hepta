@@ -14,7 +14,7 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-PROFILE = 'selfhost-core-linux-x86_64-v95-bounded-recursion'
+PROFILE = 'selfhost-core-linux-x86_64-v96-borrowed-u64-flat'
 SQLITE_SNAPSHOT_SDIST_FILES = (
     'tools/build_hia_agent_batch_commit.py',
     'tools/build_hia_agent_store.py',
@@ -6055,12 +6055,13 @@ def support_contract(root=ROOT):
                    "accepted_input_core": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
                    "module": "ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core __hia_ prefix rejected; ordinary module labels without explicit exports select flat output",
                    "object_module": "selfhost_elf", "executable_module": "selfhost_exec",
+                   "borrowed_u64_flat_module": "selfhost_flat_u64",
                    "function_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core reserved function names and __hia_ prefix rejected",
                    "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
                    "value_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 2048 distinct interned names per function including signature; Core __hia_ prefix rejected",
                    "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
                    "instruction_results": "zero or one; internal calls have zero to six scalar, owned or parameter-bound borrowed results; buffer.try_new has exactly (buffer,bool); chain.try_push/chain.pop have exactly (chain,buffer,bool)",
-                   "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; public f0 remains exactly u32",
+                   "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; borrowed public entry is exactly u32, or exactly u64 with the explicit selfhost_flat_u64 module",
                    "whitespace": "ASCII space and LF; shared assembly adjacency rules"},
         "abi": {
             "entry": "f0", "source_entry": "first defined function; emitted public symbol stays f0", "calling_convention": "SysV AMD64",
@@ -6077,6 +6078,7 @@ def support_contract(root=ROOT):
                 "no concurrent input modification", "entry buffers do not escape"],
             "native_runtime_trap": "UD2 for failed bounds, checked shift, signed/unsigned checked arithmetic/cast, zero divisor or mandatory allocation",
         },
+        "borrowed_u64_flat_entry": {'module': 'selfhost_flat_u64', 'target': 'x86_64-unknown-linux-gnu', 'calling_convention': 'SysV AMD64', 'source_entry': 'first defined function', 'core_types': ['readbuf', 'mutbuf', 'mutbuf'], 'core_return': 'u64', 'native_return': 'all 64 result bits in RAX; no compiler status convention is imposed on the callee', 'parameters': ['source_ptr', 'source_len_u64', 'output_ptr', 'output_len_u64', 'workspace_ptr', 'workspace_len_u64'], 'caller_obligations': ['live private source allocation', 'live disjoint output and workspace allocations', 'no concurrent input modification', 'entry buffers do not escape'], 'explicit_exports_allowed': False, 'new_syscall_or_foreign_pointer_capabilities': False, 'aarch64_profile_changed': False},
         "executable_cli": {
             "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc",
             "interface": "no arguments; source from stdin; compiled bytes to stdout",

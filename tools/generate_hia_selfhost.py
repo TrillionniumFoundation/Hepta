@@ -37,6 +37,8 @@ WORDS += ["allocation", "bounds", "division_by_zero", "overflow", "user"]
 WORDS += ["return_loans", "selfhost_exec", "exports"]
 WORDS += ["buffer.load.u64.le", "buffer.load.u64.be",
           "buffer.store.u64.le", "buffer.store.u64.be"]
+# Explicit flat ABI only. Append to keep every pre-existing token unchanged.
+WORDS += ["selfhost_flat_u64"]
 W = {s: i + 300 for i,s in enumerate(WORDS)}
 # Scratch ABI: state 0..2047; function records; block records; local SSA types;
 # argument vector; relative relocation records; exact pending result names.
@@ -102,9 +104,10 @@ def compile(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 put(w, 232, 2)
                 expect(s, w, @selfhost_exec@)
             else:
-                # A module identifier is a Core label, not a source dispatch
-                # key. Only the two explicit historical output profiles above
-                # select a different ABI; all other admitted names emit flat.
+                if get(w, 8) == @selfhost_flat_u64@:
+                    put(w, 232, 3)
+                # Ordinary labels keep the existing borrowed-u32 flat ABI.
+                # Only the exact explicit profile above selects a u64 result.
                 next_token(s, w)
         expect(s, w, 10)
         read_exports(s, w)
@@ -210,7 +213,7 @@ def parse_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     read_return_loans(s, w)
     expect(s, w, 10)
     if f == 0 and get(w, 640) == 0:
-        if count != 3 or rt != 3 or get(w, fb + 184) != 1:
+        if count != 3 or rt != choose(get(w, 232) == 3, 1, 3) or get(w, fb + 184) != 1:
             fail(w, 5)
         if get(w, fb + 48) != 6 or get(w, fb + 56) != 7 or get(w, fb + 64) != 7:
             fail(w, 5)
@@ -1803,22 +1806,52 @@ def result_offset(slot:u64) -> u64:
 '''
 
 
-def source_program():
+def source_program(*, entry_profile="borrowed-u64-v96"):
+    if entry_profile not in ("borrowed-u64-v96", "borrowed-u32-v95"):
+        raise ValueError("unknown explicit compiler author entry profile")
+    words = dict(W)
+    source = SOURCE
+    if entry_profile == "borrowed-u32-v95":
+        # The separately qualified A64 authors retain their exact original
+        # entry profile and bounded source bytes. They do not inherit an
+        # unqualified target ABI or acquire larger compiler resource limits.
+        del words["selfhost_flat_u64"]
+        current = '''            else:
+                if get(w, 8) == @selfhost_flat_u64@:
+                    put(w, 232, 3)
+                # Ordinary labels keep the existing borrowed-u32 flat ABI.
+                # Only the exact explicit profile above selects a u64 result.
+                next_token(s, w)'''
+        previous = '''            else:
+                # A module identifier is a Core label, not a source dispatch
+                # key. Only the two explicit historical output profiles above
+                # select a different ABI; all other admitted names emit flat.
+                next_token(s, w)'''
+        changes = (
+            (current, previous),
+            ('if count != 3 or rt != choose(get(w, 232) == 3, 1, 3) or get(w, fb + 184) != 1:',
+             'if count != 3 or rt != 3 or get(w, fb + 184) != 1:'),
+            ('if n == 0 or get(w, 232) >= 2:', 'if n == 0 or get(w, 232) == 2:'),
+        )
+        for current, previous in changes:
+            if source.count(current) != 1:
+                raise ValueError('retained borrowed-u32 author boundary changed')
+            source = source.replace(current, previous, 1)
     if not 1 <= MAX_CALL_DEPTH < 512 or not 0 < CALL_BUDGET <= 0xffffffff:
         raise ValueError("recursive call budget does not fit its private packed ABI")
     # The scanner shortcut excludes only these exact first two ASCII bytes.
     # Fail authoring if future keywords would make that exclusion unsound.
-    for word in W:
+    for word in words:
         if len(word) >= 2 and word[0] in 'vfb' and '0' <= word[1] <= '9':
             raise ValueError('numeric identifier prefix conflicts with keyword: ' + word)
-    text = SOURCE.replace('KEYWORD_FUNCTION', keyword_source(W))
-    for k,v in W.items(): text = text.replace('@'+k+'@', str(v))
+    text = source.replace('KEYWORD_FUNCTION', keyword_source(words))
+    for k,v in words.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','RESULT_NAMES','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
                 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'MAX_RESULTS', 'CALL_BUDGET', 'RESULT_OUTPUTS', 'RESULT_RETURNED', 'SCHEMA_STATE', 'CONST_VALUES', 'CONST_FLAGS']:
         text = text.replace(key, str(globals()[key]))
     # These private header words are cleared in full before each semantic
     # pass. Their only writes are quote0/1, phase0..2, function counts0..128,
-    # function ordinal0..127 and output profile0..2. Higher bytes remain zero.
+    # function ordinal0..127 and output profile0..3. Higher bytes remain zero.
     # Use byte accesses for those internal state fields without narrowing any
     # input, public scalar value, counter, table extent or generic get/put ABI.
     for at in (32, 48, 64, 72, 232):

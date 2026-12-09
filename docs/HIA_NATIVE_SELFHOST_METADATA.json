@@ -384,6 +384,36 @@
     "retained_exception": "machine encoding keeps its documented empty-disable contract",
     "whole_native_delivery_qualified": false
   },
+  "borrowed_u64_flat_entry": {
+    "aarch64_profile_changed": false,
+    "caller_obligations": [
+      "live private source allocation",
+      "live disjoint output and workspace allocations",
+      "no concurrent input modification",
+      "entry buffers do not escape"
+    ],
+    "calling_convention": "SysV AMD64",
+    "core_return": "u64",
+    "core_types": [
+      "readbuf",
+      "mutbuf",
+      "mutbuf"
+    ],
+    "explicit_exports_allowed": false,
+    "module": "selfhost_flat_u64",
+    "native_return": "all 64 result bits in RAX; no compiler status convention is imposed on the callee",
+    "new_syscall_or_foreign_pointer_capabilities": false,
+    "parameters": [
+      "source_ptr",
+      "source_len_u64",
+      "output_ptr",
+      "output_len_u64",
+      "workspace_ptr",
+      "workspace_len_u64"
+    ],
+    "source_entry": "first defined function",
+    "target": "x86_64-unknown-linux-gnu"
+  },
   "capability_renaming_application": {
     "all_input_refinement_proved": false,
     "host_boundaries": [
@@ -1481,7 +1511,7 @@
         "kind": "reference",
         "label": "",
         "node_count": 504,
-        "plan_sha256": "c270d00e9486451cec0dcbddaaf2f9839a1818879537d449cefe82c948841125"
+        "plan_sha256": "2180a1c89a9fd72afd39916180e576405af998ebde22245fa04f080504a9db9f"
       },
       {
         "family": "",
@@ -2710,7 +2740,7 @@
     "whole_nominal_elaborator_replaced": false,
     "wrapper_reduces_source_budget": false
   },
-  "profile": "selfhost-core-linux-x86_64-v95-bounded-recursion",
+  "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
   "program_shape_application": {
     "all_input_refinement_proved": false,
     "host_boundaries": [
@@ -3123,12 +3153,13 @@
       "hepta.hia.program.v9"
     ],
     "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
+    "borrowed_u64_flat_module": "selfhost_flat_u64",
     "compiler_source_core": "hepta.hia.program.v9",
     "core": "hepta.hia.program.v8",
     "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
     "executable_module": "selfhost_exec",
     "function_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core reserved function names and __hia_ prefix rejected",
-    "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; public f0 remains exactly u32",
+    "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; borrowed public entry is exactly u32, or exactly u64 with the explicit selfhost_flat_u64 module",
     "header": "hia-asm.v1",
     "instruction_results": "zero or one; internal calls have zero to six scalar, owned or parameter-bound borrowed results; buffer.try_new has exactly (buffer,bool); chain.try_push/chain.pop have exactly (chain,buffer,bool)",
     "module": "ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core __hia_ prefix rejected; ordinary module labels without explicit exports select flat output",

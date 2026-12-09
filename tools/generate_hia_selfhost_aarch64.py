@@ -38,7 +38,9 @@ def _functions(text):
 
 
 def source_program():
-    base = retained.source_program()
+    # The target-qualified A64 profile remains borrowed-u32. A new x86-64 flat
+    # ABI must not silently change its source, limits or qualification claim.
+    base = retained.source_program(entry_profile="borrowed-u32-v95")
     if sha256(base.encode()).hexdigest() != RETAINED_EXPANDED_SHA256:
         raise ValueError('retained semantic/compiler owner changed; re-review the A64 port')
     original = _functions(base)

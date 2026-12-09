@@ -1,5 +1,8 @@
-"""Exact original NDU exception records from private native owner diagnostics.
-The generated pure HIA role uses u64 lengths and supports an O=0 sizing pass.
+"""Exact original NDU exception records with a HIA-owned borrowed-u64 entry.
+
+The public flat maps the original renderer status to its u64 length/error ABI.
+The original HIA renderer and diagnostic bytes remain unchanged. No assembly
+prefix, opaque machine template or foreign callback implements the mapping.
 """
 from pathlib import Path
 import ast
@@ -416,7 +419,38 @@ def program():
             fn.returns=ast.Name(id="u64",ctx=ast.Load())
             fn.body.append(ast.Return(value=ast.Constant(value=0)))
     return ast.unparse(ast.fix_missing_locations(tree))
+U64_ENTRY = '''fn error_size(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:u32 = call(v0,v1,v2) {"function":"f0"}
+  v4:u32 = const() {"value":0}
+  v5:bool = compare.eq(v3,v4)
+  branch v5 b1(v2) b2(v3)
+block b1(v6:mutbuf)
+  v7:usize = const() {"value":0}
+  v8:u64 = buffer.load.u64.le(v6,v7)
+  ret(v8)
+block b2(v9:u32)
+  v10:u32 = const() {"value":4294967294}
+  v11:bool = compare.eq(v9,v10)
+  v12:u64 = const() {"value":18446744073709551614}
+  v13:u64 = const() {"value":18446744073709551615}
+  v14:u64 = select(v11,v12,v13)
+  ret(v14)
+end
+'''
+
+def render():
+    from hepta.hia_agent_assembly import assemble_program
+    original=render_assembly(document(program(),'ndu_rank_native_owner_error'))
+    _,separator,body=original.partition('\n')
+    if not separator:
+        raise ValueError('original HIA error renderer has no module header')
+    source='hia-asm.v1 hepta.hia.program.v9 selfhost_flat_u64\n'+U64_ENTRY+body
+    assemble_program(source)
+    return source
+
 def main():
-    d=document(program(),'ndu_rank_native_owner_error');p=ROOT/'examples/hia_bootstrap/ndu_rank_native_owner_error.hepta';p.write_text(render_assembly(d))
-    print(p.name,p.stat().st_size,len(d['functions']),sum(len(f['blocks'])for f in d['functions']),sum(len(b['ops'])for f in d['functions']for b in f['blocks']))
+    p=ROOT/'examples/hia_bootstrap/ndu_rank_native_owner_error.hepta'
+    p.write_text(render())
+    print(p.name,p.stat().st_size)
 if __name__=='__main__':main()

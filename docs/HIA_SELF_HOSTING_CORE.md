@@ -5,7 +5,7 @@ Its scanner, parser, semantic verifier, control-flow and resource checker,
 x86-64 encoder, relocation writer and object writer are HIA functions. It
 accepts its entire source as ordinary bytes and produces an executable
 successor. The current profile is
-`selfhost-core-linux-x86_64-v95-bounded-recursion`.
+`selfhost-core-linux-x86_64-v96-borrowed-u64-flat`.
 
 The authoritative declarations are the source-bound
 [support contract](HIA_SELFHOST_CORE_SUPPORT.json), native metadata and actual
@@ -49,6 +49,10 @@ operation set. Ordinary module labels without explicit exports select flat
 output. `selfhost_elf` selects the bounded object profile; an explicit
 `exports(name,...)` also selects ELF. `selfhost_exec` selects the reviewed
 executable compiler entry and cannot be combined with an ambiguous export list.
+The exact module name `selfhost_flat_u64` selects the Linux x86-64 borrowed
+three-buffer flat entry returning one `u64`. It cannot combine with `exports`.
+Ordinary module labels, `selfhost_elf` and `selfhost_exec` keep their existing
+`u32` borrowed-entry requirement. Near spellings do not select the new ABI.
 
 Identifiers use bounded ASCII `[A-Za-z_][A-Za-z_0-9]{0,127}`. Functions, blocks
 and SSA/formal names have their respective uniqueness scopes. Reserved Core
@@ -104,6 +108,24 @@ workspace pointer/length. Success returns the positive produced byte count;
 insufficient capacity. The initial borrowed wrapper retains its packed ABI
 status plus Core result. Flat successors return zero-extended Core u32.
 Callers supply live disjoint allocations with no concurrent source mutation.
+
+The separate `selfhost_flat_u64` entry has the same three borrowed buffers and
+six native pointer/length words. Its first function must return exactly one
+`u64`; all 64 bits return in RAX. The callee defines its result meaning. The
+compiler itself still returns its original `u32` byte count and refusal codes.
+This profile does not introduce a syscall instruction, foreign pointer,
+indirect native call, new effect, or a change to borrowing and bounds checks.
+The AArch64 author explicitly retains the previous `borrowed-u32-v95` owner;
+its source and target qualification are separate from this x86-64 extension.
+
+The rank owner error route uses that entry to return the renderer length or
+full-width error sentinel. Its HIA packer validates the existing `HIAERR01`
+frame and copies the entire compiled HIA image without an assembly prefix.
+The retained `.S` reference is still captured by the current source authority
+and exact rank construction contract. Removing that reference and changing the
+authority requires a separately reviewed complete native delivery. The ABI
+component test and reproducible rank image construction do not by themselves
+qualify all sixty cold phases or the installed Worker.
 
 Explicit scalar exports admit zero to sixteen non-unit scalar parameters and
 zero or one scalar/unit result. They normalize register and stack inputs,

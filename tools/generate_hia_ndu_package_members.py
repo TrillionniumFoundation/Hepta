@@ -1,6 +1,6 @@
 """Author native NDU package admission and the eight exact wheel resources.
 
-The two original whole construction contracts remain the authority.  The
+The explicitly selected complete construction contracts are the authority. The
 generated HIA hashes every complete product and every required package source,
 then emits a closed eight-member package stream.  The author is not executed by
 the installed runtime or by the HIA admission program.
@@ -32,6 +32,19 @@ CONTRACTS = (
     ("docs/HIA_NATIVE_NDU_RANK_BUILD.json",
      "d8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76"),
 )
+CURRENT_PROFILE = "borrowed-u64-v96"
+RANK_PROFILE_PINS = {
+    "borrowed-u32-v95": CONTRACTS[1][1],
+    "borrowed-u64-v96": "1ae0f205cec0fb78f74d27a3f04b7505044fba99d741071ed5a0a22a033c3044",
+}
+
+
+def contracts(profile):
+    if profile not in RANK_PROFILE_PINS:
+        raise ValueError("unknown exact NDU construction profile")
+    return (CONTRACTS[0], (CONTRACTS[1][0], RANK_PROFILE_PINS[profile]))
+
+
 MEMBERS = (
     ("evaluator", "hia-ndu-evaluator.elf", "_hia_ndu_evaluator.elf", 0o500),
     ("evaluator-contract", "hia-ndu-evaluator-native-build.json", "_hia_ndu_evaluator_build.json", 0o400),
@@ -48,11 +61,12 @@ ZIP_MAGIC = b"HIANDUZ1"
 WORK_BYTES = 16384
 
 
-def inventory(root=ROOT):
-    raw_contracts = [(root / name).read_bytes() for name, _ in CONTRACTS]
-    for raw, (_, expected) in zip(raw_contracts, CONTRACTS, strict=True):
+def inventory(root=ROOT, *, profile=CURRENT_PROFILE):
+    selected = contracts(profile)
+    raw_contracts = [(root / name).read_bytes() for name, _ in selected]
+    for raw, (_, expected) in zip(raw_contracts, selected, strict=True):
         if sha256(raw).hexdigest() != expected:
-            raise ValueError("the original whole NDU contract changed")
+            raise ValueError("the selected exact whole NDU contract changed")
     leaf, rank = map(json.loads, raw_contracts)
     if set(rank["products"]) != {"engine", "context", "normalizer", "proof", "threshold"}:
         raise ValueError("the original NDU product domain changed")
@@ -61,9 +75,9 @@ def inventory(root=ROOT):
         if role == "evaluator":
             size, digest = leaf["binary_bytes"], leaf["binary_sha256"]
         elif role == "evaluator-contract":
-            size, digest = len(raw_contracts[0]), CONTRACTS[0][1]
+            size, digest = len(raw_contracts[0]), selected[0][1]
         elif role == "rank-contract":
-            size, digest = len(raw_contracts[1]), CONTRACTS[1][1]
+            size, digest = len(raw_contracts[1]), selected[1][1]
         else:
             item = rank["products"][role]
             if item["resource"] != resource:
@@ -79,7 +93,7 @@ def inventory(root=ROOT):
             source_pins[name] = digest
     if len(source_pins) != 89:
         raise ValueError("the fixed complete NDU source count changed")
-    for (name, digest), raw in zip(CONTRACTS, raw_contracts, strict=True):
+    for (name, digest), raw in zip(selected, raw_contracts, strict=True):
         rows.append({"name": "hepta/_data/" + name, "bytes": len(raw),
                      "sha256": digest, "destination": "", "mode": 0})
     for name, digest in sorted(source_pins.items()):
@@ -185,8 +199,8 @@ def digest_source():
     return source + "\n\n" + "\n\n".join(ast.unparse(node) for node in retained) + "\n"
 
 
-def source_program(root=ROOT):
-    rows = inventory(root)
+def source_program(root=ROOT, *, profile=CURRENT_PROFILE):
+    rows = inventory(root, profile=profile)
     input_bytes = 32 + sum(24 + len(row["name"].encode()) + row["bytes"] for row in rows)
     output_bytes = 24 + sum(56 + len(row["destination"].encode()) + row["bytes"] for row in rows[:8])
     if not 0 < input_bytes < 64 << 20 or not 0 < output_bytes < 32 << 20:
@@ -316,8 +330,8 @@ def copy_bytes(s:readbuf, o:mutbuf, source:u64, target:u64, size:u64) -> u64:
     return source + table_source(rows) + "\n" + digest_source()
 
 
-def document(root=ROOT):
-    nodes = ast.parse(source_program(root)).body
+def document(root=ROOT, *, profile=CURRENT_PROFILE):
+    nodes = ast.parse(source_program(root, profile=profile)).body
     names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
     signatures = {node.name: ([a.annotation.id for a in node.args.args], node.returns.id)
                   for node in nodes}
@@ -340,8 +354,9 @@ def document(root=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--profile", choices=sorted(RANK_PROFILE_PINS), default=CURRENT_PROFILE)
     args = parser.parse_args()
-    raw = render_assembly(document()).encode("ascii")
+    raw = render_assembly(document(profile=args.profile)).encode("ascii")
     path = ROOT / OUTPUT
     if args.check:
         if path.read_bytes() != raw:

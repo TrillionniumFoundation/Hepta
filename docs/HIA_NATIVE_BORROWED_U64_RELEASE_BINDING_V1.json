@@ -1,0 +1,2089 @@
+{
+  "builder_stages": [
+    "value",
+    "value_extension",
+    "llvm_engine",
+    "llvm_budget",
+    "llvm_public",
+    "proof",
+    "background_core",
+    "background_rank",
+    "generation_sidecar",
+    "generation_frontend",
+    "generation_prepare",
+    "generation_root"
+  ],
+  "component_construction_passed": true,
+  "construction_evidence": {
+    "bytes": 117219,
+    "path": "docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json",
+    "sha256": "84d4f4d0a182100b79dcf6e34db231f705247cf1b4f427542fca06b483613720"
+  },
+  "current_builder": {
+    "bytes": 819827,
+    "sha256": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb"
+  },
+  "current_sources": {
+    "docs/HIA_NATIVE_NDU_RANK_BUILD.json": {
+      "bytes": 18096,
+      "sha256": "1ae0f205cec0fb78f74d27a3f04b7505044fba99d741071ed5a0a22a033c3044"
+    },
+    "examples/hia_bootstrap/ndu_rank_native_owner_error.hepta": {
+      "bytes": 222909,
+      "sha256": "1fff2f746a4c91a82ace7cc57a1d0ef12f000af81a51009676e58bbcaea91d55"
+    },
+    "examples/hia_bootstrap/ndu_rank_native_owner_error_packer.hepta": {
+      "bytes": 3421,
+      "sha256": "7b0bb170416eefe7741c01edf4bc3c47622215814b78906f0e89c14db71ef961"
+    },
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 475486,
+      "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"
+    }
+  },
+  "current_toolchain": {
+    "selfhost_flat": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "selfhost_source": {
+      "bytes": 475486,
+      "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"
+    },
+    "small_body": {
+      "bytes": 703965,
+      "sha256": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b"
+    },
+    "small_footer": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "small_raw": {
+      "bytes": 704029,
+      "sha256": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c"
+    },
+    "wide_body": {
+      "bytes": 702223,
+      "sha256": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5"
+    },
+    "wide_footer": "0fb70a0000000000639900000000000028de090000000000fb3b00000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "wide_raw": {
+      "bytes": 702287,
+      "sha256": "cb042b2fd217a421c7b4d9d29a8a6c806a54e17e0638cbdd37cfbb0998a82223"
+    }
+  },
+  "graphs": {
+    "background_core": {
+      "current": {
+        "bytes": 176889,
+        "sha256": "6d57143d20f7a48c174baf614d7e87467f93f0853fdc3131d339099f217a02aa"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 688,
+            "field": "bytes",
+            "handle": 472,
+            "node": 687,
+            "operation": 12,
+            "view_node": 686
+          },
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 691,
+            "field": "sha256",
+            "handle": 474,
+            "node": 690,
+            "operation": 12,
+            "view_node": 689
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 1284,
+            "node": 1909,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 1286,
+            "node": 1912,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 1288,
+            "node": 1915,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 1290,
+            "node": 1918,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 2012,
+            "node": 2224,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              1332,
+              0,
+              703965
+            ],
+            "before_args": [
+              1332,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 2013,
+            "node": 2226,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 1349,
+            "node": 2228,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 1351,
+            "node": 2231,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "dfb20a0000000000",
+            "field": "bytes",
+            "handle": 2015,
+            "node": 2234,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              1341,
+              0,
+              702223
+            ],
+            "before_args": [
+              1341,
+              0,
+              701087
+            ],
+            "field": "args",
+            "handle": 2016,
+            "node": 2236,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "9fb20a0000000000",
+            "field": "bytes",
+            "handle": 1353,
+            "node": 2238,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "before_hex": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653",
+            "field": "sha256",
+            "handle": 1355,
+            "node": 2241,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "nodes": 3135,
+      "previous": {
+        "bytes": 176889,
+        "sha256": "305363b432f948a57fb8f79824305fc8d28a93ad88613c8828211d7fa0b398e1"
+      },
+      "publications": 2
+    },
+    "background_rank": {
+      "current": {
+        "bytes": 53297,
+        "sha256": "d44d5be42f8861137a58565278cb636f0282880407fde538ae2a1dc09bb7f7d3"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 226,
+            "field": "bytes",
+            "handle": 156,
+            "node": 225,
+            "operation": 12,
+            "view_node": 224
+          },
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 229,
+            "field": "sha256",
+            "handle": 158,
+            "node": 228,
+            "operation": 12,
+            "view_node": 227
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 400,
+            "node": 591,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 402,
+            "node": 594,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 404,
+            "node": 597,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 406,
+            "node": 600,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 588,
+            "node": 812,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              488,
+              0,
+              703965
+            ],
+            "before_args": [
+              488,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 589,
+            "node": 814,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 505,
+            "node": 816,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 507,
+            "node": 819,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "dfb20a0000000000",
+            "field": "bytes",
+            "handle": 591,
+            "node": 822,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              497,
+              0,
+              702223
+            ],
+            "before_args": [
+              497,
+              0,
+              701087
+            ],
+            "field": "args",
+            "handle": 592,
+            "node": 824,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "9fb20a0000000000",
+            "field": "bytes",
+            "handle": 509,
+            "node": 826,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "before_hex": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653",
+            "field": "sha256",
+            "handle": 511,
+            "node": 829,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "nodes": 936,
+      "previous": {
+        "bytes": 53297,
+        "sha256": "4ec8cbb24fff0c10f42517bdf595827ea4eb99a7d8422f36e1545f80e2125dbb"
+      },
+      "publications": 2
+    },
+    "generation_frontend": {
+      "current": {
+        "bytes": 42724,
+        "sha256": "b80f893c0f7f5426baad86e10d543c83a83e6b9492ce6e1307d143135258d47c"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 172,
+            "field": "sha256",
+            "handle": 120,
+            "node": 171,
+            "operation": 12,
+            "view_node": 170
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 175,
+            "field": "bytes",
+            "handle": 122,
+            "node": 174,
+            "operation": 12,
+            "view_node": 173
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 125,
+            "node": 178,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 127,
+            "node": 181,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 305,
+            "node": 448,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 307,
+            "node": 451,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 520,
+            "node": 523,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              347,
+              0,
+              703965
+            ],
+            "before_args": [
+              347,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 521,
+            "node": 525,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 355,
+            "node": 527,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 357,
+            "node": 530,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 755,
+      "previous": {
+        "bytes": 42724,
+        "sha256": "0bf5232fb03e67295219a376aac9790f8833c8f19fa15520b8cf41c1ca397111"
+      },
+      "publications": 1
+    },
+    "generation_prepare": {
+      "current": {
+        "bytes": 44769,
+        "sha256": "0c67a8e73ae78ef151be5cf50fc6356430e9b9a4f7319461e2c8a71209abc496"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 232,
+            "field": "sha256",
+            "handle": 160,
+            "node": 231,
+            "operation": 12,
+            "view_node": 230
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 235,
+            "field": "bytes",
+            "handle": 162,
+            "node": 234,
+            "operation": 12,
+            "view_node": 233
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 165,
+            "node": 238,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 167,
+            "node": 241,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 417,
+            "node": 616,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 419,
+            "node": 619,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 520,
+            "node": 703,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              467,
+              0,
+              703965
+            ],
+            "before_args": [
+              467,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 521,
+            "node": 705,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 475,
+            "node": 707,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 477,
+            "node": 710,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 768,
+      "previous": {
+        "bytes": 44769,
+        "sha256": "37be6e7391b80b0daf0ff2ba1bdfce8dc0b552e190dff7738eaa3f09982d3b0c"
+      },
+      "publications": 1
+    },
+    "generation_root": {
+      "current": {
+        "bytes": 107716,
+        "sha256": "424afdc23bc128bbb3e78c887c10885d4241a0c7e843c67b5615a3c4b42f7c78"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 480,
+            "field": "sha256",
+            "handle": 332,
+            "node": 479,
+            "operation": 12,
+            "view_node": 478
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 483,
+            "field": "bytes",
+            "handle": 334,
+            "node": 482,
+            "operation": 12,
+            "view_node": 481
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 337,
+            "node": 486,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 339,
+            "node": 489,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 821,
+            "node": 1212,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 823,
+            "node": 1215,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 1284,
+            "node": 1463,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              993,
+              0,
+              703965
+            ],
+            "before_args": [
+              993,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 1285,
+            "node": 1465,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 1001,
+            "node": 1467,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 1003,
+            "node": 1470,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "dfb20a0000000000",
+            "field": "bytes",
+            "handle": 1287,
+            "node": 1486,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              1005,
+              0,
+              702223
+            ],
+            "before_args": [
+              1005,
+              0,
+              701087
+            ],
+            "field": "args",
+            "handle": 1288,
+            "node": 1488,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "before_hex": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653",
+            "field": "sha256",
+            "handle": 1013,
+            "node": 1490,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "9fb20a0000000000",
+            "field": "bytes",
+            "handle": 1015,
+            "node": 1493,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "nodes": 1867,
+      "previous": {
+        "bytes": 107716,
+        "sha256": "e35fc00c4b2b4d51e5c4b9e246f8e728204f4eacc0123040c3f287d8c68b63e8"
+      },
+      "publications": 1
+    },
+    "generation_sidecar": {
+      "current": {
+        "bytes": 71117,
+        "sha256": "22db60fd320b681ae434ba9844392cfe7054fc292189cef6a7b4491289b75007"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 290,
+            "field": "sha256",
+            "handle": 200,
+            "node": 289,
+            "operation": 12,
+            "view_node": 288
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 293,
+            "field": "bytes",
+            "handle": 202,
+            "node": 292,
+            "operation": 12,
+            "view_node": 291
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 205,
+            "node": 296,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 207,
+            "node": 299,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 281,
+            "node": 410,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 283,
+            "node": 413,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 853,
+            "node": 861,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              573,
+              0,
+              703965
+            ],
+            "before_args": [
+              573,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 854,
+            "node": 863,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 581,
+            "node": 865,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 583,
+            "node": 868,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "dfb20a0000000000",
+            "field": "bytes",
+            "handle": 856,
+            "node": 884,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              585,
+              0,
+              702223
+            ],
+            "before_args": [
+              585,
+              0,
+              701087
+            ],
+            "field": "args",
+            "handle": 857,
+            "node": 886,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "before_hex": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653",
+            "field": "sha256",
+            "handle": 593,
+            "node": 888,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "9fb20a0000000000",
+            "field": "bytes",
+            "handle": 595,
+            "node": 891,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "nodes": 1250,
+      "previous": {
+        "bytes": 71117,
+        "sha256": "58cb5334250cdb9e96c26e209d05b19d1ef212acaba59cd9a04dbf1a97766110"
+      },
+      "publications": 1
+    },
+    "llvm_budget": {
+      "current": {
+        "bytes": 24371,
+        "sha256": "6444e8f63377ad190867c1be83bbf08a036bd1ae92a701d9407a0b389cd540a9"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 102,
+            "field": "sha256",
+            "handle": 72,
+            "node": 101,
+            "operation": 12,
+            "view_node": 100
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 105,
+            "field": "bytes",
+            "handle": 74,
+            "node": 104,
+            "operation": 12,
+            "view_node": 103
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 164,
+            "node": 239,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 166,
+            "node": 242,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 168,
+            "node": 245,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 170,
+            "node": 248,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 274,
+            "node": 347,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              208,
+              0,
+              703965
+            ],
+            "before_args": [
+              208,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 275,
+            "node": 349,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 217,
+            "node": 351,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 219,
+            "node": 354,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 427,
+      "previous": {
+        "bytes": 24371,
+        "sha256": "24fade4817d8f31b376fee405a9cc54fc9b7d21daf7910590f22570c2cb48123"
+      },
+      "publications": 1
+    },
+    "llvm_engine": {
+      "current": {
+        "bytes": 26156,
+        "sha256": "13c65749740e022bfd9b55bc520eb4a57f5821f4cd362d281e80a6606938ea6c"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 120,
+            "field": "sha256",
+            "handle": 84,
+            "node": 119,
+            "operation": 12,
+            "view_node": 118
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 123,
+            "field": "bytes",
+            "handle": 86,
+            "node": 122,
+            "operation": 12,
+            "view_node": 121
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 200,
+            "node": 293,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 202,
+            "node": 296,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 204,
+            "node": 299,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 206,
+            "node": 302,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 288,
+            "node": 399,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              238,
+              0,
+              703965
+            ],
+            "before_args": [
+              238,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 289,
+            "node": 401,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 247,
+            "node": 403,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 249,
+            "node": 406,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 458,
+      "previous": {
+        "bytes": 26156,
+        "sha256": "9f90dd350309df3d36d8f6a48d81545197da264701cf34de43fad3b3c3fdc797"
+      },
+      "publications": 1
+    },
+    "llvm_public": {
+      "current": {
+        "bytes": 96804,
+        "sha256": "62446768a178edfea8f8ee6a509e05c4d23cc2805f987053529ac739ee4afa8c"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 442,
+            "field": "sha256",
+            "handle": 304,
+            "node": 441,
+            "operation": 12,
+            "view_node": 440
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 445,
+            "field": "bytes",
+            "handle": 306,
+            "node": 444,
+            "operation": 12,
+            "view_node": 443
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 820,
+            "node": 1215,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 822,
+            "node": 1218,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 824,
+            "node": 1221,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 826,
+            "node": 1224,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 1135,
+            "node": 1575,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              1074,
+              0,
+              703965
+            ],
+            "before_args": [
+              1074,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 1136,
+            "node": 1577,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 1083,
+            "node": 1579,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 1085,
+            "node": 1582,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 1650,
+      "previous": {
+        "bytes": 96804,
+        "sha256": "7b833b465b9c4f62603a9c951b69754b7139886864dcc32ff12cc37c7bf320f9"
+      },
+      "publications": 1
+    },
+    "proof": {
+      "current": {
+        "bytes": 53715,
+        "sha256": "2e6f0b1e22fe3262535e769016515fc4d73da93463d69884abbeeba670d703af"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 242,
+            "field": "bytes",
+            "handle": 168,
+            "node": 241,
+            "operation": 12,
+            "view_node": 240
+          },
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 245,
+            "field": "sha256",
+            "handle": 170,
+            "node": 244,
+            "operation": 12,
+            "view_node": 243
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 436,
+            "node": 643,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 438,
+            "node": 646,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 440,
+            "node": 649,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 442,
+            "node": 652,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 503,
+            "node": 816,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              486,
+              0,
+              703965
+            ],
+            "before_args": [
+              486,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 504,
+            "node": 818,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 506,
+            "node": 820,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 508,
+            "node": 823,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "dfb20a0000000000",
+            "field": "bytes",
+            "handle": 510,
+            "node": 826,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              495,
+              0,
+              702223
+            ],
+            "before_args": [
+              495,
+              0,
+              701087
+            ],
+            "field": "args",
+            "handle": 511,
+            "node": 828,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "9fb20a0000000000",
+            "field": "bytes",
+            "handle": 513,
+            "node": 830,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "before_hex": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653",
+            "field": "sha256",
+            "handle": 515,
+            "node": 833,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "nodes": 935,
+      "previous": {
+        "bytes": 53715,
+        "sha256": "bb5d0b6431402bc262ec996c43ed6d2611af5ed34c2b14bad88c1ee3a00d656d"
+      },
+      "publications": 4
+    },
+    "service_slot_lease": {
+      "current": {
+        "bytes": 42168,
+        "sha256": "eae445faeb4601228021cd93a63dee698c5860a55aaf3ba00d07aa6fe525b9df"
+      },
+      "edits": {
+        "source_builder": [],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 79,
+            "node": 112,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 81,
+            "node": 115,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 83,
+            "node": 118,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 85,
+            "node": 121,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 245,
+            "node": 355,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              236,
+              0,
+              703965
+            ],
+            "before_args": [
+              236,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 246,
+            "node": 357,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 248,
+            "node": 359,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 250,
+            "node": 362,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_args": [
+              236,
+              703965,
+              64
+            ],
+            "before_args": [
+              236,
+              702829,
+              64
+            ],
+            "field": "args",
+            "handle": 251,
+            "node": 364,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "before_hex": "6db90a00000000006399000000000000b8d9090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "field": "whole_footer",
+            "handle": 252,
+            "node": 365,
+            "operation": 12,
+            "role": "small_footer"
+          },
+          {
+            "after_hex": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c",
+            "before_hex": "1b9a3fe7b05e1222dae30b7ea7c9680d2db2acf1962854871ec06ad3e7800ebe",
+            "field": "sha256",
+            "handle": 254,
+            "node": 368,
+            "operation": 12,
+            "role": "small_raw"
+          }
+        ]
+      },
+      "nodes": 521,
+      "previous": {
+        "bytes": 42168,
+        "sha256": "abf16bc926525b648a5aa2bb31eca95c0adb001a0dadd5bbbcd0c1d0c6e7f289"
+      },
+      "publications": 6
+    },
+    "service_slot_lease_entry": {
+      "current": {
+        "bytes": 30307,
+        "sha256": "7d37213fee3c2d70c32ab010dbae038f28db3488b58a664e543041b8d17fc1a3"
+      },
+      "edits": {
+        "source_builder": [],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 63,
+            "node": 90,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 65,
+            "node": 93,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 67,
+            "node": 96,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 69,
+            "node": 99,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c",
+            "before_hex": "1b9a3fe7b05e1222dae30b7ea7c9680d2db2acf1962854871ec06ad3e7800ebe",
+            "field": "sha256",
+            "handle": 176,
+            "node": 258,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 178,
+            "node": 261,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              167,
+              0,
+              703965
+            ],
+            "before_args": [
+              167,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 179,
+            "node": 263,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 181,
+            "node": 265,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 183,
+            "node": 268,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_args": [
+              167,
+              703965,
+              64
+            ],
+            "before_args": [
+              167,
+              702829,
+              64
+            ],
+            "field": "args",
+            "handle": 184,
+            "node": 270,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "before_hex": "6db90a00000000006399000000000000b8d9090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "field": "whole_footer",
+            "handle": 185,
+            "node": 271,
+            "operation": 12,
+            "role": "small_footer"
+          }
+        ]
+      },
+      "nodes": 371,
+      "previous": {
+        "bytes": 30307,
+        "sha256": "7ea1afd0a09be4e5c56a3a4e3dcb6d65eb634dcd9500bd09841b8f96451536f5"
+      },
+      "publications": 5
+    },
+    "value": {
+      "current": {
+        "bytes": 29267,
+        "sha256": "82d4e24981973d1c4c6db325424e22fe4aecffe38eee25b2ddbb914d57c0777e"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 138,
+            "field": "sha256",
+            "handle": 96,
+            "node": 137,
+            "operation": 12,
+            "view_node": 136
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 141,
+            "field": "bytes",
+            "handle": 98,
+            "node": 140,
+            "operation": 12,
+            "view_node": 139
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 236,
+            "node": 347,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 238,
+            "node": 350,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 240,
+            "node": 353,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 242,
+            "node": 356,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 312,
+            "node": 459,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              274,
+              0,
+              703965
+            ],
+            "before_args": [
+              274,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 313,
+            "node": 461,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 283,
+            "node": 463,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 285,
+            "node": 466,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 501,
+      "previous": {
+        "bytes": 29267,
+        "sha256": "ccc7f974f9a2fee79ace018e6c00b60689764ec131be8e2f15af8ccfa3d21e40"
+      },
+      "publications": 1
+    },
+    "value_extension": {
+      "current": {
+        "bytes": 37499,
+        "sha256": "f99c4a2123cc20cfd17ea68ae64a21c8d1f7ad6eaf4d7f437d46016c138c8f9e"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "before_hex": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb",
+            "comparison_node": 172,
+            "field": "sha256",
+            "handle": 120,
+            "node": 171,
+            "operation": 12,
+            "view_node": 170
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "037e0c0000000000",
+            "comparison_node": 175,
+            "field": "bytes",
+            "handle": 122,
+            "node": 174,
+            "operation": 12,
+            "view_node": 173
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "before_hex": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e",
+            "field": "sha256",
+            "handle": 172,
+            "node": 249,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "c53c070000000000",
+            "field": "bytes",
+            "handle": 174,
+            "node": 252,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "before_hex": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2",
+            "field": "sha256",
+            "handle": 176,
+            "node": 255,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "b8d9090000000000",
+            "field": "bytes",
+            "handle": 178,
+            "node": 258,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "adb90a0000000000",
+            "field": "bytes",
+            "handle": 409,
+            "node": 571,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              344,
+              0,
+              703965
+            ],
+            "before_args": [
+              344,
+              0,
+              702829
+            ],
+            "field": "args",
+            "handle": 410,
+            "node": 573,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "before_hex": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97",
+            "field": "sha256",
+            "handle": 353,
+            "node": 575,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "6db90a0000000000",
+            "field": "bytes",
+            "handle": 355,
+            "node": 578,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "nodes": 650,
+      "previous": {
+        "bytes": 37499,
+        "sha256": "59f7142368b0477393c95f44a6bc95dfac3fe3347eb136fa41c7dba5305b2c91"
+      },
+      "publications": 1
+    }
+  },
+  "previous_builder": {
+    "bytes": 818691,
+    "sha256": "affc4abc4b4ce0415406bce1268169bbed0f619b99d276e7b3e5713b4f95c8cb"
+  },
+  "previous_toolchain": {
+    "selfhost_flat": {
+      "bytes": 645560,
+      "sha256": "0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2"
+    },
+    "selfhost_source": {
+      "bytes": 474309,
+      "sha256": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e"
+    },
+    "small_body": {
+      "bytes": 702829,
+      "sha256": "dbf6b4ba0ef62ceafd3dab5c6c503f92d305331ef1ae5bef5e67f85a749f4d97"
+    },
+    "small_footer": "6db90a00000000006399000000000000b8d9090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "small_raw": {
+      "bytes": 702893,
+      "sha256": "1b9a3fe7b05e1222dae30b7ea7c9680d2db2acf1962854871ec06ad3e7800ebe"
+    },
+    "wide_body": {
+      "bytes": 701087,
+      "sha256": "ba8d728cd835c72184d55e9efffd02275624c7180f6516c4510cc9f4a6131653"
+    },
+    "wide_footer": "9fb20a00000000006399000000000000b8d9090000000000fb3b00000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "wide_raw": {
+      "bytes": 701151,
+      "sha256": "f8c3bc5d67c6b03684cef123d5fe86fd91719da2f36f63a684b09e25533a87ff"
+    }
+  },
+  "retained_authors": {
+    "tests/test_hia_native_generation_catalog_binding.py": {
+      "bytes": 13588,
+      "sha256": "1546c1d18cf1c381f62a9df05bd5502139f1bac4a2ad43375dec410286c8b54c"
+    },
+    "tests/test_hia_native_generation_composite_binding.py": {
+      "bytes": 13166,
+      "sha256": "5e18abb84f96d4316eb282daa30a86261f5eb8224bc23184e93f77129e73b078"
+    },
+    "tests/test_hia_native_service_entry_binding.py": {
+      "bytes": 23559,
+      "sha256": "5bbf3266d72314d1304435e2cd83828a47d61da91fa3497074f2889499981ddc"
+    },
+    "tests/test_hia_native_source_builder_binding.py": {
+      "bytes": 10872,
+      "sha256": "8dae427a7d11856a72c0e91640ae1e9f98a7288225ce87a0a737490c9085783c"
+    },
+    "tests/test_hia_native_toolchain_binding.py": {
+      "bytes": 5017,
+      "sha256": "069bf8840c439a78d997e2921ff061575e6d0cdeab47b9a15897c9d70d817f3f"
+    },
+    "tools/hia_native_generation_catalog_binding.py": {
+      "bytes": 14126,
+      "sha256": "6793f72ba433cf1c5f80205fb7e4380e377754b43227372fa3f1d2773cce561f"
+    },
+    "tools/hia_native_generation_composite_binding.py": {
+      "bytes": 13220,
+      "sha256": "812d278e5a8ccacd83d8ec7e7c485421fcc61807681150961771fae133bb43be"
+    },
+    "tools/hia_native_service_entry_binding.py": {
+      "bytes": 27017,
+      "sha256": "0df966e576ede3d07bfee7974438392342f187374ff025da46f921cf023416cf"
+    },
+    "tools/hia_native_source_builder_binding.py": {
+      "bytes": 10373,
+      "sha256": "42bf61c147b044e69973da7d3127220f738e9d10668cf8f2e14402f1f22ef3ec"
+    },
+    "tools/hia_native_toolchain_binding.py": {
+      "bytes": 14359,
+      "sha256": "06dda1c502257a6728d8fb56a9fcc3ed48c0f85e8eafebe2b18220616593af76"
+    }
+  },
+  "retained_profiles": {
+    "docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json": {
+      "bytes": 16303,
+      "sha256": "05285b097d42c53d812a71e158fa2b14602b432747735554d5e2442a97a8c513"
+    },
+    "docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json": {
+      "bytes": 13156,
+      "sha256": "588df388598bd732b4696583bf98342c3860c86d278bcc355091df4a49c108a8"
+    },
+    "docs/HIA_NATIVE_SERVICE_ENTRY_BINDING_V1.json": {
+      "bytes": 52391,
+      "sha256": "552382673a65c6c9dcd279d5130052cb996a86f04f902e7be121c8025743613b"
+    },
+    "docs/HIA_NATIVE_SOURCE_BUILDER_BINDING_V1.json": {
+      "bytes": 8204,
+      "sha256": "2f78dab029bda3f6971ac53613a4545af1a9c907f08fd20d3b53e188c57c746f"
+    },
+    "docs/HIA_NATIVE_TOOLCHAIN_BINDING_V3.json": {
+      "bytes": 51231,
+      "sha256": "1f55d9d4430905c210cdcb88f9606d237f5ace826b710157e57c11f663b1229d"
+    }
+  },
+  "schema": "hepta.hia.borrowed-u64-release-binding.v1",
+  "stages": [
+    "value",
+    "value_extension",
+    "llvm_engine",
+    "llvm_budget",
+    "llvm_public",
+    "proof",
+    "background_core",
+    "background_rank",
+    "generation_sidecar",
+    "generation_frontend",
+    "generation_prepare",
+    "generation_root",
+    "service_slot_lease",
+    "service_slot_lease_entry"
+  ],
+  "whole_cold_qualified": false,
+  "whole_release_qualified": false
+}
