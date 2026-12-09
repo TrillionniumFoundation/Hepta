@@ -1,0 +1,89 @@
+--- before/src/mcp/hia_contract_tests.rs
++++ after/src/mcp/hia_contract_tests.rs
+@@ -449,13 +449,17 @@
+ 	}
+ }
+ 
+-
+ #[test]
+ fn typed_workspace_import_formats_are_explicitly_versioned() {
+ 	let mut request = json!({"catalog_sha256":"a".repeat(64), "context":profile(),
+ 		"request_key":"typed-v3-import", "change":{"kind":"import",
+ 		"format":"typed-workspace-json.v3", "source":reference()}});
+-	for format in ["hia-asm.v1", "core-json", "typed-workspace-json.v3", "typed-workspace-json.v6"] {
++	for format in [
++		"hia-asm.v1",
++		"core-json",
++		"typed-workspace-json.v3",
++		"typed-workspace-json.v6",
++	] {
+ 		request["change"]["format"] = json!(format);
+ 		validate_input("hia_candidate", &request).unwrap();
+ 	}
+@@ -468,7 +472,10 @@
+ 		"hepta.hia.core-workspace.v3",
+ 	] {
+ 		request["change"]["format"] = json!(format);
+-		assert!(validate_input("hia_candidate", &request).is_err(), "{format}");
++		assert!(
++			validate_input("hia_candidate", &request).is_err(),
++			"{format}"
++		);
+ 	}
+ }
+ 
+@@ -485,9 +492,16 @@
+ 		("/context", "authority"),
+ 	] {
+ 		let mut changed = request.clone();
+-		changed.pointer_mut(pointer).unwrap().as_object_mut().unwrap()
++		changed
++			.pointer_mut(pointer)
++			.unwrap()
++			.as_object_mut()
++			.unwrap()
+ 			.insert(field.into(), json!("caller-selected"));
+-		assert!(validate_input("hia_candidate", &changed).is_err(), "{pointer}/{field}");
++		assert!(
++			validate_input("hia_candidate", &changed).is_err(),
++			"{pointer}/{field}"
++		);
+ 	}
+ 	let mut changed = request;
+ 	changed["change"]["source"] = json!({"id":"unbound"});
+@@ -511,7 +525,6 @@
+ 	// and native execution are established by the selected Worker, not this schema.
+ }
+ 
+-
+ #[test]
+ fn typed_workspace_v6_keeps_artifact_and_worker_authority_closed() {
+ 	let request = json!({"catalog_sha256":"a".repeat(64), "context":profile(),
+@@ -519,14 +532,23 @@
+ 		"format":"typed-workspace-json.v6", "source":reference()}});
+ 	validate_input("hia_candidate", &request).unwrap();
+ 	for (pointer, field) in [
+-		("/change", "typed_program"), ("/change", "manifest_path"),
+-		("/change", "compiler_sha256"), ("/change/source", "path"),
++		("/change", "typed_program"),
++		("/change", "manifest_path"),
++		("/change", "compiler_sha256"),
++		("/change/source", "path"),
+ 		("/context", "native_selection"),
+ 	] {
+ 		let mut changed = request.clone();
+-		changed.pointer_mut(pointer).unwrap().as_object_mut().unwrap()
++		changed
++			.pointer_mut(pointer)
++			.unwrap()
++			.as_object_mut()
++			.unwrap()
+ 			.insert(field.into(), json!("caller-selected"));
+-		assert!(validate_input("hia_candidate", &changed).is_err(), "{pointer}/{field}");
++		assert!(
++			validate_input("hia_candidate", &changed).is_err(),
++			"{pointer}/{field}"
++		);
+ 	}
+ 	let mut changed = request;
+ 	changed["change"]["source"] = json!({"id":"unbound"});

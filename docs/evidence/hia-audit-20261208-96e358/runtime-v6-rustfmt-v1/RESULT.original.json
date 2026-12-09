@@ -1,0 +1,981 @@
+{
+  "Rust_tests_executed": 0,
+  "actual_formatter_version": "rustfmt 1.9.0-stable (59807616e1 2026-04-14)\n",
+  "before_after_test_ids_identical": true,
+  "body_complete": true,
+  "changes_to_frozen_input_files": false,
+  "cleanup_before_input_readback": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.14103658590465784,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "commands": [
+    {
+      "argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--version"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 7.331461295019835,
+      "exit_code": 0,
+      "formatter_argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--version"
+      ],
+      "label": "00-version",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16449844790622592,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 5.4787353300489485,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 45,
+        "sha256": "21e923568a260155c34a6f780f9513d3962c088aa3bbe8c91ab5385f470547d1"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-c",
+        "import os,stat,sys;f=os.open(sys.argv[1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK);s=os.fstat(f);assert stat.S_ISREG(s.st_mode) and s.st_nlink==1;os.dup2(f,0);os.close(f);os.execve(sys.argv[2],sys.argv[2:],dict(os.environ))",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/server.rs",
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 5.795376559719443,
+      "exit_code": 0,
+      "formatter_argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "label": "01-format",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16191159514710307,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 13.488443388137966,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-c",
+        "import os,stat,sys;f=os.open(sys.argv[1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK);s=os.fstat(f);assert stat.S_ISREG(s.st_mode) and s.st_nlink==1;os.dup2(f,0);os.close(f);os.execve(sys.argv[2],sys.argv[2:],dict(os.environ))",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/server.rs",
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.4460434974171221,
+      "exit_code": 0,
+      "formatter_argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "label": "01-idempotence",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.17951410915702581,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 19.53215827886015,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-c",
+        "import os,stat,sys;f=os.open(sys.argv[1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK);s=os.fstat(f);assert stat.S_ISREG(s.st_mode) and s.st_nlink==1;os.dup2(f,0);os.close(f);os.execve(sys.argv[2],sys.argv[2:],dict(os.environ))",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/hia_contract_tests.rs",
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.24798480607569218,
+      "exit_code": 0,
+      "formatter_argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "label": "02-format",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.1826530140824616,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 20.754595703911036,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 19043,
+        "sha256": "2813f769cdd8156d5f0c6729d333c82b218063fd73c371d9d5ddefc61f740471"
+      }
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-c",
+        "import os,stat,sys;f=os.open(sys.argv[1],os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK);s=os.fstat(f);assert stat.S_ISREG(s.st_mode) and s.st_nlink==1;os.dup2(f,0);os.close(f);os.execve(sys.argv[2],sys.argv[2:],dict(os.environ))",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/hia_contract_tests.rs",
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.23034544195979834,
+      "exit_code": 0,
+      "formatter_argv": [
+        "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--edition",
+        "2021",
+        "--emit",
+        "stdout",
+        "--config-path",
+        "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml"
+      ],
+      "label": "02-idempotence",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.16506738495081663,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "started_after_seconds": 21.26421493012458,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 19043,
+        "sha256": "2813f769cdd8156d5f0c6729d333c82b218063fd73c371d9d5ddefc61f740471"
+      }
+    }
+  ],
+  "complete_inputs_unchanged": true,
+  "data_budget_seconds": 120,
+  "elapsed_seconds": 28.17625538725406,
+  "environment": {
+    "ANDROID_HOME": "/opt/android-sdk",
+    "ANDROID_SDK_ROOT": "/opt/android-sdk",
+    "CARGO_NET_OFFLINE": "true",
+    "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus",
+    "DEBUGINFOD_URLS": "https://debuginfod.ubuntu.com ",
+    "DESKTOP_SESSION": "ubuntu",
+    "DISPLAY": ":0",
+    "ELECTRON_OZONE_PLATFORM_HINT": "wayland",
+    "GDMSESSION": "ubuntu",
+    "GNOME_DESKTOP_SESSION_ID": "this-is-deprecated",
+    "GNOME_SETUP_DISPLAY": ":1",
+    "GNOME_SHELL_SESSION_MODE": "ubuntu",
+    "GRADLE_HOME": "/opt/gradle/current",
+    "GSM_SKIP_SSH_AGENT_WORKAROUND": "true",
+    "GTK_MODULES": "gail:atk-bridge",
+    "HEPTA_RUNTIME_JOB_ID": "1a25c010726-e37d-241b5",
+    "HOME": "/home/qian-qi",
+    "IM_CONFIG_PHASE": "1",
+    "INVOCATION_ID": "3c7ab549372c41bca31c998d177eada0",
+    "JOURNAL_STREAM": "10:1451571901",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "LIBVIRT_DEFAULT_URI": "qemu:///system",
+    "LOGNAME": "qian-qi",
+    "MANAGERPID": "2356",
+    "MEMORY_PRESSURE_WATCH": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hepta-runtime-job-1a25c010726-e37d-241b5.service/memory.pressure",
+    "MEMORY_PRESSURE_WRITE": "c29tZSAyMDAwMDAgMjAwMDAwMAA=",
+    "MOZ_ENABLE_WAYLAND": "1",
+    "PATH": "/usr/bin:/bin",
+    "PWD": "/home/qian-qi",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "QT_ACCESSIBILITY": "1",
+    "QT_IM_MODULE": "ibus",
+    "RUSTUP_AUTO_INSTALL": "0",
+    "SESSION_MANAGER": "local/qian-qi:@/tmp/.ICE-unix/5725,unix/qian-qi:/tmp/.ICE-unix/5725",
+    "SHELL": "/bin/bash",
+    "SHLVL": "0",
+    "SSH_AUTH_SOCK": "/run/user/1000/keyring/ssh",
+    "SYSTEMD_EXEC_PID": "2068411",
+    "USER": "qian-qi",
+    "USERNAME": "qian-qi",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XAUTHORITY": "/run/user/1000/.mutter-Xwaylandauth.Z0YZY3",
+    "XDG_CONFIG_DIRS": "/etc/xdg/xdg-ubuntu:/etc/xdg",
+    "XDG_CURRENT_DESKTOP": "ubuntu:GNOME",
+    "XDG_DATA_DIRS": "/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop",
+    "XDG_MENU_PREFIX": "gnome-",
+    "XDG_RUNTIME_DIR": "/run/user/1000",
+    "XDG_SESSION_CLASS": "user",
+    "XDG_SESSION_DESKTOP": "ubuntu",
+    "XDG_SESSION_TYPE": "wayland",
+    "XMODIFIERS": "@im=ibus",
+    "_": "/usr/bin/gnome-session"
+  },
+  "explicit_toolchain_root": "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu",
+  "failure_evidence_seconds": 30,
+  "failures": [],
+  "files": {
+    "src/mcp/hia_contract_tests.rs": {
+      "after": {
+        "bytes": 19043,
+        "sha256": "2813f769cdd8156d5f0c6729d333c82b218063fd73c371d9d5ddefc61f740471"
+      },
+      "before": {
+        "bytes": 18967,
+        "sha256": "578270945600638982b73005c3bb468abf8a307aee6650cc95d2c88d958bc024"
+      },
+      "changed": true,
+      "diff": {
+        "bytes": 2826,
+        "sha256": "81b55459d1fed361daca88564dc5ddb063a96fd7f2bfe7eb60d5c628800d107c"
+      },
+      "git_blob": "d8f7b8fcb8b8bbffd192d940c92a948f17fd41fc",
+      "second_pass_identical": true
+    },
+    "src/mcp/server.rs": {
+      "after": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      },
+      "before": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      },
+      "changed": false,
+      "diff": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "git_blob": "989c4e1833cb8c780b21c7e8ab4824ea6b1fd099",
+      "second_pass_identical": true
+    }
+  },
+  "formatter": "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+  "formatter_pin": {
+    "bytes": 5295560,
+    "sha256": "56b31ad3ec8fe0277a2884a189e243b8f04e9b48e5fd22e547c1516c5f8fd34c"
+  },
+  "inputs_after": {
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt": {
+      "physical": [
+        2050,
+        54307008,
+        5295560,
+        33261,
+        1,
+        1780478138384182570,
+        1780478138486014007
+      ],
+      "pin": {
+        "bytes": 5295560,
+        "sha256": "56b31ad3ec8fe0277a2884a189e243b8f04e9b48e5fd22e547c1516c5f8fd34c"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/libLLVM-22-rust-1.95.0-stable.so": {
+      "physical": [
+        2050,
+        53251105,
+        42,
+        33188,
+        1,
+        1780478134740283431,
+        1780478138110080972
+      ],
+      "pin": {
+        "bytes": 42,
+        "sha256": "044a388f61f18a07583a1126fa91c1288ecb0745f41a8369ec4a6b2acb9b51d3"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/libLLVM.so.22.1-rust-1.95.0-stable": {
+      "physical": [
+        2050,
+        53251093,
+        199603328,
+        33188,
+        1,
+        1780478134702284483,
+        1780478138110140793
+      ],
+      "pin": {
+        "bytes": 199603328,
+        "sha256": "f6a654c837c51bc2fc00f83d58318607b6f30fec364a00f09b6172129e591fb5"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/librustc_driver-6108105cd7e839cf.so": {
+      "physical": [
+        2050,
+        53251106,
+        153621360,
+        33188,
+        1,
+        1780478137944194747,
+        1780478138110156185
+      ],
+      "pin": {
+        "bytes": 153621360,
+        "sha256": "ae69468875215df490fde685ec1f1b969743482ba7e0251f4074a222606a5484"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/agent-v6-source-freeze-and-runtime-author-v1/runtime-after/src/mcp/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54172906,
+        18967,
+        33152,
+        1,
+        1796837775566016218,
+        1796837775566016218
+      ],
+      "pin": {
+        "bytes": 18967,
+        "sha256": "578270945600638982b73005c3bb468abf8a307aee6650cc95d2c88d958bc024"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/agent-v6-source-freeze-and-runtime-author-v1/runtime-after/src/mcp/server.rs": {
+      "physical": [
+        2050,
+        54172908,
+        199529,
+        33152,
+        1,
+        1796837775585015628,
+        1796837775585015628
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1.py": {
+      "physical": [
+        2050,
+        54062757,
+        10601,
+        33152,
+        1,
+        1796839887633491760,
+        1796839888027147459
+      ],
+      "pin": {
+        "bytes": 10601,
+        "sha256": "ee110c64a2e721776b5947cd195c5d797dab4ba968db84ff3e28c36e635f0ff6"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54312028,
+        19043,
+        33152,
+        1,
+        1796839929220141246,
+        1796839929220141246
+      ],
+      "pin": {
+        "bytes": 19043,
+        "sha256": "2813f769cdd8156d5f0c6729d333c82b218063fd73c371d9d5ddefc61f740471"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/server.rs": {
+      "physical": [
+        2050,
+        54312021,
+        199529,
+        33152,
+        1,
+        1796839927527416566,
+        1796839927527416566
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54312025,
+        18967,
+        33152,
+        1,
+        1796839928768315809,
+        1796839928768315809
+      ],
+      "pin": {
+        "bytes": 18967,
+        "sha256": "578270945600638982b73005c3bb468abf8a307aee6650cc95d2c88d958bc024"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/server.rs": {
+      "physical": [
+        2050,
+        54312018,
+        199529,
+        33152,
+        1,
+        1796839921430945654,
+        1796839921430945654
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml": {
+      "physical": [
+        2050,
+        54312015,
+        17,
+        33152,
+        1,
+        1796839908789270110,
+        1796839908789270110
+      ],
+      "pin": {
+        "bytes": 17,
+        "sha256": "bce79651b2e2ff42e1c54b9a26c5e17af5222f9f65ab51d9563a48fd159dae84"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-Cargo-original.toml": {
+      "physical": [
+        2050,
+        54062755,
+        4325,
+        33152,
+        1,
+        1796839881114415265,
+        1796839881423358290
+      ],
+      "pin": {
+        "bytes": 4325,
+        "sha256": "9d95c6f534a0a5cd1b21dde659ebe2ed02c0ba7d52d5bc792118ec32d615ff14"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-rustfmt-original.toml": {
+      "physical": [
+        2050,
+        54062753,
+        17,
+        33152,
+        1,
+        1796839875217019357,
+        1796839875751573900
+      ],
+      "pin": {
+        "bytes": 17,
+        "sha256": "bce79651b2e2ff42e1c54b9a26c5e17af5222f9f65ab51d9563a48fd159dae84"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/PUBLIC904-FULL-LOGICAL-MAP.json": {
+      "physical": [
+        2050,
+        54312006,
+        8517829,
+        33152,
+        1,
+        1796839675850802380,
+        1796839675850802380
+      ],
+      "pin": {
+        "bytes": 8517829,
+        "sha256": "14f496eca4d5623dedb429b56e316ffdacbae543157d74cfb6b80428b88314a6"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "physical": [
+        2050,
+        54043510,
+        7896,
+        33152,
+        1,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "pin": {
+        "bytes": 7896,
+        "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+      }
+    },
+    "/usr/bin/python3.12": {
+      "physical": [
+        2050,
+        36441177,
+        8025024,
+        33261,
+        1,
+        1795630396000000000,
+        1796210518576809153
+      ],
+      "pin": {
+        "bytes": 8025024,
+        "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410"
+      }
+    }
+  },
+  "inputs_before": {
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt": {
+      "physical": [
+        2050,
+        54307008,
+        5295560,
+        33261,
+        1,
+        1780478138384182570,
+        1780478138486014007
+      ],
+      "pin": {
+        "bytes": 5295560,
+        "sha256": "56b31ad3ec8fe0277a2884a189e243b8f04e9b48e5fd22e547c1516c5f8fd34c"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/libLLVM-22-rust-1.95.0-stable.so": {
+      "physical": [
+        2050,
+        53251105,
+        42,
+        33188,
+        1,
+        1780478134740283431,
+        1780478138110080972
+      ],
+      "pin": {
+        "bytes": 42,
+        "sha256": "044a388f61f18a07583a1126fa91c1288ecb0745f41a8369ec4a6b2acb9b51d3"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/libLLVM.so.22.1-rust-1.95.0-stable": {
+      "physical": [
+        2050,
+        53251093,
+        199603328,
+        33188,
+        1,
+        1780478134702284483,
+        1780478138110140793
+      ],
+      "pin": {
+        "bytes": 199603328,
+        "sha256": "f6a654c837c51bc2fc00f83d58318607b6f30fec364a00f09b6172129e591fb5"
+      }
+    },
+    "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/librustc_driver-6108105cd7e839cf.so": {
+      "physical": [
+        2050,
+        53251106,
+        153621360,
+        33188,
+        1,
+        1780478137944194747,
+        1780478138110156185
+      ],
+      "pin": {
+        "bytes": 153621360,
+        "sha256": "ae69468875215df490fde685ec1f1b969743482ba7e0251f4074a222606a5484"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/agent-v6-source-freeze-and-runtime-author-v1/runtime-after/src/mcp/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54172906,
+        18967,
+        33152,
+        1,
+        1796837775566016218,
+        1796837775566016218
+      ],
+      "pin": {
+        "bytes": 18967,
+        "sha256": "578270945600638982b73005c3bb468abf8a307aee6650cc95d2c88d958bc024"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/agent-v6-source-freeze-and-runtime-author-v1/runtime-after/src/mcp/server.rs": {
+      "physical": [
+        2050,
+        54172908,
+        199529,
+        33152,
+        1,
+        1796837775585015628,
+        1796837775585015628
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1.py": {
+      "physical": [
+        2050,
+        54062757,
+        10601,
+        33152,
+        1,
+        1796839887633491760,
+        1796839888027147459
+      ],
+      "pin": {
+        "bytes": 10601,
+        "sha256": "ee110c64a2e721776b5947cd195c5d797dab4ba968db84ff3e28c36e635f0ff6"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54312028,
+        19043,
+        33152,
+        1,
+        1796839929220141246,
+        1796839929220141246
+      ],
+      "pin": {
+        "bytes": 19043,
+        "sha256": "2813f769cdd8156d5f0c6729d333c82b218063fd73c371d9d5ddefc61f740471"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/after/server.rs": {
+      "physical": [
+        2050,
+        54312021,
+        199529,
+        33152,
+        1,
+        1796839927527416566,
+        1796839927527416566
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/hia_contract_tests.rs": {
+      "physical": [
+        2050,
+        54312025,
+        18967,
+        33152,
+        1,
+        1796839928768315809,
+        1796839928768315809
+      ],
+      "pin": {
+        "bytes": 18967,
+        "sha256": "578270945600638982b73005c3bb468abf8a307aee6650cc95d2c88d958bc024"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/before/server.rs": {
+      "physical": [
+        2050,
+        54312018,
+        199529,
+        33152,
+        1,
+        1796839921430945654,
+        1796839921430945654
+      ],
+      "pin": {
+        "bytes": 199529,
+        "sha256": "272f3015e9e85830dae8367acb36842fc4901c57f3ce2b17683369d9450a406a"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-v6-two-source-rustfmt-v1/rustfmt.toml": {
+      "physical": [
+        2050,
+        54312015,
+        17,
+        33152,
+        1,
+        1796839908789270110,
+        1796839908789270110
+      ],
+      "pin": {
+        "bytes": 17,
+        "sha256": "bce79651b2e2ff42e1c54b9a26c5e17af5222f9f65ab51d9563a48fd159dae84"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-Cargo-original.toml": {
+      "physical": [
+        2050,
+        54062755,
+        4325,
+        33152,
+        1,
+        1796839881114415265,
+        1796839881423358290
+      ],
+      "pin": {
+        "bytes": 4325,
+        "sha256": "9d95c6f534a0a5cd1b21dde659ebe2ed02c0ba7d52d5bc792118ec32d615ff14"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-rustfmt-original.toml": {
+      "physical": [
+        2050,
+        54062753,
+        17,
+        33152,
+        1,
+        1796839875217019357,
+        1796839875751573900
+      ],
+      "pin": {
+        "bytes": 17,
+        "sha256": "bce79651b2e2ff42e1c54b9a26c5e17af5222f9f65ab51d9563a48fd159dae84"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime904-source-graph-data-v1/PUBLIC904-FULL-LOGICAL-MAP.json": {
+      "physical": [
+        2050,
+        54312006,
+        8517829,
+        33152,
+        1,
+        1796839675850802380,
+        1796839675850802380
+      ],
+      "pin": {
+        "bytes": 8517829,
+        "sha256": "14f496eca4d5623dedb429b56e316ffdacbae543157d74cfb6b80428b88314a6"
+      }
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "physical": [
+        2050,
+        54043510,
+        7896,
+        33152,
+        1,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "pin": {
+        "bytes": 7896,
+        "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+      }
+    },
+    "/usr/bin/python3.12": {
+      "physical": [
+        2050,
+        36441177,
+        8025024,
+        33261,
+        1,
+        1795630396000000000,
+        1796210518576809153
+      ],
+      "pin": {
+        "bytes": 8025024,
+        "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410"
+      }
+    }
+  },
+  "native_executed": false,
+  "schema": "hia.audit.runtime-v6-two-source-rustfmt.v1",
+  "scope": "Exact two Rust source files through retained 1.95.0 formatter stdin with edition2021 and original hard_tabs config; not whole cargo fmt or compilation",
+  "source_bodies_read_by_this_map_observation": 0,
+  "source_largest_10": [
+    {
+      "bytes": 9492484,
+      "path": "tests/hia_native/binary_root_product/ci-compatibility.tar.xz.part2",
+      "sha256": "36c1a18c36b7ca9d36e5fdc088417ef7b523cae5cdb1e58d93131dd74a7b3fb8"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part1",
+      "sha256": "24c6380275f3612a29cda60837bf85f58bd1d3cdcb9ad5a6d8203d3fe0cdff6b"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part2",
+      "sha256": "75f7a9302b8a962f9b744e227e714ec0e6f618a3244c9a3c15875ee0a44fd731"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part3",
+      "sha256": "28377802d681833ba0b165aa7c9be05581a0a502d1fd2faa18881f03856684ee"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part4",
+      "sha256": "3c9466ccc7e4c4862aa9e4b0e4a31e77a688b72f0f82659263492823aafb48fa"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part5",
+      "sha256": "e0e1e5b65c228cc384dcb0535b5626aea480919de229b803026b0975f015378d"
+    },
+    {
+      "bytes": 9437184,
+      "path": "qualification/shell_consumer_build/v1/evidence.tar.xz.part6",
+      "sha256": "535589d6a6b0cdbfae4306732de0c6cfb10641896e428d6c70e3eb3a069dc455"
+    },
+    {
+      "bytes": 9437184,
+      "path": "tests/hia_native/binary_owners_product/evidence.tar.xz.part1",
+      "sha256": "56966ca779924cd2945121d93ade673ce5377dc5945420681aa8fe71056fdebb"
+    },
+    {
+      "bytes": 9437184,
+      "path": "tests/hia_native/binary_owners_product/evidence.tar.xz.part2",
+      "sha256": "114da31ad09ee8e877157c2f8e5843970b499dc0a7b2dc85fc0c8132ac3fa65f"
+    },
+    {
+      "bytes": 9437184,
+      "path": "tests/hia_native/binary_owners_product/evidence.tar.xz.part3",
+      "sha256": "9b127319645148d42907f50d0e64227dae8514a864f5ab82c7689590753040d2"
+    }
+  ],
+  "source_map_metadata_only": {
+    "bytes": 8517829,
+    "sha256": "14f496eca4d5623dedb429b56e316ffdacbae543157d74cfb6b80428b88314a6"
+  },
+  "status": "PASS_TWO_SOURCE_FORMATTING_ONLY",
+  "terminal_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.14357455167919397,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "test_method_count": 21,
+  "test_names": [
+    "all_tools_expose_the_exact_reviewed_schemas",
+    "embedded_catalog_matches_the_current_hepta_native_profile",
+    "deployed_catalog_binds_the_actual_embedded_bytes_and_all_eleven_tools",
+    "deployed_catalog_digest_domains_and_rehashed_tool_drift_are_rejected",
+    "arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+    "equivalence_and_refinement_cannot_omit_their_actual_subjects",
+    "version_numbers_remain_lossless_and_bounded",
+    "accepted_operations_cannot_claim_a_completed_result",
+    "emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+    "resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+    "a_new_schema_constraint_cannot_be_silently_ignored",
+    "maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+    "every_proof_outcome_carries_its_scope_without_global_authority",
+    "legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+    "proof_results_cannot_erase_obligations_or_claim_global_safety",
+    "lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+    "typed_workspace_import_formats_are_explicitly_versioned",
+    "typed_workspace_import_keeps_artifact_and_context_authority_closed",
+    "typed_workspace_discovery_keeps_original_bounded_versioned_reads",
+    "typed_workspace_v6_keeps_artifact_and_worker_authority_closed",
+    "typed_workspace_v6_keeps_original_versioned_resource_page_limits"
+  ],
+  "whole_cargo_fmt_qualified": false
+}

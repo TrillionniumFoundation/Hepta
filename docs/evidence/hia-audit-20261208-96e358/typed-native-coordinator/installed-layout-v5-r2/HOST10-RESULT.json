@@ -1,0 +1,59 @@
+{
+  "actual_installed_wheel_tested": false,
+  "actual_methods": 10,
+  "baseline_missing_tools_actual_failure_preserved": true,
+  "cold_install_qualification": false,
+  "complete_product_constructor_tested": false,
+  "fixture_source_mutation": "Only an isolated after copy is temporarily changed and restored in control 10; full before/after bytes match.",
+  "native_or_assembler_executions": 0,
+  "results": [
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-I",
+        "-S",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host_isolation_controls.py",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host-controls-v1/before",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host-controls-v1/fixtures",
+        "baseline"
+      ],
+      "elapsed": 0.10362305300077423,
+      "returncode": 1,
+      "stderr": {
+        "bytes": 581,
+        "sha256": "3dd7b513c6282a6ba871d93e19cc5549e0f10df2843298d885aafe86277825dd"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "version": "before"
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-I",
+        "-S",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host_isolation_controls.py",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host-controls-v1/after",
+        "/home/agent/hia-typed-native-coordinator-final-recovery-96e358/production-capsule-v5-r2/host-controls-v1/fixtures",
+        "controls"
+      ],
+      "elapsed": 0.14877473900196492,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 1645,
+        "sha256": "09524d10147f9ee5b04e647ea2928027b35dee883bc0ba2fd4042b5e043f90be"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "version": "after"
+    }
+  ],
+  "schema": "hepta.audit.coordinator-installed-isolation-controls.v1",
+  "scope": "Actual isolated host imports, source registration and mechanical byte-placement; no payload runs.",
+  "source_body_pins_unchanged": true,
+  "status": "PASS_HOST_ONLY"
+}
