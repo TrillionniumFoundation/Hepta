@@ -2,13 +2,15 @@
 
 ## 结论与交付状态
 
-HIA 已具备独立语言、直接机器码生成和有实际执行证据的有界原生自举。最新原生分支远超过一个 Python 包装器或演示汇编器。本轮实际完成了该分支的七阶段原生冷构造，并独立核验来源、安装文件和执行收据。
+HIA 已具备独立语言、直接机器码生成和有实际执行证据的有界原生自举。本轮实际完成固定原生分支的七阶段冷构造，并独立核验来源、安装文件和执行收据。
 
-但“整门语言及整个产品完全自举”“全部平台完整交付”“任意程序绝对安全”“普遍快于 Rust/C++”“一份机器码适配局域网所有设备”均不能由现有证据推出。项目自身的当前支持契约也明确保留未资格化项。具体模型、来源、目标、输入域、机器产物和安装链必须分别验收。
+“整门语言及整个产品完全自举”“全部平台完整交付”“任意程序绝对安全”“普遍快于 Rust/C++”“一套源码已经覆盖局域网全部设备”仍没有完整证据。具体语言范围、来源、目标、输入域、机器产物和安装链必须分别验收。
 
-本轮完成四类缺陷的代码修复：主线 macro 安装身份、通用 SHA checked-word author、跨 Python 版本的 AST 身份、三份开发模板的语言后缀。主线修复已经发布 [PR #1232](https://github.com/TrillionniumFoundation/Hepta/pull/1232)。另外三个修复有本地提交和定向测试，尚未发布远端。源码包修复仍在整合，最后完整相关测试为 45 项中的 44 项通过、1 项旧 manifest 比较错误。
+本轮修复了五类实际缺陷。主线 macro 安装身份修复已发布 [PR #1232](https://github.com/TrillionniumFoundation/Hepta/pull/1232)；通用 checked-word author、跨 Python 版本的 AST 身份、三份开发模板后缀以及真实源码包的缺件和来源关系，已整合发布 [PR #1235](https://github.com/TrillionniumFoundation/Hepta/pull/1235)。后者远端 commit 为 431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0，其 Git tree f709734454cb2d722536d5f54062e0a1aa00fa03 与实际测试的本地 8d8963d06360252184c384ecd61f6fe157fc81d6 完全一致。它们当前都未合并；最后查询 GitHub 工作流仍为 queued。
 
-执行环境随后从 reconnecting 变为 offline，接口报告 exec-server transport disconnected / recovery timed out。完整原生 cold 和修复后的全树检查未取得终态。本文把它们记为 UNKNOWN；没有把中止改写为 PASS、timeout 或 OOM。下文分别标明当前执行、历史证据复核、源码存在与尚未完成。
+集成候选已通过 46 项 package/current-caller/NDU 控制、完整 71 项 discovery source-successor 历史回归、11 项真实源码包与解包生成测试，以及原始全物理树 core-only 门禁。全树门禁检查 1,752 份 HIA 和 4,237 份 Python 源；检查前后候选均干净、tree 未变。原生 source contract 也通过，保持 1,910 项来源与 v96 契约不变。
+
+执行环境曾离线，现已恢复。旧 60-phase cold 的终态没有取回，且该次 /tmp 输出已丢失，仍记 UNKNOWN；七阶段构造的九份小型原始记录和独立 readback 已恢复并随本报告保存。完整 stage journals 和二进制不在这份恢复包内。新的远程原生验收正在以固定 7dffa867 的完整声明输入域继续准备，不能把正在传输或源码存在写成运行成功。
 
 ## 1. 审计范围与固定来源
 
@@ -158,29 +160,44 @@ Agent 不需要在模型预训练阶段认识 HIA；它需要从与安装版本�
 
 ## 6. verifier、安全性与 Rust 的比较
 
-### 6.1 已有真实验证，不能贬低成只有 hash
+### 6.1 现有证明必须按执行路径区分
 
-当前实现包含独立机器指令/ELF 检查、Z3 位向量义务、subject/scope/solver input 身份，以及最终或实际 loaded RX 字节的绑定。最新分支有 signed multiply/divide/remainder/shift 等扩展；不能只按旧 unsigned subset 评价。
+当前实现包含机器指令/ELF 检查、位向量义务、subject/scope/solver input 身份，以及最终或实际 loaded RX 字节的绑定。最新分支包含 signed multiply/divide/remainder/shift 等扩展。下面几种范围并不相同，不能把其中一个的限制说成整个 verifier 的限制。
 
-本轮固定 Lean 4.19.0，实际内核检查七个模型、114 个定理，并运行负向变异。另有 selected formal、register safety、initialization prefix qualifiers。最新语义与形式化库存测试 68 项全部通过；scope/loaded/input/solver custody 65 项中 59 通过、6 因指定 native decoder image 缺失而跳过。
+| 路径 | 当前明确范围 | 不能由其推出的结论 |
+|---|---|---|
+| supplied final ELF 的 Safe Core v1–v6，Linux x86-64 SysV | 一个 primitive function，16 blocks、64 operations、一个 borrowed range、六个 ABI 参数字；检查实际产物或 loaded bytes | 任意多函数、任意循环、完整语言都已证明 |
+| native scalar Core / HIABVP01 | acyclic primitive Core；128 blocks、2,048 operations、32 parameters、16 returns；native word DAG/CNF 搜索与 SAT 反例 replay | Core 到最终 ISA、ABI/FFI/loader 的完整 refinement |
+| native direct-call Core proof | 16 functions、32 blocks、512 operations、32 expansions、32 inputs、16 returns；原 1–10,000 ms 预算 | 任意递归、任意 call graph 或最终机器码证明 |
+| 专用 SIMD final-machine loop profiles | sum_u8、all_zero_u8、copy_u8 的封闭 SSE2/AVX2/AVX-512 控制流；向量和 tail bounds、copy effects、SysV，以及对 u64 count 的归纳义务；copy 可有两个 borrowed ranges | 任意程序循环和任意向量指令均已覆盖 |
 
-这些是实质性成果，但当前等级仍为 kernel_checked_abstract_models。七个模型的正确性不自动等于整个 parser/checker/emitter/loader 与全部 ISA 的端到端 soundness。Hash 能证明对象身份相同，不能单独证明对象正确。
+Safe Core 的 64-operation 限制在调用 native decoder 前仍由 _profile 执行；v6 增加有符号语义，并未取消该限制。另一方面，专用 SIMD 的实际循环归纳和 native call proof 确实存在，不能说 HIA 完全没有循环或多函数证明。
 
-### 6.2 “绝对安全”不是现有结果，也不是合适的全域承诺
+本轮固定 Lean 4.19.0，实际内核检查七个模型、114 个定理，并运行负向变异；另有 selected formal、register safety、initialization prefix qualifiers。最新语义与形式化库存测试 68 项通过；scope/loaded/input/solver custody 65 项中 59 通过、6 因指定 native decoder image 缺失而跳过。当前等级仍为 kernel_checked_abstract_models，不是整个实现的端到端 soundness。
 
-必须写明证明的性质、前提、输入域和可信基础。当前检查不覆盖任意循环、多函数/任意 owned memory、全并发与所有 ISA 的完整 refinement；系统还涉及实际 CPU、OS、loader、FFI、汇编适配层与初始信任种子。
+### 6.2 仍信任求解器，缺少独立 UNSAT 证明证书检查
 
-可实现的目标是：对明确 profile 的最终机器码，证明内存边界、初始化、所有权/借用、资源限制、特定功能后置条件等。证明实际 loaded bytes 可降低对优化器和 linker 的依赖，但不会让整个机器及部署过程没有假设。
+沿上述实际路径检查，尚未找到独立 LRAT/DRAT/Alethe 等 UNSAT 证明证书校验器。SAT 一侧有 word witness、clauses 和 Core VM replay；UNSAT 一侧消费 Z3 或 native HIA CNF solver 的判断。源码明确把 Core verifier、ELF binding、word projection 和 native CNF solver 列入可信假设。图、公式、模型、收据与 deadline 的 hash 和边界检查证明身份与过程条件，并不等于检查了 UNSAT 推导。
 
-CompCert 的官方语义保持定理明确说明其源和目标表示边界；seL4 也公开 hardware、boot、assembly、DMA 等假设。应采用同等透明的证据边界，而不是宣传“绝对安全”。
+因此需要补的不是再增加几个“返回 unsat”的测试，而是分层完成以下义务：实际机器字节及 ISA/ABI 语义被正确解码；语义被正确投影成验证条件与 word/CNF 公式；求解器生成可独立检查的证书；小型检查内核的接受条件有机器证明；证明对象与实际加载对象保持绑定。独立证书只能直接证明对应公式，不会自动证明公式与机器程序等价。
 
-### 6.3 可以在特定性质上强于 Rust，不能宣布整体超越
+[Safe Core 边界和可信假设](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/hepta/hia_safe_core.py)、[native scalar proof graph](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/HIA_NATIVE_SCALAR_PROOF_GRAPH.md)、[native general CNF](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/HIA_GENERAL_CNF_NATIVE.md)、[direct-call proof](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/native-call-proof-owner.md)、[SIMD final-machine checker](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/hepta/hia_verified_simd_check.py)。
 
-Rust 类型系统不是任意业务规格证明。若 HIA 对某个函数证明了功能后置条件、数值范围或资源上界，这些具体性质可以超过仅由 Rust 类型检查提供的保证。但要比较两者的 FFI/unsafe 边界、并发覆盖、库和工具成熟度、实际目标与运行方式，不能由少量 kernel 证明推导整个 HIA 产品更安全。
+### 6.3 “绝对安全”不是现有结果，也不是合适的全域承诺
 
-静态证明不必产生运行时开销；已证明冗余的检查可以移除。不过入口校验、资源预算、分配、隔离及实际降级路径仍可能有成本。应分别报告证明时间与运行时成本。
+必须写明证明性质、前提、输入域和可信基础。当前没有完整覆盖任意 owned memory、全并发、指针 provenance、liveness、timing/side channels 和全部 ISA refinement；还依赖有效调用者栈、仍存活且满足独占要求的分配、loader/abort binding、OS、CPU 与启动信任种子。
 
-参考：[CompCert 边界](https://compcert.org/man/manual001.html)、[seL4 假设](https://sel4.systems/Verification/assumptions.html)、[Rust 中并非 unsafe 的行为](https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html)、[本仓库实际 final-loaded qualifier](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/tools/qualify_hia_safe_core_loaded.py)。
+可实现的目标是：对明确 profile 的最终机器码，证明内存边界、初始化、所有权/借用、资源限制和指定功能后置条件。证明实际 loaded bytes 可减少对优化器和 linker 的信任，但不会消除整个部署系统的假设。
+
+CompCert 的官方语义保持定理明确界定源和目标表示；seL4 也公开 hardware、boot、assembly、DMA 等假设。HIA 应同样公布实际边界。
+
+### 6.4 可以在特定性质上强于 Rust，不能宣布整体超越
+
+Rust 类型系统不是任意业务规格证明。HIA 对指定函数证明的功能后置条件、数值范围或资源上界，可以超过仅由 Rust 类型检查提供的保证。整体比较仍必须计入 FFI/unsafe、并发、库与工具成熟度、实际平台，以及验证器自身正确性。
+
+静态证明可以没有运行时成本，已证明冗余的检查也可以消除。但入口校验、资源预算、分配、隔离和降级路径仍可能有成本。应分别报告证明时间与运行时成本。
+
+参考：[CompCert 边界](https://compcert.org/man/manual001.html)、[seL4 假设](https://sel4.systems/Verification/assumptions.html)、[Rust 中并非 unsafe 的行为](https://doc.rust-lang.org/reference/behavior-not-considered-unsafe.html)、[实际 final-loaded qualifier](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/tools/qualify_hia_safe_core_loaded.py)。
 
 ## 7. 性能：特定内核能赢，汇编器没有普遍全局最优保证
 
@@ -243,13 +260,13 @@ Darwin 历史 admission campaign 6,198 calls，10 accepted、6,188 refused；本
 
 ## 9. 本轮修复与验证账本
 
-| 项目 | 原始缺陷 / 处理 | 最后确认状态 |
+| 项目 | 原始缺陷与修复 | 当前确认状态 |
 |---|---|---|
-| F1 macro 安装身份 | discovery 保留 native_helpers_sha256，macro state 却只接受三字段；修复可选非零 hash 的保存及传播，仍拒绝未知/缺失/非法字段 | 主线 128 项通过；远端 e1479f2c01b63ce61f9300b2823e619ebfb28043；PR #1232 open，CI queued |
-| F2 generic checked-word author | 通用 SHA 被强迫提供 discovery 专用六 helper；仅完整 family 进入逐 AST 强检验，其他来源保留通用语义 | 本地 da0f69b82556e6889f812d274d399b7992a04789；generic 10 通过、原 A64 35 最终全部通过 |
-| F3 Python AST 可复现性 | 3.12 保留空 AST 字段、3.13 默认省略，导致相同源失配 bounded identity | 本地 ab4453056e8feac70cecb14569d4427d47ddac5f；真实两解释器与语义篡改等 5 项通过；完整 suite 曾 exit137 中止，未计 PASS |
-| F4 开发 DSL 后缀 | 三份 Python 模板误标 .hia，阻断完整 core-only 检查 | 本地 997662f362d3652096d5161fbc4323931c13e1f5；18 项通过；旧 fixture 和 12 个 package test 方法保持原样；全树检查终态 UNKNOWN |
-| F5 sdist 与来源身份整合 | 真实 archive 漏 docs/HIA_DIRECT_AARCH64_REFERENCE.md；还需登记新 fixture 与重命名 | 本地未提交 successor 整合 44/45 通过；原 NDU 测试仍直接使用旧 manifest relation，修法已审阅但离线前未应用；真实修复后 sdist 未完成 |
+| F1 macro 安装身份 | discovery 保留 native_helpers_sha256，macro state 却只接受三字段；修复可选非零 hash 的保存及传播，仍拒绝未知、缺失和非法字段 | main 128 项通过；远端 e1479f2c01b63ce61f9300b2823e619ebfb28043；PR #1232 open、未合并，CI 最后为 queued |
+| F2 generic checked-word author | 通用 SHA 被强迫提供 discovery 专用六 helper；仅完整 family 进入专用逐 AST 检验，其他来源保留通用语义 | generic 10 与原 A64 35 项通过；已进入 PR #1235 |
+| F3 Python AST 可复现性 | 3.12 保留空 AST 字段、3.13 默认省略，导致同源失配 bounded identity | 保持原 bounded AST 与生成产物；实际两解释器和语义篡改拒绝、完整原 71 项，在 component 和最终集成树分别通过；已进入 PR #1235 |
+| F4 开发 DSL 后缀 | 三份 Python 模板误标 .hia，阻断完整 core-only 检查 | 原字节更名 .author.py；18 项控制通过；最终集成树原全树 gate 通过；已进入 PR #1235 |
+| F5 sdist 与来源身份整合 | 真实 archive 漏 docs/HIA_DIRECT_AARCH64_REFERENCE.md，且需登记新 fixture 与重命名 | 九个 support additions 和三 rename 的精确双向关系已提交；46 项 package/current-caller/NDU 通过，真实 archive/materialization 11 项通过；已进入 PR #1235 |
 
 F3 保留全部关键原身份，没有换 hash 接受不同产物：
 
@@ -259,65 +276,76 @@ F3 保留全部关键原身份，没有换 hash 接受不同产物：
 - 保留产物：340,439 B，75a61016a151b6a80fd558c06da182e1d25652220b9d38cb6fe8fcf5c3935dcc
 - 原 3.12 fallback：346,369 B，d53bef79aa56ab15b4d3cec339a1b684785590eec1b6fd1f0f8a0763fd345a65
 
-新增 source successors 验证当前作者至精确历史作者的完整字节逆变换和正向重放。它们是来源关系，不是将历史执行资格转给当前程序。
+新增 source successors 验证当前作者至精确历史作者的完整字节逆变换和正向重放，未修改旧 fixture 或生成 .hepta。打包兼容层把精确 predecessor 只交给要求旧域的旧 reader，同时实际 capture、current_manifest 和新增集合仍使用当前物理 bytes。原 NDU 的 19-helper 断言保留；新增 fixture 保留原测试完整字节和双向 replay。这些来源关系不转移历史 cold 或交付资格。
 
-### 其他已完成验证
+已发布的独立 component checkpoint：
 
-| 来源 / 范围 | 结果与限制 |
+- discovery F2/F3：31e25eb3335e1f9567006c449a4f0a0a67e42b86，tree 3c47c6d37adb43fefe26f0bf6143565fb3aebef5，与本地 ab4453056e8feac70cecb14569d4427d47ddac5f 完全同树。
+- suffix F4：d7a2b181ac1ff75052d9da856941624565b25467，tree d8f07aa1f073cc01dbddbb267f7a23c619678ffa，与本地 997662f362d3652096d5161fbc4323931c13e1f5 完全同树。
+- 完整 F2/F3/F4/F5：PR #1235 的 431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0，tree f709734454cb2d722536d5f54062e0a1aa00fa03。
+
+### 实际验证及证据
+
+| 来源与范围 | 结果与限制 |
 |---|---|
-| main core-only | PASS；181 HIA 源，whole_native_delivery_qualified 仍 false |
-| main source contract | PASS；920 source files |
+| main core-only / source contract | PASS；181 HIA 源 / 920 source files |
 | main backend/register/selfhost source | 69 PASS |
 | main safety | 70 PASS、0 skip |
-| latest scope/loaded/input/solver custody | 65 项：59 PASS、6 skip |
-| latest signed/mul/div/shift/final artifact + formal inventory | 68 PASS |
-| latest native source contract | PASS；1910 native source files，v96 |
+| frozen native scope/loaded/input/solver custody | 65 项：59 PASS、6 skip |
+| frozen native signed/mul/div/shift/final artifact + formal inventory | 68 PASS |
+| 集成候选 native source contract | PASS；1,910 native source files，v96，原契约不变 |
 | Lean | 7 模型、114 定理及负向变异通过；仅抽象模型等级 |
-| macro 主线修复 | 128 PASS |
+| macro main 修复 | 128 PASS |
 | runtime source-custody integration | 23 PASS |
-| latest NDU source/inventory（整合改动前） | 23 PASS |
-| Darwin retained hardware evidence readback | 4 PASS；不是新物理 Mac 执行 |
-| latest native construction | PASS；7 stages / 5394 nodes，完整独立 readback |
-| latest 60-phase cold | UNKNOWN：环境离线 |
-| 修复后的 full-tree core-only | UNKNOWN：环境离线 |
+| native NDU source/inventory，整合前 | 23 PASS |
+| Darwin retained hardware evidence readback | 4 PASS；不是新实体 Mac 执行 |
+| 集成 package/current-caller/NDU | 46 PASS，11.375 s |
+| 集成完整 discovery source-successor | 71 PASS、0 skip，unittest 53.886 s；包含原 source19、历史 v8/v9 与真实 Python 3.12/3.13 |
+| 实际 A64 sdist / declared sources | 11 PASS，225.466 s；生成真实 archive，解包后生成，含缺失、变更、路径拒绝 |
+| 集成全物理树 core-only | PASS，347.902625 s；1,752 .hepta、4,237 Python checked、349 package Python；不翻转 whole_native_delivery_qualified |
+| frozen native 七阶段构造 | PASS；7 stages / 5,394 nodes，独立 readback |
+| frozen native 原 60-phase cold | UNKNOWN：原执行环境重启，终态与 /tmp 产物未恢复 |
 
-原始失败也保留：主线 cold 的确定 timeout；A64 emulator 并发运行时 wall bound 失败，后续在不改原 2 秒/指令上限下原 35 项完整通过；打包初次 missing-doc；中间整合曾因 native-authority doc pin 不一致而拒绝；AST fullsuite exit137。Exit137 不足以独立证明 OOM。
+全树 gate 文件 SHA256 为 eea7801639360049a86edbcae462a8ff2c74f29d011a4395da89774e8eb62040；成功 TERMINAL.json 为 1125aac46e17ec5e46aec9611dcd3af07ec99e20d604fed7e817207325234856；71 项完整日志为 c14cbf71e3bb4308feb9ec00e213773ebb7777a0de8807d0e575aa407a4f5608。各测试组可能重叠，不相加成覆盖率。
 
-F1 已独立发布在 main。曾尝试将该 hosted/reference 兼容性修复带入 native 工作树，其文档身份影响 native contract；该 cherry-pick 后已整体 revert，避免把两条发布路线混成同一资格声明。native 候选不含 F1，主线 PR 不受影响。
+原始失败继续保留：main cold 的确定 timeout；A64 emulator 并发时 wall bound 失败，后在不改原 2 秒/指令限制下原 35 项全过；打包初次 missing-doc 与 native-authority doc pin 拒绝；AST component 曾 exit137；集成 71 项第一次 exit120、仅留下 4,096 字节截断日志，同期另一个写入观察到 ENOSPC。恢复可用空间后，同一干净候选和原测试全部通过。Exit137 不能单独证明 OOM；exit120 与 ENOSPC 同期也不冒称取得了缺失的 Python traceback。
+
+F1 独立发布在 main。曾尝试带入 native 工作树，但其 hosted/reference 文档身份影响 native contract，已整体 revert；native 候选不含 F1。原 native authority 和生成 HIA bytes 均未重写。
+
+本报告相邻 evidence 目录保存恢复的 construction 记录、集成测试完整日志、终态元数据与原截断日志。它是已取得证据的保存，不是完整原生 qualification bundle。
 
 ## 10. 下一步按验收结果推进
 
-### P0：恢复并封存当前候选
+### P0：当前五项代码缺陷已修复、验证并发布
 
-1. 先读取已启动的 run-004 终态与 final-cold.json；不要覆盖原 run，也不要把失联时间算入成功执行。
-2. 应用 F5 的最小整合修法：旧 append-19 等式对精确 predecessor 检验；当前 manifest 独立检验三 rename、九 support additions、完整集合与唯一性。原 source_predecessor 必须继续拒绝未知端点。
-3. 新 fixture 记录测试文件的完整前后端点及双向 replay，保留原 19 helper 断言。重新执行 45 项相关组、真实 sdist/materialization、完整 source-successor、全物理树门禁。
-4. 固定无并发编辑的 candidate，检查 Git tree 与已测 tree 一致，再发布 F2/F3/F4/F5。当前这些本地提交尚未上传，不能用摘要重造后宣称等于已测试的源码。
+F1 位于 PR #1232；F2/F3/F4/F5 位于 PR #1235。精确 Git tree、源码关系、历史负控、真实源码包和全树门禁已记录。接下来处理评审与实际 CI 结果；queued 不能写成通过。这些修复关闭对应源码与打包缺陷，不关闭整个 native 产品或全平台资格。
 
-### P1：完成 Linux x86-64 共同交付门禁
+### P1：继续 Linux x86-64 共同交付门禁
 
-固定同一 commit、同一 source authority、同一 bootstrap roots。按原 60 phases、原 case counts、180+3 与 cleanup 条件验收；然后运行 source-bootstrap、ordinary release、默认 wheel/install、installed rebuild、Worker/MCP、adopt/rollback 和旧引用退役。任何缺失、skip 或 unknown 都应阻止 whole_native_qualified 翻转。
+旧 run-004 的终态已无法恢复，保留 UNKNOWN。新的 desktop 验收使用独立目录、固定 7dffa867 来源和同一 bootstrap roots。公共 cold-build 的完整输入域为 1,911 项声明来源加八个 bootstrap executable assets；压缩、传输和逐文件核对该 1,919 文件域，不删任何门禁输入。它不冒充在远端重跑了 9,501 文件整仓审计。完整仓库清点另有固定 Git blob 清单。
 
-main 和 native 分支的差异应形成可评审集成路径，不能用 main 的绿灯替代 native 的发布资格。source contract、native product、installed service、MCP discovery 和回执必须属于同一代安装。
+构造后按原 60 phases、原 case counts、180+3 秒与 cleanup 条件验收；然后完成 source-bootstrap、ordinary release、默认 wheel/install、installed rebuild、Worker/MCP、adopt/rollback 和旧引用退役。任何缺失、skip 或 unknown 均阻止 whole_native_qualified 翻转。不得用局部固定点或七阶段构造代替整链。
+
+main、native product、source package、installed service、MCP discovery 和 receipts 必须形成可追溯的同代安装路径。已发布集成候选的树与冻结 native 验收来源分别标识；不能默默互相转移资格。
 
 ### P2：实际 Agent 闭环
 
-恢复目标 Worker 的有效配置与可达性后，使用 fresh request，不使用历史 cached describe 代替存活检查。完成 describe → context → candidate → verify → emit → evaluate → adopt → rollback，保留实际 installation/helper/catalog pins、实际机器码、证明、成本、失败及重试语义。每一步都以 durable terminal witness 判定结果。
+在有效目标 Worker 上发 fresh request，完成 describe → context → candidate → verify → emit → evaluate → adopt → rollback。保存 installation/helper/catalog pins、实际机器码、证明、成本、失败和重试语义。每一步以 durable terminal witness 判定；历史 cached describe 不代替存活检查。当前 x230 的可达性与旧 Python 路径问题仍未修复，不能按源码能力写成生产服务健康。
 
-### P3：扩大可证明 profile
+### P3：收缩可信基础，再扩展证明范围
 
-先列出未覆盖 opcode、控制流、owned memory、函数调用和并发矩阵；优先完成常用整数、分支、调用、bounds、初始化和借用的机器码 refinement。再接复杂内存与多目标。将模型证明、checker 实现、编码器与最终 loaded artifact 的关系明确分层。证明失败、solver unknown 或目标未覆盖时，不可降级为“通过”。
+优先给实际 native CNF 路径接入独立 UNSAT 证书及可证明的小型检查内核，同时证明 semantic projection 与 word-to-CNF 的关系。以实际 final artifact、ISA/ABI/loader 绑定建立完整定理链。随后按常用 opcode、分支、调用、bounds、初始化、借用、owned memory 与并发逐步扩展范围。模型证明、checker 实现和实际加载对象必须分别有证据；solver unknown、证书缺失或范围不支持必须拒绝。
 
 ### P4：跨平台统一合同
 
-先让 AArch64 Linux/Android 与 Darwin 分别完成共同 cold、安装、重建与接口合同，再拓展 Windows/RISC-V。按 ISA + OS + ABI + CPU features + page size + deployment permissions 建能力矩阵。每台设备从同一 Core 源选择对应已验证产物，并提供明确不支持诊断。手机 GPU/NPU 和系统 UI 操作是独立后端/适配项目。
+先让 AArch64 Linux/Android 与 Darwin 分别通过共同 cold、安装、重建与接口合同，再拓展 Windows/RISC-V。以 ISA、OS、ABI、CPU features、page size 和 deployment permissions 建能力矩阵；同一可移植 Core 源选择对应已验证产物，不支持的能力应明确拒绝。iOS、手机 GPU/NPU 和系统 UI 操作仍是独立后端或适配项目。
 
-### P5：性能和 NDU 的可重复胜利
+### P5：性能和 NDU 的可重复收益
 
-完成强 C++/Rust 基线与完整输入域的当前版本测试；同时计入 Agent/证明/构造/实验开销。NDU 在相同信息和完成率下对普通策略取得可重复净收益后，才能关闭“宏观优化有效”的 blocker。若只有特定 kernel 胜出，应发布准确的 kernel/target 范围。
+固定当前代码和原始样本，完成强 C++/Rust 基线及完整输入域比较；同时计入 Agent、证明、构造和实验成本。NDU 需要在相同信息、完成条件和预算下，对普通策略取得可重复净收益。只有特定 kernel 胜出，就发布该 kernel/target 的范围，不承诺普遍优势。
 
 ## 11. 不能通过工程补丁宣布关闭的目标
 
 “任意代码绝对安全”“所有硬件通用一个二进制”“所有任务全面快于 Rust/C++”不能作为无边界的完成标准。应改成可证伪、可复现的合同：声明语言 profile 与平台集合，对实际输出证明明确性质，在公开任务集与强基线下量化收益，整套安装链保持身份一致。
 
-本轮没有创建任何小时续研或定时任务，也没有完成四十小时持续运行。执行环境离线后的期间不算有效构建或测试时间。报告的作用是保全已经确认的成果、未完成项及恢复后的精确接续位置，不能替代剩余验收。
+本轮没有创建或启用小时续研、定时任务，也没有声称已经连续完成四十小时。环境离线和传输等待不计为成功构建或测试。实际工作在恢复后继续，代码、测试与剩余验收分别留下可核对结果。
