@@ -17,7 +17,11 @@
     "hepta_metadata_commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
     "hepta_metadata_tree": "56d2fbf2df051ebed6a675c0009d7ed5f4ba1fcd",
     "runtime_public_producer_commit": "a7b23862c0ba25b399dc89c9a03e70f127215eba",
-    "runtime_public_producer_tree": "834a606fc915f087e9bd265275bfc8da626f3fde"
+    "runtime_public_producer_tree": "834a606fc915f087e9bd265275bfc8da626f3fde",
+    "hepta_input_binding_commit": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+    "hepta_input_binding_tree": "bb393fd4fa83a61a3da7af123c30ab76043ff833",
+    "runtime_transport_fixture_candidate": "9a042852ff48fb647700f5f722293edf68d71ef2",
+    "runtime_transport_fixture_tree": "d91e05352a08559cf42a45feefdf59a44b1d9f66"
   },
   "pull_requests": {
     "hepta": "https://github.com/TrillionniumFoundation/Hepta/pull/1234",
@@ -117,32 +121,41 @@
     },
     {
       "id": "Q01",
-      "name": "current exact5f3 native cold + installation + fresh Agent end-to-end",
-      "state": "current5f3_native_cold_pass_install_source_prerequisite_failed",
+      "name": "current exact7479 native cold + installation + fresh Agent end-to-end",
+      "state": "current7479_fresh_cold_admitted_original24_cli_in_progress",
       "evidence": [
         "backend/current5f3-native-cold/admission-handoff.json",
         "backend/current5f3-native-cold/cold.json",
         "backend/current5f3-native-cold/build.json",
         "backend/current5f3-native-cold/installation-source-prerequisites.log"
       ],
-      "limitation": "Exact5f3 original cold60phases14checks19familiesx2 pass. Full installation/freshAgent remain separate; cannot transfer to future edited source.",
-      "job_id": "1a25add8bb3-e37d-22fd3",
+      "limitation": "Exact5f3 cold60/14/19x2 PASS retained. New7479 freshcold accepted by unchanged original APIs; complete24CLI with2 real default installations is running. Original21600s aggregate charges1015.656015755s prior preparation/cancelled source-only fetch/newcheckout; inner deadlines unchanged. No whole installation or freshAgent result yet.",
       "original_deadline_seconds": 180,
       "original_cleanup_seconds": 3,
       "qualification": {
-        "cold": "PASS",
-        "installation": "source_prerequisite_failed_repair_in_review",
+        "historical_exact5f3_cold": "PASS",
+        "current7479_cold": "original_replay_and_admission_return0",
+        "current7479_installation": "running24CLI",
         "fresh_agent": "pending"
+      },
+      "current_source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "historical_exact5f3_cold_job": "1a25add8bb3-e37d-22fd3",
+      "current7479_whole_job": "1a25b28aa0a-e37d-23492",
+      "current7479_fresh_cold_report": {
+        "bytes": 263543,
+        "sha256": "a92aa1fe20533ddf7d48d03f159260f6af69c45f95d7ecc83b8836dc411f0887"
       }
     },
     {
       "id": "Q02",
       "name": "matching-source native decoder/CNF full no-skip proof gate",
-      "state": "matching5f3_native_helpers_built_full107_gate_pending",
+      "state": "exact5f3_strict107_pass_latest7479_matching_gate_pending",
       "evidence": [
-        "verifier/latest-safe-core-isolated.log"
+        "verifier/matching-safe-core-5f3/strict107/report.json",
+        "verifier/matching-safe-core-5f3/strict107/stderr.log",
+        "verifier/matching-safe-core-5f3/strict107/terminal-status.json"
       ],
-      "limitation": "Exact5f3 decoder/CNF helpers built and receipts bound to admitted current cold/B3. Original strict107 remains pending pinned Z3 dependency. Older7d92pass15skip remains strictFAIL."
+      "limitation": "Exact5f3 original107 PASS0skip55.230s with actual matching native helpers and admitted cold/B3. Includes hosted reference/identity tests; older7d92PASS15skip strictFAIL retained. No implementation/whole-language proof or transfer to7479."
     },
     {
       "id": "Q03",
@@ -212,9 +225,9 @@
     {
       "id": "Q10",
       "name": "GitHub CI on published exact commits",
-      "state": "hepta5f3_queued_runtimea7_in_progress",
+      "state": "hepta7479_no_returned_pr_runs_runtimea7_cancelled",
       "evidence": [],
-      "limitation": "Eight Hepta5f3 workflow runs queued; runtimea7 top-level Runtime CI in_progress. Neither is a pass."
+      "limitation": "Latest query returned no pull_request runs for7479; runtimea7 CI completed/cancelled. Historical queued/in_progress retained. No CI PASS inferred."
     },
     {
       "id": "S01",
@@ -226,13 +239,13 @@
     {
       "id": "Q11",
       "name": "runtime inherited archive_controls complete10-command recipe300s budget",
-      "state": "original300s_failed_failfast_candidate_validated_locally_whole_replay_pending",
+      "state": "two_complete300s_attempts_failed_current_profiling",
       "evidence": [
         "runtime/restoration-final-29a/final-prepare.log",
         "runtime/public-source-owner-fix/PUBLICATION.json",
         "runtime/archive-controls-inputs/STATIC_DEPENDENCY_CANDIDATE.json"
       ],
-      "limitation": "Inherited10-command recipe, not active top-level Actions. Candidate4b full replay failed at300.01023s: first5suites57PASS, prepare started62.497s/terminated237.510s,3tailcommands notrun. Newfcb local15capture+95current+70prepare=180 assertionsPASS, prepare175.842s; no complete300s qualification."
+      "limitation": "4b failed300.01023s; reviewed9a failed300.0527371s.9a first5suites57PASS; prepare starts71.705s,terminated228.311s later;3tails notrun. Original2046 method begins only at269.078s; physical projection95.676s and3GiB archive51.832s also contribute. Local70/175.842s is not wholejob PASS."
     },
     {
       "id": "R09",
@@ -283,31 +296,69 @@
     {
       "id": "R13",
       "name": "Python native ABI adapter receipt/wheel/metadata input capture races",
-      "state": "validated_local_candidate_awaiting_integration",
-      "commit": "e78e2368450a68cff3981bcb7b13626d83839b45",
+      "state": "fixed_reviewed_and_published_named_adapter_paths",
+      "commit": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
       "evidence": [
         "root/native-admission-capture/before-14.log",
         "root/native-admission-capture/final-63.report.json",
-        "verifier/native-admission-late-mutations-review.json"
+        "verifier/native-admission-late-mutations-review.json",
+        "root/native-admission-and-source-binding-integration/PUBLICATION.json"
       ],
-      "limitation": "ThreeFIFO blocks reproduced;14new+49original strict controls pass,4independent controls pass. Stablehardlinks/uid and preparedmetadata stable symlinks preserved. Adjacent source-snapshot/source-contract/trace readers not closed; no native qualification transfer."
+      "limitation": "Named receipt/wheel/preparedmetadata paths repaired;63 strict+4 independent and combined85 controls pass. Existing link/uid policies preserved. Adjacent IO distinct; no native qualification transfer."
     },
     {
       "id": "R14",
       "name": "native installation source-compiler prerequisite applies historical tests to current successor domain",
-      "state": "candidate_dual_scope_pass_independent_review_pending",
+      "state": "fixed_independently_reviewed_and_published_source_gate",
       "evidence": [
         "backend/current5f3-native-cold/installation-source-prerequisites.log",
-        "backend/current5f3-source-binding-final-01/repair-summary.json"
+        "backend/current5f3-source-binding-final-01/repair-summary.json",
+        "verifier/current-source-binding-independent-review.json",
+        "root/native-admission-and-source-binding-integration/PUBLICATION.json"
       ],
-      "limitation": "Original23 gateFAIL retained. Candidate preserves all11historical method bytes in physical reconstructed domain, checks current5graphs via original authors+strict successor, six exact inverse/forward inputs; no productiongraph/oldpin change, no installation qualification."
+      "limitation": "Current5 complete graphs via original authors+successor and complete11 unchanged historical methods both pass,6 strict physical inverse/forward replacements. Combined85 strict and actual published1911/1924 preflight pass. Whole installation remains separate.",
+      "commit": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5"
     },
     {
       "id": "R15",
       "name": "runtime inherited prepare_transport historical fixture source tuple mismatch",
-      "state": "reproduced_fix_in_progress",
-      "evidence": [],
-      "limitation": "Original old4b supplemental tail16-method suite has6setupERROR; static import closure does not establish current dynamic fixture provenance. Independent800s prepare diagnostic also timedout; original300s failure remains."
+      "state": "validated_reviewed_candidate_original16_methods_pass",
+      "evidence": [
+        "verifier/runtime-transport-fixture-review.json"
+      ],
+      "limitation": "Fixture source selection uses existing hardpinned original producer; all16 original method bodies pass. Production readers/pins unchanged. Candidate full300s fails before tails; no assembled wholejob PASS.",
+      "candidate": "9a042852ff48fb647700f5f722293edf68d71ef2"
+    },
+    {
+      "id": "R16",
+      "name": "runtime main relation/prepare/compose source reader chain",
+      "state": "actual_fifo_reproduced_repair_in_progress",
+      "evidence": [
+        "runtime/main-relation-capture/BEFORE.json"
+      ],
+      "limitation": "Actual9a relation stat-to-FIFO blocks3.00748s. Four actual loading layers identified.266 static AST matches across1139 paths are not266 proven vulnerabilities."
+    },
+    {
+      "id": "R17",
+      "name": "Hepta sdist staging fingerprint-to-pathname reopen races",
+      "state": "candidate80_strict_and3_independent_controls_pass",
+      "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "evidence": [
+        "root/source-staging-capture/before-11.json",
+        "root/source-staging-capture/fixed-80.json",
+        "verifier/source-contract-capture/staging-late-read-review.json"
+      ],
+      "limitation": "Same11 controls on original:2PASS5FAIL4blocked errors. Candidate80 strict0skip plus3 independent late controlsPASS. Four staging reopen sites only, not yet published or native-qualified."
+    },
+    {
+      "id": "R18",
+      "name": "Hepta release contract/authority/native member reader chain",
+      "state": "three_actual_fifo_blocks_reproduced_repair_in_progress",
+      "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "evidence": [
+        "verifier/source-contract-capture/baseline-boundaries.json"
+      ],
+      "limitation": "Three blocks required external0.5s termination. Authority1MiB limit was post-read; contract has no original global cap. Preserve per-reader stable link/uid policies, native authority and historical pins."
     }
   ],
   "tests": [
@@ -571,6 +622,55 @@
       "prepare_tests": 70,
       "prepare_seconds": 175.842,
       "complete_original300s_recipe_passed": false
+    },
+    {
+      "suite": "actual published7479 combined source/input gates",
+      "source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "source_tree": "bb393fd4fa83a61a3da7af123c30ab76043ff833",
+      "total": 85,
+      "passed": 85,
+      "skipped": 0,
+      "seconds": 16.680257463,
+      "separate_original_historical_methods": 11,
+      "separate_current_graphs": 5,
+      "published_preflight_seconds": 2.572505857,
+      "native_authority_files": 1911,
+      "captured_files": 1924,
+      "whole_native_qualification": false
+    },
+    {
+      "suite": "exact5f3 matching SafeCore original strict107",
+      "source": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+      "total": 107,
+      "passed": 107,
+      "skipped": 0,
+      "seconds": 55.23,
+      "wrapper_seconds": 57.537871727,
+      "matching_native_helpers": true,
+      "hosted_reference_and_identity_included": true,
+      "whole_language_proved": false
+    },
+    {
+      "suite": "original runtime full300s on9a metadata/fixture candidate",
+      "source": "9a042852ff48fb647700f5f722293edf68d71ef2",
+      "source_tree": "d91e05352a08559cf42a45feefdf59a44b1d9f66",
+      "status": "FAIL",
+      "seconds": 300.0527371,
+      "first5suites_passed": 57,
+      "prepare_start_seconds": 71.705,
+      "prepare_terminated_after_seconds": 228.311,
+      "tail_commands_started": 0
+    },
+    {
+      "suite": "Hepta subsequent sdist staging candidate",
+      "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "total": 80,
+      "passed": 80,
+      "skipped": 0,
+      "wrapper_seconds": 12.89396083,
+      "independent_late_controls": 3,
+      "published": false,
+      "native_qualified": false
     }
   ],
   "current_product_all_blockers_closed": false,
