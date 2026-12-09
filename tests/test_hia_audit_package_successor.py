@@ -12,13 +12,14 @@ import unittest
 from tests import hia_current_caller_input_profile as caller
 from tools import hia_audit_package_successor as audit
 from tools import hia_borrowed_u64_ndu as retained
+from tools import hia_f7_package_successor as f7
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class AuditPackageSuccessorTests(unittest.TestCase):
     def read(self, name):
-        return (ROOT / name).read_bytes()
+        return f7.retained_v1_reader(lambda path: (ROOT / path).read_bytes())(name)
 
     def test_complete_manifest_roundtrip_preserves_the_original_fixed_endpoint(self):
         selected = audit.profile(self.read)
@@ -56,7 +57,7 @@ class AuditPackageSuccessorTests(unittest.TestCase):
         self.assertFalse(review["native_execution_claimed"])
         self.assertFalse(review["whole_native_delivery_qualified"])
         from tools.hia_selfhost_contract import SOURCE_FILES
-        selected = audit.profile(capture.read)
+        selected = audit.profile(f7.retained_v1_reader(capture.read))
         for name in selected["additional_sdist_support"]:
             self.assertEqual(value["additional_sdist_support"].count(name), 1)
             self.assertEqual(SOURCE_FILES.count(name), 1)

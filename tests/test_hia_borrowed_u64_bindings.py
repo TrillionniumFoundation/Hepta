@@ -13,6 +13,7 @@ from tools import hia_borrowed_u64_cold_profile as cold
 from tools import hia_borrowed_u64_release_binding as binding
 from tools import hia_borrowed_u64_prepare as prepare
 from tools import hia_native_toolchain_binding as graph
+from tools.hia_background_error_status import retained_graph
 
 
 class BorrowedU64BindingTests(unittest.TestCase):
@@ -24,7 +25,7 @@ class BorrowedU64BindingTests(unittest.TestCase):
         self.assertEqual(set(self.profile["graphs"]), set(graph.STAGES))
         self.assertEqual(len(self.profile["builder_stages"]), 12)
         for stage in graph.STAGES:
-            raw = (ROOT / graph.BOOT / ("release_stage_" + stage + ".hiastd")).read_bytes()
+            raw = retained_graph(stage, root=ROOT)
             old = binding.reverse(raw, stage, profile=self.profile)
             self.assertEqual(binding.pin(old), self.profile["graphs"][stage]["previous"])
             current, edits = binding.forward(old, stage, profile=self.profile)
@@ -34,7 +35,7 @@ class BorrowedU64BindingTests(unittest.TestCase):
 
     def test_complete_graph_truncation_addition_and_unknown_stage_refuse(self):
         for stage in graph.STAGES:
-            raw = (ROOT / graph.BOOT / ("release_stage_" + stage + ".hiastd")).read_bytes()
+            raw = retained_graph(stage, root=ROOT)
             for changed in (raw[:-1], raw + b"\0", b"BADMAGIC" + raw[8:]):
                 with self.assertRaises(ValueError):
                     binding.bind_graph(changed, stage, profile=self.profile)
@@ -43,7 +44,7 @@ class BorrowedU64BindingTests(unittest.TestCase):
 
     def _old(self):
         stage = "value_extension"
-        raw = (ROOT / graph.BOOT / ("release_stage_" + stage + ".hiastd")).read_bytes()
+        raw = retained_graph(stage, root=ROOT)
         old = binding.reverse(raw, stage, profile=self.profile)
         published, nodes = graph.parse_graph(old)
         return stage, published, nodes

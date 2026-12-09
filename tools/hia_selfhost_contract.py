@@ -4357,6 +4357,18 @@ SOURCE_FILES = (
     'tests/test_hia_audit_package_successor.py',
     'tests/test_hia_authoring_source_suffix.py',
     'tools/hia_audit_package_successor.py',
+    'docs/HIA_F7_PACKAGE_SOURCE_SUCCESSOR.md',
+    'docs/HIA_NATIVE_BACKGROUND_ERROR_STATUS.md',
+    'docs/HIA_NATIVE_BACKGROUND_ERROR_STATUS_V1.json',
+    'tests/fixtures/hia_f7_native_contract_production_v1.json',
+    'tests/fixtures/hia_f7_package_source_successor_v1.json',
+    'tests/test_hia_background_error_status.py',
+    'tests/test_hia_f7_package_successor.py',
+    'tests/test_hia_native_cold_construct_process.py',
+    'tests/test_hia_native_default_process_group.py',
+    'tools/generate_hia_f7_package_successor.py',
+    'tools/hia_background_error_status.py',
+    'tools/hia_f7_package_successor.py',
 )
 
 

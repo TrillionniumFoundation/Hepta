@@ -12,7 +12,7 @@ import os
 import re
 import stat
 
-SCHEMA = "hepta.hia.borrowed-u64-preparation-selection.v1"
+SCHEMA = "hepta.hia.borrowed-u64-preparation-selection.v2"
 PROFILE = "inline-read-guarded-word-c2-service-borrowed-u64-v1"
 SOURCES = (
     "docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json",
@@ -23,6 +23,9 @@ SOURCES = (
     "tools/hia_borrowed_u64_prepare.py",
     "tools/hia_borrowed_u64_release_binding.py",
     "tools/hia_native_cold_prepare.py",
+    "docs/HIA_NATIVE_BACKGROUND_ERROR_STATUS_V1.json",
+    "tools/hia_background_error_status.py",
+    "tests/test_hia_background_error_status.py",
 )
 
 

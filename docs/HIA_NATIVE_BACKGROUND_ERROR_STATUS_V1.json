@@ -1,0 +1,246 @@
+{
+  "complete_current_raw_image_pinned_before_projection": true,
+  "complete_original_business_nodes_preserved": true,
+  "complete_original_graph_inverse_required": true,
+  "complete_retained_status_image_pinned_after_projection": true,
+  "current_raw_image": {
+    "bytes": 162312,
+    "sha256": "7d92a6211f032850c84a102bf01ca8627916b1dffd3c7c0f687abc5824be41b2"
+  },
+  "current_source": {
+    "bytes": 222909,
+    "sha256": "1fff2f746a4c91a82ace7cc57a1d0ef12f000af81a51009676e58bbcaea91d55"
+  },
+  "existing_source_relation": "docs/HIA_NATIVE_BORROWED_U64_NDU_PACKAGE_V1.json",
+  "generated_machine_instruction_literals_added": false,
+  "graph": {
+    "changes": [
+      {
+        "current_node": 228,
+        "kind": "explicit-status-ABI-view",
+        "nodes_added": 9,
+        "previous_node": 228,
+        "raw_handle": 2017,
+        "status_handle": 229
+      },
+      {
+        "current_node": 663,
+        "kind": "explicit-status-ABI-view",
+        "nodes_added": 9,
+        "previous_node": 654,
+        "raw_handle": 2024,
+        "status_handle": 463
+      },
+      {
+        "after_hex": "bd66030000000000",
+        "before_hex": "6e64030000000000",
+        "current_node": 1915,
+        "field": "bytes",
+        "handle": 1276,
+        "kind": "current-source-identity",
+        "previous_node": 1897
+      },
+      {
+        "after_hex": "1fff2f746a4c91a82ace7cc57a1d0ef12f000af81a51009676e58bbcaea91d55",
+        "before_hex": "04a4f0acc7cdb370ff3586cf92074c346eacc0793e85da6d3e476896d6d91486",
+        "current_node": 1918,
+        "field": "sha256",
+        "handle": 1278,
+        "kind": "current-source-identity",
+        "previous_node": 1900
+      }
+    ],
+    "current": {
+      "bytes": 177769,
+      "sha256": "5089b857e6c834df418bf0ab36849075724c46829e9d7ee377fb8692c975419f"
+    },
+    "current_max_handle": 2030,
+    "current_nodes": 3153,
+    "path": "examples/hia_bootstrap/release_stage_background_core.hiastd",
+    "previous": {
+      "bytes": 176889,
+      "sha256": "6d57143d20f7a48c174baf614d7e87467f93f0853fdc3131d339099f217a02aa"
+    },
+    "previous_max_handle": 2016,
+    "previous_nodes": 3135,
+    "publications": 2
+  },
+  "historical_publication_names_and_pins_changed": false,
+  "host_source_relations": {
+    "tests/test_hia_borrowed_u64_bindings.py": {
+      "after": {
+        "bytes": 5888,
+        "sha256": "7f2bfd58761a4f749692bcda351edefd46f0ae804a129e64dd645ade3f53e2d1"
+      },
+      "before": {
+        "bytes": 5950,
+        "sha256": "8edaac8af01ecf2d6a8056e64d77cd888b263f32884f52a232f87a5042db42da"
+      },
+      "splices": [
+        {
+          "after": "from tools.hia_background_error_status import retained_graph\n",
+          "before": "",
+          "offset": 534
+        },
+        {
+          "after": "            raw = retained_graph(stage, root=ROOT)\n",
+          "before": "            raw = (ROOT / graph.BOOT / (\"release_stage_\" + stage + \".hiastd\")).read_bytes()\n",
+          "offset": 934
+        },
+        {
+          "after": "            raw = retained_graph(stage, root=ROOT)\n",
+          "before": "            raw = (ROOT / graph.BOOT / (\"release_stage_\" + stage + \".hiastd\")).read_bytes()\n",
+          "offset": 1586
+        },
+        {
+          "after": "        raw = retained_graph(stage, root=ROOT)\n",
+          "before": "        raw = (ROOT / graph.BOOT / (\"release_stage_\" + stage + \".hiastd\")).read_bytes()\n",
+          "offset": 2055
+        }
+      ]
+    },
+    "tools/hia_borrowed_u64_preparation_receipt.py": {
+      "after": {
+        "bytes": 5100,
+        "sha256": "43bdbc77d21b2ada95b4de91ab814fd695064f1f26adb376cec50f1bfa5d5863"
+      },
+      "before": {
+        "bytes": 4952,
+        "sha256": "c6beea092d8968f9f29440de964c2890a93427c742b4e4f9da407d9caf1eaf3a"
+      },
+      "splices": [
+        {
+          "after": "SCHEMA = \"hepta.hia.borrowed-u64-preparation-selection.v2\"\n",
+          "before": "SCHEMA = \"hepta.hia.borrowed-u64-preparation-selection.v1\"\n",
+          "offset": 410
+        },
+        {
+          "after": "    \"docs/HIA_NATIVE_BACKGROUND_ERROR_STATUS_V1.json\",\n    \"tools/hia_background_error_status.py\",\n    \"tests/test_hia_background_error_status.py\",\n",
+          "before": "",
+          "offset": 938
+        }
+      ]
+    },
+    "tools/hia_borrowed_u64_prepare.py": {
+      "after": {
+        "bytes": 6571,
+        "sha256": "7c85c82b006b9ecbb98bada0899852a57aefdb1c6af1e78cf412bd02572de812"
+      },
+      "before": {
+        "bytes": 6581,
+        "sha256": "a1efeb429a4ba0f027620deb6a00a1c2f05fc0c83205d99d200a8b05c14ca538"
+      },
+      "splices": [
+        {
+          "after": "           'module(\"u64-release-bindings\", \"tools.hia_background_error_status\", [\"--root\", str(source), \"--write\"])\\n'\n",
+          "before": "           'module(\"u64-release-bindings\", \"tools.hia_borrowed_u64_release_binding\", [\"--root\", str(source), \"--write\"])\\n'\n",
+          "offset": 3675
+        },
+        {
+          "after": "           'module(\"u64-release-bindings-check\", \"tools.hia_background_error_status\", [\"--root\", str(source)])\\n'\n",
+          "before": "           'module(\"u64-release-bindings-check\", \"tools.hia_borrowed_u64_release_binding\", [\"--root\", str(source)])\\n'\n",
+          "offset": 4144
+        }
+      ]
+    }
+  },
+  "native_cold_qualified": false,
+  "native_component_observations": {
+    "compiler": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "complete_prefix_and_body_projection_matches_independent_old_image": true,
+    "error_corpus": {
+      "actual_native_calls": 3150,
+      "all_complete_outputs_and_workspaces_match": true,
+      "capacity_cases": 5,
+      "current_borrowed_u64_flat": {
+        "bytes": 162312,
+        "sha256": "7d92a6211f032850c84a102bf01ca8627916b1dffd3c7c0f687abc5824be41b2"
+      },
+      "current_ndu_u64_entry_changed": false,
+      "elapsed_ns": 92993754,
+      "explicit_status_projection": {
+        "bytes": 161839,
+        "sha256": "1f531adac19950868dfde8df17f8b68668d87a0a79121c44d338221644898d2b"
+      },
+      "frames": 70,
+      "guard_bytes_and_readonly_inputs_preserved": true,
+      "native_cold_qualified": false,
+      "native_release_qualified": false,
+      "observations": 1050,
+      "observations_file": {
+        "bytes": 544726,
+        "path": "observations.json",
+        "sha256": "b49b768f05651fa40a175c26f6341d02e696a0f71f52adf7cdef5c3bd19b2a80"
+      },
+      "observed_status_counts": {
+        "0": 103,
+        "4294967294": 172,
+        "4294967295": 775
+      },
+      "original_native_flat": {
+        "bytes": 161839,
+        "sha256": "1f531adac19950868dfde8df17f8b68668d87a0a79121c44d338221644898d2b"
+      },
+      "passed": true,
+      "positive_u64_successes_rejected_by_old_status_check": 103,
+      "projection_spans": [
+        [
+          0,
+          62
+        ],
+        [
+          535,
+          161777
+        ]
+      ],
+      "schema": "hepta.audit.background-status-native-corpus.v1",
+      "whole_projection_equals_independently_compiled_original": true,
+      "workspace_cases": 3
+    },
+    "full_cold_report": {
+      "bytes": 263544,
+      "sha256": "ca2b3ae374a0e46d5f43ba7f0cb25c5a60e0bb707b12c82ee26b256db1b33bca"
+    },
+    "independent_native_compilations": 2,
+    "source_suffix_attempt": {
+      "offset": 473,
+      "result": "REJECTED",
+      "suffix_sha256": "bedd46be7ca0986dfb12807675286acbef31984dc1d6404e3ed555ed60d15ecb"
+    }
+  },
+  "native_limits_changed": false,
+  "native_release_qualified": false,
+  "preparation_selection": {
+    "current_schema": "hepta.hia.borrowed-u64-preparation-selection.v2",
+    "current_source_count": 11,
+    "original_native_preparer_source_unchanged": true,
+    "original_preparation_main_complete_ast_inverse_required": true,
+    "previous_schema": "hepta.hia.borrowed-u64-preparation-selection.v1",
+    "previous_source_count": 8
+  },
+  "previous_source": {
+    "bytes": 222318,
+    "sha256": "04a4f0acc7cdb370ff3586cf92074c346eacc0793e85da6d3e476896d6d91486"
+  },
+  "retained_recipe_relation": "docs/HIA_NATIVE_BORROWED_U64_RELEASE_BINDING_V1.json",
+  "schema": "hepta.hia.background-error-status-successor.v1",
+  "scope": "Explicit status ABI for background path_error consumers; public NDU borrowed-u64 entry unchanged.",
+  "source_path": "examples/hia_bootstrap/ndu_rank_native_owner_error.hepta",
+  "status_image": {
+    "bytes": 161839,
+    "sha256": "1f531adac19950868dfde8df17f8b68668d87a0a79121c44d338221644898d2b"
+  },
+  "status_spans": [
+    [
+      0,
+      62
+    ],
+    [
+      535,
+      161777
+    ]
+  ]
+}

@@ -203,7 +203,7 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         selected = successor.profile(lambda name: (ROOT / name).read_bytes())
         current = profile(current_package=True)
         physical_manifest = (ROOT / 'MANIFEST.in').read_bytes()
-        from tools.hia_audit_package_successor import manifest_predecessor
+        from tools.hia_f7_package_successor import manifest_predecessor
         retained_manifest = manifest_predecessor(
             physical_manifest, lambda name: (ROOT / name).read_bytes())
         lines = retained_manifest.decode().splitlines()

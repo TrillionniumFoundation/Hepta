@@ -317,7 +317,7 @@ class CurrentCallerInputProfileTests(unittest.TestCase):
                         if fault == 'bytes':
                             target.write_bytes(target.read_bytes() + b'\n')
                         elif fault == 'mode':
-                            target.chmod(0o600)
+                            target.chmod(stat.S_IMODE(target.stat().st_mode) ^ stat.S_IXUSR)
                         elif fault == 'inode':
                             replacement = root / 'replacement'
                             replacement.write_bytes(target.read_bytes())
