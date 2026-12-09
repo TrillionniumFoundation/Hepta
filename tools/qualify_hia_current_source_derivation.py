@@ -196,6 +196,7 @@ def current_inputs(capture):
     sources, _ = ndu.predecessors(read)
     name = "examples/hia_bootstrap/selfhost.hepta"
     replacements[name] = sources[name]
+    replacements[ndu.RANK] = sources[ndu.RANK]
     cold.checked_sources(root)
     replacements[cold.METADATA] = cold.metadata_predecessor(read(cold.METADATA))
     replacements[cold.CORE_PLAN] = cold.plan_predecessor(read(cold.CORE_PLAN))

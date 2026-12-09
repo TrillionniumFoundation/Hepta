@@ -1,0 +1,57 @@
+name: HIA retained native default controls
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'hia-native-finalization-*']
+    paths: ['hepta/**', 'tools/**', 'tests/**', '.github/workflows/hia-retained-native-default-controls.yml']
+  pull_request:
+    paths: ['hepta/**', 'tools/**', 'tests/**', '.github/workflows/hia-retained-native-default-controls.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  complete-source-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install pinned source-control prerequisites
+        run: python -B -m pip install jsonschema==4.26.0
+      - name: Execute current controls and every retained branch assertion
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/hia-retained-native-default-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-retained-native-default-tmp"
+          export PYTHONDONTWRITEBYTECODE=1
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_native_default_distribution \
+            tests.test_hia_native_default_retained_controls \
+            tests.test_hia_cold_codec_loops \
+            tests.test_hia_cold_archive_payload \
+            tests.test_hia_cold_archive_lz_word \
+            tests.test_hia_cold_archive_window \
+            2>&1 | tee "$RUNNER_TEMP/hia-retained-native-default-controls.log"
+          python -I -B tools/qualify_hia_native_default_retained_controls.py \
+            --source "$GITHUB_WORKSPACE" \
+            --output "$RUNNER_TEMP/hia-retained-native-default-report"
+      - name: Retain complete source-control results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-retained-native-default-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-retained-native-default-controls.log
+            ${{ runner.temp }}/hia-retained-native-default-report/

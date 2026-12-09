@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_cold_document import bulk_document
 from tools import generate_hia_cold_master_archive as archive
 from tools import generate_hia_cold_qualification_driver as driver
 from tools import generate_hia_seed_bulk_backend as seed
@@ -20,13 +19,30 @@ def original(author, function):
         return function()
 
 
+def codec_stage(author, function):
+    """Observe the codec before the two later, independently checked stages.
+
+    The payload and token-word stages require the specialized decoder as their
+    input. Running them after replacing ``specialize`` with an identity is not
+    a valid baseline. Both sides of the codec comparison stop at this same
+    boundary. The reproduction control still renders the complete current
+    archive pipeline, and its later stages retain their own source and data
+    refusal controls.
+    """
+    if author is archive:
+        with patch.object(author, 'specialize_archive_payload', lambda source: source), \
+                patch.object(author, 'specialize_archive_lz_word', lambda source: source):
+            return function()
+    return function()
+
+
 def functions(source):
     return {node.name: node for node in ast.parse(source).body}
 
 
 class ColdCodecLoopScopeTests(unittest.TestCase):
     def test_all_four_native_sources_are_reproducible(self):
-        for name, source, document in [('cold_master_archive', archive.source(), bulk_document),
+        for name, source, document in [('cold_master_archive', archive.source(), archive.document),
                                        ('cold_qualification_driver', driver.policy_source(), driver.document)]:
             self.assertEqual(render_assembly(document(source, name)).encode(),
                              (ROOT / 'examples/hia_bootstrap' / (name + '.hepta')).read_bytes())
@@ -57,8 +73,8 @@ class ColdCodecLoopScopeTests(unittest.TestCase):
     def test_other_actor_logic_and_all_original_decoder_tests_stay_equal(self):
         for author, function, packing in [(archive, archive.source, False),
                                            (driver, driver.policy_source, True)]:
-            before = functions(original(author, function))
-            after = functions(function())
+            before = functions(original(author, lambda: codec_stage(author, function)))
+            after = functions(codec_stage(author, function))
             self.assertEqual(set(before), set(after))
             changed = {'unpack_chunk', 'copy_forward'}
             if packing:

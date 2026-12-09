@@ -21,6 +21,37 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CurrentSourceDerivationTests(unittest.TestCase):
+    def test_complete_retained_rank_contract_and_compiler_replay_the_original_c2_check(self):
+        from tools import hia_borrowed_u64_ndu as ndu
+        from tests import test_hia_c2_source_history as original
+        from tests.hia_installed_resource_history import NDU_COMPILER_SUCCESSOR
+
+        capture = history.PhysicalInputs(ROOT)
+        replacements, _ = history.current_inputs(capture)
+        self.assertEqual(history.pin(replacements[ndu.RANK]), ndu.PREVIOUS_RANK)
+        current_contract = capture.read(ndu.RANK)
+        self.assertNotEqual(current_contract, replacements[ndu.RANK])
+        prior = json.loads(replacements[ndu.RANK])
+        self.assertEqual(prior["current_construction"]["compiler"],
+                         NDU_COMPILER_SUCCESSOR["compiler_image"])
+        with tempfile.TemporaryDirectory(prefix="hia-current-derivation-ndu-history-") as folder:
+            fixture = Path(folder)
+            for name in (ndu.RANK, NDU_COMPILER_SUCCESSOR["compiler_source"], original.history.COLD_WORKFLOW):
+                path = fixture / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(replacements.get(name, capture.read(name)))
+            case = original.C2SourceHistoryTests(
+                "test_current_cold_readback_binds_independently_declared_source_and_compiler")
+            with patch.object(original, "ROOT", fixture):
+                result = unittest.TestResult()
+                case.run(result)
+            self.assertEqual(result.testsRun, 1)
+            self.assertEqual(result.failures, [])
+            self.assertEqual(result.errors, [])
+            self.assertEqual(result.skipped, [])
+        self.assertEqual((ROOT / ndu.RANK).read_bytes(), current_contract)
+        capture.verify()
+
     def test_physical_capture_keeps_complete_pins_without_retaining_payload_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
