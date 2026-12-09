@@ -1,0 +1,294 @@
+{
+  "Worker_started": false,
+  "available_bytes_before_copy": 199516581888,
+  "cache_bytes": 3202097663,
+  "cache_files": 2871,
+  "cleanup_before_source_readback": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.18311832984909415,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "copies_use_new_independent_inodes": false,
+  "copy_durability_strategy": "all independent files copied, then each exact file fsync before acceptance",
+  "copy_hash_or_source_seals_omitted": false,
+  "data_budget_seconds": 900,
+  "elapsed_seconds": 960.0866512977518,
+  "failed_evidence_seconds": 60,
+  "failures": [
+    {
+      "message": "cache data deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 248, in main\n    copied_input = cache['capture'](RETAINED, deadline, copies=targets)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 159, in capture\n    walk(root_fd, '')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 121, in walk\n    check_time(deadline)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 24, in check_time\n    raise TimeoutError('cache data deadline expired')\nTimeoutError: cache data deadline expired\n",
+      "type": "TimeoutError",
+      "where": "preparation"
+    },
+    {
+      "message": "cache data deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 326, in main\n    function()\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 274, in old_cache_after\n    actual = cache['capture'](RETAINED, active_deadline())\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 159, in capture\n    walk(root_fd, '')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 92, in walk\n    walk(child, selected, fd, leaf)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 121, in walk\n    check_time(deadline)\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py\", line 24, in check_time\n    raise TimeoutError('cache data deadline expired')\nTimeoutError: cache data deadline expired\n",
+      "type": "TimeoutError",
+      "where": "retained cache full reread"
+    },
+    {
+      "message": "unique data/evidence deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 322, in main\n    require(time.monotonic() < active_deadline(), 'unique data/evidence deadline expired')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 42, in require\n    raise ValueError(reason)\nValueError: unique data/evidence deadline expired\n",
+      "type": "ValueError",
+      "where": "two copied caches full reread"
+    },
+    {
+      "message": "unique data/evidence deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 322, in main\n    require(time.monotonic() < active_deadline(), 'unique data/evidence deadline expired')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 42, in require\n    raise ValueError(reason)\nValueError: unique data/evidence deadline expired\n",
+      "type": "ValueError",
+      "where": "complete Runtime source reread"
+    },
+    {
+      "message": "unique data/evidence deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 322, in main\n    require(time.monotonic() < active_deadline(), 'unique data/evidence deadline expired')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 42, in require\n    raise ValueError(reason)\nValueError: unique data/evidence deadline expired\n",
+      "type": "ValueError",
+      "where": "fixed inputs reread"
+    },
+    {
+      "message": "unique data/evidence deadline expired",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 322, in main\n    require(time.monotonic() < active_deadline(), 'unique data/evidence deadline expired')\n  File \"/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py\", line 42, in require\n    raise ValueError(reason)\nValueError: unique data/evidence deadline expired\n",
+      "type": "ValueError",
+      "where": "terminal process ownership"
+    }
+  ],
+  "first_failure_after_seconds": 900.0777527121827,
+  "fresh_build_qualified": false,
+  "future_component_memory_max_bytes": 8589934592,
+  "input_cache_snapshot_is_new_observation": true,
+  "inputs_before": {
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-owner-v4.py": {
+      "bytes": 45416,
+      "git_blob": "5399d483bb11a5bb1bade06f469d3f584de6a531",
+      "physical": [
+        2050,
+        54062643,
+        33152,
+        1000,
+        1000,
+        1,
+        45416,
+        1796821320400317265,
+        1796821320412380112
+      ],
+      "physical_mode": 384,
+      "sha256": "97589b2e421314a3f748e8c59906fd7c533206242fe6a3f37797bf64d2ea1a96"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/RESULT.json": {
+      "bytes": 60479,
+      "git_blob": "090a13d640ae43c899a87d23b86e3cbc03fbe4f4",
+      "physical": [
+        2050,
+        54561437,
+        33152,
+        1000,
+        1000,
+        1,
+        60479,
+        1796823292659491146,
+        1796823292663445777
+      ],
+      "physical_mode": 384,
+      "sha256": "625a5523425691acf68988ca8507a668da93d54e4369a345cb8be4f6b550374e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/SOURCE-INPUTS-AFTER.json": {
+      "bytes": 12857622,
+      "git_blob": "b27ac65cda1f517527d4ed1357fb39b59deeab9e",
+      "physical": [
+        2050,
+        54062622,
+        33152,
+        1000,
+        1000,
+        1,
+        12857622,
+        1796818726932268152,
+        1796818726942389876
+      ],
+      "physical_mode": 384,
+      "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-rust-v4-terminal-for-warm-v1.json": {
+      "bytes": 727,
+      "git_blob": "096485b035f83bff867b8533994150ccdceeb55c",
+      "physical": [
+        2050,
+        54062665,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796827526766591689,
+        1796827526778430167
+      ],
+      "physical_mode": 384,
+      "sha256": "fefa7431ef1d4c4629df31936881b0548b5552c7cf66e85c94f7fd090caeeb00"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparer-v5-8g-batched.py": {
+      "bytes": 20090,
+      "git_blob": "ff52b48c656d48cc1aaba2435103214c749e87cb",
+      "physical": [
+        2050,
+        54062719,
+        33152,
+        1000,
+        1000,
+        1,
+        20090,
+        1796834090183979480,
+        1796834090526505125
+      ],
+      "physical_mode": 384,
+      "sha256": "fcb002e6e8b5712a00d6da592130c82837a95059be657a2935ff6db32d5e4b2d"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-reader-v2-batched.py": {
+      "bytes": 11379,
+      "git_blob": "3f06f06ae3ca574b0012a281ab8bd396e89cea6e",
+      "physical": [
+        2050,
+        54062717,
+        33152,
+        1000,
+        1000,
+        1,
+        11379,
+        1796834085567632085,
+        1796834085978621566
+      ],
+      "physical_mode": 384,
+      "sha256": "5dfb0ff4ba812b7c12cafd873d680f42315e95bbc8a308423a6dcb09b4f7b919"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-AUTHORITY.original.json": {
+      "bytes": 726,
+      "git_blob": "9299688acfd25eb78cee9b51bfa7a6938062af62",
+      "physical": [
+        2050,
+        54062709,
+        33152,
+        1000,
+        1000,
+        1,
+        726,
+        1796831976614724648,
+        1796831976630724084
+      ],
+      "physical_mode": 384,
+      "sha256": "338608246a7c6c1dc0cf5a768ec821c8f7076afaf4dc976a2c9dceb473cef37e"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-v3-KERNEL-WINDOW.original.jsonl": {
+      "bytes": 109121,
+      "git_blob": "dbf9ce6a17f257f646a5058c581648a7cc63f801",
+      "physical": [
+        2050,
+        54062711,
+        33152,
+        1000,
+        1000,
+        1,
+        109121,
+        1796831985804727861,
+        1796831985859398495
+      ],
+      "physical_mode": 384,
+      "sha256": "b944286f33d5ca8f2900b5cb9ca4b31a84140721defd40c9238de38c524126e7"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-AUTHORITY.original.json": {
+      "bytes": 727,
+      "git_blob": "59cfa2567b773d66c704c559cc442fafcc845149",
+      "physical": [
+        2050,
+        54062723,
+        33152,
+        1000,
+        1000,
+        1,
+        727,
+        1796834100047950476,
+        1796834100222256643
+      ],
+      "physical_mode": 384,
+      "sha256": "8af01144bf4b42717ce8f307a774d5d6c4281a023a821776c99995d83a1c9e9b"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-warm-8g-preparation-v4-FAILED-RESULT.original.json": {
+      "bytes": 7908,
+      "git_blob": "0c52c2dbe3fa144e59d1485d95f9b7711d85b8fd",
+      "physical": [
+        2050,
+        54062725,
+        33152,
+        1000,
+        1000,
+        1,
+        7908,
+        1796834113472939564,
+        1796834113791908341
+      ],
+      "physical_mode": 384,
+      "sha256": "fe3189900a66e7768f1927a6c502edce1acce6c7b337397f1d28e03f52e6543a"
+    },
+    "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime_workflow_owner_v2.py": {
+      "bytes": 7896,
+      "git_blob": "54f0389fe4e3d4193ca26aecfc380dfb919289c9",
+      "physical": [
+        2050,
+        54043510,
+        33152,
+        1000,
+        1000,
+        1,
+        7896,
+        1796739418752181338,
+        1796739418887698179
+      ],
+      "physical_mode": 384,
+      "sha256": "62f703626faf526b1c8adf642b6706318343e0734f2d28b74659c21f582a3f3f"
+    }
+  },
+  "native_or_external_mcp_qualified": false,
+  "new_commit_or_Hepta_tuple_created": false,
+  "old_cache_written": false,
+  "output": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-warm-cache-preparation-v5-8g-batched",
+  "per_file_fsync_omitted": false,
+  "phase": "retained cache full reread",
+  "phase_started_after_seconds": 901.6199734169059,
+  "prior_cache_not_retrospectively_authenticated_at_timeout": true,
+  "prior_data_incomplete_outputs_reused": false,
+  "prior_data_preparation_job_id": "1a25b898976-e37d-23acd",
+  "prior_data_preparation_status": "FAILED_DATA_DEADLINE",
+  "prior_v4_job_id": "1a25ae78951-e37d-230a1",
+  "prior_v4_methods_executed": 0,
+  "prior_v4_product_status": "FAILED_TIMEOUT",
+  "prior_warm_v3_cache_copies_reused": false,
+  "prior_warm_v3_job_id": "1a25b6d386d-e37d-238f1",
+  "prior_warm_v3_status": "FAILED_OOM_CANCELLED",
+  "prior_warm_v3_terminal_source_complete": false,
+  "retained_cache": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-rust-v4/target/all-features",
+  "retained_cache_before": {
+    "bytes": 1327713,
+    "sha256": "89cca9a3accee0cab12539c549aed6781b77e7929e2ec7a8483a593255ae6799"
+  },
+  "rust_contract_executions": 0,
+  "schema": "hepta.audit.runtime19-warm-cache-preparation.v1",
+  "scope": "COMPLETE_SOURCE_AND_DECLARED_RETAINED_CACHE_DATA_ONLY",
+  "source": "/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign/runtime-mcp-typed-v3-contract-source-reconstruction-v1/source",
+  "source_before": {
+    "bytes": 12857622,
+    "sha256": "2301093c5a5518f8ec387f0187b00952e9e86a8b12ab3a9ac092ec28f09ad892"
+  },
+  "source_directories_before": {
+    "bytes": 935613,
+    "sha256": "01654bf769a09ad712945629ce420a9fc27ae601be66ac920492dc3dd40830f5"
+  },
+  "source_qualification_inherited": false,
+  "status": "FAILED",
+  "warm_rust_contract_qualified": false
+}

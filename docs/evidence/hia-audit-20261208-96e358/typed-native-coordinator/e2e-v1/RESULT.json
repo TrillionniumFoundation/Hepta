@@ -1,0 +1,382 @@
+{
+  "actual_argument": 42,
+  "actual_execution_result": {
+    "bytes": 1852,
+    "sha256": "226c20110b64c4c076c1bb092fd1a40a5b1f413cf6105389d558740a48753432"
+  },
+  "actual_functional_programs": 1,
+  "actual_machine_call_seconds": 20,
+  "actual_new_native_compile_calls": 3,
+  "actual_python": {
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv/bin/python",
+    "prefix": "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "z3_runtime": "4.15.4"
+  },
+  "actual_return_value": 42,
+  "adapter_is_explicit_TCB": true,
+  "aggregate_budget_seconds": 300,
+  "base_head": "5be2d4a900361ede2589b77ce13b9c21c0f354d2",
+  "base_parent": "a5669cc24b26e524a57a8487032cb6b14850d03f",
+  "base_tree": "542f38c0e18eb2deddb3bb774bad2fd3f5d92e89",
+  "chain_refusal_result": {
+    "bytes": 2171,
+    "sha256": "6659f65aa21fd08ed0446eba8afb1f8d4e7fe4600e5126ae4aa58fd5203c0efc"
+  },
+  "cleared_inherited_keys": [],
+  "elapsed_seconds": 8.324098541866988,
+  "entry_only_dynamic_export": [
+    "main"
+  ],
+  "environment_after": {
+    "bytes": 889528,
+    "sha256": "d707bd7cb572ab0d0cef7d8d8471da00addf3aa14a335bc41dbe2572244e6098"
+  },
+  "environment_before": {
+    "bytes": 889528,
+    "sha256": "d707bd7cb572ab0d0cef7d8d8471da00addf3aa14a335bc41dbe2572244e6098"
+  },
+  "errors": [],
+  "full_source_environment_products_unchanged": true,
+  "git_stderr_observations": [],
+  "github_actions_executed": false,
+  "host_workspace_orchestration": false,
+  "internal_nominal_stdin_retained": false,
+  "native_pipeline_result": {
+    "bytes": 6004,
+    "sha256": "8883c8adca4d6c83f2aa4085b9f7da69d4d6989fb70392b6ede63bc6ac934b17"
+  },
+  "native_refused_programs": 2,
+  "native_type_policy_before_erasure": true,
+  "new_source_matching_cold": false,
+  "nominal_call_seconds": 30,
+  "old_native51_reexecuted": false,
+  "original_compile_seconds": 20,
+  "passed": true,
+  "per_internal_stage_reports_emitted": false,
+  "performance_or_ABI_research": false,
+  "pipeline_after": {
+    "bytes": 9746,
+    "sha256": "f0d6bd56a1121d3f782ff0e19ad656a90bca706176d04f6963ba62cce98b9d79"
+  },
+  "pipeline_before": {
+    "bytes": 9746,
+    "sha256": "f0d6bd56a1121d3f782ff0e19ad656a90bca706176d04f6963ba62cce98b9d79"
+  },
+  "production_activated": false,
+  "products_after": {
+    "bytes": 26793,
+    "sha256": "7aed8e2c4afe852e216546524035bc7f60c8ddfd044f6063c02dc8585c27f797"
+  },
+  "products_before": {
+    "bytes": 26793,
+    "sha256": "7aed8e2c4afe852e216546524035bc7f60c8ddfd044f6063c02dc8585c27f797"
+  },
+  "raw_index_after_observation": {
+    "bytes": 1118258,
+    "sha256": "683094b46df529c156f52430e3df198904c030e5ff6036f100c0227bd8b7c064"
+  },
+  "raw_index_before_observation": {
+    "bytes": 1118258,
+    "sha256": "683094b46df529c156f52430e3df198904c030e5ff6036f100c0227bd8b7c064"
+  },
+  "schema": "hepta.audit.native-coordinator-machine-functional-component.v1",
+  "scope": "ONE_NATIVE_COORDINATOR_CHAIN_FUNCTIONAL_PROGRAM_AND_TWO_NOMINAL_REFUSALS; PUBLISHED_5be2_PLUS_9_FILES; DEVELOPMENT_ONLY",
+  "single_executable_pipeline": false,
+  "single_native_coordinator_to_Core": true,
+  "source": "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/source",
+  "source_after": {
+    "bytes": 5881628,
+    "sha256": "7b59f9b29f419afb653bbb8267d3b6b6dd46b8c14f2e3d8422d7c64ac154a672"
+  },
+  "source_before": {
+    "bytes": 5881628,
+    "sha256": "7b59f9b29f419afb653bbb8267d3b6b6dd46b8c14f2e3d8422d7c64ac154a672"
+  },
+  "source_bytes": 607837952,
+  "source_case": "three_module_nested_chain_roundtrip",
+  "source_file_count": 9395,
+  "steps": [
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,json,importlib.metadata,z3,jsonschema; assert sys.version_info[:3]==(3,14,4); print(json.dumps({'version':sys.version,'executable':sys.executable,'prefix':sys.prefix,'z3_runtime':z3.get_version_string(),'dependencies':{k:importlib.metadata.version(k) for k in ['setuptools','wheel','z3-solver','jsonschema']}}))"
+      ],
+      "elapsed_seconds": 0.133989451918751,
+      "errors": [],
+      "label": "00-environment",
+      "passed": true,
+      "pid": 3629581,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.019712261855602264,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3860813.488806573,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/00-environment.stderr",
+        "physical": [
+          66306,
+          49604269,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835051831345027,
+          1796835051831345027
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 384,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/00-environment.stdout",
+        "physical": [
+          66306,
+          49604268,
+          33188,
+          1,
+          1000,
+          1000,
+          384,
+          1796835051889343790,
+          1796835051889343790
+        ],
+        "sha256": "b672344325c70c6fd2335235abcd69206e711fed12f6683dc3007e76e184d198"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/coordinator-machine-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "build"
+      ],
+      "elapsed_seconds": 0.38497136533260345,
+      "errors": [],
+      "label": "01-support-native-compiles",
+      "passed": true,
+      "pid": 3629585,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.020582234021276236,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3860813.634390325,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/01-support-native-compiles.stderr",
+        "physical": [
+          66306,
+          49604272,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835051977341914,
+          1796835051977341914
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/01-support-native-compiles.stdout",
+        "physical": [
+          66306,
+          49604271,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835051977341914,
+          1796835051977341914
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/coordinator-machine-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "pipeline"
+      ],
+      "elapsed_seconds": 1.0869571631774306,
+      "errors": [],
+      "label": "02-typed-json-to-native-ELF",
+      "passed": true,
+      "pid": 3629630,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.021238300018012524,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3860814.024297848,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/02-typed-json-to-native-ELF.stderr",
+        "physical": [
+          66306,
+          49604276,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835052367830460,
+          1796835052367830460
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/02-typed-json-to-native-ELF.stdout",
+        "physical": [
+          66306,
+          49604275,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835052367830460,
+          1796835052367830460
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-96e358051fdd-verifier-native-coordinator-dev-v2/venv/bin/python",
+        "-I",
+        "-B",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/coordinator-machine-e2e-component-v1.py",
+        "--baseline",
+        "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-protocol-v1/BASELINE.json",
+        "--mode",
+        "execute"
+      ],
+      "elapsed_seconds": 0.18456477392464876,
+      "errors": [],
+      "label": "03-actual-native-entry",
+      "passed": true,
+      "pid": 3629640,
+      "process_owner": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.02023708075284958,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "returncode": 0,
+      "started_monotonic": 3860815.115459024,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/03-actual-native-entry.stderr",
+        "physical": [
+          66306,
+          49604280,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835053458963536,
+          1796835053458963536
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-96e358051fdd-verifier-coordinator-machine-e2e-v1/03-actual-native-entry.stdout",
+        "physical": [
+          66306,
+          49604279,
+          33188,
+          1,
+          1000,
+          1000,
+          0,
+          1796835053458963536,
+          1796835053458963536
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "support_after": {
+    "bytes": 5106,
+    "sha256": "6863b8255a2fb03ece226be166942d0cce82933592abf1c9c2adb8f691ac55dc"
+  },
+  "support_before": {
+    "bytes": 5106,
+    "sha256": "6863b8255a2fb03ece226be166942d0cce82933592abf1c9c2adb8f691ac55dc"
+  },
+  "terminal_process_owner": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.02145907422527671,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "whole_language_selfhost_qualified": false
+}

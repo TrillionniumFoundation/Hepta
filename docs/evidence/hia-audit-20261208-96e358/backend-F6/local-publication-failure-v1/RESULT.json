@@ -1,0 +1,249 @@
+{
+  "all_fixed_inputs_unchanged": true,
+  "candidate_ref": "refs/heads/codex/hia-native-safety-convergence-20261208-96e358",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.0038662669976474717,
+      "exit_code": 0,
+      "label": "00-local-head",
+      "pid": 5,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "sha256": "074fa85a0206eadda0ba475f4119a61c2e5be5486518e6f691bc2efe51df10ee"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "index-pack",
+        "--fix-thin",
+        "--stdin"
+      ],
+      "cap_seconds": 60,
+      "elapsed_seconds": 8.398496899000747,
+      "exit_code": 0,
+      "label": "01-import-exact-pack",
+      "pid": 6,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 46,
+        "sha256": "f32549cba7c21373e33092afb56de2fa4ddd0498d1ea9e587d7c868a7a540c7d"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "cat-file",
+        "commit",
+        "63556a782010db777c3eca52e8484701366f7348"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.0037336940004024655,
+      "exit_code": 0,
+      "label": "02-exact-raw-commit",
+      "pid": 21,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1287,
+        "sha256": "01b5f6417d887fafe5b476f979e7b6bc5e0fc14457452ce92640f34a79f8fff3"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "rev-parse",
+        "63556a782010db777c3eca52e8484701366f7348^{tree}"
+      ],
+      "cap_seconds": 30,
+      "elapsed_seconds": 0.0038689819994033314,
+      "exit_code": 0,
+      "label": "03-exact-tree",
+      "pid": 22,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "sha256": "8a7ef7cd0aacc9d8bfb7ad07b5379d0bfa03ec7926e1e11c9eb45c0f99a9b027"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/codex/hia-native-safety-convergence-20261208-96e358"
+      ],
+      "cap_seconds": 60,
+      "elapsed_seconds": 5.73365365599966,
+      "exit_code": 0,
+      "label": "04-expected-remote",
+      "pid": 23,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 104,
+        "sha256": "b7e2b00b4fba46f465c0c1e05db493ed6073260d43c58bb68d536a7ae77b03da"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "push",
+        "--porcelain",
+        "--force-with-lease=refs/heads/codex/hia-native-safety-convergence-20261208-96e358:4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2",
+        "origin",
+        "63556a782010db777c3eca52e8484701366f7348:refs/heads/codex/hia-native-safety-convergence-20261208-96e358"
+      ],
+      "cap_seconds": 180,
+      "elapsed_seconds": 5.040569045999291,
+      "exit_code": 128,
+      "label": "05-push-same-raw",
+      "pid": 26,
+      "stderr": {
+        "bytes": 83,
+        "sha256": "2e554a39e2bb4414b5e2c3f5a90ebc87b405b5b8231d692704ec6df4580e8f60"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "git",
+        "--no-replace-objects",
+        "-C",
+        "/home/agent/hia-release-coordinator-dev-96e358/repository",
+        "-c",
+        "maintenance.autoDetach=false",
+        "-c",
+        "gc.autoDetach=false",
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/codex/hia-native-safety-convergence-20261208-96e358"
+      ],
+      "cap_seconds": 60,
+      "elapsed_seconds": 5.48302440399857,
+      "exit_code": 0,
+      "label": "06-remote-readback",
+      "pid": 29,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 104,
+        "sha256": "b7e2b00b4fba46f465c0c1e05db493ed6073260d43c58bb68d536a7ae77b03da"
+      },
+      "timed_out": false
+    }
+  ],
+  "credential_material_read_by_observer": false,
+  "elapsed_seconds": 25.512689817001956,
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/home/agent/hia-F6-normal-Git-publication-96e358/PUBLISH-F6-LOCAL-RECOVERY-v1.py\", line 135, in main\n    git('05-push-same-raw', ['push', '--porcelain', '--force-with-lease=' + REF + ':' + OLD, 'origin', NEW + ':' + REF], cap=180)\n  File \"/home/agent/hia-F6-normal-Git-publication-96e358/PUBLISH-F6-LOCAL-RECOVERY-v1.py\", line 98, in git\n    assert row['exit_code'] == 0 and not row['timed_out'], label + ' failed'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 05-push-same-raw failed\n"
+  ],
+  "existing_normal_authentication_and_hooks": true,
+  "expected_old": "4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2",
+  "expected_old_remote_confirmed": true,
+  "fresh_cold_qualified": false,
+  "head": "63556a782010db777c3eca52e8484701366f7348",
+  "local_HEAD_index_config_unchanged": true,
+  "local_worktree_after": {
+    "bytes": 931531,
+    "sha256": "7df30325a26afcd51657333a335275997f92add71f647b93f30fefae8707b020"
+  },
+  "local_worktree_before": {
+    "bytes": 931531,
+    "sha256": "7df30325a26afcd51657333a335275997f92add71f647b93f30fefae8707b020"
+  },
+  "local_worktree_unchanged": true,
+  "main_changed": false,
+  "native_execution": false,
+  "passed": false,
+  "process_scope": "direct subprocess and owned process group; no native-product strict-owner qualification claimed",
+  "published": false,
+  "push_attempted": true,
+  "push_cap_seconds": 180,
+  "remote_readback_exact_new": false,
+  "remote_readback_exact_old": true,
+  "retained_prior_failure": {
+    "bytes": 33392,
+    "path": "/home/agent/hia-F6-normal-Git-publication-96e358/failure-v1/RESULT.json",
+    "sha256": "a218a4e9d52eb4802d59e8b6236ee48e07e6bebd3354389f1942b805cc847b98"
+  },
+  "schema": "hepta.audit.actual-derived-F6-local-Git-publication-recovery.v1",
+  "sole_parent": "4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2",
+  "tree": "ea319e286ff3cd5c87820136606ae92d5346ce2f",
+  "whole_worker_qualified": false
+}

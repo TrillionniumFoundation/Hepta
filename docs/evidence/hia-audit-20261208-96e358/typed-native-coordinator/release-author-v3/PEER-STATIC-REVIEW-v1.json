@@ -1,0 +1,647 @@
+{
+  "canonical_manifest_fields": {
+    "nominal": [
+      "schema",
+      "profile",
+      "executable_path",
+      "executable_bytes",
+      "executable_sha256",
+      "compiler_sha256",
+      "cold_report_sha256",
+      "source_sha256"
+    ],
+    "product": [
+      "schema",
+      "profile",
+      "workspace_schema",
+      "nominal_profile",
+      "compiler_sha256",
+      "cold_report_sha256",
+      "source_authority_sha256",
+      "source_contract_sha256",
+      "executable_path",
+      "executable_bytes",
+      "executable_sha256",
+      "nominal_manifest_path",
+      "nominal_manifest_sha256",
+      "packer_image_sha256",
+      "source_sha256",
+      "roles"
+    ]
+  },
+  "capsule_scope": {
+    "Worker_or_MCP_qualified_by_this_review": false,
+    "installed_CLI_qualified_by_this_review": false,
+    "matching_cold_qualified_by_this_review": false,
+    "new_performance_or_ABI_experiment": false,
+    "whole_release_qualified_by_this_review": false
+  },
+  "catalog": {
+    "cold_input_paths": 1925,
+    "complete_retained_recipe_publication_order_matches_table": true,
+    "native_authority_paths": 1926,
+    "only_generated_contract_excluded_from_cold_inputs": true,
+    "publications": 155,
+    "registered_dags": 30,
+    "stages": 36
+  },
+  "dag": {
+    "complete_actual_elf_vs_reconstructed_elf_equality_node": true,
+    "handles": 349,
+    "imports": [
+      "selfhost.image.bin",
+      "hia-nominal-constructor",
+      "hia-release-cold-report.json"
+    ],
+    "nodes": 444,
+    "operation_counts": {
+      "1": 79,
+      "2": 2,
+      "3": 1,
+      "4": 126,
+      "6": 5,
+      "7": 3,
+      "8": 91,
+      "9": 1,
+      "11": 3,
+      "12": 28,
+      "13": 50,
+      "15": 8,
+      "16": 16,
+      "17": 31
+    },
+    "publications": [
+      "hia-typed-workspace",
+      "hia-typed-workspace-nominal.json",
+      "hia-typed-workspace.json"
+    ],
+    "source_recapture_before_all_three_publications": true
+  },
+  "double_compiled_sources": [
+    "examples/hia_bootstrap/core_admission.hepta",
+    "examples/hia_bootstrap/core_chain_workspace.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_projector.hepta",
+    "examples/hia_bootstrap/core_module_graph.hepta",
+    "examples/hia_bootstrap/native_controller_filter_packer.hepta",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "examples/hia_bootstrap/source_native_filter_pack.hepta",
+    "examples/hia_bootstrap/typed_native_coordinator_manifest.hepta",
+    "examples/hia_bootstrap/typed_native_coordinator_packer.hepta"
+  ],
+  "exact_native_source_count": 38,
+  "exact_native_sources": [
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "examples/hia_bootstrap/composite_constructor_owner.hepta",
+    "examples/hia_bootstrap/composite_constructor_render.hepta",
+    "examples/hia_bootstrap/composite_function_admit.hepta",
+    "examples/hia_bootstrap/composite_function_advanced.hepta",
+    "examples/hia_bootstrap/composite_function_records.hepta",
+    "examples/hia_bootstrap/composite_function_render.hepta",
+    "examples/hia_bootstrap/composite_function_terms.hepta",
+    "examples/hia_bootstrap/composite_outer_owner.hepta",
+    "examples/hia_bootstrap/composite_outer_render.hepta",
+    "examples/hia_bootstrap/composite_types.hepta",
+    "examples/hia_bootstrap/core_admission.hepta",
+    "examples/hia_bootstrap/core_chain_workspace.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+    "examples/hia_bootstrap/core_chain_workspace_projector.hepta",
+    "examples/hia_bootstrap/core_edit/publication_assembly.hepta",
+    "examples/hia_bootstrap/core_edit/publication_frontend.hepta",
+    "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+    "examples/hia_bootstrap/core_edit/publication_program.hepta",
+    "examples/hia_bootstrap/core_edit/publication_render.hepta",
+    "examples/hia_bootstrap/core_module_graph.hepta",
+    "examples/hia_bootstrap/core_nominal_report_json.hepta",
+    "examples/hia_bootstrap/elf_static_linker.hepta",
+    "examples/hia_bootstrap/json_canonical.hepta",
+    "examples/hia_bootstrap/native_controller_filter_packer.hepta",
+    "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta",
+    "examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta",
+    "examples/hia_bootstrap/nominal_constructor_transport_tail.hepta",
+    "examples/hia_bootstrap/nominal_json.hepta",
+    "examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd",
+    "examples/hia_bootstrap/selfhost.hepta",
+    "examples/hia_bootstrap/source_native_filter_pack.hepta",
+    "examples/hia_bootstrap/task_helpers.hepta",
+    "examples/hia_bootstrap/typed_native_coordinator_manifest.hepta",
+    "examples/hia_bootstrap/typed_native_coordinator_packer.hepta",
+    "tools/hia_typed_native_coordinator.S"
+  ],
+  "full_read_source_pins": {
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/docs/HIA_COLD_NATIVE_SOURCE_FILES.json": {
+      "bytes": 116025,
+      "git_blob": "815e9615ec3b3732e46e73f6456d0c52a9ba5f0e",
+      "sha256": "dd4fa78b9d78cb9904f6114d1f5bc4e4eeeb578700f7c067a061a65c6823c14d"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/docs/HIA_NATIVE_SOURCE_AUTHORITY.json": {
+      "bytes": 116047,
+      "git_blob": "88ea3f8eb18b150ebd27ce8996fcdfad3130d835",
+      "sha256": "3076f562ab2eddb4312a4f37723c43dc6483a816af084cb336c0ea8ae0af221e"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 374261,
+      "git_blob": "9cde0faf341342e1bd58dd4b7087a0e2af6bd20f",
+      "sha256": "7d4b5a370e4c7c06000c5b0e3bab89f4884566adfbac772191ebfff9515ac913"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_constructor_owner.hepta": {
+      "bytes": 159090,
+      "git_blob": "b76df286384f58ddd1ef4c63f4b723c3b0c311ca",
+      "sha256": "477ca1ecd2c831d02f7fc1c144abfb2056d1e6f10b53ebd755fb226cbf3e45bf"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_constructor_render.hepta": {
+      "bytes": 20920,
+      "git_blob": "fb848a77c2fdc45eac212163b45b6a5baf5abdef",
+      "sha256": "24493cfe761d233bd2fe9d39e701ae828f8b3fa4f6f23fb8a9b38eb2c2cc50ab"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_function_admit.hepta": {
+      "bytes": 193107,
+      "git_blob": "a2e861aa3d0e1aa139b19dbfa83792d801831429",
+      "sha256": "fd2baf862136b745d0d53e2040794143742e750f3f777712a6c8dfff6e498e0d"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_function_advanced.hepta": {
+      "bytes": 208259,
+      "git_blob": "dbff263e0e3cf54c554aea6d360272ba2fe63e38",
+      "sha256": "99814c9a2e6fadee16b20d743fd974c4feb59358ebd2e206fa404a5949c33a24"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_function_records.hepta": {
+      "bytes": 239206,
+      "git_blob": "d7d0b113c2150318b6349f121041f57c7d6e0729",
+      "sha256": "e9bddcc0083efd8c740d3d7aa12ccb09390bf734e8a95f239c5fb7c1648dfaa7"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_function_render.hepta": {
+      "bytes": 137591,
+      "git_blob": "c41ab0f9c691004e9a61fb8babb2f98a863eaf90",
+      "sha256": "cc1b716efab2a0dc33cea652cce2f3c4418e45b9a7713abee20374dc43c62450"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_function_terms.hepta": {
+      "bytes": 220931,
+      "git_blob": "cda3c99721e8d9df8f86d535fd64e270da2998a8",
+      "sha256": "c782c521153da28b3359b5ffa5f52722775890b66660c47e28a9c42991cff547"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_outer_owner.hepta": {
+      "bytes": 125031,
+      "git_blob": "88b8a89715f27ff0f655d1c7725d05bed65a61c3",
+      "sha256": "dd2f870e2214994cc7f3cad502da5a70c5151d20f27f29eefe0deb1fc2e67af8"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_outer_render.hepta": {
+      "bytes": 62671,
+      "git_blob": "48f256ef71131429d28e185d3d2fccbf837996e9",
+      "sha256": "6c1e86ef40159161aeaa37abe17f3bd7772a58378fb60439a70e82b639eab5cd"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/composite_types.hepta": {
+      "bytes": 397648,
+      "git_blob": "232c2783083b9a165e3c51d27c06cd4bb66b01ec",
+      "sha256": "13a7eb1fddf58ace4586cdaa4008320ef212b4f98906d2031d3fd4b01de1e1ad"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_admission.hepta": {
+      "bytes": 448506,
+      "git_blob": "bc2325a7039fd3c1fdda637a089264c3134a4be4",
+      "sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_chain_workspace.hepta": {
+      "bytes": 101089,
+      "git_blob": "4e445cd775e1546f2a8f1a7827483c8ba83bc192",
+      "sha256": "f1efc899d2e819e2e323a54262f051d50bc30bb5cb522098d708f1f1df96b37e"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_chain_workspace_json.hepta": {
+      "bytes": 181652,
+      "git_blob": "9a9a309e9b82f41e80832075564c3fca16426694",
+      "sha256": "ff824dcc043c7a6f4e3990b6e328d4da336e662e8a715662e93b837017de5ff0"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_chain_workspace_materializer.hepta": {
+      "bytes": 261791,
+      "git_blob": "73dbc0bbc6c4d1443b232417be28c8958cf252fc",
+      "sha256": "e26de663d727221e4807769be210e493e91f88cc2b7aa5a796e5e66ebdfda810"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_chain_workspace_projector.hepta": {
+      "bytes": 142467,
+      "git_blob": "5ccf17d875c8eb62d13dedb127a5ee60a6faa373",
+      "sha256": "57a975d69fed4600bbb7732c7089040f1a7aa406308b10800f0f4f0e13ccc0dd"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_edit/publication_assembly.hepta": {
+      "bytes": 273081,
+      "git_blob": "ec9a40987350ae8eb8cee16ebe4c32e7af6232c4",
+      "sha256": "3053c3d8733c635367bc1dfa271d4e8e372bbe633c30f8cf7475fa36758317b0"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_edit/publication_frontend.hepta": {
+      "bytes": 393291,
+      "git_blob": "435a1e759525329dfd8f2f3a270d9f4ab1d398c9",
+      "sha256": "45be68cfb3a6530290e7573ad18dea345eb92980df239d9fb4cfead5e097d985"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_edit/publication_policy.hepta": {
+      "bytes": 90735,
+      "git_blob": "a20cae8f5a78e79b10e00ecdc5f86cf92eb5186c",
+      "sha256": "bbe10409699e464d715a34fa72dacbfdad17a197ce252aa1c700ae5818a6e97a"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_edit/publication_program.hepta": {
+      "bytes": 118585,
+      "git_blob": "d92c89af5afee97e144f70fdaeb577535afe1b74",
+      "sha256": "a32a12100b0b2e2e1610df981fe9ddad2389c8961ee2523b7c4219b9a4fb653a"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_edit/publication_render.hepta": {
+      "bytes": 324585,
+      "git_blob": "fb39ecf3033d382f1f4392e576de195dc6e087ea",
+      "sha256": "5e9835678b511cf4b6b699510ce8b6411c43f9bb58979e2a4f427b0fd59d82aa"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_module_graph.hepta": {
+      "bytes": 61190,
+      "git_blob": "c4c433885802c1d71d4c911a4117b335e09fcd77",
+      "sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/core_nominal_report_json.hepta": {
+      "bytes": 470016,
+      "git_blob": "3503853f78812e808c1f91ccb9a0cc986f2aae54",
+      "sha256": "a48c6c69b5db9a874454542d2bb4f918eb1cbb7e1bd4f08563088296375bdbee"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/elf_static_linker.hepta": {
+      "bytes": 95933,
+      "git_blob": "57b5b51e4714ba9f9f304e8cb3c04cbbee0ae3c2",
+      "sha256": "66063b0e8d9b244a8ccec27a31554fe8e77f309ac1fc981286e63befa7559cef"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/json_canonical.hepta": {
+      "bytes": 111109,
+      "git_blob": "ca144e47223f13fc375af29e3871acc84961eee0",
+      "sha256": "c224e05b5f57dae96cd7894438a5097f305a1420eccab035b6f4ee7824274064"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/native_controller_filter_packer.hepta": {
+      "bytes": 14276,
+      "git_blob": "00d7324efb79061d24e1c620f762361c796c0248",
+      "sha256": "acacededc72234b76ce53af79ee311d7cd86fda7216e62992653f6ef5263281d"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta": {
+      "bytes": 186782,
+      "git_blob": "06453972d30e13ccdb641c9c0c541ad1d8b860e2",
+      "sha256": "c1a0cd86b01bd7e27757f3328ff97cc871d2db886ef8670fa86bf1bae8231799"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta": {
+      "bytes": 240362,
+      "git_blob": "2f20975eb6288cfdeb629dec045052408e745dc7",
+      "sha256": "b282e1148750e7cfba6e67a0e89d5f29f66679956eb2037d763374b0547145b0"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/nominal_constructor_transport_tail.hepta": {
+      "bytes": 239663,
+      "git_blob": "7a31d19f59b74c26ba0fdb3c9d34334ca8278ef6",
+      "sha256": "2a07344d9ee35f3cfaa06a70e6c00ff52c6e1873f18d8d3f0088d4a077b2c362"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/nominal_json.hepta": {
+      "bytes": 168481,
+      "git_blob": "c4f82624ca3d14725f39b6e3553fb9d8cae89e0e",
+      "sha256": "c12a8f73a7406aef08f2abf56c7dbf539d8a930bd92f0942855088fa06d49979"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_additional.hiastd": {
+      "bytes": 52878,
+      "git_blob": "0247648192d37c90fe5c0f4649c2359937071901",
+      "sha256": "bc51cd8b185305927e27abb28ac5f3102b8c5efe62937aea7fdda9146bf28770"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_agent_helpers.hiastd": {
+      "bytes": 6255,
+      "git_blob": "12335fa9444a541928f8d3cf94504a80df4dc6c8",
+      "sha256": "3c2bcb31528b5b2c28db61cd185f940203e840132bf66b1f7cca6670a56c54a4"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_background_core.hiastd": {
+      "bytes": 176889,
+      "git_blob": "a0ac5ccdcd21a6df4623f1a87e07ad5511ccc9cb",
+      "sha256": "305363b432f948a57fb8f79824305fc8d28a93ad88613c8828211d7fa0b398e1"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_background_rank.hiastd": {
+      "bytes": 53297,
+      "git_blob": "6d7fb1227abbb242968780928e2d70be72af9aa6",
+      "sha256": "4ec8cbb24fff0c10f42517bdf595827ea4eb99a7d8422f36e1545f80e2125dbb"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_carrier_policies.hiastd": {
+      "bytes": 2412,
+      "git_blob": "f7e6965b74a57dd9563ab976f04726ee5863ac4e",
+      "sha256": "ba5a41ac144dd7729e6954b4bce76be22abbf5a1c6245f7fcf91186903901bca"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_collection.hiastd": {
+      "bytes": 44102,
+      "git_blob": "8058b4e4d08f519abf173a0128c9ef25bd5b600f",
+      "sha256": "23e3b8d4c602776085e7dc2e4eba9397e230cf6b6a86b23105f372d7bedaf0b1"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_constructor.hiastd": {
+      "bytes": 12732,
+      "git_blob": "05f2805062f3dc00aac47b08c76f3277e92834d2",
+      "sha256": "866b0535c3d5a733e874b08d834ee407251f6a8102826c13601c9253db5cc264"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_controller.hiastd": {
+      "bytes": 70747,
+      "git_blob": "24effdd6aae83a6854ee6ffd54bea2b86f46210f",
+      "sha256": "ca322eb6b99d8cb39c3cf2c4b99aaa5bed11e221b32539681951d5fecbcb4aea"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_core.hiastd": {
+      "bytes": 92934,
+      "git_blob": "b096c0d78603eeaf259935bca2de1080cbace236",
+      "sha256": "2f5532dac7a35e87757d4b1174a6fbc40cd14300f197bbebbb57cedd93f69910"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_core_companions.hiastd": {
+      "bytes": 7867,
+      "git_blob": "edbbfc70aa9c6171976c15ffbf1b13ab0d27fed7",
+      "sha256": "f9faf33695861d3cc8f856ae1bd5f76f60f4d23918e6e053edc69f3d0e2a2a4c"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_generation_frontend.hiastd": {
+      "bytes": 42724,
+      "git_blob": "f700eeefdfaca70f8b56e1a6c3b10e09cec75c04",
+      "sha256": "0bf5232fb03e67295219a376aac9790f8833c8f19fa15520b8cf41c1ca397111"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_generation_prepare.hiastd": {
+      "bytes": 44769,
+      "git_blob": "dad812073d35a7bb63da199a71d42b4b07a235f2",
+      "sha256": "37be6e7391b80b0daf0ff2ba1bdfce8dc0b552e190dff7738eaa3f09982d3b0c"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_generation_root.hiastd": {
+      "bytes": 107716,
+      "git_blob": "eaf09fe22bbdcdc9c7621eae9171c8f37d7d4f98",
+      "sha256": "e35fc00c4b2b4d51e5c4b9e246f8e728204f4eacc0123040c3f287d8c68b63e8"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_generation_sidecar.hiastd": {
+      "bytes": 71117,
+      "git_blob": "86b99288caa52ccd483327b0f06bd1e364ec5dfb",
+      "sha256": "58cb5334250cdb9e96c26e209d05b19d1ef212acaba59cd9a04dbf1a97766110"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_helper_extensions.hiastd": {
+      "bytes": 6215,
+      "git_blob": "8b4e467a90307abc5a4c8390dd9d1529d3774748",
+      "sha256": "9d1bad3c86dbb8df83fa60c7e0a2b7d50ba98a577da7e3da36d302450ba034c4"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_job_control_v1.hiastd": {
+      "bytes": 92234,
+      "git_blob": "7cf23501041713098006e98a9cd37757c31f19fa",
+      "sha256": "31f752240f0debb979efa91b908d30edc4ac8bae2037463802db8e087a07b713"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_llvm_budget.hiastd": {
+      "bytes": 24371,
+      "git_blob": "87f33792d53ff8f5d84aa9a52c800b275f681053",
+      "sha256": "24fade4817d8f31b376fee405a9cc54fc9b7d21daf7910590f22570c2cb48123"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_llvm_engine.hiastd": {
+      "bytes": 26156,
+      "git_blob": "c3026fc1328f87a05626b1a8358f7b4207893348",
+      "sha256": "9f90dd350309df3d36d8f6a48d81545197da264701cf34de43fad3b3c3fdc797"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_llvm_public.hiastd": {
+      "bytes": 96804,
+      "git_blob": "b4b0b3c26f5e1fe708f34d2d1eff1522d8350fe8",
+      "sha256": "7b833b465b9c4f62603a9c951b69754b7139886864dcc32ff12cc37c7bf320f9"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_native_wheel.hiastd": {
+      "bytes": 32552,
+      "git_blob": "6f2c9a138348d7b3b1a016b36027d3cbcb5ff8bb",
+      "sha256": "aeb017f67dbb90742a019bd33854589d6d509413fcc5a3fe09391445c08c311e"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd": {
+      "bytes": 101684,
+      "git_blob": "3ec94ce5267f0135270147041b7e5e47cb69061b",
+      "sha256": "4721557b573025991db6cbc7b730a1412d1fc2e8c9c6231e6530e9cbff722998"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_proof.hiastd": {
+      "bytes": 53715,
+      "git_blob": "e5243022baa2495eec99b987bdce71cfcd299745",
+      "sha256": "bb5d0b6431402bc262ec996c43ed6d2611af5ed34c2b14bad88c1ee3a00d656d"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_runtime.hiastd": {
+      "bytes": 14263,
+      "git_blob": "d669f0b0774cefc0040b1e522d42a20eef5f5ee9",
+      "sha256": "7533cc9c57f41179cd5d81636ab6bfa55306db8553e58d542e47f0a446c5a4cd"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_safe.hiastd": {
+      "bytes": 13628,
+      "git_blob": "2fe69088eb19f80becb85e22ca45f8b31a05fd94",
+      "sha256": "f88f8b0dcc1d7054851f56a0be002b1126df7b754f3ca11b35d98ba66fa4b653"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_service_slot_lease.hiastd": {
+      "bytes": 42168,
+      "git_blob": "33c66a73cb6da7f4490891c5bc03952d4c0f0059",
+      "sha256": "abf16bc926525b648a5aa2bb31eca95c0adb001a0dadd5bbbcd0c1d0c6e7f289"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_service_slot_lease_entry.hiastd": {
+      "bytes": 30307,
+      "git_blob": "aefa8d66c1645c11d7d7f2842579293df84ee3e2",
+      "sha256": "87d021d412776d1f4ef8cac906847f7f2d07c6ac4a30be844518c00de81d4874"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_sources.tsv": {
+      "bytes": 124035,
+      "git_blob": "8b10a7b1f514061fce203789f00424161ff42b17",
+      "sha256": "e6752a79b0ebafe94182548d71a61bba5552ea9854d8efe1f6f0a01ab2a1a56b"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd": {
+      "bytes": 60304,
+      "git_blob": "9ace155b8d661e8726efeb5243fd6caaace6ea28",
+      "sha256": "a4d20d49b91a29d0dbc52fef9c070a1ae0fd278a8a9e952151b74164c07e6b10"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_value.hiastd": {
+      "bytes": 29267,
+      "git_blob": "ed674c33b439c6cfde651753896ff00880313502",
+      "sha256": "ccc7f974f9a2fee79ace018e6c00b60689764ec131be8e2f15af8ccfa3d21e40"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_value_extension.hiastd": {
+      "bytes": 37499,
+      "git_blob": "9acf2a8f6e485605a113966798189aee49376316",
+      "sha256": "59f7142368b0477393c95f44a6bc95dfac3fe3347eb136fa41c7dba5305b2c91"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/release_stage_worker_compat.hiastd": {
+      "bytes": 72901,
+      "git_blob": "1cf6a3da05f3dc641c9ccdc364b11021c7562aa1",
+      "sha256": "4e6731f01d2b4ed6aa1a334b46affc0bcd3abd36eaca75dba45673862cc9c292"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 474309,
+      "git_blob": "adc466de7ded06b64ab459825954c7ee67945244",
+      "sha256": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/source_native_filter_pack.hepta": {
+      "bytes": 34539,
+      "git_blob": "9bd5f22f8002b63160b1225356443e05d96d60c2",
+      "sha256": "970e4de3827db0631246415281fcd5a550461bb8cfebb003ffdf917b08d94d89"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/task_helpers.hepta": {
+      "bytes": 123801,
+      "git_blob": "d416709de7463a7dec6c48f2a508b0e5ef1d8b02",
+      "sha256": "fe5e251d5ab3d28f51b5d2c6d8fd6fdca39ab943ce50cfcc212075529560cc2f"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/typed_native_coordinator_manifest.hepta": {
+      "bytes": 106787,
+      "git_blob": "7cd5a50009ebbf9c5017b0f3bd419a9ffb445f57",
+      "sha256": "c8b1821d228cb4ebc7eb134ba12c15f610a15b314d8cf295c0b801469f6c593f"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/examples/hia_bootstrap/typed_native_coordinator_packer.hepta": {
+      "bytes": 92114,
+      "git_blob": "ccc842e9049f66e7f31e188a2779202fb44df7e4",
+      "sha256": "fbd080096d91b3ee7e2872f5d820f65841a75f355035771d22b74dbc816ac7c8"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/hepta/hia_nominal_program_native.py": {
+      "bytes": 26594,
+      "git_blob": "72b7186dacb5887d0b9fdf1575ca8dcfda4db99d",
+      "sha256": "1aeebdb7e41ec85b7c6e617d56ce65a36b68843e8ca66f25b42e2529d46904aa"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/hepta/hia_typed_native_coordinator.py": {
+      "bytes": 12240,
+      "git_blob": "55e0eeb40613e0b654532b4dfe7c45d15b655c3f",
+      "sha256": "3ff04ed337cdf83a4d02f53a8db346c601026474cc87613a6ccf2bf0829a0d8a"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tests/test_hia_native_release_dependencies_contract.py": {
+      "bytes": 2807,
+      "git_blob": "f1b3d88cf84ca3591377476809254ad8535b8a4b",
+      "sha256": "2e33f7d0ad6704fbc1bb59e8c405f81935fc171e350e522dc86dd54da285d557"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tests/test_hia_typed_native_coordinator_release.py": {
+      "bytes": 4312,
+      "git_blob": "08ca68bf6b98f8d7d930bbb007e32ee1c86bf91e",
+      "sha256": "854133189ab317cf50ca43a5f0c89a10e8eea3fcf92bed600e9319bd8295a8f9"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/build_hia_native_command_wheel.py": {
+      "bytes": 22050,
+      "git_blob": "df410eb7495a6577f1bfc7bbafcf0a8b8b21abf7",
+      "sha256": "9a2e787f70018d023c0d64ac670981f269a2c744613df238a09d16720cd4cd1a"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/build_hia_native_distribution.py": {
+      "bytes": 42626,
+      "git_blob": "0951785a6e540c24e4f763438be8f2af2f3936b0",
+      "sha256": "3dd26364d3ffddf3e1675754d3d352827707329679d9e6e234ad4da2cd8f6844"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_native_controller_release.py": {
+      "bytes": 26115,
+      "git_blob": "83dbb2a2924dc7d58df223090c842f9f8ad4b68b",
+      "sha256": "a4628fd8a8b5b87ab584bea1d34e9b6284c18676ba731fee520ffb8facb55205"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_native_wheel_archive.py": {
+      "bytes": 18822,
+      "git_blob": "e1fbffdd1781f4bdbc38990dad3b52fee6e468a9",
+      "sha256": "cd378dba33f641dc709d0ff979c7ee25ce7612cac074006e79a5018f97c14a21"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_native_wheel_collection.py": {
+      "bytes": 15679,
+      "git_blob": "31d636d0b00d0bcde250f8913fd07dc6a651afad",
+      "sha256": "85d1c47f3385f011d750baa3250b7b9e0d1e44a8a99aa7c628e37cc4a413b54b"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_native_wheel_collection_reader.py": {
+      "bytes": 10480,
+      "git_blob": "5deea4fd44787289341ddeb26e23358ccb71c5ae",
+      "sha256": "2910976c3e2511fc56d3df99c9b4cbf6226988e0fe1da47e04bb65a89e4b5f07"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_release_collection_release.py": {
+      "bytes": 8803,
+      "git_blob": "d8535bfdb35d464f45f73937d69d635021cd9653",
+      "sha256": "7774fa4e9e305656ddd2d08ad2dd992f045c36ebf1e05a5182e04c058eacbb41"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_release_owner.py": {
+      "bytes": 112299,
+      "git_blob": "8383f67d7dc344e9ab5b1f58ce84d4b311e1c8a2",
+      "sha256": "ee2c5d797b9ec751264481ef3eb506142b1127365651f6738765c3cfb5f1f06d"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_release_stage_recipes.py": {
+      "bytes": 19269,
+      "git_blob": "7aaeffd8bebfe42d34cf72069ec4c77820a47025",
+      "sha256": "e802d1a4270670377699b7db8fd9f7885d6df5753a32e71c0614e15973b6ba86"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_typed_native_coordinator_manifest.py": {
+      "bytes": 15070,
+      "git_blob": "178ed43422faca19724179b1fcbfa0300032e461",
+      "sha256": "f67799b078e174f1abe984fdb1e3eb914c1a3f780adb127d516c686a43cc2a6f"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/generate_hia_typed_native_coordinator_release.py": {
+      "bytes": 9361,
+      "git_blob": "15a3aef4150ad9849919a6d21f8ea8e4cf1b738a",
+      "sha256": "7b2889be64c76ce5cc604554d63f28052a4cc95b89176a19d94f95066bfe2d33"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/hia_native_release_dependencies.py": {
+      "bytes": 14435,
+      "git_blob": "5127a34a106d85a9da11f0f8c70aeb28b8121b2a",
+      "sha256": "83e3b3c2ec909b2b0e7b90fcccf8d76babc3047670b08b4e26ec161886307757"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/hia_typed_native_coordinator.S": {
+      "bytes": 21593,
+      "git_blob": "4570533394eda2b649e20dce50b179beee8126eb",
+      "sha256": "314a30e1a2d8cdb5d15b6ed16209386b454c629f06576e630c063fca1a79bedf"
+    },
+    "/home/agent/hia-release-coordinator-dev-96e358/repository/tools/hia_wheel_backend.py": {
+      "bytes": 7681,
+      "git_blob": "0d9bbe9743546ab2303e5736f722d80989ad66c5",
+      "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+    },
+    "/home/agent/hia-typed-native-coordinator-recovery-96e358/production-capsule-v4/CONTRACT.json": {
+      "bytes": 10611,
+      "git_blob": "a76b30bc32c98063a70419d8e870b1e3ed8cb4fd",
+      "sha256": "1b1c567ea1023521df2eaba7600f35e2522915efb1b8b1de917d7272c646105e"
+    }
+  },
+  "manifest_frame_bytes": 1776,
+  "manifest_maximum_output_bound": 7857,
+  "manifest_source_counts": {
+    "blocks": 116,
+    "functions": 31,
+    "operations": 2239
+  },
+  "native_or_component_controls_rerun": false,
+  "nominal_complete_source_count": 25,
+  "reader_notes": [
+    "An exploratory rg named a nonexistent release_stage_catalog.hepta and printed a long support-contract JSON line; this was a local read-command error, not execution or a product failure. The actual release_stage_sources.tsv and all thirty retained recipe bodies were then independently decoded.",
+    "Previously completed 26 writer / 4 owner / 140 plan / 4 contract controls are parent-reported context. This reviewer did not replay them or transfer their qualification."
+  ],
+  "remaining_gates": [
+    "Actual full new release DAG execution from matching new source and same-invocation cold/B3/nominal.",
+    "Complete default native wheel plus installed CLI rebuild/readback and product execution.",
+    "Worker source/nominal/capsule selection and descendant-safe runtime, then external MCP behavior."
+  ],
+  "repository_code_imported_or_executed": false,
+  "reviewed_root": "/home/agent/hia-release-coordinator-dev-96e358/repository",
+  "reviewer": "/root/verifier_safety",
+  "schema": "hepta.audit.typed-coordinator-release-independent-static-review.v1",
+  "semantic_review": [
+    "The closed 8-field nominal and 16-field product templates use sorted fixed keys, lowercase SHA256 hex, bounded unsigned decimals and one terminal LF; no caller-selected template/path/schema is accepted.",
+    "The 1776-byte native frame bounds six individual images to 1 MiB, complete nominal to 8 MiB, and total to 14 MiB + 64 KiB before output stores; all length addition is far below u64 and signed rel32 overflow.",
+    "The release DAG builds all eleven compiler inputs twice with complete byte comparisons. The original kit also compares its compiler image with the same invocation selfhost.image.bin.",
+    "The nominal executable is imported by its fixed stage-2 product name from the current release product registry; no pathname override or independently selected old nominal manifest is introduced.",
+    "The newly named cold-report import returns the original already-sealed request FD and actual extent. Original cold_admission checks that same FD against current contract and B3 before DAG construction.",
+    "The mechanical assembler is authoring TCB. Runtime DAG hashes the exact adapter source and independently reconstructs every ELF byte, including six rel32 calls, nominal rel32 address, nominal immediate length and ELF segment extents; actual packer output must equal this whole expected byte sequence.",
+    "The recipe itself is a runtime captured source, not an author-time self hash. The generated support contract remains native-authority-bound but is explicitly excluded from its own cold producer inputs.",
+    "Native publication chooses 0500 only for ELF and 0400 for the JSON sidecars. Collection/wheel code transports every release member, not an old hard-coded 152-product subset; all 155 expected members plus four wheel metadata files are checked by full bytes/mode/RECORD.",
+    "The wheel stores these members under hia_core-0.3.0.data/scripts/. The same directory contains the already existing hia-nominal-constructor required by the fixed relative manifest path.",
+    "A Worker selector additionally needs its explicit admitted current 38-source context and five external expected digests. A native command wheel is not by itself a claim that Python selector/Agent execution has been installed or source-bound."
+  ],
+  "source_digests_captured_then_recaptured": {
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": 2,
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": 2,
+    "examples/hia_bootstrap/composite_constructor_owner.hepta": 2,
+    "examples/hia_bootstrap/composite_constructor_render.hepta": 2,
+    "examples/hia_bootstrap/composite_function_admit.hepta": 2,
+    "examples/hia_bootstrap/composite_function_advanced.hepta": 2,
+    "examples/hia_bootstrap/composite_function_records.hepta": 2,
+    "examples/hia_bootstrap/composite_function_render.hepta": 2,
+    "examples/hia_bootstrap/composite_function_terms.hepta": 2,
+    "examples/hia_bootstrap/composite_outer_owner.hepta": 2,
+    "examples/hia_bootstrap/composite_outer_render.hepta": 2,
+    "examples/hia_bootstrap/composite_types.hepta": 2,
+    "examples/hia_bootstrap/core_admission.hepta": 2,
+    "examples/hia_bootstrap/core_chain_workspace.hepta": 2,
+    "examples/hia_bootstrap/core_chain_workspace_json.hepta": 2,
+    "examples/hia_bootstrap/core_chain_workspace_materializer.hepta": 2,
+    "examples/hia_bootstrap/core_chain_workspace_projector.hepta": 2,
+    "examples/hia_bootstrap/core_edit/publication_assembly.hepta": 2,
+    "examples/hia_bootstrap/core_edit/publication_frontend.hepta": 2,
+    "examples/hia_bootstrap/core_edit/publication_policy.hepta": 2,
+    "examples/hia_bootstrap/core_edit/publication_program.hepta": 2,
+    "examples/hia_bootstrap/core_edit/publication_render.hepta": 2,
+    "examples/hia_bootstrap/core_module_graph.hepta": 2,
+    "examples/hia_bootstrap/core_nominal_report_json.hepta": 2,
+    "examples/hia_bootstrap/elf_static_linker.hepta": 2,
+    "examples/hia_bootstrap/json_canonical.hepta": 2,
+    "examples/hia_bootstrap/native_controller_filter_packer.hepta": 2,
+    "examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta": 2,
+    "examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta": 2,
+    "examples/hia_bootstrap/nominal_constructor_transport_tail.hepta": 2,
+    "examples/hia_bootstrap/nominal_json.hepta": 2,
+    "examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd": 2,
+    "examples/hia_bootstrap/selfhost.hepta": 2,
+    "examples/hia_bootstrap/source_native_filter_pack.hepta": 2,
+    "examples/hia_bootstrap/task_helpers.hepta": 2,
+    "examples/hia_bootstrap/typed_native_coordinator_manifest.hepta": 2,
+    "examples/hia_bootstrap/typed_native_coordinator_packer.hepta": 2,
+    "tools/hia_typed_native_coordinator.S": 2
+  },
+  "source_modified": false,
+  "status": "PASS_STATIC_NO_NEW_BLOCKING_FINDING"
+}

@@ -1,0 +1,69 @@
+{
+  "all_refused_before_program_compile": true,
+  "cases": [
+    {
+      "HIATERR1": {
+        "diagnostic_bytes": 191,
+        "stage": 5,
+        "status_u64": 2
+      },
+      "actual_refusal": "E_HIA_RESOURCE: use of consumed nominal value",
+      "byte_call_receipt": {
+        "bytes": 3211,
+        "sha256": "a1f6ce760898796ac7afe7370e489c681f6598f5c7cde55c8eb2da7845a1c300"
+      },
+      "case": "chain_owner_used_after_push",
+      "exact_native_input_and_streams_retained": true,
+      "expected_diagnostic": {
+        "code": "E_HIA_RESOURCE",
+        "message": "use of consumed nominal value"
+      },
+      "input": {
+        "bytes": 9561,
+        "sha256": "03c1352a5f5a6e0618ba3e9f39e434ffd4bc0f4b135d903e226f22a6f0d2df27"
+      },
+      "internal_nominal_stdin_retained": false,
+      "object_or_library_created": false,
+      "passed": true,
+      "program_compile_started": false,
+      "raw_diagnostic": {
+        "bytes": 191,
+        "sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f"
+      },
+      "stage": "nominal"
+    },
+    {
+      "HIATERR1": {
+        "diagnostic_bytes": 201,
+        "stage": 5,
+        "status_u64": 2
+      },
+      "actual_refusal": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+      "byte_call_receipt": {
+        "bytes": 3211,
+        "sha256": "206478806833f5a594d918f021f812ee499e5afa5faa33059f68898d1d4e0467"
+      },
+      "case": "drop_chain_with_live_read_head",
+      "exact_native_input_and_streams_retained": true,
+      "expected_diagnostic": {
+        "code": "E_HIA_LOAN",
+        "message": "owner moved/dropped/returned while borrowed"
+      },
+      "input": {
+        "bytes": 9671,
+        "sha256": "3479fa69487db34023bc27ae6ecb41a2077803723c4d627c460e2b291eb81cf9"
+      },
+      "internal_nominal_stdin_retained": false,
+      "object_or_library_created": false,
+      "passed": true,
+      "program_compile_started": false,
+      "raw_diagnostic": {
+        "bytes": 201,
+        "sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472"
+      },
+      "stage": "nominal"
+    }
+  ],
+  "native_refused_programs": 2,
+  "passed": true
+}

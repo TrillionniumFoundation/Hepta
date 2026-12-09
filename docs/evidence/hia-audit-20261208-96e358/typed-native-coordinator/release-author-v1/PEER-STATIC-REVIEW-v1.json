@@ -1,0 +1,160 @@
+{
+  "schema": "hepta.audit.runtime-release-coordinator-static-peer.v1",
+  "status": "PASS_STATIC",
+  "reviewer": "/root/runtime_agent_ndu",
+  "inputs": [
+    {
+      "path": "tools/generate_hia_typed_native_coordinator_release.py",
+      "bytes": 6915,
+      "sha256": "e6c8868ec8a3abcfcb35cf28f44230bc4d674ed64f0882a0584991aa50c820c3"
+    },
+    {
+      "path": "tests/test_hia_typed_native_coordinator_release.py",
+      "bytes": 4312,
+      "sha256": "854133189ab317cf50ca43a5f0c89a10e8eea3fcf92bed600e9319bd8295a8f9"
+    },
+    {
+      "path": "examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd",
+      "bytes": 43335,
+      "sha256": "6130303de7fae78152f8f65bd0aaf237ff408967014335d3353cd0e1f0b9eb56"
+    },
+    {
+      "path": "tools/generate_hia_release_collection_release.py",
+      "bytes": 8803,
+      "sha256": "7774fa4e9e305656ddd2d08ad2dd992f045c36ebf1e05a5182e04c058eacbb41"
+    },
+    {
+      "path": "tools/generate_hia_native_controller_release.py",
+      "bytes": 26115,
+      "sha256": "a4628fd8a8b5b87ab584bea1d34e9b6284c18676ba731fee520ffb8facb55205"
+    },
+    {
+      "path": "tools/generate_hia_release_core_recipe.py",
+      "bytes": 14050,
+      "sha256": "e395909da01eec57d6b8c3730c64f8451e23f4aaa1ff6e1887f02be3c0572a57"
+    },
+    {
+      "path": "tools/generate_hia_release_stage_recipes.py",
+      "bytes": 19269,
+      "sha256": "e802d1a4270670377699b7db8fd9f7885d6df5753a32e71c0614e15973b6ba86"
+    },
+    {
+      "path": "tools/generate_hia_typed_native_coordinator.py",
+      "bytes": 10546,
+      "sha256": "36a7221c60286b0b78a98ab5c68931088b7dc55e1f18e5daedfcb2c9ff31f2a5"
+    },
+    {
+      "path": "hepta/hia_typed_native_coordinator.py",
+      "bytes": 12240,
+      "sha256": "3ff04ed337cdf83a4d02f53a8db346c601026474cc87613a6ccf2bf0829a0d8a"
+    },
+    {
+      "path": "tools/generate_hia_release_owner.py",
+      "bytes": 112044,
+      "sha256": "f2f4279f5e7e4b5487713ef362e9f693e3f4a33a3be5965a7d5f098cd89a56a2"
+    },
+    {
+      "path": "tools/hia_typed_native_coordinator.S",
+      "bytes": 21593,
+      "sha256": "314a30e1a2d8cdb5d15b6ed16209386b454c629f06576e630c063fca1a79bedf"
+    },
+    {
+      "path": "examples/hia_bootstrap/typed_native_coordinator_packer.hepta",
+      "bytes": 92114,
+      "sha256": "fbd080096d91b3ee7e2872f5d820f65841a75f355035771d22b74dbc816ac7c8"
+    }
+  ],
+  "independent_data_checks": {
+    "complete_recipe_bytes": 43335,
+    "nodes": 230,
+    "handles": 170,
+    "operations": {
+      "1": 25,
+      "2": 2,
+      "3": 1,
+      "4": 68,
+      "6": 2,
+      "7": 1,
+      "8": 58,
+      "9": 1,
+      "11": 2,
+      "12": 24,
+      "15": 8,
+      "16": 12,
+      "17": 26
+    },
+    "all_node_record_extents_exact": true,
+    "all_used_handles_precede_use": true,
+    "compiled_paths": [
+      "examples/hia_bootstrap/core_admission.hepta",
+      "examples/hia_bootstrap/core_chain_workspace.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_projector.hepta",
+      "examples/hia_bootstrap/core_module_graph.hepta",
+      "examples/hia_bootstrap/native_controller_filter_packer.hepta",
+      "examples/hia_bootstrap/selfhost.hepta",
+      "examples/hia_bootstrap/source_native_filter_pack.hepta",
+      "examples/hia_bootstrap/typed_native_coordinator_packer.hepta"
+    ],
+    "source_paths": [
+      "examples/hia_bootstrap/core_admission.hepta",
+      "examples/hia_bootstrap/core_chain_workspace.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_projector.hepta",
+      "examples/hia_bootstrap/core_module_graph.hepta",
+      "examples/hia_bootstrap/native_controller_filter_packer.hepta",
+      "examples/hia_bootstrap/selfhost.hepta",
+      "examples/hia_bootstrap/source_native_filter_pack.hepta",
+      "examples/hia_bootstrap/typed_native_coordinator_packer.hepta",
+      "tools/hia_typed_native_coordinator.S"
+    ],
+    "two_full_compilations_sources_and_images_paired": true,
+    "six_roles_in_exact_wire_order": [
+      "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+      "examples/hia_bootstrap/core_chain_workspace.hepta",
+      "examples/hia_bootstrap/core_module_graph.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+      "examples/hia_bootstrap/core_chain_workspace_projector.hepta",
+      "examples/hia_bootstrap/core_admission.hepta"
+    ],
+    "wire_header_bytes": 128,
+    "wire_magic": "HIATCP06",
+    "wire_roles": 6,
+    "wire_stages": 7,
+    "nominal_profile": 4,
+    "kit_compiler_image_compared_to_current_import": "selfhost.image.bin",
+    "nominal_import": "hia-nominal-constructor",
+    "adapter_source_sha256_literal_matches_actual_source": true,
+    "complete_actual_expected_compare_precedes_all_terminal_recaptures": true,
+    "all_11_direct_source_recaptures_precede_only_publication": true,
+    "publication": "hia-typed-workspace-v6",
+    "test_method_ids": [
+      "test_distinct_widths_preserve_all_members_and_instruction_targets",
+      "test_original_maximum_roles_preserve_full_bytes_and_instruction_targets"
+    ]
+  },
+  "manual_source_review": {
+    "full_primary_files": [
+      "tools/generate_hia_typed_native_coordinator_release.py",
+      "tests/test_hia_typed_native_coordinator_release.py",
+      "examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd"
+    ],
+    "expected_prefix": "The fixed author-produced ELF header+adapter is patched only at p_filesz/p_memsz (96/104), six declared e8 rel32 calls, one declared RIP-relative LEA, and the declared mov-edx nominal size. Instruction signatures, unique nonoverlapping holes, replacement widths and all remaining bytes are checked. Original 1 MiB role / 8 MiB nominal / 14 MiB+64 KiB envelope keep 32-bit fields within range.",
+    "compiler_binding": "compile_exact retains the original native compiler route for both compilations. checked_kit retains full policy/packer source+image comparisons. Recipe.kit compares the actual Kit selfhost image to current selfhost.image.bin. The native dag_execute uses the invocation compiler descriptors; no caller compiler path is added.",
+    "source_and_import_scope": "Native dag_capture/capture_row refuses a path missing from the current invocation pin map. The nominal import resolves the retained product registry or products already published in this invocation; there is no free nominal path in this recipe. Actual dependency registration/order and matching cold admission must still be established by the future full release execution.",
+    "independent_comparison": "The expected complete ELF is expressed using retained native literal/length/slice/concat/equality operations, independent of the HIA packer emission. The two existing data tests decode signed rel32 targets and full untouched prefix at distinct sizes and original maxima; this peer read them but did not rerun them."
+  },
+  "scope_limits": {
+    "author_or_assembler_executed_by_peer": false,
+    "existing_two_tests_reexecuted_by_peer": false,
+    "native_dag_or_generated_program_executed": false,
+    "new_source_matching_cold_qualified": false,
+    "production_capsule_qualified": false,
+    "worker_activated": false,
+    "development_selection_is_production": false,
+    "production_gap": "Current selection schema explicitly requires new_source_cold_qualified=false and production_activated=false. This construction recipe publishes one executable; it does not construct the complete production capsule, source authority membership, registration/order, installation route, or external MCP qualification. Those contracts cannot be inferred from a development manifest or the two data tests."
+  },
+  "blockers_found_in_reviewed_slice": []
+}
