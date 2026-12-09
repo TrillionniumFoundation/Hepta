@@ -67,7 +67,7 @@ python -I -B tools/qualify_hia_borrowed_u64.py \
 
 python -B tools/run_hia_unittest_gate.py \
   tests.test_hia_borrowed_u64_profile tests.test_hia_borrowed_u64_bindings \
-  tests.test_hia_borrowed_u64_export
+  tests.test_hia_borrowed_u64_export tests.test_hia_borrowed_u64_descriptor
 ```
 
 `HIA_SOURCE` must be an absolute actual checkout, and the output must be new.
@@ -104,6 +104,40 @@ actual previous count 1514 to the actual current count 1516. Its plan retains
 504 nodes; the other 59 qualification plans are unchanged. The whole cold
 budget remains 180 seconds with 3 seconds for cleanup. No phase, business
 assertion, resource limit or historical fixture is removed.
+
+The native cold CLI takes its report profile from the bound descriptor. The
+selected 59-root bundle recipe therefore carries the same
+`selfhost-core-linux-x86_64-v96-borrowed-u64-flat` profile as the source
+contract and native report admitter. This is a typed data-field successor:
+only 16 bytes inside the existing 48-byte ASCII profile change. The complete
+307168-byte recipe retains its 59 roots, 60 phases and 907 bindings. Its inverse
+recovers every byte of the retained 59-root recipe before the existing 57-root
+and earlier inverses run. All seven construction graphs remain byte identical.
+Neither the Python chain observer nor the native report admitter accepts the
+old profile for the new contract.
+
+The physical recipe can be reproduced by ordinary HIA compiled through the
+fixed original computational seed roots. The HIA producer checks the entire
+256-byte input header, copies the whole recipe and writes only the declared
+profile data. Its five actual native calls perform assembly, projection,
+machine emission, filter packing and execution. The canonical typed data
+composition independently checks the complete result and inverse; it does not
+stand in for that native execution. Use the directory containing the original
+seven-root receipt and images as `HIA_ORIGINAL_ROOTS`:
+
+```sh
+python -I -B tools/hia_borrowed_u64_cold_profile.py \
+  --source "$HIA_SOURCE" --bootstrap "$HIA_ORIGINAL_ROOTS" \
+  --author-bundle-recipe "$HIA_U64_OUTPUT/bundle-authoring"
+```
+
+Run this source-authoring step before freezing and capturing the committed
+inputs. It accepts only the exact retained or current recipe and records all
+native inputs and outputs in a new evidence directory. It uses no target or
+successor compiler and grants no cold or delivery qualification. The source
+contract must then be produced by the independent native contract producer;
+the fresh seven-stage construction derives the actual descriptor and bound
+entry from these source bytes.
 
 The native authority keeps exactly 1911 paths and the source contract keeps
 1910 non-self identities. The final proposed contract is produced by the

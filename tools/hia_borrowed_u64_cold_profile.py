@@ -1,8 +1,9 @@
 """Retain the exact C2 service construction for the explicit u64 compiler.
 
-This successor changes the compiler support declaration and one independently
-checked reference-core block-count expectation. The complete prior metadata,
-phase plan and all sixty-phase checks are recoverable byte for byte. The
+This successor changes the compiler support declaration, the current bundle's
+typed report-profile field and one independently checked reference-core
+block-count expectation. Complete prior metadata, bundle and phase-plan
+bytes and all sixty-phase checks are recoverable byte for byte. The
 original C2 service authors, guarded VM sources, authority, stage topology,
 input limits and native qualification budgets remain unchanged. This module
 performs source preparation; it cannot grant a cold or delivery qualification.
@@ -36,6 +37,9 @@ CURRENT_PLAN = (64761, "2180a1c89a9fd72afd39916180e576405af998ebde22245fa04f0805
 COMPILER = (475486, "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b")
 PREVIOUS_PROFILE = "selfhost-core-linux-x86_64-v95-bounded-recursion"
 CURRENT_PROFILE = "selfhost-core-linux-x86_64-v96-borrowed-u64-flat"
+BUNDLE = service.prior.CURRENT_BUNDLE
+PREVIOUS_BUNDLE = (307168, "33ee198adf20b1fdab5d7b6f989c2d7d9f3a05aa8c92374b57aa26ecaf6b9122")
+CURRENT_BUNDLE = (307168, "f5310a818bcc6e65568071afa1baba5ec68b444de0f72e0a1b1dc95fdec4cc2d")
 
 
 def require(condition, message):
@@ -46,6 +50,137 @@ def require(condition, message):
 def pin(raw):
     require(type(raw) is bytes, "complete immutable source bytes required")
     return len(raw), sha256(raw).hexdigest()
+
+
+def _bundle_profile(raw, expected):
+    """Read the typed HIAQBT01 field consumed by the native descriptor author."""
+    require(type(raw) is bytes and len(raw) == 307168 and raw[:8] == b"HIAQBT01",
+            "complete current bundle extent or magic differs")
+    require(struct.unpack_from("<4Q", raw, 8) == (1, 59, 60, 907)
+            and struct.unpack_from("<2Q", raw, 96) == (len(raw), len(raw)),
+            "complete current bundle topology differs")
+    value = expected.encode("ascii")
+    require(1 <= len(value) <= 95
+            and struct.unpack_from("<Q", raw, 56) == (len(value),)
+            and raw[160:256] == value.ljust(96, b"\0"),
+            "typed current bundle report profile differs")
+    return value
+
+
+def bundle_predecessor(raw):
+    """Recover every byte of the existing 59-root recipe before older inverses."""
+    require(pin(raw) == CURRENT_BUNDLE, "unreviewed complete u64 bundle recipe")
+    _bundle_profile(raw, CURRENT_PROFILE)
+    previous = bytearray(raw)
+    value = PREVIOUS_PROFILE.encode("ascii")
+    struct.pack_into("<Q", previous, 56, len(value))
+    previous[160:256] = value.ljust(96, b"\0")
+    previous = bytes(previous)
+    require(pin(previous) == PREVIOUS_BUNDLE,
+            "complete u64 bundle profile inverse differs")
+    _bundle_profile(previous, PREVIOUS_PROFILE)
+    prior_history.recipe_predecessor(BUNDLE, previous)
+    service.prior.inverse_recipe(previous)
+    return previous
+
+
+def compose_recipe(raw):
+    """Select only this profile after the complete unchanged C2 composition."""
+    previous = service.prior.compose_recipe(raw)
+    require(pin(previous) == PREVIOUS_BUNDLE,
+            "complete retained 59-root recipe differs")
+    _bundle_profile(previous, PREVIOUS_PROFILE)
+    current = bytearray(previous)
+    value = CURRENT_PROFILE.encode("ascii")
+    struct.pack_into("<Q", current, 56, len(value))
+    current[160:256] = value.ljust(96, b"\0")
+    current = bytes(current)
+    require(bundle_predecessor(current) == previous,
+            "complete retained bundle inverse/forward differs")
+    return current
+
+
+def bundle_profile_program(previous):
+    """Author ordinary HIA that changes the typed data field, never machine code."""
+    require(pin(previous) == PREVIOUS_BUNDLE,
+            "native profile producer requires the complete retained recipe")
+    _bundle_profile(previous, PREVIOUS_PROFILE)
+    service.prior.inverse_recipe(previous)
+    # The independent roots compile this ordinary bounds-checked HIA program.
+    # Its entire 256-byte input header is checked before copying the complete
+    # input. Only the declared ASCII profile data is stored over that copy.
+    source = ("def change(s:readbuf,o:mutbuf,w:mutbuf) -> u32:\n"
+              "    if length(s) != 307168 or length(o) < 307168:\n"
+              "        return 4294967295\n")
+    for index, value in enumerate(previous[:256]):
+        source += (f"    if byte(s,{index}) != {value}:\n"
+                   "        return 4294967295\n")
+    source += ("    i = 0\n"
+               "    while i < 307168:\n"
+               "        store(o,i,byte(s,i))\n"
+               "        i = i+1\n")
+    value = CURRENT_PROFILE.encode("ascii")
+    require(len(value) == len(PREVIOUS_PROFILE.encode("ascii")) == 48,
+            "native profile producer requires the reviewed equal field extent")
+    for index, byte in enumerate(value):
+        source += f"    store(o,{160 + index},{byte})\n"
+    source += "    return 307168\n"
+    from hepta.hia_agent_assembly import render_assembly
+    from tools.generate_hia_cold_allocator_witness import document
+    return render_assembly(document(source, module="borrowed_u64_bundle_profile")).encode()
+
+
+def author_bundle_recipe(root, output, bootstrap=None):
+    """Produce the physical recipe with fixed independent native seed roots."""
+    from tools.hia_native_seed_test_support import NativeSeeds
+    root, output = Path(root), Path(output)
+    path = root / BUNDLE
+    physical = path.read_bytes()
+    previous = bundle_predecessor(physical) if pin(physical) == CURRENT_BUNDLE else physical
+    require(pin(previous) == PREVIOUS_BUNDLE,
+            "native profile producer has an unreviewed recipe input")
+    expected = compose_recipe(previous)
+    program = bundle_profile_program(previous)
+    require(output.is_absolute() and not output.exists()
+            and not output.is_relative_to(root),
+            "native recipe author requires a new absolute output outside the source")
+    output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    seeds = NativeSeeds(root, bootstrap or root / "native/bootstrap/linux-x86_64/bin",
+                        output / "seeds")
+    (output / "profile-producer.hepta").write_bytes(program)
+    (output / "original-recipe.hiadat").write_bytes(previous)
+    flat = seeds.compile(program, "v1")
+    (output / "profile-producer.flat").write_bytes(flat)
+    packed = seeds.invoke(seeds.output / "hia-seed-filter-pack",
+                          b"HIAFLT01" + struct.pack("<Q", len(flat)) + flat)
+    executable = output / "profile-producer"
+    executable.write_bytes(packed)
+    executable.chmod(0o500)
+    produced = seeds.invoke(executable, previous)
+    seeds.save()
+    require(produced == expected and bundle_predecessor(produced) == previous,
+            "actual native recipe producer or complete inverse differs")
+    require(path.read_bytes() == physical,
+            "physical recipe changed during independent native authoring")
+    (output / "recipe.hiadat").write_bytes(produced)
+    path.write_bytes(produced)
+    require(path.read_bytes() == produced,
+            "native-produced physical recipe readback differs")
+    record = {
+        "schema": "hepta.hia.borrowed-u64-native-bundle-profile-author.v1",
+        "passed": True, "native_seed_calls": len(seeds.calls),
+        "source": str(root), "output": str(output), "recipe_path": BUNDLE,
+        "profile_before": PREVIOUS_PROFILE, "profile_after": CURRENT_PROFILE,
+        "original_recipe": {"bytes": len(previous), "sha256": sha256(previous).hexdigest()},
+        "recipe": {"bytes": len(produced), "sha256": sha256(produced).hexdigest()},
+        "producer_source": {"bytes": len(program), "sha256": sha256(program).hexdigest()},
+        "producer_flat": {"bytes": len(flat), "sha256": sha256(flat).hexdigest()},
+        "producer_executable": {"bytes": len(packed), "sha256": sha256(packed).hexdigest()},
+        "target_or_successor_compiler_used": False,
+        "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
+    }
+    (output / "report.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    return record
 
 
 def metadata_predecessor(raw):
@@ -101,6 +236,9 @@ def checked_sources(root=ROOT):
     current_metadata = (root / METADATA).read_bytes()
     previous_metadata = metadata_predecessor(current_metadata)
     current = json.loads(current_metadata)
+    bundle = (root / BUNDLE).read_bytes()
+    bundle_predecessor(bundle)
+    _bundle_profile(bundle, current["profile"])
     catalog_raw = (root / CATALOG).read_bytes()
     require(pin(catalog_raw) == CURRENT_CATALOG, "unreviewed complete u64 phase catalog")
     catalog = json.loads(catalog_raw)
@@ -130,12 +268,13 @@ def checked_sources(root=ROOT):
 
 
 class CurrentHistory:
-    """Only the precisely reviewed metadata/one-word phase successor differs."""
+    """Admit only the exact metadata, profile field and one-word phase successor."""
     def __getattr__(self, name):
         return getattr(prior_history, name)
 
     def reviewed_recipe_nodes(self, name, physical, *, root=ROOT):
-        prior_history.recipe_predecessor(name, physical)
+        retained = bundle_predecessor(physical) if name == BUNDLE else physical
+        prior_history.recipe_predecessor(name, retained)
         catalog = checked_sources(root)
         roots = prior_history.RECIPE_IDENTITIES[name][0]
         for index, row in enumerate(catalog):
@@ -153,7 +292,7 @@ class CurrentHistory:
 def graph(root=ROOT, *, entry=True):
     checked_sources(root)
     selected = service.retained_function(service.prior, "graph", service.PRIOR_PROFILE_PIN,
-                                         {"history": CurrentHistory()})
+                                         {"history": CurrentHistory(), "compose_recipe": compose_recipe})
     return selected(root, entry=entry, current=True)
 
 
@@ -167,8 +306,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--author-bundle-recipe", type=Path,
+                        help="New evidence directory for actual independent-seed HIA recipe authoring")
+    parser.add_argument("--bootstrap", type=Path,
+                        help="Directory containing the four fixed original computational seed roots")
     args = parser.parse_args()
     root = args.source.resolve(strict=True)
+    if args.author_bundle_recipe is not None:
+        require(not args.write, "native bundle authoring and graph writing are separate operations")
+        result = author_bundle_recipe(root, args.author_bundle_recipe, args.bootstrap)
+        print(json.dumps(result, sort_keys=True))
+        return
+    require(args.bootstrap is None, "bootstrap selection is only for native bundle authoring")
     if args.write:
         result = generate(root)
         print(json.dumps({"profile": PROFILE, "stages": len(result["stages"]),
