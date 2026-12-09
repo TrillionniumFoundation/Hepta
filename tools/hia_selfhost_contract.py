@@ -4408,6 +4408,12 @@ SOURCE_FILES = (
     'tools/hia_ndu_binding_release_successor.py',
     'tools/hia_ndu_binding_successor.py',
     'tools/qualify_hia_current_source_compiler_binding.py',
+    'tests/fixtures/hia_decoder_native_contract_production_v1.json',
+    'tests/fixtures/hia_decoder_package_source_successor_v1.json',
+    'tests/test_hia_decoder_package_successor.py',
+    'tests/test_hia_safe_core_literal_safety.py',
+    'tools/generate_hia_decoder_package_successor.py',
+    'tools/hia_decoder_package_successor.py',
 )
 
 

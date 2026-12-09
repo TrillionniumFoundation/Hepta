@@ -1681,6 +1681,11 @@ def project_machine_values(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     paired = borrowed and writing == False and length(s) == size + 8
     if length(s) != size and paired == False:
         return 4294967293
+    # Validate every syntactic path through the unchanged native instruction,
+    # stack, return and caller-preservation checks before pruning literal paths.
+    validated = mv_validate_all_paths(s, o, w, words, count, borrowed, paired)
+    if validated == 0:
+        return 0
     put(w, MV_NODES, 0)
     index = 0
     while index < words:
@@ -1690,7 +1695,7 @@ def project_machine_values(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         if mv_start_borrow(s, o, w, 32 + count * 48, words, paired) == 0:
             return 0
     put(w, MV_PREFIX, 0)
-    return mv_tree(s, o, w, words, count)
+    return mv_tree(s, o, w, words, count, validated - 1)
 
 def mv_start_borrow(s:readbuf, o:mutbuf, w:mutbuf, tail:u64, words:u64, paired:bool) -> u64:
     extent = schedule_request(s, tail)
@@ -1728,16 +1733,22 @@ def mv_start_borrow(s:readbuf, o:mutbuf, w:mutbuf, tail:u64, words:u64, paired:b
     put(w, MV_MEMORY_FAULT, never)
     return 1
 
-def mv_tree(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64) -> u64:
+def mv_tree(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64, validated:u64) -> u64:
     steps = 0
     depth = 0
     paths = 0
     terminal_limit = 1 << mv_max_branch_depth(w)
     while paths < terminal_limit:
-        value = mv_next_terminal(s, o, w, words, count)
-        if value == 0:
+        if mv_prime_path(s, w, words, count) == 0:
+            return 0
+        value = mv_run_path(s, o, w)
+        if value == 0 or get(w, MV_BRANCH_SEEN) < get(w, MV_PREFIX):
             return 0
         steps = steps + get(w, MV_STEPS)
+        # Both passes share the original aggregate instruction bound. The
+        # published counters still describe only reachable semantic paths.
+        if steps + validated > MAX_CODE * terminal_limit:
+            return 0
         path_depth = MV_STACK_TOP - get(w, MV_LOW)
         if mv_path_may_reach(o, w):
             depth = choose(path_depth > depth, path_depth, depth)
@@ -1749,13 +1760,50 @@ def mv_tree(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64) -> u64:
             return mv_finish_tree(o, w, value, steps, depth, paths)
     return 0
 
-def mv_next_terminal(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64) -> u64:
-    if mv_prime_path(s, w, words, count) == 0:
-        return 0
-    value = mv_run_path(s, o, w)
-    if get(w, MV_BRANCH_SEEN) < get(w, MV_PREFIX):
-        return 0
-    return value
+def mv_validate_all_paths(s:readbuf, o:mutbuf, w:mutbuf, words:u64, count:u64, borrowed:bool, paired:bool) -> u64:
+    # Low 32 bits of each existing PC-index word hold its source row. During
+    # this private pass only, bit 32 records a branch choice and bits 33..49
+    # link the previous branch PC+1. Replay always starts from the fixed ABI.
+    # The full workspace, output capacity and 128-function ceiling are fixed.
+    fill_range(w, MV_INDEX, MAX_TEXT * 8, 0)
+    put(w, MV_PREFIX, 18446744073709551615)
+    steps = 0
+    limit = MAX_CODE * (1 << mv_max_branch_depth(w))
+    while steps < limit:
+        put(w, MV_NODES, 0)
+        index = 0
+        while index < words:
+            mv_node(o, w, 1, 0, 0, 0)
+            index = index + 1
+        if borrowed:
+            if mv_start_borrow(s, o, w, 32 + count * 48, words, paired) == 0:
+                return 0
+        if mv_prime_path(s, w, words, count) == 0:
+            return 0
+        if mv_run_path(s, o, w) == 0:
+            return 0
+        steps = steps + get(w, MV_STEPS)
+        if steps >= limit:
+            return 0
+        last = get(w, MV_BRANCH_SEEN)
+        pending = 0
+        while last != 0 and pending == 0:
+            if last > MAX_TEXT:
+                return 0
+            address = MV_INDEX + (last - 1) * 8
+            record = get(w, address)
+            previous = record >> 33
+            if previous > MAX_TEXT:
+                return 0
+            if (record & 4294967296) == 0:
+                put(w, address, record | 4294967296)
+                pending = 1
+            else:
+                put(w, address, 0)
+                last = previous
+        if pending == 0:
+            return steps + 1
+    return 0
 
 def mv_max_branch_depth(w:mutbuf) -> u64:
     if length(w) == MV_WRITE_READ_WORKSPACE:
@@ -1858,7 +1906,10 @@ def mv_prime_path(s:readbuf, w:mutbuf, words:u64, count:u64) -> u64:
         size = schedule_request(s, row + 16)
         if schedule_request(s, row) != pc or size == 0 or size > MAX_TEXT - pc:
             return 0
-        put(w, MV_INDEX + pc * 8, row)
+        retained = 0
+        if get(w, MV_PREFIX) == 18446744073709551615:
+            retained = get(w, MV_INDEX + pc * 8) & 18446744069414584320
+        put(w, MV_INDEX + pc * 8, row | retained)
         pc = pc + size
         index = index + 1
     put(w, 32, MV_STACK_TOP)
@@ -1881,7 +1932,9 @@ def mv_run_path(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         pc = get(w, MV_PC)
         if pc >= MAX_TEXT:
             return 0
-        row = get(w, MV_INDEX + pc * 8)
+        record = get(w, MV_INDEX + pc * 8)
+        validating = get(w, MV_PREFIX) == 18446744073709551615
+        row = choose(validating, record & 4294967295, record)
         sp = get(w, 32)
         if row < 32 or row > length(s) - 48 or mv_stack_position(sp) == False:
             return 0
@@ -1889,7 +1942,7 @@ def mv_run_path(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
             return 0
         # The Safe Core profile does not admit cycles or repeated calls to
         # an already visited machine instruction on this path.
-        put(w, MV_INDEX + pc * 8, 0)
+        put(w, MV_INDEX + pc * 8, choose(validating, record & 18446744069414584320, 0))
         if sp < get(w, MV_LOW):
             put(w, MV_LOW, sp)
         put(w, MV_PC, pc + schedule_request(s, row + 16))
@@ -2203,6 +2256,10 @@ def mv_bool_pair(o:mutbuf, w:mutbuf, op:u64, a:u64, b:u64) -> u64:
 
 def mv_borrow_access_guard(o:mutbuf, w:mutbuf) -> u64:
     guard = mv_word(o, w, 2, 1, 0, 0, 1)
+    if get(w, MV_PREFIX) == 18446744073709551615:
+        # Safety replay discards its formulas; every syntactic loan access
+        # is checked without a semantic reachability exemption.
+        return guard
     depth = 0
     while depth < get(w, MV_BRANCH_SEEN):
         frame = mv_branch_frame(depth)
@@ -2641,13 +2698,27 @@ def mv_literal_condition(o:mutbuf, w:mutbuf, condition:u64) -> u64:
 
 def mv_branch(o:mutbuf, w:mutbuf, pc:u64, condition:u64, target:u64) -> u64:
     depth = get(w, MV_BRANCH_SEEN)
-    if depth >= mv_max_branch_depth(w) or target >= MAX_TEXT:
+    if target >= MAX_TEXT:
         return 0
     literal = mv_literal_condition(o, w, condition)
+    if get(w, MV_PREFIX) == 18446744073709551615:
+        if literal == 0:
+            if mv_condition(o, w, condition) == 0:
+                return 0
+        address = MV_INDEX + pc * 8
+        taken = (get(w, address) >> 32) & 1
+        put(w, address, (depth << 33) | (taken << 32))
+        put(w, MV_BRANCH_SEEN, pc + 1)
+        if taken != 0:
+            put(w, MV_PC, target)
+        return mv_division_guard(o, w, condition, taken)
     if literal != 0:
         taken = literal - 1
         put(w, MV_PC, choose(taken != 0, target, get(w, MV_PC)))
         return mv_division_guard(o, w, condition, taken)
+    # Only symbolic branches occupy replay frames and consume branch depth.
+    if depth >= mv_max_branch_depth(w):
+        return 0
     frame = mv_branch_frame(depth)
     put(w, MV_BRANCH_SEEN, depth + 1)
     if depth < get(w, MV_PREFIX):
