@@ -1,0 +1,102 @@
+{
+  "conclusion": "The three measured waits are blocking LOCK_EX on the fresh state root directory, matching Python _claim_state_directory and the original four-thread initialization control; they are not a LOCK_NB retry loop. This source mapping is an inference from exact paths, FDs and clone flags, not a sampled call stack.",
+  "first_lock_holder": [
+    65643,
+    "1957400 1796785544.264698 flock(15, LOCK_EX) = 0 <0.000008>"
+  ],
+  "native_child_lock": [
+    66175,
+    "1957405 1796785544.271558 flock(6, LOCK_EX|LOCK_NB) = 0 <0.000006>"
+  ],
+  "non_claims": [
+    "No attribution to the two earlier uninstrumented native18 failures",
+    "No inference that the three overlapping waits sum to wall-clock time",
+    "No new product execution or remote probe",
+    "No qualification gained by the failed instrumented run"
+  ],
+  "product_executions": 0,
+  "schema": "hepta.audit.independent-fresh-init-flock-trace-review.v1",
+  "scope": "READ_ONLY_FROZEN_INSTRUMENTED_TRACE_AND_SOURCE",
+  "selected_calls": [
+    {
+      "entry": [
+        66053,
+        "1957401 1796785544.268795 flock(17, LOCK_EX <unfinished ...>"
+      ],
+      "fd": 17,
+      "opened_directory": [
+        66027,
+        "1957401 1796785544.268581 openat(AT_FDCWD, \"/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmp3xkruqgb/new\", O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_DIRECTORY <unfinished ...>"
+      ],
+      "resumed": [
+        66191,
+        "1957401 1796785557.259775 <... flock resumed>) = 0 <12.990972>"
+      ],
+      "strace_elapsed_seconds": "12.990972",
+      "thread_origin": [
+        65628,
+        "1951306 1796785544.264070 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x75a17b5fece8, parent_tid=0x75a17b5fe990, exit_signal=0, stack=0x75a17adfe000, stack_size=0x7fff40, tls=0x75a17b5fe6c0} => {parent_tid=[1957401]}, 88) = 1957401 <0.000065>"
+      ],
+      "tid": 1957401
+    },
+    {
+      "entry": [
+        66142,
+        "1957403 1796785544.269682 flock(19, LOCK_EX <unfinished ...>"
+      ],
+      "fd": 19,
+      "opened_directory": [
+        66121,
+        "1957403 1796785544.269428 openat(AT_FDCWD, \"/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmp3xkruqgb/new\", O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_DIRECTORY <unfinished ...>"
+      ],
+      "resumed": [
+        66237,
+        "1957403 1796785557.260611 <... flock resumed>) = 0 <12.990922>"
+      ],
+      "strace_elapsed_seconds": "12.990922",
+      "thread_origin": [
+        65665,
+        "1951306 1796785544.265452 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x75a17adfdce8, parent_tid=0x75a17adfd990, exit_signal=0, stack=0x75a17a5fd000, stack_size=0x7fff40, tls=0x75a17adfd6c0} => {parent_tid=[1957403]}, 88) = 1957403 <0.000033>"
+      ],
+      "tid": 1957403
+    },
+    {
+      "entry": [
+        66161,
+        "1957404 1796785544.269778 flock(22, LOCK_EX <unfinished ...>"
+      ],
+      "fd": 22,
+      "opened_directory": [
+        66132,
+        "1957404 1796785544.269626 openat(AT_FDCWD, \"/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmp3xkruqgb/new\", O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_DIRECTORY <unfinished ...>"
+      ],
+      "resumed": [
+        66253,
+        "1957404 1796785557.261169 <... flock resumed>) = 0 <12.991385>"
+      ],
+      "strace_elapsed_seconds": "12.991385",
+      "thread_origin": [
+        65701,
+        "1951306 1796785544.266168 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x75a17a5fcce8, parent_tid=0x75a17a5fc990, exit_signal=0, stack=0x75a179dfc000, stack_size=0x7fff40, tls=0x75a17a5fc6c0} => {parent_tid=[1957404]}, 88) = 1957404 <0.000036>"
+      ],
+      "tid": 1957404
+    }
+  ],
+  "source": {
+    "bytes": 55246,
+    "sha256": "28f8eeeee9b788c36678523434663783406ae7816823be24aeebcd8b201d9367"
+  },
+  "source_symbols": [
+    "hepta.hia_agent_store._claim_state_directory",
+    "AgentStore._initialize_reference",
+    "test_fresh_initialization_is_serialized_and_never_replaces_prior_data"
+  ],
+  "test": {
+    "bytes": 36291,
+    "sha256": "b42e9d16c3f9bad68024451948e8b3bc25a6ad4febbdccfcccb9f58f800dc6d1"
+  },
+  "trace": {
+    "bytes": 18979864,
+    "sha256": "be6263924b59d0e45d47294db19b56a890bd1fb1c223c2aab1da36065be635fa"
+  }
+}

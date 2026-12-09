@@ -1,0 +1,24 @@
+{
+  "adaptation_writer_initial_error": "Local excerpt writer expected a blank-line terminator absent in this source. Writer changed to exact nine-line excerpt at uniquely matched field; no reviewer/product or input changed.",
+  "corrections": [
+    {
+      "cause": "Baseline source pin includes Git blob and mode in addition to bytes/SHA; reader incorrectly compared whole mapping to two-field pin.",
+      "failure_record": "ROOT-READER-FIRST-FAILURE.json",
+      "resolution": "Require exact four baseline keys; compare bytes/SHA and actual recomputed Git blob and mode separately."
+    },
+    {
+      "cause": "Reader initially invented equality of all three modified generations. Existing contract requires modified M1 differs from M2=M3 and original compiler.",
+      "exact_contract_excerpt": "    modified = report.get(\"modified_generation_sha256\")\n    require(type(modified) is list and len(modified) == 3\n            and all(digest(value) for value in modified)\n            and modified[0] != modified[1] == modified[2]\n            and modified[2] != compiler_sha and digest(report.get(\"seed_sha256\")),\n            \"native modified-source self-hosting relationship failed\")\n    require(type(observer_bytes) is bytes and len(observer_bytes) == 1107\n            and report.get(\"native_flat_observer_hex\") == observer_bytes.hex(),\n            \"native cold observer differs from the independent ABI reference\")",
+      "existing_F5_contract_body": {
+        "bytes": 8026,
+        "path": "tools/hia_native_cold_admission.py",
+        "sha256": "4e9107350c283f566e7e9f15f747444b2194d001389b005e19d90739839c2994"
+      },
+      "failure_record": "ROOT-READER-SECOND-FAILURE.json",
+      "resolution": "Check original three-base fixed point and actual modified M1!=M2=M3!=base exactly, retaining all actual reported SHA values."
+    }
+  ],
+  "new_product_execution": false,
+  "product_source_request_limits_results_changed": false,
+  "schema": "hepta.audit.root-F5-default-reader-adaptation.v1"
+}

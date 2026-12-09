@@ -1,0 +1,20 @@
+--- v1-pre-privileged-label-failure-preserved
++++ v2-audit-label-fix-only
+@@ -186,7 +186,7 @@
+ TREE = 'd7a247203c0a9237d73e170483f6de5a1235ad39'
+ PARENT = '2586e821a936bb980fb884f3b0cab641f037eb0c'
+ SOURCE = Path('/home/qq/hia-audit-96e358051fdd-backend-final-F5-v1/source')
+-OUT = Path('/home/qq/hia-audit-96e358051fdd-backend-AI-native20-install-v1')
++OUT = Path('/home/qq/hia-audit-96e358051fdd-backend-AI-native20-install-v2')
+ PLAN = Path('/home/qq/hia-audit-96e358051fdd-backend-AI-native20-tool-plan-v3/RESULT.json')
+ PLAN_PIN = (130071, '799af5e95bbfa51e15726850ec045e68fa2d120802fc5bf56586adee8cd4bc40')
+ READINESS = Path('/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-readiness-v1/RESULT.json')
+@@ -239,7 +239,7 @@
+ 
+ def command(label, argv, *, required=True, stop=None):
+     remaining()
+-    assert re.fullmatch(r'[a-z0-9-]+', label)
++    assert re.fullmatch(r'[A-Za-z0-9-]+', label)
+     row = {'label': label, 'argv': list(argv), 'timed_out': False, 'executing_uid': os.geteuid()}
+     report['commands'].append(row)
+     prefix = ('root' if os.geteuid() == 0 else 'user') + '-%03d-' % len(report['commands']) + label

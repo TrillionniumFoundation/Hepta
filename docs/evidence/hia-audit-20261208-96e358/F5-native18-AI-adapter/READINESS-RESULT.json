@@ -1,0 +1,419 @@
+{
+  "admission_error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-adapter-v1/inspect-native18-AI-environment-v1.py\", line 398, in <module>\n    report['admission'] = admit_readiness(report)\n                          ~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-adapter-v1/inspect-native18-AI-environment-v1.py\", line 169, in admit_readiness\n    assert value[key] is True, key\n           ^^^^^^^^^^^^^^^^^^\nAssertionError: original_absolute_clang20_exists\n",
+  "all_tool_bytes_before_after_equal": true,
+  "budget_is_original_workflow_budget": false,
+  "cargo_input_pins": {
+    "rust/hia-core-shadow/Cargo.lock": {
+      "bytes": 4875,
+      "sha256": "abb6431e7eafe89a098ee1627a745e0e5c6d493a6f160e851f1ddb81c87912f4"
+    },
+    "rust/hia-core-shadow/Cargo.toml": {
+      "bytes": 307,
+      "sha256": "84501edf435aaadc150e6041c7f8cc067df032c628f8f729cb4bc416f31cad33"
+    }
+  },
+  "clang20_resource_directory": null,
+  "clang20_runtime_files": [],
+  "cleared_environment_keys": [],
+  "completed_environment_read": true,
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "setuptools": "78.1.1",
+    "wheel": "0.46.3",
+    "z3-solver": "4.15.4.0"
+  },
+  "elapsed_seconds": 0.229603988584131,
+  "errors": [],
+  "fixed_dependency_mismatches": {},
+  "inherited_tool_path_environment": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin",
+  "inspection_complete": true,
+  "missing_required_tool_names": [
+    "cargo",
+    "rustc",
+    "clang-20"
+  ],
+  "native_required_dependencies": {
+    "jsonschema": "4.26.0",
+    "setuptools": "78.1.1",
+    "wheel": "0.46.3",
+    "z3-solver": "4.15.4.0"
+  },
+  "native_required_python_family": "3.14",
+  "observations": [
+    {
+      "argv": [
+        "/usr/bin/gcc",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-gcc",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017508194781839848,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stdout_pin": {
+        "bytes": 239,
+        "sha256": "6e876a25bb7fdb71ab2914e8f1eeaa00cc61d20a36a6c2981ab7d4d7ceab42f8"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/as",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-as",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.013963261153548956,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "GNU assembler (GNU Binutils for Ubuntu) 2.46\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or later.\nThis program has absolutely no warranty.\nThis assembler was configured for a target of `x86_64-linux-gnu'.\n",
+      "stdout_pin": {
+        "bytes": 327,
+        "sha256": "638a82783cb7b4b0f262f4c10683c5f7d43d7083f79e51991a47ecd68bf68e78"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ld",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-ld",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.014222004916518927,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "GNU ld (GNU Binutils for Ubuntu) 2.46\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty.\n",
+      "stdout_pin": {
+        "bytes": 281,
+        "sha256": "90619b44f5e33d31b24e5eaefa374736e4db86d56a01e8b1f6ceb0b4c2cab821"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/objcopy",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-objcopy",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.014111947733908892,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "GNU objcopy (GNU Binutils for Ubuntu) 2.46\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n",
+      "stdout_pin": {
+        "bytes": 288,
+        "sha256": "43e04ae9d850afa2d355996720dca8c414adcfc8b1351607675181ec05fed3ff"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/readelf",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-readelf",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01596211316064,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "GNU readelf (GNU Binutils for Ubuntu) 2.46\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n",
+      "stdout_pin": {
+        "bytes": 288,
+        "sha256": "6bcae8795963d5ec8c87193bb705f2f16ae2a5677abc27a87f62bef47bdd716b"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/strace",
+        "--version"
+      ],
+      "exit_code": 0,
+      "label": "version-strace",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.017202201765030622,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "strace -- version 6.19\nCopyright (c) 1991-2026 The strace developers <https://strace.io>.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\nOptional features enabled: stack-trace=libunwind stack-demangle m32-mpers mx32-mpers\n",
+      "stdout_pin": {
+        "bytes": 327,
+        "sha256": "ad6ab5ec84c6b4547b18865da3bd0597852266a391b21b0d6191ac0f76f19828"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": null,
+      "exit_code": null,
+      "label": "version-cargo",
+      "not_executed": "required original tool is absent",
+      "timed_out": false
+    },
+    {
+      "argv": null,
+      "exit_code": null,
+      "label": "version-rustc",
+      "not_executed": "required original tool is absent",
+      "timed_out": false
+    },
+    {
+      "argv": null,
+      "exit_code": null,
+      "label": "version-clang-20",
+      "not_executed": "required original tool is absent",
+      "timed_out": false
+    },
+    {
+      "argv": null,
+      "exit_code": null,
+      "label": "clang20-resource-directory",
+      "not_executed": "original /usr/bin/clang-20 is absent",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/dpkg-query",
+        "-W",
+        "-f=${Package}\t${Status}\t${Version}\n",
+        "binutils",
+        "gcc",
+        "clang-20",
+        "libclang-rt-20-dev",
+        "strace"
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-adapter-v1/inspect-native18-AI-environment-v1.py\", line 259, in observe\n    run_owned_workflow_step(owner, argv, cwd=src, env=env, stdout=stdout,\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                            stderr=stderr, deadline=deadline, row=row)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-adapter-v1/inspect-native18-AI-environment-v1.py\", line 163, in run_owned_workflow_step\n    assert child.returncode == 0, 'phase failed with exit %s' % child.returncode\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: phase failed with exit 1\n",
+      "exit_code": 1,
+      "label": "native-debian-packages",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.019009968731552362,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "dpkg-query: no packages found matching clang-20\ndpkg-query: no packages found matching libclang-rt-20-dev\n",
+      "stderr_pin": {
+        "bytes": 106,
+        "sha256": "708c69003d28ddd2851d385461becd5f4133df82808ac084b4a3220541e21b2f"
+      },
+      "stdout": "binutils\tinstall ok installed\t2.46-3ubuntu2.1\ngcc\tinstall ok installed\t4:15.2.0-5ubuntu1\nstrace\tinstall ok installed\t6.19+ds-0ubuntu5\n",
+      "stdout_pin": {
+        "bytes": 134,
+        "sha256": "f35a94c420cbdf8f6c5f6a237e66891553ccbde2346356d3b3955e48ccbc983c"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "--no-replace-objects",
+        "-C",
+        "/home/qq/hia-audit-96e358051fdd-backend-final-F5-v1/source",
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0,
+      "label": "source-identity",
+      "process_ownership": {
+        "cleanup_budget_seconds": 3,
+        "complete": true,
+        "elapsed_seconds": 0.01939206011593342,
+        "errors": [],
+        "external_operator_unit_cleanup_required": false,
+        "interrupted_signals": [],
+        "live_children_killed": [],
+        "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+        "observed_echild": true,
+        "reaped": [],
+        "remaining_direct_children": []
+      },
+      "stderr": "",
+      "stderr_pin": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": "18fe607db5f0c0b0b1ff950c7115e5d15e282095\nd7a247203c0a9237d73e170483f6de5a1235ad39\n",
+      "stdout_pin": {
+        "bytes": 82,
+        "sha256": "e016f34377bd779b0a96c6be4332d46a649c7fd51cfe7f318f36474b46205c92"
+      },
+      "timed_out": false
+    }
+  ],
+  "original_absolute_clang20_exists": false,
+  "product_protocols_executed": false,
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "python_executable": "/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-environment-v1/venv/bin/python",
+  "python_prefix": "/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-environment-v1/venv",
+  "read_only_environment_inspection": true,
+  "readiness_observer_budget_seconds": 300,
+  "readiness_protocol_passed": false,
+  "rust_pins_scope": "Command proxy bytes only; command versions observed; compiler implementation bytes not claimed",
+  "schema": "hepta.audit.AI395.F5.native-environment-readiness.v1",
+  "source": "/home/qq/hia-audit-96e358051fdd-backend-final-F5-v1/source",
+  "source_head": "18fe607db5f0c0b0b1ff950c7115e5d15e282095",
+  "source_tree": "d7a247203c0a9237d73e170483f6de5a1235ad39",
+  "system_software_installation_executed": false,
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.02015372086316347,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "tool_command_path_environment": "/home/qq/hia-audit-96e358051fdd-backend-F5-native18-AI-environment-v1/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin",
+  "tools": {
+    "as": {
+      "bytes": 826608,
+      "command_path": "/usr/bin/as",
+      "observation_label": "version-as",
+      "resolved": "/usr/bin/x86_64-linux-gnu-as",
+      "sha256": "68e6a187a55c82e55fc5e4a1fe15cfff32c2fbef73d4876d6e5e071c1df5ce13"
+    },
+    "gcc": {
+      "bytes": 1305304,
+      "command_path": "/usr/bin/gcc",
+      "observation_label": "version-gcc",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88"
+    },
+    "ld": {
+      "bytes": 1890472,
+      "command_path": "/usr/bin/ld",
+      "observation_label": "version-ld",
+      "resolved": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "sha256": "54faa28157794020d1eca7766cfc2264953cb7015d99859434c9366e8c1df543"
+    },
+    "objcopy": {
+      "bytes": 165584,
+      "command_path": "/usr/bin/objcopy",
+      "observation_label": "version-objcopy",
+      "resolved": "/usr/bin/x86_64-linux-gnu-objcopy",
+      "sha256": "f9822587d78b68db3bcdfc6e5b0a640fce8491d48ff628d28d388f64eefe2a7c"
+    },
+    "readelf": {
+      "bytes": 818312,
+      "command_path": "/usr/bin/readelf",
+      "observation_label": "version-readelf",
+      "resolved": "/usr/bin/x86_64-linux-gnu-readelf",
+      "sha256": "a13c29afdce2ec844558d8d18777fca6f1044f81b386bd5694d699c2a78f44cb"
+    },
+    "strace": {
+      "bytes": 2370264,
+      "command_path": "/usr/bin/strace",
+      "observation_label": "version-strace",
+      "resolved": "/usr/bin/strace",
+      "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58"
+    }
+  },
+  "uname": [
+    "Linux",
+    "ai395",
+    "7.0.0-38-generic",
+    "#38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026",
+    "x86_64"
+  ]
+}

@@ -1,0 +1,30 @@
+--- BUILD-FAILURE-MATRIX-v1.py
++++ BUILD-FAILURE-MATRIX-v2.py
+@@ -10,7 +10,7 @@
+ BASE = Path(__file__).resolve().parent
+ ORIGINALS = BASE / 'complete-originals-v1'
+ PARSED = BASE / 'trace-analysis-v1'
+-OUT = BASE / 'failure-matrix-v1'
++OUT = BASE / 'failure-matrix-v2'
+ TRACE_SHA = 'be6263924b59d0e45d47294db19b56a890bd1fb1c223c2aab1da36065be635fa'
+ trace_raw = (ORIGINALS / 'store10.strace').read_bytes()
+ assert len(trace_raw) == 18979864 and sha256(trace_raw).hexdigest() == TRACE_SHA
+@@ -116,7 +116,7 @@
+     'parent_reap_wait': call(66186, 1957400, 'wait4'),
+     'interrupted_sync': call(66183, 1957405, 'fsync'),
+     'other_thread_directory_locks': blocking,
+-    'lock_directory_open_lines': [line(n) for n in (66027, 66030, 66109, 66132, 66134)],
++    'lock_directory_open_records': [call(n, pid, 'openat') for n, pid in ((65642, 1957400), (66027, 1957401), (66121, 1957403), (66132, 1957404))],
+     'finding': 'This child returned namespace and anchor fsyncs of 2.288211 and 4.833415 seconds, then entered another fsync at the ten-second timeout boundary. Three sibling Python threads waited about 12.99 seconds on the same state directory initialization claim. Their lock spans overlap the child timeout plus the parent wait for the killed child; they are not three serial native Store lock waits.',
+ })
+ 
+@@ -164,7 +164,8 @@
+ counts = collections.Counter(name for name, _ in profile_opens)
+ 
+ report = {
+-    'schema': 'hepta.audit.Store10-trace-failure-matrix.v1',
++    'schema': 'hepta.audit.Store10-trace-failure-matrix.v2',
++    'reader_development': 'v1 included a contextual futex line in a list labelled directory-open lines. v2 retains v1 and replaces that list with four PID/name-asserted full openat records. Product data and execution are unchanged.',
+     'source_commit': result['source_head'], 'source_tree': result['source_tree'],
+     'diagnostic_product_passed': False, 'diagnostic_observation_complete': True,
+     'product_executed_by_this_reader': False, 'prior_native18_failures_replaced': False,

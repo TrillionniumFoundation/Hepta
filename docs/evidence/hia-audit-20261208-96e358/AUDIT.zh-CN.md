@@ -1,6 +1,6 @@
 # HIA / Hepta / hepta-runtime：整仓审计与闭环工作记录
 
-审计日期：2026-12-08（America/New_York）；第12次证据快照，实际工作继续。当前公开Hepta来源S5为`2586e821a936bb980fb884f3b0cab641f037eb0c`，派生候选F5为`18fe607db5f0c0b0b1ff950c7115e5d15e282095`。F5原Source12和formal已完整通过；原native18两次失败均保留，当前聚焦Store原3/90秒调用超时的具体原因；原默认安装第二次流程仍在运行。typed workspace的18文件开发后继ecf7e1d已公开，新增10文件原生JSON链实际159个方法通过，并完成一个跨模块record生成机器码后实际执行的正例。Runtime公开身份仍为73d66a1d，匹配S5/F5的私有767f97a6已在两台机器完整物化，但产品门禁和发布继续等待原生故障闭合。没有新建或恢复按小时续研任务，没有把局部通过改写成完整资格；`all_blockers_closed=false`。前文各历史轮次保留原提交作用域，最新进展和证据见第15节。
+审计日期：2026-12-08（America/New_York）；第13次证据快照，实际工作继续。当前Hepta来源S5为`2586e821a936bb980fb884f3b0cab641f037eb0c`，派生候选F5为`18fe607db5f0c0b0b1ff950c7115e5d15e282095`。F5 Source12、formal、原393与merged180完整通过；current203在ROG末端来源复读失败，在AI395原600秒预算内完整通过，两次记录均保留。原native18两次失败仍在，完整Store trace已独立读核；原默认发行已完整通过5789.232440/21600，两次实际构建、安装后重建与相同完整wheel均保留。typed原生JSON159与record执行的全部原件已补齐；后继嵌套record新增50项与原159项实际通过，三模块程序实际机器调用及两个完整归档均已独立复核，确切源码已发布0dd6168。Runtime767来源已在两台主机完整复核，匹配产品门禁尚待前置条件。没有新建或恢复按小时续研任务；`all_blockers_closed=false`。最新状态、证据范围与当前完整回答见第16节和CURRENT-ANSWER.zh-CN.md。
 
 ## 1. 对原目标的判断
 
@@ -634,3 +634,85 @@ F5原current203、original393、merged180的固定执行者也已完成双重静
 - [新增10文件公开提交读回](typed-native-json/PUBLICATION-COMPLETE-READBACK.json)；[完整开发补丁](typed-native-json/typed-native-json-from-806.patch)；[159项原生方法报告](typed-native-json/actual159/RESULT.json)；[独立方法与事实核对](typed-native-json/actual159/ROOT-INDEPENDENT-RESULT-REVIEW.json)。
 - [record实际发码执行报告](typed-native-json/record-e2e/RESULT.json)；[实际机器调用](typed-native-json/record-e2e/EXECUTION-RESULT.json)；[独立结果核对](typed-native-json/record-e2e/ROOT-INDEPENDENT-RESULT-REVIEW.json)。
 - [Runtime767 Desktop完整来源原件](runtime767/desktop-originals.tar.xz)；[独立来源复核](runtime767/ROOT-RUNTIME767-COMPLETE-REVIEW.json)；[AI物化实际报告](runtime767/ai-source-RESULT.json)。
+
+## 16. 第13次证据快照：完整原件、源码门禁和嵌套 record
+
+本节补充第12次快照之后实际取得的证据。前述历史失败、旧提交的通过和当时未知的结果继续保留。最新状态须按确切提交、主机、工具版本和协议判断，不能按某个测试名称在旧版本上通过过就转移资格。
+
+### 16.1 三个源码流程的实际终态
+
+| 原流程 | 实际主机与预算 | 原始结果 | 可以得出的结论 |
+| --- | --- | --- | --- |
+| current203 首次 | ROG，600秒，监督720秒 | 203个方法都通过，完整流程600.040184秒失败 | 末端Git状态调用只剩1.123587秒并超时；没有完整after-map，不能记为通过 |
+| 原393流程 | ROG，外层1200秒，内部393原900秒 | 完整流程515.692780秒通过；8+41+393=442个不同方法，零skip | 四个原始步骤、完整末端来源封口和六个进程所有者均通过 |
+| merged180 | ROG，900秒，监督1020秒 | 完整流程549.525081秒通过；180个不同方法，零skip | 八个原始步骤、完整来源封口和十个进程所有者均通过 |
+| current203 后继主机执行 | AI395，仍为600秒，监督720秒 | 完整流程285.822890秒通过；203个不同方法，零skip | 两个原脚本逐字节相同，方法ID及顺序与ROG相同；四个所有者完成ECHILD封口 |
+
+ROG三流程完整归档包含69份原件、27,096,252字节，另含manifest。独立读取了全部70个归档成员及69份本地原件，核对原请求、唯一launch、终态、每个脚本和输出。五份完整9,324文件来源表重新计算出同一Git树`d7a247203c0a9237d73e170483f6de5a1235ad39`。原393流程的59个被收养后代全部回收，未发生活子进程强杀。完整来源表证明所有路径的大小、摘要、模式和Git blob关系；这不等于在该读核中又读取了全部600,353,343字节源码正文。
+
+AI395 完整归档的 27 份原件、9,637,949 字节也已独立读核，包含两份完整来源表、四份私人环境准备期目录表、原始脚本、输出和六个严格所有者。每份环境表含 2,388 项，其中 2,088 个普通文件；复制前后正文身份一致，新旧普通文件 inode 不重叠。完整环境封口属于准备流程，门禁本身记录 Python 和依赖版本，不能扩大为门禁后的完整标准库封口。[AI203 全部原件](F5-three-source-gates/AI203/complete-originals.tar.xz)；[独立完整复核](F5-three-source-gates/AI203/ROOT-COMPLETE-READBACK.json)
+
+AI395与ROG的主机、文件系统/负载和实际Python补丁版本不同（3.14.4与3.14.10）。后继通过不能证明某一个差异是前次失败的原因，也不删除ROG的失败。两次都保留原600秒预算。后继私人环境是从既有、已封口环境复制而来，没有用pip改变依赖。
+
+这些是**当前F5的源码流程资格**；它们没有代替native18、默认发行、匹配Runtime release或者长链协议。[完整ROG原件](F5-three-source-gates/complete-originals.tar.xz)；[独立完整复核](F5-three-source-gates/ROOT-COMPLETE-READBACK.json)；[AI203完整原结果](F5-three-source-gates/AI203/RESULT.json)
+
+### 16.2 补齐了哪些完整原件
+
+| 原始执行/来源 | 本次完整归档范围 | 独立复核的关键边界 |
+| --- | --- | --- |
+| S5/F5来源和派生 | 126原件，21,770,248字节；另含manifest | 重读原S5完整15步、来源和F5派生关系；17所有者、399次执行/390个不同方法保留 |
+| F5 Source12 | 154原件，25,484,508字节；另含manifest | 原12步、14所有者、36次执行/31个不同方法；原Source8的613来源、232基项/15,830派生项及VM统计 |
+| typed原生JSON159 | 921原件及两份元数据 | 完整9342路径表、74份正文、18开发文件、六映像、完整构建输出和159个不同方法；原68fixture及132个事实/28条回复 |
+| 标量record机器码执行 | 170原件及两份元数据 | 56个既有产物、28份正文、三次编译和真实ELF节/符号解析；sealed memfd内实际main(42)=42 |
+| Runtime767 AI来源 | 28原件，42,940,833字节；另含manifest | 完整30976路径/1222398886字节表、只改两处来源元组、既有原commit、14命令/16所有者 |
+| Store syscall诊断 | 15原件，24,574,256字节；另含manifest | 全部18,979,864字节trace、五份F5源码正文、14处锁关系原始引用和全部失败矩阵引用 |
+
+第12次快照中`F5-revision/S5-F5-originals.tar.xz`是Runtime侧九份原件的子集，压缩后650,316字节。本次另加完整126份原件包，压缩后1,844,068字节，明确两者范围，保留旧包。Source12约760MB实际原始通道仍位于执行主机，本地复核的是生产者/读取者收据和上述154份完整原件，没有声称全部原始通道已下载。
+
+所有本次完整归档均逐成员检查名称、类型、正文长度和摘要，并与本地读回及原manifest对照。原始结果中的失败和限制没有被摘要覆盖。[完整原件索引](EVIDENCE_INDEX.json)
+
+### 16.3 Store诊断实际定位到的内容
+
+本次带syscall跟踪的原Store10仍为失败：5个方法通过、4个ERROR、1个FAIL，三个严格进程所有者完成回收。独立解析141,825行trace，得到139,468条合并记录；所有失败矩阵引用都重新指向完整原始行。没有未匹配返回或遗留待配对记录。此诊断改变了观察条件，不能据此追认两次未跟踪native18失败的具体原因。
+
+| 本次失败 | trace中能确认的事实 | 不能作出的推断 |
+| --- | --- | --- |
+| 直接损坏偏移、3秒 | 该子进程没有观察到fsync；末次选定stdout write后到SIGKILL约1.724秒没有选定syscall | 不能说这个3秒失败是单次慢fsync造成 |
+| reopen、3秒 | 子进程一次fsync返回耗时2.166550秒；父进程3000毫秒poll实际耗时4.645196秒 | 未覆盖区间仍未分类，不能把全部时间归给fsync |
+| public tools | 外层90秒保护进程约17.6秒返回1；失败发生在内部3秒初始化：一次fsync1.237084秒，随后anchor fsync被中断 | 这次不是外层90秒超时 |
+| 四线程fresh init、生产10秒 | 初始化子进程两次fsync分别2.288211和4.833415秒，后续fsync在10秒边界被终止 | 不能把等待初始化的Python锁误认成原生9秒重试 |
+| profile worker、15秒 | 父poll15.074609秒；Store子进程在worker结束后完成并收到EOF正常退出，所有者回收 | 不能记成已成功返回给原调用方 |
+
+约12.99秒的三个`LOCK_EX`等待发生在同一Python进程的三个线程中，调用点是`_claim_state_directory`，三个等待相互重叠。原生初始化器的`LOCK_EX|LOCK_NB`约6微秒即成功。不能把重叠时间相加，也不能以此认定原生锁重试耗尽。
+
+完整trace中仅两次已经返回的fsync超过3秒；其中3.500600秒的一次属于已通过的方法，4.833415秒的一次属于生产10秒初始化。失败的两个3秒子进程中没有“已返回且超过3秒的fsync”。这些区别决定修复方向：当前证据不足以支持删除持久化同步、提前释放初始化锁、缓存掉来源复核或放宽原时限。后续先在另一台具备**原工具条件**的主机执行原native18；缺失工具会被记为环境缺口，不作静默替换。[失败矩阵与完整分析](F5-store10-syscall/TRACE-ANALYSIS-v2.tar.xz)；[完整trace独立复核](F5-store10-syscall/ROOT-COMPLETE-TRACE-READBACK.json)
+
+### 16.4 新增嵌套record语义的实际进展
+
+在公开typed开发版本`ecf7e1d33d5a21380b96ac0b35c618ecef38c272`上，新实现只修改七个既有文件并新增四个文件。完整源码共9,346文件、602,010,266字节，已实际发布为提交`0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f`，树为`e8272498015ac076ce1c105b455fd9e427ecad1e`，唯一父提交就是上述 ecf7。已完整读回11份变更正文、原始 commit 并复算 Git 身份，开发分支的 CAS 更新与读回一致，没有合并 main 或激活生产。这个源码版本基于原 typed 开发线，不自动获得 S5/F5 产品资格。[实际源码提交](https://github.com/TrillionniumFoundation/Hepta/commit/0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f)；[发布完整复核](typed-nested-record/source/PUBLICATION-COMPLETE-READBACK.json)
+
+原始JSON协议新增`hepta.hia.core-workspace.v3`，保持旧v2拒绝边界。允许非泛型、无环的record字段图，检查全部声明（包括未使用声明），维持导入与别名后的原始名义身份，校验公开字段是否来自公开类型。DAG传播直到完整解析或拒绝循环；展开宽度上限512、深度上限32。内部参数/返回和原编译器容量、输出缓冲区、原20秒编译与30秒nominal校验门槛均保留。没有开放资源/借用字段、枚举、泛型或递归值布局。
+
+实际单次209方法执行耗时68.577544秒，原900秒总预算不变。旧77+旧82+新50全部通过、零skip；六个严格所有者完成ECHILD封口。原159个方法ID和顺序保持不变。新50项包含44份原始文档和六个控制方法；后者产生25个独立观察，其中20个拒绝不得改写输出、三个检查私有memo边界的128字节保护区，两个检查错误回复版本。五个布局相同但身份不同的名义类型负例仍返回原精确诊断。
+
+44份文档中有12份仅覆盖类型策略（含四个framing拒绝），32份进入相应完整链。测试数、文档数、实际类型调用数、函数调用数和控制观察数不能互换。六个组件映像仍由既有有界B3编译器构建；这不是包含新v3实现的fresh cold固定点，也不是整套Core已链接为一个原生产品。
+
+三模块嵌套record正例另行使用已冻结的既有标量ABI：app构造Leaf和Box，经两个模块逐层取字段，实际`main(42)`返回42。单次完整流程耗时7.723457秒，四个阶段通过、五个严格所有者完成回收；全部9346源码、环境和57个既有产物前后封口一致。三次编译各20秒、nominal30秒、调用20秒、整体300秒均保持；真实ELF只公开main，内部函数未成为公共符号。该步骤只验证真实功能，不加入被拒的性能研究或新增ABI研究。[实际209报告](typed-nested-record/actual209/RESULT.json)；[209完整日志与结果独立核对](typed-nested-record/actual209/ROOT-SMALL-RESULT-REVIEW.json)；[嵌套record实际执行报告](typed-nested-record/record-e2e/RESULT.json)
+
+209 方法完整归档的 1,161 份原件和两份元数据已经逐成员读核：完整来源表、78 份选定源码正文、六映像及完整编译输入/输出、全部方法 ID 与旧 golden、44 份新文档和原进程所有者均核对通过。另两个未列入78份选定源码的编译输入也以完整正文保留并匹配完整来源表。此前数据读取器的两个格式假设错误保留在 adaptation 记录中，没有修改产品或复跑门禁。旧 canary 与新保护区并非全部保留原始缓冲区，不能扩大证据范围。嵌套 E2E 的 180 份原件和两份元数据也完整读回，独立解析真实 ELF、三个编译产物和完整输出、32 份源码正文、57 个既有产物和所有执行身份。[209 完整复核](typed-nested-record/actual209/ROOT-COMPLETE-READBACK.json)；[E2E 完整复核](typed-nested-record/record-e2e/ROOT-COMPLETE-READBACK.json)
+
+### 16.5 F5 原始默认发行完整通过
+
+唯一原始默认发行 job `1a258a9eb4a-e37d-1f737` 已完整通过，耗时 5,789.232440 秒，保持原 21,600 秒预算和 21,630 秒监督上限。四个原始步骤全部执行，未使用较短替代流程。实际完成一次本次源码 cold、两次公开 PEP517 原生构建（选项省略与显式 false）、两次真实安装、安装后重建及逐项产物比较。第二种模式只重新验收本次第一种模式产生的 cold，没有借用此前 formal 或其他活动的 cold。
+
+两次完整 wheel 均为 316,129,396 字节，SHA256 同为 `bb3f1d1a84712de32fdd58c4a08063bca2dbf267b0400848ccf3ea2bc0c88c2d`。每个模式包含 376 个安装成员、369 个命令成员，七组普通/安装后 CLI 对照；合计14组对照、28次真实调用。六个外层进程所有者完成 ECHILD，三个收养后代均正常退出。全9,324文件、600,353,343字节来源表前后相同，原始 commit 和 staged entries 相同；Git index 的 stat cache 字节变化另行保留，不把它隐藏成原始 index 完全相同。
+
+新只读收集器实际用时8.273467秒，原180秒数据预算不变，完整保留73份原件、17,904,309字节以及两份元数据。四个实际 wheel 路径分别完整流式读取两次，共2,529,035,168字节，摘要与物理身份保持一致；wheel 正文本身没有下载到归档，明确保留这一边界。首次输入权限错误及私人修复原件仍然存在。这个结果闭合的是确切 F5 的默认发行流程，不能覆盖仍未通过的 native18 或 Runtime 长链。[默认发行完整原件](F5-default/complete-originals.tar.xz)；[默认发行完整复核](F5-default/ROOT-COMPLETE-READBACK.json)
+
+### 16.6 仍然需要完成的产品和能力
+
+F5 Source12、formal、三组源码门禁和默认发行已取得各自实际通过结果；原native18两次失败保留。AI395的私人Python复制已通过，但其首次只读native18环境核验实际失败：不存在原要求的`/usr/bin/clang-20`，dpkg没有原Clang20及运行库包，实际有效PATH未找到cargo/rustc。十二项计划观察中实际执行八项命令，四项因工具缺失未执行；八个命令所有者及终态所有者均完成回收。这次失败观察没有安装软件或运行正式native18，也未替换Clang22冒充20。后继只读工具调查已完成：已有 Rust stable 1.99.1 的真实工具链文件可经任务专用 PATH 使用，未执行 rustup 代理。现有 Ubuntu 源的模拟解算给出12个新增 LLVM/Clang20 包，均固定为1:20.1.8-2ubuntu8，共139,622,378字节下载量，零升级、零移除；每个包的元数据、摘要与原仓库来源均已记录。固定安装器 v1 随后因审计标签的大写字母被自身记录器拒绝，在任何 Git、sudo、下载或 APT 前失败；原始726,684字节结果保留，不能回填它没有取得的源码封口。仅修正固定标签字符集及新输出身份的 v2 已取得成功终态（job `1a2592eea6c-e37d-207e8`），原900秒外层/720秒root/960秒监督限制不变。此快照尚未完成 v2 两份完整安装报告与包差异的独立读核，也尚未运行后继 readiness；这些必须完成后才可冻结正式 native18。[只读完整调查](F5-native18-AI-adapter/dependencies/readonly-tool-plan-evidence-v1.tar.xz)；[固定修复提案](F5-native18-AI-adapter/dependencies/DEPENDENCY-REPAIR-PROPOSAL-v1.json)只有完整终态、全部来源和产物封口齐备，才能记为产品通过。[实际环境结果](F5-native18-AI-adapter/READINESS-RESULT.json)
+
+匹配Runtime767已经在两台主机物化并完成完整来源复核，尚未自动继承公开73版本的600秒或release资格。其产品执行、发布和长链仍遵循原前置条件。新typed v3正在修改完整 ServiceDiscoveryFrame 与 ServiceInspectionFrame 的实际入口，避免直接 Core JSON 校验绕过原生 typed 导入器。资源记录 v4 则采用独立版本和三个新组件，保留原209项对未来版本的拒绝；41份文档与9个控制已完成静态编写，259方法协议已独立审阅，准备和原生执行尚未取得资格。Agent 的首版替身测试还暴露出真实 Worker 无法绑定多映像 nominal 组的问题，正通过独立 typed profile 修复可构造性；39项 host 控制不能冒充原生接入通过。能力接线、资源/借用复合语义、原生模块组合、匹配新源码cold以及更完整平台产品仍有实际工程缺口。
+
+本次没有把“绝对安全”“任意程序都比Rust/C++快”“所有局域网设备本地运行”当作有限测试可关闭的条目。它们需要分别改写为明确性质、比较条件和支持矩阵。`all_blockers_closed=false`持续有效；没有创建或恢复按小时续研任务，也没有把请求的40小时时长当成已完成时长。[对最初各问题的当前完整回答](CURRENT-ANSWER.zh-CN.md)

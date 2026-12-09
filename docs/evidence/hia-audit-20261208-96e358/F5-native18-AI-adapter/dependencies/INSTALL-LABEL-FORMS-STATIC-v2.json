@@ -1,0 +1,153 @@
+{
+  "all_finite_label_values": [
+    "SOURCE-before-head",
+    "SOURCE-before-tree",
+    "SOURCE-before-commit",
+    "SOURCE-before-ls-tree",
+    "SOURCE-before-stage",
+    "SOURCE-after-head",
+    "SOURCE-after-tree",
+    "SOURCE-after-commit",
+    "SOURCE-after-ls-tree",
+    "SOURCE-after-stage",
+    "root-packages-before",
+    "root-packages-after",
+    "root-packages-post-attempt",
+    "user-packages-before",
+    "user-packages-after",
+    "dpkg-audit-before",
+    "root-simulate",
+    "download-fixed-twelve",
+    "install-fixed-verified-twelve",
+    "dpkg-audit",
+    "privileged-fixed-installer",
+    "root-metadata-00",
+    "root-metadata-01",
+    "root-metadata-02",
+    "root-metadata-03",
+    "root-metadata-04",
+    "root-metadata-05",
+    "root-metadata-06",
+    "root-metadata-07",
+    "root-metadata-08",
+    "root-metadata-09",
+    "root-metadata-10",
+    "root-metadata-11",
+    "root-policy-00",
+    "root-policy-01",
+    "root-policy-02",
+    "root-policy-03",
+    "root-policy-04",
+    "root-policy-05",
+    "root-policy-06",
+    "root-policy-07",
+    "root-policy-08",
+    "root-policy-09",
+    "root-policy-10",
+    "root-policy-11",
+    "archive-identity-00",
+    "archive-identity-01",
+    "archive-identity-02",
+    "archive-identity-03",
+    "archive-identity-04",
+    "archive-identity-05",
+    "archive-identity-06",
+    "archive-identity-07",
+    "archive-identity-08",
+    "archive-identity-09",
+    "archive-identity-10",
+    "archive-identity-11"
+  ],
+  "all_label_and_output_filename_predicates_accept": true,
+  "apt_simulation_parser_already_pure_data_replayed_against_v3": true,
+  "command_call_sites": [
+    {
+      "argv_form": "['/usr/bin/dpkg-query', '-W', '-f=${Package}\\t${Architecture}\\t${Version}\\t${Status}\\n']",
+      "label_form": "label",
+      "line": 321
+    },
+    {
+      "argv_form": "[*prefix, 'rev-parse', 'HEAD']",
+      "label_form": "label + '-head'",
+      "line": 396
+    },
+    {
+      "argv_form": "[*prefix, 'rev-parse', 'HEAD^{tree}']",
+      "label_form": "label + '-tree'",
+      "line": 397
+    },
+    {
+      "argv_form": "[*prefix, 'cat-file', 'commit', HEAD]",
+      "label_form": "label + '-commit'",
+      "line": 399
+    },
+    {
+      "argv_form": "[*prefix, 'ls-tree', '-r', '-z', HEAD]",
+      "label_form": "label + '-ls-tree'",
+      "line": 405
+    },
+    {
+      "argv_form": "[*prefix, 'ls-files', '--stage', '-z']",
+      "label_form": "label + '-stage'",
+      "line": 406
+    },
+    {
+      "argv_form": "['/usr/bin/dpkg', '--audit']",
+      "label_form": "'dpkg-audit-before'",
+      "line": 461
+    },
+    {
+      "argv_form": "['/usr/bin/apt-get', '--simulate', '--no-remove', '--no-upgrade', '-o', 'Debug::NoLocking=1', *cache_options, 'install', *PACKAGES]",
+      "label_form": "'root-simulate'",
+      "line": 463
+    },
+    {
+      "argv_form": "['/usr/bin/apt-get', '--download-only', '--assume-yes', '--no-remove', '--no-upgrade', *apt_options, 'install', *PACKAGES]",
+      "label_form": "'download-fixed-twelve'",
+      "line": 480
+    },
+    {
+      "argv_form": "['/usr/bin/apt-get', '--no-download', '--assume-yes', '--no-remove', '--no-upgrade', *apt_options, 'install', *PACKAGES]",
+      "label_form": "'install-fixed-verified-twelve'",
+      "line": 509
+    },
+    {
+      "argv_form": "['/usr/bin/dpkg', '--audit']",
+      "label_form": "'dpkg-audit'",
+      "line": 517
+    },
+    {
+      "argv_form": "['/usr/bin/sudo', '-n', '--', '/usr/bin/python3', '-I', '-B', str(own_path), '--root-install', '--root-deadline', repr(root_deadline), '--expected-script-sha256', args.expected_script_sha256]",
+      "label_form": "'privileged-fixed-installer'",
+      "line": 539
+    },
+    {
+      "argv_form": "['/usr/bin/apt-cache', *cache_options, 'show', '--no-all-versions', name + '=' + VERSION]",
+      "label_form": "'root-metadata-%02d' % index",
+      "line": 468
+    },
+    {
+      "argv_form": "['/usr/bin/apt-cache', *cache_options, 'policy', name]",
+      "label_form": "'root-policy-%02d' % index",
+      "line": 471
+    },
+    {
+      "argv_form": "['/usr/bin/dpkg-deb', '--field', str(path), 'Package', 'Version', 'Architecture']",
+      "label_form": "'archive-identity-%02d' % index",
+      "line": 491
+    }
+  ],
+  "fixed_json_file_names_checked": true,
+  "metadata_origin": "Path suffix stdout/stderr; created file prefix includes per-process role and increasing command ordinal",
+  "no_installer_or_product_executed": true,
+  "only_command_runtime_values": "fixed label arguments, the two fixed SOURCE labels and bounded0..11 indices",
+  "schema": "hepta.audit.installer-fixed-label-forms-static.v1",
+  "script": {
+    "bytes": 36914,
+    "sha256": "2478cfc5c8288f45943afcc37f1d0a04f52f8ad18c433b053104ba15a374eba6"
+  },
+  "stdout_stderr_metadata_keys": [
+    "stdout_file",
+    "stderr_file"
+  ]
+}

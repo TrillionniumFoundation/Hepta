@@ -1,0 +1,126 @@
+{
+  "schema": "hepta.audit.root-reader-adaptation.v1",
+  "new_product_execution": false,
+  "source_or_evidence_changed": false,
+  "reader_before": {
+    "bytes": 18188,
+    "sha256": "23159f347da2b9698e27d4cab7aff3673e10bdafee3370994f8c4feca8703445"
+  },
+  "original_reader_failure": "AssertionError at row.refusal == fixture.expected_diagnostic; inspect actual fixture representation before adapting reader",
+  "exact_compared_values": [
+    {
+      "name": "empty_nested_wrapper_identities_are_distinct",
+      "fixture_expected_diagnostic": {
+        "code": "E_HIA_CALL",
+        "message": "nominal call argument types differ"
+      },
+      "actual_refusal": "E_HIA_CALL: nominal call argument types differ",
+      "actual_returncode": 2
+    },
+    {
+      "name": "nested_record_get_cannot_relabel_inner_origin",
+      "fixture_expected_diagnostic": {
+        "code": "E_HIA_TYPE",
+        "message": "nominal output type/arity mismatch"
+      },
+      "actual_refusal": "E_HIA_TYPE: nominal output type/arity mismatch",
+      "actual_returncode": 2
+    },
+    {
+      "name": "same_layout_distinct_inner_origin",
+      "fixture_expected_diagnostic": {
+        "code": "E_HIA_TYPE",
+        "message": "record fields differ from nominal declaration"
+      },
+      "actual_refusal": "E_HIA_TYPE: record fields differ from nominal declaration",
+      "actual_returncode": 2
+    },
+    {
+      "name": "same_layout_distinct_nested_wrapper_argument",
+      "fixture_expected_diagnostic": {
+        "code": "E_HIA_CALL",
+        "message": "nominal call argument types differ"
+      },
+      "actual_refusal": "E_HIA_CALL: nominal call argument types differ",
+      "actual_returncode": 2
+    },
+    {
+      "name": "unused_nested_return_identity_mismatch",
+      "fixture_expected_diagnostic": {
+        "code": "E_HIA_TYPE",
+        "message": "nominal return types differ"
+      },
+      "actual_refusal": "E_HIA_TYPE: nominal return types differ",
+      "actual_returncode": 2
+    }
+  ],
+  "first_failure_resolution": "Fixture diagnostics are structured {code,message}; compare exact code + colon/space + message with runtime refusal, without changing expected values.",
+  "second_failure": {
+    "assertion": "All six compile input bodies must occur among selected78 source/ members",
+    "inspection": [
+      {
+        "role": "framing",
+        "input_bytes": 179797,
+        "input_sha256": "24d14f54d365b875769c16bffb84f8b08b9c5efeb434415e8863d086e15e3ab7",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_typed_workspace_json.hepta"
+        ],
+        "under_selected_source_bodies": [
+          "examples/hia_bootstrap/core_typed_workspace_json.hepta"
+        ]
+      },
+      {
+        "role": "types",
+        "input_bytes": 99668,
+        "input_sha256": "7990dcb6564102e025273ab61d3d6fe0625ad384f148924786bed84ccc9ff5eb",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_typed_workspace.hepta"
+        ],
+        "under_selected_source_bodies": [
+          "examples/hia_bootstrap/core_typed_workspace.hepta"
+        ]
+      },
+      {
+        "role": "functions",
+        "input_bytes": 61190,
+        "input_sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_module_graph.hepta"
+        ],
+        "under_selected_source_bodies": []
+      },
+      {
+        "role": "materializer",
+        "input_bytes": 257810,
+        "input_sha256": "5b5304d69cdc9703ec87b2f824219333f565249aaa155d8a49ff2a5b45868935",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_typed_workspace_materializer.hepta"
+        ],
+        "under_selected_source_bodies": [
+          "examples/hia_bootstrap/core_typed_workspace_materializer.hepta"
+        ]
+      },
+      {
+        "role": "exports",
+        "input_bytes": 142467,
+        "input_sha256": "b57904e4017328eac25e44a67506280e2881a36b0b63f671e79b864107bdbdf4",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_typed_workspace_projector.hepta"
+        ],
+        "under_selected_source_bodies": [
+          "examples/hia_bootstrap/core_typed_workspace_projector.hepta"
+        ]
+      },
+      {
+        "role": "primitive",
+        "input_bytes": 448506,
+        "input_sha256": "4b6ccb348425daa48438c761fd412ada38d9adb191ba75211a4ce0670e5bd3b8",
+        "full_map_matching_source_paths": [
+          "examples/hia_bootstrap/core_admission.hepta"
+        ],
+        "under_selected_source_bodies": []
+      }
+    ],
+    "resolution": "Each full compile input body must match full current source-map size/SHA and its receipt/manifest; if also a selected source/ body, compare full bytes. Two pre-existing inputs are retained as full build input bodies, outside selected78 source labels."
+  }
+}
