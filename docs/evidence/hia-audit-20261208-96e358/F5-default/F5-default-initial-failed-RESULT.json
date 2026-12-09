@@ -1,0 +1,69 @@
+{
+  "absolute_safety_proved": false,
+  "all_original_run_blocks_unchanged": false,
+  "baseline": {
+    "bytes": 10185,
+    "sha256": "8a5d23113079e2adf74a8455b736483cbaa637dac90ea08dafc04d142a4ea0e8"
+  },
+  "cleared_inherited_keys": [],
+  "elapsed_seconds": 0.19270855374634266,
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-root-F5-default-native-v1/default-native-workflow-runner-v1.py\", line 555, in <module>\n    before, bp = capture('INPUTS-before')\n                 ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-96e358051fdd-root-F5-default-native-v1/default-native-workflow-runner-v1.py\", line 211, in capture\n    assert stat.S_IMODE(first.st_mode) == (0o500 if mode == '100755' else 0o400), name\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .gitattributes\n",
+  "expected_source_bytes": 600353343,
+  "expected_source_files": 9324,
+  "general_execution_authority_granted": false,
+  "github_actions_execution": false,
+  "github_run_attempt": null,
+  "github_run_id": null,
+  "original_job_budget_seconds": 21600,
+  "original_prepare_block_still_executed_inside_total_budget": true,
+  "passed": false,
+  "prerequisites_use_original_pinned_pip_command_offline": true,
+  "process_cleanup_before_source_reread": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.016717828810214996,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "process_owner": {
+    "cleanup_budget_seconds": 3,
+    "completion_requires_kernel_echild": true,
+    "privileged_namespace_isolation": false,
+    "subreaper_enabled": true
+  },
+  "schema": "hepta.audit.exact-native-default-workflow.v1",
+  "scope": "Original default PEP517 omitted/false native builds, installations, rebuilds and wheel readback",
+  "source_after_error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-96e358051fdd-root-F5-default-native-v1/default-native-workflow-runner-v1.py\", line 628, in <module>\n    after, ap = capture('INPUTS-after')\n                ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-96e358051fdd-root-F5-default-native-v1/default-native-workflow-runner-v1.py\", line 211, in capture\n    assert stat.S_IMODE(first.st_mode) == (0o500 if mode == '100755' else 0o400), name\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .gitattributes\n",
+  "source_head": "18fe607db5f0c0b0b1ff950c7115e5d15e282095",
+  "source_parent": "2586e821a936bb980fb884f3b0cab641f037eb0c",
+  "source_permissions_prepared_privately_as_original_workflow_requires": "0400 / 0500 files; 0700 directories",
+  "source_tree": "d7a247203c0a9237d73e170483f6de5a1235ad39",
+  "steps": [],
+  "terminal_process_ownership": {
+    "cleanup_budget_seconds": 3,
+    "complete": true,
+    "elapsed_seconds": 0.016377632971853018,
+    "errors": [],
+    "external_operator_unit_cleanup_required": false,
+    "interrupted_signals": [],
+    "live_children_killed": [],
+    "mechanism": "Linux subreaper + waitid(WNOWAIT) + terminal ECHILD",
+    "observed_echild": true,
+    "reaped": [],
+    "remaining_direct_children": []
+  },
+  "whole_language_soundness_proved": false,
+  "whole_worker_business_qualified": false,
+  "workflow": ".github/workflows/hia-native-default-install.yml",
+  "workflow_python_requirement": "3.12.14",
+  "wrapper": {
+    "bytes": 35963,
+    "sha256": "cd8e186af1f2348c16423c9d5f5792ef7134ef766e2f3639b8338835f0476c21"
+  }
+}

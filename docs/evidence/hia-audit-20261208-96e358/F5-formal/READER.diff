@@ -1,0 +1,210 @@
+--- Original-F2-independent-reader
++++ F5-complete-independent-reader
+@@ -1,12 +1,12 @@
+ from pathlib import Path
+ import hashlib, json, re, tarfile
+ 
+-ROOT = Path('/tmp/hia-verifier-F2-formal-evidence-96e358-v3')
+-FILES = ROOT / 'complete'
+-PREP = Path('/tmp/hia-verifier-F2-formal-preparation-96e358-v2')
+-HEAD = '4ef0a2d360187b0ff05ed23257e071ff2ee25305'
+-TREE = '094e7bd9a8a12a75df110fc4195bd55a16bc3371'
+-PARENT = 'e8be82adc12824b0193fb544a5d74f2df086263f'
++ROOT = Path('/tmp/hia-root-recovery-96e358')
++FILES = ROOT / 'F5-formal-complete-originals-v1'
++PREP = FILES / 'preparation'
++HEAD = '18fe607db5f0c0b0b1ff950c7115e5d15e282095'
++TREE = 'd7a247203c0a9237d73e170483f6de5a1235ad39'
++PARENT = '2586e821a936bb980fb884f3b0cab641f037eb0c'
+ 
+ def strict(raw):
+     def pairs(rows):
+@@ -47,29 +47,36 @@
+         return hashlib.sha1(b'tree '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+     return walk(root)
+ 
+-archive = (ROOT / 'EVIDENCE.tar.xz').read_bytes()
+-assert pin(archive) == {'bytes': 2275920, 'sha256': '968541ed655ac744065187ea722ee62e04d8ee4f5f70eb8b044d5920f3b7c4a8'}
+-readback_raw = (ROOT / 'READBACK.json').read_bytes()
+-assert pin(readback_raw) == {'bytes': 23004, 'sha256': '84285e4d2099efb8d127ec52c13a43f766fa40e50398b0d86c17bb74d5691a1d'}
+-readback = strict(readback_raw)
+-expected = readback['evidence_files']
+-assert len(expected) == 58
++archive = (ROOT / 'F5-formal-complete-originals-v1.tar.xz').read_bytes()
++assert pin(archive) == {'bytes': 2319836, 'sha256': '9267ad0ee27133044961de70671c8d52ef5ec8132ae46c8488242d250898b25e'}
++manifest_raw = (FILES / 'MANIFEST.json').read_bytes()
++assert pin(manifest_raw) == {'bytes': 49364, 'sha256': '018311e334753f082cd5f3b0e8a444dbc7bbe53fe248c414952e6fca9dc926ce'}
++manifest = strict(manifest_raw)
++expected = manifest['files']
++assert manifest['original_files'] == len(expected) == 112
++assert manifest['original_bytes'] == sum(x['bytes'] for x in expected.values()) == 18382374
+ members = {}
+ json_count = 0
+-with tarfile.open(ROOT / 'EVIDENCE.tar.xz', 'r:xz') as tar:
+-    for item in tar.getmembers():
++with tarfile.open(ROOT / 'F5-formal-complete-originals-v1.tar.xz', 'r:xz') as tar:
++    items = tar.getmembers()
++    assert len(items) == 113 and len({x.name for x in items}) == 113
++    for item in items:
+         assert item.isfile() and not item.issym() and not item.islnk()
++        assert not item.name.startswith('/') and all(x not in ('', '.', '..') for x in item.name.split('/'))
++        raw = tar.extractfile(item).read()
++        assert raw == (FILES / item.name).read_bytes(), item.name
++        if item.name == 'MANIFEST.json':
++            assert raw == manifest_raw
++            continue
+         assert item.name in expected and item.name not in members, item.name
+-        raw = tar.extractfile(item).read()
+-        assert pin(raw) == expected[item.name], item.name
+-        assert raw == (FILES / item.name).read_bytes(), item.name
++        assert pin(raw) == {k: expected[item.name][k] for k in ('bytes', 'sha256')}, item.name
+         members[item.name] = raw
+         if item.name.endswith('.json'):
+             strict(raw)
+             json_count += 1
+ assert set(members) == set(expected)
+ r = strict(members['RESULT.json'])
+-assert pin(members['RESULT.json']) == {'bytes': 38150, 'sha256': '626b5bafc10668ecd2a6d404fb153f947e317814e19ee2ea16f6ad680dcd6366'}
++assert pin(members['RESULT.json']) == {'bytes': 37942, 'sha256': '3e45c9422028fd0c26a7efa349ea0d57c7920e7cc8e4108169f462f7848927bf'}
+ assert r['passed'] is True and r['all_original_verification_blocks_passed'] is True
+ assert (r['source_head'], r['source_tree'], r['source_parent']) == (HEAD, TREE, PARENT)
+ assert r['original_job_budget_seconds'] == 900 and 0 < r['elapsed_seconds'] < 900
+@@ -88,7 +95,7 @@
+ assert source['head'] == HEAD and source['tree'] == TREE
+ source_rows = source['files']
+ assert len(source_rows) == len({x['path'] for x in source_rows}) == 9324
+-assert sum(x['bytes'] for x in source_rows) == 600281253
++assert sum(x['bytes'] for x in source_rows) == 600353343
+ source_map = {x['path']: x for x in source_rows}
+ leaves = {x['path']: (x['git_mode'], x['git_blob']) for x in source_rows}
+ assert tree_id(leaves) == TREE
+@@ -107,13 +114,50 @@
+ assert baseline['workflow'] == r['workflow_pin']
+ assert r['python_identity']['dependencies'] == baseline['dependencies']
+ assert r['operator_python_requirement'] == '3.14.4'
++def blocks(text):
++    """Read only the reviewed workflow's literal and simple folded run scalars."""
++    lines, result, name, i = text.splitlines(), [], None, 0
++    while i < len(lines):
++        line = lines[i]
++        if line.startswith('      - name: '):
++            name = line[len('      - name: '):]
++        if line.startswith('        run: '):
++            value = line[len('        run: '):]
++            if value in ('|', '>-'):
++                part = []
++                i += 1
++                while i < len(lines) and (lines[i].startswith('          ') or not lines[i]):
++                    part.append(lines[i][10:] if lines[i] else '')
++                    i += 1
++                if value == '>-':
++                    assert all(item and not item[0].isspace() for item in part), 'unsupported folded YAML'
++                    result.append((name, ' '.join(part) + '\n'))
++                else:
++                    result.append((name, '\n'.join(part) + '\n'))
++                continue
++            assert value and not value.startswith(('>', '|')), 'unsupported YAML run scalar'
++            result.append((name, value + '\n'))
++        i += 1
++    return result
++workflow_raw = (ROOT / 'F5-formal-workflow-original.yml').read_bytes()
++assert pin(workflow_raw) == baseline['workflow']
++assert pin(workflow_raw) == {k: source_map[r['workflow']][k] for k in ('bytes', 'sha256')}
++assert hashlib.sha1(b'blob '+str(len(workflow_raw)).encode()+b'\0'+workflow_raw).hexdigest() == source_map[r['workflow']]['git_blob']
++workflow_blocks = blocks(workflow_raw.decode())
++assert len(workflow_blocks) == 7
++
+ assert len(r['steps']) == 7
+ for i, step in enumerate(r['steps']):
+     original = members[f'original-step-{i:02d}.sh']
+     actual = members[f'step-{i:02d}.sh']
+     assert pin(original) == {k: baseline['run_blocks'][i][k] for k in ('bytes', 'sha256')}
+-    assert original == (PREP / f'original-step-{i:02d}.sh').read_bytes()
+-    assert actual == ((PREP / 'operator-step-00.sh').read_bytes() if i == 0 else original)
++    assert original == workflow_blocks[i][1].encode()
++    if i == 0:
++        adapted = original.replace(b'sudo apt-get update\n', b'').replace(b'sudo apt-get install -y binutils zstd strace\n', b'')
++        adapted = adapted.replace(b'--destination "$RUNNER_TEMP/hia-proof-checker"\n', b'--destination "$RUNNER_TEMP/hia-proof-checker" --archive "$HIA_LEAN_ARCHIVE"\n')
++        assert actual == adapted
++    else:
++        assert actual == original
+     assert pin(actual) == {k: step['script'][k] for k in ('bytes', 'sha256')}
+     assert step['exit_code'] == 0
+     assert step['started_after_seconds'] + step['elapsed_seconds'] < 900
+@@ -166,10 +210,20 @@
+ assert [(x['name'], x['executed'], x['wall_limit_seconds'], x['cleanup_wall_limit_seconds'])
+         for x in dist['stages']] == [('bootstrap', True, 360, 3), ('cold', True, 360, 3)]
+ assert {k:dist['cold'][k] for k in ('bytes', 'sha256')} == pin(members['tmp/hia-formal-cold.json'])
++for name, identity in baseline['critical_source_pins'].items():
++    raw = members['critical-source/'+name]
++    assert pin(raw) == identity
++    assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == source_map[name]['git_blob']
++assert len(baseline['critical_source_pins']) == 30
++generation_bodies = [members['tmp/hia-formal-cold.native-cold/cold/qualification/base/'+n+'.flat'] for n in ('B1','B2','B3')]
++assert len(set(generation_bodies)) == 1
++assert [pin(b)['sha256'] for b in generation_bodies] == cold['generation_sha256']
++assert all(pin(b) == {'bytes': 645560, 'sha256': '0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2'} for b in generation_bodies)
+ for environment, folder in [('HEPTA_HIA_CNF_MANIFEST', 'cnf'), ('HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST', 'decoder')]:
+     helper = r['native_helper_manifests'][environment]
+     assert len(helper['files']) == 12
+     prefix = f'tmp/formal-native-{folder}/'
++    assert {name[len(prefix):] for name in members if name.startswith(prefix)} == set(helper['files'])
+     for name, raw in members.items():
+         if name.startswith(prefix):
+             assert pin(raw) == helper['files'][name[len(prefix):]]
+@@ -185,16 +239,26 @@
+ for flag in ('absolute_safety_proved', 'whole_language_soundness_proved', 'whole_native_stack_qualified',
+              'execution_authorized_by_formal_receipt', 'current_product_execution_qualified', 'github_actions_execution'):
+     assert r[flag] is False
++authority = strict(members['operator/AUTHORITY.raw.json'])
++actual_request = strict(members['operator/actual-runtime-request.json'])
++request = strict(members['operator/REQUEST.json'])
++assert authority['job_id'] == actual_request['job_id'] == '1a2584a691a-e37d-1ee63'
++assert authority['state'] == 'succeeded' and authority['exit_code'] == 0
++assert authority['output_complete'] and authority['output_durable'] and authority['terminal_publication_confirmed'] and not authority['timed_out']
++assert actual_request['request_digest'] == 'a3599614116a40cf0575329952b696e43ae642c812e8058fdceb3649480a3f94'
++for key in ('args','cwd','executable','env','timeout_seconds'):
++    assert request[key] == actual_request[key]
++assert request['timeout_seconds'] == 930
+ review = {
+-    'schema': 'hepta.audit.F2-formal-root-independent-complete-readback.v1',
++    'schema': 'hepta.audit.F5-formal-root-independent-complete-readback.v1',
+     'source_head': HEAD, 'source_tree': TREE, 'sole_parent': PARENT,
+-    'archive': {**pin(archive), 'members': len(members)},
++    'archive': {**pin(archive), 'members': len(members)+1, 'original_files': len(members)},
+     'strict_json_documents': json_count, 'result': pin(members['RESULT.json']),
+     'all_archive_members_match_full_local_original_bytes_and_pins': True,
+-    'source_files': 9324, 'source_bytes': 600281253,
++    'source_files': 9324, 'source_bytes': 600353343,
+     'source_manifest': pin(members['INPUTS-before.json']),
+     'source_domain_independently_reconstructs_exact_Git_tree': True,
+-    'full_raw_commit_reconstructs_exact_F2_and_sole_parent': True,
++    'full_raw_commit_reconstructs_exact_F5_and_sole_parent': True,
+     'source_manifest_staged_and_index_before_after_equal': True,
+     'seven_original_blocks_preserved_with_only_reviewed_install_prerequisite_adaptation': True,
+     'all_original_100_method_ids_and_order_equal_baseline': True,
+@@ -204,14 +268,19 @@
+     'fresh_cold': {'input_files': 1911, 'phases': 60, 'families_original_and_modified': 19,
+                    'checks': 14, 'inner_seconds': 180, 'inner_cleanup_seconds': 3,
+                    'bootstrap_and_cold_outer_seconds_each': 360, 'outer_cleanup_seconds_each': 3,
+-                   'source_pins_equal_current_F2': True},
+-    'fresh_helpers': 'all archived JSON bytes and cross-pins verified; remote reader reports all 24 helper files rehashed',
+-    'root_locally_read_all_helper_binary_images': False,
++                   'source_pins_equal_current_F5': True},
++    'fresh_helpers': 'all 24 original files including full binary images independently read and cross-pinned',
++    'root_locally_read_all_helper_binary_images': True,
++    'root_locally_read_all_three_generation_bodies': True,
++    'root_locally_read_all_30_critical_proof_sources': True,
++    'root_locally_read_full_600MB_source_or_343MB_official_Lean_archive': False,
++    'original_workflow_complete_bytes_read_and_seven_blocks_reextracted': True,
+     'all_phase_and_two_final_owners_ECHILD_no_live_kill': True,
+     'elapsed_seconds': r['elapsed_seconds'], 'original_job_budget_seconds': 900,
+     'whole_language_soundness_proved': False, 'absolute_safety_proved': False,
+     'default_native_distribution_qualified': False, 'current_product_execution_qualified': False,
+-    'prior_two_wrapper_failed_attempts_retained': True,
++    'historical_F2_wrapper_failures_not_relabelled': True,
++    'authoritative_terminal_and_original_request_cross_checked': True,
+ }
+-(ROOT / 'ROOT-INDEPENDENT-REVIEW.json').write_text(json.dumps(review, ensure_ascii=False, indent=2)+'\n')
++(ROOT / 'F5-formal-ROOT-INDEPENDENT-REVIEW.json').write_text(json.dumps(review, ensure_ascii=False, indent=2)+'\n')
+ print(json.dumps(review, ensure_ascii=False, indent=2))

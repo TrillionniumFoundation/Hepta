@@ -1,0 +1,98 @@
+{
+  "dispatch_boundary": "HIAAgentService.call:581-593 selects native journal only for HEPTA_HIA_AGENT_JOURNAL_MANIFEST; the table is _reference_call. Public90 child supplies native_store, not a journal/slot/identity selector. The recorded phase03 exports are only safe-Core decoder and CNF selectors; this is not a complete live-PID environment snapshot.",
+  "manifest": {
+    "direct_calls_in_rollback_body": 0,
+    "explicit_after_reserve": true,
+    "native_artifact": "_native/_native_with_components:2222-2258 rereads native artifact/Core/context and compares stored installation identity; no direct installation_manifest call there.",
+    "no_cache_or_source_change": true
+  },
+  "native_store": {
+    "flock_condition": "syscalls.S:284-287 dispatches HIA action2 to715-769. LOCK_EX|LOCK_NB succeeds without retry; EAGAIN alone starts9-second monotonic retry with5ms pauses.",
+    "flock_limit": "The complete HIA controller was not newly read in this follow-up. No assertion that a particular command21/request21 reaches FD_LOCK, no actual contention/wait claim.",
+    "nested_operations": "_perform:921-951 begins/finishes only when not already in_transaction. Operations inside the effect transaction do not open independent transactions; cost normally does after effect completion.",
+    "persistent_process": "NativeStoreConnection._begin:659-676 sends command21/readiness on the existing child. _open:424-440 spawns only if process is None.",
+    "terminal_ack": "_finish:678-708 reads optional HIAWTA01 receipt plus final ACK and validates generation before clearing in_transaction.",
+    "timeouts": "_TIMEOUT=10.0, independent per-deadline; enclosing original90-second test remains unchanged.",
+    "transaction_route": "_store_transaction_context:1014-1018 \u2192 _native_transaction:568-578 \u2192 native begin/commit/rollback, not SQLite."
+  },
+  "reader_development": "First local report attempt indexed the wrapper manifest as path map and raised KeyError before writing a report; corrected to its files array. No product/source mutation or execution occurred.",
+  "reference_journal_path": [
+    {
+      "limit": "Durable commit does not prove its acknowledgement reached Python or the with statement returned.",
+      "operation": "Reserve request in a Store transaction; write running/null intent; exit transaction.",
+      "ordinal": 1,
+      "source": "hia_agent_service.py:627-640"
+    },
+    {
+      "limit": "Actual source order only, not a measured latency or demonstrated stop point.",
+      "operation": "Argument schema/catalog check, then explicit installation_manifest() full reread and identity comparison.",
+      "ordinal": 2,
+      "source": "hia_agent_service.py:641-645; hia_agent_contract.py:405-429"
+    },
+    {
+      "limit": "Context/artifact reads may invoke Store operations.",
+      "operation": "Read context and check delivery. Rollback bypasses _budget.",
+      "ordinal": 3,
+      "source": "hia_agent_service.py:646-652"
+    },
+    {
+      "limit": "Native service-slot/slot-ledger selectors may choose owners; reference bodies apply when unselected.",
+      "operation": "Begin effect transaction; dispatch rollback; validate retained generation and conditional slot; read native artifact/Core/ABI; update slot and produce rollback receipt.",
+      "ordinal": 4,
+      "source": "hia_agent_service.py:655-658,3523-3533,3315-3357"
+    },
+    {
+      "limit": "Normal slot effect and request completion precede the separate cost write.",
+      "operation": "Build/validate completed response, journal_complete in the same effect transaction, then commit.",
+      "ordinal": 5,
+      "source": "hia_agent_service.py:659-664; hia_agent_store.py:568-578"
+    },
+    {
+      "limit": "Normal rollback has cleared reserved. A caught refusal/error forms _error first, then writes cost and completes reserved intent.",
+      "operation": "If response exists and delivery remains owned, write cost; complete still-reserved request.",
+      "ordinal": 6,
+      "source": "hia_agent_service.py:671-681"
+    }
+  ],
+  "residual": {
+    "last": "request21 rollback running/null, no terminal row or matching cost",
+    "manifest_or_lock_causality_inferred": false,
+    "original_native18_failure_retained": true,
+    "prior_report": {
+      "bytes": 7064,
+      "sha256": "024f30f665f5dc9c6aae2534d8c141250d2ed534c7c5820419d0ce6e53c5e98a"
+    },
+    "specific_internal_stop_point_inferred": false
+  },
+  "schema": "hepta.audit.F5.rollback-reservation-source-path.v1",
+  "scope": "Existing exact F5 source and residual data only; no new execution.",
+  "source_commit": "18fe607db5f0c0b0b1ff950c7115e5d15e282095",
+  "source_tree": "d7a247203c0a9237d73e170483f6de5a1235ad39",
+  "sources": {
+    "hepta/hia_agent_contract.py": {
+      "bytes": 36858,
+      "git_blob": "ce18a357cae6693c7a80f8c0a098606f1ede7b5b",
+      "sha256": "1785cd075d914d9ed48ff24c7c15d68cb23fc772228989120474058e40e41166"
+    },
+    "hepta/hia_agent_service.py": {
+      "bytes": 280037,
+      "git_blob": "c24350923565199d523bf1bb7771edcb571367ba",
+      "sha256": "dab69c23852ed03c337fe44ff9eeb77086a97bc9931d0f9856f850229464c5cf"
+    },
+    "hepta/hia_agent_store.py": {
+      "bytes": 55246,
+      "git_blob": "13cae0273d9eb57a43eda6a307805b859742fbe2",
+      "sha256": "28f8eeeee9b788c36678523434663783406ae7816823be24aeebcd8b201d9367"
+    },
+    "hepta/hia_agent_store_native.py": {
+      "bytes": 45779,
+      "git_blob": "419da9fd3fa33429ab6b58c82b6f8f531ff4c2ee",
+      "sha256": "f1658bd5df6512aa2ded928685ad0bd2e2ee9536f1f5400f53509b2650cd0f5d"
+    },
+    "tools/hia_agent_store_syscalls.S": {
+      "bytes": 57216,
+      "git_blob": "9e6b757f1f16693d19fbc26afce621025ab9c845",
+      "sha256": "a5a9b3e9531ca3f186c9bc57aefc02d7c6235566b26e300d51bec3fceb367d05"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "base": {
+    "bytes": 28019,
+    "sha256": "c894572771f2c355731cab8007586979b48f627c6f0b95612b9fe296b9ec9401"
+  },
+  "candidate": {
+    "bytes": 30015,
+    "sha256": "7bc0159bff77724b67ce94d0041e310b60ca9beb4a85688c42963266c1612457"
+  },
+  "diff": {
+    "bytes": 8694,
+    "sha256": "0187329c3251a52b872d670d7d9e5a960dc7877fce1fb70d38d9d2ddf3fee86c"
+  },
+  "findings": [
+    "All 13 complete top-level definitions/classes are byte-identical, including source capture, descriptor reader, owner and absolute remaining budget.",
+    "Only actual native18 v2 release/data report/result identities replace old v1. Added strace tool full pin is retained in terminal extra-input readback.",
+    "Original complete Store10 command is extracted verbatim from the pinned step-05 script, then receives a single outer strace wrapper. Product test bytes, ten IDs and original per-call limits remain unchanged.",
+    "Raw execve/execveat/read/write variants suppress argument/buffer decoding; trace retains syscall names, timing, file/process/sync/wait metadata. Instrumentation remains charged to the original inner limits and the separate existing 300-second diagnostic limit.",
+    "Trace read occurs after strict owned-process cleanup, uses the existing bounded descriptor reader and is required for observation_complete. Failure remains a diagnostic failure and never replaces either full native18 failure.",
+    "No new blocking static issue identified within this small delta; runtime tracing may perturb timings, and any diagnostic pass is not root-cause proof or whole-protocol qualification."
+  ],
+  "native18_qualified": false,
+  "product_execution_count": 0,
+  "root_cause_proven": false,
+  "schema": "hepta.audit.store10-syscall-static-peer.v1",
+  "scope": "Read-only source/diff review; no product, probe or execution.",
+  "unchanged_complete_definition_count": 13,
+  "unchanged_complete_definitions": [
+    "WorkflowInterrupted",
+    "WorkflowProcessOwner",
+    "run_owned_workflow_step",
+    "remaining_seconds",
+    "pin",
+    "git",
+    "capture",
+    "bounded",
+    "read",
+    "snapshot_release",
+    "resource_observation",
+    "write_new",
+    "strict_owner"
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "bare_six_selected": false,
+  "expected_actual_python": "3.14.4",
+  "fresh_current_original_channels_required": true,
+  "original_protocol_reference": {
+    "owner_3144": {
+      "bytes": 25318,
+      "sha256": "9f82fb9aaaa5bed219f02e8e7ce2adfb2f5344087335969fc8f92cab867cf0a8"
+    },
+    "plan": {
+      "bytes": 139699,
+      "sha256": "28391ad3a7404725757a769567cd0b1279bcbc429e8a3b11c1133db2c57cd8fd"
+    },
+    "prior_failed_ROG_execution_inherited": false
+  },
+  "original_source_job_seconds": 21600,
+  "original_workflow_python_family": "3.14",
+  "product_executions_by_this_freezer": 0,
+  "qualified": false,
+  "schema": "hepta.audit.exact-published-successor-source12-plan.v1",
+  "selected_original_steps": [
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 833,
+      "env": {
+        "HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE": "${{ runner.temp }}/hia-service-verification-source"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 825,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete verification Source control and immutable original observations",
+      "original_yaml_block": "      - name: Complete verification Source control and immutable original observations\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-verification-source\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source-entry-controls.log\"\n          python -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output \"$RUNNER_TEMP/hia-service-verification-source\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source-entry-controls.log\"\npython -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output \"$RUNNER_TEMP/hia-service-verification-source\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-source.log\"\n",
+      "script": {
+        "bytes": 391,
+        "relative": "original-run-blocks/selected/source-00.sh",
+        "sha256": "8eaec9ecd67a332c6ba80887e20f4cf50f7d0fbc8e378343d43facdf01b8023f"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 851,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 845,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete seven verification import capsule contracts",
+      "original_yaml_block": "      - name: Complete seven verification import capsule contracts\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-import-entry-controls.log\"\n          python -B tools/qualify_hia_behavior_imports.py --source . --output \"$RUNNER_TEMP/hia-service-verification-imports\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-imports.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-import-entry-controls.log\"\npython -B tools/qualify_hia_behavior_imports.py --source . --output \"$RUNNER_TEMP/hia-service-verification-imports\" 2>&1 | tee \"$RUNNER_TEMP/hia-service-verification-imports.log\"\n",
+      "script": {
+        "bytes": 351,
+        "relative": "original-run-blocks/selected/source-01.sh",
+        "sha256": "5a4c6e85701c0e7c7d5e6bd198978ab52b5b75c5496aa5c00ed891c09f25a998"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 870,
+      "env": {
+        "HEPTA_HIA_SERVICE_BOOTSTRAP_FIXED_WORD_EVIDENCE": "${{ runner.temp }}/hia-service-bootstrap-fixed-words"
+      },
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 863,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Bootstrap fixed-word original and complete packet Source controls",
+      "original_yaml_block": "      - name: Bootstrap fixed-word original and complete packet Source controls\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        env:\n          HEPTA_HIA_SERVICE_BOOTSTRAP_FIXED_WORD_EVIDENCE: ${{ runner.temp }}/hia-service-bootstrap-fixed-words\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_fixed_words.ServiceBootstrapFixedWordSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-fixed-words.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_fixed_words.ServiceBootstrapFixedWordSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-fixed-words.log\"\n",
+      "script": {
+        "bytes": 205,
+        "relative": "original-run-blocks/selected/source-02.sh",
+        "sha256": "b4f6e82adfcb8a6ce4815d3780ddca29e3a9c7a76608370579100d28731e6279"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 887,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 882,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete bootstrap static Source contracts",
+      "original_yaml_block": "      - name: Complete bootstrap static Source contracts\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-source.log\"\n",
+      "run": "set -euo pipefail\npython -B tools/run_hia_unittest_gate.py tests.test_hia_service_bootstrap_sources.ServiceBootstrapStaticSourceTests 2>&1 | tee \"$RUNNER_TEMP/hia-service-bootstrap-source.log\"\n",
+      "script": {
+        "bytes": 193,
+        "relative": "original-run-blocks/selected/source-03.sh",
+        "sha256": "060ddda98dfb35bdeee4e594667ad08947fe3d200bc74d75fa7b141ca508b572"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 902,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 896,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Complete bootstrap original-first runtime Source six methods",
+      "original_yaml_block": "      - name: Complete bootstrap original-first runtime Source six methods\n        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B tools/qualify_hia_service_bootstrap.py --suite source \\\n            --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\"\n",
+      "run": "set -euo pipefail\npython -I -B tools/qualify_hia_service_bootstrap.py --suite source \\\n  --output \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\"\n",
+      "script": {
+        "bytes": 150,
+        "relative": "original-run-blocks/selected/source-04.sh",
+        "sha256": "b3d5bcbbeb4ec62a67fb7b88d8a33875e44a50beb8466b192d2ee10944c8bf5b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 1800,
+      "end_line": 920,
+      "env": {},
+      "explicit_step_budget_seconds": 1800,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 903,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Read complete bootstrap Source original-first evidence",
+      "original_yaml_block": "      - name: Read complete bootstrap Source original-first evidence\n        if: always()\n        timeout-minutes: 30\n        run: |\n          set -euo pipefail\n          python -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\" <<'PY'\n          import hashlib, pathlib, subprocess, sys\n          root = pathlib.Path(sys.argv[1])\n          report = root / \"report.json\"\n          raw = report.read_bytes()\n          command = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n                     \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n                     \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n                     \"--output\", str(root / \"independent-readback.json\")]\n          subprocess.run(command, check=True)\n          if report.read_bytes() != raw:\n              raise ValueError(\"bootstrap producer report changed during independent readback\")\n          PY\n",
+      "run": "set -euo pipefail\npython -I -B - \"$RUNNER_TEMP/hia-service-bootstrap-runtime-source\" <<'PY'\nimport hashlib, pathlib, subprocess, sys\nroot = pathlib.Path(sys.argv[1])\nreport = root / \"report.json\"\nraw = report.read_bytes()\ncommand = [sys.executable, \"-I\", \"-B\", \"tools/read_hia_service_bootstrap.py\",\n           \"--evidence\", str(root), \"--report-bytes\", str(len(raw)),\n           \"--report-sha256\", hashlib.sha256(raw).hexdigest(),\n           \"--output\", str(root / \"independent-readback.json\")]\nsubprocess.run(command, check=True)\nif report.read_bytes() != raw:\n    raise ValueError(\"bootstrap producer report changed during independent readback\")\nPY\n",
+      "script": {
+        "bytes": 652,
+        "relative": "original-run-blocks/selected/source-05.sh",
+        "sha256": "45facc059f698c06b094948ab59a3bb2b928cc7eacf0ac2b6c8b0c925cce575c"
+      }
+    }
+  ],
+  "selected_step_seconds": 1800,
+  "source": {
+    "bytes": 600353343,
+    "commit": "18fe607db5f0c0b0b1ff950c7115e5d15e282095",
+    "files": 9324,
+    "parent": "2586e821a936bb980fb884f3b0cab641f037eb0c",
+    "tree": "d7a247203c0a9237d73e170483f6de5a1235ad39"
+  },
+  "source_prerequisites": [
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 12,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 11,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Install the frozen caller inventory dependency",
+      "original_yaml_block": "      - name: Install the frozen caller inventory dependency\n        run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0\n",
+      "run": "python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0\n",
+      "script": {
+        "bytes": 80,
+        "relative": "original-run-blocks/source-prerequisite/source-00.sh",
+        "sha256": "8604b6ad350f12284a3c0591e35df96cb639b235d6a988cb3ba58247657ef80d"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 19,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 13,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "Regenerate actual HIA sources",
+      "original_yaml_block": "      - name: Regenerate actual HIA sources\n        run: |\n          set -eu\n          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do\n            python3 -B -m \"tools.generate_hia_$component\"\n          done\n          git diff --exit-code\n",
+      "run": "set -eu\nfor component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice scalar_symbolic agent_read_page mcp_stdio_packer mcp_terminal agent_schema agent_discovery agent_inspection agent_artifact_capture elf_linker shared_linker elf_verified_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_suite core_inspect_json core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli core_edit_packer core_edit_templates composite_types task_helpers composite_functions composite_constructor composite_outer worker_prepare worker_request release_install release_selection retirement_state agent_journal agent_journal_transport journal_stdio_packer execution_budget candidate_budget source_build nominal_json nominal_transport_adapters slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation execution_ledger continuation sqlite_agent_catalog sqlite_table_walk sqlite_pager_adapters sqlite_component_adapters sqlite_migration_adapters sqlite_migration_plan sqlite_migration_projection sqlite_pager_stream sqlite_migration_stage sqlite_migration_publish sqlite_migrate linked_observer native_mapping publication_measurement scalar_profile generation_retention bounded_memory full_cost patch_impact static_budget store_lifecycle store_transaction service_context cost_ledger evaluation native_build_admission emission store_artifact_profile cli_discovery_json slot_operations service_artifact service_read service_slot service_inspection service_lease store_file_capture service_discovery service_verification service_bootstrap executable_capture exec_release; do\n  python3 -B -m \"tools.generate_hia_$component\"\ndone\ngit diff --exit-code\n",
+      "script": {
+        "bytes": 2261,
+        "relative": "original-run-blocks/source-prerequisite/source-01.sh",
+        "sha256": "ce07d6eb35e63f6a618852a6ce769887ffb3066d380ee6d57511cef7e531b111"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 20,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 20,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tools/check_hia_core_only.py",
+      "original_yaml_block": "      - run: python -B tools/check_hia_core_only.py\n",
+      "run": "python -B tools/check_hia_core_only.py\n",
+      "script": {
+        "bytes": 39,
+        "relative": "original-run-blocks/source-prerequisite/source-02.sh",
+        "sha256": "8e208142a8b07d3a8cb650a228dd060e3205bae68d74b4af5d267d8975f450ba"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 21,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 21,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tools/generate_hia_selfhost_contract.py --check",
+      "original_yaml_block": "      - run: python -B tools/generate_hia_selfhost_contract.py --check\n",
+      "run": "python -B tools/generate_hia_selfhost_contract.py --check\n",
+      "script": {
+        "bytes": 58,
+        "relative": "original-run-blocks/source-prerequisite/source-03.sh",
+        "sha256": "d22b0cdeffd9e188089e04261fd1d3399009828826c50eacf4646ae4b9939d2b"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 22,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 22,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+      "original_yaml_block": "      - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory\n",
+      "run": "python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory\n",
+      "script": {
+        "bytes": 76,
+        "relative": "original-run-blocks/source-prerequisite/source-04.sh",
+        "sha256": "aea55d3cd0b67e709491d9f6f94f0f29018488c6ff18ceaeea0c934e2c4e524e"
+      }
+    },
+    {
+      "effective_step_cap_seconds": 21600,
+      "end_line": 24,
+      "env": {},
+      "explicit_step_budget_seconds": null,
+      "gate_status": "NOT_EXECUTED_ON_THIS_SUCCESSOR_BY_THIS_FREEZER",
+      "job": "source",
+      "line": 23,
+      "must_also_fit_original_job_shared_budget": true,
+      "name": "run: git diff --exit-code",
+      "original_yaml_block": "      - run: git diff --exit-code\n        id: source_prerequisites\n",
+      "run": "git diff --exit-code\n",
+      "script": {
+        "bytes": 21,
+        "relative": "original-run-blocks/source-prerequisite/source-05.sh",
+        "sha256": "744c2b584cc245f5b3beb4743aea4e0f8e4073ba57a8243dcf55af695c91d9d7"
+      }
+    }
+  ],
+  "workflow": {
+    "bytes": 260885,
+    "github_url": "https://github.com/TrillionniumFoundation/Hepta/blob/18fe607db5f0c0b0b1ff950c7115e5d15e282095/.github/workflows/hia-core.yml",
+    "path": ".github/workflows/hia-core.yml",
+    "sha256": "c1eea8fd07df97c0f9088714b0481dd589bc8e253ddb1eead3d7f9bb08c87f65"
+  }
+}

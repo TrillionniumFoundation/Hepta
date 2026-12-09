@@ -1,0 +1,114 @@
+--- /tmp/hia-backend-F5-store10-diagnostic-96e358/STORE10-DIAGNOSTIC-v1.py
++++ STORE10-SYSCALL-v1.py
+@@ -250,12 +250,12 @@
+       'memory_pressure':Path('/proc/pressure/memory').read_text()}
+ 
+ SOURCE = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source')
+-BASE = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v1')
+-OUT = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-store10-diagnostic-v1')
++BASE = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2')
++OUT = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-store10-syscall-diagnostic-v1')
+ PYTHON = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python')
+ PACKAGE = BASE / 'tmp/agent-store-package'
+-RELEASE = PACKAGE / 'reinstalled/98d1bd2a7a9447e17f77889605ee54cc9b54946a7be7e7f36e58166226f6e8c6'
+-EXPECTED = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-failure-originals-v2/DATA-RESULT.json')
++RELEASE = PACKAGE / 'reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6'
++EXPECTED = Path('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2-originals-v1/DATA-RESULT.json')
+ HEAD = '18fe607db5f0c0b0b1ff950c7115e5d15e282095'
+ TREE = 'd7a247203c0a9237d73e170483f6de5a1235ad39'
+ PARENT = '2586e821a936bb980fb884f3b0cab641f037eb0c'
+@@ -303,11 +303,11 @@
+ (out / 'diagnostic.env').write_bytes(b'')
+ env['GITHUB_ENV'] = str(out / 'diagnostic.env')
+ report = {
+-    'schema': 'hepta.audit.same-release-store10-reproducibility-diagnostic.v1',
++    'schema': 'hepta.audit.same-release-store10-syscall-diagnostic.v1',
+     'passed': False, 'observation_complete': False,
+-    'scope': 'One complete original Store10 command on the same F5 source and the same installed 101 products; no rebuilding or test changes',
+-    'original_native18_job': '1a2584eddcd-e37d-1eeb2',
+-    'original_native18_request_digest': 'ada210cb425aec04f1ebf5830c51fa62cde0316a3bc9210b7aeef7dbdae73bb0',
++    'scope': 'One instrumented original Store10 command on the exact F5 source and the v2 installed 101 products; no rebuilding, test edits or timeout changes',
++    'original_native18_job': '1a2588bfc89-e37d-1f402',
++    'original_native18_request_digest': '60bc0d27b9063d9030556d94ce3f57a73fdeecf62ad9b7b230783a82e5daa7d4',
+     'original_native18_failure_replaced': False, 'original_native18_qualified': False,
+     'new_source_version_created': False, 'root_cause_proven': False,
+     'whole_native_stack_qualified': False, 'github_actions_execution': False,
+@@ -328,6 +328,11 @@
+     'product_seal_scope': 'Complete 101-file bytes/modes with identity retained during each read; not cross-time inode identity',
+     'resource_observation_scope': 'Only this diagnostic start/end PSI; no historical cause inferred',
+     'automatic_retries': 0,
++    'product_qualification': False,
++    'instrumented_execution': True,
++    'instrumentation_cost_not_removed_from_original_limits': True,
++    'instrumentation_scope': 'One strace -f timing log; file/process/sync/lock/wait and raw read/write syscalls. No read/write buffers or exec argument arrays are decoded.',
++    'instrumented_pass_cannot_replace_original_native18_failures': True,
+ }
+ 
+ def write_new(name, value):
+@@ -366,8 +371,17 @@
+     assert [x[7:].decode() for x in raw_commit.split(b'\n\n', 1)[0].splitlines() if x.startswith(b'parent ')] == [PARENT]
+     report['raw_commit'] = write_new('COMMIT.raw', raw_commit)
+     raw, data_pin = read(EXPECTED)
+-    assert data_pin['bytes'] == 82092 and data_pin['sha256'] == '79a0045e35076028230f136fe1e988efa1063f931b50bfcb387381ad7d0280ed'
++    assert data_pin['bytes'] == 34722 and data_pin['sha256'] == '37f35d8d0b3b5a32dc66eb4bb28b6d159bfbc5e9e88e28dfc47875a3b7789ae8'
+     extra_inputs[str(EXPECTED)] = data_pin
++    data_capture = json.loads(raw)
++    assert data_capture['passed_data_capture'] is True and data_capture['product_execution'] is False
++    assert data_capture['original_job'] == report['original_native18_job']
++    assert data_capture['original_request_digest'] == report['original_native18_request_digest']
++    assert data_capture['release']['path'] == str(RELEASE)
++    tool_raw, tool_pin = read('/usr/bin/strace')
++    assert tool_pin['bytes'] == 2370264 and tool_pin['sha256'] == 'f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58'
++    extra_inputs['/usr/bin/strace'] = tool_pin
++    report['strace_tool'] = tool_pin
+     expected = json.loads(raw)['release']['files']
+     assert len(expected) == 101 and sum(v['bytes'] for v in expected.values()) == 83983447
+     products_before = snapshot_release()
+@@ -389,7 +403,7 @@
+     assert test_pin['bytes'] == 36291 and test_pin['sha256'] == 'b42e9d16c3f9bad68024451948e8b3bc25a6ad4febbdccfcccb9f58f800dc6d1'
+     report['test_source'] = test_pin
+     raw, original_pin = read(BASE / 'RESULT.json')
+-    assert original_pin['bytes'] == 37173 and original_pin['sha256'] == 'de5f47d8ba452a5e5f9dddeb57141bb6dd7f3f33310aaaefc82c5444e60689bf'
++    assert original_pin['bytes'] == 37178 and original_pin['sha256'] == '242af8aa100edb2602c8d14f34a8bae6c8cba21cae28ce3b84c25375792a0cd9'
+     assert json.loads(raw)['passed'] is False
+     extra_inputs[str(BASE / 'RESULT.json')] = original_pin
+     original_script, script_pin = read(BASE / 'step-05.sh')
+@@ -408,7 +422,16 @@
+     shell = 'package=' + str(PACKAGE) + '\ninstalled=' + str(RELEASE) + '\n' + block
+     report['diagnostic_shell'] = write_new('store10.sh', shell.encode())
+     report['extra_inputs_before'] = write_new('EXTRA-INPUTS-before.json', extra_inputs)
+-    command = ['/bin/bash', '--noprofile', '--norc', '-e', '-o', 'pipefail', str(out / 'store10.sh')]
++    original_command = ['/bin/bash', '--noprofile', '--norc', '-e', '-o', 'pipefail', str(out / 'store10.sh')]
++    trace = out / 'store10.strace'
++    assert not trace.exists()
++    trace_calls = '%process,%file,fsync,fdatasync,flock,futex,poll,ppoll,select,pselect6,epoll_wait,epoll_pwait,epoll_pwait2,read,readv,pread64,write,writev,pwrite64'
++    raw_calls = 'execve,execveat,read,readv,pread64,write,writev,pwrite64'
++    command = ['/usr/bin/strace', '-f', '-ttt', '-T', '-s', '256',
++        '-e', 'trace=' + trace_calls, '-e', 'raw=' + raw_calls,
++        '-o', str(trace), *original_command]
++    report['original_command_without_instrumentation'] = original_command
++    report['trace_selection'] = {'trace': trace_calls, 'raw': raw_calls, 'path': str(trace)}
+     report['command'] = command
+     report['command_environment'] = {k: env[k] for k in ('PATH', 'TMPDIR', 'RUNNER_TEMP', 'GITHUB_WORKSPACE', 'GITHUB_ENV', 'CLANG', 'HEPTA_CLANG', 'CARGO_TARGET_DIR', 'HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST', 'HEPTA_HIA_CNF_MANIFEST')}
+     write_new('COMMAND.json', {'argv': command, 'cwd': str(src), 'environment': report['command_environment'], 'umask': '0022', 'original_command_bytes': report['original_store_block'], 'new_component_deadline_seconds': 300})
+@@ -455,6 +478,10 @@
+         report['all_extra_input_bytes_modes_unchanged'] = extra_inputs == extra_after
+         assert (out / 'diagnostic.env').read_bytes() == b''
+         report['outputs'] = {name: pin(out / name) for name in ('store10.stdout', 'store10.stderr', 'store10.sh', 'original-store-command.sh', 'COMMAND.json', 'diagnostic.env') if (out / name).exists()}
++        if (out / 'store10.strace').exists():
++            _, trace_pin = read(out / 'store10.strace')
++            report['trace_output'] = trace_pin
++            report['trace_file_read_after_owned_processes_stopped'] = True
+         remaining_seconds()
+     except BaseException:
+         report['seal_error'] = traceback.format_exc()
+@@ -466,7 +493,8 @@
+         and row.get('exit_code') is not None and report['all_three_process_owners_complete_without_live_kill']
+         and report.get('original_ten_unique_methods_preserved') and report.get('all_source_bytes_modes_head_index_tree_unchanged')
+         and report.get('raw_commit_unchanged') and report.get('all_101_product_bytes_modes_unchanged')
+-        and report.get('all_extra_input_bytes_modes_unchanged') and report['elapsed_seconds'] <= 300)
++        and report.get('all_extra_input_bytes_modes_unchanged') and report.get('trace_file_read_after_owned_processes_stopped') is True
++        and report['elapsed_seconds'] <= 300)
+     report['passed'] = bool(report['observation_complete'] and row['status'] == 'PASSED' and not row['timed_out'] and row.get('exit_code') == 0 and report.get('all_ten_methods_ok'))
+     result_pin = write_new('RESULT.json', report)
+     print(json.dumps({'passed': report['passed'], 'observation_complete': report['observation_complete'],

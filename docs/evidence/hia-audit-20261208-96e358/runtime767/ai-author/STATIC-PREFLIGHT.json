@@ -1,0 +1,313 @@
+{
+  "current": {
+    "bytes": 23820,
+    "sha256": "df1dc34a64a2554023f6f8f03cc2cac8f22c315e6d9d3167474895094fd150b0"
+  },
+  "execution_scope": {
+    "desktop_physical_identity_transferred": false,
+    "environment": "Existing Python3.12.14 and fixed LD_LIBRARY_PATH; this source-only author checks version, not every interpreter or stdlib byte.",
+    "product_or_test_executions": 0,
+    "public_ref_changed": false,
+    "qualification_inherited": false,
+    "source_materialization_started": false
+  },
+  "fourteen_command_mapping": [
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('baseline-HEAD', 'rev-parse', 'HEAD', root=OLD)",
+        "label": "baseline-HEAD",
+        "line": 234
+      },
+      "ordinal": 1,
+      "original": {
+        "expression": "git('baseline-HEAD', 'rev-parse', 'HEAD', root=OLD)",
+        "label": "baseline-HEAD",
+        "line": 102
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('baseline-tree', 'rev-parse', 'HEAD^{tree}', root=OLD)",
+        "label": "baseline-tree",
+        "line": 235
+      },
+      "ordinal": 2,
+      "original": {
+        "expression": "git('baseline-tree', 'rev-parse', 'HEAD^{tree}', root=OLD)",
+        "label": "baseline-tree",
+        "line": 103
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('baseline-clean', 'status', '--porcelain', '--untracked-files=all', root=OLD)",
+        "label": "baseline-clean",
+        "line": 236
+      },
+      "ordinal": 3,
+      "original": {
+        "expression": "git('baseline-clean', 'status', '--porcelain', '--untracked-files=all', root=OLD)",
+        "label": "baseline-clean",
+        "line": 104
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "run('init-private-final-repository', ['git', 'init', '--quiet', str(REPO)], root=OUT)",
+        "label": "init-private-final-repository",
+        "line": 245
+      },
+      "ordinal": 4,
+      "original": {
+        "expression": "run('init-private-final-repository', ['git', 'init', '--quiet', str(REPO)], root=OUT)",
+        "label": "init-private-final-repository",
+        "line": 108
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('checkout-exact-baseline', 'checkout', '--detach', REFERENCE_COMMIT)",
+        "label": "checkout-exact-baseline",
+        "line": 249
+      },
+      "ordinal": 5,
+      "original": {
+        "expression": "git('checkout-exact-baseline', 'checkout', '--detach', REFERENCE_COMMIT)",
+        "label": "checkout-exact-baseline",
+        "line": 114
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('stage-exact-two-tuple-delta', 'add', '--', *sorted(TUPLE_PATHS))",
+        "label": "stage-exact-two-tuple-delta",
+        "line": 273
+      },
+      "ordinal": 6,
+      "original": {
+        "expression": "git('stage-exact-two-tuple-delta', 'add', '--', *sorted(candidates))",
+        "label": "stage-exact-two-tuple-delta",
+        "line": 130
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('verify-changed-paths', 'diff', '--cached', '--name-only', REFERENCE_COMMIT)",
+        "label": "verify-changed-paths",
+        "line": 274
+      },
+      "ordinal": 7,
+      "original": {
+        "expression": "git('verify-changed-paths', 'diff', '--cached', '--name-only', REFERENCE_COMMIT)",
+        "label": "verify-changed-paths",
+        "line": 131
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('write-final-tree', 'write-tree')",
+        "label": "write-final-tree",
+        "line": 275
+      },
+      "ordinal": 8,
+      "original": {
+        "expression": "git('write-final-tree', 'write-tree')",
+        "label": "write-final-tree",
+        "line": 133
+      }
+    },
+    {
+      "change": "Import exact already-existing raw767 with hash-object instead of generating a commit.",
+      "current": {
+        "expression": "git('import-exact-existing-raw-commit', 'hash-object', '-t', 'commit', '-w', str(INPUT_DIR / 'COMMIT.raw'))",
+        "label": "import-exact-existing-raw-commit",
+        "line": 278
+      },
+      "ordinal": 9,
+      "original": {
+        "expression": "git('create-normal-single-parent-successor', '-c', 'user.name=Codex', '-c', 'user.email=codex@openai.com', '-c', 'commit.gpgsign=false', 'commit-tree', tree, '-p', PARENTS[0], '-F', str(message))",
+        "label": "create-normal-single-parent-successor",
+        "line": 136
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('checkout-final-identity', 'checkout', '--detach', COMMIT)",
+        "label": "checkout-final-identity",
+        "line": 279
+      },
+      "ordinal": 10,
+      "original": {
+        "expression": "git('checkout-final-identity', 'checkout', '--detach', commit)",
+        "label": "checkout-final-identity",
+        "line": 137
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('read-final-raw-commit', 'cat-file', 'commit', COMMIT)",
+        "label": "read-final-raw-commit",
+        "line": 280
+      },
+      "ordinal": 11,
+      "original": {
+        "expression": "git('read-final-raw-commit', 'cat-file', 'commit', commit)",
+        "label": "read-final-raw-commit",
+        "line": 138
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('read-final-complete-tree', 'ls-tree', '-rz', COMMIT)",
+        "label": "read-final-complete-tree",
+        "line": 283
+      },
+      "ordinal": 12,
+      "original": {
+        "expression": "git('read-final-complete-tree', 'ls-tree', '-rz', commit)",
+        "label": "read-final-complete-tree",
+        "line": 144
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('final-two-file-diff', 'diff', '--no-ext-diff', REFERENCE_COMMIT, COMMIT, '--', *sorted(TUPLE_PATHS))",
+        "label": "final-two-file-diff",
+        "line": 310
+      },
+      "ordinal": 13,
+      "original": {
+        "expression": "git('final-two-file-diff', 'diff', '--no-ext-diff', REFERENCE_COMMIT, commit, '--', *sorted(candidates))",
+        "label": "final-two-file-diff",
+        "line": 159
+      }
+    },
+    {
+      "change": "Same Git operation, new exact identities and owned paths.",
+      "current": {
+        "expression": "git('final-clean-status', 'status', '--porcelain', '--untracked-files=all')",
+        "label": "final-clean-status",
+        "line": 312
+      },
+      "ordinal": 14,
+      "original": {
+        "expression": "git('final-clean-status', 'status', '--porcelain', '--untracked-files=all')",
+        "label": "final-clean-status",
+        "line": 160
+      }
+    }
+  ],
+  "input_packet": {
+    "COMMIT.raw": {
+      "bytes": 659,
+      "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+    },
+    "DESKTOP-SOURCE-RESULT.json": {
+      "bytes": 52389,
+      "sha256": "41d5a5f96adabcba7c0a39f5a0a950a76974be482a1847cfbb4932020397ee06"
+    },
+    "hia-common-source-tuple.json": {
+      "bytes": 764,
+      "sha256": "36c408539e5c9dd90662d100e22d7d8a978e962fc2fe767282cfdd4edc190926"
+    },
+    "hia-current-native-candidate.json": {
+      "bytes": 375,
+      "sha256": "32c43547313320e723b690f04f88f85962f7079e4181842abdfc49ba1fc2f68c"
+    }
+  },
+  "metadata_observations": {
+    "AI-OBJECT-METADATA-1.raw.json": {
+      "bytes": 878,
+      "sha256": "5a546340d12865db02b272ef1b63d816f1cb805580e0cacca99f6006a94ed3f7"
+    },
+    "AI-OBJECT-METADATA-2.raw.json": {
+      "bytes": 687,
+      "sha256": "f27ff2fc483490654ff88da01498860252cbe81e7f85eeb6f1ca0e2b404a8640"
+    },
+    "AI-OBJECT-METADATA-3.raw.json": {
+      "bytes": 1002,
+      "sha256": "43daa761a29b1645099beb9ea98a7143632dae7506a614f2d1c9401400ea712e"
+    }
+  },
+  "original": {
+    "bytes": 15168,
+    "sha256": "473faa6b18462f84ce344242230d2d91f8a034bb07e17da9c70042ae9ad32440"
+  },
+  "preserved_limits": {
+    "cpu_percent": 200,
+    "h_seconds": 1260,
+    "memory_bytes": 4294967296,
+    "owner_cleanup_seconds": 3,
+    "source_seconds": 1200
+  },
+  "pure_data_reconstruction": {
+    "after_map": {
+      "bytes": 12828953,
+      "sha256": "ced6159f27b18a8b7c271b89cb94a4d8c5d6787379c7abfcb171f3ab037fb3d0"
+    },
+    "after_tree": "4e4ba027318c86545daaaacf4bb9aad1c8da5b0c",
+    "before_map": {
+      "bytes": 12833353,
+      "sha256": "78dbec627d9ba2e290764e050df8f023c338df00f77b94d240b3c8298bebdc3b"
+    },
+    "before_tree": "80735d70ccf6729b449a769de3fad19449752779",
+    "bytes_each": 1222398886,
+    "commit": "767f97a6d224611545b3e0f41c379ad326c5916a",
+    "files_each": 30976,
+    "historical_suffix_all_bytes_equal": true,
+    "only_changed_paths": [
+      ".github/hia-common-source-tuple.json",
+      ".github/hia-current-native-candidate.json"
+    ],
+    "raw_commit": {
+      "bytes": 659,
+      "sha256": "104ca855951035031c1eb1034f35f061eb96f10ee87c388604a517aaf8bf65d7"
+    },
+    "sole_parent": "73d66a1dfc2d38d0a865e1f40544bdaa9ab9f5c1"
+  },
+  "status": "STATIC_AUTHORING_COMPLETE_NOT_DEPLOYED_OR_EXECUTED",
+  "unchanged_complete_helpers": {
+    "capture": {
+      "ast_equal": true,
+      "bytes": 1275,
+      "full_definition_equal": true,
+      "sha256": "edff490ea0e57a95925226906552b9b9b21073778bc854e63491a9d7f8e579eb"
+    },
+    "identity": {
+      "ast_equal": true,
+      "bytes": 137,
+      "full_definition_equal": true,
+      "sha256": "4bde68ad457487ee2d18cd2fab5cc9168c6055fcae15034486dcde9f967c93ea"
+    },
+    "pin": {
+      "ast_equal": true,
+      "bytes": 88,
+      "full_definition_equal": true,
+      "sha256": "e2f49bfc66882ce5606960ec6cdf95d9536e846ae55a4196b9868326f31c8bbd"
+    },
+    "put": {
+      "ast_equal": true,
+      "bytes": 94,
+      "full_definition_equal": true,
+      "sha256": "dc48f5352483f9b2992716246ca21f3de204c02dc38e384fa52e9e00ffb570a9"
+    },
+    "take": {
+      "ast_equal": true,
+      "bytes": 530,
+      "full_definition_equal": true,
+      "sha256": "e40132125da7d491bb3b157ecd5257db0699127d078f857e3eb4fbb3e9d9abfb"
+    }
+  }
+}

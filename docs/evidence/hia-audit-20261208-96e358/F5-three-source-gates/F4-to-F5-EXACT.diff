@@ -1,0 +1,38 @@
+--- published-F4
++++ fixed-F5
+@@ -174,8 +174,8 @@
+ a = p.parse_args()
+ assert re.fullmatch('[0-9a-f]{40}', a.head) and re.fullmatch('[0-9a-f]{40}', a.tree)
+ assert re.fullmatch('[0-9a-f]{64}', a.workflow_sha256)
+-assert a.head == '017242f1b0464149237165772a1d83fb01fbe3ca'
+-assert a.tree == 'd363c81b38d4b4ad4eb09f8cc648956382b67df1'
++assert a.head == '18fe607db5f0c0b0b1ff950c7115e5d15e282095'
++assert a.tree == 'd7a247203c0a9237d73e170483f6de5a1235ad39'
+ src, out, py = Path(a.source), Path(a.output), Path(a.python)
+ out.mkdir(mode=0o700, exist_ok=False)
+ tmp = out / 'tmp'
+@@ -196,11 +196,11 @@
+     'merged-source': ('.github/workflows/hia-merged-source-controls.yml', 900, 8),
+ }[a.workflow]
+ report = {
+-    'schema': 'hepta.audit.exact-F4-source-workflow-blocks.v1', 'passed': False,
++    'schema': 'hepta.audit.exact-F5-source-workflow-blocks.v1', 'passed': False,
+     'scope': 'Original source-control run blocks on a complete exact published checkout',
+     'github_actions_execution': False, 'github_run_id': None, 'github_run_attempt': None,
+     'source_head': a.head, 'source_tree': a.tree, 'workflow': spec[0],
+-    'source_parent': '17cd3de53a8da933cbe3425a3e5e11c2469c747e',
++    'source_parent': '2586e821a936bb980fb884f3b0cab641f037eb0c',
+     'source_index_identity_scope': 'Index tree only; raw index byte equality is not claimed',
+     'removed_environment_keys': sorted(removed_environment_keys),
+     'original_job_budget_seconds': spec[1], 'steps': [],
+@@ -289,8 +289,8 @@
+     report['process_owner'] = {'subreaper_enabled': True, 'completion_requires_kernel_echild': True,
+                                'cleanup_budget_seconds': 3, 'privileged_namespace_isolation': False}
+     before, bp = capture('INPUTS-before')
+-    assert bp['files'] == 9324 and bp['file_bytes'] == 600290683
+-    assert bp['sha256'] == '12c930a6aa6b6b246d0db49e246b5c68491218a5565352bcb88af7b57e45ab5d'
++    assert bp['files'] == 9324 and bp['file_bytes'] == 600353343
++    assert bp['sha256'] == '4c23c067b832854d15d17d33677ac0df11ebf64428c26ff6bfbe527534853caf'
+     report['source_before'] = bp
+     raw_commit = git('cat-file', 'commit', a.head)
+     assert sha1(b'commit ' + str(len(raw_commit)).encode() + b'\0' + raw_commit).hexdigest() == a.head

@@ -1,0 +1,150 @@
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 4.622s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_actual_connection_keeps_phase_and_ids_across_split_and_burst_frames) ... ok
+test_exact_limit_and_eof_do_not_publish_an_incomplete_message (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_exact_limit_and_eof_do_not_publish_an_incomplete_message) ... ok
+test_inline_discovery_does_not_consume_or_inherit_legacy_session_state (tests.test_hia_mcp_connection_native.McpConnectionExecutableTests.test_inline_discovery_does_not_consume_or_inherit_legacy_session_state) ... ok
+test_fixed_path_is_generated_from_the_shared_mcp_classifier (tests.test_hia_mcp_connection_native.McpConnectionSourceTests.test_fixed_path_is_generated_from_the_shared_mcp_classifier) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.380s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.007s
+
+OK
+test_maximum_extent_and_oversized_file (__main__.CaptureRuntimeTests.test_maximum_extent_and_oversized_file) ... ok
+test_no_symlink_traversal_and_no_read_from_special_files (__main__.CaptureRuntimeTests.test_no_symlink_traversal_and_no_read_from_special_files) ... ok
+test_ordinary_paths_and_exact_capture (__main__.CaptureRuntimeTests.test_ordinary_paths_and_exact_capture) ... ok
+test_relative_traversal_and_outside_roots (__main__.CaptureRuntimeTests.test_relative_traversal_and_outside_roots) ... ok
+test_static_native_elf_has_no_interpreter_or_dynamic_segment (__main__.CaptureRuntimeTests.test_static_native_elf_has_no_interpreter_or_dynamic_segment) ... ok
+test_hia_artifact_requires_native_capture_and_persists_exact_bytes (__main__.PublicCaptureTests.test_hia_artifact_requires_native_capture_and_persists_exact_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 37.191s
+
+OK
+test_direct_migration_batch (__main__.NativeStoreArgv.test_direct_migration_batch) ... ERROR
+test_direct_native_cli (__main__.NativeStoreArgv.test_direct_native_cli) ... ERROR
+test_initializer_refuses_existing_names_without_creating_a_stage (__main__.NativeStoreArgv.test_initializer_refuses_existing_names_without_creating_a_stage) ... ERROR
+test_typed_records_never_dispatch_sql_operations (__main__.InstalledAgentStore.test_typed_records_never_dispatch_sql_operations) ... ok
+test_public_tools_with_no_sqlite_connection (__main__.InstalledAgentStore.test_public_tools_with_no_sqlite_connection) ... ERROR
+test_public_worker_reopens_native_state_with_exact_replay (__main__.InstalledAgentStore.test_public_worker_reopens_native_state_with_exact_replay) ... ok
+test_public_worker_rejects_ambient_native_selection (__main__.InstalledAgentStore.test_public_worker_rejects_ambient_native_selection) ... ok
+test_fresh_initialization_is_serialized_and_never_replaces_prior_data (__main__.InstalledAgentStore.test_fresh_initialization_is_serialized_and_never_replaces_prior_data) ... ok
+test_connection_cannot_move_to_replacement_namespace (__main__.InstalledAgentStore.test_connection_cannot_move_to_replacement_namespace) ... ok
+test_public_worker_accepts_store_via_existing_helper_profile (__main__.InstalledAgentStore.test_public_worker_accepts_store_via_existing_helper_profile) ... ok
+
+======================================================================
+ERROR: test_direct_migration_batch (__main__.NativeStoreArgv.test_direct_migration_batch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 214, in test_direct_migration_batch
+    self.check_cost_sequence(parent, args)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 242, in check_cost_sequence
+    native = self.run_native([self.executable, parent, 'store', self.module_root], insert + command(2, 2))
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 51, in run_native
+    result = subprocess.run(arguments, input=data, capture_output=True, env={'PATH': ''},
+                            timeout=3, check=False)
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '[PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6/hia-agent-store'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmpi57o3bfo'), 'store', PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6')]' timed out after 3 seconds
+
+======================================================================
+ERROR: test_direct_native_cli (__main__.NativeStoreArgv.test_direct_native_cli)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 149, in test_direct_native_cli
+    self.assertEqual(self.replies(self.run_native(args, insert + select + commit), (27, 27, 2)),
+                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 51, in run_native
+    result = subprocess.run(arguments, input=data, capture_output=True, env={'PATH': ''},
+                            timeout=3, check=False)
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '[PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6/hia-agent-store'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmphha9op1j'), 'store', PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6')]' timed out after 3 seconds
+
+======================================================================
+ERROR: test_initializer_refuses_existing_names_without_creating_a_stage (__main__.NativeStoreArgv.test_initializer_refuses_existing_names_without_creating_a_stage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 111, in test_initializer_refuses_existing_names_without_creating_a_stage
+    self.assertEqual(self.run_native([self.initializer, root, 'store'])[:8], b'HIAWNA01')
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 51, in run_native
+    result = subprocess.run(arguments, input=data, capture_output=True, env={'PATH': ''},
+                            timeout=3, check=False)
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '[PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6/hia-agent-store-init'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/tmpi96tow4f'), 'store']' timed out after 3 seconds
+
+======================================================================
+ERROR: test_public_tools_with_no_sqlite_connection (__main__.InstalledAgentStore.test_public_tools_with_no_sqlite_connection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source/tests/test_hia_agent_store_runtime.py", line 358, in test_public_tools_with_no_sqlite_connection
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', guard, source,
+                             self.test_root, self.initializer, *self.selection()],
+                            input=b'', capture_output=True, timeout=90, check=False)
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qian-qi/hia-audit-96e358051fdd-root-python31410-v3/prefix/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/home/qian-qi/hia-audit-96e358051fdd-backend-F2-native-private-preparation-v1/venv/bin/python', '-I', '-B', '-c', "\nimport importlib.abc\nimport subprocess\nimport sys\nfrom unittest.mock import patch\n\nclass NoSQLite(importlib.abc.MetaPathFinder):\n    def find_spec(self, fullname, path=None, target=None):\n        if fullname.split('.')[0] in {'sqlite3', '_sqlite3'}:\n            raise AssertionError('selected native Agent imported SQLite: ' + fullname)\n\nassert not {'sqlite3', '_sqlite3'} & set(sys.modules)\nsys.meta_path.insert(0, NoSQLite())\nsource, temporary, initializer, *selection = sys.argv[1:]\nsys.path.insert(0, source)\nfrom hepta import hia_service_artifact_native, hia_service_read_native\nfrom hepta.hia_agent_service import HIAAgentService\nfrom tests.test_hia_agent_native_tools import ArtifactContractTests, NativeLifecycleTests\n\ndef construct(path, **kwargs):\n    path.mkdir(mode=0o700)\n    subprocess.run([initializer, path, 'store'], input=b'', capture_output=True,\n                   check=True, timeout=3, env={'PATH': ''})\n    return HIAAgentService(path, native_store=selection, **kwargs)\n\nwith patch('tempfile.tempdir', temporary), \\\n     patch('hepta.hia_agent_store.stable_read', side_effect=AssertionError('hosted artifact read')), \\\n     patch('tests.test_hia_agent_native_tools.HIAAgentService', construct):\n    case = NativeLifecycleTests('test_all_eleven_tools_and_full_u8_native_workload')\n    case.setUp()\n    try:\n        case.test_all_eleven_tools_and_full_u8_native_workload()\n        assert not (case.state_root / 'state.sqlite3').exists()\n    finally:\n        case.tearDown()\n    with patch('hepta.hia_agent_store.capture_path', side_effect=AssertionError('hosted artifact capture')):\n        case = ArtifactContractTests('test_file_capture_enforces_roots_regular_identity_and_expected_hash')\n        case.debug()\nassert not {'sqlite3', '_sqlite3'} & set(sys.modules)\n", PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-final-F5-source-controls-v1/source'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6/hia-agent-store-init'), PosixPath('/home/qian-qi/hia-audit-96e358051fdd-backend-F5-native18-v2/tmp/agent-store-package/reinstalled/55cb5a572d7bbe2c1c7e9802e49145a445c4daba8408aaeb3d409d3b28dfe6b6'), 'd31daafb70913a7b1f9af64fc320e527fabcfbcf08ee3241bc92a62d0d91a58c', '0f67fba2c451059ede716a5e0a9293498e81aabc0a8813abf7060d7328dbe656', 'bc9587f45ded0f2b0a61acd594b30934409feac669413145d5b0f7b386bac3f0']' timed out after 90 seconds
+
+----------------------------------------------------------------------
+Ran 10 tests in 186.420s
+
+FAILED (errors=4)
