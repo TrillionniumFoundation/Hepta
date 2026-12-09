@@ -52,9 +52,13 @@ class _OutsideProfile(Exception):
     pass
 
 
-def _z3_module():
+def _z3_module(*, with_identity=False):
     """Keep the solver optional; absence cannot silently approve a rewrite."""
-    from .hia_solver_environment import load_pinned_solver
+    from .hia_solver_environment import load_pinned_solver, load_pinned_solver_with_identity
+    if with_identity:
+        # Reuse this call's complete admission observation. The independent
+        # final-boundary identity capture remains mandatory, with no cache.
+        return load_pinned_solver_with_identity(include_path=True)
     return load_pinned_solver()
 
 

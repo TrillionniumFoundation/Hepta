@@ -311,6 +311,91 @@ with patch.object(z3.Solver, 'check', checking):
 assert changed
 ''')
 
+    def test_public_scalar_results_recheck_solver_after_real_query(self):
+        for route in ("translation", "translation-counterexample", "calls", "bound"):
+            with self.subTest(route=route):
+                self.child(r'''
+from hepta.hia_translation_validation import validate_translation
+from hepta.hia_scalar_call_validation import validate_scalar_calls
+from hepta.hia_bounded_unroll import validate_bounded_translation
+from tests.test_hia_translation_validation import identity
+from tests.test_hia_scalar_call_validation import signed_calls
+from tests.test_hia_bounded_unroll import counted, candidate
+from tests.test_hia_program import arithmetic
+import z3
+route = ROUTE
+original = z3.Solver.check
+changed = False
+def checking(solver, *args):
+    global changed
+    answer = original(solver, *args)
+    if not changed:
+        path = root / 'z3/__init__.py'
+        path.write_bytes(path.read_bytes() + b'\n# changed after the real scalar query\n')
+        changed = True
+    return answer
+with (patch('hepta.hia_cnf_native.selected_cnf', return_value=None),
+      patch.object(z3.Solver, 'check', checking)):
+    if route == 'translation':
+        result = validate_translation(identity(), identity())
+    elif route == 'translation-counterexample':
+        result = validate_translation(arithmetic('int.add.wrap', 'u8'), arithmetic('int.sub.wrap', 'u8'))
+    elif route == 'calls':
+        source = signed_calls()
+        result = validate_scalar_calls(source, source, function='calculate')
+    else:
+        source = counted(2)
+        result = validate_bounded_translation(source, candidate(source, 1), function='calculate', max_backedges=1)
+assert changed
+assert result['status'] == 'unknown', result
+assert result['reason'] == 'scope_solver_identity_changed_or_unavailable', result
+assert result['counterexample'] is None, result
+assert not any(value is True for value in result['claims'].values()), result
+assert result['execution_authority'] is False
+assert result['checker']['solver']['version'] == '4.15.4'
+assert 'requested_property' in {item['id'] for item in result['unproved_obligations']}
+'''.replace('ROUTE', repr(route)))
+
+    def test_totality_load_observation_never_replaces_final_solver_recheck(self):
+        for route in ("primitive-total", "primitive-trap", "call-total", "call-trap"):
+            with self.subTest(route=route):
+                self.child(r'''
+from hepta.hia_scalar_totality import validate_scalar_totality, validate_scalar_call_totality
+from tests.test_hia_scalar_totality import total_division, guarded_call_division
+from tests.test_hia_scalar_call_validation import signed_calls
+from tests.test_hia_program import arithmetic
+import z3
+route = ROUTE
+original = z3.Solver.check
+changed = False
+def checking(solver, *args):
+    global changed
+    answer = original(solver, *args)
+    if not changed:
+        path = root / 'z3/__init__.py'
+        path.write_bytes(path.read_bytes() + b'\n# changed after the real totality query\n')
+        changed = True
+    return answer
+with (patch('hepta.hia_cnf_native.selected_cnf', return_value=None),
+      patch.object(z3.Solver, 'check', checking)):
+    if route == 'primitive-total':
+        result = validate_scalar_totality(total_division())
+    elif route == 'primitive-trap':
+        result = validate_scalar_totality(arithmetic('int.div.checked', 'u8'))
+    elif route == 'call-total':
+        result = validate_scalar_call_totality(guarded_call_division(), function='calculate')
+    else:
+        result = validate_scalar_call_totality(signed_calls(), function='calculate')
+assert changed
+assert result['solver']['result'] == ('unsat' if route.endswith('total') else 'sat'), result
+assert result['status'] == 'unknown', result
+assert result['reason'] == 'implementation_identity_unavailable', result
+assert result['counterexample'] is None, result
+assert result['claims']['all_inputs_return_normally_proved'] is False, result
+assert result['execution_authority'] is False
+assert 'requested_property' in {item['id'] for item in result['unproved_obligations']}
+'''.replace('ROUTE', repr(route)))
+
     def test_library_change_after_success_cannot_authorize_another_proof(self):
         self.child(CONTROLLED + r'''
 first = proof('first.so')
