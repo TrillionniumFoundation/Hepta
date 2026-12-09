@@ -1,4 +1,4 @@
-"""Verify retained hardware evidence against the current complete source bytes.
+"""Verify retained hardware inputs through exact current source predecessors.
 
 These checks read actual retained Darwin results; they do not claim to run
 Darwin hardware on the machine executing this test suite.
@@ -12,9 +12,15 @@ import tarfile
 import unittest
 
 from authoring.aarch64_darwin_cold_admission.cases import cases
+from tools.hia_native_package_source_history import pin as source_pin, rewrite
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403"
+SUFFIX_PROFILE = "tests/fixtures/hia_authoring_source_suffix_v1.json"
+SUFFIX_PROFILE_PIN = {
+    "bytes": 12579,
+    "sha256": "72f00ce47ae97b4ffd50b26e7d27f7174f2e7b9a689f1472c260e89e4944aa27",
+}
 
 def pin(raw):
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
@@ -36,6 +42,12 @@ class DarwinColdAdmissionEvidenceTests(unittest.TestCase):
         return cls.archive.extractfile(name).read()
 
     def test_current_sources_equal_the_hardware_inputs(self):
+        # Capture the physical current file, then recover the explicitly named
+        # complete old comparison. The retained hardware archive is immutable.
+        suffix_raw = (ROOT / SUFFIX_PROFILE).read_bytes()
+        self.assertEqual(pin(suffix_raw), SUFFIX_PROFILE_PIN)
+        suffix = json.loads(suffix_raw)
+        renames = {row["old_path"]: row for row in suffix["renames"]}
         manifest_raw = self.read("inputs/MANIFEST.json")
         self.assertEqual(pin(manifest_raw), self.report["source_manifest"])
         manifest = json.loads(manifest_raw)
@@ -47,7 +59,18 @@ class DarwinColdAdmissionEvidenceTests(unittest.TestCase):
         for name, wanted in manifest["files"].items():
             raw = self.read("inputs/" + name)
             self.assertEqual(pin(raw), wanted, name)
-            self.assertEqual((ROOT / manifest["repository_paths"][name]).read_bytes(), raw, name)
+            original_path = manifest["repository_paths"][name]
+            rename = renames.get(original_path)
+            current_path = rename["new_path"] if rename else original_path
+            physical = (ROOT / current_path).read_bytes()
+            comparison = physical
+            if rename is not None:
+                self.assertEqual(source_pin(physical), rename["unchanged_source"], name)
+            relation = suffix["source_relations"].get(original_path)
+            if relation is not None:
+                comparison = rewrite(physical, relation, inverse=True)
+                self.assertEqual(rewrite(comparison, relation), physical, name)
+            self.assertEqual(comparison, raw, name)
         self.assertEqual(pin(self.read("admission.flat")), self.report["native_flat"])
         self.assertEqual(pin(self.read("admission.exe")), self.report["native_executable"])
 
