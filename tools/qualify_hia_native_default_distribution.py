@@ -247,6 +247,7 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
     original_build = adapter.build
     original_reference_build = reference.build
     original_select = backend._select_cold_inputs
+    original_temporary_directory = backend.TemporaryDirectory
     reference_calls = []
     for label, explicit in (("omitted", False), ("explicit-false", True)):
         case = output / label
@@ -262,6 +263,16 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
                 return str(self.path)
             def __exit__(self, *_):
                 return False
+        def observed_directory(*, prefix, **kwargs):
+            if prefix == "hia-wheel-":
+                require(not kwargs, "unexpected construction temporary arguments")
+                return RetainedDirectory(prefix)
+            require(prefix == ".hia-wheel-publish-" and set(kwargs) == {"dir"}
+                    and kwargs["dir"] == (case / "wheels").resolve(),
+                    "unexpected publication temporary domain")
+            # Publication owns a real same-filesystem temporary directory and
+            # its normal cleanup; only construction evidence is retained.
+            return original_temporary_directory(prefix=prefix, **kwargs)
         def observed_select(work):
             if explicit and reuse_cold_for_false:
                 require(first_inputs is not None, "no qualified first default cold to reuse")
@@ -288,7 +299,7 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
         try:
             wheels = case / "wheels"
             wheels.mkdir()
-            with patch.object(backend, "TemporaryDirectory", RetainedDirectory), \
+            with patch.object(backend, "TemporaryDirectory", observed_directory), \
                     patch.object(backend, "_select_cold_inputs", observed_select), \
                     patch.object(adapter, "build", observed_build), \
                     patch.object(reference, "build", observed_reference):

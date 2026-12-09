@@ -29,6 +29,7 @@ GENERATION = 'tools/hia_current_source_generation.py'
 MANIFEST = 'MANIFEST.in'
 CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 TRACE = 'tools/build_hia_native_distribution.py'
+DEFAULT_QUALIFIER = 'tools/qualify_hia_native_default_distribution.py'
 HISTORICAL_TESTS = (
     ('tests/test_hia_borrowed_u64_ndu.py', 12),
     ('tests/test_hia_current_caller_input_profile.py', 15),
@@ -46,7 +47,7 @@ ADDITIONS = tuple(sorted((*MISSING, ADAPTER, PROFILE,
     'tools/qualify_hia_release_package_support.py',
     'tests/test_hia_release_package_support.py',
     'tests/test_hia_program_selfhost_target_contract.py')))
-ALLOWED_CHANGED = frozenset((MANIFEST, CALLER, HELPER, GENERATION, CONTRACT,
+ALLOWED_CHANGED = frozenset((MANIFEST, CALLER, HELPER, GENERATION, CONTRACT, DEFAULT_QUALIFIER,
     '.github/workflows/hia-core.yml', '.github/workflows/hia-current-caller-sources.yml'))
 
 

@@ -60,8 +60,8 @@
       "sha256": "52b2e6ba42ecdd79d2f9878672fa8b2de80348deb3dedcc2e5005d0617892b09"
     },
     "tools/generate_hia_release_package_support.py": {
-      "bytes": 19356,
-      "sha256": "4283ec21d3a4bfc543787c3502fa74edc0137411de8e475ff234e31086eb3b17"
+      "bytes": 19446,
+      "sha256": "7097b4d3b3e52884a49a4700dce3c21f9ac888f063167dcaec88db5982c0f3d9"
     },
     "tools/hia_native_release_dependency_binding.py": {
       "bytes": 27141,
@@ -33581,6 +33581,33 @@
           "after": "        'current_package_support_relation': package_support_review,\n",
           "before": "",
           "offset": 217784
+        }
+      ]
+    },
+    "tools/qualify_hia_native_default_distribution.py": {
+      "after": {
+        "bytes": 22398,
+        "sha256": "95a3d1f0a7551dbe24aedabeb578c68fb9d5fa70fd34fa4c6848727a7ed6cc2a"
+      },
+      "before": {
+        "bytes": 21674,
+        "sha256": "1c860e072c6ba03a0fce000cd2d082ae96ddd486e5469e08c296bccefbe44486"
+      },
+      "splices": [
+        {
+          "after": "    original_temporary_directory = backend.TemporaryDirectory\n",
+          "before": "",
+          "offset": 13561
+        },
+        {
+          "after": "        def observed_directory(*, prefix, **kwargs):\n            if prefix == \"hia-wheel-\":\n                require(not kwargs, \"unexpected construction temporary arguments\")\n                return RetainedDirectory(prefix)\n            require(prefix == \".hia-wheel-publish-\" and set(kwargs) == {\"dir\"}\n                    and kwargs[\"dir\"] == (case / \"wheels\").resolve(),\n                    \"unexpected publication temporary domain\")\n            # Publication owns a real same-filesystem temporary directory and\n            # its normal cleanup; only construction evidence is retained.\n            return original_temporary_directory(prefix=prefix, **kwargs)\n",
+          "before": "",
+          "offset": 14239
+        },
+        {
+          "after": "            with patch.object(backend, \"TemporaryDirectory\", observed_directory), \\\n",
+          "before": "            with patch.object(backend, \"TemporaryDirectory\", RetainedDirectory), \\\n",
+          "offset": 15611
         }
       ]
     }

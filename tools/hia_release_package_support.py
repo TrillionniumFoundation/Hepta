@@ -21,11 +21,12 @@ from tools.hia_native_worker_source_authority import _capture_source_bytes
 ROOT = Path(__file__).absolute().parents[1]
 SELF = 'tools/hia_release_package_support.py'
 PROFILE = 'docs/HIA_RELEASE_PACKAGE_SUPPORT_V1.json'
-PROFILE_PIN = {'bytes': 1875745, 'sha256': 'a9011fab5d5b2d78c849627af30421d81da2326245e7696d70cade400a62fe35'}
+PROFILE_PIN = {'bytes': 1877312, 'sha256': '21f69bc6d353a427c7cc30c2705a9cd3066c7e8ccc6ddb71fb4d1e184f220b45'}
 MANIFEST = 'MANIFEST.in'
 CALLER = 'tests/test_hia_agent_installed_resources.py'
 CALLER_HELPER = 'tests/hia_current_caller_input_profile.py'
 GENERATION = 'tools/hia_current_source_generation.py'
+DEFAULT_QUALIFIER = 'tools/qualify_hia_native_default_distribution.py'
 COMPARISON_NAMES = frozenset((MANIFEST, CALLER))
 RETAINED_SOURCE_PIN = {'bytes': 17011, 'sha256':
     'fef5471f804dbade938448d2b94c81d3ce7e4efe2e8212b2c6155c536778464c'}
@@ -157,6 +158,11 @@ def profile(read):
             and len(value['comparison_names']) == len(COMPARISON_NAMES)
             and set(value['current_consumer_names']) == {MANIFEST, CALLER, CALLER_HELPER, GENERATION},
             'package support consumer comparison domain differs')
+    require(set(value['source_relations']) == {
+        MANIFEST, CALLER, CALLER_HELPER, GENERATION, DEFAULT_QUALIFIER,
+        'docs/HIA_SELFHOST_CORE_SUPPORT.json',
+        '.github/workflows/hia-core.yml', '.github/workflows/hia-current-caller-sources.yml'},
+        'package support complete source relation domain differs')
     return value
 
 
