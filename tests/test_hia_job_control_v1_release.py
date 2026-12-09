@@ -362,7 +362,9 @@ class JobControlReleaseTests(unittest.TestCase):
         pins = {"manifest_sha256": "1" * 64, "config_sha256": "2" * 64,
                 "helper_sha256": "3" * 64, "package_sha256": "4" * 64,
                 "worker_entry_sha256": "5" * 64}
-        value = {"native_helpers_manifest": str(installation / "worker.json"),
+        value = {"schema": "hepta.hia.native-worker-install.v1",
+                 "installed": True, "source_attested": True,
+                 "native_helpers_manifest": str(installation / "worker.json"),
                  "native_helpers_sha256": pins["helper_sha256"],
                  "package_sha256": pins["package_sha256"], "production_activated": False,
                  "python_executable": str(installation / "hia-agent-worker"),
@@ -381,11 +383,40 @@ class JobControlReleaseTests(unittest.TestCase):
                                ("hia_controller_sha256", "a" * 64),
                                ("package_sha256", "a" * 64),
                                ("production_activated", 0),
-                               ("python_executable", "/other/hia-agent-worker")):
+                               ("python_executable", "/other/hia-agent-worker"),
+                               ("schema", "hepta.hia.native-worker-install.v2"),
+                               ("schema", None),
+                               ("installed", False), ("installed", 1),
+                               ("installed", 1.0), ("installed", "true"),
+                               ("source_attested", False), ("source_attested", 1),
+                               ("source_attested", 1.0), ("source_attested", "true")):
             altered = copy.deepcopy(value)
             altered[field] = changed
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_worker_install_record(altered, **args)
+        for field in value:
+            altered = copy.deepcopy(value)
+            del altered[field]
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                validate_worker_install_record(altered, **args)
+        altered = {**value, "qualification_passed": True}
+        with self.assertRaises(ValueError):
+            validate_worker_install_record(altered, **args)
+
+    def test_current_result_formatter_fixture_is_admitted(self):
+        # Use the existing result formatter's independent wire fixture. Its
+        # native gate separately executes the producer; this is a reader check.
+        from tests.test_hia_worker_install_result import expected, fixture
+        parts = fixture()
+        value = expected(parts)
+        installation = Path(parts[0].decode())
+        self.assertEqual(validate_worker_install_record(value,
+            installation=installation,
+            controller_manifest=Path(value["hia_controller_manifest"]),
+            manifest_sha256=value["hia_controller_sha256"], config_sha256="2" * 64,
+            helper_sha256=value["native_helpers_sha256"],
+            package_sha256=value["package_sha256"],
+            worker_entry_sha256=value["native_worker_executable_sha256"]), value)
 
     def test_native_default_selection_has_separate_compatibility_bytes(self):
         products = {installed.DEFAULT_ENTRY: self.products[author.PRODUCTS["hia-mcp-service"]],

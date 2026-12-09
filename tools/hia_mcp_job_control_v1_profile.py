@@ -88,6 +88,9 @@ def validate_worker_install_record(value, *, installation, controller_manifest, 
     """
     installation = Path(installation)
     expected = {
+        "schema": "hepta.hia.native-worker-install.v1",
+        "installed": True,
+        "source_attested": True,
         "native_helpers_manifest": str(installation / "worker.json"),
         "native_helpers_sha256": helper_sha256,
         "package_sha256": package_sha256,

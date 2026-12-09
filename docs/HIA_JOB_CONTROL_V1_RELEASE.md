@@ -78,11 +78,14 @@ native installation result's `native_worker_executable_sha256`. The
 `worker_sha256` configuration field is a source identity and is never used as
 an executable-image digest.
 
-The installation result uses the original mode-8 native binder fields, including
+The installation result uses the current mode-8 native binder fields, including
 the six worker profile paths and digests and the controller manifest identity.
-The reader does not manufacture `installed` or `source_attested` wrapper fields
-that this producer did not emit. Its result file is independently pinned and
-all six referenced profiles are read back completely.
+The producer also emits `schema` with value `hepta.hia.native-worker-install.v1`
+and the boolean fields `installed: true` and `source_attested: true` only after
+the complete Store and Worker graphs, final source audit and directory syncs.
+The reader requires these exact values and types in the independently pinned
+native result; it does not add them to a receipt. Missing, extra or altered
+fields are refused, and all six referenced profiles are read back completely.
 
 For acceptance, only `state_dir` may differ from the original installed runtime
 configuration. Every other value and JSON type must be identical, including
