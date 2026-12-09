@@ -107,8 +107,16 @@ Key bounds are:
 | Compilation wall-time deadline | 30 seconds in the CLI |
 
 The Python API can set an explicit finite compilation deadline in `(0, 3600]`
-seconds. This covers child execution and complete pipe draining; it does not
-claim a deadline for public verification, source custody or publication.
+seconds. The budget starts before Core admission and covers nominal lowering,
+compiler selection, sealed capture, child execution and complete pipe draining,
+ELF inspection, staging and publication. Preparation and all child calls consume
+the same absolute monotonic deadline. Expired preparation cannot launch a
+compiler, and a late result or ELF inspection cannot authorize publication.
+If publication or its readback crosses the deadline, the adapter withdraws only
+its own still-linked output and raises `E_HIA_SELFHOST_TIMEOUT`. Hosted checks
+are synchronous: expiry is checked at operation boundaries, so this does not
+preempt arbitrary Python or filesystem operations. Process cleanup still runs
+before a failed build returns.
 
 Explicit exports retain their exact set. If the input omits exports, the
 existing public verifier's scalar entrypoints are used. Internal owned and
