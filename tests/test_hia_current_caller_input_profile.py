@@ -2,6 +2,7 @@
 import ast
 from contextlib import contextmanager
 from hashlib import sha256
+import inspect
 import os
 from pathlib import Path
 import stat
@@ -135,10 +136,15 @@ class CurrentCallerInputProfileTests(unittest.TestCase):
 
     def test_all_original_resource_and_solver_method_bodies_remain_exact(self):
         value = history.profile()
+        # Python 3.13+ omits empty AST fields by default. Keep the complete
+        # representation used by the existing method hashes on every runtime.
+        dump_options = {'include_attributes': False}
+        if 'show_empty' in inspect.signature(ast.dump).parameters:
+            dump_options['show_empty'] = True
         for name, expected in value['original_control_methods'].items():
             raw = (ROOT / name).read_bytes()
             methods = {group.name + '.' + node.name: sha256(ast.dump(
-                node, include_attributes=False).encode()).hexdigest()
+                node, **dump_options).encode()).hexdigest()
                 for group in ast.parse(raw).body if isinstance(group, ast.ClassDef)
                 for node in group.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
             self.assertEqual(methods, expected)

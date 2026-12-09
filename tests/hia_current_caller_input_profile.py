@@ -16,7 +16,7 @@ import tempfile
 
 SELF = 'tests/hia_current_caller_input_profile.py'
 PROFILE = 'tests/fixtures/hia_current_caller_input_profile_v1.json'
-PROFILE_PIN = {'bytes': 197351, 'sha256': '71c0c6e60d4fa532b2aea9288fc4c937d3eeb36807c29f8a9d1c6c0607d0d5eb'}
+PROFILE_PIN = {'bytes': 197351, 'sha256': 'f928133b554edfa79afafa8da40dedf3fa47f109d70cc67c288c29511aa06904'}
 CONTRACT = 'hepta/hia_agent_contract.py'
 RESOURCE_CALLER = 'tests/test_hia_agent_installed_resources.py'
 SOLVER_CONTROL = 'tests/test_hia_retained_solver_contract_data.py'

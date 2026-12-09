@@ -119,6 +119,18 @@ def _process_group_absent(pid):
     return False
 
 
+def _wait_process_group(child, command, deadline_ns, timeout):
+    """Reap the leader and observe all detached members within one deadline."""
+    child.wait(timeout=max(0, (deadline_ns - time.monotonic_ns()) / 1_000_000_000))
+    while True:
+        remaining = (deadline_ns - time.monotonic_ns()) / 1_000_000_000
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(command, timeout)
+        if _process_group_absent(child.pid):
+            return
+        time.sleep(min(0.01, remaining))
+
+
 def _cleanup_process_group(child, record):
     """Bound cleanup of a failed call; never replace its original exception."""
     started = time.monotonic_ns()
@@ -180,7 +192,8 @@ def _trace_capability(output, label, deadline_ns, report, row):
                 env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"}, start_new_session=True)
             probe["pid"] = child.pid
             try:
-                child.wait(timeout=max(0, (probe_deadline_ns - time.monotonic_ns()) / 1_000_000_000))
+                _wait_process_group(child, command, probe_deadline_ns,
+                                    (probe_deadline_ns - started) / 1_000_000_000)
             except BaseException as error:
                 probe["timed_out"] = isinstance(error, subprocess.TimeoutExpired)
                 _require(_cleanup_process_group(child, probe),
@@ -234,7 +247,7 @@ def _native_call(output, label, argv, timeout, report):
             row["pid"] = child.pid
             row["native_started"] = True
             _save(output / "build.json", report)
-            child.wait(timeout=max(0, (deadline_ns - time.monotonic_ns()) / 1_000_000_000))
+            _wait_process_group(child, command, deadline_ns, timeout)
         stdout_raw, stderr_raw = stdout_path.read_bytes(), stderr_path.read_bytes()
         _require(child.returncode == 0 and stderr_raw == b"",
                  "native product construction failed: " + label)

@@ -26,6 +26,9 @@ class RecordedProcess:
         self.pid = pid
         self.returncode = None
         self.waits = []
+        self.group_checks = 0
+        self.group_absent = False
+        self.group_signalled = False
 
     def wait(self, *, timeout):
         self.waits.append(timeout)
@@ -49,6 +52,8 @@ class NativeDistributionTraceTests(unittest.TestCase):
         starts, children = [], []
 
         def start(command, **options):
+            if children and cases[len(starts) - 1].get("require_group_exit_before_next_start"):
+                self.assertTrue(children[-1].group_absent)
             starts.append((command, options))
             case = cases[len(starts) - 1]
             if "launch_error" in case:
@@ -63,9 +68,16 @@ class NativeDistributionTraceTests(unittest.TestCase):
             return child
 
         def signal_group(pid, termination):
-            if termination == 0:
-                index = next(index for index, child in enumerate(children) if child.pid == pid)
-                if children[index].returncode is not None and not cases[index].get("group_persists"):
+            index = next(index for index, child in enumerate(children) if child.pid == pid)
+            child, case = children[index], cases[index]
+            if termination:
+                child.group_signalled = True
+            elif child.returncode is not None and not case.get("group_persists"):
+                child.group_checks += 1
+                if case.get("group_waits_for_signal") and not child.group_signalled:
+                    return
+                if child.group_checks > case.get("group_alive_polls", 0):
+                    child.group_absent = True
                     raise ProcessLookupError(pid)
 
         with patch.object(native.subprocess, "Popen", side_effect=start), \
@@ -227,6 +239,46 @@ class NativeDistributionTraceTests(unittest.TestCase):
         self.assertFalse(row["leader_terminal"])
         self.assertFalse(row["terminal"])
         self.assertFalse(row["cleanup_confirmed"])
+        self.assertFalse(row["native_descendants_only"])
+
+    def test_success_waits_for_delayed_probe_and_owner_group_exit(self):
+        result, row, starts, children, signals = self.attempt(
+            [{"group_alive_polls": 2, "require_group_exit_before_next_start": True},
+             {"trace": OWNER_TRACE, "stdout": b"recorded owner receipt\n", "group_alive_polls": 2}])
+        self.assertEqual(result, b"recorded owner receipt\n")
+        self.assertEqual(len(starts), 2)
+        self.assertEqual(signals, [])
+        self.assertTrue(all(child.group_absent for child in children))
+        self.assertTrue(row["trace_preflight"]["passed"])
+        self.assertTrue(row["trace_preflight"]["terminal"])
+        self.assertTrue(row["native_descendants_only"])
+        self.assertTrue(row["leader_terminal"])
+        self.assertTrue(row["terminal"])
+
+    def test_zero_exit_probe_group_timeout_cannot_grant_capability(self):
+        result, row, starts, children, signals = self.attempt(
+            [{"group_waits_for_signal": True}, {"trace": OWNER_TRACE}], ValueError, timeout=0.05)
+        self.assertIn("native trace capability unavailable", str(result))
+        self.assertEqual(len(starts), 1)
+        self.assertEqual(signals, [(children[0].pid, signal.SIGTERM)])
+        self.assertEqual(row["trace_preflight"]["returncode"], 0)
+        self.assertTrue(row["trace_preflight"]["timed_out"])
+        self.assertTrue(row["trace_preflight"]["cleanup_confirmed"])
+        self.assertFalse(row["trace_preflight"]["passed"])
+        self.assertFalse(row["native_started"])
+
+    def test_zero_exit_owner_group_timeout_cannot_grant_trace_admission(self):
+        _, row, starts, children, signals = self.attempt(
+            [{}, {"trace": OWNER_TRACE, "group_waits_for_signal": True}],
+            subprocess.TimeoutExpired, timeout=0.05)
+        self.assertEqual(len(starts), 2)
+        self.assertEqual(signals, [(children[1].pid, signal.SIGTERM)])
+        self.assertEqual(row["returncode"], 0)
+        self.assertTrue(row["trace_preflight"]["passed"])
+        self.assertTrue(row["timed_out"])
+        self.assertTrue(row["leader_terminal"])
+        self.assertTrue(row["terminal"])
+        self.assertTrue(row["cleanup_confirmed"])
         self.assertFalse(row["native_descendants_only"])
 
     def test_actual_group_companion_is_killed_after_leader_exits_on_term(self):
