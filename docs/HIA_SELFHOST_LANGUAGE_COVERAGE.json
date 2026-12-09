@@ -3576,7 +3576,7 @@
     "reference": "independent Core VM, direct native backend, linked successor ELF and byte/result observations",
     "runtime": "explicit calloc/free ELF imports under the existing Core allocator contract"
   },
-  "profile": "selfhost-core-linux-x86_64-v95-bounded-recursion",
+  "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
   "rejected_inputs": [
     {
       "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
@@ -5580,13 +5580,13 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "62d2d80961450f28bf0ef00caf5f71242d28b46695142f2681aa28c0e0e66ca7"
+      "sha256": "15fd37b00727fe1d900b63e944f2e59313fb3cc1690342970c118d346679da35"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e"
+      "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"
     },
-    "semantic_support_sha256": "0810ff47e10b2b456274d4180ac710858f0056fdccc181aaaaa7c1261886c19c",
+    "semantic_support_sha256": "b6d427000d402eac72f86de990dac707effdcbb78aea16f5084a1bc8b643b8c3",
     "support_projection_omits": [
       "source_identity"
     ]
@@ -5598,12 +5598,13 @@
         "hepta.hia.program.v9"
       ],
       "block_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; 256 declarations per function; declared entry at any source position; Core __hia_ prefix rejected",
+      "borrowed_u64_flat_module": "selfhost_flat_u64",
       "compiler_source_core": "hepta.hia.program.v9",
       "core": "hepta.hia.program.v8",
       "effect_clauses": "any ordered duplicate-free subset of alloc,read,write,trap, including effects()",
       "executable_module": "selfhost_exec",
       "function_names": "unique ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core reserved function names and __hia_ prefix rejected",
-      "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; public f0 remains exactly u32",
+      "function_results": "zero to six scalar, owned buffer/chain or parameter-bound borrowed values internally; borrowed public entry is exactly u32, or exactly u64 with the explicit selfhost_flat_u64 module",
       "header": "hia-asm.v1",
       "instruction_results": "zero or one; internal calls have zero to six scalar, owned or parameter-bound borrowed results; buffer.try_new has exactly (buffer,bool); chain.try_push/chain.pop have exactly (chain,buffer,bool)",
       "module": "ASCII [A-Za-z_][A-Za-z_0-9]{0,127}; Core __hia_ prefix rejected; ordinary module labels without explicit exports select flat output",
