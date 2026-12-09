@@ -1,0 +1,143 @@
+"""Reproduce the actual stage-21 compiler packet mismatch without source edits."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import resource
+import stat
+import struct
+import sys
+import time
+
+TASK = Path('/var/tmp/hia-finalization-20261209-e0e7b5a0-ai395')
+SOURCE = TASK / 'final-gate-d5ae2509-v1/native-cli-controls/installed-control/source'
+OUT = TASK / 'generation-composite-d5ae-probe-v1'
+OUT.mkdir(mode=0o700, exist_ok=False)
+sys.path.insert(0, str(SOURCE))
+from tools.hia_cold_compiler import read_cold_build_inputs
+from tools.hia_native_toolchain_binding import parse_graph, _capture_names
+from tools.qualify_hia_borrowed_u64 import Image
+
+def need(value, message):
+    if not value:
+        raise ValueError(message)
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+CAP = 1 << 20
+FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink',
+          'st_size', 'st_mtime_ns', 'st_ctime_ns')
+inputs = {}
+
+def read(path):
+    path = Path(path)
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        st = os.fstat(fd)
+        need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, 'ordinary private input required')
+        raw = b''.join(os.pread(fd, min(CAP, st.st_size-i), i)
+                       for i in range(0, st.st_size, CAP))
+        stamp = lambda s: tuple(getattr(s, k) for k in FIELDS)
+        need(len(raw) == st.st_size and stamp(st) == stamp(os.fstat(fd)) == stamp(path.lstat()),
+             'complete input changed')
+        inputs[str(path)] = (raw, stamp(st))
+        return raw
+    finally:
+        os.close(fd)
+
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_CPU, (120, 120))
+start = time.monotonic_ns()
+report = {'schema': 'hepta.hia.generation-composite-code-packet-probe.v1',
+          'passed': False, 'whole_release_qualified': False,
+          'source_modified': False, 'native_calls': [], 'observer': pin(read(__file__))}
+
+def save():
+    report['elapsed_ns'] = time.monotonic_ns() - start
+    (OUT / 'report.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+
+try:
+    cold = read_cold_build_inputs(TASK / 'final-gate-d5ae2509-v1/native-cold.json')
+    need(cold.source_head == 'd5ae2509ce0c864c9f24a3aa087ddefeb71a8f3e', 'cold source differs')
+    compiler_raw = read(cold.compiler)
+    need(compiler_raw == cold.compiler_bytes and pin(compiler_raw) == {
+        'bytes': 646696, 'sha256': 'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'},
+        'actual cold compiler differs')
+    report['cold'] = {'path': str(cold.report_path), **pin(read(cold.report_path)),
+                      'source_head': cold.source_head, 'compiler_path': str(cold.compiler),
+                      'compiler': pin(compiler_raw)}
+    graph_path = SOURCE / 'examples/hia_bootstrap/release_stage_generation_sidecar.hiastd'
+    graph = read(graph_path)
+    need(pin(graph) == {'bytes': 71117, 'sha256': '22db60fd320b681ae434ba9844392cfe7054fc292189cef6a7b4491289b75007'},
+         'actual failing graph differs')
+    published, nodes = parse_graph(graph)
+    need((published, len(nodes)) == (1, 1250), 'original graph inventory differs')
+    definitions = {h: (o, a, p) for o, h, a, p in nodes if h}
+    captures = {h: _capture_names(p) for o, h, a, p in nodes if o == 1}
+    compiled = {h: captures[a[0]] for o, h, a, p in nodes if o == 2}
+    selected = {}
+    paths = {}
+    for h in (76, 78, 75, 96):
+        o, a, p = definitions[h]
+        need(o == 4 and a[0] in compiled and a[2] == 1 and not p, 'original flat selection differs')
+        name = compiled[a[0]][a[1]][1]
+        source = read(SOURCE / name)
+        paths[h] = name
+        with Image(compiler_raw) as compiler:
+            variants = []
+            for fill in (0, 0x5a):
+                before = time.monotonic_ns()
+                rc, body, _ = compiler.call(source, b'\xa5' * CAP, bytes([fill]) * CAP)
+                need(0 < rc <= CAP and body[rc:] == b'\xa5' * (CAP-rc), 'native compilation failed')
+                raw = body[:rc]
+                variants.append(raw)
+                report['native_calls'].append({'role_handle': h, 'source': name,
+                    'source_pin': pin(source), 'workspace_fill': fill, 'output': pin(raw),
+                    'elapsed_ns': time.monotonic_ns()-before})
+            need(variants[0] == variants[1], 'native constructions differ')
+            selected[h] = variants[0]
+            (OUT / (Path(name).stem + '.flat')).write_bytes(variants[0])
+    need(selected[96] == compiler_raw, 'selfhost reconstruction differs from actual cold compiler')
+    def value(handle):
+        if handle in selected:
+            return selected[handle]
+        op, args, payload = definitions[handle]
+        if op == 12:
+            raw = payload
+        elif op == 17:
+            raw = struct.pack('<Q', len(value(args[0])))
+        elif op == 16:
+            raw = b''.join(value(h) for h in args)
+        elif op == 13:
+            raw = sha256(value(args[0])).digest()
+        else:
+            raise ValueError('unexpected original packet operation')
+        selected[handle] = raw
+        return raw
+    packet = value(687)
+    need(definitions[687] == (16, (685, 262, 270, 278, 285, 686, 76, 78, 75, 96), b''),
+         'original packet composition differs')
+    expected_sha, expected_size = value(689).hex(), struct.unpack('<Q', value(691))[0]
+    need(expected_sha == '809caa424706c639cba86df0d104f481bbbd191c300e410b78c103da9f92c151'
+         and expected_size == 914766, 'retained original mismatch changed')
+    need(nodes[1023] == (8, 0, (688, 689), b'') and nodes[1026] == (8, 0, (690, 691), b''),
+         'original failed comparisons differ')
+    need(len(packet) == 915902 and sha256(packet).hexdigest() != expected_sha,
+         'expected actual current mismatch not reproduced')
+    (OUT / 'current-code-packet.bin').write_bytes(packet)
+    report['graph'] = {'path': str(graph_path), **pin(graph), 'nodes': len(nodes), 'published': published}
+    report['packet'] = {'actual': pin(packet), 'retained_expected': {'bytes': expected_size, 'sha256': expected_sha},
+        'first_failed_node': 1023, 'extent_failed_node': 1026, 'native_code_image_node_not_reached': 1027,
+        'compiler_extent_delta': 1136, 'unchanged_composition': True, 'source_roles': paths}
+    report['source_pins'] = {p: pin(raw) for p, (raw, _) in inputs.items()}
+    for p, (raw, st) in list(inputs.items()):
+        need(read(p) == raw and inputs[p][1] == st, 'captured input drift')
+    cold.unchanged()
+    report['passed'] = True
+    save()
+    print(json.dumps({'passed': True, 'packet': report['packet'], 'report': str(OUT / 'report.json')}, sort_keys=True), flush=True)
+except BaseException as exc:
+    report['failure'] = {'type': type(exc).__name__, 'message': str(exc)}
+    save()
+    raise

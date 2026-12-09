@@ -1,0 +1,520 @@
+"""Construct a finite generation composite successor using actual native tools.
+
+The current failing recipes and old evidence stay immutable.  Discovery can only
+propose changed digest/extent literals for named complete products; it never
+qualifies that failing recipe.  A second complete execution checks every node of
+the proposed recipes without a mismatch allowance.  The retained products are
+separately rebuilt, not promoted to current release qualification.
+"""
+from copy import deepcopy
+from hashlib import sha256
+import fcntl
+import json
+import os
+from pathlib import Path
+import resource
+import stat
+import struct
+import subprocess
+import sys
+import time
+import traceback
+
+TASK = Path('/var/tmp/hia-finalization-20261209-e0e7b5a0-ai395')
+SOURCE = TASK / 'final-gate-d5ae2509-v1/native-cli-controls/installed-control/source'
+WORK = TASK / 'final-gate-d5ae2509-v1/native-cli-controls/installed-control/native-default/omitted/work-0'
+RELEASE = WORK / 'release'
+STAGE = RELEASE / '.hia-build-88aec5f1c61dc779d742e1a07e766406/stage'
+OUT = TASK / 'generation-composite-native-successor-d5ae-v3'
+BOOT = 'examples/hia_bootstrap/'
+CATALOG = 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'
+CATALOG_SOURCE = BOOT + 'generation_component_identity_catalog.hepta'
+STAGES = ('generation_sidecar', 'generation_prepare', 'generation_frontend', 'generation_root')
+PINS = {
+    'generation_sidecar': (71117, '22db60fd320b681ae434ba9844392cfe7054fc292189cef6a7b4491289b75007', 1250),
+    'generation_prepare': (44769, '0c67a8e73ae78ef151be5cf50fc6356430e9b9a4f7319461e2c8a71209abc496', 768),
+    'generation_frontend': (42724, 'b80f893c0f7f5426baad86e10d543c83a83e6b9492ce6e1307d143135258d47c', 755),
+    'generation_root': (107716, 'a79eeea7930e85c1abf356bd1367f511bd7e1e157ea6ba90f432bca749c882de', 1867),
+}
+TARGETS = {
+    'generation_sidecar': {'code_packet': 687, 'code_image': 692, 'sidecar_packet': 831,
+                           'sidecar_object': 836, 'sidecar_image': 841},
+    'generation_prepare': {}, 'generation_frontend': {},
+    'generation_root': {'sidecar_import': 310, 'catalog_source': 10, 'catalog_flat': 22,
+                         'catalog_json': 867, 'root_packet': 1255, 'root_object': 1260, 'root_image': 1272},
+}
+FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink',
+          'st_size', 'st_mtime_ns', 'st_ctime_ns')
+captured = {}
+started = time.monotonic()
+LIMIT = 1830
+OUT.mkdir(mode=0o700, exist_ok=False)
+(OUT / 'calls').mkdir()
+(OUT / 'candidate').mkdir()
+sys.path.insert(0, str(SOURCE))
+from tools.hia_cold_compiler import read_cold_build_inputs
+from tools.hia_native_toolchain_binding import parse_graph, encode_graph, _capture_names
+from tools.hia_borrowed_u64_ndu import source_predecessor
+from tools import generate_hia_generation_identity_catalog as catalog_author
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def canonical(value):
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n').encode()
+
+def read(path):
+    path = Path(path)
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        st = os.fstat(fd)
+        need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and st.st_size <= 64 << 20,
+             'ordinary bounded complete input required: ' + str(path))
+        chunks = [os.pread(fd, min(1 << 20, st.st_size - i), i)
+                  for i in range(0, st.st_size, 1 << 20)]
+        raw = b''.join(chunks)
+        stamp = lambda s: tuple(getattr(s, key) for key in FIELDS)
+        identity = stamp(st)
+        need(len(raw) == st.st_size and identity == stamp(os.fstat(fd)) == stamp(path.lstat()),
+             'complete input drift: ' + str(path))
+        old = captured.get(str(path))
+        need(old is None or old == (raw, identity), 'recaptured input differs: ' + str(path))
+        captured[str(path)] = raw, identity
+        return raw
+    finally:
+        os.close(fd)
+
+report = {'schema': 'hepta.hia.borrowed-u64-generation-native-construction.v1', 'passed': False,
+    'scope': 'explicit native component successor; retained failures remain unqualified',
+    'whole_cold_qualified': False, 'whole_release_qualified': False,
+    'same_installation_qualified': False, 'source_modified': False,
+    'budget_seconds': LIMIT, 'per_native_call_seconds': 120, 'native_calls': [],
+    'observer': pin(read(__file__)), 'retained_products': {}, 'discovery': {}, 'replay': {}}
+
+def save():
+    report['elapsed_seconds'] = time.monotonic() - started
+    (OUT / 'report.json').write_bytes(canonical(report))
+
+def run(label, image, argv, wire):
+    need(image[:4] == b'\x7fELF' and len(image) <= 64 << 20 and len(wire) <= 64 << 20,
+         'complete bounded native call required')
+    remaining = LIMIT - (time.monotonic() - started)
+    need(remaining > 0, 'original complete construction budget exceeded')
+    folder = OUT / 'calls' / ('%04d' % len(report['native_calls']))
+    folder.mkdir()
+    (folder / 'stdin.bin').write_bytes(wire)
+    fd = os.memfd_create('hia-generation-native-construction', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    try:
+        at = 0
+        while at < len(image):
+            n = os.write(fd, image[at:])
+            need(n > 0, 'short executable write')
+            at += n
+        fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
+        need(fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) == 15, 'complete executable seals missing')
+        begin = time.monotonic()
+        with (folder / 'stdout.bin').open('xb') as out, (folder / 'stderr.bin').open('xb') as err:
+            result = subprocess.run(['/proc/self/fd/' + str(fd), *argv], input=wire,
+                stdout=out, stderr=err, pass_fds=(fd,), cwd=OUT,
+                env={'PATH': ''}, timeout=min(120, remaining))
+        elapsed = time.monotonic() - begin
+        need(os.pread(fd, len(image), 0) == image and fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) == 15,
+             'sealed native image changed')
+    finally:
+        os.close(fd)
+    need((folder / 'stdout.bin').stat().st_size <= 64 << 20
+         and (folder / 'stderr.bin').stat().st_size <= 1 << 20, 'native output extent exceeded')
+    stdout = (folder / 'stdout.bin').read_bytes()
+    stderr = (folder / 'stderr.bin').read_bytes()
+    row = {'label': label, 'image': pin(image), 'argv': list(argv), 'stdin': pin(wire),
+        'stdout': pin(stdout), 'stderr': pin(stderr), 'returncode': result.returncode,
+        'elapsed_seconds': elapsed, 'sealed_memfd': True, 'environment': {'PATH': ''},
+        'physical_call_directory': str(folder)}
+    report['native_calls'].append(row)
+    (folder / 'call.json').write_bytes(canonical(row))
+    save()
+    need(result.returncode == 0 and stderr == b'', 'actual native call failed: ' + label)
+    return stdout
+
+def named(rows, tag=b'HIANAM01'):
+    need(1 <= len(rows) <= 128 and len({name for name, _ in rows}) == len(rows), 'named inventory differs')
+    return tag + struct.pack('<Q', len(rows)) + b''.join(
+        struct.pack('<2Q', len(name.encode('ascii')), len(raw)) + name.encode('ascii') + raw
+        for name, raw in rows)
+
+def compiled_members(raw, rows):
+    need(raw[:8] == b'HIAREL01' and len(raw) >= 24, 'native source bundle magic differs')
+    count, reserved = struct.unpack_from('<2Q', raw, 8)
+    need(count == 2 * len(rows) and reserved == 0, 'complete native source bundle inventory differs')
+    members = {}
+    at = 24
+    for _ in range(count):
+        need(at + 24 <= len(raw), 'truncated bundle')
+        n, mode, extent = struct.unpack_from('<3Q', raw, at)
+        at += 24
+        need(1 <= n <= 127 and mode == 0o400 and 0 < extent <= 1 << 20
+             and at + n + extent <= len(raw), 'bundle member extent/mode differs')
+        name = raw[at:at+n].decode('ascii')
+        at += n
+        need(name not in members, 'duplicate native bundle member')
+        members[name] = raw[at:at+extent]
+        at += extent
+    expected = {n for n, _ in rows} | {n + '.bin' for n, _ in rows}
+    need(at == len(raw) and set(members) == expected
+         and all(members[n] == value for n, value in rows), 'native source capture or inventory differs')
+    return [(name, members[name + '.bin']) for name, _ in rows]
+
+def kit_objects(raw):
+    need(len(raw) > 240 and raw[:4] == b'\x7fELF', 'complete native kit required')
+    extent, one, two, three, a, b, c, magic = struct.unpack_from('<7Q8s', raw, len(raw)-64)
+    sizes, sites = (one, two, three), (a, b, c)
+    prefix = extent - sum(sizes)
+    need(magic == b'HIAKIMG1' and extent == len(raw)-64 and prefix >= 176
+         and struct.unpack_from('<2Q', raw, 96) == (extent, extent)
+         and len(set(sites)) == 3 and all(0 < n <= 1 << 20 for n in sizes), 'native kit framing differs')
+    images = []
+    at = prefix
+    for size, site in zip(sizes, sites, strict=True):
+        need(176 < site <= prefix-4 and raw[site-1] == 0xe8
+             and site + 4 + struct.unpack_from('<i', raw, site)[0] == at, 'native kit call target differs')
+        images.append(raw[at:at+size])
+        at += size
+    return images
+
+def operands(op, args):
+    if op in (1, 11, 12):
+        return ()
+    if op in (2, 3, 4, 13, 15, 17):
+        return args[:1]
+    if op == 6:
+        return args[0], args[2]
+    if op in (7, 8, 16):
+        return args
+    raise ValueError('unexpected original graph operation')
+
+class Graph:
+    def __init__(self, stage, raw, overrides, imports, label, discover=False):
+        self.stage, self.raw, self.overrides, self.imports = stage, raw, overrides, imports
+        self.label, self.discover = label, discover
+        self.published, self.nodes = parse_graph(raw)
+        need(encode_graph(self.published, self.nodes) == raw and self.published == 1
+             and len(self.nodes) == PINS[stage][2], 'complete graph shape differs')
+        self.defs, self.users = {}, {}
+        for index, (op, handle, args, payload) in enumerate(self.nodes):
+            if handle:
+                need(handle not in self.defs, 'duplicate graph handle')
+                self.defs[handle] = index, op, args, payload
+            for parent in operands(op, args):
+                if parent:
+                    need(parent in self.defs and self.defs[parent][0] < index, 'graph operand order differs')
+                    self.users.setdefault(parent, []).append(index)
+        self.allowed = {}
+        for role, target in TARGETS[stage].items():
+            for view_op, field in ((13, 'sha256'), (17, 'bytes')):
+                views = [(index, h) for index, (op,h,a,p) in enumerate(self.nodes)
+                         if op == view_op and a == (target,) and not p]
+                need(len(views) == 1, 'one original complete product view required')
+                view_index, view = views[0]
+                found = []
+                for index in self.users[view]:
+                    op, h, args, payload = self.nodes[index]
+                    if op != 8:
+                        need((stage, role, field, index, op, h) in (
+                            ('generation_sidecar', 'code_image', 'bytes', 1216, 16, 831),
+                            ('generation_root', 'catalog_flat', 'bytes', 1823, 16, 1255))
+                            and not payload and args.count(view) == 1,
+                            'unexpected complete actual-length data consumer')
+                        continue
+                    need(op == 8 and h == 0 and not payload and len(args) == 2
+                         and args.count(view) == 1, 'product view has non-comparison consumer')
+                    found.append(args[1-args.index(view)])
+                need(len(set(found)) == 1, 'original product view selects different literals')
+                literal = found[0]
+                i, op, args, payload = self.defs[literal]
+                need(op == 12 and args == () and len(payload) == (32 if field == 'sha256' else 8),
+                     'original product literal shape differs')
+                for index in self.users[literal]:
+                    op, h, args, p = self.nodes[index]
+                    need((op == 8 and h == 0 and not p and args in ((view,literal),(literal,view)))
+                         or (op == 7 and h == 0 and field == 'sha256' and args == (target,literal)),
+                         'product literal has an extra data consumer')
+                need(literal not in self.allowed, 'overlapping product identity literals')
+                self.allowed[literal] = {'node': i, 'handle': literal, 'subject': target,
+                    'role': role, 'field': field, 'view': view, 'view_node': view_index,
+                    'consumers': self.users[literal], 'before_hex': payload.hex()}
+        self.values, self.bundles, self.capture_rows = {}, {}, {}
+        self.changes, self.comparisons, self.publications = {}, [], {}
+        self.composer = None
+
+    def source(self, name):
+        physical = read(SOURCE / name)
+        return self.overrides.get(name, physical)
+
+    def _composer(self):
+        if self.composer is None:
+            names = [('source_build_policy.hepta', 'source_release_kit.hepta'),
+                     ('selfhost.hepta', 'selfhost.hepta'), ('source_build_packer.hepta', 'source_build_packer.hepta')]
+            rows = [(a, self.source(BOOT+p)) for a,p in names]
+            compiled = run(self.label+':composer-sources', builder, ['sources'], named(rows))
+            compiled_members(compiled, rows)
+            self.composer = run(self.label+':composer-pack', builder, ['pack'], compiled)
+        return self.composer
+
+    def value(self, handle):
+        if handle in self.values:
+            return self.values[handle]
+        index, op, args, payload = self.defs[handle]
+        if op == 1:
+            rows = [(alias, self.source(path)) for alias,path in _capture_names(payload)]
+            self.capture_rows[handle] = rows
+            tag = struct.pack('<Q', args[0])
+            need(tag in (b'HIANAM01', b'HIARAW01', b'HIAKOBJ1'), 'unregistered capture tag')
+            if tag == b'HIARAW01':
+                need(len(rows) == 1, 'one complete raw source required')
+                raw = rows[0][1]
+            else:
+                raw = named(rows, tag)
+        elif op == 2:
+            wire = self.value(args[0]); rows = self.capture_rows[args[0]]
+            raw = run(self.label+':node-'+str(index)+':sources', builder, ['sources'], wire)
+            self.bundles[handle] = compiled_members(raw, rows)
+        elif op == 3:
+            wire = self.value(args[0]); rows = self.capture_rows[args[0]]
+            raw = run(self.label+':node-'+str(index)+':kit', self._composer(), ['build'], wire)
+            self.bundles[handle] = [(name,image) for (name,_),image in zip(rows,kit_objects(raw),strict=True)]
+        elif op == 4:
+            parent, ordinal, image = args
+            self.value(parent)
+            rows = self.bundles[parent] if image else self.capture_rows[parent]
+            need(0 <= ordinal < len(rows), 'source/image ordinal differs')
+            raw = rows[ordinal][1]
+        elif op == 6:
+            image, operation, wire = args
+            need(operation in (0,3), 'native operation domain differs')
+            raw = run(self.label+':node-'+str(index)+':run', self.value(image),
+                      [] if operation == 0 else ['build'], self.value(wire))
+        elif op == 11:
+            name = payload.decode('ascii')
+            if name == 'hia-source-build':
+                raw = builder
+            elif name == 'selfhost.image.bin':
+                raw = self.imports.get(name, compiler)
+            elif name in self.imports:
+                raw = self.imports[name]
+            else:
+                raw = read(STAGE / name)
+        elif op == 12:
+            raw = payload
+        elif op == 13:
+            raw = sha256(self.value(args[0])).digest()
+        elif op == 15:
+            original = self.value(args[0]); start, size = args[1:]
+            size = len(original)-start if size == (1 << 64)-1 else size
+            need(0 <= start <= len(original) and 0 <= size <= len(original)-start, 'bounded original view differs')
+            raw = original[start:start+size]
+        elif op == 16:
+            raw = b''.join(self.value(h) for h in args)
+        elif op == 17:
+            raw = struct.pack('<Q', len(self.value(args[0])))
+        else:
+            raise ValueError('unexpected original value operation')
+        need(type(raw) is bytes and len(raw) <= 64 << 20, 'complete graph value exceeds original limit')
+        self.values[handle] = raw
+        return raw
+
+    def compare(self, index, args):
+        left, right = (self.value(h) for h in args)
+        matched = left == right
+        if not matched:
+            literals = [h for h in args if h in self.allowed]
+            need(self.discover and len(literals) == 1, 'unreviewed original comparison failure: '+self.stage+':'+str(index))
+            literal = literals[0]
+            row = self.allowed[literal]
+            need(args[1-args.index(literal)] == row['view'], 'changed assertion selects another product')
+            actual = self.value(row['view'])
+            need(len(actual) == len(self.value(literal)), 'identity literal extent changed')
+            need(literal not in self.changes or self.changes[literal]['after_hex'] == actual.hex(),
+                 'same identity literal selects different actual values')
+            self.changes[literal] = dict(row, after_hex=actual.hex())
+        self.comparisons.append({'node': index, 'args': list(args), 'matched': matched,
+                                 'left': pin(left), 'right': pin(right)})
+
+    def execute(self):
+        for index, (op, handle, args, payload) in enumerate(self.nodes):
+            if handle:
+                self.value(handle)
+            elif op == 8:
+                self.compare(index, args)
+            elif op == 7:
+                product = self.value(args[0]); expected = self.value(args[1])
+                matched = sha256(product).digest() == expected
+                need(matched or (self.discover and args[1] in self.changes
+                    and bytes.fromhex(self.changes[args[1]]['after_hex']) == sha256(product).digest()),
+                    'original publication digest differs')
+                name = payload.decode('ascii')
+                need(name not in self.publications, 'duplicate original publication')
+                self.publications[name] = product
+            else:
+                raise ValueError('unregistered original statement')
+        need(len(self.publications) == self.published, 'complete original publication count differs')
+        return self.publications
+
+    def proposed(self):
+        nodes = list(self.nodes)
+        for row in self.changes.values():
+            index = row['node']
+            op, handle, args, payload = nodes[index]
+            need(op == 12 and handle == row['handle'] and args == () and payload.hex() == row['before_hex'],
+                 'original literal changed before proposal')
+            nodes[index] = op, handle, args, bytes.fromhex(row['after_hex'])
+        raw = encode_graph(self.published, nodes)
+        need(len(raw) == len(self.raw) and all(a[:3] == b[:3] and (i in {r['node']for r in self.changes.values()} or a == b)
+            for i,(a,b) in enumerate(zip(self.nodes,nodes,strict=True))), 'proposal changed an execution or unrelated assertion')
+        return raw
+
+    def observation(self):
+        return {'graph': pin(self.raw), 'nodes': len(self.nodes), 'original_publications': self.published,
+            'comparisons': self.comparisons, 'literal_edits': sorted(self.changes.values(),key=lambda r:r['node']),
+            'subjects': {role: pin(self.value(h)) for role,h in TARGETS[self.stage].items()},
+            'publications': {name: pin(raw) for name,raw in self.publications.items()},
+            'native_recipe_qualification_claimed': False}
+
+def render_catalog(value, baseline):
+    need(type(value) is dict and set(value) == set(baseline) == {'schema','components'}, 'catalog shape differs')
+    restored = deepcopy(value)
+    need(len(restored['components']) == 7, 'all seven components required')
+    for index in (1,4):
+        row = value['components'][index]
+        need(row['id'] == index+1 and type(row['bytes']) is int and 64 <= row['bytes'] <= 67108864
+             and type(row['sha256']) is str and len(row['sha256']) == 64
+             and all(ch in '0123456789abcdef' for ch in row['sha256']), 'exact component identity required')
+        restored['components'][index]['bytes'] = baseline['components'][index]['bytes']
+        restored['components'][index]['sha256'] = baseline['components'][index]['sha256']
+    need(canonical(restored) == canonical(baseline), 'only id 2 and id 5 size/digest may change')
+    return catalog_author.render_assembly(catalog_author.document(
+        catalog_author._source_program(value['components']), 'generation_component_identity_catalog')).encode()
+
+resource.setrlimit(resource.RLIMIT_CORE, (0,0))
+try:
+    cold = read_cold_build_inputs(TASK / 'final-gate-d5ae2509-v1/native-cold.json')
+    need(cold.source_head == 'd5ae2509ce0c864c9f24a3aa087ddefeb71a8f3e', 'actual source head differs')
+    compiler = read(cold.compiler)
+    need(compiler == cold.compiler_bytes and pin(compiler) == {'bytes':646696,
+        'sha256':'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'}, 'actual cold B3 differs')
+    builder = read(RELEASE / 'source-bootstrap/hia-source-build')
+    need(pin(builder) == {'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'},
+         'actual native source builder differs')
+    report['capabilities'] = {'source_builder':pin(builder),'compiler':pin(compiler),
+                             'cold_report':pin(read(cold.report_path)),'cold_source_head':cold.source_head}
+    graphs = {}
+    for stage in STAGES:
+        raw = read(SOURCE / BOOT / ('release_stage_'+stage+'.hiastd'))
+        size,digest,count = PINS[stage]
+        need(pin(raw) == {'bytes':size,'sha256':digest}, 'failing source graph differs')
+        graphs[stage] = raw
+    ndu_profile_raw = read(SOURCE / 'docs/HIA_NATIVE_BORROWED_U64_NDU_PACKAGE_V1.json')
+    need(pin(ndu_profile_raw) == {'bytes':67690,'sha256':'95f2cede06ca1f9555e94d89db57e2eb1f71d550573968c92f29bbf691750c40'},
+         'retained compiler source relation differs')
+    compiler_source = read(SOURCE / BOOT / 'selfhost.hepta')
+    previous_source = source_predecessor(compiler_source,json.loads(ndu_profile_raw)['source_relations'][BOOT+'selfhost.hepta'])
+    need(pin(previous_source) == {'bytes':474309,'sha256':'658c26bc76979999701c7f94d52bf65bf27d94bbb50c70c3a915c69b32b0d48e'},
+         'complete retained compiler source differs')
+    previous_compiler = run('retained-compiler-source',builder,['compile'],previous_source)
+    need(pin(previous_compiler) == {'bytes':645560,'sha256':'0cd520f5960a879313d4f93c760b00db5ca73988d41b30b1cc4ee8c66014dad2'},
+         'actual retained compiler reconstruction differs')
+    (OUT/'retained-selfhost.hepta').write_bytes(previous_source)
+    (OUT/'retained-selfhost.flat').write_bytes(previous_compiler)
+    old_catalog_raw = read(SOURCE / CATALOG)
+    old_catalog_source = read(SOURCE / CATALOG_SOURCE)
+    old_catalog = json.loads(old_catalog_raw)
+    need(canonical(old_catalog) == old_catalog_raw and render_catalog(old_catalog,old_catalog) == old_catalog_source,
+         'complete original catalog reproduction differs')
+    composite = json.loads(read(SOURCE / 'docs/HIA_NATIVE_GENERATION_COMPOSITE_BINDING_V1.json'))
+    catalog = json.loads(read(SOURCE / 'docs/HIA_NATIVE_GENERATION_CATALOG_BINDING_V1.json'))
+    old_graph = Graph('generation_sidecar',graphs['generation_sidecar'],{BOOT+'selfhost.hepta':previous_source},
+                      {'selfhost.image.bin':previous_compiler},'retained-sidecar-products')
+    for role,h in TARGETS['generation_sidecar'].items():
+        raw = old_graph.value(h)
+        need(pin(raw) == composite['graphs']['generation_sidecar']['subjects'][role]['current'],
+             'complete retained native sidecar product differs: '+role)
+        report['retained_products'][role] = pin(raw)
+        (OUT/('retained-'+role+'.bin')).write_bytes(raw)
+    old_root = Graph('generation_root',graphs['generation_root'],{}, {},'retained-root-products')
+    for role,h in (('root_packet',1255),('root_object',1260),('root_image',1272)):
+        raw = old_root.value(h)
+        need(pin(raw) == catalog['graph']['subjects'][role]['current'], 'complete retained native root product differs: '+role)
+        report['retained_products'][role] = pin(raw)
+        (OUT/('retained-'+role+'.bin')).write_bytes(raw)
+    report['retained_products_scope'] = 'exact complete old component construction only; no current recipe, import-directory or release acceptance'
+    registry, overrides, candidates = {}, {}, {}
+    for stage in STAGES:
+        graph = Graph(stage,graphs[stage],overrides,registry,'discovery-'+stage,True)
+        products = graph.execute()
+        registry.update(products)
+        candidates[stage] = graph.proposed()
+        report['discovery'][stage] = graph.observation()
+        for name,raw in products.items():
+            (OUT/'candidate'/name).write_bytes(raw)
+        (OUT/'candidate'/('release_stage_'+stage+'.hiastd')).write_bytes(candidates[stage])
+        if stage == 'generation_sidecar':
+            rank = read(STAGE/'hia-background-rank.so')
+            need(pin(rank) == {'bytes':4571920,'sha256':'fd5832e97334e7a089fecfb5e75ca27e3048ea7609732adf02b6000cfe7dbbc2'},
+                 'actual strict rank product differs')
+            updated = deepcopy(old_catalog)
+            updated['components'][1].update(pin(rank))
+            updated['components'][4].update(pin(products['hia-generation-sidecar-component.so']))
+            catalog_raw = canonical(updated)
+            catalog_source = render_catalog(updated,old_catalog)
+            overrides.update({CATALOG:catalog_raw,CATALOG_SOURCE:catalog_source})
+            (OUT/'candidate'/'HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json').write_bytes(catalog_raw)
+            (OUT/'candidate'/'generation_component_identity_catalog.hepta').write_bytes(catalog_source)
+            report['catalog'] = {'before_json':pin(old_catalog_raw),'before_source':pin(old_catalog_source),
+                'after_json':pin(catalog_raw),'after_source':pin(catalog_source),'changed_ids':[2,5],
+                'rank_actual':pin(rank),'sidecar_actual':pin(products['hia-generation-sidecar-component.so']),
+                'seven_roles_exports_order_directories_unchanged':True}
+        save()
+    need(candidates['generation_prepare'] == graphs['generation_prepare']
+         and candidates['generation_frontend'] == graphs['generation_frontend'], 'unrelated generation recipe changed')
+    replay_registry = {}
+    for stage in STAGES:
+        graph = Graph(stage,candidates[stage],overrides,replay_registry,'strict-replay-'+stage,False)
+        products = graph.execute()
+        need(products == {name:registry[name] for name in products}, 'independent complete native reconstruction differs')
+        need(not graph.changes and all(row['matched'] for row in graph.comparisons), 'strict candidate replay has unmatched checks')
+        replay_registry.update(products)
+        report['replay'][stage] = graph.observation()
+        save()
+    final_catalog = json.loads(overrides[CATALOG])
+    for row in final_catalog['components']:
+        raw = replay_registry.get(row['artifact'])
+        if raw is None:
+            raw = read(STAGE/row['artifact'])
+        need(pin(raw) == {key:row[key] for key in ('bytes','sha256')}, 'complete seven-role physical catalog differs: '+row['artifact'])
+    report['all_seven_catalog_components_match_actual_native_products'] = True
+    report['candidate_graphs'] = {stage:pin(raw) for stage,raw in candidates.items()}
+    report['actual_source_pins'] = {str(Path(path).relative_to(SOURCE)):pin(raw)
+        for path,(raw,_) in captured.items() if Path(path).is_relative_to(SOURCE)}
+    for module in tuple(sys.modules.values()):
+        path = getattr(module,'__file__',None)
+        if path and Path(path).is_relative_to(SOURCE):
+            read(path)
+    report['executing_source_pins'] = {str(Path(path).relative_to(SOURCE)):pin(raw)
+        for path,(raw,_) in captured.items() if Path(path).is_relative_to(SOURCE)}
+    for path,(raw,identity) in list(captured.items()):
+        need(read(path) == raw and captured[path][1] == identity, 'terminal full input drift')
+    cold.unchanged()
+    need(time.monotonic()-started <= LIMIT, 'original construction budget exceeded')
+    report['all_captured_inputs_unchanged'] = True
+    report['candidate_all_original_comparisons_passed'] = True
+    report['passed'] = True
+    save()
+    print(json.dumps({'passed':True,'report':str(OUT/'report.json'),'candidate_graphs':report['candidate_graphs'],
+        'catalog':report['catalog'],'native_calls':len(report['native_calls'])},sort_keys=True),flush=True)
+except BaseException:
+    report['failure'] = traceback.format_exc()
+    save()
+    raise

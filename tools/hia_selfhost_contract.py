@@ -4414,6 +4414,23 @@ SOURCE_FILES = (
     'tests/test_hia_safe_core_literal_safety.py',
     'tools/generate_hia_decoder_package_successor.py',
     'tools/hia_decoder_package_successor.py',
+    'tests/fixtures/hia_generation_native_contract_production_v1.json',
+    'tests/fixtures/hia_generation_package_source_successor_v1.json',
+    'tests/test_hia_generation_package_successor.py',
+    'tools/generate_hia_generation_package_successor.py',
+    'tools/hia_generation_package_successor.py',
+    'tools/hia_generation_composite_prepare.py',
+    'tools/hia_generation_native_prepare.py',
+    'tests/hia_generation_predecessor_controls.py',
+    'tests/test_hia_generation_preparation.py',
+    'tools/hia_generation_composite_successor.py',
+    'docs/HIA_GENERATION_BORROWED_COMPOSITE_SUCCESSOR_V1.json',
+    'docs/hia_generation_borrowed_composite_evidence/native-construction.json.gz',
+    'docs/hia_generation_borrowed_composite_evidence/observer.py.txt',
+    'docs/hia_generation_borrowed_composite_evidence/code-packet-probe.json',
+    'docs/hia_generation_borrowed_composite_evidence/code-packet-probe.py.txt',
+    'tests/test_hia_generation_composite_successor.py',
+    'docs/hia_generation_borrowed_composite_evidence/README.md',
 )
 
 
