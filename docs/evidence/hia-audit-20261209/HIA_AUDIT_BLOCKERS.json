@@ -13,7 +13,11 @@
     "runtime_repair_tree": "a59c93ae87e5de67ec80b1e365b016ebab96fe0f",
     "runtime_metadata_source_only_tree": "017523f003465f1bc11d2b35bc7c69d7fe89a39b",
     "runtime_metadata_commit": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8",
-    "runtime_metadata_publication_tree": "39bc3cc69da998646aac9ad29126aace5ba5cddc"
+    "runtime_metadata_publication_tree": "39bc3cc69da998646aac9ad29126aace5ba5cddc",
+    "hepta_metadata_commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+    "hepta_metadata_tree": "56d2fbf2df051ebed6a675c0009d7ed5f4ba1fcd",
+    "runtime_public_producer_commit": "a7b23862c0ba25b399dc89c9a03e70f127215eba",
+    "runtime_public_producer_tree": "834a606fc915f087e9bd265275bfc8da626f3fde"
   },
   "pull_requests": {
     "hepta": "https://github.com/TrillionniumFoundation/Hepta/pull/1234",
@@ -99,7 +103,7 @@
         "verifier/runtime-final-source-tree-review.json",
         "runtime/restoration-publication.json"
       ],
-      "limitation": "8033 original files unchanged;145 additions. Two reader/control inputs explicitly have new45 donor authority, unavailable2004 whole identity not claimed. Original prepare assertions pass but 422.637s exceeds the separate original300s CI budget; Q11 remains open.",
+      "limitation": "8033 original files unchanged;145 additions. Two reader/control inputs explicitly have new45 donor authority, unavailable2004 whole identity not claimed. Original prepare assertions pass but422.637s exceeds the inherited whole-job300s recipe; Q11 remains open. The recipe underhia/.github/workflows is not an active top-level GitHub Actions job.",
       "commit": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8"
     },
     {
@@ -113,21 +117,32 @@
     },
     {
       "id": "Q01",
-      "name": "current exact475 native cold + installation + fresh Agent end-to-end",
-      "state": "open_remote_exact_four_missing_blob_recovery",
+      "name": "current exact5f3 native cold + installation + fresh Agent end-to-end",
+      "state": "current5f3_native_cold_pass_install_source_prerequisite_failed",
       "evidence": [
-        "root/publication.json"
+        "backend/current5f3-native-cold/admission-handoff.json",
+        "backend/current5f3-native-cold/cold.json",
+        "backend/current5f3-native-cold/build.json",
+        "backend/current5f3-native-cold/installation-source-prerequisites.log"
       ],
-      "limitation": "Main historical cold failed twice; no transfer of historical pass or copied seed."
+      "limitation": "Exact5f3 original cold60phases14checks19familiesx2 pass. Full installation/freshAgent remain separate; cannot transfer to future edited source.",
+      "job_id": "1a25add8bb3-e37d-22fd3",
+      "original_deadline_seconds": 180,
+      "original_cleanup_seconds": 3,
+      "qualification": {
+        "cold": "PASS",
+        "installation": "source_prerequisite_failed_repair_in_review",
+        "fresh_agent": "pending"
+      }
     },
     {
       "id": "Q02",
       "name": "matching-source native decoder/CNF full no-skip proof gate",
-      "state": "open",
+      "state": "matching5f3_native_helpers_built_full107_gate_pending",
       "evidence": [
         "verifier/latest-safe-core-isolated.log"
       ],
-      "limitation": "92pass15skip; strict gate exit1."
+      "limitation": "Exact5f3 decoder/CNF helpers built and receipts bound to admitted current cold/B3. Original strict107 remains pending pinned Z3 dependency. Older7d92pass15skip remains strictFAIL."
     },
     {
       "id": "Q03",
@@ -197,9 +212,9 @@
     {
       "id": "Q10",
       "name": "GitHub CI on published exact commits",
-      "state": "queued",
+      "state": "hepta5f3_queued_runtimea7_in_progress",
       "evidence": [],
-      "limitation": "Queued does not mean passed."
+      "limitation": "Eight Hepta5f3 workflow runs queued; runtimea7 top-level Runtime CI in_progress. Neither is a pass."
     },
     {
       "id": "S01",
@@ -210,12 +225,89 @@
     },
     {
       "id": "Q11",
-      "name": "runtime original archive_controls entire CI job300s budget",
-      "state": "open",
+      "name": "runtime inherited archive_controls complete10-command recipe300s budget",
+      "state": "original300s_failed_failfast_candidate_validated_locally_whole_replay_pending",
       "evidence": [
-        "runtime/restoration-final-29a/final-prepare.log"
+        "runtime/restoration-final-29a/final-prepare.log",
+        "runtime/public-source-owner-fix/PUBLICATION.json",
+        "runtime/archive-controls-inputs/STATIC_DEPENDENCY_CANDIDATE.json"
       ],
-      "limitation": "The job uses Ubuntu24.04 systemPython and includes additional control suites. The70 prepare assertions exit0 on CPython3.12.16 but their422.637s alone exceeds the entire300s budget. A diagnostic Python3.14 run or70-suite<=300 alone does not qualify the whole job. No deadline or negative controls may be relaxed."
+      "limitation": "Inherited10-command recipe, not active top-level Actions. Candidate4b full replay failed at300.01023s: first5suites57PASS, prepare started62.497s/terminated237.510s,3tailcommands notrun. Newfcb local15capture+95current+70prepare=180 assertionsPASS, prepare175.842s; no complete300s qualification."
+    },
+    {
+      "id": "R09",
+      "name": "runtime public source producer checked() FIFO race",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "runtime/public-source-owner-fix/PUBLICATION.json",
+        "verifier/runtime-public-producer-fifo-before.json"
+      ],
+      "limitation": "Fifth Python source boundary;13capture+95current+70prepare assertions pass. Preserves this owner's stable-hardlink semantics and original2612-source domain.389.945s prepare duration does not pass inherited whole-job300s budget.",
+      "commit": "a7b23862c0ba25b399dc89c9a03e70f127215eba"
+    },
+    {
+      "id": "R10",
+      "name": "current language coverage inventory stale v95 vs activev96",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "backend/current475-language-inventory-baseline/",
+        "backend/current475-language-inventory-fix/repair-summary.json",
+        "verifier/current475-language-inventory-review.json"
+      ],
+      "limitation": "Original full producer changes exactly6fields; false claims/case inventory retained.32original tests pass. Not in1911nativeauthority or1910productdomain; any new whole-source qualification still needs exactidentity.",
+      "commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360"
+    },
+    {
+      "id": "R11",
+      "name": "current frontend metadata pins old selfhost source",
+      "state": "closed_in_published_repair",
+      "commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+      "evidence": [
+        "backend/current475-frontend-rebuild/rebuild-summary.json",
+        "verifier/current475-frontend-rebuild-review.json",
+        "backend/current5f3-metadata-preflight.json"
+      ],
+      "limitation": "Original author80inputs and constructor2x55nativecalls; original7roots and30s call budgets.2metadata outputs changed;8bootstrap and2frontend binaries unchanged. Whole cold/distribution remain false."
+    },
+    {
+      "id": "R12",
+      "name": "inherited runtime archive_controls missing239 original inputs",
+      "state": "candidate_static_inputs_restored_dynamic_tail_fixture_failure_open",
+      "evidence": [
+        "runtime/archive-controls-inputs/STATIC_DEPENDENCY_CANDIDATE.json"
+      ],
+      "limitation": "239donor additions6470022bytes;8216parentfiles unchanged.9suite imports/52batch reads pass. Whole4b300s timeout; tail prepare_transport has6setupERROR/16methods from frozen source tuple relations. Newcompletebody qualification remains open.",
+      "candidate_local_commit": "4b643a90",
+      "candidate_tree_prefix": "a83a3d06"
+    },
+    {
+      "id": "R13",
+      "name": "Python native ABI adapter receipt/wheel/metadata input capture races",
+      "state": "validated_local_candidate_awaiting_integration",
+      "commit": "e78e2368450a68cff3981bcb7b13626d83839b45",
+      "evidence": [
+        "root/native-admission-capture/before-14.log",
+        "root/native-admission-capture/final-63.report.json",
+        "verifier/native-admission-late-mutations-review.json"
+      ],
+      "limitation": "ThreeFIFO blocks reproduced;14new+49original strict controls pass,4independent controls pass. Stablehardlinks/uid and preparedmetadata stable symlinks preserved. Adjacent source-snapshot/source-contract/trace readers not closed; no native qualification transfer."
+    },
+    {
+      "id": "R14",
+      "name": "native installation source-compiler prerequisite applies historical tests to current successor domain",
+      "state": "candidate_dual_scope_pass_independent_review_pending",
+      "evidence": [
+        "backend/current5f3-native-cold/installation-source-prerequisites.log",
+        "backend/current5f3-source-binding-final-01/repair-summary.json"
+      ],
+      "limitation": "Original23 gateFAIL retained. Candidate preserves all11historical method bytes in physical reconstructed domain, checks current5graphs via original authors+strict successor, six exact inverse/forward inputs; no productiongraph/oldpin change, no installation qualification."
+    },
+    {
+      "id": "R15",
+      "name": "runtime inherited prepare_transport historical fixture source tuple mismatch",
+      "state": "reproduced_fix_in_progress",
+      "evidence": [],
+      "limitation": "Original old4b supplemental tail16-method suite has6setupERROR; static import closure does not establish current dynamic fixture provenance. Independent800s prepare diagnostic also timedout; original300s failure remains."
     }
   ],
   "tests": [
@@ -329,7 +421,7 @@
       "original_ci_budget_seconds": 300,
       "original_ci_budget_passed": false,
       "python": "3.12.16",
-      "original_ci_budget_scope": "entire archive_controls job, additional suites required"
+      "original_ci_budget_scope": "inherited entire archive_controls10-command recipe underhia/.github/workflows; not active top-levelGitHubActions"
     },
     {
       "suite": "runtime capturecontrols",
@@ -367,6 +459,118 @@
       "phases_total": 38,
       "native_selfcompile_fixedpoint_observed": true,
       "compiler_calls_total_seconds": 6.4487
+    },
+    {
+      "suite": "wheelpublication on real current475 independent checkout Python3.14.4",
+      "source": "47515971edf65799448d74604673f65190e43803",
+      "published_regressions": 9,
+      "independent_reviews": 4,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Original7d5-testbaseline reproduced3fails2passes; initialconditionalwrite timedoutandoldpathquarantined. Current source cloned fromtrueGitobjects atnewpath."
+    },
+    {
+      "suite": "current language inventory original strict controls",
+      "source_inventory_commit": "1c9f06234a32ce9e7823e42c229a144b3ccc8cd8",
+      "total": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 57.876
+    },
+    {
+      "suite": "current frontend original component reconstruction",
+      "source": "47515971edf65799448d74604673f65190e43803",
+      "independent_rounds": 2,
+      "native_calls": 110,
+      "passed": true,
+      "per_call_seconds_limit": 30,
+      "whole_cold_qualified": false
+    },
+    {
+      "suite": "actual published5f3 original metadata admission",
+      "source": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+      "source_tree": "56d2fbf2df051ebed6a675c0009d7ed5f4ba1fcd",
+      "passed": true,
+      "native_authority_files": 1911,
+      "captured_files": 1924,
+      "seconds": 1.5914805039992643,
+      "whole_cold_qualified": false
+    },
+    {
+      "suite": "runtime fifth public source owner integrated assertions",
+      "source_tree": "834a606fc915f087e9bd265275bfc8da626f3fde",
+      "total": 178,
+      "passed": 178,
+      "failed": 0,
+      "skipped": 0,
+      "prepare_tests": 70,
+      "prepare_seconds": 389.945,
+      "inherited_whole_recipe_budget_seconds": 300,
+      "whole_recipe_qualified": false
+    },
+    {
+      "suite": "original inherited runtime archive_controls full recipe on a8",
+      "source": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8",
+      "status": "FAIL",
+      "seconds": 4.489,
+      "host_python": "3.12.3",
+      "host_os": "Ubuntu24.04.5",
+      "first_test_command_exit": 2,
+      "reason": "first original archive suite missing after checkout",
+      "whole_recipe_qualified": false,
+      "active_top_level_github_job": false
+    },
+    {
+      "suite": "actual5f3 complete original native cold",
+      "source": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+      "source_tree": "56d2fbf2df051ebed6a675c0009d7ed5f4ba1fcd",
+      "status": "PASS",
+      "phases": 60,
+      "checks": 14,
+      "families": 19,
+      "original_and_modified": true,
+      "qualification_wall_limit_seconds": 180,
+      "cleanup_wall_limit_seconds": 3,
+      "nested_seconds": 96.667100795,
+      "cleanup_seconds": 0.019344095,
+      "cold_report_wall_seconds": 116.679607897,
+      "outer_native_coordinator_including_bootstrap_seconds": 190.305323208,
+      "whole_native_distribution_qualified": false
+    },
+    {
+      "suite": "native Python input capture candidate strict gate",
+      "source_local_commit": "e78e2368450a68cff3981bcb7b13626d83839b45",
+      "total": 63,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "wall_seconds": 11.284426414998961,
+      "independent_controls": 4,
+      "whole_native_qualification": false
+    },
+    {
+      "suite": "runtime inherited full archive recipe on239-restored candidate4b",
+      "source_local_commit_prefix": "4b643a90",
+      "status": "FAIL",
+      "wall_seconds": 300.01023,
+      "original_budget_seconds": 300,
+      "completed_first_five_tests": 57,
+      "prepare_started_at_seconds": 62.497,
+      "prepare_terminated_after_seconds": 237.51,
+      "tail_commands_started": 0
+    },
+    {
+      "suite": "runtime metadata failfast local candidate controls",
+      "source_local_commit": "fcbcd3d1e19261b029089f9921aa23740604a222",
+      "total": 180,
+      "passed": 180,
+      "failed": 0,
+      "skipped": 0,
+      "prepare_tests": 70,
+      "prepare_seconds": 175.842,
+      "complete_original300s_recipe_passed": false
     }
   ],
   "current_product_all_blockers_closed": false,
