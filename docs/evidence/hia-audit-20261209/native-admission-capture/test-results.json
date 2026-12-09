@@ -1,0 +1,46 @@
+{
+  "baseline": {
+    "blocked_entry_points": [
+      "receipt read after fingerprint",
+      "wheel ZipFile reopen after fingerprint",
+      "prepared metadata FIFO read"
+    ],
+    "errors": 3,
+    "exit_code": 1,
+    "external_deadline_seconds": 1,
+    "failures": 5,
+    "passed": 6,
+    "raw_log_sha256": "5abc87a6cf903d29d50a3f2cd8918f78e42eba03b5cc36f2140749b417d89d56",
+    "source_commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+    "tests": 14
+  },
+  "expected_tests": 63,
+  "limitations": [
+    "Not an atomic sandbox against an adversarial same-uid writer or hostile filesystem.",
+    "Does not repair adjacent source-snapshot, source-contract or private trace-log read paths.",
+    "No transfer of the separate5f3 native cold qualification to this changed source."
+  ],
+  "new_tests": 14,
+  "original_tests": 49,
+  "parent_commit": "5f3b526cc095e6ca6b31d81b1afeced6d9f06360",
+  "returncode": 0,
+  "schema": "hia.audit.native-admission-capture-controls.v1",
+  "seconds": 11.284426414998961,
+  "skipped": 0,
+  "source_sha256": {
+    "tests/test_hia_native_input_capture.py": "b7e3462ac959e103d5d002aae9dfadbd0ecb46b15093c27c2ea6129f9992db86",
+    "tools/build_hia_native_distribution.py": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174"
+  },
+  "source_unchanged": true,
+  "stderr_sha256": "aa1510a94d4558b71c81627f95515f21faa8ff837751455772f742dd63c99f44",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "strict_runner_arguments": [
+    "tools/run_hia_unittest_gate.py",
+    "tests.test_hia_native_input_capture",
+    "tests.test_hia_native_distribution_trace",
+    "tests.test_hia_native_default_distribution",
+    "tests.test_hia_native_sdist_declared_sources",
+    "tests.test_hia_wheel_publication"
+  ],
+  "whole_native_qualification": false
+}

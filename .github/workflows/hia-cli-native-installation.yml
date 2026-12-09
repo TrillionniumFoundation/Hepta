@@ -8,6 +8,9 @@ on:
       - 'tests/hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_native_source_compiler_binding.py'
+      - 'tests/test_hia_current_source_compiler_binding.py'
+      - 'tools/qualify_hia_current_source_compiler_binding.py'
+      - 'tests/test_hia_native_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
@@ -32,6 +35,9 @@ on:
       - 'tests/hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_native_source_compiler_binding.py'
+      - 'tests/test_hia_current_source_compiler_binding.py'
+      - 'tools/qualify_hia_current_source_compiler_binding.py'
+      - 'tests/test_hia_native_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
@@ -72,6 +78,7 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_wheel_publication
           tests.test_hia_native_default_distribution
+          tests.test_hia_native_input_capture
           tests.test_hia_reference_distribution
           tests.test_hia_reference_profile_history
   native-cli-installation:
@@ -94,8 +101,12 @@ jobs:
         run: python -B -m pip install setuptools==78.1.1 wheel==0.46.3 jsonschema==4.26.0
       - name: Exercise complete committed-source capture refusals
         run: python -B -m unittest -v tests.test_hia_cli_installed_source_fixture
-      - name: Verify explicit current native source compiler binding
-        run: python -B -m unittest -v tests.test_hia_native_source_compiler_binding
+      - name: Refuse changed current graphs and incomplete original binding scopes
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_current_source_compiler_binding
+      - name: Verify current author graphs and all original source compiler binding methods
+        run: >-
+          python -B tools/qualify_hia_current_source_compiler_binding.py
+          --output "$RUNNER_TEMP/hia-source-compiler-binding"
       - name: Capture externally selected complete source before qualification
         shell: bash
         run: |
@@ -180,3 +191,4 @@ jobs:
             ${{ runner.temp }}/hia-cli-source-input/
             ${{ runner.temp }}/hia-cli-native-controls/
             ${{ runner.temp }}/hia-cli-native-cold*
+            ${{ runner.temp }}/hia-source-compiler-binding/

@@ -1,0 +1,78 @@
+{
+  "adversarial_same_uid_atomic_path_guarantee_claimed": false,
+  "cases": [
+    {
+      "actual_opened_descriptors": 2,
+      "all_admitted_descriptors_closed": true,
+      "captured_unchanged": true,
+      "case": "same_inode_write_restore_mtime",
+      "mutation_occurred": true,
+      "refused": {
+        "message": "native receipt descriptor changed during readback: <private fixture>/input",
+        "type": "ValueError"
+      },
+      "wall_seconds": 0.000598211
+    },
+    {
+      "actual_opened_descriptors": 2,
+      "all_admitted_descriptors_closed": true,
+      "captured_unchanged": true,
+      "case": "replace_path_with_identical_regular_bytes",
+      "mutation_occurred": true,
+      "refused": {
+        "message": "native receipt descriptor changed during readback: <private fixture>/input",
+        "type": "ValueError"
+      },
+      "wall_seconds": 0.000300508
+    },
+    {
+      "actual_opened_descriptors": 2,
+      "all_admitted_descriptors_closed": true,
+      "captured_unchanged": true,
+      "case": "read_raises_after_descriptor_admission",
+      "mutation_occurred": true,
+      "refused": {
+        "message": "[Errno 5] independent injected descriptor read failure",
+        "type": "OSError"
+      },
+      "wall_seconds": 0.000201776
+    },
+    {
+      "actual_opened_descriptors": 2,
+      "all_admitted_descriptors_closed": true,
+      "captured_unchanged": true,
+      "case": "invalid_zip_closes_admitted_descriptor",
+      "mutation_occurred": false,
+      "refused": {
+        "message": "File is not a zip file",
+        "type": "BadZipFile"
+      },
+      "wall_seconds": 0.000391575
+    }
+  ],
+  "native_qualification_claimed": false,
+  "original_raw_review_sha256": "2102b5ca1aef9bc796c5b7b6e441954fcf45577f969d500e11d46622446d09b5",
+  "passed": true,
+  "public_projection": "operator paths replaced by explicit placeholders; original raw review retained separately",
+  "schema": "hia.audit.native-admission-independent-controls.v1",
+  "source_after": {
+    "tests/test_hia_native_input_capture.py": {
+      "bytes": 8852,
+      "sha256": "b7e3462ac959e103d5d002aae9dfadbd0ecb46b15093c27c2ea6129f9992db86"
+    },
+    "tools/build_hia_native_distribution.py": {
+      "bytes": 51201,
+      "sha256": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174"
+    }
+  },
+  "source_before": {
+    "tests/test_hia_native_input_capture.py": {
+      "bytes": 8852,
+      "sha256": "b7e3462ac959e103d5d002aae9dfadbd0ecb46b15093c27c2ea6129f9992db86"
+    },
+    "tools/build_hia_native_distribution.py": {
+      "bytes": 51201,
+      "sha256": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174"
+    }
+  }
+}
