@@ -398,6 +398,7 @@ SOURCE_FILES = (
     'docs/HIA_PROGRAM.md',
     'docs/HIA_AGENT_MACHINE_PLANS.md',
     'docs/HIA_AGENT_MACRO_POLICY.md',
+    'tests/test_hia_agent_macro_policy.py',
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
     'tests/test_hia_agent_tool_discovery.py',

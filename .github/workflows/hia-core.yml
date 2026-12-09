@@ -19,6 +19,8 @@ jobs:
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
+      - name: Macro planning installation identity controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy
       - name: Core source and independent reference controls
         run: |
           python -B - <<'PY'
