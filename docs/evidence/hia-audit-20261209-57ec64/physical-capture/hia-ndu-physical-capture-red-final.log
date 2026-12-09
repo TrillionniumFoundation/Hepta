@@ -1,0 +1,62 @@
+test_cached_bytes_cannot_supply_a_missing_physical_source_tree (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_bytes_cannot_supply_a_missing_physical_source_tree) ... FAIL
+test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes) ... 
+  test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes) (change='inode') ... FAIL
+  test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes) (change='mode') ... FAIL
+test_cached_manifest_cannot_replace_different_current_physical_bytes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_manifest_cannot_replace_different_current_physical_bytes) ... FAIL
+test_default_and_real_delegating_reads_keep_the_complete_inventory (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_default_and_real_delegating_reads_keep_the_complete_inventory) ... ok
+test_late_callback_cannot_hide_an_earlier_physical_byte_change (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_late_callback_cannot_hide_an_earlier_physical_byte_change) ... FAIL
+test_physical_capture_helper_must_match_the_executing_source (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_physical_capture_helper_must_match_the_executing_source) ... FAIL
+test_relative_root_preserves_the_same_physical_inventory (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_relative_root_preserves_the_same_physical_inventory) ... ok
+
+======================================================================
+FAIL: test_cached_bytes_cannot_supply_a_missing_physical_source_tree (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_bytes_cannot_supply_a_missing_physical_source_tree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 257, in test_cached_bytes_cannot_supply_a_missing_physical_source_tree
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+======================================================================
+FAIL: test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes) (change='inode')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 276, in test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+======================================================================
+FAIL: test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes) (change='mode')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 276, in test_cached_callbacks_cannot_hide_equal_byte_inode_or_mode_changes
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+======================================================================
+FAIL: test_cached_manifest_cannot_replace_different_current_physical_bytes (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_cached_manifest_cannot_replace_different_current_physical_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 262, in test_cached_manifest_cannot_replace_different_current_physical_bytes
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+======================================================================
+FAIL: test_late_callback_cannot_hide_an_earlier_physical_byte_change (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_late_callback_cannot_hide_an_earlier_physical_byte_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 268, in test_late_callback_cannot_hide_an_earlier_physical_byte_change
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+======================================================================
+FAIL: test_physical_capture_helper_must_match_the_executing_source (tests.test_hia_audit_package_successor.CurrentPackagePhysicalCaptureTests.test_physical_capture_helper_must_match_the_executing_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-ndu-capture/tests/test_hia_audit_package_successor.py", line 283, in test_physical_capture_helper_must_match_the_executing_source
+    self.assertTrue(result['rejected'], result.get('message', 'cached inventory admitted'))
+AssertionError: False is not true : cached inventory admitted
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.109s
+
+FAILED (failures=6)

@@ -1,0 +1,120 @@
+test_actual_current_source_is_physical_and_old_full_identity_is_restored (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_current_source_is_physical_and_old_full_identity_is_restored) ... FAIL
+test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) ... 
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_native_result_caller_history.py', missing=True) ... FAIL
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_native_result_caller_history.py', missing=False) ... FAIL
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tests/fixtures/hia_native_result_caller_history_v1.json', missing=True) ... FAIL
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tests/fixtures/hia_native_result_caller_history_v1.json', missing=False) ... FAIL
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_current_caller_source_history.py', missing=True) ... FAIL
+  test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_current_caller_source_history.py', missing=False) ... FAIL
+test_actual_terminal_capture_uses_explicit_root_and_retains_physical_bytes (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_uses_explicit_root_and_retains_physical_bytes) ... FAIL
+test_composed_review_rechecks_new_dependencies_after_old_authority (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_composed_review_rechecks_new_dependencies_after_old_authority) ... ok
+test_data_only_current_reader_imports_no_product_builder_generator_or_test (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_data_only_current_reader_imports_no_product_builder_generator_or_test) ... FAIL
+test_legacy_v2_qualifiers_keep_their_fixed_whole_source_authority (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_legacy_v2_qualifiers_keep_their_fixed_whole_source_authority) ... ok
+test_previous_complete_version_gains_no_new_exception_or_dependency (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_previous_complete_version_gains_no_new_exception_or_dependency) ... ok
+
+======================================================================
+FAIL: test_actual_current_source_is_physical_and_old_full_identity_is_restored (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_current_source_is_physical_and_old_full_identity_is_restored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 35, in test_actual_current_source_is_physical_and_old_full_identity_is_restored
+    self.assertEqual(current.pin(raw), current.RESULT_CURRENT)
+AssertionError: {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf082559[38 chars]769'} != {'bytes': 47052, 'sha256': '9af14ac9dc15cafcd60be2c[38 chars]fc2'}
+- {'bytes': 57234,
+?            - --
+
++ {'bytes': 47052,
+?           +++
+
+-  'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'}
++  'sha256': '9af14ac9dc15cafcd60be2c4e8690fafa778b41bc66c73379e9490ac67376fc2'}
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_native_result_caller_history.py', missing=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_native_result_caller_history.py', missing=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tests/fixtures/hia_native_result_caller_history_v1.json', missing=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tests/fixtures/hia_native_result_caller_history_v1.json', missing=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_current_caller_source_history.py', missing=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_refuses_missing_or_changed_local_history (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_refuses_missing_or_changed_local_history) (path='tools/hia_current_caller_source_history.py', missing=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 123, in test_actual_terminal_capture_refuses_missing_or_changed_local_history
+    with self.assertRaises((ValueError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'OSError'>) not raised
+
+======================================================================
+FAIL: test_actual_terminal_capture_uses_explicit_root_and_retains_physical_bytes (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_actual_terminal_capture_uses_explicit_root_and_retains_physical_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 94, in test_actual_terminal_capture_uses_explicit_root_and_retains_physical_bytes
+    self.assertEqual(current.pin(result), current.RESULT_ORIGINAL)
+AssertionError: {'bytes': 57234, 'sha256': 'fb115d1cd664cbecf082559[38 chars]769'} != {'bytes': 47052, 'sha256': '64462e8735d8be383839680[38 chars]b70'}
+- {'bytes': 57234,
+?            - --
+
++ {'bytes': 47052,
+?           +++
+
+-  'sha256': 'fb115d1cd664cbecf0825591b487895b51ae7022e00d409fd5f5752a1c477769'}
++  'sha256': '64462e8735d8be3838396808dc05391e4437b2dba093fcc265468df6abb4cb70'}
+
+======================================================================
+FAIL: test_data_only_current_reader_imports_no_product_builder_generator_or_test (tests.test_hia_current_caller_source_history.CurrentCallerSourceHistoryTests.test_data_only_current_reader_imports_no_product_builder_generator_or_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tests/test_hia_current_caller_source_history.py", line 176, in test_data_only_current_reader_imports_no_product_builder_generator_or_test
+    self.assertEqual(result.returncode, 0, result.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "<string>", line 12, in <module>
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tools/hia_current_caller_source_history.py", line 83, in reviewed_source
+    reviewed = original_review(root, name, selected, take=capture)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/57ec64a5ddd3/Hepta-latest/tools/hia_frozen_component_sources.py", line 55, in reviewed_source
+    raise ValueError('unreviewed physical component source: ' + name)
+ValueError: unreviewed physical component source: tests/test_hia_agent_native_tools.py
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.144s
+
+FAILED (failures=9)

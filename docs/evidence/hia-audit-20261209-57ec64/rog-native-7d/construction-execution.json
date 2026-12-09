@@ -1,0 +1,61 @@
+{
+  "argv": [
+    "/var/tmp/hia-audit-57ec64-native7d-run001/bootstrap/hia-cold-build",
+    "--source",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/source",
+    "--bootstrap",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/bootstrap",
+    "--output",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/toolchain"
+  ],
+  "elapsed_ns": 56472664175,
+  "environment": {
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "",
+    "TZ": "UTC"
+  },
+  "label": "construction",
+  "observed_entry_process_terminal": true,
+  "observer_cleanup_seconds": 3,
+  "observer_timeout": false,
+  "observer_timeout_seconds": 360,
+  "returncode": 0,
+  "schema": "hepta.audit.native-entry-execution.v1",
+  "source_head": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
+  "source_tree": "130667e9d57b92df699d141ce003bfbfa786fa96",
+  "stderr": {
+    "bytes": 0,
+    "path": "/var/tmp/hia-audit-57ec64-native7d-run001/observations/build/stderr.bin",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 128,
+    "path": "/var/tmp/hia-audit-57ec64-native7d-run001/observations/build/stdout.bin",
+    "sha256": "998cc7515bf8d11aa825bda633d3030eee6e0852972beec8b226f49886d1636e"
+  },
+  "trace": {
+    "bytes": 223024,
+    "path": "/var/tmp/hia-audit-57ec64-native7d-run001/observations/build/execution.trace",
+    "sha256": "9ce9e207a0d6ef4e6057500c9ff452c8f8c60febfb98f5964da6db620ba6980b"
+  },
+  "trace_argv": [
+    "/usr/bin/strace",
+    "-D",
+    "-f",
+    "--seccomp-bpf",
+    "-qq",
+    "-e",
+    "trace=execve,execveat",
+    "-o",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/observations/build/execution.trace",
+    "--",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/bootstrap/hia-cold-build",
+    "--source",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/source",
+    "--bootstrap",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/bootstrap",
+    "--output",
+    "/var/tmp/hia-audit-57ec64-native7d-run001/toolchain"
+  ]
+}

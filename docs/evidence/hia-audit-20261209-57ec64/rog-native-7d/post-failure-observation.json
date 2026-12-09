@@ -1,0 +1,65 @@
+{
+  "schema": "hepta.audit.native-post-failure-observation.v1",
+  "host": "rog",
+  "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
+  "post_directory": "/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001",
+  "durable_terminal": {
+    "at_unix_ms": 1796817386524,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a25a9e1166-e37d-22b23",
+    "launch_nonce": "9f6ec4f159a167f0dbdbff10e038d987",
+    "log_bytes": {
+      "stderr": {
+        "seen": 2952,
+        "stored": 2952
+      },
+      "stdout": {
+        "seen": 301,
+        "stored": 301
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "streams": {
+    "audit_recorded": true,
+    "job_id": "1a25a9e1166-e37d-22b23",
+    "stderr": {
+      "eof": true,
+      "next_offset": 2952,
+      "offset": 0,
+      "size": 2952,
+      "text": "Traceback (most recent call last):\n  File \"/home/qian-qi/.cache/hia-audit-57ec64/native-7d-observer-v2/post_cold_observer.py\", line 404, in <module>\n    main()\n    ~~~~^^\n  File \"/home/qian-qi/.cache/hia-audit-57ec64/native-7d-observer-v2/post_cold_observer.py\", line 393, in main\n    exec(compile(blocks[\"post\"], str(directory / \"original_hia_native_cold_chain.py\"), \"exec\"), namespace)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/.cache/hia-audit-57ec64/native-7d-observer-v2/original_hia_native_cold_chain.py\", line 574, in <module>\n    finalize_raw = run(\"ordinary-release\", [post / \"hia-release-build\", \"--output\", release,\n                                           \"--compiler\", compiler, \"--cold-report\", cold / \"final-cold.json\", \"--source\", native_source,\n                                           \"--timeout-seconds\", \"1800\"], timeout=1830)\n  File \"/home/qian-qi/.cache/hia-audit-57ec64/native-7d-observer-v2/original_hia_native_cold_chain.py\", line 432, in run\n    assert child.returncode == 0 and not stderr, row\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'label': 'ordinary-release', 'argv': ['/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/source-bootstrap/hia-release-build', '--output', '/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/release', '--compiler', '/var/tmp/hia-audit-57ec64-native7d-run001/cold/qualification/base/B3.flat', '--cold-report', '/var/tmp/hia-audit-57ec64-native7d-run001/cold/final-cold.json', '--source', '/var/tmp/hia-audit-57ec64-native7d-run001/source', '--timeout-seconds', '1800'], 'trace_argv': ['/usr/bin/strace', '-D', '-f', '--seccomp-bpf', '-e', 'trace=execve,execveat', '-o', '/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/ordinary-release.exec.trace', '--', '/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/source-bootstrap/hia-release-build', '--output', '/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/release', '--compiler', '/var/tmp/hia-audit-57ec64-native7d-run001/cold/qualification/base/B3.flat', '--cold-report', '/var/tmp/hia-audit-57ec64-native7d-run001/cold/final-cold.json', '--source', '/var/tmp/hia-audit-57ec64-native7d-run001/source', '--timeout-seconds', '1800'], 'started_utc': '2026-12-09T11:44:34.370512+00:00', 'native_descendants_only': False, 'pid': 1923480, 'read_only_resource_observation': {'complete': True, 'error': None, 'path': '/var/tmp/hia-audit-57ec64-native7d-run001/post-chain-001/ordinary-release.resources.jsonl', 'bytes': 277678, 'sha256': 'd5cc1ba574f57d3d0fe2c2c27ded4c80f2c57ecf5c5b96e57c9f5bf0da2b8575'}, 'returncode': 65, 'observed_entry_process_terminal': True, 'elapsed_ns': 711952494342, 'stdout': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}, 'stderr': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}}\n"
+    },
+    "stdout": {
+      "eof": true,
+      "next_offset": 301,
+      "offset": 234,
+      "size": 301,
+      "text": "CURRENT_NATIVE_CHAIN_TERMINAL ordinary-release 65 711952494342 0 0\n"
+    }
+  },
+  "scope": "Observed ordinary-release exit 65; original cold and post-bootstrap success preserved. Root cause not inferred from this code.",
+  "installation_started": false,
+  "installed_rebuild_started": false,
+  "whole_native_delivery_qualified": false
+}
