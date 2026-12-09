@@ -669,12 +669,17 @@ def source_program(*, capabilities=None, schema_version=None):
     return source,metadata
 
 
-def current_linear_helpers(nodes):
+def current_linear_helpers(nodes, *, strict=True):
     """Inline only these exact linear HIA bodies in the current word profile.
 
     Actual arguments are lowered once in their original left-to-right order.
     Each load/store and checked primitive stays in order; no memory width,
     bound, table, JSON value, SHA round, or historical author is changed.
+
+    Generic checked-word authors may have none of these helpers, or unrelated
+    functions with the same names. They select this optional transformation
+    only when the entire helper inventory matches. The current whole-program
+    relation and direct helper validation retain strict mismatch refusal.
     """
     expected = ast.parse("""
 def record(node:u64) -> u64:
@@ -698,7 +703,9 @@ def put(w:mutbuf, index:u64, value:u64) -> u64:
         if (node.name not in actual
                 or ast.dump(actual[node.name], include_attributes=False)
                 != ast.dump(node, include_attributes=False)):
-            raise ValueError('current discovery linear helper body changed: ' + node.name)
+            if strict:
+                raise ValueError('current discovery linear helper body changed: ' + node.name)
+            return {}
         selected[node.name] = actual[node.name]
     return selected
 
@@ -776,11 +783,32 @@ def current_table_bounds(table, schema_count):
             'all_child_ids_valid': True, 'sort_only_permuted_complete_entries': True}
 
 
+def _bounded_ast_dump(node):
+    """Keep the existing pinned AST spelling independent of Python's printer.
+
+    Python 3.12 prints empty AST lists; 3.13 omits them by default. Preserve the
+    compact spelling used by the retained digest, including literal None and
+    Load/Store contexts. This changes no AST node or whole-source admission pin.
+    """
+    if isinstance(node, ast.AST):
+        fields = []
+        for name, value in ast.iter_fields(node):
+            if isinstance(value, list) and not value:
+                continue
+            if value is None and getattr(type(node), name, ...) is None:
+                continue
+            fields.append(name + '=' + _bounded_ast_dump(value))
+        return type(node).__name__ + '(' + ', '.join(fields) + ')'
+    if isinstance(node, list):
+        return '[' + ', '.join(_bounded_ast_dump(value) for value in node) + ']'
+    return repr(node)
+
+
 def current_bounded_lowering(source):
     """Select a whole-program relation, not a name-based helper rewrite."""
     import copy
     original = ast.parse(source)
-    digest = hashlib.sha256(ast.dump(original, include_attributes=False).encode()).hexdigest()
+    digest = hashlib.sha256(_bounded_ast_dump(original).encode()).hexdigest()
     if digest != CURRENT_BOUNDED_AST_SHA256:
         return original.body, frozenset(), None
     regenerated, _ = source_program()
@@ -823,7 +851,7 @@ while i < n:
     if len(calls) != len(set(calls)):
         raise ValueError('current discovery table access selection is not unique')
     proof = {'original_ast_sha256': digest,
-             'selected_ast_sha256': hashlib.sha256(ast.dump(selected, include_attributes=False).encode()).hexdigest(),
+             'selected_ast_sha256': hashlib.sha256(_bounded_ast_dump(selected).encode()).hexdigest(),
              'complete_ast_inverse_identical': True, 'table_bounds': bounds,
              'table_call_sites': len(calls),
              'output_formal_mutable_loans_are_distinct': True,
@@ -901,7 +929,7 @@ def document(source, *, module='cli_discovery_json', word_memory=False):
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     total=total_scalar_functions(nodes);functions=[]
-    inline = current_linear_helpers(nodes) if word_memory else {}
+    inline = current_linear_helpers(nodes, strict=bounded is not None) if word_memory else {}
     for node in nodes:
         b=DiscoveryBuilder(node,names,signatures,total,inline_functions=inline,
                            table_calls=table_calls,bounded_current=bounded is not None);b.statements(node.body)

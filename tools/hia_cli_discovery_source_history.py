@@ -22,7 +22,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 SELF = 'tools/hia_cli_discovery_source_history.py'
 FIXTURE = 'tests/fixtures/hia_cli_discovery_aarch64_source_successor.json'
-FIXTURE_PIN = {'bytes': 266103, 'sha256': '1091627bb8296477e3eb47f5645eca69aac69f59c608cfa29d09865250c93c33'}
+FIXTURE_PIN = {'bytes': 266835, 'sha256': '9c599a765e7aaf5044b238f7a29d23e9056c70d687ca12d886cf547e4d37658a'}
 ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 CONTROL = 'tools/hia_cli_discovery_controls.py'

@@ -1,0 +1,36 @@
+test_competing_regular_file_after_preflight_is_preserved (tests.test_hia_wheel_publication.WheelPublicationTests.test_competing_regular_file_after_preflight_is_preserved) ... FAIL
+test_competing_symlink_after_preflight_cannot_overwrite_its_target (tests.test_hia_wheel_publication.WheelPublicationTests.test_competing_symlink_after_preflight_cannot_overwrite_its_target) ... FAIL
+test_existing_destination_is_not_replaced (tests.test_hia_wheel_publication.WheelPublicationTests.test_existing_destination_is_not_replaced) ... ok
+test_failed_copy_never_exposes_a_partial_wheel (tests.test_hia_wheel_publication.WheelPublicationTests.test_failed_copy_never_exposes_a_partial_wheel) ... FAIL
+test_success_preserves_exact_bytes_and_leaves_only_the_wheel (tests.test_hia_wheel_publication.WheelPublicationTests.test_success_preserves_exact_bytes_and_leaves_only_the_wheel) ... ok
+
+======================================================================
+FAIL: test_competing_regular_file_after_preflight_is_preserved (tests.test_hia_wheel_publication.WheelPublicationTests.test_competing_regular_file_after_preflight_is_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/698defb35769/Hepta-wheel-fix/tests/test_hia_wheel_publication.py", line 53, in test_competing_regular_file_after_preflight_is_preserved
+    with self.assertRaises(FileExistsError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: FileExistsError not raised
+
+======================================================================
+FAIL: test_competing_symlink_after_preflight_cannot_overwrite_its_target (tests.test_hia_wheel_publication.WheelPublicationTests.test_competing_symlink_after_preflight_cannot_overwrite_its_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/698defb35769/Hepta-wheel-fix/tests/test_hia_wheel_publication.py", line 71, in test_competing_symlink_after_preflight_cannot_overwrite_its_target
+    with self.assertRaises(FileExistsError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: FileExistsError not raised
+
+======================================================================
+FAIL: test_failed_copy_never_exposes_a_partial_wheel (tests.test_hia_wheel_publication.WheelPublicationTests.test_failed_copy_never_exposes_a_partial_wheel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/698defb35769/Hepta-wheel-fix/tests/test_hia_wheel_publication.py", line 85, in test_failed_copy_never_exposes_a_partial_wheel
+    self.assertFalse(target.exists())
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.055s
+
+FAILED (failures=3)

@@ -1,0 +1,37 @@
+EE
+======================================================================
+ERROR: test_word_author_without_discovery_helpers_compiles_and_executes (__main__.GenericWordAuthorTests.test_word_author_without_discovery_helpers_compiles_and_executes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/698defb35769/Hepta-word-author/tests/test_hia_discovery_word_author.py", line 37, in test_word_author_without_discovery_helpers_compiles_and_executes
+    self.assert_vm_and_native("""
+  File "/workspace/scratch/698defb35769/Hepta-word-author/tests/test_hia_discovery_word_author.py", line 20, in assert_vm_and_native
+    core = generator.document(source, module="generic_word_author", word_memory=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/698defb35769/Hepta-latest/tools/generate_hia_cli_discovery_json.py", line 904, in document
+    inline = current_linear_helpers(nodes) if word_memory else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/698defb35769/Hepta-latest/tools/generate_hia_cli_discovery_json.py", line 701, in current_linear_helpers
+    raise ValueError('current discovery linear helper body changed: ' + node.name)
+ValueError: current discovery linear helper body changed: record
+
+======================================================================
+ERROR: test_unrelated_same_name_helper_keeps_its_own_body (__main__.GenericWordAuthorTests.test_unrelated_same_name_helper_keeps_its_own_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/698defb35769/Hepta-word-author/tests/test_hia_discovery_word_author.py", line 43, in test_unrelated_same_name_helper_keeps_its_own_body
+    self.assert_vm_and_native("""
+  File "/workspace/scratch/698defb35769/Hepta-word-author/tests/test_hia_discovery_word_author.py", line 20, in assert_vm_and_native
+    core = generator.document(source, module="generic_word_author", word_memory=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/698defb35769/Hepta-latest/tools/generate_hia_cli_discovery_json.py", line 904, in document
+    inline = current_linear_helpers(nodes) if word_memory else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/698defb35769/Hepta-latest/tools/generate_hia_cli_discovery_json.py", line 701, in current_linear_helpers
+    raise ValueError('current discovery linear helper body changed: ' + node.name)
+ValueError: current discovery linear helper body changed: record
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.009s
+
+FAILED (errors=2)
