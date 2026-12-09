@@ -1,0 +1,61 @@
+{
+  "schema": "hepta.audit.root.native-coordinator51-static-review.v1",
+  "scope": "Independent source and fixed protocol review; no product execution or cold qualification",
+  "base_commit": "5be2d4a900361ede2589b77ce13b9c21c0f354d2",
+  "base_tree": "542f38c0e18eb2deddb3bb774bad2fd3f5d92e89",
+  "new_source_files": 9,
+  "new_source_bytes": 194328,
+  "logical_development_tree": "9221218c26450310334a6fba94aadb588b6d3327",
+  "logical_development_files": 9395,
+  "logical_development_bytes": 607835894,
+  "complete_new_source_pins_checked": true,
+  "complete_published_tree_recomputed": true,
+  "original_definitions_independently_byte_compared": {
+    "native_owner": 16,
+    "preparer": 12,
+    "additional_FD": 2,
+    "test_owner": 7
+  },
+  "actual_original_nominal_diagnostic_goldens_compared": 18,
+  "source_archives_all_members_checked": {
+    "new_source": 9,
+    "published_authority": 2
+  },
+  "reviewed_sources": [
+    "native-protocol-v1/private-preparer-v1.py",
+    "native-protocol-v1/native-owner-v1.py",
+    "development-source/tests/hia_typed_native_coordinator_owner.py",
+    "development-source/tests/test_hia_typed_native_coordinator.py",
+    "development-source/tests/fixtures/hia_typed_native_coordinator_nominal_pins_v1.json",
+    "native-protocol-v1/BASELINE.json",
+    "native-protocol-v1/PREPARATION-REQUEST.json",
+    "native-protocol-v1/NATIVE-REQUEST.json"
+  ],
+  "prior_review": "Native coordinator selector, build/generator, documentation and complete assembly adapter were reviewed before this protocol; generated HIA packer is pinned and awaits actual native compilation.",
+  "method_count": 51,
+  "method_breakdown": {
+    "original_documents": 34,
+    "native_executable_controls": 5,
+    "native_packer_refusals": 4,
+    "host_selection_controls": 8
+  },
+  "preserved_budgets": {
+    "preparation": 900,
+    "native_aggregate": 900,
+    "each_compile": 20,
+    "each_nominal": 30,
+    "each_coordinator_outer": 35,
+    "supervisor": 930
+  },
+  "adapter_is_explicit_TCB": true,
+  "source_to_machine_code_refinement_proved": false,
+  "product_execution_done_by_this_review": false,
+  "matching_source_cold_qualified": false,
+  "static_result": "PASS",
+  "execution_condition": "Use the frozen requests after the existing S6 native15 window; preparation must actually pass with authoritative terminal before native51.",
+  "root_review_utility_failure": {
+    "product_failure": false,
+    "reason": "Initial archive-read review called TarFile.getmembers after context closure while printing its count; new-source member comparisons had completed, public authority check had not. Full two-archive comparisons were then repeated with the member list retained and passed.",
+    "preserved_store": "root-coordinator51-independent-allpins-review"
+  }
+}
