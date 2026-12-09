@@ -76,7 +76,10 @@ def validate_replies(w:mutbuf) -> u64:
         return 0
     if get(w, 134217720) != 64 + 8 * (nm + nd + nc + ne):
         return 0
-    if tr(w, 0) != TYPE_RESULT or gr(w, 0) != GRAPH_RESULT:
+    expected_type_result = TYPE_RESULT
+    if mget(w, 200) == 2:
+        expected_type_result = NESTED_TYPE_RESULT
+    if tr(w, 0) != expected_type_result or gr(w, 0) != GRAPH_RESULT:
         return 0
     i = 0
     while i < 7:
@@ -321,6 +324,7 @@ def source_program():
     scalar += ['    return 0']
     constants={'NONE':NONE,'TYPE_BASE':TYPE_BASE,'GRAPH_BASE':GRAPH_BASE,
                'TYPE_RESULT':int.from_bytes(b'HIATYR02','little'),
+               'NESTED_TYPE_RESULT':int.from_bytes(b'HIATYR03','little'),
                'GRAPH_RESULT':int.from_bytes(b'HIAMOR01','little'),
                'MATERIAL_MAGIC':MATERIAL_MAGIC,'EXPORT_MAGIC':EXPORT_MAGIC,
                'MATERIAL_ERROR':MATERIAL_ERROR}

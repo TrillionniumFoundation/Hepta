@@ -1,4 +1,4 @@
-"""Author v2 nominal workspace binding in HIA; never a runtime resolver.
+"""Author v2/v3 nominal workspace binding in HIA; never a runtime resolver.
 
 The checked-in assembly is the semantic owner. Python here only uses the
 existing F4 authoring lowerer to emit that assembly. No host implementation of
@@ -10,6 +10,8 @@ from pathlib import Path
 
 MAGIC = int.from_bytes(b'HIATYP02', 'little')
 RESULT = int.from_bytes(b'HIATYR02', 'little')
+NESTED_MAGIC = int.from_bytes(b'HIATYP03', 'little')
+NESTED_RESULT = int.from_bytes(b'HIATYR03', 'little')
 NONE = (1 << 64) - 1
 
 
@@ -41,6 +43,13 @@ def resolve(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     status = references(s, w)
     if status != 0:
         return status
+    if uint(s, 0) == NESTED_MAGIC:
+        status = layouts(s, w)
+        if status != 0:
+            return status
+        status = exported_fields(s, w)
+        if status != 0:
+            return status
     status = signatures(s, w)
     if status != 0:
         return status
@@ -48,6 +57,8 @@ def resolve(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if status != 0:
         return status
     put(w, 0, RESULT)
+    if uint(s, 0) == NESTED_MAGIC:
+        put(w, 0, NESTED_RESULT)
     put(w, 8, uint(s, 8))
     put(w, 16, uint(s, 16))
     put(w, 24, uint(s, 24))
@@ -70,7 +81,9 @@ def resolve(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
 def valid(s:readbuf) -> u64:
     if length(s) < 128 or length(s) > 8388608:
         return 0
-    if uint(s, 0) != MAGIC or uint(s, 104) != 0 or uint(s, 112) != 0 or uint(s, 120) != 0:
+    if uint(s, 0) != MAGIC and uint(s, 0) != NESTED_MAGIC:
+        return 0
+    if uint(s, 104) != 0 or uint(s, 112) != 0 or uint(s, 120) != 0:
         return 0
     if uint(s, 8) == 0 or uint(s, 8) > 1024 or uint(s, 16) > 128:
         return 0
@@ -293,9 +306,70 @@ def references(s:readbuf, w:mutbuf) -> u64:
                     j = j + 1
         if identity == 0:
             return 4294967282
-        if i < uint(s, 72) and identity >= 4096:
+        if uint(s, 0) == MAGIC and i < uint(s, 72) and identity >= 4096:
             return 4294967289
         put(w, out_at(s, 3) + i * 8, identity)
+        i = i + 1
+    return 0
+
+def layouts(s:readbuf, w:mutbuf) -> u64:
+    # Reuse the private declaration result array, before publishing identities.
+    # Zero is unresolved; low ten bits hold width+1 and the rest holds depth.
+    done = 0
+    while done < uint(s, 16):
+        progressed = 0
+        i = 0
+        while i < uint(s, 16):
+            at = out_at(s, 1) + i * 8
+            if get(w, at) == 0:
+                ready = 1
+                width = 0
+                depth = 0
+                start = row(s, 1, i, 5)
+                count = row(s, 1, i, 6)
+                j = 0
+                while j < count and ready != 0:
+                    identity = get(w, out_at(s, 3) + (start + j) * 8)
+                    slots = 1
+                    child_depth = 0
+                    if identity >= 4096:
+                        memo = get(w, out_at(s, 1) + (identity - 4096) * 8)
+                        if memo == 0:
+                            ready = 0
+                        else:
+                            slots = (memo & 1023) - 1
+                            child_depth = memo >> 10
+                    if ready != 0:
+                        if slots > 512 or width > 512 - slots:
+                            return 4294967271
+                        width = width + slots
+                        if child_depth >= 32:
+                            return 4294967271
+                        if child_depth + 1 > depth:
+                            depth = child_depth + 1
+                    j = j + 1
+                if ready != 0:
+                    put(w, at, (depth << 10) | (width + 1))
+                    done = done + 1
+                    progressed = progressed + 1
+            i = i + 1
+        if progressed == 0:
+            return 4294967272
+    return 0
+
+def exported_fields(s:readbuf, w:mutbuf) -> u64:
+    i = 0
+    while i < uint(s, 16):
+        if get(w, state_at(s, 0) + i * 8) != 0:
+            start = row(s, 1, i, 5)
+            count = row(s, 1, i, 6)
+            j = 0
+            while j < count:
+                identity = get(w, out_at(s, 3) + (start + j) * 8)
+                if identity >= 4096:
+                    if get(w, state_at(s, 0) + (identity - 4096) * 8) == 0:
+                        return 4294967270
+                j = j + 1
         i = i + 1
     return 0
 
@@ -313,6 +387,8 @@ def signatures(s:readbuf, w:mutbuf) -> u64:
                 slots = 1
                 if identity >= 4096:
                     slots = row(s, 1, identity - 4096, 6)
+                    if uint(s, 0) == NESTED_MAGIC:
+                        slots = (get(w, out_at(s, 1) + (identity - 4096) * 8) & 1023) - 1
                 width = width + slots
                 j = j + 1
             limit = 16
@@ -535,6 +611,7 @@ def put(w:mutbuf, at:u64, value:u64) -> u64:
                           for name in ('readbuf', 'mutbuf', 'buffer', 'chain'))
     return (policy.replace('SCALAR_CASES', cases).replace('RESOURCE_CASES', resources)
             .replace('RECORD', str(int.from_bytes(b'record', 'little')))
+            .replace('NESTED_RESULT', str(NESTED_RESULT)).replace('NESTED_MAGIC', str(NESTED_MAGIC))
             .replace('RESULT', str(RESULT)).replace('MAGIC', str(MAGIC)).replace('NONE', str(NONE)))
 
 

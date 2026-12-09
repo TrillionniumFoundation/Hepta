@@ -18,6 +18,7 @@ STATE_BYTES = 128 << 20
 OUTPUT_BYTES = (16 << 20) + 4096
 FRAME_MAGIC = int.from_bytes(b'HIAJTF01', 'little')
 TYPE_MAGIC = int.from_bytes(b'HIATYP02', 'little')
+NESTED_TYPE_MAGIC = int.from_bytes(b'HIATYP03', 'little')
 GRAPH_MAGIC = int.from_bytes(b'HIAMOD01', 'little')
 FRAMING_ERROR = 0xfffffe00
 KEYS = ('schema','entry','modules','core','imports','exports','module',
@@ -30,7 +31,8 @@ KEYS = ('schema','entry','modules','core','imports','exports','module',
 # +96 mode; +104 type facts; +112 type bytes; +120 graph facts; +128 graph bytes.
 # +136 ref-node table; +144 declaration-node table; +152 function table(4 words).
 # +160 call-node table; +168 type names; +176 function names; +184 scalar names.
-# +192 permutation scratch. Counters for the two identical capture walks +256.
+# +192 permutation scratch; +200 workspace version (v2=1, v3=2).
+# Counters for the two identical capture walks +256.
 
 CAPTURE = r'''
 def capture_json(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -90,8 +92,14 @@ def capture_json(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
 def capture_walk(w:mutbuf) -> u64:
     if shape(w, 0, K_schema | K_entry | K_modules) == 0:
         return FRAMING_ERROR
-    if is_workspace(w, field(w, 0, K_schema)) == 0:
+    version = 0
+    if is_workspace(w, field(w, 0, K_schema)) != 0:
+        version = 1
+    if is_nested_workspace(w, field(w, 0, K_schema)) != 0:
+        version = 2
+    if version == 0:
         return FRAMING_ERROR
+    mput(w, 200, version)
     modules = field(w, 0, K_modules)
     if array(w, modules, 1024) == 0 or count(w, modules) == 0:
         return FRAMING_ERROR
@@ -413,6 +421,8 @@ def fact_layout(w:mutbuf) -> u64:
         store(w, type_base + i, 0)
         i = i + 1
     put(w, type_base, TYPE_MAGIC)
+    if mget(w, 200) == 2:
+        put(w, type_base, NESTED_TYPE_MAGIC)
     i = 0
     while i < 9:
         put(w, type_base + 8 + i * 8, mget(w, i * 8))
@@ -521,7 +531,8 @@ def source_program():
                 '        return '+str(1<<i)]
     key += ['    return 0']
     constants = {'NONE':NONE,'FRAMING_ERROR':FRAMING_ERROR,'FRAME_MAGIC':FRAME_MAGIC,
-                 'TYPE_MAGIC':TYPE_MAGIC,'GRAPH_MAGIC':GRAPH_MAGIC}
+                 'TYPE_MAGIC':TYPE_MAGIC,'NESTED_TYPE_MAGIC':NESTED_TYPE_MAGIC,
+                 'GRAPH_MAGIC':GRAPH_MAGIC}
     class Substitute(ast.NodeTransformer):
         def visit_Name(self,node):
             if node.id.startswith('K_') and node.id[2:] in KEYS:
@@ -531,6 +542,7 @@ def source_program():
     body = Substitute().visit(ast.parse(CAPTURE)).body
     body += ast.parse('\n'.join(key)).body
     body += [_literal_function('is_workspace','hepta.hia.core-workspace.v2'),
+             _literal_function('is_nested_workspace','hepta.hia.core-workspace.v3'),
              _literal_function('is_composite','hepta.hia.composite.v1'),_literal_function('is_call','call')]
     body += helpers
     assert len({node.name for node in body}) == len(body)

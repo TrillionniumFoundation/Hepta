@@ -58,6 +58,9 @@ ERRORS = {
     0xffffffeb: 'duplicate local function',
     0xffffffea: 'only record declarations are supported in this version',
     0xffffffe9: 'exported function signature exposes a private nominal declaration',
+    0xffffffe8: 'recursive by-value record declarations',
+    0xffffffe7: 'expanded record layout or depth exceeds existing nominal limits',
+    0xffffffe6: 'exported record field exposes a private nominal declaration',
 }
 
 
