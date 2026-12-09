@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_agent_macro_policy import (ACTIONS, COMPARISON_SCHEMA, PHASES,
-    STATE_SCHEMA, MacroPolicyRejected, advise_macro, assess_macro_comparison,
+    STATE_SCHEMA, MacroPolicyRejected, advise_macro, advise_ordinary, assess_macro_comparison,
     digest, ledger_totals, wire)
 from hepta.hia_ndu_optimizer import OptimizationRejected
 from tests.hia_ndu_scalar_fixture import fixture_rank
@@ -508,6 +508,70 @@ class MacroComparisonTests(unittest.TestCase):
 
 
 class MacroEntryTests(unittest.TestCase):
+    def test_discovered_native_helper_installation_reaches_original_cost_admission(self):
+        from hepta.hia_agent_macro_discovery import macro_policy_guidance
+        installation = state()["installation"]
+        installation["native_helpers_sha256"] = "a" * 64
+        guidance = macro_policy_guidance(installation)
+        for advise in (advise_ordinary, advise_macro):
+            with self.subTest(advise=advise.__name__), patch(
+                    "hepta.hia_agent_macro_policy._native_rank") as rank:
+                result = advise(wire(guidance["state_example"]))
+                self.assertEqual(result["reason"], "unknown_observed_costs")
+                self.assertEqual(result["installation"], installation)
+                self.assertEqual(result["next_state"]["installation"], installation)
+                self.assertFalse(result["execution_authorized"])
+                rank.assert_not_called()
+
+    def test_native_helper_selection_is_bound_without_changing_legacy_identity(self):
+        # Authored numeric/selection/transport fixtures isolate request custody.
+        # They are not native execution, helper admission or NDU performance.
+        results = []
+        for helper in (None, "a" * 64, "b" * 64):
+            data = state()
+            if helper is not None:
+                data["installation"]["native_helpers_sha256"] = helper
+            with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns",
+                       side_effect=[0, 100, 200, 300]), patch(
+                    "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank) as rank, patch(
+                    "hepta.hia_agent_macro_policy.ns_to_ms_q32", side_effect=lambda value: value), patch(
+                    "hepta.hia_agent_macro_policy.resolve_scalar_selection",
+                    side_effect=lambda request, response: {"selected_id": response["advisory_recommendation"],
+                                                          "caller_tie_policy_applied": False}):
+                result = advise_macro(wire(data), bridge={})
+            self.assertEqual(rank.call_count, 1)
+            self.assertEqual(result["next_action"], "evaluate")
+            self.assertEqual(result["state_sha256"], digest(data))
+            self.assertEqual(result["installation"], data["installation"])
+            self.assertEqual(result["next_state"]["installation"], data["installation"])
+            self.assertEqual(result["authority"], "DENY_ALL")
+            results.append(result)
+        self.assertNotIn("native_helpers_sha256", results[0]["installation"])
+        self.assertEqual(len({r["state_sha256"] for r in results}), 3)
+        self.assertEqual(len({r["native_request"]["objective_sha256"] for r in results}), 3)
+        self.assertEqual(len({r["native_request"]["candidates"][1]["support_sha256"]
+                              for r in results}), 3)
+
+    def test_optional_helper_pin_cannot_relax_installation_admission(self):
+        mutations = [lambda data, value=value: data["installation"].update(
+            native_helpers_sha256=value) for value in
+            (None, True, "", "0" * 64, "a" * 63, "A" * 64)]
+        mutations.extend([
+            lambda data: data["installation"].update(native_helpers_manifest="/caller/chosen.json"),
+            lambda data: data["installation"].pop("worker_sha256"),
+            lambda data: data.update(installation=["a" * 64]),
+        ])
+        for index, mutation in enumerate(mutations):
+            data = state()
+            data["installation"]["native_helpers_sha256"] = "a" * 64
+            mutation(data)
+            for advise in (advise_ordinary, advise_macro):
+                with self.subTest(index=index, advise=advise.__name__), patch(
+                        "hepta.hia_agent_macro_policy._native_rank") as rank:
+                    with self.assertRaises(MacroPolicyRejected):
+                        advise(wire(data))
+                    rank.assert_not_called()
+
     def test_discovery_is_source_bound_and_example_costs_are_unknown(self):
         from hepta.hia_agent_macro_discovery import macro_policy_guidance
         installation = state()["installation"]

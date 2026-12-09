@@ -40,12 +40,19 @@ The research interchange schema `hepta.hia.agent.macro-state.v1` specifies:
 | --- | --- |
 | `context_sha256`, `objective_sha256` | Frozen context and optimization objective |
 | `agent_sha256` | Model, prompt, tools and generation-settings identity |
-| `installation` | Exact Worker, backend and catalog identities |
+| `installation` | Exact Worker, backend and catalog identities, plus `native_helpers_sha256` when discovery supplies a selected helper bundle |
 | `generation` | Nonzero bounded policy generation |
 | `budget` | Original lifecycle wall-time and model-token allowances |
 | `ledger` | Every completed, failed, rejected, timed out, cancelled or uncertain attempt |
 | `stop_remaining_ns` | Forecast remaining cost of retaining the incumbent |
 | `plans` | Zero to sixteen explicit plans, each ending in `stop` |
+
+Copy the complete discovered installation identity. A selected helper bundle
+adds its nonzero lowercase SHA-256 as `native_helpers_sha256`; omit the field
+when no bundle is selected. Explicit nulls, missing required pins and unknown
+fields are rejected. This optional pin is bound to the state, objective, plan
+support and returned next state. The original three-pin profile keeps its
+identity. Retaining the pin does not select, load or authorize a helper.
 
 Each plan retains `id`, `actions`, `remaining_cost_ns`, `uncertainty_ns`,
 `model_tokens` and `support_sha256`. Its forecast covers the complete remaining

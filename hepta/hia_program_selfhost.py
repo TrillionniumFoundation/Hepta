@@ -308,15 +308,20 @@ def _sealed_executable(raw):
 
 
 def _run(fd, wire, timeout_seconds, cwd, *, argv0=None,
-         stdout_limit=MAX_OBJECT_BYTES, accepted_statuses=(0,)):
+         stdout_limit=MAX_OBJECT_BYTES, accepted_statuses=(0,), deadline=None):
     """Bound all streams and retain leader ownership through group cleanup.
 
     The admitted compiler has no fork/clone operation. This is lifetime control
     of that trusted compiler, not a sandbox for arbitrary operator-selected code.
     """
     _require_posix_ownership()
+    if deadline is not None and (type(deadline) not in (int, float) or not math.isfinite(deadline)):
+        _reject("E_HIA_SELFHOST_BUDGET", "absolute compilation deadline must be finite")
     started = time.monotonic()
-    deadline = started + timeout_seconds
+    deadline = (started + timeout_seconds if deadline is None
+                else min(deadline, started + timeout_seconds))
+    if started >= deadline:
+        _reject("E_HIA_SELFHOST_TIMEOUT", "native compilation exhausted its original wall-time budget")
     executable = "/proc/self/fd/" + str(fd)
     proc = subprocess.Popen([argv0 or executable], executable=executable, pass_fds=(fd,),
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -407,7 +412,7 @@ def _run(fd, wire, timeout_seconds, cwd, *, argv0=None,
     return stdout, receipt
 
 
-def _verify_selfhost_input(document, *, capture=None, timeout_seconds=30):
+def _verify_selfhost_input(document, *, capture=None, timeout_seconds=30, deadline=None):
     """Retain public Core checks after the complete native nominal process."""
     from .hia_program import VerifiedProgram, _decode, _reject as reject_core, verify_program
     from .hia_schema import COMPOSITE_SCHEMAS
@@ -429,7 +434,8 @@ def _verify_selfhost_input(document, *, capture=None, timeout_seconds=30):
         if raw != original or canonical != document.canonical_bytes:
             reject_core("structured input and executable core differ", "E_HIA_CORE")
     from .hia_nominal_program_native import lower_nominal
-    native_original, native_core, profile, receipt = lower_nominal(raw, timeout_seconds=timeout_seconds)
+    native_original, native_core, profile, receipt = lower_nominal(
+        raw, timeout_seconds=timeout_seconds, deadline=deadline)
     if native_original != raw or profile != int(value["schema"][-1]):
         reject_core("complete native nominal input identity differs", "E_HIA_CORE")
     core = verify_program(native_core)
@@ -452,6 +458,17 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 3600):
         _reject("E_HIA_SELFHOST_BUDGET", "compilation deadline must be finite and in (0,3600] seconds")
+    # Admission, nominal lowering, compiler selection, code generation and
+    # publication share the caller's original deadline. Each subprocess also
+    # receives that deadline so the last boundary cannot grant a fresh budget.
+    deadline = time.monotonic() + timeout_seconds
+
+    def remaining():
+        budget = deadline - time.monotonic()
+        if budget <= 0:
+            _reject("E_HIA_SELFHOST_TIMEOUT", "native build exhausted its original wall-time budget")
+        return budget
+
     destination = _path(output)
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
@@ -459,7 +476,8 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     from .hia_program import SCALARS
     nominal_capture = {}
     program, nominal_schema = _verify_selfhost_input(document, capture=nominal_capture,
-                                                     timeout_seconds=timeout_seconds)
+                                                     timeout_seconds=remaining(), deadline=deadline)
+    remaining()
     value = program.as_dict()
     if value["schema"] not in {"hepta.hia.program.v6", "hepta.hia.program.v7",
                                "hepta.hia.program.v8", "hepta.hia.program.v9"}:
@@ -479,9 +497,11 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                       allow_nan=False).encode("utf-8")
     if len(wire) > MAX_INPUT_BYTES:
         _reject("E_HIA_SELFHOST_PROFILE", "native Core wire exceeds 8 MiB")
+    remaining()
     directory = _OutputDirectory(destination.parent)
     try:
         selection = _Selection(manifest, manifest_sha256, target=target)
+        remaining()
         if nominal_capture:
             admission_compiler = (selection.value["bootstrap_compiler_sha256"]
                                   if target == AARCH64_TARGET else selection.value["compiler_sha256"])
@@ -494,24 +514,29 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
         try:
             directory.check()
             with tempfile.TemporaryDirectory(prefix=".hia-selfhost-", dir=directory.anchor) as temporary:
-                data, capture = _run(fd, wire, timeout_seconds, temporary)
+                data, capture = _run(fd, wire, remaining(), temporary, deadline=deadline)
+                remaining()
                 symbols = inspect_object_symbols(data, "ELF64", 183 if target == AARCH64_TARGET else 62)
+                remaining()
                 if symbols["defined"] != frozenset(exports) or not symbols["undefined"] <= IMPORTS:
                     _reject("E_HIA_SELFHOST_OBJECT", "native object import/export inventory differs")
                 selection.check()
                 directory.check()
+                remaining()
                 stage = Path(temporary) / "program.o"
                 captured_destination = directory.anchor / destination.name
                 with stage.open("xb") as stream:
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
+                remaining()
                 publication = publish_verified(stage, captured_destination, data)
                 try:
                     selection.check()
                     directory.check()
                     verify_published(stage, destination, data)
                     directory.check()
+                    remaining()
                 except BaseException:
                     withdraw_own_link(stage, captured_destination)
                     raise
