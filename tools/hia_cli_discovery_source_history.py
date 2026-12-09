@@ -22,7 +22,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 SELF = 'tools/hia_cli_discovery_source_history.py'
 FIXTURE = 'tests/fixtures/hia_cli_discovery_aarch64_source_successor.json'
-FIXTURE_PIN = {'bytes': 266103, 'sha256': '1091627bb8296477e3eb47f5645eca69aac69f59c608cfa29d09865250c93c33'}
+FIXTURE_PIN = {'bytes': 273399, 'sha256': '23f0d669a29970df97a37cd11ec0a5e27e33d852684f297db9c57195d48923e2'}
 ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 CONTROL = 'tools/hia_cli_discovery_controls.py'
@@ -31,7 +31,7 @@ SELECTION_TEST = 'tests/test_hia_cli_discovery_selection.py'
 QUALIFIER = 'tools/qualify_hia_cli_discovery_json.py'
 CALLER_QUALIFIER = 'tools/qualify_hia_cli_discovery_callers.py'
 FIXTURE_GUARD = 'tools/hia_cli_fixture_snapshot.py'
-CURRENT_GENERATION = {'source_sha256': '75a61016a151b6a80fd558c06da182e1d25652220b9d38cb6fe8fcf5c3935dcc', 'source_bytes': 340439, 'counts': {'blocks': 255, 'functions': 41, 'max_ssa': 597, 'operations': 7689}, 'table_sha256': '3741f6f3a6cd0ff41d01d9417813bc86130c43af100b9d8361554d78ee1a02aa'}
+CURRENT_GENERATION = {'source_sha256': '0b13b7bdf2a8e53940b92b2d1a7f2836c452f7123266535efec1bfc6a24240ed', 'source_bytes': 338311, 'counts': {'functions': 41, 'blocks': 240, 'operations': 7679, 'max_ssa': 628}, 'table_sha256': '3741f6f3a6cd0ff41d01d9417813bc86130c43af100b9d8361554d78ee1a02aa'}
 SCOPE = 'CURRENT_AARCH64_METADATA_WITH_COMPLETE_RETAINED_CLI_CONTROLS'
 _EXECUTED_PATH = Path(__file__).resolve(strict=True)
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()

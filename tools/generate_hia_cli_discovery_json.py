@@ -776,6 +776,134 @@ def current_table_bounds(table, schema_count):
             'all_child_ids_valid': True, 'sort_only_permuted_complete_entries': True}
 
 
+CURRENT_HASH_INPUT_AST_SHA256 = '79e17a504ad38e81511b213ad2435a2fd473863063f88e55201ef32d80e727c8'
+CURRENT_HASH_INPUT_SELECTED_AST_SHA256 = '86066dc7e356c1984d2e8750ec78955085df62f488e7d8e2159ff0687e1d36f4'
+CURRENT_HASH_LOWERING_INPUT_AST_SHA256 = '1010b7d5f77e57a8c2a046ee726958446b3b3c15e13edaffff00437669cf6620'
+CURRENT_HASH_INPUT_OLD = r'''value = 0
+j = 0
+while j < 4:
+    value = value << 8 | padded_byte(w, block + i * 4 + j, padded, n)
+    j = j + 1
+'''
+CURRENT_HASH_INPUT_NEW = r'''if block + i * 4 + 4 <= n:
+    value = word_load(w, 65536 + block + i * 4)
+    value = (value & 16711935) << 8 | (value >> 8 & 16711935)
+    value = (value & 65535) << 16 | value >> 16
+    j = 4
+else:
+    value = 0
+    j = 0
+    while j < 4:
+        value = value << 8 | padded_byte(w, block + i * 4 + j, padded, n)
+        j = j + 1
+'''
+
+
+def current_hash_input_words(node, *, inverse=False):
+    """Lower one exact hash body after the complete current entry is bound.
+
+    The entry has already required the complete 131072-byte workspace and
+    n < 65536. The original block/i loops make index = block + 4*i a
+    nonnegative multiple of four. In the full-word arm index+4 <= n, hence
+    index <= 65528 and 65536+index+8 <= 131072. The low four bytes have the
+    original big-endian value. Both shuffle masks remove every high-word bit
+    before the result can enter SHA; it cannot affect a branch or an error.
+    The padding arm is the complete original loop, including its final j=4.
+
+    The generic SHA author and explicit historical discovery profiles do not
+    select this lowering. The exact whole function is reversed and replayed,
+    including every operation outside the one selected statement sequence.
+    """
+    import copy
+    if type(inverse) is not bool:
+        raise ValueError('current discovery hash direction must be explicit')
+    encode = lambda value: ast.dump(value, include_attributes=False)
+    digest = lambda value: hashlib.sha256(encode(value).encode()).hexdigest()
+    old = ast.parse(CURRENT_HASH_INPUT_OLD).body
+    new = ast.parse(CURRENT_HASH_INPUT_NEW).body
+
+    def replace(value, before, after):
+        found = []
+        for owner in ast.walk(value):
+            for _field, values in ast.iter_fields(owner):
+                if isinstance(values, list):
+                    for at in range(len(values) - len(before) + 1):
+                        part = values[at:at + len(before)]
+                        if (all(isinstance(item, ast.AST) for item in part)
+                                and [encode(item) for item in part]
+                                == [encode(item) for item in before]):
+                            found.append((values, at))
+        if len(found) != 1:
+            raise ValueError('current discovery complete hash input sequence changed')
+        values, at = found[0]
+        values[at:at + len(before)] = copy.deepcopy(after)
+
+    if not isinstance(node, ast.FunctionDef) or node.name != 'hash_json':
+        raise ValueError('current discovery hash input owner changed')
+    result = copy.deepcopy(node)
+    if inverse:
+        if digest(node) != CURRENT_HASH_INPUT_SELECTED_AST_SHA256:
+            raise ValueError('current discovery complete selected hash body changed')
+        replace(result, new, old)
+        if digest(result) != CURRENT_HASH_INPUT_AST_SHA256:
+            raise ValueError('current discovery complete original hash body changed')
+        replay = copy.deepcopy(result)
+        replace(replay, old, new)
+        if encode(replay) != encode(node):
+            raise ValueError('current discovery complete hash forward replay changed')
+        original, selected = result, node
+    else:
+        if digest(node) != CURRENT_HASH_INPUT_AST_SHA256:
+            raise ValueError('current discovery complete original hash body changed')
+        replace(result, old, new)
+        if digest(result) != CURRENT_HASH_INPUT_SELECTED_AST_SHA256:
+            raise ValueError('current discovery complete selected hash body changed')
+        restored = copy.deepcopy(result)
+        replace(restored, new, old)
+        if encode(restored) != encode(node):
+            raise ValueError('current discovery complete hash inverse changed')
+        original, selected = node, result
+    return ast.fix_missing_locations(result), {
+        'original_hash_ast_sha256': digest(original),
+        'selected_hash_ast_sha256': digest(selected),
+        'complete_hash_ast_inverse_identical': True,
+        'complete_hash_ast_forward_replay_identical': True,
+        'maximum_message_bytes': 65535,
+        'input_index_alignment': 4,
+        'maximum_full_word_index': 65528,
+        'full_word_load_end_at_most': 131072,
+        'loaded_high_word_bits_ignored': True,
+        'partial_word_padding_loop_unchanged': True,
+        'whole_native_delivery_qualified': False,
+    }
+
+
+def current_hash_input_lowering(nodes):
+    """Apply the separate hash relation after the unchanged bounded selector."""
+    import copy
+    original = ast.Module(body=copy.deepcopy(nodes), type_ignores=[])
+    encode = lambda value: ast.dump(value, include_attributes=False)
+    before = hashlib.sha256(encode(original).encode()).hexdigest()
+    if before != CURRENT_HASH_LOWERING_INPUT_AST_SHA256:
+        raise ValueError('current discovery complete pre-hash program changed')
+    selected = copy.deepcopy(original)
+    index, = [i for i, node in enumerate(selected.body) if node.name == 'hash_json']
+    selected.body[index], proof = current_hash_input_words(selected.body[index])
+    restored = copy.deepcopy(selected)
+    restored.body[index], replay_proof = current_hash_input_words(
+        restored.body[index], inverse=True)
+    if replay_proof != proof or encode(restored) != encode(original):
+        raise ValueError('current discovery whole-program hash inverse changed')
+    return selected.body, {
+        'input_ast_sha256': before,
+        'selected_ast_sha256': hashlib.sha256(encode(selected).encode()).hexdigest(),
+        'complete_program_inverse_identical': True,
+        'hash_input_words': proof,
+        'all_other_functions_unchanged': True,
+        'whole_native_delivery_qualified': False,
+    }
+
+
 def current_bounded_lowering(source):
     """Select a whole-program relation, not a name-based helper rewrite."""
     import copy
@@ -832,6 +960,191 @@ while i < n:
     return selected.body, frozenset(calls), proof
 
 
+
+CURRENT_TEXT_INPUT_AST_SHA256 = '0f42e8b9b275e951e85bf074a975e01f55119d0179f236cce483f2dc3d20cd5c'
+CURRENT_TEXT_SELECTED_AST_SHA256 = 'c82be3720095f3c0f0f63c4db061b1149bb24eb22dfa0ce952edc71ab39265a4'
+CURRENT_TEXT_HELPERS = r'''
+def quoted(w:mutbuf, at:u64, size:u64) -> u64:
+    cursor = append(w, sha_get32(w, 2048), 34)
+    if cursor < 65536:
+        copied = 65536 - cursor
+        if copied > size:
+            copied = size
+        move_within(w, 65536 + cursor, at, copied)
+    cursor = cursor + size
+    cursor = append(w, cursor, 34)
+    sha_put32(w, 2048, cursor)
+    return 0
+
+def indent(w:mutbuf, depth:u64, pretty:u64) -> u64:
+    if pretty == 1:
+        cursor = append(w, sha_get32(w, 2048), 10)
+        size = depth * 2
+        if cursor < 65536:
+            filled = 65536 - cursor
+            if filled > size:
+                filled = size
+            fill_range(w, 65536 + cursor, filled, 32)
+        cursor = cursor + size
+        sha_put32(w, 2048, cursor)
+    return 0
+'''
+
+
+def current_text_table_domain(table):
+    """Prove the complete private string/read/write domain of this table.
+
+    No request bytes become string payload. The entry initializes this exact
+    table; sorting only permutes separate four-byte child records. The other
+    string is the 64 lowercase hex bytes produced by the unchanged SHA writer.
+    The complete current AST is independently pinned by the selector below.
+    """
+    bounds = current_table_bounds(table, len(metadata_domain()[0]))
+    raw = table.encode()
+    if hashlib.sha256(raw).hexdigest() != CURRENT_TABLE_SHA256:
+        raise ValueError('current discovery text table identity changed')
+    payload = TABLE_BASE + len(table.nodes) * 8
+    strings, writes, depths = [], [], {}
+    for identifier, (kind, flags, data) in enumerate(table.nodes, 1):
+        children = ()
+        if kind == 3:
+            if not all(32 <= byte < 128 and byte not in (34, 92) for byte in data):
+                raise ValueError('current discovery string requires escaping')
+            strings.append((identifier, payload, len(data)))
+            payload += len(data)
+        elif kind == 4:
+            children = tuple(child for child, _since in data)
+            if flags:
+                writes.append((payload, payload + len(data) * 4))
+            payload += len(data) * 4
+        elif kind == 5:
+            children = tuple(child for pair in data for child in pair)
+            writes.append((payload, payload + len(data) * 4))
+            payload += len(data) * 4
+        elif kind in (6, 7, 8):
+            children = data
+            payload += len(data) * 2
+        if any(not 1 <= child < identifier for child in children):
+            raise ValueError('current discovery table is not the complete acyclic child domain')
+        depths[identifier] = 1 + max((depths[child] for child in children), default=0)
+    if payload != TABLE_BASE + len(raw) or len(strings) != 317:
+        raise ValueError('current discovery complete string payload layout changed')
+    for _identifier, start, size in strings:
+        if not TABLE_BASE <= start <= start + size <= payload < STACK_BASE:
+            raise ValueError('current discovery string extent is not in the initialized table')
+        if any(start < end and first < start + size for first, end in writes):
+            raise ValueError('current discovery sorting can change a string payload')
+    maximum_depth = max(depths.values())
+    if maximum_depth > 32 or STACK_BASE + 32 * 40 > JSON_BASE:
+        raise ValueError('current discovery complete renderer depth domain changed')
+    if not (0 <= RAW_HASH and RAW_HASH + 32 <= HEX_HASH
+            and HEX_HASH + 64 < COUNT_AT and COUNT_AT + 8 < TABLE_BASE
+            and JSON_BASE + JSON_BYTES == WORK_BYTES):
+        raise ValueError('current discovery private text regions changed')
+    return {
+        'table_sha256': bounds['table_sha256'], 'string_count': len(strings),
+        'string_ranges': [list(row) for row in strings],
+        'maximum_string_bytes': max(size for _identifier, _start, size in strings),
+        'sortable_write_ranges': [list(row) for row in writes],
+        'all_table_string_bytes_require_no_json_escape': True,
+        'all_string_payloads_disjoint_from_sort_writes': True,
+        'table_end': payload, 'maximum_table_depth': maximum_depth,
+        'original_renderer_depth_limit': 32, 'maximum_indent_bytes': 64,
+        'hex_string_range': [HEX_HASH, HEX_HASH + 64],
+        'hex_nibble_domain': [0, 15], 'hex_ascii_ranges': [[48, 57], [97, 102]],
+        'json_range': [JSON_BASE, JSON_BASE + JSON_BYTES],
+        'counter_input_bits': 32, 'maximum_text_increment': 146,
+    }
+
+
+def current_text_lowering(nodes, *, inverse=False):
+    """Select two exact private functions and reverse the complete program.
+
+    The primitive range guards remain real HIA guards. A copy/fill occurs only
+    below the original 65536-byte JSON cursor limit, and min(size, remaining)
+    preserves every clipped write. Cursor arithmetic is below 2**32 + 146.
+    The table and fixed HEX input extents are valid even when no bytes fit;
+    skipped reads therefore have no trap or externally visible effect.
+
+    Generic author probes and every explicit historical profile retain the
+    original quoted/indent functions, including all escaping and byte loops.
+    """
+    import copy
+    if type(inverse) is not bool:
+        raise ValueError('current discovery text direction must be explicit')
+    encode = lambda value: ast.dump(value, include_attributes=False)
+    digest = lambda value: hashlib.sha256(encode(value).encode()).hexdigest()
+    supplied = ast.Module(body=copy.deepcopy(nodes), type_ignores=[])
+    required = CURRENT_TEXT_SELECTED_AST_SHA256 if inverse else CURRENT_TEXT_INPUT_AST_SHA256
+    if digest(supplied) != required:
+        raise ValueError('current discovery complete text program changed')
+    source, _metadata = source_program()
+    original, _calls, bounded = current_bounded_lowering(source)
+    if bounded is None:
+        raise ValueError('current discovery text entry lacks its bounded source')
+    original, _hash = current_hash_input_lowering(original)
+    original = ast.Module(body=original, type_ignores=[])
+    if digest(original) != CURRENT_TEXT_INPUT_AST_SHA256:
+        raise ValueError('current discovery complete text predecessor changed')
+    table, _capabilities, _catalog = structured_table()
+    domain = current_text_table_domain(table)
+    by_name = {node.name: node for node in original.body}
+    expected_hex = ast.parse('''def hex_digit(value:u64) -> u64:
+    if value < 10:
+        return value + 48
+    return value + 87
+''').body[0]
+    if encode(by_name['hex_digit']) != encode(expected_hex):
+        raise ValueError('current discovery original hex encoding changed')
+    callers = {name: [] for name in ('quoted', 'indent')}
+    for function in original.body:
+        for call in ast.walk(function):
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                    and call.func.id in callers):
+                if function.name != 'render':
+                    raise ValueError('current discovery text has an unproved caller')
+                callers[call.func.id].append(encode(call))
+    if len(callers['quoted']) != 2 or len(callers['indent']) != 3:
+        raise ValueError('current discovery complete text call inventory changed')
+    replacements = {node.name: node for node in ast.parse(CURRENT_TEXT_HELPERS).body}
+    if set(replacements) != {'quoted', 'indent'}:
+        raise ValueError('current discovery text function inventory changed')
+    selected = copy.deepcopy(original)
+    for index, function in enumerate(selected.body):
+        if function.name in replacements:
+            selected.body[index] = copy.deepcopy(replacements[function.name])
+    if digest(selected) != CURRENT_TEXT_SELECTED_AST_SHA256:
+        raise ValueError('current discovery complete selected text program changed')
+    restored = copy.deepcopy(selected)
+    for index, function in enumerate(restored.body):
+        if function.name in replacements:
+            restored.body[index] = copy.deepcopy(by_name[function.name])
+    if encode(restored) != encode(original):
+        raise ValueError('current discovery complete text inverse changed')
+    wanted = selected if inverse else original
+    if encode(supplied) != encode(wanted):
+        raise ValueError('current discovery complete text source differs')
+    result = original if inverse else selected
+    replay = copy.deepcopy(original)
+    for index, function in enumerate(replay.body):
+        if function.name in replacements:
+            replay.body[index] = copy.deepcopy(replacements[function.name])
+    if encode(replay) != encode(selected):
+        raise ValueError('current discovery complete text forward replay changed')
+    return copy.deepcopy(result.body), {
+        'input_ast_sha256': digest(original), 'selected_ast_sha256': digest(selected),
+        'complete_program_inverse_identical': True,
+        'complete_program_forward_replay_identical': True,
+        'changed_functions': ['quoted', 'indent'],
+        'all_other_functions_unchanged': True, 'complete_text_callers': callers,
+        'table_and_private_regions': domain,
+        'original_partial_output_clipping_retained': True,
+        'primitive_complete_range_guards_retained': True,
+        'final_json_documents_stored': 0, 'catalog_digests_stored': 0,
+        'whole_native_delivery_qualified': False,
+    }
+
+
 class DiscoveryBuilder(Builder):
     def __init__(self, node, names, signatures, total_calls=frozenset(), *, inline_functions=None,
                  table_calls=frozenset(), bounded_current=False):
@@ -840,6 +1153,14 @@ class DiscoveryBuilder(Builder):
         self.table_calls, self.bounded_current = table_calls, bounded_current
 
     def expr(self, node):
+        if (self.bounded_current and isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name) and node.func.id == 'move_within'):
+            if self.node.name != 'quoted' or len(node.args) != 4 or node.keywords:
+                raise ValueError('current discovery complete string copy selection changed')
+            buffer, destination, source, size = [self.expr(value) for value in node.args]
+            self.op('buffer.move_within', [buffer, self.cast(destination, 'usize'),
+                                          self.cast(source, 'usize'), self.cast(size, 'usize')])
+            return None
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                 and (self.node.name, ast.dump(node, include_attributes=False)) in self.table_calls):
             original = self.inline_functions
@@ -898,6 +1219,9 @@ class DiscoveryBuilder(Builder):
 
 def document(source, *, module='cli_discovery_json', word_memory=False):
     nodes, table_calls, bounded = current_bounded_lowering(source) if word_memory else (ast.parse(source).body, frozenset(), None)
+    if bounded is not None:
+        nodes, _hash_input_proof = current_hash_input_lowering(nodes)
+        nodes, _text_proof = current_text_lowering(nodes)
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     signatures={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     total=total_scalar_functions(nodes);functions=[]
