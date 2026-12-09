@@ -1,0 +1,178 @@
+test_empty_input_and_stable_hardlinks_keep_existing_mode_policy (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_empty_input_and_stable_hardlinks_keep_existing_mode_policy) ... ok
+test_existing_target_fifo_after_is_file_is_refused_without_blocking (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_existing_target_fifo_after_is_file_is_refused_without_blocking) ... ERROR
+test_frontend_growth_during_read_is_bounded_to_original_extent_plus_one (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_frontend_growth_during_read_is_bounded_to_original_extent_plus_one) ... FAIL
+test_frontend_source_fifo_after_fingerprint_is_refused_without_blocking (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_frontend_source_fifo_after_fingerprint_is_refused_without_blocking) ... ERROR
+test_manifest_fifo_after_fingerprint_is_refused_before_marker (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_manifest_fifo_after_fingerprint_is_refused_before_marker) ... ERROR
+test_new_equal_bytes_inode_is_refused_before_reading_its_bytes (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_new_equal_bytes_inode_is_refused_before_reading_its_bytes) ... FAIL
+test_real_read_error_closes_the_descriptor_and_refuses_staging (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_real_read_error_closes_the_descriptor_and_refuses_staging) ... ok
+test_same_inode_write_with_restored_mtime_is_refused_before_read (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_same_inode_write_with_restored_mtime_is_refused_before_read) ... FAIL
+test_snapshot_growth_during_copy_is_bounded_to_original_extent_plus_one (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_snapshot_growth_during_copy_is_bounded_to_original_extent_plus_one) ... FAIL
+test_snapshot_source_fifo_after_fingerprint_is_refused_before_marker (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_snapshot_source_fifo_after_fingerprint_is_refused_before_marker) ... ERROR
+test_source_symlink_after_fingerprint_is_refused_before_following_it (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_source_symlink_after_fingerprint_is_refused_before_following_it) ... FAIL
+
+======================================================================
+ERROR: test_existing_target_fifo_after_is_file_is_refused_without_blocking (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_existing_target_fifo_after_is_file_is_refused_without_blocking)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 132, in test_existing_target_fifo_after_is_file_is_refused_without_blocking
+    self.refuse(self.frontend)
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 55, in refuse
+    action()
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 61, in frontend
+    return staging.stage_frontend_sources(self.target, self.source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tools/hia_native_sdist.py", line 573, in stage_frontend_sources
+    _require(target.is_file() and target.read_bytes() == raw,
+                                  ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tests/test_hia_native_input_capture.py", line 22, in expired
+    raise ReadBoundaryDeadline("physical input read blocked for one second")
+tests.test_hia_native_input_capture.ReadBoundaryDeadline: physical input read blocked for one second
+
+======================================================================
+ERROR: test_frontend_source_fifo_after_fingerprint_is_refused_without_blocking (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_frontend_source_fifo_after_fingerprint_is_refused_without_blocking)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 118, in test_frontend_source_fifo_after_fingerprint_is_refused_without_blocking
+    self.refuse(self.frontend)
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 55, in refuse
+    action()
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 61, in frontend
+    return staging.stage_frontend_sources(self.target, self.source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tools/hia_native_sdist.py", line 564, in stage_frontend_sources
+    raw = original.read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tests/test_hia_native_input_capture.py", line 22, in expired
+    raise ReadBoundaryDeadline("physical input read blocked for one second")
+tests.test_hia_native_input_capture.ReadBoundaryDeadline: physical input read blocked for one second
+
+======================================================================
+ERROR: test_manifest_fifo_after_fingerprint_is_refused_before_marker (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_manifest_fifo_after_fingerprint_is_refused_before_marker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 140, in test_manifest_fifo_after_fingerprint_is_refused_before_marker
+    self.refuse(lambda: staging.stage_source_snapshot(fixture.target, fixture.source))
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 55, in refuse
+    action()
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 140, in <lambda>
+    self.refuse(lambda: staging.stage_source_snapshot(fixture.target, fixture.source))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tools/hia_native_sdist.py", line 631, in stage_source_snapshot
+    manifest_raw = manifest_path.read_bytes()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tests/test_hia_native_input_capture.py", line 22, in expired
+    raise ReadBoundaryDeadline("physical input read blocked for one second")
+tests.test_hia_native_input_capture.ReadBoundaryDeadline: physical input read blocked for one second
+
+======================================================================
+ERROR: test_snapshot_source_fifo_after_fingerprint_is_refused_before_marker (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_snapshot_source_fifo_after_fingerprint_is_refused_before_marker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 148, in test_snapshot_source_fifo_after_fingerprint_is_refused_before_marker
+    self.refuse(lambda: staging.stage_source_snapshot(fixture.target, fixture.source))
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 55, in refuse
+    action()
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 148, in <lambda>
+    self.refuse(lambda: staging.stage_source_snapshot(fixture.target, fixture.source))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tools/hia_native_sdist.py", line 673, in stage_source_snapshot
+    with original.open("rb") as inp, target.open("xb") as out:
+         ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<audit-worktree>/tests/test_hia_native_input_capture.py", line 22, in expired
+    raise ReadBoundaryDeadline("physical input read blocked for one second")
+tests.test_hia_native_input_capture.ReadBoundaryDeadline: physical input read blocked for one second
+
+======================================================================
+FAIL: test_frontend_growth_during_read_is_bounded_to_original_extent_plus_one (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_frontend_growth_during_read_is_bounded_to_original_extent_plus_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 196, in test_frontend_growth_during_read_is_bounded_to_original_extent_plus_one
+    self.assert_growth_bound(self.path, self.frontend)
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 193, in assert_growth_bound
+    self.assertLessEqual(sum(row["returned"] for row in reads), original_size + 1)
+AssertionError: 13335 not less than or equal to 24
+
+======================================================================
+FAIL: test_new_equal_bytes_inode_is_refused_before_reading_its_bytes (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_new_equal_bytes_inode_is_refused_before_reading_its_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 159, in test_new_equal_bytes_inode_is_refused_before_reading_its_bytes
+    self.assertEqual(reads, [])
+AssertionError: Lists differ: [{'requested': -1, 'returned': 23}, {'requ[56 chars]: 0}] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+{'requested': -1, 'returned': 23}
+
++ []
+- [{'requested': -1, 'returned': 23},
+-  {'requested': 24, 'returned': 23},
+-  {'requested': 1, 'returned': 0}]
+
+======================================================================
+FAIL: test_same_inode_write_with_restored_mtime_is_refused_before_read (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_same_inode_write_with_restored_mtime_is_refused_before_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 169, in test_same_inode_write_with_restored_mtime_is_refused_before_read
+    self.assertEqual(reads, [])
+AssertionError: Lists differ: [{'requested': -1, 'returned': 23}, {'requ[56 chars]: 0}] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+{'requested': -1, 'returned': 23}
+
++ []
+- [{'requested': -1, 'returned': 23},
+-  {'requested': 24, 'returned': 23},
+-  {'requested': 1, 'returned': 0}]
+
+======================================================================
+FAIL: test_snapshot_growth_during_copy_is_bounded_to_original_extent_plus_one (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_snapshot_growth_during_copy_is_bounded_to_original_extent_plus_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 200, in test_snapshot_growth_during_copy_is_bounded_to_original_extent_plus_one
+    self.assert_growth_bound(fixture.source / "tools/hosted_builder.py",
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 193, in assert_growth_bound
+    self.assertLessEqual(sum(row["returned"] for row in reads), original_size + 1)
+AssertionError: 26680 not less than or equal to 29
+
+======================================================================
+FAIL: test_source_symlink_after_fingerprint_is_refused_before_following_it (tests.test_hia_sdist_input_capture.SourceStagingCaptureTests.test_source_symlink_after_fingerprint_is_refused_before_following_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-worktree>/tests/test_hia_sdist_input_capture.py", line 180, in test_source_symlink_after_fingerprint_is_refused_before_following_it
+    self.assertEqual(reads, [])
+AssertionError: Lists differ: [{'requested': -1, 'returned': 23}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'requested': -1, 'returned': 23}
+
+- [{'requested': -1, 'returned': 23}]
++ []
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.207s
+
+FAILED (failures=5, errors=4)

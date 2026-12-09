@@ -1,0 +1,110 @@
+{
+  "all_three_actual_fifo_blocks_reproduced": true,
+  "cases": [
+    {
+      "actual_cut": {
+        "case": "contract_fifo",
+        "entry": "validate_release_contract -> read_contract",
+        "event": "actual_reader_cut_ready",
+        "kind": "fifo",
+        "target": "<temporary-test-root>/docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      },
+      "blocked_at_half_second": true,
+      "case": "contract_fifo",
+      "child_returncode": -15,
+      "controlled_external_termination_not_reader_refusal": true,
+      "leader_reaped": true,
+      "observed_seconds": 0.502467789,
+      "process_group_absent": true,
+      "stderr": "",
+      "stdout_after_cut": ""
+    },
+    {
+      "actual_cut": {
+        "case": "authority_fifo",
+        "entry": "load_native_source_authority",
+        "event": "actual_reader_cut_ready",
+        "kind": "fifo",
+        "target": "<temporary-test-root>/catalog.json"
+      },
+      "blocked_at_half_second": true,
+      "case": "authority_fifo",
+      "child_returncode": -15,
+      "controlled_external_termination_not_reader_refusal": true,
+      "leader_reaped": true,
+      "observed_seconds": 0.502396062,
+      "process_group_absent": true,
+      "stderr": "",
+      "stdout_after_cut": ""
+    },
+    {
+      "actual_cut": {
+        "actual_fifo_replacement": true,
+        "actual_regular_stat_returned": true,
+        "case": "native_member_fifo_after_stat",
+        "entry": "native_authority_contract",
+        "event": "actual_reader_cut_ready",
+        "target": "<temporary-test-root>/samples/probe.hepta"
+      },
+      "blocked_at_half_second": true,
+      "case": "native_member_fifo_after_stat",
+      "child_returncode": -15,
+      "controlled_external_termination_not_reader_refusal": true,
+      "leader_reaped": true,
+      "observed_seconds": 0.50218732,
+      "process_group_absent": true,
+      "stderr": "",
+      "stdout_after_cut": ""
+    }
+  ],
+  "native_qualification_claimed": false,
+  "policies": {
+    "authority_one_mib_limit_is_applied_only_after_complete_read": [
+      {
+        "requested": -1,
+        "returned": 1048593
+      }
+    ],
+    "fixture_only": true,
+    "native_member_stable_hardlink_accepted_and_symlink_rejected": true,
+    "native_qualification_claimed": false,
+    "release_contract_read_has_no_declared_global_byte_cap": [
+      {
+        "requested": -1,
+        "returned": 2097154
+      }
+    ],
+    "stable_authority_symlink_and_hardlink_accepted": true,
+    "stable_release_symlink_and_hardlink_accepted": true
+  },
+  "schema": "hia.audit.contract-reader-physical-boundaries.v1",
+  "source_after": {
+    "tools/generate_hia_source_release_cold_admit.py": {
+      "bytes": 48069,
+      "sha256": "3806f77499cb99cedab3b8270f5769fe2c4d9ea05156333c5bbfec7d4c075828"
+    },
+    "tools/hia_native_worker_source_authority.py": {
+      "bytes": 6389,
+      "sha256": "61914aa9e098747d3549a797c843830f591e4bbe478591d161651308c5d5ffb1"
+    },
+    "tools/hia_release_contract.py": {
+      "bytes": 2137,
+      "sha256": "7389cf0bbc0abf790c189a174abe01aec67b4b74263183be520453a80c8888f2"
+    }
+  },
+  "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+  "source_before": {
+    "tools/generate_hia_source_release_cold_admit.py": {
+      "bytes": 48069,
+      "sha256": "3806f77499cb99cedab3b8270f5769fe2c4d9ea05156333c5bbfec7d4c075828"
+    },
+    "tools/hia_native_worker_source_authority.py": {
+      "bytes": 6389,
+      "sha256": "61914aa9e098747d3549a797c843830f591e4bbe478591d161651308c5d5ffb1"
+    },
+    "tools/hia_release_contract.py": {
+      "bytes": 2137,
+      "sha256": "7389cf0bbc0abf790c189a174abe01aec67b4b74263183be520453a80c8888f2"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import sys,unittest;sys.path.insert(0,'<audit-worktree>');s=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_source_contract_input_capture');assert s.countTestCases()==17; r=unittest.TextTestRunner(verbosity=2).run(s);raise SystemExit(not(r.wasSuccessful() and not r.skipped))"
+  ],
+  "elapsed_ns": 5392534074,
+  "log_pins": {
+    "before-17.stderr.log": {
+      "bytes": 34051,
+      "sha256": "93b25e0c693f3a1dd0aa3e016c6ac6671a3876f545a1428788a63d013a0f2269"
+    },
+    "before-17.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "returncode": 1,
+  "scope": "Original exact 7479 three production files; new physical input controls, not native qualification",
+  "source_after": {
+    "tests/test_hia_source_contract_input_capture.py": {
+      "bytes": 12873,
+      "sha256": "9738905fe4955a1264a8c3e75e0aa57b7b1f4644772724eb48d65d0a3dece30c"
+    },
+    "tools/generate_hia_source_release_cold_admit.py": {
+      "bytes": 48069,
+      "sha256": "3806f77499cb99cedab3b8270f5769fe2c4d9ea05156333c5bbfec7d4c075828"
+    },
+    "tools/hia_native_worker_source_authority.py": {
+      "bytes": 6389,
+      "sha256": "61914aa9e098747d3549a797c843830f591e4bbe478591d161651308c5d5ffb1"
+    },
+    "tools/hia_release_contract.py": {
+      "bytes": 2137,
+      "sha256": "7389cf0bbc0abf790c189a174abe01aec67b4b74263183be520453a80c8888f2"
+    }
+  },
+  "source_before": {
+    "tests/test_hia_source_contract_input_capture.py": {
+      "bytes": 12873,
+      "sha256": "9738905fe4955a1264a8c3e75e0aa57b7b1f4644772724eb48d65d0a3dece30c"
+    },
+    "tools/generate_hia_source_release_cold_admit.py": {
+      "bytes": 48069,
+      "sha256": "3806f77499cb99cedab3b8270f5769fe2c4d9ea05156333c5bbfec7d4c075828"
+    },
+    "tools/hia_native_worker_source_authority.py": {
+      "bytes": 6389,
+      "sha256": "61914aa9e098747d3549a797c843830f591e4bbe478591d161651308c5d5ffb1"
+    },
+    "tools/hia_release_contract.py": {
+      "bytes": 2137,
+      "sha256": "7389cf0bbc0abf790c189a174abe01aec67b4b74263183be520453a80c8888f2"
+    }
+  }
+}

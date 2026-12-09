@@ -6,6 +6,8 @@ No directory glob or host-language source is part of the native authority.
 """
 from pathlib import Path, PurePosixPath
 import json
+import os
+import stat
 import struct
 
 SCHEMA = 'hepta.hia.native-source-authority.v1'
@@ -69,8 +71,33 @@ def parse_native_source_authority(raw):
     return checked_paths(value['paths'])
 
 
+def _capture_source_bytes(path, *, before=None, follow_symlinks=True):
+    """Capture one regular descriptor, retaining the caller's path policy.
+
+    A caller that already admitted a source must pass that original stat.
+    Standalone JSON readers retain their stable symlink and hardlink support.
+    """
+    from tools.build_hia_native_distribution import _bounded_chunks, _identity, _open_bound_input
+    path = Path(path)
+    if before is None:
+        before = path.stat(follow_symlinks=follow_symlinks)
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError('source contract input must be a regular file: ' + str(path))
+    expected = _identity(before)
+    with _open_bound_input(path, expected, follow_symlinks=follow_symlinks) as stream:
+        raw = b''.join(_bounded_chunks(stream, before.st_size + 1))
+        if (len(raw) != before.st_size or _identity(os.fstat(stream.fileno())) != expected
+                or _identity(path.stat(follow_symlinks=follow_symlinks)) != expected):
+            raise ValueError('source contract input changed during capture: ' + str(path))
+    return raw
+
+
 def load_native_source_authority(path):
-    return parse_native_source_authority(Path(path).read_bytes())
+    path = Path(path)
+    before = path.stat()
+    if before.st_size > 1048576:
+        raise ValueError('native source authority document exceeds 1 MiB')
+    return parse_native_source_authority(_capture_source_bytes(path, before=before))
 
 
 def path_table(paths):

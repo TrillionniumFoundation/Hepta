@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "actual_second_target_descriptor_admitted": true,
+      "all_opened_descriptors_closed": true,
+      "case": "same_inode_same_bytes_restore_mtime",
+      "refused": {
+        "message": "source staging descriptor changed during read: <temporary-test-root>/target/input.bin",
+        "type": "ValueError"
+      },
+      "same_file_bytes_preserved": true
+    },
+    {
+      "actual_second_target_descriptor_admitted": true,
+      "all_opened_descriptors_closed": true,
+      "case": "new_inode_same_bytes",
+      "refused": {
+        "message": "source staging descriptor changed during read: <temporary-test-root>/target/input.bin",
+        "type": "ValueError"
+      },
+      "same_file_bytes_preserved": true
+    },
+    {
+      "actual_second_target_descriptor_admitted": true,
+      "all_opened_descriptors_closed": true,
+      "case": "read_eio",
+      "refused": {
+        "message": "[Errno 5] independent staging read failure",
+        "type": "OSError"
+      },
+      "same_file_bytes_preserved": true
+    }
+  ],
+  "native_qualification_claimed": false,
+  "passed": true,
+  "preceding_contract_reader_chain_claimed_fixed": false,
+  "schema": "hia.audit.source-staging-late-read-independent-controls.v1",
+  "source_after": {
+    "tests/test_hia_sdist_input_capture.py": {
+      "bytes": 9786,
+      "sha256": "bda237afbbb57ad896d5e0ba19c15d810845bbaf3ece4601fb068720ff20a0da"
+    },
+    "tools/hia_native_sdist.py": {
+      "bytes": 35100,
+      "sha256": "221424d724f42460a5f71359d46bb798c1e277e7b296306d40db037a90b6b103"
+    }
+  },
+  "source_before": {
+    "tests/test_hia_sdist_input_capture.py": {
+      "bytes": 9786,
+      "sha256": "bda237afbbb57ad896d5e0ba19c15d810845bbaf3ece4601fb068720ff20a0da"
+    },
+    "tools/hia_native_sdist.py": {
+      "bytes": 35100,
+      "sha256": "221424d724f42460a5f71359d46bb798c1e277e7b296306d40db037a90b6b103"
+    }
+  }
+}

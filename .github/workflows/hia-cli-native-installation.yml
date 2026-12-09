@@ -11,6 +11,8 @@ on:
       - 'tests/test_hia_current_source_compiler_binding.py'
       - 'tools/qualify_hia_current_source_compiler_binding.py'
       - 'tests/test_hia_native_input_capture.py'
+      - 'tests/test_hia_sdist_input_capture.py'
+      - 'tests/test_hia_source_contract_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
@@ -25,6 +27,10 @@ on:
       - 'tests/hia_reference_profile_migration.py'
       - 'tests/fixtures/hia_reference_profile_current_sources.json'
       - 'tools/build_hia_native_distribution.py'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/hia_release_contract.py'
+      - 'tools/hia_native_worker_source_authority.py'
+      - 'tools/generate_hia_source_release_cold_admit.py'
       - 'tools/qualify_hia_native_default_distribution.py'
       - '.github/workflows/hia-cli-native-installation.yml'
       - 'native/**'
@@ -38,6 +44,8 @@ on:
       - 'tests/test_hia_current_source_compiler_binding.py'
       - 'tools/qualify_hia_current_source_compiler_binding.py'
       - 'tests/test_hia_native_input_capture.py'
+      - 'tests/test_hia_sdist_input_capture.py'
+      - 'tests/test_hia_source_contract_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
@@ -52,6 +60,10 @@ on:
       - 'tests/hia_reference_profile_migration.py'
       - 'tests/fixtures/hia_reference_profile_current_sources.json'
       - 'tools/build_hia_native_distribution.py'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/hia_release_contract.py'
+      - 'tools/hia_native_worker_source_authority.py'
+      - 'tools/generate_hia_source_release_cold_admit.py'
       - 'tools/qualify_hia_native_default_distribution.py'
       - '.github/workflows/hia-cli-native-installation.yml'
       - 'native/**'
@@ -79,6 +91,10 @@ jobs:
           tests.test_hia_wheel_publication
           tests.test_hia_native_default_distribution
           tests.test_hia_native_input_capture
+          tests.test_hia_sdist_input_capture
+          tests.test_hia_source_contract_input_capture
+          tests.test_hia_release_contract
+          tests.test_hia_source_release_cold_admit_authority
           tests.test_hia_reference_distribution
           tests.test_hia_reference_profile_history
   native-cli-installation:

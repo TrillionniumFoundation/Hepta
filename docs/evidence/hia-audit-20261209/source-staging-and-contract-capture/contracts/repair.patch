@@ -1,0 +1,99 @@
+diff --git a/tools/generate_hia_source_release_cold_admit.py b/tools/generate_hia_source_release_cold_admit.py
+index 848bd6dd..f863059d 100644
+--- a/tools/generate_hia_source_release_cold_admit.py
++++ b/tools/generate_hia_source_release_cold_admit.py
+@@ -3,7 +3,7 @@ from pathlib import Path
+ from hashlib import sha256
+ import ast,copy,json,sys,struct,stat
+ from tools.hia_selfhost_contract import support_contract,CONTRACT_PATH
+-from tools.hia_native_worker_source_authority import load_native_source_authority, _object
++from tools.hia_native_worker_source_authority import load_native_source_authority, _capture_source_bytes, _object
+ from tools.generate_hia_sha256_stream import source_program
+ from tools.generate_hia_sha256 import INITIAL,ROUND
+ from tools.generate_hia_direct_load_plan import LinkerBuilder
+@@ -37,12 +37,13 @@ def native_authority_contract(root, authority_path):
+             if part.is_symlink():
+                 raise ValueError('native cold admission source must not be a symlink: ' + name)
+         try:
+-            mode = path.stat().st_mode
++            before = path.stat()
++            mode = before.st_mode
+         except OSError as exc:
+             raise ValueError('native cold admission source is missing: ' + name) from exc
+         if not stat.S_ISREG(mode) or not path.resolve(strict=True).is_relative_to(root):
+             raise ValueError('native cold admission requires a regular source within its root: ' + name)
+-        raw = path.read_bytes()
++        raw = _capture_source_bytes(path, before=before, follow_symlinks=False)
+         if name == NATIVE_METADATA:
+             metadata_raw = raw
+         if name != CONTRACT_PATH:
+diff --git a/tools/hia_native_worker_source_authority.py b/tools/hia_native_worker_source_authority.py
+index f0ab44f3..28d9cfc4 100644
+--- a/tools/hia_native_worker_source_authority.py
++++ b/tools/hia_native_worker_source_authority.py
+@@ -6,6 +6,8 @@ No directory glob or host-language source is part of the native authority.
+ """
+ from pathlib import Path, PurePosixPath
+ import json
++import os
++import stat
+ import struct
+ 
+ SCHEMA = 'hepta.hia.native-source-authority.v1'
+@@ -69,8 +71,33 @@ def parse_native_source_authority(raw):
+     return checked_paths(value['paths'])
+ 
+ 
++def _capture_source_bytes(path, *, before=None, follow_symlinks=True):
++    """Capture one regular descriptor, retaining the caller's path policy.
++
++    A caller that already admitted a source must pass that original stat.
++    Standalone JSON readers retain their stable symlink and hardlink support.
++    """
++    from tools.build_hia_native_distribution import _bounded_chunks, _identity, _open_bound_input
++    path = Path(path)
++    if before is None:
++        before = path.stat(follow_symlinks=follow_symlinks)
++    if not stat.S_ISREG(before.st_mode):
++        raise ValueError('source contract input must be a regular file: ' + str(path))
++    expected = _identity(before)
++    with _open_bound_input(path, expected, follow_symlinks=follow_symlinks) as stream:
++        raw = b''.join(_bounded_chunks(stream, before.st_size + 1))
++        if (len(raw) != before.st_size or _identity(os.fstat(stream.fileno())) != expected
++                or _identity(path.stat(follow_symlinks=follow_symlinks)) != expected):
++            raise ValueError('source contract input changed during capture: ' + str(path))
++    return raw
++
++
+ def load_native_source_authority(path):
+-    return parse_native_source_authority(Path(path).read_bytes())
++    path = Path(path)
++    before = path.stat()
++    if before.st_size > 1048576:
++        raise ValueError('native source authority document exceeds 1 MiB')
++    return parse_native_source_authority(_capture_source_bytes(path, before=before))
+ 
+ 
+ def path_table(paths):
+diff --git a/tools/hia_release_contract.py b/tools/hia_release_contract.py
+index 2593f0ca..059e57c9 100644
+--- a/tools/hia_release_contract.py
++++ b/tools/hia_release_contract.py
+@@ -7,7 +7,7 @@ fresh cold replay. Hosted authoring keeps its separate complete seed contract.
+ from pathlib import Path
+ import json
+ 
+-from tools.hia_native_worker_source_authority import _object, load_native_source_authority
++from tools.hia_native_worker_source_authority import _capture_source_bytes, _object, load_native_source_authority
+ from tools.hia_selfhost_contract import CONTRACT_PATH, ROOT, support_contract
+ 
+ NATIVE_AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+@@ -15,7 +15,7 @@ HOSTED_SEED = 'tools/qualify_hia_selfhost.py:build_seed'
+ 
+ 
+ def read_contract(root=ROOT):
+-    contract = json.loads((Path(root) / CONTRACT_PATH).read_bytes(), object_pairs_hook=_object)
++    contract = json.loads(_capture_source_bytes(Path(root) / CONTRACT_PATH), object_pairs_hook=_object)
+     if type(contract) is not dict:
+         raise ValueError('release source contract must be an object')
+     return contract
