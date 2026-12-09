@@ -182,7 +182,11 @@ def _bridge_identity(bridge):
                 "all_original_non_manifest_inputs_unchanged": True,
                 "build_inputs_unchanged": True, "locked_dependencies": True,
                 "isolated_production_manifests": True, "production_activation": False}
-    if type(receipt) is not dict or any(receipt.get(k) != v for k, v in expected.items()):
+    # JSON booleans are protocol claims, not integers. Python's equality would
+    # otherwise admit 1/1.0 for true and 0/0.0 for false in these build gates.
+    if type(receipt) is not dict or any(
+            type(receipt.get(k)) is not type(v) or receipt[k] != v
+            for k, v in expected.items()):
         _reject("bridge build receipt has wrong source, scope or build gates")
     adapter = ROOT / "rust/hia-ndu-bridge"
     inputs = {str(p.relative_to(adapter)): sha256(p.read_bytes()).hexdigest()
@@ -289,12 +293,21 @@ def _validate_native_rank_response(request, data, stdout, identity):
                 "objective_sha256": request["objective_sha256"], "generation": request["generation"],
                 "request_sha256": sha256(data).hexdigest(), "authority": "ADVISORY_ONLY",
                 "proves_program_safety": False, "global_optimality_established": False}
-    if type(response) is not dict or any(response.get(k) != v for k, v in expected.items()):
+    if type(response) is not dict or any(
+            type(response.get(k)) is not type(v) or response[k] != v
+            for k, v in expected.items()):
         _reject("native evaluator response does not bind the exact request")
     for key in ("evaluation_digest_v2", "evaluation_policy_digest", "utility_profile_digest"):
         if type(response.get(key)) is not str or not _HEX.fullmatch(response[key]):
             _reject("native evaluator returned a malformed digest")
-    recommendation = response.get("advisory_recommendation")
+    # Absence is not the native evaluator's explicit null disposition. Check
+    # the JSON type before dictionary membership so malformed arrays/objects
+    # receive the same bounded contract rejection as other invalid replies.
+    if "advisory_recommendation" not in response:
+        _reject("native evaluator omitted its recommendation field")
+    recommendation = response["advisory_recommendation"]
+    if recommendation is not None and type(recommendation) is not str:
+        _reject("native evaluator returned a malformed recommendation")
     rows = {row["id"]: row for row in request["candidates"]}
     if recommendation is not None and (recommendation not in rows or rows[recommendation]["hard_violation"]):
         _reject("native evaluator recommended an unavailable or unproved candidate")
