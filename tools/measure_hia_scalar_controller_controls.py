@@ -205,6 +205,12 @@ def load_source(source):
 
 def execution_inputs(source):
     paths = {Path(__file__).resolve(), source / "tools/build_hia_ndu_bridge.py"}
+    # These source-owned HIA adapters are loaded lazily by identity admission
+    # and the first measured selector call. Retain their actual bytes without
+    # importing, warming up or executing the native policy before measurement.
+    paths.update(source / "hepta" / name for name in (
+        "hia_ndu_evaluator_native.py", "hia_ndu_native_policy.py", "hia_ndu_rank_native.py",
+        "hia_rust_crosscheck.py"))
     for module in list(sys.modules.values()):
         filename = getattr(module, "__file__", None)
         if filename and str(filename).endswith(".py") and Path(filename).resolve().is_relative_to(source):
@@ -345,8 +351,20 @@ def audit_completed(row, case, plan, store):
         disposition, recommendation = "UniqueParetoRecommendation", frontier[0]
     else:
         disposition, recommendation = "ParetoSetRequiresSlowPath", None
+    response_schema = "hepta.hia.ndu-response.v1"
+    if identity.get("implementation") == "HIA":
+        response_schema = "hepta.hia.ndu-native-response.v1"
+        require(identity.get("response_schema") == response_schema
+                and identity.get("entry_point") == "hepta.hia.ndu_evaluator.v1"
+                and identity.get("reference_entry_point") ==
+                    "codex_hepta_ndu::evaluate_candidates_with_policy",
+                "native HIA identity domain differs")
+        require(response.get("entry_point") == identity["entry_point"]
+                and response.get("reference_entry_point") == identity["reference_entry_point"]
+                and response.get("global_optimality_established") is False,
+                "native HIA reply domain or claim scope differs")
     require(response["disposition"] == disposition and response["advisory_recommendation"] == recommendation
-            and response["schema"] == "hepta.hia.ndu-response.v1"
+            and response["schema"] == response_schema
             and response["upstream_commit"] == identity["upstream_commit"]
             and response["authority"] == "ADVISORY_ONLY" and response["proves_program_safety"] is False,
             "native disposition or claim scope differs")
@@ -534,8 +552,8 @@ def run(args):
         for path, ref in plan["execution_inputs"].items():
             require(read_bytes(path) == store.read(ref), "frozen execution input changed: " + path)
         selector, admission = load_source(source)
-        require(set(execution_inputs(source)) == set(plan["execution_inputs"]), "import closure changed")
         _, identity = admission(bridge)
+        require(set(execution_inputs(source)) == set(plan["execution_inputs"]), "import closure changed")
         require(identity == plan["native"]["identity"], "retained native admission differs")
         admitted = True
     except BaseException as error:
@@ -583,6 +601,8 @@ def run(args):
             require(read_bytes(path) == store.read(ref), "execution input changed: " + path)
         _, final_identity = admission(bridge)
         require(final_identity == plan["native"]["identity"], "native identity changed during execution")
+        require(set(execution_inputs(source)) == set(plan["execution_inputs"]),
+                "import closure changed during execution")
         unchanged = True
     except BaseException as error:
         halted = halted or {"phase": "final_identity", **error_record(error)}

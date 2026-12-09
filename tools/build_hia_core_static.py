@@ -66,19 +66,49 @@ def source_prover(directory, tools, admitted):
 
 
 def source_constructor(directory, tools, admitted):
-    """Use the release constructor's source and object pipeline for standalone builds."""
+    """Retain the exact semantic images from the native constructor's one source build."""
     from tools.build_hia_core_edit_link import source_linker
     from tools.build_hia_native_store_release import _sqlite_build_tools, _stage_nominal_constructor
+    from tools.build_hia_nominal_constructor import COMPONENTS, CONSTRUCTOR_IMAGES
+    from tools.build_hia_sqlite_pager import verify_executable, write_new
 
     seed, compile_sources, call = tools
     directory.mkdir(mode=0o700)
     sqlite_tools = _sqlite_build_tools(seed, source_linker(tools), compile_sources, call, admitted)
+    required = {Path(COMPONENTS[role]).name: COMPONENTS[role].removeprefix(BOOTSTRAP)
+                for role in CONSTRUCTOR_IMAGES}
+    retained = {}
+
+    def compile_constructor(named):
+        if retained or named != required:
+            raise ValueError('constructor oracle capture requires the complete original source group')
+        result = compile_sources(named)
+        frame, images, sources = result
+        if (type(frame) is not bytes or set(images) != set(required)
+                or set(sources) != set(required)
+                or any(type(raw) is not bytes for raw in (*images.values(), *sources.values()))
+                or _compiled_sources(frame, sources) != images):
+            raise ValueError('constructor oracle images differ from the native source frame')
+        retained.update({role: images[Path(COMPONENTS[role]).name] for role in CONSTRUCTOR_IMAGES})
+        return result
 
     def capture(path, *, expected):
         if path.name != 'hia-nominal-constructor' or sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError('native Core constructor changed before capture')
 
-    return _stage_nominal_constructor(directory, compile_sources, capture, sqlite_tools)
+    executable = _stage_nominal_constructor(directory, compile_constructor, capture, sqlite_tools)
+    if set(retained) != set(CONSTRUCTOR_IMAGES):
+        raise ValueError('constructor did not produce every original semantic image')
+    binary = executable.read_bytes()
+    for role, image in retained.items():
+        verify_executable(binary, image)
+        write_new(directory / (role + '.image.bin'), image)
+    if (executable.read_bytes() != binary
+            or any((directory / (role + '.image.bin')).read_bytes() != image
+                   for role, image in retained.items())):
+        raise ValueError('constructor or its retained semantic images changed before return')
+    return executable
+
 
 
 def policy_builder(tools, policy, leaf):

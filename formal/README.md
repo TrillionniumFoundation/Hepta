@@ -92,16 +92,38 @@ and loader metadata, and asks the pinned Z3 4.15.4 solver to discharge its
 stated obligations. It rejects unknown answers. The supplied-artifact route
 does not invoke the producer or require canonical instruction encoding.
 
+The original reference proof identity controls run before selecting the native
+proof helpers. The final artifact tests also require the native decoder and CNF
+pair; leaving them unavailable produces skipped tests and fails the strict gate.
+Build that pair from a matching cold replay, using new output directories:
+
 ```sh
-python -m pip install z3-solver==4.15.4.0
+python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_scalar_proof_identity tests.test_hia_scalar_controller_hia_identity
+python -B tools/replay_hia_native_cold.py --output /tmp/hia-formal-cold.json
+python -B - <<'BUILD_NATIVE_PROOF_HELPERS'
+from pathlib import Path
+from tools.build_hia_json_preflight import build
+from tools.hia_cold_compiler import compiler_from_cold_report
+cold = Path('/tmp/hia-formal-cold.json')
+compiler = compiler_from_cold_report(cold)
+build(Path('/tmp/hia-formal-native-decoder'), compiler, cold,
+      candidate='safe-core-x64-decode')
+build(Path('/tmp/hia-formal-native-cnf'), compiler, cold, candidate='cnf')
+BUILD_NATIVE_PROOF_HELPERS
+HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST=/tmp/hia-formal-native-decoder/manifest.json \
+HEPTA_HIA_CNF_MANIFEST=/tmp/hia-formal-native-cnf/manifest.json \
 python -B tools/run_hia_unittest_gate.py \
   tests.test_hia_formal_inventory \
   tests.test_hia_safe_core tests.test_hia_safe_core_artifact \
-  tests.test_hia_safe_core_loader_contract \
-  tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne
+  tests.test_hia_safe_core_snapshot tests.test_hia_safe_core_loader_contract \
+  tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne \
+  tests.test_hia_safe_core_loaded tests.test_hia_proof_source_inventory
 ```
 
-This gate requires Linux x86-64 and GNU `ld`; a skipped test is a failure.
+This gate requires Linux x86-64 and GNU `ld`; the native cold replay also
+requires `strace`. A skipped test is a failure.
 Its negative controls include changed arithmetic, ABI preservation failures,
 borrowed-memory errors, altered relocation and loader authorities, retained
 solver queries, unavailable solvers and mismatched final images. Consult

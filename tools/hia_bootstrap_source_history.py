@@ -27,7 +27,9 @@ SUCCESSOR_FIXTURE = 'tests/fixtures/hia_bootstrap_service_evaluation_successor_v
 SUCCESSOR_PIN = {'bytes': 2189, 'sha256': '7d4fb8a6a57ba4c25598f7b0c6cd7e191a5cc869260e46fed37bc5ae7860e97d', 'git_blob': '23645419a63f5c0fbde2f45f2b10a0a569a55b10'}
 _SUCCESSOR_SCHEMA = 'hepta.hia.bootstrap-service-evaluation-successor.v1'
 CURRENT_SERVICE = {'bytes': 274230, 'sha256': '7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525', 'git_blob': '7807e795622088206d1e59e7a1569b2b180f01a9'}
-DISCOVERY_SERVICE = {'bytes': 279188, 'sha256': '9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8', 'git_blob': 'bec1c14f4380ce3d866f43e0b47b8b3978f74a8f'}
+DISCOVERY_SERVICE = {'bytes': 279238,
+ 'sha256': 'c19f838309e66a093f34ed28e6559d29b6bb78c4d1b79bbdb09c62d31b087dbb',
+ 'git_blob': '17fa905610e439f7216a398419406ed9102c81b7'}
 BEHAVIOR_READER = 'tools/hia_behavior_source_history.py'
 BEHAVIOR_READER_PIN = {'bytes': 7856, 'sha256': 'b8118ce79cd80711e1d6a2e170fcdc5e99b9aa104eee38571ceed423e8c92b7a', 'git_blob': 'af8e08a6d4d14827090cab451d0814d1773a27f6'}
 BEHAVIOR_FIXTURE = 'tests/fixtures/hia_behavior_input_history_v7.json'

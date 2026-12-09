@@ -1,0 +1,96 @@
+name: HIA native bootstrap discovery composition
+on:
+  push:
+    paths:
+      - 'hepta/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'examples/hia_bootstrap/**'
+      - 'native/**'
+      - 'docs/**'
+      - 'MANIFEST.in'
+      - '.github/workflows/hia-bootstrap-discovery-native.yml'
+  pull_request:
+    paths:
+      - 'hepta/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'examples/hia_bootstrap/**'
+      - 'native/**'
+      - 'docs/**'
+      - 'MANIFEST.in'
+      - '.github/workflows/hia-bootstrap-discovery-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_OPTIONAL_LOCKS: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install the original verification prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils zstd strace
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Preserve the complete source and original retained control domains
+        run: |
+          set -euo pipefail
+          python -I -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_bootstrap_discovery_composition_sources \
+            tests.test_hia_agent_tool_discovery \
+            tests.test_hia_discovery_source_history \
+            tests.test_hia_service_bootstrap_sources \
+            tests.test_hia_nominal_constructor_oracle_sources \
+            tests.test_hia_nominal_current_runtime_sources
+      - name: Replay the matching native cold build
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B tools/replay_hia_native_cold.py \
+            --output "$RUNNER_TEMP/bootstrap-discovery-cold.json"
+      - name: Construct all selected images with the matching admitted compiler
+        run: |
+          set -euo pipefail
+          umask 077
+          compiler=$(python -B -m tools.hia_cold_compiler \
+            --cold-report "$RUNNER_TEMP/bootstrap-discovery-cold.json")
+          test -n "$compiler"
+          python -B -m tools.build_hia_bootstrap_discovery \
+            --compiler "$compiler" --cold-report "$RUNNER_TEMP/bootstrap-discovery-cold.json" \
+            --output "$RUNNER_TEMP/bootstrap-discovery-composition"
+          python -B -m tools.build_hia_json_preflight --candidate agent-describe-answer \
+            --compiler "$compiler" --cold-report "$RUNNER_TEMP/bootstrap-discovery-cold.json" \
+            --output "$RUNNER_TEMP/bootstrap-discovery-answer"
+      - name: Execute every original bootstrap discovery control without skips
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B -m tests.test_hia_bootstrap_discovery_composition \
+            --manifest "$RUNNER_TEMP/bootstrap-discovery-composition/manifest.json" \
+            --discovery-manifest "$RUNNER_TEMP/bootstrap-discovery-composition/discovery/manifest.json" \
+            --answer-manifest "$RUNNER_TEMP/bootstrap-discovery-answer/manifest.json" \
+            --test-root "$RUNNER_TEMP/bootstrap-discovery-controls"
+      - name: Retain current construction and complete runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-bootstrap-discovery-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/bootstrap-discovery-cold*
+            ${{ runner.temp }}/bootstrap-discovery-composition/
+            ${{ runner.temp }}/bootstrap-discovery-answer/
+            ${{ runner.temp }}/bootstrap-discovery-controls/

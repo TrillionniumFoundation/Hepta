@@ -1,0 +1,152 @@
+{
+  "cold_qualification_transferred": false,
+  "current": {
+    "bytes": 58479,
+    "sha256": "a867ae49af75486aaf96255ed9fb8676ed81dd8e8f2d51b9b1fcf7541111a4ee"
+  },
+  "diagnostic_history": {
+    "nominal_blob": "c26f2491c2798f795552c7a69db256f7e7210a7f",
+    "nominal_commit": "e73deace6706a865b455d5227ba28543302246dd",
+    "nominal_parent": "1579491a65d3b7b1b119f908580227e8964c7af2",
+    "original_test_blob": "2350e00bb00097fd88eb49dcc7368c44b4471075",
+    "original_test_unchanged_in_nominal_commit": true,
+    "shared_commit": "969fcd6c37f487738a4046a84b0cf50b7c069834",
+    "shared_parent": "ba1f1af3bdd66e6e18d60db34fb3e61f5502a715"
+  },
+  "edits": [
+    {
+      "function": "check_render_assembly",
+      "new": "        expected = reference(broken, '-o', forbidden)\n        assert expected[0] == 2 and expected[2] == b''\n        assert json.loads(expected[1]) == {\n            'diagnostics': [{'code': 'E_DRIVER',\n                             'message': \"E_HIA_EFFECT: missing effects ['alloc']\",\n                             'phase': 'driver'}],\n            'ok': False, 'status': 'error',\n        }\n        assert refused == expected and not forbidden.parent.exists()\n",
+      "old": "        assert refused == (2, b'', b'') and not forbidden.parent.exists()\n"
+    },
+    {
+      "function": "check_publication",
+      "new": "        result = publish(broken, untouched)\n        from contextlib import redirect_stderr\n        from hepta.cli import _reference_hia_main\n        reference_stdout, reference_stderr = StringIO(), StringIO()\n        with redirect_stdout(reference_stdout), redirect_stderr(reference_stderr):\n            reference_status = _reference_hia_main(\n                ['normalize', str(broken), '-o', str(untouched)])\n        expected = (reference_status, reference_stdout.getvalue().encode(),\n                    reference_stderr.getvalue().encode())\n        assert expected[0] == 2 and expected[2] == b''\n        assert json.loads(expected[1]) == {\n            'diagnostics': [{'code': 'E_DRIVER',\n                             'message': \"E_HIA_EFFECT: missing effects ['alloc']\",\n                             'phase': 'driver'}],\n            'ok': False, 'status': 'error',\n        }\n        assert (result.returncode, result.stdout, result.stderr) == expected\n        assert not untouched.parent.exists()\n",
+      "old": "        result = publish(broken, untouched)\n        assert (result.returncode, result.stdout, result.stderr) == (2, b'', b'')\n        assert not untouched.parent.exists()\n"
+    }
+  ],
+  "historical_silent_domain_passed": false,
+  "nominal_assembly_inverse": {
+    "current": {
+      "bytes": 45551,
+      "sha256": "c69a8ec8d0bcff0f22e4d79a2e86b01b0858b40caa81a8a8d58821474632624f"
+    },
+    "edits": [
+      {
+        "new": ".equ PRESENTATION_HELPER_DETAIL, 66000\n.equ PRESENTATION_TYPE_NAME_DETAIL, 66100\n.equ TYPE_NAME_CONTEXT, 100663488\n.equ PRESENTATION_TYPE_FORMAT_DETAIL, 66300\n.equ TYPE_FORMAT_CONTEXT, 100663496\n",
+        "new_end": 3277,
+        "new_start": 3082,
+        "old": "",
+        "old_end": 3082,
+        "old_start": 3082
+      },
+      {
+        "new": " mov QWORD PTR [rip+delegate_name_context],0\n mov QWORD PTR [rip+delegate_format_context],0\n cmp eax,1\n je capture_type_format_context\n cmp eax,5\n je capture_type_name_context\n cmp eax,6\n jne type_name_context_ready\ncapture_type_name_context:\n mov rcx,[rip+type_work]\n mov rcx,[rcx+TYPE_NAME_CONTEXT]\n dec rcx\n cmp rcx,12\n ja io_failure\n inc rcx\n mov [rip+delegate_name_context],rcx\n jmp type_name_context_ready\ncapture_type_format_context:\n mov rcx,[rip+type_work]\n mov rcx,[rcx+TYPE_FORMAT_CONTEXT]\n dec rcx\n cmp rcx,8\n ja io_failure\n inc rcx\n mov [rip+delegate_format_context],rcx\ntype_name_context_ready:\n",
+        "new_end": 11701,
+        "new_start": 11092,
+        "old": "",
+        "old_end": 10897,
+        "old_start": 10897
+      },
+      {
+        "new": " /* The selected type owner has fifty explicit refusal statuses. */\n cmp rax,1\n jb stdio_rejected\n cmp rax,50\n ja stdio_rejected\n call type_presentation_code\n mov eax,ecx\n",
+        "new_end": 17304,
+        "new_start": 17133,
+        "old": " cmp rax,4\n je render_type_refusal\n cmp rax,7\n jne stdio_rejected\nrender_type_refusal:\n add eax,PRESENTATION_TYPE_DETAIL\n",
+        "old_end": 16450,
+        "old_start": 16329
+      },
+      {
+        "new": "\n/* Present the native owner's retained location; no source is reinterpreted. */\ntype_presentation_code:\n lea rcx,[rax+PRESENTATION_TYPE_DETAIL]\n cmp eax,1\n je public_type_format_code\n cmp eax,5\n je public_type_name_code\n cmp eax,6\n jne type_presentation_ready\npublic_type_name_code:\n mov rcx,[rip+delegate_name_context]\n add ecx,PRESENTATION_TYPE_NAME_DETAIL\n cmp eax,6\n jne type_presentation_ready\n add ecx,32\ntype_presentation_ready:\n ret\npublic_type_format_code:\n mov rcx,[rip+delegate_format_context]\n add ecx,PRESENTATION_TYPE_FORMAT_DETAIL\n ret\n",
+        "new_end": 17883,
+        "new_start": 17331,
+        "old": "",
+        "old_end": 16477,
+        "old_start": 16477
+      },
+      {
+        "new": " /* Preserve the actual semantic owner's refusal while the outer closes.\n    BODY_FINAL's delegate status remains unchanged on the raw wire. */\n",
+        "new_end": 23936,
+        "new_start": 23792,
+        "old": " /* Preserve the component's exact refusal while the outer owner closes. */\n cmp r15,15\n jne pack_outer_function_refusal\n",
+        "old_end": 22507,
+        "old_start": 22386
+      },
+      {
+        "new": " jne public_delegated_function_refusal\n cmp r15,999\n je pack_outer_function_refusal\n lea rcx,[r15+PRESENTATION_FUNCTION_DETAIL]\n jmp retain_public_function_refusal\npublic_delegated_function_refusal:\n cmp rax,50\n jbe public_delegated_type_refusal\n cmp rax,65\n jb pack_outer_function_refusal\n cmp rax,67\n ja pack_outer_function_refusal\n lea rcx,[rax+PRESENTATION_HELPER_DETAIL-64]\n jmp retain_public_function_refusal\npublic_delegated_type_refusal:\n call type_presentation_code\nretain_public_function_refusal:\n mov [rip+public_function_refusal],rcx\n",
+        "new_end": 24496,
+        "new_start": 23950,
+        "old": " jne pack_outer_function_refusal\n mov QWORD PTR [rip+public_function_refusal],PRESENTATION_FUNCTION_DETAIL+15\n",
+        "old_end": 22631,
+        "old_start": 22521
+      },
+      {
+        "new": " je assembled_core_admitted\n cmp QWORD PTR [rip+stdio_mode],0\n je verified_refusal\n /* Ordinary nominal calls use the same exact HIA diagnostic trailer as\n    primitive calls.  Raw handoff frames retain their original wire ABI. */\n jmp primitive_stdin_refusal\nassembled_core_admitted:\n",
+        "new_end": 33587,
+        "new_start": 33302,
+        "old": " jne verified_refusal\n\n",
+        "old_end": 31460,
+        "old_start": 31437
+      },
+      {
+        "new": "delegate_name_context: .skip 8\ndelegate_format_context: .skip 8\n",
+        "new_end": 44603,
+        "new_start": 44539,
+        "old": "",
+        "old_end": 42412,
+        "old_start": 42412
+      }
+    ],
+    "original": {
+      "bytes": 43360,
+      "sha256": "1744d9390d4fe4687203227ae273bf32a9aa845a6af365963456bb5a3bb7a3d9"
+    }
+  },
+  "original": {
+    "bytes": 57259,
+    "sha256": "d67c72e54b71ee17e4bf945ec868e6f485eaed03a8e2814bf2052f419c369811"
+  },
+  "reference_launch": {
+    "function": "check_argument_cli",
+    "new": "    reference = [sys.executable, '-B', '-c',\n",
+    "old": "    reference = [sys.executable, '-c',\n",
+    "scope": "reference bytecode suppression; complete original argv/domain otherwise unchanged"
+  },
+  "schema": "hepta.hia.nominal-current-runtime-source.v1",
+  "source": "tests/test_hia_nominal_constructor_runtime.py",
+  "unchanged_inputs": {
+    "examples/hia_bootstrap/core_nominal_report_json.hepta": {
+      "bytes": 470016,
+      "sha256": "a48c6c69b5db9a874454542d2bb4f918eb1cbb7e1bd4f08563088296375bdbee"
+    },
+    "hepta/cli.py": {
+      "bytes": 15440,
+      "sha256": "0c63e764809ccccd3fac90c61ce7e173d3c67a2606c7e8db803450e8fbbebbaa"
+    },
+    "tests/test_hia_nominal_constructor_runtime.py": {
+      "bytes": 57259,
+      "sha256": "d67c72e54b71ee17e4bf945ec868e6f485eaed03a8e2814bf2052f419c369811"
+    },
+    "tools/generate_hia_core_inspect_json.py": {
+      "bytes": 32625,
+      "sha256": "8b98440397b477e53f508eff22f0ef75cfc760700b7607ed7a1ef79d5dba704b"
+    },
+    "tools/hia_nominal_constructor.S": {
+      "bytes": 45551,
+      "sha256": "c69a8ec8d0bcff0f22e4d79a2e86b01b0858b40caa81a8a8d58821474632624f"
+    }
+  },
+  "workflow": {
+    "current": {
+      "bytes": 263708,
+      "sha256": "0ff17665d77520a91b06da7bb37e1e13ab6d150aed601d097f3fe0c770ffeef1"
+    },
+    "new_command": "python -B -m tests.test_hia_nominal_current_runtime \"$installed/hia-nominal-constructor\"",
+    "old_command": "python -B -m tests.test_hia_nominal_constructor_runtime \"$installed/hia-nominal-constructor\"",
+    "original": {
+      "bytes": 263712,
+      "sha256": "7a7a75c05dd2cca9dfc8c9ff47cb15c20ba208ad41b81bdb5d6f9a321ffd2ccc"
+    },
+    "path": ".github/workflows/hia-core.yml"
+  }
+}

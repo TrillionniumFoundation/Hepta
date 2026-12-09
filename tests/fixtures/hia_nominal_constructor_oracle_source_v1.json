@@ -1,0 +1,69 @@
+{
+  "constructor_sources": {
+    "admit": "examples/hia_bootstrap/composite_function_admit.hepta",
+    "advanced": "examples/hia_bootstrap/composite_function_advanced.hepta",
+    "assembly-publication": "examples/hia_bootstrap/core_edit/publication_assembly.hepta",
+    "assembly-roundtrip": "examples/hia_bootstrap/core_edit/publication_render.hepta",
+    "function-render": "examples/hia_bootstrap/composite_function_render.hepta",
+    "helpers": "examples/hia_bootstrap/task_helpers.hepta",
+    "nominal-json": "examples/hia_bootstrap/nominal_json.hepta",
+    "outer-owner": "examples/hia_bootstrap/composite_outer_owner.hepta",
+    "outer-render": "examples/hia_bootstrap/composite_outer_render.hepta",
+    "owner": "examples/hia_bootstrap/composite_constructor_owner.hepta",
+    "public-canonical": "examples/hia_bootstrap/json_canonical.hepta",
+    "public-core": "examples/hia_bootstrap/core_admission.hepta",
+    "public-presentation": "examples/hia_bootstrap/core_nominal_report_json.hepta",
+    "publish-frontend": "examples/hia_bootstrap/core_edit/publication_frontend.hepta",
+    "publish-policy": "examples/hia_bootstrap/core_edit/publication_policy.hepta",
+    "publish-program": "examples/hia_bootstrap/core_edit/publication_program.hepta",
+    "records": "examples/hia_bootstrap/composite_function_records.hepta",
+    "render": "examples/hia_bootstrap/composite_constructor_render.hepta",
+    "terms": "examples/hia_bootstrap/composite_function_terms.hepta",
+    "types": "examples/hia_bootstrap/composite_types.hepta"
+  },
+  "current": {
+    "bytes": 15592,
+    "sha256": "c9d617c2bf6fe219f450b49d97d09960f0eed379493294a49b3b57a4f2821402"
+  },
+  "new_function": "def source_constructor(directory, tools, admitted):\n    \"\"\"Retain the exact semantic images from the native constructor's one source build.\"\"\"\n    from tools.build_hia_core_edit_link import source_linker\n    from tools.build_hia_native_store_release import _sqlite_build_tools, _stage_nominal_constructor\n    from tools.build_hia_nominal_constructor import COMPONENTS, CONSTRUCTOR_IMAGES\n    from tools.build_hia_sqlite_pager import verify_executable, write_new\n\n    seed, compile_sources, call = tools\n    directory.mkdir(mode=0o700)\n    sqlite_tools = _sqlite_build_tools(seed, source_linker(tools), compile_sources, call, admitted)\n    required = {Path(COMPONENTS[role]).name: COMPONENTS[role].removeprefix(BOOTSTRAP)\n                for role in CONSTRUCTOR_IMAGES}\n    retained = {}\n\n    def compile_constructor(named):\n        if retained or named != required:\n            raise ValueError('constructor oracle capture requires the complete original source group')\n        result = compile_sources(named)\n        frame, images, sources = result\n        if (type(frame) is not bytes or set(images) != set(required)\n                or set(sources) != set(required)\n                or any(type(raw) is not bytes for raw in (*images.values(), *sources.values()))\n                or _compiled_sources(frame, sources) != images):\n            raise ValueError('constructor oracle images differ from the native source frame')\n        retained.update({role: images[Path(COMPONENTS[role]).name] for role in CONSTRUCTOR_IMAGES})\n        return result\n\n    def capture(path, *, expected):\n        if path.name != 'hia-nominal-constructor' or sha256(path.read_bytes()).hexdigest() != expected:\n            raise ValueError('native Core constructor changed before capture')\n\n    executable = _stage_nominal_constructor(directory, compile_constructor, capture, sqlite_tools)\n    if set(retained) != set(CONSTRUCTOR_IMAGES):\n        raise ValueError('constructor did not produce every original semantic image')\n    binary = executable.read_bytes()\n    for role, image in retained.items():\n        verify_executable(binary, image)\n        write_new(directory / (role + '.image.bin'), image)\n    if (executable.read_bytes() != binary\n            or any((directory / (role + '.image.bin')).read_bytes() != image\n                   for role, image in retained.items())):\n        raise ValueError('constructor or its retained semantic images changed before return')\n    return executable\n\n\n",
+  "old_function": "def source_constructor(directory, tools, admitted):\n    \"\"\"Use the release constructor's source and object pipeline for standalone builds.\"\"\"\n    from tools.build_hia_core_edit_link import source_linker\n    from tools.build_hia_native_store_release import _sqlite_build_tools, _stage_nominal_constructor\n\n    seed, compile_sources, call = tools\n    directory.mkdir(mode=0o700)\n    sqlite_tools = _sqlite_build_tools(seed, source_linker(tools), compile_sources, call, admitted)\n\n    def capture(path, *, expected):\n        if path.name != 'hia-nominal-constructor' or sha256(path.read_bytes()).hexdigest() != expected:\n            raise ValueError('native Core constructor changed before capture')\n\n    return _stage_nominal_constructor(directory, compile_sources, capture, sqlite_tools)\n\n",
+  "predecessor": {
+    "bytes": 13907,
+    "sha256": "04e127889a20dea99f8b4971a2e9526502a8efcc140af93df8637654826ae1b1"
+  },
+  "predecessor_commit": "0a4fb71c200fa4eac1aa3b08321657854f99efa4",
+  "qualification_transferred": false,
+  "runtime_oracle_roles": [
+    "owner",
+    "render",
+    "types"
+  ],
+  "schema": "hepta.hia.nominal-constructor-oracle-source.v1",
+  "source": "tools/build_hia_core_static.py",
+  "unchanged_inputs": {
+    "tests/test_hia_nominal_constructor_runtime.py": {
+      "bytes": 57259,
+      "sha256": "d67c72e54b71ee17e4bf945ec868e6f485eaed03a8e2814bf2052f419c369811"
+    },
+    "tools/build_hia_core_edit.py": {
+      "bytes": 23314,
+      "sha256": "9107de69e1600e7d8f4b934ee728393c46606a1b7473552184cbd94351209739"
+    },
+    "tools/build_hia_native_store_release.py": {
+      "bytes": 76864,
+      "sha256": "d34ca8aa2d7eaae63b1728217a1c1a436a8dfc0cbb1fdbdccb94daaff6c9f741"
+    },
+    "tools/build_hia_ndu_compiler_successor.py": {
+      "bytes": 14540,
+      "sha256": "04db35eccf14f1a32b8316dd5d814f1b38609c95f2a1629eb603e5a7b1c3a2b5"
+    },
+    "tools/build_hia_nominal_constructor.py": {
+      "bytes": 7711,
+      "sha256": "8ebdcdc713ca9fb30495bebb63d0f1ea9233bddfe2dca41b8e75778d5f49a550"
+    },
+    "tools/build_hia_sqlite_pager.py": {
+      "bytes": 10864,
+      "sha256": "a84834fdc9848904f2ab34a12ae2e8b732080a94acdb02180e2c0320cb48edbe"
+    }
+  }
+}

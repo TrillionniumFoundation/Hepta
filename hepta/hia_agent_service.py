@@ -4328,7 +4328,7 @@ def _service_bootstrap_dispatch___init__(self, state_root, *, artifact_roots=(),
         return callee(arguments.pop('self'), arguments.pop('state_root'), **arguments)
     if not selected:
         raise ValueError('service bootstrap selector must not be empty')
-    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
+    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')
     frame = adapter.ServiceBootstrapFrame(adapter.installed_service_bootstrap(selected), 1, arguments,
                                           service_options=native_options)
     del self, state_root, artifact_roots, native_store, native_edit_query, native_candidate_import, native_options
@@ -4342,7 +4342,7 @@ def _service_bootstrap_dispatch_close(self):
         arguments = {'callee': _SERVICE_BOOTSTRAP_REFERENCES[2], 'self': self}
         del self
         return arguments.pop('callee')(arguments.pop('self'))
-    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
+    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')
     frame = adapter.ServiceBootstrapFrame(adapter.installed_service_bootstrap(selected), 2, {'self': self})
     del self
     return frame.finish()
@@ -4357,7 +4357,7 @@ def _service_bootstrap_dispatch__profiles(self):
         return arguments.pop('callee')(arguments.pop('self'))
     if not selected:
         raise ValueError('service bootstrap selector must not be empty')
-    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
+    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')
     image = adapter.installed_service_bootstrap(selected)
     if 'HEPTA_HIA_AGENT_DISCOVERY_MANIFEST' in _service_bootstrap_os.environ:
         return _SERVICE_BOOTSTRAP_REFERENCES[3](self)
@@ -4373,7 +4373,7 @@ def _service_bootstrap_dispatch__profile(self, ref, name):
         arguments = {'callee': _SERVICE_BOOTSTRAP_REFERENCES[4], 'self': self, 'ref': ref, 'name': name}
         del self, ref, name
         return arguments.pop('callee')(arguments.pop('self'), arguments.pop('ref'), arguments.pop('name'))
-    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
+    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')
     frame = adapter.ServiceBootstrapFrame(adapter.installed_service_bootstrap(selected), 4, {'self': self, 'ref': ref, 'name': name})
     del self, ref, name
     return frame.finish()
@@ -4386,7 +4386,7 @@ def _service_bootstrap_dispatch__program(self, ref):
         arguments = {'callee': _SERVICE_BOOTSTRAP_REFERENCES[5], 'self': self, 'ref': ref}
         del self, ref
         return arguments.pop('callee')(arguments.pop('self'), arguments.pop('ref'))
-    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')
+    adapter = _SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')
     frame = adapter.ServiceBootstrapFrame(adapter.installed_service_bootstrap(selected), 5, {'self': self, 'ref': ref})
     del self, ref
     return frame.finish()

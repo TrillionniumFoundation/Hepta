@@ -1734,6 +1734,7 @@ SOURCE_FILES = (
     'tools/hia_current_source_generation.py',
     'tools/qualify_hia_current_source_generation.py',
     'tests/test_hia_current_source_generation.py',
+    'tests/test_hia_current_caller_physical_inventory.py',
     'tests/fixtures/hia_current_source_generation_v1.json',
     'examples/hia_bootstrap/release_stage_worker_compat.hiastd',
     'tools/generate_hia_worker_compat_release.py',
@@ -3607,6 +3608,7 @@ SOURCE_FILES = (
     'tests/test_hia_opcode_catalog.py',
     'tests/test_hia_retained_evidence.py',
     'tests/test_hia_scalar_controller_controls.py',
+    'tests/test_hia_scalar_controller_hia_identity.py',
     'tools/build_hia_ndu_bridge.py',
     'tools/build_hia_raw_model_bridge.py',
     'tools/qualify_hia_program.py',
@@ -4338,11 +4340,30 @@ SOURCE_FILES = (
     'tests/fixtures/hia_native_package_cli_source_cdc4f9.json',
     'tests/test_hia_native_package_cli_history.py',
     'tools/hia_native_package_cli_history.py',
+    'docs/HIA_BOOTSTRAP_DISCOVERY_COMPOSITION.md',
+    'hepta/hia_service_bootstrap_discovery_native.py',
+    'tests/fixtures/hia_bootstrap_discovery_composition_source_v1.json',
+    'tests/test_hia_bootstrap_discovery_composition.py',
+    'tests/test_hia_bootstrap_discovery_composition_sources.py',
+    'tools/build_hia_bootstrap_discovery.py',
+    'docs/HIA_NOMINAL_CONSTRUCTOR_ORACLE_IMAGES.md',
+    'tests/fixtures/hia_nominal_constructor_oracle_source_v1.json',
+    'tests/test_hia_nominal_constructor_oracle_sources.py',
+    '.github/workflows/hia-bootstrap-discovery-native.yml',
+    'formal/README.md',
+    'docs/HIA_NOMINAL_CURRENT_RUNTIME.md',
+    'tests/fixtures/hia_nominal_current_runtime_source_v1.json',
+    'tests/test_hia_nominal_current_runtime.py',
+    'tests/test_hia_nominal_current_runtime_sources.py',
+    'tools/hia_nominal_current_runtime_source.py',
 )
 
 
-def file_digests(root=ROOT):
+def source_file_digests(root=ROOT):
+    """Hash construction sources without recursively hashing the output contract."""
     root = Path(root)
+    if CONTRACT_PATH in SOURCE_FILES:
+        raise ValueError('generated contract cannot be its own construction source')
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
     # The v9 shadow/resource implementation is separately executed by Cargo;
@@ -4359,6 +4380,12 @@ def file_digests(root=ROOT):
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
     })
     return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def file_digests(root=ROOT):
+    """Observe all physical caller inputs, including the published contract."""
+    return {**source_file_digests(root),
+            CONTRACT_PATH: sha256((Path(root) / CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
 
@@ -6267,7 +6294,7 @@ def support_contract(root=ROOT):
                 "qualification": "tools/qualify_hia_selfhost.py",
                 "cold_replay": "tools/replay_hia_selfhost_cold.py",
             },
-            "files": file_digests(root),
+            "files": source_file_digests(root),
             "seed_external_dependencies": ["CPython standard library", "GNU ld",
                                            "libc and the system dynamic loader"],
             "successor_trusted_dependencies": ["stdlib-only ctypes/mmap loader",

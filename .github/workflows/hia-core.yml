@@ -1562,7 +1562,7 @@ jobs:
           HEPTA_HIA_DIRECT_SHARED_LINKER_EXECUTABLE="$installed/hia-elf-link-direct-shared" \
           HEPTA_HIA_DIRECT_SHARED_CORE_CLI="$installed/hia" \
             python -B -m tools.run_hia_unittest_gate tests.test_hia_elf_linker.StandaloneDirectSharedLinkerTests
-          python -B -m tests.test_hia_nominal_constructor_runtime "$installed/hia-nominal-constructor" \
+          python -B -m tests.test_hia_nominal_current_runtime "$installed/hia-nominal-constructor" \
             --oracle-images "$RUNNER_TEMP/core-edit/nominal-constructor" --ordinary "$installed/hia"
       - name: Export the tested native Linux Core package
         run: |

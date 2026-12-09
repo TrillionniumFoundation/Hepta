@@ -1,0 +1,157 @@
+{
+  "base": "0a4fb71c200fa4eac1aa3b08321657854f99efa4",
+  "fixed_source_generation_current": {
+    "bytes": 274230,
+    "sha256": "7351b80e8f8d46c6cf1988a56b5eb0d2acb5c31727e3d5e63bf5b6355d1e4525"
+  },
+  "fixed_source_generation_prior": {
+    "bytes": 268730,
+    "sha256": "353bd2673cc4f269c9c2d6cbf226d8956703d434ca960214864f56689d8f82c1"
+  },
+  "history_algorithm_source_sha256": {
+    "tools/hia_bootstrap_carrier_predecessor.py": "2a23ec4277a4b0b0e5e3787a54d443f1a87d368e6b90dca6d49e90f5f26dd4a6",
+    "tools/hia_bootstrap_source_history.py": "3db67271ada78c074805fc0d95d660966fbbfdd6253e1bde8ccf5685fad12098",
+    "tools/hia_current_source_generation.py": "0c5a1c98d1aebd6536df92f1b079f41dbd6e64631ebccc7a829f5c9232265b42"
+  },
+  "literal_ports_source_sha256": "fc36daded29b9cabb5859074c80fa95c690a2c801c1fd1ab5f382f71e23e333d",
+  "s4_controls": {
+    "current": {
+      "bytes": 15006,
+      "git_blob": "afba2fa9708b51005d9db1ae5535a89ef8f350c7",
+      "sha256": "62185524561c245295943fa01cff397587a8a879b88fbe9c3afe6d32f51e5180"
+    },
+    "edits": [
+      {
+        "count": 1,
+        "new": "from hepta import hia_service_bootstrap_native as native\nfrom hepta import hia_service_bootstrap_discovery_native as composed",
+        "old": "from hepta import hia_service_bootstrap_native as native"
+      },
+      {
+        "count": 1,
+        "new": "    selection = composed.installed_service_bootstrap(manifest)\n    image = selection.bootstrap\n    actual = image._entry",
+        "old": "    image = native.installed_service_bootstrap(manifest)\n    actual = image._entry"
+      },
+      {
+        "count": 2,
+        "new": "composed._DiscoveryProfilesFrame._port_profiles_resources",
+        "old": "service_api._service_bootstrap_discovery_resources"
+      },
+      {
+        "count": 2,
+        "new": "composed._DiscoveryProfilesFrame._port_profiles_manifest",
+        "old": "service_api._service_bootstrap_discovery_manifest"
+      },
+      {
+        "count": 1,
+        "new": "patch.object(composed._DiscoveryProfilesFrame, '_port_profiles_resources', resources)",
+        "old": "patch.object(service_api, '_service_bootstrap_discovery_resources', resources)"
+      },
+      {
+        "count": 1,
+        "new": "patch.object(composed._DiscoveryProfilesFrame, '_port_profiles_manifest', manifest_document)",
+        "old": "patch.object(service_api, '_service_bootstrap_discovery_manifest', manifest_document)"
+      },
+      {
+        "count": 1,
+        "new": "        self.selection = composed.installed_service_bootstrap(str(self.manifest))\n        self.image = self.selection.bootstrap",
+        "old": "        self.image = native.installed_service_bootstrap(str(self.manifest))"
+      },
+      {
+        "count": 1,
+        "new": "patch.object(composed._DiscoveryProfilesFrame, '_port_profiles_resources', resource_provider)",
+        "old": "patch.object(service_api, '_service_bootstrap_discovery_resources', resource_provider)"
+      },
+      {
+        "count": 1,
+        "new": "patch.object(composed._DiscoveryProfilesFrame, '_port_profiles_manifest', manifest_provider)",
+        "old": "patch.object(service_api, '_service_bootstrap_discovery_manifest', manifest_provider)"
+      },
+      {
+        "count": 1,
+        "new": "self.assertEqual(client.verification_examples, service_api._verification_examples_document(\n                    service.catalog_sha256, service.profiles, service.resources[\"tool_catalog\"]))",
+        "old": "self.assertEqual(client.verification_examples, service._verification_examples())"
+      },
+      {
+        "count": 1,
+        "new": "composed.ServiceBootstrapFrame(self.selection, native.PROFILES, {'self': object()},",
+        "old": "native.ServiceBootstrapFrame(self.image, native.PROFILES, {'self': object()},"
+      },
+      {
+        "count": 1,
+        "new": "from tests.test_hia_bootstrap_discovery_composition import loss_observation;",
+        "old": "from tests.test_hia_service_bootstrap_discovery import loss_observation;"
+      },
+      {
+        "count": 1,
+        "new": "              # Current source has only the complete document author, forbidden above.\n",
+        "old": "              patch.object(service_api.HIAAgentService, '_verification_examples', side_effect=AssertionError('hosted examples')),\n"
+      },
+      {
+        "count": 1,
+        "new": "patch.object(composed._DiscoveryProfilesFrame, '_port_profiles_resources', side_effect=AssertionError('unselected providers'))",
+        "old": "patch.object(service_api, '_service_bootstrap_discovery_resources', side_effect=AssertionError('unselected providers'))"
+      },
+      {
+        "count": 1,
+        "new": "\"\"\"S4 discovery controls through the explicit two-image native bootstrap owner.",
+        "old": "\"\"\"Current discovery resources through the selected native bootstrap owner."
+      },
+      {
+        "count": 1,
+        "new": "Only the current adapter/author comparison bindings differ from the original S4\nnine methods. Their fixture must be explicitly supplied; they grant no fresh-cold, installed",
+        "old": "Their fixture must be explicitly supplied; they grant no fresh-cold, installed"
+      }
+    ],
+    "original": {
+      "bytes": 14610,
+      "git_blob": "22f49f9aa1f34007a1ef27864d43d68a26a49a8b",
+      "sha256": "729f69723df87ad491f0c895cdd3e600e5e4bfef3fb98d5c4192e3cbc90a538a"
+    },
+    "source": "tests/test_hia_bootstrap_discovery_composition.py"
+  },
+  "schema": "hepta.hia.bootstrap-discovery-composition-source.v1",
+  "service": {
+    "base_commit": "0a4fb71c200fa4eac1aa3b08321657854f99efa4",
+    "count": 5,
+    "current": {
+      "bytes": 279238,
+      "git_blob": "17fa905610e439f7216a398419406ed9102c81b7",
+      "sha256": "c19f838309e66a093f34ed28e6559d29b6bb78c4d1b79bbdb09c62d31b087dbb"
+    },
+    "current_token": "_SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_discovery_native')",
+    "forward_inverse_byte_exact": true,
+    "original": {
+      "bytes": 279188,
+      "git_blob": "bec1c14f4380ce3d866f43e0b47b8b3978f74a8f",
+      "sha256": "9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8"
+    },
+    "original_token": "_SERVICE_BOOTSTRAP_LOADER('hepta.hia_service_bootstrap_native')",
+    "qualification_granted": false,
+    "schema": "hepta.hia.bootstrap-discovery-complete-service-source.v1",
+    "source": "hepta/hia_agent_service.py"
+  },
+  "source_relation_encoding": "complete original function/class source bytes; AST used only to locate exact spans",
+  "unchanged": {
+    "examples/hia_bootstrap/service_bootstrap.hepta": {
+      "bytes": 121961,
+      "git_blob": "782f66c80ab67bb65cf3ab632691ab678f41fbd2",
+      "sha256": "3628657b80d30c8b8f67e445dc47117f55ef52380e3efbdd0ee005646b49c4fd"
+    },
+    "examples/hia_bootstrap/service_bootstrap_word.hepta": {
+      "bytes": 141504,
+      "git_blob": "f2a697e879dbb60a6fe64950d01bef0028e122c2",
+      "sha256": "c7e0fe0d84f5062b01fbdf1c6dbc683268f1ac5c42379c6bda710efaaf8a28a2"
+    },
+    "hepta/hia_service_bootstrap_native.py": {
+      "bytes": 47459,
+      "git_blob": "28385d4174054baecef997be484d32791229527f",
+      "sha256": "728f0dd36e2c0fee43bf0e1912444f7aec4c0fda80aacdfff90084eb0f9b74fa"
+    },
+    "hepta/hia_service_bootstrap_protocol.py": {
+      "bytes": 11844,
+      "git_blob": "7fea048fdef7e413d054bb9e1d4a7d67038ccd18",
+      "sha256": "d471621a9e5ea160a74b6c0ea7c209df0b2d92aab17be592f01f0b0287332aec"
+    }
+  },
+  "whole_native_stack_qualified": false
+}
