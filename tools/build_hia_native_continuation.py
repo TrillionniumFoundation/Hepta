@@ -142,8 +142,57 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
         'hepta/hia_native_continuation.py','hepta/hia_native_continuation_selection.py',
         'hepta/hia_native_continuation_inprocess.py','hepta/hia_native_helpers.py','hepta/hia_core_lowering_native.py')
     inputs={name:(ROOT/name).read_bytes() for name in needed}
-    for name,raw in inputs.items():
-        if sources.get(name)!=sha256(raw).hexdigest():raise ValueError('continuation source differs from admitted cold: '+name)
+    custody_seal = None
+    if json.loads(cold_raw).get('schema') == 'hepta.hia.selfhost-cold-replay.v2':
+        custody_name = 'tools/hia_component_input_custody.py'
+        custody_raw = (ROOT / custody_name).read_bytes()
+        custody_module = import_module('tools.hia_component_input_custody')
+        if Path(custody_module.__file__).resolve() != ROOT / custody_name:
+            raise ValueError('continuation custody helper is not from the current source')
+        capture_custody = custody_module.capture_component_custody
+        verify_custody = custody_module.verify_component_custody
+        custody_owner = (capture_custody, verify_custody,
+                         capture_custody.__code__, verify_custody.__code__)
+        custody_inputs = tuple(sorted({**inputs, custody_name: custody_raw}.items()))
+        capture_inputs = dict(custody_inputs)
+        custody = capture_custody(compiler_raw, cold_raw, sources,
+                                 capture_inputs, root=ROOT)
+        if (tuple(sorted(capture_inputs.items())) != custody_inputs
+                or type(custody) is not dict
+                or custody.get('schema') != custody_module.SCHEMA
+                or custody.get('host_authoring_is_native_qualified') is not False
+                or custody.get('whole_native_delivery_qualified') is not False):
+            raise ValueError('continuation custody capture or authority differs')
+        custody_seal = json.dumps(custody, sort_keys=True, separators=(',', ':'),
+                                 allow_nan=False).encode()
+
+        def verify_input_custody():
+            def owner_matches():
+                return (custody_module.capture_component_custody,
+                        custody_module.verify_component_custody,
+                        custody_module.capture_component_custody.__code__,
+                        custody_module.verify_component_custody.__code__) == custody_owner
+            if (not owner_matches()
+                    or (ROOT / custody_name).read_bytes() != custody_raw
+                    or json.dumps(custody, sort_keys=True, separators=(',', ':'),
+                                  allow_nan=False).encode() != custody_seal):
+                raise ValueError('continuation custody helper or owner changed')
+            verification_record = json.loads(custody_seal)
+            verification_inputs = dict(custody_inputs)
+            verify_custody(verification_record, compiler_raw, cold_raw,
+                           sources, verification_inputs, root=ROOT)
+            if (not owner_matches()
+                    or (ROOT / custody_name).read_bytes() != custody_raw
+                    or tuple(sorted(verification_inputs.items())) != custody_inputs
+                    or json.dumps(verification_record, sort_keys=True, separators=(',', ':'),
+                                  allow_nan=False).encode() != custody_seal
+                    or json.dumps(custody, sort_keys=True, separators=(',', ':'),
+                                  allow_nan=False).encode() != custody_seal):
+                raise ValueError('continuation custody helper or owner changed')
+        verify_input_custody()
+    else:
+        for name,raw in inputs.items():
+            if sources.get(name)!=sha256(raw).hexdigest():raise ValueError('continuation source differs from admitted cold: '+name)
     binding=read_adapter_binding(inputs['examples/hia_bootstrap/continuation_guarded_packer.hepta'],
         inputs['tools/hia_continuation_guard_syscalls.S'],calls=2)
     output.mkdir(mode=0o700)
@@ -180,6 +229,8 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
             stream.write(all_output)
         with (output/(transport+'.pack.stdout.log')).open('x') as stream:
             stream.write(json.dumps(receipt,sort_keys=True)+'\n')
+        if custody_seal is not None:
+            verify_input_custody()
         if (compiler.read_bytes()!=compiler_raw or cold_report.read_bytes()!=cold_raw or current_sources()!=sources
                 or any((ROOT/name).read_bytes()!=value for name,value in inputs.items())
                 or any(path.read_bytes()!=value for path,value in (*pins,*generated.values()))
@@ -196,7 +247,7 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
         path=output/('inprocess-manifest.json' if transport=='inprocess' else 'manifest.json')
         with path.open('xb') as f:f.write((json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode())
         manifests[transport]=path;pack_receipts.append(dict(transport=transport,receipt=receipt,link_receipt=link_receipt))
-    with (output/'build.json').open('xb') as f:f.write((json.dumps(dict(status='NATIVE_CONTINUATION_BUILT',source_manifest=sources,cold_report_sha256=sha256(cold_raw).hexdigest(),native_compile_receipts=receipts,native_pack_receipts=pack_receipts,whole_native_delivery_qualified=False),sort_keys=True,indent=2)+'\n').encode())
+    with (output/'build.json').open('xb') as f:f.write((json.dumps(dict(status='NATIVE_CONTINUATION_BUILT',source_manifest=sources,cold_report_sha256=sha256(cold_raw).hexdigest(),native_compile_receipts=receipts,native_pack_receipts=pack_receipts,whole_native_delivery_qualified=False,**({'component_input_custody':json.loads(custody_seal)} if custody_seal is not None else {})),sort_keys=True,indent=2)+'\n').encode())
     return manifests['inprocess' if in_process else 'subprocess']
 
 

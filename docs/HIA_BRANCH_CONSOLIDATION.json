@@ -1541,7 +1541,7 @@
   "schema": "hepta.hia.branch-history-consolidation.v1",
   "specific_current_references": [
     {
-      "context": "\u516c\u5f00\u5165\u53e3\uff1a[Android native \u8bc1\u636e 84c6a718](https://github.com/TrillionniumFoundation/Hepta/blob/84c6a71892b8c2329f1d46f7961daafa56210752/docs/evidence/hia-aarch64-android-finite-20261206/README.md)\uff0c[Linux \u539f\u6267\u884c/readback ef25e30a](https://github.com/TrillionniumFoundation/Hepta/blob/ef25e30aa5ac86329804ece762384a460569d744/docs/evidence/hia-aarch64-linux-original-run-47636312293/README.md)\uff0c[Linux Actions run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/47636312293)\u3002",
+      "context": "公开入口：[Android native 证据 84c6a718](https://github.com/TrillionniumFoundation/Hepta/blob/84c6a71892b8c2329f1d46f7961daafa56210752/docs/evidence/hia-aarch64-android-finite-20261206/README.md)，[Linux 原执行/readback ef25e30a](https://github.com/TrillionniumFoundation/Hepta/blob/ef25e30aa5ac86329804ece762384a460569d744/docs/evidence/hia-aarch64-linux-original-run-47636312293/README.md)，[Linux Actions run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/47636312293)。",
       "line": 170,
       "matches": [
         "84c6a71892b8c2329f1d46f7961daafa56210752",
@@ -1598,7 +1598,77 @@
       "bytes": 30487,
       "path": "docs/HIA_RETAINED_BRANCH_IMPLEMENTATIONS_V1.json",
       "product_change": "Integrate the retained verified-kernel CI overlap without removing any current declared control. Other source differences have explicit retained endpoint or complete predecessor reviews.",
-      "sha256": "6fb9b0ae7348600266341d90772bb55062eccaf40cf3b1fc0dfef5ac041b1433"
+      "sha256": "6fb9b0ae7348600266341d90772bb55062eccaf40cf3b1fc0dfef5ac041b1433",
+      "artifact_git_blob_at_review": "690c65219d027f152bf4f5dbd6d6f3d46af85404"
+    }
+  ],
+  "subsequent_semantic_retention_reviews": [
+    {
+      "base": "d5ae2509ce0c864c9f24a3aa087ddefeb71a8f3e",
+      "review_file": "docs/HIA_RETAINED_BRANCH_IMPLEMENTATIONS_V1.json",
+      "review_section": "supplementary_semantic_reviews",
+      "review_bytes": 63090,
+      "review_sha256": "ea6ae54cf88a22b3248797ca27a366bcd3b380bb8773e3a71f654e390c3b8628",
+      "review_git_blob": "b50806ccaae76994f1d4ebc526d88a1abc2bf06b",
+      "expected_heads": [
+        "7c195d06b7082567dc51951c7b36cbb4f7542a7c",
+        "b98af4d6e78dcb03b5d6f62ba01359b65e8b6a84",
+        "05ff69c983d6af73c31d436c8dfeeea5b8ee2c3e",
+        "f663156dfe1ccb15795dc8ef2317a8e94fb8bcf0"
+      ],
+      "complete_changed_path_counts": [
+        5,
+        16,
+        6,
+        6
+      ],
+      "all_live_heads_must_equal_reviewed_heads_before_merge": true,
+      "current_native_qualification_claimed": false,
+      "deletions_performed": false
+    }
+  ],
+  "subsequent_continuation_custody_integration": [
+    {
+      "source_branch_head": "4eb0ef02608b1c0bb5fb8069da6ed39d317eb8d2",
+      "base": "d5ae2509ce0c864c9f24a3aa087ddefeb71a8f3e",
+      "retained_whole_branch": false,
+      "files": [
+        {
+          "path": "tools/build_hia_native_continuation.py",
+          "git_blob": "5a3e4f24b1695f8f4c5857733cb9020c153cce8f",
+          "bytes": 17834,
+          "sha256": "0052df00559eccab0ac8635ed67d379d562735a03d2dfbb8c65c8dee9220725c"
+        },
+        {
+          "path": "tests/test_hia_native_continuation_input_custody.py",
+          "git_blob": "cc56b110b00706dfa99ccac20d21e7ead9858506",
+          "bytes": 16925,
+          "sha256": "3c4d5a3565684c2300aa3ef03888af1ebc9ee01c16345e6a99d3a7ca53687f59"
+        }
+      ],
+      "behavior": "Native-v2 continuation construction uses the existing component input custody to distinguish native cold authority inputs from physically captured host authoring inputs. Legacy-v1 admission is unchanged. Host authoring does not gain native qualification.",
+      "observed_controls": {
+        "original_component_methods": 15,
+        "new_continuation_methods": 18,
+        "total": 33,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "seconds": 0.815
+      },
+      "report": {
+        "bytes": 10114,
+        "sha256": "4a8ec0245e1cc0b613f806d6c6b4932fefc42c6b78c7443d12ab0a22333c825f"
+      },
+      "corrected_ast_inventory": {
+        "bytes": 1273,
+        "sha256": "753aea55b2fef867027aa65d6764b84e3fe67cd1e043b65387040b4444b9b1cc"
+      },
+      "native_authority_changed": false,
+      "current_package_support_or_relations_changed": false,
+      "actual_native_execution_claimed": false,
+      "ci": ".github/workflows/hia-continuation-input-custody.yml",
+      "original_workflows_unchanged": true
     }
   ]
 }
