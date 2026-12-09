@@ -182,6 +182,9 @@ class RetainedSolverContractDataTests(unittest.TestCase):
                     self.fail('nonprivate input reached staging')
 
 
+from tests.hia_current_caller_input_profile import retained_solver_setup
+RetainedSolverContractDataTests.setUp = retained_solver_setup(globals())
+
 from tests.test_hia_retained_additive_gate_data import RetainedAdditiveGateDataTests
 
 

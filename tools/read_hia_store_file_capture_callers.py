@@ -220,7 +220,17 @@ def hosted_source_map(repository, captures, original):
                  for name in ('Cargo.toml', 'Cargo.lock'))
     names.update(builder_inputs(repository, captures))
     names.update(row['path'] for row in original['callers'].values())
-    names.update((FIXTURE, QUALIFIER, 'tools/qualify_hia_emission_callers.py'))
+    names.update((CONTRACT, FIXTURE, QUALIFIER, 'tools/qualify_hia_emission_callers.py'))
+    # Independently admit the complete caller input set. Producer reports may
+    # also be present in the outer Captures and are not source declarations.
+    admitted = Captures()
+    observed, _, _, _ = original_callers(repository, admitted)
+    require(observed == original, 'hosted caller inventory differs from its admitted source')
+    for path, raw in admitted.raw.items():
+        name = path.relative_to(repository).as_posix()
+        captures.take(relative(repository, name), digest(raw))
+        names.add(name)
+    admitted.unchanged()
     require({READER, QUALIFIER, SOURCE} <= names,
             'hosted source inventory omits caller, reader or authored HIA')
     return {name: digest(captures.take(relative(repository, name))) for name in sorted(names)}

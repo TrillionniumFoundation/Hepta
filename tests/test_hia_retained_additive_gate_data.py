@@ -134,5 +134,10 @@ class RetainedAdditiveGateDataTests(unittest.TestCase):
             target.write_bytes(before)
 
 
+from tests.hia_current_caller_input_profile import retained_gate_setup
+RetainedAdditiveGateDataTests.setUp = retained_gate_setup(globals(), (
+    'test_known_old_pair_is_data_only_and_partial_mixed_or_unknown_pairs_are_refused',))
+
+
 if __name__ == '__main__':
     unittest.main()

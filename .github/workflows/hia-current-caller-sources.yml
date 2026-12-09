@@ -33,6 +33,9 @@ jobs:
             tests.test_hia_cold_codec_word_reductions \
             tests.test_hia_cold_lz_dictionary \
             tests.test_hia_worker_prepare_component.WorkerPrepareComponentAdmissionTests \
+            tests.test_hia_current_caller_physical_inventory \
+            tests.test_hia_current_caller_input_profile \
+            tests.test_hia_native_distribution_trace \
             2>&1 | tee "$RUNNER_TEMP/hia-current-caller-sources.log"
       - uses: actions/upload-artifact@v4
         if: always()

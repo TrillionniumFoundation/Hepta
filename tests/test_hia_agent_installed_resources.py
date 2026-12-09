@@ -981,6 +981,9 @@ SDIST_SUPPORT_FILES=(
     'tests/test_hia_worker_prepare_component.py',
 )
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
+from tests.hia_current_caller_input_profile import (
+    additional_sdist_support, retained_resource_role_setup)
+SDIST_SUPPORT_FILES += additional_sdist_support()
 WHEEL_PACKAGE_FILES=(
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',
@@ -1218,6 +1221,9 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertEqual(len(observed),len(NATIVE_SOURCE_FILES))
         self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),
                              {Path(name).stem for name in observed})
+
+AgentInstalledResourceSourceTests.setUp = retained_resource_role_setup(globals())
+
 
 class AgentInstalledResourceTests(unittest.TestCase):
     @classmethod

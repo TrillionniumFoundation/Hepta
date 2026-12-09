@@ -1059,7 +1059,8 @@ def additive_caller_gate_predecessors(history, names):
     if (Path(relation.__file__).read_bytes() != reader
             or set(relation.SOURCES) != set(ADDITIVE_GATE_PRIOR)):
         raise ValueError('additive caller gate history imported another complete reader')
-    restored, state = relation.prepare(history.root, selected, take=history.capture)
+    from tests.hia_current_caller_input_profile import prepare_gate
+    restored, state = prepare_gate(history.root, selected, take=history.capture)
     if (state is None or set(restored) != selected
             or {name: pin(raw) for name, raw in restored.items()}
                 != {name: ADDITIVE_GATE_PRIOR[name] for name in selected}
@@ -1820,12 +1821,31 @@ INSTALLED_PROOF_SOURCE_FIXTURE = 'tests/fixtures/hia_retained_installed_proof_so
 INSTALLED_PROOF_SOURCE_FIXTURE_PIN = {'bytes': 25488, 'sha256': '15ff14746f228df6be3a612e916abde0f47165adad24b6e785e98a8e9df7edfb'}
 
 
+# Complete current catalog integration, before the unchanged proof relation.
+CURRENT_INSTALLED_PROOF_SOURCE_RELATION = {'old_bytes': 116672,
+ 'old_sha256': 'a8f38110dfc83468311d6ea0328e5fcc72fe3ac744678771185d271ad9f2dd4c',
+ 'new_bytes': 116919,
+ 'new_sha256': 'c090d9d3bc302de1156111d1bc5f426ea08a3e9f95493d0bb255be290a96d692',
+ 'hunks': [{'old_offset': 52363,
+            'new_offset': 52363,
+            'old_hex': '',
+            'new_hex': '66726f6d2074657374732e6869615f63757272656e745f63616c6c65725f696e7075745f70726f66696c6520696d706f727420280a202020206164646974696f6e616c5f73646973745f737570706f72742c2072657461696e65645f7265736f757263655f726f6c655f7365747570290a53444953545f535550504f52545f46494c4553202b3d206164646974696f6e616c5f73646973745f737570706f727428290a'},
+           {'old_offset': 66902,
+            'new_offset': 67065,
+            'old_hex': '',
+            'new_hex': '0a4167656e74496e7374616c6c65645265736f75726365536f7572636554657374732e7365745570203d2072657461696e65645f7265736f757263655f726f6c655f736574757028676c6f62616c732829290a0a'}]}
+
 def retained_installed_proof_source_predecessor(history, physical):
     """Compare the complete added proof caller with its unchanged old source.
 
     The physical current module and every old test remain intact. Only data
     passed to the retained source reader uses this explicit predecessor.
     """
+    bindings = (history.root, history.take, history.captures, history._initial,
+                history._identities, history.prior_sources, history._prior)
+    prior_physical = dict(history._initial)
+    prior_identities = dict(history._identities)
+    prior_data = (dict(history.prior_sources), dict(history._prior))
     if history.capture(history.root / RESOURCE_CALLER) != physical:
         raise ValueError('installed proof argument differs from its physical source')
     expected = UNIFIED393_CURRENT[RESOURCE_CALLER]
@@ -1851,22 +1871,48 @@ def retained_installed_proof_source_predecessor(history, physical):
     if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
             or Path(engine.__file__).read_bytes() != engine_raw):
         raise ValueError('installed proof immutable inverse engine differs')
-    old = engine.history_inverse(physical, value['relation'], expected)
+    comparison = physical
+    relation_current = {'bytes': value['relation']['new_bytes'],
+                        'sha256': value['relation']['new_sha256']}
+    if pin(physical) != relation_current:
+        comparison = engine.history_inverse(
+            physical, CURRENT_INSTALLED_PROOF_SOURCE_RELATION, relation_current)
+        if _forward_source_relation(comparison, CURRENT_INSTALLED_PROOF_SOURCE_RELATION, engine) != physical:
+            raise ValueError('installed proof current source complete forward replay differs')
+    old = engine.history_inverse(comparison, value['relation'], expected)
     from hashlib import sha1
     blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
-    if (blob(physical) != value['current_git_blob']
+    if (blob(comparison) != value['current_git_blob']
             or blob(old) != value['original_git_blob']
-            or _forward_source_relation(old, value['relation'], engine) != physical):
+            or _forward_source_relation(old, value['relation'], engine) != comparison):
         raise ValueError('installed proof complete Git source replay differs')
-    return old, {
+    current_bindings = (history.root, history.take, history.captures, history._initial,
+                        history._identities, history.prior_sources, history._prior)
+    if (any(now is not before for now, before in zip(current_bindings, bindings, strict=True))
+            or any(history._initial.get(name) != row for name, row in prior_physical.items())
+            or any(history._identities.get(name) != row for name, row in prior_identities.items())
+            or (history.prior_sources, history._prior) != prior_data
+            or set(history._initial) != set(prior_physical) | {
+                RESOURCE_CALLER, INSTALLED_PROOF_SOURCE_FIXTURE, ENGINE}):
+        raise ValueError('installed proof physical source custody was relabelled')
+    _terminal_physical(history)
+    review = {
         'scope': value['scope'], 'path': RESOURCE_CALLER,
         'authority': {'path': INSTALLED_PROOF_SOURCE_FIXTURE, **pin(frozen)},
         'complete_physical_current': pin(physical), 'complete_retained_comparison': pin(old),
-        'original_git_blob': value['original_git_blob'], 'current_git_blob': value['current_git_blob'],
+        'original_git_blob': value['original_git_blob'], 'current_git_blob': blob(physical),
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
+    if comparison != physical:
+        review.update({
+            'complete_proof_relation_current': pin(comparison),
+            'proof_relation_current_git_blob': value['current_git_blob'],
+            'current_to_proof_relation_replay_verified': True,
+            'executed_current_source_reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
+        })
+    return old, review
 
 
 def _unified393_sources(history, names):

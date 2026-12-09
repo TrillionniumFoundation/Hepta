@@ -143,5 +143,10 @@ class AdditiveCallerGenerationTests(unittest.TestCase):
         self.assertEqual(SOURCE_FILES.count('tests/test_hia_additive_caller_generation.py'), 1)
 
 
+from tests.hia_current_caller_input_profile import retained_gate_setup
+AdditiveCallerGenerationTests.setUp = retained_gate_setup(globals(), (
+    'test_subset_unknown_group_and_late_callback_cannot_evade_actual_outer_reread',))
+
+
 if __name__ == '__main__':
     unittest.main()

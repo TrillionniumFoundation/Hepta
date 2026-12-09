@@ -125,6 +125,9 @@ class AdditiveCallerGateHistoryTests(unittest.TestCase):
                 history._splice(current, altered, reverse=True)
 
 
+from tests.hia_current_caller_input_profile import retained_gate_setup
+AdditiveCallerGateHistoryTests.setUp = retained_gate_setup(globals())
+
 from tests.test_hia_additive_caller_generation import AdditiveCallerGenerationTests
 
 

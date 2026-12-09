@@ -109,34 +109,132 @@ def _save(path, value):
     os.replace(pending, path)
 
 
+def _process_group_absent(pid):
+    try:
+        os.killpg(pid, 0)
+    except ProcessLookupError:
+        return True
+    except OSError:
+        return False
+    return False
+
+
+def _cleanup_process_group(child, record):
+    """Bound cleanup of a failed call; never replace its original exception."""
+    started = time.monotonic_ns()
+    cleanup_deadline = started + 3_000_000_000
+    record.update(cleanup_confirmed=False, cleanup_wall_limit_seconds=3)
+    try:
+        # -D keeps the detached tracer in the same process group. wait()
+        # reaps only the leader, so also require that whole group to vanish.
+        for termination, grace in ((signal.SIGTERM, 2), (signal.SIGKILL, 1)):
+            phase_deadline = min(cleanup_deadline,
+                time.monotonic_ns() + grace * 1_000_000_000)
+            try:
+                os.killpg(child.pid, termination)
+            except ProcessLookupError:
+                pass
+            if child.returncode is None:
+                try:
+                    child.wait(timeout=max(0,
+                        (phase_deadline - time.monotonic_ns()) / 1_000_000_000))
+                except subprocess.TimeoutExpired:
+                    pass
+            while child.returncode is not None:
+                if _process_group_absent(child.pid):
+                    record["cleanup_confirmed"] = True
+                    break
+                remaining = (phase_deadline - time.monotonic_ns()) / 1_000_000_000
+                if remaining <= 0:
+                    break
+                time.sleep(min(0.01, remaining))
+            if record["cleanup_confirmed"]:
+                break
+    except BaseException as error:
+        record["cleanup_error"] = type(error).__name__ + ": " + str(error)
+    finally:
+        record["cleanup_elapsed_ns"] = time.monotonic_ns() - started
+    return record["cleanup_confirmed"]
+
+
+def _trace_capability(output, label, deadline_ns, report, row):
+    """Require actual detached tracing before starting the native owner."""
+    prefix = label + ".trace-preflight"
+    stdout_path, stderr_path = output / (prefix + ".stdout"), output / (prefix + ".stderr")
+    trace = output / (prefix + ".exec.trace")
+    command = ["/usr/bin/strace", "-D", "-f", "--seccomp-bpf", "-qq",
+               "-e", "trace=execve,execveat", "-o", str(trace), "--", "/usr/bin/true"]
+    probe = {"scope": "trace_capability_only", "passed": False,
+             "native_qualification_claimed": False, "argv": command,
+             "wall_limit_seconds": 5, "cleanup_wall_limit_seconds": 3}
+    row["trace_preflight"] = probe
+    _save(output / "build.json", report)
+    started = time.monotonic_ns()
+    probe_deadline_ns = min(deadline_ns, started + 5_000_000_000)
+    child = None
+    try:
+        remaining = (probe_deadline_ns - time.monotonic_ns()) / 1_000_000_000
+        _require(remaining > 0, "native trace capability unavailable: observer deadline expired")
+        with stdout_path.open("xb") as stdout, stderr_path.open("xb") as stderr:
+            child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"}, start_new_session=True)
+            probe["pid"] = child.pid
+            try:
+                child.wait(timeout=max(0, (probe_deadline_ns - time.monotonic_ns()) / 1_000_000_000))
+            except BaseException as error:
+                probe["timed_out"] = isinstance(error, subprocess.TimeoutExpired)
+                _require(_cleanup_process_group(child, probe),
+                         "native trace capability unavailable: probe cleanup unconfirmed")
+                raise
+        stderr_raw = stderr_path.read_bytes()
+        _require(child.returncode == 0 and stdout_path.read_bytes() == b"" and stderr_raw == b"",
+                 "native trace capability unavailable: strace probe failed: "
+                 + stderr_raw[:4096].decode("utf-8", errors="replace").strip())
+        text = trace.read_text()
+        execs = [line for line in text.splitlines() if re.search(r"(?:^|\s)execve\(", line)]
+        _require(len(execs) == 1
+                 and re.search(r'execve\("/usr/bin/true",.*\)\s+= 0$', execs[0]) is not None
+                 and "execveat(" not in text,
+                 "native trace capability unavailable: probe has no complete successful exec trace")
+        probe["passed"] = True
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("native trace capability unavailable: " + str(error)) from error
+    finally:
+        leader_terminal = child is not None and child.returncode is not None
+        probe.update(returncode=None if child is None else child.returncode,
+                     leader_terminal=leader_terminal,
+                     terminal=leader_terminal and _process_group_absent(child.pid)
+                              and probe.get("cleanup_confirmed", True),
+                     elapsed_ns=time.monotonic_ns() - started)
+        for key, path in (("stdout", stdout_path), ("stderr", stderr_path), ("trace", trace)):
+            if path.exists():
+                probe[key] = _content_pin(fingerprint(path))
+        _save(output / "build.json", report)
+
+
 def _native_call(output, label, argv, timeout, report):
     stdout_path, stderr_path = output / (label + ".stdout"), output / (label + ".stderr")
     trace = output / (label + ".exec.trace")
     command = ["/usr/bin/strace", "-D", "-f", "--seccomp-bpf", "-qq",
                "-e", "trace=execve,execveat", "-o", str(trace), "--", *map(str, argv)]
     row = {"label": label, "argv": list(map(str, argv)), "timeout_seconds": timeout,
-           "native_descendants_only": False}
+           "native_descendants_only": False, "native_started": False}
     report["calls"].append(row)
     _save(output / "build.json", report)
     started = time.monotonic_ns()
+    deadline_ns = started + timeout * 1_000_000_000
     child = None
     try:
+        _trace_capability(output, label, deadline_ns, report, row)
+        remaining = (deadline_ns - time.monotonic_ns()) / 1_000_000_000
+        _require(remaining > 0, "native observer deadline expired before owner launch")
         with stdout_path.open("xb") as stdout, stderr_path.open("xb") as stderr:
             child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
                 env={"PATH": "", "LANG": "C", "LC_ALL": "C", "TZ": "UTC"}, start_new_session=True)
             row["pid"] = child.pid
+            row["native_started"] = True
             _save(output / "build.json", report)
-            try:
-                child.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                row["timed_out"] = True
-                os.killpg(child.pid, signal.SIGTERM)
-                try:
-                    child.wait(timeout=3)
-                except subprocess.TimeoutExpired:
-                    os.killpg(child.pid, signal.SIGKILL)
-                    child.wait()
-                raise
+            child.wait(timeout=max(0, (deadline_ns - time.monotonic_ns()) / 1_000_000_000))
         stdout_raw, stderr_raw = stdout_path.read_bytes(), stderr_path.read_bytes()
         _require(child.returncode == 0 and stderr_raw == b"",
                  "native product construction failed: " + label)
@@ -149,9 +247,18 @@ def _native_call(output, label, argv, timeout, report):
         row.update(native_descendants_only=True, execve=1, execveat=text.count("execveat("),
                    trace=_pin(trace.read_bytes()))
         return stdout_raw
+    except BaseException as error:
+        if child is not None:
+            row["timed_out"] = isinstance(error, subprocess.TimeoutExpired)
+            if not _cleanup_process_group(child, row):
+                error.add_note("native owner process-group cleanup unconfirmed")
+        raise
     finally:
+        leader_terminal = child is not None and child.returncode is not None
         row.update(returncode=None if child is None else child.returncode,
-                   terminal=child is not None and child.returncode is not None,
+                   leader_terminal=leader_terminal,
+                   terminal=leader_terminal and _process_group_absent(child.pid)
+                            and row.get("cleanup_confirmed", True),
                    elapsed_ns=time.monotonic_ns() - started)
         for key, path in (("stdout", stdout_path), ("stderr", stderr_path)):
             if path.exists():
