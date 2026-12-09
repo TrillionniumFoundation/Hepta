@@ -47,7 +47,7 @@
       "evidence": [
         "backend/backend-audit-summary.json"
       ],
-      "limitation": "Bounded supported source profile and original helper-all-or-none rule retained."
+      "limitation": "All six exact helper ASTs are required only to select the specialized inline group; otherwise its selected map is empty and generic calls remain available. The strict default path is preserved."
     },
     {
       "id": "R03",
@@ -99,7 +99,7 @@
         "verifier/runtime-final-source-tree-review.json",
         "runtime/restoration-publication.json"
       ],
-      "limitation": "8033 original files unchanged;145 additions. Two reader/control inputs explicitly have new45 donor authority, unavailable2004 whole identity not claimed.",
+      "limitation": "8033 original files unchanged;145 additions. Two reader/control inputs explicitly have new45 donor authority, unavailable2004 whole identity not claimed. Original prepare assertions pass but 422.637s exceeds the separate original300s CI budget; Q11 remains open.",
       "commit": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8"
     },
     {
@@ -114,7 +114,7 @@
     {
       "id": "Q01",
       "name": "current exact475 native cold + installation + fresh Agent end-to-end",
-      "state": "open_remote_source_capture_in_progress",
+      "state": "open_remote_exact_four_missing_blob_recovery",
       "evidence": [
         "root/publication.json"
       ],
@@ -207,6 +207,15 @@
       "state": "requires_scoped_specification",
       "evidence": [],
       "limitation": "Not an honest implementable unconditional acceptance criterion; specify semantics, trusted assumptions, target and properties."
+    },
+    {
+      "id": "Q11",
+      "name": "runtime original archive_controls entire CI job300s budget",
+      "state": "open",
+      "evidence": [
+        "runtime/restoration-final-29a/final-prepare.log"
+      ],
+      "limitation": "The job uses Ubuntu24.04 systemPython and includes additional control suites. The70 prepare assertions exit0 on CPython3.12.16 but their422.637s alone exceeds the entire300s budget. A diagnostic Python3.14 run or70-suite<=300 alone does not qualify the whole job. No deadline or negative controls may be relaxed."
     }
   ],
   "tests": [
@@ -316,7 +325,11 @@
       "passed": 70,
       "failed": 0,
       "skipped": 0,
-      "seconds": 422.637
+      "seconds": 422.637,
+      "original_ci_budget_seconds": 300,
+      "original_ci_budget_passed": false,
+      "python": "3.12.16",
+      "original_ci_budget_scope": "entire archive_controls job, additional suites required"
     },
     {
       "suite": "runtime capturecontrols",

@@ -4,7 +4,7 @@
 
 ## 一、结论
 
-**HIA 已经具备独立语言和直接机器码后端的实质实现。它适合被描述为面向 Agent 的、带类型和资源语义的抽象汇编语言。现有证据不足以把它称为“整套后端和 runtime 已完全由 HIA 自我闭环、全语言绝对安全、全面快于 Rust/C++、一份现有二进制覆盖所有手机和电脑”的完成产品。**
+**HIA 已经具备独立语言和直接机器码后端的实质实现。它适合被描述为面向 Agent 的、带类型和资源语义的抽象汇编语言。现有证据不足以把它称为“整套后端和 runtime 已完全由 HIA 自我闭环、全语言绝对安全、全面快于 Rust/C++、同一套 HIA 源码在所有局域网手机和电脑上完成原生交付”的完成产品。**
 
 这两个判断可以同时成立。独立语言不以“是否完全自举”作为成立条件；一个工具链用 Python 写过参考实现，也不会因此令语言本身变成 Python 的别名。判断直接后端，应查看实际生成 opcode、寄存器编码、分支、重定位和对象文件的路径，以及能否在拒绝 LLVM 路径时运行。判断自我闭环，则要追踪整个构建和交付图、实际执行产物与所有剩余宿主依赖。
 
@@ -39,7 +39,7 @@
 5. 留存历史回执，只证明其绑定的历史输入和执行范围。
 6. 形式证明，证明明确模型、假设和属性内的命题，不自动扩大到运行中的系统。
 
-当前 GitHub Actions 对已发布修复的最近一次观测仍为 queued，不能写成 CI 全绿。完整测试、失败和 blocker 明细见同目录 `HIA_AUDIT_BLOCKERS_20261209.json`。
+当前 GitHub Actions 对已发布修复的最近一次观测仍为 queued，不能写成 CI 全绿。完整测试、失败和 blocker 明细见同目录 `HIA_AUDIT_BLOCKERS.json`。
 
 ## 三、HIA 是否独立，是否直接产生机器码
 
@@ -125,7 +125,7 @@ Agent 提交 Core 和显式机器计划；确定性 backend 接纳并生成代�
 
 main 的 ranking 还经过固定 Rust bridge；较新候选已经把 ranking/响应策略的实质部分迁入 HIA native owner。这个所有权变化是真实的，但不自动证明 NDU 优于强普通策略。
 
-历史相同 scalar selector 实验中，64/64 pairs 选择相同候选，NDU 64/64 都更慢；ordinary complete-call median 约 0.0507015ms，NDU 约 11.865674ms。它限定于记录中的旧 source/单机/profile，不是当前 HIA port 的测速，也不证明宏观规划没有价值。它排除了“换上 NDU 名字就必然产生信息或收益”的说法。[NDU 强对照](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/HIA_NDU_STRONG_CONTROL_20261107.md)
+历史相同 scalar selector 实验中，64/64 pairs 选择相同候选，NDU 64/64 都更慢；ordinary complete-call median 约 0.0507015ms，NDU 约 11.865674ms。它限定于记录中的 `55fe9e39` 历史 source/单机/profile，不是当前 HIA port 的测速，也不证明宏观规划没有价值。它排除了“换上 NDU 名字就必然产生信息或收益”的说法。[固定 main 中留存的 scalar 强对照结果](https://github.com/TrillionniumFoundation/Hepta/blob/56a6b17d4a01da4b11ebba547575e9b7981a9600/docs/HIA_NDU_SCALAR_CONTROL_RESULTS_20261108.md)
 
 下一项有意义的实验应固定同一候选池、forecast、任务目标、预算和 tie rule，在真实 prepare/keep/evict/abstain 多步任务中比较强 ordinary controller 与 NDU。计入 model/token、校准、搜索失败、证明、构建、部署、回滚、维护和实际未来使用次数。预注册何时判定获益、无差异或劣化，保留完整负结果。[宏观成本契约](https://github.com/TrillionniumFoundation/Hepta/blob/47515971edf65799448d74604673f65190e43803/docs/HIA_AGENT_MACRO_POLICY.md)
 
@@ -194,7 +194,7 @@ iOS 对可执行代码的签名和动态可执行内存有平台限制；Android
 
 ### 9.2 word-memory 作者及 AST 兼容
 
-通用word-memory作者原来误要求discovery专用六helper全存在，导致合法A64准备报错。已改为该专用完整组全部存在或全部不存在；严格默认路线不变。另固定Python3.12/3.13+的AST空列表表示差异，保持原AST/table pins和已发布HIA字节。65项原discovery/history及21项原A64控制通过；后者含1964returningcalls和317expectedtraps。
+通用word-memory作者原来误要求discovery专用六helper全存在，导致合法A64准备报错。现在只有六个专用helper的完整AST全部匹配时，才整组选择其专用inline实现；其他情况将该专用helper选择表置空，使用普通generic调用。generic源码可以只有部分helper或使用不同AST，并不因此被拒绝；严格默认路线不变。另固定Python3.12/3.13+的AST空列表表示差异，保持原AST/table pins和已发布HIA字节。65项原discovery/history及21项原A64控制通过；后者含1964returningcalls和317expectedtraps。
 
 ### 9.3 来源关系与证明文档
 
@@ -214,7 +214,7 @@ iOS 对可执行代码的签名和动态可执行内存有平台限制；Android
 
 其中106项绑定可取得的原b93来源；固定migration/SSH/fixture按原硬pins恢复；3wrapper由原producer完整再派生；两项缺少独立2004原来源的reader/control明确标为新的45donor authority。没有把取不到的2004整树身份写成已证明。
 
-最终同一source tree原95current tests、70prepare tests、6capture tests全部通过。prepare/registry/migration/README按原producer对修复后source tuple再生，原逆变换、false资格标记和原生产门槛保留。它关闭缺失控制输入的阻塞，不替代原公共imagegraph整图构建、完整cold和安装执行。
+最终同一source tree原95current tests、70prepare tests、6capture tests的断言全部通过并退出0。原archive_controls CI job有300秒门槛，覆盖70项之外的多组控制；本机这70项单独耗时422.637秒，已超过整job门槛，不能称为完整CI时限通过。该job使用Ubuntu24.04系统Python；缺失输入已修复，整个原job及原时限仍待验收，另一个Python3.14profile不能混算。prepare/registry/migration/README按原producer对修复后source tuple再生，原逆变换、false资格标记和原生产门槛保留。它关闭缺失控制输入的阻塞，不替代原公共imagegraph整图构建、完整cold和安装执行。
 
 恢复的逐文件来源、终态日志和独立审查见[已发布 metadata restoration](https://github.com/TrillionniumFoundation/hepta-runtime/blob/a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8/docs/evidence/hia-audit-20261209/metadata-restoration/README.md)。
 
@@ -233,7 +233,7 @@ iOS 对可执行代码的签名和动态可执行内存有平台限制；Android
 | Lean模型 | 7models/114theorems真实内核通过，changed-kind负控拒绝 | 实现/ISA/全语言对应关系已证明 |
 | runtime sourcecapture | 6/6PASS | 恶意OS/文件系统sandbox |
 | runtime原external authors | 8/8PASS | 原公共imagegraph/currentinstall通过 |
-| runtime补链后current/prepare | 95/95与70/70PASS | 整runtime已替换 |
+| runtime补链后current/prepare | 95/95与70/70断言PASS；prepare422.637s超过原300s CI预算 | 原CI时限通过或整runtime已替换 |
 | Darwin留存核验 | 4/4PASS | 当前Mac上整产品执行 |
 | main本地/desktop完整cold | 两次FAIL/QUALIFICATION_TIMEOUT | 六次编译成功即可代表整个门通过 |
 | GitHub Actions | 最近观测queued | CI已通过 |
@@ -244,7 +244,7 @@ iOS 对可执行代码的签名和动态可执行内存有平台限制；Android
 
 ### P0：同一源码的实际交付闭环
 
-先完成当前475真实Git源码获取与全树核验，再跑原nativecold、原安装、CLI/Worker/MCP和freshAgent；runtime的145输入修复发布后运行原current公共构建图与安装生命周期。保持180+3、原adapter和hosted时间界，不复制旧seed，不降低负控或域计数。当前远端源码捕获仍在进行。
+先完成当前475真实Git源码获取与全树核验，再跑原nativecold、原安装、CLI/Worker/MCP和freshAgent；runtime的145输入修复发布后运行原current公共构建图与安装生命周期。保持180+3、原archive_controls整job300秒、原adapter和hosted时间界，不复制旧seed，不降低负控或域计数。当前远端源码第一遍/第二遍结束后已有9329/9333个唯一blob通过hash核验；原捕获job明确失败，正在独立恢复4个精确缺项。完整真实Git tree/HEAD/clean验证完成后才能启动当前nativecold，不能拿部分源码当完整身份。
 
 关闭条件是所有必需阶段同源、无skip、实际加载字节绑定、完整失败/清理记录和独立freshconsumer通过；docs true、组件receipt或source tests不是关闭条件。
 
