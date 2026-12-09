@@ -6,11 +6,11 @@ HIA 已具备独立语言、直接机器码生成和有实际执行证据的有�
 
 “整门语言及整个产品完全自举”“全部平台完整交付”“任意程序绝对安全”“普遍快于 Rust/C++”“一套源码已经覆盖局域网全部设备”仍没有完整证据。具体语言范围、来源、目标、输入域、机器产物和安装链必须分别验收。
 
-本轮修复了五类实际缺陷。主线 macro 安装身份修复已发布 [PR #1232](https://github.com/TrillionniumFoundation/Hepta/pull/1232)；通用 checked-word author、跨 Python 版本的 AST 身份、三份开发模板后缀以及真实源码包的缺件和来源关系，已整合发布 [PR #1235](https://github.com/TrillionniumFoundation/Hepta/pull/1235)。后者远端 commit 为 431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0，其 Git tree f709734454cb2d722536d5f54062e0a1aa00fa03 与实际测试的本地 8d8963d06360252184c384ecd61f6fe157fc81d6 完全一致。它们当前都未合并；最后查询 GitHub 工作流仍为 queued。
+本轮修复了六类实际缺陷。主线 macro 安装身份修复已发布 [PR #1232](https://github.com/TrillionniumFoundation/Hepta/pull/1232)；通用 checked-word author、跨 Python 版本 AST 身份、开发模板后缀、实际源码包缺件及来源关系，以及独立复核新增的物理来源校验缺口，均已发布 [PR #1235](https://github.com/TrillionniumFoundation/Hepta/pull/1235)。后者当前远端 commit 为 843301d133e26a05b30f956afa8e4a2d432f9114，Git tree 46a4caf6aad6a84939c1f7abfd5d77f35786d832，与本地 9d9ec3a569ea9846f750c2812d31b453f3002f68 完全相同。两个 PR 均未合并；修复 PR 在实际安装测试完成前保持 draft。
 
-集成候选已通过 46 项 package/current-caller/NDU 控制、完整 71 项 discovery source-successor 历史回归、11 项真实源码包与解包生成测试，以及原始全物理树 core-only 门禁。全树门禁检查 1,752 份 HIA 和 4,237 份 Python 源；检查前后候选均干净、tree 未变。原生 source contract 也通过，保持 1,910 项来源与 v96 契约不变。
+第一版集成树 f7097344 已通过 46 项 package/current-caller/NDU 控制、完整 71 项 discovery source-successor 历史回归、11 项真实源码包与解包生成测试，以及原始全物理树 core-only 门禁。全树门禁检查 1,752 份 HIA 和 4,237 份 Python 源；检查前后候选均干净、tree 未变。原生 source contract 也通过，保持 1,910 项来源与 v96 契约不变。后续物理来源修复只改两个 Python 文件；当前 46a4caf6 树的原组加新负控共 53 项全部通过，实际 installed-wheel 测试正在运行。前一树的完整运行不默默转成后一树的新运行结果。
 
-执行环境曾离线，现已恢复。旧 60-phase cold 的终态没有取回，且该次 /tmp 输出已丢失，仍记 UNKNOWN；七阶段构造的九份小型原始记录和独立 readback 已恢复并随本报告保存。完整 stage journals 和二进制不在这份恢复包内。新的远程原生验收正在以固定 7dffa867 的完整声明输入域继续准备，不能把正在传输或源码存在写成运行成功。
+执行环境曾离线，现已恢复。旧 60-phase cold 的终态没有取回，且该次 /tmp 输出已丢失，仍记 UNKNOWN；七阶段构造的九份小型原始记录和独立 readback 已恢复并随本报告保存。完整 stage journals 和二进制不在这份恢复包内。新的远程原生验收继续使用固定 7dffa867。ROG 缓存中 1,843 项完整 Git blob 与声明域一致，剩余 76 项的 945,376 字节压缩包已上传；实际构造前仍须在独立目录核对全部 1,919 项。缓存和传输成功不计为原生执行成功。
 
 ## 1. 审计范围与固定来源
 
@@ -141,6 +141,22 @@ Agent 不需要在模型预训练阶段认识 HIA；它需要从与安装版本�
 
 [当前十一项目录](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json)；[native MCP 服务边界](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/docs/HIA_NATIVE_MCP_SERVICE.md)。
 
+### 4.1 HIA 工具族与整个 Runtime 原生替换是两个范围
+
+固定 hepta-runtime@6723b086 的 hia/native/runtime_mcp_sources.json 和实际 public_nine_build.py 一致记录：原 136 条目录路由中，38 条已登记进当前原生源码图，98 条尚未登记；implemented_tools_is_source_registration_only 为 true。current_product_qualified、whole_runtime_replaced、production_activated 和 old_stack_removal_qualified 均保持 false。
+
+因此，十一项 HIA 工具全部具备接口，不等于整个 Runtime 的原 136 条行为已迁移并验收。现有 native graph 有实质性的 HIA worker、目录、文件、服务和进程组件，但注册数量本身也不代表对应公开调用的完整语义、权限、取消、恢复、SSH 和并发门禁都通过。下一步 Runtime 工作需要按原路由与系统 owner 建逐项行为等价及公开入口验收，保留旧实现直到其替代品完成实际验收。
+
+[当前原生 source binding](https://github.com/TrillionniumFoundation/hepta-runtime/blob/6723b0868ae3c8d0a684786b97cc38301e4274c0/hia/native/runtime_mcp_sources.json)、[实际构造器的路由声明](https://github.com/TrillionniumFoundation/hepta-runtime/blob/6723b0868ae3c8d0a684786b97cc38301e4274c0/hia/scripts/public_nine_build.py)、[当前原生 MCP 构造入口](https://github.com/TrillionniumFoundation/hepta-runtime/blob/6723b0868ae3c8d0a684786b97cc38301e4274c0/hia/scripts/hia_native_runtime_mcp_build.py)。
+
+### 4.2 显式 Agent 优化仍有明确的验证边界
+
+底层 machine_plan.py 提供 v1–v4 的有限选择：block/function 排列、r10/r11 scratch 对换、精确 immediate 编码、有限对齐、经生存期检查的标量寄存器分配与 branch/CMOV。v4 只在完整 leaf opcode 白名单内允许 r8/r9。它检查 Agent 的明确分配和选项，不做收益搜索，也不接受任意机器字节。实际工具允许哪个版本，仍以安装实例的 catalog/profile 为准。
+
+现有 plan preservation 明确依赖 canonical lowering 和 encoder 正确；Safe Core 的独立最终机器码路径会拒绝带 machine_plan_sha256 的产物，要求另设证明范围。因此，“Agent 给出计划、规则检查通过”不能直接升级为“优化后任意最终机器码已独立证明”。完整架构可以让 Agent 搜索算法、布局、内联或向量化候选，但每种改写仍需对应的语义与最终产物证明，当前这些能力并非全部已经闭合。
+
+[显式计划及条件性保证](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/hepta/hia_machine_plan.py)、[Safe Core 计划边界](https://github.com/TrillionniumFoundation/Hepta/blob/7dffa867f8fa6cea68ecc1eafb373196850c0468/hepta/hia_safe_core.py)。
+
 ## 5. NDU 能否宏观优化代码
 
 可以将 NDU 用于选择下一步搜索、需要补充的信息、候选排序、实验预算、停止时机、跨任务复用与采用决策。宏观决策影响最终选择的代码，但不会自动保证代码语义或测得净收益。
@@ -267,6 +283,7 @@ Darwin 历史 admission campaign 6,198 calls，10 accepted、6,188 refused；本
 | F3 Python AST 可复现性 | 3.12 保留空 AST 字段、3.13 默认省略，导致同源失配 bounded identity | 保持原 bounded AST 与生成产物；实际两解释器和语义篡改拒绝、完整原 71 项，在 component 和最终集成树分别通过；已进入 PR #1235 |
 | F4 开发 DSL 后缀 | 三份 Python 模板误标 .hia，阻断完整 core-only 检查 | 原字节更名 .author.py；18 项控制通过；最终集成树原全树 gate 通过；已进入 PR #1235 |
 | F5 sdist 与来源身份整合 | 真实 archive 漏 docs/HIA_DIRECT_AARCH64_REFERENCE.md，且需登记新 fixture 与重命名 | 九个 support additions 和三 rename 的精确双向关系已提交；46 项 package/current-caller/NDU 通过，真实 archive/materialization 11 项通过；已进入 PR #1235 |
+| F6 current package inventory 的物理来源 | 旧 _Capture 只比较 take 回调返回值，可把缓存字节冒充缺失、变更或替换了 inode/mode 的当前输入 | 最外层改用已有独立物理 Capture，并绑定执行 helper；旧实现上六个负控子例真实错误接受，修复后 14 项专组与最终 53 项相关组通过；已发布，实际安装路径待终态 |
 
 F3 保留全部关键原身份，没有换 hash 接受不同产物：
 
@@ -278,11 +295,14 @@ F3 保留全部关键原身份，没有换 hash 接受不同产物：
 
 新增 source successors 验证当前作者至精确历史作者的完整字节逆变换和正向重放，未修改旧 fixture 或生成 .hepta。打包兼容层把精确 predecessor 只交给要求旧域的旧 reader，同时实际 capture、current_manifest 和新增集合仍使用当前物理 bytes。原 NDU 的 19-helper 断言保留；新增 fixture 保留原测试完整字节和双向 replay。这些来源关系不转移历史 cold 或交付资格。
 
+F6 保留旧 history._Capture 与全部历史投影，仅加强 current_package_inventory 的最外层。强 Capture 独立读取当前文件并绑定 inode/mode/uid/size/time 等 witness，检查回调返回值与物理字节一致，并在全部回调结束后重新核对实际输入；同时检查正在执行的 Capture helper 与物理源码一致。相对 root 先规范为实际绝对 root。原 baseline 408、sources 104、images 5、complete 495 不变，旧 fixture、manifest 与原 NDU 19-helper 断言不变。这是来源检查的加固，不是防任意恶意 Python 进程或系统管理员的安全沙箱。
+
 已发布的独立 component checkpoint：
 
 - discovery F2/F3：31e25eb3335e1f9567006c449a4f0a0a67e42b86，tree 3c47c6d37adb43fefe26f0bf6143565fb3aebef5，与本地 ab4453056e8feac70cecb14569d4427d47ddac5f 完全同树。
 - suffix F4：d7a2b181ac1ff75052d9da856941624565b25467，tree d8f07aa1f073cc01dbddbb267f7a23c619678ffa，与本地 997662f362d3652096d5161fbc4323931c13e1f5 完全同树。
-- 完整 F2/F3/F4/F5：PR #1235 的 431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0，tree f709734454cb2d722536d5f54062e0a1aa00fa03。
+- F2/F3/F4/F5 第一版：PR #1235 的 431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0，tree f709734454cb2d722536d5f54062e0a1aa00fa03。
+- 当前追加 F6：PR #1235 的 843301d133e26a05b30f956afa8e4a2d432f9114，tree 46a4caf6aad6a84939c1f7abfd5d77f35786d832，与本地 9d9ec3a569ea9846f750c2812d31b453f3002f68 同树。
 
 ### 实际验证及证据
 
@@ -299,10 +319,12 @@ F3 保留全部关键原身份，没有换 hash 接受不同产物：
 | runtime source-custody integration | 23 PASS |
 | native NDU source/inventory，整合前 | 23 PASS |
 | Darwin retained hardware evidence readback | 4 PASS；不是新实体 Mac 执行 |
-| 集成 package/current-caller/NDU | 46 PASS，11.375 s |
-| 集成完整 discovery source-successor | 71 PASS、0 skip，unittest 53.886 s；包含原 source19、历史 v8/v9 与真实 Python 3.12/3.13 |
-| 实际 A64 sdist / declared sources | 11 PASS，225.466 s；生成真实 archive，解包后生成，含缺失、变更、路径拒绝 |
-| 集成全物理树 core-only | PASS，347.902625 s；1,752 .hepta、4,237 Python checked、349 package Python；不翻转 whole_native_delivery_qualified |
+| 第一版 f709 package/current-caller/NDU | 46 PASS，11.375 s |
+| 当前 46a4 package/current-caller/NDU 与 F6 新负控 | 53 PASS，13.479 s；原先可重现的六个负向子例现在均拒绝 |
+| 当前 46a4 实际 installed-wheel 使用 | RUNNING；不得用来源层测试代替安装成功 |
+| 第一版 f709 完整 discovery source-successor | 71 PASS、0 skip，unittest 53.886 s；包含原 source19、历史 v8/v9 与真实 Python 3.12/3.13 |
+| 第一版 f709 实际 A64 sdist / declared sources | 11 PASS，225.466 s；生成真实 archive，解包后生成，含缺失、变更、路径拒绝 |
+| 第一版 f709 全物理树 core-only | PASS，347.902625 s；1,752 .hepta、4,237 Python checked、349 package Python；不翻转 whole_native_delivery_qualified |
 | frozen native 七阶段构造 | PASS；7 stages / 5,394 nodes，独立 readback |
 | frozen native 原 60-phase cold | UNKNOWN：原执行环境重启，终态与 /tmp 产物未恢复 |
 
@@ -310,19 +332,21 @@ F3 保留全部关键原身份，没有换 hash 接受不同产物：
 
 原始失败继续保留：main cold 的确定 timeout；A64 emulator 并发时 wall bound 失败，后在不改原 2 秒/指令限制下原 35 项全过；打包初次 missing-doc 与 native-authority doc pin 拒绝；AST component 曾 exit137；集成 71 项第一次 exit120、仅留下 4,096 字节截断日志，同期另一个写入观察到 ENOSPC。恢复可用空间后，同一干净候选和原测试全部通过。Exit137 不能单独证明 OOM；exit120 与 ENOSPC 同期也不冒称取得了缺失的 Python traceback。
 
+F6 扩展检查中另直接执行了 raw tests.test_hia_current_caller_source_history：七个方法中四个失败、涉及九个负控子例；在未修改的 8d8963 基线得到完全相同结果。该历史域在 tools/qualify_hia_current_source_generation.py 的原 47-selector / 393-test 投影视图中有独立入口，本轮尚未重跑整个 900 秒 gate。保留两个直接运行的失败日志，不把它们写成 F6 导致的回归，也不声称历史完整 gate 已通过。
+
 F1 独立发布在 main。曾尝试带入 native 工作树，但其 hosted/reference 文档身份影响 native contract，已整体 revert；native 候选不含 F1。原 native authority 和生成 HIA bytes 均未重写。
 
 本报告相邻 evidence 目录保存恢复的 construction 记录、集成测试完整日志、终态元数据与原截断日志。它是已取得证据的保存，不是完整原生 qualification bundle。
 
 ## 10. 下一步按验收结果推进
 
-### P0：当前五项代码缺陷已修复、验证并发布
+### P0：六项代码修复已发布，继续实际安装验收
 
-F1 位于 PR #1232；F2/F3/F4/F5 位于 PR #1235。精确 Git tree、源码关系、历史负控、真实源码包和全树门禁已记录。接下来处理评审与实际 CI 结果；queued 不能写成通过。这些修复关闭对应源码与打包缺陷，不关闭整个 native 产品或全平台资格。
+F1 位于 PR #1232；F2/F3/F4/F5/F6 位于 PR #1235。当前 F6 树的 53 项相关测试已通过，真实 installed-wheel 路径仍在运行。精确 Git tree、源码关系、负控以及前一树的真实源码包和全树门禁分别记录。接下来处理评审与实际 CI 结果；queued 不能写成通过。这些修复关闭对应源码与打包缺陷，不关闭整个 native 产品或全平台资格。
 
 ### P1：继续 Linux x86-64 共同交付门禁
 
-旧 run-004 的终态已无法恢复，保留 UNKNOWN。新的 desktop 验收使用独立目录、固定 7dffa867 来源和同一 bootstrap roots。公共 cold-build 的完整输入域为 1,911 项声明来源加八个 bootstrap executable assets；压缩、传输和逐文件核对该 1,919 文件域，不删任何门禁输入。它不冒充在远端重跑了 9,501 文件整仓审计。完整仓库清点另有固定 Git blob 清单。
+旧 run-004 的终态已无法恢复，保留 UNKNOWN。新的 ROG 验收使用独立目录、固定 7dffa867 来源和同一 bootstrap roots。公共 cold-build 的完整输入域为 1,911 项声明来源加八个 bootstrap executable assets；压缩、传输和逐文件核对该 1,919 文件域，不删任何门禁输入。它不冒充在远端重跑了 9,501 文件整仓审计。完整仓库清点另有固定 Git blob 清单。
 
 构造后按原 60 phases、原 case counts、180+3 秒与 cleanup 条件验收；然后完成 source-bootstrap、ordinary release、默认 wheel/install、installed rebuild、Worker/MCP、adopt/rollback 和旧引用退役。任何缺失、skip 或 unknown 均阻止 whole_native_qualified 翻转。不得用局部固定点或七阶段构造代替整链。
 

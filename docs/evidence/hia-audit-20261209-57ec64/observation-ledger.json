@@ -36,12 +36,15 @@
     "integrated": {
       "pull_request": 1235,
       "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1235",
-      "commit": "431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0",
-      "local_commit": "8d8963d06360252184c384ecd61f6fe157fc81d6",
-      "tree": "f709734454cb2d722536d5f54062e0a1aa00fa03",
+      "commit": "843301d133e26a05b30f956afa8e4a2d432f9114",
+      "local_commit": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+      "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
       "remote_tree_equals_tested_tree": true,
       "ci_last_observed": "queued",
-      "merged": false
+      "merged": false,
+      "previous_commit": "431ff4bf60ebf0e3f1e903ac9547fd979ec4dac0",
+      "previous_tree": "f709734454cb2d722536d5f54062e0a1aa00fa03",
+      "draft": true
     },
     "discovery_component": {
       "commit": "31e25eb3335e1f9567006c449a4f0a0a67e42b86",
@@ -197,7 +200,8 @@
       "integrated_discovery_truncated_log_bytes": 4096,
       "enospc_observed_same_period": true,
       "enospc_as_python_exception_observed": false
-    }
+    },
+    "scope_note": "Existing f709 tests remain labeled to their exact prior tree; new 46a4 tests are recorded separately."
   },
   "native_construction": {
     "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
@@ -320,14 +324,79 @@
   "evidence_note": "The report update includes exact recovered construction records, original integrated test logs and terminal metadata, including a preserved truncated failed run. It is not a complete raw native qualification bundle. Construction, component checks, integrated source checks, historical evidence and current service health retain separate scopes.",
   "remote_native_continuation": {
     "source": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
-    "host": "desktop",
-    "status": "EXACT_DECLARED_INPUT_DOMAIN_TRANSFER_IN_PROGRESS",
+    "host": "rog",
+    "status": "EXACT_DOMAIN_DELTA_UPLOADED_PREPARING_NATIVE_EXECUTION",
     "declared_source_files": 1911,
     "bootstrap_assets": 8,
     "total_input_files": 1919,
     "compressed_zstd_bytes": 30485662,
     "all_declared_inputs_retained": true,
     "claims_remote_full_repository_audit": false,
-    "original_cold_budgets_unchanged": true
+    "original_cold_budgets_unchanged": true,
+    "cache_comparison": {
+      "count": 1919,
+      "elapsed_seconds": 0.21780785697046667,
+      "manifest_sha256": "0ecfcb79c9f532c423cad844874e43cab7b8496d8c97ec74bcd8f5ad254b981d",
+      "matched_bytes": 341203063,
+      "matched_count": 1843,
+      "missing_bytes": 10140849,
+      "missing_count": 76,
+      "native_execution_claimed": false,
+      "refused_unstable_files": 0,
+      "report": "/home/qian-qi/.cache/hia-audit-57ec64/native-7d-cache-comparison-v1.json",
+      "report_bytes": 573664,
+      "report_sha256": "f373252a0910a55e5671cbcfb35a82ee1129e913032317064057539c9efae8d3",
+      "scope": "exact_git_blob_cache_comparison_only",
+      "source_commit": "7dffa867f8fa6cea68ecc1eafb373196850c0468"
+    },
+    "desktop_partial_upload_preserved": true,
+    "delta": {
+      "files": 76,
+      "raw_bytes": 10140849,
+      "compressed_bytes": 945376,
+      "sha256": "2fb5134ff77754a7d1572acebe1e21a36de4fd936648646ffa48830dfbbc5dc4"
+    }
+  },
+  "runtime_native_route_registration": {
+    "commit": "6723b0868ae3c8d0a684786b97cc38301e4274c0",
+    "original_catalog_routes": 136,
+    "source_registered": 38,
+    "source_unregistered": 98,
+    "source_registration_is_execution_qualification": false,
+    "current_product_qualified": false,
+    "whole_runtime_replaced": false,
+    "production_activated": false,
+    "old_stack_removal_qualified": false
+  },
+  "followup_custody_review": {
+    "status": "FIX_PUBLISHED_FOCUSED_GATES_PASS_INSTALLED_GATE_RUNNING",
+    "commit": "843301d133e26a05b30f956afa8e4a2d432f9114",
+    "local_commit": "9d9ec3a569ea9846f750c2812d31b453f3002f68",
+    "tree": "46a4caf6aad6a84939c1f7abfd5d77f35786d832",
+    "changed_files": [
+      "tools/hia_borrowed_u64_ndu.py",
+      "tests/test_hia_audit_package_successor.py"
+    ],
+    "newly_introduced_by_pr_1235": false,
+    "original_negative_subcases_wrongly_accepted": 6,
+    "focused_tests": {
+      "tests": 14,
+      "passed": 14
+    },
+    "combined_package_tests": {
+      "tests": 53,
+      "passed": 53,
+      "seconds": 13.479,
+      "log_sha256": "0beae11e19b1203ec696356c8ea87bfd357fce1eccc815ac538f896c13a5f526"
+    },
+    "installed_test": "RUNNING",
+    "scope": "Independent current physical file identity and callback agreement; not a Python or OS security sandbox",
+    "raw_historical_source_history": {
+      "tests": 7,
+      "failed_methods": 4,
+      "failed_negative_subcases": 9,
+      "prior_base_same_result": true,
+      "original_projected_393_test_gate_rerun": false
+    }
   }
 }
