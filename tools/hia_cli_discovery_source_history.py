@@ -23,6 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SELF = 'tools/hia_cli_discovery_source_history.py'
 FIXTURE = 'tests/fixtures/hia_cli_discovery_aarch64_source_successor.json'
 FIXTURE_PIN = {'bytes': 266103, 'sha256': '1091627bb8296477e3eb47f5645eca69aac69f59c608cfa29d09865250c93c33'}
+WORD_AUTHOR = 'tools/generate_hia_cli_discovery_json.py'
+WORD_SUCCESSOR = 'tests/fixtures/hia_cli_discovery_generic_word_successor.json'
+WORD_SUCCESSOR_PIN = {'bytes': 27665, 'sha256': '91c302e7511c863f763270cfd6d0cec65786aa106f401ddff5df4c9189a47796'}
+AST_IDENTITY_SUCCESSOR = 'tests/fixtures/hia_cli_discovery_ast_identity_successor.json'
+AST_IDENTITY_SUCCESSOR_PIN = {'bytes': 31664, 'sha256': '181c227a6397290596528092624df553a0eef01098b38724fbcd48ad003eea0f'}
 ENGINE = 'tools/hia_frozen_component_sources.py'
 ENGINE_PIN = {'bytes': 15561, 'sha256': '60a30ab07d6c58ef0523531636a3250cc9e75402bffe75a07115012efa5d0774'}
 CONTROL = 'tools/hia_cli_discovery_controls.py'
@@ -225,6 +230,38 @@ class SourceHistory:
         _require(pin(self.capture(ENGINE)) == ENGINE_PIN
                  and read(Path(engine.__file__).resolve(strict=True))[0] == self.captured[ENGINE],
                  'CLI source inverse engine differs')
+        successor_raw = self.capture(WORD_SUCCESSOR)
+        _require(pin(successor_raw) == WORD_SUCCESSOR_PIN,
+                 'complete generic word source relation changed')
+        successor = json.loads(successor_raw, object_pairs_hook=_pairs)
+        _require(set(successor) == {'schema', 'scope', 'path', 'public_source_parent',
+                                  'predecessor_git_blob', 'current_git_blob',
+                                  'to_predecessor', 'to_original',
+                                  'cold_qualification_transferred', 'whole_native_delivery_qualified'}
+                 and successor['schema'] == 'hepta.hia.cli-discovery-generic-word-source-successor.v1'
+                 and successor['scope'] == 'GENERIC_WORD_AUTHOR_WITH_COMPLETE_DISCOVERY_PREDECESSOR'
+                 and successor['path'] == WORD_AUTHOR
+                 and successor['public_source_parent'] == '7dffa867f8fa6cea68ecc1eafb373196850c0468'
+                 and successor['cold_qualification_transferred'] is False
+                 and successor['whole_native_delivery_qualified'] is False,
+                 'generic word source relation changed its fixed scope')
+        self.word_successor = successor
+        self._word_successor_record = json.dumps(successor, sort_keys=True, separators=(',', ':'))
+        ast_raw = self.capture(AST_IDENTITY_SUCCESSOR)
+        _require(pin(ast_raw) == AST_IDENTITY_SUCCESSOR_PIN,
+                 'complete portable AST source relation changed')
+        ast_successor = json.loads(ast_raw, object_pairs_hook=_pairs)
+        _require(set(ast_successor) == set(successor)
+                 and ast_successor['schema'] == 'hepta.hia.cli-discovery-ast-identity-source-successor.v1'
+                 and ast_successor['scope'] == 'PORTABLE_AST_IDENTITY_WITH_COMPLETE_DISCOVERY_PREDECESSORS'
+                 and ast_successor['path'] == WORD_AUTHOR
+                 and ast_successor['public_source_parent'] == 'da0f69b82556e6889f812d274d399b7992a04789'
+                 and ast_successor['cold_qualification_transferred'] is False
+                 and ast_successor['whole_native_delivery_qualified'] is False,
+                 'portable AST source relation changed its fixed scope')
+        self.ast_successor = ast_successor
+        self._ast_successor_record = json.dumps(ast_successor, sort_keys=True, separators=(',', ':'))
+        self._intermediates = {}
         self.fixture = fixture
         self.relations = {}
         for name, row in fixture['files'].items():
@@ -241,12 +278,38 @@ class SourceHistory:
                      'CLI compressed source relation differs')
             relation = json.loads(relation_raw, object_pairs_hook=_pairs)
             current = self.capture(name)
+            actual = current
+            if name == WORD_AUTHOR:
+                step = ast_successor['to_predecessor']
+                word_current = engine.history_inverse(actual, step, {
+                    'bytes': step['old_bytes'], 'sha256': step['old_sha256']})
+                self._intermediates[name] = word_current
+                step = successor['to_predecessor']
+                current = engine.history_inverse(word_current, step, {
+                    'bytes': step['old_bytes'], 'sha256': step['old_sha256']})
             prior = engine.history_inverse(current, relation,
                 {'bytes': relation['old_bytes'], 'sha256': relation['old_sha256']})
             git_blob = lambda value: sha1(b'blob ' + str(len(value)).encode() + b'\0' + value).hexdigest()
             _require(git_blob(current) == row['current_git_blob']
                      and git_blob(prior) == row['old_git_blob'],
                      'CLI complete source Git object identity differs')
+            if name == WORD_AUTHOR:
+                _require(git_blob(current) == successor['predecessor_git_blob']
+                         and git_blob(word_current) == successor['current_git_blob']
+                         and git_blob(word_current) == ast_successor['predecessor_git_blob']
+                         and git_blob(actual) == ast_successor['current_git_blob'],
+                         'generic word complete source Git object identity differs')
+                complete = successor['to_original']
+                restored = engine.history_inverse(word_current, complete, {
+                    'bytes': relation['old_bytes'], 'sha256': relation['old_sha256']})
+                _require(restored == prior,
+                         'generic word relation did not preserve the complete original author')
+                complete = ast_successor['to_original']
+                restored = engine.history_inverse(actual, complete, {
+                    'bytes': relation['old_bytes'], 'sha256': relation['old_sha256']})
+                _require(restored == prior,
+                         'portable AST relation did not preserve the complete original author')
+                relation, current = complete, actual
             forward = prior
             for hunk in reversed(relation['hunks']):
                 old, new = bytes.fromhex(hunk['old_hex']), bytes.fromhex(hunk['new_hex'])
@@ -266,6 +329,7 @@ class SourceHistory:
         self._fixture_bytes = raw
         self._fixture_record = json.dumps(fixture, sort_keys=True, separators=(',', ':'))
         self._views_before = dict(self._views)
+        self._intermediates_before = dict(self._intermediates)
         self._relations_before = copy.deepcopy(self.relations)
         self.verify()
 
@@ -306,7 +370,10 @@ class SourceHistory:
                  'CLI captured inputs or executing reader changed')
         if hasattr(self, '_fixture_record'):
             _require(json.dumps(self.fixture, sort_keys=True, separators=(',', ':')) == self._fixture_record
+                     and json.dumps(self.word_successor, sort_keys=True, separators=(',', ':')) == self._word_successor_record
+                     and json.dumps(self.ast_successor, sort_keys=True, separators=(',', ':')) == self._ast_successor_record
                      and self._views == self._views_before
+                     and self._intermediates == self._intermediates_before
                      and self.relations == self._relations_before,
                      'CLI source relation or projected bytes changed')
         for name, (raw, mode) in tuple(self._rows.items()):
@@ -317,6 +384,11 @@ class SourceHistory:
     def prior(self, name):
         self.capture(name)
         return self._views.get(name, self.captured[name])
+
+    def word_author_predecessor(self):
+        """Return the complete physically bound author before AST serialization."""
+        self.verify()
+        return self._intermediates[WORD_AUTHOR]
 
     def comparison_root(self):
         """Create a physical view for retained data readers, without imports."""
@@ -417,6 +489,14 @@ class SourceHistory:
             'complete_inputs': {name: {**pin(raw), 'mode': mode}
                                 for name, (raw, mode) in sorted(self._rows.items())},
             'complete_predecessors': {name: pin(raw) for name, raw in sorted(self._views.items())},
+            'generic_word_author_predecessor': {
+                'fixture': WORD_SUCCESSOR, **WORD_SUCCESSOR_PIN,
+                'complete_intermediate_and_original_replay': True,
+                'cold_qualification_transferred': False},
+            'portable_ast_author_predecessor': {
+                'fixture': AST_IDENTITY_SUCCESSOR, **AST_IDENTITY_SUCCESSOR_PIN,
+                'complete_intermediate_and_original_replay': True,
+                'cold_qualification_transferred': False},
             'controls_ast': getattr(self, 'control_ast', None),
             'tests_ast': getattr(self, 'test_ast', None),
             'selection_ast': getattr(self, 'selection_ast', None),

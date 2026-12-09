@@ -87,7 +87,7 @@ def sha_source():
     }
 
 def source_program():
-    template = (HERE / "admission.hia").read_text()
+    template = (HERE / "admission.author.py").read_text()
     source = template
     for name, value in {
         "MAGIC_ADMISSION": b"HIDCAD01",
@@ -135,7 +135,7 @@ def generate():
     assert len(assembly) <= 1048576
     report = {
         "schema": "hepta.hia.darwin-construction-receipt-admission-source.v1",
-        "author": pin((HERE / "admission.hia").read_bytes()),
+        "author": pin((HERE / "admission.author.py").read_bytes()),
         "source": pin(assembly),
         "authored_complete_source": source,
         "counts": counts,

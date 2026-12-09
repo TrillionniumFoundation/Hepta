@@ -19,6 +19,43 @@ from tests.test_hia_sha256_stream_transition_equivalence import vm_frame
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class GenericCheckedWordSourceTests(unittest.TestCase):
+    def test_partial_discovery_names_keep_the_supplied_word_semantics(self):
+        # A user-defined record helper is ordinary source; its name alone must
+        # not opt this module into discovery table address calculations.
+        source = '''
+def transform(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 8 or length(o) < 8:
+        return 4294967293
+    value = record(word_load(s, 0))
+    word_store(o, 0, value)
+    return 8
+def record(value:u64) -> u64:
+    return value + 9
+'''
+        program = assemble_program(render_assembly(document(
+            source, module='generic_word_transform', word_memory=True)))
+        for value in (0, 17, (1 << 64) - 1):
+            payload = value.to_bytes(8, 'little')
+            output = b'\xa5' * 16
+            expected = ((value + 9) % (1 << 64)).to_bytes(8, 'little') + output[8:]
+            self.assertEqual(vm_frame(program, payload, output, b''),
+                             (8, payload, expected, b''))
+        for payload, output in ((b'\x01' * 7, b'\xa5' * 16),
+                                (b'\x01' * 8, b'\xa5' * 7)):
+            self.assertEqual(vm_frame(program, payload, output, b''),
+                             (0xfffffffd, payload, output, b''))
+
+    def test_complete_discovery_family_still_refuses_a_changed_helper(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        source, _ = generator.source_program()
+        nodes = ast.parse(source)
+        record = next(node for node in nodes.body if node.name == 'record')
+        record.body[0].value = ast.Constant(0)
+        with self.assertRaisesRegex(ValueError, 'linear helper body changed: record'):
+            document(ast.unparse(ast.fix_missing_locations(nodes)), word_memory=True)
+
+
 class CheckedInlineShaSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

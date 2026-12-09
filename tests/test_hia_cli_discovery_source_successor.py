@@ -109,6 +109,80 @@ class CliDiscoverySourceHistoryTests(unittest.TestCase):
                     replay = replay[:offset] + after + replay[offset + len(before):]
                 self.assertEqual(replay, current)
 
+    def test_generic_word_successor_preserves_exact_complete_intermediate_and_original(self):
+        from tools import hia_frozen_component_sources as engine
+        current = _HELD.word_author_predecessor()
+        successor = _HELD.word_successor
+        step = successor['to_predecessor']
+        predecessor = engine.history_inverse(current, step, {
+            'bytes': 45944,
+            'sha256': '31ea3e5cbb16805f9b2c64b2a5140b4ee243a4f4325e546a54f6e1d631863026'})
+        replay = predecessor
+        for hunk in reversed(step['hunks']):
+            old, new = bytes.fromhex(hunk['old_hex']), bytes.fromhex(hunk['new_hex'])
+            offset = hunk['old_offset']
+            self.assertEqual(replay[offset:offset + len(old)], old)
+            replay = replay[:offset] + new + replay[offset + len(old):]
+        self.assertEqual(replay, current)
+        original = engine.history_inverse(current, successor['to_original'], {
+            'bytes': 34423,
+            'sha256': '526f0949ed39d0c0e1ba3adce00c3a2f2eebd52486ac47c6eaf63fa9563ded53'})
+        self.assertEqual(original, _HELD.prior(history.WORD_AUTHOR))
+        self.assertEqual(history.pin((ROOT / history.FIXTURE).read_bytes()), history.FIXTURE_PIN)
+        self.assertIs(successor['cold_qualification_transferred'], False)
+        self.assertIs(successor['whole_native_delivery_qualified'], False)
+
+    def test_generic_word_successor_state_mutation_refuses(self):
+        with self.physical_copy() as root:
+            held = history.SourceHistory(root)
+            for key in ('to_predecessor', 'to_original'):
+                relation = held.word_successor[key]
+                before = relation['old_sha256']
+                relation['old_sha256'] = '0' * 64
+                with self.assertRaisesRegex(ValueError, 'relation or projected bytes changed'):
+                    held.verify()
+                relation['old_sha256'] = before
+                held.verify()
+
+    def test_ast_identity_successor_preserves_each_complete_author_and_both_old_fixtures(self):
+        from tools import hia_frozen_component_sources as engine
+        current = (ROOT / history.WORD_AUTHOR).read_bytes()
+        successor = _HELD.ast_successor
+        previous = engine.history_inverse(current, successor['to_predecessor'], {
+            'bytes': 46392,
+            'sha256': '1a64c7a0f57533476358dafe3c64426220ab314f806a4fd4a8e1e838991be150'})
+        self.assertEqual(previous, _HELD.word_author_predecessor())
+        original = engine.history_inverse(current, successor['to_original'], {
+            'bytes': 34423,
+            'sha256': '526f0949ed39d0c0e1ba3adce00c3a2f2eebd52486ac47c6eaf63fa9563ded53'})
+        self.assertEqual(original, _HELD.prior(history.WORD_AUTHOR))
+        for name, expected in ((history.FIXTURE, history.FIXTURE_PIN),
+                               (history.WORD_SUCCESSOR, history.WORD_SUCCESSOR_PIN)):
+            self.assertEqual(history.pin((ROOT / name).read_bytes()), expected)
+        self.assertIs(successor['cold_qualification_transferred'], False)
+        self.assertIs(successor['whole_native_delivery_qualified'], False)
+
+    def test_ast_identity_successor_refuses_changed_physical_and_retained_relations(self):
+        with self.physical_copy() as root:
+            fixture = root / history.AST_IDENTITY_SUCCESSOR
+            original = fixture.read_bytes()
+            fixture.write_bytes(original + b'\n')
+            with self.assertRaisesRegex(ValueError, 'portable AST source relation changed'):
+                history.SourceHistory(root)
+            fixture.write_bytes(original)
+            held = history.SourceHistory(root)
+            for key in ('to_predecessor', 'to_original'):
+                relation = held.ast_successor[key]
+                before = relation['old_sha256']
+                relation['old_sha256'] = '0' * 64
+                with self.assertRaisesRegex(ValueError, 'relation or projected bytes changed'):
+                    held.verify()
+                relation['old_sha256'] = before
+                held.verify()
+            held._intermediates[history.WORD_AUTHOR] += b'\n'
+            with self.assertRaisesRegex(ValueError, 'relation or projected bytes changed'):
+                held.verify()
+
     def test_all_original_source19_execute_in_the_complete_physical_prior_view(self):
         stage = _HELD.comparison_root()
         for name in (history.TEST, history.SELECTION_TEST):
@@ -565,6 +639,88 @@ def next_offset(w:mutbuf) -> u64:
         self.assertEqual(operations.count('loan.end'), 1)
         self.assertEqual(program.canonical_bytes,
                          assemble_program((ROOT / 'examples/hia_bootstrap/cli_discovery_json.hepta').read_bytes()).canonical_bytes)
+
+    def test_available_python_interpreters_generate_the_exact_frozen_current_source(self):
+        # Execute the real author in each locally available interpreter.  The
+        # original artifact, table, counts and AST pin are independent controls;
+        # no interpreter's output becomes another interpreter's expected value.
+        interpreters = {Path(sys.executable).resolve()}
+        for name in ('python3.12', 'python3.13', 'python3.14'):
+            executable = shutil.which(name)
+            if executable is not None:
+                interpreters.add(Path(executable).resolve())
+        script = r'''import ast,hashlib,json,pathlib,sys
+sys.path.insert(0,sys.argv[1])
+from tools import generate_hia_cli_discovery_json as generator
+source,metadata=generator.source_program()
+nodes,calls,proof=generator.current_bounded_lowering(source)
+raw,report=generator.generation()
+assert raw==generator.TARGET.read_bytes(), 'current discovery differs from the frozen artifact'
+assert proof is not None and proof['complete_ast_inverse_identical']
+assert proof['original_ast_sha256']==generator.CURRENT_BOUNDED_AST_SHA256
+assert len(calls)==19
+print(json.dumps({'python':list(sys.version_info[:3]),
+ 'source_sha256':hashlib.sha256(source.encode()).hexdigest(),
+ 'generation':{name:report[name] for name in
+  ('source_sha256','source_bytes','counts','table_sha256')},
+ 'original_ast_sha256':proof['original_ast_sha256']}))
+'''
+        sources = set()
+        for executable in sorted(interpreters):
+            with self.subTest(interpreter=str(executable)):
+                result = subprocess.run([str(executable), '-I', '-B', '-c', script, str(ROOT)],
+                                        capture_output=True, text=True, timeout=60, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                observed = json.loads(result.stdout)
+                self.assertEqual(observed['generation'], history.CURRENT_GENERATION)
+                self.assertEqual(observed['original_ast_sha256'],
+                                 'fb882ab9abab50780fd72e6b93624ca76b6194375f2b8132eb7e8e6218689d6f')
+                sources.add(observed['source_sha256'])
+        self.assertEqual(len(sources), 1)
+
+    def test_bounded_ast_identity_ignores_only_empty_display_fields_and_retains_semantics(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        source, _ = generator.source_program()
+        original = ast.parse(source)
+        before = ast.dump(original, include_attributes=False)
+        frozen = generator.bounded_ast_dump(original)
+        self.assertEqual(sha256(frozen.encode()).hexdigest(), generator.CURRENT_BOUNDED_AST_SHA256)
+        display = copy.deepcopy(original)
+        for node in ast.walk(display):
+            node._fields = tuple(name for name in node._fields
+                                 if not (isinstance(getattr(node, name, None), list)
+                                         and not getattr(node, name)))
+        self.assertEqual(generator.bounded_ast_dump(display), frozen)
+        self.assertEqual(ast.dump(original, include_attributes=False), before)
+        self.assertIn('value=None', generator.bounded_ast_dump(ast.parse('None')))
+
+        mutations = []
+        changed = copy.deepcopy(original)
+        changed.body[0].body[-1].value = ast.Constant(0)
+        mutations.append(('return', changed))
+        changed = copy.deepcopy(original)
+        seed = next(node for node in changed.body if node.name == 'seed_0')
+        seed.body[0].value.args[2].value ^= 1
+        mutations.append(('table seed word', changed))
+        changed = copy.deepcopy(original)
+        changed.body[0].args.args[2].annotation.id = 'readbuf'
+        mutations.append(('formal ownership', changed))
+        changed = copy.deepcopy(original)
+        changed.body[0].decorator_list.append(ast.Name(id='changed', ctx=ast.Load()))
+        mutations.append(('nonempty decorators', changed))
+        changed = copy.deepcopy(original)
+        call = next(node for node in ast.walk(changed) if isinstance(node, ast.Call))
+        call.keywords.append(ast.keyword(arg='changed', value=ast.Constant(1)))
+        mutations.append(('nonempty keywords', changed))
+        for label, changed in mutations:
+            with self.subTest(semantic_change=label):
+                self.assertNotEqual(generator.bounded_ast_dump(changed), frozen)
+                text = ast.unparse(ast.fix_missing_locations(changed))
+                nodes, calls, proof = generator.current_bounded_lowering(text)
+                self.assertIsNone(proof)
+                self.assertEqual(calls, frozenset())
+                self.assertEqual(ast.dump(ast.Module(body=nodes, type_ignores=[]), include_attributes=False),
+                                 ast.dump(ast.parse(text), include_attributes=False))
 
     def test_bounded_table_relation_rejects_invalid_references_and_physical_extents(self):
         from tools import generate_hia_cli_discovery_json as generator

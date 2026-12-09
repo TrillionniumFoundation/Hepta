@@ -202,12 +202,19 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
         from tests.test_hia_agent_installed_resources import RESOURCES, SDIST_SUPPORT_FILES
         selected = successor.profile(lambda name: (ROOT / name).read_bytes())
         current = profile(current_package=True)
-        lines = (ROOT / 'MANIFEST.in').read_text().splitlines()
-        previous = successor.source_predecessor((ROOT / 'MANIFEST.in').read_bytes(),
+        physical_manifest = (ROOT / 'MANIFEST.in').read_bytes()
+        from tools.hia_audit_package_successor import manifest_predecessor
+        retained_manifest = manifest_predecessor(
+            physical_manifest, lambda name: (ROOT / name).read_bytes())
+        lines = retained_manifest.decode().splitlines()
+        previous = successor.source_predecessor(retained_manifest,
             selected['consumer_source_relations']['MANIFEST.in']).decode().splitlines()
         added = selected['additional_sdist_support']
         self.assertEqual(len(added), 19)
         self.assertEqual(lines, previous + ['include ' + name for name in added])
+        # The retained append-only comparison and physical current membership
+        # have different endpoints. Neither is an execution qualification.
+        lines = physical_manifest.decode().splitlines()
         declarations = [line.removeprefix('include ') for line in lines if line.startswith('include ')]
         self.assertEqual(set(declarations), set(RESOURCES) | set(SDIST_SUPPORT_FILES))
         self.assertEqual(len(declarations), len(set(declarations)))

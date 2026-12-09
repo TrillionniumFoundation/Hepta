@@ -4345,6 +4345,15 @@ SOURCE_FILES = (
     'tests/hia_current_caller_input_profile.py',
     'tests/fixtures/hia_current_caller_input_profile_v1.json',
     'tests/test_hia_current_caller_input_profile.py',
+    'authoring/README.md',
+    'docs/HIA_DIRECT_AARCH64_REFERENCE.md',
+    'tests/fixtures/hia_audit_package_successor_v1.json',
+    'tests/fixtures/hia_authoring_source_suffix_v1.json',
+    'tests/fixtures/hia_cli_discovery_ast_identity_successor.json',
+    'tests/fixtures/hia_cli_discovery_generic_word_successor.json',
+    'tests/test_hia_audit_package_successor.py',
+    'tests/test_hia_authoring_source_suffix.py',
+    'tools/hia_audit_package_successor.py',
 )
 
 

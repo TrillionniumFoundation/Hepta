@@ -17,6 +17,11 @@ from tests import test_hia_native_package_custody as original_controls
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "tests/fixtures/hia_package_development_source_predecessor.json"
 SOURCE = "tools/hia_native_package_custody.py"
+SUFFIX_PROFILE = "tests/fixtures/hia_authoring_source_suffix_v1.json"
+SUFFIX_PROFILE_PIN = {
+    "bytes": 12579,
+    "sha256": "72f00ce47ae97b4ffd50b26e7d27f7174f2e7b9a689f1472c260e89e4944aa27",
+}
 EXPECTED = (
     "examples/hia_bootstrap/cold_qualification_codec.hepta",
     "examples/hia_bootstrap/cold_report_admit.hepta",
@@ -48,6 +53,15 @@ def identity(raw):
 
 
 def project(raw, profile, reverse):
+    # Compose the exact naming successor with the retained development
+    # relation. Original method bodies, endpoints and fixture stay unchanged.
+    from tools.hia_native_package_source_history import rewrite
+    suffix_raw = (ROOT / SUFFIX_PROFILE).read_bytes()
+    if identity(suffix_raw) != SUFFIX_PROFILE_PIN:
+        raise ValueError("complete authoring suffix successor profile differs")
+    suffix = json.loads(suffix_raw)["source_relations"][SOURCE]
+    if reverse:
+        raw = rewrite(raw, suffix, inverse=True)
     expected = profile["current_source" if reverse else "original_source"]
     if type(raw) is not bytes or identity(raw) != expected:
         raise ValueError("complete source differs from the finite custody relation")
@@ -65,6 +79,8 @@ def project(raw, profile, reverse):
     result = b"".join((*out, raw[cursor:]))
     if identity(result) != profile["original_source" if reverse else "current_source"]:
         raise ValueError("complete reconstructed custody source differs")
+    if not reverse:
+        result = rewrite(result, suffix)
     return result
 
 

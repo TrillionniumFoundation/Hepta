@@ -256,6 +256,8 @@ def current_package_inventory(root, current_expected, *, take=Path.read_bytes):
                 'complete current AArch64 compiler resource differs')
         manifest = json.loads(capture.read('docs/HIA_SELFHOST_CORE_SUPPORT.json'))
         package_manifest = capture.read('MANIFEST.in')
+        from tools.hia_audit_package_successor import manifest_predecessor
+        package_manifest = manifest_predecessor(package_manifest, capture.read)
         require(row['in_native_source_authority'] is False
                 and row['resource'] not in manifest['source_identity']['files']
                 and pin(package_manifest) == selected['consumer_source_relations']['MANIFEST.in']['after']
