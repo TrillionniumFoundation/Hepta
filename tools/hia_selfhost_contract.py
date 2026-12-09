@@ -4431,6 +4431,16 @@ SOURCE_FILES = (
     'docs/hia_generation_borrowed_composite_evidence/code-packet-probe.py.txt',
     'tests/test_hia_generation_composite_successor.py',
     'docs/hia_generation_borrowed_composite_evidence/README.md',
+    'docs/HIA_APPLE_DIRECT_MACHO_SOURCE_V2.json',
+    'examples/hia_bootstrap/selfhost_aarch64_ios_macho.hepta',
+    'examples/hia_bootstrap/selfhost_aarch64_macos_macho.hepta',
+    'tests/test_hia_selfhost_aarch64_macho.py',
+    'tools/generate_hia_selfhost_aarch64_macho.py',
+    'tools/hia_selfhost_aarch64_macho_codegen.py',
+    'tests/fixtures/hia_apple_package_source_successor_v1.json',
+    'tests/test_hia_apple_package_successor.py',
+    'tools/generate_hia_apple_package_successor.py',
+    'tools/hia_apple_package_successor.py',
 )
 
 

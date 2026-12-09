@@ -1,0 +1,1656 @@
+{
+  "author_relation": {
+    "after": {
+      "bytes": 7852,
+      "sha256": "ef8c9fb65bf9888c98a4e5cca62138f056542fdb0a762e28cc988f4310d9429a"
+    },
+    "before": {
+      "bytes": 7190,
+      "sha256": "606222c7dafa1059b4902abad87b96994b3792d4ce5ae847ff3c9ee3e0fcf7c1"
+    },
+    "changes": [
+      {
+        "after": "PROFILE = \"hepta.hia.selfhost-aarch64-apple-macho-author.v2\"\n",
+        "before": "PROFILE = \"hepta.hia.selfhost-aarch64-apple-macho-author.v1\"\n"
+      },
+      {
+        "after": "def source_program(platform):\n",
+        "before": "def source_program(platform=\"ios\"):\n"
+      },
+      {
+        "after": "    functions[\"compile\"] = functions[\"compile\"].replace(before, \"                exports_finish(s, o, w)\")\n    # An unsupported executable profile must keep the public INVALID result.\n    # The retained A64 author calls fail (which returns zero) at these two sites.\n    before = \"            return fail(w, 69)\"\n    after = \"            fail(w, 69)\\n            return 4294967295\"\n    if functions[\"compile\"].count(before) != 2:\n        raise ValueError(\"original unsupported executable profile guards changed\")\n    functions[\"compile\"] = functions[\"compile\"].replace(before, after)\n",
+        "before": "    functions[\"compile\"] = functions[\"compile\"].replace(before, \"                exports_finish(s, o, w)\")\n"
+      },
+      {
+        "after": "        \"schema\": PROFILE,\n        \"predecessor_author_profile\": \"hepta.hia.selfhost-aarch64-apple-macho-author.v1\",\n        \"explicit_platform_required\": True,\n        \"unsupported_executable_profile_returns_invalid\": True,\n",
+        "before": "        \"schema\": PROFILE,\n"
+      },
+      {
+        "after": "def document(platform, *, compact=True):\n",
+        "before": "def document(platform=\"ios\", *, compact=True):\n"
+      }
+    ],
+    "complete_forward_and_inverse_exact": true,
+    "path": "tools/generate_hia_selfhost_aarch64_macho.py"
+  },
+  "candidate_source_pins": {
+    "examples/hia_bootstrap/selfhost_aarch64_ios_macho.hepta": {
+      "bytes": 471743,
+      "sha256": "8ac51c91dd7c37361b832a62ccba7d946abd2532180cbbadbc1021ac8e29928d"
+    },
+    "examples/hia_bootstrap/selfhost_aarch64_macos_macho.hepta": {
+      "bytes": 471705,
+      "sha256": "ea91d275ed2964d540ef49f03b0663e013167ff2c73d98aadeded8d88534ae63"
+    },
+    "tests/test_hia_selfhost_aarch64_macho.py": {
+      "bytes": 19074,
+      "sha256": "45faceb9b8424c2a29b3757df2efdeed01f9809ed900eaf3f028a8443323edcf"
+    },
+    "tools/generate_hia_selfhost_aarch64_macho.py": {
+      "bytes": 7852,
+      "sha256": "ef8c9fb65bf9888c98a4e5cca62138f056542fdb0a762e28cc988f4310d9429a"
+    },
+    "tools/hia_selfhost_aarch64_macho_codegen.py": {
+      "bytes": 6605,
+      "sha256": "e7be5455b57c165b414da0265c3cef4fb29bd9807cd5ccf3b65c452be2dfe2ef"
+    }
+  },
+  "integration_base_head": "7c369d02e8c38917ac09693a80a7473080e15b64",
+  "macos_finite_execution": {
+    "actual_native_calls": 436,
+    "job_id": "1a25c29b212-e37d-2437f",
+    "mixed_argument_adaptation": {
+      "apple_argument_types": [
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "usize",
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "isize",
+        "bool",
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "usize"
+      ],
+      "bool_uses_original_low_bit": true,
+      "complete_apple_abi_qualification_claimed": false,
+      "logical_values_preserved": true,
+      "original_raw_patterns": [
+        18446744073709551615,
+        1311768467463790320
+      ],
+      "original_sysv_argument_types": [
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64",
+        "u64"
+      ],
+      "stack_argument_positions_1_based": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "report": {
+      "bytes": 6416,
+      "sha256": "3c038993aa3c38f3f5a365ed6a70b025663639969f518b2b161b61ce9d6b92df"
+    },
+    "report_path": "/private/var/tmp/hia-apple-direct-macho-7c369d02-e0e7b5a0/packet-v1/actual-macos-v1/report.json",
+    "variants": 2
+  },
+  "original_a64_expanded_source": {
+    "bytes": 108523,
+    "sha256": "c287cabff17fdaba30cd06937a8aaf7b2c9f5a21e2bde775ca884c7d2e4c8024"
+  },
+  "original_refusal_domain": {
+    "129-defined-exports": {
+      "native_calls": [
+        "042-macos-refuse-129-defined-exports",
+        "069-ios-refuse-129-defined-exports"
+      ],
+      "source": {
+        "bytes": 16237,
+        "sha256": "09fdbecba2c3082c1a5f143724eb347bbd888e82ae0a2a54066a1844d5cd4c67"
+      }
+    },
+    "duplicate": {
+      "native_calls": [
+        "018-macos-refuse-duplicate",
+        "045-ios-refuse-duplicate"
+      ],
+      "source": {
+        "bytes": 12136,
+        "sha256": "47bf3d772a625adcd6c08f41963b7e8aa564cf104b119e4dc69c07308579002e"
+      }
+    },
+    "empty": {
+      "native_calls": [
+        "017-macos-refuse-empty",
+        "044-ios-refuse-empty"
+      ],
+      "source": {
+        "bytes": 11655,
+        "sha256": "8db51ba318ff069d22e550168fc73f3bdfd5433ea2ba94754e5bc189a7f8c61b"
+      }
+    },
+    "executable-profile": {
+      "native_calls": [
+        "024-macos-refuse-executable-profile",
+        "051-ios-refuse-executable-profile"
+      ],
+      "source": {
+        "bytes": 12111,
+        "sha256": "e0109aef6484d17b47c5c3b5baec77e6c77c63bb3017beb58d6b6444d653f1a0"
+      }
+    },
+    "invalid-private-body": {
+      "native_calls": [
+        "041-macos-refuse-invalid-private-body",
+        "068-ios-refuse-invalid-private-body"
+      ],
+      "source": {
+        "bytes": 12113,
+        "sha256": "7b8606705c8323cd4f19942d615f877ce67df8c3ac62f39c0a9f27e6837a1469"
+      }
+    },
+    "loader-hook-_ITM_deregisterTMCloneTable": {
+      "native_calls": [
+        "038-macos-refuse-loader-hook-_ITM_deregisterTMCloneTable",
+        "065-ios-refuse-loader-hook-_ITM_deregisterTMCloneTable"
+      ],
+      "source": {
+        "bytes": 213,
+        "sha256": "b1349833dc2c7ba1122d69fd6b8a6c993b6d697ff3fe7732dc0d1caf3438f960"
+      }
+    },
+    "loader-hook-_ITM_registerTMCloneTable": {
+      "native_calls": [
+        "037-macos-refuse-loader-hook-_ITM_registerTMCloneTable",
+        "064-ios-refuse-loader-hook-_ITM_registerTMCloneTable"
+      ],
+      "source": {
+        "bytes": 209,
+        "sha256": "80b8f17658407e81487a5f018ed223a70b37fae10257471137cda088b332c1ab"
+      }
+    },
+    "loader-hook-__cxa_finalize": {
+      "native_calls": [
+        "035-macos-refuse-loader-hook-__cxa_finalize",
+        "062-ios-refuse-loader-hook-__cxa_finalize"
+      ],
+      "source": {
+        "bytes": 187,
+        "sha256": "b62048eb3a0822e19d02d38a4fe13623a33c14b22856a02fdf899dcba0251b45"
+      }
+    },
+    "loader-hook-__dso_handle": {
+      "native_calls": [
+        "036-macos-refuse-loader-hook-__dso_handle",
+        "063-ios-refuse-loader-hook-__dso_handle"
+      ],
+      "source": {
+        "bytes": 183,
+        "sha256": "ea9491fd2b6398906ee280f10853ee868afc760d432429e35df586fa1ae73681"
+      }
+    },
+    "loader-hook-__gmon_start__": {
+      "native_calls": [
+        "034-macos-refuse-loader-hook-__gmon_start__",
+        "061-ios-refuse-loader-hook-__gmon_start__"
+      ],
+      "source": {
+        "bytes": 187,
+        "sha256": "249b6c03e24a601b4c8a416f000a73c2628b39fecdaf70145b9724be8b7a2e2f"
+      }
+    },
+    "loader-hook-_fini": {
+      "native_calls": [
+        "033-macos-refuse-loader-hook-_fini",
+        "060-ios-refuse-loader-hook-_fini"
+      ],
+      "source": {
+        "bytes": 169,
+        "sha256": "dabbb04c3095b018453a969fa6c37269d5486dab41cb54384cd8c01ee68c2802"
+      }
+    },
+    "loader-hook-_init": {
+      "native_calls": [
+        "032-macos-refuse-loader-hook-_init",
+        "059-ios-refuse-loader-hook-_init"
+      ],
+      "source": {
+        "bytes": 169,
+        "sha256": "1a1a6251e97799aac5b5e8d046481549b36ef0cfca956df0401632c2c0631f5b"
+      }
+    },
+    "loader-hook-abort": {
+      "native_calls": [
+        "025-macos-refuse-loader-hook-abort",
+        "052-ios-refuse-loader-hook-abort"
+      ],
+      "source": {
+        "bytes": 169,
+        "sha256": "a4f317e12e12523eed9056eae666c5e49c35ceff00099f612941486486afad87"
+      }
+    },
+    "loader-hook-calloc": {
+      "native_calls": [
+        "026-macos-refuse-loader-hook-calloc",
+        "053-ios-refuse-loader-hook-calloc"
+      ],
+      "source": {
+        "bytes": 171,
+        "sha256": "0263ecdd1a97318dd43bb49ce51b8bc534cb5c2fa8e23a84876003d5ef1d5a0e"
+      }
+    },
+    "loader-hook-free": {
+      "native_calls": [
+        "028-macos-refuse-loader-hook-free",
+        "055-ios-refuse-loader-hook-free"
+      ],
+      "source": {
+        "bytes": 167,
+        "sha256": "a784bf368c7675d85b36b29709d932528ff8ce9018762a01c58f6f5fd3db7438"
+      }
+    },
+    "loader-hook-malloc": {
+      "native_calls": [
+        "027-macos-refuse-loader-hook-malloc",
+        "054-ios-refuse-loader-hook-malloc"
+      ],
+      "source": {
+        "bytes": 171,
+        "sha256": "0d99f7b6e757e6d8a4575c2bab15276233e4023daa90a22fca20f96c28da7504"
+      }
+    },
+    "loader-hook-memcpy": {
+      "native_calls": [
+        "030-macos-refuse-loader-hook-memcpy",
+        "057-ios-refuse-loader-hook-memcpy"
+      ],
+      "source": {
+        "bytes": 171,
+        "sha256": "cc50478f874984d1ba021b5140ccd9bc33bcb6c8babbce3c897f5fa70f41c929"
+      }
+    },
+    "loader-hook-memmove": {
+      "native_calls": [
+        "031-macos-refuse-loader-hook-memmove",
+        "058-ios-refuse-loader-hook-memmove"
+      ],
+      "source": {
+        "bytes": 173,
+        "sha256": "9cc69a8395b150e6770d5c9a2492618341922925397f8c08081d81fe411356f7"
+      }
+    },
+    "loader-hook-memset": {
+      "native_calls": [
+        "029-macos-refuse-loader-hook-memset",
+        "056-ios-refuse-loader-hook-memset"
+      ],
+      "source": {
+        "bytes": 171,
+        "sha256": "ff2744abba5034d1bcd22c5291d9ddd90f5b1a597152704a8808cea5352078f2"
+      }
+    },
+    "missing": {
+      "native_calls": [
+        "019-macos-refuse-missing",
+        "046-ios-refuse-missing"
+      ],
+      "source": {
+        "bytes": 12120,
+        "sha256": "867d6a2b70ebcbf35a1d27380fa2c065f6e1f04a3fa3237d92fe4c3e5f2dd2c9"
+      }
+    },
+    "multiple-results": {
+      "native_calls": [
+        "039-macos-refuse-multiple-results",
+        "066-ios-refuse-multiple-results"
+      ],
+      "source": {
+        "bytes": 148,
+        "sha256": "fddcdd8ff046f51c137f475add5eec69f0fea6498cf1c9160b8555866c0698d9"
+      }
+    },
+    "oversize-list": {
+      "native_calls": [
+        "023-macos-refuse-oversize-list",
+        "050-ios-refuse-oversize-list"
+      ],
+      "source": {
+        "bytes": 13421,
+        "sha256": "050b0927062d81f5d4517762ce79f7faa9a68d8ab551cfda3d4113f1595925c8"
+      }
+    },
+    "quoted-name": {
+      "native_calls": [
+        "022-macos-refuse-quoted-name",
+        "049-ios-refuse-quoted-name"
+      ],
+      "source": {
+        "bytes": 12126,
+        "sha256": "5881794a519249969b4591b6629bee448dc8edd18902ac5302988eb3b9171e40"
+      }
+    },
+    "repeated-list": {
+      "native_calls": [
+        "021-macos-refuse-repeated-list",
+        "048-ios-refuse-repeated-list"
+      ],
+      "source": {
+        "bytes": 12133,
+        "sha256": "3064c7e511c320310f9c467a372258393c453ccdb301d6974c6b559c3501af28"
+      }
+    },
+    "resource": {
+      "native_calls": [
+        "043-macos-refuse-resource",
+        "070-ios-refuse-resource"
+      ],
+      "source": {
+        "bytes": 208,
+        "sha256": "001f3a66e592478a45dcf93237da855c4714f9674514c36a339f79b50b6cb3c3"
+      }
+    },
+    "trailing-comma": {
+      "native_calls": [
+        "020-macos-refuse-trailing-comma",
+        "047-ios-refuse-trailing-comma"
+      ],
+      "source": {
+        "bytes": 12113,
+        "sha256": "b860610b9a77405a433f0b6785597538270cf8ed6d43c56c05b2e81ae4bd0251"
+      }
+    },
+    "unit-parameter": {
+      "native_calls": [
+        "040-macos-refuse-unit-parameter",
+        "067-ios-refuse-unit-parameter"
+      ],
+      "source": {
+        "bytes": 158,
+        "sha256": "691d27419a2e2cd6f3e9ee948d2b5d5d63f9945bda82c310e3233572dcd4818c"
+      }
+    }
+  },
+  "predecessor_head": "048ac3e34106f01543d19627eea665ec33f152d3",
+  "qualification_scope": {
+    "finite_macos_link_and_execution": true,
+    "general_apple_abi": false,
+    "installed_package": false,
+    "ios_device_execution": false,
+    "native_cross_compiler_object_controls": true,
+    "whole_cold_release": false
+  },
+  "registration_plan": {
+    "basis": "Existing optional A64 and Darwin source authors are package sources outside the default native release authority and DAGs. These explicit Apple targets follow that source layer; no default release dependency has been added.",
+    "complete_registered_release_consumer_scan": {
+      "bytes": 178608,
+      "new_member_intersection": [],
+      "path": "/var/tmp/hia-finalization-20261209-e0e7b5a0-ai395/apple-direct-macho-7c369d02-v1/strict-executable-refusal-v2-confirmed/default-release-consumer-scan.json",
+      "registered_dags": [
+        "safe",
+        "constructor",
+        "core",
+        "additional",
+        "helper_extensions",
+        "agent_helpers",
+        "core_companions",
+        "controller",
+        "runtime",
+        "value",
+        "value_extension",
+        "llvm_engine",
+        "llvm_budget",
+        "llvm_public",
+        "proof",
+        "background_core",
+        "background_rank",
+        "generation_sidecar",
+        "generation_frontend",
+        "generation_prepare",
+        "generation_root",
+        "service_slot_lease",
+        "service_slot_lease_entry",
+        "ndu_evaluator",
+        "carrier_policies",
+        "worker_compat",
+        "collection",
+        "native_wheel",
+        "job_control_v1"
+      ],
+      "required_source_count": 1008,
+      "sha256": "73ac76e0cb2a3faa5976705602a7e689335ddf27a6bc811475cc79b09151d7c1"
+    },
+    "default_cold_source_catalog_remains": {
+      "bytes": 115195,
+      "count": 1911,
+      "path": "docs/HIA_COLD_NATIVE_SOURCE_FILES.json",
+      "sha256": "ed9e0315de927ba0eb2b7221c97b6c8caafb0fec32f56a433221822b8085e6d9"
+    },
+    "default_native_authority_remains": {
+      "bytes": 115217,
+      "count": 1912,
+      "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "sha256": "9c91ed2a76c82c997815ff449ad5e5a47f5cc1806ecff1e549027675b6d2809f"
+    },
+    "default_release_source_table_remains": {
+      "bytes": 121305,
+      "path": "examples/hia_bootstrap/release_stage_sources.tsv",
+      "sha256": "d9700a14fdc9843119dfb2c9d287d87ecef3019f9014346b51ec73c38190045c"
+    },
+    "future_default_release_promotion": "If selected as a default release role, add explicit DAG construction and source authority/catalog successors with actual native producer evidence before claiming release or installed qualification.",
+    "manifest_file": "MANIFEST.in",
+    "new_exact_package_source_successor_required": true,
+    "source_inventory_file": "tools/hia_selfhost_contract.py",
+    "source_package_members": [
+      "docs/HIA_APPLE_DIRECT_MACHO_SOURCE_V2.json",
+      "examples/hia_bootstrap/selfhost_aarch64_ios_macho.hepta",
+      "examples/hia_bootstrap/selfhost_aarch64_macos_macho.hepta",
+      "tests/test_hia_selfhost_aarch64_macho.py",
+      "tools/generate_hia_selfhost_aarch64_macho.py",
+      "tools/hia_selfhost_aarch64_macho_codegen.py"
+    ],
+    "status": "REVIEWABLE_SOURCE_REGISTRATION_PLAN_NOT_APPLIED"
+  },
+  "retained_current_paths": {
+    "authoring/aarch64_darwin_object/generate.py": {
+      "bytes": 21715,
+      "sha256": "4e620769b76e89bdf1f2c76518a75bc63d566f764fe42a728e8f63260e70aae6"
+    },
+    "authoring/aarch64_darwin_object/relation.json": {
+      "bytes": 24469,
+      "sha256": "967dc5c1bfd0f255d002fd50e246d288e38ba33e697df07c16c7778fa2dd75f9"
+    },
+    "authoring/aarch64_darwin_scalar/generate.py": {
+      "bytes": 4983,
+      "sha256": "b8439cb92e892a1af8f0f21518ddaa7136e654db36e9a982d401a9fcb07b25b3"
+    },
+    "examples/hia_bootstrap/selfhost_aarch64.hepta": {
+      "bytes": 476431,
+      "sha256": "df1cfd3d2d82aafa00ac605117c66bdf638bd12071e7022965d72269791eec67"
+    },
+    "tests/test_hia_selfhost_exports.py": {
+      "bytes": 13511,
+      "sha256": "49101a5b955562e8153dd048a50e7986b4d4091876fc4b991bd35401582fb66f"
+    },
+    "tools/generate_hia_selfhost_aarch64.py": {
+      "bytes": 11408,
+      "sha256": "4238e363eed23c09cd80142fafe75a06ceb701c1e4d253ab9e069253e59f202f"
+    },
+    "tools/hia_selfhost_aarch64_codegen.py": {
+      "bytes": 29134,
+      "sha256": "cff4fe6d4c6cf17de3bcda1a56555630f934c8cb19f8d63034c4ec2fe3f32d67"
+    },
+    "tools/hia_selfhost_exports_cases.py": {
+      "bytes": 8819,
+      "sha256": "6a243b423e4335bd8ef9ebe04345e30a3abf645e181a507e0a97fdd0f791950d"
+    }
+  },
+  "retained_test_methods": {
+    "control_report": {
+      "bytes": 3079,
+      "sha256": "6360aab008d4b7f215e8386b3333f85544234a4be27c90aa3f612051cdaf2b85"
+    },
+    "current": {
+      "bytes": 19074,
+      "sha256": "45faceb9b8424c2a29b3757df2efdeed01f9809ed900eaf3f028a8443323edcf"
+    },
+    "method_count": 11,
+    "native_observations": {
+      "bytes": 36188,
+      "sha256": "3489c2fa60994060d85741917bde17e2adf6c5a4e086bf49e44ec6b257ddaa82"
+    },
+    "only_generated_source_pins_changed": true,
+    "original_candidate": {
+      "bytes": 19074,
+      "sha256": "ca5193afeb03530b47c5d0021c14565b26a09d7d5fcac8372aa73435604c9b6b"
+    }
+  },
+  "schema": "hepta.hia.apple-direct-macho-source-successor.v2",
+  "strict_invalid_result_repair": {
+    "changed_original_compile_guards": 2,
+    "current_result": 4294967295,
+    "no_input_or_output_write": true,
+    "old_default_a64_source_changed": false,
+    "original_candidate_result": 0,
+    "retained_input": "executable-profile"
+  },
+  "targets": {
+    "ios": {
+      "expanded_author": {
+        "bytes": 106244,
+        "sha256": "a5a8ca855bd2358d3380099a4ed30e4597a2e7cafd391cc33c36f696062fe78c"
+      },
+      "function_count": 124,
+      "generated_source": {
+        "bytes": 471743,
+        "path": "examples/hia_bootstrap/selfhost_aarch64_ios_macho.hepta",
+        "sha256": "8ac51c91dd7c37361b832a62ccba7d946abd2532180cbbadbc1021ac8e29928d"
+      },
+      "modified_functions": {
+        "compile": {
+          "after": {
+            "bytes": 2652,
+            "sha256": "7b5358e51047b01aef5f19f0df2c9a2446b49bf0d3a4cdd25667b47c5c221906"
+          },
+          "before": {
+            "bytes": 2599,
+            "sha256": "8daaa1c06c8b3e44086c6a1e71a7b0fa19ceffe95413ea1e218b9bc293469246"
+          }
+        },
+        "elf_begin": {
+          "after": {
+            "bytes": 123,
+            "sha256": "9d42ea7132494feb7e976c9878da05312e60a193763245536194c764e0b8c77b"
+          },
+          "before": {
+            "bytes": 255,
+            "sha256": "61754fa76e801d32ab77d594774a28664fd0d6a0f28d0bd3006b987166469d0a"
+          }
+        },
+        "export_wrapper": {
+          "after": {
+            "bytes": 1685,
+            "sha256": "32039af53b7ee6560990fe7a67d21291ca06fca6026474dc9b5bd91f36751876"
+          },
+          "before": {
+            "bytes": 1084,
+            "sha256": "954a56a249e9f9d825bd874fe429538d2c637437dd4312fc9528e1660854df21"
+          }
+        },
+        "exports_finish": {
+          "after": {
+            "bytes": 2851,
+            "sha256": "e8f614dd3e29e708ca61af15d541ab11eb9f72675df9ebc8bc40fe1d8e536192"
+          },
+          "before": {
+            "bytes": 2512,
+            "sha256": "96c4543e3988493ee3c3111b37935161a544df733a209ee9c7eb07a31a3b3114"
+          }
+        },
+        "owned_elf_relocations": {
+          "after": {
+            "bytes": 685,
+            "sha256": "494c4273f2b5863b5cf1195fc68089a1f8feadfa6dd930c778cf23bcc88be76e"
+          },
+          "before": {
+            "bytes": 615,
+            "sha256": "e9cc6000f8dce3f71818c7c24ac2663abdb7536df96481da67abf9a671c1a978"
+          }
+        }
+      },
+      "removed_unreachable_functions": [
+        "elf_finish",
+        "elf_section",
+        "owned_elf_finish"
+      ],
+      "retained_function_count": 119,
+      "retained_function_pins": {
+        "a64_constant": {
+          "bytes": 277,
+          "sha256": "a84514df0244b819dfdefa003a1c9ceeccd17cb2640988b2e474540383c07fd9"
+        },
+        "a64_guard": {
+          "bytes": 148,
+          "sha256": "24f32d30ea0c3a7716b44f8bba34b7e03fe7e13a7d6e329f93a20f72235563ac"
+        },
+        "a64_register": {
+          "bytes": 81,
+          "sha256": "9c2bc4dd06253b0a76d4dcb8937dc19453cb37e7bc8a69b39603f1a88eed1255"
+        },
+        "account_nodes": {
+          "bytes": 182,
+          "sha256": "d599d27586692f0a404feaf78f5e81d14e5bc294e522982fd5c98b7a8e2402e0"
+        },
+        "adjacent": {
+          "bytes": 113,
+          "sha256": "9655b87c40b27b2666bf4207ab4f4e6ab0e29380ffbd0d75cc2df92b50b5b5b4"
+        },
+        "align8": {
+          "bytes": 114,
+          "sha256": "bc4bb6b922c56da6839b13e91eb27073e62aa5d385acace760f476ea46b670a4"
+        },
+        "args": {
+          "bytes": 741,
+          "sha256": "e43ab7081d54a235c11fd5e823cdbec67e676a6939088c6bcf2dec9b2c400e11"
+        },
+        "bulk_buffer": {
+          "bytes": 4709,
+          "sha256": "04d11e39f0bb946448248b0d9f19eb9655fa24fd77d1af0743b634f99f0fa05a"
+        },
+        "bulk_range_guard": {
+          "bytes": 398,
+          "sha256": "42930c3f616125ac98fcfbead02f253acf69287390f90a2066a65ac3bf07c1ad"
+        },
+        "call_loan": {
+          "bytes": 345,
+          "sha256": "4b455422615b8abd94fe184cf58f2c51a88cfee2cf123f8f063f8668e48326b2"
+        },
+        "call_results": {
+          "bytes": 1104,
+          "sha256": "6c652da9bed5453722249ac3428fcf85d9df9778d81e08c5de8ced471989ce04"
+        },
+        "cast_integer": {
+          "bytes": 442,
+          "sha256": "dc3b6545a17f09eec3de5045af216c30e4e6a0e253ab49048a8b17ecfe989265"
+        },
+        "chain_bytes_drop": {
+          "bytes": 1018,
+          "sha256": "9c16ce531a3dc9bb06232cc0116e5f7f08d6a7e0c596a0df3895702f2b96e81e"
+        },
+        "chain_bytes_head": {
+          "bytes": 256,
+          "sha256": "4b21eaacf257a8f978ea94928ff39ea0172659b6bb3e34709b903ea5e69fb670"
+        },
+        "chain_bytes_is_empty": {
+          "bytes": 121,
+          "sha256": "585ee8c3f74451b4a6d0c70793e09aedf3fe54f1e21882296e29e634756ce188"
+        },
+        "chain_bytes_pop": {
+          "bytes": 874,
+          "sha256": "d6132c21e497afffc7b013e2d8d569c84e505114eae809ffcbb1ad905323572b"
+        },
+        "chain_bytes_push": {
+          "bytes": 931,
+          "sha256": "775b062dabce0c93cc4a4794126860f90bc746367d42e9b88cd809452e202463"
+        },
+        "chain_drop_call": {
+          "bytes": 151,
+          "sha256": "17d85d5f0d6b5e91145029bc21e7176ec895beb99c74f8aa030d7e8ce5f6cba3"
+        },
+        "chain_drop_helper": {
+          "bytes": 168,
+          "sha256": "ec39ad8090c45e299c5a400451c0f58369cd49cd45f501cd6fcb09df51298554"
+        },
+        "chain_instruction": {
+          "bytes": 1809,
+          "sha256": "f87b545d6b5418c03ac44e686b1dd30d0be7d7181f1256823a830ed47aa4aaa9"
+        },
+        "chain_store_transfer": {
+          "bytes": 403,
+          "sha256": "e85fd5e2b08db5be8490e32158e6d7dfc933a441a59ff5524c868fe67c715bc3"
+        },
+        "check_graph": {
+          "bytes": 2166,
+          "sha256": "ffa86f7c8bdff9e8541d45f040489ddff0987d00a6b63f6250e59c637ef2499b"
+        },
+        "checked_integer": {
+          "bytes": 1899,
+          "sha256": "09cc2e504d5130947ff9d9aa13345f4beb4bb7f2d630c89b1d393166a816f6b0"
+        },
+        "copy_argument": {
+          "bytes": 269,
+          "sha256": "2e17d6bf37fa3e2f204529136c41f3709b1d53f159ddc0cd0e18d8bcfb078aec"
+        },
+        "decimal": {
+          "bytes": 559,
+          "sha256": "cbb0fe636c61b7405b9345d208c40dd1c5694a2215cc0b35150fc6e2e2b2a3b5"
+        },
+        "define": {
+          "bytes": 562,
+          "sha256": "f026c674a625ecdf67a76c7ada198aafe82307a7c061903f990fcb0330684fed"
+        },
+        "discover_blocks": {
+          "bytes": 1370,
+          "sha256": "8443c098a46e9743dc9ee86f4d9d3e563fbb40ad54570318e1fec657f544823f"
+        },
+        "edge": {
+          "bytes": 1253,
+          "sha256": "9687ac7111a175cdf6615efdee180a2aa80601d92e4b142bc096e169de15767d"
+        },
+        "emit": {
+          "bytes": 219,
+          "sha256": "f6d7d1f67818e3ecd44c2034ebb35a844eb50929a6c5419a0accf9bc5210d1b3"
+        },
+        "emit4": {
+          "bytes": 78,
+          "sha256": "80d167dc0eeed616655a3cc9465d4c3b6196574d33d6a0fcc85325a2c3904be7"
+        },
+        "emit8": {
+          "bytes": 78,
+          "sha256": "b93078fa989bd900e78dcf448df8c3461278ddc5e6084046721464844eddf6fd"
+        },
+        "emit_bytes": {
+          "bytes": 1135,
+          "sha256": "ec8a9dedc0daf231be4ba0e4ddc31154c61e9cac5a6309382e19bb7c60850d8e"
+        },
+        "expect": {
+          "bytes": 338,
+          "sha256": "357a74098b6b9d9d419b3b020648c3cf2c961021d0950e09e093e2b03ceb505d"
+        },
+        "explicit_trap": {
+          "bytes": 295,
+          "sha256": "70b8009d12422e49e3f2dddf2368f7df8ee1caa2848715353e94e3d142403c09"
+        },
+        "export_loader_hook": {
+          "bytes": 1339,
+          "sha256": "39ac60ad01e41e03cc1441283d8693636e9456c35c62d5ed161d320a2ecbbb68"
+        },
+        "fail": {
+          "bytes": 162,
+          "sha256": "cecb0650a1408bcdf5104dff5cd71eb4fd35181cd8294d59965221dfa9141a76"
+        },
+        "fix_all": {
+          "bytes": 771,
+          "sha256": "0396126d495b24015399227666db885690ace40e43139893d984c4c91419ac35"
+        },
+        "frame": {
+          "bytes": 93,
+          "sha256": "806e5cc4b538f5d900b0b1c3e5502b47cc6e24738133c627bff05542fa47689e"
+        },
+        "function_start": {
+          "bytes": 1335,
+          "sha256": "f5dc3735f022de2c7dc51d9e5b01ca2b32d7894a39710c6b3d26aa694dd26f41"
+        },
+        "get": {
+          "bytes": 264,
+          "sha256": "49a38fa99bf81a77714a4dcf57c6939ecf1247fafcdeb56fce2950a15eec3fc1"
+        },
+        "guard_failure": {
+          "bytes": 114,
+          "sha256": "a065d80840ad73d69afd89112ddf4c97e194f7e7f3cadabd4ddbf0cfda45dac0"
+        },
+        "identifier": {
+          "bytes": 785,
+          "sha256": "8bdba2f59b650eda599ac9e9a47f48a46b7eee597249c503e017fbcc0f601533"
+        },
+        "instruction": {
+          "bytes": 6492,
+          "sha256": "63ec5ad6186c9b27df6fa32ecb128c83d4b95fdefd0e9e5a6e2895cfa7534e96"
+        },
+        "instruction_ahead": {
+          "bytes": 474,
+          "sha256": "b7e2328e8eb465d756a21c03b1011e150b907aae04b17608fed715cf7e7447c4"
+        },
+        "instruction_effects": {
+          "bytes": 499,
+          "sha256": "f6f779aaf13bf1af53f793d3fe0f02e9fe926bec663fce7aee3692f71fd6293e"
+        },
+        "integer_type": {
+          "bytes": 114,
+          "sha256": "af02f43f64d85e5532a0c17e02f6747f23cf6ac0d42e3b4c7e764f7276668a2d"
+        },
+        "integer_width": {
+          "bytes": 199,
+          "sha256": "751a626bd72c395615568a3192970b8ae3b2fae51a4cce451d8fdbd4254c725c"
+        },
+        "is_word": {
+          "bytes": 313,
+          "sha256": "f41acdc0fba81e7ac3441a87b0b4e04ddcabbd18703fd3305e12274d2a94733d"
+        },
+        "keyword": {
+          "bytes": 8937,
+          "sha256": "4b4d22c246a568c1097d37f0b20b4d56b3fd3950bf452a3046bb70ae7706cc12"
+        },
+        "load_var": {
+          "bytes": 279,
+          "sha256": "ccf93e015c124f0c23d7ea9024edcabf44d36dab6dcabbf2e86f2a32520acde3"
+        },
+        "loan_access": {
+          "bytes": 538,
+          "sha256": "9043f40c8c98ba59444ad15ab3391fcc849d6895d88b6f33e852a9d99e1b687d"
+        },
+        "loan_ancestor": {
+          "bytes": 332,
+          "sha256": "e1b2e94877fb41edf36dfe05e98737cd630b7942289d24cc26c21af1b13740e8"
+        },
+        "loan_argument": {
+          "bytes": 185,
+          "sha256": "4ed39998f0da9deab85e1ab85a2d80f2ceed7928bc5812ade92c77208fe08fde"
+        },
+        "loan_borrow": {
+          "bytes": 687,
+          "sha256": "9583ac636f2a07e6190070309c8d9b3f0f56428041692a9d7f4ecb09fa0b7ab5"
+        },
+        "loan_call": {
+          "bytes": 882,
+          "sha256": "ce96e0ef5b1428938df92caf6efbf158285a39abdd2cf37a303f354e7cf3b4f8"
+        },
+        "loan_finish": {
+          "bytes": 142,
+          "sha256": "33228cb41cf8dab2dad61ccbd815fb02f7119517471b61756d6dfa2f5084537f"
+        },
+        "loan_incoming": {
+          "bytes": 2133,
+          "sha256": "f6e69bf74a16d547a5653409b83f7c97a382ece434cfa9fd97a44c16dce6132b"
+        },
+        "loan_live": {
+          "bytes": 218,
+          "sha256": "973b56fef6b5d0bf9e9ef321d17d2b083591d6da98b367cceecf6acda49e177b"
+        },
+        "loan_operation": {
+          "bytes": 657,
+          "sha256": "cc07271e043022ed342de614246a2725fc3765beab178133c8b93565b0408d96"
+        },
+        "loan_produce": {
+          "bytes": 232,
+          "sha256": "21040c1beb2834eff5ddc2f8e5a79925d14a0eefc2db960871fd448b60b19591"
+        },
+        "loan_transfer": {
+          "bytes": 1729,
+          "sha256": "e261ee17475660a45fc090fcd92d6eee7e877e9a6598e42445a6c74f757c1e39"
+        },
+        "lookup_identifier": {
+          "bytes": 537,
+          "sha256": "c91d2233613163235cf1a239d541c85a2f49a8d45c6e2a1145a2b6f82698db25"
+        },
+        "match": {
+          "bytes": 543,
+          "sha256": "540d9d973f8ade55288b595cb3d338ab7ec98f8cd1ff24f879fd9977ddc226eb"
+        },
+        "mem": {
+          "bytes": 732,
+          "sha256": "5b7aa4384c7631fb8da6186d4c7ec6ea9c00cab9046189897f406eaddbf2ddfd"
+        },
+        "next_token": {
+          "bytes": 2209,
+          "sha256": "9651febc4115c9aacb970691f06bd661d5d293eae527b350149681f8b4a3984e"
+        },
+        "normalize": {
+          "bytes": 388,
+          "sha256": "2f387e40eb8a5a99ce615e4c9748436d7876a3d58bc28531d64cf1eaccd0549c"
+        },
+        "operation": {
+          "bytes": 3607,
+          "sha256": "f9ee19cdfd8de5c00c99d84a0ac1d4a7fa872f18bb4ffa93cc10063490e3cb2f"
+        },
+        "operation_dispatch": {
+          "bytes": 359,
+          "sha256": "9e30b965619298139939971df1693c74562188f98eaa5d3619b57038b9fd7b47"
+        },
+        "owned_allocate_libc": {
+          "bytes": 1103,
+          "sha256": "ce1bf314bae683f5ecc75d5ed0bfb4e276abae51d193a12bd8430a4b7fef9439"
+        },
+        "owned_branch": {
+          "bytes": 757,
+          "sha256": "62255ce2150ed7aee5c39f4ad1470bf7acaac3e777cbf7140a36bd13fca37021"
+        },
+        "owned_define_outputs": {
+          "bytes": 393,
+          "sha256": "5e63944e9e5be72e0d296197eb20f857db83969fd336459bcbca144b35e3f707"
+        },
+        "owned_drop_libc": {
+          "bytes": 237,
+          "sha256": "e062cd52a290ca8a1f12f22bde8de9f65637f7a9c6c0c060bdc51aadd96d5d13"
+        },
+        "owned_immediate": {
+          "bytes": 154,
+          "sha256": "5973694b82330cb238af7a48df9d3be25f4b8e12fe17a993df702b61f0afad26"
+        },
+        "owned_import": {
+          "bytes": 228,
+          "sha256": "1b7b4e0c5755fd1e96cf03f9b4af5937750d860915d47c3bb9d6472aa5dc12ae"
+        },
+        "owned_instruction": {
+          "bytes": 1295,
+          "sha256": "42b0e771dedd1304a75c798ff4523d8beb67a29086de1b72a536eb9f58345778"
+        },
+        "owned_move_buffer": {
+          "bytes": 205,
+          "sha256": "59e8c2cf18a7783d1ce98bb2d5ea99d8b294794b42e87776100508ecaf97a341"
+        },
+        "owned_patch": {
+          "bytes": 161,
+          "sha256": "1d0b16dd1a8c729894e16577888a40ca4df3b038c554ad22b94b68b82cfa31fa"
+        },
+        "owned_read_outputs": {
+          "bytes": 886,
+          "sha256": "bf28558c5ee45ef0029ecb5742fca5ff0644025cdcccf6b640893e9aa82671a2"
+        },
+        "owner_call_consume": {
+          "bytes": 269,
+          "sha256": "a057f63c72700ab8fa8944bb6d3225c74d21442bf6ea1ee86fa31fa928618d8d"
+        },
+        "owner_consume": {
+          "bytes": 254,
+          "sha256": "27d963c9a0ee3a58fc9ff268a22c0603c47928025cdfeb890c458665c32eb6b9"
+        },
+        "owner_free": {
+          "bytes": 361,
+          "sha256": "ad6c7d31cc067d2635b16a8f30d89ec3e4af7d04a4c63ae6ba9047074cf1d3ef"
+        },
+        "owner_produce": {
+          "bytes": 257,
+          "sha256": "03da8ef56c19bf2af50758c0be2fe9cd538ffb99750257ba18197e81742622a4"
+        },
+        "owner_type": {
+          "bytes": 84,
+          "sha256": "3e10b9f428f7efdf33ed49f106dc5718ff8d3f735f4a6f4d464c5daca1733671"
+        },
+        "parse_block": {
+          "bytes": 2145,
+          "sha256": "59df498bdd09b7424cd8926c54f66b385d4e22dafa1542db50cd41f22ae285ed"
+        },
+        "parse_effects": {
+          "bytes": 707,
+          "sha256": "1ca2fa2d28bbfe9ef953faa513a0001eb0e5f65293ab40dd9b226f71c9606961"
+        },
+        "parse_function": {
+          "bytes": 2525,
+          "sha256": "125a58c5b85363eb2586c270cbcf40b706d3c83e65894e7d0a1d75afcc30c398"
+        },
+        "parse_params": {
+          "bytes": 1164,
+          "sha256": "4b287b4f6b50b62f6e3cafed0f9ac58738eee015c81d6d18578935deed7c09fc"
+        },
+        "put": {
+          "bytes": 380,
+          "sha256": "d48f281a0d831ec0ed0fa44980899e9bd9ba255cd56ec67c8687eb7ed38b9bad"
+        },
+        "read_block_name": {
+          "bytes": 660,
+          "sha256": "28cfe79ce1a90104dfb45ae8535c3ca3a811d8faf72d238a13beb8980ad03518"
+        },
+        "read_exports": {
+          "bytes": 1313,
+          "sha256": "4b1e94a8d5be5a1c99bb12d35940c8331cba079c49e9f85e554885ca76de2768"
+        },
+        "read_function_name": {
+          "bytes": 2653,
+          "sha256": "199b9284c21ce757b4fccadfaedcb13c06befbf7d62936c8723338568ad74a85"
+        },
+        "read_result_types": {
+          "bytes": 777,
+          "sha256": "fda26edd7d07cf3d48ff9bb25cde8595517239308d042e8bdd62f0bca66bfa7e"
+        },
+        "read_return_loans": {
+          "bytes": 1363,
+          "sha256": "015ceba70bb744b52d386ce4a845dc1c2bb1ff5ba7e2ed7b28e67e0f7defe377"
+        },
+        "read_type": {
+          "bytes": 318,
+          "sha256": "120dd0b67724903453cdd7eae84e67184c0c4bd9b89ba5af63ee93555f27c238"
+        },
+        "read_value_name": {
+          "bytes": 959,
+          "sha256": "17bd8a07fb064253af7e2a66c54ffd81b1cca97b927afccb643db8e1e5630270"
+        },
+        "relocation": {
+          "bytes": 414,
+          "sha256": "053c97a29eff929cbb6e7cda294e6b6c542519897c2dad73145341b88e5e9181"
+        },
+        "require_effects": {
+          "bytes": 187,
+          "sha256": "9d262fbd0f6354af1149ab9248b5769577a991e6d16e407b7287f5e5c536535c"
+        },
+        "reserved_function": {
+          "bytes": 635,
+          "sha256": "9b9d8312a70b81077809c8374dec7b9b36d03ea7bc8f388717a3ec92b0e7d3e3"
+        },
+        "resource_type": {
+          "bytes": 88,
+          "sha256": "560a7cf9f8bca19e36bf086cd62e228214c5cdb59c39c2bf1e95f2ffee8ff517"
+        },
+        "result_offset": {
+          "bytes": 102,
+          "sha256": "1c74756daefb2537a12e15f5aed59a4994ee9f643d4d7afce3c609c4a74af796"
+        },
+        "return_results": {
+          "bytes": 1498,
+          "sha256": "ae4e4680208a06105cbbd1c353891eafe8d0201fa94b4924e9d3348cc51fd2de"
+        },
+        "returned_consume": {
+          "bytes": 501,
+          "sha256": "3613fb8bf9762cf65eaf680a055f88126379054491f3b48f4360df41728ea3fa"
+        },
+        "returned_loan": {
+          "bytes": 360,
+          "sha256": "ca7cef90dbc3bca3d7a980c9f3444840a93aa80c9eb4ad11e9115a34d3f9aabf"
+        },
+        "same_identifier": {
+          "bytes": 528,
+          "sha256": "3879eff329a0ce87ddc8c467c7bfc2eb339dfc76ab9a0e1c917ed5971f5fb51d"
+        },
+        "scalar_literal": {
+          "bytes": 907,
+          "sha256": "f77879bacd7f9c777dd8d1e818dc03addb53c77f3fc9864ca13b285097ab1d37"
+        },
+        "scalar_type": {
+          "bytes": 110,
+          "sha256": "84cb3ae843c510c47e49fbed3146d2d6e86f1b6689134d20d44a0399c1a11bea"
+        },
+        "select_scalar": {
+          "bytes": 447,
+          "sha256": "b62acfe025a0b8991c8c4f05d981d0934b9ce853ce09c7947b3a74c59e3da4c0"
+        },
+        "separated": {
+          "bytes": 114,
+          "sha256": "0d606e9d9ce7140ed6deba6cd92e6e9f728de1186c1effd074777103497a43a8"
+        },
+        "signed_integer": {
+          "bytes": 2147,
+          "sha256": "5998ded0ee658fb7c48f2af5a8e48ae0ec0785c787efcfefcc6c7ecf6725560b"
+        },
+        "signed_type": {
+          "bytes": 88,
+          "sha256": "9d0323b53c07090fea4d9bf5a4ad04d7821a79308a3cd2cedf6396eedbc60d24"
+        },
+        "state_get32": {
+          "bytes": 213,
+          "sha256": "1f0d65621430963ede358f3cfb0b635ef0b150312dc7f5c5537fea3d0f82b823"
+        },
+        "state_put32": {
+          "bytes": 220,
+          "sha256": "11893e17bc1f9179762b46259c44e409975cb9afa28c25469975429f802fe13b"
+        },
+        "store_var": {
+          "bytes": 118,
+          "sha256": "e973dc6b4cf890e7e7ff6a22277c3c4698bded4f87d2e8746ce07506325a8389"
+        },
+        "tail_self_call": {
+          "bytes": 1250,
+          "sha256": "241e3da88db3db1e8dc7f597fcd102f6d9431dc1ec5b38c350d71deb8f4f0d4c"
+        },
+        "validate_exports": {
+          "bytes": 942,
+          "sha256": "3191989efcb25ed3ea45655a9a5be393d8812efe1cf0d187d3df43a8319d220d"
+        },
+        "variable": {
+          "bytes": 375,
+          "sha256": "13f6c3961e074e0af25521825477bb019adfea27c4e130e325c81385610d38f9"
+        },
+        "word_memory": {
+          "bytes": 1536,
+          "sha256": "6709665993d982db22cb0e5f0842b00b17dbf5cad931cb90b6907247cb22166b"
+        },
+        "wrapper": {
+          "bytes": 573,
+          "sha256": "da35bb9c4f86e0ad6aa4592185405200569b08e579c374812318779c59bfe058"
+        },
+        "write4": {
+          "bytes": 154,
+          "sha256": "6a611d28737e9f4699c06d91dbf4d90a1f2f93f5904135c0c567deacec55d1bf"
+        }
+      },
+      "target_contract": {
+        "minimum_os": 1114112,
+        "platform": 2,
+        "sdk": 1769984
+      }
+    },
+    "macos": {
+      "expanded_author": {
+        "bytes": 106237,
+        "sha256": "bf640304cffea7da8d4721659c5505515ea5265074d637056fb2d4e08abc5df5"
+      },
+      "function_count": 124,
+      "generated_source": {
+        "bytes": 471705,
+        "path": "examples/hia_bootstrap/selfhost_aarch64_macos_macho.hepta",
+        "sha256": "ea91d275ed2964d540ef49f03b0663e013167ff2c73d98aadeded8d88534ae63"
+      },
+      "modified_functions": {
+        "compile": {
+          "after": {
+            "bytes": 2652,
+            "sha256": "7b5358e51047b01aef5f19f0df2c9a2446b49bf0d3a4cdd25667b47c5c221906"
+          },
+          "before": {
+            "bytes": 2599,
+            "sha256": "8daaa1c06c8b3e44086c6a1e71a7b0fa19ceffe95413ea1e218b9bc293469246"
+          }
+        },
+        "elf_begin": {
+          "after": {
+            "bytes": 123,
+            "sha256": "9d42ea7132494feb7e976c9878da05312e60a193763245536194c764e0b8c77b"
+          },
+          "before": {
+            "bytes": 255,
+            "sha256": "61754fa76e801d32ab77d594774a28664fd0d6a0f28d0bd3006b987166469d0a"
+          }
+        },
+        "export_wrapper": {
+          "after": {
+            "bytes": 1685,
+            "sha256": "32039af53b7ee6560990fe7a67d21291ca06fca6026474dc9b5bd91f36751876"
+          },
+          "before": {
+            "bytes": 1084,
+            "sha256": "954a56a249e9f9d825bd874fe429538d2c637437dd4312fc9528e1660854df21"
+          }
+        },
+        "exports_finish": {
+          "after": {
+            "bytes": 2844,
+            "sha256": "ffa789df5f55e8f1f548f6f700b02d1810332761c17abd8cf1c4590d313b8f70"
+          },
+          "before": {
+            "bytes": 2512,
+            "sha256": "96c4543e3988493ee3c3111b37935161a544df733a209ee9c7eb07a31a3b3114"
+          }
+        },
+        "owned_elf_relocations": {
+          "after": {
+            "bytes": 685,
+            "sha256": "494c4273f2b5863b5cf1195fc68089a1f8feadfa6dd930c778cf23bcc88be76e"
+          },
+          "before": {
+            "bytes": 615,
+            "sha256": "e9cc6000f8dce3f71818c7c24ac2663abdb7536df96481da67abf9a671c1a978"
+          }
+        }
+      },
+      "removed_unreachable_functions": [
+        "elf_finish",
+        "elf_section",
+        "owned_elf_finish"
+      ],
+      "retained_function_count": 119,
+      "retained_function_pins": {
+        "a64_constant": {
+          "bytes": 277,
+          "sha256": "a84514df0244b819dfdefa003a1c9ceeccd17cb2640988b2e474540383c07fd9"
+        },
+        "a64_guard": {
+          "bytes": 148,
+          "sha256": "24f32d30ea0c3a7716b44f8bba34b7e03fe7e13a7d6e329f93a20f72235563ac"
+        },
+        "a64_register": {
+          "bytes": 81,
+          "sha256": "9c2bc4dd06253b0a76d4dcb8937dc19453cb37e7bc8a69b39603f1a88eed1255"
+        },
+        "account_nodes": {
+          "bytes": 182,
+          "sha256": "d599d27586692f0a404feaf78f5e81d14e5bc294e522982fd5c98b7a8e2402e0"
+        },
+        "adjacent": {
+          "bytes": 113,
+          "sha256": "9655b87c40b27b2666bf4207ab4f4e6ab0e29380ffbd0d75cc2df92b50b5b5b4"
+        },
+        "align8": {
+          "bytes": 114,
+          "sha256": "bc4bb6b922c56da6839b13e91eb27073e62aa5d385acace760f476ea46b670a4"
+        },
+        "args": {
+          "bytes": 741,
+          "sha256": "e43ab7081d54a235c11fd5e823cdbec67e676a6939088c6bcf2dec9b2c400e11"
+        },
+        "bulk_buffer": {
+          "bytes": 4709,
+          "sha256": "04d11e39f0bb946448248b0d9f19eb9655fa24fd77d1af0743b634f99f0fa05a"
+        },
+        "bulk_range_guard": {
+          "bytes": 398,
+          "sha256": "42930c3f616125ac98fcfbead02f253acf69287390f90a2066a65ac3bf07c1ad"
+        },
+        "call_loan": {
+          "bytes": 345,
+          "sha256": "4b455422615b8abd94fe184cf58f2c51a88cfee2cf123f8f063f8668e48326b2"
+        },
+        "call_results": {
+          "bytes": 1104,
+          "sha256": "6c652da9bed5453722249ac3428fcf85d9df9778d81e08c5de8ced471989ce04"
+        },
+        "cast_integer": {
+          "bytes": 442,
+          "sha256": "dc3b6545a17f09eec3de5045af216c30e4e6a0e253ab49048a8b17ecfe989265"
+        },
+        "chain_bytes_drop": {
+          "bytes": 1018,
+          "sha256": "9c16ce531a3dc9bb06232cc0116e5f7f08d6a7e0c596a0df3895702f2b96e81e"
+        },
+        "chain_bytes_head": {
+          "bytes": 256,
+          "sha256": "4b21eaacf257a8f978ea94928ff39ea0172659b6bb3e34709b903ea5e69fb670"
+        },
+        "chain_bytes_is_empty": {
+          "bytes": 121,
+          "sha256": "585ee8c3f74451b4a6d0c70793e09aedf3fe54f1e21882296e29e634756ce188"
+        },
+        "chain_bytes_pop": {
+          "bytes": 874,
+          "sha256": "d6132c21e497afffc7b013e2d8d569c84e505114eae809ffcbb1ad905323572b"
+        },
+        "chain_bytes_push": {
+          "bytes": 931,
+          "sha256": "775b062dabce0c93cc4a4794126860f90bc746367d42e9b88cd809452e202463"
+        },
+        "chain_drop_call": {
+          "bytes": 151,
+          "sha256": "17d85d5f0d6b5e91145029bc21e7176ec895beb99c74f8aa030d7e8ce5f6cba3"
+        },
+        "chain_drop_helper": {
+          "bytes": 168,
+          "sha256": "ec39ad8090c45e299c5a400451c0f58369cd49cd45f501cd6fcb09df51298554"
+        },
+        "chain_instruction": {
+          "bytes": 1809,
+          "sha256": "f87b545d6b5418c03ac44e686b1dd30d0be7d7181f1256823a830ed47aa4aaa9"
+        },
+        "chain_store_transfer": {
+          "bytes": 403,
+          "sha256": "e85fd5e2b08db5be8490e32158e6d7dfc933a441a59ff5524c868fe67c715bc3"
+        },
+        "check_graph": {
+          "bytes": 2166,
+          "sha256": "ffa86f7c8bdff9e8541d45f040489ddff0987d00a6b63f6250e59c637ef2499b"
+        },
+        "checked_integer": {
+          "bytes": 1899,
+          "sha256": "09cc2e504d5130947ff9d9aa13345f4beb4bb7f2d630c89b1d393166a816f6b0"
+        },
+        "copy_argument": {
+          "bytes": 269,
+          "sha256": "2e17d6bf37fa3e2f204529136c41f3709b1d53f159ddc0cd0e18d8bcfb078aec"
+        },
+        "decimal": {
+          "bytes": 559,
+          "sha256": "cbb0fe636c61b7405b9345d208c40dd1c5694a2215cc0b35150fc6e2e2b2a3b5"
+        },
+        "define": {
+          "bytes": 562,
+          "sha256": "f026c674a625ecdf67a76c7ada198aafe82307a7c061903f990fcb0330684fed"
+        },
+        "discover_blocks": {
+          "bytes": 1370,
+          "sha256": "8443c098a46e9743dc9ee86f4d9d3e563fbb40ad54570318e1fec657f544823f"
+        },
+        "edge": {
+          "bytes": 1253,
+          "sha256": "9687ac7111a175cdf6615efdee180a2aa80601d92e4b142bc096e169de15767d"
+        },
+        "emit": {
+          "bytes": 219,
+          "sha256": "f6d7d1f67818e3ecd44c2034ebb35a844eb50929a6c5419a0accf9bc5210d1b3"
+        },
+        "emit4": {
+          "bytes": 78,
+          "sha256": "80d167dc0eeed616655a3cc9465d4c3b6196574d33d6a0fcc85325a2c3904be7"
+        },
+        "emit8": {
+          "bytes": 78,
+          "sha256": "b93078fa989bd900e78dcf448df8c3461278ddc5e6084046721464844eddf6fd"
+        },
+        "emit_bytes": {
+          "bytes": 1135,
+          "sha256": "ec8a9dedc0daf231be4ba0e4ddc31154c61e9cac5a6309382e19bb7c60850d8e"
+        },
+        "expect": {
+          "bytes": 338,
+          "sha256": "357a74098b6b9d9d419b3b020648c3cf2c961021d0950e09e093e2b03ceb505d"
+        },
+        "explicit_trap": {
+          "bytes": 295,
+          "sha256": "70b8009d12422e49e3f2dddf2368f7df8ee1caa2848715353e94e3d142403c09"
+        },
+        "export_loader_hook": {
+          "bytes": 1339,
+          "sha256": "39ac60ad01e41e03cc1441283d8693636e9456c35c62d5ed161d320a2ecbbb68"
+        },
+        "fail": {
+          "bytes": 162,
+          "sha256": "cecb0650a1408bcdf5104dff5cd71eb4fd35181cd8294d59965221dfa9141a76"
+        },
+        "fix_all": {
+          "bytes": 771,
+          "sha256": "0396126d495b24015399227666db885690ace40e43139893d984c4c91419ac35"
+        },
+        "frame": {
+          "bytes": 93,
+          "sha256": "806e5cc4b538f5d900b0b1c3e5502b47cc6e24738133c627bff05542fa47689e"
+        },
+        "function_start": {
+          "bytes": 1335,
+          "sha256": "f5dc3735f022de2c7dc51d9e5b01ca2b32d7894a39710c6b3d26aa694dd26f41"
+        },
+        "get": {
+          "bytes": 264,
+          "sha256": "49a38fa99bf81a77714a4dcf57c6939ecf1247fafcdeb56fce2950a15eec3fc1"
+        },
+        "guard_failure": {
+          "bytes": 114,
+          "sha256": "a065d80840ad73d69afd89112ddf4c97e194f7e7f3cadabd4ddbf0cfda45dac0"
+        },
+        "identifier": {
+          "bytes": 785,
+          "sha256": "8bdba2f59b650eda599ac9e9a47f48a46b7eee597249c503e017fbcc0f601533"
+        },
+        "instruction": {
+          "bytes": 6492,
+          "sha256": "63ec5ad6186c9b27df6fa32ecb128c83d4b95fdefd0e9e5a6e2895cfa7534e96"
+        },
+        "instruction_ahead": {
+          "bytes": 474,
+          "sha256": "b7e2328e8eb465d756a21c03b1011e150b907aae04b17608fed715cf7e7447c4"
+        },
+        "instruction_effects": {
+          "bytes": 499,
+          "sha256": "f6f779aaf13bf1af53f793d3fe0f02e9fe926bec663fce7aee3692f71fd6293e"
+        },
+        "integer_type": {
+          "bytes": 114,
+          "sha256": "af02f43f64d85e5532a0c17e02f6747f23cf6ac0d42e3b4c7e764f7276668a2d"
+        },
+        "integer_width": {
+          "bytes": 199,
+          "sha256": "751a626bd72c395615568a3192970b8ae3b2fae51a4cce451d8fdbd4254c725c"
+        },
+        "is_word": {
+          "bytes": 313,
+          "sha256": "f41acdc0fba81e7ac3441a87b0b4e04ddcabbd18703fd3305e12274d2a94733d"
+        },
+        "keyword": {
+          "bytes": 8937,
+          "sha256": "4b4d22c246a568c1097d37f0b20b4d56b3fd3950bf452a3046bb70ae7706cc12"
+        },
+        "load_var": {
+          "bytes": 279,
+          "sha256": "ccf93e015c124f0c23d7ea9024edcabf44d36dab6dcabbf2e86f2a32520acde3"
+        },
+        "loan_access": {
+          "bytes": 538,
+          "sha256": "9043f40c8c98ba59444ad15ab3391fcc849d6895d88b6f33e852a9d99e1b687d"
+        },
+        "loan_ancestor": {
+          "bytes": 332,
+          "sha256": "e1b2e94877fb41edf36dfe05e98737cd630b7942289d24cc26c21af1b13740e8"
+        },
+        "loan_argument": {
+          "bytes": 185,
+          "sha256": "4ed39998f0da9deab85e1ab85a2d80f2ceed7928bc5812ade92c77208fe08fde"
+        },
+        "loan_borrow": {
+          "bytes": 687,
+          "sha256": "9583ac636f2a07e6190070309c8d9b3f0f56428041692a9d7f4ecb09fa0b7ab5"
+        },
+        "loan_call": {
+          "bytes": 882,
+          "sha256": "ce96e0ef5b1428938df92caf6efbf158285a39abdd2cf37a303f354e7cf3b4f8"
+        },
+        "loan_finish": {
+          "bytes": 142,
+          "sha256": "33228cb41cf8dab2dad61ccbd815fb02f7119517471b61756d6dfa2f5084537f"
+        },
+        "loan_incoming": {
+          "bytes": 2133,
+          "sha256": "f6e69bf74a16d547a5653409b83f7c97a382ece434cfa9fd97a44c16dce6132b"
+        },
+        "loan_live": {
+          "bytes": 218,
+          "sha256": "973b56fef6b5d0bf9e9ef321d17d2b083591d6da98b367cceecf6acda49e177b"
+        },
+        "loan_operation": {
+          "bytes": 657,
+          "sha256": "cc07271e043022ed342de614246a2725fc3765beab178133c8b93565b0408d96"
+        },
+        "loan_produce": {
+          "bytes": 232,
+          "sha256": "21040c1beb2834eff5ddc2f8e5a79925d14a0eefc2db960871fd448b60b19591"
+        },
+        "loan_transfer": {
+          "bytes": 1729,
+          "sha256": "e261ee17475660a45fc090fcd92d6eee7e877e9a6598e42445a6c74f757c1e39"
+        },
+        "lookup_identifier": {
+          "bytes": 537,
+          "sha256": "c91d2233613163235cf1a239d541c85a2f49a8d45c6e2a1145a2b6f82698db25"
+        },
+        "match": {
+          "bytes": 543,
+          "sha256": "540d9d973f8ade55288b595cb3d338ab7ec98f8cd1ff24f879fd9977ddc226eb"
+        },
+        "mem": {
+          "bytes": 732,
+          "sha256": "5b7aa4384c7631fb8da6186d4c7ec6ea9c00cab9046189897f406eaddbf2ddfd"
+        },
+        "next_token": {
+          "bytes": 2209,
+          "sha256": "9651febc4115c9aacb970691f06bd661d5d293eae527b350149681f8b4a3984e"
+        },
+        "normalize": {
+          "bytes": 388,
+          "sha256": "2f387e40eb8a5a99ce615e4c9748436d7876a3d58bc28531d64cf1eaccd0549c"
+        },
+        "operation": {
+          "bytes": 3607,
+          "sha256": "f9ee19cdfd8de5c00c99d84a0ac1d4a7fa872f18bb4ffa93cc10063490e3cb2f"
+        },
+        "operation_dispatch": {
+          "bytes": 359,
+          "sha256": "9e30b965619298139939971df1693c74562188f98eaa5d3619b57038b9fd7b47"
+        },
+        "owned_allocate_libc": {
+          "bytes": 1103,
+          "sha256": "ce1bf314bae683f5ecc75d5ed0bfb4e276abae51d193a12bd8430a4b7fef9439"
+        },
+        "owned_branch": {
+          "bytes": 757,
+          "sha256": "62255ce2150ed7aee5c39f4ad1470bf7acaac3e777cbf7140a36bd13fca37021"
+        },
+        "owned_define_outputs": {
+          "bytes": 393,
+          "sha256": "5e63944e9e5be72e0d296197eb20f857db83969fd336459bcbca144b35e3f707"
+        },
+        "owned_drop_libc": {
+          "bytes": 237,
+          "sha256": "e062cd52a290ca8a1f12f22bde8de9f65637f7a9c6c0c060bdc51aadd96d5d13"
+        },
+        "owned_immediate": {
+          "bytes": 154,
+          "sha256": "5973694b82330cb238af7a48df9d3be25f4b8e12fe17a993df702b61f0afad26"
+        },
+        "owned_import": {
+          "bytes": 228,
+          "sha256": "1b7b4e0c5755fd1e96cf03f9b4af5937750d860915d47c3bb9d6472aa5dc12ae"
+        },
+        "owned_instruction": {
+          "bytes": 1295,
+          "sha256": "42b0e771dedd1304a75c798ff4523d8beb67a29086de1b72a536eb9f58345778"
+        },
+        "owned_move_buffer": {
+          "bytes": 205,
+          "sha256": "59e8c2cf18a7783d1ce98bb2d5ea99d8b294794b42e87776100508ecaf97a341"
+        },
+        "owned_patch": {
+          "bytes": 161,
+          "sha256": "1d0b16dd1a8c729894e16577888a40ca4df3b038c554ad22b94b68b82cfa31fa"
+        },
+        "owned_read_outputs": {
+          "bytes": 886,
+          "sha256": "bf28558c5ee45ef0029ecb5742fca5ff0644025cdcccf6b640893e9aa82671a2"
+        },
+        "owner_call_consume": {
+          "bytes": 269,
+          "sha256": "a057f63c72700ab8fa8944bb6d3225c74d21442bf6ea1ee86fa31fa928618d8d"
+        },
+        "owner_consume": {
+          "bytes": 254,
+          "sha256": "27d963c9a0ee3a58fc9ff268a22c0603c47928025cdfeb890c458665c32eb6b9"
+        },
+        "owner_free": {
+          "bytes": 361,
+          "sha256": "ad6c7d31cc067d2635b16a8f30d89ec3e4af7d04a4c63ae6ba9047074cf1d3ef"
+        },
+        "owner_produce": {
+          "bytes": 257,
+          "sha256": "03da8ef56c19bf2af50758c0be2fe9cd538ffb99750257ba18197e81742622a4"
+        },
+        "owner_type": {
+          "bytes": 84,
+          "sha256": "3e10b9f428f7efdf33ed49f106dc5718ff8d3f735f4a6f4d464c5daca1733671"
+        },
+        "parse_block": {
+          "bytes": 2145,
+          "sha256": "59df498bdd09b7424cd8926c54f66b385d4e22dafa1542db50cd41f22ae285ed"
+        },
+        "parse_effects": {
+          "bytes": 707,
+          "sha256": "1ca2fa2d28bbfe9ef953faa513a0001eb0e5f65293ab40dd9b226f71c9606961"
+        },
+        "parse_function": {
+          "bytes": 2525,
+          "sha256": "125a58c5b85363eb2586c270cbcf40b706d3c83e65894e7d0a1d75afcc30c398"
+        },
+        "parse_params": {
+          "bytes": 1164,
+          "sha256": "4b287b4f6b50b62f6e3cafed0f9ac58738eee015c81d6d18578935deed7c09fc"
+        },
+        "put": {
+          "bytes": 380,
+          "sha256": "d48f281a0d831ec0ed0fa44980899e9bd9ba255cd56ec67c8687eb7ed38b9bad"
+        },
+        "read_block_name": {
+          "bytes": 660,
+          "sha256": "28cfe79ce1a90104dfb45ae8535c3ca3a811d8faf72d238a13beb8980ad03518"
+        },
+        "read_exports": {
+          "bytes": 1313,
+          "sha256": "4b1e94a8d5be5a1c99bb12d35940c8331cba079c49e9f85e554885ca76de2768"
+        },
+        "read_function_name": {
+          "bytes": 2653,
+          "sha256": "199b9284c21ce757b4fccadfaedcb13c06befbf7d62936c8723338568ad74a85"
+        },
+        "read_result_types": {
+          "bytes": 777,
+          "sha256": "fda26edd7d07cf3d48ff9bb25cde8595517239308d042e8bdd62f0bca66bfa7e"
+        },
+        "read_return_loans": {
+          "bytes": 1363,
+          "sha256": "015ceba70bb744b52d386ce4a845dc1c2bb1ff5ba7e2ed7b28e67e0f7defe377"
+        },
+        "read_type": {
+          "bytes": 318,
+          "sha256": "120dd0b67724903453cdd7eae84e67184c0c4bd9b89ba5af63ee93555f27c238"
+        },
+        "read_value_name": {
+          "bytes": 959,
+          "sha256": "17bd8a07fb064253af7e2a66c54ffd81b1cca97b927afccb643db8e1e5630270"
+        },
+        "relocation": {
+          "bytes": 414,
+          "sha256": "053c97a29eff929cbb6e7cda294e6b6c542519897c2dad73145341b88e5e9181"
+        },
+        "require_effects": {
+          "bytes": 187,
+          "sha256": "9d262fbd0f6354af1149ab9248b5769577a991e6d16e407b7287f5e5c536535c"
+        },
+        "reserved_function": {
+          "bytes": 635,
+          "sha256": "9b9d8312a70b81077809c8374dec7b9b36d03ea7bc8f388717a3ec92b0e7d3e3"
+        },
+        "resource_type": {
+          "bytes": 88,
+          "sha256": "560a7cf9f8bca19e36bf086cd62e228214c5cdb59c39c2bf1e95f2ffee8ff517"
+        },
+        "result_offset": {
+          "bytes": 102,
+          "sha256": "1c74756daefb2537a12e15f5aed59a4994ee9f643d4d7afce3c609c4a74af796"
+        },
+        "return_results": {
+          "bytes": 1498,
+          "sha256": "ae4e4680208a06105cbbd1c353891eafe8d0201fa94b4924e9d3348cc51fd2de"
+        },
+        "returned_consume": {
+          "bytes": 501,
+          "sha256": "3613fb8bf9762cf65eaf680a055f88126379054491f3b48f4360df41728ea3fa"
+        },
+        "returned_loan": {
+          "bytes": 360,
+          "sha256": "ca7cef90dbc3bca3d7a980c9f3444840a93aa80c9eb4ad11e9115a34d3f9aabf"
+        },
+        "same_identifier": {
+          "bytes": 528,
+          "sha256": "3879eff329a0ce87ddc8c467c7bfc2eb339dfc76ab9a0e1c917ed5971f5fb51d"
+        },
+        "scalar_literal": {
+          "bytes": 907,
+          "sha256": "f77879bacd7f9c777dd8d1e818dc03addb53c77f3fc9864ca13b285097ab1d37"
+        },
+        "scalar_type": {
+          "bytes": 110,
+          "sha256": "84cb3ae843c510c47e49fbed3146d2d6e86f1b6689134d20d44a0399c1a11bea"
+        },
+        "select_scalar": {
+          "bytes": 447,
+          "sha256": "b62acfe025a0b8991c8c4f05d981d0934b9ce853ce09c7947b3a74c59e3da4c0"
+        },
+        "separated": {
+          "bytes": 114,
+          "sha256": "0d606e9d9ce7140ed6deba6cd92e6e9f728de1186c1effd074777103497a43a8"
+        },
+        "signed_integer": {
+          "bytes": 2147,
+          "sha256": "5998ded0ee658fb7c48f2af5a8e48ae0ec0785c787efcfefcc6c7ecf6725560b"
+        },
+        "signed_type": {
+          "bytes": 88,
+          "sha256": "9d0323b53c07090fea4d9bf5a4ad04d7821a79308a3cd2cedf6396eedbc60d24"
+        },
+        "state_get32": {
+          "bytes": 213,
+          "sha256": "1f0d65621430963ede358f3cfb0b635ef0b150312dc7f5c5537fea3d0f82b823"
+        },
+        "state_put32": {
+          "bytes": 220,
+          "sha256": "11893e17bc1f9179762b46259c44e409975cb9afa28c25469975429f802fe13b"
+        },
+        "store_var": {
+          "bytes": 118,
+          "sha256": "e973dc6b4cf890e7e7ff6a22277c3c4698bded4f87d2e8746ce07506325a8389"
+        },
+        "tail_self_call": {
+          "bytes": 1250,
+          "sha256": "241e3da88db3db1e8dc7f597fcd102f6d9431dc1ec5b38c350d71deb8f4f0d4c"
+        },
+        "validate_exports": {
+          "bytes": 942,
+          "sha256": "3191989efcb25ed3ea45655a9a5be393d8812efe1cf0d187d3df43a8319d220d"
+        },
+        "variable": {
+          "bytes": 375,
+          "sha256": "13f6c3961e074e0af25521825477bb019adfea27c4e130e325c81385610d38f9"
+        },
+        "word_memory": {
+          "bytes": 1536,
+          "sha256": "6709665993d982db22cb0e5f0842b00b17dbf5cad931cb90b6907247cb22166b"
+        },
+        "wrapper": {
+          "bytes": 573,
+          "sha256": "da35bb9c4f86e0ad6aa4592185405200569b08e579c374812318779c59bfe058"
+        },
+        "write4": {
+          "bytes": 154,
+          "sha256": "6a611d28737e9f4699c06d91dbf4d90a1f2f93f5904135c0c567deacec55d1bf"
+        }
+      },
+      "target_contract": {
+        "minimum_os": 851968,
+        "platform": 1,
+        "sdk": 0
+      }
+    }
+  },
+  "unchanged_branch_writer": {
+    "bytes": 6605,
+    "path": "tools/hia_selfhost_aarch64_macho_codegen.py",
+    "sha256": "e7be5455b57c165b414da0265c3cef4fb29bd9807cd5ccf3b65c452be2dfe2ef"
+  }
+}
