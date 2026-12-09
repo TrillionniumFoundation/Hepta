@@ -32,6 +32,8 @@ COMPILER_DAG_CHANGES = (
 
 def compiler_predecessor(recipe):
     """Invert exactly three typed identities, then bind the whole old DAG."""
+    from tools.hia_borrowed_u64_ndu import graph_predecessor
+    recipe = graph_predecessor(recipe)
     raw = recipe.binary()
     if (len(raw) != 101684 or sha256(raw).hexdigest() != CURRENT_DAG_SHA256
             or len(recipe.nodes) != 1211 or len(recipe.published) != 8):

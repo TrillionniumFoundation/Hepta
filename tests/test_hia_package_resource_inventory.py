@@ -109,6 +109,10 @@ def changed_declaration(raw, symbol, entry):
 
 
 class PackageResourceInventoryTests(unittest.TestCase):
+    def setUp(self):
+        from tests.hia_retained_installed_inventory_inputs import bind
+        bind(self, globals(), 'word-inventory')
+
     def previous(self):
         raw = PREVIOUS.read_bytes()
         self.assertEqual(sha256(raw).hexdigest(), PREVIOUS_SHA256)

@@ -16,6 +16,10 @@ PRIOR = {'bytes': 199628, 'sha256': '20ad9c7494148b51cf329acf246dea5e02cf3e368ff
 
 
 class RetainedFixtureNduReaderSourceTests(unittest.TestCase):
+    def setUp(self):
+        from tests.hia_borrowed_u64_retained_inputs import bind
+        bind(self, globals(), 'fixture-reader')
+
     def stage(self, root):
         names = (history.STORE_TEST_ENTRY, history.STORE_TEST_ENTRY_READER,
                  history.STORE_TEST_ENTRY_READER_NDU_FIXTURE,
@@ -155,3 +159,161 @@ class RetainedFixtureNduReaderSourceTests(unittest.TestCase):
                 else:
                     consume()
                 self.assertTrue(reached)
+
+
+class BorrowedU64CurrentReaderInputsTests(unittest.TestCase):
+    """Current source evidence is checked without the historical setup scope."""
+
+    def current_copy(self):
+        from tests import hia_borrowed_u64_retained_inputs as inputs
+        temporary = tempfile.TemporaryDirectory(prefix='hia-u64-current-source-control-')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        for name in (*inputs.HISTORICAL_INPUTS, inputs.SELF):
+            source = ROOT / name
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read_bytes())
+            target.chmod(source.stat().st_mode & 0o777)
+        return inputs, root
+
+    def test_actual_current_readers_keep_both_complete_predecessors_and_physical_origins(self):
+        from tests import hia_borrowed_u64_retained_inputs as inputs
+        prepared = inputs.PreparedInputs(ROOT)
+        self.assertEqual(len(prepared.original), 544)
+        self.assertEqual(prepared.report['historical_method_count'], 7)
+        for name, row in inputs.CURRENT_RELATIONS.items():
+            self.assertEqual(history.pin(prepared.current.captures[name]), {
+                'bytes': row['new_bytes'], 'sha256': row['new_sha256']})
+            self.assertEqual(history.pin(prepared.original[name][0]), {
+                'bytes': row['old_bytes'], 'sha256': row['old_sha256']})
+        captured = history.PhysicalHistory(ROOT, Path.read_bytes)
+        raw = captured.capture(ROOT / retained.SOURCE)
+        old, review = history._store_test_ndu_reader_predecessor(captured, raw, engine)
+        self.assertEqual(history.pin(raw), {'bytes': 237958,
+            'sha256': '4f1c914cd9a44bafcae3a8d75496bc815bcf8b4f765aeee4bd402213bb7d2232'})
+        self.assertEqual(history.pin(old), PRIOR)
+        self.assertEqual(review['current_package_reader_relation']['complete_retained_comparison'], CURRENT)
+        self.assertEqual(captured.captures[retained.SOURCE], raw)
+        self.assertEqual(Path(retained.__file__).absolute(), ROOT / retained.SOURCE)
+        resources, resource_review = history._current_resource_sources(captured)
+        physical = captured.captures[history.RESOURCE_HISTORY]
+        self.assertEqual(history.pin(physical), {'bytes': 37314,
+            'sha256': '238ebe67f4aa86d339636fc4ec643cf972ea1d803cf5d201d9c733ab13dbee2e'})
+        self.assertEqual(resource_review['complete_physical_current'], history.pin(physical))
+        self.assertEqual(Path(resources.__file__).absolute(), ROOT / history.RESOURCE_HISTORY)
+        self.assertFalse(review['physical_capture_rewritten'])
+        self.assertFalse(resource_review['physical_capture_rewritten'])
+        self.assertFalse(prepared.report['current_reader_execution_claimed'])
+        self.assertFalse(prepared.report['current_product_execution_qualified'])
+        prepared.verify_current()
+        history._terminal_physical(captured)
+
+    def test_original_seven_method_sources_and_unchanged_helper_methods_are_exact(self):
+        from tests import hia_borrowed_u64_retained_inputs as inputs
+        prepared = inputs.PreparedInputs(ROOT)
+        count = 0
+        for name, class_name in (
+                ('tests/test_hia_retained_stdio_source.py', 'RetainedStdioSourceTests'),
+                ('tests/test_hia_retained_fixture_ndu_reader_source.py', 'RetainedFixtureNduReaderSourceTests')):
+            before = prepared.original[name][0].decode()
+            after = prepared.current.captures[name].decode()
+            def methods(raw):
+                group = next(node for node in ast.parse(raw).body
+                             if isinstance(node, ast.ClassDef) and node.name == class_name)
+                return {node.name: (ast.dump(node), ast.get_source_segment(raw, node))
+                        for node in group.body if isinstance(node, ast.FunctionDef)}
+            old_methods, new_methods = methods(before), methods(after)
+            self.assertEqual(set(new_methods) - set(old_methods), {'setUp'})
+            self.assertEqual({name: new_methods[name] for name in old_methods}, old_methods)
+            count += sum(name.startswith('test_') for name in old_methods)
+        self.assertEqual(count, 7)
+        prepared.verify_current()
+
+    def test_unknown_or_mixed_current_source_is_rejected_before_historical_execution(self):
+        inputs, root = self.current_copy()
+        for name in (*inputs.CURRENT_RELATIONS, 'tools/hia_frozen_component_sources.py'):
+            path = root / name
+            raw = path.read_bytes()
+            with self.subTest(path=name):
+                path.write_bytes(raw + b'\n')
+                try:
+                    with self.assertRaises(ValueError):
+                        inputs.PreparedInputs(root)
+                finally:
+                    path.write_bytes(raw)
+        name = 'tests/hia_installed_resource_history.py'
+        path = root / name
+        current = path.read_bytes()
+        prepared = inputs.PreparedInputs(root)
+        path.write_bytes(prepared.original[name][0])
+        try:
+            with self.assertRaises(ValueError):
+                inputs.PreparedInputs(root)
+        finally:
+            path.write_bytes(current)
+
+    def test_late_bytes_mode_and_equal_byte_inode_replacement_refuse_actual_current_capture(self):
+        import os
+        for change in ('bytes', 'mode', 'inode'):
+            inputs, root = self.current_copy()
+            prepared = inputs.PreparedInputs(root)
+            target = root / 'tests/hia_retained_caller_source_fixture.py'
+            with self.subTest(change=change):
+                if change == 'bytes':
+                    target.write_bytes(target.read_bytes() + b'\n')
+                elif change == 'mode':
+                    target.chmod((target.stat().st_mode & 0o777) ^ 0o100)
+                else:
+                    replacement = root / 'replacement'
+                    replacement.write_bytes(target.read_bytes())
+                    replacement.chmod(target.stat().st_mode & 0o777)
+                    os.replace(replacement, target)
+                with self.assertRaises(ValueError):
+                    prepared.verify_current()
+
+    def test_private_old_tree_refusals_and_body_error_restore_actual_current_bindings(self):
+        import sys
+        import types
+        from tests import hia_borrowed_u64_retained_inputs as inputs
+        from tests import test_hia_retained_stdio_source as stdio
+        for change in ('exception', 'stage-bytes', 'stage-extra', 'report', 'binding', 'foreign-module'):
+            namespace = dict(vars(stdio))
+            original = {key: namespace[key] for key in ('ROOT', 'history')}
+            modules = {key: value for key, value in sys.modules.items()
+                       if key.split('.', 1)[0] in ('hepta', 'tests', 'tools')}
+            previous_path = sys.path
+            stage = None
+            expected = RuntimeError if change == 'exception' else ValueError
+            with self.subTest(change=change), self.assertRaises(expected):
+                with inputs.historical_inputs(namespace, 'stdio') as (prepared, staged):
+                    stage = staged.root
+                    self.assertNotEqual(stage, ROOT)
+                    self.assertEqual((stage / history.RESOURCE_HISTORY).read_bytes(),
+                                     prepared.original[history.RESOURCE_HISTORY][0])
+                    self.assertNotEqual(prepared.current.captures[history.RESOURCE_HISTORY],
+                                        prepared.original[history.RESOURCE_HISTORY][0])
+                    self.assertEqual(Path(namespace['history'].__file__).absolute(),
+                                     stage / 'tools/hia_current_source_generation.py')
+                    self.assertFalse(prepared.report['physical_capture_rewritten'])
+                    if change == 'exception':
+                        raise RuntimeError('controlled historical method failure')
+                    if change == 'stage-bytes':
+                        path = stage / history.RESOURCE_HISTORY
+                        path.write_bytes(path.read_bytes() + b'\n')
+                    elif change == 'stage-extra':
+                        (stage / 'unexpected.py').write_bytes(b'pass\n')
+                    elif change == 'report':
+                        prepared.report['current_product_execution_qualified'] = True
+                    elif change == 'binding':
+                        namespace['ROOT'] = ROOT
+                    else:
+                        sys.modules['tools._foreign_historical_control'] = types.ModuleType(
+                            'tools._foreign_historical_control')
+            self.assertEqual({key: namespace[key] for key in original}, original)
+            self.assertIs(sys.path, previous_path)
+            restored = {key: value for key, value in sys.modules.items()
+                        if key.split('.', 1)[0] in ('hepta', 'tests', 'tools')}
+            self.assertEqual(restored, modules)
+            self.assertIsNotNone(stage)
+            self.assertFalse(stage.exists())

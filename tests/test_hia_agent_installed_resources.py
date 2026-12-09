@@ -1787,11 +1787,12 @@ assert not blocked.intersection(sys.modules)
                 native.add(full + 'pin.json')
             bundled={name.removeprefix('hepta/_data/') for name in z.namelist()
                      if name.startswith('hepta/_data/') and not name.endswith('/')}
-            from tests.hia_installed_resource_history import reviewed_inventory, assembly_identity, ndu_identity
+            from tests.hia_installed_resource_history import assembly_identity, ndu_identity
+            from tools.hia_borrowed_u64_ndu import current_package_inventory as reviewed_inventory
             baseline=native|set(RESOURCES)|set(EXECUTABLE_CAPTURE_RESOURCES)|set(VM_INTEGER_DIVREM_RESOURCES)|set(VM_INTEGER_ARITHMETIC_RESOURCES)|set(VM_INTEGER_SCALAR_RESOURCES)
             more_sources,more_images,expected=reviewed_inventory(ROOT,baseline)
-            self.assertEqual(len(baseline),407)
-            self.assertEqual(len(expected),494)
+            self.assertEqual(len(baseline),408)
+            self.assertEqual(len(expected),495)
             self.assertEqual(bundled,expected)
             assembly_identity(z,ROOT)
             ndu_identity(z,self.installed,ROOT)

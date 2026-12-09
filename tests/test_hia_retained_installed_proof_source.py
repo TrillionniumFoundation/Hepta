@@ -7,8 +7,11 @@ import tempfile
 import unittest
 
 from tools import hia_current_source_generation as history
+from tools import hia_borrowed_u64_ndu as package_successor
 
 ROOT = Path(__file__).resolve().parents[1]
+CURRENT_PACKAGE_INPUTS = (package_successor.SELF, package_successor.PROFILE,
+                         'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json')
 
 
 class RetainedInstalledProofSourceTests(unittest.TestCase):
@@ -23,7 +26,13 @@ class RetainedInstalledProofSourceTests(unittest.TestCase):
             return {(group.name, node.name): ast.dump(node, include_attributes=False)
                     for group in ast.parse(raw).body if isinstance(group, ast.ClassDef)
                     for node in group.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
-        previous, current = methods(old), methods(physical)
+        # Keep the original proof-method assertions on its complete declared
+        # predecessor; current package behavior has its own physical controls.
+        proof_source, package_review = package_successor.consumer_predecessor(
+            history.RESOURCE_CALLER, physical,
+            lambda name: captured.capture(ROOT / name))
+        self.assertTrue(package_review['complete_inverse_and_forward_replay_verified'])
+        previous, current = methods(old), methods(proof_source)
         self.assertEqual(len(previous), 30)
         self.assertEqual({key: current[key] for key in previous}, previous)
         self.assertEqual(set(current) - set(previous), {
@@ -48,7 +57,8 @@ class RetainedInstalledProofSourceTests(unittest.TestCase):
         history._terminal_physical(captured)
 
     def test_unknown_current_source_relation_engine_and_argument_are_refused(self):
-        names = (history.RESOURCE_CALLER, history.INSTALLED_PROOF_SOURCE_FIXTURE, history.ENGINE)
+        names = (history.RESOURCE_CALLER, history.INSTALLED_PROOF_SOURCE_FIXTURE,
+                 history.ENGINE, *CURRENT_PACKAGE_INPUTS)
         with tempfile.TemporaryDirectory(prefix='hia-installed-proof-history-') as temporary:
             root = Path(temporary)
             for name in names:
@@ -73,7 +83,8 @@ class RetainedInstalledProofSourceTests(unittest.TestCase):
                         path.write_bytes(original)
 
     def test_terminal_readback_rejects_equal_byte_inode_replacement(self):
-        names = (history.RESOURCE_CALLER, history.INSTALLED_PROOF_SOURCE_FIXTURE, history.ENGINE)
+        names = (history.RESOURCE_CALLER, history.INSTALLED_PROOF_SOURCE_FIXTURE,
+                 history.ENGINE, *CURRENT_PACKAGE_INPUTS)
         with tempfile.TemporaryDirectory(prefix='hia-installed-proof-history-') as temporary:
             root = Path(temporary)
             for name in names:

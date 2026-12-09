@@ -138,6 +138,7 @@ COMPONENT_PATH = 'tests/hia_component_authoring_history.py'
 COMPONENT_FIXTURE = 'tests/fixtures/hia_installed_resource_component_history_v1.json'
 COMPONENT_FIXTURE_SHA256 = 'f52cf21fb923e7f19ba71fa4a0f41a0783e3d69c18eb2cbc438081872bd65c83'
 ROOT = Path(__file__).resolve().parents[1]
+_EXECUTED_SOURCE = Path(__file__).read_bytes()
 
 
 def pin(raw):
@@ -265,6 +266,40 @@ def _ndu_current(capture, value):
             'ndu_compiler_successor': json.loads(json.dumps(relation))}
 
 
+
+class _NduPredecessorData:
+    """Explicit prior data; the outer capture retains every current input."""
+    def __init__(self, captured, previous):
+        self.captured, self.previous = captured, previous
+
+    def read(self, name):
+        return self.previous[name] if name in self.previous else self.captured.read(name)
+
+
+def _ndu_selected(capture, value):
+    from tools import hia_borrowed_u64_ndu as successor
+    if capture.read('tests/hia_installed_resource_history.py') != _EXECUTED_SOURCE:
+        raise ValueError('executing installed resource history source differs')
+    previous, selected = successor.predecessors(capture.read)
+    retained = _ndu_current(_NduPredecessorData(capture, previous), value)
+    return successor.inventory_successor(retained, selected)
+
+
+def ndu_compiler_predecessor_inputs(root=None, *, take=Path.read_bytes):
+    """Retained compiler-only test data, never the physical current inventory."""
+    from tools import hia_borrowed_u64_ndu as successor
+    capture = _Capture(ROOT if root is None else root, take)
+    try:
+        if capture.read('tests/hia_installed_resource_history.py') != _EXECUTED_SOURCE:
+            raise ValueError('executing installed resource history source differs')
+        previous, _ = successor.predecessors(capture.read)
+        value = _current(capture.read(CURRENT_FIXTURE))
+        retained = _ndu_current(_NduPredecessorData(capture, previous), value)
+        return dict(previous), retained
+    finally:
+        capture.verify()
+
+
 def records(root=None, *, take=Path.read_bytes):
     capture = _Capture(ROOT if root is None else root, take)
     try:
@@ -276,7 +311,7 @@ def records(root=None, *, take=Path.read_bytes):
 def current_records(root=None, *, take=Path.read_bytes):
     capture = _Capture(ROOT if root is None else root, take)
     try:
-        return _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))
+        return _ndu_selected(capture, _current(capture.read(CURRENT_FIXTURE)))
     finally:
         capture.verify()
 
@@ -434,6 +469,12 @@ def _word_inventory_successor(capture, value):
             or review['archive_used_to_derive_inventory'] is not False):
         raise ValueError('Word resource source successor differs')
     current = capture.read(review['path'])
+    if pin(current) != review['producer_relation']['current']:
+        from tests import hia_retained_solver_contract_data as solver
+        if (capture.read(solver.SOURCE) != solver._OWN_SOURCE[0]
+                or Path(solver.__file__).absolute() != capture.root.absolute() / solver.SOURCE):
+            raise ValueError('executing resource producer predecessor reader differs')
+        current = solver.predecessor(current, review['producer_relation']['current'])
     previous = _reverse(current, review['producer_relation'])
     if pin(previous) != {
             'bytes': 36639,
@@ -458,7 +499,7 @@ def reviewed_inventory(root, current_expected, *, take=Path.read_bytes):
     capture = _Capture(root, take)
     try:
         original = _parse(capture.read(FIXTURE))
-        value = _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))
+        value = _ndu_selected(capture, _current(capture.read(CURRENT_FIXTURE)))
         _word_inventory_successor(capture, value)
         domain = value['inventory']
         baseline = set(domain['baseline']['names'])
@@ -567,7 +608,7 @@ def ndu_identity(archive, installed, root=None):
     root = ROOT if root is None else Path(root)
     capture = _Capture(root, Path.read_bytes)
     try:
-        domain = _ndu_current(capture, _current(capture.read(CURRENT_FIXTURE)))['inventory']
+        domain = _ndu_selected(capture, _current(capture.read(CURRENT_FIXTURE)))['inventory']
         contracts = []
         for row in domain['ndu_contracts']:
             raw = capture.read(row['path'])

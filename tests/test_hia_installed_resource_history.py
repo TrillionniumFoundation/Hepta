@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class InstalledResourceHistoryTests(unittest.TestCase):
+    def setUp(self):
+        from tests.hia_retained_installed_inventory_inputs import bind
+        bind(self, globals(), 'installed-caller')
+
     def test_ndu_compiler_successor_retains_complete_predecessor_bytes(self):
         raw = history.ndu_rank_predecessor_bytes()
         self.assertEqual(history.pin(raw), {
@@ -47,7 +51,7 @@ class InstalledResourceHistoryTests(unittest.TestCase):
 
     def test_ndu_current_inventory_changes_only_two_declared_digest_entries(self):
         frozen = history._current((ROOT / history.CURRENT_FIXTURE).read_bytes())
-        current = history.current_records(ROOT)
+        retained_inputs, current = history.ndu_compiler_predecessor_inputs(ROOT)
         old, new = frozen['inventory'], current['inventory']
         self.assertEqual(set(old), set(new))
         self.assertEqual({name for name in old if old[name] != new[name]},
@@ -61,7 +65,7 @@ class InstalledResourceHistoryTests(unittest.TestCase):
         for name in frozen:
             if name != 'inventory':
                 self.assertEqual(frozen[name], current[name])
-        rank = json.loads((ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes())
+        rank = json.loads(retained_inputs['docs/HIA_NATIVE_NDU_RANK_BUILD.json'])
         prior = json.loads(history.ndu_rank_predecessor_bytes())
         self.assertEqual(rank['products'], prior['products'])
         self.assertEqual(rank['rank_roles'], prior['rank_roles'])

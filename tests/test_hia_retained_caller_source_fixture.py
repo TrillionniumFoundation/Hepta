@@ -86,7 +86,8 @@ class RetainedCallerSourceFixtureTests(unittest.TestCase):
         relation = subject.NDU_INVENTORY_READER_SUCCESSOR
         prior_pin = {'bytes': 20746,
                      'sha256': '3b2b829b58f206a74ba1aa010c5349c3d7610a3d63a8b8473a277a91a652be3e'}
-        previous = engine.history_inverse(raw, relation, prior_pin)
+        comparison = subject.ndu_borrowed_u64_reader_predecessor(raw, engine)
+        previous = engine.history_inverse(comparison, relation, prior_pin)
         self.assertEqual(subject._pin(previous), prior_pin)
         retained = subject.SOURCE_SUCCESSORS[name]
         endpoint = {'bytes': retained['old_bytes'], 'sha256': retained['old_sha256']}

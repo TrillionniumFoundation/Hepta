@@ -13,7 +13,9 @@ SELF = 'tools/hia_component_ndu_reader_source.py'
 ORIGINAL_READER = 'tools/hia_component_reader_source.py'
 ORIGINAL_READER_PIN = {'bytes': 62012,
     'sha256': 'd4ae73f0e068366cac458f155b40dfadb7afe7ca4744dbe732a2e916eea7d14a'}
-NDU_HISTORY_PIN = {'bytes': 35287,
+NDU_HISTORY_PIN = {'bytes': 37314,
+    'sha256': '238ebe67f4aa86d339636fc4ec643cf972ea1d803cf5d201d9c733ab13dbee2e'}
+_NDU_COMPILER_HISTORY_PIN = {'bytes': 35287,
     'sha256': '779f30ac16c569f6c782ff194346ddfa2a85c923d9beae92f923a82f8cde4894'}
 _EXECUTED_PATH = Path(__file__).absolute()
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
@@ -47,7 +49,10 @@ def prepare(root, data, *, take=Path.read_bytes):
     if pin(state.read(root / original.FIXTURE)) != original.FIXTURE_PIN:
         raise ValueError('NDU component fixed original authority changed')
     physical_history = state.read(root / original.HISTORY)
-    if pin(physical_history) != NDU_HISTORY_PIN:
+    from tools import hia_borrowed_u64_ndu as package_successor
+    selected_history, package_review = package_successor.consumer_predecessor(
+        original.HISTORY, physical_history, lambda name: state.read(root / name))
+    if pin(physical_history) != NDU_HISTORY_PIN or pin(selected_history) != _NDU_COMPILER_HISTORY_PIN:
         raise ValueError('NDU component requires its exact current history reader')
 
     # This current reader supplies the already reviewed complete NDU relation.
@@ -58,24 +63,24 @@ def prepare(root, data, *, take=Path.read_bytes):
     captured = generation.PhysicalHistory(root, state.read)
     resources, resource_review = generation._current_resource_sources(captured)
     if (resource_review is None
-            or resource_review['complete_physical_current'] != NDU_HISTORY_PIN
+            or resource_review['complete_physical_current'] != pin(physical_history)
             or resource_review['complete_retained_comparison'] != original.HISTORY_PIN):
         raise ValueError('NDU component lost its complete original history endpoint')
     from tests import hia_retained_caller_source_fixture as retained
     from tools import hia_frozen_component_sources as engine
     comparison_history = retained._ndu_inventory_reader_predecessor(
-        original.HISTORY, physical_history, engine)
+        original.HISTORY, selected_history, engine)
     if (pin(comparison_history) != original.HISTORY_PIN
             or generation._forward_source_relation(
                 comparison_history, retained.NDU_INVENTORY_READER_SUCCESSOR,
-                engine) != physical_history):
+                engine) != selected_history):
         raise ValueError('NDU component complete history replay differs')
 
     from tests import hia_component_authoring_history as component
     for name, module in ((SELF, sys.modules[__name__]), (original.SOURCE, original),
                          (original.COMPONENT, component), (original.HISTORY, resources),
                          (generation.SELF, generation), (retained.SOURCE, retained),
-                         (generation.ENGINE, engine)):
+                         (generation.ENGINE, engine), (package_successor.SELF, package_successor)):
         state.read(root / name)
         state.bind(name, module)
     prior = resources.component_authoring_predecessor(
@@ -101,6 +106,7 @@ def prepare(root, data, *, take=Path.read_bytes):
         'adapter': {'path': SELF, **pin(_EXECUTED_SOURCE)},
         'original_reader': {'path': original.SOURCE, **pin(original_raw)},
         'current_resource_reader_relation': resource_review,
+        'current_package_reader_relation': package_review,
         'complete_physical_inputs': {name: pin(raw) for name, (raw, _) in state.captured.items()},
         'retained_comparison_inputs': {name: pin(comparison_inputs[name][0])
                                       for name in original._RETAINED_INPUTS},

@@ -102,7 +102,7 @@ class CurrentCallerInputProfileTests(unittest.TestCase):
         from tools.hia_selfhost_contract import SOURCE_FILES, CONTRACT_PATH
         from tools.hia_release import BOOTSTRAP_FILES
         capture = history.Capture(ROOT)
-        value = history.profile(capture)
+        value = history.profile(capture, current_package=True)
         raw = capture.read(history.CONTRACT)
         self.assertEqual(history.pin(raw), value['current_contract'])
         declarations = history.roles(raw)
@@ -143,6 +143,13 @@ class CurrentCallerInputProfileTests(unittest.TestCase):
             dump_options['show_empty'] = True
         for name, expected in value['original_control_methods'].items():
             raw = (ROOT / name).read_bytes()
+            if name == history.RESOURCE_CALLER:
+                from tools import hia_borrowed_u64_ndu as package_successor
+                capture = history.Capture(ROOT)
+                raw, review = package_successor.consumer_predecessor(
+                    name, capture.read(name), capture.read)
+                self.assertTrue(review['complete_inverse_and_forward_replay_verified'])
+                capture.verify()
             methods = {group.name + '.' + node.name: sha256(ast.dump(
                 node, **dump_options).encode()).hexdigest()
                 for group in ast.parse(raw).body if isinstance(group, ast.ClassDef)
@@ -293,10 +300,13 @@ class CurrentCallerInputProfileTests(unittest.TestCase):
 
     def test_current_installed_proof_prefix_refuses_late_physical_and_owner_changes(self):
         from tools import hia_current_source_generation as generation
+        from tools import hia_borrowed_u64_ndu as package_successor
         for fault in ('bytes', 'mode', 'inode', 'owner'):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
-                for name in (generation.RESOURCE_CALLER, generation.INSTALLED_PROOF_SOURCE_FIXTURE, generation.ENGINE):
+                for name in (generation.RESOURCE_CALLER, generation.INSTALLED_PROOF_SOURCE_FIXTURE,
+                             generation.ENGINE, package_successor.SELF, package_successor.PROFILE,
+                             'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json'):
                     path = root / name
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes((ROOT / name).read_bytes())

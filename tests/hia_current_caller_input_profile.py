@@ -105,7 +105,7 @@ class Capture:
                 raise ValueError('current caller history terminal physical source differs')
 
 
-def profile(capture=None):
+def profile(capture=None, *, current_package=False):
     capture = Capture(ROOT) if capture is None else capture
     raw = capture.read(PROFILE)
     if pin(raw) != PROFILE_PIN:
@@ -117,12 +117,15 @@ def profile(capture=None):
             or value['current_product_execution_qualified'] is not False
             or value['historical_assertions_changed'] is not False):
         raise ValueError('current caller history profile scope differs')
+    if current_package:
+        from tools import hia_borrowed_u64_ndu as package_successor
+        value = package_successor.extend_caller_profile(value, capture.read)
     capture.verify()
     return value
 
 
 def additional_sdist_support():
-    value = profile()
+    value = profile(current_package=True)
     names = value['additional_sdist_support']
     if (type(names) is not list or len(names) != len(set(names))
             or any(type(name) is not str or str(PurePosixPath(name)) != name
@@ -209,7 +212,7 @@ def original_resource_roles(namespace):
     from tests import hia_retained_solver_contract_data as solver
     from hepta import hia_agent_contract as contract
     capture = Capture(namespace['ROOT'])
-    value = profile(capture)
+    value = profile(capture, current_package=True)
     current = capture.read(CONTRACT)
     control = capture.read(RESOURCE_CALLER)
     if pin(current) != value['current_contract'] or pin(control) != value['current_resource_caller']:

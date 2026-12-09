@@ -11,6 +11,10 @@ PRIOR = {'bytes': 45571, 'sha256': 'a61b3445e179ffe2ac11cff4969b52904de593d8552b
 
 
 class RetainedStdioSourceTests(unittest.TestCase):
+    def setUp(self):
+        from tests.hia_borrowed_u64_retained_inputs import bind
+        bind(self, globals(), 'stdio')
+
     def test_full_current_module_and_unified_group_replay_the_complete_old_endpoint(self):
         captured = history.PhysicalHistory(ROOT, Path.read_bytes)
         physical = captured.capture(ROOT / history.STDIO_SOURCE)

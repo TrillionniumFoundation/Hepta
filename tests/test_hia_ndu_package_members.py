@@ -43,7 +43,7 @@ class NativeNduPackageSourceTests(unittest.TestCase):
         self.assertEqual(len(rows), 99)
         self.assertEqual(len({row["name"] for row in rows}), 99)
         self.assertEqual(len([row for row in rows if row["destination"]]), 8)
-        self.assertEqual(author.CONTRACTS, package.CONTRACTS)
+        self.assertEqual(author.contracts(author.CURRENT_PROFILE), package.CONTRACTS)
         self.assertEqual(author.MEMBERS, package.MEMBERS)
 
     def test_policy_is_registered_before_worker_authority_generation(self):
@@ -93,7 +93,7 @@ class NativeNduPackageSourceTests(unittest.TestCase):
                 path.write_bytes((author.ROOT / name).read_bytes())
             path = root / author.CONTRACTS[0][0]
             path.write_bytes(path.read_bytes() + b"\n")
-            with self.assertRaisesRegex(ValueError, "original whole NDU contract"):
+            with self.assertRaisesRegex(ValueError, "selected exact whole NDU contract"):
                 author.inventory(root)
 
     def test_executed_builder_requires_its_actual_selected_root(self):
