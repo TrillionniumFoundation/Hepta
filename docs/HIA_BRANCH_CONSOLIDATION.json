@@ -3535,5 +3535,145 @@
       "branch_deletion_performed": false,
       "whole_hia_rewrite_complete": false
     }
+  ],
+  "subsequent_ci_transport_integration": [
+    {
+      "source_head": "421231c8e156d4f9b396d4e81476078e34e6d07c",
+      "source_tree": "85fa98bdc53d692ac86104a55be675faa9874033",
+      "heads": [
+        {
+          "branch": "codex/hia-derivation-artifact-readback-20261202-3e6458",
+          "expected_head": "d4218fd3510de1bcc700e4b033c81e449fef22ba",
+          "tree": "4529eacd92ad73bbb4a6f0def649e25875e6c4fd",
+          "merge_bases": [
+            "9a6f72e9eae278e6f04793a0cb772c1c375ee8e1"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "73857d8d20148c093874f78971fef013769ef81b",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": ".github/qualification/source-derivation-9a-readback.json",
+              "status": "A"
+            },
+            {
+              "after": {
+                "blob": "22bd82286177f4166deea4ee02e80b5081cece9f",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": ".github/scripts/read_hia_source_derivation_artifacts.py",
+              "status": "A"
+            },
+            {
+              "after": {
+                "blob": "d996293f6917102a5f28415b42300086df83b526",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": ".github/workflows/hia-derivation-artifact-readback.yml",
+              "status": "A"
+            }
+          ]
+        },
+        {
+          "branch": "codex/hia-complete-evidence-transport-20261202-3e6458",
+          "expected_head": "7a872cd190f4cd7a86b6b2bc9d1994e8de80daec",
+          "tree": "393a2c66aea10254523c1d915aad4bcb6e79e6bd",
+          "merge_bases": [
+            "ebda1a557767bafa4a81de784ba4bd1b45ac0fcc"
+          ],
+          "complete_endpoints": [
+            {
+              "after": {
+                "blob": "d281e6bcfab988ad3d514acfa1c45c285f8abe48",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": ".github/scripts/pack_hia_verified_evidence.py",
+              "status": "A"
+            },
+            {
+              "after": {
+                "blob": "319fb9db436025024ac8ae3f24e06a256ada710b",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": ".github/scripts/test_hia_verified_evidence_transport.py",
+              "status": "A"
+            },
+            {
+              "after": {
+                "blob": "c1b8dc142a3350746fc693ac3f5ff7b01a472bbd",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5a0ef5dd385ecaf18e314b8c46baaa69b25ced15",
+                "mode": "100644"
+              },
+              "path": ".github/workflows/hia-verified-kernels.yml",
+              "status": "M"
+            },
+            {
+              "after": {
+                "blob": "e3ecf8b41f75ba51bd891e932b5c1880a7916d7f",
+                "mode": "100644"
+              },
+              "before": null,
+              "path": "docs/qualification/hia-common-native-20261202-3e6458/evidence-transport.json",
+              "status": "A"
+            }
+          ]
+        }
+      ],
+      "transport_implementation": {
+        "decision": "Integrate the complete evidence packer and its unchanged five original controls into the current workflow. Preserve every current test, cold producer, source identity check, timeout and fallback evidence path byte for byte.",
+        "old_packer_blob": "d281e6bcfab988ad3d514acfa1c45c285f8abe48",
+        "original_tests_blob": "319fb9db436025024ac8ae3f24e06a256ada710b",
+        "complete_packer_delta": "Only add verified-cold-controls.log to the original ROOTS tuple.",
+        "complete_workflow_inverse": "Remove the added transport control step and packed-artifact steps; restore the existing artifact step condition. The resulting full text is exactly current workflow blob 42391969f142eff2bef12f604cfc0d7b823ec009.",
+        "current_files": {
+          ".github/scripts/pack_hia_verified_evidence.py": {
+            "bytes": 13218,
+            "git_blob": "be7b3181746002acb89788fa019c36521ce0a76e",
+            "sha256": "3c61edf389ea51e4cb7fb3aa185a91b9e30fd0f829db154ae8ca18f165fd403a"
+          },
+          ".github/scripts/test_hia_verified_evidence_transport.py": {
+            "bytes": 4876,
+            "git_blob": "319fb9db436025024ac8ae3f24e06a256ada710b",
+            "sha256": "8ee2734cee51466230e60b3dae23906d4515d9f3a43386c38438607c58b5dfa5"
+          },
+          ".github/workflows/hia-verified-kernels.yml": {
+            "bytes": 10327,
+            "git_blob": "fdd1da29cb2498076646f7416a726e3dceb91f92",
+            "sha256": "43a318c03ffc2d68c2a59bd4a396556c491757014754e97a19f9bcd90375b1d2"
+          }
+        },
+        "validation": {
+          "methods": 5,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "fixture_all_eight_roots_read_back": true,
+          "report_bytes": 3077,
+          "report_sha256": "571061cdbb4dc0a4de70ceec408ebdcd0c9aeeb3aa5355109693e2bc288b7f1f",
+          "job": "1a25c1e9c33-e37d-242e7",
+          "whole_native_qualification": false
+        }
+      },
+      "original_artifact_reader": {
+        "decision": "Retain the exact fixed-run artifact reader, manifest and branch-specific workflow in history. It is a one-off readback tool for original run 46915219227 at 9a6f72e9eae278e6f04793a0cb772c1c375ee8e1, not an active current runtime or release feature.",
+        "full_script_and_workflow_reviewed": true,
+        "original_remote_artifacts_replayed": false,
+        "historical_qualification_transferred": false,
+        "current_python_cli_and_workflow_consumers_found": [],
+        "current_tree_files_imported": false
+      },
+      "whole_hia_rewrite_complete": false,
+      "whole_native_delivery_qualified": false,
+      "branch_deletion_performed": false
+    }
   ]
 }
