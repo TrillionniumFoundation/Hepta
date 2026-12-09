@@ -1,0 +1,38 @@
+name: HIA MCP transport boundaries
+
+on:
+  push:
+    paths:
+      - tools/hia_agent_native_transport.py
+      - tools/run_hia_unittest_gate.py
+      - tests/test_hia_agent_native_transport_wire.py
+      - tests/test_hia_agent_native_transport_pagination.py
+      - .github/workflows/hia-mcp-transport.yml
+  pull_request:
+    paths:
+      - tools/hia_agent_native_transport.py
+      - tools/run_hia_unittest_gate.py
+      - tests/test_hia_agent_native_transport_wire.py
+      - tests/test_hia_agent_native_transport_pagination.py
+      - .github/workflows/hia-mcp-transport.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Preserve strict wire validation and original operation deadlines
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_native_transport_wire
+          tests.test_hia_agent_native_transport_pagination
