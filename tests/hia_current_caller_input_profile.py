@@ -119,7 +119,9 @@ def profile(capture=None, *, current_package=False):
         raise ValueError('current caller history profile scope differs')
     if current_package:
         from tools import hia_borrowed_u64_ndu as package_successor
-        value = package_successor.extend_caller_profile(value, capture.read)
+        from tools import hia_audit_package_successor as audit_successor
+        value = audit_successor.extend_caller_profile(
+            value, capture.read, package_successor.extend_caller_profile)
     capture.verify()
     return value
 
