@@ -1,0 +1,140 @@
+"""Native old/current background rank construction from the retained DAG inputs."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import resource
+import struct
+import sys
+import time
+
+root = Path('/workspace/scratch/e0e7b5a0dd20/Hepta-final')
+out = Path(__file__).parent / 'strict-background-v2'
+out.mkdir(mode=0o700, exist_ok=False)
+sys.path.insert(0, str(root))
+from tools import hia_background_error_status as status
+from tools import hia_background_rank_status as rank
+from tools.hia_native_toolchain_binding import parse_graph, _capture_names
+from tools.qualify_hia_borrowed_u64 import Image
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
+start = time.monotonic_ns()
+graph_raw = (root / rank.GRAPH).read_bytes()
+profile = rank.load_profile(root)
+rank.predecessor(graph_raw, profile=profile)
+_, nodes = parse_graph(graph_raw)
+definitions = {handle: (op, args, payload) for op, handle, args, payload in nodes if handle}
+captures = {handle: _capture_names(payload) for op, handle, args, payload in nodes if op == 1}
+compiled = {handle: captures[args[0]] for op, handle, args, payload in nodes if op == 2}
+paths = sorted({path for names in compiled.values() for _, path in names})
+captured = {path: (root / path).read_bytes() for path in paths}
+compiler_raw = (Path(__file__).parent / 'compiler-B2.flat').read_bytes()
+require(pin(compiler_raw) == {'bytes': 646696, 'sha256': 'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'}, 'native compiler differs')
+binding = 'examples/hia_bootstrap/ndu_rank_binding.hepta'
+previous_binding = Path('/dev/shm/hia-ndu-strict-20261209/production-construction/previous-binding.hepta').read_bytes()
+require(pin(previous_binding) == {'bytes': 192226, 'sha256': '92fcc73a1c30fc49c77fccd94a21a44ac84c5fe98b7030a77d3f288a27523c46'}, 'original binding source differs')
+require(pin(captured[binding]) == {'bytes': 204677, 'sha256': '54b61875b8113c99a420c864732bf999a631fd35dba4d8be3d1320b3d54c806f'}, 'strict binding source differs')
+report = {'schema': 'hepta.hia.strict-binding-background-native-construction.v1',
+          'passed': False, 'native_component_construction': True,
+          'whole_cold_qualified': False, 'whole_release_qualified': False,
+          'compiler': pin(compiler_raw), 'recipe': pin(graph_raw),
+          'observer': pin(Path(__file__).read_bytes()),
+          'sources': {name: pin(raw) for name, raw in captured.items()},
+          'previous_binding_source': pin(previous_binding), 'native_compiles': [],
+          'native_pack_and_link': [], 'products': {}}
+
+def save():
+    report['elapsed_ns'] = time.monotonic_ns() - start
+    (out / 'report.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+
+def compile_image(compiler, source, name, fill):
+    cap = 1 << 20
+    rc, body, _ = compiler.call(source, b'\xa5' * cap, bytes([fill]) * cap)
+    require(0 < rc <= cap and body[rc:] == b'\xa5' * (cap - rc), 'compile failed: ' + name)
+    raw = body[:rc]
+    report['native_compiles'].append({'name': name, 'source': pin(source), 'workspace_fill': fill, 'image': pin(raw)})
+    return raw
+
+def invoke(raw, data, capacity, workspace, label, fill):
+    with Image(raw) as native:
+        rc, body, _ = native.call(data, b'\xa5' * capacity, bytes([fill]) * workspace)
+    require(0 < rc <= capacity and body[rc:] == b'\xa5' * (capacity - rc), 'native construction failed: ' + label)
+    result = body[:rc]
+    report['native_pack_and_link'].append({'name': label, 'input': pin(data), 'native_image': pin(raw),
+                                         'workspace_fill': fill, 'product': pin(result)})
+    return result
+
+try:
+    flats = {}
+    with Image(compiler_raw) as compiler:
+        for path, source in captured.items():
+            first = compile_image(compiler, source, path + ':first', 0)
+            second = compile_image(compiler, source, path + ':second', 0x5a)
+            require(first == second, 'two compiles differ: ' + path)
+            flats[path] = first
+            (out / (Path(path).stem + '.flat')).write_bytes(first)
+        old_flat = compile_image(compiler, previous_binding, 'previous-binding:first', 0)
+        require(old_flat == compile_image(compiler, previous_binding, 'previous-binding:second', 0x5a), 'old binding compiles differ')
+    require(pin(old_flat) == {'bytes': 269584, 'sha256': 'd8b8b223bbace19a922d15eb6b150c1e27a0f6453161e8e2de7ee90a33702cbd'}, 'old binding image differs')
+    require(pin(flats[binding]) == {'bytes': 286660, 'sha256': 'cc8d4798aab9188ed8a1b2046e4d1fe83a71e03d099a3617b44ed20b7eec4f6d'}, 'strict binding image differs')
+    picked = {handle: compiled[args[0]][args[1]][1] for op, handle, args, data in nodes
+              if op == 4 and args[0] in compiled and args[2] == 1}
+    # These are the unchanged native packer bodies under the graph's four
+    # executable filter wrappers. The complete old products below independently
+    # verify the exact frame, role order and link transformation.
+    wrappers = {514: (52, 8 << 20, 512), 531: (49, 2 << 20, 512),
+                545: (44, 8 << 20, 512), 560: (21, 8 << 20, 1 << 20)}
+    for variant in ('previous', 'strict'):
+        products = []
+        for attempt, fill in enumerate((0, 0x5a)):
+            values = {handle: (old_flat if variant == 'previous' and path == binding else flats[path])
+                      for handle, path in picked.items()}
+            values[48] = status.status_image(flats[status.SOURCE])
+            values[124] = values[48]
+            def value(handle):
+                if handle in values:
+                    return values[handle]
+                op, args, payload = definitions[handle]
+                if op == 12:
+                    result = payload
+                elif op == 17:
+                    result = struct.pack('<Q', len(value(args[0])))
+                elif op == 16:
+                    result = b''.join(value(h) for h in args)
+                elif op == 6 and args[0] in wrappers:
+                    flat, capacity, workspace = wrappers[args[0]]
+                    result = invoke(value(flat), value(args[2]), capacity, workspace,
+                                    variant + ':' + str(attempt) + ':' + str(handle), fill)
+                else:
+                    raise ValueError('unexpected native product dependency: ' + repr((handle, op, args)))
+                values[handle] = result
+                return result
+            engine_object = value(554)
+            component = value(566)
+            products.append((engine_object, component))
+        require(products[0] == products[1], 'two native constructions differ: ' + variant)
+        engine_object, component = products[0]
+        report['products'][variant] = {'engine_object': pin(engine_object), 'background_rank': pin(component)}
+        (out / (variant + '-engine.o')).write_bytes(engine_object)
+        (out / (variant + '-background-rank.so')).write_bytes(component)
+        print(variant, report['products'][variant], flush=True)
+        if variant == 'previous':
+            require(pin(engine_object) == {'bytes': 4543304, 'sha256': 'bff283cc4351a7eaf39884fb2c7329541c047ba1c27e96c77a10981780c420a7'}, 'complete old engine object differs')
+            require(pin(component) == {'bytes': 4555536, 'sha256': '19fafba6d423d7cf2a3d21a4eb584eb4286d4f788850744f399cd8516cdfdeba'}, 'complete old background rank component differs')
+    require(all((root / name).read_bytes() == raw for name, raw in captured.items()), 'captured sources changed')
+    report['source_unchanged'] = True
+    report['changed_role'] = 'r12'
+    report['passed'] = True
+    save()
+    print(json.dumps({'passed': True, 'report': str(out / 'report.json')}, sort_keys=True), flush=True)
+except BaseException as exc:
+    report['failure'] = {'type': type(exc).__name__, 'message': str(exc)[:4096]}
+    save()
+    raise

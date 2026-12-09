@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import hia_background_error_status as status
+from tools.hia_background_rank_status import retained_host_source
 from tools import hia_borrowed_u64_release_binding as retained
 from tools import hia_borrowed_u64_preparation_receipt as selection
 from tools import hia_borrowed_u64_prepare as prepare
@@ -151,7 +152,7 @@ class BackgroundErrorStatusTests(unittest.TestCase):
 
     def test_complete_host_source_inverses_preserve_all_original_assertions(self):
         for name, relation in self.profile['host_source_relations'].items():
-            current = (ROOT / name).read_bytes()
+            current = retained_host_source(name, root=ROOT)
             previous = source_predecessor(current, relation)
             self.assertEqual(status.pin(previous), relation['before'])
             def assertions(raw):
@@ -172,10 +173,10 @@ class BackgroundErrorStatusTests(unittest.TestCase):
             with self.subTest(path=name), patch.object(Path, 'read_bytes', read), self.assertRaises(ValueError):
                 status.load_profile(ROOT)
 
-    def test_preparation_v2_captures_new_sources_and_rejects_original_record_shape(self):
+    def test_preparation_v4_captures_new_sources_and_rejects_original_record_shape(self):
         record = selection.capture_selection(ROOT)
-        self.assertEqual(record['schema'], 'hepta.hia.borrowed-u64-preparation-selection.v2')
-        self.assertEqual(len(record['selection_sources']), 11)
+        self.assertEqual(record['schema'], 'hepta.hia.borrowed-u64-preparation-selection.v4')
+        self.assertEqual(len(record['selection_sources']), 17)
         self.assertTrue({status.PROFILE, status.SELF, 'tests/test_hia_background_error_status.py'} <= set(record['selection_sources']))
         changed = deepcopy(record)
         changed['schema'] = 'hepta.hia.borrowed-u64-preparation-selection.v1'

@@ -144,8 +144,9 @@ def load_profile(root=ROOT):
     require(set(selected["host_source_relations"]) == {
         "tools/hia_borrowed_u64_prepare.py", "tools/hia_borrowed_u64_preparation_receipt.py",
         "tests/test_hia_borrowed_u64_bindings.py"}, "background preparation source domain differs")
+    from tools.hia_background_rank_status import retained_host_source
     for name, relation in selected["host_source_relations"].items():
-        source_predecessor((root / name).read_bytes(), relation)
+        source_predecessor(retained_host_source(name, root=root), relation)
     return selected
 
 
@@ -196,33 +197,49 @@ def bind_graph(raw, *, profile):
 def retained_graph(stage, *, root=ROOT):
     """Explicit data input for the unchanged complete borrowed-u64 assertions."""
     from tools.hia_borrowed_u64_release_binding import STAGES
+    from tools import hia_background_rank_status as rank
+    from tools import hia_ndu_binding_release_successor as strict
     require(stage in STAGES, "unregistered retained background stage")
     root = Path(root)
     raw = (root / "examples/hia_bootstrap" / ("release_stage_" + stage + ".hiastd")).read_bytes()
+    raw = strict.retained_graph(raw, stage, profile=strict.load_profile(root))
+    if stage == "background_rank":
+        return rank.predecessor(raw, profile=rank.load_profile(root))
     return predecessor(raw, profile=load_profile(root)) if stage == "background_core" else raw
 
 
 def prepare(root=ROOT, *, write=False):
-    """Replay all fourteen original bindings, then select the one new ABI view."""
+    """Replay all fourteen original bindings, then select both explicit ABI views."""
     from tools import hia_borrowed_u64_release_binding as retained
+    from tools import hia_background_rank_status as rank
+    from tools import hia_ndu_binding_release_successor as strict
     root = Path(root)
     profile = load_profile(root)
+    rank_profile = rank.load_profile(root)
+    strict_profile = strict.load_profile(root)
     previous_profile = retained.load_profile(root)
     prepared = []
     for stage in retained.STAGES:
         path = root / retained.BOOT / ("release_stage_" + stage + ".hiastd")
         raw = path.read_bytes()
-        selected = raw
-        if stage == "background_core" and pin(raw) == profile["graph"]["current"]:
-            selected = predecessor(raw, profile=profile)
+        selected = strict.retained_graph(raw, stage, profile=strict_profile)
+        if stage == "background_core" and pin(selected) == profile["graph"]["current"]:
+            selected = predecessor(selected, profile=profile)
+        if stage == "background_rank" and pin(selected) == rank_profile["graph"]["current"]:
+            selected = rank.predecessor(selected, profile=rank_profile)
         selected = retained.bind_graph(selected, stage, profile=previous_profile)
         if stage == "background_core":
             selected = bind_graph(selected, profile=profile)
+        if stage == "background_rank":
+            selected = rank.bind_graph(selected, profile=rank_profile)
+        selected = strict.bind_graph(selected, stage, profile=strict_profile)
         prepared.append((path, raw, selected))
     require(write or all(before == after for _, before, after in prepared),
             "explicit background status ABI preparation required")
     require(all(path.read_bytes() == before for path, before, _ in prepared)
-            and load_profile(root) == profile and retained.load_profile(root) == previous_profile,
+            and load_profile(root) == profile and rank.load_profile(root) == rank_profile
+            and strict.load_profile(root) == strict_profile
+            and retained.load_profile(root) == previous_profile,
             "complete release binding inputs changed before publication")
     if write:
         for path, before, after in prepared:
@@ -230,8 +247,11 @@ def prepare(root=ROOT, *, write=False):
                 path.write_bytes(after)
     require(all(path.read_bytes() == after for path, _, after in prepared),
             "complete release recipe publication readback differs")
-    return {"schema": "hepta.hia.background-error-status-preparation.v1",
+    return {"schema": "hepta.hia.background-error-status-preparation.v3",
             "current_graph": profile["graph"]["current"], "previous_graph": PREVIOUS_GRAPH,
+            "rank_current_graph": rank_profile["graph"]["current"],
+            "rank_previous_graph": rank.PREVIOUS_GRAPH, "rank_nodes": 954, "rank_publications": 2,
+            "strict_binding_graphs": {stage: row["current"] for stage, row in strict_profile["graphs"].items()},
             "retained_graphs_replayed": len(prepared), "retained_builder_graphs": len(previous_profile["builder_stages"]),
             "current_nodes": 3153, "publications": 2, "original_assertions_preserved": True,
             "native_limits_changed": False, "native_cold_qualified": False,

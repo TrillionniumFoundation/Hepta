@@ -1,0 +1,140 @@
+"""Fresh native status boundary probe; this is not whole release qualification."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import resource
+import struct
+import sys
+import time
+
+root = Path('/workspace/scratch/e0e7b5a0dd20/Hepta-final')
+out = Path(__file__).parent
+sys.path.insert(0, str(root))
+from tools import hia_background_error_status as status
+from tools import hia_background_rank_status as rank
+from tools.hia_borrowed_u64_ndu import profile as ndu_profile, source_predecessor
+from tools.qualify_hia_borrowed_u64 import Image, error_frame
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
+started = time.monotonic_ns()
+covered = (status.SOURCE, rank.PUBLIC_PACKER, rank.STATUS_PACKER,
+           'examples/hia_bootstrap/selfhost.hepta', rank.GRAPH,
+           rank.PROFILE, rank.SELF, status.PROFILE, status.SELF,
+           'tools/qualify_hia_borrowed_u64.py')
+captured = {name: (root / name).read_bytes() for name in covered}
+compiler_raw = (out / 'compiler-B2.flat').read_bytes()
+require(pin(compiler_raw) == {'bytes': 646696, 'sha256': 'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'}, 'compiler differs')
+report = {'schema': 'hepta.hia.background-rank-status-native-probe.v1',
+          'scope': 'Actual native error status and rank adapter component only.',
+          'passed': False, 'whole_cold_qualified': False, 'whole_release_qualified': False,
+          'compiler': pin(compiler_raw),
+          'seed_provenance': pin((out / 'seeds/construction.json').read_bytes()),
+          'sources': {name: pin(raw) for name, raw in captured.items()},
+          'observer': pin(Path(__file__).read_bytes()), 'native_compiles': [], 'images': {}}
+
+def save():
+    report['elapsed_ns'] = time.monotonic_ns() - started
+    (out / 'rank-status-probe.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+
+def keep(name, raw):
+    (out / (name + '.flat')).write_bytes(raw)
+    report['images'][name] = pin(raw)
+    print(name, pin(raw), flush=True)
+    save()
+    return raw
+
+def compile_image(compiler, source, name, fill):
+    cap = 1 << 20
+    rc, body, _ = compiler.call(source, b'\xa5' * cap, bytes([fill]) * cap)
+    require(0 < rc <= cap and body[rc:] == b'\xa5' * (cap - rc), 'native compile failed: ' + name)
+    raw = body[:rc]
+    report['native_compiles'].append({'name': name, 'source': pin(source),
+                                      'workspace_fill': fill, 'image': pin(raw)})
+    return raw
+
+try:
+    rank.load_profile(root)
+    ndu = ndu_profile(lambda name: (root / name).read_bytes())
+    original_source = source_predecessor(captured[status.SOURCE], ndu['source_relations'][status.SOURCE])
+    inputs = {'current-error': captured[status.SOURCE], 'original-error': original_source,
+              'status-packer': captured[rank.STATUS_PACKER], 'public-packer': captured[rank.PUBLIC_PACKER]}
+    images = {}
+    with Image(compiler_raw) as compiler:
+        for name, raw in inputs.items():
+            first = compile_image(compiler, raw, name + '-first', 0)
+            second = compile_image(compiler, raw, name + '-second', 0x5a)
+            require(first == second, 'independent native compilations differ: ' + name)
+            images[name] = keep(name, first)
+    projected = keep('status-projection', status.status_image(images['current-error']))
+    require(projected == images['original-error'], 'projection differs from independently compiled original HIA')
+    require(pin(images['status-packer']) == rank.STATUS_PACKER_IMAGE, 'native HIA adapter differs')
+    packed = []
+    with Image(images['status-packer']) as packer:
+        for body in (projected, images['original-error']):
+            frame = b'HIAERR01' + struct.pack('<Q', len(body)) + body
+            rc, output, _ = packer.call(frame, b'\xa5' * (2 << 20), bytes(512))
+            require(0 < rc < 2 << 20 and output[rc:] == b'\xa5' * ((2 << 20) - rc), 'status adapter construction failed')
+            packed.append(output[:rc])
+    require(packed[0] == packed[1] and pin(packed[0]) == {'bytes': 161880,
+            'sha256': '0b423516af64a25a3a682f101fba8c92fd0fbd5c724fa3681b5399f69a8d3c2e'},
+            'original complete background rank r19 image differs')
+    keep('background-rank-r19', packed[0])
+    with Image(images['public-packer']) as packer:
+        body = images['current-error']
+        rc, output, _ = packer.call(b'HIAERR01' + struct.pack('<Q', len(body)) + body,
+                                     b'\xa5' * (2 << 20), bytes(512))
+        require(rc == len(body) and output[:rc] == body and output[rc:] == b'\xa5' * ((2 << 20) - rc),
+                'public borrowed-u64 packer ABI changed')
+    mask = (1 << 64) - 1
+    frames = [('code-' + str(code), error_frame(code)) for code in
+              (0, 1, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 30, 31, 32,
+               33, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 90, 99, 100, mask)]
+    frames += [('type-' + str(n), error_frame(11, detail=n)) for n in range(8)]
+    frames += [('errno-' + str(n), error_frame(50, err=-n)) for n in (1, 2, 4, 5, 9, 12, 13, 20, 21, 32, 110, 133, 134)]
+    frames += [('seal-' + str(n), error_frame(42, detail=n)) for n in (0, 1001, 1002)]
+    frames += [('path-' + str(n), error_frame(20, chunks=(p, b'', b'', b'')))
+               for n, p in enumerate((b'/tmp/example', b'a"b\\c', b'', b'\xff', b'\0', b'x' * 4096))]
+    frames += [('short-' + str(n), bytes(n)) for n in (0, 1, 7, 8, 63, 127)]
+    frames += [('bad-magic', b'BADMAGIC' + error_frame(90)[8:]),
+               ('trailing-data', error_frame(90) + b'x'),
+               ('nonzero-reserved', error_frame(90)[:127] + b'\1')]
+    statuses, public_statuses, observations = {}, {}, 0
+    with Image(projected) as background, Image(images['original-error']) as original, \
+         Image(packed[0]) as old_public, Image(images['current-error']) as public:
+        for label, frame in frames:
+            for capacity in (0, 1, 31, 128, 4096):
+                for work_size in (0, 32767, 32768):
+                    output, work = b'\xa5' * capacity, b'\x5a' * work_size
+                    a, b = background.call(frame, output, work), original.call(frame, output, work)
+                    require(a == b, 'complete background observations differ: ' + label)
+                    c, d = old_public.call(frame, output, work), public.call(frame, output, work)
+                    require(c == d, 'complete public borrowed-u64 observations differ: ' + label)
+                    statuses[str(a[0])] = statuses.get(str(a[0]), 0) + 1
+                    public_statuses[str(c[0])] = public_statuses.get(str(c[0]), 0) + 1
+                    observations += 1
+    require({'0', '4294967295', '4294967294'} <= statuses.keys(), 'background corpus domains missing')
+    require(str(mask) in public_statuses and str(mask - 1) in public_statuses
+            and any(int(code) < mask - 1 for code in public_statuses), 'public corpus domains missing')
+    report['corpus'] = {'frames': len(frames), 'capacity_cases': 5, 'workspace_cases': 3,
+                        'observations': observations, 'actual_native_calls': observations * 4,
+                        'compared': ['return', 'complete_output', 'complete_workspace'],
+                        'guard_bytes_and_readonly_inputs_preserved': True,
+                        'background_status_counts': statuses, 'public_u64_counts': public_statuses}
+    require(all((root / name).read_bytes() == raw for name, raw in captured.items()), 'captured source changed')
+    report['source_unchanged'] = True
+    report['passed'] = True
+    save()
+    print(json.dumps({'passed': True, 'report': str(out / 'rank-status-probe.json'),
+                      'native_calls': observations * 4}, sort_keys=True), flush=True)
+except BaseException as exc:
+    report['failure'] = {'type': type(exc).__name__, 'message': str(exc)[:4096]}
+    save()
+    raise
