@@ -180,7 +180,7 @@ def packer_source(code, hole):
         i = i + 1
     return total
 '''.replace('PREFIX_BYTES', str(len(code)))
-    policy = Path(__file__).with_name('policy.hia').read_text()
+    policy = Path(__file__).with_name('policy.author.py').read_text()
     tree = ast.parse(policy)
     for name in ('uint', 'put'):
         node = next(n for n in tree.body if n.name == name)
@@ -193,7 +193,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir()
-    original = Path(__file__).with_name('policy.hia').read_bytes()
+    original = Path(__file__).with_name('policy.author.py').read_bytes()
     text = original.decode()
     for name, value in {'MAGIC_REQUEST': b'HIDCOW01', 'MAGIC_RECEIPT': b'HIDCOR01', 'MAGIC_EVENT': b'HIDCEV01'}.items():
         text = re.sub(r'\b' + name + r'\b', str(int.from_bytes(value, 'little')), text)
