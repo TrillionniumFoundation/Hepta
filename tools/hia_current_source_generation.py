@@ -2509,6 +2509,114 @@ def _native_cold_ci_predecessor_sources(history, names):
     }
 
 
+# These four callers retain all 55 current core controls. Only the explicit
+# original393 source-data view restores the complete fixed 50-control callers.
+ORIGINAL393_CORE_CALLER_PREDECESSORS = {
+    'tools/qualify_hia_byte_wrapper_callers.py': {
+        'current': {'bytes': 43273, 'sha256': 'f57dd34858996260a1345a19e6daf63c75b3a7253351531acd6dfc7c2bc8635d'},
+        'original': {'bytes': 42658, 'sha256': '7de7f0893323d13f94bbbd2a09f605c735844a9c4e5888622560c8ebc9785cae'},
+        'git_blobs': {'current': 'ddc8f00cace3ebe7748171bad782c402d9f22d66',
+                      'original': '351467c019a49b89d7c637878f7c0cd7b5b0d65e'}},
+    'tools/qualify_hia_core_emitter_callers.py': {
+        'current': {'bytes': 39653, 'sha256': '89ae48804e1eea8d2fb4db8c8faa0e7f329716cb9b07b9d813ab0aec1c52ace1'},
+        'original': {'bytes': 39038, 'sha256': 'b66b3ddad88a7b82a51d4e118c556da8a6f2cde3c5cd7dabe811f2fbfb1ba8a9'},
+        'git_blobs': {'current': 'b8ebb3f9d33109d3552dcdff4e68f58260594cf2',
+                      'original': '8f2b64b532c50278d6a22de3f0a8dee3db685db0'}},
+    'tools/qualify_hia_core_lowering_callers.py': {
+        'current': {'bytes': 37549, 'sha256': '77d9962e364677cee8d7ac93a1922e989fb8e836a6521765ded7694ebfb77041'},
+        'original': {'bytes': 36934, 'sha256': '497912595108075defcc718befbf3a064a7e615b760c5bb63513e776e7c66e79'},
+        'git_blobs': {'current': '0c7e5d45913668665edb2fefde073c6c12d43d26',
+                      'original': 'd76a300d6c4fde990f1f8eb47d598741e98ff2e2'}},
+    'tools/qualify_hia_machine_object_callers.py': {
+        'current': {'bytes': 46909, 'sha256': '5a280b7ce80feb1b80a8127d13e4bd858f3207c223b20814e38068a6c2327986'},
+        'original': {'bytes': 46294, 'sha256': '8c345d59cb08b126efc53a2f79cea238447081c249a05cb551a23b0f313aa131'},
+        'git_blobs': {'current': 'e22fbb3f95ac8b7ce052da0e7ac4112124f3fc0a',
+                      'original': '90551cba10c42e000583b01e38d22665d7f6fe85'}},
+}
+ORIGINAL393_CORE_CALLER_ADDITIONAL_IDS = (
+    'tests.test_hia_program_native.DirectObjectTests.test_object_build_within_caller_deadline_preserves_exact_bytes',
+    'tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_after_publication_withdraws_own_output',
+    'tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_inspection_prevents_publication',
+    'tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_real_reemission_prevents_publication',
+    'tests.test_hia_native_byte_abi.ByteABINativeTests.test_byte_runner_executes_checked_bytes_after_same_inode_replacement',
+)
+
+
+def _original393_core_caller_predecessors(history, names):
+    """Keep physical 55-control callers separate from the fixed 131-file view."""
+    names = set(names)
+    selected = set(ORIGINAL393_CORE_CALLER_PREDECESSORS).intersection(names)
+    if not selected:
+        return {}, None
+    if not {SELF, *ORIGINAL393_CORE_CALLER_PREDECESSORS}.issubset(names):
+        raise ValueError('original393 core-caller view omitted its complete declared group')
+    if (history.capture(history.root / SELF) != _EXECUTED_SOURCE
+            or _EXECUTED_PATH.read_bytes() != _EXECUTED_SOURCE):
+        raise ValueError('original393 core-caller view imported another current reader')
+    # These are the only seven byte edits. Each complete current and original
+    # file is pinned independently; a matching fragment grants no admission.
+    changes = tuple(('    "' + name + '",\n', '')
+                    for name in ORIGINAL393_CORE_CALLER_ADDITIONAL_IDS) + (
+        ("'original_core_denominator': 55", "'original_core_denominator': 50"),
+        ("('original-core', CORE_MODULES, 55, CORE_IDS, True)",
+         "('original-core', CORE_MODULES, 50, CORE_IDS, True)"),
+    )
+    from hashlib import sha1
+    def blob(source):
+        return sha1(b'blob ' + str(len(source)).encode() + b'\0' + source).hexdigest()
+    physical, restored, relations = {}, {}, {}
+    for name, expected in ORIGINAL393_CORE_CALLER_PREDECESSORS.items():
+        current = physical[name] = history.capture(history.root / name)
+        if (pin(current) != expected['current']
+                or blob(current) != expected['git_blobs']['current']):
+            raise ValueError('original393 core-caller physical source is unreviewed: ' + name)
+        prior, edits = current, []
+        for before, after in changes:
+            before, after = before.encode(), after.encode()
+            if before == after or prior.count(before) != 1:
+                raise ValueError('original393 core-caller exact source change differs: ' + name)
+            offset = prior.index(before)
+            prior = prior[:offset] + after + prior[offset + len(before):]
+            edits.append((offset, before, after))
+        if (pin(prior) != expected['original']
+                or blob(prior) != expected['git_blobs']['original']):
+            raise ValueError('original393 core-caller complete predecessor differs: ' + name)
+        replay = prior
+        for offset, before, after in reversed(edits):
+            if replay[offset:offset + len(after)] != after:
+                raise ValueError('original393 core-caller forward source slice differs: ' + name)
+            replay = replay[:offset] + before + replay[offset + len(after):]
+        if replay != current:
+            raise ValueError('original393 core-caller complete forward replay differs: ' + name)
+        restored[name] = prior
+        relations[name] = {
+            'physical_current': pin(current), 'complete_original': pin(prior),
+            'git_blobs': {'current': blob(current), 'original': blob(prior)},
+            'inverse_steps': [{'offset': offset, 'current': before.decode(),
+                               'original': after.decode(), 'count': 1}
+                              for offset, before, after in edits],
+            'complete_inverse_and_forward_replay_verified': True,
+        }
+    return restored, {
+        'schema': 'hepta.hia.original393-core-caller-predecessors-review.v1',
+        'scope': 'EXPLICIT_RETAINED_393_SOURCE_CONTROL_DOMAIN',
+        'reader': {'path': SELF, **pin(_EXECUTED_SOURCE)},
+        'historical_source_commit': '4681a60bba48409749160e49cd7d3a5a6018460d',
+        'complete_physical_sources': {name: pin(raw) for name, raw in physical.items()},
+        'complete_original_sources': {name: pin(raw) for name, raw in restored.items()},
+        'source_relations': relations,
+        'physical_current_core_denominator': 55,
+        'historical_original_core_denominator': 50,
+        'retained_additional_current_method_ids': list(ORIGINAL393_CORE_CALLER_ADDITIONAL_IDS),
+        'complete_inverse_and_forward_replay_verified': True,
+        'original_fixed_131_authority_modified': False,
+        'physical_capture_rewritten': False,
+        'current_caller_files_rewritten': False,
+        'current_caller_controls_executed_by_historical_view': False,
+        'native_product_execution_claimed': False,
+    }
+
+
 # These two new test modules remain current physical inputs. Only the explicit
 # original393 view restores their complete, fixed 4681a60 predecessors.
 ORIGINAL393_TEST_FIXTURE = 'tests/fixtures/hia_original393_current_test_predecessors_v1.json'
@@ -2892,13 +3000,16 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     native_ci_sources, native_ci_review = ({}, None)
     current_test_sources, current_test_review = ({}, None)
     install_test_sources, install_test_review = ({}, None)
+    core_caller_sources, core_caller_review = ({}, None)
     if project_native_cold_ci:
         native_ci_sources, native_ci_review = _native_cold_ci_predecessor_sources(history, names)
         current_test_sources, current_test_review = _original393_current_test_predecessors(history, names)
         install_test_sources, install_test_review = _original393_install_test_predecessors(history, names)
+        core_caller_sources, core_caller_review = _original393_core_caller_predecessors(history, names)
     native_ci_review_before = json.dumps(native_ci_review, sort_keys=True)
     current_test_review_before = json.dumps(current_test_review, sort_keys=True)
     install_test_review_before = json.dumps(install_test_review, sort_keys=True)
+    core_caller_review_before = json.dumps(core_caller_review, sort_keys=True)
     destination = Path(destination).absolute()
     destination.mkdir(mode=0o700, exist_ok=False)
     expected = {}
@@ -2968,6 +3079,10 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             if raw not in (actual, install_test_sources[name]):
                 raise ValueError('original393 install-test and another source projection differ')
             raw = install_test_sources[name]
+        if name in core_caller_sources:
+            if raw not in (actual, core_caller_sources[name]):
+                raise ValueError('original393 core-caller and another source projection differ')
+            raw = core_caller_sources[name]
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as stream:
@@ -3000,6 +3115,7 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     record['original_native_cold_ci_source_history'] = native_ci_review
     record['original393_current_test_predecessors'] = current_test_review
     record['original393_install_test_predecessors'] = install_test_review
+    record['original393_core_caller_predecessors'] = core_caller_review
     record['historical_view'] = str(destination)
     record['store_registration_source_history'] = (
         registration_history['review'] if registration_history is not None else None)
@@ -3047,7 +3163,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
                 or cold_support_review is not None or proof_review is not None
                 or release_review is not None or matrix_review is not None
                 or deadline_review is not None
-                or current_test_review is not None or gate_history is not None):
+                or current_test_review is not None or core_caller_review is not None
+                or gate_history is not None):
             _terminal_physical(history)
         if json.dumps(record.get('retained_original_component_reader_history'), sort_keys=True) != component_review_before:
             raise ValueError('unified original393 component reader review changed')
@@ -3095,6 +3212,8 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
             raise ValueError('original393 current-test source relation changed during its fixed controls')
         if json.dumps(record.get('original393_install_test_predecessors'), sort_keys=True) != install_test_review_before:
             raise ValueError('original393 install-test source relation changed during its fixed controls')
+        if json.dumps(record.get('original393_core_caller_predecessors'), sort_keys=True) != core_caller_review_before:
+            raise ValueError('original393 core-caller source relation changed during its fixed controls')
         if json.dumps(record.get('caller_qualifier_source_history'), sort_keys=True) != qualifier_review_before:
             raise ValueError('qualifier caller source review changed during its fixed controls')
         if json.dumps(record.get('retained_store_source_history'), sort_keys=True) != store_review_before:
