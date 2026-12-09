@@ -4,6 +4,8 @@ The fixtures exercise real public bundle admission and unittest module cleanup.
 Their image bytes are never invoked and are not cold compiler/proof evidence.
 """
 from hashlib import sha256
+from contextlib import contextmanager, nullcontext
+import importlib
 import io
 import json
 import os
@@ -27,6 +29,22 @@ SELECTORS = {decoder.SELECTOR, cnf.SELECTOR}
 
 def encoded(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+@contextmanager
+def temporary_module_bindings(modules):
+    """Restore only these test modules; retain real imports made by their setup."""
+    absent = object()
+    previous = {name: sys.modules.get(name, absent) for name in modules}
+    try:
+        sys.modules.update(modules)
+        yield
+    finally:
+        for name, original in previous.items():
+            if original is absent:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = original
 
 
 class SafeCoreArtifactModuleScopeTests(unittest.TestCase):
@@ -98,7 +116,11 @@ class SafeCoreArtifactModuleScopeTests(unittest.TestCase):
                 observed.append("hosted")
 
         Selected.__module__, Hosted.__module__ = selected_name, hosted_name
-        with patch.dict(sys.modules, {selected_name: selected, hosted_name: hosted}):
+        # patch.dict restores the entire module table and would unload real
+        # lazily imported proof dependencies while their executed-source
+        # registrations correctly remain alive. A later import must then be
+        # rejected as a reload. Own only the two synthetic module bindings.
+        with temporary_module_bindings({selected_name: selected, hosted_name: hosted}):
             result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=2).run(
                 unittest.TestSuite([Selected("test_selected"), Hosted("test_following_hosted")]))
         self.assertEqual(result.skipped, [])
@@ -107,6 +129,34 @@ class SafeCoreArtifactModuleScopeTests(unittest.TestCase):
         self.assertIn("hosted", observed)
         self.assert_unselected()
         return result, observed
+
+    def test_temporary_module_bindings_retain_imports_after_success_and_error(self):
+        existing_name = __name__
+        transient_name = "_hia_artifact_temporary_binding_control"
+        existing = sys.modules[existing_name]
+        self.assertNotIn(transient_name, sys.modules)
+        selected = types.ModuleType(existing_name)
+        transient = types.ModuleType(transient_name)
+        dependency_name = "hepta.hia_worker_store_profile"
+        for fail in (False, True):
+            with self.subTest(fail=fail):
+                expected = (self.assertRaisesRegex(RuntimeError, "controlled fixture exit")
+                            if fail else nullcontext())
+                with expected:
+                    with temporary_module_bindings(
+                            {existing_name: selected, transient_name: transient}):
+                        self.assertIs(sys.modules[existing_name], selected)
+                        self.assertIs(sys.modules[transient_name], transient)
+                        dependency = importlib.import_module(dependency_name)
+                        if fail:
+                            raise RuntimeError("controlled fixture exit")
+                self.assertIs(sys.modules[existing_name], existing)
+                self.assertNotIn(transient_name, sys.modules)
+                self.assertIs(sys.modules[dependency_name], dependency)
+                from hepta.hia_loaded_source import loaded_source_identity
+                identity = loaded_source_identity(dependency_name, ("hia_worker_store_profile.py",))
+                self.assertEqual(identity["hia_worker_store_profile.py"],
+                                 sha256(Path(dependency.__file__).read_bytes()).hexdigest())
 
     def test_unconfigured_module_preserves_existing_routing_without_opening_scope(self):
         before = dict(os.environ, HEPTA_HIA_CNF_MANIFEST="existing-workflow-selection")
