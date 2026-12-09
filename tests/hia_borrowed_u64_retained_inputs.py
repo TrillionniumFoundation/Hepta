@@ -1836,12 +1836,16 @@ class PreparedInputs:
         capture = self.current.capture
         if capture(selected / SELF) != _EXECUTED_SOURCE:
             raise ValueError('historical input fixture captured another executing helper')
+        from tests.hia_distribution_fixture_mode_history import predecessor as mode_predecessor
+        from tools.hia_cli_assembly_source_history import predecessor as assembly_predecessor
         original = {}
         for name, expected in HISTORICAL_INPUTS.items():
             raw = capture(selected / name)
             if self.current._initial[name][1] != expected['mode']:
                 raise ValueError('historical input current mode differs: ' + name)
             identity = {key: expected[key] for key in ('bytes', 'sha256')}
+            raw = mode_predecessor(selected, name, raw, take=capture)
+            raw = assembly_predecessor(selected, name, raw, take=capture)
             if name in CURRENT_RELATIONS:
                 row = CURRENT_RELATIONS[name]
                 old = _engine.history_inverse(raw, row, identity)

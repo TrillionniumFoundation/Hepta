@@ -1,0 +1,425 @@
+{
+  "base_commit": "4e8ca1a0e692f8c799911519262c67f96d29707a",
+  "files": {
+    "tests/hia_distribution_fixture.py": {
+      "current": {
+        "bytes": 25476,
+        "sha256": "437354c25412da1fec82574d1e41427fba58eafa6cc57119b020db36d09580ca"
+      },
+      "original": {
+        "bytes": 15894,
+        "sha256": "5f9e9c7b9edd6839e628956e8fa5387a44c840f329de128dfe24d4b688eacbf1"
+      },
+      "splices": [
+        {
+          "after": "import stat\n",
+          "before": "",
+          "offset": 187
+        },
+        {
+          "after": "class _FixtureStagingTree:\n    \"\"\"Keep every path component and file operation bound to open descriptors.\"\"\"\n    def __init__(self, root, stack):\n        from tools.export_hia_native_cold_bootstrap import physical, need\n\n        self.root = physical(Path(root).absolute(), directory=True)\n        self.stack, self.directories, self.ancestors = stack, {}, []\n        flags = os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY | os.O_NOFOLLOW\n        fd = os.open('/', flags)\n        stack.callback(os.close, fd)\n        for name in self.root.parts[1:]:\n            before = os.stat(name, dir_fd=fd, follow_symlinks=False)\n            need(stat.S_ISDIR(before.st_mode), 'fixture root ancestor is redirected')\n            child = os.open(name, flags, dir_fd=fd)\n            stack.callback(os.close, child)\n            expected = self._directory_identity(before)\n            need(expected == self._directory_identity(os.fstat(child)),\n                 'fixture source root changed while opening')\n            self.ancestors.append((fd, name, child, expected))\n            fd = child\n        self.directories[()] = (fd, self._directory_identity(os.fstat(fd)))\n\n    @staticmethod\n    def _directory_identity(info):\n        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)\n\n    def directory(self, parts, create=False):\n        from tools.export_hia_native_cold_bootstrap import need\n\n        if parts in self.directories:\n            return self.directories[parts][0]\n        parent = self.directory(parts[:-1], create)\n        try:\n            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)\n        except FileNotFoundError:\n            if not create:\n                raise\n            os.mkdir(parts[-1], 0o700, dir_fd=parent)\n            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)\n        need(stat.S_ISDIR(before.st_mode), 'fixture directory is redirected')\n        fd = os.open(parts[-1], os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY\n                     | os.O_NOFOLLOW, dir_fd=parent)\n        self.stack.callback(os.close, fd)\n        expected = self._directory_identity(before)\n        need(self._directory_identity(os.fstat(fd)) == expected,\n             'fixture directory changed while opening')\n        self.directories[parts] = (fd, expected)\n        return fd\n\n    def files(self, parts=()):\n        from tools.export_hia_native_cold_bootstrap import need\n\n        fd, result = self.directory(parts), set()\n        for name in sorted(os.listdir(fd)):\n            info = os.stat(name, dir_fd=fd, follow_symlinks=False)\n            child = (*parts, name)\n            if stat.S_ISDIR(info.st_mode):\n                result.update(self.files(child))\n            else:\n                need(stat.S_ISREG(info.st_mode), 'fixture input is redirected or not a file')\n                result.add('/'.join(child))\n        return result\n\n    def open(self, name, create=False):\n        from tools.hia_native_sdist import _safe\n\n        parts = _safe(name).parts\n        parent = self.directory(parts[:-1], create)\n        flags = os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK\n        flags |= os.O_RDWR | os.O_CREAT | os.O_EXCL if create else os.O_RDONLY\n        return os.open(parts[-1], flags, 0o600, dir_fd=parent), parent, parts[-1]\n\n    @staticmethod\n    def read_opened(fd, parent, name):\n        from tools.export_hia_native_cold_bootstrap import identity, need\n\n        before = os.fstat(fd)\n        need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1\n             and before.st_uid == os.getuid(), 'fixture input is not an owned single file')\n        stamp = identity(before)\n        need(identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,\n             'fixture input was replaced before readback')\n        os.lseek(fd, 0, os.SEEK_SET)\n        remaining, chunks = before.st_size, []\n        while remaining:\n            raw = os.read(fd, min(1048576, remaining))\n            need(bool(raw), 'fixture input was truncated')\n            chunks.append(raw)\n            remaining -= len(raw)\n        need(os.read(fd, 1) == b'' and identity(os.fstat(fd)) == stamp\n             and identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,\n             'fixture input changed during readback')\n        return b''.join(chunks), stamp\n\n    def read(self, name):\n        fd, parent, leaf = self.open(name)\n        try:\n            return self.read_opened(fd, parent, leaf)\n        finally:\n            os.close(fd)\n\n    def verify(self):\n        from tools.export_hia_native_cold_bootstrap import physical, need\n\n        physical(self.root, directory=True)\n        for parent, name, fd, expected in self.ancestors:\n            need(self._directory_identity(os.stat(name, dir_fd=parent,\n                 follow_symlinks=False)) == expected\n                 == self._directory_identity(os.fstat(fd)),\n                 'fixture root ancestor changed at staging readback')\n        for parts, (fd, expected) in self.directories.items():\n            actual = (os.stat(parts[-1], dir_fd=self.directories[parts[:-1]][0],\n                              follow_symlinks=False) if parts\n                      else self.root.stat(follow_symlinks=False))\n            need(self._directory_identity(actual) == expected\n                 == self._directory_identity(os.fstat(fd)),\n                 'fixture directory changed at staging readback')\n\n\n",
+          "before": "",
+          "offset": 507
+        },
+        {
+          "after": "    \"\"\"Preserve exact source bytes and modes across the complete staged domain.\"\"\"\n    from contextlib import ExitStack\n    from tools.export_hia_native_cold_bootstrap import identity, need\n    from tools.hia_native_sdist import REQUIRED, _safe\n\n    with ExitStack() as stack:\n        source = _FixtureStagingTree(ROOT, stack)\n        target = _FixtureStagingTree(directory, stack)\n        existing, cold = target.files(), _sources()\n        selected = set(REQUIRED) | set(cold) | existing\n        declared = set(REQUIRED) | set(cold) | {'setup.py', 'MANIFEST.in'}\n        manifest, manifest_stamp = source.read('MANIFEST.in')\n        for line in manifest.decode('utf-8').splitlines():\n            fields = line.strip().split()\n            if not fields or fields[0].startswith('#'):\n                continue\n            need(len(fields) == 2 and fields[0] == 'include'\n                 and not any(char in fields[1] for char in '*?['),\n                 'fixture source manifest requires exact include paths')\n            _safe(fields[1])\n            declared.add(fields[1])\n        # setup.py declares the complete hepta package; copytree stages its\n        # Python modules before this helper, independently of MANIFEST.in.\n        need(all(name in declared or (name.startswith('hepta/') and name.endswith('.py'))\n                 for name in existing), 'fixture contains an undeclared staged input')\n        originals, previous, staged = {}, {}, {}\n        for name in sorted(selected):\n            _safe(name)\n            raw, stamp = source.read(name)\n            mode = stat.S_IMODE(stamp[2])\n            need(mode in (0o400, 0o500, 0o600, 0o644, 0o700, 0o744, 0o755),\n                 'fixture source mode is not admissible: ' + name)\n            need(name not in cold or sha256(raw).hexdigest() == cold[name],\n                 'cold input changed during fixture staging: ' + name)\n            originals[name] = (sha256(raw).hexdigest(), stamp)\n            if name in existing:\n                copied, previous[name] = target.read(name)\n                need(copied == raw, 'packaging fixture changed a source input: ' + name)\n        # Validate every pre-existing byte before repairing any copied mode.\n        for name in sorted(selected):\n            raw, stamp = source.read(name)\n            need((sha256(raw).hexdigest(), stamp) == originals[name],\n                 'source input changed before fixture staging: ' + name)\n            fd, parent, leaf = target.open(name, create=name not in existing)\n            try:\n                if name not in existing:\n                    view = memoryview(raw)\n                    while view:\n                        count = os.write(fd, view)\n                        need(count > 0, 'fixture write made no progress')\n                        view = view[count:]\n                copied, before = target.read_opened(fd, parent, leaf)\n                need(copied == raw and (name not in previous or before == previous[name]),\n                     'fixture input changed before mode restoration: ' + name)\n                mode = stat.S_IMODE(stamp[2])\n                if stat.S_IMODE(before[2]) != mode:\n                    os.fchmod(fd, mode)\n                after = identity(os.fstat(fd))\n                need(after[:2] == before[:2] and after[3:8] == before[3:8]\n                     and stat.S_IMODE(after[2]) == mode,\n                     'fixture inode changed during mode restoration: ' + name)\n                copied, observed = target.read_opened(fd, parent, leaf)\n                need(copied == raw and observed == after,\n                     'fixture mode restoration changed its input: ' + name)\n                staged[name] = (sha256(copied).hexdigest(), observed)\n            finally:\n                os.close(fd)\n        need(source.read('MANIFEST.in') == (manifest, manifest_stamp),\n             'fixture source manifest changed at staging readback')\n        for name, expected in originals.items():\n            raw, stamp = source.read(name)\n            need((sha256(raw).hexdigest(), stamp) == expected,\n                 'fixture source changed at staging readback: ' + name)\n            raw, stamp = target.read(name)\n            need((sha256(raw).hexdigest(), stamp) == staged[name],\n                 'fixture staged input changed at terminal readback: ' + name)\n        directories = set(target.directories)\n        need(target.files() == selected and set(target.directories) == directories,\n             'fixture staged file domain changed')\n        source.verify()\n        target.verify()\n",
+          "before": "    \"\"\"Fill the fixture's source tree with the exact admitted sdist inputs.\"\"\"\n    directory = Path(directory)\n    for name, digest in _sources().items():\n        path = directory / name\n        if path.exists():\n            if not path.is_file() or path.is_symlink() or sha256(path.read_bytes()).hexdigest() != digest:\n                raise ValueError('packaging fixture changed a cold input: ' + name)\n            continue\n        raw = (ROOT / name).read_bytes()\n        if sha256(raw).hexdigest() != digest:\n            raise ValueError('cold input changed during fixture staging: ' + name)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_bytes(raw)\n",
+          "offset": 542
+        },
+        {
+          "after": "            from tools.hia_native_sdist import stage_source_snapshot\n            stage_source_snapshot(stage, ROOT)\n",
+          "before": "            stage_cold_sources(stage)\n",
+          "offset": 14971
+        },
+        {
+          "after": "\n\n# Keep the callable name used by byte-frozen historical test bodies. It names\n# the explicit reference distribution here, never the default pip product.\nordinary_wheel = reference_wheel\n",
+          "before": "",
+          "offset": 15894
+        }
+      ]
+    },
+    "tests/hia_reference_profile_migration.py": {
+      "current": {
+        "bytes": 4624,
+        "sha256": "dd75aae4a767c1adfd94df9132ebcf908bbc0d724fa6a9ba43333aca5eb1a1c9"
+      },
+      "original": {
+        "bytes": 4410,
+        "sha256": "fe16351a394bbd6814b1ba78f1b2554c32ddd60f3327e4cc80126070894de50d"
+      },
+      "splices": [
+        {
+          "after": "9cc9ceedd5588dd339a4a0e",
+          "before": "",
+          "offset": 522
+        },
+        {
+          "after": "896b4328d4e",
+          "before": "75",
+          "offset": 523
+        },
+        {
+          "after": "20",
+          "before": "5f",
+          "offset": 526
+        },
+        {
+          "after": "b",
+          "before": "",
+          "offset": 529
+        },
+        {
+          "after": "",
+          "before": "6447f03e",
+          "offset": 531
+        },
+        {
+          "after": "c",
+          "before": "dafad",
+          "offset": 540
+        },
+        {
+          "after": "cc",
+          "before": "8ef2aaee1",
+          "offset": 546
+        },
+        {
+          "after": "b",
+          "before": "f0",
+          "offset": 556
+        },
+        {
+          "after": "ba77ac5b1bc",
+          "before": "299",
+          "offset": 560
+        },
+        {
+          "after": "",
+          "before": "ec12",
+          "offset": 564
+        },
+        {
+          "after": "",
+          "before": "36b331d5e1869f3eb",
+          "offset": 569
+        },
+        {
+          "after": "from tests.hia_native_default_source_history import predecessor as default_predecessor\n        projected = default_predecessor(root, name, data, take=lambda path: capture(str(path.relative_to(root))))\n        ",
+          "before": "",
+          "offset": 3353
+        },
+        {
+          "after": "projecte",
+          "before": "",
+          "offset": 3380
+        },
+        {
+          "after": "",
+          "before": "ata",
+          "offset": 3381
+        }
+      ]
+    },
+    "tests/hia_reference_profile_native_history.py": {
+      "current": {
+        "bytes": 3423,
+        "sha256": "48faa2feec3497dce546db8f950def332d65dc60ad2f6d35ff5968cc15723225"
+      },
+      "original": {
+        "bytes": 3199,
+        "sha256": "e5df2d72300dacd55c202a889a36bda25ba6a1329b2f191370e37d8556e7bd51"
+      },
+      "splices": [
+        {
+          "after": "from tests.hia_native_default_source_history import predecessor as default_predecessor\n        projected = default_predecessor(root, name, data, take=lambda path: capture(str(path.relative_to(root))))\n        ",
+          "before": "",
+          "offset": 2841
+        },
+        {
+          "after": "projecte",
+          "before": "",
+          "offset": 2886
+        },
+        {
+          "after": "",
+          "before": "ata",
+          "offset": 2887
+        },
+        {
+          "after": "projecte",
+          "before": "",
+          "offset": 2934
+        },
+        {
+          "after": "",
+          "before": "ata",
+          "offset": 2935
+        },
+        {
+          "after": "projecte",
+          "before": "",
+          "offset": 2970
+        },
+        {
+          "after": "",
+          "before": "ata",
+          "offset": 2971
+        }
+      ]
+    },
+    "tests/test_hia_reference_distribution.py": {
+      "current": {
+        "bytes": 7745,
+        "sha256": "b1a531a5c215e4c2e84b7860fbcd1fd68d33e763c7cd3f72af13a962adcc7ead"
+      },
+      "original": {
+        "bytes": 7732,
+        "sha256": "05ea45ba9ba0a49ebf44683c6440785b5217584b81c5fb4bc52ea7fc51b4fe5f"
+      },
+      "splices": [
+        {
+          "after": "",
+          "before": "u",
+          "offset": 677
+        },
+        {
+          "after": "lect",
+          "before": "",
+          "offset": 680
+        },
+        {
+          "after": "complete_",
+          "before": "u",
+          "offset": 685
+        },
+        {
+          "after": "",
+          "before": "ch",
+          "offset": 687
+        },
+        {
+          "after": "tiv",
+          "before": "ng",
+          "offset": 690
+        },
+        {
+          "after": "",
+          "before": "d",
+          "offset": 693
+        },
+        {
+          "after": "",
+          "before": "or",
+          "offset": 695
+        },
+        {
+          "after": "st",
+          "before": "na",
+          "offset": 699
+        },
+        {
+          "after": "i",
+          "before": "y_",
+          "offset": 702
+        },
+        {
+          "after": "t",
+          "before": "",
+          "offset": 706
+        },
+        {
+          "after": "on",
+          "before": "lder",
+          "offset": 707
+        },
+        {
+          "after": "native_",
+          "before": "",
+          "offset": 755
+        },
+        {
+          "after": "istrib",
+          "before": "efa",
+          "offset": 756
+        },
+        {
+          "after": "",
+          "before": "l",
+          "offset": 760
+        },
+        {
+          "after": "ion",
+          "before": "_release",
+          "offset": 762
+        },
+        {
+          "after": "native_",
+          "before": "",
+          "offset": 2069
+        },
+        {
+          "after": "istrib",
+          "before": "efa",
+          "offset": 2070
+        },
+        {
+          "after": "",
+          "before": "l",
+          "offset": 2074
+        },
+        {
+          "after": "ion",
+          "before": "_release",
+          "offset": 2076
+        }
+      ]
+    },
+    "tests/test_hia_reference_profile_history.py": {
+      "current": {
+        "bytes": 9306,
+        "sha256": "1386f2f5bf2f7b808f3a0c08c7ae40e857c7806683680ff60baefc655378ad1c"
+      },
+      "original": {
+        "bytes": 9134,
+        "sha256": "f129ee1a5b472146086249ff88497394ce8c2d015a7cb71e2020f003a0642e77"
+      },
+      "splices": [
+        {
+          "after": "from tests.hia_native_default_source_history import predecessor as default_predecessor\n                previous = default_predecessor(ROOT, name, actual)\n                ",
+          "before": "",
+          "offset": 7267
+        },
+        {
+          "after": "previo",
+          "before": "act",
+          "offset": 7297
+        },
+        {
+          "after": "s",
+          "before": "al",
+          "offset": 7301
+        }
+      ]
+    },
+    "tools/hia_wheel_backend.py": {
+      "current": {
+        "bytes": 9946,
+        "sha256": "34ee0a9257fcd6671ecfa50572dcd6c12f9b1c9189b14c08d36a057958849865"
+      },
+      "original": {
+        "bytes": 4661,
+        "sha256": "085e5fd1e8d8a9830326443b5b3ddc2e36e003fcaf94313ea4a68c3a09c74c72"
+      },
+      "splices": [
+        {
+          "after": "\"\"\"PEP 517 entry points for the default native Linux x86-64 HIA distribution.\"\"\"\nimport os\n",
+          "before": "\"\"\"PEP 517 entry points for the ordinary Linux x86-64 HIA distribution.\"\"\"\nimport ctypes\n",
+          "offset": 0
+        },
+        {
+          "after": "import stat\n",
+          "before": "",
+          "offset": 142
+        },
+        {
+          "after": "",
+          "before": "import zipfile\n",
+          "offset": 182
+        },
+        {
+          "after": "    build_sdist as build_python_sdist,\n    get_requires_for_build_sdist as get_python_requires_for_build_sdist,\n    get_requires_for_build_wheel as get_python_requires_for_build_wheel,\n",
+          "before": "    build_editable as build_python_editable,\n    build_sdist, get_requires_for_build_editable, get_requires_for_build_sdist,\n    get_requires_for_build_wheel, prepare_metadata_for_build_editable,\n",
+          "offset": 234
+        },
+        {
+          "after": "def _host_binding_distribution(config_settings):\n    \"\"\"Select the explicit record profile without importing host tools by default.\"\"\"\n    if config_settings is None or 'hia.host-binding' not in config_settings:\n        return False\n    value = config_settings['hia.host-binding']\n    if type(value) is list and len(value) == 1:\n        value = value[0]\n    if type(value) is not str or value not in ('true', 'false'):\n        raise ValueError('hia.host-binding must be exactly true or false')\n    if value == 'true' and _reference_distribution(config_settings):\n        raise ValueError('host-binding and reference wheel profiles are mutually exclusive')\n    return value == 'true'\n\n\ndef get_requires_for_build_wheel(config_settings=None):\n    _host_binding_distribution(config_settings)\n    if _reference_distribution(config_settings):\n        from tools.hia_native_sdist import is_portable_source, run_portable_hook\n        if is_portable_source():\n            return run_portable_hook('get_requires_for_build_wheel', [config_settings], {})\n        return get_python_requires_for_build_wheel(config_settings)\n    return []\n\n\ndef get_requires_for_build_sdist(config_settings=None):\n    _host_binding_distribution(config_settings)\n    if _reference_distribution(config_settings):\n        from tools.hia_native_sdist import is_portable_source, run_portable_hook\n        if is_portable_source():\n            return run_portable_hook('get_requires_for_build_sdist', [config_settings], {})\n        return get_python_requires_for_build_sdist(config_settings)\n    return []\n\n\ndef get_requires_for_build_editable(config_settings=None):\n    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n    if _reference_distribution(config_settings):\n        raise ValueError('the explicit reference profile requires a wheel build')\n    return []\n\n\n",
+          "before": "",
+          "offset": 1830
+        },
+        {
+          "after": "    reference = _reference_distribution(config_settings)\n    host_binding = _host_binding_distribution(config_settings)\n    from tools.hia_native_sdist import is_portable_source, run_portable_hook\n    if is_portable_source():\n        return run_portable_hook('prepare_metadata_for_build_wheel',\n                                 [str(Path(metadata_directory).absolute()), config_settings], {})\n    if host_binding:\n        from tools.build_hia_native_host_binding import prepare_metadata\n        return prepare_metadata(metadata_directory)\n    if reference:\n        return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)\n    from tools.build_hia_native_distribution import prepare_metadata\n    return prepare_metadata(metadata_directory)\n\n\ndef prepare_metadata_for_build_editable(metadata_directory, config_settings=None):\n    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n    if _reference_distribution(config_settings):\n        raise ValueError('the explicit reference profile requires a wheel build')\n    return prepare_metadata_for_build_wheel(metadata_directory, config_settings)\n\n\ndef _publish_wheel(wheel, target):\n    \"\"\"Publish complete bytes without replacing a concurrent writer's entry.\n\n    The private stage is on the output filesystem, so the final hard link is\n    atomic even when the native builder's temporary directory is on another\n    filesystem. Readback is descriptor-bound. Failure cleanup checks the\n    observed inode before unlinking; concurrent same-user replacement during\n    that cleanup and later edits are outside this publication-time guarantee.\n    \"\"\"\n    expected = wheel.read_bytes()\n    with TemporaryDirectory(prefix='.hia-wheel-publish-', dir=target.parent) as temporary:\n        stage = Path(temporary) / wheel.name\n        copyfile(wheel, stage)\n        with stage.open('rb') as stream:\n            if stream.read() != expected:\n                raise ValueError('staged wheel changed after native construction')\n            os.fsync(stream.fileno())\n            staged = os.fstat(stream.fileno())\n        os.link(stage, target, follow_symlinks=False)\n        try:\n            descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)\n            with os.fdopen(descriptor, 'rb') as stream:\n                opened = os.fstat(stream.fileno())\n                if (not stat.S_ISREG(opened.st_mode)\n                        or (opened.st_dev, opened.st_ino) != (staged.st_dev, staged.st_ino)):\n                    raise ValueError('published wheel inode changed')\n                if stream.read(len(expected) + 1) != expected:\n                    raise ValueError('published wheel changed after native construction')\n                finished = os.fstat(stream.fileno())\n            observed = target.lstat()\n            identity = lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_size,\n                                     info.st_mtime_ns, info.st_ctime_ns)\n            if identity(opened) != identity(finished) or identity(finished) != identity(observed):\n                raise ValueError('published wheel changed during readback')\n        except BaseException:\n            try:\n                observed = target.lstat()\n                if (stat.S_ISREG(observed.st_mode)\n                        and (observed.st_dev, observed.st_ino) == (staged.st_dev, staged.st_ino)):\n                    target.unlink()\n            except OSError:\n                pass\n            raise\n\n",
+          "before": "    _reference_distribution(config_settings)\n    return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)\n",
+          "offset": 1910
+        },
+        {
+          "after": "    reference = _reference_distribution(config_settings)\n    host_binding = _host_binding_distribution(config_settings)\n    from tools.hia_native_sdist import is_portable_source, run_portable_hook\n    if is_portable_source():\n        return run_portable_hook('build_wheel',\n            [str(Path(wheel_directory).absolute()), config_settings,\n             None if metadata_directory is None else str(Path(metadata_directory).absolute())], {})\n    if host_binding:\n        from tools.build_hia_native_host_binding import build_wheel as build_host_binding\n        return build_host_binding(wheel_directory, config_settings, metadata_directory)\n    if reference:\n",
+          "before": "    if _reference_distribution(config_settings):\n",
+          "offset": 2125
+        },
+        {
+          "after": "        from tools.build_hia_native_distribution import build, validate_prepared_metadata\n        validate_prepared_metadata(metadata_directory)\n",
+          "before": "        from tools.build_hia_default_release import build\n\n",
+          "offset": 2244
+        },
+        {
+          "after": "    destination.mkdir(parents=True, exist_ok=True)\n",
+          "before": "",
+          "offset": 2353
+        },
+        {
+          "after": "        target = destination / wheel.name\n        if target.exists() or target.is_symlink():\n            raise FileExistsError(target)\n        _publish_wheel(wheel, target)\n",
+          "before": "        copyfile(wheel, destination / wheel.name)\n",
+          "offset": 2556
+        },
+        {
+          "after": "    \"\"\"Install the compiled native programs; HIA source changes require rebuilding.\"\"\"\n    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n",
+          "before": "    \"\"\"Keep the Python API editable and install the same physical public ELF programs.\"\"\"\n",
+          "offset": 2718
+        },
+        {
+          "after": "    return build_wheel(wheel_directory, config_settings, metadata_directory)\n",
+          "before": "    from tools.build_hia_default_release import WHEEL_TAG, _native_cli_scripts, _wheel_member, _wheel_record_images, _write_wheel\n    from tools.build_hia_json_preflight import admit_cold_build\n",
+          "offset": 2939
+        },
+        {
+          "after": "\ndef build_sdist(sdist_directory, config_settings=None):\n    _host_binding_distribution(config_settings)\n    _reference_distribution(config_settings)\n    from tools.hia_native_sdist import is_portable_source, run_portable_hook, stamp_source_distribution\n    if is_portable_source():\n        return run_portable_hook('build_sdist',\n                                 [str(Path(sdist_directory).absolute()), config_settings], {})\n    name = build_python_sdist(sdist_directory, config_settings)\n    stamp_source_distribution(Path(sdist_directory) / name)\n    return name\n",
+          "before": "    destination = Path(wheel_directory).resolve()\n    with TemporaryDirectory(prefix='hia-editable-') as tmp:\n        work = Path(tmp).resolve()\n        base = work / build_python_editable(str(work), config_settings, metadata_directory)\n        compiler, report = _select_cold_inputs(work)\n        sources = admit_cold_build(compiler.read_bytes(), report.read_bytes())\n        record_images = _wheel_record_images(work / 'wheel-record', compiler, sources, report.read_bytes())\n        with zipfile.ZipFile(base) as archive:\n            workspace = ctypes.create_string_buffer(2048)\n            files = {name: _wheel_member(archive, name, record_images, workspace) for name in archive.namelist()}\n        record, = (name for name in files if name.endswith('.dist-info/RECORD'))\n        distribution = record.removesuffix('/RECORD')\n        programs, _, _ = _native_cli_scripts(work / 'cli', compiler, report, distribution, sources=sources)\n        files.update(programs)\n        current = base.name.removesuffix('.whl').rsplit('-', 3)\n        tag = '-'.join(current[1:])\n        wheel_name = base.name\n        if tag == 'py3-none-any':\n            meta = distribution + '/WHEEL'\n            files[meta] = files[meta].replace(b'Root-Is-Purelib: true', b'Root-Is-Purelib: false').replace(\n                b'Tag: py3-none-any', b'Tag: ' + WHEEL_TAG.encode())\n            wheel_name = current[0] + '-' + WHEEL_TAG + '.whl'\n        _write_wheel(destination / wheel_name, files, distribution, record_images)\n        return wheel_name\n",
+          "offset": 3134
+        }
+      ]
+    }
+  },
+  "mode_successor": {
+    "path": "tests/hia_distribution_fixture.py",
+    "record": {
+      "current": {
+        "bytes": 25476,
+        "sha256": "437354c25412da1fec82574d1e41427fba58eafa6cc57119b020db36d09580ca"
+      },
+      "original": {
+        "bytes": 16272,
+        "sha256": "01fae1fbf2d862d46597a9e82e9eef64bec7d32a17eb411b25d4631243841ff9"
+      },
+      "splices": [
+        {
+          "after": "import stat\n",
+          "before": "",
+          "offset": 187
+        },
+        {
+          "after": "class _FixtureStagingTree:\n    \"\"\"Keep every path component and file operation bound to open descriptors.\"\"\"\n    def __init__(self, root, stack):\n        from tools.export_hia_native_cold_bootstrap import physical, need\n\n        self.root = physical(Path(root).absolute(), directory=True)\n        self.stack, self.directories, self.ancestors = stack, {}, []\n        flags = os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY | os.O_NOFOLLOW\n        fd = os.open('/', flags)\n        stack.callback(os.close, fd)\n        for name in self.root.parts[1:]:\n            before = os.stat(name, dir_fd=fd, follow_symlinks=False)\n            need(stat.S_ISDIR(before.st_mode), 'fixture root ancestor is redirected')\n            child = os.open(name, flags, dir_fd=fd)\n            stack.callback(os.close, child)\n            expected = self._directory_identity(before)\n            need(expected == self._directory_identity(os.fstat(child)),\n                 'fixture source root changed while opening')\n            self.ancestors.append((fd, name, child, expected))\n            fd = child\n        self.directories[()] = (fd, self._directory_identity(os.fstat(fd)))\n\n    @staticmethod\n    def _directory_identity(info):\n        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)\n\n    def directory(self, parts, create=False):\n        from tools.export_hia_native_cold_bootstrap import need\n\n        if parts in self.directories:\n            return self.directories[parts][0]\n        parent = self.directory(parts[:-1], create)\n        try:\n            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)\n        except FileNotFoundError:\n            if not create:\n                raise\n            os.mkdir(parts[-1], 0o700, dir_fd=parent)\n            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)\n        need(stat.S_ISDIR(before.st_mode), 'fixture directory is redirected')\n        fd = os.open(parts[-1], os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY\n                     | os.O_NOFOLLOW, dir_fd=parent)\n        self.stack.callback(os.close, fd)\n        expected = self._directory_identity(before)\n        need(self._directory_identity(os.fstat(fd)) == expected,\n             'fixture directory changed while opening')\n        self.directories[parts] = (fd, expected)\n        return fd\n\n    def files(self, parts=()):\n        from tools.export_hia_native_cold_bootstrap import need\n\n        fd, result = self.directory(parts), set()\n        for name in sorted(os.listdir(fd)):\n            info = os.stat(name, dir_fd=fd, follow_symlinks=False)\n            child = (*parts, name)\n            if stat.S_ISDIR(info.st_mode):\n                result.update(self.files(child))\n            else:\n                need(stat.S_ISREG(info.st_mode), 'fixture input is redirected or not a file')\n                result.add('/'.join(child))\n        return result\n\n    def open(self, name, create=False):\n        from tools.hia_native_sdist import _safe\n\n        parts = _safe(name).parts\n        parent = self.directory(parts[:-1], create)\n        flags = os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK\n        flags |= os.O_RDWR | os.O_CREAT | os.O_EXCL if create else os.O_RDONLY\n        return os.open(parts[-1], flags, 0o600, dir_fd=parent), parent, parts[-1]\n\n    @staticmethod\n    def read_opened(fd, parent, name):\n        from tools.export_hia_native_cold_bootstrap import identity, need\n\n        before = os.fstat(fd)\n        need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1\n             and before.st_uid == os.getuid(), 'fixture input is not an owned single file')\n        stamp = identity(before)\n        need(identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,\n             'fixture input was replaced before readback')\n        os.lseek(fd, 0, os.SEEK_SET)\n        remaining, chunks = before.st_size, []\n        while remaining:\n            raw = os.read(fd, min(1048576, remaining))\n            need(bool(raw), 'fixture input was truncated')\n            chunks.append(raw)\n            remaining -= len(raw)\n        need(os.read(fd, 1) == b'' and identity(os.fstat(fd)) == stamp\n             and identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,\n             'fixture input changed during readback')\n        return b''.join(chunks), stamp\n\n    def read(self, name):\n        fd, parent, leaf = self.open(name)\n        try:\n            return self.read_opened(fd, parent, leaf)\n        finally:\n            os.close(fd)\n\n    def verify(self):\n        from tools.export_hia_native_cold_bootstrap import physical, need\n\n        physical(self.root, directory=True)\n        for parent, name, fd, expected in self.ancestors:\n            need(self._directory_identity(os.stat(name, dir_fd=parent,\n                 follow_symlinks=False)) == expected\n                 == self._directory_identity(os.fstat(fd)),\n                 'fixture root ancestor changed at staging readback')\n        for parts, (fd, expected) in self.directories.items():\n            actual = (os.stat(parts[-1], dir_fd=self.directories[parts[:-1]][0],\n                              follow_symlinks=False) if parts\n                      else self.root.stat(follow_symlinks=False))\n            need(self._directory_identity(actual) == expected\n                 == self._directory_identity(os.fstat(fd)),\n                 'fixture directory changed at staging readback')\n\n\n",
+          "before": "",
+          "offset": 507
+        },
+        {
+          "after": "    \"\"\"Preserve exact source bytes and modes across the complete staged domain.\"\"\"\n    from contextlib import ExitStack\n    from tools.export_hia_native_cold_bootstrap import identity, need\n    from tools.hia_native_sdist import REQUIRED, _safe\n",
+          "before": "    \"\"\"Fill the fixture's source tree with the exact admitted sdist inputs.\"\"\"\n    from tools.hia_native_sdist import stage_frontend_sources\n",
+          "offset": 542
+        },
+        {
+          "after": "    with ExitStack() as stack:\n        source = _FixtureStagingTree(ROOT, stack)\n        target = _FixtureStagingTree(directory, stack)\n        existing, cold = target.files(), _sources()\n        selected = set(REQUIRED) | set(cold) | existing\n        declared = set(REQUIRED) | set(cold) | {'setup.py', 'MANIFEST.in'}\n        manifest, manifest_stamp = source.read('MANIFEST.in')\n        for line in manifest.decode('utf-8').splitlines():\n            fields = line.strip().split()\n            if not fields or fields[0].startswith('#'):\n                continue\n            need(len(fields) == 2 and fields[0] == 'include'\n                 and not any(char in fields[1] for char in '*?['),\n                 'fixture source manifest requires exact include paths')\n            _safe(fields[1])\n            declared.add(fields[1])\n        # setup.py declares the complete hepta package; copytree stages its\n        # Python modules before this helper, independently of MANIFEST.in.\n        need(all(name in declared or (name.startswith('hepta/') and name.endswith('.py'))\n                 for name in existing), 'fixture contains an undeclared staged input')\n        originals, previous, staged = {}, {}, {}\n        for name in sorted(selected):\n            _safe(name)\n            raw, stamp = source.read(name)\n            mode = stat.S_IMODE(stamp[2])\n            need(mode in (0o400, 0o500, 0o600, 0o644, 0o700, 0o744, 0o755),\n                 'fixture source mode is not admissible: ' + name)\n            need(name not in cold or sha256(raw).hexdigest() == cold[name],\n                 'cold input changed during fixture staging: ' + name)\n            originals[name] = (sha256(raw).hexdigest(), stamp)\n            if name in existing:\n                copied, previous[name] = target.read(name)\n                need(copied == raw, 'packaging fixture changed a source input: ' + name)\n        # Validate every pre-existing byte before repairing any copied mode.\n        for name in sorted(selected):\n            raw, stamp = source.read(name)\n            need((sha256(raw).hexdigest(), stamp) == originals[name],\n                 'source input changed before fixture staging: ' + name)\n            fd, parent, leaf = target.open(name, create=name not in existing)\n            try:\n                if name not in existing:\n                    view = memoryview(raw)\n                    while view:\n                        count = os.write(fd, view)\n                        need(count > 0, 'fixture write made no progress')\n                        view = view[count:]\n                copied, before = target.read_opened(fd, parent, leaf)\n                need(copied == raw and (name not in previous or before == previous[name]),\n                     'fixture input changed before mode restoration: ' + name)\n                mode = stat.S_IMODE(stamp[2])\n                if stat.S_IMODE(before[2]) != mode:\n                    os.fchmod(fd, mode)\n                after = identity(os.fstat(fd))\n                need(after[:2] == before[:2] and after[3:8] == before[3:8]\n                     and stat.S_IMODE(after[2]) == mode,\n                     'fixture inode changed during mode restoration: ' + name)\n                copied, observed = target.read_opened(fd, parent, leaf)\n                need(copied == raw and observed == after,\n                     'fixture mode restoration changed its input: ' + name)\n                staged[name] = (sha256(copied).hexdigest(), observed)\n            finally:\n                os.close(fd)\n        need(source.read('MANIFEST.in') == (manifest, manifest_stamp),\n             'fixture source manifest changed at staging readback')\n        for name, expected in originals.items():\n            raw, stamp = source.read(name)\n            need((sha256(raw).hexdigest(), stamp) == expected,\n                 'fixture source changed at staging readback: ' + name)\n            raw, stamp = target.read(name)\n            need((sha256(raw).hexdigest(), stamp) == staged[name],\n                 'fixture staged input changed at terminal readback: ' + name)\n        directories = set(target.directories)\n        need(target.files() == selected and set(target.directories) == directories,\n             'fixture staged file domain changed')\n        source.verify()\n        target.verify()\n",
+          "before": "    directory = Path(directory)\n    stage_frontend_sources(directory, root=ROOT)\n    for name, digest in _sources().items():\n        path = directory / name\n        if path.exists():\n            if not path.is_file() or path.is_symlink() or sha256(path.read_bytes()).hexdigest() != digest:\n                raise ValueError('packaging fixture changed a cold input: ' + name)\n            continue\n        raw = (ROOT / name).read_bytes()\n        if sha256(raw).hexdigest() != digest:\n            raise ValueError('cold input changed during fixture staging: ' + name)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_bytes(raw)\n",
+          "offset": 684
+        }
+      ]
+    }
+  },
+  "native_default_fixture": {
+    "bytes": 19821,
+    "path": "tests/fixtures/hia_native_default_source_predecessors.json",
+    "sha256": "26d43e16c1f7efe08a44355315be5dc87dc77e42670e28e5027a6668e86ded82"
+  },
+  "qualification_transferred": false,
+  "schema": "hepta.hia.fixture-mode-source-successor.v1",
+  "scope": "EXACT_FIXTURE_MODE_STAGING_SOURCE_CONTINUITY"
+}

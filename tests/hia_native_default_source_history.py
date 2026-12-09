@@ -5,14 +5,13 @@ restores complete 4db6007 source bytes, checks forward replay, and rereads every
 physical input. It grants no installed native product qualification.
 """
 from hashlib import sha256
-import json
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "tests/hia_native_default_source_history.py"
 EXECUTED_SOURCE = Path(__file__).read_bytes()
-FIXTURE = "tests/fixtures/hia_native_default_source_predecessors.json"
-FIXTURE_SHA256 = "26d43e16c1f7efe08a44355315be5dc87dc77e42670e28e5027a6668e86ded82"
+FIXTURE = "tests/fixtures/hia_distribution_fixture_mode_successor.json"
+FIXTURE_SHA256 = "ad7d20c16f629527a78209b48551368f84d701427dc4b055af7615584c826699"
 BASE_COMMIT = "4db6007fd56edd8645c5b6b0de01dedf7b7b5920"
 HELPER = "tests/hia_reference_profile_history.py"
 HELPER_PIN = {"bytes": 2472, "sha256": "afd75b65a9ebaacc2c2cef918d43445b42829b66cdbce11b2c5a16e8e982d9e3"}
@@ -48,17 +47,17 @@ def predecessor(root, name, data, *, take=Path.read_bytes):
         if (pin(helper) != HELPER_PIN or Path(history.__file__).read_bytes() != helper
                 or sha256(authority).hexdigest() != FIXTURE_SHA256):
             raise ValueError("default source history authority changed")
-        records = json.loads(authority)
-        if (records.get("schema") != "hepta.hia.native-default-source-predecessors.v1"
-                or records.get("base_commit") != BASE_COMMIT
-                or type(records.get("files")) is not dict):
-            raise ValueError("default source history complete domain differs")
-        if name not in records["files"]:
-            return data
-        record = records["files"][name]
-        if pin(data) == record["original"]:
-            return data
-        return history.restore(data, record)
+        from tests import hia_distribution_fixture_mode_history as modes
+        records = modes.records(root, take=lambda path: capture(path.relative_to(root).as_posix()))
+        from tools.hia_cli_assembly_source_history import predecessor as assembly_predecessor
+        projected = assembly_predecessor(root, name, data,
+            take=lambda path: capture(path.relative_to(root).as_posix()))
+        if name not in records:
+            return projected
+        record = records[name]
+        if pin(projected) == record["original"]:
+            return projected
+        return history.restore(projected, record)
     finally:
         for relative, expected in tuple(captured.items()):
             if capture(relative) != expected:

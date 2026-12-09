@@ -5,6 +5,7 @@ import atexit
 from hashlib import sha256
 import json
 import os
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -23,23 +24,207 @@ def _sources():
     return current_sources()
 
 
-def stage_cold_sources(directory):
-    """Fill the fixture's source tree with the exact admitted sdist inputs."""
-    from tools.hia_native_sdist import stage_frontend_sources
+class _FixtureStagingTree:
+    """Keep every path component and file operation bound to open descriptors."""
+    def __init__(self, root, stack):
+        from tools.export_hia_native_cold_bootstrap import physical, need
 
-    directory = Path(directory)
-    stage_frontend_sources(directory, root=ROOT)
-    for name, digest in _sources().items():
-        path = directory / name
-        if path.exists():
-            if not path.is_file() or path.is_symlink() or sha256(path.read_bytes()).hexdigest() != digest:
-                raise ValueError('packaging fixture changed a cold input: ' + name)
-            continue
-        raw = (ROOT / name).read_bytes()
-        if sha256(raw).hexdigest() != digest:
-            raise ValueError('cold input changed during fixture staging: ' + name)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(raw)
+        self.root = physical(Path(root).absolute(), directory=True)
+        self.stack, self.directories, self.ancestors = stack, {}, []
+        flags = os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY | os.O_NOFOLLOW
+        fd = os.open('/', flags)
+        stack.callback(os.close, fd)
+        for name in self.root.parts[1:]:
+            before = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            need(stat.S_ISDIR(before.st_mode), 'fixture root ancestor is redirected')
+            child = os.open(name, flags, dir_fd=fd)
+            stack.callback(os.close, child)
+            expected = self._directory_identity(before)
+            need(expected == self._directory_identity(os.fstat(child)),
+                 'fixture source root changed while opening')
+            self.ancestors.append((fd, name, child, expected))
+            fd = child
+        self.directories[()] = (fd, self._directory_identity(os.fstat(fd)))
+
+    @staticmethod
+    def _directory_identity(info):
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+
+    def directory(self, parts, create=False):
+        from tools.export_hia_native_cold_bootstrap import need
+
+        if parts in self.directories:
+            return self.directories[parts][0]
+        parent = self.directory(parts[:-1], create)
+        try:
+            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            if not create:
+                raise
+            os.mkdir(parts[-1], 0o700, dir_fd=parent)
+            before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+        need(stat.S_ISDIR(before.st_mode), 'fixture directory is redirected')
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_CLOEXEC | os.O_DIRECTORY
+                     | os.O_NOFOLLOW, dir_fd=parent)
+        self.stack.callback(os.close, fd)
+        expected = self._directory_identity(before)
+        need(self._directory_identity(os.fstat(fd)) == expected,
+             'fixture directory changed while opening')
+        self.directories[parts] = (fd, expected)
+        return fd
+
+    def files(self, parts=()):
+        from tools.export_hia_native_cold_bootstrap import need
+
+        fd, result = self.directory(parts), set()
+        for name in sorted(os.listdir(fd)):
+            info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            child = (*parts, name)
+            if stat.S_ISDIR(info.st_mode):
+                result.update(self.files(child))
+            else:
+                need(stat.S_ISREG(info.st_mode), 'fixture input is redirected or not a file')
+                result.add('/'.join(child))
+        return result
+
+    def open(self, name, create=False):
+        from tools.hia_native_sdist import _safe
+
+        parts = _safe(name).parts
+        parent = self.directory(parts[:-1], create)
+        flags = os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
+        flags |= os.O_RDWR | os.O_CREAT | os.O_EXCL if create else os.O_RDONLY
+        return os.open(parts[-1], flags, 0o600, dir_fd=parent), parent, parts[-1]
+
+    @staticmethod
+    def read_opened(fd, parent, name):
+        from tools.export_hia_native_cold_bootstrap import identity, need
+
+        before = os.fstat(fd)
+        need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+             and before.st_uid == os.getuid(), 'fixture input is not an owned single file')
+        stamp = identity(before)
+        need(identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,
+             'fixture input was replaced before readback')
+        os.lseek(fd, 0, os.SEEK_SET)
+        remaining, chunks = before.st_size, []
+        while remaining:
+            raw = os.read(fd, min(1048576, remaining))
+            need(bool(raw), 'fixture input was truncated')
+            chunks.append(raw)
+            remaining -= len(raw)
+        need(os.read(fd, 1) == b'' and identity(os.fstat(fd)) == stamp
+             and identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == stamp,
+             'fixture input changed during readback')
+        return b''.join(chunks), stamp
+
+    def read(self, name):
+        fd, parent, leaf = self.open(name)
+        try:
+            return self.read_opened(fd, parent, leaf)
+        finally:
+            os.close(fd)
+
+    def verify(self):
+        from tools.export_hia_native_cold_bootstrap import physical, need
+
+        physical(self.root, directory=True)
+        for parent, name, fd, expected in self.ancestors:
+            need(self._directory_identity(os.stat(name, dir_fd=parent,
+                 follow_symlinks=False)) == expected
+                 == self._directory_identity(os.fstat(fd)),
+                 'fixture root ancestor changed at staging readback')
+        for parts, (fd, expected) in self.directories.items():
+            actual = (os.stat(parts[-1], dir_fd=self.directories[parts[:-1]][0],
+                              follow_symlinks=False) if parts
+                      else self.root.stat(follow_symlinks=False))
+            need(self._directory_identity(actual) == expected
+                 == self._directory_identity(os.fstat(fd)),
+                 'fixture directory changed at staging readback')
+
+
+def stage_cold_sources(directory):
+    """Preserve exact source bytes and modes across the complete staged domain."""
+    from contextlib import ExitStack
+    from tools.export_hia_native_cold_bootstrap import identity, need
+    from tools.hia_native_sdist import REQUIRED, _safe
+
+    with ExitStack() as stack:
+        source = _FixtureStagingTree(ROOT, stack)
+        target = _FixtureStagingTree(directory, stack)
+        existing, cold = target.files(), _sources()
+        selected = set(REQUIRED) | set(cold) | existing
+        declared = set(REQUIRED) | set(cold) | {'setup.py', 'MANIFEST.in'}
+        manifest, manifest_stamp = source.read('MANIFEST.in')
+        for line in manifest.decode('utf-8').splitlines():
+            fields = line.strip().split()
+            if not fields or fields[0].startswith('#'):
+                continue
+            need(len(fields) == 2 and fields[0] == 'include'
+                 and not any(char in fields[1] for char in '*?['),
+                 'fixture source manifest requires exact include paths')
+            _safe(fields[1])
+            declared.add(fields[1])
+        # setup.py declares the complete hepta package; copytree stages its
+        # Python modules before this helper, independently of MANIFEST.in.
+        need(all(name in declared or (name.startswith('hepta/') and name.endswith('.py'))
+                 for name in existing), 'fixture contains an undeclared staged input')
+        originals, previous, staged = {}, {}, {}
+        for name in sorted(selected):
+            _safe(name)
+            raw, stamp = source.read(name)
+            mode = stat.S_IMODE(stamp[2])
+            need(mode in (0o400, 0o500, 0o600, 0o644, 0o700, 0o744, 0o755),
+                 'fixture source mode is not admissible: ' + name)
+            need(name not in cold or sha256(raw).hexdigest() == cold[name],
+                 'cold input changed during fixture staging: ' + name)
+            originals[name] = (sha256(raw).hexdigest(), stamp)
+            if name in existing:
+                copied, previous[name] = target.read(name)
+                need(copied == raw, 'packaging fixture changed a source input: ' + name)
+        # Validate every pre-existing byte before repairing any copied mode.
+        for name in sorted(selected):
+            raw, stamp = source.read(name)
+            need((sha256(raw).hexdigest(), stamp) == originals[name],
+                 'source input changed before fixture staging: ' + name)
+            fd, parent, leaf = target.open(name, create=name not in existing)
+            try:
+                if name not in existing:
+                    view = memoryview(raw)
+                    while view:
+                        count = os.write(fd, view)
+                        need(count > 0, 'fixture write made no progress')
+                        view = view[count:]
+                copied, before = target.read_opened(fd, parent, leaf)
+                need(copied == raw and (name not in previous or before == previous[name]),
+                     'fixture input changed before mode restoration: ' + name)
+                mode = stat.S_IMODE(stamp[2])
+                if stat.S_IMODE(before[2]) != mode:
+                    os.fchmod(fd, mode)
+                after = identity(os.fstat(fd))
+                need(after[:2] == before[:2] and after[3:8] == before[3:8]
+                     and stat.S_IMODE(after[2]) == mode,
+                     'fixture inode changed during mode restoration: ' + name)
+                copied, observed = target.read_opened(fd, parent, leaf)
+                need(copied == raw and observed == after,
+                     'fixture mode restoration changed its input: ' + name)
+                staged[name] = (sha256(copied).hexdigest(), observed)
+            finally:
+                os.close(fd)
+        need(source.read('MANIFEST.in') == (manifest, manifest_stamp),
+             'fixture source manifest changed at staging readback')
+        for name, expected in originals.items():
+            raw, stamp = source.read(name)
+            need((sha256(raw).hexdigest(), stamp) == expected,
+                 'fixture source changed at staging readback: ' + name)
+            raw, stamp = target.read(name)
+            need((sha256(raw).hexdigest(), stamp) == staged[name],
+                 'fixture staged input changed at terminal readback: ' + name)
+        directories = set(target.directories)
+        need(target.files() == selected and set(target.directories) == directories,
+             'fixture staged file domain changed')
+        source.verify()
+        target.verify()
 
 
 def installed_wheel_path(directory, member):

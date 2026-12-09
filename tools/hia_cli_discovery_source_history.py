@@ -296,6 +296,11 @@ class SourceHistory:
             relation = json.loads(relation_raw, object_pairs_hook=_pairs)
             current = self.capture(name)
             actual = current
+            assembly = None
+            if name in ('hepta/cli.py', 'tests/test_hia_cli_native.py'):
+                from tools.hia_cli_assembly_source_history import project
+                current, assembly = project(self.root, name, actual,
+                    take=lambda path: self.capture(path.relative_to(self.root).as_posix()))
             if name == WORD_AUTHOR:
                 step = optional_successor['to_predecessor']
                 ast_current = engine.history_inverse(actual, step, {
@@ -314,6 +319,12 @@ class SourceHistory:
             _require(git_blob(current) == row['current_git_blob']
                      and git_blob(prior) == row['old_git_blob'],
                      'CLI complete source Git object identity differs')
+            if assembly is not None:
+                restored = engine.history_inverse(actual, assembly, {
+                    'bytes': relation['old_bytes'], 'sha256': relation['old_sha256']})
+                _require(restored == prior,
+                         'assembly input relation changed the complete original CLI source')
+                relation, current = assembly, actual
             if name == WORD_AUTHOR:
                 _require(git_blob(current) == successor['predecessor_git_blob']
                          and git_blob(word_current) == successor['current_git_blob']
@@ -349,6 +360,10 @@ class SourceHistory:
             self.relations[name] = relation
         for name, expected in fixture['original_modules'].items():
             current = self.capture(name)
+            if name == 'tests/hia_distribution_fixture.py':
+                from tests.hia_distribution_fixture_mode_history import predecessor
+                self._views[name] = predecessor(self.root, name, current,
+                    take=lambda path: self.capture(path.relative_to(self.root).as_posix()))
             # The current author is separately bound by its complete physical
             # relation. Historical controls retain the exact predecessor author.
             declared = self._views.get(name, current)
