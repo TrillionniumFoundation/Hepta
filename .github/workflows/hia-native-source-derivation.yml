@@ -88,6 +88,10 @@ on:
       - 'tools/qualify_hia_job_launch.py'
       - 'tools/author_hia_native_distribution_frontend.py'
       - 'tools/export_hia_native_cold_bootstrap.py'
+      - 'tools/export_hia_borrowed_u64_bootstrap.py'
+      - 'tools/hia_borrowed_u64_cold_profile.py'
+      - 'tools/hia_borrowed_u64_preparation_receipt.py'
+      - 'tests/test_hia_borrowed_u64_export.py'
       - 'tools/hia_native_cold_preseed.py'
       - 'tools/hia_cold_owner_source_root.py'
       - 'tools/generate_hia_cold_replay_owner.py'
@@ -319,6 +323,7 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
             tests.test_hia_current_source_derivation \
+            tests.test_hia_borrowed_u64_export \
             tests.test_hia_front_inline_reads \
             tests.test_hia_reference_word_access \
             tests.test_hia_current_native_source_profile \
@@ -465,7 +470,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/export_hia_native_cold_bootstrap.py \
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os, sys
+          sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
+          from tools.hia_current_source_derivation import validate_preparation_selection
+          root = Path(os.environ['HIA_DERIVATION'])
+          prep = json.loads((root / 'preparation/report.json').read_bytes())
+          assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
+          PY
+          python -I -B tools/export_hia_borrowed_u64_bootstrap.py \
+            --source-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --preseed "$HIA_DERIVATION/preseed" \

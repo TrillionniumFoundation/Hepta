@@ -27,12 +27,68 @@ PREDECESSOR_COMMITS = {
     'tests/test_hia_cli_native.py': 'e108c77b530e675364b7f11319d86b83ade7bfec',
 }
 PATHS = tuple(PREDECESSORS)
+NATIVE_SOURCE = 'hepta/hia_cli_native.py'
+NATIVE_CURRENT = {'bytes': 29536, 'sha256': '7502e6c1891d5754c010d48f6f9b00c5131d3bc8439b5dd05cc176904c31203e'}
+NATIVE_PREDECESSOR = {'bytes': 29441, 'sha256': '5343ade1cc156af32244b13e2170a47f08dd789791c75df65872b5b344d47563'}
+NATIVE_SOURCE_COMMITS = {
+    'current': 'c1cc9bb4e2d4a27932845d0785bfa2b2a394bf66',
+    'previous': 'b8e40d98a4ac40d71456b58b33f6d861cc65c77c',
+}
+NATIVE_GIT_BLOBS = {
+    'current': '5c6e593bb87b02c048f0c70ee4fab62d6cb8dbbf',
+    'previous': '6f3b8d3712542c25af779a0104ee7fae139d48f9',
+}
+NATIVE_CAPTURE = 'tests/hia_current_caller_input_profile.py'
+NATIVE_CAPTURE_PIN = {'bytes': 18499, 'sha256': 'df79c3482e8a01e8d86342d8e9935073db38307c34222eb2481a64b7c84aaf3a'}
+NATIVE_OLD_EFFECT = b'            result = self.common["verify_program"](value(a))\n'
+NATIVE_NEW_EFFECT = (
+    b'            from .hia_program_tools import verify_program_input\n'
+    b'            result = verify_program_input(value(a), verifier=self.common["verify_program"])\n'
+)
+NATIVE_RELATION = {
+    'old_bytes': NATIVE_PREDECESSOR['bytes'], 'old_sha256': NATIVE_PREDECESSOR['sha256'],
+    'new_bytes': NATIVE_CURRENT['bytes'], 'new_sha256': NATIVE_CURRENT['sha256'],
+    'hunks': [{'old_offset': 17678, 'new_offset': 17678,
+               'old_hex': NATIVE_OLD_EFFECT.hex(), 'new_hex': NATIVE_NEW_EFFECT.hex()}],
+}
 
 
 def pin(raw):
     if type(raw) is not bytes:
         raise ValueError('CLI assembly history requires complete immutable bytes')
     return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+def native_bridge_predecessor(root, data, *, take=Path.read_bytes):
+    """Return the exact pre-assembly bridge and its live physical input guard.
+
+    The caller must verify the guard again after consuming the old CLI profiles.
+    The separately pinned two-source discovery fixture remains unchanged.
+    """
+    from hashlib import sha1
+    from tests import hia_current_caller_input_profile as custody
+    from tools import hia_frozen_component_sources as engine
+
+    if pin(data) != NATIVE_CURRENT:
+        raise ValueError('CLI native assembly complete current source differs')
+    capture = custody.Capture(root, take=take)
+    if (capture.read(NATIVE_SOURCE) != data
+            or capture.read(SOURCE) != EXECUTED_SOURCE
+            or Path(__file__).read_bytes() != EXECUTED_SOURCE):
+        raise ValueError('CLI native assembly physical source or executing reader differs')
+    capture_raw, engine_raw = capture.read(NATIVE_CAPTURE), capture.read(ENGINE)
+    if (pin(capture_raw) != NATIVE_CAPTURE_PIN
+            or custody._EXECUTED_SOURCE != capture_raw
+            or custody._EXECUTED_PATH.read_bytes() != capture_raw
+            or pin(engine_raw) != ENGINE_PIN
+            or Path(engine.__file__).read_bytes() != engine_raw):
+        raise ValueError('CLI native assembly physical custody or inverse engine differs')
+    prior = engine.history_inverse(data, NATIVE_RELATION, NATIVE_PREDECESSOR)
+    blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+    if {'current': blob(data), 'previous': blob(prior)} != NATIVE_GIT_BLOBS:
+        raise ValueError('CLI native assembly complete Git source identities differ')
+    capture.verify()
+    return prior, capture
 
 
 def project(root, name, data, *, take=Path.read_bytes):

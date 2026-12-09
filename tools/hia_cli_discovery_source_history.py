@@ -369,6 +369,13 @@ class SourceHistory:
             declared = self._views.get(name, current)
             _require(pin(declared) == expected,
                      'complete retained CLI qualification module changed: ' + name)
+        # The assembly-input bridge is a third physical CLI successor. Keep
+        # the immutable compatibility reader and both old profiles unchanged;
+        # only this explicitly historical view receives its complete parent.
+        from tools import hia_cli_assembly_source_history as assembly
+        self._views[assembly.NATIVE_SOURCE], self._native_bridge_capture = (
+            assembly.native_bridge_predecessor(self.root, self.capture(assembly.NATIVE_SOURCE),
+                take=lambda path: self.capture(path.relative_to(self.root).as_posix())))
         self._fixture_bytes = raw
         self._fixture_record = json.dumps(fixture, sort_keys=True, separators=(',', ':'))
         self._views_before = dict(self._views)
@@ -426,6 +433,7 @@ class SourceHistory:
             _require(self.capture(name) == raw, 'CLI source final callback differs')
         for name, row in self._rows.items():
             _require(read(self.root / name) == row, 'CLI source changed after final callback: ' + name)
+        self._native_bridge_capture.verify()
 
     def prior(self, name):
         self.capture(name)

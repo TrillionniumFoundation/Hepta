@@ -4,8 +4,10 @@ from contextlib import redirect_stdout
 from copy import deepcopy
 import io
 import json
+import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -213,6 +215,61 @@ class CurrentSourceDerivationTests(unittest.TestCase):
         profile = history.load_profile()
         self.assertEqual(profile["scope"], "complete-git-checkout-ci-observers")
         self.assertIs(profile["sdist_support_added"], False)
+
+    def test_bootstrap_export_selects_current_metadata_and_rechecks_actual_preparation(self):
+        from tools import export_hia_borrowed_u64_bootstrap as export
+
+        raw = (ROOT / history.WORKFLOW).read_bytes()
+        previous = history.workflow_predecessor(raw)
+        title = b"      - name: Read all original evidence and export the eight bootstrap inputs\n"
+
+        def step(body):
+            self.assertEqual(body.count(title), 1)
+            return body.split(title, 1)[1].split(b"      - name:", 1)[0]
+
+        selected, retained = step(raw), step(previous)
+        old_entry = b"python -I -B tools/export_hia_native_cold_bootstrap.py"
+        new_entry = b"python -I -B tools/export_hia_borrowed_u64_bootstrap.py"
+        self.assertNotIn(old_entry, selected)
+        self.assertEqual(selected.count(new_entry), 1)
+
+        def arguments(body, entry):
+            command = body.split(entry, 1)[1].replace(b"\\\n", b" ")
+            return shlex.split(command.decode())
+
+        old_args, new_args = arguments(retained, old_entry), arguments(selected, new_entry)
+        self.assertEqual(new_args[:2], ["--source-profile", export.selection.PROFILE])
+        self.assertEqual(new_args[2:], old_args)
+        self.assertEqual(raw.count(b"tests.test_hia_borrowed_u64_export "), 1)
+        for name in (*export.EXECUTED_SOURCES, "tests/test_hia_borrowed_u64_export.py"):
+            self.assertEqual(raw.count(("      - '" + name + "'\n").encode()), 1)
+        metadata = (ROOT / export.cold.METADATA).read_bytes()
+        self.assertEqual(export.reviewed_metadata(metadata), 479890)
+        with self.assertRaises(ValueError):
+            export.retained.reviewed_preparation_metadata(metadata)
+
+        before_export = selected.split(new_entry, 1)[0]
+        marker = b"python -I -B - <<'PY'\n"
+        self.assertEqual(before_export.count(marker), 1)
+        block = before_export.split(marker, 1)[1].split(b"          PY\n", 1)[0]
+        self.assertTrue(all(line.startswith(b"          ") for line in block.splitlines()))
+        program = compile(b"\n".join(line[10:] for line in block.splitlines()),
+                          "<current-workflow-pre-export-selection>", "exec")
+        with tempfile.TemporaryDirectory(prefix="hia-current-export-selection-") as folder:
+            output = Path(folder)
+            (output / "preparation").mkdir()
+            report = {"actual_report_read_before_export": True}
+            (output / "preparation/report.json").write_text(json.dumps(report))
+            environment = {"GITHUB_WORKSPACE": str(ROOT), "HIA_DERIVATION": str(output)}
+            for accepted in (True, False):
+                with patch.dict(os.environ, environment), patch.object(sys, "path", list(sys.path)), \
+                        patch.object(current, "validate_preparation_selection", return_value=accepted) as check:
+                    if accepted:
+                        exec(program, {})
+                    else:
+                        with self.assertRaises(AssertionError):
+                            exec(program, {})
+                    check.assert_called_once_with(report, ROOT)
 
     def test_complete_source_inventory_expands_all_fifteen_starred_domains(self):
         from tools.hia_selfhost_contract import SOURCE_FILES

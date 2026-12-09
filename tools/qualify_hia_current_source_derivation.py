@@ -29,7 +29,7 @@ from tools import capture_hia_native_service_preparation_products as worker
 
 WORKFLOW = ".github/workflows/hia-native-source-derivation.yml"
 PROFILE = "tests/fixtures/hia_current_source_derivation_v1.json"
-PROFILE_PIN = {'bytes': 11500, 'sha256': '642e26d20f3c3af31c6c19e76eb2ff7f4fb13f0416a4203e6ba3236db4bb0ddf'}
+PROFILE_PIN = {'bytes': 14924, 'sha256': '87d2d376ace6be0f43781364e364356025bade91a2b34ddbe55e9c068b743677'}
 PRIOR_WORKFLOW = {"bytes": 33297, "sha256": "ec7763e516cb16cd4ed52bfeac307145186d2590414b087cb6c967bd9b63173c"}
 MODULES = ("tests.test_hia_service_source_capture",
            "tests.test_hia_native_service_entry_preparation",
