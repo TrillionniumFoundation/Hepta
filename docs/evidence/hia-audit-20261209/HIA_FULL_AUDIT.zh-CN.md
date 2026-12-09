@@ -10,7 +10,7 @@
 
 本轮已经通过两个 PR 连续发布多次可复核修复：
 
-- [Hepta PR #1234](https://github.com/TrillionniumFoundation/Hepta/pull/1234)：发布竞态、通用 word-memory 作者误拒绝、AST 表示兼容、历史来源关系和形式证明文档；随后重新构造当前前端收据并再生完整 v96 语言覆盖清单。随后修复准入读取竞态、分开当前图与历史原测试域，并完成四处source staging与三处contract/authority读取边界修复。最新提交为 `46d9db1595287208c15515e67ac7bb103acf47b8`；最终组合134项原断言零skip通过。
+- [Hepta PR #1234](https://github.com/TrillionniumFoundation/Hepta/pull/1234)：发布竞态、通用 word-memory 作者误拒绝、AST 表示兼容、历史来源关系和形式证明文档；随后重新构造当前前端收据并再生完整 v96 语言覆盖清单。随后修复准入读取竞态、分开当前图与历史原测试域，并完成四处source staging与三处contract/authority读取边界修复。这一阶段提交为 `46d9db1595287208c15515e67ac7bb103acf47b8`；最终组合134项原断言零skip通过。
 - [hepta-runtime PR #437](https://github.com/TrillionniumFoundation/hepta-runtime/pull/437)：前五处读入修复后，现已发布 `53ce7d73e4e849aea6eeb96d7d0591f6213d626f`，保留远端39e新增的两套编译器campaign，恢复239个控制输入并修复main relation/compose/prepare读入链。8460个源码文件逐Git blob、mode及SHA256独立核验，2617名字的完整绑定域不变。首轮234项通过后最后进程退出120；独立重跑16项通过，不能称单轮全部通过。新的registry/provider读入及稀疏规则候选仍在后续整合。
 
 当前最强同源执行证据属于固定7479：完整原native cold与匹配107项SafeCore严格门均通过；同一源码的完整24项CLI门则23PASS/1FAIL，普通原生发行构造返回65，尚未产出wheel。新46d9的134项源码控制不继承7479的原生资格。[完整冷启动及安装失败摘要](CURRENT_NATIVE_INSTALL_7479.json)；[匹配证明门摘要](MATCHING_SAFECORE_7479.json)。
@@ -19,14 +19,31 @@
 
 没有创建每小时续研任务。报告也不声称已经工作满 40 小时或所有 blocker 已关闭。
 
+### 新检查点：后台完整依赖已发布，修正稀疏门仍失败
+
+Hepta 修复头现为 `457ee5a698558c54891f8e1d9b4ff59f75e41f74`，树 `476536ed6d15b898df02c4b0e3d72d3d6296bb04`，直接 parent 为46d9。17个变动文件、全部9570个未变Git条目已独立核对；共9587文件。五处业务/机械源修复、四张完整图、独立绑定/原测试隔离和准备入口已固定。原binding/profile和旧资格未改写。[精确发布与源码清单](background-dependency-review/SOURCE_CANDIDATE.json)；[独立最终复核](background-dependency-review/FINAL_INDEPENDENT_REVIEW.json)。
+
+后台完整构造有两组分别限定的真实原生记录：984次组件调用，以及1047次调用支持的14图历史基线/当前推导/当前严格重放。每轮保留14224节点与4786比较门；只四图的45个有类型身份字面量变化，其余十图逐字不变。根代理另独立读取487个输入、66079582字节并核对完整回执关系；没有把这称为HIASTD原生owner、whole release或安装通过。[完整图独立核验](CURRENT_BACKGROUND_DAG_INDEPENDENT_REVIEW.json)；[实际发布的原始压缩记录](https://github.com/TrillionniumFoundation/Hepta/tree/457ee5a698558c54891f8e1d9b4ff59f75e41f74/docs/evidence/hia-audit-20261209/background-dependency)。
+
+第一次17文件候选虽然通过原8＋新12门，独审仍发现旧loader被二次按路径打开，可被FIFO阻塞，因此该候选没有发布。最终新调用链用21份已捕获不可变bytes执行硬pin旧函数的完整guard，随后继续FD复核。相同1090字节worker在旧版3.0054秒超时，新版0.40085秒明确拒绝；新原8＋14门零skip通过，另有7个独立adapter控制。现仅为组件/源码资格；新的真实HEAD还要完成正常七root准备、完整cold及安装。sdist的原MANIFEST尚未覆盖新依赖，须用独立完整包后继修复，不能只加文件再改旧pin。[捕获视图复核](background-dependency-review/CAPTURED_LOADER_REVIEW.json)。
+
+runtime 已测的b00源码及264项单轮零skip门完整固定为独立检查点 `4352aa6435b095c43e964ab1b41de39988b01a85`，保留最初ENOSPC失败和两次源码采集记录。发布前原修复分支并发前进到 `413d0984dd5e3cf40909c264a728d69780668d04`，增加六个独立rebuilt-7d campaign来源，完整域为2623；它未被覆盖。正在构造两者的严格完整后继，264项结果不转授。[b00检查点与原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/4352aa6435b095c43e964ab1b41de39988b01a85/docs/evidence/hia-audit-20261209/runtime-reader-followup)。
+
+随后固定b00在原desktop完成了一次修正稀疏形状的真实300秒重放，结果为**FAIL**：3071项实际选中、5537项skip-worktree，2617个绑定输入齐全；本地Git检出和形状核验均计入预算，先行网络/源码采集另列。前五套57项通过，prepare第64项通过后，第65项完整正向投影在300.007620秒被TERM，后三原命令未开始。原结果与26份完整原件均已独审；另一个门后的3071文件只读复核在180秒超时，没有完整源码终态声明。这不是GitHub实际run，也不是整个网络获取都计时的Actions job。[完整失败摘要](CURRENT_RUNTIME_CORRECTED_SPARSE_300S.json)；[原结果和所有日志](runtime-corrected-sparse-b00/READBACK.json)。
+
 ## 二、审计覆盖、版本与证据标准
 
 | 对象 | 固定 commit | 本轮作用 |
 |---|---|---|
-| Hepta main | `56a6b17d4a01da4b11ebba547575e9b7981a9600` | 2884 个 tracked files；原源码门、直接后端、参考证明、两次冷启动 |
-| hepta-runtime main | `69b34953bc4fd3bedc2170374a993df08c2fad69` | 5349 个 tracked files；实际 Rust MCP 入口及配置边界 |
+| 首次取样 Hepta main | `56a6b17d4a01da4b11ebba547575e9b7981a9600` | 2884 个 tracked files；原源码门、直接后端、参考证明、两次冷启动 |
+| 首次取样 runtime main | `69b34953bc4fd3bedc2170374a993df08c2fad69` | 5349 个 tracked files；实际 Rust MCP 入口及配置边界 |
 | Hepta 活跃候选 | `7dffa867f8fa6cea68ecc1eafb373196850c0468` | 9501 个 tracked files；当前 native、A64、形式模型、构建/交付图 |
 | runtime 活跃候选 | `6723b0868ae3c8d0a684786b97cc38301e4274c0` | 8021 个 tracked files；当前 native source、注册与公共构建 |
+| 后续实际观察 Hepta main | `cab4183f64d60ae2517fcd57e267d195678bca8a` | 新proof-admission inventory合并；未继承旧main测试资格 |
+| 后续实际观察 runtime main | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | 新JSON contract admission合并；与continuation区分 |
+| 已发布完整后台依赖后继 | `457ee5a698558c54891f8e1d9b4ff59f75e41f74` | exact17-source变更；原8＋新14；cold/安装待新HEAD验收 |
+| runtime b00独立检查点 | `4352aa6435b095c43e964ab1b41de39988b01a85` | 264项完整本地门通过；随后原desktop修正稀疏300秒FAIL |
+| runtime并发compiler后继 | `413d0984dd5e3cf40909c264a728d69780668d04` | 2623域；六个新campaign输入；组合和新native门未资格化 |
 | 已发布 Hepta 第一组修复 | `47515971edf65799448d74604673f65190e43803` | tree `27e5617a651f3353cb30e3ad677ad7a74cbe4e69`；9516个文件 |
 | 已发布 Hepta 元数据修复 | `5f3b526cc095e6ca6b31d81b1afeced6d9f06360` | tree `56d2fbf2df051ebed6a675c0009d7ed5f4ba1fcd`；9522个文件；真实Git全树/权限/单链接核验通过 |
 | 已发布 Hepta 输入及来源门修复 | `7479a34c3d33eb8dca133400d8fe962d68ebf4d5` | tree `bb393fd4fa83a61a3da7af123c30ab76043ff833`；9536文件；直接parent5f3；17-file delta与实际发布后原预检通过 |
@@ -90,7 +107,7 @@ M1 与 M2 不同，M2=M3；两台机器得到相同对应镜像。这是固定�
 
 实际B1=B2=B3均为646696字节，SHA256 `cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03`；M1为`89625c9a2f2157c24a6b9ce22321242b35cb21ecad0717dd8e539dd467e3f736`，M2=M3为`d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55`。原独立`compiler_from_cold_report`及`read_cold_build_inputs`接纳了实际产物和1911项来源，前后真实Git HEAD/tree/clean一致。observer的实际exec trace也通过，完整trace为11554958字节。[同目录精确冷启动回执摘要](CURRENT_NATIVE_COLD_5F3.json)
 
-这一结果关闭了该固定源码、该Linux x86-64 profile的完整冷启动门，479890个已观测节点全部保留。匹配同一5f3及B3的原107项严格门随后也零skip通过，范围见7.1。后续7479已经取得自己的完整新cold与匹配107回执；它的全安装实际失败，fresh Agent尚未资格化。最新46d9仍需自己的匹配原生回执。
+这一结果关闭了该固定源码、该Linux x86-64 profile的完整冷启动门，479890个已观测节点全部保留。匹配同一5f3及B3的原107项严格门随后也零skip通过，范围见7.1。后续7479已经取得自己的完整新cold与匹配107回执；它的全安装实际失败，fresh Agent尚未资格化。46d9及后续457ee均不能继承7479原生资格。
 
 ### 4.2 “没有 Python 产品输入”与“HIA 写完全部核心”不同
 
@@ -143,6 +160,10 @@ main 的 ranking 还经过固定 Rust bridge；较新候选已经把 ranking/响
 历史相同 scalar selector 实验中，64/64 pairs 选择相同候选，NDU 64/64 都更慢；ordinary complete-call median 约 0.0507015ms，NDU 约 11.865674ms。它限定于记录中的 `55fe9e39` 历史 source/单机/profile，不是当前 HIA port 的测速，也不证明宏观规划没有价值。它排除了“换上 NDU 名字就必然产生信息或收益”的说法。[固定 main 中留存的 scalar 强对照结果](https://github.com/TrillionniumFoundation/Hepta/blob/56a6b17d4a01da4b11ebba547575e9b7981a9600/docs/HIA_NDU_SCALAR_CONTROL_RESULTS_20261108.md)
 
 下一项有意义的实验应固定同一候选池、forecast、任务目标、预算和 tie rule，在真实 prepare/keep/evict/abstain 多步任务中比较强 ordinary controller 与 NDU。计入 model/token、校准、搜索失败、证明、构建、部署、回滚、维护和实际未来使用次数。预注册何时判定获益、无差异或劣化，保留完整负结果。[宏观成本契约](https://github.com/TrillionniumFoundation/Hepta/blob/47515971edf65799448d74604673f65190e43803/docs/HIA_AGENT_MACRO_POLICY.md)
+
+补充的只读审计核了固定7479的29份真实Git源码，并由根代理逐字节独立核对。当前 `require_net_benefit=true` 在hosted与native采用入口都以 `E_HIA_COST_INCOMPLETE` 拒绝；完整模型/发现/采用/未来使用账目未闭合。现有ledger确实保留失败、取消、unknown和重复计费拒绝，不能说它把未知成本一律当零。
+
+原multistep每个arm分别生成候选和校准，因此可以研究整个策略的端到端结果，不能直接隔离“NDU排序本身”的增益；后者需要同池同信息的配对输入。最终导出、导入前工作、历史bridge构造和美元费用还有明确未计范围；`expected_calls`与运行时预测不是已实现使用量。当前Journal在operation之后落event，未在该层先持久写started；这是静态发现的崩溃恢复证据缺口，本次没有声称发生真实账目丢失。详细八项边界及闭合条件见[成本、采用、回滚审计](NDU_MACRO_COST_AUDIT.zh-CN.md)及[独立29-source核验](NDU_MACRO_COST_INDEPENDENT_REVIEW.json)。
 
 ## 七、形式证明、安全性与性能之间的真实关系
 
@@ -395,3 +416,9 @@ runtime现已在实际39e上发布53，完整保留2617域、原7d/fc5e选择、
 ---
 
 完整raw cold取证包另存为 `main-local-cold-complete.tar.gz`，SHA256 `4bc8890f3566b64b8e0d861a2fdfc3d31a6a8f1aead2cdda4a1dae58b28bc5ca`，4693项归档成员均逐内容/权限/链接核验。它保留的是本轮本地main完整失败取证，不冒充当前native候选成功。
+
+## 本轮平台与Agent接入的进一步核验
+
+33份固定Git源码的完整字节已独立核验。新main cab4183的CLI公开目标仍只有Linux x64；修复头的A64必须显式selfhost＋object，并以Linux x64 sealed compiler宿主、精确manifest和SHA选择。MCP的目标profile仍是单一Linux x64，通用runtime的Mac控制端、LAN可达性和get_info协议能力不构成手机或Mac原生交付资格。已审入口有明确未知target/profile拒绝，没有发现静默回退的可证实路径。
+
+Mac GUI activation在旧main已存在，4cec只更新pin/文档；它管理固定Linux worker配置，不是新Mac发码器，也没有完整loaded-config identity生产者的当前激活资格。main和continuation各有匹配的不同catalog，不能跨版本混配。A64原测试把合法target和不存在目录放在同一assertRaises内，不能区分拒绝原因；新增9项纯契约/mock门和CI登记已完成独审，等待正常后继组合，不授机器码或设备资格。[平台矩阵与精确来源](PLATFORM_PROFILE_AUDIT.zh-CN.md)。

@@ -1,0 +1,480 @@
+{
+  "audited_repository_modules_imported_or_executed": false,
+  "checks": {
+    "darwin_retained_scope": {
+      "full_darwin_cold_qualified": false,
+      "installation_qualified": false,
+      "native_admission_qualified": true,
+      "receipt_data_proves_os_execution": false,
+      "scope": "Admission of the prior-digest-bound six-stage construction receipt.",
+      "source_head": "12fed63d30e8ea010bc079edb4f469fa2e7e76e4",
+      "status": "PASS",
+      "whole_native_delivery_qualified": false
+    },
+    "main_and_repair_catalog_differ": true,
+    "main_catalog_pair_equal": true,
+    "main_cli_backends": {
+      "choices": [
+        "native",
+        "selfhost"
+      ],
+      "line": 74
+    },
+    "main_cli_targets": {
+      "choices": [
+        "x86_64-unknown-linux-gnu"
+      ],
+      "line": 76
+    },
+    "native_targets": {
+      "hepta/hia_program_aarch64_direct.py": "aarch64-unknown-linux-gnu",
+      "hepta/hia_program_native.py": "x86_64-unknown-linux-gnu",
+      "hepta/hia_program_selfhost.py": "x86_64-unknown-linux-gnu"
+    },
+    "reference_target_guards": [
+      {
+        "action": "_reject('direct machine backend supports only x86_64 Linux', 'E_HIA_PROGRAM_TARGET')",
+        "condition": "target != TARGET",
+        "function": "emit_program_machine",
+        "line": 899,
+        "path": "hepta/hia_program_native.py"
+      },
+      {
+        "action": "_reject('this explicit backend requires the Linux AArch64 LP64 target', 'E_HIA_PROGRAM_TARGET')",
+        "condition": "target != TARGET",
+        "function": "emit_program_aarch64_direct",
+        "line": 653,
+        "path": "hepta/hia_program_aarch64_direct.py"
+      }
+    ],
+    "repair_catalog_pair_equal": true,
+    "repair_cli_backends": {
+      "choices": [
+        "auto",
+        "native",
+        "selfhost"
+      ],
+      "line": 89
+    },
+    "repair_cli_targets": {
+      "choices": [
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu"
+      ],
+      "line": 91
+    },
+    "runtime53_registration": {
+      "all_route_public_qualified_false": true,
+      "current_product_qualified": false,
+      "declaration_count": 136,
+      "old_stack_removal_qualified": false,
+      "production_activated": false,
+      "registered_tools": 38,
+      "sources": 2617,
+      "unregistered_tools": 98,
+      "whole_runtime_replaced": false
+    },
+    "safe_core_supplied_artifact_profiles": {
+      "ARTIFACT_PROFILE": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+      "ARTIFACT_PROFILE_V2": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2",
+      "ARTIFACT_PROFILE_V3": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v3",
+      "ARTIFACT_PROFILE_V4": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v4",
+      "ARTIFACT_PROFILE_V5": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v5",
+      "ARTIFACT_PROFILE_V6": "hia.safe-core.integer-acyclic-single-borrow.supplied-elf.x86_64.v6"
+    },
+    "selfhost_aarch64_target": "aarch64-unknown-linux-gnu",
+    "selfhost_entry_guard": {
+      "condition": "target not in {TARGET, AARCH64_TARGET} or kind != 'object' or machine_plan is not None or foreign_buffer_exports",
+      "line": 449
+    },
+    "stale_a64_negative_control": {
+      "now_allowed_target_is_an_expect_raises_case": true,
+      "other_refusal_can_satisfy_assertion": true,
+      "output_and_manifest_paths_are_missing_literals": true,
+      "product_unknown_target_acceptance_reproduced": false,
+      "test_line": 64,
+      "test_rerun": false
+    }
+  },
+  "existing_logs": [
+    {
+      "bytes": 10298,
+      "does_not_qualify_current_main_or_repair_commit": true,
+      "path": "<audit-workspace>/audit-evidence/backend/main-direct-controls.log",
+      "read_only_review": true,
+      "rerun": false,
+      "sha256": "edec4bda4f708d200005b05e10a3e302cbdbaf42f21dc5621d526dc5cf259594",
+      "unittest_summary": [
+        "Ran 57 tests in 16.490s"
+      ]
+    },
+    {
+      "bytes": 4259,
+      "does_not_qualify_current_main_or_repair_commit": true,
+      "path": "<audit-workspace>/audit-evidence/backend/word-author-a64-final.log",
+      "read_only_review": true,
+      "rerun": false,
+      "sha256": "bc8029e2fd2bd544229a6b219d9fd7eeb09d6f7a544aaa76dfd7440dd0d7481c",
+      "unittest_summary": [
+        "Ran 21 tests in 30.389s"
+      ]
+    },
+    {
+      "bytes": 856,
+      "does_not_qualify_current_main_or_repair_commit": true,
+      "path": "<audit-workspace>/audit-evidence/runtime/darwin-retained-evidence-check.log",
+      "read_only_review": true,
+      "rerun": false,
+      "sha256": "8235b303dad296907a70c87867881ad457cf1ec81eb87d3406b4f819ab375bab",
+      "unittest_summary": [
+        "Ran 4 tests in 5.352s"
+      ]
+    }
+  ],
+  "github_provenance": {
+    "bytes": 16245,
+    "path": "<audit-workspace>/audit-evidence/verifier/PLATFORM_PROFILE_GITHUB_PROVENANCE_20261209.json",
+    "sha256": "325ec53dcdf6190f5a0b369f59be2b60598491964b5f014ef567a5ffb147aab6"
+  },
+  "new_devices_accessed": false,
+  "new_machine_code_executed": false,
+  "new_machine_code_generated": false,
+  "new_unknown_target_execution_acceptance_demonstrated": false,
+  "profile_registration_is_execution_qualification": false,
+  "qualification_transferred": false,
+  "schema": "hia.audit.platform-profile-readonly.v1",
+  "sources": [
+    {
+      "bytes": 12316,
+      "commit": "cab4183f64d60ae2517fcd57e267d195678bca8a",
+      "git_blob": "eed6f65a13fb67876db498a083041f2bc5529686",
+      "mode": "100644",
+      "path": "hepta/cli.py",
+      "repository": "Hepta",
+      "sha256": "c1a587485d3b7188f44b28dc1b2dbb18a6784139afd14941a417496fa1a85fa0",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/cab4183f64d60ae2517fcd57e267d195678bca8a/hepta/cli.py"
+    },
+    {
+      "bytes": 108191,
+      "commit": "cab4183f64d60ae2517fcd57e267d195678bca8a",
+      "git_blob": "d94bf6e3cecc4d62af3a43c8babd25866ad6fa69",
+      "mode": "100644",
+      "path": "hepta/hia_agent_service.py",
+      "repository": "Hepta",
+      "sha256": "e16feb3c011d3d08bab6d80634222047cd63ed211b6cd3cdd3a2d84f80724ac2",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/cab4183f64d60ae2517fcd57e267d195678bca8a/hepta/hia_agent_service.py"
+    },
+    {
+      "bytes": 52502,
+      "commit": "cab4183f64d60ae2517fcd57e267d195678bca8a",
+      "git_blob": "b5ffa3f9266cf5c8e6bfb8cf90050bf58a1dd973",
+      "mode": "100644",
+      "path": "hepta/hia_program_native.py",
+      "repository": "Hepta",
+      "sha256": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/cab4183f64d60ae2517fcd57e267d195678bca8a/hepta/hia_program_native.py"
+    },
+    {
+      "bytes": 22489,
+      "commit": "cab4183f64d60ae2517fcd57e267d195678bca8a",
+      "git_blob": "36e3f0df9bf840b61aa5fd79f36f6fd80467d3d3",
+      "mode": "100644",
+      "path": "hepta/hia_program_selfhost.py",
+      "repository": "Hepta",
+      "sha256": "18e881fdd56e1d8a8f391b2e16060cd29420805cab33970873d018a65e26dddf",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/cab4183f64d60ae2517fcd57e267d195678bca8a/hepta/hia_program_selfhost.py"
+    },
+    {
+      "bytes": 226963,
+      "commit": "cab4183f64d60ae2517fcd57e267d195678bca8a",
+      "git_blob": "5d69d45291559cc17c17b50581ee006dedda644f",
+      "mode": "100644",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "repository": "Hepta",
+      "sha256": "6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/cab4183f64d60ae2517fcd57e267d195678bca8a/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    },
+    {
+      "bytes": 15440,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "6f666e48ddc3d07027f2b55462d545f55b28bb79",
+      "mode": "100644",
+      "path": "hepta/cli.py",
+      "repository": "Hepta",
+      "sha256": "0c63e764809ccccd3fac90c61ce7e173d3c67a2606c7e8db803450e8fbbebbaa",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/cli.py"
+    },
+    {
+      "bytes": 656,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "5bc2df271cda7e12dccc8d95ab4ee7b4d2665462",
+      "mode": "100644",
+      "path": "hepta/hia_core_api.py",
+      "repository": "Hepta",
+      "sha256": "7bf50d5b404bd5ec5624219187847c58857019260297dc55bdd2005676ebd00c",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_core_api.py"
+    },
+    {
+      "bytes": 63315,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "f37c682e37145c06ec0e726da233b47925a58add",
+      "mode": "100644",
+      "path": "hepta/hia_program_native.py",
+      "repository": "Hepta",
+      "sha256": "92c11e53d57b63f368fd952b4a3148c228ad6100ff12f4667d65e8fc003a413f",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_program_native.py"
+    },
+    {
+      "bytes": 40225,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "3715e067d087dc2074441ca21a6c3f2a5d76db80",
+      "mode": "100644",
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "repository": "Hepta",
+      "sha256": "743260f229a6c25e7924589b8b9a95bfbefc02abfdf7875323a953db3e6fc182",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_program_aarch64_direct.py"
+    },
+    {
+      "bytes": 28916,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "7865a2b312cfdd93861754d40f35cd7ec2486065",
+      "mode": "100644",
+      "path": "hepta/hia_program_selfhost.py",
+      "repository": "Hepta",
+      "sha256": "a3292a924ec7c1309d19e3bb51606ef3d205075233a4bb2b8282f4153bd47c9c",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_program_selfhost.py"
+    },
+    {
+      "bytes": 279188,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "bec1c14f4380ce3d866f43e0b47b8b3978f74a8f",
+      "mode": "100644",
+      "path": "hepta/hia_agent_service.py",
+      "repository": "Hepta",
+      "sha256": "9ad2c615288e3d40a1cccebb60f814eb37f58c0005ef175760e671a6fded15b8",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_agent_service.py"
+    },
+    {
+      "bytes": 55246,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "13cae0273d9eb57a43eda6a307805b859742fbe2",
+      "mode": "100644",
+      "path": "hepta/hia_agent_store.py",
+      "repository": "Hepta",
+      "sha256": "28f8eeeee9b788c36678523434663783406ae7816823be24aeebcd8b201d9367",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_agent_store.py"
+    },
+    {
+      "bytes": 76169,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "93077796e5f2cef213ee380337bc1556d9c419f5",
+      "mode": "100644",
+      "path": "hepta/hia_safe_core.py",
+      "repository": "Hepta",
+      "sha256": "e82a26731325de10123e2e40f9c08e6a864c2940c084ca3e6822e6bc4b54bb1e",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/hepta/hia_safe_core.py"
+    },
+    {
+      "bytes": 51201,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "3c37759a235be3858843164ce07383aca2da25f6",
+      "mode": "100644",
+      "path": "tools/build_hia_native_distribution.py",
+      "repository": "Hepta",
+      "sha256": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/tools/build_hia_native_distribution.py"
+    },
+    {
+      "bytes": 19715,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "4c61e045a9b62f2b6d28765f0fe43a39ba541fc6",
+      "mode": "100644",
+      "path": "tools/hia_selfhost_native_observer.py",
+      "repository": "Hepta",
+      "sha256": "d5086d67b62a89c760a27590625aa433c21b9a9f5adcfde21fdbe24a7413fba2",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/tools/hia_selfhost_native_observer.py"
+    },
+    {
+      "bytes": 52005,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "d4ce522f2f0d55a36955e3df25936fe903ac808a",
+      "mode": "100644",
+      "path": "tests/test_hia_program_selfhost.py",
+      "repository": "Hepta",
+      "sha256": "779b1829875aeba75a24d27e6d17414a56b5b0ecc5bc72f94c70d53a4192ed6c",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/tests/test_hia_program_selfhost.py"
+    },
+    {
+      "bytes": 34114,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "ebaad8fe36f98aa778b8108c09e81b9da90299dd",
+      "mode": "100644",
+      "path": "tests/test_hia_program_native.py",
+      "repository": "Hepta",
+      "sha256": "4145d032787a8c522ff9f7c0e23baa5f82d4ca2382e67eab9a61cd24a72d3ee4",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/tests/test_hia_program_native.py"
+    },
+    {
+      "bytes": 233995,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "ed9d54de8f0d5fb6ad0a341dc66c40add6bb33c9",
+      "mode": "100644",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "repository": "Hepta",
+      "sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    },
+    {
+      "bytes": 13880,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "6e480c69debf696d16dcba8b1a6df054bb8a7017",
+      "mode": "100644",
+      "path": "docs/HIA_AARCH64_COMPACT_PROFILE.md",
+      "repository": "Hepta",
+      "sha256": "b83819494df7c207582161ca05a8226f4aa42cca00c84430519c66051b14ecc1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/docs/HIA_AARCH64_COMPACT_PROFILE.md"
+    },
+    {
+      "bytes": 2934,
+      "commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "git_blob": "d800273f52ee1a1a495befc27fcef964c46982ae",
+      "mode": "100644",
+      "path": "docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/QUALIFICATION.json",
+      "repository": "Hepta",
+      "sha256": "72dc97006a9a6da7a35b201ab4bb43ced9595e14097d58c688a06009cd7ed5bc",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/46d9db1595287208c15515e67ac7bb103acf47b8/docs/evidence/hia-native-closure-20261208/aarch64-darwin-cold-admission-403/QUALIFICATION.json"
+    },
+    {
+      "bytes": 195477,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "595be8553ef69ddb0f66ec87a7dddb36d16a69b5",
+      "mode": "100644",
+      "path": "src/mcp/server.rs",
+      "repository": "hepta-runtime",
+      "sha256": "827f33c21791524894cc454db4cda8a8c0bff58fea4cc2f2c99927666f430e15",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/server.rs"
+    },
+    {
+      "bytes": 24275,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "56b1d74c0a4f879f0da631ec50dd8d5b3fc37232",
+      "mode": "100644",
+      "path": "src/mcp/hia_provider.rs",
+      "repository": "hepta-runtime",
+      "sha256": "6c530951bc93adc701bcab2caf362902c140dff57d05494cf7b24b3ccf961d37",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/hia_provider.rs"
+    },
+    {
+      "bytes": 11740,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "f5a17e918d7b4fedf0bbc220c5e9fa8f42c69f09",
+      "mode": "100644",
+      "path": "src/mcp/hia_contract.rs",
+      "repository": "hepta-runtime",
+      "sha256": "6e1995f70190b81a63ece083127193c602043288af89eb838e37cbc9588a0bcf",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/hia_contract.rs"
+    },
+    {
+      "bytes": 29342,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+      "mode": "100644",
+      "path": "src/mcp/runtime/config.rs",
+      "repository": "hepta-runtime",
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/runtime/config.rs"
+    },
+    {
+      "bytes": 21176,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "9cc9f7c799c45dd0cef98cef76094c338fc215c8",
+      "mode": "100644",
+      "path": "src/mcp/runtime/inspect.rs",
+      "repository": "hepta-runtime",
+      "sha256": "be9416a05d0a48ae63665ff3d2cca6f84bb4fb7231e8159754dba0d66b396aa2",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/runtime/inspect.rs"
+    },
+    {
+      "bytes": 226963,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "5d69d45291559cc17c17b50581ee006dedda644f",
+      "mode": "100644",
+      "path": "src/mcp/hia_tool_catalog.json",
+      "repository": "hepta-runtime",
+      "sha256": "6ec74dddbffeef5270c5eebb0638c87a8f7a540f8f38b8703ef8e471af582393",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/src/mcp/hia_tool_catalog.json"
+    },
+    {
+      "bytes": 60432,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "380393271f0e416089a135cf3f5f33af2359cf92",
+      "mode": "100644",
+      "path": "deploy/mac_hia_activation.py",
+      "repository": "hepta-runtime",
+      "sha256": "47e8968e825793ca4a3173473062bbe08e19667f659910a36d7d9ece371ef98b",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/deploy/mac_hia_activation.py"
+    },
+    {
+      "bytes": 22151,
+      "commit": "4cecfc3a5d3e1ab227b663751a3057ee30cdd10a",
+      "git_blob": "bbcc92fbc30b1f2a2450fd373a6acc047e648a32",
+      "mode": "100644",
+      "path": "docs/MAC_HIA_GUI_ACTIVATION.md",
+      "repository": "hepta-runtime",
+      "sha256": "f2e7b215042fa052c789e57362ddfe582fdf619c28df50707def6fe890825f51",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/4cecfc3a5d3e1ab227b663751a3057ee30cdd10a/docs/MAC_HIA_GUI_ACTIVATION.md"
+    },
+    {
+      "bytes": 199283,
+      "commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+      "git_blob": "8baf993ac68481b690ca8338ac450d33ec8ea78c",
+      "mode": "100644",
+      "path": "hia/src/mcp/server.rs",
+      "repository": "hepta-runtime",
+      "sha256": "329ba836fc090f191142f78ea44c87eb47eb4da5275637735c5dc9a0980d7926",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/hia/src/mcp/server.rs"
+    },
+    {
+      "bytes": 35290,
+      "commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+      "git_blob": "cf6e9b777411bb182bd9ab9ec0fc7fb1d414e775",
+      "mode": "100644",
+      "path": "hia/src/mcp/hia_provider.rs",
+      "repository": "hepta-runtime",
+      "sha256": "5eb446eaaa8a397e47076a51ce9478af30778a192068286d5228f8ea93fe82a4",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/hia/src/mcp/hia_provider.rs"
+    },
+    {
+      "bytes": 233995,
+      "commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+      "git_blob": "ed9d54de8f0d5fb6ad0a341dc66c40add6bb33c9",
+      "mode": "100644",
+      "path": "hia/src/mcp/hia_tool_catalog.json",
+      "repository": "hepta-runtime",
+      "sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/hia/src/mcp/hia_tool_catalog.json"
+    },
+    {
+      "bytes": 23135,
+      "commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+      "git_blob": "9e14d9ea443922c9384be0fdc912dd36bd174fd6",
+      "mode": "100644",
+      "path": "hia/scripts/public_current_member_compiler.py",
+      "repository": "hepta-runtime",
+      "sha256": "19a58176dca6e945e7557bbed58c933fe0a4f9b74523f693d256fcda9d02e75d",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/hia/scripts/public_current_member_compiler.py"
+    },
+    {
+      "bytes": 547807,
+      "commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+      "git_blob": "8e6b3fdb1415e1da868eec28dc2a2df57a992184",
+      "mode": "100644",
+      "path": "hia/native/runtime_mcp_sources.json",
+      "repository": "hepta-runtime",
+      "sha256": "a663cdd74387c53b27137bcf608f7bd942986ce62e6cd8b9d1304a036ee9c1cc",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/hia/native/runtime_mcp_sources.json"
+    }
+  ],
+  "status": "READ_ONLY_AUDIT_COMPLETE",
+  "stopped_plan_path_resumed": false
+}

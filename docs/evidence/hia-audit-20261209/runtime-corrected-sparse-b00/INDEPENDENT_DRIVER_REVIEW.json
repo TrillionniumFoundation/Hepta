@@ -1,0 +1,80 @@
+{
+  "all_2617_bound_paths_required": true,
+  "candidate_commit": "b00c812619d91b5d6c3fd639312311a240d23bb2",
+  "candidate_tree": "e2b853dc8c7318ff30efff6140aec294f738a54c",
+  "deadline_rechecked_after_run_row_publication_and_before_popen": true,
+  "driver": {
+    "bytes": 16321,
+    "path": "<audit-workspace>/audit-evidence/runtime/run_inherited_archive_controls_b00_sparse_budget.py",
+    "sha256": "4d1fd6052c190f32a05516d6b853d808f55cc38b5af56bb5ebdbf435a9dc271d"
+  },
+  "driver_executed_by_independent_reviewer": false,
+  "fake_clock_controls_read_not_rerun": {
+    "bytes": 869,
+    "cases": [
+      {
+        "case": "final_publication_within_budget",
+        "final_clock": 299.6,
+        "persisted_statuses": [
+          "PASS"
+        ],
+        "terminal_status": "PASS"
+      },
+      {
+        "case": "final_publication_crosses_budget",
+        "final_clock": 300.15000000000003,
+        "persisted_statuses": [
+          "PASS",
+          "FAIL"
+        ],
+        "terminal_status": "FAIL"
+      },
+      {
+        "case": "recording_crosses_budget_before_launch",
+        "processes_started": 0,
+        "row_status": "NOT_STARTED_BUDGET_EXHAUSTED"
+      }
+    ],
+    "path": "<audit-workspace>/audit-evidence/runtime/reader-followup-53/SPARSE_BUDGET_DRIVER_CLOCK_CONTROLS.json",
+    "sha256": "949a4a1e2a5a6808423bd7762cd2e365eb9882857a1dc2fa6489180392a262fc"
+  },
+  "final_success_publication_crossing_deadline_republished_as_failure": true,
+  "limits": [
+    "Source acquisition network is explicitly excluded; scope is an Ubuntu prefetched-source sparse checkout plus original commands, not an actual GitHub Actions full job.",
+    "Real terminal receipt and per-suite counts/skips require independent readback; source review and simulated clock controls are not a budget PASS.",
+    "Candidate remains b00; no qualification transfers to 413 successor."
+  ],
+  "new_machine_code_executed": false,
+  "no_checkout_then_sparse_then_actual_checkout_all_counted": true,
+  "original_commands_exact": [
+    "test -x /usr/bin/zstd",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_archive.py",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_archive_owner.py",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_complete_transport.py",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_partition.py",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_toolchain.py",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_prepare.py -v",
+    "python3 -I -B runtime/.github/scripts/test_hia_native_prepare_transport.py -v",
+    "python3 -I -S -B runtime/tests/hia_native/test_ssh_proxy_build.py -v",
+    "python3 -I -S -B runtime/tests/hia_native/test_ssh_proxy_stage.py -v"
+  ],
+  "original_log_files_preserved": true,
+  "original_run_group_sizes": [
+    6,
+    2,
+    2
+  ],
+  "original_timeout_seconds": 300,
+  "qualification_transferred": false,
+  "real_300_second_result_verified_by_this_static_review": false,
+  "schema": "hia.audit.runtime.b00-sparse-budget-driver-independent-review.v1",
+  "selected_index_names_and_physical_domain_checked": true,
+  "socket_required_only_first_six_commands": true,
+  "source_capture_sha_guard_present": true,
+  "status": "STATIC_REVIEW_PASS",
+  "test_bodies_executed_by_independent_reviewer": false,
+  "unstarted_row_not_counted_as_executed": true,
+  "whole_workflow_inverse_only_five_docs_additions": true,
+  "workflow_bytes": 51631,
+  "workflow_sha256": "232eef3812a863f2557b9707e34b308d118f66fc1ba4249b607fcc98fc0b9a7e"
+}
