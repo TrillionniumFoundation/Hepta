@@ -181,24 +181,41 @@ class GenerationSourceDerivationTests(unittest.TestCase):
         capture = current.previous.PhysicalInputs(ROOT)
         dependencies = current.retained_fixture_inputs(capture)
         self.assertEqual(len(dependencies), 14)
-        missing = 'docs/HIA_NDU_RANK_BINDING_NATIVE.md'
-        self.assertEqual(current.pin(dependencies[missing]),
-                         {'bytes': 2808, 'sha256': '0180c949975c50c7ac87d09131c6a891dc229d505d6db4dc523aebb301b1b40b'})
+        omitted = {
+            'docs/HIA_NDU_RANK_BINDING_NATIVE.md':
+                {'bytes': 2808, 'sha256': '0180c949975c50c7ac87d09131c6a891dc229d505d6db4dc523aebb301b1b40b'},
+            'docs/HIA_NDU_RANK_BINDING_NATIVE_QUALIFICATION.json':
+                {'bytes': 5962, 'sha256': '6f5f25774511707f84627aaa1ff579685e3a43b31a3bf1acb4801354b89c327f'},
+            'tools/qualify_hia_ndu_rank_binding.py':
+                {'bytes': 12209, 'sha256': 'dd6c65f3ea23ffd54df8148d79c375ef4cff608d865de2c329f75c463b681f6a'},
+        }
+        self.assertEqual({name: current.pin(dependencies[name]) for name in omitted}, omitted)
         old_names = set(current.previous.fixture_names(capture))
-        self.assertEqual(set(dependencies) - old_names, {missing})
+        self.assertEqual(set(dependencies) - old_names, set(omitted))
+        self.assertEqual(len(set(dependencies).intersection(old_names)), 11)
         replacements = current.composite.predecessors(capture.read)
         replacements[current.WORKFLOW] = current.workflow_predecessor(capture.read(current.WORKFLOW))
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / 'source'
             records, declared = current.write_retained_fixture(capture, replacements, destination)
-            self.assertEqual(set(records), old_names | {missing})
+            self.assertEqual(set(records), old_names | set(omitted))
             self.assertEqual(set(declared), set(dependencies))
             for name, raw in dependencies.items():
                 self.assertEqual((destination / name).read_bytes(), raw)
                 self.assertEqual(records[name], (current.pin(raw), (ROOT / name).stat().st_mode & 0o7777))
-        with patch.object(capture, 'read', lambda name: read(name) + (b'\n' if name == missing else b'')):
-            with self.assertRaises(ValueError):
-                current.retained_fixture_inputs(capture)
+            current.verify_retained_fixture(capture, records, destination)
+            for changed in omitted:
+                target = destination / changed
+                raw = target.read_bytes()
+                target.write_bytes(raw + b'\n')
+                with self.subTest(terminal_input=changed), self.assertRaisesRegex(ValueError, re.escape(changed)):
+                    current.verify_retained_fixture(capture, records, destination)
+                target.write_bytes(raw)
+            current.verify_retained_fixture(capture, records, destination)
+        for changed in omitted:
+            with patch.object(capture, 'read', lambda name: read(name) + (b'\n' if name == changed else b'')):
+                with self.subTest(physical_input=changed), self.assertRaises(ValueError):
+                    current.retained_fixture_inputs(capture)
         capture.verify()
 
     def test_source_only_support_does_not_enter_native_or_sdist_domains(self):

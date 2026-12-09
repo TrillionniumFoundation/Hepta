@@ -32,7 +32,7 @@ TEST = 'tests/test_hia_generation_source_derivation.py'
 PROFILE = 'tests/fixtures/hia_generation_source_derivation_v1.json'
 SUPPORT = (PROFILE, TEST, SELF, QUALIFIER)
 WORKFLOW = previous.WORKFLOW
-PROFILE_PIN = {'bytes': 9668, 'sha256': '659b703bd3aaaf15c2adb820164974c3686d665dfa881743e0b083be38fb1dc1'}
+PROFILE_PIN = {'bytes': 9668, 'sha256': '71262f25731980b1687f976bcbd2df6d883d8c28e9cf8f4d5fc05b212a835144'}
 PRIOR_WORKFLOW = {'bytes': 34968, 'sha256': 'e786c09bf74a0bd5134e67c03292309e0d50639050b38f525dc036843af46c92'}
 CURRENT_CAPTURE_PIN = (8179, '0b949cfe8ad3194e1ac69cb443e407c7eab3559cacfc21f977ac8bcb07b16827')
 OLD_QUALIFIER_PIN = (22677, '61c7361caa8b64afc513cfa4a0480e7dee856b5692064c978f08bd1d1e391985')
@@ -247,6 +247,15 @@ def write_retained_fixture(capture, replacements, destination):
                      for name, raw in physical.items()}
 
 
+def verify_retained_fixture(capture, records, fixture):
+    """Apply the complete terminal readback to every original and added member."""
+    for name, (expected_pin, mode) in records.items():
+        path = fixture / name
+        require(pin(path.read_bytes()) == expected_pin and path.stat().st_mode & 0o7777 == mode,
+                'complete predecessor fixture changed at terminal readback: ' + name)
+    capture.verify()
+
+
 CONTROL_CHILD = r'''
 from pathlib import Path
 import json,sys,unittest
@@ -299,11 +308,7 @@ def retained_controls(source, output):
         (output / 'original.stderr').write_bytes(result.stderr)
         require((output / 'original-results.json').is_file(), 'complete predecessor controls did not finish')
         observed = json.loads((output / 'original-results.json').read_bytes())
-        for name, (expected_pin, mode) in records.items():
-            path = fixture / name
-            require(pin(path.read_bytes()) == expected_pin and path.stat().st_mode & 0o7777 == mode,
-                    'complete predecessor fixture changed at terminal readback: ' + name)
-        capture.verify()
+        verify_retained_fixture(capture, records, fixture)
         require(load_profile(source, read=capture.read) == profile,
                 'generation selection changed during predecessor controls')
     record = {'schema': 'hepta.hia.generation-derivation-predecessor-controls.v1',
