@@ -22,11 +22,13 @@
     "tools/hia_decoder_package_successor.py"
   ],
   "base_commit": "7c369d02e8c38917ac09693a80a7473080e15b64",
-  "derived_native_sources": [],
+  "derived_native_sources": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  ],
   "native_execution_claimed": false,
   "native_production_record": {
-    "bytes": 149,
-    "sha256": "296857dffd9ef11a4c50303515f31cffc2a4e5ac0be652c5ee0cdcb413f466ad"
+    "bytes": 853646,
+    "sha256": "6e2214cd2cd4e27d0921a31b06725c45d1774696f393a817e1a9671c32a238ba"
   },
   "reviewed_inputs": {
     "examples/hia_bootstrap/safe_core_x64_decode.hepta": {
@@ -66,13 +68,20 @@
     "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
       "after": {
         "bytes": 374601,
-        "sha256": "712a32fab8730cdbb140e2b78aa59f24160e419af02b568d345cec6a32719c3a"
+        "sha256": "48ad356c769a31f06a7b78263af5d598038e7cd902bdabafa74bb486db4b168e"
       },
       "before": {
         "bytes": 374601,
         "sha256": "712a32fab8730cdbb140e2b78aa59f24160e419af02b568d345cec6a32719c3a"
       },
-      "edits": [],
+      "edits": [
+        {
+          "new_hex": "66353534343066326537333463333632393830316339666434373431386530323733336331383364663138313464623361316533333730666539393565396563",
+          "new_offset": 277744,
+          "old_hex": "63316239323531663961613030663233393439616631373666653361366166656232646132636464646631646563646165333435386265613364653135313735",
+          "old_offset": 277744
+        }
+      ],
       "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json"
     },
     "examples/hia_bootstrap/safe_core_x64_decode.hepta": {
@@ -290,6 +299,6 @@
       "path": "tools/hia_selfhost_contract.py"
     }
   },
-  "status": "pending_native_contract",
+  "status": "native_contract_bound",
   "whole_native_delivery_qualified": false
 }
