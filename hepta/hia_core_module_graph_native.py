@@ -199,3 +199,7 @@ def link_workspace(document, *, native):
         'nominal_type_linking_package_filesystem_locks_native_install': 'OPEN',
         'whole_native_workspace_qualified': False, 'production_activated': False,
     }
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

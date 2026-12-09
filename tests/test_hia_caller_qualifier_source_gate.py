@@ -123,8 +123,7 @@ class CallerQualifierProjectionTests(unittest.TestCase):
         cls.name = cls.cold_names[0]
         with ExitStack() as scope:
             fixture_root = ROOT
-            if generation._merged_source(ROOT):
-                from tools import hia_merge_source_history as merged
+            if (merged := generation.merged_source_reader(ROOT)) is not None:
                 # Keep the unchanged Source2 assertions over explicitly
                 # authenticated D comparison data.  Current custody is held
                 # separately until this fixture has been captured in full.

@@ -3,7 +3,7 @@ fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0
 block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
   v3:usize = buffer.len(v0)
   v4:u64 = int.cast(v3) {"mode":"wrap"}
-  v5:u64 = const() {"value":248}
+  v5:u64 = const() {"value":272}
   v6:bool = compare.lt(v4,v5)
   branch v6 b2(v0,v1,v2,v6) b1(v0,v1,v2)
 block b1(v7:readbuf,v8:mutbuf,v9:mutbuf)
@@ -44,11 +44,11 @@ block b5(v46:readbuf,v47:mutbuf,v48:mutbuf)
   v55:u32 = int.cast(v54) {"mode":"wrap"}
   ret(v55)
 block b6(v50:readbuf,v51:mutbuf,v52:mutbuf,v53:u64)
-  v56:u64 = const() {"value":248}
+  v56:u64 = const() {"value":272}
   v57:u64 = const() {"value":0}
   jump b7(v50,v51,v52,v53,v56,v57)
 block b7(v58:readbuf,v59:mutbuf,v60:mutbuf,v61:u64,v62:u64,v63:u64)
-  v64:u64 = const() {"value":29}
+  v64:u64 = const() {"value":32}
   v65:bool = compare.lt(v63,v64)
   branch v65 b8(v58,v59,v60,v61,v62,v63) b9(v58,v59,v60,v61,v62)
 block b8(v66:readbuf,v67:mutbuf,v68:mutbuf,v69:u64,v70:u64,v71:u64)
@@ -195,7 +195,7 @@ block b29(v314:readbuf,v315:mutbuf,v316:mutbuf,v317:u64,v319:u64,v320:u64,v322:u
 end
 fn f1(v0:readbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:readbuf,v1:mutbuf,v2:u64,v3:u64)
-  v4:u64 = const() {"value":248}
+  v4:u64 = const() {"value":272}
   v5:u64 = const() {"value":0}
   jump b1(v0,v1,v2,v3,v4,v5)
 block b1(v6:readbuf,v7:mutbuf,v8:u64,v9:u64,v10:u64,v11:u64)

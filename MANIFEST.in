@@ -2329,3 +2329,22 @@ include tests/test_hia_bootstrap_discovery_source_history.py
 include tests/hia_bootstrap_fixed_controls.py
 include tests/hia_behavior_discovery_control_entry.py
 include tests/test_hia_behavior_discovery_entry.py
+
+# Explicit current v2 source custody and separate old-v1 controls.
+include tools/hia_merge_source_history_v2.py
+include tools/generate_hia_merge_source_history_v2.py
+include tests/test_hia_merge_source_history_v2.py
+include tests/test_hia_merge_source_history_v1_compat.py
+include tests/fixtures/hia_merge_source_predecessors_v2.json
+include tools/hia_front_word_c2_extended_profile.py
+include tools/hia_native_front_word_c2_extended_prepare.py
+include tools/capture_hia_front_word_c2_extended_source_manifest.py
+include tools/capture_hia_native_extended_preparation_products.py
+include tools/run_hia_service_profile_compatibility.py
+include tools/hia_extended_source_history.py
+include tests/test_hia_extended_source_profile.py
+include tests/test_hia_extended_source_capture.py
+include tests/test_hia_extended_source_workflow.py
+include tests/test_hia_extended_preparation_products.py
+include tests/test_hia_service_profile_compatibility.py
+include tests/fixtures/hia_extended_source_profile_v1.json

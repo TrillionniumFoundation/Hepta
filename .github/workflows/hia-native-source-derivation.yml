@@ -6,6 +6,18 @@ on:
       - '.github/workflows/hia-native-source-derivation.yml'
       - 'tools/hia_front_word_c2_profile.py'
       - 'tools/hia_front_word_c2_service_profile.py'
+      - 'tools/hia_front_word_c2_extended_profile.py'
+      - 'tools/hia_native_front_word_c2_extended_prepare.py'
+      - 'tools/capture_hia_front_word_c2_extended_source_manifest.py'
+      - 'tools/capture_hia_native_extended_preparation_products.py'
+      - 'tools/run_hia_service_profile_compatibility.py'
+      - 'tools/hia_extended_source_history.py'
+      - 'tests/test_hia_extended_source_profile.py'
+      - 'tests/test_hia_extended_source_capture.py'
+      - 'tests/test_hia_extended_source_workflow.py'
+      - 'tests/test_hia_extended_preparation_products.py'
+      - 'tests/test_hia_service_profile_compatibility.py'
+      - 'tests/fixtures/hia_extended_source_profile_v1.json'
       - 'tools/hia_native_front_word_c2_service_prepare.py'
       - 'tools/capture_hia_front_word_c2_service_source_manifest.py'
       - 'tools/capture_hia_native_service_preparation_products.py'
@@ -267,8 +279,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/capture_hia_front_word_c2_service_source_manifest.py \
-            --authority-profile inline-read-guarded-word-c2-service-1911 \
+          python -I -B tools/capture_hia_front_word_c2_extended_source_manifest.py \
+            --authority-profile inline-read-guarded-word-c2-extended-1918 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --output "$HIA_DERIVATION/source-input" \
@@ -302,14 +314,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -I -B tools/run_hia_service_profile_compatibility.py \
+            --source "$GITHUB_WORKSPACE" --group all \
+            --output "$HIA_DERIVATION/service-1911-compatibility" \
+            2>&1 | tee "$HIA_DERIVATION/service-1911-compatibility.log"
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
-            tests.test_hia_service_source_capture \
-            tests.test_hia_service_source_profile tests.test_hia_front_inline_reads \
+             \
+             tests.test_hia_front_inline_reads \
             tests.test_hia_reference_word_access \
-            tests.test_hia_service_source_workflow \
+             \
             tests.test_hia_cold_source_phase_plans tests.test_hia_native_prepare_process \
-            tests.test_hia_cold_catalog_consumers tests.test_hia_service_preparation_products \
+            tests.test_hia_cold_catalog_consumers  \
             tests.test_hia_cold_owner_source_root tests.test_hia_cold_owner_scan \
             tests.test_hia_ndu_constructor_sealing \
             tests.test_hia_native_generation_catalog_binding \
@@ -318,6 +334,9 @@ jobs:
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
             tests.test_hia_agent_proof_source_history \
+            tests.test_hia_extended_source_profile tests.test_hia_extended_source_capture \
+            tests.test_hia_extended_source_workflow tests.test_hia_service_profile_compatibility \
+            tests.test_hia_extended_preparation_products \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-source-tests.log"
           timeout --signal=TERM --kill-after=3s 240s \
             python -I -B tools/qualify_hia_seed_endian_composition.py \
@@ -352,8 +371,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_native_front_word_c2_service_prepare.py \
-            --frontend-vm-profile inline-read-guarded-word-c2-service-v1 \
+          python -I -B tools/hia_native_front_word_c2_extended_prepare.py \
+            --frontend-vm-profile inline-read-guarded-word-c2-extended-v1 \
             --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
             --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
             2>&1 | tee "$HIA_DERIVATION/preparation.log"
@@ -366,11 +385,11 @@ jobs:
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           captured_profile = json.loads((root / 'source-input/report.json').read_bytes())['authority_profile']
           assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1911
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1918
           assert not prep['changed_development_artifacts']
-          assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-service-v1'
-          assert captured_profile == {'name': 'inline-read-guarded-word-c2-service-1911', 'paths': 1911,
-          'complete_authority': {'bytes': 115145, 'sha256': '1f30383fb4fe89048a101bad22135d5bee8a5aeec080f05ec9911e6c3a837c48'}}
+          assert prep['frontend_vm_profile'] == 'inline-read-guarded-word-c2-extended-v1'
+          assert captured_profile == {'name': 'inline-read-guarded-word-c2-extended-1918', 'paths': 1918,
+          'complete_authority': {'bytes': 115537, 'sha256': '92aa9153cd57334e13e050947ac4861c24b93dbed6fbe0c8cf71d0d11d6ff048'}}
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
@@ -390,7 +409,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HIA_DERIVATION"
-          python -I -B tools/capture_hia_native_service_preparation_products.py \
+          python -I -B tools/capture_hia_native_extended_preparation_products.py \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --preparation "$HIA_DERIVATION/preparation" \
             --source-input "$HIA_DERIVATION/source-input" \

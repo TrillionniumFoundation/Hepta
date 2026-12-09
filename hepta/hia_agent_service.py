@@ -502,6 +502,8 @@ class HIAAgentService:
             self.catalog_sha256, self.profiles, self.resources["tool_catalog"])
             if selected else wire(self._verification_examples()))
         self.resources["verification_examples"] = self.store.put(verification_examples, "discovery")
+        from .hia_agent_typed_workspace import publish_resources
+        publish_resources(self)
         if selected:
             body = discovery.manifest(self.identities, self.catalog_sha256, self.profiles,
                                       self.profile_artifacts, self.resources)
@@ -915,12 +917,13 @@ class HIAAgentService:
 
     def _reference_describe(self, args):
         from .hia_opcodes import opcode_catalog
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA, language_catalog
         if "cursor" in args:
             reject("E_HIA_CURSOR", "discovery has no further page for this bounded manifest")
         if "backend_profile" in args and args["backend_profile"] != self.profiles["backend"]["id"]:
             reject("E_HIA_PROFILE", "requested backend profile is unavailable")
         language_schema = args.get("language_schema", "hepta.hia.program.v8")
-        language = opcode_catalog(language_schema)
+        language = language_catalog() if language_schema == WORKSPACE_SCHEMA else opcode_catalog(language_schema)
         profile, language_ref = self.store.profile(language_schema, language)
         section = args["section"]
         resources = {
@@ -936,6 +939,14 @@ class HIAAgentService:
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
         }[section]
+        if language_schema == WORKSPACE_SCHEMA:
+            if section == "language":
+                resources += [self.resources["typed_workspace_guide"],
+                              self.resources["typed_workspace_examples"],
+                              self.resources["typed_workspace_capability"]]
+            elif section == "examples":
+                resources += [self.resources["typed_workspace_examples"],
+                              self.resources["typed_workspace_capability"]]
         return profile, resources
 
     def _hia_artifact(self, args):
@@ -1481,6 +1492,8 @@ class HIAAgentService:
 
     @staticmethod
     def _reference_import(data, source_format):
+        if source_format == 'typed-workspace-json.v3':
+            reject('E_HIA_NATIVE_UNAVAILABLE', 'typed workspace import requires the explicit pinned native Worker bundle')
         if source_format == "hia-asm.v1":
             from .hia_agent_assembly import assemble_program
             return assemble_program(data)
@@ -4355,6 +4368,8 @@ def _service_bootstrap_discovery_resources(self):
         reject('E_HIA_CATALOG_STALE', 'tool catalog changed before discovery publication')
     self.resources['tool_catalog'] = self.store.put(catalog_bytes, 'discovery')
     self.resources['verification_examples'] = self.store.put(wire(self._verification_examples()), 'discovery')
+    from .hia_agent_typed_workspace import publish_resources
+    publish_resources(self)
 
 def _service_bootstrap_discovery_manifest(self):
     self.manifest = self.store.json(_manifest_document(
@@ -4407,3 +4422,6 @@ def _service_bootstrap_dispatch__program(self, ref):
     return frame.finish()
 
 HIAAgentService._program = _service_bootstrap_dispatch__program
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

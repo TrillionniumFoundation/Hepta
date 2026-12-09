@@ -109,7 +109,10 @@ tool('hia_describe',
      'Discover the exact HIA language and direct-backend contracts before authoring code. '
      'Read the compact manifest first, then request definitions/examples by section and cursor. '
      'Language support and qualified native target support are separate. Returned digests identify '
-     'retained contracts; they are not execution permissions.',
+     'retained contracts; they are not execution permissions. For the separately selected '
+     'typed-workspace-json.v3 development capability, request language or examples with '
+     'language_schema=hepta.hia.core-workspace.v3 and read its exact guide, examples and '
+     'bundle capability; language discovery does not assert an installed native selection.',
      obj({'section': enum('manifest', 'language', 'backend', 'examples', 'diagnostics', 'plans'),
           'language_schema': text(128), 'backend_profile': text(192),
           'cursor': text(512), 'max_bytes': {'type': 'integer', 'minimum': 512, 'maximum': 65536}},
@@ -181,7 +184,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json', 'typed-workspace-json.v3'),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -192,7 +195,10 @@ tool('hia_candidate',
      'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
-     'only with identical arguments.',
+     'only with identical arguments. The explicit typed-workspace-json.v3 format requires the '
+     'complete pinned native type/function/JSON and nominal Worker owners; read the versioned '
+     'typed workspace capability, grammar and examples first. Its diagnostics bind the exact '
+     'workspace-to-Core admission and do not transfer a proof to later Core edits.',
      obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},

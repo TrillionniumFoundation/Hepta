@@ -72,8 +72,8 @@ def admit_complete_d_group(sources, modes, frozen):
 
 @contextmanager
 def _retained_root(root, names, take):
-    from tools import hia_merge_source_history as merged
-    if current._merged_source(root):
+    merged = current.merged_source_reader(root)
+    if merged is not None:
         with merged.retained_source_root(root, names=names, take=take) as result:
             yield result
         return

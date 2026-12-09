@@ -238,6 +238,9 @@ class NativeAgentCandidateImport:
         from .hia_agent_inspection_native import installed_agent_inspection
         from .hia_program import MAX_BYTES
 
+        if source_format == 'typed-workspace-json.v3':
+            from .hia_agent_typed_workspace import admit_workspace
+            return admit_workspace(self, data)
         if source_format == 'hia-asm.v1':
             core = self._run(self._assembly, ('hia-import-assembly', '--agent-compact'), data)
             if core is None:
@@ -253,3 +256,7 @@ class NativeAgentCandidateImport:
             core, original, profile = admitted
         diagnostics = installed_agent_inspection(self._diagnostics).import_diagnostics(core, original, profile)
         return core, diagnostics
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

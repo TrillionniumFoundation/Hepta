@@ -10,6 +10,7 @@ from hepta.hia_agent_discovery_native import (
     DEFAULT_AGENT_LANGUAGE_SCHEMA, DISCOVERY_RESOURCE_NAMES, MACRO_PROFILE_ROLE, PROFILE_NAMES,
     PROFILE_ROLE_COUNT, RESOURCE_ROLES, WORKSPACE_BYTES,
 )
+from hepta.hia_agent_typed_workspace import WORKSPACE_SCHEMA, language_catalog
 from hepta.hia_agent_macro_discovery import macro_policy_guidance
 from hepta.hia_agent_service import (
     HIAAgentService, _manifest_document, _profile_documents, _verification_examples_document,
@@ -36,6 +37,10 @@ ROUTES = {
     'examples': (15, 23),
     'diagnostics': (16,),
     'plans': (17, 18, 19, 20, 21),
+}
+TYPED_ROUTES = {
+    'language': (1, 2, 3, 4, 24, 25, 26),
+    'examples': (15, 23, 25, 26),
 }
 
 ENTRY = """
@@ -76,7 +81,7 @@ def discover(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         version = schema_version(s, installed + installed_size)
         if version == 0:
             return 4294967290
-    route = lookup_route(s, section_size)
+    route = lookup_route(s, section_size, version)
     if route == 0:
         return 4294967293
     return render_recipe(o, w, version, route)
@@ -216,7 +221,7 @@ def canonical_parts(value):
 
 
 def routes_source():
-    lines = ['def lookup_route(s:readbuf, size:u64) -> u64:', '    route = 0']
+    lines = ['def lookup_route(s:readbuf, size:u64, version:u64) -> u64:', '    route = 0']
     for token, roles in ROUTES.items():
         raw = token.encode('ascii')
         assert len(roles) < 16 and all(0 <= role < 32 for role in roles)
@@ -224,6 +229,12 @@ def routes_source():
         encoded = len(roles) | sum(role << (4 + index * 5) for index, role in enumerate(roles))
         conditions = ' and '.join(f'byte(s, {48 + i}) == {unit}' for i, unit in enumerate(raw))
         lines.extend((f'    if size == {len(raw)}:', f'        if {conditions}:', f'            route = {encoded}'))
+        if token in TYPED_ROUTES:
+            typed_roles = TYPED_ROUTES[token]
+            assert len(typed_roles) < 16 and all(0 <= role < len(RESOURCE_ROLES) for role in typed_roles)
+            typed_route = len(typed_roles) | sum(role << (4 + index * 5) for index, role in enumerate(typed_roles))
+            lines.extend((f'            if version == {len(PRIMITIVE_PROFILES) + 1}:',
+                          f'                route = {typed_route}'))
     return '\n'.join((*lines, '    return route', ''))
 
 
@@ -336,6 +347,7 @@ def profile_templates():
 
 def source_program():
     catalogs = [opcode_catalog(schema) for schema in PRIMITIVE_PROFILES]
+    catalogs.append(language_catalog())
     documents = [*catalogs, schema_registry()]
     resource_documents = HIAAgentService._reference_resource_documents()
     assert tuple(resource_documents) == DISCOVERY_RESOURCE_NAMES
@@ -351,7 +363,7 @@ def source_program():
     # Search the existing bounded copy history more thoroughly so the complete
     # new templates fit the original 72 KiB workspace. The table bytes and
     # native unpacking format are unchanged; no response is shortened.
-    seed = pack_seed(table, history=64)
+    seed = pack_seed(table, history=256)
     total = len(table) + len(seed)
     if total > WORKSPACE_BYTES:
         raise ValueError('Agent discovery recipes exceed the private workspace')
@@ -363,6 +375,7 @@ def source_program():
               .replace('PROFILE_HEADER', str(4 + 12 * recipe_count))
               .replace('DEFAULT_VERSION', str(tuple(PRIMITIVE_PROFILES).index(DEFAULT_AGENT_LANGUAGE_SCHEMA) + 1)))
     catalog = (catalog_source(recipes=recipe_count)
+        .replace('def schema_version(', 'def primitive_schema_version(')
         .replace('def catalog(s:readbuf, o:mutbuf, version:u64) -> u32:',
                  'def catalog(s:mutbuf, o:mutbuf, version:u64) -> u64:')
         .replace('def catalog_u32(s:readbuf', 'def catalog_u32(s:mutbuf')
@@ -370,7 +383,14 @@ def source_program():
         .replace('store(o, out + j,', f'store(o, {HEADER_BYTES} + out + j,'))
     word_source = core_cli_source()
     words = word_source[word_source.index('\ndef read_word('):word_source.index('\ndef put_four(')]
-    return '\n'.join((source, routes_source(), catalog, seed_source(seed, offset=len(table)), words))
+    typed = WORKSPACE_SCHEMA.encode('ascii')
+    conditions = ' and '.join(f'byte(s, at + {i}) == {value}' for i, value in enumerate(typed))
+    version_source = (f'def schema_version(s:readbuf, at:u64) -> u64:\n'
+        f'    if length(s) >= at and length(s) - at == {len(typed)}:\n'
+        f'        if {conditions}:\n'
+        f'            return {len(catalogs)}\n'
+        f'    return primitive_schema_version(s, at)\n')
+    return '\n'.join((source, routes_source(), catalog, version_source, seed_source(seed, offset=len(table)), words))
 
 
 def answer_source():

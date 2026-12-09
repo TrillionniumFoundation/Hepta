@@ -43,6 +43,8 @@ CURRENT = {
 }
 MERGED_SERVICE = {'bytes': 280037,
     'sha256': 'dab69c23852ed03c337fe44ff9eeb77086a97bc9931d0f9856f850229464c5cf'}
+MERGED_SERVICE_V2 = {'bytes': 281159,
+    'sha256': '4b985a917be699a0889bb41713707a0b16aa53e9a0d35b3ecb08b1fa6c30f5d1'}
 PRIOR = {
     SERVICE: {'bytes': 268730, 'sha256': '353bd2673cc4f269c9c2d6cbf226d8956703d434ca960214864f56689d8f82c1'},
     REGISTRY: {'bytes': 30812, 'sha256': 'a692a261bcc86943526f93f2ff5fb76c5351ad6a0ce5683ddf46cbdc132a13a9'},
@@ -201,6 +203,9 @@ class PhysicalHistory:
 def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
     if type(project_reader) is not bool:
         raise ValueError('source generation reader projection must be explicit')
+    if _merged_source_v2(root):
+        from tools import hia_merge_source_history_v2 as merged
+        return merged.prepare(root, supplied, take=take, project_reader=project_reader)
     if _merged_source(root):
         from tools import hia_merge_source_history as merged
         return merged.prepare(root, supplied, take=take, project_reader=project_reader)
@@ -296,6 +301,10 @@ def prepare(root, supplied=None, *, take=Path.read_bytes, project_reader=False):
 
 
 def verify_unchanged(history):
+    if (type(history) is PhysicalHistory
+            and pin(history.captures.get(SERVICE, b'')) == MERGED_SERVICE_V2):
+        from tools import hia_merge_source_history_v2 as merged
+        return merged.verify_unchanged(history)
     if type(history) is PhysicalHistory and (history.merge_history is not None
             or pin(history.captures.get(SERVICE, b'')) == MERGED_SERVICE):
         from tools import hia_merge_source_history as merged
@@ -363,10 +372,10 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
         return dict(supplied), None
     direct = any((name in CURRENT and pin(raw) == CURRENT[name])
                  or (name == BUILDER and pin(raw) == SOURCE8_BUILDER)
-                 or (name == SERVICE and pin(raw) == MERGED_SERVICE)
+                 or (name == SERVICE and pin(raw) in (MERGED_SERVICE, MERGED_SERVICE_V2))
                  for name, raw in supplied.items())
     if SERVICE in supplied and pin(supplied[SERVICE]) not in (
-            CURRENT[SERVICE], PRIOR[SERVICE], MERGED_SERVICE,
+            CURRENT[SERVICE], PRIOR[SERVICE], MERGED_SERVICE, MERGED_SERVICE_V2,
             {'bytes': 268278, 'sha256': 'afc92b555bd0dfa23f25c4f9c2661af30853474342f4e32a036d37c1ce663a57'}):
         return dict(supplied), None
     from tools import hia_frozen_component_sources as engine
@@ -374,7 +383,7 @@ def maybe_prepare(root, supplied, *, take=Path.read_bytes):
     if not direct and set(supplied).intersection(eligible):
         service = Path(root) / SERVICE
         if service.is_file():
-            direct = pin(take(service)) in (CURRENT[SERVICE], MERGED_SERVICE)
+            direct = pin(take(service)) in (CURRENT[SERVICE], MERGED_SERVICE, MERGED_SERVICE_V2)
             if not direct:
                 registry = Path(root) / REGISTRY
                 direct = registry.is_file() and pin(take(registry)) == CURRENT[REGISTRY]
@@ -395,6 +404,31 @@ def _merged_source(root):
     if _stamp(source.lstat()) != _stamp(info):
         raise ValueError('merged source selection changed during its physical read')
     return pin(raw) == MERGED_SERVICE
+
+
+def _merged_source_v2(root):
+    """Select the new scope without lending it to unknown physical sources."""
+    source = Path(root).resolve(strict=True) / SERVICE
+    info = source.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        return False
+    if info.st_size != MERGED_SERVICE_V2['bytes']:
+        return False
+    raw = source.read_bytes()
+    if _stamp(source.lstat()) != _stamp(info):
+        raise ValueError('merged source selection changed during its physical read')
+    return pin(raw) == MERGED_SERVICE_V2
+
+
+def merged_source_reader(root):
+    """Select one reviewed current history; no unknown source borrows a scope."""
+    if _merged_source_v2(root):
+        from tools import hia_merge_source_history_v2 as merged
+        return merged
+    if _merged_source(root):
+        from tools import hia_merge_source_history as merged
+        return merged
+    return None
 
 
 
@@ -2550,6 +2584,19 @@ def original_source_view(root, destination, names, *, take=Path.read_bytes,
     if project_native_cold_ci and (project_artifact_inventory or project_delivery_source9
                                    or project_qualifier_caller):
         raise ValueError('original393 native-CI cannot mix a different retained domain')
+    if _merged_source_v2(root):
+        from tools import hia_merge_source_history_v2 as merged
+        with merged.original_source_view(root, destination, names, take=take,
+                project_registration=project_registration,
+                project_store_sources=project_store_sources,
+                project_qualifier_caller=project_qualifier_caller,
+                project_caller_entries=project_caller_entries,
+                project_artifact_inventory=project_artifact_inventory,
+                project_delivery_source9=project_delivery_source9,
+                project_native_cold_ci=project_native_cold_ci,
+                project_bootstrap_matrix=project_bootstrap_matrix) as result:
+            yield result
+        return
     if _merged_source(root):
         from tools import hia_merge_source_history as merged
         with merged.original_source_view(root, destination, names, take=take,

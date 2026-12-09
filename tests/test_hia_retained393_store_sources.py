@@ -24,8 +24,7 @@ class Retained393StoreSourceTests(unittest.TestCase):
     def setUpClass(cls):
         with ExitStack() as scope:
             fixture_root = ROOT
-            if generation._merged_source(ROOT):
-                from tools import hia_merge_source_history as merged
+            if (merged := generation.merged_source_reader(ROOT)) is not None:
                 fixture_root, _, _ = scope.enter_context(
                     merged.retained_source_root(ROOT, names=NAMES))
             directory = scope.enter_context(

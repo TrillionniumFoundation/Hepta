@@ -16,8 +16,7 @@ class RetainedProofCallerCompositionTests(unittest.TestCase):
         cls.names = (*generation.RETAINED_STORE_CURRENT, generation.PROOF_CALLER_SOURCE)
         with ExitStack() as scope:
             fixture_root = ROOT
-            if generation._merged_source(ROOT):
-                from tools import hia_merge_source_history as merged
+            if (merged := generation.merged_source_reader(ROOT)) is not None:
                 fixture_root, _, _ = scope.enter_context(
                     merged.retained_source_root(ROOT, names=cls.names))
             folder = scope.enter_context(
@@ -142,8 +141,7 @@ class RetainedReleaseInstallerCompositionTests(unittest.TestCase):
         cls.names = (*generation.RETAINED_STORE_CURRENT, cls.name)
         with ExitStack() as scope:
             fixture_root = ROOT
-            if generation._merged_source(ROOT):
-                from tools import hia_merge_source_history as merged
+            if (merged := generation.merged_source_reader(ROOT)) is not None:
                 fixture_root, _, _ = scope.enter_context(
                     merged.retained_source_root(ROOT, names=cls.names))
             folder = scope.enter_context(

@@ -26,10 +26,15 @@ DISCOVERY_FILES = (
     "HIA_SELF_HOSTING_CORE.md", "HIA_SELFHOST_CORE_SUPPORT.json", "HIA_AGENT_PROOF_RESULTS.md",
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
+    "HIA_AGENT_TYPED_WORKSPACE_V3.md", "HIA_AGENT_TYPED_WORKSPACE_V3_EXAMPLES.json",
 )
 
 
 NATIVE_SOURCE_FILES = (
+    'examples/hia_bootstrap/core_typed_workspace.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_json.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_materializer.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_projector.hepta',
     'examples/hia_bootstrap/release_stage_worker_compat.hiastd',
     'examples/hia_bootstrap/carrier_cell_policy.hepta',
     'examples/hia_bootstrap/carrier_image_policy.hepta',

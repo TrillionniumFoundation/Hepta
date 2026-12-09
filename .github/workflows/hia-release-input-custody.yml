@@ -8,6 +8,18 @@ on:
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
       - 'tools/hia_front_word_c2_service_profile.py'
+      - 'tools/hia_front_word_c2_extended_profile.py'
+      - 'tools/hia_native_front_word_c2_extended_prepare.py'
+      - 'tools/capture_hia_front_word_c2_extended_source_manifest.py'
+      - 'tools/capture_hia_native_extended_preparation_products.py'
+      - 'tools/run_hia_service_profile_compatibility.py'
+      - 'tools/hia_extended_source_history.py'
+      - 'tests/test_hia_extended_source_profile.py'
+      - 'tests/test_hia_extended_source_capture.py'
+      - 'tests/test_hia_extended_source_workflow.py'
+      - 'tests/test_hia_extended_preparation_products.py'
+      - 'tests/test_hia_service_profile_compatibility.py'
+      - 'tests/fixtures/hia_extended_source_profile_v1.json'
       - 'tools/hia_native_front_word_c2_service_prepare.py'
       - 'tools/capture_hia_front_word_c2_service_source_manifest.py'
       - 'tools/capture_hia_native_service_preparation_products.py'
@@ -74,6 +86,18 @@ on:
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
       - 'tools/hia_front_word_c2_service_profile.py'
+      - 'tools/hia_front_word_c2_extended_profile.py'
+      - 'tools/hia_native_front_word_c2_extended_prepare.py'
+      - 'tools/capture_hia_front_word_c2_extended_source_manifest.py'
+      - 'tools/capture_hia_native_extended_preparation_products.py'
+      - 'tools/run_hia_service_profile_compatibility.py'
+      - 'tools/hia_extended_source_history.py'
+      - 'tests/test_hia_extended_source_profile.py'
+      - 'tests/test_hia_extended_source_capture.py'
+      - 'tests/test_hia_extended_source_workflow.py'
+      - 'tests/test_hia_extended_preparation_products.py'
+      - 'tests/test_hia_service_profile_compatibility.py'
+      - 'tests/fixtures/hia_extended_source_profile_v1.json'
       - 'tools/hia_native_front_word_c2_service_prepare.py'
       - 'tools/capture_hia_front_word_c2_service_source_manifest.py'
       - 'tools/capture_hia_native_service_preparation_products.py'
@@ -145,7 +169,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-service-1911'
+      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-extended-1918'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -159,9 +183,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -I -B tools/run_hia_service_profile_compatibility.py \
+            --source "$GITHUB_WORKSPACE" --group capture \
+            --output "$RUNNER_TEMP/hia-service-1911-capture-compatibility" \
+            2>&1 | tee "$RUNNER_TEMP/hia-service-1911-capture-compatibility.log"
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_source_snapshot_authority \
-            tests.test_hia_service_source_capture \
+            tests.test_hia_extended_source_capture \
             tests.test_hia_release_native_inputs \
             tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
             tests.test_hia_native_sdist_modes \
@@ -200,6 +228,9 @@ jobs:
           from tools.capture_hia_front_word_c2_service_source_manifest import (
               PROFILE as SERVICE_AUTHORITY_PROFILE,
               selected_authority_paths as selected_service_authority_paths)
+          from tools.capture_hia_front_word_c2_extended_source_manifest import (
+              PROFILE as EXTENDED_AUTHORITY_PROFILE,
+              selected_authority_paths as selected_extended_authority_paths)
           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
           expected = os.environ['HIA_EXPECTED_HEAD']
           def git(path, *args):
@@ -211,7 +242,10 @@ jobs:
           authority_profile = os.environ['HIA_SOURCE_AUTHORITY_PROFILE']
           authority_path = root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
           authority_raw = authority_path.read_bytes()
-          if authority_profile == SERVICE_AUTHORITY_PROFILE:
+          if authority_profile == EXTENDED_AUTHORITY_PROFILE:
+              authority_paths = selected_extended_authority_paths(authority_raw, authority_profile)
+              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
+          elif authority_profile == SERVICE_AUTHORITY_PROFILE:
               authority_paths = selected_service_authority_paths(authority_raw, authority_profile)
               assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
           elif authority_profile == CURRENT_AUTHORITY_PROFILE:
@@ -271,5 +305,7 @@ jobs:
           name: hia-release-input-custody-evidence
           path: |
             ${{ runner.temp }}/hia-release-input-controls.log
+            ${{ runner.temp }}/hia-service-1911-capture-compatibility.log
+            ${{ runner.temp }}/hia-service-1911-capture-compatibility
             ${{ runner.temp }}/hia-release-input-controls.json
           if-no-files-found: error

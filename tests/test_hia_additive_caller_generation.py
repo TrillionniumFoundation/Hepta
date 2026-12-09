@@ -20,8 +20,10 @@ def retained_control_class(namespace):
     scope captures actual repository files and verifies them after cleanup;
     execution of these retained assertions does not qualify current callers.
     """
-    from tools import hia_merge_source_history as merged
     original = namespace['ROOT']
+    merged = generation.merged_source_reader(original)
+    if merged is None:
+        raise ValueError('retained additive controls require a reviewed current source')
     names = tuple(dict.fromkeys((gates.SELF, gates.FIXTURE, *gates.SOURCES,
         *generation.QUALIFIER_DOMAIN_INPUTS, *generation.RETAINED_STORE_CURRENT,
         *generation.UNIFIED393_CURRENT, generation.COMPONENT_ENTRY,

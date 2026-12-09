@@ -618,6 +618,8 @@ INPUTS = (
     'tools/hia_current_source_generation.py',
     'tools/hia_merge_source_history.py',
     'tests/fixtures/hia_merge_source_predecessors_v1.json',
+    'tools/hia_merge_source_history_v2.py',
+    'tests/fixtures/hia_merge_source_predecessors_v2.json',
 )
 
 

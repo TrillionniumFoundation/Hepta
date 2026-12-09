@@ -18,7 +18,9 @@ class RetainedInstalledProofSourceTests(unittest.TestCase):
         # fixture; complete current-source custody has separate controls below.
         if self._testMethodName == 'test_terminal_readback_rejects_equal_byte_inode_replacement':
             from unittest.mock import patch
-            from tools import hia_merge_source_history as merged
+            merged = history.merged_source_reader(ROOT)
+            if merged is None:
+                raise ValueError('retained inode control requires a reviewed current source')
             scope = self.enterContext(merged.retained_source_root(
                 ROOT, names=(history.RESOURCE_CALLER,
                              history.INSTALLED_PROOF_SOURCE_FIXTURE, history.ENGINE)))

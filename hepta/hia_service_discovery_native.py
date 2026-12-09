@@ -457,7 +457,14 @@ class ServiceDiscoveryFrame:
 
     def _port_describe_language(self):
         d = self.data
-        d['language'] = d['opcode_catalog'](d['language_schema'])
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA, language_catalog
+        if d['language_schema'] == WORKSPACE_SCHEMA:
+            # The complete selected HIA controller keeps the original port
+            # sequence. This new provider returns fixed discovery metadata;
+            # user program parsing still belongs to the native facts owner.
+            d['language'] = language_catalog()
+        else:
+            d['language'] = d['opcode_catalog'](d['language_schema'])
         return 0
 
     def _port_describe_profile(self):
@@ -498,6 +505,15 @@ class ServiceDiscoveryFrame:
                       d['self'].resources["macro_policy"],
                       d['self'].resources["macro_policy_guide"]],
         }[d['section']]
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA
+        if d['language_schema'] == WORKSPACE_SCHEMA:
+            if d['section'] == 'language':
+                d['resources'] += [d['self'].resources['typed_workspace_guide'],
+                                   d['self'].resources['typed_workspace_examples'],
+                                   d['self'].resources['typed_workspace_capability']]
+            elif d['section'] == 'examples':
+                d['resources'] += [d['self'].resources['typed_workspace_examples'],
+                                   d['self'].resources['typed_workspace_capability']]
         return 0
 
     def _port_describe_result(self):
@@ -568,3 +584,6 @@ class ServiceDiscoveryFrame:
     def _port_examples_release(self):
         self.data = self._retired_data
         return 0
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

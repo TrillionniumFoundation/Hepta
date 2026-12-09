@@ -15,8 +15,7 @@ class CurrentSourceGenerationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = ROOT
-        if generation._merged_source(root):
-            from tools import hia_merge_source_history as merged
+        if (merged := generation.merged_source_reader(root)) is not None:
             scope = merged.retained_source_root(root)
             root, _, _ = scope.__enter__()
             cls.addClassCleanup(scope.__exit__, None, None, None)

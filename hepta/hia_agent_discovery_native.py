@@ -7,13 +7,17 @@ import struct
 from .hia_agent_store import _agent_resource_path, canonical_digest, reject, wire
 from .hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
 from .hia_schema import PRIMITIVE_PROFILES
+from .hia_agent_typed_workspace import WORKSPACE_SCHEMA
 
 SOURCE = _agent_resource_path('examples/hia_bootstrap/agent_discovery.hepta')
 SCHEMA = 'hepta.hia.agent-discovery-native.v1'
 SELECTOR = 'HEPTA_HIA_AGENT_DISCOVERY_MANIFEST'
 REQUEST = struct.Struct('<8s5Q')
 RESPONSE = struct.Struct('<4Q')
+# Preserve the existing primitive-opcode inventory. Typed workspace is an
+# additional language catalog, not an opcode schema accepted by opcode_catalog.
 VERSIONS = tuple(PRIMITIVE_PROFILES)
+LANGUAGE_SCHEMAS = (*VERSIONS, WORKSPACE_SCHEMA)
 DEFAULT_AGENT_LANGUAGE_SCHEMA = "hepta.hia.program.v8"
 PROFILE_NAMES = ('compiler', 'target', 'backend', 'artifact', 'validation', 'lowering', 'plan')
 MACRO_PROFILE_ROLE = len(PROFILE_NAMES) + 2
@@ -51,6 +55,9 @@ RESOURCE_ROLES = (
     ('resources', 'macro_policy_guide'),
     ('resources', 'tool_catalog'),
     ('resources', 'verification_examples'),
+    ('resources', 'typed_workspace_guide'),
+    ('resources', 'typed_workspace_examples'),
+    ('resources', 'typed_workspace_capability'),
 )
 
 REFUSALS = {
@@ -71,16 +78,16 @@ class NativeAgentDiscovery(NativeHiaJsonImage):
         frame = REQUEST.pack(b'HIADIS01', flags, len(section), len(requested), len(installed), len(schema))
         header, body = self._render(frame + section + requested + installed + schema)
         version, count, recipe, _ = header
-        if not 1 <= version <= len(VERSIONS) or not 1 <= count <= 10 or recipe >> (count * 5):
+        if not 1 <= version <= len(LANGUAGE_SCHEMAS) or not 1 <= count <= 10 or recipe >> (count * 5):
             raise ValueError('invalid native HIA Agent discovery plan')
         roles = tuple((recipe >> (index * 5)) & 31 for index in range(count))
         if max(roles) >= len(RESOURCE_ROLES) or len(set(roles)) != count:
             raise ValueError('invalid native HIA Agent discovery resource role')
-        return VERSIONS[version - 1], body, roles
+        return LANGUAGE_SCHEMAS[version - 1], body, roles
 
     def registry(self):
         header, body = self._render(b'HIADISRG')
-        if header[:3] != (len(VERSIONS) + 1, 0, 0):
+        if header[:3] != (len(LANGUAGE_SCHEMAS) + 1, 0, 0):
             raise ValueError('invalid native HIA Agent schema registry header')
         return body
 
@@ -113,7 +120,7 @@ class NativeAgentDiscovery(NativeHiaJsonImage):
         bodies = {}
         for role, name in enumerate(DISCOVERY_RESOURCE_NAMES, 1):
             header, body = self._render(RESOURCE_REQUEST.pack(b'HIADISRS', role))
-            if header[:3] != (len(VERSIONS) + 1 + PROFILE_ROLE_COUNT + role, 0, 0):
+            if header[:3] != (len(LANGUAGE_SCHEMAS) + 1 + PROFILE_ROLE_COUNT + role, 0, 0):
                 raise ValueError('invalid native HIA Agent discovery resource header')
             bodies[name] = body
         return bodies
@@ -121,7 +128,7 @@ class NativeAgentDiscovery(NativeHiaJsonImage):
     def _profile(self, role, fields):
         frame = PROFILE_REQUEST.pack(b'HIADISPF', role, *map(len, fields))
         header, body = self._render(frame + b''.join(fields))
-        if header[:3] != (len(VERSIONS) + 1 + role, 0, 0):
+        if header[:3] != (len(LANGUAGE_SCHEMAS) + 1 + role, 0, 0):
             raise ValueError('invalid native HIA Agent installation profile header')
         return body
 
