@@ -1,0 +1,92 @@
+--- run-current-v6-warm-rust42-v1.py
++++ run-current-v6-warm-rust42-v2.py
+@@ -15,8 +15,8 @@
+ BASE = Path('/home/qian-qi/hia-audit-96e358051fdd-runtime-campaign')
+ PREP = BASE/'runtime-current-v6-source-materialization-v1'
+ REPO = PREP/'source'
+-OUT = BASE/'runtime-current-v6-warm-rust42-v1'
+-SHORT = Path('/tmp/hia-current42-96e358-warm1')
++OUT = BASE/'runtime-current-v6-warm-rust42-v2'
++SHORT = Path('/tmp/hia-current42-96e358-warm2')
+ OWNER = BASE/'runtime_workflow_owner_v2.py'
+ PYTHON = BASE/'python31214-v3/install/bin/python3.12'
+ CARGO = Path('/home/qian-qi/.cargo/bin/cargo')
+@@ -652,6 +652,14 @@
+             'historical_tool_preflight_is_not_current_source_qualification':True,
+             'fresh_build_qualified':False,'warm_inputs_admitted':False,
+             'warm_rust_contract_qualified':False,'prior_failures_replaced':False,
++             'finite_input_and_tool_seals_unchanged':False,
++             'terminal_input_key_domain_equal':False,'terminal_input_values_equal':False,
++             'prior_current_v1':{'job_id':'1a25c6316c6-e37d-245bd',
++                 'status':'FAILED_PATH_PYTHON3_ADMISSION','methods_executed':0,
++                 'result_sha256':'c9789261f7d374296515b9903107a253abf27cf18d9c947baacf90193d8263ff',
++                 'authority_sha256':'81598d694d2be991b90fb84e0da06ea05af8ad9d776d7e755a83fb466617b903',
++                 'original_terminal_input_counts':{'before':39,'after':33},
++                 'original_terminal_input_gap_rewritten':False},
+             'cache_snapshot_is_new_observation_not_timeout_producer_attestation':True,
+             'prior_attempt_v4':{'job_id':'1a25ae78951-e37d-230a1',
+                 'status':'FAILED_TIMEOUT','methods_executed':0,
+@@ -732,7 +740,7 @@
+                PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(SHORT),GIT_OPTIONAL_LOCKS='0',
+                GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',
+                GIT_CONFIG_GLOBAL='/dev/null',GIT_ATTR_NOSYSTEM='1',LANG='C',LC_ALL='C',NO_COLOR='1')
+-    env['PATH']=os.pathsep.join([str(PYTHON.parent),str(CARGO_HOME/'bin'),str(CARGO.parent),
++    env['PATH']=os.pathsep.join([str(HISTORICAL_FENCE_PYTHON.parent),str(CARGO_HOME/'bin'),str(CARGO.parent),
+                                '/usr/local/sbin','/usr/local/bin','/usr/sbin','/usr/bin','/sbin','/bin'])
+     report['environment']={'cleared_keys':sorted(cleared),'selected_environment':{
+         key:env[key] for key in ('PATH','CARGO_HOME','CARGO_INCREMENTAL','CARGO_BUILD_JOBS',
+@@ -1193,11 +1201,17 @@
+                     'complete source bytes/modes/physical/directory state changed')
+             report['complete_source_unchanged']=True
+         def inputs_after():
+-            after_inputs={}
+-            for path,before in inputs.items():
++            # All late metadata/fence admissions must precede this final snapshot.
++            before_inputs=dict(inputs);after_inputs={}
++            report['inputs_before']=before_inputs;report['inputs_after']=after_inputs
++            for path,before in before_inputs.items():
+                 after,_=read_regular(Path(path),deadline=active_deadline(),expected_size=before['bytes'])
+                 after_inputs[path]=after;require(after==before,'input bytes/physical changed: '+path)
+-            report['inputs_before']=inputs;report['inputs_after']=after_inputs
++            require(set(inputs)==set(before_inputs)==set(after_inputs),
++                    'terminal complete input key domain differs')
++            require(inputs==before_inputs==after_inputs,'terminal complete input values differ')
++            report['terminal_input_key_domain_equal']=True
++            report['terminal_input_values_equal']=True
+         def tools_after():
+             after_tools={}
+             for path,before in tools_before.items():
+@@ -1231,20 +1245,30 @@
+         def resource_profile_after():
+             report['resource_profile_after']=observe_explicit_resource_profile(
+                 active_deadline(),require_headroom=False)
++        def finite_seals_after():
++            require(report.get('terminal_input_key_domain_equal') is True
++                    and report.get('terminal_input_values_equal') is True,
++                    'terminal complete input seals were not achieved')
++            before=report['inputs_before'];after=report['inputs_after']
++            require(set(inputs)==set(before)==set(after) and inputs==before==after,
++                    'input domain or values changed after the final input snapshot')
++            require('tools_before' in report and 'tools_after' in report
++                    and tools_before==report['tools_before']==report['tools_after'],
++                    'terminal complete finite tool seals were not achieved')
++            report['finite_input_and_tool_seals_unchanged']=True
+         run_evidence_stages((
+             ('cleanup before source reread',cleanup_before),
+             ('terminal Git readback',git_after),
+             ('cleanup after Git before source',cleanup_after_git),
+             ('terminal complete source readback',source_after),
+-            ('terminal input readback',inputs_after),
+             ('terminal tool readback',tools_after),
+             ('complete declared cache readback',retained_cache_after),
+             ('terminal unknown-launch fence readback',admit_unknown_fence),
+             ('terminal declared resource profile readback',resource_profile_after),
+             ('terminal process ownership',terminal_owner),
++            ('terminal complete input readback',inputs_after),
++            ('terminal complete finite input/tool seals',finite_seals_after),
+         ),fail)
+-        if 'inputs_after' in report and 'tools_after' in report:
+-            report['finite_input_and_tool_seals_unchanged']=True
+         if failure_at is None:
+             try:check_time(qualification_deadline)
+             except BaseException as error:fail(error,'qualification deadline')

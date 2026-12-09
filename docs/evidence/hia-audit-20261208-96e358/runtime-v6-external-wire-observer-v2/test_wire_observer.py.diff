@@ -1,0 +1,89 @@
+--- v1-intermediate28/test_wire_observer.py
++++ v2-path-bound32/test_wire_observer.py
+@@ -350,6 +350,86 @@
+         self.assertTrue(wire.exact_equal(first, second))
+         self.assertLess(len(raw), wire.MAX_FRAME_BYTES)
+ 
++    def test_29_renamed_capture_retains_fd_bytes_but_cannot_seal_declared_path(self):
++        with tempfile.TemporaryDirectory() as directory:
++            journal = wire.CaptureJournal(Path(directory) / 'capture')
++            try:
++                journal.record('raw', b'original bytes')
++                moved = Path(directory) / 'moved'
++                journal.directory.rename(moved)
++                self.assertEqual((moved / '00000001.bin').read_bytes(), b'original bytes')
++                self.assertFalse(journal.directory.exists())
++                self.reject(journal.seal)
++                self.assertTrue(journal.failed)
++                self.reject(journal.record, 'late.raw', b'late')
++            finally:
++                journal.close()
++
++    def test_30_replacement_capture_cannot_seal_old_retained_fd_at_new_path(self):
++        with tempfile.TemporaryDirectory() as directory:
++            journal = wire.CaptureJournal(Path(directory) / 'capture')
++            try:
++                journal.record('raw', b'original bytes')
++                moved = Path(directory) / 'moved'
++                journal.directory.rename(moved)
++                journal.directory.mkdir(mode=0o700)
++                self.assertEqual((moved / '00000001.bin').read_bytes(), b'original bytes')
++                self.assertEqual(list(journal.directory.iterdir()), [])
++                self.reject(journal.seal)
++                self.assertTrue(journal.failed)
++            finally:
++                journal.close()
++
++    def test_31_renamed_or_replaced_ancestor_fences_the_complete_parent_chain(self):
++        for replace in (False, True):
++            with self.subTest(replace=replace), tempfile.TemporaryDirectory() as directory:
++                ancestor = Path(directory) / 'ancestor'
++                parent = ancestor / 'parent'
++                parent.mkdir(parents=True)
++                journal = wire.CaptureJournal(parent / 'capture')
++                try:
++                    journal.record('raw', b'original bytes')
++                    moved = Path(directory) / 'moved'
++                    ancestor.rename(moved)
++                    if replace:
++                        parent.mkdir(parents=True)
++                    self.assertEqual((moved / 'parent/capture/00000001.bin').read_bytes(), b'original bytes')
++                    self.reject(journal.seal)
++                    self.assertTrue(journal.failed)
++                finally:
++                    journal.close()
++
++    def test_32_path_change_during_final_inventory_is_checked_after_all_readbacks(self):
++        for target in ('capture', 'ancestor'):
++            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
++                ancestor = Path(directory) / 'ancestor'
++                parent = ancestor / 'parent'
++                parent.mkdir(parents=True)
++                journal = wire.CaptureJournal(parent / 'capture')
++                try:
++                    journal.record('raw', b'original bytes')
++                    real_listdir = wire.os.listdir
++                    calls = 0
++
++                    def mutate_at_final_inventory(fd):
++                        nonlocal calls
++                        names = real_listdir(fd)
++                        if fd == journal.descriptor:
++                            calls += 1
++                            if calls == 2:
++                                old = journal.directory if target == 'capture' else ancestor
++                                old.rename(Path(directory) / 'moved')
++                                old.mkdir(mode=0o700)
++                        return names
++
++                    with mock.patch.object(wire.os, 'listdir', side_effect=mutate_at_final_inventory):
++                        self.reject(journal.seal)
++                    self.assertEqual(calls, 2)
++                    self.assertTrue(journal.failed)
++                    self.assertFalse(journal.sealed)
++                finally:
++                    journal.close()
++
+ 
+ if __name__ == '__main__':
+     before = hashlib.sha256(SOURCE).hexdigest()

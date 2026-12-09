@@ -1,0 +1,133 @@
+--- v1-intermediate28/wire_observer.py
++++ v2-path-bound32/wire_observer.py
+@@ -176,9 +176,12 @@
+ class CaptureJournal:
+     """Create-only raw records, each fsynced before its integrity metadata.
+ 
+-    The outer owner must already admit the parent directory and constrain all
+-    transport reads. HTTP authorization headers must not be passed here; the
+-    independently protected token file and its pin are separate authority.
++    Every directory from the filesystem root to the capture is retained and
++    checked against its declared pathname, including at the end of seal.
++    These are observed identity checks, not a lock against future renames.
++    The outer owner must authorize the parent and constrain transport reads.
++    HTTP authorization headers must not be passed here; the independently
++    protected token file and its pin are separate authority.
+     """
+ 
+     def __init__(self, directory, *, max_bytes=MAX_CAPTURE_BYTES, max_records=MAX_CAPTURE_RECORDS):
+@@ -186,23 +189,68 @@
+                 or type(max_records) is not int or not 0 < max_records <= MAX_CAPTURE_RECORDS):
+             raise WireFailure('invalid or enlarged capture capacity')
+         self.directory = Path(directory)
+-        os.mkdir(self.directory, mode=0o700)
+-        self.descriptor = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+-        self.identity = os.fstat(self.descriptor)
++        if (not self.directory.is_absolute() or '..' in self.directory.parts
++                or len(self.directory.parts) < 2):
++            raise WireFailure('capture requires an absolute path without parent references')
+         self.max_bytes, self.max_records = max_bytes, max_records
+         self.total_bytes, self.sequence = 0, 0
+         self.failed, self.closed = False, False
+         self.sealed = False
+         self.records = []
++        self._bindings = []
++        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++        try:
++            self._remember_directory(None, os.open(self.directory.anchor, flags))
++            for component in self.directory.parts[1:-1]:
++                self._remember_directory(component, os.open(
++                    component, flags, dir_fd=self._bindings[-1][1]))
++            self._check()
++            parent_fd = self._bindings[-1][1]
++            os.mkdir(self.directory.name, mode=0o700, dir_fd=parent_fd)
++            os.fsync(parent_fd)
++            self._remember_directory(self.directory.name, os.open(
++                self.directory.name, flags, dir_fd=parent_fd))
++            self.descriptor, self.identity = self._bindings[-1][1:]
++            if (self.identity.st_uid != os.geteuid()
++                    or self.identity.st_mode & 0o7777 != 0o700):
++                raise WireFailure('capture directory is not private and owned by this user')
++            self._check()
++        except BaseException:
++            self.failed = True
++            self.close()
++            raise
++
++    @staticmethod
++    def _directory_identity(observed):
++        return (observed.st_dev, observed.st_ino, observed.st_uid,
++                observed.st_gid, observed.st_mode)
++
++    def _remember_directory(self, name, descriptor):
++        try:
++            observed = os.fstat(descriptor)
++            if not stat.S_ISDIR(observed.st_mode):
++                raise WireFailure('capture path component is not a directory')
++        except BaseException:
++            os.close(descriptor)
++            raise
++        self._bindings.append((name, descriptor, observed))
+ 
+     def _check(self):
+         if self.failed or self.closed or self.sealed:
+             raise WireFailure('capture is fenced or closed; outcome remains unknown')
+-        observed = os.fstat(self.descriptor)
+-        if (observed.st_dev, observed.st_ino, observed.st_uid, observed.st_mode) != (
+-                self.identity.st_dev, self.identity.st_ino, self.identity.st_uid, self.identity.st_mode):
+-            self.failed = True
+-            raise WireFailure('capture directory identity changed')
++        try:
++            for index, (name, descriptor, original) in enumerate(self._bindings):
++                observed = os.fstat(descriptor)
++                bound = (os.stat(self.directory.anchor, follow_symlinks=False) if index == 0
++                         else os.stat(name, dir_fd=self._bindings[index - 1][1],
++                                      follow_symlinks=False))
++                if (not stat.S_ISDIR(observed.st_mode) or not stat.S_ISDIR(bound.st_mode)
++                        or self._directory_identity(observed) != self._directory_identity(original)
++                        or self._directory_identity(bound) != self._directory_identity(original)):
++                    raise WireFailure('capture directory or parent pathname identity changed')
++        except (OSError, WireFailure) as error:
++            self.failed = True
++            raise WireFailure('capture directory or parent pathname is no longer bound') from error
+ 
+     def _write_file(self, name, raw):
+         descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+@@ -238,6 +286,7 @@
+             self._write_file(name, raw)
+             self._write_file(f'{sequence:08d}.json', json_bytes(metadata) + b'\n')
+             os.fsync(self.descriptor)
++            self._check()
+         except BaseException:
+             self.failed = True
+             raise
+@@ -292,9 +341,14 @@
+                     reread.append({'name': name, 'bytes': count, 'sha256': digest.hexdigest()})
+             if set(os.listdir(self.descriptor)) != expected_names:
+                 raise WireFailure('capture artifact inventory changed during final readback')
++            # A retained FD still reads the old directory after rename. Rebind
++            # the entire declared path after the final byte/inventory reread.
++            self._check()
+             self.sealed = True
+-            return {'schema': 'hepta.audit.raw-wire-capture-seal.v1',
++            return {'schema': 'hepta.audit.raw-wire-capture-seal.v2',
+                     'records': self.sequence, 'raw_bytes': self.total_bytes, 'files': reread,
++                    'directory': str(self.directory),
++                    'declared_path_and_parent_chain_bound_at_final_readback': True,
+                     'all_supplied_bytes_and_records_reread': True,
+                     'transport_process_terminal_verified': False,
+                     'remote_operation_completion_inferred': False}
+@@ -304,8 +358,11 @@
+ 
+     def close(self):
+         if not self.closed:
+-            os.close(self.descriptor)
+-            self.closed = True
++            try:
++                for _name, descriptor, _identity in reversed(self._bindings):
++                    os.close(descriptor)
++            finally:
++                self.closed = True
+ 
+ 
+ class NdjsonFramer:

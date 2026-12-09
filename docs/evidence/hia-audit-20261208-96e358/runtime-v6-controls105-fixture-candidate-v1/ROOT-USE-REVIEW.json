@@ -1,0 +1,1505 @@
+{
+  "HARNESS_module_mutations": [
+    "module.proc_table = broken_observer"
+  ],
+  "HARNESS_scope": "CurrentProcessControls.start creates an independent subprocess with argv[1]=LAUNCHER and argv[2]=self.root; it imports a separate module object. The main unittest prepare object is unchanged.",
+  "base_setup_calls_for_complete70": 54,
+  "base_setup_tests": [
+    {
+      "class": "HistoricalInputControls",
+      "setup_chain": [
+        "HistoricalInputControls"
+      ],
+      "test_count": 8
+    },
+    {
+      "class": "CatalogInputControls",
+      "setup_chain": [
+        "CatalogInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 7
+    },
+    {
+      "class": "HelperProductInputControls",
+      "setup_chain": [
+        "HelperProductInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 7
+    },
+    {
+      "class": "AuditProductInputControls",
+      "setup_chain": [
+        "AuditProductInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 3
+    },
+    {
+      "class": "ClosureProductInputControls",
+      "setup_chain": [
+        "ClosureProductInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 7
+    },
+    {
+      "class": "NativeGraphInputControls",
+      "setup_chain": [
+        "NativeGraphInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 6
+    },
+    {
+      "class": "PublicHiaServiceInputControls",
+      "setup_chain": [
+        "PublicHiaServiceInputControls",
+        "NativeGraphInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 2
+    },
+    {
+      "class": "MigrationTargetInputControls",
+      "setup_chain": [
+        "MigrationTargetInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 3
+    },
+    {
+      "class": "RuntimeReferenceInputControls",
+      "setup_chain": [
+        "RuntimeReferenceInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 4
+    },
+    {
+      "class": "ClosureReferenceInputControls",
+      "setup_chain": [
+        "ClosureReferenceInputControls",
+        "RuntimeReferenceInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 4
+    },
+    {
+      "class": "HostProcessesMigrationInputControls",
+      "setup_chain": [
+        "HostProcessesMigrationInputControls",
+        "HistoricalInputControls"
+      ],
+      "test_count": 3
+    }
+  ],
+  "forbidden_shared_state_mutation_nodes": [],
+  "manual_path_review": "All listed mutation targets resolve from self.source/self.root/self.base or their temporary evidence/output descendants; ROOT and selected ROOT aliases occur only as read/copy source. Existing per-test TemporaryDirectory construction precedes writes. No current test asks a prior test to mutate ROOT and then revalidate it.",
+  "module_hooks_preexisting": false,
+  "repository_code_executed": false,
+  "schema": "hia.runtime.prepare-fixture.root-and-shared-state-static-review.v1",
+  "scopes": [
+    {
+      "ROOT_calls": [
+        {
+          "expression": "json.loads((ROOT / prepare.MAP).read_bytes())",
+          "line": 107
+        },
+        {
+          "expression": "json.loads((ROOT / prepare.PRODUCT_MAP).read_bytes())",
+          "line": 108
+        },
+        {
+          "expression": "json.loads((ROOT / prepare.HELPER_PRODUCT_MAP).read_bytes())",
+          "line": 109
+        },
+        {
+          "expression": "prepare.historical_products(ROOT)",
+          "line": 121
+        },
+        {
+          "expression": "json.loads((ROOT / prepare.CATALOG_PROFILE_MAP).read_bytes())",
+          "line": 126
+        },
+        {
+          "expression": "(ROOT / prepare.MAP).read_bytes()",
+          "line": 107
+        },
+        {
+          "expression": "(ROOT / prepare.PRODUCT_MAP).read_bytes()",
+          "line": 108
+        },
+        {
+          "expression": "(ROOT / prepare.HELPER_PRODUCT_MAP).read_bytes()",
+          "line": 109
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 118
+        },
+        {
+          "expression": "(ROOT / prepare.CATALOG_PROFILE_MAP).read_bytes()",
+          "line": 126
+        }
+      ],
+      "end": 136,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / 'native').mkdir()",
+          "line": 135
+        },
+        {
+          "expression": "(self.source / 'native/fixture.hepta').write_text('fixture source; never executed\\n')",
+          "line": 136
+        },
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 117
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 118
+        },
+        {
+          "expression": "(self.source / name).write_bytes(previous)",
+          "line": 123
+        },
+        {
+          "expression": "(self.source / name).write_bytes(raw)",
+          "line": 134
+        }
+      ],
+      "function": "HistoricalInputControls.setUp",
+      "start": 102
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "prepare.historical_workflows(ROOT)",
+          "line": 139
+        },
+        {
+          "expression": "(ROOT / '.github/workflows/hia-runtime-native.yml').read_text()",
+          "line": 167
+        },
+        {
+          "expression": "self.assertIn(b'path: ${{ runner.temp }}/hia-runtime-native/\\n', (ROOT / '.github/workflows/hia-runtime-native.yml').read_bytes())",
+          "line": 184
+        },
+        {
+          "expression": "(ROOT / name).read_bytes()",
+          "line": 158
+        },
+        {
+          "expression": "(ROOT / '.github/workflows/hia-runtime-native.yml').read_bytes()",
+          "line": 185
+        }
+      ],
+      "end": 185,
+      "file_mutator_calls_for_manual_scope_review": [],
+      "function": "HistoricalInputControls.test_complete_inverse_keeps_qualification_budgets_and_all_six_controls",
+      "start": 138
+    },
+    {
+      "ROOT_calls": [],
+      "end": 218,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(original.replace(before, after, 1))",
+          "line": 215
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 218
+        }
+      ],
+      "function": "HistoricalInputControls.test_unknown_workflow_edit_is_refused",
+      "start": 201
+    },
+    {
+      "ROOT_calls": [],
+      "end": 231,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(target.read_bytes() + b'\\n// unreviewed current source\\n')",
+          "line": 229
+        }
+      ],
+      "function": "HistoricalInputControls.test_complete_product_pair_unknown_and_mixed_inputs_are_refused",
+      "start": 220
+    },
+    {
+      "ROOT_calls": [],
+      "end": 254,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / 'src/mcp/runtime/jobs.rs').write_bytes(restored['src/mcp/runtime/jobs.rs'])",
+          "line": 252
+        },
+        {
+          "expression": "target.write_bytes(raw)",
+          "line": 241
+        }
+      ],
+      "function": "HistoricalInputControls.test_frozen_product_pair_restores_the_complete_original_bytes",
+      "start": 233
+    },
+    {
+      "ROOT_calls": [],
+      "end": 275,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(changed)",
+          "line": 268
+        },
+        {
+          "expression": "map_path.write_text(json.dumps(product))",
+          "line": 272
+        },
+        {
+          "expression": "target.write_bytes(raw)",
+          "line": 264
+        }
+      ],
+      "function": "HistoricalInputControls.test_product_and_self_described_current_pin_cannot_change_together",
+      "start": 256
+    },
+    {
+      "ROOT_calls": [],
+      "end": 288,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(384 if mode != 384 else 420)",
+          "line": 282
+        },
+        {
+          "expression": "path.chmod(mode)",
+          "line": 285
+        },
+        {
+          "expression": "(output / 'native/unbound.hepta').write_bytes(b'extra')",
+          "line": 286
+        }
+      ],
+      "function": "HistoricalInputControls.test_current_source_mode_and_historical_extra_file_are_refused",
+      "start": 277
+    },
+    {
+      "ROOT_calls": [],
+      "end": 302,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "alias.symlink_to(self.source, target_is_directory=True)",
+          "line": 292
+        },
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 300
+        }
+      ],
+      "function": "HistoricalInputControls.test_source_alias_and_relabelled_mapping_are_refused",
+      "start": 290
+    },
+    {
+      "ROOT_calls": [],
+      "end": 338,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / prepare.CATALOG).write_bytes(previous)",
+          "line": 331
+        },
+        {
+          "expression": "(self.source / prepare.CATALOG_TESTS).write_bytes(previous_tests)",
+          "line": 333
+        }
+      ],
+      "function": "CatalogInputControls.test_original_reference_catalog_is_a_distinct_exact_profile",
+      "start": 329
+    },
+    {
+      "ROOT_calls": [],
+      "end": 357,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 351
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 357
+        }
+      ],
+      "function": "CatalogInputControls.test_schema_transport_and_unknown_catalog_bytes_are_refused_before_copy",
+      "start": 340
+    },
+    {
+      "ROOT_calls": [],
+      "end": 364,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(path.read_bytes() + b'\\n')",
+          "line": 362
+        }
+      ],
+      "function": "CatalogInputControls.test_current_and_reference_catalog_cannot_drift_together",
+      "start": 359
+    },
+    {
+      "ROOT_calls": [],
+      "end": 384,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(384)",
+          "line": 372
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 375
+        },
+        {
+          "expression": "target.write_bytes(original)",
+          "line": 378
+        },
+        {
+          "expression": "path.unlink()",
+          "line": 379
+        },
+        {
+          "expression": "path.symlink_to(target)",
+          "line": 380
+        },
+        {
+          "expression": "path.unlink()",
+          "line": 383
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 384
+        }
+      ],
+      "function": "CatalogInputControls.test_catalog_modes_and_redirected_files_are_refused",
+      "start": 366
+    },
+    {
+      "ROOT_calls": [],
+      "end": 399,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(path.read_bytes() + b'\\n')",
+          "line": 397
+        },
+        {
+          "expression": "path.write_bytes((self.source / fixture).read_bytes())",
+          "line": 392
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 395
+        }
+      ],
+      "function": "CatalogInputControls.test_partial_catalog_control_pairs_and_changed_control_fixture_are_refused",
+      "start": 386
+    },
+    {
+      "ROOT_calls": [],
+      "end": 415,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 408
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 411
+        },
+        {
+          "expression": "catalog.write_bytes(catalog.read_bytes() + b'\\n')",
+          "line": 413
+        }
+      ],
+      "function": "CatalogInputControls.test_catalog_receipt_relabelling_and_terminal_source_drift_are_refused",
+      "start": 401
+    },
+    {
+      "ROOT_calls": [],
+      "end": 433,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(raw)",
+          "line": 433
+        }
+      ],
+      "function": "HelperProductInputControls.setUp",
+      "start": 419
+    },
+    {
+      "ROOT_calls": [],
+      "end": 467,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(original)",
+          "line": 462
+        },
+        {
+          "expression": "target.write_bytes(current)",
+          "line": 467
+        }
+      ],
+      "function": "HelperProductInputControls.test_each_partial_helper_tuple_is_refused",
+      "start": 457
+    },
+    {
+      "ROOT_calls": [],
+      "end": 477,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / name).write_bytes(raw)",
+          "line": 475
+        }
+      ],
+      "function": "HelperProductInputControls.test_helper_registration_cannot_use_legacy_pair_as_fallback",
+      "start": 469
+    },
+    {
+      "ROOT_calls": [],
+      "end": 494,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(current + b'\\n// not the frozen helper source\\n')",
+          "line": 484
+        },
+        {
+          "expression": "target.write_bytes(current)",
+          "line": 487
+        },
+        {
+          "expression": "target.chmod(384 if mode != 384 else 420)",
+          "line": 489
+        },
+        {
+          "expression": "target.chmod(mode)",
+          "line": 494
+        }
+      ],
+      "function": "HelperProductInputControls.test_each_unknown_helper_source_and_mode_is_refused",
+      "start": 479
+    },
+    {
+      "ROOT_calls": [],
+      "end": 507,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(changed)",
+          "line": 500
+        },
+        {
+          "expression": "(self.source / prepare.HELPER_PRODUCT_MAP).write_text(json.dumps(self.helper))",
+          "line": 505
+        }
+      ],
+      "function": "HelperProductInputControls.test_helper_source_and_self_described_map_cannot_change_together",
+      "start": 496
+    },
+    {
+      "ROOT_calls": [],
+      "end": 513,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(target.read_bytes() + b'\\n')",
+          "line": 511
+        }
+      ],
+      "function": "HelperProductInputControls.test_helper_selection_still_authenticates_the_legacy_relation",
+      "start": 509
+    },
+    {
+      "ROOT_calls": [],
+      "end": 529,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(current + b'\\n// changed after source mapping\\n')",
+          "line": 520
+        },
+        {
+          "expression": "target.write_bytes(current)",
+          "line": 523
+        },
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 527
+        }
+      ],
+      "function": "HelperProductInputControls.test_helper_terminal_readback_refuses_drift_and_receipt_relabelling",
+      "start": 515
+    },
+    {
+      "ROOT_calls": [],
+      "end": 544,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 544
+        }
+      ],
+      "function": "AuditProductInputControls.setUp",
+      "start": 533
+    },
+    {
+      "ROOT_calls": [],
+      "end": 561,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / 'src/mcp/server.rs').write_bytes(self.original['src/mcp/server.rs'])",
+          "line": 559
+        }
+      ],
+      "function": "AuditProductInputControls.test_audit_jobs_cannot_fall_back_to_the_legacy_server_tuple",
+      "start": 558
+    },
+    {
+      "ROOT_calls": [],
+      "end": 571,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 567
+        },
+        {
+          "expression": "(self.source / prepare.AUDIT_PRODUCT_MAP).write_text(json.dumps(self.mapping))",
+          "line": 569
+        }
+      ],
+      "function": "AuditProductInputControls.test_audit_source_and_its_self_described_pin_cannot_change_together",
+      "start": 563
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "prepare.pin((ROOT / prepare.CATALOG).read_bytes())",
+          "line": 592
+        },
+        {
+          "expression": "(ROOT / prepare.CATALOG).read_bytes()",
+          "line": 592
+        }
+      ],
+      "end": 608,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 589
+        },
+        {
+          "expression": "shutil.copy2(selected, self.source / name)",
+          "line": 608
+        }
+      ],
+      "function": "ClosureProductInputControls.setUp",
+      "start": 577
+    },
+    {
+      "ROOT_calls": [],
+      "end": 637,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 632
+        },
+        {
+          "expression": "path.write_bytes(current)",
+          "line": 637
+        }
+      ],
+      "function": "ClosureProductInputControls.test_each_historical_member_mixed_into_closure_tuple_is_refused",
+      "start": 627
+    },
+    {
+      "ROOT_calls": [],
+      "end": 654,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(current + b'\\n// unfrozen successor\\n')",
+          "line": 644
+        },
+        {
+          "expression": "path.write_bytes(current)",
+          "line": 647
+        },
+        {
+          "expression": "path.chmod(384)",
+          "line": 649
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 654
+        }
+      ],
+      "function": "ClosureProductInputControls.test_unknown_closure_bytes_and_modes_remain_refused",
+      "start": 639
+    },
+    {
+      "ROOT_calls": [],
+      "end": 664,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 660
+        },
+        {
+          "expression": "(self.source / prepare.CLOSURE_PRODUCT_MAP).write_text(json.dumps(self.mapping))",
+          "line": 662
+        }
+      ],
+      "function": "ClosureProductInputControls.test_closure_source_and_self_described_pin_cannot_change_together",
+      "start": 656
+    },
+    {
+      "ROOT_calls": [],
+      "end": 676,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(original + b'\\n')",
+          "line": 671
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 676
+        }
+      ],
+      "function": "ClosureProductInputControls.test_closure_keeps_all_prior_relations_authenticated",
+      "start": 666
+    },
+    {
+      "ROOT_calls": [],
+      "end": 694,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 689
+        },
+        {
+          "expression": "path.write_bytes(current)",
+          "line": 694
+        }
+      ],
+      "function": "ClosureProductInputControls.test_closure_catalog_and_controls_cannot_be_mixed_with_prior_profiles",
+      "start": 678
+    },
+    {
+      "ROOT_calls": [],
+      "end": 700,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(path.read_bytes() + b'\\n')",
+          "line": 698
+        }
+      ],
+      "function": "ClosureProductInputControls.test_closure_catalog_cannot_replace_its_bound_relation",
+      "start": 696
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "(ROOT / prepare.NATIVE_BINDING).read_bytes()",
+          "line": 711
+        },
+        {
+          "expression": "json.loads((ROOT / prepare.NATIVE_INODE_PROFILE).read_bytes())",
+          "line": 722
+        },
+        {
+          "expression": "(ROOT / (prepare.NATIVE_PUBLIC_PRIOR_ROOT + prepare.NATIVE_BINDING)).read_bytes()",
+          "line": 718
+        },
+        {
+          "expression": "(ROOT / prepare.NATIVE_INODE_PROFILE).read_bytes()",
+          "line": 722
+        },
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 738
+        },
+        {
+          "expression": "json.loads((ROOT / prepare.NATIVE_PUBLIC_MAP).read_bytes())",
+          "line": 720
+        },
+        {
+          "expression": "(ROOT / prepare.NATIVE_PUBLIC_MAP).read_bytes()",
+          "line": 720
+        }
+      ],
+      "end": 738,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / 'native/fixture.hepta').unlink()",
+          "line": 710
+        },
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 732
+        },
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 738
+        }
+      ],
+      "function": "NativeGraphInputControls.setUp",
+      "start": 708
+    },
+    {
+      "ROOT_calls": [],
+      "end": 817,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(path.read_bytes() + b'\\n')",
+          "line": 815
+        },
+        {
+          "expression": "extra.write_bytes(b'unreviewed source\\n')",
+          "line": 795
+        },
+        {
+          "expression": "extra.unlink()",
+          "line": 800
+        },
+        {
+          "expression": "path.unlink()",
+          "line": 805
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 812
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 813
+        }
+      ],
+      "function": "NativeGraphInputControls.test_unknown_missing_and_mixed_native_members_are_refused",
+      "start": 792
+    },
+    {
+      "ROOT_calls": [],
+      "end": 837,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(384)",
+          "line": 831
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 837
+        },
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 825
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 830
+        }
+      ],
+      "function": "NativeGraphInputControls.test_complete_carrier_bytes_and_modes_are_checked_before_exclusion",
+      "start": 819
+    },
+    {
+      "ROOT_calls": [],
+      "end": 857,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / name).unlink()",
+          "line": 843
+        },
+        {
+          "expression": "path.write_bytes(originals[name])",
+          "line": 851
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 852
+        },
+        {
+          "expression": "path.unlink()",
+          "line": 857
+        }
+      ],
+      "function": "NativeGraphInputControls.test_no_ssh_profile_requires_all_carrier_inputs_to_be_absent",
+      "start": 839
+    },
+    {
+      "ROOT_calls": [],
+      "end": 876,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(493 if name == prepare.NATIVE_PRIOR_BUILDER else 384)",
+          "line": 871
+        },
+        {
+          "expression": "path.chmod(mode)",
+          "line": 876
+        }
+      ],
+      "function": "NativeGraphInputControls.test_original_successor_and_restored_builder_modes_are_all_checked",
+      "start": 859
+    },
+    {
+      "ROOT_calls": [],
+      "end": 897,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 895
+        },
+        {
+          "expression": "path.write_bytes(raw + b'\\n')",
+          "line": 884
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 889
+        }
+      ],
+      "function": "NativeGraphInputControls.test_changed_source_authority_and_relation_relabelling_are_refused",
+      "start": 878
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "(ROOT / prepare.NATIVE_BINDING).read_bytes()",
+          "line": 907
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 917
+        },
+        {
+          "expression": "shutil.copy2(ROOT / prepare.CATALOG_TESTS, self.source / prepare.CATALOG_TESTS)",
+          "line": 921
+        },
+        {
+          "expression": "json.loads((ROOT / 'authoring/host_processes_public/retained_admission/native/runtime_mcp_sources.json').read_bytes())",
+          "line": 1001
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 941
+        },
+        {
+          "expression": "(ROOT / 'authoring/host_processes_public/retained_admission/native/runtime_mcp_sources.json').read_bytes()",
+          "line": 1001
+        }
+      ],
+      "end": 1042,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 916
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 917
+        },
+        {
+          "expression": "shutil.copy2(ROOT / prepare.CATALOG_TESTS, self.source / prepare.CATALOG_TESTS)",
+          "line": 921
+        },
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 940
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 941
+        }
+      ],
+      "function": "PublicHiaServiceInputControls.setUp",
+      "start": 905
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1193,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(384)",
+          "line": 1123
+        },
+        {
+          "expression": "unknown.write_bytes(b'unknown native carrier\\n')",
+          "line": 1187
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1128
+        },
+        {
+          "expression": "unknown.unlink()",
+          "line": 1192
+        },
+        {
+          "expression": "path.write_bytes(raw + b'\\n')",
+          "line": 1117
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1121
+        },
+        {
+          "expression": "path.write_bytes(alternate)",
+          "line": 1150
+        },
+        {
+          "expression": "path.write_bytes(helper_raw)",
+          "line": 1155
+        },
+        {
+          "expression": "path.chmod(384)",
+          "line": 1164
+        },
+        {
+          "expression": "path.chmod(mode)",
+          "line": 1168
+        },
+        {
+          "expression": "path.unlink()",
+          "line": 1170
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1184
+        },
+        {
+          "expression": "path.chmod(mode)",
+          "line": 1185
+        }
+      ],
+      "function": "PublicHiaServiceInputControls.test_source_relation_and_complete_new_members_cannot_be_substituted",
+      "start": 1100
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "shutil.copy2(ROOT / path, target)",
+          "line": 1203
+        }
+      ],
+      "end": 1211,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / migration).write_bytes(raw)",
+          "line": 1211
+        },
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 1202
+        },
+        {
+          "expression": "shutil.copy2(ROOT / path, target)",
+          "line": 1203
+        }
+      ],
+      "function": "MigrationTargetInputControls.setUp",
+      "start": 1197
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1231,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / name).write_bytes((output / name).read_bytes())",
+          "line": 1229
+        }
+      ],
+      "function": "MigrationTargetInputControls.test_current_main_and_retained_pairs_supply_exact_original_bytes",
+      "start": 1213
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1252,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "reference.write_bytes(old + b'\\n')",
+          "line": 1247
+        },
+        {
+          "expression": "reference.write_bytes(old)",
+          "line": 1252
+        },
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 1240
+        },
+        {
+          "expression": "path.write_bytes(current)",
+          "line": 1245
+        }
+      ],
+      "function": "MigrationTargetInputControls.test_mixed_unknown_and_changed_reference_pairs_are_refused",
+      "start": 1233
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1277,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.unlink()",
+          "line": 1265
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1268
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1269
+        },
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 1275
+        },
+        {
+          "expression": "path.chmod(384)",
+          "line": 1257
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1262
+        }
+      ],
+      "function": "MigrationTargetInputControls.test_modes_missing_pair_and_relabelled_receipt_are_refused",
+      "start": 1254
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 1289
+        }
+      ],
+      "end": 1298,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 1288
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 1289
+        },
+        {
+          "expression": "(self.source / name).write_bytes(raw)",
+          "line": 1298
+        }
+      ],
+      "function": "RuntimeReferenceInputControls.setUp",
+      "start": 1281
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1322,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / name).write_bytes((output / name).read_bytes())",
+          "line": 1320
+        }
+      ],
+      "function": "RuntimeReferenceInputControls.test_complete_reference_tuple_preserves_current_and_original_sources",
+      "start": 1300
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1342,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(493)",
+          "line": 1337
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1342
+        },
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 1331
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1336
+        }
+      ],
+      "function": "RuntimeReferenceInputControls.test_every_mixed_or_changed_current_reference_is_refused",
+      "start": 1324
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1366,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.unlink()",
+          "line": 1364
+        },
+        {
+          "expression": "path.write_bytes(raw + b'\\n')",
+          "line": 1351
+        },
+        {
+          "expression": "path.chmod(384)",
+          "line": 1357
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1356
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1362
+        }
+      ],
+      "function": "RuntimeReferenceInputControls.test_original_authority_fixture_and_partial_tuple_are_refused",
+      "start": 1344
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1382,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_text(json.dumps(receipt))",
+          "line": 1375
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 1378
+        },
+        {
+          "expression": "target.write_bytes(target.read_bytes() + b'\\n')",
+          "line": 1380
+        }
+      ],
+      "function": "RuntimeReferenceInputControls.test_reference_receipt_relabelling_and_terminal_drift_are_refused",
+      "start": 1368
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "prepare.historical_runtime_main_convergence(ROOT)",
+          "line": 1400
+        },
+        {
+          "expression": "(ROOT / 'authoring/host_processes_public/retained_admission' / migration).read_bytes()",
+          "line": 1397
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 1403
+        },
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 1394
+        }
+      ],
+      "end": 1405,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.source / migration).write_bytes(original)",
+          "line": 1399
+        },
+        {
+          "expression": "shutil.copy2(ROOT / name, target)",
+          "line": 1403
+        },
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 1393
+        },
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 1394
+        },
+        {
+          "expression": "target.write_bytes(retained[name])",
+          "line": 1405
+        }
+      ],
+      "function": "ClosureReferenceInputControls.setUp",
+      "start": 1388
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1455,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.chmod(384)",
+          "line": 1451
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1455
+        },
+        {
+          "expression": "path.write_bytes(replacement)",
+          "line": 1445
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 1449
+        }
+      ],
+      "function": "ClosureReferenceInputControls.test_mixed_original_reference_members_bytes_and_modes_are_refused",
+      "start": 1434
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1470,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "provider.write_bytes(changed)",
+          "line": 1464
+        },
+        {
+          "expression": "path.write_text(json.dumps(mapping))",
+          "line": 1468
+        }
+      ],
+      "function": "ClosureReferenceInputControls.test_reference_relation_and_its_endpoint_cannot_self_authorize_changes",
+      "start": 1457
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1486,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\\n')",
+          "line": 1484
+        },
+        {
+          "expression": "path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\\n')",
+          "line": 1478
+        }
+      ],
+      "function": "ClosureReferenceInputControls.test_source_registration_cannot_claim_production_or_public_qualification",
+      "start": 1472
+    },
+    {
+      "ROOT_calls": [
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 1498
+        }
+      ],
+      "end": 1500,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 1497
+        },
+        {
+          "expression": "shutil.copy2(ROOT / selected, target)",
+          "line": 1498
+        }
+      ],
+      "function": "HostProcessesMigrationInputControls.setUp",
+      "start": 1492
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1562,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(changed)",
+          "line": 1549
+        },
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 1553
+        },
+        {
+          "expression": "path.chmod(384)",
+          "line": 1557
+        },
+        {
+          "expression": "path.chmod(420)",
+          "line": 1561
+        }
+      ],
+      "function": "HostProcessesMigrationInputControls.test_annotation_qualification_drift_and_mixed_historical_inputs_are_refused",
+      "start": 1533
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1576,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(original)",
+          "line": 1575
+        },
+        {
+          "expression": "path.write_text(json.dumps(value))",
+          "line": 1572
+        }
+      ],
+      "function": "HostProcessesMigrationInputControls.test_current_registration_receipt_cannot_relabel_historical_success",
+      "start": 1564
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1594,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "self.path.write_bytes(raw)",
+          "line": 1588
+        }
+      ],
+      "function": "HistoricalReaderDiagnosticControls.test_original_failure_is_visible_with_full_retained_identity",
+      "start": 1586
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1605,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "self.path.write_bytes(raw)",
+          "line": 1598
+        }
+      ],
+      "function": "HistoricalReaderDiagnosticControls.test_large_failure_is_bounded_without_changing_the_retained_bytes",
+      "start": 1596
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1612,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "target.write_bytes(b'other log')",
+          "line": 1609
+        },
+        {
+          "expression": "self.path.symlink_to(target)",
+          "line": 1610
+        }
+      ],
+      "function": "HistoricalReaderDiagnosticControls.test_diagnostic_does_not_follow_an_unrelated_file",
+      "start": 1607
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1624,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.root / 'fixture.py').write_text(FIXTURE)",
+          "line": 1620
+        },
+        {
+          "expression": "(self.root / 'harness.py').write_text(HARNESS)",
+          "line": 1621
+        }
+      ],
+      "function": "CurrentProcessControls.setUp",
+      "start": 1616
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1669,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.root / 'release-cold').touch()",
+          "line": 1669
+        }
+      ],
+      "function": "CurrentProcessControls.release_cold",
+      "start": 1664
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1775,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "(self.root / 'native/deep/further').mkdir(parents=True)",
+          "line": 1766
+        },
+        {
+          "expression": "(self.root / 'native/deep/further/main.hepta').write_bytes(b'whole source\\x00\\xff' * 100001)",
+          "line": 1767
+        },
+        {
+          "expression": "(self.root / 'native/deep/further/main.hepta').chmod(489)",
+          "line": 1768
+        },
+        {
+          "expression": "(self.root / 'native/empty').touch()",
+          "line": 1769
+        },
+        {
+          "expression": "(self.root / 'Cargo.toml').write_bytes(b'root source\\n')",
+          "line": 1770
+        },
+        {
+          "expression": "(self.root / 'native/__pycache__').mkdir()",
+          "line": 1771
+        },
+        {
+          "expression": "(self.root / 'native/__pycache__/ignored').write_bytes(b'original excluded cache')",
+          "line": 1772
+        },
+        {
+          "expression": "(self.root / 'native/ignored.pyc').write_bytes(b'original excluded bytecode')",
+          "line": 1773
+        },
+        {
+          "expression": "(self.root / 'native/ordinary.pyc').mkdir()",
+          "line": 1774
+        },
+        {
+          "expression": "(self.root / 'native/ordinary.pyc/included.hepta').write_bytes(b'original included descendant')",
+          "line": 1775
+        }
+      ],
+      "function": "CompleteSnapshotControls.setUp",
+      "start": 1762
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1788,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "os.link(self.root / 'native/empty', self.root / 'native/retained-hardlink')",
+          "line": 1783
+        }
+      ],
+      "function": "CompleteSnapshotControls.test_exact_original_domain_bytes_modes_and_large_streams",
+      "start": 1782
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1799,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "path.write_bytes(b'X' + raw[1:])",
+          "line": 1795
+        }
+      ],
+      "function": "CompleteSnapshotControls.test_each_scan_reads_changed_bytes_instead_of_reusing_metadata",
+      "start": 1790
+    },
+    {
+      "ROOT_calls": [],
+      "end": 1808,
+      "file_mutator_calls_for_manual_scope_review": [
+        {
+          "expression": "link.symlink_to(target)",
+          "line": 1805
+        },
+        {
+          "expression": "link.unlink()",
+          "line": 1808
+        }
+      ],
+      "function": "CompleteSnapshotControls.test_symlinked_file_directory_or_selected_root_cannot_redirect_bytes",
+      "start": 1801
+    }
+  ],
+  "source": {
+    "bytes": 105788,
+    "sha256": "fc06f17ec7c7ba141cdbbd35957650e09958c5973a4e232fb18a0f8714363e90"
+  }
+}

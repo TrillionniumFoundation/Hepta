@@ -1,0 +1,100 @@
+--- before/.github/scripts/test_hia_native_prepare.py
++++ after/.github/scripts/test_hia_native_prepare.py
+@@ -98,6 +98,86 @@
+ '''
+ 
+ 
++# These are complete retained input bytes, not cached validation results.
++# Every test owns an independent copy. The live ROOT path still runs through
++# historical_products at both module boundaries; its return objects are never
++# retained between calls or used to admit a later test input.
++RETAINED_PRODUCT_FIXTURES = (('src/mcp/mod.rs', 'tests/fixtures/hia_prepare_retained_products_v1/mod.rs', {'bytes': 3905, 'sha256': 'f01f003d449af5d92e9e75dcd550a24bb0bbe6774ddd916662af3907ee7d0da5', 'mode': 420, 'git_blob': '86e8afebcf7f2ba33702271349127ddd6948253f'}), ('src/mcp/runtime/jobs.rs', 'tests/fixtures/hia_prepare_retained_products_v1/jobs.rs', {'bytes': 262505, 'sha256': '9641fea246692b7c535816630f40df78c2f240d9093226b02ff5a12b25d57220', 'mode': 420, 'git_blob': 'daeb9065454fffe1e1007032fed59f9ede6a80fa'}), ('src/mcp/server.rs', 'tests/fixtures/hia_prepare_retained_products_v1/server.rs', {'bytes': 196380, 'sha256': 'a6baf9c8e41ad37da7d5e046674b34c8389c45a9d9de0b56db8278aa896005bd', 'mode': 420, 'git_blob': 'fb1f02b30ec47de34f98bb3fdb387a7b21f85c4d'}))
++
++
++def _capture_retained_product_inputs(captured):
++    for name, relative, expected in RETAINED_PRODUCT_FIXTURES:
++        row = prepare._convergence_take(ROOT, relative)
++        if {**prepare.pin(row[0]), "mode": row[1]} != expected:
++            raise AssertionError("complete retained product fixture differs: " + name)
++        captured[name] = (relative, row)
++    if len({row[2][:2] for _, row in captured.values()}) != len(captured):
++        raise AssertionError("retained product fixtures are not independent files")
++
++
++def _recheck_retained_product_inputs(captured):
++    for name, (relative, row) in captured.items():
++        if prepare._convergence_take(ROOT, relative) != row:
++            raise AssertionError("retained product fixture changed during construction: " + name)
++
++
++def _check_current_root_product_fixture():
++    captured = {}
++    try:
++        _capture_retained_product_inputs(captured)
++        actual, _ = prepare.historical_products(ROOT)
++        if set(actual) != set(captured):
++            raise AssertionError("live ROOT retained product domain differs")
++        for name, (_, row) in captured.items():
++            if actual[name] != row[0]:
++                raise AssertionError("live ROOT retained product bytes differ: " + name)
++    finally:
++        _recheck_retained_product_inputs(captured)
++
++
++def setUpModule():
++    _check_current_root_product_fixture()
++
++
++def tearDownModule():
++    _check_current_root_product_fixture()
++
++
++def _install_retained_product_inputs(source):
++    source = source.absolute()
++    if (source.resolve(strict=True) != source or source.is_relative_to(ROOT)
++            or ROOT.is_relative_to(source)):
++        raise AssertionError("independent temporary product fixture required")
++    captured = {}
++    try:
++        _capture_retained_product_inputs(captured)
++        input_inodes = {row[2][:2] for _, row in captured.values()}
++        target_inodes = set()
++        for name, (_, row) in captured.items():
++            before = prepare._convergence_take(source, name)
++            if before[1] != 0o644 or before[2][:2] in input_inodes | target_inodes:
++                raise AssertionError("temporary product target is not independent: " + name)
++            target_inodes.add(before[2][:2])
++            descriptor = os.open(source / name, os.O_WRONLY | os.O_CLOEXEC
++                                 | os.O_NOFOLLOW | os.O_NONBLOCK)
++            with os.fdopen(descriptor, "wb") as stream:
++                current = os.fstat(stream.fileno())
++                physical = (current.st_dev, current.st_ino, current.st_mode,
++                            current.st_nlink, current.st_size,
++                            current.st_mtime_ns, current.st_ctime_ns)
++                if physical != before[2]:
++                    raise AssertionError("temporary product target changed before write: " + name)
++                os.ftruncate(stream.fileno(), 0)
++                if stream.write(row[0]) != len(row[0]):
++                    raise AssertionError("temporary product fixture write incomplete: " + name)
++            actual = prepare._convergence_take(source, name)
++            if (actual[0] != row[0] or actual[1] != row[1]
++                    or actual[2][:2] != before[2][:2]):
++                raise AssertionError("temporary product fixture readback differs: " + name)
++    finally:
++        _recheck_retained_product_inputs(captured)
++
++
+ class HistoricalInputControls(unittest.TestCase):
+     def setUp(self):
+         self.temp = tempfile.TemporaryDirectory(prefix="hia-current-prepare-source-")
+@@ -118,9 +198,7 @@
+             shutil.copy2(ROOT / name, target)
+         # Keep the existing retained/legacy controls on their original preimages
+         # even when this test is invoked from the separately frozen helper tree.
+-        restored, _ = prepare.historical_products(ROOT)
+-        for name, previous in restored.items():
+-            (self.source / name).write_bytes(previous)
++        _install_retained_product_inputs(self.source)
+         # These existing controls keep the original native catalog/control
+         # pair. The closure successor is exercised as a separate exact tuple.
+         catalog_profiles = json.loads((ROOT / prepare.CATALOG_PROFILE_MAP).read_bytes())

@@ -1,0 +1,44 @@
+--- v1/AUTHOR.template.py
++++ v2/AUTHOR.template.py
+@@ -375,7 +375,7 @@
+ 
+ import struct, zlib
+ 
+-NEW_STEM = '/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v1'
++NEW_STEM = '/home/qian-qi/hia-audit-96e358051fdd-backend-coordinator-native-source-author-v2'
+ CATALOG_SOURCE = SOURCE
+ CATALOG_OUT = Path(STEM + '-author')
+ NEW_PREPARED = Path(NEW_STEM + '-prepared')
+@@ -848,11 +848,30 @@
+                 require(set(current) == set(data['current']), 'native author changed the complete source path domain')
+                 authority_raw, _ = read(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json', CURRENT_AUTHORITY)
+                 allowed = set(json.loads(authority_raw)['paths']) | {'examples/hia_bootstrap/cold_build_plans/build-plan.json',
+-                    'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'}
++                    'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
++                    'docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json',
++                    'examples/hia_bootstrap/cold_report_admit.hepta'}
++                physical_rewrite_only = {
++                    'docs/HIA_ARTIFACT_PAGE_MANIFEST_RECORDS.json',
++                    'docs/HIA_CORE_COMPANION_WORKER_MANIFEST_RECORDS.json',
++                    'examples/hia_bootstrap/cold_plans/base.json',
++                    'examples/hia_bootstrap/cold_plans/reference-core.json',
++                    'examples/hia_bootstrap/cold_plans/reference-names.json'}
++                require(not allowed.intersection(physical_rewrite_only) and
++                        physical_rewrite_only <= set(current), 'fixed authoring write domains overlap or differ')
+                 changed = [n for n in sorted(current) if current[n] != data['current'][n]]
+                 require(set(changed) <= allowed, 'native author changed an undeclared authoring source domain')
+-                require(all(after_physical[n] == before_physical[n] for n in current if n not in allowed),
++                require(all(current[n] == data['current'][n] for n in physical_rewrite_only),
++                        'byte-identical development authoring output changed content or mode')
++                require(all(after_physical[n] == before_physical[n]
++                            for n in current if n not in allowed | physical_rewrite_only),
+                         'non-generated source physical identity changed')
++                result['declared_content_output_additions'] = [
++                    'docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json',
++                    'examples/hia_bootstrap/cold_report_admit.hepta']
++                result['declared_byte_identical_physical_rewrites'] = sorted(physical_rewrite_only)
++                result['actual_physical_rewrites'] = [n for n in sorted(current)
++                    if after_physical[n] != before_physical[n]]
+                 result['source_after'] = output_json('SOURCE-after.json', {'files': after, 'physical': after_physical, 'tree': tree(current)})
+                 result['changed_paths'] = changed; result['source_after_tree'] = tree(current)
+                 for name in changed: write(OUT / 'generated-source' / name, read(SOURCE / name)[0])
