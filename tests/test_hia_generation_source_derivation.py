@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -177,6 +178,28 @@ class GenerationSourceDerivationTests(unittest.TestCase):
             changed = module.replace('.', '/') + '.py'
             with self.assertRaises(ValueError):
                 current.original_control_ids(lambda name: read(name) + (b'\n' if name == changed else b''))
+        capture = current.previous.PhysicalInputs(ROOT)
+        dependencies = current.retained_fixture_inputs(capture)
+        self.assertEqual(len(dependencies), 14)
+        missing = 'docs/HIA_NDU_RANK_BINDING_NATIVE.md'
+        self.assertEqual(current.pin(dependencies[missing]),
+                         {'bytes': 2808, 'sha256': '0180c949975c50c7ac87d09131c6a891dc229d505d6db4dc523aebb301b1b40b'})
+        old_names = set(current.previous.fixture_names(capture))
+        self.assertEqual(set(dependencies) - old_names, {missing})
+        replacements = current.composite.predecessors(capture.read)
+        replacements[current.WORKFLOW] = current.workflow_predecessor(capture.read(current.WORKFLOW))
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / 'source'
+            records, declared = current.write_retained_fixture(capture, replacements, destination)
+            self.assertEqual(set(records), old_names | {missing})
+            self.assertEqual(set(declared), set(dependencies))
+            for name, raw in dependencies.items():
+                self.assertEqual((destination / name).read_bytes(), raw)
+                self.assertEqual(records[name], (current.pin(raw), (ROOT / name).stat().st_mode & 0o7777))
+        with patch.object(capture, 'read', lambda name: read(name) + (b'\n' if name == missing else b'')):
+            with self.assertRaises(ValueError):
+                current.retained_fixture_inputs(capture)
+        capture.verify()
 
     def test_source_only_support_does_not_enter_native_or_sdist_domains(self):
         profile = current.load_profile(ROOT)

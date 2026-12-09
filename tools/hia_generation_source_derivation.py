@@ -32,7 +32,7 @@ TEST = 'tests/test_hia_generation_source_derivation.py'
 PROFILE = 'tests/fixtures/hia_generation_source_derivation_v1.json'
 SUPPORT = (PROFILE, TEST, SELF, QUALIFIER)
 WORKFLOW = previous.WORKFLOW
-PROFILE_PIN = {'bytes': 9668, 'sha256': 'cf802d4105ba33098e81af44e35fbc7a7765bbee2ccc5e76d4b8e3493c219b6e'}
+PROFILE_PIN = {'bytes': 9668, 'sha256': '659b703bd3aaaf15c2adb820164974c3686d665dfa881743e0b083be38fb1dc1'}
 PRIOR_WORKFLOW = {'bytes': 34968, 'sha256': 'e786c09bf74a0bd5134e67c03292309e0d50639050b38f525dc036843af46c92'}
 CURRENT_CAPTURE_PIN = (8179, '0b949cfe8ad3194e1ac69cb443e407c7eab3559cacfc21f977ac8bcb07b16827')
 OLD_QUALIFIER_PIN = (22677, '61c7361caa8b64afc513cfa4a0480e7dee856b5692064c978f08bd1d1e391985')
@@ -206,6 +206,47 @@ def original_control_ids(read):
     return identities
 
 
+def retained_fixture_inputs(capture):
+    """Capture the complete declared strict-NDU dependency domain for old c2."""
+    from tools import hia_ndu_binding_successor as strict
+    _, selected = strict.predecessors(capture.read)
+    names = {strict.SELF, strict.PROFILE, strict.RANK, strict.GRAPH,
+             selected['construction']['path'], *selected['unchanged_historical_oracles'],
+             *selected['source_relations'], *selected['host_source_relations']}
+    require(len(names) == 14, 'complete strict-NDU fixture dependency domain differs')
+    result = {name: capture.read(name) for name in sorted(names)}
+    capture.verify()
+    return result
+
+
+def write_retained_fixture(capture, replacements, destination):
+    """Keep the old writer intact and add only its omitted declared evidence."""
+    physical = retained_fixture_inputs(capture)
+    require(not set(physical).intersection(replacements),
+            'strict-NDU evidence cannot replace historical data inputs')
+    records = previous.write_fixture(capture, replacements, destination)
+    for name, raw in physical.items():
+        mode = (capture.root / name).stat().st_mode & 0o7777
+        expected = (pin(raw), mode)
+        target = destination / name
+        if name in records:
+            require(records[name] == expected and target.read_bytes() == raw,
+                    'declared strict-NDU fixture input differs: ' + name)
+        else:
+            require(not target.exists(), 'undeclared fixture target already exists: ' + name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as stream:
+                stream.write(raw)
+            target.chmod(mode)
+            records[name] = expected
+        require(target.read_bytes() == raw and target.stat().st_mode & 0o7777 == mode
+                and capture.read(name) == raw,
+                'strict-NDU fixture input changed during publication: ' + name)
+    capture.verify()
+    return records, {name: {'physical': pin(raw), 'mode': records[name][1]}
+                     for name, raw in physical.items()}
+
+
 CONTROL_CHILD = r'''
 from pathlib import Path
 import json,sys,unittest
@@ -247,7 +288,7 @@ def retained_controls(source, output):
     with tempfile.TemporaryDirectory(prefix='hia-generation-retained-', dir=output) as temporary:
         directory = Path(temporary)
         fixture = directory / 'source'
-        records = previous.write_fixture(capture, replacements, fixture)
+        records, fixture_dependencies = write_retained_fixture(capture, replacements, fixture)
         tmp = directory / 'temporary'
         tmp.mkdir(mode=0o700)
         result = subprocess.run([sys.executable, '-I', '-B', '-c', CONTROL_CHILD,
@@ -268,6 +309,7 @@ def retained_controls(source, output):
     record = {'schema': 'hepta.hia.generation-derivation-predecessor-controls.v1',
               'passed': result.returncode == 0 and observed['passed'] is True,
               'historical': observed, 'fixture_files': len(records),
+              'retained_fixture_dependencies': fixture_dependencies,
               'data_predecessors': {name: {'physical': dict(zip(('bytes', 'sha256'), capture.rows[name][:2])),
                                           'historical': pin(raw)} for name, raw in replacements.items()},
               'current_generation_catalog_qualified': False, 'physical_capture_rewritten': False,
