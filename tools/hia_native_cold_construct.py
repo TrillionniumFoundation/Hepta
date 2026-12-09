@@ -5,14 +5,59 @@ from datetime import datetime, timezone
 import argparse
 import json
 import os
-import signal
 import struct
 import subprocess
+import sys
 import time
 import traceback
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+OUTER_OBSERVER_SECONDS = 360
+
 def pin(raw):
     return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+
+def capture_construction(command, output, report, save, *, started_ns):
+    """Finish the launched group before reading its output or detached trace."""
+    from tools.build_hia_native_distribution import (
+        _cleanup_process_group, _wait_process_group,
+    )
+
+    child = None
+    group_terminal = False
+    deadline_ns = started_ns + int(OUTER_OBSERVER_SECONDS * 1_000_000_000)
+    report["outer_observer_limit_seconds"] = OUTER_OBSERVER_SECONDS
+    try:
+        with (output / "stdout.bin").open("xb") as stdout, (output / "stderr.bin").open("xb") as stderr:
+            child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                                     env={"PATH": "", "LANG": "C"}, start_new_session=True)
+            report["pid"] = child.pid
+            save()
+            print("START_CURRENT_PUBLIC_NATIVE_BUILD", child.pid, flush=True)
+            _wait_process_group(child, command, deadline_ns, OUTER_OBSERVER_SECONDS)
+            group_terminal = True
+        return child.returncode
+    except BaseException as error:
+        if isinstance(error, subprocess.TimeoutExpired):
+            report["outer_observer_timeout"] = True
+        if child is not None and not group_terminal:
+            group_terminal = _cleanup_process_group(child, report)
+        raise
+    finally:
+        leader_terminal = child is not None and child.returncode is not None
+        report.update(returncode=None if child is None else child.returncode,
+                      wall_elapsed_ns=time.monotonic_ns() - started_ns,
+                      leader_terminal=leader_terminal,
+                      process_group_terminal=group_terminal,
+                      terminal=leader_terminal and group_terminal)
+        # A surviving group may still write either capture. Preserve the raw
+        # files, but do not issue final content pins while cleanup is unknown.
+        if report["terminal"]:
+            report.update(stdout=pin((output / "stdout.bin").read_bytes()),
+                          stderr=pin((output / "stderr.bin").read_bytes()))
+        save()
 
 def manifest(raw):
     assert raw[:8] == b"HIASXM01"
@@ -120,35 +165,7 @@ def main():
         report.update(started_utc=datetime.now(timezone.utc).isoformat(), argv=argv,
                       native_qualification_limit_seconds=180, native_cleanup_limit_seconds=3)
         save()
-        with (output / "stdout.bin").open("xb") as stdout, (output / "stderr.bin").open("xb") as stderr:
-            child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-                                     env={"PATH": "", "LANG": "C"}, start_new_session=True)
-            report["pid"] = child.pid
-            save()
-            print("START_CURRENT_PUBLIC_NATIVE_BUILD", child.pid, flush=True)
-            try:
-                returncode = child.wait(timeout=360)
-            except subprocess.TimeoutExpired:
-                report["outer_observer_timeout"] = True
-                report["termination_requested"] = "SIGTERM"
-                try:
-                    os.killpg(child.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    report["process_group_absent_at_sigterm"] = True
-                try:
-                    child.wait(timeout=3)
-                except subprocess.TimeoutExpired:
-                    report["termination_requested"] = "SIGKILL"
-                    try:
-                        os.killpg(child.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        report["process_group_absent_at_sigkill"] = True
-                    child.wait()
-                report.update(returncode=child.returncode, wall_elapsed_ns=time.monotonic_ns()-started,
-                              stdout=pin((output/"stdout.bin").read_bytes()),
-                              stderr=pin((output/"stderr.bin").read_bytes()))
-                save()
-                raise
+        returncode = capture_construction(command, output, report, save, started_ns=started)
         elapsed = time.monotonic_ns() - started
         stdout = (output / "stdout.bin").read_bytes()
         stderr = (output / "stderr.bin").read_bytes()
