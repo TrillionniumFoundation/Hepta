@@ -13,7 +13,6 @@ import json
 import os
 from pathlib import Path
 import re
-import signal
 import stat
 import subprocess
 import sys
@@ -45,6 +44,10 @@ def content(row):
 
 
 def capture(directory, label, argv, *, timeout=60, input_path=None, native=False):
+    from tools.build_hia_native_distribution import (
+        _cleanup_process_group, _wait_process_group,
+    )
+
     directory.mkdir(parents=True, exist_ok=True)
     out, err = directory / (label + ".stdout"), directory / (label + ".stderr")
     row = {"argv": list(map(str, argv)), "timeout_seconds": timeout, "passed": False}
@@ -54,7 +57,9 @@ def capture(directory, label, argv, *, timeout=60, input_path=None, native=False
         command = ["/usr/bin/strace", "-f", "-qq", "-s", "512", "-e", "trace=execve,execveat",
                    "-o", str(trace), "--", *command]
     started = time.monotonic()
+    deadline_ns = time.monotonic_ns() + int(timeout * 1_000_000_000)
     child = None
+    group_terminal = False
     try:
         with out.open("xb") as stdout, err.open("xb") as stderr:
             inp = input_path.open("rb") if input_path is not None else None
@@ -64,15 +69,12 @@ def capture(directory, label, argv, *, timeout=60, input_path=None, native=False
                     env={"PATH": "", "LANG": "C", "LC_ALL": "C"} if native
                         else dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
                 try:
-                    child.wait(timeout=timeout)
-                except subprocess.TimeoutExpired:
-                    row["timed_out"] = True
-                    os.killpg(child.pid, signal.SIGTERM)
-                    try:
-                        child.wait(timeout=3)
-                    except subprocess.TimeoutExpired:
-                        os.killpg(child.pid, signal.SIGKILL)
-                        child.wait()
+                    _wait_process_group(child, command, deadline_ns, timeout)
+                    group_terminal = True
+                except BaseException as error:
+                    if isinstance(error, subprocess.TimeoutExpired):
+                        row["timed_out"] = True
+                    group_terminal = _cleanup_process_group(child, row)
                     raise
             finally:
                 if inp is not None:
@@ -91,7 +93,9 @@ def capture(directory, label, argv, *, timeout=60, input_path=None, native=False
         return row
     finally:
         row["seconds"] = time.monotonic() - started
-        row["terminal"] = child is not None and child.returncode is not None
+        row["leader_terminal"] = child is not None and child.returncode is not None
+        row["process_group_terminal"] = group_terminal
+        row["terminal"] = row["leader_terminal"] and group_terminal
         save(directory / (label + ".json"), row)
 
 

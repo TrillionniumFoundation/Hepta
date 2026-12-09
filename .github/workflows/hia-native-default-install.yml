@@ -3,13 +3,31 @@ name: HIA native default installation
 on:
   workflow_dispatch:
   push:
-    branches: [main, hia-native-final-integration]
+    branches: [main, hia-native-final-integration, 'codex/hia-native-closure-*']
     paths:
       - 'native/**'
+      - 'examples/hia_bootstrap/**'
+      - 'hepta/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'docs/HIA_*'
+      - 'MANIFEST.in'
+      - 'pyproject.toml'
+      - 'setup.py'
+      - 'Makefile'
       - '.github/workflows/hia-native-default-install.yml'
   pull_request:
     paths:
       - 'native/**'
+      - 'examples/hia_bootstrap/**'
+      - 'hepta/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'docs/HIA_*'
+      - 'MANIFEST.in'
+      - 'pyproject.toml'
+      - 'setup.py'
+      - 'Makefile'
       - '.github/workflows/hia-native-default-install.yml'
 
 permissions:
