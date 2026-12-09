@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import platform
+import sys
 import time
 
 # Scalar validators import this contract before clients may load Z3 themselves.
@@ -128,6 +129,24 @@ def _unestablished(result, reason):
             result["claims"][key] = False
 
 
+def _current_solver_identity(solver):
+    """Rebind a Z3 conclusion at publication, after query and witness replay.
+
+    Loading and recording a qualified installation before solving does not
+    establish that the same payload still owns the completed proof. Native
+    HIA choices are separately bound by the selected-image source inventory.
+    Do not import a replacement Z3 module here or authorize a missing one.
+    """
+    if solver.get("name") != "Z3":
+        return True
+    module = sys.modules.get("z3")
+    if module is None:
+        return False
+    fresh = _solver_environment.solver_identity(
+        module, include_path="library_path" in solver)
+    return _same_plain_json(solver, fresh)
+
+
 def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
     """Bind the actual outcome without promoting checks, tests, or unknowns to proofs."""
     name = scope["name"]
@@ -141,6 +160,18 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                 _unestablished(result, "scope_solver_identity_unavailable")
         except (OSError, ValueError):
             _unestablished(result, "scope_checker_identity_unavailable")
+        # Totality's two entries already recheck their actual solver in their
+        # mandatory finalization paths. Repeating that complete wheel capture
+        # here spends the same frozen proof budget twice without a new gate.
+        if (result["status"] in {"proved", "disproved"}
+                and name in {"validate_translation", "validate_scalar_calls", "validate_bounded_translation"}):
+            try:
+                if not _current_solver_identity(solver):
+                    _unestablished(result, "scope_solver_identity_changed_or_unavailable")
+            except Exception:
+                # A missing, replaced or unreadable solver is incomplete
+                # evidence. Preserve the scoped report, never a proof claim.
+                _unestablished(result, "scope_solver_identity_changed_or_unavailable")
     if started_ns is not None:
         result["wall_ns"] = time.monotonic_ns() - started_ns
         if (type(deadline_ms) is int and deadline_ms > 0

@@ -316,7 +316,9 @@ class DevelopmentPackageCustodyTests(unittest.TestCase):
 
     def test_complete_finite_source_relation_preserves_every_other_original_body(self):
         profile = json.loads((ROOT / PROFILE).read_bytes())
-        current = (ROOT / SOURCE).read_bytes()
+        from tools.hia_darwin_authoring_templates import predecessor
+        physical = (ROOT / SOURCE).read_bytes()
+        current = predecessor(SOURCE, physical)
         original = project(current, profile, True)
         self.assertEqual(project(original, profile, False), current)
         self.assertEqual(profile["original_commit"],

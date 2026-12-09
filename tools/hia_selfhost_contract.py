@@ -3014,6 +3014,7 @@ SOURCE_FILES = (
     'tools/hia_cli_control_phases.py',
     'tools/hia_cli_unicode_tables.json',
     'tests/test_hia_cli_native.py',
+    'tests/test_hia_cli_source_input.py',
     'examples/hia_bootstrap/cli_control.hepta',
     'examples/hia_bootstrap/cli_format.hepta',
     'docs/HIA_CLI_NATIVE.md',

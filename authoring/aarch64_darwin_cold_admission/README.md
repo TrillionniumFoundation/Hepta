@@ -105,6 +105,30 @@ The native qualifier retains complete output and workspace bytes for each
 case, input/canary checks, bounded process receipts and the exact linked HIA
 image. The C observer has no HIA parser or receipt semantics.
 
+## Development template names and retained evidence
+
+The admission, construction and leaf-owner authoring templates use the names
+`admission.py.txt`, `construction.py.txt` and `policy.py.txt`. They contain
+Python AST input to development serializers; they are not HIA programs. The
+actual generated HIA remains in the existing `.hepta` files under
+`examples/hia_bootstrap`.
+
+The naming migration from commit
+`7dffa867f8fa6cea68ecc1eafb373196850c0468` preserves every template byte and all
+four generated HIA source files. The whole-tree Core-only check continues to
+reject both legacy HIA suffixes and non-HIA content under `.hepta`, including
+inside `authoring`.
+
+The original definition, provenance, execution receipts and archived hardware
+inputs retain their original names and hashes. Current package and evidence
+readers first capture the physical current inputs, then check an exact,
+reversible relation to the original complete comparison bytes. This source
+migration does not claim a new Darwin hardware run or extend native
+qualification. The dedicated regression suite checks both the current naming
+and unchanged historical comparison data:
+
+    python -B -m unittest -v tests.test_hia_darwin_authoring_templates
+
 ## Reproduction and scope
 
 Development source reproduction and author tests:

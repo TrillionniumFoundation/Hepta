@@ -40,9 +40,26 @@ For `hia_candidate`, use the returned complete artifact reference with explicit
 separate operations. Core JSON import likewise uses an artifact reference and
 its explicit format; an inline object is not a replacement for that contract.
 
-For local hosted use, the installed `hia` entry provides `import-assembly`,
-`render-assembly`, `verify`, `edit-query`, `edit-apply` and object `build` commands.
-Consult the actual command help for argument/field names. Edits bind the exact
+For local reference use, `python -m hepta` provides `import-assembly`,
+`render-assembly`, `verify`, `edit-query`, `edit-apply` and object `build`.
+The reference CLI and an explicitly selected native CLI controller accept
+assembly directly wherever a program input is required:
+
+```sh
+python -m hepta verify program.hepta
+python -m hepta build program.hepta --backend native -o program.o
+```
+
+The explicit `hia-asm.` header selects the existing bounded assembly parser;
+unsupported versions or invalid syntax fail without trying another input format.
+Every translated module still undergoes complete Core verification. The Core
+`verify_program` API continues to accept its original Core representations.
+
+The default native wheel has a separate executable dispatch path; this hosted
+entry change does not qualify that path. Its Core consumers currently require
+the explicit `import-assembly` step before `verify` or `build`.
+
+Consult actual command help for argument and field names. Edits bind the exact
 source snapshot and revision; stale or invalid candidates publish no changed
 program. Every accepted edit undergoes complete Core verification.
 

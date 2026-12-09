@@ -126,7 +126,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             output_json(agent_capabilities() if selected is None else selected)
             return 0
         from .hia_program import verify_program
-        from .hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
+        from .hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program, verify_program_input
         if args.hia_action == 'catalog':
             from .hia_opcodes import opcode_catalog
             from .hia_cli_discovery_selection import selected_json
@@ -144,7 +144,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 program = assemble_program(raw)
                 output_json(publish_program(program, args.output) if args.output else program.as_dict())
                 return 0
-            program = verify_program(raw)
+            program = verify_program_input(raw, verifier=verify_program)
             text = render_assembly(program)
             if args.output:
                 from .artifact_publication import publish_verified
@@ -170,7 +170,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             from .hia_program_selfhost import _verify_selfhost_input
             program, _nominal_schema = _verify_selfhost_input(read_bounded(args.input))
         else:
-            program = verify_program(read_bounded(args.input))
+            program = verify_program_input(read_bounded(args.input), verifier=verify_program)
         if args.hia_action == 'edit-batch-query':
             from .hia_edit_batch import prepare_batch
             query = prepare_batch(program, decode_json(read_bounded(args.selections)))

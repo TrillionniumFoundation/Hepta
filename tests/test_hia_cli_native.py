@@ -262,6 +262,49 @@ class CliNativeTests(unittest.TestCase):
             with self.subTest(columns=columns):
                 self.assert_parse_same(['build', '--help'], {'COLUMNS': str(columns)})
 
+    def test_explicit_assembly_source_matches_reference_without_import_step(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tests.test_hia_agent_entry import fixture
+        folder = self.folder / "explicit-assembly-entry"
+        folder.mkdir(mode=0o700)
+        source = folder / "program.hepta"
+        source.write_text("\r\n \t\r\n" + render_assembly(fixture()).replace("\n", "\r\n"))
+        cases = [
+            ["verify", str(source)], ["inspect", str(source)],
+            ["normalize", str(source)], ["render-assembly", str(source)],
+            ["edit-query", str(source), "--function", "calculate", "--block", "entry",
+             "--value", "y", "--fields", "op"],
+        ]
+        for argv in cases:
+            with self.subTest(argv=argv), patch.dict(os.environ, environment(), clear=True):
+                expected = entry_outcome(argv)
+                actual = entry_outcome(argv, self.manifest)
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual[0], ("return", 0), actual)
+            self.observations.append({"test": self.id(), "argv": argv,
+                                      "expected": expected, "actual": actual})
+        target = folder / "target.o"
+        argv = ["build", str(source), "--backend", "native", "-o", str(target)]
+        with patch.dict(os.environ, environment({"PATH": ""}), clear=True):
+            expected = entry_outcome(argv)
+            self.assertEqual(expected[0], ("return", 0), expected)
+            reference = target.read_bytes()
+            target.unlink()
+            actual = entry_outcome(argv, self.manifest)
+        self.assertEqual(actual, expected)
+        self.assertEqual(target.read_bytes(), reference)
+        self.assertEqual(reference[:4], b"\x7fELF")
+        self.observations.append({"test": self.id(), "argv": argv, "expected": expected,
+                                  "actual": actual, "object_sha256": sha256(reference).hexdigest()})
+        source.write_text(source.read_text().replace("hia-asm.v1", "hia-asm.v99", 1))
+        target.unlink()
+        with patch.dict(os.environ, environment(), clear=True):
+            expected = entry_outcome(argv)
+            actual = entry_outcome(argv, self.manifest)
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual[0], ("return", 2), actual)
+        self.assertFalse(target.exists())
+
     def test_hia_continuation_routes_selfhost_without_entering_direct_emitter(self):
         from tests.test_hia_agent_entry import fixture
         import hepta.hia_program_selfhost as compiler

@@ -184,7 +184,7 @@ def main():
     assert pin(predecessor) == PREDECESSOR
     definition = json.loads(predecessor)
     retained,relation = retained_policy(definition)
-    original_template = Path(__file__).with_name('construction.hia').read_bytes()
+    original_template = Path(__file__).with_name('construction.py.txt').read_bytes()
     extra = original_template.decode()
     values = {'COLD_BASE':COLD_BASE,'ACTIVE_BASE':ACTIVE_BASE,
               'MAGIC_COLD_REQUEST':int.from_bytes(b'HIDCBU01','little'),
@@ -227,9 +227,9 @@ def main():
     with Path(__file__).with_name('definition.json').open('xb') as stream:
         stream.write(raw)
     (args.output/'REPORT.json').write_bytes(raw)
-    (args.output/'authored-complete-policy.hia').write_text(source)
+    (args.output/'authored-complete-policy.py.txt').write_text(source)
     assert predecessor_path.read_bytes() == predecessor
-    assert Path(__file__).with_name('construction.hia').read_bytes() == original_template
+    assert Path(__file__).with_name('construction.py.txt').read_bytes() == original_template
     print(json.dumps({'status':'PASS','counts':counts,'native_source':pin(assembly),
                       'native_construction_qualified':False},sort_keys=True),flush=True)
 
