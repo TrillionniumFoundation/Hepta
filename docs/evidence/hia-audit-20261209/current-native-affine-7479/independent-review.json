@@ -1,0 +1,234 @@
+{
+  "NDU_effect_measured": false,
+  "all_248_rows_independently_checked": true,
+  "all_medians_and_16_bootstrap_intervals_reproduced": true,
+  "all_remote_binary_members_collected_by_this_review": false,
+  "baseline_source_semantics_manually_reviewed": true,
+  "command_return_codes_all_zero": true,
+  "evidence_manifest": {
+    "bytes": 8489,
+    "sha256": "c6b26324e2ef14cb0484a34de3ea7cf4736726194374044b543213defd4fcbfc"
+  },
+  "executed_source_protocol_manually_reviewed": true,
+  "independent_machine_proof_claimed": false,
+  "iteration_results_checked_by_finite_state_cycles": true,
+  "language_wide_ranking_claimed": false,
+  "machine_plan_optimization_measured": false,
+  "manifest_members": 61,
+  "observed_report": {
+    "bytes": 12695,
+    "sha256": "3179b437ca7e3d32cd5df08932e061d54dd44d89c6bd4ca1f09781056041f52a"
+  },
+  "original_native_source": {
+    "head": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+    "status": "",
+    "tree": "bb393fd4fa83a61a3da7af123c30ab76043ff833"
+  },
+  "passed": true,
+  "ratio_direction": "HIA elapsed time divided by baseline elapsed time; greater than one means slower.",
+  "schema": "hia-audit.independent-affine-observation-review.v1",
+  "scope": "One u8 affine computation, same ABI comparisons, one pinned CPU, 31 dependent-call rounds.",
+  "shuffle_reproduced": true,
+  "timing_reexecuted": false,
+  "variants": [
+    {
+      "abi": "scalar",
+      "label": "hia_scalar_add",
+      "maximum_ns_per_call": 16.6304445,
+      "median_ns_per_call": 16.0724025,
+      "minimum_ns_per_call": 15.9278915,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          8.299745320552892,
+          8.513046934553845
+        ],
+        "median": 8.386456902259102
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          8.386754035108405,
+          8.504770563407801
+        ],
+        "median": 8.472232109941805
+      }
+    },
+    {
+      "abi": "scalar",
+      "label": "hia_scalar_mul",
+      "maximum_ns_per_call": 14.7420955,
+      "median_ns_per_call": 13.5736855,
+      "minimum_ns_per_call": 13.4966615,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          7.021734008305855,
+          7.19130551750541
+        ],
+        "median": 7.10194430876491
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          7.047623958553897,
+          7.217954054524067
+        ],
+        "median": 7.168109450973278
+      }
+    },
+    {
+      "abi": "buffer",
+      "label": "hia_buffer_add",
+      "maximum_ns_per_call": 23.3568195,
+      "median_ns_per_call": 18.7406545,
+      "minimum_ns_per_call": 18.233033,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          5.416222496999349,
+          5.5265517168016425
+        ],
+        "median": 5.442011881013903
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          5.875103131508402,
+          5.973034489638461
+        ],
+        "median": 5.92354784233002
+      }
+    },
+    {
+      "abi": "buffer",
+      "label": "hia_buffer_mul",
+      "maximum_ns_per_call": 21.1322815,
+      "median_ns_per_call": 16.286588,
+      "minimum_ns_per_call": 15.8002595,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          4.698961811627792,
+          4.815516522148853
+        ],
+        "median": 4.741273453147022
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          5.077482125109581,
+          5.198486186016468
+        ],
+        "median": 5.133450296102621
+      }
+    },
+    {
+      "abi": "scalar",
+      "label": "cpp_scalar",
+      "maximum_ns_per_call": 3.570892,
+      "median_ns_per_call": 1.910715,
+      "minimum_ns_per_call": 1.86701,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          0.9905716368166161,
+          1.0209644182774011
+        ],
+        "median": 1.0008184996948646
+      }
+    },
+    {
+      "abi": "buffer",
+      "label": "cpp_buffer",
+      "maximum_ns_per_call": 4.472094,
+      "median_ns_per_call": 3.4073615,
+      "minimum_ns_per_call": 3.3644435,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          1.0757760579049118,
+          1.0968184577670705
+        ],
+        "median": 1.0893902809398293
+      }
+    },
+    {
+      "abi": "scalar",
+      "label": "rust_scalar",
+      "maximum_ns_per_call": 2.388223,
+      "median_ns_per_call": 1.899262,
+      "minimum_ns_per_call": 1.86679,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          0.9794660637510043,
+          1.0095181033182856
+        ],
+        "median": 0.9991821696989872
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0
+      }
+    },
+    {
+      "abi": "buffer",
+      "label": "rust_buffer",
+      "maximum_ns_per_call": 4.2512785,
+      "median_ns_per_call": 3.1579565,
+      "minimum_ns_per_call": 3.032529,
+      "paired_ratio_to_cpp": {
+        "bootstrap_95_percent": [
+          0.9117279098637929,
+          0.9295614943759887
+        ],
+        "median": 0.917944668220547
+      },
+      "paired_ratio_to_rust": {
+        "bootstrap_95_percent": [
+          1.0,
+          1.0
+        ],
+        "median": 1.0
+      }
+    }
+  ],
+  "verified_local_inputs": {
+    "affine.cpp": {
+      "bytes": 698,
+      "sha256": "6a90aa654ccf22b080e2fece29e13c73b466bf75517f436a71952293f0c6b2ee"
+    },
+    "affine.rs": {
+      "bytes": 822,
+      "sha256": "807201e50351d64c145ac2a1e55bc0ef5c0d8750662a05de90cfb1335acd0c4a"
+    },
+    "affine_abi_driver.c": {
+      "bytes": 7673,
+      "sha256": "47a66cd321b94615ce4009ba84711468cfc4eece78cf867bde788c4dc0fc72a6"
+    },
+    "commands.json": {
+      "bytes": 12900,
+      "sha256": "e2ee7f464b077b941cda9c3b775858b92d7c747488ed66d0313462e472046496"
+    },
+    "measurement-driver.py": {
+      "bytes": 19630,
+      "sha256": "8137f1a9d9515328787885be0c78c293307a40cbb6e58bed2f2d6acdbc004875"
+    },
+    "measurement.stderr": {
+      "bytes": 76,
+      "sha256": "a65abc5e80b0aa585d689475f8ed16a5d4e877bc2ebce2f4437b4b6879f39879"
+    },
+    "measurement.stdout": {
+      "bytes": 8407,
+      "sha256": "07e9e383f1ec6f3e42298bef7743107826ae027612f365bb67a7d4c145b4c655"
+    }
+  },
+  "whole_cost_or_installed_product_qualification_claimed": false
+}

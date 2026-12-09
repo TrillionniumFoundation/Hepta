@@ -21,7 +21,16 @@
     "hepta_input_binding_commit": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
     "hepta_input_binding_tree": "bb393fd4fa83a61a3da7af123c30ab76043ff833",
     "runtime_transport_fixture_candidate": "9a042852ff48fb647700f5f722293edf68d71ef2",
-    "runtime_transport_fixture_tree": "d91e05352a08559cf42a45feefdf59a44b1d9f66"
+    "runtime_transport_fixture_tree": "d91e05352a08559cf42a45feefdf59a44b1d9f66",
+    "hepta_source_capture_commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+    "hepta_source_capture_tree": "ca1e7dbc184c29e435a33a3614defe8e0f7d4ec0",
+    "runtime_external_convergence_head": "39e1f996e666b732466a0f33ccd184ec3e6d5bf4",
+    "runtime_external_convergence_parent": "ed46244b3820453cec0c46dd689ab33708061346",
+    "runtime_main_capture_frozen_tree": "54c3250a13b4cf8a9ad796aa12c671faca174844",
+    "runtime_converged_source_commit": "3a017a709f8a25617926f67b849d47432bb946b3",
+    "runtime_converged_source_tree": "308ee5c106da56636fe570f0b94f9a9ee56c5198",
+    "runtime_convergence_commit": "53ce7d73e4e849aea6eeb96d7d0591f6213d626f",
+    "runtime_convergence_tree": "70dee76a39d52469c3248f64c9eddeaefdc8a4d0"
   },
   "pull_requests": {
     "hepta": "https://github.com/TrillionniumFoundation/Hepta/pull/1234",
@@ -121,24 +130,28 @@
     },
     {
       "id": "Q01",
-      "name": "current exact7479 native cold + installation + fresh Agent end-to-end",
-      "state": "current7479_fresh_cold_admitted_original24_cli_in_progress",
+      "name": "current exact-source native cold + installation + fresh Agent end-to-end",
+      "state": "7479_cold_pass_installation_failed_46d9_matching_campaign_pending",
       "evidence": [
         "backend/current5f3-native-cold/admission-handoff.json",
         "backend/current5f3-native-cold/cold.json",
         "backend/current5f3-native-cold/build.json",
-        "backend/current5f3-native-cold/installation-source-prerequisites.log"
+        "backend/current5f3-native-cold/installation-source-prerequisites.log",
+        "backend/current7479-native-installation-failure/handoff.json",
+        "backend/current7479-native-installation-failure/originals/report.json",
+        "backend/background-native-refusal-7479-report.json"
       ],
-      "limitation": "Exact5f3 cold60/14/19x2 PASS retained. New7479 freshcold accepted by unchanged original APIs; complete24CLI with2 real default installations is running. Original21600s aggregate charges1015.656015755s prior preparation/cancelled source-only fetch/newcheckout; inner deadlines unchanged. No whole installation or freshAgent result yet.",
+      "limitation": "Exact7479 cold60/14/19x2 PASS. Complete24CLI23PASS1FAIL; first omitted default release65 after597.016584159s, no timeout, outer74 cleanup confirmed, no wheel/installation, false selector not started. Full2092.528259097s charged under original21600s. Parent qualification does not transfer to46d9. Background source and u64 consumer relation repair ongoing.",
       "original_deadline_seconds": 180,
       "original_cleanup_seconds": 3,
       "qualification": {
         "historical_exact5f3_cold": "PASS",
-        "current7479_cold": "original_replay_and_admission_return0",
-        "current7479_installation": "running24CLI",
+        "historical_exact7479_cold": "PASS",
+        "historical_exact7479_installation": "FAIL",
+        "latest46d9_native_campaign": "pending",
         "fresh_agent": "pending"
       },
-      "current_source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "current_source": "46d9db1595287208c15515e67ac7bb103acf47b8",
       "historical_exact5f3_cold_job": "1a25add8bb3-e37d-22fd3",
       "current7479_whole_job": "1a25b28aa0a-e37d-23492",
       "current7479_fresh_cold_report": {
@@ -149,13 +162,15 @@
     {
       "id": "Q02",
       "name": "matching-source native decoder/CNF full no-skip proof gate",
-      "state": "exact5f3_strict107_pass_latest7479_matching_gate_pending",
+      "state": "exact5f3_and7479_strict107_pass_latest46d9_pending",
       "evidence": [
         "verifier/matching-safe-core-5f3/strict107/report.json",
         "verifier/matching-safe-core-5f3/strict107/stderr.log",
-        "verifier/matching-safe-core-5f3/strict107/terminal-status.json"
+        "verifier/matching-safe-core-5f3/strict107/terminal-status.json",
+        "verifier/matching-safe-core-7479/strict107/report.json",
+        "verifier/matching-safe-core-7479/strict107/stderr.log"
       ],
-      "limitation": "Exact5f3 original107 PASS0skip55.230s with actual matching native helpers and admitted cold/B3. Includes hosted reference/identity tests; older7d92PASS15skip strictFAIL retained. No implementation/whole-language proof or transfer to7479."
+      "limitation": "Exact5f3 original107PASS0skip55.230s; exact7479 independently107PASS0skip92.845s,collector111.234352024s with its own cold/B3 and actual native helpers. Includes hosted reference/identity methods. No verifier/solver implementation or whole-language proof; no transfer to46d9."
     },
     {
       "id": "Q03",
@@ -197,11 +212,14 @@
     {
       "id": "Q07",
       "name": "current performance superiority over optimizedRust/C++",
-      "state": "open",
+      "state": "current_baseline_no_superiority_explicit_plan_failed_subtask_platform_block",
       "evidence": [
-        "verifier/audit.zh-CN.md"
+        "current-native-affine-7479/README.zh-CN.md",
+        "current-native-affine-7479/measurement.csv",
+        "current-native-affine-7479/independent-review.json",
+        "CURRENT_NATIVE_PLAN_ATTEMPT_FAILED.json"
       ],
-      "limitation": "No universal dominance theorem. Historical affineHIA about1.95-2.06x C++ runtime; no Rust number."
+      "limitation": "Fixed7479 native B3 artifacts, same-host/ABI u8 affine: HIA paired time ratios4.7413-8.3865 toC++ and5.1335-8.4722 toRust;31rounds248rows fully retained/recomputed. Not a language-wide ranking; no v2-v4 plan,NDU,independent actual-machine proof or all-cost claim. Original69-owner plan construction currently refuses missing unpack authority; separate explicit host-unpack68-image scope does not close it. Separate host-unpack plan attempt failedexit1 with10console-declared emissions; no finalmachineproof/newtiming. A subsequent subagent platformcontent block is separate and was not retried; onlyread-only NDU audit continues."
     },
     {
       "id": "Q08",
@@ -225,9 +243,11 @@
     {
       "id": "Q10",
       "name": "GitHub CI on published exact commits",
-      "state": "hepta7479_no_returned_pr_runs_runtimea7_cancelled",
-      "evidence": [],
-      "limitation": "Latest query returned no pull_request runs for7479; runtimea7 CI completed/cancelled. Historical queued/in_progress retained. No CI PASS inferred."
+      "state": "hepta46d9_nine_push_queued_runtime53_pr_and_push_queued_history39_success",
+      "evidence": [
+        "CURRENT_CI_OBSERVATION.json"
+      ],
+      "limitation": "Observed2026-12-09 15:57:24UTC:46d9 zeroPR runs/nine queued push runs;53 onePR and onepush RuntimeCI bothqueued. Historical39PR48317061443 success is not transferred to53. No current CI PASS inferred."
     },
     {
       "id": "S01",
@@ -239,13 +259,12 @@
     {
       "id": "Q11",
       "name": "runtime inherited archive_controls complete10-command recipe300s budget",
-      "state": "two_complete300s_attempts_failed_current_profiling",
+      "state": "full_checkout_300s_replays_failed_original_sparse_omission_candidate_pending",
       "evidence": [
-        "runtime/restoration-final-29a/final-prepare.log",
-        "runtime/public-source-owner-fix/PUBLICATION.json",
-        "runtime/archive-controls-inputs/STATIC_DEPENDENCY_CANDIDATE.json"
+        "CURRENT_RUNTIME_SPARSE_PROJECTION.json",
+        "runtime/inherited-sparse-closure/ORIGINAL_CONTROLS.json"
       ],
-      "limitation": "4b failed300.01023s; reviewed9a failed300.0527371s.9a first5suites57PASS; prepare starts71.705s,terminated228.311s later;3tails notrun. Original2046 method begins only at269.078s; physical projection95.676s and3GiB archive51.832s also contribute. Local70/175.842s is not wholejob PASS."
+      "limitation": "Prior4b300.01023s/9a300.0527371s failures reproduced original10commands+budget on full source checkout, not exact sparse workflow. Actual original component sparse projection selects2614/2617;3bounddocs omitted. Five matching sparse blocks each adddocs in a separate candidate, original45inverse edits/priorpin retained,8originalHistoricalInputControls PASS. New combined original sparse+budget execution remains pending; nested workflow not top-level activeCI."
     },
     {
       "id": "R09",
@@ -332,33 +351,91 @@
     {
       "id": "R16",
       "name": "runtime main relation/prepare/compose source reader chain",
-      "state": "actual_fifo_reproduced_repair_in_progress",
+      "state": "published53_exact_main_source_chain_controls_and_inverses_verified",
       "evidence": [
-        "runtime/main-relation-capture/BEFORE.json"
+        "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/docs/evidence/hia-audit-20261209/runtime-source-convergence/README.md",
+        "https://github.com/TrillionniumFoundation/hepta-runtime/blob/53ce7d73e4e849aea6eeb96d7d0591f6213d626f/docs/evidence/hia-audit-20261209/runtime-source-convergence/QUALIFICATION_SCOPE_CORRECTIONS.md",
+        "runtime/convergence-publication/PUBLICATION.json"
       ],
-      "limitation": "Actual9a relation stat-to-FIFO blocks3.00748s. Four actual loading layers identified.266 static AST matches across1139 paths are not266 proven vulnerabilities."
+      "limitation": "Source3a onactual39 preserved2617domain and allcompiler selections. Six realFIFO cuts refused. First234assertionsPASS then transportexit120/emptylog; separate unchanged16PASS.250across separate invocations, not singlefullrunnerPASS. Complete8460file and2609/2594inverse independently reviewed. R19/R21/sparse/native/whole300 not closed."
     },
     {
       "id": "R17",
       "name": "Hepta sdist staging fingerprint-to-pathname reopen races",
-      "state": "candidate80_strict_and3_independent_controls_pass",
+      "state": "published_scoped_repair_134_combined_and_independent_pass",
       "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
       "evidence": [
         "root/source-staging-capture/before-11.json",
         "root/source-staging-capture/fixed-80.json",
-        "verifier/source-contract-capture/staging-late-read-review.json"
+        "verifier/source-contract-capture/staging-late-read-review.json",
+        "root/source-staging-capture/combined-original-gates-03.json",
+        "root/source-staging-capture/PUBLICATION.json"
       ],
-      "limitation": "Same11 controls on original:2PASS5FAIL4blocked errors. Candidate80 strict0skip plus3 independent late controlsPASS. Four staging reopen sites only, not yet published or native-qualified."
+      "limitation": "Same11 controls on original:2PASS5FAIL4blocked errors. Repaired80 plus contract/original/reference/history integrated134PASS0skip;3 independent staging cuts pass. Four specific staging reopens closed, not all repositoryIO or native installation.",
+      "published_commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "published_tree": "ca1e7dbc184c29e435a33a3614defe8e0f7d4ec0"
     },
     {
       "id": "R18",
       "name": "Hepta release contract/authority/native member reader chain",
-      "state": "three_actual_fifo_blocks_reproduced_repair_in_progress",
+      "state": "published_scoped_repair_134_combined_and5_independent_methods_pass",
       "source_base": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
       "evidence": [
-        "verifier/source-contract-capture/baseline-boundaries.json"
+        "verifier/source-contract-capture/baseline-boundaries.json",
+        "verifier/source-contract-capture/before-17.json",
+        "verifier/source-contract-capture/original-plus-new-37.json",
+        "root/source-staging-capture/source-contract-independent-review.json",
+        "root/source-staging-capture/combined-original-gates-03.json"
       ],
-      "limitation": "Three blocks required external0.5s termination. Authority1MiB limit was post-read; contract has no original global cap. Preserve per-reader stable link/uid policies, native authority and historical pins."
+      "limitation": "Three physical reader boundaries repaired preserving original symlink/hardlink/root policy and authority1MiB cap. Baseline17 methods5fullyPASS8FAIL4ERROR; subtests17failure5error records. New17+original20=37PASS, final integrated134PASS0skip; independent5 methods pass. No HIA authority/oldpins changed or native qualification claimed.",
+      "published_commit": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "published_tree": "ca1e7dbc184c29e435a33a3614defe8e0f7d4ec0"
+    },
+    {
+      "id": "R19",
+      "name": "runtime registry capture and repeated immutable instruction parsing",
+      "state": "eleven_source_diagnostic_candidate_eight_controls_pass_combination_pending",
+      "evidence": [
+        "runtime/registry-capture-integration/PREPARED_CONTROLS.json",
+        "runtime/selector-parse-candidate/ON_3A_READ_EQUIVALENCE.json"
+      ],
+      "limitation": "Original49 actual reads/order/bytes/registration retained;8actualFD/parse controlsPASS3.552s onfrozen751841 source tree. One complete positive graph diagnostic24.859s to20.585s includes profiler;24667checked/3bind/3registry/12240run counts identical. Build/control cost only; no whole300/nativecode performance qualification."
+    },
+    {
+      "id": "R20",
+      "name": "native background construction stale source relations and u64 error-return consumer",
+      "state": "actual_abi_and_packed_u64_candidates_pass_complete_background_relation_in_progress",
+      "evidence": [
+        "backend/current7479-native-installation-failure/handoff.json",
+        "backend/background-native-refusal-7479-report.json",
+        "backend/all-release-dag-static-source-report.json",
+        "backend/ndu-owner-error-exact-source-relation.json",
+        "root/ndu-native-error-entry-independent-review.json",
+        "backend/background-error-abi-native-refusal-7479-report.json",
+        "backend/background-error-abi-candidate-7479-report.json",
+        "backend/background-packed-bridge-u64-7479-report.json",
+        "verifier/background-u64-candidate-review.json"
+      ],
+      "limitation": "Original9nativecomponent controls reproduce incorrect72return rejection. Candidate15flat controlsPASS; original/candidate packedbridge14controls reproduce and fix high32bit truncation. Normalauthors andfivefilepatch independently reviewed; wholeHIASTD/core-rank-root successor and freshcold/install remain separate pending gates. No stalehash substitution or old qualification transfer."
+    },
+    {
+      "id": "R21",
+      "name": "runtime inherited provider physical blocking-open capture",
+      "state": "actual_fifo_reproduced_minimal_fd_candidate_controls_pass_integration_pending",
+      "evidence": [
+        "CURRENT_RUNTIME_PROVIDER_FIFO.json",
+        "runtime/provider-physical-capture/CANDIDATE.json"
+      ],
+      "limitation": "ActualFIFO blocks0.5s then externalTERM/reap-15, not productrefusal. Candidatepreserves original7fields andcanonical/regular/singlelink policy;3stablepositive/FIFO/8latecontrolsPASSwithoutFDleak. Not yet included inpublished53 orwhole/native qualification."
+    },
+    {
+      "id": "R22",
+      "name": "matching native Core UNPACK component authority omission",
+      "state": "original69_owner_construction_failed_missing_transaction_assembly_authority",
+      "evidence": [
+        "CURRENT_UNPACK_AUTHORITY_BLOCKER.json"
+      ],
+      "limitation": "Original69-image attempt fails at fifthbuilder: tools/hia_core_unpack_transaction.S1094B is missing fromboth exact1911-source catalog andcold. Do not exempt.S custody/dropthisowner/updateoldpin togreen. Separateexplicit host-unpack68-image experiment does notclose originalgate; normalauthoritysuccessor and freshcold required."
     }
   ],
   "tests": [
@@ -610,7 +687,8 @@
       "completed_first_five_tests": 57,
       "prepare_started_at_seconds": 62.497,
       "prepare_terminated_after_seconds": 237.51,
-      "tail_commands_started": 0
+      "tail_commands_started": 0,
+      "checkout_scope_correction": "Fullsourcecheckout originalcommand/budget reproduction; not exact inherited sparsecheckout job."
     },
     {
       "suite": "runtime metadata failfast local candidate controls",
@@ -659,7 +737,8 @@
       "first5suites_passed": 57,
       "prepare_start_seconds": 71.705,
       "prepare_terminated_after_seconds": 228.311,
-      "tail_commands_started": 0
+      "tail_commands_started": 0,
+      "checkout_scope_correction": "Fullsourcecheckout originalcommand/budget reproduction; not exact inherited sparsecheckout job."
     },
     {
       "suite": "Hepta subsequent sdist staging candidate",
@@ -671,6 +750,125 @@
       "independent_late_controls": 3,
       "published": false,
       "native_qualified": false
+    },
+    {
+      "suite": "actual7479 complete original native cold",
+      "source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "status": "PASS",
+      "phases": 60,
+      "checks": 14,
+      "families": 19,
+      "original_and_modified": true,
+      "nested_seconds": 84.629832242,
+      "cleanup_seconds": 0.021440887,
+      "report_wall_seconds": 99.759967936,
+      "constructor_including_bootstrap_seconds": 169.565922205,
+      "original_deadline_seconds": 180,
+      "original_cleanup_seconds": 3,
+      "whole_installation_qualified": false
+    },
+    {
+      "suite": "actual7479 complete originalCLI/default installation",
+      "source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "status": "FAIL",
+      "total": 24,
+      "passed": 23,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 885.567,
+      "ordinary_release_exit_code": 65,
+      "ordinary_release_seconds": 597.016584159,
+      "timed_out": false,
+      "wheel_produced": false,
+      "second_false_selector_case_started": false,
+      "original_total_seconds": 21600,
+      "total_charged_seconds": 2092.528259097
+    },
+    {
+      "suite": "exact7479 matchingSafeCore originalstrict107",
+      "source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "total": 107,
+      "passed": 107,
+      "skipped": 0,
+      "seconds": 92.845,
+      "collector_seconds": 111.234352024,
+      "matching_native_helpers": true,
+      "hosted_reference_and_identity_included": true,
+      "whole_language_proved": false
+    },
+    {
+      "suite": "published46d9 staging/contract/reference/history combined originalstrict gate",
+      "source": "46d9db1595287208c15515e67ac7bb103acf47b8",
+      "tree": "ca1e7dbc184c29e435a33a3614defe8e0f7d4ec0",
+      "total": 134,
+      "passed": 134,
+      "skipped": 0,
+      "wall_seconds": 13.520650577,
+      "independent_staging_cuts": 3,
+      "independent_contract_methods": 5,
+      "native_qualified": false
+    },
+    {
+      "suite": "runtime maincapture frozen9a candidate assertion gates",
+      "source_base": "9a042852ff48fb647700f5f722293edf68d71ef2",
+      "source_only_tree": "54c3250a13b4cf8a9ad796aa12c671faca174844",
+      "total": 217,
+      "passed": 217,
+      "skipped": 0,
+      "physical_fifo_cuts": 6,
+      "binding_names": 2612,
+      "new39_integration_qualified": false,
+      "whole300s_qualified": false
+    },
+    {
+      "suite": "current7479 same-host affine twoABI benchmark",
+      "status": "MEASUREMENT_PASS_NO_SUPERIORITY",
+      "source": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+      "rows": 248,
+      "rounds": 31,
+      "variants": 8,
+      "semantic_inputs_per_variant": 256,
+      "whole_language_ranking": false,
+      "independent_machine_proof": false,
+      "all_costs_complete": false
+    },
+    {
+      "suite": "runtime3a convergence source controls publishedas53",
+      "first_runner": "FAIL",
+      "first_passed": 234,
+      "last_exit": 120,
+      "last_output_bytes": 0,
+      "separate_transport_passed": 16,
+      "single_full_runner_pass": false,
+      "physical_fifo_cuts": 6,
+      "source_domain": 2617,
+      "whole300s_qualified": false
+    },
+    {
+      "suite": "background u64 ABI components on7479B3",
+      "original_bug_controls": 9,
+      "candidate_flat_controls": 15,
+      "old_and_candidate_packed_bridge_controls": 14,
+      "native_installation_qualified": false
+    },
+    {
+      "suite": "original inherited sparse HistoricalInputControls",
+      "tests": 8,
+      "passed": 8,
+      "seconds": 0.525,
+      "original_test_body_unchanged": true,
+      "whole300s_qualified": false
+    },
+    {
+      "suite": "explicit native-owner hostUNPACK machine-plan attempt",
+      "job": "1a25b8d34bb-e37d-23b05",
+      "status": "FAIL",
+      "exit_code": 1,
+      "unqualified_console_emission_records": 10,
+      "final_machine_proof_completed": false,
+      "timing_completed": false,
+      "subsequent_platform_block_separate": true
     }
   ],
   "current_product_all_blockers_closed": false,

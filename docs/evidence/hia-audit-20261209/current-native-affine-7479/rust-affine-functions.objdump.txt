@@ -1,0 +1,43 @@
+000000000000c700 <affine>:
+    c700:	8d 04 7f             	lea    (%rdi,%rdi,2),%eax
+    c703:	fe c0                	inc    %al
+    c705:	c3                   	ret
+    c706:	cc                   	int3
+    c707:	cc                   	int3
+    c708:	cc                   	int3
+    c709:	cc                   	int3
+    c70a:	cc                   	int3
+    c70b:	cc                   	int3
+    c70c:	cc                   	int3
+    c70d:	cc                   	int3
+    c70e:	cc                   	int3
+    c70f:	cc                   	int3
+
+000000000000c710 <affine_buffer>:
+    c710:	50                   	push   %rax
+    c711:	48 85 f6             	test   %rsi,%rsi
+    c714:	74 14                	je     c72a <affine_buffer+0x1a>
+    c716:	48 85 c9             	test   %rcx,%rcx
+    c719:	74 1f                	je     c73a <affine_buffer+0x2a>
+    c71b:	0f b6 07             	movzbl (%rdi),%eax
+    c71e:	8d 04 40             	lea    (%rax,%rax,2),%eax
+    c721:	fe c0                	inc    %al
+    c723:	88 02                	mov    %al,(%rdx)
+    c725:	0f b6 c0             	movzbl %al,%eax
+    c728:	59                   	pop    %rcx
+    c729:	c3                   	ret
+    c72a:	48 8d 15 97 62 03 00 	lea    0x36297(%rip),%rdx        # 429c8 <__frame_dummy_init_array_entry+0x8>
+    c731:	31 ff                	xor    %edi,%edi
+    c733:	31 f6                	xor    %esi,%esi
+    c735:	e8 7d 23 00 00       	call   eab7 <_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check>
+    c73a:	48 8d 15 9f 62 03 00 	lea    0x3629f(%rip),%rdx        # 429e0 <__frame_dummy_init_array_entry+0x20>
+    c741:	31 ff                	xor    %edi,%edi
+    c743:	31 f6                	xor    %esi,%esi
+    c745:	e8 6d 23 00 00       	call   eab7 <_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check>
+    c74a:	cc                   	int3
+    c74b:	cc                   	int3
+    c74c:	cc                   	int3
+    c74d:	cc                   	int3
+    c74e:	cc                   	int3
+    c74f:	cc                   	int3
+

@@ -1,0 +1,47 @@
+
+<timing-workspace>/measurement-01/cpp_gcc_o3_lto.so:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+0000000000001000 <.plt>:
+    1000:	ff 35 e2 2f 00 00    	push   0x2fe2(%rip)        # 3fe8 <_GLOBAL_OFFSET_TABLE_+0x8>
+    1006:	ff 25 e4 2f 00 00    	jmp    *0x2fe4(%rip)        # 3ff0 <_GLOBAL_OFFSET_TABLE_+0x10>
+    100c:	0f 1f 40 00          	nopl   0x0(%rax)
+    1010:	f3 0f 1e fa          	endbr64
+    1014:	68 00 00 00 00       	push   $0x0
+    1019:	e9 e2 ff ff ff       	jmp    1000 <abort@plt-0x20>
+    101e:	66 90                	xchg   %ax,%ax
+
+Disassembly of section .plt.sec:
+
+0000000000001020 <abort@plt>:
+    1020:	f3 0f 1e fa          	endbr64
+    1024:	ff 25 ce 2f 00 00    	jmp    *0x2fce(%rip)        # 3ff8 <abort@GLIBC_2.2.5>
+    102a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+Disassembly of section .text:
+
+0000000000001030 <affine_buffer.cold>:
+    1030:	50                   	push   %rax
+    1031:	e8 ea ff ff ff       	call   1020 <abort@plt>
+    1036:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+    103d:	00 00 00 
+
+0000000000001040 <affine>:
+    1040:	f3 0f 1e fa          	endbr64
+    1044:	8d 44 7f 01          	lea    0x1(%rdi,%rdi,2),%eax
+    1048:	c3                   	ret
+    1049:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+
+0000000000001050 <affine_buffer>:
+    1050:	f3 0f 1e fa          	endbr64
+    1054:	48 85 f6             	test   %rsi,%rsi
+    1057:	0f 84 d3 ff ff ff    	je     1030 <affine_buffer.cold>
+    105d:	48 85 c9             	test   %rcx,%rcx
+    1060:	0f 84 ca ff ff ff    	je     1030 <affine_buffer.cold>
+    1066:	0f b6 07             	movzbl (%rdi),%eax
+    1069:	8d 44 40 01          	lea    0x1(%rax,%rax,2),%eax
+    106d:	88 02                	mov    %al,(%rdx)
+    106f:	0f b6 c0             	movzbl %al,%eax
+    1072:	c3                   	ret

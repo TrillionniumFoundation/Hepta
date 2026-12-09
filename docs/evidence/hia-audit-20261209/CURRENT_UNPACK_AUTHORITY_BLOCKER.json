@@ -1,0 +1,144 @@
+{
+  "authority": {
+    "bytes": 115145,
+    "git_blob": "22ebf09c9c45705ba8950d81ad6392aea0062ca1",
+    "missing_member_present": false,
+    "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+    "paths": 1911,
+    "sha256": "1f30383fb4fe89048a101bad22135d5bee8a5aeec080f05ec9911e6c3a837c48"
+  },
+  "builder_path": "tools/hia_core_companion_build.py",
+  "closed": false,
+  "cold": {
+    "bytes": 263543,
+    "git_blob": "73583d6fd0bc18919c2117c7608a4ea21238ebeb",
+    "missing_member_present": false,
+    "path": "<audit-workspace>/audit-evidence/backend/current7479-native-installation-failure/originals/hia-cli-native-cold.json",
+    "sha256": "a92aa1fe20533ddf7d48d03f159260f6af69c45f95d7ecc83b8836dc411f0887",
+    "source_members": 1911
+  },
+  "diagnostic_count_correction": "An initial evidence draft incorrectly assumed the native cold source_manifest had 1910 members and failed its assertion before writing; complete actual cold readback has 1911, as does the authority catalog. No product bytes changed.",
+  "input_pins": {
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": {
+      "bytes": 115145,
+      "git_blob": "22ebf09c9c45705ba8950d81ad6392aea0062ca1",
+      "sha256": "1f30383fb4fe89048a101bad22135d5bee8a5aeec080f05ec9911e6c3a837c48"
+    },
+    "hepta/hia_core_unpack_native.py": {
+      "bytes": 16688,
+      "git_blob": "dfa83a9ba4be7dfc1fd6de258976fdb5fb9a8105",
+      "sha256": "d9b0de312de66cdf39e245127c0562e6ebee372dceccafe8a7502af248d4fda0"
+    },
+    "tools/generate_hia_native_worker_sources.py": {
+      "bytes": 3156,
+      "git_blob": "d35b7f1fbae61e482ff8e5a9b1a59b5ed94f0b8f",
+      "sha256": "814522a4341d92a3daf41906b32d845054fbe8218237878a1f80604ce9df7712"
+    },
+    "tools/generate_hia_source_release_cold_admit.py": {
+      "bytes": 48069,
+      "git_blob": "848bd6dd332595a8beefaaafaf3c5866aeb96db4",
+      "sha256": "3806f77499cb99cedab3b8270f5769fe2c4d9ea05156333c5bbfec7d4c075828"
+    },
+    "tools/generate_hia_worker_install_identity.py": {
+      "bytes": 7576,
+      "git_blob": "5981596a368506e185b3c2cfefa496af065b188e",
+      "sha256": "6c8725360f6ab9c12993c2c109c8bc6343b65b35f2e81a80252934efec99bcac"
+    },
+    "tools/generate_hia_worker_manifest.py": {
+      "bytes": 40035,
+      "git_blob": "03ea639d60d8f164fb6864c74f6f91d4766c6a87",
+      "sha256": "b131571c54ce10ac665a83d91e407e0c5c3e8ef6257d63e723d0d910cf7ee327"
+    },
+    "tools/hia_component_input_custody.py": {
+      "bytes": 12165,
+      "git_blob": "d93859e593990bf2d990996e6383b98739d64142",
+      "sha256": "8722c25773cf8aaff85743b4dd88e8b155cf24e272846fd1d99566df5e03c43e"
+    },
+    "tools/hia_core_companion_build.py": {
+      "bytes": 6004,
+      "git_blob": "03c85b63e69c17793386cbaf9ba6f4a8e20cfdca",
+      "sha256": "9a4d7ce61907e54210c4d041a6c6c1c69095573f77fd17d94c08266d978ee688"
+    },
+    "tools/hia_core_unpack_transaction.S": {
+      "bytes": 1094,
+      "git_blob": "1c9df2e146c48a1159210418d3c070e4e5501f99",
+      "sha256": "4723b4acfef8597eb31010f6a202013bb9893252a69f376eb82e42f63aa43993"
+    },
+    "tools/hia_native_worker_source_authority.py": {
+      "bytes": 6389,
+      "git_blob": "f0ab44f3e833ac4419026db0d63eecb7d09e1aba",
+      "sha256": "61914aa9e098747d3549a797c843830f591e4bbe478591d161651308c5d5ffb1"
+    }
+  },
+  "missing": {
+    "bytes": 1094,
+    "git_blob": "1c9df2e146c48a1159210418d3c070e4e5501f99",
+    "path": "tools/hia_core_unpack_transaction.S",
+    "sha256": "4723b4acfef8597eb31010f6a202013bb9893252a69f376eb82e42f63aa43993"
+  },
+  "normal_producer_relationship": [
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json is the explicit input catalog, not a wildcard-discovered source inventory.",
+    "native_model requires declared helpers, family HIA units, ABI data and continuation resources; the companion transaction .S is not required by that inventory relation.",
+    "tools/generate_hia_native_worker_sources.py consumes this catalog and regenerates fixed current Worker identity/recipe/protocol assets; it verifies the catalog remains unchanged.",
+    "tools/generate_hia_source_release_cold_admit.py.native_authority_contract binds catalog names into native cold source identity.",
+    "tools/hia_core_companion_build.py explicitly captures the unpack transaction .S; native capture_component_custody refuses implementation suffixes absent from the matching cold map."
+  ],
+  "original_failure": "ValueError: native implementation source is absent from cold authority: tools/hia_core_unpack_transaction.S",
+  "original_failure_job": "1a25b7c5529-e37d-239ff",
+  "original_gate_status": "FAILED",
+  "repair_constraints": [
+    "Do not drop the .S capture or exempt implementation suffixes to obtain a pass.",
+    "If extending authority, preserve the old complete catalog/profile as predecessor; regenerate affected assets using normal producers and obtain a new actual matching cold tuple before qualifying this component.",
+    "The separate 68-image performance experiment keeps optional UNPACK on its original hosted primitive; it does not close this original 69-owner gate or qualify the missing implementation."
+  ],
+  "schema": "hia.audit.native-unpack-authority-omission.v1",
+  "scope": "ORIGINAL_MATCHING_COLD_COMPONENT_BUILDER_REFUSES_MISSING_IMPLEMENTATION_AUTHORITY",
+  "source_boundaries": {
+    "authority": {
+      "checked_paths": {
+        "end_line": 58,
+        "line": 36
+      },
+      "native_model": {
+        "end_line": 132,
+        "line": 107
+      }
+    },
+    "builder": {
+      "build": {
+        "end_line": 135,
+        "line": 19
+      }
+    },
+    "cold_author": {
+      "native_authority_contract": {
+        "end_line": 56,
+        "line": 19
+      },
+      "render": {
+        "end_line": 265,
+        "line": 59
+      }
+    },
+    "custody": {
+      "capture_component_custody": {
+        "end_line": 248,
+        "line": 206
+      },
+      "verify_component_custody": {
+        "end_line": 255,
+        "line": 251
+      }
+    }
+  },
+  "source_head": "7479a34c3d33eb8dca133400d8fe962d68ebf4d5",
+  "source_modified": false,
+  "source_suffix": ".S",
+  "public_path_projection": {
+    "original": {
+      "bytes": 6059,
+      "sha256": "fd1a2fa8c98f124d2aa67ecba1b7acba5fd840f57a39263eefa04498c1026149"
+    },
+    "method": "Literal private audit workspace prefix replacement; original claim flags and pins unchanged."
+  }
+}

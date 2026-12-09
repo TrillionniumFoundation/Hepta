@@ -1,0 +1,13 @@
+hia-asm.v1 hepta.hia.program.v8 selfhost
+fn f0(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,w:mutbuf)
+  zero:usize = const() {"value":0}
+  x:u8 = buffer.load(s,zero)
+  factor:u8 = const() {"value":3}
+  product:u8 = int.mul.wrap(x,factor)
+  one:u8 = const() {"value":1}
+  answer:u8 = int.add.wrap(product,one)
+  _ = buffer.store(o,zero,answer)
+  result:u32 = int.cast(answer) {"mode":"wrap"}
+  ret(result)
+end

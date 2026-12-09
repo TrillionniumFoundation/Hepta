@@ -1,0 +1,10 @@
+hia-asm.v1 hepta.hia.program.v8 affine_scalar_benchmark
+exports(affine)
+fn affine(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  factor:u8 = const() {"value":3}
+  product:u8 = int.mul.wrap(x,factor)
+  one:u8 = const() {"value":1}
+  answer:u8 = int.add.wrap(product,one)
+  ret(answer)
+end
