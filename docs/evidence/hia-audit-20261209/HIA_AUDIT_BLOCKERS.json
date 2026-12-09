@@ -1,0 +1,362 @@
+{
+  "schema": "hia.audit.blocker-ledger.v1",
+  "date": "2026-12-09",
+  "purpose": "Exact-source repository audit and authorized repairs; not a whole-product qualification",
+  "sources": {
+    "hepta_main": "56a6b17d4a01da4b11ebba547575e9b7981a9600",
+    "runtime_main": "69b34953bc4fd3bedc2170374a993df08c2fad69",
+    "hepta_candidate_base": "7dffa867f8fa6cea68ecc1eafb373196850c0468",
+    "runtime_candidate_base": "6723b0868ae3c8d0a684786b97cc38301e4274c0",
+    "hepta_repair_commit": "47515971edf65799448d74604673f65190e43803",
+    "hepta_repair_tree": "27e5617a651f3353cb30e3ad677ad7a74cbe4e69",
+    "runtime_repair_commit": "29a186c1758d30e110c8a0c5693eade7b770e207",
+    "runtime_repair_tree": "a59c93ae87e5de67ec80b1e365b016ebab96fe0f",
+    "runtime_metadata_source_only_tree": "017523f003465f1bc11d2b35bc7c69d7fe89a39b",
+    "runtime_metadata_commit": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8",
+    "runtime_metadata_publication_tree": "39bc3cc69da998646aac9ad29126aace5ba5cddc"
+  },
+  "pull_requests": {
+    "hepta": "https://github.com/TrillionniumFoundation/Hepta/pull/1234",
+    "runtime": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/437"
+  },
+  "closure_rules": {
+    "same_source_and_build_identity_required": true,
+    "original_negative_controls_required": true,
+    "original_deadlines_preserved": true,
+    "skips_are_not_passes": true,
+    "historical_receipts_do_not_qualify_new_source": true,
+    "source_registration_is_not_execution": true,
+    "proof_is_not_execution_authority": true
+  },
+  "blockers": [
+    {
+      "id": "R01",
+      "name": "wheel publication overwrite/symlink/partial-read races",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "root/wheel-publication-before.log",
+        "root/wheel-publication-final.log",
+        "verifier/wheel-readback-review.log"
+      ],
+      "limitation": "Not a sandbox against a hostile same-uid writer; inode cleanup is not atomic conditional unlink."
+    },
+    {
+      "id": "R02",
+      "name": "generic word-memory author incorrectly required discovery helpers",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "backend/backend-audit-summary.json"
+      ],
+      "limitation": "Bounded supported source profile and original helper-all-or-none rule retained."
+    },
+    {
+      "id": "R03",
+      "name": "Python AST empty-list representation portability",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "backend/backend-audit-summary.json"
+      ],
+      "limitation": "Original AST/table/source pins retained; no arbitrary Python version qualification."
+    },
+    {
+      "id": "R04",
+      "name": "stale current-to-historical source relations",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "verifier/reference-relations-review.json",
+        "verifier/nested-default-relation-review.json"
+      ],
+      "limitation": "Original 16-member domain and old source bytes retained."
+    },
+    {
+      "id": "R05",
+      "name": "four runtime source readers hang on FIFO replacement",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "runtime/source-capture-before.log",
+        "runtime/source-capture-after.log",
+        "verifier/runtime-capture-review.json"
+      ],
+      "limitation": "Descriptor-bound bounded reads, not a security sandbox or network filesystem wall-clock guarantee."
+    },
+    {
+      "id": "R06",
+      "name": "runtime source producer silently drops 28 existing sources",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "runtime/source-producer-omissions.json",
+        "runtime/source-binding-regenerated.json"
+      ],
+      "limitation": "All original2609 plus3 repair inputs; no shrink-to-green."
+    },
+    {
+      "id": "R07",
+      "name": "runtime original controls missing145 required inputs",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "verifier/runtime-restored-inputs-physical-review.json",
+        "verifier/runtime-final-metadata-review.json",
+        "verifier/runtime-final-source-tree-review.json",
+        "runtime/restoration-publication.json"
+      ],
+      "limitation": "8033 original files unchanged;145 additions. Two reader/control inputs explicitly have new45 donor authority, unavailable2004 whole identity not claimed.",
+      "commit": "a8ebc6347bd58747e3c46fe83c5da9da58ce3ec8"
+    },
+    {
+      "id": "R08",
+      "name": "formal README omitted current native proof trust boundary",
+      "state": "closed_in_published_repair",
+      "evidence": [
+        "verifier/audit.zh-CN.md"
+      ],
+      "limitation": "Documentation accuracy, not new implementation soundness proof."
+    },
+    {
+      "id": "Q01",
+      "name": "current exact475 native cold + installation + fresh Agent end-to-end",
+      "state": "open_remote_source_capture_in_progress",
+      "evidence": [
+        "root/publication.json"
+      ],
+      "limitation": "Main historical cold failed twice; no transfer of historical pass or copied seed."
+    },
+    {
+      "id": "Q02",
+      "name": "matching-source native decoder/CNF full no-skip proof gate",
+      "state": "open",
+      "evidence": [
+        "verifier/latest-safe-core-isolated.log"
+      ],
+      "limitation": "92pass15skip; strict gate exit1."
+    },
+    {
+      "id": "Q03",
+      "name": "whole backend/core HIA-only self-hosting",
+      "state": "open",
+      "evidence": [
+        "backend/backend-audit-summary.json"
+      ],
+      "limitation": "Native product1910-member domain contains1448.hepta and181.S; finite bootstrap fixed point is not whole-language closure."
+    },
+    {
+      "id": "Q04",
+      "name": "runtime complete native route and product replacement",
+      "state": "open",
+      "evidence": [
+        "runtime/AUDIT_RUNTIME_PORTABILITY.md"
+      ],
+      "limitation": "38/136 registered source routes including11HIA tools;98unregistered;public qualifications false."
+    },
+    {
+      "id": "Q05",
+      "name": "verifier/solver implementation correspondence and final loaded-byte proof",
+      "state": "open",
+      "evidence": [
+        "root/formal-inventory/report.json",
+        "verifier/audit.zh-CN.md"
+      ],
+      "limitation": "7models114theorems checked in Lean; whole-language/ISA/implementation claims false."
+    },
+    {
+      "id": "Q06",
+      "name": "NDU measured macro-level incremental value",
+      "state": "open",
+      "evidence": [
+        "verifier/audit.zh-CN.md"
+      ],
+      "limitation": "Needs same-pool,same-forecast,same-budget full-cost strong ordinary baseline; historical scalar result negative."
+    },
+    {
+      "id": "Q07",
+      "name": "current performance superiority over optimizedRust/C++",
+      "state": "open",
+      "evidence": [
+        "verifier/audit.zh-CN.md"
+      ],
+      "limitation": "No universal dominance theorem. Historical affineHIA about1.95-2.06x C++ runtime; no Rust number."
+    },
+    {
+      "id": "Q08",
+      "name": "full current AArch64/Android/Darwin delivery and all-LAN-device support",
+      "state": "open",
+      "evidence": [
+        "runtime/AUDIT_RUNTIME_PORTABILITY.md"
+      ],
+      "limitation": "A64directbackend and historical phonebootstrap exist. Full current cold/install/targetverifier/MCP not qualified; latest3hostsnapshot probes timedout."
+    },
+    {
+      "id": "Q09",
+      "name": "live service current execution health and deployment provenance",
+      "state": "open",
+      "evidence": [
+        "root/live-hia-service-snapshot.json",
+        "root/live-hia-service-outcome.json"
+      ],
+      "limitation": "Cached oldv8manifest and retained failedread do not establish current native deployment health."
+    },
+    {
+      "id": "Q10",
+      "name": "GitHub CI on published exact commits",
+      "state": "queued",
+      "evidence": [],
+      "limitation": "Queued does not mean passed."
+    },
+    {
+      "id": "S01",
+      "name": "absolute all-program all-hardware safety and universal fastest code",
+      "state": "requires_scoped_specification",
+      "evidence": [],
+      "limitation": "Not an honest implementable unconditional acceptance criterion; specify semantics, trusted assumptions, target and properties."
+    }
+  ],
+  "tests": [
+    {
+      "suite": "Hepta main originalsourcegate",
+      "source": "56a6b17d",
+      "total": 539,
+      "passed": 538,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 1033.098,
+      "note": "Only failedCLI environment Python3.12.16 outside pinned3.12.14/3.14.4/3.14.10."
+    },
+    {
+      "suite": "Hepta main direct backend",
+      "source": "56a6b17d",
+      "total": 57,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 16.49
+    },
+    {
+      "suite": "Hepta integrated repair strictgate",
+      "source_tree": "27e5617a651f3353cb30e3ad677ad7a74cbe4e69",
+      "total": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 10.647
+    },
+    {
+      "suite": "original discovery/history",
+      "total": 65,
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 85.605
+    },
+    {
+      "suite": "original AArch64 controls",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 30.3895,
+      "note": "1964returns317expectedtraps, Unicorn/Capstone; not physicalphone."
+    },
+    {
+      "suite": "main SafeCore isolated",
+      "source": "56a6b17d",
+      "total": 67,
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 21.248
+    },
+    {
+      "suite": "candidate SafeCore strict",
+      "source": "7dffa867",
+      "total": 107,
+      "passed": 92,
+      "failed": 0,
+      "skipped": 15,
+      "seconds": 194.062,
+      "strict_exit_code": 1
+    },
+    {
+      "suite": "candidate unsignedv3-v5",
+      "source": "7dffa867",
+      "total": 44,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 86.868
+    },
+    {
+      "suite": "Lean4.19.0modelkernelreplay",
+      "source": "7dffa867",
+      "models": 7,
+      "theorems": 114,
+      "positive_pass": true,
+      "changed_kind_negative_rejected": true,
+      "whole_language_soundness_proved": false
+    },
+    {
+      "suite": "runtime external authors",
+      "source_tree": "a59c93ae87e5de67ec80b1e365b016ebab96fe0f",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 189.508
+    },
+    {
+      "suite": "runtime originalcurrentcontrols aftermissinginputsrestored",
+      "source_tree": "017523f003465f1bc11d2b35bc7c69d7fe89a39b",
+      "total": 95,
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "runtime originalpreparecontrols aftermissinginputsrestored",
+      "source_tree": "017523f003465f1bc11d2b35bc7c69d7fe89a39b",
+      "total": 70,
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 422.637
+    },
+    {
+      "suite": "runtime capturecontrols",
+      "source_tree": "017523f003465f1bc11d2b35bc7c69d7fe89a39b",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "Darwin retained archiveverification",
+      "source": "7dffa867",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.352,
+      "note": "6198retainedbuffer cases+7CLIresults; current runonLinux, no liveMac qualification."
+    },
+    {
+      "suite": "main localcold",
+      "source": "56a6b17d",
+      "status": "FAIL",
+      "seconds": 180.304599697,
+      "reason": "QUALIFICATION_TIMEOUT",
+      "native_selfcompile_fixedpoint_observed": true
+    },
+    {
+      "suite": "main desktopcold",
+      "source": "56a6b17d",
+      "status": "FAIL",
+      "seconds": 182.759549891,
+      "reason": "QUALIFICATION_TIMEOUT",
+      "phase_receipts_complete": 6,
+      "phases_total": 38,
+      "native_selfcompile_fixedpoint_observed": true,
+      "compiler_calls_total_seconds": 6.4487
+    }
+  ],
+  "current_product_all_blockers_closed": false,
+  "forty_hours_claimed": false,
+  "scheduled_automation_created": false
+}
