@@ -388,7 +388,8 @@ class CliSession:
         elif operation == 3:
             result = self.common["read_bounded"](field(a, b), limit=c)
         elif operation == 4:
-            result = self.common["verify_program"](value(a))
+            from .hia_program_tools import verify_program_input
+            result = verify_program_input(value(a), verifier=self.common["verify_program"])
         elif operation == 5:
             result = self.common["assemble_program"](value(a))
         elif operation == 6:
