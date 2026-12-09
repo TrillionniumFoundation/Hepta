@@ -17,12 +17,18 @@ PROFILE = "inline-read-guarded-word-c2-service-borrowed-u64-v1"
 SOURCES = (
     "docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json",
     "docs/HIA_NATIVE_BORROWED_U64_RELEASE_BINDING_V1.json",
+    "docs/HIA_NATIVE_RELEASE_DEPENDENCY_BINDING_V1.json",
+    "docs/evidence/hia-audit-20261209/background-dependency/component-construction.json.gz",
+    "docs/evidence/hia-audit-20261209/background-dependency/complete-graph-derivation.json.gz",
     "tests/test_hia_borrowed_u64_bindings.py",
+    "tests/test_hia_native_release_dependency_binding.py",
     "tools/hia_borrowed_u64_cold_profile.py",
     "tools/hia_borrowed_u64_preparation_receipt.py",
     "tools/hia_borrowed_u64_prepare.py",
     "tools/hia_borrowed_u64_release_binding.py",
     "tools/hia_native_cold_prepare.py",
+    "tools/hia_native_release_dependency_binding.py",
+    "tools/qualify_hia_current_u64_release_bindings.py",
 )
 
 

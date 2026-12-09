@@ -2,8 +2,11 @@
 
 The full original preparation body, subprocess ownership, native contract
 producer, source recapture, sixty phases and deadlines remain intact. The
-selection adds the exact u64 graph binding, the current C2 construction author
-and their independent data-only controls. The entire original main AST must be
+selection adds the complete release dependency binding, the current C2
+construction author and their independent data-only controls. The original
+eight-method suite retains its exact historical graph inputs, while a separate
+current-source gate checks the entire selected dependency successor before and
+afterward. The entire original main AST must be
 recovered by the inverse before the selected program can execute.
 """
 from __future__ import annotations
@@ -77,13 +80,13 @@ def select_main(raw):
            'from tools.generate_hia_cold_toolchain_build import encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE\n'
            'from tools.hia_borrowed_u64_cold_profile import generate')
     change('module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])',
-           'module("u64-release-bindings", "tools.hia_borrowed_u64_release_binding", ["--root", str(source), "--write"])\n'
+           'module("u64-release-bindings", "tools.hia_native_release_dependency_binding", ["--root", str(source), "--write"])\n'
            'module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])')
     change('module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])',
            'module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])\n'
-           'module("u64-release-bindings-check", "tools.hia_borrowed_u64_release_binding", ["--root", str(source)])\n'
+           'module("u64-release-bindings-check", "tools.hia_native_release_dependency_binding", ["--root", str(source)])\n'
            'module("u64-c2-construction-check", "tools.hia_borrowed_u64_cold_profile", ["--source", str(source)])\n'
-           'module("u64-data-binding-controls", "unittest", ["-v", "tests.test_hia_borrowed_u64_bindings"])')
+           'module("u64-data-binding-controls", "tools.qualify_hia_current_u64_release_bindings", ["--source", str(source), "--output", str(output / "u64-data-binding-controls")])')
     change('assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw',
            '_unchanged_u64_selection(source, report["borrowed_u64_successor"])\n'
            'assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw')
