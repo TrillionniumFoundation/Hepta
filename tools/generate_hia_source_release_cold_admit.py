@@ -3,7 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 import ast,copy,json,sys,struct,stat
 from tools.hia_selfhost_contract import support_contract,CONTRACT_PATH
-from tools.hia_native_worker_source_authority import load_native_source_authority, _object
+from tools.hia_native_worker_source_authority import load_native_source_authority, _capture_source_bytes, _object
 from tools.generate_hia_sha256_stream import source_program
 from tools.generate_hia_sha256 import INITIAL,ROUND
 from tools.generate_hia_direct_load_plan import LinkerBuilder
@@ -37,12 +37,13 @@ def native_authority_contract(root, authority_path):
             if part.is_symlink():
                 raise ValueError('native cold admission source must not be a symlink: ' + name)
         try:
-            mode = path.stat().st_mode
+            before = path.stat()
+            mode = before.st_mode
         except OSError as exc:
             raise ValueError('native cold admission source is missing: ' + name) from exc
         if not stat.S_ISREG(mode) or not path.resolve(strict=True).is_relative_to(root):
             raise ValueError('native cold admission requires a regular source within its root: ' + name)
-        raw = path.read_bytes()
+        raw = _capture_source_bytes(path, before=before, follow_symlinks=False)
         if name == NATIVE_METADATA:
             metadata_raw = raw
         if name != CONTRACT_PATH:

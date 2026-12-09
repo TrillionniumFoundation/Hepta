@@ -8,12 +8,19 @@ on:
       - 'tests/hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_native_source_compiler_binding.py'
+      - 'tests/test_hia_native_input_capture.py'
+      - 'tests/test_hia_sdist_input_capture.py'
+      - 'tests/test_hia_source_contract_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
       - 'examples/hia_bootstrap/release_stage_*.hiastd'
       - 'tools/hia_wheel_backend.py'
       - 'tools/build_hia_native_distribution.py'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/hia_release_contract.py'
+      - 'tools/hia_native_worker_source_authority.py'
+      - 'tools/generate_hia_source_release_cold_admit.py'
       - 'tools/qualify_hia_native_default_distribution.py'
       - '.github/workflows/hia-cli-native-installation.yml'
       - 'native/**'
@@ -24,10 +31,18 @@ on:
       - 'tests/hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_cli_installed_source_fixture.py'
       - 'tests/test_hia_native_source_compiler_binding.py'
+      - 'tests/test_hia_native_input_capture.py'
+      - 'tests/test_hia_sdist_input_capture.py'
+      - 'tests/test_hia_source_contract_input_capture.py'
       - 'tools/generate_hia_native_controller_release.py'
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
       - 'examples/hia_bootstrap/release_stage_*.hiastd'
+      - 'tools/build_hia_native_distribution.py'
+      - 'tools/hia_native_sdist.py'
+      - 'tools/hia_release_contract.py'
+      - 'tools/hia_native_worker_source_authority.py'
+      - 'tools/generate_hia_source_release_cold_admit.py'
       - '.github/workflows/hia-cli-native-installation.yml'
       - 'native/**'
 
@@ -55,6 +70,16 @@ jobs:
         run: python -B -m pip install setuptools==78.1.1 wheel==0.46.3 jsonschema==4.26.0
       - name: Exercise complete committed-source capture refusals
         run: python -B -m unittest -v tests.test_hia_cli_installed_source_fixture
+      - name: Exercise bounded native input and retained source policies
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_native_input_capture
+          tests.test_hia_sdist_input_capture
+          tests.test_hia_source_contract_input_capture
+          tests.test_hia_native_sdist_declared_sources
+          tests.test_hia_native_sdist_modes
+          tests.test_hia_release_contract
+          tests.test_hia_source_release_cold_admit_authority
       - name: Verify explicit current native source compiler binding
         run: python -B -m unittest -v tests.test_hia_native_source_compiler_binding
       - name: Capture externally selected complete source before qualification

@@ -14,7 +14,6 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -548,6 +547,21 @@ def run_portable_hook(hook, args, kwargs, root=ROOT):
         return result["result"]
 
 
+@contextmanager
+def _staging_input(path, before):
+    """Read only the captured regular inode, bounded by its original extent."""
+    from tools.build_hia_native_distribution import (
+        _bounded_chunks, _identity, _open_bound_input,
+    )
+
+    with _open_bound_input(path, before["identity"]) as stream:
+        yield _bounded_chunks(stream, before["bytes"] + 1)
+        _require(_identity(os.fstat(stream.fileno())) == before["identity"],
+                 "source staging descriptor changed during read: " + str(path))
+    _require(_identity(path.stat(follow_symlinks=False)) == before["identity"],
+             "source staging path changed during read: " + str(path))
+
+
 def stage_frontend_sources(destination, root=ROOT):
     """Stage exact frontend bytes and modes, including pre-existing copies."""
     from tools.build_hia_native_distribution import _identity, fingerprint
@@ -561,7 +575,8 @@ def stage_frontend_sources(destination, root=ROOT):
         _require(original.is_file() and not any(p.is_symlink() for p in
                  (original, *original.parents)), "frontend source is redirected: " + name)
         original_records[name] = fingerprint(original)
-        raw = original.read_bytes()
+        with _staging_input(original, original_records[name]) as chunks:
+            raw = b"".join(chunks)
         captured[name] = _pin(raw)
         _require(captured[name] == {key: original_records[name][key]
                                   for key in ("bytes", "sha256")},
@@ -570,8 +585,12 @@ def stage_frontend_sources(destination, root=ROOT):
         _require(not any(p.is_symlink() for p in (target, *target.parents)),
                  "frontend snapshot target is redirected: " + name)
         if target.exists():
-            _require(target.is_file() and target.read_bytes() == raw,
+            _require(target.is_file(),
                      "packaging fixture changed a frontend input: " + name)
+            target_before = fingerprint(target)
+            with _staging_input(target, target_before) as chunks:
+                _require(b"".join(chunks) == raw,
+                         "packaging fixture changed a frontend input: " + name)
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as stream:
@@ -628,7 +647,8 @@ def stage_source_snapshot(destination, root=ROOT):
     manifest_path = root / "MANIFEST.in"
     if manifest_path.exists() or manifest_path.is_symlink():
         manifest_before = fingerprint(manifest_path)
-        manifest_raw = manifest_path.read_bytes()
+        with _staging_input(manifest_path, manifest_before) as chunks:
+            manifest_raw = b"".join(chunks)
         _require(_pin(manifest_raw) == {key: manifest_before[key]
                                       for key in ("bytes", "sha256")},
                  "source manifest changed while being read")
@@ -670,8 +690,9 @@ def stage_source_snapshot(destination, root=ROOT):
                      "source input differs from the admitted contract: " + name)
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        with original.open("rb") as inp, target.open("xb") as out:
-            shutil.copyfileobj(inp, out, 1048576)
+        with _staging_input(original, before) as chunks, target.open("xb") as out:
+            for part in chunks:
+                out.write(part)
         target.chmod(before["mode"])
         _require(fingerprint(original) == before, "source input changed during staging")
         actual = fingerprint(target)

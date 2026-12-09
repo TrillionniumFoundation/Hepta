@@ -33,7 +33,12 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_native_package_custody \
             tests.test_hia_native_package_imports \
-            tests.test_hia_native_package_source_history
+            tests.test_hia_native_package_source_history \
+            tests.test_hia_native_input_capture \
+            tests.test_hia_sdist_input_capture \
+            tests.test_hia_source_contract_input_capture \
+            tests.test_hia_release_contract \
+            tests.test_hia_source_release_cold_admit_authority
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile

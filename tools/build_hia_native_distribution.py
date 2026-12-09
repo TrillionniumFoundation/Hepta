@@ -64,22 +64,52 @@ def _identity(info):
             info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def fingerprint(path):
+def _open_bound_input(path, expected, *, follow_symlinks=False):
+    """Admit the actual regular descriptor before any read; transfer ownership once."""
+    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK
+    if not follow_symlinks:
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(path, flags)
+    try:
+        opened = os.fstat(descriptor)
+        _require(stat.S_ISREG(opened.st_mode) and _identity(opened) == expected,
+                 "native distribution input changed before readback: " + str(path))
+        return os.fdopen(descriptor, "rb", buffering=0)
+    except BaseException:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+        raise
+
+
+def _bounded_chunks(stream, limit):
+    """Never chase a growing input beyond the original admitted extent."""
+    remaining = limit
+    while remaining:
+        part = stream.read(min(1048576, remaining))
+        if not part:
+            break
+        remaining -= len(part)
+        yield part
+
+
+def fingerprint(path, *, maximum=None):
     """Read an ordinary immutable input without following a redirected path."""
     path = Path(path).absolute()
     _require(not any(p.is_symlink() for p in (path, *path.parents)),
              "native distribution input is redirected: " + str(path))
     before = path.stat(follow_symlinks=False)
     _require(stat.S_ISREG(before.st_mode), "native distribution input is not a file: " + str(path))
+    _require(maximum is None or (type(maximum) is int and 0 <= before.st_size <= maximum),
+             "native distribution input exceeds its admitted extent: " + str(path))
     digest, size = sha256(), 0
-    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(descriptor, "rb") as stream:
-        opened = os.fstat(stream.fileno())
-        while part := stream.read(1048576):
+    with _open_bound_input(path, _identity(before)) as stream:
+        for part in _bounded_chunks(stream, before.st_size + 1):
             digest.update(part)
             size += len(part)
         after = os.fstat(stream.fileno())
-    _require(_identity(before) == _identity(opened) == _identity(after)
+    _require(_identity(before) == _identity(after)
              == _identity(path.stat(follow_symlinks=False)) and size == before.st_size,
              "native distribution input changed during readback: " + str(path))
     return {"bytes": size, "sha256": digest.hexdigest(),
@@ -299,7 +329,7 @@ def verify_native_wheel(path, expected_members=None, *, required_profile=None, e
     path = Path(path).absolute()
     before = fingerprint(path)
     members, metadata = {}, {}
-    with zipfile.ZipFile(path) as archive:
+    with _open_bound_input(path, before["identity"]) as inp, zipfile.ZipFile(inp) as archive:
         infos = archive.infolist()
         names = [info.filename for info in infos]
         _require(len(names) == len(set(names)) and 5 <= len(names) <= 388,
@@ -396,6 +426,8 @@ def verify_native_wheel(path, expected_members=None, *, required_profile=None, e
         if expected_members is not None:
             _require(members == expected_members,
                      "native wheel differs from the complete source-qualified release inventory")
+        _require(_identity(os.fstat(inp.fileno())) == before["identity"],
+                 "native wheel descriptor changed during complete readback")
     _require(fingerprint(path) == before, "native wheel changed during complete readback")
     return {"wheel": _content_pin(before), "members": members,
             "member_count": len(members), "archive_members": len(infos), "archive_member_pins": pins,
@@ -420,9 +452,18 @@ def validate_prepared_metadata(metadata_directory):
     root = Path(metadata_directory)
     if root.name != DIST:
         root = root / DIST
-    _require((root / "METADATA").read_bytes() == METADATA
-             and (root / "WHEEL").read_bytes() == WHEEL_SET,
-             "prepared metadata differs from the default native wheel")
+    for name, expected in (("METADATA", METADATA), ("WHEEL", WHEEL_SET)):
+        path = root / name
+        before = path.stat()
+        _require(stat.S_ISREG(before.st_mode) and before.st_size == len(expected),
+                 "prepared metadata is not a bounded regular file")
+        # PEP 517 metadata has historically accepted stable symlinks. Preserve
+        # that behavior while binding the opened regular descriptor and extent.
+        with _open_bound_input(path, _identity(before), follow_symlinks=True) as inp:
+            raw = b"".join(_bounded_chunks(inp, len(expected) + 1))
+            _require(_identity(os.fstat(inp.fileno())) == _identity(before)
+                     == _identity(path.stat()), "prepared metadata changed during readback")
+        _require(raw == expected, "prepared metadata differs from the default native wheel")
     _require({p.name for p in root.iterdir()} == {"METADATA", "WHEEL"},
              "prepared native metadata has unexpected additional files")
 
@@ -470,15 +511,20 @@ def _read_bound_file(row, captured, *, maximum=16777216, within=None):
     path = _absolute_path(row["path"])
     if within is not None:
         _require(path.is_relative_to(within), "native receipt escaped its output directory")
-    before = fingerprint(path)
-    _require(type(row["bytes"]) is int and 0 <= row["bytes"] <= maximum
-             and _content_pin(before) == _content_pin(row),
+    _require(type(row["bytes"]) is int and 0 <= row["bytes"] <= maximum,
+             "native receipt file extent differs: " + str(path))
+    before = fingerprint(path, maximum=row["bytes"])
+    _require(_content_pin(before) == _content_pin(row),
              "native receipt file differs: " + str(path))
     if "mode" in row:
         _require(type(row["mode"]) is int and before["mode"] == row["mode"],
                  "native receipt file mode differs: " + str(path))
-    raw = path.read_bytes()
-    _require(_pin(raw) == _content_pin(before) and fingerprint(path) == before,
+    with _open_bound_input(path, before["identity"]) as inp:
+        raw = b"".join(_bounded_chunks(inp, before["bytes"] + 1))
+        _require(_identity(os.fstat(inp.fileno())) == before["identity"],
+                 "native receipt descriptor changed during readback: " + str(path))
+    _require(_pin(raw) == _content_pin(before)
+             and fingerprint(path, maximum=row["bytes"]) == before,
              "native receipt file changed during readback: " + str(path))
     if str(path) in captured:
         _require(captured[str(path)] == before, "native receipt file changed between reads")
