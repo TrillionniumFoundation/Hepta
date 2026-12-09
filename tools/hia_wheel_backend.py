@@ -1,6 +1,8 @@
 """PEP 517 entry points for the default native Linux x86-64 HIA distribution."""
+import os
 from pathlib import Path
 from shutil import copyfile
+import stat
 from tempfile import TemporaryDirectory
 
 from setuptools.build_meta import (
@@ -113,6 +115,51 @@ def prepare_metadata_for_build_editable(metadata_directory, config_settings=None
     return prepare_metadata_for_build_wheel(metadata_directory, config_settings)
 
 
+def _publish_wheel(wheel, target):
+    """Publish complete bytes without replacing a concurrent writer's entry.
+
+    The private stage is on the output filesystem, so the final hard link is
+    atomic even when the native builder's temporary directory is on another
+    filesystem. Readback is descriptor-bound. Failure cleanup checks the
+    observed inode before unlinking; concurrent same-user replacement during
+    that cleanup and later edits are outside this publication-time guarantee.
+    """
+    expected = wheel.read_bytes()
+    with TemporaryDirectory(prefix='.hia-wheel-publish-', dir=target.parent) as temporary:
+        stage = Path(temporary) / wheel.name
+        copyfile(wheel, stage)
+        with stage.open('rb') as stream:
+            if stream.read() != expected:
+                raise ValueError('staged wheel changed after native construction')
+            os.fsync(stream.fileno())
+            staged = os.fstat(stream.fileno())
+        os.link(stage, target, follow_symlinks=False)
+        try:
+            descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(descriptor, 'rb') as stream:
+                opened = os.fstat(stream.fileno())
+                if (not stat.S_ISREG(opened.st_mode)
+                        or (opened.st_dev, opened.st_ino) != (staged.st_dev, staged.st_ino)):
+                    raise ValueError('published wheel inode changed')
+                if stream.read(len(expected) + 1) != expected:
+                    raise ValueError('published wheel changed after native construction')
+                finished = os.fstat(stream.fileno())
+            observed = target.lstat()
+            identity = lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                                     info.st_mtime_ns, info.st_ctime_ns)
+            if identity(opened) != identity(finished) or identity(finished) != identity(observed):
+                raise ValueError('published wheel changed during readback')
+        except BaseException:
+            try:
+                observed = target.lstat()
+                if (stat.S_ISREG(observed.st_mode)
+                        and (observed.st_dev, observed.st_ino) == (staged.st_dev, staged.st_ino)):
+                    target.unlink()
+            except OSError:
+                pass
+            raise
+
+
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     reference = _reference_distribution(config_settings)
     host_binding = _host_binding_distribution(config_settings)
@@ -138,9 +185,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         target = destination / wheel.name
         if target.exists() or target.is_symlink():
             raise FileExistsError(target)
-        copyfile(wheel, target)
-        if target.read_bytes() != wheel.read_bytes():
-            raise ValueError('published wheel changed after native construction')
+        _publish_wheel(wheel, target)
         return wheel.name
 
 

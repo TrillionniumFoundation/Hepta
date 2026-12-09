@@ -56,13 +56,68 @@
     "tests/hia_reference_profile_migration.py": {
       "current": {
         "bytes": 4624,
-        "sha256": "a6d779051ae298c5ae07ba550d1ac412e4465b7eaa9e1279d206723a263f90c2"
+        "sha256": "dd75aae4a767c1adfd94df9132ebcf908bbc0d724fa6a9ba43333aca5eb1a1c9"
       },
       "original": {
         "bytes": 4410,
         "sha256": "fe16351a394bbd6814b1ba78f1b2554c32ddd60f3327e4cc80126070894de50d"
       },
       "splices": [
+        {
+          "after": "9cc9ceedd5588dd339a4a0e",
+          "before": "",
+          "offset": 522
+        },
+        {
+          "after": "896b4328d4e",
+          "before": "75",
+          "offset": 523
+        },
+        {
+          "after": "20",
+          "before": "5f",
+          "offset": 526
+        },
+        {
+          "after": "b",
+          "before": "",
+          "offset": 529
+        },
+        {
+          "after": "",
+          "before": "6447f03e",
+          "offset": 531
+        },
+        {
+          "after": "c",
+          "before": "dafad",
+          "offset": 540
+        },
+        {
+          "after": "cc",
+          "before": "8ef2aaee1",
+          "offset": 546
+        },
+        {
+          "after": "b",
+          "before": "f0",
+          "offset": 556
+        },
+        {
+          "after": "ba77ac5b1bc",
+          "before": "299",
+          "offset": 560
+        },
+        {
+          "after": "",
+          "before": "ec12",
+          "offset": 564
+        },
+        {
+          "after": "",
+          "before": "36b331d5e1869f3eb",
+          "offset": 569
+        },
         {
           "after": "from tests.hia_native_default_source_history import predecessor as default_predecessor\n        projected = default_predecessor(root, name, data, take=lambda path: capture(str(path.relative_to(root))))\n        ",
           "before": "",
@@ -263,8 +318,8 @@
     },
     "tools/hia_wheel_backend.py": {
       "current": {
-        "bytes": 7681,
-        "sha256": "7ba327fb309efe0cb20a1779789512e83b80dbf6abb48f9b9f06610814d37212"
+        "bytes": 9946,
+        "sha256": "34ee0a9257fcd6671ecfa50572dcd6c12f9b1c9189b14c08d36a057958849865"
       },
       "original": {
         "bytes": 4661,
@@ -272,9 +327,14 @@
       },
       "splices": [
         {
-          "after": "\"\"\"PEP 517 entry points for the default native Linux x86-64 HIA distribution.\"\"\"\n",
+          "after": "\"\"\"PEP 517 entry points for the default native Linux x86-64 HIA distribution.\"\"\"\nimport os\n",
           "before": "\"\"\"PEP 517 entry points for the ordinary Linux x86-64 HIA distribution.\"\"\"\nimport ctypes\n",
           "offset": 0
+        },
+        {
+          "after": "import stat\n",
+          "before": "",
+          "offset": 142
         },
         {
           "after": "",
@@ -292,7 +352,7 @@
           "offset": 1830
         },
         {
-          "after": "    reference = _reference_distribution(config_settings)\n    host_binding = _host_binding_distribution(config_settings)\n    from tools.hia_native_sdist import is_portable_source, run_portable_hook\n    if is_portable_source():\n        return run_portable_hook('prepare_metadata_for_build_wheel',\n                                 [str(Path(metadata_directory).absolute()), config_settings], {})\n    if host_binding:\n        from tools.build_hia_native_host_binding import prepare_metadata\n        return prepare_metadata(metadata_directory)\n    if reference:\n        return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)\n    from tools.build_hia_native_distribution import prepare_metadata\n    return prepare_metadata(metadata_directory)\n\n\ndef prepare_metadata_for_build_editable(metadata_directory, config_settings=None):\n    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n    if _reference_distribution(config_settings):\n        raise ValueError('the explicit reference profile requires a wheel build')\n    return prepare_metadata_for_build_wheel(metadata_directory, config_settings)\n\n",
+          "after": "    reference = _reference_distribution(config_settings)\n    host_binding = _host_binding_distribution(config_settings)\n    from tools.hia_native_sdist import is_portable_source, run_portable_hook\n    if is_portable_source():\n        return run_portable_hook('prepare_metadata_for_build_wheel',\n                                 [str(Path(metadata_directory).absolute()), config_settings], {})\n    if host_binding:\n        from tools.build_hia_native_host_binding import prepare_metadata\n        return prepare_metadata(metadata_directory)\n    if reference:\n        return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)\n    from tools.build_hia_native_distribution import prepare_metadata\n    return prepare_metadata(metadata_directory)\n\n\ndef prepare_metadata_for_build_editable(metadata_directory, config_settings=None):\n    if _host_binding_distribution(config_settings):\n        raise ValueError('the explicit host-binding profile requires an immutable wheel')\n    if _reference_distribution(config_settings):\n        raise ValueError('the explicit reference profile requires a wheel build')\n    return prepare_metadata_for_build_wheel(metadata_directory, config_settings)\n\n\ndef _publish_wheel(wheel, target):\n    \"\"\"Publish complete bytes without replacing a concurrent writer's entry.\n\n    The private stage is on the output filesystem, so the final hard link is\n    atomic even when the native builder's temporary directory is on another\n    filesystem. Readback is descriptor-bound. Failure cleanup checks the\n    observed inode before unlinking; concurrent same-user replacement during\n    that cleanup and later edits are outside this publication-time guarantee.\n    \"\"\"\n    expected = wheel.read_bytes()\n    with TemporaryDirectory(prefix='.hia-wheel-publish-', dir=target.parent) as temporary:\n        stage = Path(temporary) / wheel.name\n        copyfile(wheel, stage)\n        with stage.open('rb') as stream:\n            if stream.read() != expected:\n                raise ValueError('staged wheel changed after native construction')\n            os.fsync(stream.fileno())\n            staged = os.fstat(stream.fileno())\n        os.link(stage, target, follow_symlinks=False)\n        try:\n            descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)\n            with os.fdopen(descriptor, 'rb') as stream:\n                opened = os.fstat(stream.fileno())\n                if (not stat.S_ISREG(opened.st_mode)\n                        or (opened.st_dev, opened.st_ino) != (staged.st_dev, staged.st_ino)):\n                    raise ValueError('published wheel inode changed')\n                if stream.read(len(expected) + 1) != expected:\n                    raise ValueError('published wheel changed after native construction')\n                finished = os.fstat(stream.fileno())\n            observed = target.lstat()\n            identity = lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_size,\n                                     info.st_mtime_ns, info.st_ctime_ns)\n            if identity(opened) != identity(finished) or identity(finished) != identity(observed):\n                raise ValueError('published wheel changed during readback')\n        except BaseException:\n            try:\n                observed = target.lstat()\n                if (stat.S_ISREG(observed.st_mode)\n                        and (observed.st_dev, observed.st_ino) == (staged.st_dev, staged.st_ino)):\n                    target.unlink()\n            except OSError:\n                pass\n            raise\n\n",
           "before": "    _reference_distribution(config_settings)\n    return prepare_python_metadata_for_build_wheel(metadata_directory, config_settings)\n",
           "offset": 1910
         },
@@ -312,7 +372,7 @@
           "offset": 2353
         },
         {
-          "after": "        target = destination / wheel.name\n        if target.exists() or target.is_symlink():\n            raise FileExistsError(target)\n        copyfile(wheel, target)\n        if target.read_bytes() != wheel.read_bytes():\n            raise ValueError('published wheel changed after native construction')\n",
+          "after": "        target = destination / wheel.name\n        if target.exists() or target.is_symlink():\n            raise FileExistsError(target)\n        _publish_wheel(wheel, target)\n",
           "before": "        copyfile(wheel, destination / wheel.name)\n",
           "offset": 2556
         },

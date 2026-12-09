@@ -13,6 +13,14 @@ on:
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
       - 'examples/hia_bootstrap/release_stage_*.hiastd'
       - 'tools/hia_wheel_backend.py'
+      - 'tests/test_hia_wheel_publication.py'
+      - 'tests/test_hia_native_default_distribution.py'
+      - 'tests/hia_native_default_source_history.py'
+      - 'tests/fixtures/hia_native_default_source_predecessors.json'
+      - 'tests/test_hia_reference_distribution.py'
+      - 'tests/test_hia_reference_profile_history.py'
+      - 'tests/hia_reference_profile_migration.py'
+      - 'tests/fixtures/hia_reference_profile_current_sources.json'
       - 'tools/build_hia_native_distribution.py'
       - 'tools/qualify_hia_native_default_distribution.py'
       - '.github/workflows/hia-cli-native-installation.yml'
@@ -28,6 +36,17 @@ on:
       - 'tools/generate_hia_proof_native_release.py'
       - 'docs/HIA_NATIVE_SOURCE_COMPILER_BINDING_V2.json'
       - 'examples/hia_bootstrap/release_stage_*.hiastd'
+      - 'tools/hia_wheel_backend.py'
+      - 'tests/test_hia_wheel_publication.py'
+      - 'tests/test_hia_native_default_distribution.py'
+      - 'tests/hia_native_default_source_history.py'
+      - 'tests/fixtures/hia_native_default_source_predecessors.json'
+      - 'tests/test_hia_reference_distribution.py'
+      - 'tests/test_hia_reference_profile_history.py'
+      - 'tests/hia_reference_profile_migration.py'
+      - 'tests/fixtures/hia_reference_profile_current_sources.json'
+      - 'tools/build_hia_native_distribution.py'
+      - 'tools/qualify_hia_native_default_distribution.py'
       - '.github/workflows/hia-cli-native-installation.yml'
       - 'native/**'
 
@@ -35,6 +54,26 @@ permissions:
   contents: read
 
 jobs:
+  wheel-publication-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.14'
+      - name: Install the existing package-control prerequisites
+        run: python -B -m pip install setuptools==78.1.1 wheel==0.46.3 jsonschema==4.26.0
+      - name: Reject racing destinations and partial wheel publication
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_wheel_publication
+          tests.test_hia_native_default_distribution
+          tests.test_hia_reference_distribution
+          tests.test_hia_reference_profile_history
   native-cli-installation:
     runs-on: ubuntu-24.04
     # Same aggregate limit as the existing native-default-install workflow.
