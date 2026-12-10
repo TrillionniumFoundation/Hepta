@@ -6277,7 +6277,7 @@ def support_contract(root=ROOT):
             "direct_assembly_preserves_explicit_output_profile": True,
             "core_frontend_source": "examples/hia_bootstrap/core_json_frontend.hepta",
             "compiler_source_schemas": ["hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8", "hepta.hia.program.v9"],
-            "output_profile_selection": "fixed build-time flat/elf/exec or an explicit invocation option in the portable build; never inferred from payload",
+            "output_profile_selection": "fixed build-time flat/elf/exec/flat-u64 or an explicit invocation option in the portable build (id 3); flat-u64 is Agent id 4 and JSON id 3; successful compiler scratch word 232 must agree before publication; never inferred from payload",
             "portable_file_input": "explicit ordinary source path with unchanged byte limits, or stdin when no path is supplied",
             "native_runtime_python_required": False,
             "host_build_and_custody_driver": True,

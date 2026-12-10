@@ -22,7 +22,9 @@ from tools.generate_hia_core_json_cli import (
 MAGIC = int.from_bytes(b'HIAAGNT2', 'little')
 MODE_OFFSET = WIRE_LIMIT + 16
 ACTIVE_PROFILE_OFFSET = MODE_OFFSET + 8
-OUTPUT_PROFILES = ('flat', 'elf', 'exec', 'portable')
+# Preserve the existing portable wire id. JSON frontend id 3 is selected only
+# after the explicit Agent flat-u64 id 4 has been admitted.
+OUTPUT_PROFILES = ('flat', 'elf', 'exec', 'portable', 'flat-u64')
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -163,7 +165,7 @@ def dispatcher_source():
         return 4294967293
     phase = read_word(w, 0)
     profile = read_word(w, 40)
-    if profile > 3:
+    if profile > 4:
         return 4294967293
     if phase == 5:
         if profile != 3:
@@ -174,6 +176,18 @@ def dispatcher_source():
             if byte(s, 8) == 102 and byte(s, 9) == 105 and byte(s, 10) == 108 and byte(s, 11) == 101:
                 return 1
         return 4294967295
+    if phase == 7:
+        if profile == 3 or length(w) < 240:
+            return 4294967293
+        compiler_profile = read_word(w, 232)
+        if compiler_profile > 3:
+            return 4294967295
+        if profile == 4:
+            if compiler_profile != 3:
+                return 4294967295
+        elif compiler_profile == 3:
+            return 4294967295
+        return emitted_profile(s, profile)
     if phase > 2:
         if length(w) < 80:
             return 4294967293
@@ -185,7 +199,7 @@ def dispatcher_source():
             return catalog(s, o, read_word(w, 64))
         return 4294967295
     if phase == 2:
-        if profile == 3:
+        if profile >= 3:
             return 4294967293
         return emitted_profile(s, profile)
     if length(s) > 32:
@@ -251,7 +265,7 @@ def emitted_profile(s:readbuf, profile:u64) -> u32:
     if length(s) >= 4:
         if byte(s, 0) == 127 and byte(s, 1) == 69 and byte(s, 2) == 76 and byte(s, 3) == 70:
             elf = 1
-    if profile == 0:
+    if profile == 0 or profile == 4:
         if elf == 1:
             return 4294967295
         return 1
@@ -327,7 +341,8 @@ def catalog_argument(s:readbuf, w:mutbuf) -> u32:
     source += f'    if length(s) < {len(prefix) + 3}:\n        return 0\n'
     for at, value in enumerate(prefix):
         source += f'    if byte(s, {at}) != {value}:\n        return 0\n'
-    for mode, suffix in enumerate(OUTPUT_PROFILES[:3], 1):
+    for mode, suffix in ((i + 1, name) for i, name in enumerate(OUTPUT_PROFILES)
+                         if name != 'portable'):
         values = ' and '.join(f'byte(s, {len(prefix) + at}) == {value}'
                               for at, value in enumerate(suffix.encode('ascii')))
         source += f'    if length(s) == {len(prefix) + len(suffix)} and {values}:\n        return {mode}\n'
@@ -419,7 +434,7 @@ def template():
     emit('48 ff c6'); branch('e9', 'profile_length')
     label('profile_dispatch')
     dispatch('dispatch_output_profile', phase=5)
-    emit('ff c8 83 f8 02'); branch('0f 87', 'usage')
+    emit('ff c8 83 f8 04'); branch('0f 87', 'usage')
     label('save_profile')
     emit('41 89 84 24'); word(ACTIVE_PROFILE_OFFSET)
     emit('bb'); word(WIRE_LIMIT)               # JSON wire ceiling
@@ -470,6 +485,9 @@ def template():
     emit('49 c7 40 30'); word(1048576)
     emit('49 c7 40 38'); word(128)
     emit('41 8b 84 24'); word(ACTIVE_PROFILE_OFFSET)
+    emit('83 f8 04'); branch('0f 85', 'frontend_profile')
+    emit('b8 03 00 00 00')                   # Agent u64 id 4 -> JSON u64 id 3
+    label('frontend_profile')
     emit('41 89 40 28')                       # frontend receives the admitted profile
     emit('e8'); hole('frontend')
     emit('83 f8 fe'); branch('0f 84', 'space')
@@ -494,28 +512,26 @@ def template():
     emit('83 f8 fe'); branch('0f 84', 'space')
     emit('85 c0'); branch('0f 84', 'invalid')
     emit('3d'); word(LIMIT); branch('0f 87', 'invalid')
-    emit('41 83 bc 24'); word(MODE_OFFSET); emit('04'); branch('0f 83', 'assembly_profile')
-    emit('41 83 bc 24'); word(MODE_OFFSET); emit('01'); branch('0f 84', 'verified')
-    emit('41 83 bc 24'); word(MODE_OFFSET); emit('03'); branch('0f 84', 'assembly_output')
-    emit('41 89 c6 4d 89 e7'); branch('e9', 'write')
-    label('assembly_output')
-    emit('44 89 e8'); branch('e9', 'reply_output')  # preserved checked frontend length
-    label('assembly_profile')
-    # Only a successful native compilation reaches this private HIA phase.
-    # It checks the emitted format against the operator's build profile; it
-    # never admits submitted machine code or changes module/export metadata.
+    # Only successful compilation reaches phase 7. The compiler's retained
+    # scratch word 232, not a host label parser or a machine-byte heuristic,
+    # supplies the selected borrowed-return ABI. No output is published before
+    # both that ABI and the original output-format check agree with the operator.
     emit('41 89 c6 4c 89 e7 4c 89 f6')
     emit('49 8d 94 24'); word(OUTPUT_OFFSET)
     emit('b9'); word(OUTPUT_BYTES)
     emit('4d 8d 84 24'); word(ARENA_OFFSET)
     emit('41 b9'); word(ARENA_BYTES)
-    emit('49 c7 00 02 00 00 00')
+    emit('49 c7 00 07 00 00 00')
     emit('41 8b 84 24'); word(ACTIVE_PROFILE_OFFSET)
     emit('49 89 40 28')
     emit('e8'); hole('dispatch_assembly')
     emit('83 f8 01'); branch('0f 85', 'invalid')
+    emit('41 83 bc 24'); word(MODE_OFFSET); emit('01'); branch('0f 84', 'verified')
     emit('41 83 bc 24'); word(MODE_OFFSET); emit('05'); branch('0f 84', 'verified')
+    emit('41 83 bc 24'); word(MODE_OFFSET); emit('03'); branch('0f 84', 'assembly_output')
     emit('4d 89 e7'); branch('e9', 'write')
+    label('assembly_output')
+    emit('44 89 e8'); branch('e9', 'reply_output')  # preserved checked frontend length
     label('verified'); command_dispatch('dispatch_verified', reply=True)
     emit('3d'); word(OUTPUT_BYTES); branch('0f 87', 'io')
     emit('83 f8 02'); branch('0f 86', 'io')
@@ -571,7 +587,7 @@ def packer_source():
     compiler = read_word(s, 24)
     profile = read_word(s, 32)
     catalog = read_word(s, 40)
-    if dispatch == 0 or frontend == 0 or compiler == 0 or dispatch > 1048576 or frontend > 1048576 or compiler > 1048576 or profile > 3:
+    if dispatch == 0 or frontend == 0 or compiler == 0 or dispatch > 1048576 or frontend > 1048576 or compiler > 1048576 or profile > 4:
         return 4294967295
     if catalog == 0 or catalog > 1048576 or length(s) != 48 + dispatch + frontend + compiler + catalog:
         return 4294967295

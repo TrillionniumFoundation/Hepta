@@ -58,14 +58,16 @@ loans. V9 also admits fixed-width little- and big-endian word-memory operations.
 Older schemas retain their own semantics and are not relabeled.
 These are command-specific output contracts, not JSON-lines RPC.
 
-Fixed-profile builds choose `flat`, `elf` (ET_REL objects) or `exec` (the
-existing syscall-only program entry). The capabilities record reports 0, 1 or 2
-respectively. The sealed release uses one `portable` build (profile 3), which
-defaults to flat and accepts one `--output-profile=flat|elf|exec` argument after
+Fixed-profile builds choose `flat`, `elf` (ET_REL objects), `exec` (the
+existing syscall-only program entry), or `flat-u64` (the explicit borrowed-buffer
+entry returning all 64 bits in RAX). The capabilities record reports 0, 1, 2,
+or 4 respectively. The sealed release keeps one `portable` build at profile 3,
+which defaults to flat and accepts one `--output-profile=flat|elf|exec|flat-u64` argument after
 a compile, verification or assembly command. For example:
 
 ```sh
 hia-native assemble --output-profile=elf --input-file exported.hepta > exported.o
+hia-native assemble --output-profile=flat-u64 --input-file wide.hepta > wide.u64.image.bin
 ```
 
 The portable build accepts `--input-file FILE` for verification, compilation,
@@ -86,13 +88,23 @@ producing any bytes; the original bounded ELF profile still applies.
 Input module or
 export metadata cannot switch that operator-selected profile. For `assemble` and `check-assembly`,
 an ordinary module selects flat output, `selfhost_elf` or explicit scalar
-exports select ELF, and `selfhost_exec` selects the executable profile. The
+exports select ELF, `selfhost_exec` selects the executable profile, and
+`selfhost_flat_u64` requires the explicit `flat-u64` selection. The
 caller must provide source matching the selected profile; the adapter never
 rewrites its module or exports. After successful semantic compilation, a
-private HIA dispatcher phase checks the actual flat/ET_REL/ET_EXEC result against
-the build profile before publication. This is an output-selection check, not
+private HIA dispatcher phase reads the compiler's actual semantic selection at
+scratch word 232 and checks the actual flat/ET_REL/ET_EXEC result against
+the build profile before publication. This check runs for all five compilation,
+verification and rendering commands. Both directions are required: old `flat`
+refuses a u64 entry, and `flat-u64` refuses an ordinary u32 entry. It does not
+infer the borrowed-return ABI from the source label or machine-byte shape.
+This is an output-selection check, not
 a general ELF validator or an admission path for submitted machine code. The existing
-no-argument JSON compiler filter is unchanged.
+no-argument JSON compiler filter and its explicit Python build/API adapters
+also accept `flat-u64` (JSON profile 3), require the matching module, and check
+the actual compiler selection before publishing an image. The older `flat`,
+`elf`, and `exec` ids and portable default are unchanged. Rejected temporary
+compiler output is not an authorized program artifact.
 
 ## Limits and failure contract
 

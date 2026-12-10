@@ -50,9 +50,12 @@ def render_core(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     module = field(w, 0, K_module)
     # Require operator selection in addition to the legacy assembly label.
     # JSON module metadata cannot silently switch the artifact's output ABI.
-    if output_profile > 2:
+    if output_profile > 3:
         return 4294967291
-    if text_is(w, module, L_selfhost_exec) == 1:
+    if text_is(w, module, L_selfhost_flat_u64) == 1:
+        if output_profile != 3 or exports != 18446744073709551615:
+            return 4294967291
+    elif text_is(w, module, L_selfhost_exec) == 1:
         if output_profile != 2 or exports != 18446744073709551615:
             return 4294967291
     else:
@@ -338,6 +341,7 @@ LITERALS = {'hepta_hia_program_v6':'hepta.hia.program.v6',
  'hepta_hia_program_v7':'hepta.hia.program.v7', 'hepta_hia_program_v8':'hepta.hia.program.v8',
  'hepta_hia_program_v9':'hepta.hia.program.v9',
  'selfhost_elf':'selfhost_elf','selfhost_exec':'selfhost_exec',
+ 'selfhost_flat_u64':'selfhost_flat_u64',
  'exports_open':'exports(', 'header':'hia-asm.v1 ','lf':'\n','fn':'fn ',
  'open':'(','returns':') -> (','effects':') effects(','entry':') entry(',
  'close':')','loans':' return_loans(','end':'end\n','block':'block ',

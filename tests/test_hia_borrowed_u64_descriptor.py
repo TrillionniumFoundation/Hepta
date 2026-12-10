@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools import hia_borrowed_u64_cold_profile as cold
+from tools import hia_borrowed_u64_operator_profile as operator
 
 
 class BorrowedU64DescriptorTests(unittest.TestCase):
@@ -53,7 +54,7 @@ class BorrowedU64DescriptorTests(unittest.TestCase):
 
     def test_metadata_and_native_descriptor_use_the_same_profile(self):
         metadata = json.loads((ROOT / cold.METADATA).read_bytes())
-        cold.metadata_predecessor((ROOT / cold.METADATA).read_bytes())
+        operator.metadata_predecessor((ROOT / cold.METADATA).read_bytes())
         self.assertEqual(metadata["profile"], cold.CURRENT_PROFILE)
         self.assertEqual(cold._bundle_profile(self.current, metadata["profile"]),
                          metadata["profile"].encode())
@@ -64,7 +65,7 @@ class BorrowedU64DescriptorTests(unittest.TestCase):
 
     def test_all_seven_original_construction_graphs_remain_byte_exact(self):
         plan = json.loads((ROOT / "examples/hia_bootstrap/cold_build_plans/build-plan.json").read_bytes())
-        build = cold.graph(ROOT)
+        build = operator.graph(ROOT)
         self.assertEqual(len(build.stages), 7)
         self.assertEqual(len(plan["stages"]), 7)
         bundle_uses = []
