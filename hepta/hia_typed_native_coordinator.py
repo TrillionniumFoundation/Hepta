@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path
 import struct
 
-from .hia_nominal_program_native import (
+from .hia_nominal_selection import (
     PROFILE as NOMINAL_PROFILE, SCHEMA as NOMINAL_SCHEMA,
     SOURCE_FILES as NOMINAL_SOURCES, SEMANTIC_SOURCES,
 )
@@ -43,6 +43,7 @@ SOURCE_FILES = tuple(dict.fromkeys((
     'tools/generate_hia_native_filter.py',
     'hepta/hia_nominal_program_native.py', 'hepta/hia_program_selfhost.py',
     'hepta/hia_native_admission_io.py',
+    'hepta/hia_selected_input.py', 'hepta/hia_nominal_selection.py',
 )))
 
 
@@ -148,7 +149,7 @@ def inspect_placement(binary, *, roles, nominal, sources):
     Adapter constants are read from the retained, canonical HIA binding
     record. No tools package, HIA parser or host assembler runs in selection.
     """
-    from .hia_nominal_program_native import _inspect_executable
+    from .hia_nominal_selection import _inspect_executable
 
     if type(binary) is not bytes or not 176 < len(binary) <= EXECUTABLE_LIMIT:
         raise ValueError('coordinator executable exceeds its explicit container')
@@ -209,7 +210,7 @@ class NativeTypedCoordinatorSelection:
     The runner must support descendants; old no-fork compiler _run is not used.
     """
     def __init__(self, path, expected_sha256):
-        from .hia_program_selfhost import _read, _decode
+        from .hia_selected_input import _read, _decode
 
         if not _digest(expected_sha256):
             raise ValueError('exact coordinator manifest SHA256 required')
@@ -263,7 +264,7 @@ class NativeTypedCoordinatorSelection:
         self.check()
 
     def check(self):
-        from .hia_program_selfhost import _read
+        from .hia_selected_input import _read
         errors = []
         for before, limit in self.snapshots:
             try:

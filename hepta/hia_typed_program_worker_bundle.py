@@ -18,7 +18,8 @@ BUILD_FIELDS = ('manifest_sha256', 'compiler_sha256', 'cold_report_sha256',
 HOST_SOURCES = (
     'hia_typed_program_worker_bundle.py', 'hia_typed_native_product.py',
     'hia_typed_native_coordinator.py', 'hia_native_helpers.py',
-    'hia_typed_workspace_worker_bundle.py', 'hia_nominal_program_native.py',
+    'hia_typed_workspace_worker_bundle.py', 'hia_nominal_selection.py',
+    'hia_selected_input.py', 'hia_release_image_custody.py',
 )
 
 
@@ -54,7 +55,7 @@ class NativeTypedProgramWorkerBinding:
 
     def _initialize(self, snapshot, expected_sha256, *, profile_schema, base_schema, base_type):
         from .hia_loaded_source import loaded_source_identity
-        from .hia_nominal_program_native import _Selection
+        from .hia_nominal_selection import _Selection
         from .hia_typed_native_product import NativeTypedCoordinatorProductSelection
         self._base_type = base_type
 

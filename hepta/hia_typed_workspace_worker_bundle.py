@@ -25,7 +25,7 @@ REQUIRED = (
 
 
 def _take(path, limit):
-    from .hia_program_selfhost import _read
+    from .hia_selected_input import _read
     captured = _read(path, limit)
     # Keep the existing bundle snapshot representation while using the
     # descriptor-relative reader for every new custody boundary.
@@ -47,7 +47,7 @@ class NativeTypedWorkspaceWorkerBinding:
 
     def _initialize(self, snapshot, expected_sha256, *, profile_schema, store_schema):
         from .hia_worker_store_profile import NativeWorkerStoreBinding
-        from .hia_nominal_program_native import (
+        from .hia_nominal_selection import (
             _Selection, _relative_member, LEGACY_SELECTORS, SEMANTIC_SOURCES,
         )
 
@@ -159,7 +159,7 @@ class NativeTypedWorkspaceWorkerBinding:
 
         # Capture the exact existing import executable before any new mapping;
         # this equality is between the same complete program, not six roles.
-        from .hia_agent_store_native import capture_release_image
+        from .hia_release_image_custody import capture_release_image
         release = authority._path(base_record['release_path'], base.path.parent)
         captured = capture_release_image(release, 'hia-nominal-constructor', 8 << 20,
                                          base_record['json_admission_sha256'])
@@ -237,7 +237,7 @@ class NativeTypedWorkspaceWorkerBinding:
             raise ValueError('typed Worker belongs to its original process and thread')
 
     def check_files(self):
-        from .hia_nominal_program_native import _Selection
+        from .hia_nominal_selection import _Selection
         from .hia_worker_store_profile import NativeWorkerStoreBinding
         self.check_owner()
         if (type(self._base_binding) is not NativeWorkerStoreBinding

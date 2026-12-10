@@ -17,6 +17,8 @@ HOST_SOURCES = (
     'hia_typed_current_worker_bundle.py', 'hia_typed_workspace_worker_bundle.py',
     'hia_typed_program_worker_bundle.py', 'hia_worker_store_profile.py',
     'hia_native_helpers.py',
+    'hia_selected_input.py', 'hia_nominal_selection.py',
+    'hia_release_image_custody.py',
 )
 STORE_ATTRIBUTES = (
     'native_store', 'native_store_initializer', 'native_evaluate_case_executable',
