@@ -457,7 +457,20 @@ class ServiceDiscoveryFrame:
 
     def _port_describe_language(self):
         d = self.data
-        d['language'] = d['opcode_catalog'](d['language_schema'])
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA, language_catalog
+        from .hia_agent_typed_program import WORKSPACE_SCHEMA as V6_SCHEMA, language_catalog as v6_catalog
+        from .hia_agent_typed_workspace import require_discovery_resources
+        if d['language_schema'] in (WORKSPACE_SCHEMA, V6_SCHEMA):
+            require_discovery_resources(d['self'], d['language_schema'])
+        if d['language_schema'] == V6_SCHEMA:
+            d['language'] = v6_catalog()
+        elif d['language_schema'] == WORKSPACE_SCHEMA:
+            # The complete selected HIA controller keeps the original port
+            # sequence. This new provider returns fixed discovery metadata;
+            # user program parsing still belongs to the native facts owner.
+            d['language'] = language_catalog()
+        else:
+            d['language'] = d['opcode_catalog'](d['language_schema'])
         return 0
 
     def _port_describe_profile(self):
@@ -498,6 +511,18 @@ class ServiceDiscoveryFrame:
                       d['self'].resources["macro_policy"],
                       d['self'].resources["macro_policy_guide"]],
         }[d['section']]
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA
+        if d['language_schema'] == WORKSPACE_SCHEMA:
+            if d['section'] == 'language':
+                d['resources'] += [d['self'].resources['typed_workspace_guide'],
+                                   d['self'].resources['typed_workspace_examples'],
+                                   d['self'].resources['typed_workspace_capability']]
+            elif d['section'] == 'examples':
+                d['resources'] += [d['self'].resources['typed_workspace_examples'],
+                                   d['self'].resources['typed_workspace_capability']]
+        from .hia_agent_typed_program import WORKSPACE_SCHEMA as V6_SCHEMA, INDEX_RESOURCE
+        if d['language_schema'] == V6_SCHEMA and d['section'] in ('language', 'examples'):
+            d['resources'] += [d['self'].resources[INDEX_RESOURCE]]
         return 0
 
     def _port_describe_result(self):
@@ -568,3 +593,6 @@ class ServiceDiscoveryFrame:
     def _port_examples_release(self):
         self.data = self._retired_data
         return 0
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

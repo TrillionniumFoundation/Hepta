@@ -95,6 +95,11 @@ HELPERS = {
     "HEPTA_HIA_INSTRUCTION_POLICY_MANIFEST": ("hia_instruction_policy_native", "NativeInstructionPolicy"),
     "HEPTA_HIA_PROGRAM_SHAPE_MANIFEST": ("hia_program_shape_native", "NativeProgramShape"),
     "HEPTA_HIA_CORE_ADMISSION_MANIFEST": ("hia_core_admission_native", "NativeCoreAdmission"),
+    "HEPTA_HIA_CORE_MODULE_GRAPH_MANIFEST": ("hia_core_module_graph_native", "NativeCoreModuleGraph"),
+    "HEPTA_HIA_TYPED_WORKSPACE_MANIFEST": ("hia_typed_workspace_native", "NativeTypedWorkspace"),
+    "HEPTA_HIA_TYPED_JSON_FACTS_MANIFEST": ("hia_typed_json_facts_adapter", "NativeTypedJsonFacts"),
+    "HEPTA_HIA_TYPED_JSON_MATERIALIZER_MANIFEST": ("hia_typed_json_materializer_adapter", "NativeTypedJsonMaterializer"),
+    "HEPTA_HIA_TYPED_JSON_PROJECTOR_MANIFEST": ("hia_typed_json_projector_adapter", "NativeTypedJsonProjector"),
     "HEPTA_HIA_CORE_PATCH_MANIFEST": ("hia_core_patch_native", "NativeCorePatch"),
     "HEPTA_HIA_TASK_HELPERS_MANIFEST": ("hia_task_helpers_native", "NativeTaskHelpers"),
     "HEPTA_HIA_AGENT_JOURNAL_MANIFEST": ("hia_agent_journal_native", "NativeAgentJournal"),
@@ -131,6 +136,16 @@ _MECHANICAL_SELECTED = False
 
 def _ordinary_active_binding():
     active = _ACTIVE
+    if type(active).__module__ == __package__ + '.hia_typed_program_worker_bundle':
+        from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
+        if type(active) is not NativeTypedProgramWorkerBinding:
+            raise ValueError('unknown typed program Worker custody type')
+        return active.ordinary_binding()
+    if type(active).__module__ == __package__ + '.hia_typed_workspace_worker_bundle':
+        from .hia_typed_workspace_worker_bundle import NativeTypedWorkspaceWorkerBinding
+        if type(active) is not NativeTypedWorkspaceWorkerBinding:
+            raise ValueError('unknown typed workspace Worker custody type')
+        return active.ordinary_binding()
     if type(active).__module__ == __package__ + '.hia_current_carrier_worker_bundle':
         from .hia_current_carrier_worker_bundle import NativeCurrentCarrierWorkerBinding
         if type(active) is not NativeCurrentCarrierWorkerBinding:
@@ -324,6 +339,14 @@ class NativeHelpersBinding:
             entries[entry["selector"]] = (_path(entry["manifest_path"], bundle.path.parent), entry["manifest_sha256"])
         # Refuse an incomplete transitive executable set before importing any
         # selected adapter or creating any executable mapping.
+        typed_roles = {
+            "HEPTA_HIA_TYPED_WORKSPACE_MANIFEST", "HEPTA_HIA_TYPED_JSON_FACTS_MANIFEST",
+            "HEPTA_HIA_TYPED_JSON_MATERIALIZER_MANIFEST", "HEPTA_HIA_TYPED_JSON_PROJECTOR_MANIFEST",
+        }
+        if entries.keys() & typed_roles and not (
+                typed_roles | {"HEPTA_HIA_CORE_MODULE_GRAPH_MANIFEST", "HEPTA_HIA_CORE_ADMISSION_MANIFEST"}
+        ) <= entries.keys():
+            raise ValueError("native typed JSON requires its complete six-role helper set")
         patch_entry = entries.get("HEPTA_HIA_CORE_PATCH_MANIFEST")
         admission_entry = entries.get("HEPTA_HIA_CORE_ADMISSION_MANIFEST")
         if patch_entry is not None and (admission_entry is None
@@ -470,6 +493,12 @@ def native_helpers_scope(path=None, expected_sha256=None):
         elif schema == 'hepta.hia.native-helpers.v4' and abi == 'hia-worker-artifact-delivery-v1':
             from .hia_artifact_delivery_worker import NativeArtifactWorkerBinding
             binding = NativeArtifactWorkerBinding(captured, expected_sha256)
+        elif schema == 'hepta.hia.typed-program-worker-bundle.v6' and abi == ABI:
+            from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
+            binding = NativeTypedProgramWorkerBinding(captured, expected_sha256)
+        elif schema == 'hepta.hia.typed-workspace-worker-bundle.v3' and abi == ABI:
+            from .hia_typed_workspace_worker_bundle import NativeTypedWorkspaceWorkerBinding
+            binding = NativeTypedWorkspaceWorkerBinding(captured, expected_sha256)
         else:
             # Load store-profile support only when a store/base profile can
             # actually be selected. The closed v5 Slot and artifact profiles

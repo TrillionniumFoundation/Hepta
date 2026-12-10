@@ -464,3 +464,7 @@ def _link_bound_document(document, *, native_types, native_graph, native_admissi
         'fresh_cold_qualified': False, 'production_activated': False,
     }
     return core_wire, receipt
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

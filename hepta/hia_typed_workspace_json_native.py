@@ -122,7 +122,8 @@ def installed_typed_json_projector(path):
 
 def link_typed_json(raw, *, native_facts, native_types, native_functions,
                     native_materializer, native_projector, native_admission,
-                    nominal_timeout_seconds=30):
+                    nominal_timeout_seconds=30, expected_workspace_version=None,
+                    native_nominal=None):
     """Return fully native-admitted bytes without publication or host JSON IR.
 
 This development API orchestrates six in-process HIA owners and the existing
@@ -130,6 +131,9 @@ complete nominal executable. It does not claim a copied single-ELF pipeline,
 fresh-cold qualification, package installation or whole-language coverage.
 """
     _wire(raw, 'framing')
+    if (expected_workspace_version is not None
+            and (type(expected_workspace_version) is not int or expected_workspace_version not in (2, 3))):
+        raise TypedJsonRejected('framing', 'expected typed workspace version must be exactly 2 or 3')
     roles = (
         ('framing', native_facts, NativeTypedJsonFacts, FACTS_SOURCE),
         ('types', native_types, NativeTypedWorkspace, TYPE_SOURCE),
@@ -156,6 +160,9 @@ fresh-cold qualification, package installation or whole-language coverage.
     observations = []
     try:
         typed_facts, function_facts = native_facts.capture(raw)
+        workspace_version = {b'HIATYP02': 2, b'HIATYP03': 3}.get(typed_facts[:8])
+        if expected_workspace_version is not None and workspace_version != expected_workspace_version:
+            raise TypedJsonRejected('framing', 'native typed facts differ from the explicitly requested workspace version')
         observations.append({'stage': 'framing', 'typed_bytes': len(typed_facts),
                              'typed_sha256': sha256(typed_facts).hexdigest(),
                              'function_bytes': len(function_facts),
@@ -171,7 +178,9 @@ fresh-cold qualification, package installation or whole-language coverage.
         observations.append({'stage': stage, 'bytes': len(composite), 'sha256': sha256(composite).hexdigest(),
                              'selector_bytes': len(selector), 'selector_sha256': sha256(selector).hexdigest()})
         stage = 'nominal'
-        original, lowered, profile, nominal_receipt = lower_nominal(composite, timeout_seconds=nominal_timeout_seconds)
+        nominal_options = {} if native_nominal is None else {'native_program': native_nominal}
+        original, lowered, profile, nominal_receipt = lower_nominal(
+            composite, timeout_seconds=nominal_timeout_seconds, **nominal_options)
         if profile != 1 or original != composite:
             raise TypedJsonRejected(stage, 'complete nominal owner did not bind the exact canonical composite bytes')
         observations.append({'stage': stage, 'bytes': len(lowered), 'sha256': sha256(lowered).hexdigest()})
@@ -184,6 +193,7 @@ fresh-cold qualification, package installation or whole-language coverage.
         receipt = {
             'schema': 'hepta.hia.typed-json-link-development.v1',
             'status': 'NATIVE_ADMITTED_UNPUBLISHED',
+            'workspace_version': workspace_version,
             'workspace_bytes': len(raw), 'workspace_sha256': sha256(raw).hexdigest(),
             'linked_core_bytes': len(core), 'linked_core_sha256': sha256(core).hexdigest(),
             'stages': observations, 'nominal_owner': nominal_receipt,
@@ -220,3 +230,7 @@ fresh-cold qualification, package installation or whole-language coverage.
             if (owner.admitted_source_sha256 != expected or owner.image_sha256 != image
                     or read(source.path, 4 << 20) != source):
                 raise TypedJsonRejected('owners', label + ' native source changed during typed JSON linking')
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

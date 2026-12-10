@@ -509,6 +509,8 @@ class HIAAgentService:
         for example in decode_data(verification_examples)["examples"].values():
             self._validate_tool_arguments("hia_verify", example["arguments"])
         self.resources["verification_examples"] = self.store.put(verification_examples, "discovery")
+        from .hia_agent_typed_workspace import publish_selected_resources
+        publish_selected_resources(self)
         if selected:
             body = discovery.manifest(self.identities, self.catalog_sha256, self.profiles,
                                       self.profile_artifacts, self.resources)
@@ -565,6 +567,9 @@ class HIAAgentService:
         if type(code) is not str:
             code = "E_HIA_REJECTED"
         details = getattr(exc, "details_artifact", None)
+        from .hia_agent_typed_program import TypedProgramRefusal
+        if type(exc) is TypedProgramRefusal:
+            details = self.store.put(exc.native_evidence, 'typed-native-refusal')
         if getattr(exc, "pending_slot_snapshot", None) is not None:
             # A failed CAS rolls back its effect transaction first. Publish the
             # diagnostic afterwards so its issued reference remains readable.
@@ -884,6 +889,16 @@ class HIAAgentService:
         from .hia_agent_describe_answer_native import (
             SELECTOR as answer_selector, installed_agent_describe_answer,
         )
+        from .hia_agent_typed_program import WORKSPACE_SCHEMA as V6_SCHEMA
+        # Fixed version-index metadata uses the same issued artifact/read
+        # contract; no new grammar is inserted in the old 72 KiB table.
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA as V3_SCHEMA
+        if args.get('language_schema') in (V3_SCHEMA, V6_SCHEMA):
+            profile, resources = self._reference_describe(args)
+            return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
+                "language_catalogs": [profile], "backend_profiles": [self.profiles['backend']],
+                "artifact_profiles": [self.profiles['artifact']],
+                "resources": resources, "next_cursor": None}
         selected = os.environ.get('HEPTA_HIA_AGENT_DISCOVERY_MANIFEST')
         answer = os.environ.get(answer_selector)
         if answer is not None and not selected:
@@ -914,12 +929,18 @@ class HIAAgentService:
 
     def _reference_describe(self, args):
         from .hia_opcodes import opcode_catalog
+        from .hia_agent_typed_workspace import WORKSPACE_SCHEMA, language_catalog
+        from .hia_agent_typed_program import (WORKSPACE_SCHEMA as V6_SCHEMA,
+                                              language_catalog as v6_catalog, INDEX_RESOURCE)
         if "cursor" in args:
             reject("E_HIA_CURSOR", "discovery has no further page for this bounded manifest")
         if "backend_profile" in args and args["backend_profile"] != self.profiles["backend"]["id"]:
             reject("E_HIA_PROFILE", "requested backend profile is unavailable")
         language_schema = args.get("language_schema", "hepta.hia.program.v8")
-        language = opcode_catalog(language_schema)
+        from .hia_agent_typed_workspace import require_discovery_resources
+        require_discovery_resources(self, language_schema)
+        language = (v6_catalog() if language_schema == V6_SCHEMA else
+                    language_catalog() if language_schema == WORKSPACE_SCHEMA else opcode_catalog(language_schema))
         profile, language_ref = self.store.profile(language_schema, language)
         section = args["section"]
         # The retained bootstrap profile has neither discovery extension.
@@ -938,6 +959,16 @@ class HIAAgentService:
                       self.resources["machine_plan_guide"], self.resources["macro_policy"],
                       self.resources["macro_policy_guide"]],
         }[section]
+        if language_schema == WORKSPACE_SCHEMA:
+            if section == "language":
+                resources += [self.resources["typed_workspace_guide"],
+                              self.resources["typed_workspace_examples"],
+                              self.resources["typed_workspace_capability"]]
+            elif section == "examples":
+                resources += [self.resources["typed_workspace_examples"],
+                              self.resources["typed_workspace_capability"]]
+        if language_schema == V6_SCHEMA and section in ('language', 'examples'):
+            resources += [self.resources[INDEX_RESOURCE]]
         return profile, resources
 
     def _hia_artifact(self, args):
@@ -1483,6 +1514,8 @@ class HIAAgentService:
 
     @staticmethod
     def _reference_import(data, source_format):
+        if source_format in ('typed-workspace-json.v3', 'typed-workspace-json.v6'):
+            reject('E_HIA_NATIVE_UNAVAILABLE', 'typed workspace import requires the explicit pinned native Worker bundle')
         if source_format == "hia-asm.v1":
             from .hia_agent_assembly import assemble_program
             return assemble_program(data)
@@ -4246,6 +4279,8 @@ def _service_bootstrap_literal_profiles_diagnostics(self):
     self.resources['diagnostics'] = self.store.json({'schema': 'hepta.hia.agent.diagnostics.v1', 'phases': ['admission', 'context', 'verification', 'codegen', 'execution', 'adoption'], 'codes': {'E_HIA_SCHEMA': 'repair the named input field', 'E_HIA_CONTEXT_STALE': 'rediscover installed source and create a new context', 'E_HIA_REQUEST_CONFLICT': 'same key belongs to different arguments', 'E_HIA_REQUEST_UNKNOWN': 'observe the original runtime job; never relaunch', 'E_HIA_ARTIFACT_IDENTITY': 'use the complete issued reference', 'E_HIA_MACHINE_PLAN': 'read plan_schema and supply only checked Core-bound machine choices', 'E_HIA_CLAIM_REQUIRED': 'requested acceptance proof has no exact qualifying retained receipt', 'E_HIA_PROOF_SCOPE': 'rerun verification with a fresh request key; proof scope or retained checker conclusion is missing or differs', 'E_HIA_GENERATION_STALE': 'inspect current slot through the authorized consumer; use a fresh conditional request'}}, 'discovery')
 
 def _service_bootstrap_literal_profiles_manifest(self):
+    from .hia_agent_typed_workspace import publish_selected_resources
+    publish_selected_resources(self)
     self.manifest = self.store.json({'schema': 'hepta.hia.agent.manifest.v1', 'status': 'implemented_bounded_profiles', 'catalog_sha256': self.catalog_sha256, 'installation': self.identities, 'profiles': self.profiles, 'profile_manifests': self.profile_artifacts, 'resources': self.resources, 'cold_start': ['read assembly_grammar/core_language and an exact opcode catalog', 'retain workload, objective and cost-policy JSON as artifacts', 'freeze context using discovered profiles', 'import or patch an explicit Core candidate', 'verify requested claims for the exact subject', 'emit using canonical lowering or a checked explicit machine plan', 'verify actual encoding and, when admitted, independent native refinement', 'evaluate baseline and candidate on the entire frozen workload', 'adopt only with qualifying receipts and expected generation/epoch'], 'execution_authority': 'administrator-installed runtime provider, never supplied context', 'cold_start_learning_or_net_benefit_proved': False, 'consumer_api': 'HIAAgentService.acquire_slot/invoke_lease/release_slot', 'initial_slot': 'expected 0/0 retains the evaluation baseline at generation 0; candidate starts generation 1', 'unknown_external_costs': 'null and incomplete, never inferred as zero'}, 'discovery')
 
 def _service_bootstrap_literal_profile_result(self, ref, name):
@@ -4392,3 +4427,6 @@ def _service_bootstrap_dispatch__program(self, ref):
     return frame.finish()
 
 HIAAgentService._program = _service_bootstrap_dispatch__program
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
