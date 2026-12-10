@@ -221,7 +221,8 @@ PROOF_ITEM = obj({'id': text(128), 'statement': text(2048)})
 PROOF_CHECKER = obj({
     'name': text(256),
     'method': enum('core_admission', 'canonical_core_identity', 'finite_domain',
-                   'compositional_scalar_effect', 'primitive_v8_scalar_equivalence', 'context_budget_exhausted',
+                   'compositional_scalar_effect', 'primitive_v8_scalar_equivalence',
+                   'primitive_v8_scalar_call_equivalence', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation'),
     'installation': INSTALLATION,

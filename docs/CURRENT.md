@@ -4,6 +4,9 @@ Audit snapshot: **2026-12-10**. This index separates the published main source,
 the native rewrite candidate and the observed installed service. Evidence for
 one revision or profile does not qualify another.
 
+See the [complete Chinese audit](HIA_FULL_AUDIT_20261210_ZH.md) and
+[retained validation observations](evidence/hia-full-audit-20261210/validation.json).
+
 ## Audited revisions
 
 | Surface | Observed source identity | Meaning |
@@ -72,8 +75,10 @@ successful complete Worker migration.
 The first failure has now been independently reproduced against the original
 installed image and unchanged configuration: a trailing `--installation-manifest`
 returns 2, while the already-supported leading form returns the expected
-identity. A production HIA entry fix is being qualified separately. Changing
-this argument admission alone cannot qualify the remaining request campaign.
+identity. A production HIA entry fix, including the controller request order,
+is retained in [PR #1239](https://github.com/TrillionniumFoundation/Hepta/pull/1239).
+Its ten native entry tests pass. Real request preflight now reaches the journal
+workflow and exposes a later refusal; complete Worker acceptance remains open.
 
 ## Repairs and integration evidence
 
@@ -82,10 +87,16 @@ route and an opt-in `hia.scalar-acyclic-bitvector-traps.v2` proof profile for
 primitive scalar Core v8. The old proof profile remains unchanged. The v8 proof
 checks every module function, retains first-trap behavior and rejects calls,
 loops, resources and loans. Actual Agent verification and emission consume the
-scoped result. A broader direct-call profile remains a separate gate.
+scoped result. The separate
+`hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2` profile now checks each
+public scalar export and its actual reachable call closure, with unchanged
+finite call bounds. It permits valid inlining and deletion of private helpers;
+unreachable private behavior and normal-return totality are not claimed. Agent
+emission and required-claim consumption recompute each call proof. Separate v2
+totality queries establish normal return only when their own obligations pass.
 
-The combined proof, Safe Core and public selfhost API suite completed **159
-tests in 50.987 seconds**, with no skips, failures or errors. It explicitly
+The final combined proof, Safe Core and public selfhost API suite completed **173
+tests in 52.226 seconds**, with no skips, failures or errors. It explicitly
 selected the original baseline B3 image as a development compiler; this is an
 integration regression result, not a new cold qualification for this source.
 An initial run correctly refused its native setup because neither allowed

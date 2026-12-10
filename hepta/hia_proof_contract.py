@@ -36,6 +36,14 @@ SCALAR_V8_DOMAIN = (
     "acyclic CFGs, no calls, loans, memory or foreign effects. VM ticks and native "
     "behavior require separate validation."
 )
+SCALAR_CALL_V2_METHOD = "primitive_v8_scalar_call_equivalence"
+SCALAR_CALL_V2_DOMAIN = (
+    "hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2: every public scalar "
+    "export and its exact reachable direct-call closure, all typed inputs and "
+    "return/first-trap observations; acyclic call graphs and CFGs, no loans, "
+    "memory or foreign effects. Unreachable private functions, normal-return "
+    "totality, VM ticks and native behavior are outside this proof."
+)
 
 _CHECKERS = {
     "core_admission": "hepta.hia_program.verify_program",
@@ -43,6 +51,7 @@ _CHECKERS = {
     "finite_domain": "hepta.hia_agent_service.HIAAgentService._behavior_equivalence",
     "compositional_scalar_effect": "hepta.hia_optimization.verify_optimization",
     SCALAR_V8_METHOD: "hepta.hia_translation_validation.validate_translation",
+    SCALAR_CALL_V2_METHOD: "hepta.hia_scalar_call_validation.validate_scalar_calls",
     "context_budget_exhausted": "hepta.hia_agent_service.HIAAgentService._behavior_equivalence",
     "checked_explicit_machine_choices": "hepta.hia_machine_plan.preservation_checks",
     "canonical_lowering_unsupported": "hepta.hia_agent_service.HIAAgentService._hia_verify",
@@ -55,6 +64,7 @@ _PROPERTIES = {
     "finite_domain": "For every input in the declared pure acyclic scalar domain, base and candidate agree on return status, values, first trap and modeled Core resources.",
     "compositional_scalar_effect": "Within the qualified structural Core profile, base and candidate preserve scalar values, ordered effects, first traps and modeled resource traces; VM instruction ticks are excluded.",
     SCALAR_V8_METHOD: "For every typed input to every function of the exact primitive scalar module, base and candidate preserve return values or the first specified Core trap; calls, resources, VM ticks and native execution are outside this proof.",
+    SCALAR_CALL_V2_METHOD: "For every typed input to every public scalar export, the exact before and after direct-call closures preserve return values or the first specified Core trap; normal-return totality, unreachable private functions, resource effects, VM ticks and native execution are outside this proof.",
     "context_budget_exhausted": "The base-to-candidate Core behavioral equivalence obligation requested before the frozen verification deadline.",
     "checked_explicit_machine_choices": "The exact Agent plan preserves the checked canonical CFG, scalar value lifetimes and path effects, conditional on correctness of the canonical lowering and encoder.",
     "canonical_lowering_unsupported": "The exact candidate's canonical lowering refines its Core semantics to the target machine; this profile has no checker establishing this property.",
@@ -250,6 +260,81 @@ def _scalar_v8_method(status, subject, evidence):
     return SCALAR_V8_METHOD
 
 
+def _scalar_call_v2_method(status, subject, evidence):
+    """Retain complete export proofs; actual closure bytes are rebound at use."""
+    from .hia_scalar_proof_contract import (_source_identity, begin_scalar_proof,
+        finish_scalar_proof, same_scalar_proof_scope)
+    from .hia_scalar_call_validation import (PROFILE_V2, SCHEMA,
+        MAX_FUNCTIONS, MAX_BLOCKS, MAX_OPERATIONS, MAX_CALL_EXPANSIONS)
+    identity = _source_identity("validate_scalar_calls")
+    exports, proofs = evidence.get("exports"), evidence.get("proofs")
+    _require(evidence.get("profile") == PROFILE_V2 and evidence.get("outcome") == status
+             and evidence.get("base_sha256") == subject["base_core_sha256"]
+             and evidence.get("candidate_sha256") == subject["candidate_core_sha256"]
+             and evidence.get("base_input_sha256") == subject["base_core_sha256"]
+             and evidence.get("candidate_input_sha256") == subject["candidate_core_sha256"]
+             and evidence.get("source_identity") == identity
+             and evidence.get("checker_sha256") == digest(identity),
+             "primitive call proof source, profile or subject differs")
+    _require(type(exports) is list and 1 <= len(exports) <= MAX_FUNCTIONS
+             and all(type(name) is str for name in exports) and exports == sorted(set(exports))
+             and type(proofs) is list and len(proofs) <= len(exports),
+             "call proof export inventory differs")
+    if evidence.get("solver") is not None:
+        try:
+            import importlib
+            from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
+            solver = _solver_identity(importlib.import_module("z3"))
+        except Exception:
+            _require(False, "the retained call solver identity cannot be re-established")
+        _require(solver["version"] == PINNED_Z3_VERSION and evidence["solver"] == solver,
+                 "call proof solver binding or native library differs")
+    limits = {"functions": MAX_FUNCTIONS, "blocks": MAX_BLOCKS,
+              "operations": MAX_OPERATIONS, "call_expansions_per_side": MAX_CALL_EXPANSIONS}
+    for name, proof in zip(exports, proofs):
+        _require(type(proof) is dict and proof.get("schema") == SCHEMA
+                 and proof.get("profile") == PROFILE_V2 and proof.get("function") == name
+                 and proof.get("before_sha256") == subject["base_core_sha256"]
+                 and proof.get("after_sha256") == subject["candidate_core_sha256"]
+                 and proof.get("before_input_sha256") == subject["base_core_sha256"]
+                 and proof.get("after_input_sha256") == subject["candidate_core_sha256"]
+                 and proof.get("limits") == limits
+                 and proof.get("status") in {"proved", "disproved", "unknown"},
+                 "a call proof belongs to a different export, program or bound")
+        expected = finish_scalar_proof(deepcopy(proof), begin_scalar_proof("validate_scalar_calls"))
+        _require(expected["status"] == proof["status"] and same_scalar_proof_scope(proof, expected),
+                 "retained call proof scope or checker identity differs")
+        if proof["status"] in {"proved", "disproved"}:
+            closures = proof.get("call_closures")
+            _require(type(closures) is list and len(closures) == 2
+                     and all(type(names) is list and 1 <= len(names) <= MAX_FUNCTIONS
+                             and all(type(item) is str for item in names)
+                             and names == sorted(set(names)) and name in names for names in closures)
+                     and proof.get("solver") == evidence.get("solver"),
+                     "call proof closure inventory or solver identity differs")
+        if proof["status"] == "proved":
+            _require(proof.get("solver_result") == "unsat"
+                     and proof.get("claims", {}).get("all_input_return_and_first_trap_equivalence") is True,
+                     "call proof lacks discharged equivalence and first-trap obligations")
+        elif proof["status"] == "disproved":
+            witness = proof.get("counterexample")
+            _require(proof.get("solver_result") == "sat" and type(witness) is dict
+                     and witness.get("before") != witness.get("after"),
+                     "call refutation lacks a replayed counterexample")
+    if status == "proved":
+        _require(evidence.get("deadline_met") is True and evidence.get("complete") is True
+                 and len(proofs) == len(exports) and all(proof["status"] == "proved" for proof in proofs),
+                 "partial or late export proofs cannot establish module equivalence")
+    elif status == "refuted":
+        _require(evidence.get("deadline_met") is True and proofs
+                 and all(proof["status"] == "proved" for proof in proofs[:-1])
+                 and proofs[-1]["status"] == "disproved", "call module refutation differs")
+    else:
+        _require(status == "unknown" and evidence.get("complete") is False
+                 and type(evidence.get("reason")) is str, "call module unknown outcome differs")
+    return SCALAR_CALL_V2_METHOD
+
+
 def _method(claim, status, subject, evidence):
     """Reject a conclusion that contradicts the retained checker's own result."""
     _require(type(evidence) is dict, "verification evidence must be a retained object")
@@ -293,6 +378,8 @@ def _method(claim, status, subject, evidence):
             return method
         if method == SCALAR_V8_METHOD:
             return _scalar_v8_method(status, subject, evidence)
+        if method == SCALAR_CALL_V2_METHOD:
+            return _scalar_call_v2_method(status, subject, evidence)
         if evidence.get("schema") == "hepta.hia.optimization-verification.v1":
             mapping = {"verified": "proved", "rejected": "refuted",
                        "unknown": "unknown", "timeout": "unknown"}
@@ -372,6 +459,17 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
             _item("identified_smt_solver", "The identified pinned Z3 binding and native library correctly decide the complete declared-width bit-vector obligations."),
         ])
         obligations.append(_item("vm_tick_preservation", "VM instruction ticks and native costs are not observables of the scalar equivalence proof."))
+    if method == SCALAR_CALL_V2_METHOD:
+        _require(domain == SCALAR_CALL_V2_DOMAIN, "primitive call proof domain differs")
+        assumptions.extend([
+            _item("primitive_scalar_call_semantics", "Primitive v1-v8 scalar semantics and direct-call argument/result/trap propagation define each bounded reachable closure. The independent encoder reads actual callee bodies; no inlining proposal defines the reference semantics."),
+            _item("identified_smt_solver", "The identified pinned Z3 binding and native library correctly decide the complete declared-width bit-vector obligations."),
+        ])
+        obligations.extend([
+            _item("normal_return_totality", "Equivalence may preserve a trap. Only a separate normal-return query can establish totality."),
+            _item("unreachable_private_functions", "Private functions not reachable from a public scalar export are not behavioral subjects of this proof."),
+            _item("vm_tick_preservation", "Call counts, VM instruction ticks and native costs are not observables of this equivalence proof."),
+        ])
     if method == "checked_explicit_machine_choices":
         assumptions.extend([
             _item("canonical_lowering_correctness", "The canonical Core lowering implements Core semantics."),
@@ -398,7 +496,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_V8_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_V8_METHOD, SCALAR_CALL_V2_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -417,7 +515,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_V8_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SCALAR_V8_METHOD, SCALAR_CALL_V2_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,

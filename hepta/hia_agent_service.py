@@ -28,7 +28,8 @@ from .hia_program import verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE, SCALAR_V8_METHOD, SCALAR_V8_DOMAIN)
+    SAFE_CORE_SERVICE_PROFILE, SCALAR_V8_METHOD, SCALAR_V8_DOMAIN,
+    SCALAR_CALL_V2_METHOD, SCALAR_CALL_V2_DOMAIN)
 
 
 def _now():
@@ -151,11 +152,21 @@ class HIAAgentService:
                 "core_admission": "existing whole-program verifier",
                 "behavior_equivalence": ["exact Core identity", "exhaustive pure acyclic scalar domain with at most 12 input bits",
                     "optional existing pinned-Z3 structural scalar/effect profile",
-                    "pinned-Z3 v2 all-input primitive v8 scalar equivalence, independently checked for every function"],
+                    "pinned-Z3 v2 all-input primitive v8 scalar equivalence, independently checked for every function",
+                    "pinned-Z3 v2 all-input direct-call equivalence for every public scalar export and its actual closure"],
                 "primitive_v8_scalar_equivalence": {"method": SCALAR_V8_METHOD,
                     "profile": "hia.scalar-acyclic-bitvector-traps.v2", "scope": SCALAR_V8_DOMAIN,
                     "selection": "hia_verify behavior_equivalence on a changed primitive v8 scalar module",
                     "max_functions": 128, "native_refinement_proved": False},
+                "primitive_v8_scalar_call_equivalence": {"method": SCALAR_CALL_V2_METHOD,
+                    "profile": "hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2",
+                    "scope": SCALAR_CALL_V2_DOMAIN,
+                    "selection": "hia_verify behavior_equivalence on primitive scalar exports containing direct calls",
+                    "max_exports": 16, "max_functions_per_closure": 16,
+                    "max_blocks_per_closure": 32, "max_operations_per_closure": 512,
+                    "max_call_expansions_per_side": 32, "native_refinement_proved": False,
+                    "normal_return_totality_proved": False,
+                    "point_of_use": "recompute all export proofs before emission or required-claim consumption"},
                 "canonical_core_to_machine_refinement": "unsupported",
                 "independent_native_refinement": {"method": SAFE_CORE_METHOD,
                     "profile": SAFE_CORE_SERVICE_PROFILE, "artifact_profile": ARTIFACT_PROFILE,
@@ -661,7 +672,7 @@ class HIAAgentService:
             "diagnostics": diagnostic_artifact, "core_admitted": True,
             "behavior_equivalence_proved": False, "adopted": False}
 
-    def _behavior_equivalence(self, original, revised, timeout_ms):
+    def _behavior_equivalence(self, original, revised, timeout_ms, *, foreign_buffer_exports=()):
         """A conservative proof decision, separate from workload testing."""
         from .hia_optimization import PURE, DEFAULT_POLICY, verify_optimization
         from .hia_program import WIDTHS, integer_range
@@ -748,6 +759,25 @@ class HIAAgentService:
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
                 "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
+        # Check every public export's original caller/callee execution. The
+        # separate bounded profile admits legitimate inlining and removal of
+        # private helpers without using the proposal as reference semantics.
+        if (not foreign_buffer_exports
+                and original.structured_bytes is None and revised.structured_bytes is None
+                and signatures == _signatures(revised) and 1 <= len(signatures) <= 16
+                and any(op["op"] == "call" for d in (left, right) for fn in d["functions"]
+                        for block in fn["blocks"] for op in block["ops"])):
+            from .hia_scalar_call_validation import _closure, _OutsideProfile
+            try:
+                for document in (left, right):
+                    for name in signatures:
+                        _closure(document, name)
+            except _OutsideProfile:
+                # The pre-existing structural effect checker can still prove
+                # v1-v7 resource/loop rewrites within its separate profile.
+                pass
+            else:
+                return self._scalar_call_equivalence(original, revised, timeout_ms)
         # V8 adds returned-loan contracts, not new scalar instruction semantics.
         # Use the separately versioned scalar checker only for primitive scalar
         # modules and prove every function; a proof for one export cannot cover
@@ -802,6 +832,45 @@ class HIAAgentService:
             evidence.update(outcome="unknown", complete=False, reason="checker_identity_changed")
         return evidence["outcome"], SCALAR_V8_DOMAIN, evidence
 
+    def _scalar_call_equivalence(self, original, revised, timeout_ms):
+        from .hia_scalar_proof_contract import _source_identity
+        from .hia_scalar_call_validation import PROFILE_V2, validate_scalar_calls
+        deadline = time.monotonic_ns() + min(5000, timeout_ms) * 1_000_000
+        exports = sorted(original.scalar_entrypoints)
+        identity = _source_identity("validate_scalar_calls")
+        evidence = {"method": SCALAR_CALL_V2_METHOD, "profile": PROFILE_V2,
+            "base_sha256": original.sha256, "candidate_sha256": revised.sha256,
+            "base_input_sha256": original.input_sha256, "candidate_input_sha256": revised.input_sha256,
+            "exports": exports, "proofs": [], "source_identity": identity,
+            "checker_sha256": digest(identity), "solver": None, "complete": False,
+            "outcome": "unknown", "deadline_met": True}
+        for function in exports:
+            remaining = (deadline - time.monotonic_ns()) // 1_000_000
+            if remaining < 1:
+                evidence.update(reason="context_budget_exhausted", deadline_met=False)
+                break
+            proof = validate_scalar_calls(original, revised, function=function,
+                                          timeout_ms=remaining, profile_version=2)
+            evidence["proofs"].append(proof)
+            solver = proof.get("solver")
+            if solver is not None:
+                if evidence["solver"] is not None and solver != evidence["solver"]:
+                    evidence.update(reason="solver_identity_changed")
+                    break
+                evidence["solver"] = solver
+            if proof["status"] != "proved":
+                evidence.update(outcome="refuted" if proof["status"] == "disproved" else "unknown",
+                                reason="scalar_call_" + proof["status"])
+                break
+        else:
+            evidence.update(outcome="proved", complete=True)
+        if identity != _source_identity("validate_scalar_calls"):
+            evidence.update(outcome="unknown", complete=False, reason="checker_identity_changed")
+        if time.monotonic_ns() > deadline:
+            evidence.update(outcome="unknown", complete=False, deadline_met=False,
+                            reason="context_budget_exhausted")
+        return evidence["outcome"], SCALAR_CALL_V2_DOMAIN, evidence
+
     def _subject(self, args, program):
         subject = args["subject"]
         if subject["kind"] != "core":
@@ -841,7 +910,8 @@ class HIAAgentService:
             elif claim == "behavior_equivalence":
                 if original is None:
                     reject("E_HIA_SUBJECT", "behavior equivalence requires a base program", "verification")
-                status, domain, evidence = self._behavior_equivalence(original, program, self._remaining_ms(context))
+                status, domain, evidence = self._behavior_equivalence(original, program, self._remaining_ms(context),
+                    foreign_buffer_exports=context.get("foreign_buffer_exports", ()))
             elif claim == "lowering_refinement":
                 if args["subject"]["kind"] == "native_artifact":
                     status, domain, evidence = self._independent_native_refinement(args, program, context)
@@ -884,11 +954,11 @@ class HIAAgentService:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
             scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                 profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_V8_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_V8_METHOD, SCALAR_CALL_V2_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
-                if evidence.get("method") == SCALAR_V8_METHOD:
+                if evidence.get("method") in {SCALAR_V8_METHOD, SCALAR_CALL_V2_METHOD}:
                     evidence["complete"] = False
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence)
@@ -903,7 +973,7 @@ class HIAAgentService:
         return {"candidate": args["candidate"], "subject": args["subject"],
                 "verification_receipt": receipt, "checks": checks, "adopted": False}
 
-    def _verification(self, ref, context, candidate=None):
+    def _verification(self, ref, context, candidate=None, *, recompute_calls=False):
         record, _ = self.store.get_json(ref, kind="verification-receipt")
         if (record["context"] != context or record["installation"] != self.identities
                 or candidate is not None and record["candidate"] != candidate):
@@ -938,6 +1008,9 @@ class HIAAgentService:
                         or set(expected_functions) != program.scalar_entrypoints
                         or set(expected_functions) != original.scalar_entrypoints):
                     reject("E_HIA_PROOF_SCOPE", "scalar proof omits or changes a module function", "verification")
+            if evidence.get("method") == SCALAR_CALL_V2_METHOD:
+                self._check_scalar_call_evidence(evidence, original, program, context_record,
+                    recompute=recompute_calls and check["status"] == "proved")
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
             actual = {key: value for key, value in check.items()
@@ -946,6 +1019,39 @@ class HIAAgentService:
                     or assumptions != assumptions_document(expected)):
                 reject("E_HIA_PROOF_SCOPE", "proof scope or retained checker conclusion differs; rerun verification with a fresh request key", "verification")
         return record
+
+    def _check_scalar_call_evidence(self, evidence, original, revised, context, *, recompute):
+        from .hia_program import HIAProgramRejected
+        from .hia_scalar_call_validation import _closure, verify_scalar_call_receipt
+        if (context.get("foreign_buffer_exports") or original is None or original.structured_bytes is not None
+                or revised.structured_bytes is not None
+                or evidence.get("exports") != sorted(original.scalar_entrypoints)
+                or evidence.get("exports") != sorted(revised.scalar_entrypoints)
+                or _signatures(original) != _signatures(revised)
+                or type(evidence.get("proofs")) is not list):
+            reject("E_HIA_PROOF_SCOPE", "call proof omits or changes a public export", "verification")
+        deadline = time.monotonic_ns() + min(5000, self._remaining_ms(context)) * 1_000_000
+        for name, proof in zip(evidence["exports"], evidence["proofs"]):
+            if type(proof) is not dict:
+                reject("E_HIA_PROOF_SCOPE", "call proof is not a retained object", "verification")
+            if proof.get("status") in {"proved", "disproved"}:
+                try:
+                    closures = [sorted(_closure(p.as_dict(), name)[1]) for p in (original, revised)]
+                except Exception:
+                    reject("E_HIA_PROOF_SCOPE", "retained call proof exceeds its actual closure profile", "verification")
+                if proof.get("call_closures") != closures:
+                    reject("E_HIA_PROOF_SCOPE", "call proof omits or changes an actual reachable callee", "verification")
+            if recompute:
+                remaining = (deadline - time.monotonic_ns()) // 1_000_000
+                if remaining < 1:
+                    reject("E_HIA_PROOF_SCOPE", "call proof cannot be recomputed within the frozen budget", "verification")
+                try:
+                    verify_scalar_call_receipt(original, revised, proof, function=name,
+                                               timeout_ms=remaining, profile_version=2)
+                except HIAProgramRejected as exc:
+                    reject("E_HIA_PROOF_SCOPE", "call proof cannot be recomputed: " + str(exc), "verification")
+        if recompute and time.monotonic_ns() > deadline:
+            reject("E_HIA_PROOF_SCOPE", "call proof recomputation exceeded its aggregate deadline", "verification")
 
     def _replay_verification(self, response, arguments):
         """Observe an original result only if its complete scope remains valid."""
@@ -997,7 +1103,7 @@ class HIAAgentService:
         context = self._context(args["context"])
         program = self._program(args["candidate"])
         for ref in args["verification_receipts"]:
-            self._verification(ref, args["context"], args["candidate"])
+            self._verification(ref, args["context"], args["candidate"], recompute_calls=True)
         codegen, plan = args["codegen"], None
         if codegen["kind"] == "canonical":
             self._profile(codegen["lowering_profile"], "lowering")
@@ -1174,7 +1280,7 @@ class HIAAgentService:
     def _required_claims(self, context, candidate_artifact, refs, baseline_core_sha=None):
         _data, native, _program = self._native(candidate_artifact, context["ref"])
         objective, _ = self.store.get_json(context["objective"])
-        receipts = [self._verification(ref, context["ref"], native["candidate"]) for ref in refs]
+        receipts = [self._verification(ref, context["ref"], native["candidate"], recompute_calls=True) for ref in refs]
         for claim in objective["required_claims"]:
             qualified = False
             for receipt in receipts:

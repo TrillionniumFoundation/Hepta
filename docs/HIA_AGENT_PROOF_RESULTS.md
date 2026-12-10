@@ -73,6 +73,7 @@ not merely a requested solver version.
 | Complete finite domain | All declared-width inputs in the supported pure scalar acyclic domain have equal return status, values, first trap and Core resource observations | Interpreter/model soundness and every native-level property; a partial enumeration is `unknown` |
 | Compositional scalar/effect checking | The pinned structural Core v1-v7 profile discharges all required scalar/effect/trap obligations with the identified solver | Checker/solver soundness, unsupported rewrites, native behavior and VM instruction-tick equality |
 | Primitive v8 scalar equivalence | The explicit scalar v2 profile checks every function of the primitive scalar module over all typed inputs, including exact return values and first traps | Calls, resources/returned loans, loops, composite normalization, checker/solver soundness, native behavior, normal-return totality and VM ticks |
+| Primitive scalar direct-call equivalence | The explicit call v2 profile checks every public scalar export and its actual reachable caller/callee closure over all typed inputs, independently of an inlining proposal | Unreachable private functions, resources/loans, recursive calls, CFG loops, normal-return totality, checker/solver soundness, native behavior and VM ticks |
 | Explicit machine choices | The exact plan preserves the checked canonical CFG, value lifetimes and path effects relative to canonical lowering | Correctness of canonical lowering, encoder/relocations and actual hardware execution |
 | Canonical lowering refinement | This Agent profile returns `unsupported` | The requested Core-to-machine refinement has not been established |
 | Encoding check | Exact retained native bytes and object identity match complete reemission/linkage by the same installed implementation | Common encoder/lowering defects, independent ISA validation, ABI/FFI/loading safety and native resource bounds |
@@ -99,6 +100,17 @@ unchanged interfaces, the pinned actual solver and the aggregate deadline.
 Native emission's existing receipt consumer rechecks that this inventory still
 matches both actual Core programs. The standalone Python API keeps its v1
 default; v2 proof/receipt calls pass `profile_version=2` explicitly.
+
+For bounded direct-call rewrites, read
+`validation.primitive_v8_scalar_call_equivalence`. The service selects the
+separate call v2 checker and records every public export, even when a workload
+omits one, with before/after reachable closure inventories. This permits a
+correct inline proposal to remove private helpers. Each closure retains the
+16-function, 32-block, 512-operation and 32-expansion bounds; at most 16 public
+exports are checked within one aggregate deadline. Emission and required-claim
+consumption independently reconstruct and recompute the call queries from the
+actual retained Core bytes. Cache observation only observes the original
+scoped result. No call equivalence proof establishes normal-return totality.
 
 ## Requesting independent native refinement
 
@@ -183,8 +195,11 @@ holds.
 Subject hashes come from fresh canonical verification. The existing
 `input_sha256` identity uses canonical primitive JSON; incidental JSON whitespace
 is not a different primitive program. If canonical verification has not completed,
-that canonical subject identity is unavailable. No validator broadens the
-qualified Core v1-v7 scalar semantics merely because another Core version parses.
+that canonical subject identity is unavailable. Every default profile retains
+its qualified Core v1-v7 boundary. Explicit `profile_version=2` selects separately
+qualified primitive v1-v8 profiles for translation, direct-call equivalence,
+scalar totality and direct-call totality; it does not admit resource/loan
+semantics or widen the bounded-loop validator merely because a schema parses.
 Equivalence of a program that traps remains possible and leaves normal-return
 totality open.
 
@@ -202,7 +217,8 @@ physical resources, other public exports and concurrency outside their
 conclusion. They never grant execution authority. Finite workloads and host
 checks do not acquire this SMT proof label.
 
-`verify_translation_receipt` and `verify_bounded_translation_receipt` reconstruct
+`verify_translation_receipt`, `verify_scalar_call_receipt` and
+`verify_bounded_translation_receipt` reconstruct
 the required query from the current verified programs and require the recomputed
 scope. Receipts with missing, broadened or changed scope are rejected, including
 changes to the bounded result's nested equivalence scope. Rerun the validator to
