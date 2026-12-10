@@ -276,7 +276,11 @@ block b34(v337:readbuf,v338:mutbuf,v339:mutbuf)
   job_cancel_limit:u64 = select(job_cancel_selected,job_cancel_ceiling,job_entry_limit)
   job_submit_kind:u64 = const() {"value":3552005656607279432}
   job_submit_selected:bool = compare.eq(v350,job_submit_kind)
-  v362:u64 = select(job_submit_selected,job_launch_ceiling,job_cancel_limit)
+  public_retained_limit:u64 = select(job_submit_selected,job_launch_ceiling,job_cancel_limit)
+  public_container_role:u64 = const() {"value":3544423360098289992}
+  public_container_selected:bool = compare.eq(v350,public_container_role)
+  public_container_limit:u64 = const() {"value":2097152}
+  v362:u64 = select(public_container_selected,public_container_limit,public_retained_limit)
   v363:u64 = const() {"value":131072}
   v364:bool = compare.ge(v350,v363)
   v365:u64 = const() {"value":131200}
@@ -7912,7 +7916,11 @@ block entry(mode:u64,default_value:u64)
   is_job_submit:bool = compare.eq(mode,job_submit)
   job_submit_companions:u64 = const() {"value":991520}
   with_job_submit:u64 = select(is_job_submit,job_submit_companions,with_job_cancel)
-  ret(with_job_submit)
+  public_role:u64 = const() {"value":3544423360098289992}
+  public_selected:bool = compare.eq(mode,public_role)
+  public_companions:u64 = const() {"value":5667}
+  all_companions:u64 = select(public_selected,public_companions,with_job_submit)
+  ret(all_companions)
 end
 fn transaction_span(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:mutbuf,v1:u64)
@@ -8487,7 +8495,7 @@ block invalid()
   refusal:u32 = const() {"value":16}
   ret(refusal)
 end
-fn member_role(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64) -> (u64) effects(read,write,trap) entry(first)
+fn retained_public_member_role(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64) -> (u64) effects(read,write,trap) entry(first)
 block first(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64)
   primary:u64 = call(input,name,name_size,source,source_size) {"function":"role"}
   zero:u64 = const() {"value":0}
@@ -9449,4 +9457,71 @@ block matched15(source15:readbuf,at15:u64,length15:u64)
 block absent(missing_input:readbuf)
   none:u64 = const() {"value":0}
   ret(none)
+end
+fn member_role(s:readbuf,n:u64,nz:u64,b:u64,bz:u64) -> (u64) effects(read,write,trap) entry(public)
+block public(s:readbuf,n:u64,nz:u64,b:u64,bz:u64)
+  selected:u64 = call(s,n,nz,b,bz) {"function":"public_release_member_role"}
+  zero:u64 = const() {"value":0}
+  found:bool = compare.ne(selected,zero)
+  branch found known(selected) retained(s,n,nz,b,bz)
+block known(value:u64)
+  ret(value)
+block retained(rs:readbuf,rn:u64,rnz:u64,rb:u64,rbz:u64)
+  previous:u64 = call(rs,rn,rnz,rb,rbz) {"function":"retained_public_member_role"}
+  ret(previous)
+end
+fn public_release_member_role(s0:readbuf,n0:u64,z0:u64,b0:u64,e0:u64) -> (u64) effects(read,write,trap) entry(primary)
+block primary(s0:readbuf,n0:u64,z0:u64,b0:u64,e0:u64)
+  name0_0:u64 = const() {"value":25}
+  name0_1:u64 = const() {"value":7809933828472007016}
+  name0_2:u64 = const() {"value":7522819410548843369}
+  name0_3:u64 = const() {"value":8390317603921621871}
+  name0_4:u64 = const() {"value":97}
+  name0_5:u64 = const() {"value":0}
+  name0_6:u64 = const() {"value":0}
+  name0_7:u64 = const() {"value":0}
+  named0:bool = call(s0,n0,z0,name0_0,name0_1,name0_2,name0_3,name0_4,name0_5,name0_6,name0_7) {"function":"is_name"}
+  branch named0 declared0(s0,b0,e0) frontend(s0,n0,z0,b0,e0)
+block declared0(d0:readbuf,a0:u64,x0:u64)
+  module0_0:u64 = const() {"value":14}
+  module0_1:u64 = const() {"value":7882532310156996451}
+  module0_2:u64 = const() {"value":121424789599081}
+  module0_3:u64 = const() {"value":0}
+  module0_4:u64 = const() {"value":0}
+  module0_5:u64 = const() {"value":0}
+  module0_6:u64 = const() {"value":0}
+  module0_7:u64 = const() {"value":0}
+  module0:bool = call(d0,a0,x0,module0_0,module0_1,module0_2,module0_3,module0_4,module0_5,module0_6,module0_7) {"function":"is_module"}
+  accepted0:u64 = const() {"value":3544423360098289992}
+  absent0:u64 = const() {"value":0}
+  result0:u64 = select(module0,accepted0,absent0)
+  ret(result0)
+block frontend(s1:readbuf,n1:u64,z1:u64,b1:u64,e1:u64)
+  name1_0:u64 = const() {"value":31}
+  name1_1:u64 = const() {"value":7094700343018286947}
+  name1_2:u64 = const() {"value":7957705967291033964}
+  name1_3:u64 = const() {"value":7954892334484842079}
+  name1_4:u64 = const() {"value":27431098827419236}
+  name1_5:u64 = const() {"value":0}
+  name1_6:u64 = const() {"value":0}
+  name1_7:u64 = const() {"value":0}
+  named1:bool = call(s1,n1,z1,name1_0,name1_1,name1_2,name1_3,name1_4,name1_5,name1_6,name1_7) {"function":"is_name"}
+  branch named1 declared1(s1,b1,e1) unknown()
+block declared1(d1:readbuf,a1:u64,x1:u64)
+  module1_0:u64 = const() {"value":25}
+  module1_1:u64 = const() {"value":7094700343018286947}
+  module1_2:u64 = const() {"value":7957705967291033964}
+  module1_3:u64 = const() {"value":7954892334484842079}
+  module1_4:u64 = const() {"value":100}
+  module1_5:u64 = const() {"value":0}
+  module1_6:u64 = const() {"value":0}
+  module1_7:u64 = const() {"value":0}
+  module1:bool = call(d1,a1,x1,module1_0,module1_1,module1_2,module1_3,module1_4,module1_5,module1_6,module1_7) {"function":"is_module"}
+  accepted1:u64 = const() {"value":35}
+  absent1:u64 = const() {"value":0}
+  result1:u64 = select(module1,accepted1,absent1)
+  ret(result1)
+block unknown()
+  missing:u64 = const() {"value":0}
+  ret(missing)
 end
