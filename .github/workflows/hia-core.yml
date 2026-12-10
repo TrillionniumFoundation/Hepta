@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: '3.14.10'
       - name: Install the frozen caller inventory dependency
         run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
       - name: Regenerate actual HIA sources
@@ -42,6 +42,18 @@ jobs:
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
+      - name: Original build budget through nominal admission and publication
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_program_selfhost_deadline
+          tests.test_hia_nominal_program_deadline
+      - name: Discovered helper identity compatibility
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_macro_policy.MacroEntryTests.test_discovered_native_helper_installation_reaches_original_cost_admission
+          tests.test_hia_agent_macro_policy.MacroEntryTests.test_optional_helper_pin_cannot_relax_installation_admission
       - name: Original cold construction and added qualification helper controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: >-
@@ -1037,7 +1049,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: '3.14.10'
       - name: Install qualified Clang 20 native execution prerequisites
         run: |
           set -euo pipefail

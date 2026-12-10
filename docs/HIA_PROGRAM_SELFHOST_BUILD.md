@@ -127,6 +127,19 @@ stream limit prevents publication. This is ownership of the trusted compiler
 process; it does not turn arbitrary operator-selected machine code into a
 security sandbox.
 
+One build budget starts before nominal/Core admission and covers native nominal
+selection and execution, compiler selection, sealed capture, object emission,
+ELF inspection, staging and publication. Both native processes and any semantic
+diagnostic share the same absolute monotonic deadline. Preparation cost reduces
+the available child time; a new launch cannot renew it. A late result cannot
+authorize publication. If publication or its readback crosses the deadline,
+the adapter withdraws only its own still-linked output and raises
+`E_HIA_SELFHOST_TIMEOUT`. This applies to both x86-64 and AArch64 object output.
+Hosted checks are synchronous, with expiry checked at operation boundaries;
+this does not preempt arbitrary Python or filesystem calls. Cleanup still runs,
+and cancellation keeps its original exception. The standalone nominal adapter
+also charges selection and final source rereads to its original budget.
+
 The completed object is independently inspected as ELF64 for machine 62. Its
 defined symbols must exactly match the requested exports; its undefined
 symbols may only be the supported `calloc` and `free` runtime imports. The

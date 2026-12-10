@@ -375,10 +375,10 @@ class _Selection:
                 _reject("complete nominal selection changed during admission")
 
 
-def lower_nominal(raw, *, timeout_seconds=30):
+def lower_nominal(raw, *, timeout_seconds=30, deadline=None):
     """Return native original/Core bytes and a mechanical capture; never fall back."""
     from .hia_program import HIAProgramRejected
-    from .hia_program_selfhost import _run, _sealed_executable
+    from .hia_program_selfhost import _run, _sealed_executable, _remaining_seconds
 
     if (sys.platform != "linux" or os.uname().machine not in ("x86_64", "amd64")
             or sys.byteorder != "little" or ctypes.sizeof(ctypes.c_void_p) != 8
@@ -387,24 +387,32 @@ def lower_nominal(raw, *, timeout_seconds=30):
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 3600):
         _reject("complete nominal deadline must be finite and in (0,3600] seconds")
+    if deadline is not None and (type(deadline) not in (int, float) or not math.isfinite(deadline)):
+        _reject("complete nominal absolute deadline must be finite")
+    started = time.monotonic()
+    deadline = (started + timeout_seconds if deadline is None
+                else min(deadline, started + timeout_seconds))
+    _remaining_seconds(deadline)
     if type(raw) is not bytes or not 0 < len(raw) <= MAX_INPUT_BYTES:
         _reject("complete nominal input must be immutable bytes within 8 MiB")
     path, expected = os.environ.get(SELECTOR), os.environ.get(PIN_SELECTOR)
     if bool(path) != bool(expected):
         _reject("complete nominal manifest and SHA256 must be supplied together")
     selection = _Selection(path, expected) if path else (_Selection.legacy() or _Selection.package())
+    _remaining_seconds(deadline)
     fd, seals = _sealed_executable(selection.executable)
-    started = time.monotonic()
+    accepted = False
     try:
         with tempfile.TemporaryDirectory(prefix="hia-nominal-") as directory:
-            result, capture = _run(fd, raw, timeout_seconds, directory,
-                argv0="hia-admit-agent-json", stdout_limit=MAX_RESULT_BYTES, accepted_statuses=(0, 2, 3))
+            result, capture = _run(fd, raw, _remaining_seconds(deadline), directory,
+                argv0="hia-admit-agent-json", stdout_limit=MAX_RESULT_BYTES,
+                accepted_statuses=(0, 2, 3), deadline=deadline)
+            _remaining_seconds(deadline)
             if capture["returncode"] != 0:
-                remaining = timeout_seconds - (time.monotonic() - started)
-                if remaining <= 0:
-                    _reject("complete nominal diagnostic exceeded its deadline")
-                diagnostic, diagnostic_capture = _run(fd, raw, remaining, directory,
-                    argv0="hia-verify-core-json", stdout_limit=65536, accepted_statuses=(2,))
+                diagnostic, diagnostic_capture = _run(fd, raw, _remaining_seconds(deadline), directory,
+                    argv0="hia-verify-core-json", stdout_limit=65536,
+                    accepted_statuses=(2,), deadline=deadline)
+                _remaining_seconds(deadline)
                 selection.check()
                 try:
                     from .hia_program_selfhost import _decode
@@ -424,6 +432,7 @@ def lower_nominal(raw, *, timeout_seconds=30):
                 rejection = HIAProgramRejected(detail, code)
                 rejection.capture = {"admission": capture, "diagnostic": diagnostic_capture,
                                      "executable_sha256": selection.value["executable_sha256"]}
+                _remaining_seconds(deadline)
                 raise rejection
         if len(result) < FRAME.size:
             _reject("complete nominal program omitted its result header")
@@ -440,9 +449,12 @@ def lower_nominal(raw, *, timeout_seconds=30):
                    "cold_report_sha256": selection.value["cold_report_sha256"],
                    "kernel_executable_seals": seals, "native_orchestration": True,
                    "host_semantic_fallback": False, "capture": capture}
+        accepted = True
         return result[FRAME.size:end], result[end:], profile, receipt
     finally:
         try:
             selection.check()
         finally:
             os.close(fd)
+        if accepted:
+            _remaining_seconds(deadline)

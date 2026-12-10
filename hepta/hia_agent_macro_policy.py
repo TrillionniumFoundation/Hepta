@@ -164,7 +164,12 @@ def _state(data):
         _fail("unsupported macro state")
     for key in ("context_sha256", "objective_sha256", "agent_sha256"):
         _sha(data[key], key)
-    _shape(data["installation"], {"worker_sha256", "backend_sha256", "catalog_sha256"}, "installation")
+    installation_fields = {"worker_sha256", "backend_sha256", "catalog_sha256"}
+    if type(data["installation"]) is dict and "native_helpers_sha256" in data["installation"]:
+        # Preserve the discovered helper pin in every state and advice binding;
+        # this field does not select or authorize caller-provided executables.
+        installation_fields.add("native_helpers_sha256")
+    _shape(data["installation"], installation_fields, "installation")
     for key, value in data["installation"].items():
         _sha(value, key)
     _integer(data["generation"], "generation", (1 << 32) - 1, 1)
