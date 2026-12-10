@@ -19,7 +19,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_native_filter import bind_adapter, elf_header
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 from hepta.hia_public_selfhost_native import (
-    SCHEMA, PROFILE, TARGET, SOURCE_FILES, AUTHORITY, CONTRACT, PUBLIC_METADATA,
+    SCHEMA, PROFILE, TARGET, SOURCE_FILES, AUTHORITY, CONTRACT, PUBLIC_METADATA, PUBLIC_PACKER,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -479,7 +479,7 @@ def build_recipe(root, adapter, holes):
     recipe = PublicOwnerRecipe()
     for name in SOURCE_FILES:
         recipe.source(name)
-    compiled = tuple(sorted({OWNER, PACKER, PROGRAMS + 'selfhost.hepta',
+    compiled = tuple(sorted({OWNER, PACKER, PUBLIC_PACKER, PROGRAMS + 'selfhost.hepta',
         PROGRAMS + FILTER_POLICY, PROGRAMS + WIDE_FILTER,
         PROGRAMS + 'core_admission.hepta', PROGRAMS + 'core_public_json_frontend.hepta'}))
     recipe.compile_exact(compiled)
@@ -487,12 +487,16 @@ def build_recipe(root, adapter, holes):
     packer = recipe.native_filter(recipe.compiled[PACKER], wide=True)
     compiler = recipe.import_product('selfhost.image.bin')
     recipe.node(8, (compiler, recipe.compiled[PROGRAMS + 'selfhost.hepta']))
-    public = recipe.import_product('hia-public-selfhost')
     nominal = recipe.import_product('hia-nominal-constructor')
     public_images = {'admission': recipe.compiled[PROGRAMS + 'core_admission.hepta'],
         'frontend': recipe.compiled[PROGRAMS + 'core_public_json_frontend.hepta'], 'compiler': compiler}
     metadata = json.loads(captured[PUBLIC_METADATA])
     recipe.node(9, (recipe.source_views[PUBLIC_METADATA],), sha256(captured[PUBLIC_METADATA]).digest())
+    public_packer = recipe.native_filter(recipe.compiled[PUBLIC_PACKER], wide=True)
+    public_ordered = tuple(public_images[name] for name in ('admission', 'frontend', 'compiler'))
+    public_request = recipe.concat(recipe.literal(b'HIAPDR01'),
+        *(recipe.length(image) for image in public_ordered), *public_ordered)
+    public = recipe.run(public_packer, public_request, 0)
     recipe.node(8, (public, recipe.expected_public(metadata, public_images)))
     recipe.node(9, (recipe.source_views[ADAPTER],), sha256(captured[ADAPTER]).digest())
     bindings = recipe.concat(recipe.digest(compiler), recipe.digest(recipe.source_views[CONTRACT]))
@@ -516,6 +520,136 @@ def build_recipe(root, adapter, holes):
     if len(recipe.nodes) > 8192 or recipe.next_handle > 2049 or len(recipe.binary()) > IMAGE_LIMIT:
         raise ValueError('complete public recipe exceeds the original native DAG limits')
     return recipe
+
+
+def construct_product(images, source_bytes, nominal, compiler, cold_sha256):
+    """Execute the retained HIA packer/formatter on exact compiler products.
+
+    This development helper handles fixed role bytes only. Both container and
+    manifest construction execute HIA. It invokes no assembler, HIA parser,
+    program verifier or program emitter, and grants no cold qualification.
+    """
+    import ctypes
+    from hepta.hia_json_preflight_native import NativeHiaJsonImage
+    from hepta.hia_public_selfhost_native import inspect_placement, _binding
+
+    if set(source_bytes) != set(SOURCE_FILES):
+        raise ValueError('complete public product requires its exact source domain')
+    expected = {OWNER, PACKER, PUBLIC_PACKER, 'examples/hia_bootstrap/core_admission.hepta',
+                'examples/hia_bootstrap/core_public_json_frontend.hepta',
+                'examples/hia_bootstrap/selfhost.hepta'}
+    if (set(images) != expected or images['examples/hia_bootstrap/selfhost.hepta'] != compiler
+            or any(type(raw) is not bytes or not 0 < len(raw) <= IMAGE_LIMIT for raw in images.values())
+            or type(nominal) is not bytes or not 176 < len(nominal) <= CONTAINER_LIMIT):
+        raise ValueError('complete public product compiler or native image inventory differs')
+    if cold_sha256 is not None and (type(cold_sha256) is not str or len(cold_sha256) != 64
+            or any(c not in '0123456789abcdef' for c in cold_sha256) or cold_sha256 == '0' * 64):
+        raise ValueError('invalid exact cold report identity')
+
+    def native(image, request, capacity, workspace=0):
+        selected = NativeHiaJsonImage(image, sha256(image).hexdigest())
+        data = ctypes.create_string_buffer(request, len(request))
+        output = ctypes.create_string_buffer(b'\xa5' * capacity, capacity)
+        work = ctypes.create_string_buffer(max(1, workspace))
+        status = selected._entry(data, len(request), output, capacity, work, workspace)
+        if (not 0 < status <= capacity or data.raw != request
+                or output.raw[status:] != b'\xa5' * (capacity - status)):
+            raise ValueError('native public construction refused or crossed its output extent')
+        return output.raw[:status]
+
+    public_images = tuple(images[name] for name in (
+        'examples/hia_bootstrap/core_admission.hepta',
+        'examples/hia_bootstrap/core_public_json_frontend.hepta',
+        'examples/hia_bootstrap/selfhost.hepta'))
+    public_request = b'HIAPDR01' + struct.pack('<3Q', *(len(raw) for raw in public_images))
+    public = native(images[PUBLIC_PACKER], public_request + b''.join(public_images), PUBLIC_LIMIT)
+    binding = sha256(compiler).digest() + sha256(source_bytes[CONTRACT]).digest()
+    parts = (images[OWNER], public, nominal)
+    request = struct.pack('<8s7Q', MAGIC, 1, 3, *(len(raw) for raw in parts), 0, 0)
+    executable = native(images[PACKER], request + binding * 2 + b''.join(parts), CONTAINER_LIMIT)
+    _adapter_hash, adapter_bytes, _holes = _binding(source_bytes[PACKER], source_bytes[ADAPTER])
+    mode = int(cold_sha256 is not None)
+    frame = struct.pack('<8s7Q', MANIFEST_MAGIC, 1, mode, len(SOURCE_FILES),
+                        176 + adapter_bytes, *(len(raw) for raw in parts))
+    frame += struct.pack('<Q', len(compiler)) + sha256(compiler).digest()
+    frame += sha256(source_bytes[CONTRACT]).digest() + sha256(source_bytes[AUTHORITY]).digest()
+    frame += bytes(32) if cold_sha256 is None else bytes.fromhex(cold_sha256)
+    frame += struct.pack('<Q', len(executable)) + sha256(executable).digest()
+    frame += b''.join(sha256(raw).digest() for raw in (*parts, images[PACKER]))
+    frame += b''.join(struct.pack('<Q', len(raw)) + sha256(raw).digest() for raw in public_images)
+    frame += b''.join(sha256(source_bytes[name]).digest() for name in SOURCE_FILES)
+    if len(frame) != MANIFEST_FRAME_BYTES:
+        raise ValueError('native public manifest frame differs from its closed inventory')
+    manifest = native(images[PACKER], frame, 32768, 16384)
+    metadata = json.loads(manifest)
+    # This finite byte-layout check includes each low-D image and all original
+    # low-D call offsets, plus the whole source-bound complete transport.
+    placement = inspect_placement(executable, metadata, source_bytes)
+    if (metadata['cold_report_sha256'] != cold_sha256
+            or metadata['sources'] != {name: sha256(source_bytes[name]).hexdigest() for name in SOURCE_FILES}):
+        raise ValueError('native public manifest changed its captured source or cold identity')
+    return executable, manifest, placement
+
+
+def build_package_product(directory, compiler, cold_report, nominal, *, sources, package_custody=None):
+    """Build the compatibility wheel's two products under its same cold gate.
+
+    The native release DAG remains the native-only distribution owner. The
+    retained Python wheel author performs source custody and invokes only the
+    same bounded native compiler, packer and formatter for these two members.
+    """
+    from tools.build_hia_json_preflight import admit_cold_build
+    from tools.qualify_hia_selfhost import compile_stage
+    from tools.replay_hia_selfhost_cold import cold_compiler_observer
+
+    directory, compiler, cold_report, nominal = map(Path, (directory, compiler, cold_report, nominal))
+    compiler_bytes, cold_bytes, nominal_bytes = compiler.read_bytes(), cold_report.read_bytes(), nominal.read_bytes()
+    admitted = admit_cold_build(compiler_bytes, cold_bytes)
+    if admitted != sources:
+        raise ValueError('public wheel product differs from the admitted whole source domain')
+    captured = {name: (ROOT / name).read_bytes() for name in SOURCE_FILES}
+    if any(sources.get(name) != sha256(raw).hexdigest() for name, raw in captured.items()):
+        raise ValueError('public wheel product source is outside its qualified cold capture')
+    if package_custody is not None:
+        package_custody.verify_unchanged()
+    directory.mkdir(mode=0o700)
+    observer = cold_compiler_observer(cold_bytes)
+    images, receipts = {}, {}
+    required = (OWNER, PACKER, PUBLIC_PACKER, 'examples/hia_bootstrap/core_admission.hepta',
+                'examples/hia_bootstrap/core_public_json_frontend.hepta',
+                'examples/hia_bootstrap/selfhost.hepta')
+    for index, name in enumerate(required):
+        image, receipt = compile_stage(directory, 'public-image-' + str(index), compiler,
+                                      captured[name], flat_observer=observer)
+        images[name], receipts[name] = image.read_bytes(), receipt
+    executable, manifest, placement = construct_product(
+        images, captured, nominal_bytes, compiler_bytes, sha256(cold_bytes).hexdigest())
+    if (any((ROOT / name).read_bytes() != raw for name, raw in captured.items())
+            or compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != cold_bytes
+            or nominal.read_bytes() != nominal_bytes):
+        raise ValueError('public wheel product source, compiler, cold report or constructor changed')
+    if package_custody is not None:
+        package_custody.verify_unchanged()
+    members = {PRODUCT: executable, PRODUCT_MANIFEST: manifest}
+    for name, raw in members.items():
+        path = directory / name
+        with path.open('xb') as stream:
+            stream.write(raw)
+        path.chmod(0o500 if name == PRODUCT else 0o400)
+    report = {'schema': 'hepta.hia.public-native-wheel-products.v1',
+        'compiler_sha256': sha256(compiler_bytes).hexdigest(),
+        'cold_report_sha256': sha256(cold_bytes).hexdigest(),
+        'source_sha256': {name: sha256(raw).hexdigest() for name, raw in captured.items()},
+        'products': {name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()} for name, raw in members.items()},
+        'native_compile_receipts': receipts, 'native_layout': placement,
+        'source_inputs_unchanged': True, 'native_packer_and_formatter_executed': True,
+        'installed_default_public_owner_qualified': False}
+    (directory / 'build.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+    inputs = {ROOT / name: raw for name, raw in captured.items()}
+    inputs.update({compiler: compiler_bytes, cold_report: cold_bytes, nominal: nominal_bytes,
+                   directory / 'build.json': (directory / 'build.json').read_bytes()})
+    inputs.update({directory / name: raw for name, raw in members.items()})
+    return members, inputs
 
 
 def main():

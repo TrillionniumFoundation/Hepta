@@ -10,12 +10,15 @@ from __future__ import annotations
 from contextlib import ExitStack
 import copy
 import ctypes
+from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
 import struct
 import subprocess
+import time
 import unittest
 from unittest.mock import patch
 
@@ -248,6 +251,237 @@ class CompletePublicOwnerNativeTests(unittest.TestCase):
         self.assertEqual(status, 4)
         self.assertEqual(completed[:-224], final.stdout)
         self.records.append({'native_policy_control': 'original-and-Core-byte-equality', 'status': 'PASS'})
+
+
+class CompletePublicOwnerAPITests(unittest.TestCase):
+    """Execute an explicitly selected complete product and the default selector.
+
+    A patched package selector is labelled as such: it proves routing and byte
+    transport, without granting an installed matching-source qualification.
+    """
+    @classmethod
+    def setUpClass(cls):
+        from hepta.hia_public_selfhost_native import NativePublicOwner
+        # Import fixture authors before semantic-entry guards are installed.
+        # Otherwise a lazy module-level `from ... import verify_program` can
+        # retain the temporary mock after the guarded native call has ended.
+        import hepta.hia_agent_assembly
+        import hepta.hia_program_native
+        cls.manifest = Path(os.environ['HIA_PUBLIC_OWNER_MANIFEST']).absolute()
+        cls.pin = sha256(cls.manifest.read_bytes()).hexdigest()
+        cls.selected = NativePublicOwner(cls.manifest, cls.pin)
+        cls.output = Path(os.environ['HIA_PUBLIC_OWNER_API_EVIDENCE']).absolute()
+        cls.output.mkdir(mode=0o700)
+        cls.records, cls.serial = [], 0
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.selected.check()
+        (cls.output / 'observations.json').write_text(json.dumps({
+            'schema': 'hepta.hia.complete-public-api-controls.v1',
+            'component_only': True, 'matching_source_cold_qualified': False,
+            'installed_default_public_owner_qualified': False,
+            'manifest_sha256': cls.pin, 'controls': cls.records,
+        }, sort_keys=True, indent=2) + '\n')
+
+    def path(self, name):
+        type(self).serial += 1
+        return self.output / (str(self.serial).zfill(3) + '-' + name)
+
+    def guards(self):
+        stack = ExitStack()
+        for name in ('hepta.hia_program.verify_program', 'hepta.hia_program._decode',
+                'hepta.hia_agent_assembly.assemble_program',
+                'hepta.hia_nominal_program_native.lower_nominal',
+                'hepta.hia_nominal_program_native.admit_source',
+                'hepta.hia_program_native.build_program_machine'):
+            stack.enter_context(patch(name, side_effect=AssertionError('host semantics entered: ' + name)))
+        return stack
+
+    def build(self, raw, name, *, selected=True):
+        from hepta.hia_program_selfhost import build_program_selfhost
+        target = self.path(name + '.o')
+        options = {'manifest': self.manifest, 'manifest_sha256': self.pin} if selected else {}
+        with self.guards():
+            report = build_program_selfhost(raw, target, **options)
+        self.assertEqual(report['profile'], self.selected.value['profile'])
+        self.assertEqual(report['native_owner']['raw_sha256'], sha256(raw).hexdigest())
+        self.assertEqual(report['artifact_sha256'], sha256(target.read_bytes()).hexdigest())
+        closure = report['capture']['process_owner']
+        self.assertTrue(closure['complete'] and closure['observed_echild'] and closure['settings_restored'])
+        self.assertFalse(closure['live_children_killed'] or closure['errors'])
+        self.assertTrue(report['claims']['complete_native_continuation_owner'])
+        self.assertFalse(report['claims']['whole_native_delivery_qualified'])
+        self.records.append({'name': name, 'report': report})
+        return report, target
+
+    def test_primitive_nominal_and_assembly_use_one_native_process_owner(self):
+        from tests.test_hia_program_composite import scalar_task_program
+        from hepta.hia_agent_assembly import render_assembly
+        sources = (wire(document(9)), wire(scalar_task_program()),
+            b'\r\n \t' + render_assembly(document(6)).encode().replace(b'\n', b'\r\n'))
+        for index, raw in enumerate(sources):
+            report, _ = self.build(raw, 'complete-api-' + str(index))
+            self.assertEqual(report['native_owner']['origin_profile'], (0, 1, 5)[index])
+
+    def test_verified_program_requires_exact_nominal_core_pair(self):
+        from hepta.hia_program import VerifiedProgram
+        from hepta.hia_program_selfhost import build_program_selfhost
+        from tests.test_hia_program_composite import scalar_task_program
+        source = wire(scalar_task_program())
+        packet = self.selected.packet(source)
+        verified = VerifiedProgram(packet['canonical'], source)
+        target = self.path('verified-pair.o')
+        with self.guards():
+            report = build_program_selfhost(verified, target, manifest=self.manifest, manifest_sha256=self.pin)
+        self.assertEqual(report['input_sha256'], sha256(source).hexdigest())
+        bad = VerifiedProgram(packet['canonical'] + b' ', source)
+        rejected = self.path('changed-pair.o')
+        with self.guards(), self.assertRaises(HIAProgramRejected) as caught:
+            build_program_selfhost(bad, rejected, manifest=self.manifest, manifest_sha256=self.pin)
+        self.assertEqual(caught.exception.code, 'E_HIA_CORE')
+        self.assertFalse(rejected.exists())
+        self.records.append({'name': 'exact-VerifiedProgram-pair', 'accepted': report,
+            'changed_core_code': caught.exception.code, 'changed_core_not_published': True})
+
+    def test_native_diagnostics_publish_no_object(self):
+        from hepta.hia_program_selfhost import build_program_selfhost
+        from tests.test_hia_program_composite import scalar_task_program
+        bad = scalar_task_program()
+        bad['functions'][0]['blocks'][0]['term']['values'] = ['missing']
+        for index, raw in enumerate((b'{', wire(bad), b'hia-asm.v99\n')):
+            target = self.path('diagnostic-' + str(index) + '.o')
+            with self.guards(), self.assertRaises(HIAProgramRejected) as caught:
+                build_program_selfhost(raw, target, manifest=self.manifest, manifest_sha256=self.pin)
+            self.assertFalse(target.exists())
+            self.assertTrue(caught.exception.capture['process_owner']['observed_echild'])
+            self.records.append({'name': 'diagnostic-' + str(index), 'code': caught.exception.code,
+                'message': str(caught.exception), 'capture': caught.exception.capture,
+                'output_absent': True})
+
+    def test_default_selector_uses_complete_product_and_missing_selection_fails_closed(self):
+        from hepta.hia_public_selfhost_native import NativePublicOwner
+        from hepta.hia_program_selfhost import SelfhostBuildRejected, build_program_selfhost
+        with patch.object(NativePublicOwner, 'package', return_value=self.selected) as select:
+            self.build(wire(document(1)), 'default-package-selector', selected=False)
+            select.assert_called_once_with()
+        target = self.path('missing-package.o')
+        error = SelfhostBuildRejected('E_HIA_SELFHOST_NATIVE_OWNER', 'selected complete product is absent')
+        with patch.object(NativePublicOwner, 'package', side_effect=error), self.guards(), \
+                self.assertRaises(SelfhostBuildRejected) as caught:
+            build_program_selfhost(wire(document(1)), target)
+        self.assertIs(caught.exception, error)
+        self.assertFalse(target.exists())
+        self.records.append({'name': 'default-selection-no-fallback',
+            'package_factory_control': True, 'installed_package_qualification': False,
+            'error_code': caught.exception.code, 'output_absent': True})
+
+    def test_explicit_and_default_hosted_native_cli_keep_raw_bytes(self):
+        from hepta import cli
+        from hepta.hia_public_selfhost_native import NativePublicOwner
+        from hepta.hia_agent_assembly import render_assembly
+        raw = b'\r\n\t' + render_assembly(document(9)).encode().replace(b'\n', b'\r\n')
+        source = self.path('cli.hepta')
+        source.write_bytes(raw)
+        for native in (False, True):
+            for explicit in (False, True):
+                target = self.path('cli.o')
+                args = ['build', str(source), '-o', str(target)]
+                if explicit:
+                    args += ['--backend', 'selfhost', '--selfhost-manifest', str(self.manifest),
+                        '--selfhost-manifest-sha256', self.pin]
+                env = {name: value for name, value in os.environ.items() if name != 'HEPTA_HIA_CLI_MANIFEST'}
+                if native:
+                    env['HEPTA_HIA_CLI_MANIFEST'] = os.environ['HIA_PUBLIC_OWNER_CLI_MANIFEST']
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.dict(os.environ, env, clear=True), self.guards(), \
+                        patch.object(NativePublicOwner, 'package', return_value=self.selected) as select, \
+                        redirect_stdout(output), redirect_stderr(errors):
+                    status = cli.hia_main(args)
+                self.assertEqual((status, errors.getvalue()), (0, ''))
+                report = json.loads(output.getvalue())
+                self.assertEqual(report['native_owner']['raw_sha256'], sha256(raw).hexdigest())
+                self.assertEqual(report['profile'], self.selected.value['profile'])
+                self.assertEqual(select.call_count, 0 if explicit else 1)
+                self.records.append({'name': 'CLI-raw-default-and-explicit', 'native_control_selected': native,
+                    'explicit_product': explicit, 'package_factory_control': not explicit,
+                    'standalone_native_dispatcher_qualified': False, 'report': report})
+
+    def test_deadline_failure_closes_actual_child_tree(self):
+        from hepta.hia_public_selfhost_native import _run_complete
+        from hepta.hia_program_selfhost import SelfhostBuildRejected
+        before = time.monotonic()
+        with self.assertRaises(SelfhostBuildRejected) as caught:
+            _run_complete(self.selected, wire(document(9)), before + 0.001)
+        self.assertEqual(caught.exception.code, 'E_HIA_SELFHOST_TIMEOUT')
+        closure = caught.exception.capture['process_owner']
+        self.assertTrue(closure['complete'] and closure['observed_echild'] and closure['settings_restored'])
+        self.assertFalse(closure['remaining_direct_children'] or closure['errors'])
+        self.assertLess(time.monotonic() - before, 3.5)
+        self.records.append({'name': 'actual-deadline-child-custody', 'capture': caught.exception.capture})
+
+    def test_output_and_selection_guards_cannot_publish(self):
+        from hepta.hia_program_selfhost import SelfhostBuildRejected, build_program_selfhost
+        occupied = self.path('occupied.o')
+        occupied.write_bytes(b'keep original bytes')
+        with self.assertRaises(SelfhostBuildRejected) as caught:
+            build_program_selfhost(wire(document()), occupied, manifest=self.manifest, manifest_sha256=self.pin)
+        self.assertEqual(caught.exception.code, 'E_HIA_SELFHOST_OUTPUT')
+        self.assertEqual(occupied.read_bytes(), b'keep original bytes')
+        for index, options in enumerate(({'manifest': self.manifest},
+                {'manifest': self.manifest, 'manifest_sha256': '0' * 64},
+                {'manifest': self.manifest, 'manifest_sha256': self.pin, 'timeout_seconds': 0})):
+            target = self.path('bad-selection-' + str(index) + '.o')
+            with self.assertRaises(SelfhostBuildRejected):
+                build_program_selfhost(wire(document()), target, **options)
+            self.assertFalse(target.exists())
+        self.records.append({'name': 'output-and-selection-guards', 'existing_bytes_preserved': True,
+            'refusals': 4, 'new_outputs_absent': True})
+
+    def test_wheel_product_constructor_executes_HIA_and_reproduces_complete_bytes(self):
+        from hepta import hia_public_selfhost_native as owner
+        from hepta.hia_json_preflight_native import _source_resource_path
+        from tools.generate_hia_public_selfhost_owner_release import construct_product
+        source_bytes = {name: _source_resource_path(name).read_bytes() for name in owner.SOURCE_FILES}
+        _digest, adapter_bytes, _holes = owner._binding(source_bytes[owner.PACKER], source_bytes[owner.ADAPTER])
+        at, parts = 176 + adapter_bytes, {}
+        for name in ('owner', 'public', 'nominal'):
+            n = self.selected.value['components'][name]['bytes']
+            parts[name] = self.selected.executable[at:at + n]
+            at += n
+        images = {owner.OWNER: parts['owner']}
+        public = json.loads(source_bytes[owner.PUBLIC_METADATA])
+        at = len(bytes.fromhex(public['prefix_hex']))
+        for name, path in zip(('admission', 'frontend', 'compiler'),
+                ('examples/hia_bootstrap/core_admission.hepta',
+                 'examples/hia_bootstrap/core_public_json_frontend.hepta',
+                 'examples/hia_bootstrap/selfhost.hepta'), strict=True):
+            n = self.selected.value['public_components'][name]['bytes']
+            images[path] = parts['public'][at:at + n]
+            at += n
+        component = Path(os.environ['HIA_PUBLIC_OWNER_PACKAGE_COMPONENT'])
+        for role, path in (('packer', owner.PACKER), ('low-D-packer', owner.PUBLIC_PACKER)):
+            raw = (component / (role + '.image.bin')).read_bytes()
+            receipt = json.loads((component / 'RESULT.json').read_bytes())['receipts'][role]
+            self.assertEqual(sha256(raw).hexdigest(), receipt['produced_sha256'])
+            self.assertEqual(sha256(source_bytes[path]).hexdigest(), receipt['source_sha256'])
+            images[path] = raw
+        compiler = images['examples/hia_bootstrap/selfhost.hepta']
+        executable, manifest, placement = construct_product(
+            images, source_bytes, parts['nominal'], compiler, None)
+        self.assertEqual(executable, self.selected.executable)
+        self.assertEqual(manifest, self.manifest.read_bytes())
+        self.assertTrue(placement['compiler_contract_equal'])
+        with self.assertRaises(ValueError):
+            construct_product(images, source_bytes, parts['nominal'], compiler + b'\0', None)
+        with self.assertRaises(ValueError):
+            construct_product(images, {name: raw for name, raw in source_bytes.items() if name != owner.PUBLIC_PACKER},
+                parts['nominal'], compiler, None)
+        self.records.append({'name': 'compatibility-wheel-native-product-construction',
+            'native_elf_sha256': sha256(executable).hexdigest(),
+            'native_manifest_sha256': sha256(manifest).hexdigest(),
+            'reproduced_complete_bytes': True, 'cold_report_sha256': None,
+            'matching_source_cold_qualified': False, 'installed_qualified': False})
 
 
 if __name__ == '__main__':

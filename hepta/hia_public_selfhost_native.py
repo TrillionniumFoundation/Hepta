@@ -34,14 +34,28 @@ RECIPE = 'examples/hia_bootstrap/release_stage_public_selfhost.hiastd'
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
 CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 PUBLIC_METADATA = 'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json'
+PUBLIC_PACKER = 'examples/hia_bootstrap/core_public_release_packer.hepta'
 PUBLIC_SOURCES = ('examples/hia_bootstrap/selfhost.hepta',
     'examples/hia_bootstrap/core_admission.hepta',
     'examples/hia_bootstrap/core_public_json_frontend.hepta',
     'examples/hia_bootstrap/core_public_json_cli_packer.hepta', PUBLIC_METADATA)
 SOURCE_FILES = tuple(sorted({*NOMINAL_SOURCES, *PUBLIC_SOURCES, OWNER, PACKER,
-    ADAPTER, RECIPE, AUTHORITY, 'examples/hia_bootstrap/source_native_filter_pack.hepta',
+    ADAPTER, RECIPE, AUTHORITY, PUBLIC_PACKER, 'examples/hia_bootstrap/source_native_filter_pack.hepta',
     'examples/hia_bootstrap/native_controller_filter_packer.hepta'}))
-PACKAGE_RESOURCES = tuple(name for name in SOURCE_FILES if name not in NOMINAL_SOURCES)
+PACKAGE_RESOURCES = (
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
+    'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json',
+    'examples/hia_bootstrap/core_public_json_cli_packer.hepta',
+    'examples/hia_bootstrap/core_public_json_frontend.hepta',
+    'examples/hia_bootstrap/core_public_release_packer.hepta',
+    'examples/hia_bootstrap/core_public_selfhost_owner.hepta',
+    'examples/hia_bootstrap/core_public_selfhost_owner_packer.hepta',
+    'examples/hia_bootstrap/native_controller_filter_packer.hepta',
+    'examples/hia_bootstrap/release_stage_public_selfhost.hiastd',
+    'examples/hia_bootstrap/selfhost.hepta',
+    'examples/hia_bootstrap/source_native_filter_pack.hepta',
+    'tools/hia_public_selfhost_owner.S',
+)
 MAX_EXECUTABLE_BYTES = 8 << 20
 WIRE_LIMIT = 8 << 20
 IMAGE_LIMIT = 1 << 20
@@ -274,6 +288,13 @@ class NativePublicOwner:
         if selected[PRODUCT].path.parent != selected[PRODUCT_MANIFEST].path.parent:
             _reject('installed public products do not share their captured directory')
         selection = cls(selected[PRODUCT_MANIFEST].path, sha256(selected[PRODUCT_MANIFEST].raw).hexdigest())
+        from .hia_json_preflight_native import _source_resource_path
+        contract = _decode(_read(_source_resource_path(CONTRACT), 4 << 20).raw)
+        identities = (contract.get('source_identity', {}).get('files')
+                      if type(contract) is dict else None)
+        if (type(identities) is not dict or any(identities.get(name) != digest
+                for name, digest in selection.value['sources'].items() if name != CONTRACT)):
+            _reject('installed complete public source differs from the full source contract')
         cold = _read(directory / '_data/native/default/full_cost/cold-report.json', 4 << 20)
         evidence = _decode(cold.raw)
         generations = evidence.get('generation_sha256') if type(evidence) is dict else None
@@ -281,6 +302,7 @@ class NativePublicOwner:
                 or type(generations) is not list or len(generations) != 3
                 or any(not _digest(value) for value in generations) or len(set(generations)) != 1
                 or generations[-1] != selection.value['compiler']['sha256']
+                or evidence.get('profile') != contract.get('profile')
                 or evidence.get('status') != 'COLD_SELFHOST_REPLAY_PASS'):
             _reject('installed complete public owner lacks the package fixed-point compiler binding')
         selection.snapshots.extend((item, limit, helpers._read) for item, limit in snapshots)

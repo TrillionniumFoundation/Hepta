@@ -196,6 +196,12 @@ def _native_cli_scripts(directory, compiler, cold_report, distribution, *, sourc
         raise ValueError('wheel CLI differs from the executables authenticated by its native dispatcher')
     scripts = distribution.removesuffix('.dist-info') + '.data/scripts/'
     members = {scripts + name: binaries[path] for name, path in paths.items()}
+    from tools.generate_hia_public_selfhost_owner_release import build_package_product
+    public_members, public_inputs = build_package_product(
+        directory / 'complete-public', compiler, cold_report, paths['hia-nominal-constructor'],
+        sources=sources, package_custody=package_custody)
+    members.update({scripts + name: raw for name, raw in public_members.items()})
+    binaries.update(public_inputs)
     for relative in SOURCE_FILES:
         path = ROOT / relative
         raw = path.read_bytes()
