@@ -1,0 +1,75 @@
+{
+  "schema": "hepta.audit.runtime-genuine-ci-successes.v1",
+  "runtime": "1bc18d8e7d5ba2029e5a1043f8b4e01f634ee00f",
+  "observed_utc": "2026-12-10 16:11:49 UTC",
+  "jobs": [
+    {
+      "run": 48571014946,
+      "job": 149238744570,
+      "name": "Repository Hygiene",
+      "result": "SUCCESS",
+      "rea_mapping": "PASS",
+      "rea_tests": 362,
+      "rea_seconds": 8.098,
+      "log_sha256": "4988c2eb126c946a46da6e73840d63a3ec8f4df05a30f595bc06e8f62728a2a1"
+    },
+    {
+      "run": 48571015052,
+      "job": 149238733725,
+      "name": "Fixed candidate cold/language/MCP/native lease",
+      "result": "SUCCESS",
+      "hepta_checkout": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+      "cold_checks": [
+        11,
+        11
+      ],
+      "cold_B3_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "language_checks": [
+        1242,
+        1242
+      ],
+      "integration_checks": [
+        10,
+        10
+      ],
+      "worker_mode": "Python hepta.hia_agent_worker with native helpers",
+      "harness_git_blob": "c33fa78e1d77079e832120df4ad5229ac047049f",
+      "log_sha256": "a257ec8a3e70798ffc5eac74e1b5bb14961345e12993063fd3d168a2030e17e6"
+    },
+    {
+      "run": 48571015032,
+      "job": 149238732298,
+      "name": "HIA native helper contract",
+      "result": "SUCCESS",
+      "runtime_checkout": "1bc18d8e7d5ba2029e5a1043f8b4e01f634ee00f",
+      "checks": [
+        {
+          "command": "cargo test --locked --all-features hia_",
+          "passed": 56,
+          "seconds": 0.13
+        },
+        {
+          "command": "cargo test --locked --no-default-features hia_",
+          "passed": 56,
+          "seconds": 0.13
+        }
+      ],
+      "other_filtered_suites_not_counted_as_tests": true,
+      "log_bytes": 94392,
+      "log_sha256": "f21e7e80519be317977bfe6957d8ff894f3aae3621a2c83886578dbfc7b9b57e"
+    }
+  ],
+  "whole_worker_native": false,
+  "production_activated": false,
+  "native65_run03_Context_HOLD_unchanged": true,
+  "latest_full_ci_observation": {
+    "run": 48571015158,
+    "status": "in_progress",
+    "observed_utc": "2026-12-10T15:59:17Z",
+    "exact_head_job": 149238745372,
+    "prospective_merge_job": 149238744309,
+    "all_features_test_phase": "success in both jobs",
+    "no_default_features_test_phase": "in_progress",
+    "whole_workflow_passed": false
+  }
+}

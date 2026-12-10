@@ -7,12 +7,20 @@ one revision or profile does not qualify another.
 See the [complete Chinese audit](HIA_FULL_AUDIT_20261210_ZH.md) and
 [retained validation observations](evidence/hia-full-audit-20261210/validation.json).
 
-## Latest native CI findings
+## Original native CI findings and subsequent repairs
 
 The native candidate at `3b420e3` / tree `bf4b9eb` has unresolved source-custody, current-caller, formal-inventory and cold-owner failures. The PR merge `57eeeb77` has the same tree. The original 77-test custody gate has 75 passes, one failure and one error; the 95-test formal gate has 94 passes and one error. Static proof-source closure expands from 40 declared modules to 234 real modules including producer dependencies. This concerns source-independence qualification, not proof that an existing theorem is false.
 
 Two scoped repairs are published: `4c67da5` preserves generator registration footers (both original commands pass; all nine outputs are byte-identical), and `5153139` installs missing pinned setuptools. The latter enables imports, but the separate Python 3.14.4 six-selector check has 14 passes and five setup errors. Original retained CI used Python 3.12.14. Neither repair qualifies whole native delivery. [Original jobs, source identities, log hashes and repair scope](evidence/hia-full-audit-20261210/native-ci-observation.json).
 
+
+### Current source repair
+
+Published **`1021fec22af909a20d45a5305176b4bbbbb671ee`**, tree **`131e693ff0577846fe4a59d3216c54c869089928`**, passes **107 source custody/import controls together, zero skips, in 9.876 seconds on Python 3.12.14**. The GitHub tree equals the fixed test tree. This combines original custody77, optional9, new custody8, original admission-source4 and new custody-leaf9. The selected source files and four separately recorded unregistered package drafts remain unchanged during the run.
+
+Historical fixtures and refusal conditions remain intact. Three independent custody modules remove producer imports; unchanged import boundaries yield a complete 48-file declared/actual closure. Public object identities and nine original reader definitions are preserved. Full package/caller relations, fresh matching cold, formal95 and native Worker lifecycle qualification remain separate. See [the exact source evidence](evidence/hia-full-audit-20261210/source-custody-repairs.json).
+
+At exact runtime `1bc18d8e`, genuine GitHub Hygiene, helper-contract and fixed-candidate integration workflows have succeeded. The integration uses Hepta `0ca52f59` and a Python Worker with native helpers; complete Rust CI remains in progress at the observation. Native65 Context HOLD is unchanged. See [the CI scopes](evidence/hia-full-audit-20261210/runtime-genuine-successes.json).
 
 ## Audited revisions
 
@@ -22,6 +30,7 @@ Two scoped repairs are published: `4c67da5` preserves generator registration foo
 | Native rewrite baseline | `hia-native-finalization-20261209` at `4bc562c3cea636eb44160bc6ba2e401bd86b7954` | Separate candidate; its additional native and AArch64 work is not main adoption |
 | Integrated native CP source | Local `65ffe1a`, published same-tree `07b3957057d7ab18915a70753cebe1375f0129ac` | Tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`; all six CP stages and Worker installation pass; request six, `hia_context`, fails with exit 4 |
 | Later reference-package source | Published `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3`, same tree as local `f2f6a8f`; materialized source `7d67a96c218c361b3ea3fbac1233a94288a5c4a1` | The same `7d` source passes its cold gate, reference-wheel build and original installed API test; complete native Worker acceptance is separate |
+| Native source-custody successor | Published `1021fec22af909a20d45a5305176b4bbbbb671ee`; tree `131e693ff0577846fe4a59d3216c54c869089928` | 107 source controls pass together; package, formal95, cold and native Worker qualification remain separate |
 | hepta-runtime main baseline | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | Rust host and transport integration, with an explicitly configured HIA worker |
 | Runtime original full gates | `27af7d5656953aa672089c760b996a2bc52555fc` | All twenty original gates pass on this frozen source |
 | Runtime native-route component source | `0ffdb8ea889b5701faa66430e23a8d661869781d`, tree `209d7d9982708eb950a3edea5233bd288a039cfb` | All eleven planned component gates, including release, pass; the installed native MCP campaign reached terminal HOLD at Context |

@@ -110,20 +110,30 @@ build_core(
 
 安装测试禁用宿主发码器和作者工具导入，实际核对 CLI、Core API 与 source CLI 对象逐字相同，回执 `python_emitter_used=false`、`fallback_used=false`；篡改已安装 packer 后，两入口均拒绝且不发布输出。此结果限于 Linux x86-64 的 `hosted-api-with-matching-native-components` reference 配置，其中包含 Python reference Worker，不能当作完整 Native Worker 资格。此前尝试组合 f2 host 源码与 d0f 冷证据时，原同头 guard 正确拒绝；本轮保留该拒绝并改用同一 7d 源码完成全部阶段，没有放宽身份检查。详见[后继 reference 与安装 API 验收](evidence/hia-full-audit-20261210/packaged-reference-f2.json)。`65` 的六 CP、`994/d0f` 的历史结果和 `f2/7d` 的新资格不互相转移；源码发布也不等于在线服务已升级。
 
-### 3.5 原生候选的最新 CI 尚未通过
+### 3.5 原始 CI 的失败与后继源码修复
 
 本轮继续检查了原生分支 `3b420e3` 的完整 CI。部分工作流实际检出 PR merge `57eeeb77`，另一些显式检出 `3b420e3`；两个提交的 tree 都是 `bf4b9eb8602806612dcc226132f41d5be0966788`。这不能把已通过的 reference wheel、某个冷构建或单项源级控制推广成整套原生发布通过。
 
 | 原始门禁 | 真实结果 | 已定位的缺口与处理 |
 | --- | --- | --- |
-| native package source custody | 77 项中 75 通过、1 失败、1 错误 | 当前有 4 个 borrowed 开发源未进入旧 EXPECTED；历史反向关系拒绝新的 cold source 清单。差异在原 `4bc` 基线已存在。正在补完整可逆后继关系，不能只改数量或摘要。 |
-| complete current caller sources | 测试前失败 | 报 `complete audit manifest endpoint differs`。该错误消息供多个关系使用；已知 MANIFEST 的 178 字节打包变更不等于已证明它就是首个失败原因。 |
+| native package source custody | 77 项中 75 通过、1 失败、1 错误 | 当前有 4 个 borrowed 开发源未进入旧 EXPECTED；历史反向关系拒绝新的 cold source 清单。差异在原 `4bc` 基线已存在。后继 b47129c 已补齐保留旧完整 fixture 的可逆关系，原 77、原 optional 9、新增 8 项实际通过；组合结果见第 3.6 节。 |
+| complete current caller sources | 测试前失败 | 报 `complete audit manifest endpoint differs`。该错误消息供多个关系使用；后续原始静态跟踪已确认 MANIFEST 的 178 字节打包差异为首个拒绝点，完整后继关系仍在整合。 |
 | retained native default controls | 测试发现阶段失败 | CI 缺少 `setuptools.build_meta`。已推送明确的固定依赖修复 `5153139`；相同六个 selector 在另一 Python 3.14.4 环境能进入执行，随后 14 项通过、5 个 setUpClass 错误，仍有历史源码绑定未闭合。原 CI 的 Python 3.12.14 资格不能由此代替。 |
 | formal and final machine bytes | 95 项中 94 项通过、1 错误 | 相对导入闭包检查误取 `hepta/_module.py`；进一步静态审计发现更深的 producer 依赖问题，见第 6 节。此前同一工作流的 60 阶段冷链通过不消除此缺口。 |
 | verified kernels | 120 项 custody 控制通过，之后原生冷 owner 失败 | 外层耗时 315.996 秒、返回 74，756 秒外层预算没有超时；留存 receipt 指向内层原 180 秒期限及 3 秒清理，内层 exit 124。不能将其写成外层 timeout 或推断为 Python fallback。 |
 | Core-only 的 source / native / cold transport | 原始三项 job 均失败 | source 的两个生成器删除既有登记 footer，已推送 `4c67da5` 修复；原两条生成命令通过，9 个产物逐字不变。其他源绑定与原生冷门禁仍未通过。 |
 
 两个小修复都保留了原测试选择、拒绝条件和时间预算。后继工作流处于排队或执行中时，不记为通过。新隔离源码副本最初把文件创建为 `0600`；物理权限修正仅作用于该副本，并记录修正前状态，不改原固定源码和历史证据。原始 job、完整日志摘要、修复提交与测试范围见[本轮 CI 观察](evidence/hia-full-audit-20261210/native-ci-observation.json)。
+
+### 3.6 已推送的 107 项组合源码修复
+
+后继修复已发布为 **`1021fec22af909a20d45a5305176b4bbbbb671ee`**，GitHub tree `131e693ff0577846fe4a59d3216c54c869089928` 与实际组合测试固定的 tree 相同。原 custody 77 项、原 optional 9 项、新 custody 8 项、原 proof-source 4 项、新 custody-leaf 9 项合计 **107 项，在 Python 3.12.14 下 9.876 秒全部通过、零跳过**。所选 23 个源码文件及另行记录的四个未登记打包草稿在测试前后保持不变。
+
+修复保留旧完整 fixture、原测试身份、双向历史关系及拒绝条件。当前物理源码先被捕获并校验，历史视图只用于历史比较；四个开发源仍未进入原生输入权限。一次复制控制器因远端 umask 使模式成为 `0600` 而提前拒绝，当时尚未运行测试；原失败保留，在显式恢复 `0644`、核对原始与后继字节后才执行组合测试。
+
+后续静态跟踪已确认 current-caller 的首个拒绝点是 MANIFEST 的 178 字节差异；六个完整关系中另有 support 的 13 个源码摘要变化。原 `9a` 输入到 `65` 产物的真实生产资料已恢复并独立核验，完整打包关系仍在整合。
+
+这些结果闭合源码门禁。新冷构建、原 95 项形式化工作流、完整 native package 和原生 Worker 生命周期仍未取得该候选的资格。四个打包草稿不包含在 `1021fec` 中，也不借用此处测试结果。详见[源码修复与实际组合测试](evidence/hia-full-audit-20261210/source-custody-repairs.json)。
 
 ## 4. Agent、MCP 与 contextual AI 优化
 
@@ -177,6 +187,12 @@ REA清单后继已发布3e73307d70b6504b3c07e3e9df06c3a6b385f86f，与local07289
 
 随后完成独立的 Describe 入口验收，已发布为 `1bc18d8e`（本地 `00a9882c`，tree `1eeb2136…`）。实际仍使用 `0ff` release binary 与 `65` 安装：五项检查通过，覆盖精确目录、原生 owner argv/report/request/profile 绑定、同参跨 runtime 重启无新 job、launcher/image/helpers 三类错误 SHA 的原操作拒绝，以及源码和安装不变。八次逻辑 HIA 调用全部为 describe，底层含原操作轮询的 45 次 Describe 协议观察；四个原 owner 均有完整持久化终态；三类错误均是产品 SHA 校验明确拒绝，临时 listener 已关闭。原 run03 的 HOLD 报告逐字节保持，Context、candidate、proof、emit、evaluate 和 catalog-domain 错配控制未在这项独立实验中执行。见[独立入口验收](evidence/hia-full-audit-20261210/runtime-native-entry-controls.json)。
 
+### 4.4 当前 runtime 的真实 GitHub 成功记录
+
+精确 runtime `1bc18d8e7d5ba2029e5a1043f8b4e01f634ee00f` 已有三条工作流成功：Repository Hygiene（含原 362 项 REA 回归，8.098 秒）、native helper contract（all-features 与 no-default-features 各 56 项匹配测试），以及固定候选 cold/language/MCP 集成。
+
+固定候选集成实际检出 Hepta `0ca52f59…`，冷门禁 11/11、语言检查 1,242/1,242、集成检查 10/10 通过。harness 实际运行 `python -B -E -s -m hepta.hia_agent_worker` 并选择原生 helpers，保留 `whole_worker_native=false`。它不替代原生 `65` 安装的 Context 失败。完整 Rust CI 两个 job 在本次观察时仍进行中，未计为整体通过。原始 job、日志摘要和检出身份见[GitHub 成功记录](evidence/hia-full-audit-20261210/runtime-genuine-successes.json)。
+
 ## 5. NDU 的作用与未证实的收益
 
 [HIA_AGENT_MACRO_POLICY.md](HIA_AGENT_MACRO_POLICY.md) 与实际 discovery 一致：当前 NDU 是调用方的有界建议器。它可以建议 propose、verify、emit、evaluate、adopt、rollback、keep_existing、stop 等宏观步骤；不直接获得执行/采纳权限，不是已注册的自主 MCP 优化工具，也不生成整个源程序。
@@ -201,13 +217,17 @@ REA清单后继已发布3e73307d70b6504b3c07e3e9df06c3a6b385f86f，与local07289
 
 仓库的七个 Lean 文件还证明了若干有限或抽象的资源、初始化、寄存器等性质。但当前没有从全部 HIA 语言、每个实际后端到真实 CPU/OS/runtime 的统一机器检查证明。
 
-#### 原生候选新增发现：证明消费端的源码闭包未独立闭合
+#### 原生候选的依赖缺口与已完成的源码拆分
 
 在 `3b420e3/bf4b9eb` 的原生候选上，证明源码清单声明 40 个模块，但按真实相对导入展开后达到 234 个模块，包含生成端代码。静态遍历最先遇到的 `_module` 是 bytecode 模板占位符，`__version__` 是包属性；正确识别这两类情况仍留下 194 个超出声明集合的真实模块。因此，仅修复文件不存在异常、忽略这些导入或扩大白名单，都不能证明消费端与 producer 已经独立。
 
-一个具体依赖来自类型化产品对 `hia_program_selfhost._read` 的复用。这个读取器包含无符号链接打开、普通文件和单硬链接约束、所有者及可写位检查、大小界限，以及读取前后身份比对；不能换成较弱的通用读文件函数。正在设计把这些检查和原 Snapshot/异常身份完整抽成不依赖 producer 的低层模块，并把单纯的选择与捕获定义同执行适配器分开。该重构尚未授予新证明资格，也未实际完成。
+一个具体依赖来自类型化产品对 `hia_program_selfhost._read` 的复用。后继 `1021fec` 已把其完整文件读取约束提取到 `hia_selected_input`，并用 `hia_nominal_selection` 和 `hia_release_image_custody` 分离纯选择与捕获定义。九个原读取器定义保持 AST 相同；旧接口重新导出同一对象，异常、Snapshot、pickle 和构造函数模块身份保持兼容。
 
-这是原生候选的源码范围和独立性门禁缺口，不等于证明了某个已验证定理为假，也不等于运行时必定执行全部 234 个模块。已有主干有限模型的结论仍须按它们各自的源码、语义与机器码范围阅读；完整原生产品安全声明目前不能由这些局部通过推出。
+实际导入闭包现在为 **48 个文件**：原 40 个全部保留，加上三个独立模块及五个已有 typed 模块。原 `IMPORT_BOUNDARIES` 没有扩大，也没有把 producer 加入白名单。原四项源码测试与新增九项保护回归通过，随后共同进入 107 项组合检查。新测试在全新进程中拒绝 producer 导入并调用真实 loaded-source 绑定，同时核对内容、inode、模式、链接和新增模块变化后的拒绝。
+
+该源码独立性断点已经修复，**原 95 项形式化工作流仍为 HOLD**。它要求同一后继源码的新冷构建和匹配的 native decoder/CNF 选择，不能借用旧安装或旧冷构建。loaded-source 合同仍以新鲜、可信宿主进程为前提，不声称抵抗任意解释器篡改。
+
+上述原始问题是源码范围和独立性门禁缺口，不等于证明了某个已验证定理为假，也不等于运行时必定执行全部 234 个模块。已有主干有限模型的结论仍须按它们各自的源码、语义与机器码范围阅读；完整原生产品安全声明目前不能由这些局部通过推出。
 
 ### 6.2 不能宣称绝对安全
 
