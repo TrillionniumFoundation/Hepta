@@ -64,7 +64,7 @@ def native_scheduler_size(authority_path):
     before = path.read_bytes()
     load_native_source_authority(path)
     sizes = []
-    for protocol in ('02', '03'):
+    for protocol in ('03',):
         model = worker_model(ROOT, path, protocol=protocol)
         selected = [record for record in worker_recipes(model)
                     if (record.mode, record.role) == (9, 0)]

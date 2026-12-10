@@ -1,7 +1,7 @@
 """Regenerate all closed native Worker installation protocol sources.
 
-The ordinary product is fixed protocol 03. Protocols 01/02 are separate complete
-compatibility installations, with their own native owners, tables and DAGs.
+The ordinary product is fixed protocol 03. Retired 01/02 installations are not
+generated or captured. Shared continuation domains still have current consumers.
 Authoring does not run in a published installation.
 """
 from pathlib import Path

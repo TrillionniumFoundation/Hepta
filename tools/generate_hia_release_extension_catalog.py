@@ -66,8 +66,20 @@ TYPED_COORDINATOR_V6_DAGS = (*JOB_CONTROL_V1_DAGS, 'typed_coordinator_v6')
 PUBLIC_SELFHOST_DAGS = (*TYPED_COORDINATOR_V6_DAGS, 'public_selfhost')
 
 
+NATIVE_VALUE_DAGS = tuple(name for name in PUBLIC_SELFHOST_DAGS if name != 'worker_compat')
+NATIVE_VALUE_EXTENSIONS = {
+    'helper_extensions': 27, 'agent_helpers': 28, 'core_companions': 29,
+    'ndu_evaluator': 30, 'carrier_policies': 31, 'collection': 32,
+    'native_wheel': 33, 'job_control_v1': 34,
+    'typed_coordinator_v6': 35, 'public_selfhost': 36,
+}
+NATIVE_VALUE_PREDECESSOR_SHA256 = 'cf2f4102190d7059288d3728cbd09bb06deb60ca891fb5ee78532483566f0a14'
+
+
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_VALUE_DAGS:
+        return BASE_GROUPS, NATIVE_VALUE_EXTENSIONS, 'current-native-values-thirty-six'
     retired = {'future', 'generation_lease'}
     if retired.intersection(names):
         if (set(BASE_GROUPS) - set(HISTORICAL_BASE_GROUPS)).intersection(names):
@@ -153,14 +165,28 @@ def generated_table(root=ROOT, *, source_table=None):
         raise ValueError('original release stage group missing')
     extra_names = tuple(name for name in names if name not in base)
     marker_names = {catalog_marker(name): name for name in extra_names}
+    native_values = profile == 'current-native-values-thirty-six'
+    exact_predecessor = native_values and sha256(before).hexdigest() == NATIVE_VALUE_PREDECESSOR_SHA256
+    if exact_predecessor:
+        audit = json.loads((root / 'docs/HIA_CORE_NATIVE_RETIREMENT.json').read_bytes())
+        predecessor = audit['original_source_table']
+        if (predecessor['utf8'].encode('ascii') != before
+                or predecessor['sha256'] != NATIVE_VALUE_PREDECESSOR_SHA256
+                or predecessor['bytes'] != len(before)):
+            raise ValueError('native retirement requires the complete exact predecessor table')
     for number, rows in grouped.items():
         if number in base_numbers:
             continue
         markers = [row.split('\t')[2] for row in rows if row.startswith('stage\t')]
+        if exact_predecessor and number == 32 and markers == [catalog_marker('worker_compat')]:
+            continue
         if len(markers) != 1 or markers[0] not in marker_names:
             raise ValueError('unrecognized stage must not be discarded')
         name = marker_names[markers[0]]
-        if number != extension_numbers[name]:
+        expected = extension_numbers[name]
+        if exact_predecessor and expected >= 32:
+            expected += 1
+        if number != expected:
             raise ValueError('extension stage identity changed: ' + name)
     records, publications, producers, stages = [], [], {}, {}
     for name in names:
