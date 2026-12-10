@@ -122,8 +122,11 @@ Key bounds are:
 | Compilation wall-time deadline | 30 seconds in the CLI |
 
 The Python API can set an explicit finite compilation deadline in `(0, 3600]`
-seconds. This covers child execution and complete pipe draining; it does not
-claim a deadline for public verification, source custody or publication.
+seconds. The budget starts before public Core verification and covers source
+custody, child execution, complete pipe draining and publication. Synchronous
+hosted operations check expiry at operation boundaries; this is not preemption
+of arbitrary Python or filesystem work. The detailed ownership rules below
+also apply to the public `build_core` entry.
 
 Explicit exports retain their exact set. If the input omits exports, the
 existing public verifier's scalar entrypoints are used. Internal owned and

@@ -174,6 +174,97 @@ class ProofContractTests(AgentToolCase):
         self.assert_scope(check, candidate, base=base)
         self.service._verification(result["verification_receipt"], self.session.context, candidate)
 
+    def prepare_v8(self, *, second=False, wrong_second=False):
+        workload = {"schema": "hepta.hia.agent.workload.v1",
+            "cases": [{"function": "transform", "arguments": [0]}],
+            "warmup_iterations": 0, "repetitions": 1}
+        self.session.freeze(workload)
+        before, after = add_program(typ="u64"), add_program(optimized=True, typ="u64")
+        if second:
+            original_second = deepcopy(before["functions"][0])
+            candidate_second = add_program(optimized=True, typ="u64",
+                increment=8 if wrong_second else 7)["functions"][0]
+            original_second["name"] = candidate_second["name"] = "z_unobserved"
+            before["functions"].append(original_second)
+            after["functions"].append(candidate_second)
+        before["schema"] = after["schema"] = "hepta.hia.program.v8"
+        return self.session.import_program(before), self.session.import_program(after)
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional pinned Z3 is not installed")
+    def test_wide_v8_rewrite_uses_discovered_v2_proof_and_real_receipt_consumer(self):
+        base, candidate = self.prepare_v8()
+        profile = self.session.read_json(self.session.manifest["profile_manifests"]["validation"])
+        self.assertEqual(profile["primitive_v8_scalar_equivalence"]["profile"],
+                         "hia.scalar-acyclic-bitvector-traps.v2")
+        result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
+        check = result["checks"][0]
+        self.assertEqual(check["status"], "proved", check)
+        self.assertEqual(check["checker"]["method"], "primitive_v8_scalar_equivalence")
+        self.assertEqual(check["checker"]["solver"]["version"], "4.15.4")
+        self.assert_scope(check, candidate, base=base)
+        evidence = self.session.read_json(check["evidence_artifact"])
+        self.assertEqual(evidence["functions"], ["transform"])
+        self.assertEqual([row["status"] for row in evidence["proofs"]], ["proved"])
+        self.assertTrue(evidence["complete"])
+        self.service._verification(result["verification_receipt"], self.session.context, candidate)
+        # A valid scoped proof is consumed by the actual object emission route.
+        args = self.session.arguments(candidate=candidate, backend_profile=self.session.backend,
+            output_kind="object", codegen={"kind": "canonical", "lowering_profile": self.session.profiles["lowering"]},
+            verification_receipts=[result["verification_receipt"]])
+        emitted = self.service.call("hia_emit", args)
+        self.assertEqual(emitted["status"], "completed", emitted)
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional pinned Z3 is not installed")
+    def test_v8_module_proof_checks_an_export_absent_from_the_workload(self):
+        base, candidate = self.prepare_v8(second=True, wrong_second=True)
+        result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
+        check = result["checks"][0]
+        self.assertEqual(check["status"], "refuted", check)
+        evidence = self.session.read_json(check["evidence_artifact"])
+        self.assertEqual(evidence["functions"], ["transform", "z_unobserved"])
+        self.assertEqual([row["status"] for row in evidence["proofs"]], ["proved", "disproved"])
+        self.assertFalse(evidence["complete"])
+        self.assert_scope(check, candidate, base=base)
+        self.service._verification(result["verification_receipt"], self.session.context, candidate)
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional pinned Z3 is not installed")
+    def test_v8_missing_export_and_broadened_nested_scope_cannot_be_consumed(self):
+        base, candidate = self.prepare_v8(second=True)
+        result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
+        self.assertEqual(result["checks"][0]["status"], "proved", result)
+        original_record = self.retained_record(result)
+        original_evidence = self.session.read_json(original_record["checks"][0]["evidence_artifact"])
+        for mutation in ("missing_export", "missing_proof", "nested_assumptions", "unknown_as_proved"):
+            record, evidence = deepcopy(original_record), deepcopy(original_evidence)
+            if mutation == "missing_export":
+                evidence["functions"].pop()
+                evidence["proofs"].pop()
+            elif mutation == "missing_proof":
+                evidence["proofs"].pop()
+            elif mutation == "nested_assumptions":
+                evidence["proofs"][0]["assumptions"] = []
+            else:
+                evidence["proofs"][0]["status"] = "unknown"
+                evidence["proofs"][0]["solver"]["result"] = "unknown"
+            record["checks"][0]["evidence_artifact"] = self.service.store.json(evidence, "verification-evidence")
+            with self.subTest(mutation=mutation):
+                self.reject_emit(candidate, self.corrupt_receipt(record))
+
+    def test_v8_unavailable_solver_and_exhausted_budget_remain_unknown(self):
+        base, candidate = self.prepare_v8()
+        with patch("hepta.hia_translation_validation._z3_module", side_effect=ImportError("missing test solver")):
+            result = self.session.verify(candidate, base=base, claims=["behavior_equivalence"])
+        self.assertEqual(result["checks"][0]["status"], "unknown", result)
+        self.assert_scope(result["checks"][0], candidate, base=base)
+        self.service._verification(result["verification_receipt"], self.session.context, candidate)
+        original, revised = self.service._program(base), self.service._program(candidate)
+        with patch("hepta.hia_agent_service.time.monotonic_ns", side_effect=[0, 6_000_000_000, 6_000_000_001]):
+            status, _, evidence = self.service._scalar_v8_equivalence(original, revised, 5000)
+        self.assertEqual(status, "unknown")
+        self.assertFalse(evidence["complete"])
+        self.assertFalse(evidence["deadline_met"])
+        self.assertEqual(evidence["proofs"], [])
+
     def test_canonical_lowering_unsupported_keeps_explicit_open_obligations(self):
         candidate = self.prepare()
         result = self.session.verify(candidate, claims=["lowering_refinement"], subject={

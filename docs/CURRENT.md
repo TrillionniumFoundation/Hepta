@@ -1,279 +1,186 @@
 # HIA: current implementation and acceptance
 
-This is the current-state index for `TrillionniumFoundation/Hepta`. The language
-is HIA; every active language input uses lowercase `.hepta`. The single
-integration entry remains [draft PR #893](https://github.com/TrillionniumFoundation/Hepta/pull/893).
+Audit snapshot: **2026-12-10**. This index separates the published main source,
+the native rewrite candidate and the observed installed service. Evidence for
+one revision or profile does not qualify another.
 
-**Whole-product native replacement is incomplete.**
-`whole_native_delivery_qualified=false`, `old_stack_can_be_removed=false`, and
-`production_activated=false`. The v75 source contract identifies the actual
-inputs; it is not an execution receipt. Current-source cold, installed/native,
-complete retained regression, and running-worker adoption are separate gates.
+## Audited revisions
 
-## Current continuation: v75 bounded JSON wire and ordinary callers
-
-This working continuation adds the pinned `04ba46a` JSON wire HIA owner without
-replacing the divergent branch's store. The current SQLite/WAL authority,
-execution-budget database/sidecar identity checks and transaction code remain.
-`bounded_json_wire` has an explicit native selector; its complete original body
-is retained unchanged as the independent reference. `AgentStore.wire` preserves
-the eager binary64 admission point with an exact admitted renderer object.
-
-HIA owns graph traversal, budgets, key admission/collision checks, ordering,
-Unicode escapes, integer decimal conversion and finite binary64 wire output.
-The Python bridge still observes builtin object facts and transports requested
-children, codepoints and limbs. Mutable/foreign option truth hooks and arbitrary
-renderer callbacks remain explicit native-profile refusals. This is not the
-entire foreign-object API domain and is not a replacement for durable state.
-
-Four source/Core-VM controls and all 30 native development controls passed,
-including the actual installed wheel, full 8 MiB output extents, lazy observation
-protocol, failure ordering, lifetime/reentry and immutable-key cache controls.
-The installed fixture includes all current source/compiler/publication assets.
-These observations reuse a v74 compiler explicitly as development input, not as
-matching-source cold qualification. The first ordinary caller development run executed all 89 original tests with
-the reference owner forbidden and all eleven tools observed. It failed one test
-and errored another: the incomplete source contract was regenerated while the
-run was active, causing contract/source-identity refusals. Its complete failed
-report and partial fixture evidence are retained externally. No caller is
-excluded and no identity guard is weakened. Authoring and qualification must
-be serialized on the next frozen tree; the failed run is not acceptance.
-
-The frozen v74 predecessor `006abca2b909f262835fee44ba8e6ed353e3d714`, tree
-`7240168528609a2cb93206544003c633f3cea176`, passed its own cold in
-77.468651647 seconds with the original 180+3 limits, 11 outer checks, 5,049
-nested checks and 38 phases. Independent replay checked all 2,383 source blobs,
-719 cold sources and 42,899 archive members. Its exact six source scripts and
-476 actual unittest IDs passed. Its complete native workflow is still running;
-full retained regression and whole-product replacement remain separate gates.
-Its source tree and earlier failed v73 evidence are unchanged.
-
-## v74 selected fifteen-action CLI
-
-The detached continuation imports the explicitly selected two-image CLI owner
-from `04ba46ad16310ebbfbf327a143b577445d40ba7d` onto the exact
-`9a12b6cd13ba103fc7495aa8d5decf8cd5948143` source tree. Both new source files
-use `.hepta`; installed-resource bindings name their actual shared `SOURCES`
-bridge. No native implementation or original regression group was removed.
-
-HIA now admits the current native/selfhost backend choices and both operator
-pin arguments, produces the original root-parser constraint errors before
-semantic IO, and issues a distinct selfhost-build effect without a direct
-emitter fallback. Help includes the current pin descriptions and HIA owns the
-ASCII-hyphen wrap boundary. All 160 terminal widths were compared to the
-independent ordinary parser. The original CLI body remains byte/AST equivalent
-apart from its private reference name. Semantic compilation/publication, file
-reading and successful pretty-JSON output remain explicit foreign effects.
-
-Development source controls passed 3 tests. Actual native CLI controls passed
-17 tests, including all fifteen real action branches, current selfhost options,
-the original Agent-entry regression and a built/extracted wheel with the
-retained CLI, parser and authoring imports forbidden. An earlier run failed
-six new help-wrap subcases and one incomplete installed fixture; its records
-remain outside the product tree. The corrected fixture supplies every current
-source/compiler/publication resource, not a reduced package.
-
-The first frozen v73 candidate passed its cold gate but failed its complete
-476-test source group: one explicit package-module bootstrap duplicate and two
-source-file permission precondition subcases. The v74 successor removes only
-the redundant package path from the non-package bootstrap list; the complete
-source identity still derives and hashes that module with every package source.
-The original closure assertion is unchanged. A fresh checkout uses umask 0022
-so immutable source resources are not group-writable. Original failed v73 bytes
-and permission observations are retained; no safety guard is relaxed.
-
-Those development results are not matching-source cold acceptance for v74.
-Current-source cold, all existing native groups and complete retained regression
-must still run after the source contract is frozen. Native worker/state/runtime
-replacement, default activation and old-owner retirement remain open.
-
-## Naming and repository audit
-
-The audited integration base is `807bbc4ce64b80d34b3102c774daf35e454d04be`,
-Git tree `9bcfadf0b3cadd375cae34906795501920a4a917`. It contains 2,360 tracked
-files, 96 `.hepta` sources (71 assembly and 25 structured Core), and 163
-production Python modules. Its active tree has no `.HIA`, `.hia`, `.hiaasm`, or
-`.hia.json` files. The unchanged main snapshot `5831f52fada45e076f8f68f198a15c0585e6104f`
-has 60 `.hiaasm`, 12 `.hia`, 11 `.hia.json`, no `.HIA`, and no `.hepta`.
-Branch availability must not be reported as main adoption.
-
-The [current inventory](HIA_NATIVE_REWRITE_INVENTORY.json) inventories the whole
-retained tree, parses retained Python, hashes members, and records static
-callers. The [completion audit](../review-evidence/hia-completion-20261112/)
-checks current suffixes, resources, dynamic/public consumers and deletions.
-These are auditable inventories, not a semantic proof of every source line or
-closure over unknown external consumers. The [suffix contract](HIA_SOURCE_SUFFIX.md)
-and [original migration map](HIA_SOURCE_SUFFIX_MIGRATION.json) preserve exact
-rename provenance. Old receipts and registered frozen protocols keep their
-original bytes and recorded names.
-
-## Current native implementation
-
-| Area | Actual capability | Remaining boundary |
+| Surface | Observed source identity | Meaning |
 | --- | --- | --- |
-| Compiler | HIA scanner/parser/checker/x86-64 emitter; original and modified-source fixed-point controls | Trusted Python seed/build driver, GNU ld bootstrap, bounded language/target/allocator profile |
-| Application operations | Core/JSON/workspace/patch helpers, ELF linker, immutable release installer | General build, complete Core/nominal/diagnostic support and ordinary product routing |
-| Native stdio | Six exact commands: capabilities, verify, compile, render-assembly, assemble, check-assembly | Separate bounded protocol; ordinary CLI has fifteen actions and worker has eleven tools |
-| State/policy helpers | Native request/journal/identity/budget/slot/retirement decisions over retained state | Hosted transport, SQLite effects, proofs and complete native service migration |
-| Release lifecycle | Immutable installation, CAS selection/rollback/status, coherent selected-release verification | Worker restart/handoff, exact running-image observation, old requests/references and retirement |
+| Hepta main | `421c2ca28c664cedc14fe3b840bedaa29f9d47c8` | Tree `e87aa4d35be4c1f717f0d456f72157618256535d`, identical to the reviewed `9496a6a` tree |
+| Native rewrite branch | `hia-native-finalization-20261209` at `4bc562c3cea636eb44160bc6ba2e401bd86b7954` | Separate candidate; its additional native and AArch64 work is not main adoption |
+| hepta-runtime main | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | Rust host and transport integration, with an explicitly configured HIA worker |
+| Installed MCP | Actual `hia_describe` and tool responses | Runtime/source identity must be checked independently; successful calls do not imply either repository's latest source is deployed |
 
-The selfhost profile is Linux x86-64 and bounded; it does not establish general
-Core equivalence or whole-language formal correctness. The ordinary entry is
-still `hia = hepta.cli:hia_main`. Default build and `hia_emit` retain the
-Python direct emitter, while `hia_evaluate` retains the Python reference VM.
-The explicit [selfhost object build](HIA_PROGRAM_SELFHOST_BUILD.md) uses sealed,
-operator-pinned native frontend/compiler bytes without an emitter fallback.
+The former v75-v77 index is retained at its
+[exact historical revision](https://github.com/TrillionniumFoundation/Hepta/blob/421c2ca28c664cedc14fe3b840bedaa29f9d47c8/docs/CURRENT.md).
+Its historical PR, source counts, pending runs and failures are not current
+acceptance claims. In particular, draft PR #893 is not a complete inventory of
+subsequent work.
 
-## v72 changes
+## Language and backend
 
-- The [native stdio entry](HIA_AGENT_STDIO_NATIVE.md) accepts `check-assembly`
-  directly through its HIA semantic/resource compiler and operator-selected
-  output profile. Success returns verification JSON without publishing code.
-  The 1 MiB input ceiling and plus-one refusal remain; hosted diagnostics are
-  not claimed equivalent.
-- [Selected release verification](HIA_RELEASE_SELECTION_NATIVE.md) holds one
-  shared lock while HIA checks exact sequence/hash, the actual immutable
-  installation, and complete selection bytes/inode/time readback. It performs
-  no selection mutation and does not identify a running worker image.
-- The compiler clears two complete private per-function tables with checked
-  bulk operations, and scans the exact current-function interned identities
-  for access/borrow/free conflicts. All live-loan checks, hard capacities,
-  independent references and qualification cases remain.
-- Execution-budget, retirement, whole-Core admission and local-instruction
-  selectors reject an explicitly present empty value before native loading,
-  reference entry or new effects. Absence retains their reference default.
-  Other selectors keep their individually documented selection contracts.
+HIA has independent explicit assembly syntax, structured Core schemas, opcode
+semantics and verification. The current assembly is typed abstract assembly:
+resource operations, block arguments and internal calls require lowering and
+ABI construction, rather than a universal one-source-op/one-ISA-op mapping.
+The ordinary direct backend writes x86-64 instructions and ELF object bytes
+without a C/Rust compiler, LLVM or an external assembler. Its default
+implementation is Python-hosted. Shared-library construction separately invokes
+the selected linker.
 
-The generated [support contract](HIA_SELFHOST_CORE_SUPPORT.json) and installed
-resources bind these inputs. Development observations belong to their exact
-working-tree/source hashes. Only subsequent source-specific runs can qualify
-the frozen implementation.
+The explicitly selected selfhost backend runs the HIA compiler and frontend in
+sealed native executables. It accepts a bounded primitive Core profile with
+scalar exports and requires an operator-selected compiler manifest and its
+SHA-256 pin. This audit branch also makes that explicit selection available
+through `build_core`; it does not change the Agent service's default compiler.
+Semantic bridges, persistent service and foreign effects still have separate
+owners.
 
-## Acceptance and preserved failures
+The main baseline's `check_hia_core_only.py` returned PASS with 181 `.hepta`
+source files and 188 production Python modules. The tracked tree has 2,888
+files. These are inventory counts, not an assertion that every Python owner has
+been replaced or every source line has been proved correct.
 
-Cold qualification retains **180 seconds plus 3 seconds for owned cleanup**,
-two workers and every independent phase. Complete retained regression keeps
-its original 5,400-second owner limit, exact planned/started/finished test
-identities, and zero failures/errors/skips/expected failures/unexpected successes.
-A timed-out or interrupted run remains failed even when its compiler images
-happen to agree.
+## Observed self-bootstrap and delivery
 
-The 807bbc4 exact-head push
-[43127917665](https://github.com/TrillionniumFoundation/Hepta/actions/runs/43127917665)
-passed 471 source tests but its native cold gate failed at **180.176448133
-seconds**. Exactly 34/38 phases completed, zero phase exceptions were recorded,
-and names/exports original/modified phases were unfinished. Owned cleanup
-completed. The original B1/B2/B3 and modified M2/M3 images agreed within their
-chains; this does not turn the incomplete run into a pass. All 709 exported
-members matched that frozen Git source. Its original logs/artifact identity and
-separate local ENOSPC/timeout observations are retained in the completion audit.
-The same-tree PR run is a separate observation and cannot replace the failure.
+The current main support profile is
+`selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec`.
+A new independent baseline cold replay completed in 158.260247616 seconds under
+the unchanged 180-second work and 3-second cleanup limits. All 11 outer checks
+passed; the original 38-phase nested campaign completed 5,049 checks. The
+complete original compiler images satisfy `B1 = B2 = B3`; the changed-source
+images satisfy `M1 != M2 = M3 != B3`. This establishes the tested compiler
+profile's native succession, not whole-language or whole-product correctness.
 
-The published v72 implementation is
-`3d1f2cd70cc65ba1f603fec1ab43cb4e1eeb6fc8`, exact tree
-`dfc42506dddc660316be1fc5bc84ad68e44f7eba`. Its local validation commit
-`1661f73565e74c81fa34db874e7887d11ecaaf19` has that same tree; all 40 changed
-blobs were independently matched. Frozen source controls passed 25/25 in
-26.514 seconds, with zero failures/errors/skips. The full inventory's 2,367
-members outside the inventory itself matched their sizes and SHA-256 values.
+The main compiler source has 125 functions, 1,470 blocks and 8,136 instructions
+against limits of 128, 1,536 and 8,192. The remaining headroom is only 3 functions,
+66 blocks and 56 instructions. Extending the complete backend needs a deliberate
+module/ABI and capacity design; increasing a limit alone is not qualification.
 
-Both local v72 cold observations failed under the original deadline:
+For the separate `4bc562c` native candidate, the retained completed source
+pipeline reports a 60-phase cold pass, ordinary release, installation,
+verification and byte-identical installed-source rebuild. The original native
+Worker installer also completed successfully. Its subsequent first
+`--installation-manifest` invocation returned **exit 2 with empty output**.
+No request cases ran in that campaign. The terminal report retains
+`passed=false`, `whole_native_delivery_qualified=false` and
+`whole_stack_rewritten_in_hia=false`. Installation success is therefore not a
+successful complete Worker migration.
 
-| Observation | Actual result | Complete phases | Owned cleanup |
-| --- | --- | --- | --- |
-| Initial | QUALIFICATION_TIMEOUT, 180.674533222s | 26/38; zero phase exceptions | ECHILD; no remaining children or errors |
-| Independent repeat | QUALIFICATION_TIMEOUT, 180.385562914s | 6/38; zero phase exceptions | ECHILD; no remaining children or errors |
+The first failure has now been independently reproduced against the original
+installed image and unchanged configuration: a trailing `--installation-manifest`
+returns 2, while the already-supported leading form returns the expected
+identity. A production HIA entry fix is being qualified separately. Changing
+this argument admission alone cannot qualify the remaining request campaign.
 
-Both wrapper results are 6/11, and both complete 709-member source manifests
-match the frozen implementation. The second observation does not replace the
-first. Full retained qualification did not start because cold admission failed.
-The separate complete source-only workflow, executed with its original heredoc
-and Python 3.14.10, was interrupted by SIGKILL after 385.029698662 seconds. It
-returned -9 without a unittest summary. Its 227 recorded `ok` lines do not
-qualify the full suite; the kill source has not been established.
+## Repairs and integration evidence
 
-At the latest read, the published code's
-[GitHub source/native run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/43133619396)
-was queued. No queued execution is counted as PASS. The
-[Chinese audit](../review-evidence/hia-completion-20261112/audit.zh-CN.md)
-and source-bound outcome record retain the actual support/deletion boundaries.
-A later evidence-only commit can preserve these observations without changing
-any of the 708 contracted source inputs or the contract itself; it does not
-relabel the earlier executions as tests of its complete later tree.
+The audit adds a public, explicitly pinned `build_core(..., backend="selfhost")`
+route and an opt-in `hia.scalar-acyclic-bitvector-traps.v2` proof profile for
+primitive scalar Core v8. The old proof profile remains unchanged. The v8 proof
+checks every module function, retains first-trap behavior and rejects calls,
+loops, resources and loans. Actual Agent verification and emission consume the
+scoped result. A broader direct-call profile remains a separate gate.
 
-This sandbox denies `PTRACE_TRACEME`. Actual local strace fault controls report
-that refusal and remain failed; they are neither skipped nor replaced with
-source inspection. Corresponding native CI/host observations are required.
-Successful VM/native development tests do not override that boundary.
+The combined proof, Safe Core and public selfhost API suite completed **159
+tests in 50.987 seconds**, with no skips, failures or errors. It explicitly
+selected the original baseline B3 image as a development compiler; this is an
+integration regression result, not a new cold qualification for this source.
+An initial run correctly refused its native setup because neither allowed
+compiler-selection environment variable had been supplied. The support contract
+was regenerated and checked against all 924 declared source files.
 
-Earlier detailed results, independent oracles, original failures, installed
-fixture quota errors, and source-specific results remain in the
-[807bbc4 status snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/807bbc4ce64b80d34b3102c774daf35e454d04be/docs/CURRENT.md)
-and [existing evidence index](../review-evidence/hia-native-final-20261111/artifact-index.json).
-The historical 611-file archive's original-Git verification does not restore
-its 574 absent current paths or weaken current-path verification.
+The companion runtime repair binds successful source-capture results to the
+requested UTF-8 bytes, exact byte length, optional path digest and capture bound.
+The original implementation failed the new negative tests. Its catalog update
+is a source change, not an assertion that the observed online service has been
+upgraded. Final runtime gates remain tied to their own immutable commit.
 
-## Cleanup and remaining product owners
+## Agent entry and optimization
 
-The active tree retains one generated source per current component. Prior
-[development retirements](../review-evidence/hia-native-cleanup-20261111/retired-development-versions.json),
-[historical report retirements](../review-evidence/hia-native-cleanup-20261111/retired-historical-reports.json)
-and [integration checkpoint retirements](../review-evidence/hia-native-cleanup-20261111/retired-integration-checkpoints.json)
-record removed paths, hashes, Git objects and consumer checks. This current index
-replaces their chronological status narrative; original records remain in Git.
-Build/cache output is ignored. Byte-identical fixtures, original evidence and
-independent oracles are retained for their actual consumers.
+The existing MCP integration already exposes eleven tools: describe, artifact,
+read, context, inspect, candidate, verify, emit, evaluate, adopt and rollback.
+Discovery describes the actual input grammar, capability profiles, budgets,
+unsupported cases and proof assumptions. A fresh model can learn the language
+through these resources and structured failures; pretraining on HIA is not a
+prerequisite.
 
-| Required closure | Existing owner/effect to preserve |
-| --- | --- |
-| Ordinary CLI and full build profile | `cli.hia_main`, `verify_program`, `hia_program_native` |
-| Eleven-tool worker and proof/backend admission | `hia_agent_worker`, `HIAAgentService.call`, `_compile`, `_hia_verify` |
-| Durable effects and replay | Original `AgentStore` SQLite/WAL, request journals, exact replay and unknown outcomes |
-| Adoption, rollback, slots and leases | Complete receipt/context/artifact/ABI admission, actual invocation and generation references |
-| Native execution ownership | `hia_agent_runner` child setup, limits, snapshots, termination and report checking |
-| Resident runtime | `ScalarMultiversionRuntime`, `GenerationLease`, libraries, sealed descriptors and cleanup uncertainty |
-| Final cutover | Installation-bound old contexts/requests, restart/handoff, running image readback and confirmed retirement |
+The observed installed profile uses Linux x86-64 / SysV AMD64, the direct native
+backend, and a Python-hosted worker. A real tool campaign produced a shared ELF,
+independently checked its retained machine bytes and executed its workload.
+This finite experiment is not a whole-language safety or performance result.
 
-All production Python modules participate in installation identity, and actual
-static/dynamic/public consumers remain. Deleting these owners now would remove
-working behavior and change durable identities. Each replacement must take its
-real callers and effects, survive recovery with original request identities,
-pass current-source qualification, and be observed running before the old owner
-can be retired. No whole-stack deletion or production activation is claimed.
+Agent-selected transformations and machine plans can remain outside the trusted
+emitter. Each candidate still needs independent verification and measurements.
+The current NDU macro policy is a finite caller-side advisory planner; it is not
+an MCP tool registered as an autonomous optimizer and does not grant adoption
+or execution permission. Its discovery explicitly leaves learned macro
+dynamics and recursive utility evaluation unproved. All model/tool/build/proof
+and measurement costs must be charged against a strong ordinary baseline.
 
+## Formal boundary
 
-## v76 worker policy and custody integration (unqualified candidate)
+[Safe Core](HIA_SAFE_CORE_MACHINE_VALIDATION.md) independently checks final
+x86-64 ELF bytes for its finite, unsigned, acyclic single-function model.
+It binds the actual Core, object, linked image, ABI/loader structure and solver
+queries. The raw borrowed-range API has an explicit caller contract; the Agent
+projection is narrower. The Python models/decoder, solver, loader, foreign
+memory assumptions, OS and hardware remain in the trust boundary.
 
-The native report/control policy, HIA JSON-wire companion and native request
-image can now be composed under an explicit v2 administrator bundle pin.
-The original v1 24-helper allowlist, main outer handler and retained `_run`
-body remain the reference boundary. HIA constructs the optional helper identity
-field; the multi-image custody adapter itself remains hosted Python.
-Source and native/wheel tests are required on the exact frozen candidate;
-this section is NOT a successful execution receipt. See
-[worker policy/custody boundaries](HIA_WORKER_REPORT_NATIVE.md).
-SQLite durability, installation/hash IO, arbitrary foreign observations, runtime
-process management and other listed foreign owners remain open. Do not remove
-them, claim whole-native completion, or activate this candidate on that basis.
+The seven retained Lean files prove selected finite or abstract properties.
+They are not an end-to-end proof of every HIA schema, compiler pass, target,
+runtime or service. `whole_language_soundness_proved`, complete compiler
+refinement and unconditional physical safety remain false/unestablished.
+A proof receipt or hash is never a substitute for the property it claims to
+prove.
 
+## Platform boundary
 
-## v77 machine byte/state/instruction integration (unqualified candidate)
+| Target or product surface | Audited capability | Remaining acceptance |
+| --- | --- | --- |
+| Linux x86-64 | Main direct object backend, explicit bounded selfhost compiler, finite Safe Core validator, existing MCP entry | Complete default native Worker/runtime cutover and retained-caller regression |
+| Linux AArch64 | Rewrite candidate has a direct A64/ELF hosted reference emitter, explicit API and native qualification workflow | Same-revision target execution and integration into the ordinary supported release |
+| Android AArch64 | Fresh physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c` | Current whole-language, installed Worker, application/package/permission and recovery gates |
+| macOS / iOS | Additional target-component work must be qualified against Mach-O, Darwin/Apple ABI and executable policy | A Linux ELF or a remote Linux tool call does not qualify native Apple execution |
+| Windows | A separate PE/COFF, Win64 ABI, runtime and installation qualification is required | No general native product acceptance follows from the Linux path |
+| Phone GPU / NPU | CPU AArch64 encoding establishes no accelerator backend | Separate device ISA/runtime, SDK and execution evidence required |
 
-Three explicitly selected HIA owners now cover instruction bytes, six mutable
-Code state operations, and 41 instruction/control operations. The actual Code
-methods remain AST-identical references; unrelated Core lowering, plan and ELF
-branch implementations are not copied over the current backend. The current
-backend gains a whole-emission selection scope and includes each bridge's bytes
-and admitted source/image identity in its implementation key. The original
-target check is performed once at scope entry; the retained emission body is
-otherwise unchanged. Generic native-image loading records its captured source
-SHA using exact type checks, without observing foreign __class__ callbacks.
+Portable Core source and per-target lowering are a practical design. A single
+native binary is not portable across these instruction sets and operating-system
+ABIs. Cross-host runtime access is a separate property from local HIA execution.
 
-All three sources are lowercase .hepta and packaged. Installed-wheel fixtures
-include complete source/compiler build resources. Initial source controls
-found a missing central machine-encoding builder registration; the registration
-now selects the actual v2 image schema, with the unchanged cold-admission gate.
-Original failed development output remains external evidence. This is NOT a
-matching-source native execution receipt or whole-stack replacement. Primitive
-object observation, retained lowering/ELF, worker-bundle custody of these three
-owners and default activation remain separate responsibilities.
+Fresh Android evidence at the exact `4bc562c` tree:
+
+| Gate | Observed result | Retained report SHA-256 |
+| --- | --- | --- |
+| Target compiler/packer succession | PASS; 31 native invocations | `9cac661ed24dff401c87f0a98fae9f3a8091c05c644c38534405d7a22709c6b4` |
+| Real codegen change and target Core JSON construction | PASS; 29 native invocations, including four invalid-input refusals | `abb20c6abca940d5c170d6df2642921604e5ef30b4643fa5f79f5b523c997f0c` |
+| Independent physical ABI caller | PASS; 2,048 checked calls and two negative controls | `8d69f25521d47a9b1493bf05cfcb799d9149bec869b499d1657a036fb92812a0` |
+
+The ABI caller checks exact SP restoration and alignment, x18, x19-x29,
+d8-d15, return values, output and a trailing canary. Its independent caller is
+assembled by Clang; the HIA-produced images are retained without modification.
+All three reports still set `full_cold_qualified=false` and `MCP_qualified=false`.
+They establish physical execution of these bounded profiles, not Android app
+delivery or a complete native runtime.
+
+## Remaining product gates
+
+1. Finish the complete native Worker request/manifest and durable-state route;
+   exercise real success, refusal, replay, unknown-outcome, restart and recovery.
+2. Integrate the native compiler, linker, public API, CLI and runtime on one
+   immutable source and selected installation, then reproduce that installation.
+3. Expand the compiler's bounded profile through explicit module/ABI design and
+   qualify original and modified-source fixed points for the new profile.
+4. Extend independently checked semantics/ISA/ABI coverage before enlarging
+   safety claims; reject unsupported proofs and solver unknowns.
+5. Establish full-cost optimization value on real tasks and fair C++/Rust
+   baselines with repeated measurements; no universal speedup is claimed.
+6. Qualify each actual target/device and artifact format, then merge reviewed
+   histories and retire old owners only after the replacement serves their callers.
+
+**Whole-product native replacement is incomplete.** Keep
+`whole_native_delivery_qualified=false`, `old_stack_can_be_removed=false` and
+`production_activated=false` until the corresponding complete gates pass.

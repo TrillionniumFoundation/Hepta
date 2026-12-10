@@ -72,6 +72,7 @@ not merely a requested solver version.
 | Canonical Core identity | The exact admitted base and candidate bytes are identical; reflexivity under the same Core model | Model soundness, native execution and termination outside the stated profile |
 | Complete finite domain | All declared-width inputs in the supported pure scalar acyclic domain have equal return status, values, first trap and Core resource observations | Interpreter/model soundness and every native-level property; a partial enumeration is `unknown` |
 | Compositional scalar/effect checking | The pinned structural Core v1-v7 profile discharges all required scalar/effect/trap obligations with the identified solver | Checker/solver soundness, unsupported rewrites, native behavior and VM instruction-tick equality |
+| Primitive v8 scalar equivalence | The explicit scalar v2 profile checks every function of the primitive scalar module over all typed inputs, including exact return values and first traps | Calls, resources/returned loans, loops, composite normalization, checker/solver soundness, native behavior, normal-return totality and VM ticks |
 | Explicit machine choices | The exact plan preserves the checked canonical CFG, value lifetimes and path effects relative to canonical lowering | Correctness of canonical lowering, encoder/relocations and actual hardware execution |
 | Canonical lowering refinement | This Agent profile returns `unsupported` | The requested Core-to-machine refinement has not been established |
 | Encoding check | Exact retained native bytes and object identity match complete reemission/linkage by the same installed implementation | Common encoder/lowering defects, independent ISA validation, ABI/FFI/loading safety and native resource bounds |
@@ -85,6 +86,19 @@ invoked explicitly by `lowering_refinement` with a `native_artifact` subject.
 The request must name the exact artifact and its build receipt. Its method is
 `independent_safe_core_machine_validation`; canonical-lowering requests still
 return `unsupported`, and plan conclusions retain their conditional scope.
+
+For current primitive v8 code, read
+`validation.primitive_v8_scalar_equivalence` in the discovered validation
+profile. The ordinary `hia_verify` request and its `behavior_equivalence`
+claim expose the new method; no additional guessed request fields are needed.
+When identity and finite-domain checking do not apply, the service explicitly
+selects `hia.scalar-acyclic-bitvector-traps.v2`. The evidence names every module
+function and retains a separate scoped result for each, including functions
+absent from the workload. A positive result requires the complete inventory,
+unchanged interfaces, the pinned actual solver and the aggregate deadline.
+Native emission's existing receipt consumer rechecks that this inventory still
+matches both actual Core programs. The standalone Python API keeps its v1
+default; v2 proof/receipt calls pass `profile_version=2` explicitly.
 
 ## Requesting independent native refinement
 

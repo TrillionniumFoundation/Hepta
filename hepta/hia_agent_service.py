@@ -28,7 +28,7 @@ from .hia_program import verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE)
+    SAFE_CORE_SERVICE_PROFILE, SCALAR_V8_METHOD, SCALAR_V8_DOMAIN)
 
 
 def _now():
@@ -150,7 +150,12 @@ class HIAAgentService:
             "validation": {**common, "schema": "hepta.hia.agent.validation-profile.v1",
                 "core_admission": "existing whole-program verifier",
                 "behavior_equivalence": ["exact Core identity", "exhaustive pure acyclic scalar domain with at most 12 input bits",
-                    "optional existing pinned-Z3 structural scalar/effect profile"],
+                    "optional existing pinned-Z3 structural scalar/effect profile",
+                    "pinned-Z3 v2 all-input primitive v8 scalar equivalence, independently checked for every function"],
+                "primitive_v8_scalar_equivalence": {"method": SCALAR_V8_METHOD,
+                    "profile": "hia.scalar-acyclic-bitvector-traps.v2", "scope": SCALAR_V8_DOMAIN,
+                    "selection": "hia_verify behavior_equivalence on a changed primitive v8 scalar module",
+                    "max_functions": 128, "native_refinement_proved": False},
                 "canonical_core_to_machine_refinement": "unsupported",
                 "independent_native_refinement": {"method": SAFE_CORE_METHOD,
                     "profile": SAFE_CORE_SERVICE_PROFILE, "artifact_profile": ARTIFACT_PROFILE,
@@ -743,9 +748,59 @@ class HIAAgentService:
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
                 "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
+        # V8 adds returned-loan contracts, not new scalar instruction semantics.
+        # Use the separately versioned scalar checker only for primitive scalar
+        # modules and prove every function; a proof for one export cannot cover
+        # a changed sibling or an unexamined resource/call closure.
+        if (any(d["schema"] == "hepta.hia.program.v8" for d in (left, right))
+                and original.structured_bytes is None and revised.structured_bytes is None
+                and {fn["name"] for fn in left["functions"]} == original.scalar_entrypoints
+                and {fn["name"] for fn in right["functions"]} == revised.scalar_entrypoints
+                and interface(left) == interface(right)
+                and 1 <= len(left["functions"]) <= 128):
+            return self._scalar_v8_equivalence(original, revised, timeout_ms)
         report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
         status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
         return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+
+    def _scalar_v8_equivalence(self, original, revised, timeout_ms):
+        from .hia_scalar_proof_contract import _source_identity
+        from .hia_translation_validation import PROFILE_V2, validate_translation
+        deadline = time.monotonic_ns() + min(5000, timeout_ms) * 1_000_000
+        functions = sorted(original.scalar_entrypoints)
+        identity = _source_identity("validate_translation")
+        evidence = {"method": SCALAR_V8_METHOD, "profile": PROFILE_V2,
+            "base_sha256": original.sha256, "candidate_sha256": revised.sha256,
+            "base_input_sha256": original.input_sha256, "candidate_input_sha256": revised.input_sha256,
+            "functions": functions, "proofs": [], "source_identity": identity,
+            "checker_sha256": digest(identity), "solver": None, "complete": False,
+            "outcome": "unknown", "deadline_met": True}
+        for function in functions:
+            remaining = (deadline - time.monotonic_ns()) // 1_000_000
+            if remaining < 1:
+                evidence.update(reason="context_budget_exhausted", deadline_met=False)
+                break
+            proof = validate_translation(original, revised, function=function,
+                                         timeout_ms=remaining, profile_version=2)
+            evidence["proofs"].append(proof)
+            solver = proof["solver"].get("identity")
+            if solver is not None:
+                if evidence["solver"] is not None and solver != evidence["solver"]:
+                    evidence.update(reason="solver_identity_changed")
+                    break
+                evidence["solver"] = solver
+            if proof["status"] != "proved":
+                evidence.update(outcome="refuted" if proof["status"] == "disproved" else "unknown",
+                                reason="scalar_function_" + proof["status"])
+                break
+        else:
+            evidence.update(outcome="proved", complete=True)
+        if time.monotonic_ns() > deadline:
+            evidence.update(outcome="unknown", complete=False, deadline_met=False,
+                            reason="context_budget_exhausted")
+        if identity != _source_identity("validate_translation"):
+            evidence.update(outcome="unknown", complete=False, reason="checker_identity_changed")
+        return evidence["outcome"], SCALAR_V8_DOMAIN, evidence
 
     def _subject(self, args, program):
         subject = args["subject"]
@@ -829,10 +884,12 @@ class HIAAgentService:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
             scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                 profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            if evidence.get("method") == SAFE_CORE_METHOD and status == "proved" and self._remaining_ms(context) <= 0:
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_V8_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
+                if evidence.get("method") == SCALAR_V8_METHOD:
+                    evidence["complete"] = False
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence)
             checks.append({**scoped,
@@ -873,6 +930,14 @@ class HIAAgentService:
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") == SAFE_CORE_METHOD:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program)
+            if evidence.get("method") == SCALAR_V8_METHOD:
+                expected_functions = sorted(fn["name"] for fn in program.as_dict()["functions"])
+                if (original is None or program.structured_bytes is not None
+                        or original.structured_bytes is not None
+                        or evidence.get("functions") != expected_functions
+                        or set(expected_functions) != program.scalar_entrypoints
+                        or set(expected_functions) != original.scalar_entrypoints):
+                    reject("E_HIA_PROOF_SCOPE", "scalar proof omits or changes a module function", "verification")
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
             actual = {key: value for key, value in check.items()
