@@ -106,10 +106,12 @@ def tool(name, description, inputs, result, readonly=False):
 
 
 tool('hia_describe',
-     'Discover the exact HIA language and direct-backend contracts before authoring code. '
-     'Read the compact manifest first, then request definitions/examples by section and cursor. '
-     'Language support and qualified native target support are separate. Returned digests identify '
-     'retained contracts; they are not execution permissions.',
+     'Discover exact HIA language and backend contracts before authoring code. '
+     'Read the manifest and issued version resources with hia_read pagination. Primitive '
+     'language, selected native capability and qualified target support are separate. '
+     'For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using '
+     'the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, '
+     'examples and current Worker capability artifacts; metadata grants no execution authority.',
      obj({'section': enum('manifest', 'language', 'backend', 'examples', 'diagnostics', 'plans'),
           'language_schema': text(128), 'backend_profile': text(192),
           'cursor': text(512), 'max_bytes': {'type': 'integer', 'minimum': 512, 'maximum': 65536}},
@@ -181,18 +183,22 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json'),
+IMPORT = obj({'kind': {'const': 'import'},
+              'format': enum('hia-asm.v1', 'core-json',
+                             'typed-workspace-json.v3', 'typed-workspace-json.v6'),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
              'patch': ARTIFACT})
 
 tool('hia_candidate',
-     'Create an isolated candidate by importing source or applying an exact-base structured Core '
-     'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
-     'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
-     'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
-     'only with identical arguments.',
+     'Create an isolated candidate from a retained source artifact or exact-base Core patch. '
+     'Success admits the resulting Core; it does not prove equivalence, execute the admitted '
+     'program or adopt it. Reuse a request key only with identical arguments. '
+     'typed-workspace-json.v3 retains its six-helper/complete-nominal Worker contract. '
+     'typed-workspace-json.v6 requires a separately pinned whole native program and the same '
+     'Worker nominal authority. Read its issued version index and complete artifacts first. '
+     'Diagnostics bind exact workspace/Core bytes; later patches inherit no proof.',
      obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},
@@ -440,6 +446,23 @@ for name, sample in samples.items():
     validate_case(name, 'inputSchema', sample, True, name + '.positive_request')
     bad = {**sample, 'unchecked_shell_command': 'fixture only'}
     validate_case(name, 'inputSchema', bad, False, name + '.reject_unknown_argument')
+
+for source_format in ('hia-asm.v1', 'core-json',
+                      'typed-workspace-json.v3', 'typed-workspace-json.v6'):
+    imported = {**cmn, 'request_key': 'fixture:request',
+                'change': {'kind': 'import', 'format': source_format, 'source': ref}}
+    validate_case('hia_candidate', 'inputSchema', imported, True,
+                  'candidate.import_format.' + source_format)
+for source_format in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
+                      'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+    imported = {**cmn, 'request_key': 'fixture:request',
+                'change': {'kind': 'import', 'format': source_format, 'source': ref}}
+    validate_case('hia_candidate', 'inputSchema', imported, False,
+                  'candidate.reject_import_format.' + repr(source_format))
+missing_format = {**cmn, 'request_key': 'fixture:request',
+                  'change': {'kind': 'import', 'source': ref}}
+validate_case('hia_candidate', 'inputSchema', missing_format, False,
+              'candidate.reject_missing_import_format')
 
 bad = copy.deepcopy(samples['hia_candidate'])
 bad['change']['base_program']['sha256'] = 'not-a-digest'

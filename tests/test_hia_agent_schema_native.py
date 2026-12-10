@@ -53,6 +53,33 @@ class AgentSchemaSourceTests(unittest.TestCase):
         self.assertEqual(SOURCE.with_name('mcp_http_controller_bootstrap.hepta').read_text(),
                          render_assembly(service_document(component_source('bootstrap'),
                                                           'mcp_http_bootstrap')))
+        from tools.generate_hia_mcp_input_diagnostic import source_program as mcp_diagnostic_source
+        self.assertEqual(SOURCE.with_name('mcp_input_diagnostic.hepta').read_text(),
+                         render_assembly(service_document(mcp_diagnostic_source(),
+                                                          'mcp_input_diagnostic')))
+        from tools.generate_hia_worker_artifact_diagnostic import (
+            document as diagnostic_document, diagnostic_document as payload_diagnostic)
+        tools = (
+            ('hia_artifact', 'worker_artifact_diagnostic'),
+            ('hia_context', 'worker_context_diagnostic'),
+            ('hia_inspect', 'worker_inspection_diagnostic'),
+            ('hia_candidate', 'worker_candidate_diagnostic'),
+            ('hia_emit', 'worker_emit_diagnostic'),
+            ('hia_evaluate', 'worker_evaluate_diagnostic'),
+            ('hia_adopt', 'worker_adopt_diagnostic'),
+            ('hia_rollback', 'worker_rollback_diagnostic'),
+        )
+        for tool, module in tools:
+            with self.subTest(catalog_diagnostic=module):
+                self.assertEqual(SOURCE.with_name(module + '.hepta').read_text(),
+                                 render_assembly(diagnostic_document(tool, module=module)))
+        from hepta.hia_agent_contract import COST_POLICY_SCHEMA
+        self.assertEqual(SOURCE.with_name('worker_context_cost_diagnostic.hepta').read_text(),
+                         render_assembly(payload_diagnostic(
+                             COST_POLICY_SCHEMA, module='worker_context_cost_diagnostic',
+                             label='cost_policy')))
+        from tools.generate_hia_mcp_request import render as request_source
+        self.assertEqual(SOURCE.with_name('mcp_request_route.hepta').read_text(), request_source())
 
 
     def test_generated_discovery_matches_current_opcodes(self):
@@ -907,6 +934,104 @@ class McpBootstrapCatalogNativeTests(unittest.TestCase):
                                      (current_pin, 0, 5, 0, 0))
 
 
+
+class CatalogDiagnosticNativeTests(unittest.TestCase):
+    mcp_manifest = None
+    worker_manifest = None
+
+    def setUp(self):
+        if self.mcp_manifest is None or self.worker_manifest is None:
+            self.skipTest('provide both matching native catalog diagnostic images')
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        self.mcp_image = _installed_json_image(
+            str(self.mcp_manifest), SOURCE.with_name('mcp_input_diagnostic.hepta'),
+            'hepta.hia.mcp-input-diagnostic-native.v1', NativeHiaJsonImage)
+        self.worker_image = _installed_json_image(
+            str(self.worker_manifest), SOURCE.with_name('worker_candidate_diagnostic.hepta'),
+            'hepta.hia.worker-candidate-diagnostic-native.v1', NativeHiaJsonImage)
+
+    def invoke(self, image, arguments, *, role=None, pin=None, raw_selector=0):
+        from hepta.hia_agent_store import wire
+        raw = wire(arguments)
+        source = ctypes.create_string_buffer(raw)
+        output_size = (8 << 20) + 512 if role is not None else 25088
+        with mmap.mmap(-1, output_size) as output, mmap.mmap(-1, 32 << 20) as work:
+            output_pointer = ctypes.addressof(ctypes.c_char.from_buffer(output))
+            work_pointer = ctypes.addressof(ctypes.c_char.from_buffer(work))
+            output[:128] = b'\xa5' * 128
+            if role is not None:
+                struct.pack_into('<Q64s', work, 0, role | (raw_selector << 32), pin.encode())
+            code = image._entry(source, len(raw), output_pointer, len(output),
+                                work_pointer, len(work))
+            if 0 < code < 4294967292:
+                self.assertLessEqual(code, len(output))
+                body = bytes(output[:code])
+            else:
+                body = b''
+            return code, body, bytes(output[:128]) == b'\xa5' * 128
+
+    def test_diagnostic_pin_guards_both_canonical_and_raw_selectors(self):
+        _, pin = catalog()
+        arguments = {'section': 'manifest'}
+        for selector in (0, 1):
+            with self.subTest(selector=selector):
+                self.assertEqual(self.invoke(self.mcp_image, arguments, role=1,
+                                             pin=pin, raw_selector=selector)[:2], (0, b''))
+                for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+                    with self.subTest(rejected_catalog=stale):
+                        self.assertEqual(self.invoke(self.mcp_image, arguments, role=1,
+                                                     pin=stale, raw_selector=selector),
+                                         (4294967293, b'', True))
+        for role, selector in ((0, 0), (12, 0), (1, 2)):
+            with self.subTest(role=role, selector=selector):
+                self.assertEqual(self.invoke(self.mcp_image, arguments, role=role,
+                                             pin=pin, raw_selector=selector),
+                                 (4294967293, b'', True))
+
+    def test_all_import_formats_match_both_native_diagnostic_contracts(self):
+        doc, pin = catalog()
+        role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
+                          if tool['name'] == 'hia_candidate')
+        formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'change': {'kind': 'import', 'source': {
+                         'id': 'fixture:source', 'sha256': 'a' * 64,
+                         'uri': 'hia://artifacts/fixture-source'}}}
+        for format_name in formats:
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            validate(value, tool['inputSchema'])
+            with self.subTest(format=format_name):
+                for selector in (0, 1):
+                    self.assertEqual(self.invoke(self.mcp_image, value, role=role, pin=pin,
+                                                 raw_selector=selector)[:2], (0, b''))
+                self.assertEqual(self.invoke(self.worker_image, value)[:2], (0, b''))
+        invalid = [arguments]
+        for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+            self.assertNotIn(format_name, formats)
+            invalid.append(dict(arguments, change=dict(arguments['change'], format=format_name)))
+        for value in invalid:
+            with self.subTest(rejected_change=value['change']):
+                with self.assertRaises(AgentRejected):
+                    validate(value, tool['inputSchema'])
+                for selector in (0, 1):
+                    code, raw, _ = self.invoke(self.mcp_image, value, role=role,
+                                              pin=pin, raw_selector=selector)
+                    self.assertGreater(code, 0)
+                    error = json.loads(raw)
+                    self.assertEqual(error['code'], -32602)
+                    self.assertEqual(error['message'],
+                                     'HIA input does not match its advertised contract: '
+                                     'arguments.change: oneOf constraints are not satisfied')
+                code, raw, _ = self.invoke(self.worker_image, value)
+                self.assertGreater(code, 0)
+                error = json.loads(raw)
+                self.assertEqual(error['code'], 'E_HIA_SCHEMA')
+                self.assertEqual(error['phase'], 'admission')
+                self.assertEqual(error['retry_action'], 'correct_input')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
@@ -918,6 +1043,8 @@ def main():
     parser.add_argument('--rollback-policy-manifest', type=Path)
     parser.add_argument('--service-bootstrap-manifest', type=Path)
     parser.add_argument('--http-bootstrap-manifest', type=Path)
+    parser.add_argument('--mcp-input-diagnostic-manifest', type=Path)
+    parser.add_argument('--worker-candidate-diagnostic-manifest', type=Path)
     parser.add_argument('--discovery-manifest', type=Path)
     parser.add_argument('--describe-answer-manifest', type=Path)
     parser.add_argument('--inspection-manifest', type=Path)
@@ -931,6 +1058,8 @@ def main():
     RollbackCatalogNativeTests.manifest = args.rollback_policy_manifest
     McpBootstrapCatalogNativeTests.service_manifest = args.service_bootstrap_manifest
     McpBootstrapCatalogNativeTests.http_manifest = args.http_bootstrap_manifest
+    CatalogDiagnosticNativeTests.mcp_manifest = args.mcp_input_diagnostic_manifest
+    CatalogDiagnosticNativeTests.worker_manifest = args.worker_candidate_diagnostic_manifest
     AgentSchemaNativeTests.test_root = args.test_root.resolve()
     AgentResponseSchemaNativeTests.manifest = AgentSchemaNativeTests.manifest
     AgentResponseSchemaNativeTests.response_manifest = args.response_manifest
@@ -947,7 +1076,7 @@ def main():
                               for cls in (AgentSchemaSourceTests, AgentSchemaNativeTests,
                                           AgentResponseSchemaNativeTests, AgentDiscoveryNativeTests,
                                           AgentInspectionNativeTests, RollbackCatalogNativeTests,
-                                          McpBootstrapCatalogNativeTests))
+                                          McpBootstrapCatalogNativeTests, CatalogDiagnosticNativeTests))
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 

@@ -1,20 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74",
+  "catalog_sha256": "b15a2a2a6019c1efc0acf631e73f35d07414237d20d1d75422eeca9c87903846",
   "document_sha256": "7ebe962763d36ff0a24880d40c89cff94e7afb5c3b473ee210a3d8abc8532fe8",
-  "generator_sha256": "91e4834f321ef5dce63b18d46973542fbc858c6b1b802753ae9fd9ab02fc42b8",
+  "generator_sha256": "f25b0c67f9ba4355de1dd2009d9454623ad06b755de173d87c4c62ada2413762",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
-    "status": "passed",
-    "source_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
-    "source_path": "deploy/mcp_tool_contract.py",
-    "source_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
-    "scope": "Catalog shape/integrity only; no runtime tools registered"
+    "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 98,
+  "check_count": 104,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -211,6 +207,51 @@
     },
     {
       "case": "hia_rollback.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.import_format.hia-asm.v1",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.core-json",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.typed-workspace-json.v3",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.typed-workspace-json.v6",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v5'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v7'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.V6'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v6\\n'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_missing_import_format",
       "passed": true,
       "expected": "reject"
     },
@@ -467,18 +508,6 @@
       "case": "verify.retained_evidence_artifact_required",
       "passed": true,
       "expected": "reject"
-    },
-    {
-      "case": "runtime_catalog.reviewed_checker_accepts_catalog",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.missing_annotation_rejected",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.schema_drift_rejected",
-      "passed": true
     }
   ],
   "claims": {
