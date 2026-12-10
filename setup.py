@@ -83,12 +83,32 @@ def nominal_program_resources(existing):
     return names
 
 
+def typed_program_resources(existing):
+    """Copy exact whole-product source data, without selecting executable code."""
+    tree = ast.parse((ROOT / 'hepta/hia_agent_contract.py').read_text())
+    declarations = [node for node in tree.body if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == 'TYPED_PROGRAM_BUILD_FILES'
+                            for target in node.targets)]
+    if len(declarations) != 1:
+        raise ValueError('one typed-program package resource tuple is required')
+    names = ast.literal_eval(declarations[0].value)
+    if (type(names) is not tuple or any(type(name) is not str or not name
+            or Path(name).is_absolute() or '..' in Path(name).parts for name in names)
+            or len(names) != len(set(names))):
+        raise ValueError('invalid or duplicate typed-program package resources')
+    # Existing nominal and single-image lists own their overlapping resources.
+    return tuple(name for name in names if name not in existing)
+
+
 class AgentResourceBuild(build_py):
     def run(self):
         super().run()
         self._agent_outputs=[]
         names = agent_resources()
-        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:
+        names = (names + executable_capture_resources(names) + nominal_program_resources(names)
+                 + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES
+                 + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES)
+        for name in names + typed_program_resources(names):
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
             target=Path(self.build_lib)/'hepta/_data'/name
