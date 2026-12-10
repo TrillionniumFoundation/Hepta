@@ -406,11 +406,9 @@ class CliSession:
             from .hia_program_native import build_program_machine
             result = build_program_machine(value(a), field(b, c), kind=field(b, 5), linker="cc")
         elif operation == 42:
-            from .hia_program_selfhost import _verify_selfhost_input, build_program_selfhost
-            from .hia_program_tools import verify_program_input
-            program, _nominal_schema = verify_program_input(value(a), verifier=_verify_selfhost_input)
+            from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
-            result = build_program_selfhost(program, arguments.output,
+            result = build_program_selfhost(value(a), arguments.output,
                 manifest=arguments.selfhost_manifest,
                 manifest_sha256=arguments.selfhost_manifest_sha256,
                 kind=arguments.kind, target=arguments.target)

@@ -375,8 +375,10 @@ class PublicSelfhostNativeTests(unittest.TestCase):
 
     def test_actual_installed_package_has_no_checkout_or_authoring_dependency(self):
         """Execute the public API from build_py's package in an isolated process."""
+        from hepta.hia_agent_assembly import render_assembly
         from tests.test_hia_program_composite import scalar_task_program
-        inputs = (document(1), resource_witness(9)[0], scalar_task_program())
+        inputs = (document(1), resource_witness(9)[0], scalar_task_program(),
+                  render_assembly(document(6)).encode())
         probe = r'''
 import ctypes, importlib.util, json, os, sys
 from hashlib import sha256
@@ -426,8 +428,9 @@ print('ACTUAL_INSTALLED_PUBLIC_SELFHOST_PASS')
         for index, source in enumerate(inputs):
             folder = self.path('installed-' + str(index))
             folder.mkdir(mode=0o700)
-            input_path = folder / ('resource.json' if index == 1 else 'nominal.json' if index == 2 else 'program.json')
-            input_path.write_bytes(wire(source))
+            input_path = folder / ('resource.json' if index == 1 else 'nominal.json' if index == 2
+                                   else 'program.hepta' if index == 3 else 'program.json')
+            input_path.write_bytes(source if type(source) is bytes else wire(source))
             output_path, record_path = folder / 'program.o', folder / 'record.json'
             completed = subprocess.run([sys.executable, '-I', '-B', '-S', '-c', probe,
                 str(self.installed), str(self.manifest), self.pin, str(input_path),
@@ -440,6 +443,91 @@ print('ACTUAL_INSTALLED_PUBLIC_SELFHOST_PASS')
             self.assertEqual(completed.stdout, b'ACTUAL_INSTALLED_PUBLIC_SELFHOST_PASS\n')
             self.assertEqual(completed.stderr, b'')
             self.records.append({'actual_installed_package': json.loads(record_path.read_bytes())})
+
+    def test_explicit_source_raw_bytes_reach_complete_native_owner(self):
+        from hepta.hia_agent_assembly import render_assembly
+        source = document(6)
+        assembly = render_assembly(source).encode()
+        expected, _ = self.build(wire(source), 'explicit-source-json-neighbor')
+        variants = (assembly, b'\r\n \t\r\n' + assembly.replace(b'\n', b'\r\n'))
+        for index, submitted in enumerate(variants):
+            packet = self.selected.packet(submitted)
+            self.assertEqual((packet['action'], packet['profile'], packet['canonical']),
+                             (1, 5, submitted))
+            with patch.dict(os.environ, self.nominal_env), \
+                    patch('hepta.hia_agent_assembly.assemble_program', side_effect=AssertionError('host source parser')), \
+                    patch('hepta.hia_program._decode', side_effect=AssertionError('host program parser')), \
+                    patch('hepta.hia_program.verify_program', side_effect=AssertionError('host program verifier')):
+                raw, report = self.build(submitted, 'explicit-source-' + str(index))
+            self.assertEqual(raw, expected)
+            self.assertEqual(self.execute(raw), 42)
+            admission = report['source_admission']
+            self.assertEqual(admission['format'], 'explicit-hia-asm')
+            self.assertEqual(admission['input_sha256'], sha256(submitted).hexdigest())
+            self.assertEqual(admission['canonical_source_sha256'], sha256(wire(source)).hexdigest())
+            self.assertEqual(admission['native_profile'], 0)
+            self.assertFalse(admission['host_semantic_fallback'])
+            self.assertEqual(admission['capture']['compiler_sha256'],
+                             self.selected.value['compiler']['sha256'])
+            self.assertNotIn('nominal_lowering', report)
+
+    def test_explicit_source_full_u64_and_native_syntax_refusals(self):
+        from hepta.hia_agent_assembly import render_assembly
+        source = document(9, [function(returns=('u64',),
+            operations=[const('answer', 'u64', (1 << 64) - 1)])])
+        assembly = render_assembly(source).encode()
+        expected, _ = self.build(wire(source), 'explicit-source-u64-json-neighbor')
+        bads = (assembly.replace(b'hia-asm.v1', b'hia-asm.v99', 1),
+                assembly + b'\nnot an instruction\n', assembly + b'\x00',
+                b'hia-asm.v1\n' + bytes(1 << 20))
+        with patch.dict(os.environ, self.nominal_env), \
+                patch('hepta.hia_agent_assembly.assemble_program', side_effect=AssertionError('host source parser')), \
+                patch('hepta.hia_program._decode', side_effect=AssertionError('host program parser')), \
+                patch('hepta.hia_program.verify_program', side_effect=AssertionError('host program verifier')):
+            raw, report = self.build(assembly, 'explicit-source-u64')
+            for index, submitted in enumerate(bads):
+                target = self.path('explicit-source-refusal-' + str(index) + '.o')
+                with self.assertRaises(HIAProgramRejected) as caught:
+                    api.build_program_selfhost(submitted, target,
+                        manifest=self.manifest, manifest_sha256=self.pin)
+                code, status = ('E_HIA_ASSEMBLY_LIMIT', 3) if index == 3 else ('E_HIA_ASSEMBLY', 2)
+                self.assertEqual(caught.exception.code, code)
+                self.assertEqual(caught.exception.capture['admission']['returncode'], status)
+                self.assertEqual(caught.exception.capture['diagnostic']['returncode'], status)
+                self.assertFalse(target.exists())
+                self.records.append({'explicit_source_refusal': code,
+                    'capture': caught.exception.capture, 'output_absent': True})
+        self.assertEqual(raw, expected)
+        self.assertEqual(self.execute(raw, result_type=ctypes.c_uint64), (1 << 64) - 1)
+        self.assertFalse(report['source_admission']['host_semantic_fallback'])
+
+    def test_explicit_source_hosted_and_native_cli_keep_raw_boundary(self):
+        from hepta import cli
+        from hepta.hia_agent_assembly import render_assembly
+        assembly = b'\r\n \t' + render_assembly(document(6)).encode().replace(b'\n', b'\r\n')
+        source = self.path('explicit-cli-program.hepta')
+        source.write_bytes(assembly)
+        for selected in (False, True):
+            target = self.path('explicit-native-cli.o' if selected else 'explicit-hosted-cli.o')
+            args = ['build', str(source), '-o', str(target), '--backend', 'selfhost',
+                    '--selfhost-manifest', str(self.manifest), '--selfhost-manifest-sha256', self.pin]
+            output, errors = io.StringIO(), io.StringIO()
+            env = {key: val for key, val in os.environ.items() if key != 'HEPTA_HIA_CLI_MANIFEST'}
+            env.update(self.nominal_env)
+            if selected:
+                env['HEPTA_HIA_CLI_MANIFEST'] = str(self.cli_manifest)
+            with patch.dict(os.environ, env, clear=True), redirect_stdout(output), redirect_stderr(errors), \
+                    patch('hepta.hia_agent_assembly.assemble_program', side_effect=AssertionError('CLI host source parser')), \
+                    patch('hepta.hia_program._decode', side_effect=AssertionError('CLI host program parser')), \
+                    patch('hepta.hia_program.verify_program', side_effect=AssertionError('CLI eager verifier')):
+                result = cli.hia_main(args)
+            self.assertEqual((result, errors.getvalue()), (0, ''))
+            report = json.loads(output.getvalue())
+            self.assertEqual(report['profile'], public.PROFILE)
+            self.assertEqual(report['source_admission']['input_sha256'], sha256(assembly).hexdigest())
+            self.assertFalse(report['source_admission']['host_semantic_fallback'])
+            self.assertEqual(self.execute(target.read_bytes()), 42)
+            self.records.append({'explicit_cli_native_selected': selected, 'report': report})
 
 
 if __name__ == '__main__':

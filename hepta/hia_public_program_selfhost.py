@@ -285,8 +285,8 @@ def decode_packet(raw, capture):
     result = {'action': action, 'profile': profile, 'canonical': raw[FRAME_BYTES:canonical_end],
         'wire': raw[canonical_end:wire_end], 'object': raw[wire_end:]}
     if action == 1:
-        if profile not in (1, 2, 3, 4) or any((wire_size, object_size, exports_start, exports_size)):
-            _reject('native nominal continuation is not one exact existing namespace')
+        if profile not in (1, 2, 3, 4, 5) or any((wire_size, object_size, exports_start, exports_size)):
+            _reject('native source continuation is not one exact admitted namespace')
         return result
     if (not 1 <= profile <= 9 or not wire_size or not 64 <= object_size <= CAPACITY
             or not 2 <= exports_size <= 128 * 132 + 2):
@@ -363,16 +363,24 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
     packet = selection.packet(submitted, timeout_seconds=_remaining(deadline), deadline=deadline)
     input_capture = packet['capture']
     original, nominal_capture, nominal_profile = packet['canonical'], None, None
+    source_admission = None
     if packet['action'] == 1:
-        nominal_profile = packet['profile']
+        continuation_profile = packet['profile']
         if expected_original is not None and original != expected_original:
             raise HIAProgramRejected('structured input and executable core differ', 'E_HIA_CORE')
-        from .hia_nominal_program_native import lower_nominal
-        lowered_original, lowered_core, profile, nominal_capture = lower_nominal(
+        from .hia_nominal_program_native import lower_nominal, admit_source
+        admission = admit_source if continuation_profile == 5 else lower_nominal
+        lowered_original, lowered_core, profile, nominal_capture = admission(
             original, timeout_seconds=_remaining(deadline), deadline=deadline)
-        if (lowered_original != original or profile != nominal_profile
-                or expected_core is not None and lowered_core != expected_core):
+        if (expected_core is not None and lowered_core != expected_core
+                or continuation_profile != 5 and (lowered_original != original or profile != continuation_profile)
+                or profile == 0 and lowered_original != lowered_core):
             raise HIAProgramRejected('structured input and executable core differ', 'E_HIA_CORE')
+        nominal_profile = profile or None
+        if continuation_profile == 5:
+            source_admission = {'format': 'explicit-hia-asm', 'input_sha256': sha256(original).hexdigest(),
+                'canonical_source_sha256': sha256(lowered_original).hexdigest(),
+                'native_profile': profile, 'capture': nominal_capture, 'host_semantic_fallback': False}
         if nominal_capture['compiler_sha256'] != selection.value['compiler']['sha256']:
             raise SelfhostBuildRejected('E_HIA_SELFHOST_NOMINAL',
                 'nominal and compiler selections differ: compiler_sha256')
@@ -381,7 +389,7 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
             raise SelfhostBuildRejected('E_HIA_SELFHOST_NOMINAL', 'nominal and compiler source contracts differ')
         packet = selection.packet(lowered_core, timeout_seconds=_remaining(deadline), deadline=deadline)
         if (packet['action'] != 0 or packet['canonical'] != lowered_core
-                or packet['profile'] != (6, 7, 7, 8)[nominal_profile - 1]):
+                or nominal_profile is not None and packet['profile'] != (6, 7, 7, 8)[nominal_profile - 1]):
             raise HIAProgramRejected('complete native nominal Core is not canonical', 'E_HIA_CORE')
     elif expected_original is not None:
         raise HIAProgramRejected('structured input and executable core differ', 'E_HIA_CORE')
@@ -438,6 +446,9 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
             'compiler_executed': True, 'generated_program_executed': False,
             'hosted_cli_and_publication': True, 'operator_pin_is_correctness_proof': False,
             'whole_native_delivery_qualified': False, 'production_activated': False}}
+    if source_admission is not None:
+        report['native_input_capture'] = input_capture
+        report['source_admission'] = source_admission
     if nominal_profile is not None:
         report['native_input_capture'] = input_capture
         report['nominal_capture'] = nominal_capture
