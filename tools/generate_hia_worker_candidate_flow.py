@@ -35,7 +35,7 @@ def inspect_command(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         put(w, RETAINED_PURPOSE, CANDIDATE_READ_INPUT)
         move_fragment(w, INSPECTION_ACTUAL, INSPECTION_REFERENCE)
         return inspection_retained_query(o, w, 0)
-    if role == 4 and tag >= 1 and tag <= 4 and bytes == 0:
+    if role == 4 and tag >= 1 and tag <= 5 and bytes == 0:
         put(w, CANDIDATE_MODE, tag)
         return begin_transform(o, w, tag)
     if role == 5 and (tag == 8 or tag == 9):
@@ -101,6 +101,12 @@ def candidate_ingress(o:mutbuf, w:mutbuf, status:u64) -> u64:
 
 def begin_transform(o:mutbuf, w:mutbuf, mode:u64) -> u64:
     size = get(w, CANDIDATE_SOURCE + 16)
+    if mode == 5:
+        if size == 0 or size > 8388608:
+            put(o, HEADER, CANDIDATE_TYPED_LIMIT)
+            put(o, HEADER + 8, size)
+            return action(o, w, CANDIDATE_REFUSED, RUN, CANDIDATE_TYPED_HELPER_ROLE, 0, 0, 16)
+        return read_span(o, w, CANDIDATE_TYPED_PRODUCT, get(w, ROLE_BASE + 8 * CANDIDATE_TYPED_PRODUCT_ROLE), 0, 0)
     if mode == 1:
         if size == 0 or size > 8388608:
             return candidate_ingress(o, w, choose(size == 0, 41, 2))
@@ -143,7 +149,7 @@ def candidate_admission(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
             return BAD
         return candidate_explain(o, w, mode, CANDIDATE_SOURCE)
     fd = input_word(s, 32)
-    if mode >= 3 and size >= 8:
+    if (mode == 3 or mode == 4) and size >= 8:
         tag = input_word(s, 64)
         if tag == CANDIDATE_PATCH_REFUSAL and size == 16:
             fragment(o, 0, fd, 0, size)
@@ -151,7 +157,7 @@ def candidate_admission(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         if tag == CANDIDATE_PATCH_CORE_REFUSAL and size >= 10 and size <= 8388616:
             hold(w, CANDIDATE_REJECTED_CORE, fd, 8, size - 8)
             return candidate_explain(o, w, 1, CANDIDATE_REJECTED_CORE)
-    head = choose(mode == 1, 64, choose(mode == 2, 0, 32))
+    head = choose(mode == 1 or mode == 5, 64, choose(mode == 2, 0, 32))
     if size < head:
         return BAD
     sample_span(s, w, CANDIDATE_TRANSFORM)
@@ -181,8 +187,13 @@ def candidate_bind_extents(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return BAD
     if candidate_extent(s, w, 80, CANDIDATE_CORE) == False:
         return BAD
-    put(w, CANDIDATE_PROFILE, input_word(s, 72))
-    if get(w, CANDIDATE_MODE) < 3:
+    mode = get(w, CANDIDATE_MODE)
+    put(w, CANDIDATE_PROFILE, choose(mode == 5, 5, input_word(s, 72)))
+    if mode == 5:
+        if input_word(s, 72) != 0:
+            return BAD
+        move_fragment(w, CANDIDATE_SOURCE, CANDIDATE_ORIGINAL)
+    elif mode < 3:
         if candidate_extent(s, w, 96, CANDIDATE_ORIGINAL) == False:
             return BAD
     elif candidate_extent(s, w, 112, CANDIDATE_DOCUMENT) == False:
@@ -232,16 +243,134 @@ def candidate_transform_state(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     return BAD
 '''
 
+TYPED_TRANSFORM = r'''
+def candidate_typed_state(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
+    if state == CANDIDATE_TYPED_PRODUCT or state == CANDIDATE_TYPED_NOMINAL:
+        size = input_word(s, 40)
+        if size < 2 or size > choose(state == CANDIDATE_TYPED_PRODUCT, 131072, 32768):
+            return BAD
+        if state == CANDIDATE_TYPED_PRODUCT:
+            sample_span(s, w, CANDIDATE_TYPED_PRODUCT_SPAN)
+            return read_span(o, w, CANDIDATE_TYPED_NOMINAL, get(w, ROLE_BASE + 8 * CANDIDATE_TYPED_NOMINAL_ROLE), 0, 0)
+        sample_span(s, w, CANDIDATE_TYPED_NOMINAL_SPAN)
+        store(o, HEADER, 91)
+        store(o, 448, 44)
+        store(o, 449, 93)
+        vector_span(w, o, CANDIDATE_TYPED_PRODUCT_SPAN, HEADER + 1)
+        vector_part(o, HEADER + 25, INLINE_FRAGMENT, 448, 1)
+        vector_span(w, o, CANDIDATE_TYPED_NOMINAL_SPAN, HEADER + 49)
+        vector_part(o, HEADER + 73, INLINE_FRAGMENT, 449, 1)
+        return wide_inspection(o, w, CANDIDATE_TYPED_AUTHORITY, CANDIDATE_TYPED_HELPER_ROLE, 0, 4, 1)
+    if state == CANDIDATE_TYPED_AUTHORITY:
+        if plan_ok(s) == False or input_word(s, 40) != 256:
+            return BAD
+        body_span(s, w, CANDIDATE_TYPED_BINDING)
+        return read_span(o, w, CANDIDATE_TYPED_AUTHORITY_BYTES, input_word(s, 32), 8, 248)
+    if state == CANDIDATE_TYPED_AUTHORITY_BYTES:
+        if input_word(s, 64) != CANDIDATE_TYPED_BIND_TAG:
+            return BAD
+        if typed_equal_pin(s, w, 216, CANDIDATE_TYPED_PIN) == False:
+            return BAD
+        if typed_equal_pin(s, w, 248, CANDIDATE_TYPED_NOMINAL_PIN) == False:
+            return BAD
+        if typed_equal_pin(s, w, 280, CANDIDATE_TYPED_NOMINAL_MANIFEST_PIN) == False:
+            return BAD
+        total = input_word(s, 72)
+        nominal = input_word(s, 80)
+        if total <= nominal or total > 8388608 or nominal <= 176:
+            return BAD
+        put(w, CANDIDATE_TYPED_TOTAL, total)
+        put(w, CANDIDATE_TYPED_NOMINAL_SIZE, nominal)
+        return read_span(o, w, CANDIDATE_TYPED_EXECUTABLE, get(w, ROLE_BASE + 8 * CANDIDATE_TYPED_ROLE), 0, 0)
+    if state == CANDIDATE_TYPED_EXECUTABLE:
+        if input_word(s, 40) != get(w, CANDIDATE_TYPED_TOTAL):
+            return BAD
+        hold(w, CANDIDATE_TYPED_TAIL, input_word(s, 32), get(w, CANDIDATE_TYPED_TOTAL) - get(w, CANDIDATE_TYPED_NOMINAL_SIZE), get(w, CANDIDATE_TYPED_NOMINAL_SIZE))
+        return inspection_hash(o, w, CANDIDATE_TYPED_TAIL_HASHED, CANDIDATE_TYPED_TAIL)
+    if state == CANDIDATE_TYPED_TRANSFORMED:
+        status = input_word(s, 24)
+        size = input_word(s, 40)
+        if status == 0:
+            if size < 2 or size > 8388608:
+                return BAD
+            sample_span(s, w, CANDIDATE_TYPED_CORE)
+            use_span(w, o, CANDIDATE_TYPED_CORE, 0)
+            return action(o, w, CANDIDATE_TRANSFORMED, RUN, NOMINAL_ROLE, 0, 1, 0)
+        if (status != 512 and status != 768 and status != 1024) or size < 32 or size > 65568:
+            return BAD
+        if input_word(s, 64) != CANDIDATE_TYPED_ERROR:
+            return BAD
+        stage = input_word(s, 72)
+        if stage < 1 or stage > 7 or input_word(s, 88) != size - 32:
+            return BAD
+        put(w, CANDIDATE_TYPED_RETURN, status >> 8)
+        put(w, CANDIDATE_TYPED_STAGE, stage)
+        sample_span(s, w, CANDIDATE_TYPED_FRAME)
+        return inspection_hash(o, w, CANDIDATE_TYPED_INPUT_HASHED, CANDIDATE_SOURCE)
+    if state == CANDIDATE_TYPED_EVIDENCE_RENDERED:
+        if plan_ok(s) == False or input_word(s, 40) < 10 or input_word(s, 40) > 266240:
+            return BAD
+        body_span(s, w, CANDIDATE_DOCUMENT)
+        put(w, INSPECTION_KIND, 9)
+        return run_candidate_publication(o, w, 9, 0)
+    return BAD
+
+def typed_equal_pin(s:readbuf, w:mutbuf, at:u64, pin:u64) -> bool:
+    index = 0
+    while index < 32:
+        if byte(s, at + index) != byte(w, pin + index):
+            return False
+        index = index + 1
+    return True
+
+def typed_hex(value:u64) -> u64:
+    return choose(value < 10, value + 48, value + 87)
+'''
+
 DOCUMENTS = r'''
 def candidate_hashed(s:readbuf, o:mutbuf, w:mutbuf, at:u64) -> u64:
     phase = get(w, INSPECTION_HASH_RESUME)
+    if phase == CANDIDATE_TYPED_TAIL_HASHED:
+        index = 0
+        while index < 32:
+            value = byte(w, CANDIDATE_TYPED_NOMINAL_PIN + index)
+            if byte(s, at + 2 * index) != typed_hex(value >> 4) or byte(s, at + 2 * index + 1) != typed_hex(value & 15):
+                return BAD
+            index = index + 1
+        use_span(w, o, CANDIDATE_SOURCE, 0)
+        return action(o, w, CANDIDATE_TYPED_TRANSFORMED, RUN, CANDIDATE_TYPED_ROLE, 0, 1, 0)
+    if phase == CANDIDATE_TYPED_INPUT_HASHED:
+        put(o, HEADER, CANDIDATE_TYPED_EVIDENCE)
+        put(o, HEADER + 8, get(w, CANDIDATE_TYPED_RETURN))
+        put(o, HEADER + 16, get(w, CANDIDATE_SOURCE + 16))
+        put(o, HEADER + 24, input_word(s, 40))
+        put(o, HEADER + 32, get(w, CANDIDATE_TYPED_FRAME + 16))
+        put(o, HEADER + 40, 248)
+        copy_private(w, o, CANDIDATE_TYPED_PRODUCT_PIN, HEADER + 48, 32)
+        vector_span(w, o, CANDIDATE_TYPED_BINDING, HEADER + 80)
+        vector_part(o, HEADER + 104, input_word(s, 32), 0, input_word(s, 40))
+        vector_span(w, o, CANDIDATE_TYPED_FRAME, HEADER + 128)
+        return wide_inspection(o, w, CANDIDATE_TYPED_EVIDENCE_RENDERED, CANDIDATE_TYPED_HELPER_ROLE, 0, 3, 80)
     if phase == CANDIDATE_CORE_HASHED:
         copy_span(s, w, at, CANDIDATE_DIGESTS, 64)
-        if get(w, CANDIDATE_MODE) < 3:
+        mode = get(w, CANDIDATE_MODE)
+        if mode < 3 or mode == 5:
             sample_span(s, w, CANDIDATE_CORE_HASH_RECEIPT)
             return inspection_hash(o, w, CANDIDATE_ORIGINAL_HASHED, CANDIDATE_ORIGINAL)
         return inspection_hash(o, w, CANDIDATE_DIAGNOSTIC_HASHED, CANDIDATE_DOCUMENT)
     if phase == CANDIDATE_ORIGINAL_HASHED:
+        if get(w, CANDIDATE_MODE) == 5:
+            put(o, HEADER, CANDIDATE_TYPED_SUCCESS)
+            put(o, HEADER + 8, get(w, CANDIDATE_CORE + 16))
+            put(o, HEADER + 16, get(w, CANDIDATE_SOURCE + 16))
+            put(o, HEADER + 24, get(w, CANDIDATE_CORE_HASH_RECEIPT + 16))
+            put(o, HEADER + 32, input_word(s, 40))
+            put(o, HEADER + 40, 248)
+            copy_private(w, o, CANDIDATE_TYPED_PRODUCT_PIN, HEADER + 48, 32)
+            vector_span(w, o, CANDIDATE_TYPED_BINDING, HEADER + 80)
+            vector_span(w, o, CANDIDATE_CORE_HASH_RECEIPT, HEADER + 104)
+            vector_part(o, HEADER + 128, input_word(s, 32), 0, input_word(s, 40))
+            return wide_inspection(o, w, CANDIDATE_DIAGNOSTIC_BOUND, CANDIDATE_TYPED_HELPER_ROLE, 0, 3, 80)
         put(o, HEADER, CANDIDATE_IMPORT_DIAGNOSTIC)
         put(o, HEADER + 8, get(w, CANDIDATE_PROFILE))
         put(o, HEADER + 16, get(w, CANDIDATE_CORE + 16))
@@ -308,6 +437,15 @@ def candidate_document_state(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
     if state == CANDIDATE_PUBLISHED:
         if input_word(s, 40) < 2:
             return BAD
+        if get(w, CANDIDATE_MODE) == 5 and get(w, CANDIDATE_TYPED_RETURN) != 0:
+            if input_word(s, 40) != 200:
+                return BAD
+            put(o, HEADER, CANDIDATE_TYPED_RESULT)
+            put(o, HEADER + 8, get(w, CANDIDATE_TYPED_RETURN))
+            put(o, HEADER + 16, get(w, CANDIDATE_TYPED_STAGE))
+            put(o, HEADER + 24, 0)
+            fragment(o, 0, input_word(s, 32), 0, 200)
+            return action(o, w, CANDIDATE_REFUSED, RUN, CANDIDATE_TYPED_HELPER_ROLE, 0, 1, 32)
         sample_span(s, w, CANDIDATE_DOCUMENT_RECEIPT)
         kind = get(w, INSPECTION_KIND)
         return inspection_feedback(o, w, kind - 1, kind, CANDIDATE_DOCUMENT_RECEIPT)
@@ -320,15 +458,20 @@ def replace_function(source, name, replacement):
 
 def program():
     constants, controls = inspection.recipe()
-    constants.update(ROLE_COUNT=38, ENTRY_BYTES=64 + 312 + 38 * 40, SCHEMA_TOOL=6)
+    constants.update(ROLE_COUNT=42, ENTRY_BYTES=64 + 312 + 42 * 40, SCHEMA_TOOL=6)
     constants.update(CANDIDATE_ASSEMBLY_ROLE=34, CANDIDATE_PATCH_ROLE=35,
-                     CANDIDATE_INGRESS_ROLE=36, CANDIDATE_DIAGNOSTIC_ROLE=37)
+                     CANDIDATE_INGRESS_ROLE=36, CANDIDATE_DIAGNOSTIC_ROLE=37,
+                     CANDIDATE_TYPED_ROLE=38, CANDIDATE_TYPED_PRODUCT_ROLE=39,
+                     CANDIDATE_TYPED_NOMINAL_ROLE=40, CANDIDATE_TYPED_HELPER_ROLE=41)
     states = (
         'CANDIDATE_BUDGET_BOUND', 'CANDIDATE_CLOCK_BOUND', 'CANDIDATE_ATTEMPT_BOUND',
         'CANDIDATE_INGRESS_CHECKED', 'CANDIDATE_TRANSFORMED', 'CANDIDATE_ADMISSION_BOUND',
         'CANDIDATE_ADMISSION_EXTENTS', 'CANDIDATE_EXPLAINED', 'CANDIDATE_REFUSED',
         'CANDIDATE_DIAGNOSTIC_BOUND', 'CANDIDATE_PUBLICATION_CONTEXT', 'CANDIDATE_PUBLISHED',
         'CANDIDATE_CORE_HASHED', 'CANDIDATE_ORIGINAL_HASHED', 'CANDIDATE_DIAGNOSTIC_HASHED',
+        'CANDIDATE_TYPED_TRANSFORMED', 'CANDIDATE_TYPED_EVIDENCE_RENDERED', 'CANDIDATE_TYPED_INPUT_HASHED',
+        'CANDIDATE_TYPED_PRODUCT', 'CANDIDATE_TYPED_NOMINAL', 'CANDIDATE_TYPED_AUTHORITY',
+        'CANDIDATE_TYPED_AUTHORITY_BYTES', 'CANDIDATE_TYPED_EXECUTABLE', 'CANDIDATE_TYPED_TAIL_HASHED',
     )
     constants.update({name: constants['INSPECTION_LOWERING_PROFILE_BOUND'] + 1 + index
                       for index, name in enumerate(states)})
@@ -349,6 +492,13 @@ def program():
     constants.update({name: 3144 + 24 * index for index, name in enumerate(slots)})
     constants.update({name: 3416 + 8 * index for index, name in enumerate(scalars)})
     constants['CANDIDATE_DIGESTS'] = 3496
+    constants.update(CANDIDATE_TYPED_CORE=3624, CANDIDATE_TYPED_FRAME=3648,
+                     CANDIDATE_TYPED_RETURN=3672, CANDIDATE_TYPED_STAGE=3680,
+                     CANDIDATE_TYPED_PIN=3688, CANDIDATE_TYPED_PRODUCT_SPAN=3720,
+                     CANDIDATE_TYPED_NOMINAL_SPAN=3744, CANDIDATE_TYPED_BINDING=3768,
+                     CANDIDATE_TYPED_NOMINAL_PIN=3792, CANDIDATE_TYPED_PRODUCT_PIN=3824,
+                     CANDIDATE_TYPED_NOMINAL_MANIFEST_PIN=3856, CANDIDATE_TYPED_NOMINAL_SIZE=3888,
+                     CANDIDATE_TYPED_TOTAL=3896, CANDIDATE_TYPED_TAIL=3904)
     words = {
         'INSPECTION_ACTION_TAG': b'HIACNA01', 'INSPECTION_OUTCOME_TAG': b'HIACND01',
         'CANDIDATE_BUDGET_PREFIX': b'[{"budge', 'CANDIDATE_BUDGET_MIDDLE': b't":',
@@ -360,12 +510,15 @@ def program():
         'STATUS_HEAD': b'--agent-', 'STATUS_TAIL': b'status',
         'JSON_REFUSAL_HEAD': b'["json",', 'ASSEMBLY_REFUSAL_HEAD': b'["assemb',
         'ASSEMBLY_REFUSAL_TAIL': b'ly",',
+        'CANDIDATE_TYPED_ERROR': b'HIATERR1', 'CANDIDATE_TYPED_LIMIT': b'HIATLI01',
+        'CANDIDATE_TYPED_EVIDENCE': b'HIATEV01', 'CANDIDATE_TYPED_RESULT': b'HIATRS01',
+        'CANDIDATE_TYPED_BIND_TAG': b'HIATBD01', 'CANDIDATE_TYPED_SUCCESS': b'HIATOK01',
     }
     constants.update({name: int.from_bytes(word, 'little') for name, word in words.items()})
 
     driver = inspection.DRIVER.replace(
         'if input_word(s, 16) != operation or input_word(s, 24) != 0:',
-        'allow_exit = state == CANDIDATE_TRANSFORMED or state == CANDIDATE_EXPLAINED\n'
+        'allow_exit = state == CANDIDATE_TRANSFORMED or state == CANDIDATE_EXPLAINED or state == CANDIDATE_TYPED_TRANSFORMED\n'
         '    if input_word(s, 16) != operation or (input_word(s, 24) != 0 and allow_exit == False):',
     ).replace(
         '    return inspection_render(s, o, w, state)',
@@ -375,6 +528,8 @@ def program():
         '        return candidate_budget_state(s, o, w, state)\n'
         '    if state >= CANDIDATE_INGRESS_CHECKED and state <= CANDIDATE_DIAGNOSTIC_BOUND:\n'
         '        return candidate_transform_state(s, o, w, state)\n'
+        '    if state >= CANDIDATE_TYPED_TRANSFORMED and state <= CANDIDATE_TYPED_TAIL_HASHED:\n'
+        '        return candidate_typed_state(s, o, w, state)\n'
         '    return candidate_document_state(s, o, w, state)',
     ).replace('return installation_profile_request(o, w, True)',
               'return candidate_request_admission(o, w)')
@@ -443,6 +598,15 @@ def program():
     )
     specialized = []
     for control in controls:
+        if control.startswith('\ndef artifact_entry('):
+            control = control.replace(
+                '    return clock_sample(o, w, INSPECTION_CLOCK, 0)',
+                '    copy_span(s, w, ENTRY_HEAD + DOSSIER_HEAD + DESCRIPTOR_BYTES * CANDIDATE_TYPED_ROLE + 8, CANDIDATE_TYPED_PIN, 32)\n'
+                '    copy_span(s, w, ENTRY_HEAD + DOSSIER_HEAD + DESCRIPTOR_BYTES * NOMINAL_ROLE + 8, CANDIDATE_TYPED_NOMINAL_PIN, 32)\n'
+                '    copy_span(s, w, ENTRY_HEAD + DOSSIER_HEAD + DESCRIPTOR_BYTES * CANDIDATE_TYPED_PRODUCT_ROLE + 8, CANDIDATE_TYPED_PRODUCT_PIN, 32)\n'
+                '    copy_span(s, w, ENTRY_HEAD + DOSSIER_HEAD + DESCRIPTOR_BYTES * CANDIDATE_TYPED_NOMINAL_ROLE + 8, CANDIDATE_TYPED_NOMINAL_MANIFEST_PIN, 32)\n'
+                '    return clock_sample(o, w, INSPECTION_CLOCK, 0)',
+            )
         if control.startswith('\ndef settle_transaction('):
             control = control.replace('    if found != 1:', (
                 '    if purpose == CANDIDATE_WRITE_ATTEMPT:\n'
@@ -467,7 +631,7 @@ def program():
         function(inspection.VIEW_DRIVER, name).replace('inspection_hash_bound(s, o, w, at + 10)',
                                                       'candidate_hashed(s, o, w, at + 10)')
         for name in ('inspection_hash', 'inspection_hash_result'))
-    return flow_source(driver, (effect, command_helpers, TRANSFORM, DOCUMENTS, retained, store,
+    return flow_source(driver, (effect, command_helpers, TRANSFORM, TYPED_TRANSFORM, DOCUMENTS, retained, store,
                                 *wire, *hash_functions, *specialized), constants)
 
 
