@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_typed_native_coordinator import EXECUTABLE_LIMIT
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_worker_context_flow import flow_source, function
 from tools import generate_hia_worker_inspection_flow as inspection
@@ -277,7 +278,7 @@ def candidate_typed_state(s:readbuf, o:mutbuf, w:mutbuf, state:u64) -> u64:
             return BAD
         total = input_word(s, 72)
         nominal = input_word(s, 80)
-        if total <= nominal or total > 8388608 or nominal <= 176:
+        if total <= nominal or total > CANDIDATE_TYPED_EXECUTABLE_LIMIT or nominal <= 176:
             return BAD
         put(w, CANDIDATE_TYPED_TOTAL, total)
         put(w, CANDIDATE_TYPED_NOMINAL_SIZE, nominal)
@@ -492,6 +493,7 @@ def program():
     constants.update({name: 3144 + 24 * index for index, name in enumerate(slots)})
     constants.update({name: 3416 + 8 * index for index, name in enumerate(scalars)})
     constants['CANDIDATE_DIGESTS'] = 3496
+    constants['CANDIDATE_TYPED_EXECUTABLE_LIMIT'] = EXECUTABLE_LIMIT
     constants.update(CANDIDATE_TYPED_CORE=3624, CANDIDATE_TYPED_FRAME=3648,
                      CANDIDATE_TYPED_RETURN=3672, CANDIDATE_TYPED_STAGE=3680,
                      CANDIDATE_TYPED_PIN=3688, CANDIDATE_TYPED_PRODUCT_SPAN=3720,

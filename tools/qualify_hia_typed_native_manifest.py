@@ -73,14 +73,14 @@ def fixture(widths, nominal_size):
         'source_sha256': {name: raw.hex() for name, raw in sources.items()}}
 
     def wire(mode):
-        raw = struct.pack('<8s5Q', b'HIATCM01', 1, mode, 6, 38, 4382)
+        raw = struct.pack('<8s5Q', b'HIATCM01', 1, mode, 6, 39, 4382)
         raw += compiler + cold + authority + contract
         raw += struct.pack('<Q', offset + nominal_size) + actual
         raw += struct.pack('<Q', nominal_size) + nominal_hash + packer
         raw += bytes(32) if mode == 1 else sha256(canonical(nominal)).digest()
         raw += b''.join(struct.pack('<Q', n) + h for n, h in zip(widths, images, strict=True))
         raw += b''.join(sources[name] for name in sorted(sources))
-        assert len(raw) == 1776
+        assert len(raw) == 1808
         return raw
     return nominal, product, wire
 
@@ -140,7 +140,7 @@ def qualify(output, compiler, compiler_sha256):
         _, _, wire = fixture((1, 7, 29, 257, 4097, 65539), 183)
         good = wire(2)
         for name, at, value in (('bad-magic', 0, 0), ('bad-version', 8, 2), ('bad-mode', 16, 3),
-            ('missing-role', 24, 5), ('missing-source', 32, 37), ('bad-prefix', 40, 4383),
+            ('missing-role', 24, 5), ('missing-source', 32, 38), ('bad-prefix', 40, 4383),
             ('bad-total', 176, 0), ('short-nominal', 216, 176), ('oversize-nominal', 216, 8388609),
             ('empty-role', 320, 0), ('oversize-role', 320, 1048577)):
             bad = bytearray(good); struct.pack_into('<Q', bad, at, value)

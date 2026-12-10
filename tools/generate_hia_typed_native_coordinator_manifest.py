@@ -141,7 +141,7 @@ def emission_plan(value):
 def source_program(prefix_bytes):
     if type(prefix_bytes) is not int or not 176 < prefix_bytes < 65536:
         raise ValueError('coordinator prefix must retain its finite native envelope')
-    if len(PRODUCT_SOURCES) != 38 or FRAME_BYTES != 1776:
+    if len(PRODUCT_SOURCES) != 39 or FRAME_BYTES != 1808:
         raise ValueError('the explicit product source/wire domain changed')
     plans = [emission_plan(value) for value in manifest_templates()]
     pool = bytearray()
@@ -165,7 +165,7 @@ def source_program(prefix_bytes):
     mode = read_word(s, 16)
     if mode != 1 and mode != 2:
         return 4294967295
-    if read_word(s, 24) != 6 or read_word(s, 32) != 38 or read_word(s, 40) != {prefix_bytes}:
+    if read_word(s, 24) != 6 or read_word(s, 32) != 39 or read_word(s, 40) != {prefix_bytes}:
         return 4294967295
     nominal = read_word(s, {NOMINAL_SIZE_AT})
     if nominal <= 176 or nominal > 8388608:

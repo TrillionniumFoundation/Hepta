@@ -160,7 +160,7 @@ def typed_authority(s:readbuf, w:mutbuf, o:mutbuf, product:u64, nominal:u64) -> 
         return INVALID
     if native_number(s, w, field(w, product, o, @nominal_profile), 4, 4) != 4:
         return INVALID
-    total = native_number(s, w, field(w, product, o, @executable_bytes), 177, 8388608)
+    total = native_number(s, w, field(w, product, o, @executable_bytes), 177, PRODUCT_LIMIT)
     tail = native_number(s, w, field(w, nominal, o, @executable_bytes), 177, 8388608)
     if total == NONE or tail == NONE or tail >= total:
         return INVALID
@@ -430,7 +430,7 @@ def typed_program():
     import json
     import re
     from hepta.hia_nominal_program_native import PROFILE as NP, SCHEMA as NS, SOURCE_FILES as NAMES
-    from hepta.hia_typed_native_coordinator import PROFILE, ROLES, ROLE_SOURCES, WORKSPACE_SCHEMA
+    from hepta.hia_typed_native_coordinator import PROFILE, ROLES, ROLE_SOURCES, WORKSPACE_SCHEMA, EXECUTABLE_LIMIT
     from hepta.hia_typed_native_product import NATIVE_SOURCE_FILES, SCHEMA
     from tools.generate_hia_exec_release import POLICY_SOURCE
     from tools.generate_hia_json_decode import source_program
@@ -496,7 +496,7 @@ def typed_program():
             init.append(f'    put(o, {3147776 + 24 * index + 8 * column}, {value})')
     init.append('    return 0')
     code = re.sub(r'@([a-z_0-9]+)', lambda m: str(names[m[1]]), TYPED_POLICY)
-    constants = {'INVALID': 4294967293, 'NONE': 18446744073709551615,
+    constants = {'INVALID': 4294967293, 'NONE': 18446744073709551615, 'PRODUCT_LIMIT': EXECUTABLE_LIMIT,
                  'PRODUCT_SOURCES': len(NATIVE_SOURCE_FILES), 'NOMINAL_SOURCES': len(NAMES),
                  'SOURCE_TABLE': 3145728, 'ROLE_TABLE': 3147776}
     constants.update({name: int.from_bytes(raw, 'little') for name, raw in {
