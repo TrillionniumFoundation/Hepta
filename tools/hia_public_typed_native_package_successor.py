@@ -19,7 +19,7 @@ SELF = 'tools/hia_public_typed_native_package_successor.py'
 AUTHOR = 'tools/generate_hia_public_typed_native_package_successor.py'
 TEST = 'tests/test_hia_public_typed_native_package_successor.py'
 PROFILE = 'tests/fixtures/hia_public_typed_native_package_source_successor_v1.json'
-PROFILE_PIN = {'bytes': 9162534, 'sha256': '558f527744da27ccde409248061e19c5f7782efffff0963411321aa54cc156d8'}
+PROFILE_PIN = {'bytes': 9796027, 'sha256': 'afa068ebcd25264061b34a49af5c1535f87df7ee6e20b0892eafcaea61365de4'}
 BASE_COMMIT = '4bc562c3cea636eb44160bc6ba2e401bd86b7954'
 SCHEMA = 'hepta.hia.public-typed-native-package-source-successor.v1'
 STATUS = 'source_support_bound_pending_native_producer'
@@ -250,6 +250,7 @@ DOMAIN_SUPPORT = (
     "tools/author_hia_public_typed_native_distribution_frontend.py",
     "tests/test_hia_public_typed_source_profile.py",
     "tests/fixtures/hia_public_typed_source_history_v1.json",
+    "tests/fixtures/hia_public_typed_source_history_v2.json",
 )
 OWNER_SUPPORT = (
     "examples/hia_bootstrap/core_public_selfhost_owner.hepta",
@@ -282,6 +283,10 @@ GENERATION_CHANGES = (
     "docs/HIA_WORKER_MANIFEST_CURRENT_RECORDS.json",
     "docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json",
     "examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd",
+    "examples/hia_bootstrap/cold_build_recipe.hiadat",
+    "examples/hia_bootstrap/cold_build_sources.hiadat",
+    "examples/hia_bootstrap/cold_report_admit.hepta",
+    "examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat",
     "examples/hia_bootstrap/core_cli/arguments.hepta",
     "examples/hia_bootstrap/release_dag.hepta",
     "examples/hia_bootstrap/release_owner.hepta",
@@ -290,6 +295,7 @@ GENERATION_CHANGES = (
     "examples/hia_bootstrap/release_stage_read_adapters/read-store.S",
     "examples/hia_bootstrap/release_stage_read_adapters/read.S",
     "examples/hia_bootstrap/source_artifact_page_manifest_current.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta",
     "examples/hia_bootstrap/source_worker_install_identity.hepta",
     "examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta",
     "examples/hia_bootstrap/source_worker_manifest_current.hepta",
@@ -317,6 +323,9 @@ GENERATION_NATIVE_CHANGES = (
     "docs/HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS.json",
     "docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json",
     "examples/hia_bootstrap/artifact_page_manifest_current_tables.hiastd",
+    "examples/hia_bootstrap/cold_build_recipe.hiadat",
+    "examples/hia_bootstrap/cold_build_sources.hiadat",
+    "examples/hia_bootstrap/cold_source_bootstrap_recipe.hiadat",
     "examples/hia_bootstrap/core_cli/arguments.hepta",
     "examples/hia_bootstrap/release_dag.hepta",
     "examples/hia_bootstrap/release_owner.hepta",
@@ -325,6 +334,7 @@ GENERATION_NATIVE_CHANGES = (
     "examples/hia_bootstrap/release_stage_read_adapters/read-store.S",
     "examples/hia_bootstrap/release_stage_read_adapters/read.S",
     "examples/hia_bootstrap/source_artifact_page_manifest_current.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta",
     "examples/hia_bootstrap/source_worker_install_identity.hepta",
     "examples/hia_bootstrap/source_worker_manifest_compat_v1.hepta",
     "examples/hia_bootstrap/source_worker_manifest_current.hepta",

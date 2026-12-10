@@ -4614,6 +4614,7 @@ SOURCE_FILES = (
     'hepta/hia_public_selfhost_native.py',
     'tests/fixtures/hia_public_typed_native_package_source_successor_v1.json',
     'tests/fixtures/hia_public_typed_source_history_v1.json',
+    'tests/fixtures/hia_public_typed_source_history_v2.json',
     'tests/test_hia_agent_journal_catalog_binding.py',
     'tests/test_hia_candidate_typed_native.py',
     'tests/test_hia_explicit_source_component_routing.py',

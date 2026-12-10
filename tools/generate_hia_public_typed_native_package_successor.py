@@ -15,6 +15,8 @@ from tools import hia_public_typed_native_package_successor as successor
 from tools.generate_hia_f7_package_successor import relation
 from tests.hia_current_caller_input_profile import Capture
 
+RETAINED_PENDING_REVISION = 'fb9436e858849ddfa5e844579dddf7829ff13840'
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -39,7 +41,17 @@ def main():
     successor.require(component[successor.INVENTORY].count(anchor) == 1,
                       'original complete wire registration differs')
     component[successor.INVENTORY] = component[successor.INVENTORY].replace(anchor, insertion)
-    successor.require(actual == expected or actual == baseline or actual == component,
+    # A prior published pending revision has the original 61-member support
+    # registration. Admit that complete four-file group only by its immutable
+    # Git identity when adding the new history fixture. Mixed groups refuse.
+    retained_pending = {
+        name: subprocess.check_output(
+            ['git', '--no-replace-objects', 'show', RETAINED_PENDING_REVISION + ':' + name],
+            cwd=ROOT, timeout=30)
+        for name in successor.REGISTRATION
+    }
+    successor.require(actual == expected or actual == baseline or actual == component
+                      or actual == retained_pending,
                       'public/typed registration contains mixed or unreviewed edits')
     if args.register:
         for name, raw in expected.items():
