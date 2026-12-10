@@ -36,6 +36,20 @@ def inputs():
             **{name: pin((ROOT / name).read_bytes())["sha256"] for name in EXTRA_INPUTS}}
 
 
+def sample_observation(receipt, output_bytes, data):
+    """The retained sample writes its low hash byte, preserving the suffix."""
+    expected = original.hash_reference(data)
+    written = bytes([expected & 255]) + b"\xa5" * 31
+    return (receipt.get("status") == "returned" and receipt.get("abi_status") == 0
+            and receipt.get("result_u64") == expected and receipt.get("core_u32") == expected
+            and receipt.get("source_unchanged") is True
+            and receipt.get("source_sha256") == pin(data)["sha256"]
+            and receipt.get("input_sha256") == pin(data)["sha256"]
+            and receipt.get("output_sha256") == pin(written)["sha256"]
+            and receipt.get("forbidden_compiler_modules_loaded") == []
+            and output_bytes == written)
+
+
 def build_seed(output, source):
     """Construct B0 and record zero-result tail calls without a scalar assumption."""
     from hepta.hia_agent_assembly import assemble_program
@@ -145,8 +159,7 @@ def qualify(output):
         for index, data in enumerate((b"", b"hello", bytes(range(256)))):
             receipt, output_bytes = original.invoke(output, "sample-run-" + str(index), new_leaf,
                 data, capacity=32, output_initial=b"\xa5" * 32)
-            assert receipt["result_u64"] == original.hash_reference(data)
-            assert output_bytes == b"\xa5" * 32
+            assert sample_observation(receipt, output_bytes, data)
         report["checks"]["actual_sample_results_and_output_canaries"] = True
         unchanged()
         report.update(passed=True, source_inputs_unchanged=True, compiler=pin(third.read_bytes()))

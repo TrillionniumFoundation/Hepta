@@ -10,6 +10,36 @@ from tools.generate_hia_selfhost_compact import compact_private_results
 
 
 class CompactSelfhostControls(unittest.TestCase):
+    def test_retained_sample_writes_hash_byte_and_preserves_output_suffix(self):
+        from hashlib import sha256
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        from tools.qualify_hia_selfhost_compact import original, sample_observation
+
+        checked = assemble_program(original.SAMPLE.read_bytes())
+        for data in (b"", b"hello", bytes(range(256))):
+            roots = [_Owner(-1, bytearray(data)), _Owner(-2, bytearray(b"\xa5" * 32)),
+                     _Owner(-3, bytearray(8))]
+            machine = _Machine(checked, 500000, 64 << 20, None, 256)
+            values = machine.invoke(checked.as_dict()["functions"][0],
+                [_View(roots[0], False), _View(roots[1], True), _View(roots[2], True)])
+            expected = original.hash_reference(data)
+            self.assertEqual(values, [expected])
+            self.assertEqual(bytes(roots[0].data), data)
+            self.assertEqual(bytes(roots[1].data), bytes([expected & 255]) + b"\xa5" * 31)
+            self.assertEqual(bytes(roots[2].data), bytes([expected & 255]) + bytes(7))
+            output = bytes(roots[1].data)
+            observation = {"status": "returned", "abi_status": 0, "result_u64": expected,
+                "core_u32": expected, "source_unchanged": True,
+                "source_sha256": sha256(data).hexdigest(), "input_sha256": sha256(data).hexdigest(),
+                "output_sha256": sha256(output).hexdigest(), "forbidden_compiler_modules_loaded": []}
+            self.assertTrue(sample_observation(observation, output, data))
+            # Neither the previous all-unchanged mistake nor a clobbered suffix
+            # can masquerade as the sample's actual bounded write.
+            self.assertFalse(sample_observation(observation, b"\xa5" * 32, data))
+            self.assertFalse(sample_observation(observation, output[:-1] + b"\0", data))
+            self.assertFalse(sample_observation({**observation, "source_unchanged": False}, output, data))
+
     def compare(self, document, arguments, expected):
         before = deepcopy(document)
         compact, report = compact_private_results(document)
