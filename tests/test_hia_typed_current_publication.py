@@ -7,11 +7,13 @@ or publication. The production entry must retain the real original producer.
 from copy import deepcopy
 from contextlib import redirect_stdout
 from hashlib import sha256
+import ast
 import io
 import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -305,6 +307,97 @@ class TypedPublicationPreparedSourceControls(unittest.TestCase):
             os.replace(replacement, source / 'native.hepta')
             with self.assertRaisesRegex(ValueError, 'previously captured input changed'):
                 capture.verify()
+
+
+class TypedCommittedPublicationControls(unittest.TestCase):
+    manifest_pin = {'bytes': 192903, 'sha256': '1' * 64}
+    contract_pin = {'bytes': 377000, 'sha256': '2' * 64}
+
+    def test_entire_original_preparation_reader_body_is_retained(self):
+        # Compile both whole bodies in the same private-module context. Python
+        # can otherwise choose different call opcodes for imports known while
+        # compiling the enclosing original module; that is not a source edit.
+        cls, = [node for node in ast.parse(current.checked_retained_source()).body
+                 if isinstance(node, ast.ClassDef) and node.name == 'Observation']
+        node, = [node for node in cls.body if isinstance(node, ast.FunctionDef)
+                  and node.name == 'check_preparation']
+        scope = dict(vars(current.retained))
+        exec(compile(ast.Module(body=[node], type_ignores=[]), '<original-isolated-reader>', 'exec'), scope)
+        original = scope['check_preparation']
+        actual = current.retained_preparation_reader(self.manifest_pin, self.contract_pin)
+        for key in ('co_code', 'co_names', 'co_varnames', 'co_freevars', 'co_cellvars'):
+            self.assertEqual(getattr(original.__code__, key), getattr(actual.__code__, key))
+        old_message = 'complete prepared 1912-source manifest differs'
+        new_message = 'complete prepared 1924-source manifest differs'
+        self.assertEqual(tuple(new_message if value == old_message else value
+                               for value in original.__code__.co_consts), actual.__code__.co_consts)
+        self.assertIs(actual.__globals__['selected'], current.selected)
+        self.assertEqual(actual.__globals__['NATIVE_MANIFEST_PIN'], self.manifest_pin)
+        self.assertEqual(actual.__globals__['NATIVE_CONTRACT_PIN'], self.contract_pin)
+
+    def test_full_nine_stage_main_recovers_the_complete_original_ast(self):
+        selected = current.derivation_program()
+        calls = [node for node in ast.walk(selected) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == 'run']
+        self.assertEqual([node.args[0].value for node in calls], list(current.DERIVE_STAGES))
+        restored = deepcopy(selected)
+        reversed_constants = {
+            current.selected.SELF: 'tools/hia_current_source_derivation.py',
+            current.selected.preparation.SELF: 'tools/hia_background_bridge_native_prepare.py',
+            'TYPED_CURRENT_THIRTEEN_PRODUCTS_PASS': 'CURRENT_BRIDGE_THIRTEEN_PRODUCTS_PASS'}
+        counts = {name: 0 for name in reversed_constants}
+        for node in ast.walk(restored):
+            if isinstance(node, ast.Constant) and type(node.value) is str and node.value in reversed_constants:
+                counts[node.value] += 1
+                node.value = reversed_constants[node.value]
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == 'run'):
+                continue
+            if node.args[0].value == 'preparation':
+                self.assertEqual(ast.unparse(node.args[2].elts[-1]), 'selected.preparation.bridge.PROFILE')
+                node.args[2].elts[-1] = ast.parse('selected.PROFILE', mode='eval').body
+            elif node.args[0].value == 'preparation-products':
+                self.assertEqual(node.args[2].elts[1].value, '--authority-profile')
+                node.args[2].elts[1].value = '--background-bridge-profile'
+        self.assertEqual(set(counts.values()), {1})
+        original = ast.Module(body=[node for node in ast.parse(current.checked_retained_source()).body
+            if isinstance(node, ast.FunctionDef) and node.name == 'main'], type_ignores=[])
+        self.assertEqual(ast.dump(restored, include_attributes=False),
+                         ast.dump(original, include_attributes=False))
+
+    def test_fresh_pin_namespace_cannot_mutate_original_1912_or_reuse_caller_mutation(self):
+        before = dict(vars(current.retained))
+        manifest_pin, contract_pin = dict(self.manifest_pin), dict(self.contract_pin)
+        actual = current.derivation_function(manifest_pin, contract_pin)
+        manifest_pin['sha256'], contract_pin['bytes'] = '3' * 64, 1
+        self.assertEqual(actual.__globals__['NATIVE_MANIFEST_PIN'], self.manifest_pin)
+        self.assertEqual(actual.__globals__['NATIVE_CONTRACT_PIN'], self.contract_pin)
+        self.assertEqual(actual.__globals__['AUTHORITY_PROFILE'], current.typed.PROFILE)
+        self.assertEqual(actual.__globals__['OUTER_STAGE_SECONDS'], 1800)
+        self.assertIs(actual.__globals__['capture_portable_delivery'], current.retained.capture_portable_delivery)
+        self.assertEqual(vars(current.retained), before)
+
+    def test_missing_malformed_or_nonexact_native_product_pins_are_refused(self):
+        for value in (None, {}, {'bytes': 1}, dict(self.manifest_pin, extra=True),
+                      dict(self.manifest_pin, bytes=True), dict(self.manifest_pin, bytes=0),
+                      dict(self.manifest_pin, bytes=67108865), dict(self.manifest_pin, sha256='latest'),
+                      dict(self.manifest_pin, sha256='A' * 64)):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'explicit complete native'):
+                current.derivation_function(value, self.contract_pin)
+            with self.subTest(contract=value), self.assertRaisesRegex(ValueError, 'explicit complete native'):
+                current.derivation_function(self.manifest_pin, value)
+
+    def test_actual_cli_cannot_start_derive_without_both_new_native_pins(self):
+        head = current.original.git(ROOT, 'rev-parse', 'HEAD').decode().strip()
+        with tempfile.TemporaryDirectory() as name:
+            output = Path(name) / 'refused'
+            for extra in ([], ['--native-manifest-bytes', '192903', '--native-manifest-sha256', '1' * 64]):
+                process = subprocess.run([sys.executable, '-I', '-B', str(ROOT / current.SELF), 'derive',
+                    '--source', str(ROOT), '--expected-head', head, '--output', str(output), *extra],
+                    capture_output=True, timeout=30)
+                self.assertNotEqual(process.returncode, 0)
+                self.assertIn(b'explicit complete native', process.stderr)
+                self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

@@ -1,10 +1,16 @@
-"""Derive actual pending typed source products with the original native producer.
+"""Derive typed source products with the complete original native observers.
 
 Phase A starts from an exact clean, explicit 1924-source checkout. It runs the
 original seven-root preseed, the complete typed/current bridge preparation, and
 the original Git/descriptor product observer. Only native producer stdout can
 become the new contract. Actual changed source products remain pending review
 and a separate commit; this phase cannot publish or qualify thirteen products.
+
+Phase B requires the exact manifest and contract pins observed in phase A and
+a new clean reviewed commit. It runs the complete original nine-stage chain,
+requiring byte-identical preparation, all thirteen products, two independent
+frontend constructions and the complete portable inverse. Cold and installed
+qualification remain separate fresh gates.
 
 Run with Python -I -B. The optional root transport must contain the unchanged
 10d5d035788cf61cad9db5cb83063d4d0e777fa7 carrier and its parent. No remote
@@ -41,6 +47,8 @@ RETAINED_PIN = {'bytes': 27855, 'sha256': 'fc646350d61a2685f653e896e69835a736cb0
 SCHEMA = 'hepta.hia.typed-current-publication-observation.v1'
 CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 PREPARE_STAGES = ('source-input', 'preseed', 'preparation', 'preparation-products')
+DERIVE_STAGES = (*PREPARE_STAGES, 'authoring', 'construction', 'bootstrap-export',
+                 'frontend', 'portable-projection')
 need, pin, encoded, original = retained.need, retained.pin, retained.encoded, retained.original
 
 
@@ -64,6 +72,75 @@ def retained_initializer():
                  selected=selected, NATIVE_MANIFEST_PIN=None, NATIVE_CONTRACT_PIN=None)
     exec(compile(ast.fix_missing_locations(selected_tree), '<typed-current-publication-constructor>', 'exec'), scope)
     return scope['__init__']
+
+
+def checked_product_pin(value, label):
+    need(type(value) is dict and set(value) == {'bytes', 'sha256'}
+         and type(value['bytes']) is int and 1 <= value['bytes'] <= 67108864
+         and type(value['sha256']) is str and re.fullmatch('[0-9a-f]{64}', value['sha256']),
+         'explicit complete native ' + label + ' pin required')
+    return dict(value)
+
+
+def retained_preparation_reader(manifest_pin, contract_pin):
+    """Retain every original clean-source assertion with new explicit pins."""
+    tree = ast.parse(checked_retained_source())
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'Observation']
+    need(len(classes) == 1, 'complete original observation class differs')
+    nodes = [node for node in classes[0].body if isinstance(node, ast.FunctionDef)
+             and node.name == 'check_preparation']
+    need(len(nodes) == 1, 'complete original preparation check inventory differs')
+    chosen = typed.current.service.replace_constants(ast.Module(body=nodes, type_ignores=[]), (
+        ('complete prepared 1912-source manifest differs', 'complete prepared 1924-source manifest differs', 1),))
+    scope = dict(vars(retained), selected=selected,
+                 NATIVE_MANIFEST_PIN=checked_product_pin(manifest_pin, 'manifest'),
+                 NATIVE_CONTRACT_PIN=checked_product_pin(contract_pin, 'contract'))
+    exec(compile(ast.fix_missing_locations(chosen), '<typed-committed-preparation-reader>', 'exec'), scope)
+    return scope['check_preparation']
+
+
+def derivation_program():
+    """Select only the typed entries in the complete original nine-stage main."""
+    nodes = [node for node in ast.parse(checked_retained_source()).body
+             if isinstance(node, ast.FunctionDef) and node.name == 'main']
+    need(len(nodes) == 1, 'complete original publication entry inventory differs')
+    chosen = typed.current.service.replace_constants(ast.Module(body=nodes, type_ignores=[]), (
+        ('tools/hia_current_source_derivation.py', selected.SELF, 1),
+        ('tools/hia_background_bridge_native_prepare.py', selected.preparation.SELF, 1),
+        ('CURRENT_BRIDGE_THIRTEEN_PRODUCTS_PASS', 'TYPED_CURRENT_THIRTEEN_PRODUCTS_PASS', 1),))
+    chosen = selected.previous._statement_successor(chosen,
+        "run('preparation', 'tools/hia_typed_current_native_prepare.py', "
+        "[*common, '--base', args.expected_head, '--preseed', output / 'preseed', "
+        "'--output', output / 'preparation', '--frontend-vm-profile', BORROWED_PROFILE, "
+        "'--native-source-profile', AUTHORITY_PROFILE, '--generation-composite-profile', GENERATION_PROFILE, "
+        "'--background-bridge-profile', selected.PROFILE])",
+        "run('preparation', 'tools/hia_typed_current_native_prepare.py', "
+        "[*common, '--base', args.expected_head, '--preseed', output / 'preseed', "
+        "'--output', output / 'preparation', '--frontend-vm-profile', BORROWED_PROFILE, "
+        "'--native-source-profile', AUTHORITY_PROFILE, '--generation-composite-profile', GENERATION_PROFILE, "
+        "'--background-bridge-profile', selected.preparation.bridge.PROFILE])")
+    return selected.previous._statement_successor(chosen,
+        "run('preparation-products', selected.SELF, ['capture-products', '--background-bridge-profile', "
+        "selected.PROFILE, *common, '--expected-head', args.expected_head, '--preparation', "
+        "output / 'preparation', '--source-input', output / 'source-input', '--output', "
+        "output / 'preparation-products'])",
+        "run('preparation-products', selected.SELF, ['capture-products', '--authority-profile', "
+        "selected.PROFILE, *common, '--expected-head', args.expected_head, '--preparation', "
+        "output / 'preparation', '--source-input', output / 'source-input', '--output', "
+        "output / 'preparation-products'])")
+
+
+def derivation_function(manifest_pin, contract_pin):
+    manifest_pin = checked_product_pin(manifest_pin, 'manifest')
+    contract_pin = checked_product_pin(contract_pin, 'contract')
+    def observation(source, expected_head, output, root_git_source):
+        return CommittedObservation(source, expected_head, output, root_git_source,
+            manifest_pin=manifest_pin, contract_pin=contract_pin)
+    scope = dict(vars(retained), SELF=SELF, EXECUTED_SOURCE=EXECUTED_SOURCE, selected=selected,
+                 AUTHORITY_PROFILE=typed.PROFILE, NATIVE_MANIFEST_PIN=manifest_pin,
+                 NATIVE_CONTRACT_PIN=contract_pin, Observation=observation)
+    exec(compile(ast.fix_missing_locations(derivation_program()), '<typed-current-nine-stage-publication>', 'exec'), scope)
+    return scope['main']
 
 
 def check_producer_input(raw, metadata, before, after):
@@ -238,7 +315,7 @@ class Observation(retained.Observation):
         self.save()
         return products
 
-    def check_pending_preparation(self, products):
+    def check_native_preparation(self, products, *, pending):
         prep = self.document('preparation/report.json')
         need(selected.validate_preparation_selection(prep, self.source)
              and prep['source'] == str(self.source) and prep['base_commit'] == self.identity['head'],
@@ -249,7 +326,7 @@ class Observation(retained.Observation):
         need(set(after) == set(before) == set(initial) | original.DEVELOPMENT_PLANS
              and all(before[name] == row for name, row in initial.items()),
              'pending preparation changed the complete actual input/source domain')
-        view = PreparedInputs(self.inputs, after, self.capture)
+        view = PreparedInputs(self.inputs, after, self.capture) if pending else self.inputs
         # This is the complete original exporter reader, with its existing
         # explicit borrowed-u64 metadata relation. Only the named source view
         # distinguishes actual pending outputs from committed input bytes.
@@ -275,18 +352,52 @@ class Observation(retained.Observation):
         need(self.capture.read(self.output / 'preparation/native-contract-producer.stdout',
                                producer['stdout']) == contract,
              'pending contract is not the actual native producer stdout')
-        self.report['pending_preparation'] = {'scope': 'actual native output pending a reviewed commit',
+        self.report['pending_preparation' if pending else 'committed_preparation'] = {
+            'scope': ('actual native output pending a reviewed commit' if pending else
+                      'fresh native output equal to the exact committed source'),
             'passed': True, 'source_count': len(sources), 'source_manifest': pin(manifest),
             'native_contract': pin(contract), 'native_producer_input': packet, 'owner_calls': calls,
             'complete_original_preparation_reader_passed': True,
-            'prepared_source_inputs': view.prepared_inputs,
+            'prepared_source_inputs': view.prepared_inputs if pending else {},
             'changed_sources': prep['changed_sources'],
             'changed_development_artifacts': prep['changed_development_artifacts'],
             'host_contract_fields_synthesized': False, 'physical_capture_rows_rewritten': False,
-            'source_requires_reviewed_commit': True, 'whole_cold_qualified': False,
+            'source_requires_reviewed_commit': pending, 'whole_cold_qualified': False,
             'whole_native_delivery_qualified': False}
         self.save()
         return prep
+
+    def check_pending_preparation(self, products):
+        return self.check_native_preparation(products, pending=True)
+
+
+class CommittedObservation(Observation):
+    def __init__(self, source, expected_head, output, root_git_source, *, manifest_pin, contract_pin):
+        self.manifest_pin = checked_product_pin(manifest_pin, 'manifest')
+        self.contract_pin = checked_product_pin(contract_pin, 'contract')
+        self.committed_reader = retained_preparation_reader(self.manifest_pin, self.contract_pin)
+        super().__init__(source, expected_head, output, root_git_source)
+        self.report.update(phase='B-committed-native-products', source_requires_reviewed_commit=False,
+            native_manifest=self.manifest_pin, native_contract=self.contract_pin,
+            explicit_caller_product_pins=True, complete_original_nine_stage_entry=True)
+        self.save()
+
+    def check_preparation(self):
+        _, raw, rows = self.check_source_input()
+        need(pin(raw) == self.manifest_pin and rows[CONTRACT] == self.contract_pin,
+             'committed source differs from the explicit new native product pins')
+        self.committed_reader(self)
+        prep = self.check_native_preparation(self.check_preseed(), pending=False)
+        need(prep['changed_sources'] == [] and prep['changed_development_artifacts'] == []
+             and original.git_identity(self.source) == self.identity,
+             'committed native preparation changed its exact initial Git inputs')
+        self.report['complete_original_committed_preparation_reader_passed'] = True
+        self.save()
+
+    def bind_delivery(self):
+        need([row['label'] for row in self.report['commands']] == list(DERIVE_STAGES[:-1]),
+             'complete original product stage order differs before publication')
+        super().bind_delivery()
 
 
 def retain_tree(capture, root):
@@ -376,11 +487,14 @@ def prepare(source, expected_head, output, root_git_source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('prepare',))
+    parser.add_argument('phase', choices=('prepare', 'derive'))
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--expected-head', required=True)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--root-git-source', type=Path)
+    for role in ('manifest', 'contract'):
+        parser.add_argument('--native-' + role + '-bytes', type=int)
+        parser.add_argument('--native-' + role + '-sha256')
     args = parser.parse_args()
     need(sys.flags.isolated == 1 and sys.dont_write_bytecode and sys.flags.optimize == 0,
          'run the complete observer with Python -I -B and assertions enabled')
@@ -393,7 +507,25 @@ def main():
          and not output.is_relative_to(source) and not source.is_relative_to(output)
          and not output.is_relative_to(root_git_source) and not root_git_source.is_relative_to(output),
          'new development output must not overlap the source or root transport')
-    prepare(source, args.expected_head, output, root_git_source)
+    pins = {role: {'bytes': getattr(args, 'native_' + role + '_bytes'),
+                   'sha256': getattr(args, 'native_' + role + '_sha256')}
+            for role in ('manifest', 'contract')}
+    if args.phase == 'prepare':
+        need(all(value is None for row in pins.values() for value in row.values()),
+             'pending preparation cannot inherit caller product pins')
+        prepare(source, args.expected_head, output, root_git_source)
+    else:
+        derive = derivation_function(pins['manifest'], pins['contract'])
+        # The complete original main owns its unchanged argument parser and
+        # every stage. Its explicit product pins live only in this invocation's
+        # private namespace; no retained module global or old pin is changed.
+        prior = sys.argv
+        try:
+            sys.argv = [str(ROOT / SELF), '--source', str(source), '--expected-head', args.expected_head,
+                        '--output', str(output), '--root-git-source', str(root_git_source)]
+            derive()
+        finally:
+            sys.argv = prior
 
 
 if __name__ == '__main__':
