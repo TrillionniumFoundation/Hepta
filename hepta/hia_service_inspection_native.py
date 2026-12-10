@@ -861,6 +861,21 @@ class ServiceInspectionFrame:
 
     def _port_candidate_verify(self):
         d = self.data
+        if d['change']['format'] in ('typed-workspace-json.v3', 'typed-workspace-json.v6'):
+            from .hia_agent_candidate_native import NativeAgentCandidateImport
+            from .hia_agent_store import AgentRejected
+            from .hia_program import VerifiedProgram
+            importer = _attribute(d['self'], '_native_candidate_import')
+            if type(importer) is not NativeAgentCandidateImport:
+                raise AgentRejected('E_HIA_NATIVE_UNAVAILABLE', 'typed workspace import requires the explicit pinned native Worker bundle')
+            d['native_payloads'] = importer.admit(d['data'], d['change']['format'])
+            if d['native_payloads'] is None:
+                raise ValueError('selected typed workspace import returned no native result')
+            # The complete native pipeline already admitted these exact bytes.
+            # This immutable value only supplies the original diagnostic port's
+            # hashes; existing HIA payload branches publish the native pair.
+            d['program'] = VerifiedProgram(d['native_payloads'][0])
+            return 0
         d['program'] = self._global('verify_program')(self._global('decode_json')(d['data']))
         return 0
 
@@ -981,3 +996,6 @@ class ServiceInspectionFrame:
     def _port_candidate_put_unwind(self):
         _unwind_put_expression(self)
         return 0
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

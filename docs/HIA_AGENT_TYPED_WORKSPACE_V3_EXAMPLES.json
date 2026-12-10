@@ -1,0 +1,397 @@
+{
+  "schema": "hepta.hia.agent.typed-workspace-examples.v1",
+  "source_format": "typed-workspace-json.v3",
+  "language_schema": "hepta.hia.core-workspace.v3",
+  "language_development_source": "0dd6168f0ac897f25cc1d6edb7e63a1e25e4966f",
+  "agent_route_qualified": false,
+  "production_activated": false,
+  "examples": [
+    {
+      "name": "three_module_nested_record",
+      "workspace": {
+        "entry": "app",
+        "modules": [
+          {
+            "core": {
+              "functions": [
+                {
+                  "blocks": [
+                    {
+                      "id": "b0",
+                      "ops": [
+                        {
+                          "args": [
+                            "x"
+                          ],
+                          "attrs": {},
+                          "op": "record.make",
+                          "out": [
+                            {
+                              "name": "leaf",
+                              "type": "RemoteLeaf"
+                            }
+                          ]
+                        },
+                        {
+                          "args": [
+                            "leaf"
+                          ],
+                          "attrs": {},
+                          "op": "record.make",
+                          "out": [
+                            {
+                              "name": "box",
+                              "type": "RemoteBox"
+                            }
+                          ]
+                        },
+                        {
+                          "args": [
+                            "box"
+                          ],
+                          "attrs": {
+                            "function": "read_box"
+                          },
+                          "op": "call",
+                          "out": [
+                            {
+                              "name": "answer",
+                              "type": "u64"
+                            }
+                          ]
+                        }
+                      ],
+                      "params": [
+                        {
+                          "name": "x",
+                          "type": "u64"
+                        }
+                      ],
+                      "term": {
+                        "op": "ret",
+                        "values": [
+                          "answer"
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [],
+                  "entry": "b0",
+                  "name": "main",
+                  "params": [
+                    {
+                      "name": "x",
+                      "type": "u64"
+                    }
+                  ],
+                  "returns": [
+                    "u64"
+                  ]
+                }
+              ],
+              "module": "app",
+              "schema": "hepta.hia.composite.v1",
+              "types": []
+            },
+            "exports": [
+              "main"
+            ],
+            "imports": [
+              {
+                "alias": "read_box",
+                "module": "boxes",
+                "symbol": "read_box"
+              }
+            ],
+            "type_exports": [],
+            "type_imports": [
+              {
+                "alias": "RemoteLeaf",
+                "module": "leaves",
+                "symbol": "Leaf"
+              },
+              {
+                "alias": "RemoteBox",
+                "module": "boxes",
+                "symbol": "Box"
+              }
+            ]
+          },
+          {
+            "core": {
+              "functions": [
+                {
+                  "blocks": [
+                    {
+                      "id": "b0",
+                      "ops": [
+                        {
+                          "args": [
+                            "box"
+                          ],
+                          "attrs": {
+                            "field": "inner"
+                          },
+                          "op": "record.get",
+                          "out": [
+                            {
+                              "name": "leaf",
+                              "type": "ImportedLeaf"
+                            }
+                          ]
+                        },
+                        {
+                          "args": [
+                            "leaf"
+                          ],
+                          "attrs": {
+                            "function": "read_leaf"
+                          },
+                          "op": "call",
+                          "out": [
+                            {
+                              "name": "answer",
+                              "type": "u64"
+                            }
+                          ]
+                        }
+                      ],
+                      "params": [
+                        {
+                          "name": "box",
+                          "type": "Box"
+                        }
+                      ],
+                      "term": {
+                        "op": "ret",
+                        "values": [
+                          "answer"
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [],
+                  "entry": "b0",
+                  "name": "read_box",
+                  "params": [
+                    {
+                      "name": "box",
+                      "type": "Box"
+                    }
+                  ],
+                  "returns": [
+                    "u64"
+                  ]
+                }
+              ],
+              "module": "boxes",
+              "schema": "hepta.hia.composite.v1",
+              "types": [
+                {
+                  "fields": [
+                    {
+                      "name": "inner",
+                      "type": "ImportedLeaf"
+                    }
+                  ],
+                  "kind": "record",
+                  "name": "Box",
+                  "params": []
+                }
+              ]
+            },
+            "exports": [
+              "read_box"
+            ],
+            "imports": [
+              {
+                "alias": "read_leaf",
+                "module": "leaves",
+                "symbol": "read_leaf"
+              }
+            ],
+            "type_exports": [
+              "Box"
+            ],
+            "type_imports": [
+              {
+                "alias": "ImportedLeaf",
+                "module": "leaves",
+                "symbol": "Leaf"
+              }
+            ]
+          },
+          {
+            "core": {
+              "functions": [
+                {
+                  "blocks": [
+                    {
+                      "id": "b0",
+                      "ops": [
+                        {
+                          "args": [
+                            "leaf"
+                          ],
+                          "attrs": {
+                            "field": "n"
+                          },
+                          "op": "record.get",
+                          "out": [
+                            {
+                              "name": "n",
+                              "type": "u64"
+                            }
+                          ]
+                        }
+                      ],
+                      "params": [
+                        {
+                          "name": "leaf",
+                          "type": "Leaf"
+                        }
+                      ],
+                      "term": {
+                        "op": "ret",
+                        "values": [
+                          "n"
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [],
+                  "entry": "b0",
+                  "name": "read_leaf",
+                  "params": [
+                    {
+                      "name": "leaf",
+                      "type": "Leaf"
+                    }
+                  ],
+                  "returns": [
+                    "u64"
+                  ]
+                },
+                {
+                  "blocks": [
+                    {
+                      "id": "b0",
+                      "ops": [
+                        {
+                          "args": [],
+                          "attrs": {
+                            "value": 23
+                          },
+                          "op": "const",
+                          "out": [
+                            {
+                              "name": "v",
+                              "type": "u64"
+                            }
+                          ]
+                        }
+                      ],
+                      "params": [],
+                      "term": {
+                        "op": "ret",
+                        "values": [
+                          "v"
+                        ]
+                      }
+                    }
+                  ],
+                  "effects": [],
+                  "entry": "b0",
+                  "name": "visible_to_importers",
+                  "params": [],
+                  "returns": [
+                    "u64"
+                  ]
+                }
+              ],
+              "module": "leaves",
+              "schema": "hepta.hia.composite.v1",
+              "types": [
+                {
+                  "fields": [
+                    {
+                      "name": "n",
+                      "type": "u64"
+                    }
+                  ],
+                  "kind": "record",
+                  "name": "Leaf",
+                  "params": []
+                }
+              ]
+            },
+            "exports": [
+              "read_leaf",
+              "visible_to_importers"
+            ],
+            "imports": [],
+            "type_exports": [
+              "Leaf"
+            ],
+            "type_imports": []
+          }
+        ],
+        "schema": "hepta.hia.core-workspace.v3"
+      },
+      "workspace_utf8": "{\"entry\":\"app\",\"modules\":[{\"core\":{\"functions\":[{\"blocks\":[{\"id\":\"b0\",\"ops\":[{\"args\":[\"x\"],\"attrs\":{},\"op\":\"record.make\",\"out\":[{\"name\":\"leaf\",\"type\":\"RemoteLeaf\"}]},{\"args\":[\"leaf\"],\"attrs\":{},\"op\":\"record.make\",\"out\":[{\"name\":\"box\",\"type\":\"RemoteBox\"}]},{\"args\":[\"box\"],\"attrs\":{\"function\":\"read_box\"},\"op\":\"call\",\"out\":[{\"name\":\"answer\",\"type\":\"u64\"}]}],\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"term\":{\"op\":\"ret\",\"values\":[\"answer\"]}}],\"effects\":[],\"entry\":\"b0\",\"name\":\"main\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"]}],\"module\":\"app\",\"schema\":\"hepta.hia.composite.v1\",\"types\":[]},\"exports\":[\"main\"],\"imports\":[{\"alias\":\"read_box\",\"module\":\"boxes\",\"symbol\":\"read_box\"}],\"type_exports\":[],\"type_imports\":[{\"alias\":\"RemoteLeaf\",\"module\":\"leaves\",\"symbol\":\"Leaf\"},{\"alias\":\"RemoteBox\",\"module\":\"boxes\",\"symbol\":\"Box\"}]},{\"core\":{\"functions\":[{\"blocks\":[{\"id\":\"b0\",\"ops\":[{\"args\":[\"box\"],\"attrs\":{\"field\":\"inner\"},\"op\":\"record.get\",\"out\":[{\"name\":\"leaf\",\"type\":\"ImportedLeaf\"}]},{\"args\":[\"leaf\"],\"attrs\":{\"function\":\"read_leaf\"},\"op\":\"call\",\"out\":[{\"name\":\"answer\",\"type\":\"u64\"}]}],\"params\":[{\"name\":\"box\",\"type\":\"Box\"}],\"term\":{\"op\":\"ret\",\"values\":[\"answer\"]}}],\"effects\":[],\"entry\":\"b0\",\"name\":\"read_box\",\"params\":[{\"name\":\"box\",\"type\":\"Box\"}],\"returns\":[\"u64\"]}],\"module\":\"boxes\",\"schema\":\"hepta.hia.composite.v1\",\"types\":[{\"fields\":[{\"name\":\"inner\",\"type\":\"ImportedLeaf\"}],\"kind\":\"record\",\"name\":\"Box\",\"params\":[]}]},\"exports\":[\"read_box\"],\"imports\":[{\"alias\":\"read_leaf\",\"module\":\"leaves\",\"symbol\":\"read_leaf\"}],\"type_exports\":[\"Box\"],\"type_imports\":[{\"alias\":\"ImportedLeaf\",\"module\":\"leaves\",\"symbol\":\"Leaf\"}]},{\"core\":{\"functions\":[{\"blocks\":[{\"id\":\"b0\",\"ops\":[{\"args\":[\"leaf\"],\"attrs\":{\"field\":\"n\"},\"op\":\"record.get\",\"out\":[{\"name\":\"n\",\"type\":\"u64\"}]}],\"params\":[{\"name\":\"leaf\",\"type\":\"Leaf\"}],\"term\":{\"op\":\"ret\",\"values\":[\"n\"]}}],\"effects\":[],\"entry\":\"b0\",\"name\":\"read_leaf\",\"params\":[{\"name\":\"leaf\",\"type\":\"Leaf\"}],\"returns\":[\"u64\"]},{\"blocks\":[{\"id\":\"b0\",\"ops\":[{\"args\":[],\"attrs\":{\"value\":23},\"op\":\"const\",\"out\":[{\"name\":\"v\",\"type\":\"u64\"}]}],\"params\":[],\"term\":{\"op\":\"ret\",\"values\":[\"v\"]}}],\"effects\":[],\"entry\":\"b0\",\"name\":\"visible_to_importers\",\"params\":[],\"returns\":[\"u64\"]}],\"module\":\"leaves\",\"schema\":\"hepta.hia.composite.v1\",\"types\":[{\"fields\":[{\"name\":\"n\",\"type\":\"u64\"}],\"kind\":\"record\",\"name\":\"Leaf\",\"params\":[]}]},\"exports\":[\"read_leaf\",\"visible_to_importers\"],\"imports\":[],\"type_exports\":[\"Leaf\"],\"type_imports\":[]}],\"schema\":\"hepta.hia.core-workspace.v3\"}",
+      "workspace_sha256": "bc0bda50371794e7dfcf1fddad529d5099e28162c0a2d256c14eac368785d568",
+      "workspace_bytes": 2487,
+      "public_entry": "main",
+      "entry_parameters": [
+        "u64"
+      ],
+      "entry_results": [
+        "u64"
+      ],
+      "intended_result": "main(42) == 42; this artifact is a source example, not an Agent execution receipt",
+      "private_library_exports": [
+        "read_leaf",
+        "read_box",
+        "visible_to_importers"
+      ],
+      "source_provenance": {
+        "path": "tests/fixtures/hia_typed_workspace_nested_vectors_v1.json",
+        "case": "three_module_nested_record",
+        "fixture_sha256": "d91c3dc705255b5d3d50dbeb2b995a6155b8a1d21994fbc69f278ccb3944a974"
+      },
+      "tool_steps": [
+        {
+          "tool": "hia_describe",
+          "arguments": {
+            "section": "language",
+            "language_schema": "hepta.hia.core-workspace.v3"
+          }
+        },
+        {
+          "tool": "hia_artifact",
+          "instructions": "Use the actual catalog_sha256 and artifact_profile returned by discovery, a fresh request_key, and source={kind:utf8,text:workspace_utf8}. Retain the complete returned artifact reference."
+        },
+        {
+          "tool": "hia_context",
+          "instructions": "Freeze the intended workload, objective, cost policy and supported compiler/backend profiles with the existing tool schema. Import does not create or replace that context."
+        },
+        {
+          "tool": "hia_candidate",
+          "instructions": "Use the actual context, current catalog_sha256 and a fresh request_key. Set change.kind=import, change.format=typed-workspace-json.v3, change.source to the complete issued source artifact."
+        },
+        {
+          "tool": "hia_read",
+          "instructions": "Read the returned diagnostics. Bind workspace SHA, exact resulting Core SHA, all selected native roles and their complete nominal authority. Candidate success means admission only."
+        },
+        {
+          "tool": "hia_verify",
+          "instructions": "Verify the returned candidate under an actually supported claim/subject in the frozen context. Import receipts do not authorize a machine refinement or equivalence claim."
+        },
+        {
+          "tool": "hia_emit",
+          "instructions": "Use the returned candidate and the actual backend/lowering profiles. Preserve the returned build receipt. Emission is not adoption or execution."
+        }
+      ]
+    }
+  ]
+}

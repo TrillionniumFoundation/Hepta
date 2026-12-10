@@ -26,10 +26,16 @@ DISCOVERY_FILES = (
     "HIA_SELF_HOSTING_CORE.md", "HIA_SELFHOST_CORE_SUPPORT.json", "HIA_AGENT_PROOF_RESULTS.md",
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
+    "HIA_AGENT_TYPED_WORKSPACE_V3.md", "HIA_AGENT_TYPED_WORKSPACE_V3_EXAMPLES.json",
+    "HIA_AGENT_TYPED_WORKSPACE_V6.md", "HIA_AGENT_TYPED_WORKSPACE_V6_EXAMPLES.json",
 )
 
 
 NATIVE_SOURCE_FILES = (
+    'examples/hia_bootstrap/core_typed_workspace.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_json.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_materializer.hepta',
+    'examples/hia_bootstrap/core_typed_workspace_projector.hepta',
     'examples/hia_bootstrap/release_stage_worker_compat.hiastd',
     'examples/hia_bootstrap/carrier_cell_policy.hepta',
     'examples/hia_bootstrap/carrier_image_policy.hepta',
@@ -395,6 +401,10 @@ PUBLICATION_BUILD_FILES = (
 )
 
 
+# Whole-product source custody is separate from the original single-image helpers.
+TYPED_PROGRAM_BUILD_FILES = ('docs/HIA_NATIVE_SOURCE_AUTHORITY.json', 'docs/HIA_SELFHOST_CORE_SUPPORT.json', 'examples/hia_bootstrap/composite_constructor_owner.hepta', 'examples/hia_bootstrap/composite_constructor_render.hepta', 'examples/hia_bootstrap/composite_function_admit.hepta', 'examples/hia_bootstrap/composite_function_advanced.hepta', 'examples/hia_bootstrap/composite_function_records.hepta', 'examples/hia_bootstrap/composite_function_render.hepta', 'examples/hia_bootstrap/composite_function_terms.hepta', 'examples/hia_bootstrap/composite_outer_owner.hepta', 'examples/hia_bootstrap/composite_outer_render.hepta', 'examples/hia_bootstrap/composite_types.hepta', 'examples/hia_bootstrap/core_admission.hepta', 'examples/hia_bootstrap/core_chain_workspace.hepta', 'examples/hia_bootstrap/core_chain_workspace_json.hepta', 'examples/hia_bootstrap/core_chain_workspace_materializer.hepta', 'examples/hia_bootstrap/core_chain_workspace_projector.hepta', 'examples/hia_bootstrap/core_edit/publication_assembly.hepta', 'examples/hia_bootstrap/core_edit/publication_frontend.hepta', 'examples/hia_bootstrap/core_edit/publication_policy.hepta', 'examples/hia_bootstrap/core_edit/publication_program.hepta', 'examples/hia_bootstrap/core_edit/publication_render.hepta', 'examples/hia_bootstrap/core_module_graph.hepta', 'examples/hia_bootstrap/core_nominal_report_json.hepta', 'examples/hia_bootstrap/elf_static_linker.hepta', 'examples/hia_bootstrap/json_canonical.hepta', 'examples/hia_bootstrap/native_controller_filter_packer.hepta', 'examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta', 'examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta', 'examples/hia_bootstrap/nominal_constructor_transport_tail.hepta', 'examples/hia_bootstrap/nominal_json.hepta', 'examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd', 'examples/hia_bootstrap/selfhost.hepta', 'examples/hia_bootstrap/source_native_filter_pack.hepta', 'examples/hia_bootstrap/task_helpers.hepta', 'examples/hia_bootstrap/typed_native_coordinator_manifest.hepta', 'examples/hia_bootstrap/typed_native_coordinator_packer.hepta', 'tools/hia_typed_native_coordinator.S')
+
+
 def catalog():
     data = CATALOG_PATH.read_bytes()
     value = decode_data(data) if os.environ.get(NATIVE_DATA_JSON_SELECTOR) else json.loads(data)
@@ -420,7 +430,7 @@ def installation_manifest():
     for filename in DISCOVERY_FILES:
         path = _agent_resource_path("docs/" + filename)
         entries["docs/" + filename] = digest(path.read_bytes())
-    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES):
+    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES, *TYPED_PROGRAM_BUILD_FILES):
         entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity

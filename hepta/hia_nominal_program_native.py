@@ -375,7 +375,7 @@ class _Selection:
                 _reject("complete nominal selection changed during admission")
 
 
-def lower_nominal(raw, *, timeout_seconds=30, deadline=None):
+def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None):
     """Return native original/Core bytes and a mechanical capture; never fall back."""
     from .hia_program import HIAProgramRejected
     from .hia_program_selfhost import _run, _sealed_executable, _reject as reject_budget
@@ -405,7 +405,13 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None):
     if bool(path) != bool(expected):
         _reject("complete nominal manifest and SHA256 must be supplied together")
     remaining()
-    selection = _Selection(path, expected) if path else (_Selection.legacy() or _Selection.package())
+    if native_program is None:
+        selection = _Selection(path, expected) if path else (_Selection.legacy() or _Selection.package())
+    else:
+        if SELECTOR in os.environ or PIN_SELECTOR in os.environ:
+            _reject("explicit typed Worker program cannot be replaced by an ambient selection")
+        from .hia_typed_workspace_worker_bundle import require_nominal_program
+        selection = require_nominal_program(native_program)
     remaining()
     fd, seals = _sealed_executable(selection.executable)
     try:
@@ -457,7 +463,13 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None):
         return result[FRAME.size:end], result[end:], profile, receipt
     finally:
         try:
+            if native_program is not None:
+                require_nominal_program(native_program)
             selection.check()
             remaining()
         finally:
             os.close(fd)
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
