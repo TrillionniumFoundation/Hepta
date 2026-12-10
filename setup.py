@@ -32,6 +32,18 @@ CARRIER_POLICY_RESOURCES = (
     'examples/hia_bootstrap/carrier_image_policy.hepta',
     'examples/hia_bootstrap/carrier_cell_policy.hepta',
 )
+# Source custody for the independently selected borrowed-byte compiler. This
+# copies data only; its manifest and native executable use a separate wheel.
+SELFHOST_BORROWED_RESOURCES = (
+    'examples/hia_bootstrap/selfhost.hepta',
+    'examples/hia_bootstrap/selfhost_borrowed_projector.hepta',
+    'examples/hia_bootstrap/selfhost_borrowed_adapter.hepta',
+    'examples/hia_bootstrap/selfhost_borrowed_packer.hepta',
+    'examples/hia_bootstrap/elf_shared_linker.hepta',
+    'tools/hia_selfhost_borrowed_coordinator.S',
+    'docs/HIA_SELFHOST_BORROWED_CONTAINER.json',
+    'hepta/hia_selfhost_borrowed_native.py',
+)
 
 def agent_resources():
     tree=ast.parse((ROOT/'hepta/hia_agent_contract.py').read_text())
@@ -108,7 +120,8 @@ class AgentResourceBuild(build_py):
         names = (names + executable_capture_resources(names) + nominal_program_resources(names)
                  + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES
                  + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES)
-        for name in names + typed_program_resources(names):
+        names = names + typed_program_resources(names)
+        for name in names + tuple(name for name in SELFHOST_BORROWED_RESOURCES if name not in names):
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)
             target=Path(self.build_lib)/'hepta/_data'/name

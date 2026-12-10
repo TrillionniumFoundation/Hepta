@@ -151,10 +151,13 @@ class NativeBorrowedCompiler:
         self._executable = executable.raw
         self.manifest_sha256 = expected_sha256
         self.executable_sha256 = value["executable_sha256"]
+        self._adapter_sha256 = value["sources"]["hepta/hia_selfhost_borrowed_native.py"]
         self._check()
 
     def _check(self):
-        loaded_source_identity(__name__, ("hia_selfhost_borrowed_native.py",))
+        actual = loaded_source_identity(__name__, ("hia_selfhost_borrowed_native.py",))
+        if actual["hia_selfhost_borrowed_native.py"] != self._adapter_sha256:
+            raise BorrowedCompileRejected("executed adapter source differs from its manifest")
         for previous in self._snapshots:
             observed = _read(previous.path, max(32768, len(previous.raw)))
             if observed.raw != previous.raw or observed.identity != previous.identity:

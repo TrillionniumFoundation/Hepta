@@ -159,3 +159,83 @@ Authoring verification uses `python3 -B -m tools.generate_hia_selfhost_borrowed
 --check` and `python3 -B -m tools.generate_hia_selfhost_borrowed_coordinator
 --author-output /absolute/new/author-check --check`. Neither author is part of
 ordinary request execution.
+
+## Installed component package
+
+The Python/resource wheel copies all eight entries of the component's
+`SOURCE_FILES` tuple into package-owned `hepta/_data` resources. This includes
+the three new HIA sources, the fixed transport assembly, its complete JSON
+template, the retained compiler/linker sources and the adapter source copy.
+The original `agent_resources()` function is unchanged. The resource addition
+does not register these inputs as an existing native/cold authority.
+
+An independent optional wheel contains the exact operator-selected manifest
+and the complete four-role executable under
+`hepta/_data/native/selfhost_borrowed_bytes`. It owns no members of the base
+wheel, so installing or removing it does not replace the base adapter or its
+source data. Its wheel metadata declares the existing `hia-core==0.3.0`
+dependency. This explicit profile needs the Python/resource form of that
+package; its installed byte adapter still runs under Python.
+
+Package a freshly built component without recompiling or changing its manifest:
+
+```sh
+python3 -B -m tools.package_hia_selfhost_borrowed \
+  --manifest /absolute/borrowed-build/manifest.json \
+  --manifest-sha256 ACTUAL_MANIFEST_SHA256 \
+  --output /absolute/new/borrowed-component-wheel
+```
+
+The packager copies the captured immutable manifest and executable bytes,
+verifies every wheel member and its complete RECORD, and rechecks physical
+selection identities after writing. Its report preserves the actual four-role
+and source pins. Packaging performs no native compilation and grants no cold
+or whole-delivery qualification.
+
+The installation qualifier builds the actual `setup.py` Python/resource wheel
+in a private source stage, installs it and the optional data wheel through
+`pip --no-index --no-deps --no-compile --target`, and makes that source stage
+unavailable before execution. Fresh `python -I -B` children run with `PATH=""`.
+They actually refuse authoring imports and allow only the ten declared
+mechanical adapter dependencies. Both real shared products are compiled from
+fixture source bytes through the installed four-role container.
+
+```sh
+python3 -B -m tools.qualify_hia_selfhost_borrowed_installed \
+  --manifest /absolute/borrowed-build/manifest.json \
+  --manifest-sha256 ACTUAL_MANIFEST_SHA256 \
+  --output /absolute/new/borrowed-installed-controls
+```
+
+The installed controls cover a 4097-byte canary-preserving copy, full u32
+results, eight loans and 24 mixed register/stack words, alias/null refusals
+before caller writes, and actual native signature/profile refusals. Missing
+packaged source and a changed native container are refused without fallback.
+The observer checks all imported HIA package modules originate in the installed
+package and compares every installed wheel member again after the controls.
+
+An additional regression changes only the actual installed adapter source,
+leaving its admitted package-data copy unchanged. The original component
+accepted this mismatch. The adapter now compares its independently verified
+executing-source digest directly with the manifest's adapter digest on every
+selection check. A fresh process rejects the mismatch before any native call.
+The corrected component was reconstructed by actual HIA calls and retains the
+same 1002389-byte native executable identity reported above.
+
+For installed use, locate the manifest as an explicit package resource and use
+the digest provided with that exact component package:
+
+```python
+from importlib.resources import files
+from pathlib import Path
+from hepta.hia_selfhost_borrowed_native import NativeBorrowedCompiler
+
+manifest = Path(str(files("hepta").joinpath(
+    "_data/native/selfhost_borrowed_bytes/manifest.json")))
+compiler = NativeBorrowedCompiler(manifest, "ACTUAL_OPERATOR_SELECTED_MANIFEST_SHA256")
+shared_image = compiler.compile(source_bytes, (("copy_bytes", 1 << 20),))
+```
+
+The installed check is separate component evidence. Ordinary default commands,
+typed/nominal public ABIs, existing cold records and the full native delivery
+retain their independently declared scopes.
