@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if __package__ in (None,''):sys.path.insert(0,str(ROOT))
 from tools import hia_public_typed_native_prepare as previous
 from tools import hia_native_final_source_profile as selected
+from tools import hia_native_final_release_prepare as release
 SELF='tools/hia_native_final_native_prepare.py'
 EXECUTED_SOURCE=Path(__file__).read_bytes()
 PREVIOUS_PIN=(7002,'7f0b5f19da4b70cb6d2ad9daa56b517a72433d10d3bebb8d3fdbc6bb4400d90e')
@@ -19,8 +20,8 @@ TYPED_RECORD='native_final_source_successor'
 COMMON_RECORD='native_final_operator_source_successor'
 require,pin,service=selected.require,selected.pin,selected.SERVICE
 bridge=previous.bridge
-TYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS)))
-SOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF)))
+TYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS,*release.PROOF_SOURCES)))
+SOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF,*release.PROOF_SOURCES)))
 
 def checked_previous():
     selected.checked_previous()
@@ -47,7 +48,9 @@ def function_program(name,replacements=()):
     return service.replace_constants(ast.Module(body=nodes,type_ignores=[]),replacements)
 
 def scope():
+    common=release.common_native_view()
     return dict(vars(previous),ROOT=ROOT,SELF=SELF,EXECUTED_SOURCE=EXECUTED_SOURCE,
+        previous=common,bridge=common.bridge,
         current=current,checked_previous=checked_previous,SCHEMA=SCHEMA,TYPED_SCHEMA=TYPED_SCHEMA,
         PROFILE=PROFILE,TYPED_SOURCES=TYPED_SOURCES,SOURCES=SOURCES,
         TYPED_RECORD=TYPED_RECORD,COMMON_RECORD=COMMON_RECORD)

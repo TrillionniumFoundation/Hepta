@@ -23,8 +23,16 @@ def generate(root=ROOT,*,write=False):
     for name in history.RELATION_PATHS:
         raw=subprocess.check_output(['/usr/bin/git','--no-replace-objects','-C',str(root),
                                      'show',history.BASE_COMMIT+':'+name])
-        current.require(history.mapping_pin(raw)==old['relations'][name]['after'],
-                        'actual retained 1934-source Git blob differs: '+name)
+        role=next((role for role,path in history.WORKER_PATHS.items() if path==name),None)
+        if role is None:
+            current.require(history.mapping_pin(raw)==old['relations'][name]['after'],
+                            'actual retained 1934-source Git blob differs: '+name)
+        else:
+            history.checked_worker_base(role,raw)
+            row=subprocess.check_output(['/usr/bin/git','--no-replace-objects','-C',str(root),
+                                         'ls-tree',history.BASE_COMMIT,'--',name]).decode().rstrip('\n')
+            current.require(row=='100644 blob '+history.WORKER_BLOBS[role]+'\t'+name,
+                            'actual default Worker complete Git entry differs: '+name)
         before[name]=raw
     names=(*history.RELATION_PATHS,current.AUTHORITY,current.COLD_FILES)
     with current.custody(root,sources=names) as captured:
@@ -38,7 +46,8 @@ def generate(root=ROOT,*,write=False):
             'parent_authority':dict(zip(('bytes','sha256'),history.previous.current.AUTHORITY_PIN)),
             'cold_catalog':dict(zip(('bytes','sha256'),current.COLD_PIN)),
             'native_additions':list(current.ADDITIONS),'native_deletions':list(current.RETIRED),
-            'relations':relations,'physical_capture_rewritten':False,'native_execution_claimed':False,
+            'relations':relations,'worker_protocol':history.WORKER_PROTOCOL,
+            'worker_base':history.worker_base_identity(),'physical_capture_rewritten':False,'native_execution_claimed':False,
             'whole_cold_qualified':False,'whole_native_delivery_qualified':False}
         # Validate the actual new record's complete 1878 authority, table, policy,
         # owner helper identity and gate equality before writing a history pin.

@@ -1,0 +1,135 @@
+"""Capture the final domain with unchanged source and product observers."""
+from __future__ import annotations
+from pathlib import Path
+import ast,json,sys
+from types import CodeType,FunctionType,SimpleNamespace
+ROOT=Path(__file__).resolve().parents[1]
+if __package__ in (None,''):sys.path.insert(0,str(ROOT))
+from tools import hia_public_typed_source_derivation as previous
+from tools import hia_native_final_source_profile as current
+from tools import hia_native_final_native_prepare as preparation
+from tools import hia_native_final_source_history as history
+from tools import hia_native_final_release_prepare as release
+SELF='tools/hia_native_final_source_derivation.py'
+EXECUTED_SOURCE=Path(__file__).read_bytes()
+PREVIOUS_PIN=(6283,'f00a9a226e139de85bafd466045cde0fb5ea44c0c2d293785ef37d85a4ca23e2')
+PROFILE=current.PROFILE
+require,pin,service=current.require,current.pin,current.SERVICE
+
+def checked_previous():
+    current.checked_previous()
+    require(pin(Path(previous.__file__).read_bytes())==PREVIOUS_PIN,'complete public observer differs')
+    previous.checked_previous()
+    require((ROOT/SELF).read_bytes()==EXECUTED_SOURCE,'executing final observer differs')
+
+def function_program(name,replacements=()):
+    return service.retained_function(previous,'function_program',PREVIOUS_PIN,
+        {'checked_previous':checked_previous})(name,replacements)
+
+def selected_authority_paths(raw,profile):
+    require(profile==PROFILE,'final capture requires its explicit domain')
+    retired=current.inverse_authority(raw)
+    public=current.previous.inverse_authority(retired)
+    old=previous.selected_authority_paths(public,previous.PROFILE)
+    selected=json.loads(raw)['paths']
+    expected=sorted([*[name for name in old if name not in current.RETIRED],*current.ADDITIONS])
+    require(len(old)==1934 and set(current.RETIRED)<=set(old)
+            and selected==expected and len(selected)==current.SOURCE_COUNT,
+            'complete final capture domain differs')
+    return selected
+
+def scope():
+    typed=SimpleNamespace(**dict(vars(previous.previous),bridge_derivation=release.bridge_derivation_view()))
+    return dict(vars(previous),ROOT=ROOT,SELF=SELF,EXECUTED_SOURCE=EXECUTED_SOURCE,
+        previous=typed,
+        PROFILE=PROFILE,current=current,preparation=preparation,history=history,
+        checked_previous=checked_previous,function_program=function_program,
+        selected_authority_paths=selected_authority_paths,capture_function=capture_function,
+        preparation_validator=preparation_validator,
+        generation_preparation_validator=generation_preparation_validator,
+        bridge_preparation_validator=bridge_preparation_validator,
+        validate_preparation_selection=validate_preparation_selection,
+        product_scope=product_scope,capture=capture,capture_products=capture_products)
+
+def retained(name):
+    checked_previous()
+    return service.retained_function(previous,name,PREVIOUS_PIN,scope())
+
+def capture_function():
+    return retained('capture_function')()
+
+def capture(source,expected_head,expected_tree,output,*,authority_profile):
+    return retained('capture')(source,expected_head,expected_tree,output,authority_profile=authority_profile)
+
+def preparation_validator():
+    return retained('preparation_validator')()
+
+def generation_preparation_validator():
+    return retained('generation_preparation_validator')()
+
+def bridge_preparation_validator():
+    return retained('bridge_preparation_validator')()
+
+def validate_preparation_selection(report,source):
+    return retained('validate_preparation_selection')(report,source)
+
+def product_code(products):
+    """Authenticate complete-module code before retaining private callbacks."""
+    raw=Path(products.__file__).read_bytes()
+    require(pin(raw)==previous.previous.previous.PRODUCTS_PIN,
+            'complete original service product observer differs')
+    nodes=[node for node in ast.parse(raw).body if isinstance(node,ast.FunctionDef)]
+    names={node.name for node in nodes}
+    require(len(names)==len(nodes),'original product function inventory differs')
+    program=compile(raw,str(Path(products.__file__).resolve()),'exec',
+                    dont_inherit=True,optimize=sys.flags.optimize)
+    code={value.co_name:value for value in program.co_consts
+          if type(value)is CodeType and value.co_name in names}
+    require(set(code)==names,'complete original product code inventory differs')
+    for name in names:
+        function=vars(products).get(name)
+        require(type(function)is FunctionType and function.__globals__ is vars(products)
+                and function.__code__==code[name],
+                'original product function differs from complete source: '+name)
+    return code
+
+def product_observer_view():
+    """Bind the unchanged full record observer to the one published protocol."""
+    checked_previous()
+    typed=previous.previous
+    retained_current=typed.previous
+    products=retained_current.previous_products
+    require(history.WORKER_PROTOCOL=='03','only the native default Worker is published')
+    require(pin(Path(products.__file__).read_bytes())==retained_current.PRODUCTS_PIN,
+            'complete original service product observer differs')
+    bindings={'DEVELOPMENT_RECORD':history.WORKER_PATHS['record'],
+              'TABLE':history.WORKER_PATHS['table'],'POLICY':history.WORKER_PATHS['policy']}
+    require(set(bindings.values()).isdisjoint(current.RETIRED),
+            'published Worker observer selected a retired physical input')
+    namespace=dict(vars(products),**bindings)
+    code=product_code(products)
+    namespace['_verify_record']=FunctionType(code['_verify_record'],namespace,'_verify_record')
+    view=SimpleNamespace(**namespace)
+    current_view=SimpleNamespace(**dict(vars(retained_current),previous_products=view))
+    return SimpleNamespace(**dict(vars(typed),previous=current_view))
+
+def product_scope(namespace=None):
+    checked_previous()
+    selected=service.retained_function(previous,'product_scope',PREVIOUS_PIN,
+        dict(scope(),previous=product_observer_view()))(namespace)
+    # A partial AST compile can use different global-call opcodes. Retain the
+    # complete original code object while keeping only the explicit new globals.
+    products=previous.previous.previous.previous_products
+    code=product_code(products)
+    selected['_service_record_capture'].__code__=code['_capture_record']
+    require(selected['_service_record_verify'].__code__==code['_verify_record'],
+            'complete original terminal record verifier differs')
+    return selected
+
+def capture_products(source,preparation_path,source_input,expected_head,output):
+    return retained('capture_products')(source,preparation_path,source_input,expected_head,output)
+
+def main():
+    return retained('main')()
+
+if __name__=='__main__':main()
