@@ -10,7 +10,7 @@ from tools import hia_public_typed_source_derivation as previous
 from tools import hia_native_final_source_profile as current
 from tools import hia_native_final_native_prepare as preparation
 from tools import hia_native_final_source_history as history
-from tools import hia_native_final_release_prepare as release
+from tools import hia_native_final_policy_prepare as release
 SELF='tools/hia_native_final_source_derivation.py'
 EXECUTED_SOURCE=Path(__file__).read_bytes()
 PREVIOUS_PIN=(6283,'f00a9a226e139de85bafd466045cde0fb5ea44c0c2d293785ef37d85a4ca23e2')

@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if __package__ in (None,''):sys.path.insert(0,str(ROOT))
 from tools import hia_public_typed_native_prepare as previous
 from tools import hia_native_final_source_profile as selected
-from tools import hia_native_final_release_prepare as release
+from tools import hia_native_final_policy_prepare as release
 SELF='tools/hia_native_final_native_prepare.py'
 EXECUTED_SOURCE=Path(__file__).read_bytes()
 PREVIOUS_PIN=(7002,'7f0b5f19da4b70cb6d2ad9daa56b517a72433d10d3bebb8d3fdbc6bb4400d90e')
