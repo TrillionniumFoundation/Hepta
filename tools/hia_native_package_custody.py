@@ -63,6 +63,10 @@ OPTIONAL_TARGET_SOURCES = frozenset({
 # target. Inclusion binds their bytes and Git identity, never their execution.
 # They cannot become inputs of a native package builder through this receipt.
 DEVELOPMENT_PACKAGE_SOURCES = frozenset({
+    # Explicit primitive frontend components are archived development sources.
+    # The default public native owner uses its separate admitted 1934-source domain.
+    "examples/hia_bootstrap/core_primitive_json_cli_packer.hepta",
+    "examples/hia_bootstrap/core_primitive_json_frontend.hepta",
     "examples/hia_bootstrap/cold_qualification_codec.hepta",
     "examples/hia_bootstrap/cold_report_admit.hepta",
     "examples/hia_bootstrap/multiversion_future_packer.hepta",
