@@ -22,9 +22,9 @@ from tools.hia_current_native_prepare import _replace_statements
 SELF = 'tools/hia_public_typed_native_contract_production.py'
 EXECUTED_SOURCE = Path(__file__).read_bytes()
 ORIGINAL_PIN = (2916, '9df61ce8dbb57a2a85845cbdc6e24a4800bdd2b86fce840f4e969eb7b8a73b61')
-SOURCE_HEAD = None
-SOURCE_TREE = None
-NATIVE_OUTPUTS = ()
+SOURCE_HEAD = 'cc7edff0f9a79455a87b25fd57d2c0da7e65cc88'
+SOURCE_TREE = '1db55b4097d0d355ec32aa6c39292780bc70b438'
+NATIVE_OUTPUTS = ('docs/HIA_SELFHOST_CORE_SUPPORT.json',)
 SCHEMA = 'hepta.hia.public-typed-native-contract-production.v1'
 OBSERVATION_SCHEMA = 'hepta.hia.public-typed-publication-observation.v1'
 CONTRACT, PLANS, STAGES, CALLS = original.CONTRACT, original.PLANS, original.STAGES, original.CALLS
