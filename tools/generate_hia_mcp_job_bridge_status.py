@@ -42,6 +42,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 2320, 0)
         if code >= 2 and code <= 5 and boolean(w, field(w, F_STATUS_AUTHORITATIVE), 0) == False and flags == 0:
             return enter(w, 5, 0)
+        put(w, 2360, pending_flags(w, state, flags))
         return nonterminal(w)
     if phase == 10:
         # Canonical equality is serde Value equality, after folding only the
@@ -86,6 +87,7 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         flags = choose(str_is(w, field(w, F_EFFECT_OUTCOME), 0), 1, 0) | choose(str_is(w, field(w, F_OUTCOME), 0), 2, 0)
         put(w, 2360, flags)
         if get(w, 2304) == 1 or boolean(w, field(w, F_STATUS_AUTHORITATIVE), 0) or flags != 0:
+            put(w, 2360, flags | 2)
             return nonterminal(w)
         return enter(w, 5, 0)
     if phase == 20:
@@ -118,9 +120,10 @@ def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         state = get(w, CHILD_OUT + 8)
         if state < 1 or state > 13:
             return unavailable(w)
-        if state == 5 or state == 10 or state == 12:
-            put(w, 2360, 2)
-            return nonterminal(w)
+        # Only 4 proves the original owner and process are still running or
+        # activating. Missing/broken owner bindings and all unavailable or
+        # unconfirmed terminal states cannot become an accepted response.
+        put(w, 2360, choose(state == 4, 0, 2))
         if state == 6 or state == 7 or state == 8:
             # Legacy lifecycle terminal classifications have no complete
             # durable byte witness. They reach the same publication refusal.
@@ -147,29 +150,36 @@ def system_status(w:mutbuf) -> u32:
     put(w, 2320, 0)
     if code >= 2 and code <= 5 and boolean(w, field(w, F_STATUS_AUTHORITATIVE), 0) == False and flags == 0:
         return enter(w, 5, 0)
+    put(w, 2360, pending_flags(w, state, flags))
     return nonterminal(w)
 
+def pending_flags(w:mutbuf, state:u64, flags:u64) -> u64:
+    if boolean(w, field(w, F_STATUS_AUTHORITATIVE), 0) or (str_is(w, state, 6) == False and str_is(w, state, 7) == False):
+        return flags | 2
+    return flags
+
 def unavailable(w:mutbuf) -> u32:
-    if get(w, 1904) == 0:
+    if get(w, 1904) == 0 or get(w, 1904) == 1:
         put(w, 2360, 2)
         return nonterminal(w)
     # status_record's failed projection becomes its ordinary unavailable
     # observation. It never supplies a terminal proof.
-    if get(w, 1904) == 1:
-        return enter(w, 5, 600)
     put(w, 2200, 13)
     put(w, 2208, 6)
     return enter(w, 5, 700)
 
 def nonterminal(w:mutbuf) -> u32:
-    if get(w, 1904) == 0:
-        put(w, 1912, get(w, 2360) | choose(text_is(w, get(w, S_LAUNCH_STATE), get(w, S_LAUNCH_STATE + 8), 0), 4, 0))
-        put(w, 1904, 1)
-        return enter(w, 3, 200)
     if get(w, 1904) == 3:
         put(w, 2200, 13)
         put(w, 2208, 6)
         return enter(w, 5, 700)
+    # Classify the current observation, including the first post-submit one.
+    # A later trusted running observation can resolve an earlier missing owner;
+    # an unconfirmed launch still needs the complete terminal proof path above.
+    put(w, 1912, get(w, 2360) | choose(text_is(w, get(w, S_LAUNCH_STATE), get(w, S_LAUNCH_STATE + 8), 8), 0, 4))
+    if get(w, 1904) == 0:
+        put(w, 1904, 1)
+        return enter(w, 3, 200)
     return enter(w, 5, 600)
 
 def state_code(w:mutbuf, row:u64) -> u64:
@@ -397,4 +407,5 @@ def source():
       'OWNER_REPLY':int.from_bytes(b'HIAJOR01','little'),
       'LIFECYCLE_MAGIC':int.from_bytes(b'HIAJSS01','little'),
       'LIFECYCLE_REPLY':int.from_bytes(b'HIAJSV01','little'),
-      '_checks':('unknown','timed_out','cancelled','failed','succeeded','1')})
+      '_checks':('unknown','timed_out','cancelled','failed','succeeded','1',
+                 'running','activating','launched')})
