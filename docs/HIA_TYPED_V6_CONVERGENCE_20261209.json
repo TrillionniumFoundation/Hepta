@@ -18,6 +18,241 @@
     }
   },
   "component_source_commit": "74cbf24854a6acfffa63ef2ab088ad8f7c004040",
+  "fresh_native_machine_example": {
+    "actual_execution": {
+      "actual_call": {
+        "actual": 42,
+        "actual_ctypes_machine_code_call": true,
+        "argument": 42,
+        "entry": "main",
+        "entry_signature": "original scalar u64(u64)",
+        "expected": 42,
+        "host_expected_value_is_not_an_interpreter_result": true,
+        "native_shared_library": {
+          "bytes": 13072,
+          "sha256": "3ea50f6922c349904a08293a9a4f448814960059e50e794dc70b2dc316b7826e"
+        },
+        "passed": true,
+        "performance_measurement": false,
+        "private_export_scope": "THIS_ELF_DEFINED_DYNAMIC_SYMBOLS",
+        "private_library_exports_absent": [
+          "push",
+          "write",
+          "read",
+          "pop",
+          "empty",
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ],
+        "schema": "hepta.audit.chain-workspace-actual-machine-call.v1",
+        "sealed_memfd": true,
+        "shared_elf_inspection_at_call": {
+          "claims": {
+            "backend_refinement_proven": false,
+            "binary_abi_observed": true,
+            "native_execution_proven": false,
+            "whole_language_memory_safety_proven": false
+          },
+          "dynamic_exports": [
+            "main"
+          ],
+          "format": "ELF64",
+          "kind": "ET_DYN",
+          "machine": 62,
+          "schema": "hepta.elf-shared-abi.v1",
+          "source_exports_rechecked": true,
+          "unresolved_imports": [
+            "calloc",
+            "free"
+          ]
+        },
+        "source_case": "three_module_nested_chain_roundtrip",
+        "standalone_process_executable": false
+      },
+      "elapsed_seconds": 0.19270168299999568,
+      "execution_timeout_seconds": 20,
+      "passed": true,
+      "returncode": 0,
+      "scope": "ONE_FUNCTIONAL_PROGRAM; NO_PERFORMANCE_OR_NEW_ABI_QUALIFICATION",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1114,
+        "sha256": "9f78922e9e098dc4fad64be3ecb2676aff40f4d5e0bf2c5dc9243b85747554fb"
+      }
+    },
+    "actual_refusal_programs": 2,
+    "current_native_shared_library": {
+      "bytes": 13072,
+      "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/pipeline/record-example.so",
+      "sha256": "3ea50f6922c349904a08293a9a4f448814960059e50e794dc70b2dc316b7826e"
+    },
+    "driver": {
+      "bytes": 17817,
+      "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-hepta/tests/hia_typed_native_coordinator_e2e.py",
+      "sha256": "7270d6dc993e07bd5f260f471b3bff242c81ed351c34978fc47e6e552eaa92cb"
+    },
+    "entry_object_inspection": {
+      "defined": [
+        "main"
+      ],
+      "undefined": [
+        "calloc",
+        "free"
+      ]
+    },
+    "expected_argument": 42,
+    "expected_result": 42,
+    "functional_programs": 1,
+    "native_pipeline": {
+      "external_allocator_and_dynamic_loader_in_trusted_runtime": true,
+      "external_allocator_imports": [
+        "calloc",
+        "free"
+      ],
+      "freestanding_allocation": false,
+      "fresh_cold_qualified": false,
+      "host_ELF_inspection": true,
+      "host_IR_resolver_or_emitter": false,
+      "host_manifest_and_byte_orchestration": true,
+      "native_json_frontend": true,
+      "native_machine_code_emission": true,
+      "native_shared_linker": true,
+      "native_type_identity_before_erasure": true,
+      "production_activated": false,
+      "single_executable_pipeline": false,
+      "single_native_coordinator_to_Core": true,
+      "system_C_compiler_or_linker": false,
+      "whole_language_selfhost_qualified": false
+    },
+    "refusal_cases": {
+      "all_refused_before_program_compile": true,
+      "cases": [
+        {
+          "HIATERR1": {
+            "diagnostic_bytes": 191,
+            "stage": 5,
+            "status_u64": 2
+          },
+          "actual_refusal": "E_HIA_RESOURCE: use of consumed nominal value",
+          "byte_call_receipt": {
+            "bytes": 3180,
+            "sha256": "3b15894b2bae95395b61fb0de96d9b1864d52de0c307c0297065099fb5e1268d"
+          },
+          "case": "chain_owner_used_after_push",
+          "exact_native_input_and_streams_retained": true,
+          "expected_diagnostic": {
+            "code": "E_HIA_RESOURCE",
+            "message": "use of consumed nominal value"
+          },
+          "input": {
+            "bytes": 9561,
+            "sha256": "03c1352a5f5a6e0618ba3e9f39e434ffd4bc0f4b135d903e226f22a6f0d2df27"
+          },
+          "internal_nominal_stdin_retained": false,
+          "object_or_library_created": false,
+          "passed": true,
+          "program_compile_started": false,
+          "raw_diagnostic": {
+            "bytes": 191,
+            "sha256": "a08ff21b5d8b14a3d3f3df3ed51f6ee4fe934b9ebabd375070210fcc1fc6746f"
+          },
+          "stage": "nominal"
+        },
+        {
+          "HIATERR1": {
+            "diagnostic_bytes": 201,
+            "stage": 5,
+            "status_u64": 2
+          },
+          "actual_refusal": "E_HIA_LOAN: owner moved/dropped/returned while borrowed",
+          "byte_call_receipt": {
+            "bytes": 3179,
+            "sha256": "f8392d0d792e0313c172c39d56d90183efa11d3fc7608d0fa3c908344086f72f"
+          },
+          "case": "drop_chain_with_live_read_head",
+          "exact_native_input_and_streams_retained": true,
+          "expected_diagnostic": {
+            "code": "E_HIA_LOAN",
+            "message": "owner moved/dropped/returned while borrowed"
+          },
+          "input": {
+            "bytes": 9671,
+            "sha256": "3479fa69487db34023bc27ae6ecb41a2077803723c4d627c460e2b291eb81cf9"
+          },
+          "internal_nominal_stdin_retained": false,
+          "object_or_library_created": false,
+          "passed": true,
+          "program_compile_started": false,
+          "raw_diagnostic": {
+            "bytes": 201,
+            "sha256": "e90decc445e076cf5ee95e8e0ab3932b6736909bb112c9e7d76886755c11f472"
+          },
+          "stage": "nominal"
+        }
+      ],
+      "native_refused_programs": 2,
+      "passed": true
+    },
+    "reports": {
+      "BASELINE.json": {
+        "bytes": 3824,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/BASELINE.json",
+        "sha256": "953bf4c5ee23c7cef507e8590f9746176749c95d30c3295a580ba2606107d640"
+      },
+      "EXECUTION-RESULT.json": {
+        "bytes": 1852,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/EXECUTION-RESULT.json",
+        "sha256": "bb91f5048010bc0784e05b5682fcb4df08ec210d084d4bafd8c9f5b79340d9ad"
+      },
+      "pipeline/CHAIN-REFUSAL-RESULT.json": {
+        "bytes": 2171,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/pipeline/CHAIN-REFUSAL-RESULT.json",
+        "sha256": "bd25f0885714ebfaef8ff7498abd7dc6d8cf49c65721c642911a868f980f62e5"
+      },
+      "pipeline/PIPELINE-RESULT.json": {
+        "bytes": 6004,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/pipeline/PIPELINE-RESULT.json",
+        "sha256": "865c2ed747d550ad0557bc2cc4b62fa78535ca5352962ddeb7113e11178dd0a3"
+      },
+      "pipeline/TYPED-LINK-RECEIPT.json": {
+        "bytes": 3185,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/pipeline/TYPED-LINK-RECEIPT.json",
+        "sha256": "d9bf1eac6ad63f4172bc6cf7f0b54aec3c0b7290d414071bf3c8d37031cd3c24"
+      },
+      "support/SUPPORT-RESULT.json": {
+        "bytes": 5869,
+        "retained_path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/coordinator-e2e/support/SUPPORT-RESULT.json",
+        "sha256": "472a8f89e2f3df28b1ac4f649e9f37cec5b1d35f720a5c538ecb2032cfa801d0"
+      }
+    },
+    "scope": "CURRENT_SOURCE_COMPONENT_E2E_ONLY",
+    "shared_elf_inspection": {
+      "claims": {
+        "backend_refinement_proven": false,
+        "binary_abi_observed": true,
+        "native_execution_proven": false,
+        "whole_language_memory_safety_proven": false
+      },
+      "dynamic_exports": [
+        "main"
+      ],
+      "format": "ELF64",
+      "kind": "ET_DYN",
+      "machine": 62,
+      "schema": "hepta.elf-shared-abi.v1",
+      "source_exports_rechecked": true,
+      "unresolved_imports": [
+        "calloc",
+        "free"
+      ]
+    }
+  },
   "native_components": {
     "coordinator_build": {
       "bytes": 43105,
@@ -710,7 +945,7 @@
   "qualification": {
     "agent_worker_registered": false,
     "default_release_registered": false,
-    "fresh_main42_e2e_reexecuted": false,
+    "fresh_main42_e2e_reexecuted": true,
     "installed_native_qualified": false,
     "live_service_activated": false,
     "matching_source_cold": false,

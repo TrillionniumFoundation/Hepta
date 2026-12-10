@@ -115,7 +115,6 @@ policy_hole:
     mov rcx,r10
     mov r11,[r13]
     call r11
-    mov eax,eax
     jmp .Lfeedback
 .Laddress:
     mov rax,[r13]

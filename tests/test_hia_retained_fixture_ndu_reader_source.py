@@ -169,13 +169,92 @@ class BorrowedU64CurrentReaderInputsTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='hia-u64-current-source-control-')
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        for name in (*inputs.HISTORICAL_INPUTS, inputs.SELF):
-            source = ROOT / name
+        prepared = inputs.PreparedInputs(ROOT)
+        for name, raw in prepared.current.captures.items():
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(source.read_bytes())
-            target.chmod(source.stat().st_mode & 0o777)
+            target.write_bytes(raw)
+            target.chmod(prepared.current._initial[name][1])
+        prepared.verify_current()
         return inputs, root
+
+    def test_current_copy_uses_complete_captured_bytes_and_modes_and_rechecks_terminal_source(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tests import hia_borrowed_u64_retained_inputs as inputs
+
+        initial = inputs.PreparedInputs(ROOT)
+        captured = dict(initial.current.captures)
+        modes = {name: row[1] for name, row in initial.current._initial.items()}
+        extra_support = 'tools/hia_cli_assembly_source_history.py'
+        self.assertIn(extra_support, captured)
+        self.assertNotIn(extra_support, inputs.HISTORICAL_INPUTS)
+        real_prepared = inputs.PreparedInputs
+        real_read, real_stat = Path.read_bytes, Path.stat
+        real_write = Path.write_bytes
+
+        for mutate in (False, True):
+            with self.subTest(terminal_mutation=mutate), tempfile.TemporaryDirectory(
+                    prefix='hia-u64-copy-window-source-') as temporary:
+                source_root = Path(temporary)
+                for name, raw in captured.items():
+                    target = source_root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(raw)
+                    target.chmod(modes[name])
+                initial.verify_current()
+                state = {'copying': False, 'terminal': False}
+                actual = []
+
+                def prepare(root):
+                    self.assertEqual(root, source_root)
+                    prepared = real_prepared(root)
+                    actual.append(prepared)
+                    self.assertEqual(prepared.current.captures, captured)
+                    state['copying'] = True
+
+                    def terminal():
+                        state['copying'] = False
+                        state['terminal'] = True
+                        if mutate:
+                            real_write(source_root / extra_support,
+                                       captured[extra_support] + b'\n')
+                        prepared.verify_current()
+
+                    return SimpleNamespace(current=prepared.current,
+                                           verify_current=terminal)
+
+                def checked_read(path):
+                    if state['copying'] and path.is_relative_to(source_root):
+                        self.fail('copy phase reread a source instead of its captured bytes')
+                    return real_read(path)
+
+                def checked_stat(path, *args, **kwargs):
+                    if state['copying'] and path.is_relative_to(source_root):
+                        self.fail('copy phase reread a source mode instead of its captured mode')
+                    return real_stat(path, *args, **kwargs)
+
+                with (patch.dict(globals(), {'ROOT': source_root}),
+                      patch.object(inputs, 'PreparedInputs', side_effect=prepare),
+                      patch.object(Path, 'read_bytes', checked_read),
+                      patch.object(Path, 'stat', checked_stat)):
+                    if mutate:
+                        with self.assertRaises(ValueError):
+                            self.current_copy()
+                    else:
+                        _, copied_root = self.current_copy()
+                self.assertEqual(len(actual), 1)
+                self.assertTrue(state['terminal'])
+                if not mutate:
+                    copied_names = {path.relative_to(copied_root).as_posix()
+                                    for path in copied_root.rglob('*') if path.is_file()}
+                    self.assertEqual(copied_names, set(captured))
+                    for name, raw in captured.items():
+                        self.assertEqual((copied_root / name).read_bytes(), raw, name)
+                        self.assertEqual((copied_root / name).stat().st_mode & 0o7777,
+                                         modes[name], name)
+                    actual[0].verify_current()
+        initial.verify_current()
 
     def test_actual_current_readers_keep_both_complete_predecessors_and_physical_origins(self):
         from tests import hia_borrowed_u64_retained_inputs as inputs

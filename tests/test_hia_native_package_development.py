@@ -56,11 +56,13 @@ def project(raw, profile, reverse):
     # Compose the exact naming successor with the retained development
     # relation. Original method bodies, endpoints and fixture stay unchanged.
     from tools.hia_native_package_source_history import rewrite
+    from tools import hia_native_package_optional_target_successor as target_successor
     suffix_raw = (ROOT / SUFFIX_PROFILE).read_bytes()
     if identity(suffix_raw) != SUFFIX_PROFILE_PIN:
         raise ValueError("complete authoring suffix successor profile differs")
     suffix = json.loads(suffix_raw)["source_relations"][SOURCE]
     if reverse:
+        raw = target_successor.project(raw, reverse=True)
         raw = rewrite(raw, suffix, inverse=True)
     expected = profile["current_source" if reverse else "original_source"]
     if type(raw) is not bytes or identity(raw) != expected:
@@ -81,6 +83,7 @@ def project(raw, profile, reverse):
         raise ValueError("complete reconstructed custody source differs")
     if not reverse:
         result = rewrite(result, suffix)
+        result = target_successor.project(result)
     return result
 
 
@@ -310,7 +313,15 @@ class DevelopmentPackageCustodyTests(unittest.TestCase):
         from tools.hia_selfhost_contract import SOURCE_FILES
         self.assertEqual(custody.DEVELOPMENT_PACKAGE_SOURCES, frozenset(EXPECTED))
         sources = current_sources()
-        self.assertEqual(len(sources), 1911)
+        native = json.loads((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())["paths"]
+        cold = json.loads((ROOT / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").read_bytes())["files"]
+        self.assertEqual(len(native), 1912)
+        self.assertEqual(len(set(native)), 1912)
+        self.assertEqual(len(cold), 1911)
+        self.assertEqual(len(set(cold)), 1911)
+        self.assertEqual(set(sources), set(native))
+        self.assertEqual(set(native), set(cold) | {"docs/HIA_SELFHOST_CORE_SUPPORT.json"})
+        self.assertEqual(set(native) - set(cold), {"docs/HIA_SELFHOST_CORE_SUPPORT.json"})
         self.assertFalse(set(EXPECTED) & set(sources))
         self.assertFalse(set(EXPECTED) & custody.OPTIONAL_TARGET_SOURCES)
         names, captured = custody._inventory(ROOT, native_sources=sources)
