@@ -501,7 +501,7 @@ class OptionalTargetPackageCustodyTests(unittest.TestCase):
 
 def load_tests(loader, tests, pattern):
     # Preserve the complete original class and its original guard input domain.
-    from tools.hia_native_package_source_history import retain_original_guard_suite
+    from tools.hia_public_native_package_custody import retain_original_guard_suite
     return retain_original_guard_suite(tests, Path(__file__).resolve().parents[1])
 
 

@@ -4658,6 +4658,17 @@ SOURCE_FILES = (
     'tools/generate_hia_primitive_archive_package_successor.py',
     'tests/test_hia_primitive_archive_package_successor.py',
     'tests/fixtures/hia_primitive_archive_package_source_successor_v1.json',
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
+    'tools/hia_package_resource_closure_successor.py',
+    'tools/generate_hia_package_resource_closure_successor.py',
+    'tests/test_hia_package_resource_closure_successor.py',
+    'tests/fixtures/hia_package_resource_closure_source_successor_v1.json',
+    'tools/hia_public_native_package_custody.py',
+    'tools/hia_public_native_package_cli_comparison.py',
+    'tests/test_hia_public_native_package_custody.py',
+    'tests/fixtures/hia_public_native_package_cli_comparison_v1.json',
+    'tests/fixtures/hia_public_custody_comparison_source_relation_v1.json',
+    'tests/fixtures/hia_public_custody_original_wheel_v1.json.gz',
 )
 
 
