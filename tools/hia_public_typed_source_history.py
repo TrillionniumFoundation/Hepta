@@ -16,8 +16,8 @@ from tools import author_hia_typed_native_distribution_frontend as frontend
 ROOT = Path(__file__).resolve().parents[1]
 SELF = 'tools/hia_public_typed_source_history.py'
 AUTHOR = 'tools/generate_hia_public_typed_source_history.py'
-PROFILE = 'tests/fixtures/hia_public_typed_source_history_v1.json'
-PROFILE_PIN = {'bytes': 22550, 'sha256': 'cb890138eca3e081978059a5a6cb7d0aebc10a90aeb513f19aca50e03bb3a81a'}
+PROFILE = 'tests/fixtures/hia_public_typed_source_history_v2.json'
+PROFILE_PIN = {'bytes': 25862, 'sha256': '8886d438450f457ae310982032262e909236ce7501283120514f5f289ac43158'}
 SCHEMA = 'hepta.hia.public-typed-source-history.v1'
 BASE_COMMIT = '4bc562c3cea636eb44160bc6ba2e401bd86b7954'
 OWNER = frontend.OWNER
