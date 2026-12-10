@@ -1,6 +1,56 @@
 # 当前源码下的 typed workspace v6 汇入与验证
 
-## 最新阶段：protocol 03 安装入口和两阶段原生源码派生
+## 最新审计：实际原生派生、源码组合与分支清理
+
+当前整套 HIA 重写仍未闭合。以下结果按实际源码身份分别记录：B 的原生
+合同已由真实 producer 生成并绑定；C 增加 COMMON、完整 u64 操作符与
+workspace 功能，九个 native 输入已经变化，因此必须执行 C 自己的新一轮
+producer、cold、发行和安装。旧 Python/LLVM 入口和尚有独有实现的分支
+仍保留，不能把源码汇入或组件测试写成整套原生替换完成。
+
+| 范围 | 实际结果 | 仍待完成 |
+| --- | --- | --- |
+| 阶段 A，`3f61e0887168f2a64993f7cc7da34999ea98868d` | 原七 roots 的 61 次 preseed 与原 15 次 preparation 均完成；24 个 native 输入实际变化，产物逐字取自 producer | 此次 A 只产生待审输出，不授予 cold 或发行资格 |
+| B 来源绑定，`09df821813e531afc3b44612c36402236eb1732b` | 29 个完整逆关系绑定实际 A 记录、147 份来源快照和 37 个原始 Git 对象；10 项控制通过 | 完整九阶段仍须在干净 B 提交重跑 |
+| B 实际别名，`974ca71201a3ccc1c2adbf659ed9e518687c529a` | 从两次实际 preparation 核对并补入两个遗漏的生成别名；新运行通过 source、preseed、preparation、products，源码保持干净 | 该次运行在 frontend author 的旧 owner pin 处失败，未进入完整构造成功状态 |
+| B author 修复，`a2b18ab121ec3c955cb6bdbe87cf4f18d857b9f7` | 保留原作者及完整 owner 前驱，独立 source-only adapter 实际重生成五份 HIA 源码，逐字相同；12 项控制通过 | 对此固定提交重新执行九阶段；其结果须单独留存，不能继承前次部分通过 |
+| C 组件汇入，`08a03d43957af86c115c90c4c471aca0e0852331` | COMMON 19 项、u64 frontend/CLI 24 项、52 次 Agent 进程调用及 workspace 5 项实际验证通过；完整 preparation 10 项、checkout observer 4 项通过 | 外层源码包、实际 C producer、新合同、全套 cold/安装仍须按同一来源完成 |
+| 已合入 main 的六条旧分支 | 原 CI 实际一次原子、显式 lease 删除成功，原 13 项控制通过；独立复核 72 个 API 观察和完整原始产物 | 最新完整 refs 库存为 990 条；没有据此宣称单分支或其它 frontier 已吸收 |
+
+B 当前实际 native source manifest 是 192903 字节、SHA256
+`80613cc07ff63af623d0ec9909e52e87f345761de97c622397146168c1d43c2f`；
+合同是 376111 字节、SHA256
+`cc39b7bc05e3f4b5bc4f5f25f89a5834d9a04c82c41968606ad163c71ad5cd4a`。
+1924 authority / 1923 cold 来源域均完整保留。普通 author 环境只公开其
+完整请求摘要；唯一公开的原生 producer 请求保留实际 `PATH=""`。
+这些摘要只对应 B，不是 C 改动后的有效合同。
+
+C 组合保持原 5404 字节 preparation receipt 及其 17 输入域逐字不变。
+新 operator 与 COMMON preparation 使用各自明确的实际来源捕获；checkout
+观察器不进入 installed、sdist 或 native authority。外层源码包独立恢复
+完整 B，另行记录 C 的真实九个改动和 pending 状态，不覆写历史物理捕获。
+其源码提交为 `b2e65422365bdb47a738f82ba66874869f4a0086`，完整 30 个逆关系、
+11 个新增支持文件和 2196 个实际输入已生成并只读再生核对；七项控制全部
+通过（219.407 秒），覆盖完整 Git 前驱、功能保留、当前调用入口、来源替换、
+终态 inode 替换和未生产状态拒绝。
+
+六分支删除的原始运行是
+[Actions 48468267251](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48468267251)，
+来源提交 `b22418510aef3bfde7449f51961f806b63360922`，job
+`148885722287`。原始产物 `16371357310` 为 5345278 字节、SHA256
+`b33c6ac2511265ddbaa81bd50d07f8a7ebf25f1187f7ff7dc14c8aa335b0d394`；
+实际报告为 58633 字节、SHA256
+`81d3a3184fd173c6ca5970ebcf2559ae212486942253388451771aa7e026fd8d`。
+删除前后 main 仍为 `cab4183f64d60ae2517fcd57e267d195678bca8a`，
+三次完整 open-PR 观察各 296 条，六个端点均已被 main 包含。PR 状态与
+main 的跨 API 观察没有被描述成 Git 原子事务内锁定。
+
+对 108 个语义 frontier 的重新比较仍有 2502 个路径端点需要语义审查，
+没有任何一个完整 frontier 被证明全部吸收。下一项实际源码缺口为显式
+`hia-asm` source-input 的原生 adapter、构造接线与第五 packed image；
+该工作必须独立登记新增 native 来源，不能偷偷扩大 C 的 1924 域。
+
+## 历史阶段：protocol 03 安装入口和两阶段原生源码派生
 
 本节代码验证身份为 `8e099394563ea77da646709bb8962a9c054b3ebb`，Git tree 为
 `e124a8959b74be0929d31f741b12143dcffc676d`。它在独立验证分支接续完整
