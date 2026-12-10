@@ -1,0 +1,11 @@
+# Complete public and typed source CI history integration
+
+The two real parents preserve the selected 1934 public/typed source CI and the original a4e7 prerequisite branch. The current workflow installs all eleven original pinned prerequisites, runs the four complete original methods including all 29 refusal cases from their exact six-source fixture, and retains the selected C2 cold-readback bindings. All fourteen original C2 methods remain unchanged and both later cold-readback methods remain selected. The a4 helper changed no original function; copying its older module over the current endpoint would discard the later guards.
+
+The source and publication selectors bind the actual cc7 native manifest and contract. Their full inverses recover both preceding workflows byte for byte. The complete original source suites (187, 47, 17 and 41 methods), 25 publication methods, 39 bridge controls, 29 retained-generation controls and 162 generation refusal cases passed in the complete historical source tree. The original native frame ran with its original budgets. The new 32 current-source methods run in an independent parallel CI job; the original main job and every original deadline remain intact.
+
+After the v9 placement change, a new complete physical capture and full byte/mode comparison of all 7,681 historical files verified unchanged suite/frame/package relations. A changed receipt was refused and all 32 current-source methods ran again. That equivalence step did not rerun the unchanged historical gates. The committed Git index receives its own new preparation receipt.
+
+Every original a4 path has exact before/after Git identities and an explicit decision in the adjacent JSON. The original preparation scripts, six command streams, manifest and failed discovery remain accessible through the real a4 parent. The current tree omits that obsolete process directory. No failure is rewritten as success.
+
+This is a source-control component. It grants no whole cold, release, installation or later-source-domain qualification. All 1,934 current native source bytes remain unchanged. Later domains must select their own complete source/package successor and bind their actual native producer.
