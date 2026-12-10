@@ -1,8 +1,172 @@
 # 当前源码下的 typed workspace v6 汇入与验证
 
-## 最新显式 Agent 汇入：545 项当前控制与实际 main42
+## 最新阶段：完整 v24 接口与独立 1924-source 原生登记
 
-当前已验证源码提交为 `3db5efac5de625c25dc552041f1a5b08db47f871`，基于
+本阶段源码为 `f05c3a62d11f16c6ca0483349befc3f60a4d53db`，完整 Git tree 为
+`88cb416f535d7a639778616b207e22b2ee4e38f8`。显式 typed Worker 现在保留当前
+`hepta.hia.native-helpers.v24` 的全部 18 项 native 属性和原对象同一性，
+原来只接受 v6 Store 的接口缺口已在源码层补齐。新完整依赖构造器、1924
+源码配置、原生 release owner/table 及源码派生观察器均已实现并分别提交。
+
+**新的 matching-source cold、完整原生 release 和 installed typed Worker
+尚未实际通过。** 本阶段没有重写 `HIA_SELFHOST_CORE_SUPPORT.json`；实际
+contract 检查仍拒绝当前修改后的完整 source closure。现有组件结果不会变成
+1924 cold 或生产资格。原 1912 默认源保留在独立 host 分支，只有明确选取
+以下第 5 个 native 提交才会修改该工作树的 authority 和 release 表。
+
+### 可移植提交顺序
+
+下面六个提交的共同起点为
+`8403a68e1aae8ae47b3ea757206ed423c9169376`。如果集成分支已有等价源码，
+应先核对实际 diff，再按依赖顺序移植，不以旧分支名称替代实际内容审查。
+
+| 顺序 | 提交 | 实际改动 |
+| --- | --- | --- |
+| 1 | `d0ca26c58bb3e1b8c9cdc8d045e48c822c68228b` | 为已经在 typed Agent owner 集合里的 `hia_program_selfhost` 补上真实 loaded-source 登记；修复实际 `E_HIA_VERIFIED_SOURCE` 拒绝 |
+| 2 | `56bdfe6240beb8588da9731fa1400c72cc8c20bb` | 新增显式 current typed-v3/v6 schema，完整保留 v24 Store、Evaluate、reference、terminal、admission 和所有既有 helper |
+| 3 | `e6324ebc2896dc2e425c84078e92e4baf9949dec` | 新增独立 1924 source profile/preparer，恢复精确的 typed 原生 manifest/release 作者和 formatter qualifier |
+| 4 | `5b80c74416ee6bb2831d7b7092dbe3f07db24256` | 同一次 cold/package 的完整 typed Worker 依赖构造器与拒绝控制 |
+| 5 | `33ff4ec87f49e8d3343f6ca9c8c7660fe3ceb75e` | 在独立 native 分支登记完整 1912+12 并集、stage 36 typed recipe、真实 cold descriptor import、四份重新生成的 HIA owner/DAG |
+| 6 | `f05c3a62d11f16c6ca0483349befc3f60a4d53db` | 保留完整 Git/descriptor 与原产物观察器的 1924 capture/product 入口，以及严格可逆的 Worker 记录关系 |
+
+前四个提交位于 `integration/typed-current-worker-20261210`，结束于 `5b80c744`；
+后两个位于 `integration/typed-native-release-1924-20261210`。本轮未推送、
+部署或启用任何线上控制器。
+
+### 新接口与完整依赖构造
+
+两个新 schema 是 `hepta.hia.typed-current-workspace-worker-bundle.v3` 和
+`hepta.hia.typed-current-program-worker-bundle.v6`。旧 v3/v6 的固定 schema、
+legacy base 约束和默认 discovery 保留；新选择器只接受明确列出的准确类型。
+缺失、增加或重新绑定任意 current native role 都会拒绝。v24 的原 constructor
+继续检查全部 original manifest、image、standalone association 和不同 Evaluate
+角色，不能通过降级到旧六角色 Store 绕过当前检查。
+
+`tools/build_hia_typed_current_worker.py` 先执行原完整 v24 Worker 构造器，
+再从同一个已经验证的 native release package 读取三个 typed 产品。它用同一
+compiler/cold 重建完整 nominal executable，与 package 中的 executable
+逐字比较；随后构造五组 nominal manifests、全部 11 个实际 semantic images
+及 typed 六角色。base 图的旧 helper 行保留原值，已有角色冲突直接拒绝。
+开发 coordinator 或 `cold_report_sha256: null` 不会被这个入口接受。
+
+以上构造器的元数据/拒绝控制已运行。缺少新的实际 1924 cold/package，因此
+完整正向构造和 installed typed 请求尚未执行。
+
+### 原生 authority、manifest 与 owner 的实际变化
+
+新增路径就是下文登记清单中的 12 项，未删除原 1912 的任何成员。完整
+authority 为 115983 字节，SHA256
+`07b69e011a3861d861e13505714cdb822c65ab3a03979abe906e8d6f6e2f2efd`。
+cold source list 为 1923 项；生成出的 source contract 不得成为自身的 cold
+输入。新检查会明确拒绝这种自引用，而不是悄悄删去输入。
+
+第 5 个提交修改的已有登记文件为：
+
+- `docs/HIA_NATIVE_SOURCE_AUTHORITY.json` 和 `docs/HIA_COLD_NATIVE_SOURCE_FILES.json`。
+- `examples/hia_bootstrap/release_stage_sources.tsv`：30 个明确排序的 DAG、36 个阶段、155 个公开产品。
+- `release_owner.hepta`、`release_dag.hepta`、`native_wheel_owner.hepta` 和 `native_wheel_dag.hepta`：全部由当前作者实际重新生成，未移入旧归档 contract。
+- `tools/generate_hia_release_owner.py`、`tools/generate_hia_release_extension_catalog.py` 和 `tools/hia_native_release_dependencies.py` 的最小登记变化。
+
+新增三个产品是 `hia-typed-workspace`、`hia-typed-workspace-nominal.json` 和
+`hia-typed-workspace.json`。typed recipe 从本轮 release 已准入的产品 registry
+导入完整 nominal executable，并从 owner 实际持有的 cold report descriptor
+读取同轮 cold。它没有任意 pathname 的宿主 DAG 执行捷径。
+
+产品的 38-source 集合保持完整。开发协调器的 39-source 集合中，本轮又修改了
+`hepta/hia_program_selfhost.py`，所以此前 `2ade756f…` 开发 manifest 是历史
+记录，不能继续声称覆盖最新的 39 份 host/native 源。其旧机器码及实际测试
+记录保留，不重标为最新完整产品。
+
+### 本阶段实际验证与证据
+
+| 范围 | 实际结果 | 资格限界 |
+| --- | --- | --- |
+| v24/typed Agent 与 host/source 控制 | 117 项通过，6.080 秒 | 包含真实原 constructor 元数据检查；dummy image 仅用于不执行机器码的 fixture |
+| 原 selfhost-source 与 deadline 控制 | 17 项通过，0.215 秒 | 原断言和预算不变 |
+| 新 source profile 与保留的 current profile | 22 项通过，53.347 秒 | 独立 host/source 控制 |
+| 完整 Worker 构造器元数据与拒绝 | 10 项通过，2.088 秒 | 包括无真实 cold 时在创建输出目录前拒绝 |
+| manifest formatter | 当前 B3 实际编译并执行 26 项，2.340 秒 | 原生组件结果 |
+| release owner/table | 当前 B3 实际编译四个角色，140 项原生调用通过，0.514 秒 | 检查策略输出与 descriptor 选择；没有执行这些策略规划的完整 release syscalls |
+| 原生登记与 self-hash 控制 | 17 项通过，1.162 秒 | 包含前述 11 项 source profile 控制，不能再次当成独立累计总数 |
+| 1924 源/产物保管 | 13 项通过，12.269 秒 | 实际 Git、文件 descriptor、partial 产品与拒绝；合成 fixture 不提供 cold 资格 |
+
+这些范围分别记录，不与历史 545 项相加。首次派生控制有一项 code-object
+比较方式不匹配；改为比较同一个冻结原函数经原 retained factory 重建后的
+完整 code object，再实际重跑得到最终 13/13。第一次失败日志保留。
+
+此外，已对真实 `f05c3a62` 工作树运行完整 capture，核对全部 1924 个 Git blob
+与实际 descriptor 字节，开始/结束身份相同且 tracked tree clean。
+`source-manifest.hiasxm` 为 192903 字节，SHA256
+`bb484280f9433231847bf8ce904c3bb4e42d3936648892d67158536d1df7c1f9`。
+这是真实源捕获，仍不是 cold 执行。
+
+Worker protocol 02 的 record/table/policy 由原作者用新 authority 实际生成。
+完整 record 只增加这 12 个 native/runtime 路径并更新 table bytes、table SHA256
+和 policy SHA256；删去这 12 项并恢复三字段即可逐字恢复原 1912 记录。
+14079 字节的固定关系覆盖全部三个输出，来源与 SHA256 在 JSON 的
+`latest_current_worker_convergence` 中。实际 preparation 将自己重新生成这些
+产物；本轮作者输出没有被当成一次不存在的 preparation receipt。
+
+### 下一次同源真实运行的入口
+
+在集成已审查的其它当前 native 修改后，先冻结准确 Git head/tree，并使用
+现有原始 root receipt 重新执行 preseed。下面参数变量表示那一次运行自己的
+source、head、tree、preseed 和输出目录，不能指向旧 cold 的产物。
+
+```bash
+python -I -B tools/hia_typed_current_source_derivation.py capture-inputs \
+  --source "$HIA_TYPED_SOURCE" --expected-head "$HIA_TYPED_HEAD" \
+  --expected-tree "$HIA_TYPED_TREE" --output "$HIA_TYPED_INPUTS" \
+  --authority-profile typed-current-worker-source-1924-v1
+
+python -I -B tools/hia_typed_current_native_prepare.py \
+  --source "$HIA_TYPED_SOURCE" --base "$HIA_TYPED_HEAD" \
+  --preseed "$HIA_TYPED_PRESEED" --output "$HIA_TYPED_PREPARATION" \
+  --frontend-vm-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
+  --native-source-profile typed-current-worker-source-1924-v1 \
+  --generation-composite-profile generation-borrowed-composites-v1
+
+python -I -B tools/hia_typed_current_source_derivation.py capture-products \
+  --source "$HIA_TYPED_SOURCE" --expected-head "$HIA_TYPED_HEAD" \
+  --source-input "$HIA_TYPED_INPUTS" --preparation "$HIA_TYPED_PREPARATION" \
+  --output "$HIA_TYPED_PRODUCTS" \
+  --authority-profile typed-current-worker-source-1924-v1
+```
+
+准备后的实际修改仍须经过原有完整 diff/产物重放、源码冻结和原七阶段
+`hia_native_cold_construct.py`。bootstrap export 前后的 preparation selection
+核对应调用本次 `tools.hia_typed_current_source_derivation.validate_preparation_selection`。
+原 `export_hia_borrowed_u64_bootstrap.py` 保留其原 borrowed source-profile 参数、
+全部原始报告摘要、root/contract producer/构造阶段和 deadline 检查。60 个 phase、
+479890 个 node、原预算、trace 与后续完整 cold/installed 门禁均不能省略。
+
+只有同轮 cold 通过、实际 native release owner 完成并发布包含三个 typed 产品
+的 verified package 后，才可调用：
+
+```bash
+python -I -B tools/build_hia_typed_current_worker.py \
+  --output "$HIA_TYPED_WORKER" --compiler "$HIA_TYPED_COMPILER" \
+  --cold-report "$HIA_TYPED_COLD_REPORT" --package "$HIA_TYPED_PACKAGE" \
+  --package-sha256 "$HIA_TYPED_PACKAGE_SHA256"
+```
+
+随后仍需执行真正无 checkout、无 tools package、无宿主 HIA compiler/parser 的
+完整 installed typed Worker 请求。此前 16 模块隔离组件 `main(42)==42` 只是
+其历史组件证据，不能替代这一步。
+
+### 证据空间整理补充
+
+另外四个已完成的旧目录 `coordinator`、`coordinator-installed-layout`、
+`installed-component-e2e`、`installed-component-e2e-v2` 已按所有成员的字节、
+SHA256 和 mode 核对后压缩。归档为 `superseded-component-builds-20261210.tar.gz`，
+19342938 字节，SHA256
+`992fed63ed39f8605d84f15b2542793eb159f042cbfba80eed4c802c2c66c611`；
+原展开字节数 116810336。完整索引保留。当前 nominal、当前 coordinator、
+最新 installed-component-e2e-v3、实际原生 E2E 产物和新报告均未删除。
+
+## 历史阶段：545 项显式 Agent 控制与实际 main42
+
+本阶段所验证源码提交为 `3db5efac5de625c25dc552041f1a5b08db47f871`，基于
 `882a55233bfe557418a545ed233105fa4adb32af` 和前述 E2E 驱动。下方最初的
 413 项记录属于先前的加法式组件阶段；本节说明随后完成的实际接口移植。
 机器可读的 44 个变更源码指纹、恢复来源、19 个证据指纹及完整登记清单见
