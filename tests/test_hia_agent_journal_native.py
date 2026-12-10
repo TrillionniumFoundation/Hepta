@@ -144,6 +144,23 @@ class JournalNativeTests(unittest.TestCase):
                                        side_effect=AssertionError('retained journal owner entered')))
         return stack
 
+    def test_exact_current_catalog_binding_preserves_native_refusal(self):
+        catalog = (ROOT / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+        session = self.image.session()
+        self.assertEqual(session._run(9, catalog).action, 12)
+        self.assertEqual(session._word(56), 0)
+        # Catalog binding covers exact bytes, including harmless JSON whitespace.
+        changed = (catalog + b'\n', b' ' + catalog,
+                   independent_wire(json.loads(catalog)),
+                   bytes([catalog[0] ^ 1]) + catalog[1:])
+        for payload in changed:
+            with self.subTest(sha256=sha256(payload).hexdigest()):
+                self.assertNotEqual(payload, catalog)
+                session = self.image.session()
+                self.assertEqual(session._run(9, payload).action, REFUSE)
+                self.assertEqual(session._word(56), 7)
+        self.assertEqual(self.image.session()._run(9, catalog).action, 12)
+
     def test_request_identity_keys_unicode_binary64_and_unknown_tool_order(self):
         keys = ['', 'a', '雪' * 192, '🧪' * 193, 7, None]
         numbers = [0, -0.0, 1.25, 1e15, 1e-300, 5e-324, 1.7976931348623157e308, 10 ** 300]

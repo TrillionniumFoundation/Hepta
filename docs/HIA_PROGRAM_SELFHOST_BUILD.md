@@ -51,6 +51,30 @@ refused. No compiler is selected from an environment variable, discovered
 through `PATH`, or substituted when this selection fails. Both manifest
 arguments are required for `selfhost` and are rejected with `native`.
 
+The public Core API exposes the same explicit selection for agent adapters:
+
+```python
+from hepta.hia_core_api import build_core
+
+receipt = build_core(
+    primitive_core_v8,
+    "/absolute/existing-output-directory/program.o",
+    backend="selfhost",
+    manifest="/absolute/new-compiler-directory/compiler-manifest.json",
+    manifest_sha256=reviewed_manifest_sha256,
+    timeout_seconds=30,
+)
+```
+
+Both selection arguments are mandatory and are refused with `backend="native"`.
+The selfhost route rejects an external `linker` argument and retains the native
+compiler's target, object-only, primitive-input and budget restrictions. Public
+Core verification runs inside that backend's original deadline. Compilation or
+pinning failures propagate without selecting another backend or publishing an
+output. The existing default remains `backend="native"`; its shared-library
+linker still defaults to `ld`. This API extension does not change the ordinary
+Agent service's compile handler or its durable state.
+
 The emitted `compiler-manifest.json` uses
 `hepta.hia.program-selfhost-compiler.v1`. It pins the executable basename,
 length and SHA256; compiler, frontend and packer image digests; cold report
@@ -98,8 +122,11 @@ Key bounds are:
 | Compilation wall-time deadline | 30 seconds in the CLI |
 
 The Python API can set an explicit finite compilation deadline in `(0, 3600]`
-seconds. This covers child execution and complete pipe draining; it does not
-claim a deadline for public verification, source custody or publication.
+seconds. The budget starts before public Core verification and covers source
+custody, child execution, complete pipe draining and publication. Synchronous
+hosted operations check expiry at operation boundaries; this is not preemption
+of arbitrary Python or filesystem work. The detailed ownership rules below
+also apply to the public `build_core` entry.
 
 Explicit exports retain their exact set. If the input omits exports, the
 existing public verifier's scalar entrypoints are used. Internal owned and

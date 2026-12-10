@@ -45,6 +45,104 @@ class ScalarTranslationProofTests(unittest.TestCase):
         self.assertFalse(receipt["claims"]["backend_refinement_proved"])
         return receipt
 
+    def test_explicit_v2_admits_v8_without_widening_the_default_profile(self):
+        source = arithmetic("int.add.wrap", "u32")
+        source["schema"] = "hepta.hia.program.v8"
+        self.assertEqual(validate_translation(source, source)["status"], "unknown")
+        proof = self.assert_proved(source, source, profile_version=2)
+        self.assertEqual(proof["profile"], "hia.scalar-acyclic-bitvector-traps.v2")
+        self.assertIn("v1-v8", next(item["statement"] for item in proof["assumptions"]
+                                    if item["id"] == "core_semantics"))
+        self.assertFalse(proof["execution_authority"])
+        self.assertEqual(verify_translation_receipt(source, source, proof, profile_version=2)["status"], "proved")
+        with self.assertRaises(HIAProgramRejected):
+            verify_translation_receipt(source, source, proof)
+        for version in (True, False, 0, 3, 2.0, "2", None):
+            with self.subTest(version=version):
+                result = validate_translation(source, source, profile_version=version)
+                self.assertEqual((result["status"], result["reason"]),
+                                 ("unknown", "invalid_translation_profile_version"))
+
+    def test_v8_scalar_semantics_match_v7_across_all_widths_and_signs(self):
+        for typ in ("i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize"):
+            before = arithmetic("int.add.wrap", typ)
+            before["schema"] = "hepta.hia.program.v8"
+            before["functions"][0]["return_loans"] = [None]
+            block = before["functions"][0]["blocks"][0]
+            block["ops"].append(i("int.sub.wrap", ["r", "z"], [("cancel", typ)]))
+            block["term"] = ret("cancel")
+            after = identity(typ)
+            after["schema"] = "hepta.hia.program.v8"
+            with self.subTest(type=typ):
+                self.assert_proved(before, after, profile_version=2)
+                wrong = arithmetic("int.sub.wrap", typ)
+                wrong["schema"] = "hepta.hia.program.v8"
+                result = validate_translation(before, wrong, profile_version=2)
+                self.assertEqual(result["status"], "disproved", result)
+                self.assertNotEqual(result["counterexample"]["before"], result["counterexample"]["after"])
+
+    def test_v8_control_flow_booleans_units_and_multiple_returns(self):
+        params = [("flag", "bool"), ("a", "i64"), ("z", "i64")]
+        before = m(f("calculate", params, ["i64", "unit"], [], [
+            b("entry", params, [], branch("flag", ("join", "a"), ("join", "z"))),
+            b("join", [("phi", "i64")], [c("nothing", "unit", None)], ret("phi", "nothing"))]))
+        after = m(f("calculate", params, ["i64", "unit"], [], [
+            b("entry", params, [i("select", ["flag", "a", "z"], [("r", "i64")]),
+                c("nothing", "unit", None)], ret("r", "nothing"))]))
+        for document in (before, after):
+            document["schema"] = "hepta.hia.program.v8"
+        self.assert_proved(before, after, profile_version=2)
+
+    def test_v8_checked_traps_and_forged_receipts_stay_observable(self):
+        before, after = arithmetic("int.add.checked", "i32"), identity("i32")
+        before["functions"][0]["blocks"][0]["term"] = ret("a")
+        for document in (before, after):
+            document["schema"] = "hepta.hia.program.v8"
+        result = validate_translation(before, after, profile_version=2)
+        self.assertEqual(result["status"], "disproved", result)
+        self.assertEqual(result["counterexample"]["before"]["code"], "overflow")
+        receipt = self.assert_proved(before, before, profile_version=2)
+        forged = copy.deepcopy(receipt)
+        candidate = verify_program(after)
+        forged.update(after_sha256=candidate.sha256, after_input_sha256=candidate.input_sha256)
+        with self.assertRaises(HIAProgramRejected):
+            verify_translation_receipt(before, after, forged, profile_version=2)
+        for field in ("assumptions", "unproved_obligations"):
+            forged = copy.deepcopy(receipt)
+            forged[field] = []
+            with self.subTest(field=field), self.assertRaises(HIAProgramRejected):
+                verify_translation_receipt(before, before, forged, profile_version=2)
+
+    def test_v8_borrows_resources_calls_and_loops_remain_outside_scalar_proof(self):
+        borrowed = m(f("view", [("bytes", "readbuf")], ["readbuf"], [], [
+            b("entry", [("bytes", "readbuf")], [], ret("bytes"))]))
+        borrowed["functions"][0]["return_loans"] = ["bytes"]
+        resource = resource_program()
+        loop = m(f("calculate", [("x", "u32")], ["u32"], [], [
+            b("entry", [("x", "u32")], [], jump("loop", "x")),
+            b("loop", [("y", "u32")], [], jump("loop", "y"))]))
+        call = m(f("calculate", [("x", "u32")], ["u32"], [], [
+            b("entry", [("x", "u32")], [i("call", ["x"], [("r", "u32")], function="callee")], ret("r"))]),
+            f("callee", [("x", "u32")], ["u32"], [], [b("entry", [("x", "u32")], [], ret("x"))]))
+        for document in (borrowed, resource, loop, call):
+            document["schema"] = "hepta.hia.program.v8"
+            verify_program(document)
+            with self.subTest(function=document["functions"][0]["name"]):
+                result = validate_translation(document, document, function=document["functions"][0]["name"], profile_version=2)
+                self.assertEqual(result["status"], "unknown", result)
+                self.assertFalse(result["claims"]["all_input_behavior_equivalence_proved"])
+
+    def test_v2_requires_the_pinned_solver_and_the_entire_proof_deadline(self):
+        import z3
+        source = identity("u64")
+        source["schema"] = "hepta.hia.program.v8"
+        with patch.object(z3, "get_version_string", return_value="0.0.0"):
+            result = validate_translation(source, source, profile_version=2)
+        self.assertEqual((result["status"], result["reason"]), ("unknown", "pinned_solver_required"))
+        with patch("hepta.hia_translation_validation.time.monotonic_ns", side_effect=[0, 3_000_000_000, 3_000_000_001]):
+            result = validate_translation(source, source, profile_version=2, timeout_ms=2000)
+        self.assertEqual((result["status"], result["reason"]), ("unknown", "proof_deadline_exhausted"))
+
     def test_wrapping_cancellation_all_widths_and_signs(self):
         for typ in ("i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "isize", "usize"):
             before = arithmetic("int.add.wrap", typ)

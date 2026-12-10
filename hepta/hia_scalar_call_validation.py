@@ -14,15 +14,18 @@ import json
 from pathlib import Path
 import time
 
-from .hia_scalar_proof_contract import begin_scalar_proof, finish_scalar_proof
+from .hia_scalar_proof_contract import (begin_scalar_proof, finish_scalar_proof,
+    same_scalar_proof_scope, _same_plain_json)
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_runtime import HIAProgramTrap, execute_program
 from .hia_translation_validation import (
-    QUALIFIED_CORE_SCHEMAS, _Encoder, _OutsideProfile, _TRAP_TAGS, _profile,
+    QUALIFIED_CORE_SCHEMAS, QUALIFIED_CORE_SCHEMAS_V2, _Encoder, _OutsideProfile, _TRAP_TAGS, _profile,
     _signature, _z3_module,
 )
 
+SCHEMA = "hepta.hia.scalar-call-validation.v1"
 PROFILE = "hia.scalar-acyclic-direct-calls-bitvector-first-traps.v1"
+PROFILE_V2 = "hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2"
 MAX_FUNCTIONS = 16
 MAX_BLOCKS = 32
 MAX_OPERATIONS = 512
@@ -105,31 +108,44 @@ def _observe(program, function, arguments):
         return {"status": "trapped", "code": error.code}
 
 
-def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
-    """Freshly compare a bounded direct-call closure, including first-trap code."""
+def validate_scalar_calls(before, after, *, function, timeout_ms=10000, profile_version=1):
+    """Freshly compare a bounded direct-call closure, including first-trap code.
+
+    V1 retains its primitive v1-v7 admission. Explicit v2 also accepts v8's
+    unchanged scalar semantics, while excluding every loan/resource signature
+    and operation from the complete reachable closure. V2's deadline includes
+    admission, closure construction, encoding, solving, replay and scope checks.
+    Neither profile uses an inlining producer to define callee behavior.
+    """
     started = time.monotonic_ns()
     scope = begin_scalar_proof("validate_scalar_calls")
     names = ("hia_scalar_call_validation.py", "hia_translation_validation.py", "hia_program.py", "hia_capability_flow.py",
              "hia_program_runtime.py", "hia_optimization.py")
     implementation = {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
-    report = {"schema": "hepta.hia.scalar-call-validation.v1", "profile": PROFILE,
+    v2 = type(profile_version) is int and profile_version == 2
+    report = {"schema": SCHEMA, "profile": PROFILE_V2 if v2 else PROFILE,
               "status": "unknown", "function": function, "timeout_ms": timeout_ms,
               "implementation": implementation, "execution_authority": False,
               "claims": {"all_input_return_and_first_trap_equivalence": False,
                          "source_C_refinement_proved": False, "native_refinement_proved": False},
               "limits": {"functions": MAX_FUNCTIONS, "blocks": MAX_BLOCKS,
                          "operations": MAX_OPERATIONS, "call_expansions_per_side": MAX_CALL_EXPANSIONS}}
+    solver_identity = z = None
     try:
+        if type(profile_version) is not int or profile_version not in (1, 2):
+            raise _OutsideProfile("invalid_call_profile_version")
         if type(timeout_ms) is not int or not 1 <= timeout_ms <= 10000:
             raise _OutsideProfile("invalid_solver_timeout")
         checked = [verify_program(value) for value in (before, after)]
-        if any(p.as_dict()["schema"] not in QUALIFIED_CORE_SCHEMAS or p.structured_bytes is not None
-               or function not in p.scalar_entrypoints for p in checked):
-            raise _OutsideProfile("public_primitive_scalar_function_required")
         report.update(before_sha256=checked[0].sha256, after_sha256=checked[1].sha256,
                       before_input_sha256=checked[0].input_sha256,
                       after_input_sha256=checked[1].input_sha256)
+        schemas = QUALIFIED_CORE_SCHEMAS_V2 if v2 else QUALIFIED_CORE_SCHEMAS
+        if any(p.as_dict()["schema"] not in schemas or p.structured_bytes is not None
+               or type(function) is not str or function not in p.scalar_entrypoints for p in checked):
+            raise _OutsideProfile("public_primitive_scalar_function_required")
         closures = [_closure(p.as_dict(), function) for p in checked]
+        report["call_closures"] = [sorted(graphs) for _, graphs in closures]
         selected = [f[function] for f, _ in closures]
         if _signature(selected[0]) != _signature(selected[1]):
             raise _OutsideProfile("signature_mismatch")
@@ -137,7 +153,7 @@ def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
         from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
         if z.get_version_string() != PINNED_Z3_VERSION:
             raise _OutsideProfile("pinned_solver_required")
-        report["solver"] = _solver_identity(z)
+        solver_identity = report["solver"] = _solver_identity(z)
         encoder = _Calls(z)
         inputs = [encoder.input(i, p["type"]) for i, p in enumerate(selected[0]["params"])]
         encoded, incomplete, expansions = [], [], []
@@ -149,7 +165,11 @@ def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
         (ltag, left), (rtag, right) = encoded
         values_differ = [a != b for a, b, typ in zip(left, right, selected[0]["returns"]) if typ != "unit"]
         solver = z.Solver(ctx=encoder.context)
-        solver.set(timeout=timeout_ms)
+        remaining = (timeout_ms - (time.monotonic_ns() - started + 999999) // 1000000
+                     if v2 else timeout_ms)
+        if remaining <= 0:
+            raise _OutsideProfile("proof_deadline_exhausted")
+        solver.set(timeout=remaining)
         solver.add(z.Or(encoder.any(incomplete), ltag < 0, rtag < 0, ltag != rtag,
                         z.And(ltag == 0, rtag == 0, encoder.any(values_differ))))
         verdict = solver.check()
@@ -175,8 +195,43 @@ def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
         report["reason"] = str(error)
         report["error_type"] = type(error).__name__
     finally:
-        finish_scalar_proof(report, scope, started_ns=started)
+        if v2 and report["status"] in {"proved", "disproved"}:
+            try:
+                if solver_identity != _solver_identity(z):
+                    report.update(status="unknown", reason="solver_identity_changed", counterexample=None)
+            except Exception as error:
+                report.update(status="unknown", reason="solver_identity_unavailable",
+                              error_type=type(error).__name__, counterexample=None)
+        finish_scalar_proof(report, scope, started_ns=started,
+                            **({"deadline_ms": timeout_ms} if v2 else {}))
+        report["claims"]["all_input_return_and_first_trap_equivalence"] = report["status"] == "proved"
     return report
+
+
+def verify_scalar_call_receipt(before, after, receipt, *, function=None,
+                               timeout_ms=10000, profile_version=1):
+    """Rebuild the actual closures and all-input query before consuming a proof.
+
+    A caller-supplied JSON claim cannot replace either callee's actual bytes.
+    V2 is explicitly selected again at consumption; the default stays v1.
+    """
+    if type(receipt) is not dict or receipt.get("schema") != SCHEMA or receipt.get("status") != "proved":
+        raise HIAProgramRejected("call receipt does not claim a supported proof", "E_HIA_CALL_RECEIPT")
+    requested = receipt.get("function") if function is None else function
+    fresh = validate_scalar_calls(before, after, function=requested,
+                                  timeout_ms=timeout_ms, profile_version=profile_version)
+    keys = ("schema", "profile", "function", "before_sha256", "after_sha256",
+            "before_input_sha256", "after_input_sha256")
+    if any(type(receipt.get(key)) is not str or receipt[key] != fresh.get(key) for key in keys):
+        raise HIAProgramRejected("call receipt belongs to different bytes or profile", "E_HIA_CALL_RECEIPT")
+    if fresh["status"] != "proved":
+        raise HIAProgramRejected("call proof could not be recomputed: " + str(fresh.get("reason")),
+                                 "E_HIA_CALL_UNPROVED")
+    if (not same_scalar_proof_scope(receipt, fresh)
+            or any(not _same_plain_json(receipt.get(key), fresh.get(key))
+                   for key in ("implementation", "limits", "call_closures", "claims"))):
+        raise HIAProgramRejected("call proof scope or closure inventory differs", "E_HIA_CALL_RECEIPT")
+    return fresh
 
 
 def inline_scalar_calls(document, *, function):

@@ -36,7 +36,104 @@ outside this profile. A function is limited to 128 blocks, 2048 operations,
 timeout/unknown, and invalid canonical programs return `unknown`; none are
 implicitly approved, including an identical unsupported before/after pair.
 
+### Explicit v2 profile for current primitive Core v8
+
+`profile_version=2` selects `hia.scalar-acyclic-bitvector-traps.v2`. It admits
+primitive v1-v8 inputs and preserves the same scalar instruction meanings,
+widths, signedness, CFG restrictions and first-trap observations. Core v8 adds
+parameter-bound returned loans; it adds no scalar opcodes or scalar arithmetic
+changes. The ordinary verifier still checks v8 `return_loans`, including the
+required null entries for scalar results. The scalar profile then excludes
+every resource type/operation, returned loan and call. Composite inputs are not
+silently normalized into this v2 admission.
+
+The original API default remains v1 and rejects v8. Select v2 explicitly for
+both proof production and `verify_translation_receipt` consumption. V2 requires
+the identified Z3 4.15.4 binding/library, and its deadline includes admission,
+symbolic encoding, solving, counterexample replay and the final source/scope
+checks. Unknown, unsupported, unavailable or late results do not prove anything.
+
+```python
+receipt = validate_translation(before_v8, after_v8, profile_version=2)
+fresh = verify_translation_receipt(before_v8, after_v8, receipt, profile_version=2)
+```
+
+The actual Agent route exposes this profile in
+`validation.primitive_v8_scalar_equivalence`. A `hia_verify` request for
+`behavior_equivalence` on a changed primitive v8 scalar module automatically
+selects it when the existing identity/finite-domain routes do not apply.
+All module functions must have unchanged scalar interfaces; each function gets
+an independent all-input query, even if the frozen workload does not call it.
+Every function must prove equivalent before the module result is `proved`.
+One replayed counterexample refutes the module. A missing function, changed
+scope, partial inventory, solver drift or expired aggregate budget cannot
+satisfy a retained proof. This extends behavior verification, not automatic
+optimization, native refinement, normal-return totality or deployment authority.
+
 ## API and consumers
+
+### Explicit v2 direct-call comparison
+
+The separate `hia_scalar_call_validation` API compares actual caller/callee
+execution. `profile_version=2` selects
+`hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2` for primitive v1-v8.
+The v1 default keeps its v1-v7 boundary. This is a separately bounded extension,
+not permission to pass calls through the call-free translation profile:
+
+```python
+from hepta.hia_scalar_call_validation import (
+    validate_scalar_calls, verify_scalar_call_receipt,
+)
+
+proof = validate_scalar_calls(before, inlined_candidate,
+    function="calculate", profile_version=2)
+fresh = verify_scalar_call_receipt(before, inlined_candidate, proof,
+    function="calculate", profile_version=2)
+```
+
+The checker traverses original callee bodies independently of the inlining
+producer. Each selected closure is limited to 16 functions, 32 blocks, 512
+operations and 32 symbolic call expansions per side. CFGs and call graphs must
+be acyclic, each function must return exactly one scalar (including unit), and
+all parameters, block values and results must be scalar. Loans, ownership,
+allocation, memory and foreign effects remain outside the profile. Argument
+expressions, result propagation and the first callee/caller trap are observable.
+Both exact closure inventories are retained, so removing an unneeded private
+helper after inlining is allowed without trusting an inliner's description.
+
+The real Agent route advertises
+`validation.primitive_v8_scalar_call_equivalence`. For admitted primitive
+direct-call rewrites it checks every public scalar export, up to 16, including
+exports absent from the workload. Public signatures and the export set must
+match; each export's actual reachable closure is independently checked. Private
+functions unreachable from every export are outside the behavioral claim.
+Contexts exposing additional foreign-buffer entries cannot select this scalar
+module proof; those entries require their separate behavioral obligations.
+The older structural effect checker remains available for its v1-v7 resource
+and loop profile; selecting scalar calls does not replace that domain.
+
+Before emission or satisfying a required acceptance claim, the Agent rebinds
+the complete actual export/closure inventory and recomputes every successful
+call proof. Missing proofs, widened scope, changed callee bytes, solver failure
+or an exhausted aggregate deadline refuse consumption. Observing a cached
+result preserves its original scoped conclusion and does not constitute a new
+proof or authorize execution. The checker, Z3 and canonical VM remain trusted;
+this Core proof does not validate the resulting machine code.
+
+### Normal return is a separate property
+
+`validate_scalar_totality(..., profile_version=2)` and
+`validate_scalar_call_totality(..., profile_version=2)` explicitly admit the
+corresponding primitive v1-v8 scalar domains. Their defaults remain v1-v7.
+They prove that every typed input returns normally by querying for any first
+trap or missing outcome; the call variant uses the caller's actual guards and
+arguments. A program can be equivalent to itself yet fail totality because of
+division by zero or checked overflow. A `behavior_equivalence` Agent result
+therefore never promotes that result to a totality claim. These totality APIs
+also retain source/solver identities, the full deadline and no execution
+authority. The bounded-loop validator keeps its existing v1-v7 profile.
+
+### Call-free API
 
 ```python
 from hepta.hia_translation_validation import (

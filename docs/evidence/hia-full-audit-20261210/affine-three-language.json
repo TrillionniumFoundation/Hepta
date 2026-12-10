@@ -1,0 +1,544 @@
+{
+  "schema": "hepta.audit.three-language-affine.v1",
+  "plan": {
+    "bytes": 5128,
+    "sha256": "190646874e109d122a12f4309e7dcdc525555a0873c125c510c28b04d6a9eea9"
+  },
+  "passed": true,
+  "actual_rustc": {
+    "path": "/home/qian-qi/.rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc",
+    "bytes": 644784,
+    "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6"
+  },
+  "oracle_positive": {
+    "variants": 3,
+    "checks_per_variant": 256,
+    "checksum_per_variant": 32640,
+    "passed": true,
+    "cpu": 8
+  },
+  "oracle_negative": [
+    {
+      "variant": "hia",
+      "exit": 23,
+      "input": 137,
+      "actual": 156,
+      "wrong_expected": 157
+    },
+    {
+      "variant": "rust",
+      "exit": 23,
+      "input": 137,
+      "actual": 156,
+      "wrong_expected": 157
+    },
+    {
+      "variant": "cpp",
+      "exit": 23,
+      "input": 137,
+      "actual": 156,
+      "wrong_expected": 157
+    }
+  ],
+  "variants": {
+    "hia": {
+      "median_ns_per_call": 13.6443805,
+      "min_ns_per_call": 13.257293,
+      "max_ns_per_call": 13.859643,
+      "rounds": 31
+    },
+    "rust": {
+      "median_ns_per_call": 1.893376,
+      "min_ns_per_call": 1.8536205,
+      "max_ns_per_call": 1.9814975,
+      "rounds": 31
+    },
+    "cpp": {
+      "median_ns_per_call": 1.901879,
+      "min_ns_per_call": 1.837311,
+      "max_ns_per_call": 1.934946,
+      "rounds": 31
+    }
+  },
+  "paired": {
+    "hia/rust": {
+      "paired_median_ratio": 7.20985794686317,
+      "bootstrap_95_percent": [
+        7.140568788231374,
+        7.247716081904936
+      ],
+      "ratios_by_round": [
+        7.279683959369087,
+        7.110023994483692,
+        7.286148099550379,
+        7.3211185992920615,
+        7.140568788231374,
+        7.082596675043094,
+        7.20985794686317,
+        7.299141434914375,
+        7.247716081904936,
+        7.331634401210472,
+        7.244526338378272,
+        7.310630061106232,
+        7.275867159925777,
+        7.191368475233566,
+        7.2379509949056535,
+        7.111059738972617,
+        7.32309208497844,
+        7.1673244105215534,
+        7.1521074567313,
+        7.221241469537759,
+        7.081123283854562,
+        7.301212264245369,
+        6.992231075388032,
+        7.173771043771044,
+        7.041031955921275,
+        6.8782168536674915,
+        7.230298357285327,
+        7.0705446914080845,
+        7.071305938258965,
+        7.054876356992573,
+        7.327124851700995
+      ],
+      "numerator_faster_rounds": 0,
+      "numerator_slower_rounds": 31
+    },
+    "hia/cpp": {
+      "paired_median_ratio": 7.188136041999064,
+      "bootstrap_95_percent": [
+        7.154172005684904,
+        7.233137693509067
+      ],
+      "ratios_by_round": [
+        7.2778079886835165,
+        7.427689977363658,
+        7.211533676265666,
+        7.162466538997396,
+        7.158448524318603,
+        7.142791803471395,
+        7.202974062433467,
+        7.188136041999064,
+        7.2379656437795745,
+        7.232277142248466,
+        7.11837166503029,
+        7.0786272588485675,
+        7.121681421679394,
+        7.2752991910356215,
+        7.233137693509067,
+        7.111191699200296,
+        7.079725174905765,
+        7.162086053612811,
+        6.907106498486483,
+        7.1271801046272625,
+        7.260195124758972,
+        7.335290696166656,
+        7.085203400524081,
+        7.265851051061848,
+        7.273513387829167,
+        7.251411597485421,
+        7.154172005684904,
+        7.203854744595182,
+        7.134945523543112,
+        7.181045823052893,
+        7.244945435103109
+      ],
+      "numerator_faster_rounds": 0,
+      "numerator_slower_rounds": 31
+    },
+    "rust/cpp": {
+      "paired_median_ratio": 0.9993349911597945,
+      "bootstrap_95_percent": [
+        0.989471201900857,
+        1.0084990196661079
+      ],
+      "ratios_by_round": [
+        0.9997423005317208,
+        1.044678609119523,
+        0.989759414403158,
+        0.9783295328243956,
+        1.0025039652466756,
+        1.0084990196661079,
+        0.9990452121969063,
+        0.98479199315356,
+        0.9986546881782933,
+        0.9864481432754473,
+        0.9825862081997452,
+        0.9682650058451243,
+        0.9788086100450526,
+        1.0116710353656755,
+        0.9993349911597945,
+        1.0000185570410771,
+        0.966767192430656,
+        0.9992691335554655,
+        0.9657442285750012,
+        0.9869743498666694,
+        1.0252886207069303,
+        1.0046675032430123,
+        1.0132965178258055,
+        1.0128356490232229,
+        1.0330180907235313,
+        1.0542574844262058,
+        0.989471201900857,
+        1.0188542833692984,
+        1.0089996933861718,
+        1.0178840081208884,
+        0.9887842205147073
+      ],
+      "numerator_faster_rounds": 17,
+      "numerator_slower_rounds": 14
+    }
+  },
+  "csv_rows": 93,
+  "timed_calls": 186000000,
+  "warmup_calls": 18600000,
+  "artifact_hashes_unchanged": true,
+  "new_formal_machine_proof": false,
+  "full_lifecycle_cost_measured": false,
+  "product_or_service_modified": false,
+  "source": {
+    "bytes": 291,
+    "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+  },
+  "object": {
+    "bytes": 856,
+    "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+  },
+  "compiler_profile": "Frozen native65/B3cb47; distinct from main0ca Python-emitter study",
+  "host": {
+    "alias": "desktop",
+    "cpu": "Intel Xeon E5-2673 v3",
+    "affinity": 8,
+    "exclusive_CPU": false,
+    "locked_frequency": false
+  },
+  "toolchains": {
+    "Rust": "1.95.0 / LLVM22.1.2",
+    "C++": "GCC13.3.0"
+  },
+  "build_commands": [
+    {
+      "label": "build-hia",
+      "argv": [
+        "/usr/bin/cc",
+        "-shared",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "hia.o",
+        "-o",
+        "libhia.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-cpp-object",
+      "argv": [
+        "/usr/bin/g++",
+        "-std=c++17",
+        "-O3",
+        "-flto",
+        "-fPIC",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-c",
+        "affine.cpp",
+        "-o",
+        "cpp.o"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-cpp-library",
+      "argv": [
+        "/usr/bin/g++",
+        "-shared",
+        "-O3",
+        "-flto",
+        "-Wl,-z,defs",
+        "-Wl,-z,noexecstack",
+        "cpp.o",
+        "-o",
+        "libcpp.so"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-rust",
+      "argv": [
+        "/home/qian-qi/.cargo/bin/rustc",
+        "--edition=2021",
+        "--crate-type=cdylib",
+        "--crate-name=rust_affine",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "lto=fat",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "panic=abort",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "relocation-model=pic",
+        "-C",
+        "linker=/usr/bin/cc",
+        "-C",
+        "link-arg=-Wl,-z,defs",
+        "-C",
+        "link-arg=-Wl,-z,noexecstack",
+        "--emit=obj,link",
+        "--out-dir",
+        "rust-build",
+        "affine.rs"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-driver",
+      "argv": [
+        "/usr/bin/cc",
+        "-std=c11",
+        "-O3",
+        "-fno-lto",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-march=x86-64",
+        "-mtune=generic",
+        "driver.c",
+        "-ldl",
+        "-o",
+        "driver"
+      ],
+      "returncode": 0
+    }
+  ],
+  "predeclared_plan": {
+    "schema": "hepta.audit.three-language-affine-plan.v1",
+    "created_utc": "2026-12-10T14:15:23.397159+00:00",
+    "host": "desktop",
+    "remote_root": "/var/tmp/hepta-three-language-affine-6e0",
+    "cpu": 8,
+    "variant_names": [
+      "hia",
+      "rust",
+      "cpp"
+    ],
+    "rounds": 31,
+    "calls_per_round_variant": 2000000,
+    "warmup_per_round_variant": 200000,
+    "shuffle_seed": 764391,
+    "bootstrap_seed": 729412,
+    "bootstrap_replicates": 10000,
+    "bootstrap_percentile_sorted_indices": [
+      249,
+      9749
+    ],
+    "semantic_oracle": "(3*x+1) mod256 for every u8 x",
+    "negative_control": "one selected variant gets intentionally wrong oracle at input137; each must exit23",
+    "timer": "CLOCK_MONOTONIC_RAW",
+    "measurement": "same driver unresolved dlsym function pointer; dependent calls; no direct symbol link or cross-library inline",
+    "cpu_exclusive": false,
+    "frequency_locked": false,
+    "lto": {
+      "hia": "not applicable; exact existing native object, no re-emission",
+      "rust": "fat, opt-level3, codegen-units1",
+      "cpp": "GCC -flto, -O3",
+      "driver": "-fno-lto"
+    },
+    "source_provenance": {
+      "native_source": "65ffe1ad406c4e8dd36902debe3fb4e9638c4ea7",
+      "native_source_tree": "aa6e8fe43ba35338d35d6e45ba5ea99124981bfa",
+      "B3_sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+      "input_from": "same-source LAN native producer; exact prior object copied unchanged"
+    },
+    "rustc": "/home/qian-qi/.cargo/bin/rustc",
+    "readelf": "/usr/bin/readelf",
+    "objdump": "/usr/bin/objdump",
+    "compiler_version_commands": [
+      [
+        "version-rust",
+        [
+          "/home/qian-qi/.cargo/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      ],
+      [
+        "version-cpp",
+        [
+          "/usr/bin/g++",
+          "--version"
+        ]
+      ],
+      [
+        "version-cc",
+        [
+          "/usr/bin/cc",
+          "--version"
+        ]
+      ],
+      [
+        "version-objdump",
+        [
+          "/usr/bin/objdump",
+          "--version"
+        ]
+      ],
+      [
+        "version-readelf",
+        [
+          "/usr/bin/readelf",
+          "--version"
+        ]
+      ]
+    ],
+    "build_commands": [
+      [
+        "build-hia",
+        [
+          "/usr/bin/cc",
+          "-shared",
+          "-Wl,-z,defs",
+          "-Wl,-z,noexecstack",
+          "hia.o",
+          "-o",
+          "libhia.so"
+        ]
+      ],
+      [
+        "build-cpp-object",
+        [
+          "/usr/bin/g++",
+          "-std=c++17",
+          "-O3",
+          "-flto",
+          "-fPIC",
+          "-fno-exceptions",
+          "-fno-rtti",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-c",
+          "affine.cpp",
+          "-o",
+          "cpp.o"
+        ]
+      ],
+      [
+        "build-cpp-library",
+        [
+          "/usr/bin/g++",
+          "-shared",
+          "-O3",
+          "-flto",
+          "-Wl,-z,defs",
+          "-Wl,-z,noexecstack",
+          "cpp.o",
+          "-o",
+          "libcpp.so"
+        ]
+      ],
+      [
+        "build-rust",
+        [
+          "/home/qian-qi/.cargo/bin/rustc",
+          "--edition=2021",
+          "--crate-type=cdylib",
+          "--crate-name=rust_affine",
+          "-C",
+          "opt-level=3",
+          "-C",
+          "lto=fat",
+          "-C",
+          "codegen-units=1",
+          "-C",
+          "panic=abort",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "linker=/usr/bin/cc",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "link-arg=-Wl,-z,noexecstack",
+          "--emit=obj,link",
+          "--out-dir",
+          "rust-build",
+          "affine.rs"
+        ]
+      ],
+      [
+        "build-driver",
+        [
+          "/usr/bin/cc",
+          "-std=c11",
+          "-O3",
+          "-fno-lto",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-march=x86-64",
+          "-mtune=generic",
+          "driver.c",
+          "-ldl",
+          "-o",
+          "driver"
+        ]
+      ]
+    ],
+    "claims_excluded": [
+      "universal language speed",
+      "whole application",
+      "compile or model or proof cost",
+      "NDU gain",
+      "new machine proof",
+      "production installation",
+      "Context diagnosis"
+    ],
+    "input_pins": {
+      "affine.cpp": {
+        "bytes": 188,
+        "sha256": "653e11d69dfcacbe4c8001799cc9c011c2b13dc03b8c0750f054bc87521f3ed0"
+      },
+      "affine.hepta": {
+        "bytes": 291,
+        "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+      },
+      "affine.rs": {
+        "bytes": 110,
+        "sha256": "36dedd3168f9191d555e186b4b54c57ac7efcd7bef95f4f835406cb3fe4692a3"
+      },
+      "driver.c": {
+        "bytes": 3294,
+        "sha256": "34ac67cd989e24243019782619fd4d37a796cf9c3f73eb0c18831c1877e7def4"
+      },
+      "hia.o": {
+        "bytes": 856,
+        "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+      },
+      "native-producer-report.json": {
+        "bytes": 5767,
+        "sha256": "040a2ad76a57ae3c0b0c9264b9dcf9b3de5912f6589cbd79b4834bfb5486298d"
+      },
+      "preflight.json": {
+        "bytes": 2576,
+        "sha256": "ff5eee1da8fb34654f11b16472dac5a28596be4b2938af00d6d7e00cd634eec5"
+      },
+      "run-benchmark.py": {
+        "bytes": 12118,
+        "sha256": "84647e702a338eff3826100701c737eabb8a6ab0f1236a80c13ed96ef07b6dd7"
+      }
+    }
+  },
+  "raw_archive": {
+    "bytes": 2640258,
+    "sha256": "8196e6546b6e5cc89362bf6e4494325523440b1692d0f66ef86a3ef9fee218ea"
+  },
+  "raw_manifest_entries_verified": 84,
+  "root_recomputed_medians_and_paired_ratios": true,
+  "scope": "One u8 affine function, one host and one31round campaign; all three use identical dependent indirect ABI calls; no language-wide ranking, NDU attribution or total lifecycle cost."
+}

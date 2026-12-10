@@ -457,5 +457,53 @@ class ScalarCallTotalityTests(unittest.TestCase):
                 self.assertEqual(digest, sha256((root/"hepta"/name).read_bytes()).hexdigest())
 
 
+@unittest.skipUnless(importlib.util.find_spec("z3"), "actual Z3 is required")
+class V2ScalarTotalityTests(unittest.TestCase):
+    def test_explicit_v2_totality_admits_v8_and_retains_the_v1_boundary(self):
+        from tests.test_hia_scalar_call_validation import increment_calls
+        from hepta.hia_scalar_call_validation import inline_scalar_calls
+        source = increment_calls()
+        flat = inline_scalar_calls(source, function="calculate")
+        for validator, program, expected_profile in (
+                (validate_scalar_totality, flat, "hia.scalar-acyclic-bitvector-totality.v2"),
+                (validate_scalar_call_totality, source, "hia.scalar-acyclic-direct-calls-bitvector-totality.v2")):
+            with self.subTest(profile=expected_profile):
+                self.assertEqual(validator(program, function="calculate")["status"], "unknown")
+                result = validator(program, function="calculate", profile_version=2)
+                self.assertEqual(result["status"], "proved", result)
+                self.assertEqual(result["profile"], expected_profile)
+                self.assertTrue(result["claims"]["all_inputs_return_normally_proved"])
+                self.assertFalse(result["claims"]["native_backend_refinement_proved"])
+                self.assertIn("v1-v8", next(row["statement"] for row in result["assumptions"]
+                                           if row["id"] == "core_semantics"))
+                for version in (True, 2.0, "2", 0, 3, None):
+                    invalid = validator(program, function="calculate", profile_version=version)
+                    self.assertEqual((invalid["status"], invalid["reason"]),
+                                     ("unknown", "invalid_totality_profile_version"))
+
+    def test_v2_equivalence_preserves_a_trap_without_proving_totality(self):
+        from tests.test_hia_scalar_call_validation import signed_calls
+        from hepta.hia_scalar_call_validation import validate_scalar_calls
+        program = signed_calls()
+        program["schema"] = "hepta.hia.program.v8"
+        equivalent = validate_scalar_calls(program, program, function="calculate", profile_version=2)
+        total = validate_scalar_call_totality(program, function="calculate", profile_version=2)
+        self.assertEqual(equivalent["status"], "proved", equivalent)
+        self.assertEqual(total["status"], "disproved", total)
+        self.assertFalse(total["claims"]["all_inputs_return_normally_proved"])
+        self.assertEqual(total["counterexample"]["observation"]["status"], "trapped")
+        self.assertNotEqual(equivalent["property"]["id"], total["property"]["id"])
+
+    def test_v2_totality_uses_guarded_actual_calls_and_rejects_missing_guards(self):
+        source = guarded_call_division()
+        source["schema"] = "hepta.hia.program.v8"
+        good = validate_scalar_call_totality(source, function="calculate", profile_version=2)
+        self.assertEqual(good["status"], "proved", good)
+        source["functions"][0]["blocks"][0]["ops"][1]["op"] = "compare.ne"
+        bad = validate_scalar_call_totality(source, function="calculate", profile_version=2)
+        self.assertEqual(bad["status"], "disproved", bad)
+        self.assertEqual(bad["counterexample"]["observation"]["code"], "division_by_zero")
+
+
 if __name__ == "__main__":
     unittest.main()

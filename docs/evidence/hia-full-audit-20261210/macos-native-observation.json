@@ -1,0 +1,143 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/clang",
+        "--version"
+      ],
+      "label": "compiler-version",
+      "returncode": 0,
+      "seconds": 0.06702274999999999,
+      "stderr": "",
+      "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n"
+    },
+    {
+      "argv": [
+        "/usr/bin/sw_vers"
+      ],
+      "label": "os-version",
+      "returncode": 0,
+      "seconds": 0.0063582920000000015,
+      "stderr": "",
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83\n"
+    },
+    {
+      "argv": [
+        "/usr/bin/clang",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-arch",
+        "arm64",
+        "apple-caller.c",
+        "scalar.o",
+        "allocator.o",
+        "dense.o",
+        "-o",
+        "caller"
+      ],
+      "label": "link-macos",
+      "returncode": 0,
+      "seconds": 0.18943225000000002,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/hia-macho-execution-6e0/caller"
+      ],
+      "label": "run-macos",
+      "returncode": 0,
+      "seconds": 4.374646917000001,
+      "stderr": "",
+      "stdout": "{\"ok\":true,\"checks\":31362,\"rounds\":1024,\"pointer_bytes\":8}\n"
+    },
+    {
+      "argv": [
+        "/usr/bin/clang",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-arch",
+        "arm64",
+        "apple-caller.c",
+        "-DNEGATIVE_CONTROL=1",
+        "scalar.o",
+        "allocator.o",
+        "dense.o",
+        "-o",
+        "caller-negative"
+      ],
+      "label": "link-oracle-negative",
+      "returncode": 0,
+      "seconds": 0.10009691699999923,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/private/tmp/hia-macho-execution-6e0/caller-negative"
+      ],
+      "label": "run-oracle-negative",
+      "returncode": 23,
+      "seconds": 0.5964255840000003,
+      "stderr": "check failed at line 177 after 1 checks\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/clang",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-arch",
+        "arm64",
+        "apple-caller.c",
+        "ios-scalar.o",
+        "allocator.o",
+        "dense.o",
+        "-o",
+        "ios-wrong-target"
+      ],
+      "label": "link-ios-as-macos",
+      "returncode": 1,
+      "seconds": 0.10124845899999979,
+      "stderr": "ld: building for 'macOS', but linking in object file (/private/tmp/hia-macho-execution-6e0/ios-scalar.o) built for 'iOS'\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n",
+      "stdout": ""
+    }
+  ],
+  "delivery_sha256": "c2e800fd5172c9312735efca390e5d533c5f30d7f38d2863f67328ad97c44779",
+  "execution": {
+    "checks": 31362,
+    "ok": true,
+    "pointer_bytes": 8,
+    "rounds": 1024
+  },
+  "generated_images": {
+    "caller": {
+      "bytes": 139592,
+      "sha256": "4a4a17c641cbfed47c3d001e4c4a790d2c62457c9af5aa4e7920024af5554299"
+    },
+    "caller-negative": {
+      "bytes": 139600,
+      "sha256": "0c0330cdf0a597120d36eed8dac08ca98383998e739bfe815fd5cd4ec0ec8289"
+    }
+  },
+  "host_arch": "arm64",
+  "host_os": "Darwin",
+  "objects_unchanged_after_execution": true,
+  "passed": true,
+  "producer_git_head": "d4cdf0ceb3aac6fb7103596f89802bc841540f63",
+  "schema": "hepta.hia.apple-actual-target-observation.v1",
+  "scope": {
+    "full_cold": false,
+    "full_language": false,
+    "ios_target_execution": false,
+    "machine_refinement_proof": false,
+    "macos_native_scalar_and_owned_allocator_execution": true,
+    "worker_installation": false
+  }
+}

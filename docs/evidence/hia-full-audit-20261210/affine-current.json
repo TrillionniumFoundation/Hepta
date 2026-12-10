@@ -1,0 +1,214 @@
+{
+  "source_commit_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+  "source_tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+  "observation": {
+    "schema": "hia-audit.affine-abi-microbenchmark.v1",
+    "source_head": "3ce46028148a3cfb5e5098a1ddc7b869073e58a4",
+    "started_at": "2026-12-10T11:14:04.276345+00:00",
+    "finished_at": "2026-12-10T11:14:06.608642+00:00",
+    "source_sha256_before": {
+      "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+      "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+      "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+    },
+    "source_sha256_after": {
+      "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+      "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+      "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+    },
+    "source_stable": true,
+    "semantic_domain": "u8 affine(x)=(3*x+1) modulo256; all256 inputs compared before timing for every actual loaded image",
+    "timing_protocol": {
+      "rounds": 31,
+      "calls_per_variant_round": 2000000,
+      "warmup_calls_each_measurement": 200000,
+      "order": "deterministically shuffled each round; seed764391",
+      "driver": "same unresolved function-pointer ABI call loop for all variants",
+      "clock": "CLOCK_MONOTONIC_RAW",
+      "cpu": 8
+    },
+    "variants": [
+      {
+        "label": "hia_add_canonical",
+        "path": "/tmp/hepta-final-affine-6e0/hia_add_canonical.so",
+        "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+        "text_bytes": 261,
+        "object_bytes": 1040,
+        "artifact_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+        "build_and_readback_elapsed_ns": "51487703",
+        "plan_profile": null,
+        "independent_machine_refinement_performed": false,
+        "median_ns_per_call": 4.503075,
+        "min_ns_per_call": 4.1771735,
+        "max_ns_per_call": 6.108087,
+        "paired_median_ratio_to_cpp": 2.1923506599409266,
+        "paired_ratio_bootstrap_95_percent": [
+          2.1550690658699314,
+          2.221215849826742
+        ]
+      },
+      {
+        "label": "hia_mul_canonical",
+        "path": "/tmp/hepta-final-affine-6e0/hia_mul_canonical.so",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "text_bytes": 247,
+        "object_bytes": 1024,
+        "artifact_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+        "build_and_readback_elapsed_ns": "54690345",
+        "plan_profile": null,
+        "independent_machine_refinement_performed": false,
+        "median_ns_per_call": 4.694122,
+        "min_ns_per_call": 4.210408,
+        "max_ns_per_call": 6.644709,
+        "paired_median_ratio_to_cpp": 2.3124103892228063,
+        "paired_ratio_bootstrap_95_percent": [
+          2.2116185097431464,
+          2.3860569516654007
+        ]
+      },
+      {
+        "label": "hia_mul_explicit_v3",
+        "path": "/tmp/hepta-final-affine-6e0/hia_mul_explicit_v3.so",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "text_bytes": 236,
+        "object_bytes": 1016,
+        "artifact_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+        "build_and_readback_elapsed_ns": "53827429",
+        "plan_profile": "v3",
+        "independent_machine_refinement_performed": false,
+        "median_ns_per_call": 5.3805285,
+        "min_ns_per_call": 4.847021,
+        "max_ns_per_call": 6.6216805,
+        "paired_median_ratio_to_cpp": 2.6024387329717538,
+        "paired_ratio_bootstrap_95_percent": [
+          2.5761940862459514,
+          2.6847958295899845
+        ]
+      },
+      {
+        "label": "hia_mul_explicit_v4",
+        "path": "/tmp/hepta-final-affine-6e0/hia_mul_explicit_v4.so",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "text_bytes": 205,
+        "object_bytes": 984,
+        "artifact_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+        "build_and_readback_elapsed_ns": "54519002",
+        "plan_profile": "v4",
+        "independent_machine_refinement_performed": false,
+        "median_ns_per_call": 5.5248925,
+        "min_ns_per_call": 5.200868,
+        "max_ns_per_call": 6.7887095,
+        "paired_median_ratio_to_cpp": 2.683854887802433,
+        "paired_ratio_bootstrap_95_percent": [
+          2.6601467345460605,
+          2.7345817163673813
+        ]
+      },
+      {
+        "label": "cpp_gcc14_o3_lto",
+        "path": "/tmp/hepta-final-affine-6e0/cpp_gcc14_o3_lto.so",
+        "artifact_sha256": "a268da16da8a1b91fd735c867807ce2d167eb19324baa55526984afcd2d87081",
+        "median_ns_per_call": 2.0427605,
+        "min_ns_per_call": 1.9267435,
+        "max_ns_per_call": 3.441016,
+        "paired_median_ratio_to_cpp": 1.0,
+        "paired_ratio_bootstrap_95_percent": [
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "rust_comparison_performed": false,
+    "model_costs_complete": false,
+    "limitations": [
+      "One small scalar ABI microbenchmark; not whole programs or a language-wide ranking.",
+      "The host CPU is pinned but not reserved; frequency and co-tenancy are uncontrolled.",
+      "Native outputs exhaustively checked on all u8 inputs; this is a finite observation, not a proof of ISA or compiler correctness.",
+      "Machine-plan v4 is a direct API candidate scope; it is not advertised as current MCP support.",
+      "Build, search, model, proof and deployment costs are not included in ns-per-call.",
+      "Rust compiler not available in this local environment; no Rust numbers fabricated."
+    ]
+  },
+  "runner_provenance": {
+    "source_local": "3ce46028148a3cfb5e5098a1ddc7b869073e58a4",
+    "source_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+    "tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+    "runner_changes": "Only source directory and exact expected HEAD; protocol, compiler flags, samples, driver unchanged",
+    "files": {
+      "run.py": {
+        "source_sha256": "aef8933c863efc92bd19081eef6a8c5ee7fcb7b7fe931d319371cf49f86656c5",
+        "replay_sha256": "8f7bd2c37d50314af2be3efc624a71e2dbee368c1e7398b3905790063bb34e2b"
+      },
+      "verify_measured_bytes.py": {
+        "source_sha256": "5f3220e453c661af50c177090664d45bbbc82719bf42a66a645a95e428d03e43",
+        "replay_sha256": "a7a1da3c2b52c4a325daaa089d3253e5ad65444ac8b4d42f4f832ff1c5dda39a"
+      },
+      "driver.c": {
+        "source_sha256": "9d01b4484e558729691c646cd7d9444a4e9256c11e1943c67c753a80d59ee43f",
+        "replay_sha256": "9d01b4484e558729691c646cd7d9444a4e9256c11e1943c67c753a80d59ee43f"
+      },
+      "affine.cpp": {
+        "source_sha256": "a17e92cdf135da6a778d8804cf785e48f0a925d4bddf358ae9da174ac9183013",
+        "replay_sha256": "a17e92cdf135da6a778d8804cf785e48f0a925d4bddf358ae9da174ac9183013"
+      }
+    }
+  },
+  "independent_proof_readback": {
+    "status": "PASS",
+    "scope": "Four exact measured HIA object/final pairs and finite Safe Core profile",
+    "source_local": "3ce46028148a3cfb5e5098a1ddc7b869073e58a4",
+    "source_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+    "source_tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+    "measurements": 155,
+    "profiles": [
+      {
+        "label": "hia_add_canonical",
+        "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+        "object_sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5",
+        "final_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+        "all_five_obligations_matched": true,
+        "all_query_hashes_matched": true,
+        "checker_sources_matched": true
+      },
+      {
+        "label": "hia_mul_canonical",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object_sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290",
+        "final_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+        "all_five_obligations_matched": true,
+        "all_query_hashes_matched": true,
+        "checker_sources_matched": true
+      },
+      {
+        "label": "hia_mul_explicit_v3",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object_sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971",
+        "final_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+        "all_five_obligations_matched": true,
+        "all_query_hashes_matched": true,
+        "checker_sources_matched": true
+      },
+      {
+        "label": "hia_mul_explicit_v4",
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "object_sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e",
+        "final_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+        "all_five_obligations_matched": true,
+        "all_query_hashes_matched": true,
+        "checker_sources_matched": true
+      }
+    ],
+    "solver": {
+      "name": "Z3",
+      "version": "4.15.4",
+      "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+      "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+    },
+    "first_solver_unavailable_attempt_preserved": true,
+    "whole_language_proved": false,
+    "universal_speedup_proved": false
+  },
+  "raw_observed_sha256": "5703b6591eb378080ae75cfb48044d48b8f05cc7c8bd9c6fd21e70c8c7fa53d4",
+  "measurements_sha256": "d616fac47db5a05a4486a2d19c676f372bf79bfc9e29251993dfddd08c894de0",
+  "whole_language_ranking": false
+}

@@ -18,6 +18,7 @@ from hashlib import sha256
 import importlib
 import json
 from pathlib import Path
+import time
 
 from .hia_program import (
     HIAProgramRejected, SCALARS, TRAP_CODES, WIDTHS, integer_range, verify_program,
@@ -28,7 +29,9 @@ from .hia_scalar_proof_contract import (begin_scalar_proof, finish_scalar_proof,
 
 SCHEMA = "hepta.hia.translation-validation.v1"
 QUALIFIED_CORE_SCHEMAS = frozenset("hepta.hia.program.v" + str(version) for version in range(1, 8))
+QUALIFIED_CORE_SCHEMAS_V2 = QUALIFIED_CORE_SCHEMAS | {"hepta.hia.program.v8"}
 PROFILE = "hia.scalar-acyclic-bitvector-traps.v1"
+PROFILE_V2 = "hia.scalar-acyclic-bitvector-traps.v2"
 MAX_BLOCKS = 128
 MAX_OPERATIONS = 2048
 MAX_PARAMETERS = 32
@@ -58,9 +61,9 @@ def _implementation_digest():
     return sha256(Path(__file__).read_bytes()).hexdigest()
 
 
-def _receipt(function, timeout_ms):
+def _receipt(function, timeout_ms, profile_version=1):
     return {
-        "schema": SCHEMA, "profile": PROFILE, "status": "unknown",
+        "schema": SCHEMA, "profile": PROFILE_V2 if type(profile_version) is int and profile_version == 2 else PROFILE, "status": "unknown",
         "function": function, "scope": "selected_public_scalar_function",
         "before_sha256": None, "after_sha256": None,
         "before_input_sha256": None, "after_input_sha256": None,
@@ -363,7 +366,7 @@ def _partition_entry_equality(z, encoder, inputs, functions, difference):
     return difference, {"strategy": "unpartitioned", "input_assumptions": []}
 
 
-def validate_translation(before, after, *, function=None, timeout_ms=2000):
+def validate_translation(before, after, *, function=None, timeout_ms=2000, profile_version=1):
     """Compare all typed inputs of one function; return a JSON evidence receipt.
 
     ``proved`` means Z3 found the exact behavioral-difference query UNSAT in the
@@ -372,12 +375,28 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
     unsupported constructs, unavailable solver, and solver exhaustion all yield
     ``unknown``.  Missing/changed signatures do not constitute an equivalence
     proof.  If omitted, ``function`` is inferred only for single-function cores.
+
+    The default v1 profile retains its v1-v7 schema boundary. Explicit v2 also
+    admits primitive v8 scalar code, whose only new language feature is the
+    returned-loan contract. Resources, returned loans and calls remain outside
+    this scalar profile. V2 requires the pinned solver and accounts for the
+    whole proof deadline, including encoding and the final scope check.
     """
+    started = time.monotonic_ns()
     scope = begin_scalar_proof("validate_translation")
-    result = _receipt(function, timeout_ms)
+    result = _receipt(function, timeout_ms, profile_version)
+
+    def finish():
+        timing = ({"started_ns": started, "deadline_ms": timeout_ms}
+                  if type(profile_version) is int and profile_version == 2 else {})
+        return finish_scalar_proof(result, scope, **timing)
+
+    if type(profile_version) is not int or profile_version not in (1, 2):
+        result["reason"] = "invalid_translation_profile_version"
+        return finish()
     if type(timeout_ms) is not int or not 1 <= timeout_ms <= MAX_TIMEOUT_MS:
         result["reason"] = "invalid_solver_timeout"
-        return finish_scalar_proof(result, scope)
+        return finish()
     checked = {}
     for label, document in (("before", before), ("after", after)):
         try:
@@ -385,14 +404,19 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
         except HIAProgramRejected as exc:
             result["reason"] = f"invalid_{label}_program"
             result["validation_error"] = {"code": exc.code, "message": str(exc)}
-            return finish_scalar_proof(result, scope)
+            return finish()
         result["structural_verification"][label] = True
         result[f"{label}_sha256"] = checked[label].sha256
         result[f"{label}_input_sha256"] = checked[label].input_sha256
     result["claims"]["canonical_core_reverified"] = True
-    if any(doc.as_dict()["schema"] not in QUALIFIED_CORE_SCHEMAS for doc in checked.values()):
-        result["reason"] = "core_schema_outside_qualified_v1_v7_profile"
-        return finish_scalar_proof(result, scope)
+    schemas = QUALIFIED_CORE_SCHEMAS if profile_version == 1 else QUALIFIED_CORE_SCHEMAS_V2
+    if any(doc.as_dict()["schema"] not in schemas for doc in checked.values()):
+        result["reason"] = ("core_schema_outside_qualified_v1_v7_profile" if profile_version == 1
+                            else "core_schema_outside_qualified_v1_v8_profile")
+        return finish()
+    if profile_version == 2 and any(doc.structured_bytes is not None for doc in checked.values()):
+        result["reason"] = "explicit_primitive_core_required"
+        return finish()
     functions = {label: {fn["name"]: fn for fn in doc.as_dict()["functions"]}
                  for label, doc in checked.items()}
     if function is None and all(len(fns) == 1 for fns in functions.values()):
@@ -400,31 +424,34 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
     result["function"] = function
     if type(function) is not str or any(function not in fns for fns in functions.values()):
         result["reason"] = "missing_or_ambiguous_function"
-        return finish_scalar_proof(result, scope)
+        return finish()
     if any(function not in doc.scalar_entrypoints for doc in checked.values()):
         result["reason"] = "not_a_public_scalar_entrypoint"
-        return finish_scalar_proof(result, scope)
+        return finish()
     first, second = functions["before"][function], functions["after"][function]
     if _signature(first) != _signature(second):
         result["reason"] = "signature_mismatch"
-        return finish_scalar_proof(result, scope)
+        return finish()
     try:
         graphs = [_profile(fn) for fn in (first, second)]
     except _OutsideProfile as exc:
         result["reason"] = str(exc)
-        return finish_scalar_proof(result, scope)
+        return finish()
     try:
         z = _z3_module()
     except (ImportError, OSError):
         result["reason"] = "solver_unavailable"
-        return finish_scalar_proof(result, scope)
+        return finish()
     result["solver"]["version"] = z.get_version_string()
     try:
-        from .hia_optimization import _solver_identity
+        from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
+        if profile_version == 2 and z.get_version_string() != PINNED_Z3_VERSION:
+            result["reason"] = "pinned_solver_required"
+            return finish()
         result["solver"]["identity"] = _solver_identity(z)
     except Exception as exc:
         result.update(reason="solver_identity_unavailable", error_type=type(exc).__name__)
-        return finish_scalar_proof(result, scope)
+        return finish()
     try:
         encoder = _Encoder(z)
         inputs = [encoder.input(i, p["type"]) for i, p in enumerate(first["params"])]
@@ -440,7 +467,12 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
             z, encoder, inputs, (second, first), difference)
         result["solver"]["query_preprocessing"] = preprocessing
         solver = z.Solver(ctx=encoder.context)
-        solver.set(timeout=timeout_ms)
+        remaining_ms = (timeout_ms - (time.monotonic_ns() - started) // 1_000_000
+                        if profile_version == 2 else timeout_ms)
+        if remaining_ms <= 0:
+            result["reason"] = "proof_deadline_exhausted"
+            return finish()
+        solver.set(timeout=remaining_ms)
         solver.add(difference)
         verdict = solver.check()
         result["solver"]["result"] = str(verdict)
@@ -458,7 +490,7 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
             if (model.eval(ltag, model_completion=True).as_long() < 0
                     or model.eval(rtag, model_completion=True).as_long() < 0):
                 result["reason"] = "incomplete_symbolic_execution"
-                return finish_scalar_proof(result, scope)
+                return finish()
             arguments = [encoder.concrete(model, val, p["type"])
                          for val, p in zip(inputs, first["params"])]
             observations = {label: _execute_observation(doc, function, arguments)
@@ -477,10 +509,11 @@ def validate_translation(before, after, *, function=None, timeout_ms=2000):
     except z.Z3Exception as exc:
         result["reason"] = "solver_error"
         result["solver"]["error"] = str(exc)
-    return finish_scalar_proof(result, scope)
+    return finish()
 
 
-def verify_translation_receipt(before, after, receipt, *, function=None, timeout_ms=2000):
+def verify_translation_receipt(before, after, receipt, *, function=None, timeout_ms=2000,
+                               profile_version=1):
     """Rebind and recompute a claimed proof; never execute a receipt's claim.
 
     Raises ``HIAProgramRejected`` for forged, stale, unsupported, or non-proved
@@ -491,7 +524,8 @@ def verify_translation_receipt(before, after, receipt, *, function=None, timeout
         raise HIAProgramRejected("translation receipt does not claim a supported proof",
                                  "E_HIA_TRANSLATION_RECEIPT")
     requested = receipt.get("function") if function is None else function
-    fresh = validate_translation(before, after, function=requested, timeout_ms=timeout_ms)
+    fresh = validate_translation(before, after, function=requested, timeout_ms=timeout_ms,
+                                 profile_version=profile_version)
     keys = ("schema", "profile", "function", "scope", "before_sha256", "after_sha256",
             "before_input_sha256", "after_input_sha256", "validator_sha256")
     if any(type(receipt.get(key)) is not str or receipt[key] != fresh[key] for key in keys):

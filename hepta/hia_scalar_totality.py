@@ -18,8 +18,10 @@ from . import hia_translation_validation as semantics
 
 SCHEMA = "hepta.hia.scalar-totality.v1"
 PROFILE = "hia.scalar-acyclic-bitvector-totality.v1"
+PROFILE_V2 = "hia.scalar-acyclic-bitvector-totality.v2"
 CALL_SCHEMA = "hepta.hia.scalar-call-totality.v1"
 CALL_PROFILE = "hia.scalar-acyclic-direct-calls-bitvector-totality.v1"
+CALL_PROFILE_V2 = "hia.scalar-acyclic-direct-calls-bitvector-totality.v2"
 
 
 def _primitive_implementation_identity():
@@ -47,7 +49,7 @@ def _implementation_digest():
     return sha256(Path(__file__).read_bytes()).hexdigest()
 
 
-def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
+def validate_scalar_totality(document, *, function=None, timeout_ms=2000, profile_version=1):
     """Prove one public scalar function returns normally on every typed input.
 
     Canonical validation and the existing acyclic scalar profile run first.
@@ -59,16 +61,19 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
     Unsupported programs, missing paths, solver exhaustion/unavailability,
     implementation drift and disagreements remain ``unknown``. These checks
     are not a machine proof of the encoder or of native/resource behavior.
+    Explicit ``profile_version=2`` admits primitive v8's unchanged scalar
+    semantics; the default stays v1-v7 and v2 refuses composite normalization.
     """
     started = time.monotonic_ns()
     scope = begin_scalar_proof("validate_scalar_totality")
     from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
+    v2 = type(profile_version) is int and profile_version == 2
     result = {
-        "schema": SCHEMA, "profile": PROFILE, "status": "unknown",
+        "schema": SCHEMA, "profile": PROFILE_V2 if v2 else PROFILE, "status": "unknown",
         "function": function, "scope": "selected_public_scalar_function",
         "program_sha256": None, "input_sha256": None,
         "validator_sha256": None, "encoder_sha256": None,
-        "encoder_profile": semantics.PROFILE, "implementation": None,
+        "encoder_profile": semantics.PROFILE_V2 if v2 else semantics.PROFILE, "implementation": None,
         "structural_verification": False, "reason": None, "counterexample": None,
         "solver": {"name": "z3", "version": None, "result": "not_run",
                    "timeout_ms": timeout_ms},
@@ -91,6 +96,9 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
             "Consumers must recompute on exact bytes before admitting executable code.",
         ],
     }
+    if type(profile_version) is not int or profile_version not in (1, 2):
+        result["reason"] = "invalid_totality_profile_version"
+        return finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
     if type(timeout_ms) is not int or not 1 <= timeout_ms <= semantics.MAX_TIMEOUT_MS:
         result["reason"] = "invalid_solver_timeout"
         return finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
@@ -103,8 +111,12 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
         result.update(program_sha256=program.sha256, input_sha256=program.input_sha256,
                       structural_verification=True)
         result["claims"]["canonical_core_reverified"] = True
-        if program.as_dict()["schema"] not in semantics.QUALIFIED_CORE_SCHEMAS:
-            raise semantics._OutsideProfile("core_schema_outside_qualified_v1_v7_profile")
+        schemas = semantics.QUALIFIED_CORE_SCHEMAS_V2 if v2 else semantics.QUALIFIED_CORE_SCHEMAS
+        if program.as_dict()["schema"] not in schemas:
+            raise semantics._OutsideProfile("core_schema_outside_qualified_v1_v8_profile" if v2
+                                            else "core_schema_outside_qualified_v1_v7_profile")
+        if v2 and program.structured_bytes is not None:
+            raise semantics._OutsideProfile("explicit_primitive_core_required")
         functions = {fn["name"]: fn for fn in program.as_dict()["functions"]}
         if function is None and len(functions) == 1:
             function = next(iter(functions))
@@ -190,7 +202,7 @@ def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
     return result
 
 
-def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
+def validate_scalar_call_totality(document, *, function, timeout_ms=10000, profile_version=1):
     """Prove normal return for one bounded direct-call closure on all inputs.
 
     The existing independent call encoder reads original callee bodies; no
@@ -201,16 +213,20 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
 
     This is a separate evidence profile. It does not widen native admission,
     prove an arbitrary program or authorize execution from a saved receipt.
+    Explicit ``profile_version=2`` admits primitive v8 scalar closures with the
+    same finite bounds; the default stays v1-v7. Resources and returned loans
+    remain excluded throughout the actual reachable call closure.
     """
     started = time.monotonic_ns()
     scope = begin_scalar_proof("validate_scalar_call_totality")
     from . import hia_scalar_call_validation as calls
     from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
+    v2 = type(profile_version) is int and profile_version == 2
     result = {
-        "schema": CALL_SCHEMA, "profile": CALL_PROFILE, "status": "unknown",
+        "schema": CALL_SCHEMA, "profile": CALL_PROFILE_V2 if v2 else CALL_PROFILE, "status": "unknown",
         "function": function, "scope": "selected_public_scalar_call_closure",
         "program_sha256": None, "input_sha256": None,
-        "encoder_profile": calls.PROFILE, "implementation": None,
+        "encoder_profile": calls.PROFILE_V2 if v2 else calls.PROFILE, "implementation": None,
         "structural_verification": False, "reason": None, "counterexample": None,
         "solver": {"name": "z3", "version": None, "result": "not_run",
                    "timeout_ms": timeout_ms},
@@ -228,6 +244,9 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         "trusted_components": ["canonical Core checker", "scalar and call SMT encoders",
                                "pinned Z3 solver", "canonical VM counterexample replay"],
     }
+    if type(profile_version) is not int or profile_version not in (1, 2):
+        result["reason"] = "invalid_totality_profile_version"
+        return finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
     if type(timeout_ms) is not int or not 1 <= timeout_ms <= 10000:
         result["reason"] = "invalid_solver_timeout"
         return finish_scalar_proof(result, scope, started_ns=started, deadline_ms=timeout_ms)
@@ -238,9 +257,10 @@ def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
         result.update(program_sha256=program.sha256, input_sha256=program.input_sha256,
                       structural_verification=True)
         result["claims"]["canonical_core_reverified"] = True
-        if (program.structured_bytes is not None
-                or program.as_dict()["schema"] not in semantics.QUALIFIED_CORE_SCHEMAS):
-            raise semantics._OutsideProfile("public_primitive_v1_v7_scalar_function_required")
+        schemas = semantics.QUALIFIED_CORE_SCHEMAS_V2 if v2 else semantics.QUALIFIED_CORE_SCHEMAS
+        if program.structured_bytes is not None or program.as_dict()["schema"] not in schemas:
+            raise semantics._OutsideProfile("public_primitive_v1_v8_scalar_function_required" if v2
+                                            else "public_primitive_v1_v7_scalar_function_required")
         if type(function) is not str or function not in program.scalar_entrypoints:
             raise semantics._OutsideProfile("not_a_public_scalar_entrypoint")
         functions, graphs = calls._closure(program.as_dict(), function)

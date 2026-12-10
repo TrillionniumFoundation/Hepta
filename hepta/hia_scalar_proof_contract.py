@@ -136,9 +136,16 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                        feedback_edge=deepcopy(result.get("feedback_edge")),
                        max_backedges=result.get("max_backedges"))
     property_id, statement = _PROPERTIES[name]
+    v2_profiles = {
+        "validate_translation": "hia.scalar-acyclic-bitvector-traps.v2",
+        "validate_scalar_calls": "hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2",
+        "validate_scalar_totality": "hia.scalar-acyclic-bitvector-totality.v2",
+        "validate_scalar_call_totality": "hia.scalar-acyclic-direct-calls-bitvector-totality.v2",
+    }
+    core_versions = "v1-v8" if result.get("profile") == v2_profiles.get(name) else "v1-v7"
     assumptions = [
         _item("typed_inputs", "The quantified domain is every argument tuple of the selected verified Core signature and its fixed-width scalar types."),
-        _item("core_semantics", "The qualified primitive v1-v7 Core scalar semantics, trap ordering and the declared profile limits define the observations."),
+        _item("core_semantics", "The qualified primitive " + core_versions + " Core scalar semantics, trap ordering and the declared profile limits define the observations; returned loans and resources are outside the scalar profile."),
         _item("trusted_implementation", "The listed Python checker, verifier, encoder and counterexample replay implementations are trusted; their correctness is not machine-proved."),
         _item("loaded_source", "The executing imported code corresponds to the recorded on-disk source inventory; no concurrent code, solver or process tampering occurs. Source hashes do not attest loaded memory."),
         _item("solver", "The identified Z3 Python binding and native library correctly answer the generated bit-vector queries; Python, the host OS and hardware execute them correctly."),

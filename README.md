@@ -105,8 +105,8 @@ independent reference controls and resource refusal witnesses. Source contracts
 are identities, not correctness or release approvals. Old high-level-specific
 CI projections are retired, not reported as passed. [Scope](docs/HIA_CORE_ONLY_SCOPE.md).
 
-Repository cleanup: [current audit](docs/CURRENT.md#repository-ownership-and-cleanup).
+Repository cleanup: [current audit](docs/CURRENT.md#remaining-product-gates).
 Native rewrite: [current implementation and remaining owners](docs/CURRENT.md).
-Runtime integration: [compatibility and upgrade requirements](docs/CURRENT.md#remaining-product-acceptance).
+Runtime integration: [compatibility and upgrade requirements](docs/CURRENT.md#remaining-product-gates).
 
 The selected [HIA JSON wire](docs/HIA_JSON_WIRE_NATIVE.md) owns bounded graph and encoding decisions, with explicit foreign-object transport and unclosed option domains. See [current status](docs/CURRENT.md) for source-bound qualification and remaining whole-product owners.

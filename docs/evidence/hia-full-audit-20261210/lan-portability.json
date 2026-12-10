@@ -1,0 +1,512 @@
+{
+  "schema": "hepta.audit.same-hia-lan-cpu.v1",
+  "recorded_utc": "2026-12-10T14:27:15.000343+00:00",
+  "predeclared_plan": {
+    "created_at_utc": "2026-12-10T13:38:46.244821+00:00",
+    "kind": "same_source_scalar_native_execution",
+    "semantic_oracle": "(3*x+1) modulo256, all256u8 inputs",
+    "required_positive_exit": 0,
+    "required_checksum": 32640,
+    "required_negative_exit": 23,
+    "negative": "same caller intentionally wrong expected value at input137",
+    "targets": [
+      "ai395",
+      "desktop",
+      "pocket4",
+      "rog",
+      "x230",
+      "mac",
+      "attached_android"
+    ],
+    "same_source_across_targets": true,
+    "native_HIA_object_generation": true,
+    "C_role": "independent caller and linker only",
+    "claims_excluded": [
+      "performance",
+      "whole_language",
+      "installation",
+      "persistent_service",
+      "apps",
+      "GPU/NPU",
+      "Windows",
+      "iOS",
+      "new_machine_formal_proof"
+    ],
+    "inputs": {
+      "affine.hepta": {
+        "bytes": 291,
+        "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+      },
+      "affine.core.json": {
+        "bytes": 659,
+        "sha256": "5436f69c636ef820a04f2b5c5157245579caa4eff1b6ddfb8556cb8f2bbedbdb"
+      },
+      "caller.c": {
+        "bytes": 904,
+        "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+      }
+    }
+  },
+  "source": {
+    "text": "hia-asm.v1 hepta.hia.program.v8 lan_affine_audit\nexports(affine)\nfn affine(x:u8) -> (u8) effects() entry(entry)\nblock entry(x:u8)\n  factor:u8 = const() {\"value\":3}\n  product:u8 = int.mul.wrap(x,factor)\n  one:u8 = const() {\"value\":1}\n  answer:u8 = int.add.wrap(product,one)\n  ret(answer)\nend\n",
+    "bytes": 291,
+    "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+  },
+  "canonical_core_sidecar_was_native_compiler_input": false,
+  "producer": {
+    "source": {
+      "bytes": 291,
+      "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+    },
+    "base_compiler": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "calls": [
+      {
+        "label": "aarch64-compiler",
+        "compiler": {
+          "bytes": 646696,
+          "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+        },
+        "input": {
+          "bytes": 476431,
+          "sha256": "df1cfd3d2d82aafa00ac605117c66bdf638bd12071e7022965d72269791eec67"
+        },
+        "workspace_fill": 0,
+        "native_result": 644169,
+        "elapsed_ns": 312758837,
+        "output": {
+          "bytes": 644169,
+          "sha256": "2fce26c401a9a4b00bbf4de36ae8f483159f4d9220f89002462cae56f5e11f70"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "macos-compiler",
+        "compiler": {
+          "bytes": 646696,
+          "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+        },
+        "input": {
+          "bytes": 471705,
+          "sha256": "ea91d275ed2964d540ef49f03b0663e013167ff2c73d98aadeded8d88534ae63"
+        },
+        "workspace_fill": 0,
+        "native_result": 636664,
+        "elapsed_ns": 316946558,
+        "output": {
+          "bytes": 636664,
+          "sha256": "9c36e94988ae9e730a00a7dc51351d8dbb0d70da0cc9e7134bb1c6fcf7bb22f4"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "x86_64-object",
+        "compiler": {
+          "bytes": 646696,
+          "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 0,
+        "native_result": 856,
+        "elapsed_ns": 2141159,
+        "output": {
+          "bytes": 856,
+          "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "x86_64-object-poisoned",
+        "compiler": {
+          "bytes": 646696,
+          "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 90,
+        "native_result": 856,
+        "elapsed_ns": 1620526,
+        "output": {
+          "bytes": 856,
+          "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "aarch64-object",
+        "compiler": {
+          "bytes": 644169,
+          "sha256": "2fce26c401a9a4b00bbf4de36ae8f483159f4d9220f89002462cae56f5e11f70"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 0,
+        "native_result": 1272,
+        "elapsed_ns": 1552958,
+        "output": {
+          "bytes": 1272,
+          "sha256": "38dfdb8190083f33f123df41b09e57a5c610684d1a68e0163ab796eb5d4240e9"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "aarch64-object-poisoned",
+        "compiler": {
+          "bytes": 644169,
+          "sha256": "2fce26c401a9a4b00bbf4de36ae8f483159f4d9220f89002462cae56f5e11f70"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 90,
+        "native_result": 1272,
+        "elapsed_ns": 1497830,
+        "output": {
+          "bytes": 1272,
+          "sha256": "38dfdb8190083f33f123df41b09e57a5c610684d1a68e0163ab796eb5d4240e9"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "macos-object",
+        "compiler": {
+          "bytes": 636664,
+          "sha256": "9c36e94988ae9e730a00a7dc51351d8dbb0d70da0cc9e7134bb1c6fcf7bb22f4"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 0,
+        "native_result": 968,
+        "elapsed_ns": 1537989,
+        "output": {
+          "bytes": 968,
+          "sha256": "648e5b1c9ab881c7fdd91d5327a5ec747e9f5b6f38cea97a9b267b46174b39cf"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      },
+      {
+        "label": "macos-object-poisoned",
+        "compiler": {
+          "bytes": 636664,
+          "sha256": "9c36e94988ae9e730a00a7dc51351d8dbb0d70da0cc9e7134bb1c6fcf7bb22f4"
+        },
+        "input": {
+          "bytes": 291,
+          "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+        },
+        "workspace_fill": 90,
+        "native_result": 968,
+        "elapsed_ns": 1489221,
+        "output": {
+          "bytes": 968,
+          "sha256": "648e5b1c9ab881c7fdd91d5327a5ec747e9f5b6f38cea97a9b267b46174b39cf"
+        },
+        "input_and_outer_guards_unchanged": true,
+        "unused_output_suffix_unchanged": true
+      }
+    ],
+    "passed": true,
+    "products": {
+      "x86_64": {
+        "bytes": 856,
+        "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+      },
+      "aarch64": {
+        "bytes": 1272,
+        "sha256": "38dfdb8190083f33f123df41b09e57a5c610684d1a68e0163ab796eb5d4240e9"
+      },
+      "macos": {
+        "bytes": 968,
+        "sha256": "648e5b1c9ab881c7fdd91d5327a5ec747e9f5b6f38cea97a9b267b46174b39cf"
+      }
+    }
+  },
+  "target_results": {
+    "targets": [
+      {
+        "host": "ai395",
+        "job_id": "1a260344394-10ced-4159",
+        "target": "x86_64",
+        "system": "Linux",
+        "machine": "x86_64",
+        "inputs": {
+          "x86_64.o": {
+            "bytes": 856,
+            "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 16056,
+          "sha256": "a7f4b5446301726a2126406c2d1f4d066f44cd838dd9a8a073223608a02db8ce"
+        }
+      },
+      {
+        "host": "desktop",
+        "job_id": "1a260344cad-10ced-415c",
+        "target": "x86_64",
+        "system": "Linux",
+        "machine": "x86_64",
+        "inputs": {
+          "x86_64.o": {
+            "bytes": 856,
+            "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 16064,
+          "sha256": "b189c320899529d30b2bda988fe10b412b28e499d7ad37e6a33e9d5f396ec446"
+        }
+      },
+      {
+        "host": "pocket4",
+        "job_id": "1a2603453ce-10ced-415d",
+        "target": "x86_64",
+        "system": "Linux",
+        "machine": "x86_64",
+        "inputs": {
+          "x86_64.o": {
+            "bytes": 856,
+            "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 16056,
+          "sha256": "a7f4b5446301726a2126406c2d1f4d066f44cd838dd9a8a073223608a02db8ce"
+        }
+      },
+      {
+        "host": "rog",
+        "job_id": "1a260345b59-10ced-415f",
+        "target": "x86_64",
+        "system": "Linux",
+        "machine": "x86_64",
+        "inputs": {
+          "x86_64.o": {
+            "bytes": 856,
+            "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 16056,
+          "sha256": "a7f4b5446301726a2126406c2d1f4d066f44cd838dd9a8a073223608a02db8ce"
+        }
+      },
+      {
+        "host": "x230",
+        "job_id": "1a260347175-10ced-4162",
+        "target": "x86_64",
+        "system": "Linux",
+        "machine": "x86_64",
+        "inputs": {
+          "x86_64.o": {
+            "bytes": 856,
+            "sha256": "ee0fd5ff27b825f9ae03653c3e87bc8ff479234c2c9f63c046c7ae0a38822405"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 16064,
+          "sha256": "b189c320899529d30b2bda988fe10b412b28e499d7ad37e6a33e9d5f396ec446"
+        }
+      },
+      {
+        "host": "mac",
+        "job_id": "1a260347af8-10ced-4166",
+        "target": "macos",
+        "system": "Darwin",
+        "machine": "arm64",
+        "inputs": {
+          "macos.o": {
+            "bytes": 968,
+            "sha256": "648e5b1c9ab881c7fdd91d5327a5ec747e9f5b6f38cea97a9b267b46174b39cf"
+          },
+          "affine.hepta": {
+            "bytes": 291,
+            "sha256": "0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884"
+          },
+          "caller.c": {
+            "bytes": 904,
+            "sha256": "9099c70f7d9db1fb88d65140de2d6bf2a6d299470d47f4e832210d96f7108db2"
+          }
+        },
+        "passed": true,
+        "checks": 256,
+        "oracle_negative_exit": 23,
+        "object_unchanged": true,
+        "executable": {
+          "bytes": 33608,
+          "sha256": "cd00a5beb3e9d8b630006f77bad568e9833cf61f7d1fea0fe9b8d191332b50cf"
+        }
+      }
+    ],
+    "android": {
+      "schema": "hepta.audit.android-affine-observation.v1",
+      "scope": "one u8 affine program; no full ABI, installation, network or MCP qualification",
+      "passed": true,
+      "HIA_affine_calls_per_process": 256,
+      "native_HIA_process_invocations": 2,
+      "original_object_unchanged": true,
+      "original_source_unchanged": true,
+      "device_identity_unchanged": true,
+      "target_private_directory_removed": true,
+      "cleanup_errors": [],
+      "unknown_effect": false,
+      "LAN_transport_qualified": false,
+      "MCP_qualified": false,
+      "complete_ABI_qualified": false,
+      "installed_service_qualified": false,
+      "HIA_source_or_object_regenerated": false,
+      "production_services_changed": false,
+      "device": {
+        "alias": "razr",
+        "model": "XT2551-3",
+        "architecture": "aarch64",
+        "SDK": 36,
+        "transport": "USB"
+      },
+      "caller": "Independent AArch64 assembly caller and standard ELF envelope; Clang only assembles caller. Original HIA text preserved.",
+      "results": [
+        {
+          "HIA_text": {
+            "bytes": 616,
+            "sha256": "3bf3dc5e2c37ed6e7f730d8e75ac2bd1ca64f049fc344bd31c54e8136a073077"
+          },
+          "HIA_text_in_image_unchanged": true,
+          "actual_exit": 0,
+          "actual_outputs": {
+            "bytes": 256,
+            "sha256": "78694fa4f1c96155917a82d47c2d12598423e27420899d7ef28e983002b94056"
+          },
+          "all_256_inputs_match_independent_host_oracle": true,
+          "expected_exit": 0,
+          "input_count": 256,
+          "label": "positive",
+          "wrong_host_oracle_rejected": true
+        },
+        {
+          "HIA_text": {
+            "bytes": 616,
+            "sha256": "3bf3dc5e2c37ed6e7f730d8e75ac2bd1ca64f049fc344bd31c54e8136a073077"
+          },
+          "HIA_text_in_image_unchanged": true,
+          "actual_exit": 23,
+          "actual_outputs": {
+            "bytes": 256,
+            "sha256": "78694fa4f1c96155917a82d47c2d12598423e27420899d7ef28e983002b94056"
+          },
+          "all_256_inputs_match_independent_host_oracle": true,
+          "expected_exit": 23,
+          "input_count": 256,
+          "label": "wrong-oracle",
+          "wrong_host_oracle_rejected": true
+        }
+      ],
+      "report": {
+        "bytes": 48853,
+        "sha256": "3f9837fd8d22c9a62a09db49dc6c34131056ef72b2560070257eb01125a53966"
+      },
+      "archive": {
+        "bytes": 46126,
+        "sha256": "a76346bdfbfe66d79067c8b775ba72069d626737f547317212e70ba5bb6df0fd"
+      },
+      "root_independent_full_256_oracle_check": true,
+      "raw_manifest_entries_verified": 99
+    },
+    "full_product_qualified": false,
+    "performance_claim": false,
+    "formal_machine_proof_claim": false
+  },
+  "physical_computers_count": 6,
+  "mac_and_main_are_not_counted_twice": true,
+  "exhaustive_domain": "All 256 inputs for this one u8 affine function",
+  "caller_scope": "Same independent C caller on five Linux hosts and one Mac; HIA objects emitted by HIA native compilers.",
+  "android_this_source": "PASS on physical XT2551-3 through USB; independent AArch64 caller",
+  "raw_target_results": {
+    "bytes": 55891,
+    "sha256": "a61cc40e40d5a4821dde54bc674e48a06c54fa69db927e4ddd3a7945c4016549"
+  },
+  "full_product_qualified": false,
+  "gpu_npu_execution_qualified": false,
+  "formal_machine_proof_claim": false,
+  "performance_claim": false,
+  "android_record": "android-same-source.json",
+  "physical_phones_count": 1
+}
