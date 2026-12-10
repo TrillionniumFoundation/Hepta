@@ -2,7 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import json
+from hashlib import sha256
+import mmap
+import os
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -20,6 +26,125 @@ from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_store import AgentRejected
 
 
+PREVIOUS_CATALOG_SHA256 = 'faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74'
+PREVIOUS_ROLLBACK_CATALOG_SHA256 = 'b6b8054ce46ae9ceac260e99a3d1beaf5d6c9343bc4c6e5d96281eedd3c3edfd'
+
+
+def catalog_transitive_outputs():
+    from importlib import import_module
+    BOOT = "examples/hia_bootstrap/"
+    from hepta.hia_agent_assembly import render_assembly
+    from tools.generate_hia_artifact_publication import document
+    from tools.generate_hia_mcp_service import document as service_document
+
+    result = {}
+
+    def put(path, value):
+        if path in result:
+            raise ValueError("duplicate generated output: " + path)
+        result[path] = value.encode("utf-8") if isinstance(value, str) else value
+
+    def assembly(name, program):
+        put(BOOT + name + ".hepta", render_assembly(program))
+
+    # Ten ordinary MCP/configuration outputs.
+    for producer, name in (
+        ("generate_hia_mcp_catalog", "mcp_catalog_wire"),
+        ("generate_hia_mcp_connection", "mcp_connection"),
+        ("generate_hia_mcp_negotiation", "mcp_negotiation"),
+        ("generate_hia_mcp_service_session", "mcp_service_session"),
+        ("generate_hia_mcp_terminal", "mcp_terminal_admission"),
+        ("generate_hia_mcp_sdk_request", "mcp_sdk_request"),
+        ("generate_hia_mcp_http_metadata", "mcp_http_metadata"),
+    ):
+        module = import_module("tools." + producer)
+        put(BOOT + name + ".hepta", module.render())
+
+    from tools import generate_hia_mcp_service_dispatch as dispatch
+    from tools import generate_hia_mcp_http as http
+    from tools import generate_hia_worker_config_json as config
+    assembly("mcp_service_dispatch",
+             service_document(dispatch.source(), "mcp_service_dispatch"))
+    assembly("mcp_http_dispatch",
+             service_document(http.component_source("dispatch"), "mcp_http_dispatch"))
+    assembly("worker_config_json",
+             config.document(config.source_program(), "worker_config_json"))
+
+    # Ten versioned HIA roles plus their separate extension JSON.
+    from tools import generate_hia_mcp_job_control_v1 as jobs
+    for path, raw in jobs.outputs().items():
+        put(path, raw)
+
+    # Nine resource/discovery/installation wrappers.
+    for producer, function, name, options in (
+        ("generate_hia_discovery_bootstrap_plan", "source_program",
+         "discovery_bootstrap_plan", {}),
+        ("generate_hia_discovery_bootstrap_assemble", "source_program",
+         "discovery_bootstrap_assemble", {}),
+        ("generate_hia_readonly_worker_capsule", "source_program",
+         "worker_readonly_capsule", {}),
+        ("generate_hia_readonly_worker_capsule", "source_program",
+         "worker_native_capsule", {"artifact": True}),
+        ("generate_hia_worker_bootstrap_flow", "program", "worker_bootstrap_flow", {}),
+        ("generate_hia_controller_install", "policy_source", "controller_install", {}),
+        ("generate_hia_controller_install", "policy_source", "controller_probe",
+         {"stage": True}),
+        ("generate_hia_release_owner", "policy_source", "release_owner", {}),
+        ("generate_hia_release_owner", "policy_source", "release_dag", {"stage": True}),
+    ):
+        module = import_module("tools." + producer)
+        assembly(name, module.document(getattr(module, function)(**options), name))
+
+    # Twenty-three Journal transports, flows, observations, and records.
+    from tools import generate_hia_agent_journal_transport as transport
+    from tools import generate_hia_worker_artifact_journal as artifact
+    from tools import generate_hia_worker_inspection_journal as inspection
+    from tools import generate_hia_worker_candidate_journal as candidate
+    from tools import generate_hia_worker_adopt_journal as adopt
+    from tools import generate_hia_worker_emit_journal as emit
+    from tools import generate_hia_worker_evaluate_journal as evaluate
+    from tools import generate_hia_worker_verify_journal as verify
+    from tools import generate_hia_worker_rollback_journal as rollback
+    from tools.generate_hia_agent_journal import TOOLS
+    from tools.generate_hia_worker_journal_observation import source_program as observation
+    from tools.generate_hia_worker_journal_records import source_program as records
+
+    assembly("agent_journal_transport",
+             transport.document(transport.transport_program(), "agent_journal_transport"))
+    assembly("worker_artifact_journal",
+             document(artifact.source_program(), "artifact_journal"))
+    for name, producer in inspection.SOURCES.items():
+        assembly(name, document(producer(), name))
+
+    for label, tool, ordinal, plan, outcome, inline, errors in (
+        ("candidate", candidate.TOOL, TOOLS.index(candidate.TOOL.decode("ascii")) + 1,
+         3, b"HIACND01", False, ()),
+        ("adopt", adopt.TOOL.encode("ascii"), TOOLS.index(adopt.TOOL) + 1,
+         2, b"HIAIND01", True, adopt.ERRORS),
+        ("emit", emit.TOOL.encode("ascii"), TOOLS.index(emit.TOOL) + 1,
+         2, b"HIAIND01", False, emit.ERRORS),
+        ("evaluate", evaluate.TOOL.encode("ascii"), TOOLS.index(evaluate.TOOL) + 1,
+         2, b"HIAIND01", False, evaluate.ERRORS),
+        ("rollback", rollback.TOOL, 11, 1, b"HIAIND01", True, ()),
+    ):
+        sources = {
+            "worker_" + label + "_journal":
+                inspection.context_bound_flow(tool, ordinal, plan, outcome,
+                    inline_transaction=inline, extra_errors=errors),
+            "worker_" + label + "_journal_observation": observation(tool),
+            "worker_" + label + "_journal_records": records(tool),
+        }
+        for name, code in sources.items():
+            assembly(name, document(code, name))
+    for name, program in verify.sources().items():
+        assembly(name, program)
+    if len(result) != 53:
+        raise ValueError("additional producer inventory changed")
+    if not all(type(raw) is bytes for raw in result.values()):
+        raise TypeError("generated output must have exact byte representation")
+    return result
+
+
 class AgentSchemaSourceTests(unittest.TestCase):
     def test_generated_source_matches_catalog(self):
         from hepta.hia_agent_assembly import render_assembly
@@ -29,7 +154,54 @@ class AgentSchemaSourceTests(unittest.TestCase):
         self.assertEqual(proofs.SOURCE.read_text(), render_assembly(document(profile='verify')))
         self.assertEqual(payloads.SOURCE.read_text(), render_assembly(document(profile='payload')))
         self.assertEqual(plans.SOURCE.read_text(), render_assembly(document(profile='plan')))
+        from tools.generate_hia_sqlite_store import document as rollback_document
+        self.assertEqual(SOURCE.with_name('sqlite_rollback_policy.hepta').read_text(),
+                         render_assembly(rollback_document('policy')))
+        from tools.generate_hia_agent_journal import document as journal_document
+        self.assertEqual(SOURCE.with_name('agent_journal.hepta').read_text(),
+                         render_assembly(journal_document()))
+        from tools.generate_hia_mcp_service import document as service_document
+        from tools.generate_hia_mcp_service_bootstrap import source as service_source
+        from tools.generate_hia_mcp_http import component_source
+        self.assertEqual(SOURCE.with_name('mcp_service_bootstrap.hepta').read_text(),
+                         render_assembly(service_document(service_source(), 'mcp_service_bootstrap')))
+        self.assertEqual(SOURCE.with_name('mcp_http_controller_bootstrap.hepta').read_text(),
+                         render_assembly(service_document(component_source('bootstrap'),
+                                                          'mcp_http_bootstrap')))
+        from tools.generate_hia_mcp_input_diagnostic import source_program as mcp_diagnostic_source
+        self.assertEqual(SOURCE.with_name('mcp_input_diagnostic.hepta').read_text(),
+                         render_assembly(service_document(mcp_diagnostic_source(),
+                                                          'mcp_input_diagnostic')))
+        from tools.generate_hia_worker_artifact_diagnostic import (
+            document as diagnostic_document, diagnostic_document as payload_diagnostic)
+        tools = (
+            ('hia_artifact', 'worker_artifact_diagnostic'),
+            ('hia_context', 'worker_context_diagnostic'),
+            ('hia_inspect', 'worker_inspection_diagnostic'),
+            ('hia_candidate', 'worker_candidate_diagnostic'),
+            ('hia_emit', 'worker_emit_diagnostic'),
+            ('hia_evaluate', 'worker_evaluate_diagnostic'),
+            ('hia_adopt', 'worker_adopt_diagnostic'),
+            ('hia_rollback', 'worker_rollback_diagnostic'),
+        )
+        for tool, module in tools:
+            with self.subTest(catalog_diagnostic=module):
+                self.assertEqual(SOURCE.with_name(module + '.hepta').read_text(),
+                                 render_assembly(diagnostic_document(tool, module=module)))
+        from hepta.hia_agent_contract import COST_POLICY_SCHEMA
+        self.assertEqual(SOURCE.with_name('worker_context_cost_diagnostic.hepta').read_text(),
+                         render_assembly(payload_diagnostic(
+                             COST_POLICY_SCHEMA, module='worker_context_cost_diagnostic',
+                             label='cost_policy')))
+        from tools.generate_hia_mcp_request import render as request_source
+        self.assertEqual(SOURCE.with_name('mcp_request_route.hepta').read_text(), request_source())
 
+
+    def test_transitive_catalog_derived_sources_match(self):
+        root = Path(__file__).resolve().parents[1]
+        for relative, expected in catalog_transitive_outputs().items():
+            with self.subTest(source=relative):
+                self.assertEqual((root / relative).read_bytes(), expected)
 
     def test_generated_discovery_matches_current_opcodes(self):
         from hepta.hia_agent_assembly import render_assembly
@@ -348,12 +520,73 @@ class AgentSchemaNativeTests(unittest.TestCase):
     manifest = None
     payload_manifest = None
     plan_manifest = None
+    response_manifest = None
+    proof_manifest = None
     test_root = None
 
     def setUp(self):
         if self.manifest is None:
             self.skipTest('provide the matching native Agent input schema image')
         self.image = installed_agent_schema(str(self.manifest))
+
+
+    def test_all_published_import_formats_are_admitted_natively(self):
+        doc, pin = catalog()
+        role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
+                          if tool['name'] == 'hia_candidate')
+        formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
+        self.assertIn('typed-workspace-json.v6', formats)
+        ref = {'id': 'fixture:source', 'sha256': 'a' * 64,
+               'uri': 'hia://artifacts/fixture-source'}
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'change': {'kind': 'import', 'source': ref}}
+        for format_name in formats:
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            validate(value, tool['inputSchema'])
+            with self.subTest(format=format_name):
+                self.assertTrue(self.image.accepts(value, role, pin))
+        for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+            self.assertNotIn(format_name, formats)
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            with self.subTest(rejected_format=format_name):
+                self.assertFalse(self.image.accepts(value, role, pin))
+        self.assertFalse(self.image.accepts(arguments, role, pin))
+
+    def test_all_five_schema_profiles_bind_only_the_current_catalog(self):
+        if any(path is None for path in (self.payload_manifest, self.plan_manifest,
+                                         self.response_manifest, self.proof_manifest)):
+            self.skipTest('provide all five matching catalog schema images')
+        doc, pin = catalog()
+        self.assertNotEqual(pin, PREVIOUS_CATALOG_SHA256)
+        roles = {tool['name']: role for role, tool in enumerate(doc['tools'], 1)}
+        rejected = {'contract_version': VERSION, 'request_id': 'test',
+                    'status': 'rejected', 'error': {
+                        'code': 'E_HIA_PROOF_SCOPE', 'phase': 'verification',
+                        'message': 'A declared proof obligation is missing',
+                        'retry_action': 'correct_input', 'details_artifact': None}}
+        layout = {'schema': 'hepta.hia.agent.block-layout.v1', 'core_sha256': 'a' * 64,
+                  'block_order': {'choose': ['entry', 'yes', 'no']}}
+        cases = (
+            ('input', self.image, {'section': 'manifest'}, roles['hia_describe']),
+            ('response', responses.installed_agent_response_schema(str(self.response_manifest)),
+             rejected, roles['hia_describe']),
+            ('verify', proofs.installed_agent_verify_response_schema(str(self.proof_manifest)),
+             rejected, roles['hia_verify']),
+            ('payload', payloads.installed_agent_payload_schema(str(self.payload_manifest)),
+             HIAAgentService._examples()['workload'], payloads.WORKLOAD_ROLE),
+            ('plan', plans.installed_agent_plan_schema(str(self.plan_manifest)),
+             layout, plans.PLAN_ROLE),
+        )
+        for label, image, value, role in cases:
+            with self.subTest(profile=label):
+                self.assertTrue(image.accepts(value, role, pin))
+                for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+                    with self.subTest(rejected_catalog=stale):
+                        with self.assertRaisesRegex(ValueError, 'authenticate'):
+                            image.accepts(value, role, stale)
+                self.assertTrue(image.accepts(value, role, pin))
 
     def test_every_tool_valid_and_mutated_arguments_match_reference(self):
         doc, pin = catalog()
@@ -672,6 +905,254 @@ class AgentResponseSchemaNativeTests(unittest.TestCase):
                 service.close()
 
 
+
+class RollbackCatalogNativeTests(unittest.TestCase):
+    manifest = None
+
+    def setUp(self):
+        if self.manifest is None:
+            self.skipTest('provide the matching native rollback policy image')
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        self.image = _installed_json_image(
+            str(self.manifest), SOURCE.with_name('sqlite_rollback_policy.hepta'),
+            'hepta.hia.sqlite-rollback-policy-native.v1', NativeHiaJsonImage)
+
+    def call_policy(self, arguments):
+        from hepta.hia_agent_store import wire
+        raw = wire({'tool': 'hia_rollback', 'arguments': arguments})
+        source = ctypes.create_string_buffer(raw)
+        output = ctypes.create_string_buffer(4194304)
+        nodes = min(((len(raw) + 1) >> 1) + 1, 262144)
+        scratch = ctypes.create_string_buffer(64 + nodes * 56 + len(raw) + 32768)
+        size = self.image._entry(source, len(raw), output, len(output), scratch, len(scratch))
+        self.assertGreaterEqual(size, 64)
+        self.assertLessEqual(size, len(output))
+        body = bytes(output[:size])
+        magic, status, fields, payload_size = struct.unpack_from('<8s3Q', body)
+        self.assertEqual(magic, b'HIASQPL1')
+        self.assertEqual(payload_size, len(body) - 64)
+        return status, fields, body
+
+    def test_current_catalog_is_admitted_and_stale_identity_keeps_exact_refusal(self):
+        _, pin = catalog()
+        self.assertNotEqual(pin, PREVIOUS_CATALOG_SHA256)
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'target_slot': 'fixture:slot',
+                     'expected_current': {'generation': '1', 'epoch': '2'},
+                     'retained_generation': '1', 'reason': 'fixture only'}
+        status, fields, body = self.call_policy(arguments)
+        self.assertEqual((status, fields), (0, 9))
+        self.assertEqual(struct.unpack_from('<Q', body, 64)[0], 64)
+        self.assertEqual(body[136:200], pin.encode('ascii'))
+        for stale in (PREVIOUS_CATALOG_SHA256, PREVIOUS_ROLLBACK_CATALOG_SHA256,
+                      '0' * 64, 'f' * 64):
+            with self.subTest(rejected_catalog=stale):
+                status, fields, body = self.call_policy(dict(arguments, catalog_sha256=stale))
+                self.assertEqual((status, fields), (1, 0))
+                error = json.loads(body[64:])
+                self.assertEqual(error['code'], 'E_HIA_CATALOG_STALE')
+                self.assertEqual(error['phase'], 'admission')
+                self.assertEqual(error['retry_action'], 'correct_input')
+        status, fields, body = self.call_policy(dict(arguments, extra=True))
+        self.assertEqual((status, fields), (1, 0))
+        self.assertEqual(json.loads(body[64:])['code'], 'E_HIA_SCHEMA')
+        status, fields, _ = self.call_policy(arguments)
+        self.assertEqual((status, fields), (0, 9))
+
+
+
+class McpBootstrapCatalogNativeTests(unittest.TestCase):
+    service_manifest = None
+    http_manifest = None
+
+    def setUp(self):
+        if self.service_manifest is None or self.http_manifest is None:
+            self.skipTest('provide both matching native MCP bootstrap images')
+
+    def catalog_admission(self, image, raw, *, http, digest=None):
+        # The component fixture executes the initial argv phases, then supplies
+        # the capture owner's catalog digest at its declared admission boundary.
+        # It does not qualify the filesystem capture or complete MCP transport.
+        from tools.generate_hia_mcp_service_owner_common import C, SLOT, STATE_BYTES
+        with mmap.mmap(-1, STATE_BYTES) as work:
+            pointer = ctypes.addressof(ctypes.c_char.from_buffer(work))
+            source = ctypes.create_string_buffer(b'')
+            output = ctypes.create_string_buffer(128)
+
+            def put(at, value):
+                struct.pack_into('<Q', work, at, value)
+
+            def get(at):
+                return struct.unpack_from('<Q', work, at)[0]
+
+            def step():
+                return image._entry(source, 0, output, len(output), pointer, len(work))
+
+            put(112, 6 if http else 4)
+            put(120, 64)
+            put(128, 64)
+            arguments = [b'/tmp/config.json', b'1' * 64,
+                         b'/tmp/hia-controller.json', b'2' * 64]
+            if http:
+                arguments.extend((b'127.0.0.1', b'0'))
+            at = 65536
+            for index, argument in enumerate(arguments):
+                put(2048 + index * 16, at)
+                put(2056 + index * 16, len(argument))
+                work[at:at + len(argument) + 1] = argument + b'\0'
+                at += len(argument) + 1
+            self.assertEqual(step(), 1)
+            self.assertEqual(struct.unpack_from('<Q', output)[0], 107)
+            put(8, os.geteuid())
+            self.assertEqual(step(), 1)
+            self.assertEqual(struct.unpack_from('<Q', output)[0], 39)
+            put(8, os.getpid())
+            self.assertEqual(step(), 6)
+            self.assertEqual(get(16), 7)
+            bound_pin = bytes(work[35648:35680])
+            pin_at = get(SLOT['catalog_pin'])
+            self.assertEqual(get(SLOT['catalog_pin'] + 8), 64)
+            self.assertEqual(bytes(work[pin_at:pin_at + 64]), bound_pin.hex().encode())
+
+            put(0, 31)
+            put(8, 0)
+            put(312, 5)
+            put(1112, len(raw))
+            put(1128, 7)
+            put(304, 8)
+            work[C['SHA_OUTPUT']:C['SHA_OUTPUT'] + 32] = (
+                sha256(raw).digest() if digest is None else digest)
+            work[C['CATALOG_RAW']:C['CATALOG_RAW'] + len(raw)] = raw
+            result = step()
+            return (bound_pin, result, get(312), get(344),
+                    get(SLOT['catalog'] + 8))
+
+    def test_startup_catalog_pin_matches_current_and_rejects_changed_capture(self):
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        catalog_raw = (SOURCE.parents[2] / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+        current_pin = sha256(catalog_raw).digest()
+        owners = (
+            ('service', self.service_manifest, 'mcp_service_bootstrap.hepta',
+             'hepta.hia.mcp-service-bootstrap-native.v1', False),
+            ('http', self.http_manifest, 'mcp_http_controller_bootstrap.hepta',
+             'hepta.hia.mcp-http-controller-bootstrap-native.v1', True),
+        )
+        for label, manifest, name, schema, http in owners:
+            image = _installed_json_image(str(manifest), SOURCE.with_name(name),
+                                          schema, NativeHiaJsonImage)
+            with self.subTest(owner=label, capture='current'):
+                self.assertEqual(self.catalog_admission(image, catalog_raw, http=http),
+                                 (current_pin, 6, 6, len(catalog_raw), len(catalog_raw)))
+            variants = (
+                ('whitespace', catalog_raw + b'\n', None),
+                ('one-byte', catalog_raw[:-1] + bytes([catalog_raw[-1] ^ 1]), None),
+                ('empty-with-current-digest', b'', current_pin),
+            )
+            for case, raw, digest in variants:
+                with self.subTest(owner=label, capture=case):
+                    self.assertEqual(self.catalog_admission(image, raw, http=http, digest=digest),
+                                     (current_pin, 0, 5, 0, 0))
+
+
+
+class CatalogDiagnosticNativeTests(unittest.TestCase):
+    mcp_manifest = None
+    worker_manifest = None
+
+    def setUp(self):
+        if self.mcp_manifest is None or self.worker_manifest is None:
+            self.skipTest('provide both matching native catalog diagnostic images')
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        self.mcp_image = _installed_json_image(
+            str(self.mcp_manifest), SOURCE.with_name('mcp_input_diagnostic.hepta'),
+            'hepta.hia.mcp-input-diagnostic-native.v1', NativeHiaJsonImage)
+        self.worker_image = _installed_json_image(
+            str(self.worker_manifest), SOURCE.with_name('worker_candidate_diagnostic.hepta'),
+            'hepta.hia.worker-candidate-diagnostic-native.v1', NativeHiaJsonImage)
+
+    def invoke(self, image, arguments, *, role=None, pin=None, raw_selector=0):
+        from hepta.hia_agent_store import wire
+        raw = wire(arguments)
+        source = ctypes.create_string_buffer(raw)
+        output_size = (8 << 20) + 512 if role is not None else 25088
+        with mmap.mmap(-1, output_size) as output, mmap.mmap(-1, 32 << 20) as work:
+            output_pointer = ctypes.addressof(ctypes.c_char.from_buffer(output))
+            work_pointer = ctypes.addressof(ctypes.c_char.from_buffer(work))
+            output[:128] = b'\xa5' * 128
+            if role is not None:
+                struct.pack_into('<Q64s', work, 0, role | (raw_selector << 32), pin.encode())
+            code = image._entry(source, len(raw), output_pointer, len(output),
+                                work_pointer, len(work))
+            if 0 < code < 4294967292:
+                self.assertLessEqual(code, len(output))
+                body = bytes(output[:code])
+            else:
+                body = b''
+            return code, body, bytes(output[:128]) == b'\xa5' * 128
+
+    def test_diagnostic_pin_guards_both_canonical_and_raw_selectors(self):
+        _, pin = catalog()
+        arguments = {'section': 'manifest'}
+        for selector in (0, 1):
+            with self.subTest(selector=selector):
+                self.assertEqual(self.invoke(self.mcp_image, arguments, role=1,
+                                             pin=pin, raw_selector=selector)[:2], (0, b''))
+                for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+                    with self.subTest(rejected_catalog=stale):
+                        self.assertEqual(self.invoke(self.mcp_image, arguments, role=1,
+                                                     pin=stale, raw_selector=selector),
+                                         (4294967293, b'', True))
+        for role, selector in ((0, 0), (12, 0), (1, 2)):
+            with self.subTest(role=role, selector=selector):
+                self.assertEqual(self.invoke(self.mcp_image, arguments, role=role,
+                                             pin=pin, raw_selector=selector),
+                                 (4294967293, b'', True))
+
+    def test_all_import_formats_match_both_native_diagnostic_contracts(self):
+        doc, pin = catalog()
+        role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
+                          if tool['name'] == 'hia_candidate')
+        formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'change': {'kind': 'import', 'source': {
+                         'id': 'fixture:source', 'sha256': 'a' * 64,
+                         'uri': 'hia://artifacts/fixture-source'}}}
+        for format_name in formats:
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            validate(value, tool['inputSchema'])
+            with self.subTest(format=format_name):
+                for selector in (0, 1):
+                    self.assertEqual(self.invoke(self.mcp_image, value, role=role, pin=pin,
+                                                 raw_selector=selector)[:2], (0, b''))
+                self.assertEqual(self.invoke(self.worker_image, value)[:2], (0, b''))
+        invalid = [arguments]
+        for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+            self.assertNotIn(format_name, formats)
+            invalid.append(dict(arguments, change=dict(arguments['change'], format=format_name)))
+        for value in invalid:
+            with self.subTest(rejected_change=value['change']):
+                with self.assertRaises(AgentRejected):
+                    validate(value, tool['inputSchema'])
+                for selector in (0, 1):
+                    code, raw, _ = self.invoke(self.mcp_image, value, role=role,
+                                              pin=pin, raw_selector=selector)
+                    self.assertGreater(code, 0)
+                    error = json.loads(raw)
+                    self.assertEqual(error['code'], -32602)
+                    self.assertEqual(error['message'],
+                                     'HIA input does not match its advertised contract: '
+                                     'arguments.change: oneOf constraints are not satisfied')
+                code, raw, _ = self.invoke(self.worker_image, value)
+                self.assertGreater(code, 0)
+                error = json.loads(raw)
+                self.assertEqual(error['code'], 'E_HIA_SCHEMA')
+                self.assertEqual(error['phase'], 'admission')
+                self.assertEqual(error['retry_action'], 'correct_input')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
@@ -680,6 +1161,11 @@ def main():
     parser.add_argument('--plan-manifest', type=Path)
     parser.add_argument('--response-manifest', type=Path)
     parser.add_argument('--proof-manifest', type=Path)
+    parser.add_argument('--rollback-policy-manifest', type=Path)
+    parser.add_argument('--service-bootstrap-manifest', type=Path)
+    parser.add_argument('--http-bootstrap-manifest', type=Path)
+    parser.add_argument('--mcp-input-diagnostic-manifest', type=Path)
+    parser.add_argument('--worker-candidate-diagnostic-manifest', type=Path)
     parser.add_argument('--discovery-manifest', type=Path)
     parser.add_argument('--describe-answer-manifest', type=Path)
     parser.add_argument('--inspection-manifest', type=Path)
@@ -688,6 +1174,13 @@ def main():
     AgentSchemaNativeTests.manifest = args.manifest.resolve()
     AgentSchemaNativeTests.payload_manifest = args.payload_manifest
     AgentSchemaNativeTests.plan_manifest = args.plan_manifest
+    AgentSchemaNativeTests.response_manifest = args.response_manifest
+    AgentSchemaNativeTests.proof_manifest = args.proof_manifest
+    RollbackCatalogNativeTests.manifest = args.rollback_policy_manifest
+    McpBootstrapCatalogNativeTests.service_manifest = args.service_bootstrap_manifest
+    McpBootstrapCatalogNativeTests.http_manifest = args.http_bootstrap_manifest
+    CatalogDiagnosticNativeTests.mcp_manifest = args.mcp_input_diagnostic_manifest
+    CatalogDiagnosticNativeTests.worker_manifest = args.worker_candidate_diagnostic_manifest
     AgentSchemaNativeTests.test_root = args.test_root.resolve()
     AgentResponseSchemaNativeTests.manifest = AgentSchemaNativeTests.manifest
     AgentResponseSchemaNativeTests.response_manifest = args.response_manifest
@@ -703,7 +1196,8 @@ def main():
     suite = unittest.TestSuite(loader.loadTestsFromTestCase(cls)
                               for cls in (AgentSchemaSourceTests, AgentSchemaNativeTests,
                                           AgentResponseSchemaNativeTests, AgentDiscoveryNativeTests,
-                                          AgentInspectionNativeTests))
+                                          AgentInspectionNativeTests, RollbackCatalogNativeTests,
+                                          McpBootstrapCatalogNativeTests, CatalogDiagnosticNativeTests))
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 

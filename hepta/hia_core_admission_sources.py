@@ -7,6 +7,7 @@ points have separate contracts. The import-closure control records those
 boundaries explicitly; this list is not a package-wide source scan.
 """
 
+# Original forty admission sources plus eight explicit typed-custody sources.
 CORE_ADMISSION_SOURCE_FILES = (
     "hia_artifact_page_worker_bundle.py",
     "hia_capability_flow.py",
@@ -37,14 +38,22 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_native_admission_io.py",
     "hia_native_carrier_worker_bundle.py",
     "hia_native_helpers.py",
+    "hia_nominal_selection.py",
     "hia_opcodes.py",
     "hia_program.py",
     "hia_program_composite.py",
     "hia_program_shape_native.py",
+    "hia_release_image_custody.py",
     "hia_schema.py",
+    "hia_selected_input.py",
     "hia_sha256_native.py",
     "hia_sha256_stream_native.py",
     "hia_task_helpers_native.py",
+    "hia_typed_current_worker_bundle.py",
+    "hia_typed_native_coordinator.py",
+    "hia_typed_native_product.py",
+    "hia_typed_program_worker_bundle.py",
+    "hia_typed_workspace_worker_bundle.py",
     "hia_worker_bundle.py",
     "hia_worker_scheduling_bundle.py",
     "hia_worker_store_profile.py",

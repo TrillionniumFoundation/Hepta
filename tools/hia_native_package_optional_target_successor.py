@@ -44,7 +44,8 @@ def compose_classifier(previous):
 
 def _view(root):
     from tools import hia_native_package_cli_history as reader
-    capture = reader._Capture(root)
+    from tools import hia_native_package_development_successor as development_successor
+    capture = development_successor.HistoricalInputs(reader._Capture(root))
     require(capture.take(SELF) == _EXECUTED_SOURCE
             and history._read(_EXECUTED_PATH)[0] == _EXECUTED_SOURCE,
             "optional target successor executing source differs")

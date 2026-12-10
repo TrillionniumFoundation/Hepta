@@ -45,6 +45,39 @@ def _test_executable(code):
 
 
 class SelfhostBuildSourceTests(unittest.TestCase):
+    def test_core_api_requires_paired_explicit_pins_before_reading_input(self):
+        from hepta.hia_core_api import build_core
+        variants = [
+            {"backend": "selfhost"},
+            {"backend": "selfhost", "manifest": "missing"},
+            {"backend": "selfhost", "manifest_sha256": "0" * 64},
+            {"backend": "native", "manifest": "missing"},
+            {"backend": "native", "manifest_sha256": "0" * 64},
+            {"backend": "llvm"},
+        ]
+        with (patch("hepta.hia_core_api.verify_core", side_effect=AssertionError("input read")),
+              patch("hepta.hia_program.verify_program", side_effect=AssertionError("input read")),
+              patch("subprocess.Popen", side_effect=AssertionError("unexpected child"))):
+            for options in variants:
+                with self.subTest(options=options), self.assertRaises(ValueError):
+                    build_core(None, "/missing/output", **options)
+
+    def test_core_api_preserves_selfhost_profile_and_budget_refusals(self):
+        from hepta.hia_core_api import build_core
+        choices = [dict(kind="shared"), dict(target="riscv64-unknown-linux-gnu"),
+                   dict(machine_plan={}), dict(foreign_buffer_exports=(("calculate", 8),)),
+                   dict(timeout_seconds=True), dict(timeout_seconds=float("nan")),
+                   dict(timeout_seconds=0), dict(timeout_seconds=float("inf"))]
+        with patch("subprocess.Popen", side_effect=AssertionError("unexpected child")):
+            for options in choices:
+                with self.subTest(options=options), self.assertRaises(native.SelfhostBuildRejected):
+                    build_core(None, "/missing/output", backend="selfhost",
+                               manifest="/missing/manifest", manifest_sha256="0" * 64,
+                               **options)
+            with self.assertRaisesRegex(ValueError, "external linker"):
+                build_core(None, "/missing/output", backend="selfhost", linker="ld",
+                           manifest="/missing/manifest", manifest_sha256="0" * 64)
+
     def test_cli_rejects_unpaired_and_meaningless_selection_before_input_read(self):
         from hepta.cli import hia_main
         variants = [
@@ -192,6 +225,74 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         return native.build_program_selfhost(self.program if value is None else value,
             self.root / "result.o" if output is None else output,
             manifest=self.manifest, manifest_sha256=self.pin, **kwargs)
+
+    def test_public_core_api_emits_the_actual_native_object_without_host_codegen(self):
+        from hepta.hia_core_api import build_core
+        self.build(output=self.root / "direct.o")
+        output = self.root / "public.o"
+        with (patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("Python emitter")),
+              patch("hepta.hia_machine_elf.write_elf_object", side_effect=AssertionError("Python ELF")),
+              patch("subprocess.run", side_effect=AssertionError("external tool"))):
+            receipt = build_core(self.program, output, backend="selfhost",
+                                 manifest=self.manifest, manifest_sha256=self.pin)
+        # This is the same real object exercised through an independent C
+        # caller and Core-VM boundary values in the native-build control below.
+        self.assertEqual(output.read_bytes(), (self.root / "direct.o").read_bytes())
+        self.assertEqual(receipt["profile"], native.PROFILE)
+        self.assertEqual(receipt["exports"], ["calculate", "caller"])
+        self.assertEqual(receipt["capture"]["returncode"], 0)
+        self.assertTrue(receipt["capture"]["leader_reaped"])
+        for claim in ("python_emitter_used", "external_linker_used", "fallback_used",
+                      "whole_native_delivery_qualified"):
+            self.assertFalse(receipt["claims"][claim])
+
+    def test_public_core_api_preserves_primitive_v6_v7_v8_v9_objects(self):
+        from hepta.hia_core_api import build_core
+        # Schema versions can retain distinct object metadata. Compare actual
+        # public ABI behavior, rather than requiring unrelated bytes to match.
+        source = self.root / "version-caller.c"
+        checks = ["if (%s(UINT32_C(%d)) != UINT32_C(%d)) return %d;" %
+                  (function, argument, expected, index + 1)
+                  for index, ((function, argument), expected) in enumerate(self.expected.items())]
+        source.write_text("#include <stdint.h>\nextern uint32_t calculate(uint32_t);\n"
+                          "extern uint32_t caller(uint32_t);\nint main(void) {\n" +
+                          "\n".join(checks) + "\nreturn 0;\n}\n")
+        with (patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("Python emitter")),
+              patch("hepta.hia_machine_elf.write_elf_object", side_effect=AssertionError("Python ELF"))):
+            for version in (6, 7, 8, 9):
+                with self.subTest(version=version):
+                    value = copy.deepcopy(self.program)
+                    value["schema"] = "hepta.hia.program.v" + str(version)
+                    output = self.root / ("v" + str(version) + ".o")
+                    report = build_core(value, output, backend="selfhost",
+                                        manifest=self.manifest, manifest_sha256=self.pin)
+                    self.assertTrue(report["ok"])
+                    self.assertEqual(report["exports"], ["calculate", "caller"])
+                    executable = self.root / ("caller-v" + str(version))
+                    subprocess.run(["cc", "-std=c11", "-Werror", str(source), str(output),
+                                    "-Wl,-z,defs,-z,noexecstack", "-o", str(executable)],
+                                   check=True, capture_output=True, timeout=20)
+                    result = subprocess.run([str(executable)], capture_output=True, timeout=5)
+                    self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"", b""))
+
+    def test_public_core_api_propagates_native_refusal_without_fallback_or_output(self):
+        from hepta.hia_core_api import build_core
+        value = copy.deepcopy(self.program)
+        # Private seven-result helper exceeds the native compiler's unchanged
+        # result limit, while the exported scalar ABI remains valid.
+        value["exports"] = [function["name"] for function in value["functions"]]
+        value["functions"].append({"name": "wide_returns", "params": [{"name": "x", "type": "u32"}],
+            "returns": ["u32"] * 7, "effects": [], "entry": "b0", "blocks": [{"id": "b0",
+                "params": [{"name": "x", "type": "u32"}], "ops": [],
+                "term": {"op": "ret", "values": ["x"] * 7}}]})
+        output = self.root / "refused.o"
+        with patch("hepta.hia_program_native.build_program_machine", side_effect=AssertionError("fallback")):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                build_core(value, output, backend="selfhost", manifest=self.manifest,
+                           manifest_sha256=self.pin)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_COMPILE")
+        self.assertEqual(caught.exception.capture["returncode"], 2)
+        self.assertFalse(output.exists())
 
     def test_actual_native_build_with_python_emitter_forbidden_and_typed_execution(self):
         with (patch("hepta.hia_program_native._Emitter.render", side_effect=AssertionError("Python emitter")),
@@ -820,15 +921,27 @@ class RefuseCodegen(importlib.abc.MetaPathFinder):
             'hepta.hia_program_native','hepta.hia_machine_x64','hepta.hia_machine_elf'}:
             raise AssertionError('host codegen or authoring import: '+name)
 sys.meta_path.insert(0,RefuseCodegen())
-from hepta.cli import hia_main
-raise SystemExit(hia_main(json.loads(sys.argv[2])))
+request = json.loads(sys.argv[2])
+if isinstance(request, dict):
+    from hepta.hia_core_api import build_core
+    from hepta.hia_program_selfhost import SelfhostBuildRejected
+    try:
+        print(json.dumps(build_core(**request), sort_keys=True))
+    except SelfhostBuildRejected as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(2)
+else:
+    from hepta.cli import hia_main
+    raise SystemExit(hia_main(request))
 '''
         environment = {key: value for key, value in os.environ.items()
                        if not key.startswith("HEPTA_") and key != "PYTHONPATH"}
         environment["PATH"] = ""
-        def invoke(root, output):
-            args = ["build", str(source), "--backend", "selfhost", "--selfhost-manifest",
-                    str(self.manifest), "--selfhost-manifest-sha256", self.pin, "-o", str(output)]
+        def invoke(root, output, *, api=False):
+            args = ({"program": self.program, "output": str(output), "backend": "selfhost",
+                     "manifest": str(self.manifest), "manifest_sha256": self.pin} if api else
+                    ["build", str(source), "--backend", "selfhost", "--selfhost-manifest",
+                     str(self.manifest), "--selfhost-manifest-sha256", self.pin, "-o", str(output)])
             return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", child,
                                    str(root), json.dumps(args)], cwd=self.root,
                                   env=environment, capture_output=True, text=True, timeout=30)
@@ -861,10 +974,20 @@ raise SystemExit(hia_main(json.loads(sys.argv[2])))
         observed = invoke(installed, self.root / "installed.o")
         self.assertEqual(observed.returncode, 0, (observed.stdout, observed.stderr))
         self.assertEqual((self.root / "installed.o").read_bytes(), (self.root / "cli.o").read_bytes())
+        api_output = self.root / "installed-api.o"
+        observed_api = invoke(installed, api_output, api=True)
+        self.assertEqual(observed_api.returncode, 0, (observed_api.stdout, observed_api.stderr))
+        self.assertEqual(api_output.read_bytes(), (self.root / "cli.o").read_bytes())
+        report = json.loads(observed_api.stdout)
+        self.assertFalse(report["claims"]["python_emitter_used"])
+        self.assertFalse(report["claims"]["fallback_used"])
         (installed / "hepta/_data" / native.SOURCE_FILES[2]).write_bytes(b"changed installed packer")
         refused = invoke(installed, self.root / "changed-installed.o")
         self.assertEqual(refused.returncode, 2, (refused.stdout, refused.stderr))
         self.assertFalse((self.root / "changed-installed.o").exists())
+        refused_api = invoke(installed, self.root / "changed-installed-api.o", api=True)
+        self.assertEqual(refused_api.returncode, 2, (refused_api.stdout, refused_api.stderr))
+        self.assertFalse((self.root / "changed-installed-api.o").exists())
 
 
 if __name__ == "__main__":

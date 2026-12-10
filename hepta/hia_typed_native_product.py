@@ -59,7 +59,7 @@ class NativeTypedCoordinatorProductSelection:
     def __init__(self, manifest_path, expected_manifest_sha256, *,
                  expected_compiler_sha256, expected_cold_report_sha256,
                  expected_source_authority_sha256, expected_source_contract_sha256):
-        from .hia_program_selfhost import _read, _decode
+        from .hia_selected_input import _read, _decode
 
         expected = {
             'compiler_sha256': expected_compiler_sha256,
@@ -166,7 +166,7 @@ class NativeTypedCoordinatorProductSelection:
         return dict(self._expected_build)
 
     def check(self):
-        from .hia_program_selfhost import _read
+        from .hia_selected_input import _read
         errors = []
         for before, limit in self._snapshots:
             try:
