@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import json
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -20,6 +23,9 @@ from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_store import AgentRejected
 
 
+PREVIOUS_CATALOG_SHA256 = 'faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74'
+
+
 class AgentSchemaSourceTests(unittest.TestCase):
     def test_generated_source_matches_catalog(self):
         from hepta.hia_agent_assembly import render_assembly
@@ -29,6 +35,9 @@ class AgentSchemaSourceTests(unittest.TestCase):
         self.assertEqual(proofs.SOURCE.read_text(), render_assembly(document(profile='verify')))
         self.assertEqual(payloads.SOURCE.read_text(), render_assembly(document(profile='payload')))
         self.assertEqual(plans.SOURCE.read_text(), render_assembly(document(profile='plan')))
+        from tools.generate_hia_sqlite_store import document as rollback_document
+        self.assertEqual(SOURCE.with_name('sqlite_rollback_policy.hepta').read_text(),
+                         render_assembly(rollback_document('policy')))
 
 
     def test_generated_discovery_matches_current_opcodes(self):
@@ -348,12 +357,73 @@ class AgentSchemaNativeTests(unittest.TestCase):
     manifest = None
     payload_manifest = None
     plan_manifest = None
+    response_manifest = None
+    proof_manifest = None
     test_root = None
 
     def setUp(self):
         if self.manifest is None:
             self.skipTest('provide the matching native Agent input schema image')
         self.image = installed_agent_schema(str(self.manifest))
+
+
+    def test_all_published_import_formats_are_admitted_natively(self):
+        doc, pin = catalog()
+        role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
+                          if tool['name'] == 'hia_candidate')
+        formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
+        self.assertIn('typed-workspace-json.v6', formats)
+        ref = {'id': 'fixture:source', 'sha256': 'a' * 64,
+               'uri': 'hia://artifacts/fixture-source'}
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'change': {'kind': 'import', 'source': ref}}
+        for format_name in formats:
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            validate(value, tool['inputSchema'])
+            with self.subTest(format=format_name):
+                self.assertTrue(self.image.accepts(value, role, pin))
+        for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+            self.assertNotIn(format_name, formats)
+            value = dict(arguments, change=dict(arguments['change'], format=format_name))
+            with self.subTest(rejected_format=format_name):
+                self.assertFalse(self.image.accepts(value, role, pin))
+        self.assertFalse(self.image.accepts(arguments, role, pin))
+
+    def test_all_five_schema_profiles_bind_only_the_current_catalog(self):
+        if any(path is None for path in (self.payload_manifest, self.plan_manifest,
+                                         self.response_manifest, self.proof_manifest)):
+            self.skipTest('provide all five matching catalog schema images')
+        doc, pin = catalog()
+        self.assertNotEqual(pin, PREVIOUS_CATALOG_SHA256)
+        roles = {tool['name']: role for role, tool in enumerate(doc['tools'], 1)}
+        rejected = {'contract_version': VERSION, 'request_id': 'test',
+                    'status': 'rejected', 'error': {
+                        'code': 'E_HIA_PROOF_SCOPE', 'phase': 'verification',
+                        'message': 'A declared proof obligation is missing',
+                        'retry_action': 'correct_input', 'details_artifact': None}}
+        layout = {'schema': 'hepta.hia.agent.block-layout.v1', 'core_sha256': 'a' * 64,
+                  'block_order': {'choose': ['entry', 'yes', 'no']}}
+        cases = (
+            ('input', self.image, {'section': 'manifest'}, roles['hia_describe']),
+            ('response', responses.installed_agent_response_schema(str(self.response_manifest)),
+             rejected, roles['hia_describe']),
+            ('verify', proofs.installed_agent_verify_response_schema(str(self.proof_manifest)),
+             rejected, roles['hia_verify']),
+            ('payload', payloads.installed_agent_payload_schema(str(self.payload_manifest)),
+             HIAAgentService._examples()['workload'], payloads.WORKLOAD_ROLE),
+            ('plan', plans.installed_agent_plan_schema(str(self.plan_manifest)),
+             layout, plans.PLAN_ROLE),
+        )
+        for label, image, value, role in cases:
+            with self.subTest(profile=label):
+                self.assertTrue(image.accepts(value, role, pin))
+                for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+                    with self.subTest(rejected_catalog=stale):
+                        with self.assertRaisesRegex(ValueError, 'authenticate'):
+                            image.accepts(value, role, stale)
+                self.assertTrue(image.accepts(value, role, pin))
 
     def test_every_tool_valid_and_mutated_arguments_match_reference(self):
         doc, pin = catalog()
@@ -672,6 +742,61 @@ class AgentResponseSchemaNativeTests(unittest.TestCase):
                 service.close()
 
 
+
+class RollbackCatalogNativeTests(unittest.TestCase):
+    manifest = None
+
+    def setUp(self):
+        if self.manifest is None:
+            self.skipTest('provide the matching native rollback policy image')
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        self.image = _installed_json_image(
+            str(self.manifest), SOURCE.with_name('sqlite_rollback_policy.hepta'),
+            'hepta.hia.sqlite-rollback-policy-native.v1', NativeHiaJsonImage)
+
+    def call_policy(self, arguments):
+        from hepta.hia_agent_store import wire
+        raw = wire({'tool': 'hia_rollback', 'arguments': arguments})
+        source = ctypes.create_string_buffer(raw)
+        output = ctypes.create_string_buffer(4194304)
+        nodes = min(((len(raw) + 1) >> 1) + 1, 262144)
+        scratch = ctypes.create_string_buffer(64 + nodes * 56 + len(raw) + 32768)
+        size = self.image._entry(source, len(raw), output, len(output), scratch, len(scratch))
+        self.assertGreaterEqual(size, 64)
+        self.assertLessEqual(size, len(output))
+        body = bytes(output[:size])
+        magic, status, fields, payload_size = struct.unpack_from('<8s3Q', body)
+        self.assertEqual(magic, b'HIASQPL1')
+        self.assertEqual(payload_size, len(body) - 64)
+        return status, fields, body
+
+    def test_current_catalog_is_admitted_and_stale_identity_keeps_exact_refusal(self):
+        _, pin = catalog()
+        self.assertNotEqual(pin, PREVIOUS_CATALOG_SHA256)
+        arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                     'context': {'id': 'fixture:context', 'sha256': 'b' * 64},
+                     'target_slot': 'fixture:slot',
+                     'expected_current': {'generation': '1', 'epoch': '2'},
+                     'retained_generation': '1', 'reason': 'fixture only'}
+        status, fields, body = self.call_policy(arguments)
+        self.assertEqual((status, fields), (0, 9))
+        self.assertEqual(struct.unpack_from('<Q', body, 64)[0], 64)
+        self.assertEqual(body[136:200], pin.encode('ascii'))
+        for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+            with self.subTest(rejected_catalog=stale):
+                status, fields, body = self.call_policy(dict(arguments, catalog_sha256=stale))
+                self.assertEqual((status, fields), (1, 0))
+                error = json.loads(body[64:])
+                self.assertEqual(error['code'], 'E_HIA_CATALOG_STALE')
+                self.assertEqual(error['phase'], 'admission')
+                self.assertEqual(error['retry_action'], 'correct_input')
+        status, fields, body = self.call_policy(dict(arguments, extra=True))
+        self.assertEqual((status, fields), (1, 0))
+        self.assertEqual(json.loads(body[64:])['code'], 'E_HIA_SCHEMA')
+        status, fields, _ = self.call_policy(arguments)
+        self.assertEqual((status, fields), (0, 9))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
@@ -680,6 +805,7 @@ def main():
     parser.add_argument('--plan-manifest', type=Path)
     parser.add_argument('--response-manifest', type=Path)
     parser.add_argument('--proof-manifest', type=Path)
+    parser.add_argument('--rollback-policy-manifest', type=Path)
     parser.add_argument('--discovery-manifest', type=Path)
     parser.add_argument('--describe-answer-manifest', type=Path)
     parser.add_argument('--inspection-manifest', type=Path)
@@ -688,6 +814,9 @@ def main():
     AgentSchemaNativeTests.manifest = args.manifest.resolve()
     AgentSchemaNativeTests.payload_manifest = args.payload_manifest
     AgentSchemaNativeTests.plan_manifest = args.plan_manifest
+    AgentSchemaNativeTests.response_manifest = args.response_manifest
+    AgentSchemaNativeTests.proof_manifest = args.proof_manifest
+    RollbackCatalogNativeTests.manifest = args.rollback_policy_manifest
     AgentSchemaNativeTests.test_root = args.test_root.resolve()
     AgentResponseSchemaNativeTests.manifest = AgentSchemaNativeTests.manifest
     AgentResponseSchemaNativeTests.response_manifest = args.response_manifest
@@ -703,7 +832,7 @@ def main():
     suite = unittest.TestSuite(loader.loadTestsFromTestCase(cls)
                               for cls in (AgentSchemaSourceTests, AgentSchemaNativeTests,
                                           AgentResponseSchemaNativeTests, AgentDiscoveryNativeTests,
-                                          AgentInspectionNativeTests))
+                                          AgentInspectionNativeTests, RollbackCatalogNativeTests))
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 
