@@ -1,0 +1,66 @@
+import os,sys,json,subprocess,time,traceback
+from pathlib import Path
+from hashlib import sha256
+os.umask(0o022)
+ROOT=Path('/var/tmp/hia-sidecar-callback-native-policy-20261210-e732/source')
+OUT=ROOT.parent/'native-double-build-v1';OUT.mkdir(exist_ok=False)
+sys.path.insert(0,str(ROOT))
+from tools import generate_hia_sidecar_callback_policy as a
+from tools.build_hia_source_build import _run_captured
+SEED=Path('/var/tmp/hia-public-typed-delivery-20261210-e732-v1/native-chain/source-bootstrap/hia-source-build')
+def pin(raw):return {'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+def capture(path):
+ fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ try:
+  first=os.fstat(fd);raw=bytearray()
+  while True:
+   part=os.read(fd,1<<20)
+   if not part:break
+   raw.extend(part)
+  keys=('st_dev','st_ino','st_mode','st_nlink','st_uid','st_gid','st_size','st_mtime_ns','st_ctime_ns')
+  left=[getattr(first,k) for k in keys];right=[getattr(os.fstat(fd),k) for k in keys]
+  if left!=right or first.st_nlink!=1:raise ValueError('component physical capture changed')
+  return bytes(raw),dict(**pin(raw),identity=left)
+ finally:os.close(fd)
+seed,seed_pin=capture(SEED)
+if pin(seed)!={'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'}:raise ValueError('actual native seed bytes differ')
+tracked=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0')[:-1]
+tracked+=['tools/generate_hia_sidecar_callback_policy.py',a.FIXTURE]
+sources={p:capture(ROOT/p)[1] for p in tracked if (ROOT/p).is_file()}
+(OUT/'source-before.json').write_text(json.dumps(sources,sort_keys=True,indent=2)+'\n')
+original=a.fixture(ROOT)
+inputs={'old_owner':a.source_predecessor((ROOT/a.SOURCE).read_bytes()),
+ 'new_owner':(ROOT/a.SOURCE).read_bytes(),'old_packer':original[a.PACKER],
+ 'new_packer':(ROOT/a.PACKER).read_bytes()}
+report={'schema':'hepta.hia.sidecar-callback-native-double-build.v1','passed':False,
+ 'source_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+ 'seed':pin(seed),'compile_timeout_seconds':120,'calls':[],'images':{},
+ 'scope':'native-component-only','whole_cold_qualified':False}
+def save():(OUT/'RESULT.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+started=time.monotonic();save()
+try:
+ for name,raw in inputs.items():
+  (OUT/(name+'.hepta')).write_bytes(raw);images=[]
+  for ordinal in (1,2):
+   call_start=time.monotonic()
+   result=_run_captured(seed,'compile',raw,OUT,timeout=120)
+   (OUT/(name+'-'+str(ordinal)+'.stdout')).write_bytes(result.stdout)
+   (OUT/(name+'-'+str(ordinal)+'.stderr')).write_bytes(result.stderr)
+   row={'name':name,'ordinal':ordinal,'seconds':time.monotonic()-call_start,'returncode':result.returncode,
+    'source':pin(raw),'stdout':pin(result.stdout),'stderr':pin(result.stderr)}
+   report['calls'].append(row);save()
+   if result.returncode or result.stderr or not 0<len(result.stdout)<=1<<20:raise ValueError('native component compile refused '+name)
+   images.append(result.stdout)
+  if images[0]!=images[1]:raise ValueError('actual two native compiles differ '+name)
+  (OUT/(name+'.flat')).write_bytes(images[0]);report['images'][name]=pin(images[0]);save()
+ expected={'old_owner':{'bytes':248724,'sha256':'743d7734faf7c160145f9f068d0825897dd772f6732def1fc48722bf51db743a'},
+  'old_packer':{'bytes':154415,'sha256':'c736891817bfd34bbc8cc3c7e24a1cfee13121266c19d42ef2249588eaf54337'}}
+ if any(report['images'][k]!=v for k,v in expected.items()):raise ValueError('actual old native images do not reproduce historical complete pins')
+ after={p:capture(ROOT/p)[1] for p in sources}
+ (OUT/'source-after.json').write_text(json.dumps(after,sort_keys=True,indent=2)+'\n')
+ if after!=sources or capture(SEED)[1]!=seed_pin:raise ValueError('source/seed full bytes or nine identities changed')
+ report.update(passed=True,seconds=time.monotonic()-started,captured_files=len(sources),
+  complete_original_images_reproduced=True,source_and_seed_complete_bytes_and_nine_identities_unchanged=True)
+ save();print(json.dumps(report,sort_keys=True),flush=True)
+except BaseException:
+ report['error']=traceback.format_exc();report['seconds']=time.monotonic()-started;save();raise

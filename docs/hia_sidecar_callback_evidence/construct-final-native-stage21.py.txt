@@ -1,0 +1,97 @@
+"""Execute every current stage21 node with current physical source captures.
+
+This observation uses an independently recorded native compiler and source
+builder as component inputs. It grants no whole cold, installation, or runtime
+qualification and never substitutes historical source bytes in the actual graph.
+"""
+from __future__ import annotations
+import ast,fcntl,json,os,resource,stat,struct,subprocess,sys,time,traceback
+from pathlib import Path
+from hashlib import sha256
+os.umask(0o022)
+SOURCE=Path('/var/tmp/hia-sidecar-callback-native-policy-20261210-e732/source')
+OUT=SOURCE.parent/'native-stage21-final-v1'
+BOOT='examples/hia_bootstrap/'
+STAGE_NAME='generation_sidecar'
+RECIPE=BOOT+'release_stage_generation_sidecar.hiastd'
+METADATA='docs/HIA_NATIVE_GENERATION_CANONICAL_SIDECAR_RELEASE_BUILD.json'
+OBSERVER='docs/hia_generation_borrowed_composite_evidence/observer.py.txt'
+SEED=Path('/var/tmp/hia-public-typed-delivery-20261210-e732-v1/native-chain/source-bootstrap/hia-source-build')
+COMPILER=Path('/var/tmp/hia-public-typed-delivery-20261210-e732-v1/cold-storage-parent/v1/cold/qualification/base/B3.flat')
+FIELDS=('st_dev','st_ino','st_mode','st_uid','st_gid','st_nlink','st_size','st_mtime_ns','st_ctime_ns')
+LIMIT=1830;started=time.monotonic();captured={}
+OUT.mkdir(mode=0o700,exist_ok=False);(OUT/'calls').mkdir()
+sys.path.insert(0,str(SOURCE))
+from tools.hia_native_toolchain_binding import parse_graph,encode_graph,_capture_names
+from tools import hia_sidecar_callback_release_binding as binding
+retained=(SOURCE/OBSERVER).read_bytes();tree=ast.parse(retained,filename=OBSERVER)
+selected=('need','pin','canonical','read','save','run','named','compiled_members','kit_objects','operands','Graph')
+blocks=[node for node in tree.body if isinstance(node,(ast.FunctionDef,ast.ClassDef)) and node.name in selected]
+if tuple(node.name for node in blocks)!=selected:raise ValueError('complete retained native observer definitions differ')
+STAGE=OUT/'no-unregistered-import'
+TARGETS={STAGE_NAME:dict(binding.ROLES,metadata_source=847)}
+exec(compile(ast.Module(body=blocks,type_ignores=[]),OBSERVER,'exec'),globals(),globals())
+report={'schema':'hepta.hia.sidecar-callback-final-native-stage21.v1','passed':False,
+ 'scope':'strict current native component graph with complete current physical source captures',
+ 'whole_cold_qualified':False,'whole_release_qualified':False,'same_installation_qualified':False,
+ 'native_recipe_qualification_claimed':False,'source_modified':False,
+ 'historical_source_substitutions':False,'budget_seconds':LIMIT,'per_native_call_seconds':120,
+ 'native_calls':[],'retained_observer':pin(read(SOURCE/OBSERVER)),
+ 'observer':pin(read(__file__))}
+builder=read(SEED);compiler=read(COMPILER)
+need(pin(builder)=={'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'}
+ and pin(compiler)=={'bytes':646696,'sha256':'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'},
+ 'fixed actual native tool inputs differ')
+record,old,sources,original_sources,context_inputs=binding.context(SOURCE,read=lambda name:read(SOURCE/name))
+expected=binding._endpoints((record,old,sources,original_sources,context_inputs))
+recipe=read(SOURCE/RECIPE);metadata_raw=read(SOURCE/METADATA);metadata=json.loads(metadata_raw)
+need(recipe==expected[RECIPE] and metadata_raw==expected[METADATA],'complete current binding endpoints differ')
+for name,identity in metadata['source_files'].items():
+ need(pin(read(SOURCE/name))==identity,'complete current physical metadata source differs: '+name)
+published,current_nodes=parse_graph(recipe)
+need(published==1 and len(current_nodes)==1250 and encode_graph(published,current_nodes)==recipe,
+ 'complete current sidecar graph differs')
+PINS={STAGE_NAME:(len(recipe),sha256(recipe).hexdigest(),1250)}
+class CurrentGraph(Graph):
+ def __init__(self):
+  self.stage,self.raw,self.overrides,self.imports=STAGE_NAME,recipe,{},{}
+  self.label,self.discover='strict-current-physical',False
+  self.published,self.nodes=parse_graph(recipe)
+  need(self.nodes==current_nodes and self.published==1,'current graph complete identity differs')
+  self.defs={};self.users={}
+  for index,(op,handle,args,payload) in enumerate(self.nodes):
+   if handle:
+    need(handle not in self.defs,'duplicate graph handle')
+    self.defs[handle]=(index,op,args,payload)
+   for parent in operands(op,args):
+    if parent:
+     need(parent in self.defs and self.defs[parent][0]<index,'complete graph operand order differs')
+     self.users.setdefault(parent,[]).append(index)
+  self.allowed={};self.values,self.bundles,self.capture_rows={},{},{}
+  self.changes,self.comparisons,self.publications={},[],{};self.composer=None
+resource.setrlimit(resource.RLIMIT_CORE,(0,0));save()
+try:
+ graph=CurrentGraph();products=graph.execute();observation=graph.observation()
+ need(len(report['native_calls'])==39 and len(graph.comparisons)==392 and not graph.changes
+  and observation['publications']==metadata['products'] and set(products)=={binding.PRODUCT},
+  'complete current native construction domain differs')
+ for name,raw in products.items():(OUT/name).write_bytes(raw)
+ for name,row in record['stage24_unchanged'].items():
+  need(pin(read(SOURCE/name))==row,'root-owned stage24 source changed')
+ for module in tuple(sys.modules.values()):
+  name=getattr(module,'__file__',None)
+  if name and Path(name).is_relative_to(SOURCE):read(name)
+ for name,(raw,identity) in list(captured.items()):
+  need(read(name)==raw and captured[name][1]==identity,'complete current physical terminal input differs')
+ report.update(passed=True,observation=observation,graph=pin(recipe),metadata=pin(metadata_raw),
+  capabilities={'source_builder':pin(builder),'compiler':pin(compiler)},
+  captured_files=len(captured),actual_source_pins={str(Path(p).relative_to(SOURCE)):pin(raw)
+   for p,(raw,identity) in captured.items() if Path(p).is_relative_to(SOURCE)},
+  complete_source_bytes_and_nine_identity_fields_unchanged=True,all_original_comparisons_passed=True,
+  stage24_unchanged=True)
+ save();print(json.dumps({'passed':True,'calls':len(report['native_calls']),
+  'comparisons':len(graph.comparisons),'nodes':1250,'products':observation['publications'],
+  'metadata':pin(metadata_raw),'graph':pin(recipe),'seconds':report['elapsed_seconds'],
+  'captures':len(captured),'historical_source_substitutions':False},sort_keys=True),flush=True)
+except BaseException:
+ report['error']=traceback.format_exc();save();raise

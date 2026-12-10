@@ -1,0 +1,189 @@
+"""Actual native stage21 closure for the bounded sidecar callback successor."""
+from __future__ import annotations
+import ast,fcntl,json,os,resource,stat,struct,subprocess,sys,time,traceback
+from pathlib import Path
+from hashlib import sha256
+os.umask(0o022)
+SOURCE=Path('/var/tmp/hia-sidecar-callback-native-policy-20261210-e732/source')
+OUT=SOURCE.parent/'native-stage21-v2'
+BOOT='examples/hia_bootstrap/'
+STAGE_NAME='generation_sidecar'
+RECIPE=BOOT+'release_stage_generation_sidecar.hiastd'
+META='docs/HIA_NATIVE_GENERATION_CANONICAL_SIDECAR_RELEASE_BUILD.json'
+OBSERVER='docs/hia_generation_borrowed_composite_evidence/observer.py.txt'
+SEED=Path('/var/tmp/hia-public-typed-delivery-20261210-e732-v1/native-chain/source-bootstrap/hia-source-build')
+COMPILER=Path('/var/tmp/hia-public-typed-delivery-20261210-e732-v1/cold-storage-parent/v1/cold/qualification/base/B3.flat')
+FIELDS=('st_dev','st_ino','st_mode','st_uid','st_gid','st_nlink','st_size','st_mtime_ns','st_ctime_ns')
+LIMIT=1830
+started=time.monotonic();captured={}
+OUT.mkdir(mode=0o700,exist_ok=False);(OUT/'calls').mkdir();(OUT/'candidate').mkdir()
+sys.path.insert(0,str(SOURCE))
+from tools.hia_native_toolchain_binding import parse_graph,encode_graph,_capture_names
+from tools import generate_hia_sidecar_callback_policy as author
+retained=(SOURCE/OBSERVER).read_bytes()
+tree=ast.parse(retained,filename=OBSERVER)
+selected=('need','pin','canonical','read','save','run','named','compiled_members','kit_objects','operands','Graph')
+blocks=[node for node in tree.body if isinstance(node,(ast.FunctionDef,ast.ClassDef)) and node.name in selected]
+if tuple(node.name for node in blocks)!=selected:raise ValueError('complete retained native observer definition inventory differs')
+PINS={STAGE_NAME:(71117,'2754e95c4e2b6c9e1b0fdf7b565df67a62a907bc027c4e31dc3b63e4668fc40f',1250)}
+TARGETS={STAGE_NAME:{}}
+STAGE=OUT/'no-unregistered-import'
+exec(compile(ast.Module(body=blocks,type_ignores=[]),OBSERVER,'exec'),globals(),globals())
+report={'schema':'hepta.hia.sidecar-callback-stage21-native-construction.v1','passed':False,
+ 'scope':'native-component-and-complete-stage21-graph-observation',
+ 'whole_cold_qualified':False,'whole_release_qualified':False,'same_installation_qualified':False,
+ 'native_recipe_qualification_claimed':False,'source_modified':False,'budget_seconds':LIMIT,
+ 'per_native_call_seconds':120,'native_calls':[],'baseline':None,'discovery':None,'replay':None,
+ 'retained_observer':pin(read(SOURCE/OBSERVER)),'observer':pin(read(__file__))}
+builder=read(SEED);compiler=read(COMPILER)
+need(pin(builder)=={'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'},'actual native source builder differs')
+need(pin(compiler)=={'bytes':646696,'sha256':'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'},'actual native compiler image differs')
+recipe=read(SOURCE/RECIPE)
+need(pin(recipe)=={'bytes':PINS[STAGE_NAME][0],'sha256':PINS[STAGE_NAME][1]},'complete original stage21 graph differs')
+published,baseline_nodes=parse_graph(recipe)
+need(published==1 and len(baseline_nodes)==1250 and encode_graph(published,baseline_nodes)==recipe,'stage21 framing differs')
+original=author.fixture(SOURCE)
+old_sources={author.SOURCE:author.source_predecessor(read(SOURCE/author.SOURCE)),
+ author.PACKER:original[author.PACKER],author.ADAPTER:original[author.ADAPTER]}
+read(SOURCE/author.FIXTURE);read(SOURCE/'tools/generate_hia_sidecar_callback_policy.py')
+for name in old_sources:
+ read(SOURCE/name)
+expected_sources={
+ 'owner_source':pin(old_sources[author.SOURCE]),
+ 'packer_source':pin(old_sources[author.PACKER]),
+ 'carrier_source':pin(old_sources[author.ADAPTER]),
+ 'owner_flat':{'bytes':248724,'sha256':'743d7734faf7c160145f9f068d0825897dd772f6732def1fc48722bf51db743a'},
+ 'packer_flat':{'bytes':154415,'sha256':'c736891817bfd34bbc8cc3c7e24a1cfee13121266c19d42ef2249588eaf54337'},
+ 'packer_wrapper':{'bytes':154904,'sha256':'b79fe07273fb3027241088c2298b2132f3f6e59fa4d7e8977f0ae1990f77b730'},
+}
+definitions={h:(i,op,args,data) for i,(op,h,args,data) in enumerate(baseline_nodes) if h}
+users={}
+for i,(op,h,args,data) in enumerate(baseline_nodes):
+ for parent in operands(op,args):
+  if parent:users.setdefault(parent,[]).append(i)
+def subject_for_digest(identity):
+ literals=[h for h,(i,op,args,data) in definitions.items() if op==12 and args==() and data==bytes.fromhex(identity['sha256'])]
+ need(len(literals)==1,'exact complete predecessor digest literal required '+str(identity))
+ literal=literals[0];targets=set()
+ for i in users.get(literal,()):
+  op,h,args,data=baseline_nodes[i]
+  need(op==8 and h==0 and data==b'' and len(args)==2 and args.count(literal)==1,'source digest consumer differs')
+  other=args[1-args.index(literal)]
+  n,view_op,parents,payload=definitions[other]
+  need(view_op==13 and len(parents)==1 and payload==b'','complete source digest view differs')
+  targets.add(parents[0])
+ need(len(targets)==1,'complete source digest selects different buffers')
+ return targets.pop()
+for role,identity in expected_sources.items():
+ TARGETS[STAGE_NAME][role]=subject_for_digest(identity)
+TARGETS[STAGE_NAME].update(sidecar_packet=831,sidecar_object=836,sidecar_image=841)
+need(len(set(TARGETS[STAGE_NAME].values()))==len(TARGETS[STAGE_NAME]),'sidecar complete subject roles overlap')
+def bindings_from_complete_graph():
+ bindings={}
+ for role,target in TARGETS[STAGE_NAME].items():
+  for opcode,field in ((13,'sha256'),(17,'bytes')):
+   views=[(i,h) for i,(op,h,args,data) in enumerate(baseline_nodes) if op==opcode and args==(target,) and data==b'']
+   need(len(views)==1,'one complete sidecar source/product view required: '+role+' '+field)
+   view_index,view=views[0];literals=[]
+   data_users=[]
+   for index in users.get(view,()):
+    op,h,args,data=baseline_nodes[index]
+    if op==8:
+     need(h==0 and data==b'' and len(args)==2 and args.count(view)==1,'complete sidecar comparison differs')
+     literals.append(args[1-args.index(view)])
+    else:
+     permitted={
+      ('owner_flat','bytes',1216):(16,831,(830,380,695,739,468,214,222,452,230,238,246,508,254,751,762,773,785,828,1,69,692,736,43,45,27,20,22,21,23,72,73,748,759,770,782,825),b''),
+      ('packer_flat','bytes',947):(16,635,(634,516,68),b''),
+      ('packer_wrapper','bytes',951):(16,639,(600,637,637,638,68),b'')}
+     need(permitted.get((role,field,index))==(op,h,args,data),
+      'exact original packet/placement extent consumer differs')
+     data_users.append({'node':index,'op':op,'handle':h,'args':list(args),'hex':data.hex()})
+   need(literals and len(set(literals))==1,'complete sidecar identity comparison literal differs')
+   literal=literals[0];index,op,args,data=definitions[literal]
+   need(op==12 and args==() and len(data)==(32 if field=='sha256' else 8),'complete identity literal framing differs')
+   if role in expected_sources:
+    expected=expected_sources[role][field]
+    need(data==(bytes.fromhex(expected) if field=='sha256' else struct.pack('<Q',expected)),
+     'complete predecessor source/image pin differs: '+role)
+   for user in users[literal]:
+    uop,uh,uargs,udata=baseline_nodes[user]
+    need((uop==8 and uh==0 and udata==b'' and uargs in ((view,literal),(literal,view))) or
+     (uop==7 and uh==0 and field=='sha256' and uargs==(target,literal) and udata==b'hia-generation-sidecar-component.so'),
+     'sidecar expected identity literal gained construction use')
+   need(literal not in bindings,'overlapping sidecar comparison binding')
+   bindings[literal]={'node':index,'handle':literal,'subject':target,'role':role,'field':field,
+    'view':view,'view_node':view_index,'consumers':users[literal],'before_hex':data.hex(),
+    'view_consumers':users[view],'data_consumers':data_users,
+    'producer':{'node':definitions[target][0],'op':definitions[target][1],
+      'args':list(definitions[target][2]),'hex':definitions[target][3].hex()}}
+ return bindings
+BINDINGS=bindings_from_complete_graph()
+report['subjects']=TARGETS[STAGE_NAME]
+report['complete_original_bindings']=list(BINDINGS.values())
+class CallbackGraph(Graph):
+ def __init__(self,raw,overrides,label,discover=False):
+  self.stage,self.raw,self.overrides,self.imports=STAGE_NAME,raw,overrides,{}
+  self.label,self.discover=label,discover
+  self.published,self.nodes=parse_graph(raw)
+  need(self.published==published and len(self.nodes)==len(baseline_nodes)
+    and encode_graph(self.published,self.nodes)==raw,'complete sidecar graph shape differs')
+  self.defs={};self.users={}
+  for index,(op,handle,args,payload) in enumerate(self.nodes):
+   if handle:
+    need(handle not in self.defs,'duplicate native graph handle')
+    self.defs[handle]=(index,op,args,payload)
+   for parent in operands(op,args):
+    if parent:
+     need(parent in self.defs and self.defs[parent][0]<index,'native graph operand order differs')
+     self.users.setdefault(parent,[]).append(index)
+   before=baseline_nodes[index]
+   need(before[:3]==(op,handle,args),'original native graph operation/edge changed')
+   if handle not in BINDINGS:need(before==(op,handle,args,payload),'unselected graph payload changed')
+   else:need(op==12 and args==() and len(payload)==len(before[3]),'complete bound literal extent changed')
+  need(self.users==users,'complete native graph consumer set changed')
+  self.allowed={}
+  for handle,record in BINDINGS.items():
+   item=dict(record);item['before_hex']=self.defs[handle][3].hex()
+   self.allowed[handle]=item
+  self.values,self.bundles,self.capture_rows={},{},{}
+  self.changes,self.comparisons,self.publications={},[],{}
+  self.composer=None
+
+resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+save()
+try:
+ old=CallbackGraph(recipe,old_sources,'baseline')
+ old_products=old.execute();report['baseline']=old.observation()
+ need(len(old_products)==1 and 'hia-generation-sidecar-component.so' in old_products,'original sidecar publication domain differs')
+ for name,raw in old_products.items():(OUT/('baseline-'+name)).write_bytes(raw)
+ current=CallbackGraph(recipe,{},'current-discovery',True)
+ current_products=current.execute();report['discovery']=current.observation()
+ candidate=current.proposed();(OUT/'candidate/release_stage_generation_sidecar.hiastd').write_bytes(candidate)
+ replay=CallbackGraph(candidate,{},'current-strict-replay')
+ replay_products=replay.execute();report['replay']=replay.observation()
+ need(replay_products==current_products,'actual complete native sidecar replay product differs')
+ for name,raw in current_products.items():(OUT/('current-'+name)).write_bytes(raw)
+ for label,graph in (('baseline',old),('current',current)):
+  for role,handle in TARGETS[STAGE_NAME].items():
+   if role in ('sidecar_packet','sidecar_object','sidecar_image'):
+    (OUT/(label+'-'+role+'.bin')).write_bytes(graph.value(handle))
+ report['capabilities']={'source_builder':pin(builder),'compiler':pin(compiler)}
+ report['candidate_graph']=pin(candidate)
+ report['old_fixture_sources']={name:pin(raw) for name,raw in old_sources.items()}
+ report['actual_source_pins']={str(Path(path).relative_to(SOURCE)):pin(raw)
+  for path,(raw,identity) in captured.items() if Path(path).is_relative_to(SOURCE)}
+ for module in tuple(sys.modules.values()):
+  path=getattr(module,'__file__',None)
+  if path and Path(path).is_relative_to(SOURCE):read(path)
+ for path,(raw,identity) in list(captured.items()):
+  need(read(path)==raw and captured[path][1]==identity,'terminal full captured input differs')
+ report.update(passed=True,all_captured_inputs_unchanged=True,
+   candidate_all_original_comparisons_passed=True,
+   actual_all_original_baseline_comparisons_passed=True,
+   captures=len(captured),original_node_count=1250,original_publications=1)
+ save();print(json.dumps({'passed':True,'calls':len(report['native_calls']),'seconds':report['elapsed_seconds'],
+  'baseline':{n:pin(v) for n,v in old_products.items()},'current':{n:pin(v) for n,v in current_products.items()},
+  'graph':pin(candidate),'changed_literals':len(current.changes),'comparisons_per_graph':len(replay.comparisons)},sort_keys=True),flush=True)
+except BaseException:
+ report['error']=traceback.format_exc();save();raise
