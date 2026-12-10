@@ -4581,6 +4581,12 @@ SOURCE_FILES = (
     'tools/qualify_hia_worker_compat_capacity.py',
     'docs/HIA_NATIVE_WORKER_COMPAT_CAPACITY_20261210.md',
     'docs/HIA_NATIVE_WORKER_COMPAT_CAPACITY_20261210.json',
+    'tools/hia_worker_compat_native_package_successor.py',
+    'tools/generate_hia_worker_compat_native_package_successor.py',
+    'tests/test_hia_worker_compat_native_package_successor.py',
+    'tests/fixtures/hia_worker_compat_native_package_source_successor_v1.json',
+    'tools/hia_worker_compat_native_contract_production.py',
+    'docs/hia_worker_compat_native_package_evidence/native-contract-production.json.gz',
 )
 
 
