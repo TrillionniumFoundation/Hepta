@@ -36,6 +36,8 @@ def render_public_core(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     result = widen(decode_json(s, w, o))
     if result >= 4294967292:
         if mode == 0:
+            if result == 4294967295 or result == 4294967292 or result == 4294967294:
+                return input_refusal(o, w, result)
             return 0
         return result
     schema = field(w, 0, K_schema)
@@ -247,6 +249,17 @@ def public_refusal(o:mutbuf, w:mutbuf, reason:u64, name:u64) -> u32:
         token(o, w, name, 0)
     frame(o, 2, 0, 0, 0, 0, 0, 2, 0, get(w, 56) - CANONICAL_OFFSET)
     return PROFILE_REFUSAL
+
+def input_refusal(o:mutbuf, w:mutbuf, status:u64) -> u32:
+    output_begin(w, CANONICAL_OFFSET, CANONICAL_OFFSET + WIRE_LIMIT)
+    if status == 4294967294:
+        emit(o, w, L_input_limit_1)
+        emit(o, w, L_input_limit_2)
+        emit(o, w, L_input_limit_3)
+    else:
+        emit(o, w, L_input_format)
+    frame(o, 2, 0, 0, 0, 0, 0, 5, status, get(w, 56) - CANONICAL_OFFSET)
+    return 1
 '''
 
 
@@ -254,6 +267,7 @@ def source_program():
     additions = {
         'types': 'types', 'unit': 'unit', 'hepta_hia_program_v2': 'hepta.hia.program.v2',
         'selfhost_flat_u64': 'selfhost_flat_u64',
+        'input_format': 'invalid/deep UTF-8 JSON',
         'wire_exports': '{"exports":', 'wire_functions': ',"functions":',
         'wire_module': ',"module":', 'wire_schema': ',"schema":',
     }
@@ -262,6 +276,7 @@ def source_program():
                   'the primitive v2 namespace cannot infer a producer profile',
         'export_count': 'selfhost requires one to 128 scalar entrypoints',
         'export_abi': 'export is outside the selfhost scalar ABI: ',
+        'input_limit': 'program exceeds structural budget before JSON allocation',
     }.items():
         for i in range(0, len(text), 24):
             additions[prefix + '_' + str(i // 24 + 1)] = text[i:i + 24]

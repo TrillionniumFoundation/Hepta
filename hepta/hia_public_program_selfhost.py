@@ -270,6 +270,8 @@ def decode_packet(raw, capture):
                 'native compiler refused input or failed (exit 2)')
         elif error_kind == 4 and profile == 0 and error_code == 0 and message:
             error = HIAProgramRejected(message, 'E_HIA_VERSION_COLLISION')
+        elif error_kind == 5 and profile == 0 and error_code in (0xffffffff, 0xfffffffc, 0xfffffffe) and message:
+            error = HIAProgramRejected(message, ERROR_CODES[error_code])
         else:
             _reject('native refusal does not match the original public diagnostic ABI')
         error.capture = {**capture, 'native_phase': profile,
