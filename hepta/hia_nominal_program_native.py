@@ -378,6 +378,18 @@ class _Selection:
 
 def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None):
     """Return native original/Core bytes and a mechanical capture; never fall back."""
+    return _admit_source(raw, timeout_seconds=timeout_seconds, deadline=deadline,
+                         native_program=native_program, allow_primitive=False)
+
+
+def admit_source(raw, *, timeout_seconds=30, deadline=None):
+    """Transport source bytes to the complete HIA source and Core owners."""
+    return _admit_source(raw, timeout_seconds=timeout_seconds, deadline=deadline,
+                         allow_primitive=True)
+
+
+def _admit_source(raw, *, timeout_seconds=30, deadline=None, native_program=None,
+                  allow_primitive=False):
     from .hia_program import HIAProgramRejected
     from .hia_program_selfhost import _run, _sealed_executable, _reject as reject_budget
 
@@ -422,7 +434,8 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None
             remaining()
             if capture["returncode"] != 0:
                 diagnostic, diagnostic_capture = _run(fd, raw, remaining(), directory, deadline=deadline,
-                    argv0="hia-verify-core-json", stdout_limit=65536, accepted_statuses=(2,))
+                    argv0="hia-verify-core-json", stdout_limit=65536,
+                    accepted_statuses=(2, 3) if allow_primitive else (2,))
                 selection.check()
                 remaining()
                 try:
@@ -431,13 +444,24 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None
                     rows = value["diagnostics"]
                     if (set(value) != {"diagnostics", "ok", "status"} or value["ok"] is not False
                             or value["status"] != "error" or type(rows) is not list or len(rows) != 1
-                            or set(rows[0]) != {"code", "phase", "message"}
-                            or rows[0]["code"] != "E_DRIVER" or rows[0]["phase"] != "driver"):
+                            or set(rows[0]) != {"code", "phase", "message"}):
                         raise ValueError("invalid diagnostic envelope")
                     message = rows[0]["message"]
-                    code, separator, detail = message.partition(": ")
-                    if (not separator or not code.startswith("E_HIA_") or len(message) > 4096):
-                        raise ValueError("invalid semantic diagnostic")
+                    if (type(message) is not str or not message or len(message) > 4096):
+                        raise ValueError("invalid diagnostic message")
+                    if rows[0]["code"] == "E_DRIVER" and rows[0]["phase"] == "driver":
+                        code, separator, detail = message.partition(": ")
+                        if not separator or not code.startswith("E_HIA_") or diagnostic_capture["returncode"] != 2:
+                            raise ValueError("invalid semantic diagnostic")
+                    elif (allow_primitive and rows[0]["phase"] == "assembly_syntax"
+                          and rows[0]["code"] in ("E_HIA_ASSEMBLY", "E_HIA_ASSEMBLY_LIMIT")):
+                        code, detail = rows[0]["code"], message
+                        expected_status = 2 if code == "E_HIA_ASSEMBLY" else 3
+                        if (capture["returncode"] != expected_status or diagnostic_capture["returncode"] != expected_status
+                                or result != diagnostic):
+                            raise ValueError("explicit-source diagnostic and terminal status differ")
+                    else:
+                        raise ValueError("unsupported native diagnostic owner")
                 except (ValueError, TypeError, KeyError, AttributeError, UnicodeError) as error:
                     _reject("complete nominal program returned an unsupported refusal: " + str(error))
                 rejection = HIAProgramRejected(detail, code)
@@ -448,7 +472,8 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None
         if len(result) < FRAME.size:
             _reject("complete nominal program omitted its result header")
         magic, action, error, profile, original_size, core_size, spare1, spare2 = FRAME.unpack_from(result)
-        if (magic != b"HIAVCF01" or action or error or spare1 or spare2 or not 1 <= profile <= 4
+        if (magic != b"HIAVCF01" or action or error or spare1 or spare2
+                or not (1 <= profile <= 4 or allow_primitive and profile == 0)
                 or not 0 < original_size <= MAX_INPUT_BYTES or not 0 < core_size <= MAX_INPUT_BYTES
                 or len(result) != FRAME.size + original_size + core_size):
             _reject("complete nominal program returned an invalid result frame")

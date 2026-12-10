@@ -46,3 +46,20 @@ The component does not transfer the base commit's cold qualification to the
 new source tree. Complete native/cold inventory registration, actual
 same-source contract production, default release construction and installed
 public-owner checks remain required after the D/E/v6 merge.
+
+## D/E/v6 integration qualification
+
+The original component result above remains tied to its original source.
+After the original D/E/v6 histories were merged, the public release wrapper
+was applied to the complete incoming v6 member policy. Its 206 recipe rows
+remain unchanged; the public row makes 207 entries. The registration author
+now increments the header and rejects inconsistent counts and duplicate names.
+
+The merged component passed 26 actual native commands and both original
+native pack windows. The public ELF is 1,514,014 bytes with SHA-256
+1f4ce6aec32323f11759a884ca5dd3992b7bc98a1e229d88a40527dfafea557d.
+Both the pre-existing Core member packet and the complete v6 member ELF are
+identical under their original and merged member policies. The ordinary HIA
+member planner separately admitted all 207 recipes and their complete packer
+ownership schedule in three native commands. These component checks do not
+qualify the new source domain or the default public continuation owner.

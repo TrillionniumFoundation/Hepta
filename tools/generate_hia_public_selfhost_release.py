@@ -192,6 +192,22 @@ end
     return (text + wrapper + _public_roles()).encode('ascii')
 
 
+def recipe_successor(raw):
+    text = raw.decode('ascii')
+    lines = text.splitlines()
+    if not text.endswith('\n') or not lines:
+        raise ValueError('public release recipe predecessor differs')
+    if lines[0] != f'members\t{len(lines) - 1}':
+        raise ValueError('public release recipe count differs')
+    names = [line.split('\t', 1)[0] for line in lines[1:]]
+    if any(not name for name in names) or len(names) != len(set(names)):
+        raise ValueError('public release recipe names differ')
+    if 'hia-public-selfhost' in names:
+        raise ValueError('public release recipe is already registered')
+    return (f'members\t{len(lines)}\n' + '\n'.join(lines[1:]) + '\n'
+            + RECIPE_ROW).encode('ascii')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--register-member', action='store_true')
@@ -202,10 +218,7 @@ def main():
         member = ROOT / MEMBER
         member.write_bytes(member_successor(member.read_bytes()))
         recipe = ROOT / RECIPE
-        before = recipe.read_text('ascii')
-        if not before.endswith('\n') or 'hia-public-selfhost\t' in before:
-            raise ValueError('public release recipe predecessor differs')
-        recipe.write_text(before + RECIPE_ROW, encoding='ascii')
+        recipe.write_bytes(recipe_successor(recipe.read_bytes()))
     print(SOURCE, len(raw))
 
 

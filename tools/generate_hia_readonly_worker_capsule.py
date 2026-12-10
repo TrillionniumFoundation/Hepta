@@ -88,6 +88,8 @@ CANDIDATE_ROLES = (
     'hia-agent-candidate-request', 'hia-agent-candidate-effect', 'hia-agent-context-request',
     'hia-import-assembly', 'hia-patch-result', 'hia-agent-candidate-json-ingress',
     'hia-agent-candidate-admission-diagnostic',
+    'hia-typed-workspace', 'hia-typed-workspace.json',
+    'hia-typed-workspace-nominal.json', 'hia-agent-candidate-typed',
 )
 ROLLBACK_OWNER = 'hia-agent-rollback-worker-carrier'
 ROLLBACK_ROLES = (
@@ -169,10 +171,18 @@ def authenticate(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     elif operation == 2:
         if role == 0 or role > ROLE_COUNT or extent < 64:
             return 0
-        if capsule_word(s, 0) & 4294967295 != 1179403647:
-            return 0
-        if byte(s, 4) != 2 or byte(s, 5) != 1 or byte(s, 18) != 62 or byte(s, 19) != 0:
-            return 0
+        if role == TYPED_PRODUCT_ROLE or role == TYPED_NOMINAL_ROLE:
+            if byte(s, 0) != 123 or byte(s, extent - 1) != 10:
+                return 0
+            if role == TYPED_PRODUCT_ROLE and extent > 131072:
+                return 0
+            if role == TYPED_NOMINAL_ROLE and extent > 32768:
+                return 0
+        else:
+            if capsule_word(s, 0) & 4294967295 != 1179403647:
+                return 0
+            if byte(s, 4) != 2 or byte(s, 5) != 1 or byte(s, 18) != 62 or byte(s, 19) != 0:
+                return 0
     else:
         return 0
     if widen(sha256(s, o, w)) != 32:
@@ -463,6 +473,11 @@ def source_program(*, artifact=False, evaluate_replay=False, evaluate_intake=Fal
                      DOSSIER_HEADER=DOSSIER_HEADER, DOSSIER_OFFSET=HEADER_BYTES + len(roles) * ROW_BYTES,
                      ROLE_COUNT=len(roles), ROLE_LIMIT=MAX_ROLE_BYTES,
                      DOCUMENT_COUNT=len(BOOTSTRAP_FILES))
+    constants.update(
+        TYPED_PRODUCT_ROLE=(roles.index('hia-typed-workspace.json') + 1
+                            if 'hia-typed-workspace.json' in roles else 0),
+        TYPED_NOMINAL_ROLE=(roles.index('hia-typed-workspace-nominal.json') + 1
+                            if 'hia-typed-workspace-nominal.json' in roles else 0))
     if artifact:
         core, observer = PROOF_TRUST_CHECKERS
         constants.update(PROOF_TRUST_NATIVE_OFFSET=PROOF_TRUST_NATIVE_OFFSET,

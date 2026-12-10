@@ -110,8 +110,16 @@ def qualify(source, seed, output):
         if declaration['packer_source_sha256'] != sha256(component_source).hexdigest():
             raise ValueError('original component packer declaration differs')
         recipe = read(bootstrap / 'release_member_sources.tsv')
-        if recipe.splitlines().count(RECIPE_ROW.rstrip('\n').encode()) != 1:
+        recipe_lines = recipe.splitlines()
+        if not recipe.endswith(b'\n') or not recipe_lines or recipe_lines[0] != (
+                'members\t' + str(len(recipe_lines) - 1)).encode():
+            raise ValueError('ordinary native member recipe count differs')
+        recipe_names = [line.split(b'\t', 1)[0] for line in recipe_lines[1:]]
+        if any(not name for name in recipe_names) or len(recipe_names) != len(set(recipe_names)):
+            raise ValueError('ordinary native member recipe names are empty or duplicated')
+        if recipe_lines.count(RECIPE_ROW.rstrip('\n').encode()) != 1:
             raise ValueError('ordinary native member recipe is absent or duplicated')
+        report['checks']['complete_recipe_count_and_unique_names'] = True
         kit_sources = {'source_build_policy.hepta': read(bootstrap / 'source_release_kit.hepta'),
             'selfhost.hepta': read(bootstrap / 'selfhost.hepta'),
             'source_build_packer.hepta': read(bootstrap / 'source_build_packer.hepta')}
@@ -199,6 +207,23 @@ def qualify(source, seed, output):
         if original_results[0] != original_results[1]:
             raise ValueError('public member addition changed the preceding native core-json member')
         report['checks']['retained_core_json_member_all_bytes_unchanged'] = True
+        typed_policy = subprocess.check_output(['git', '--no-replace-objects', '-C', str(source),
+            'show', '238e48102a7f3133d1f6f3568f2808bac09349d8:examples/hia_bootstrap/source_filter_member.hepta'],
+            timeout=30)
+        typed_sources = {'hia-agent-candidate-typed.hepta':
+                         read(bootstrap / 'worker_candidate_typed.hepta')}
+        typed_results = []
+        for label, policy in (('retained-v6', typed_policy),
+                              ('extended-v6', member_sources['source_build_policy.hepta'])):
+            selected = {**member_sources, 'source_build_policy.hepta': policy,
+                'source_build_packer.hepta': read(bootstrap / 'mcp_stdio_packer.hepta')}
+            native = executable(label + '-member-builder', call(label + '-member-kit', kit,
+                'build', _named_source_request(selected, tag=b'HIAKIT01')))
+            typed_results.append(call(label + '-member', native, 'build',
+                _named_source_request(typed_sources, tag=b'HIASRC01')))
+        if typed_results[0] != typed_results[1]:
+            raise ValueError('public member addition changed the preceding native v6 member')
+        report['checks']['retained_v6_member_all_bytes_unchanged'] = True
         unchanged()
         report.update(passed=True, source_inputs_unchanged=True)
     except BaseException:

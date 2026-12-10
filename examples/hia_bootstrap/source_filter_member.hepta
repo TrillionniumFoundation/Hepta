@@ -8495,7 +8495,12 @@ block invalid()
   refusal:u32 = const() {"value":16}
   ret(refusal)
 end
-fn retained_public_member_role(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64) -> (u64) effects(read,write,trap) entry(first)
+fn retained_public_member_role(typed_input:readbuf,typed_name:u64,typed_name_size:u64,typed_source:u64,typed_source_size:u64) -> (u64) effects(read,write,trap) entry(typed_entry)
+block typed_entry(typed_input:readbuf,typed_name:u64,typed_name_size:u64,typed_source:u64,typed_source_size:u64)
+  typed_role:u64 = call(typed_input,typed_name,typed_name_size,typed_source,typed_source_size) {"function":"typed_candidate_member_role"}
+  typed_zero:u64 = const() {"value":0}
+  typed_found:bool = compare.ne(typed_role,typed_zero)
+  branch typed_found known(typed_role) first(typed_input,typed_name,typed_name_size,typed_source,typed_source_size)
 block first(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64)
   primary:u64 = call(input,name,name_size,source,source_size) {"function":"role"}
   zero:u64 = const() {"value":0}
@@ -9457,6 +9462,36 @@ block matched15(source15:readbuf,at15:u64,length15:u64)
 block absent(missing_input:readbuf)
   none:u64 = const() {"value":0}
   ret(none)
+end
+fn typed_candidate_member_role(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64) -> (u64) effects(read,write,trap) entry(check_name)
+block check_name(input:readbuf,name:u64,name_size:u64,source:u64,source_size:u64)
+  name_0:u64 = const() {"value":31}
+  name_1:u64 = const() {"value":7954877983890696552}
+  name_2:u64 = const() {"value":7235424701590482292}
+  name_3:u64 = const() {"value":7309475735107105889}
+  name_4:u64 = const() {"value":27431098827419236}
+  name_5:u64 = const() {"value":0}
+  name_6:u64 = const() {"value":0}
+  name_7:u64 = const() {"value":0}
+  module_0:u64 = const() {"value":22}
+  module_1:u64 = const() {"value":7160567712462303095}
+  module_2:u64 = const() {"value":7310575179021971041}
+  module_3:u64 = const() {"value":110386841482335}
+  module_4:u64 = const() {"value":0}
+  module_5:u64 = const() {"value":0}
+  module_6:u64 = const() {"value":0}
+  module_7:u64 = const() {"value":0}
+  named:bool = call(input,name,name_size,name_0,name_1,name_2,name_3,name_4,name_5,name_6,name_7) {"function":"is_name"}
+  declared:bool = call(input,source,source_size,module_0,module_1,module_2,module_3,module_4,module_5,module_6,module_7) {"function":"is_module"}
+  branch named check_module(declared) unknown()
+block check_module(module_match:bool)
+  branch module_match known() unknown()
+block known()
+  result:u64 = const() {"value":65569}
+  ret(result)
+block unknown()
+  zero:u64 = const() {"value":0}
+  ret(zero)
 end
 fn member_role(s:readbuf,n:u64,nz:u64,b:u64,bz:u64) -> (u64) effects(read,write,trap) entry(public)
 block public(s:readbuf,n:u64,nz:u64,b:u64,bz:u64)

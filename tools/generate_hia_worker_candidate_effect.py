@@ -52,7 +52,7 @@ def begin(s:readbuf, o:mutbuf, w:mutbuf, body:u64) -> u64:
     if body < 42 or body > 1536 or input_word(s, 40) != REQUEST:
         return INVALID
     mode = input_word(s, 48)
-    if mode < 1 or mode > 4:
+    if mode < 1 or mode > 5:
         return INVALID
     context = input_word(s, 56)
     if context < 2 or context > 320 or 24 + context + 8 > body:
@@ -62,7 +62,7 @@ def begin(s:readbuf, o:mutbuf, w:mutbuf, body:u64) -> u64:
     if source < 2 or source > 512 or source > length(s) - source_at - 8:
         return INVALID
     patch_at = source_at + 8 + source
-    if mode < 3:
+    if mode < 3 or mode == 5:
         if patch_at != length(s):
             return INVALID
     else:
@@ -110,7 +110,7 @@ def after_attempt(o:mutbuf, w:mutbuf, status:u64, body:u64) -> u64:
     if status == 3:
         return context_action(o, w, 2, 3)
     count = state_word(w, 32)
-    kind = choose(state_word(w, 16) < 3, 1, 2)
+    kind = choose(state_word(w, 16) < 3 or state_word(w, 16) == 5, 1, 2)
     action(o, w, 3, 4, kind, count)
     return copy_state(w, o, 512, 48, count)
 
@@ -122,7 +122,7 @@ def after_input(o:mutbuf, w:mutbuf, event:u64, status:u64, body:u64) -> u64:
     if status == 2:
         return refuse(o, w, 7)
     mode = state_word(w, 16)
-    if event == 4 and mode >= 3:
+    if event == 4 and (mode == 3 or mode == 4):
         count = state_word(w, 40)
         action(o, w, 3, 5, 3, count)
         return copy_state(w, o, 1024, 48, count)
@@ -130,7 +130,8 @@ def after_input(o:mutbuf, w:mutbuf, event:u64, status:u64, body:u64) -> u64:
     return 48
 
 def after_transform(s:readbuf, o:mutbuf, w:mutbuf, status:u64, body:u64) -> u64:
-    if status == 1 and body == 0 and state_word(w, 16) >= 3:
+    mode = state_word(w, 16)
+    if status == 1 and body == 0 and (mode == 3 or mode == 4):
         return refuse(o, w, 10)
     if status == 2:
         if body < 18 or body > length(o) - 116 or input_word(s, 40) != DIAGNOSTIC:
@@ -170,7 +171,8 @@ def after_core(s:readbuf, o:mutbuf, w:mutbuf, status:u64, body:u64) -> u64:
 
 def result(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     at = result_open(o, 116)
-    if state_word(w, 16) < 3:
+    mode = state_word(w, 16)
+    if mode < 3 or mode == 5:
         at = result_null(o, at)
     else:
         if state_word(w, 32) != 176:
