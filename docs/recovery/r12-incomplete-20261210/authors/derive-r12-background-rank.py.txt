@@ -1,0 +1,356 @@
+"""Observe the unchanged rank DAG with real HIA calls and typed identity edits.
+
+This is a development data author. It never interprets HIA program semantics,
+replaces a program assertion, grants cold qualification, or runs an old result
+as a current product. Only the eight independently identified identity literals
+may be derived, and a new complete strict run must reproduce the result.
+"""
+from dataclasses import dataclass
+from hashlib import sha256
+import argparse
+import gzip
+import json
+from pathlib import Path
+import resource
+import stat
+import struct
+import subprocess
+import sys
+import time
+import types
+
+ROOT = Path('/tmp/hia-ndu-r12-7f7f')
+BASE = Path('/hia-r12-dependency-7f7f')
+BINDING = 'examples/hia_bootstrap/ndu_rank_binding.hepta'
+DAG = 'examples/hia_bootstrap/release_stage_background_rank.hiastd'
+OLD_BINDING = ROOT / 'tests/fixtures/hia_ndu_response_binding_original_v1/binding.hepta'
+COMPILER = Path('/tmp/hepta-ndu-engine-controls-7f7f/retained-x86-B3.image.bin')
+BUILDER = BASE / 'source-builder-construction-01/hia-source-build'
+EVALUATOR = Path('/workspace/scratch/7f7f68c54028/backend-work/evidence/historical-ndu-evaluator-reconstruction-01/hia-ndu-evaluator')
+sys.path.insert(0, str(ROOT))
+from tools import hia_native_release_dependency_binding as prior
+from tools import hia_native_toolchain_binding as graph
+from tools.build_hia_source_build import _compiled_sources, _named_source_request, _run_captured
+from tools.build_hia_native_store_release import _kit_with_objects
+
+
+def pin(raw):
+    assert type(raw) is bytes
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+@dataclass(frozen=True)
+class Value:
+    raw: bytes
+    names: tuple = ()
+    sources: tuple = ()
+    images: tuple = ()
+
+
+def typed_literals(raw, imported_sources):
+    namespace = dict(prior.graph_roles.__globals__)
+    namespace['CHANGED_SOURCES'] = frozenset((BINDING,))
+    exact_function = types.FunctionType(prior.graph_roles.__code__, namespace,
+                                       'unchanged_typed_role_analysis_for_response_source')
+    old = json.loads((ROOT / prior.PROFILE_PATH).read_bytes())
+    nodes, definitions, users, roles, publications = exact_function(
+        raw, imported_sources, old['retained_profile']['current_toolchain'])
+    candidates = {}
+    for index, (operation, _, args, _) in enumerate(nodes):
+        if operation != 8:
+            continue
+        assert len(args) == 2
+        for view, literal in (args, tuple(reversed(args))):
+            _, op, operands, _ = definitions[view]
+            if op not in (13, 17) or not roles[operands[0]].sources:
+                continue
+            at, kind, operands, payload = definitions[literal]
+            assert kind == 12 and operands == ()
+            row = candidates.setdefault(at, {'node': at, 'handle': literal,
+                'field': 'sha256' if op == 13 else 'bytes', 'comparisons': [], 'publications': []})
+            assert row['field'] == ('sha256' if op == 13 else 'bytes')
+            assert len(payload) == (32 if op == 13 else 8)
+            row['comparisons'].append(index)
+    for at, row in candidates.items():
+        for use in users.get(row['handle'], ()):
+            if use in row['comparisons']:
+                continue
+            assert nodes[use][0] == 7 and nodes[use][2][1] == row['handle']
+            row['publications'].append(use)
+    return candidates, publications
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--proof-flat', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    out = args.output.absolute()
+    out.mkdir(parents=True, exist_ok=False)
+    author_paths = {Path(__file__).absolute()}
+    for name, module in tuple(sys.modules.items()):
+        filename = getattr(module, '__file__', None)
+        if filename and name.startswith(('tools.', 'hepta.', 'tests.')):
+            path = Path(filename).absolute()
+            assert path.is_relative_to(ROOT) and path.suffix == '.py'
+            author_paths.add(path)
+    authority_paths = {ROOT / prior.PROFILE_PATH, ROOT /
+        'docs/evidence/hia-audit-20261209/background-dependency/complete-graph-derivation.json.gz'}
+    def file_identity(path):
+        info = path.lstat()
+        assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+        return tuple(getattr(info, key) for key in ('st_dev', 'st_ino', 'st_mode', 'st_uid',
+            'st_gid', 'st_nlink', 'st_size', 'st_mtime_ns', 'st_ctime_ns'))
+    authors = {}
+    for path in sorted(author_paths | authority_paths):
+        before = file_identity(path)
+        raw = prior.read_input(path, maximum=2 << 20)
+        assert file_identity(path) == before
+        authors[path] = raw, before
+    paths = {'hia-source-build': BUILDER, 'selfhost.image.bin': COMPILER,
+             'hia-ndu-evaluator': EVALUATOR, 'hia-rank-public-proof.bin': args.proof_flat}
+    imports = {name: path.read_bytes() for name, path in paths.items()}
+    input_identities = {name: file_identity(path) for name, path in paths.items()}
+    expected = json.loads(gzip.decompress((ROOT /
+        'docs/evidence/hia-audit-20261209/background-dependency/complete-graph-derivation.json.gz').read_bytes()))
+    for name, raw in imports.items():
+        fixed = ({'bytes': 646696, 'sha256': 'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'}
+                 if name == 'selfhost.image.bin' else expected['initial_imports'][name])
+        assert pin(raw) == fixed, (name, pin(raw), fixed)
+    dag_raw = (ROOT / DAG).read_bytes()
+    count, nodes = graph.parse_graph(dag_raw)
+    assert graph.encode_graph(count, nodes) == dag_raw and len(nodes) == 936
+    assert sum(node[0] == 8 for node in nodes) == 342
+    old_source = OLD_BINDING.read_bytes()
+    assert pin(old_source) == {'bytes': 192226, 'sha256': '92fcc73a1c30fc49c77fccd94a21a44ac84c5fe98b7030a77d3f288a27523c46'}
+    candidates, tainted_publications = typed_literals(dag_raw, {})
+    assert set(candidates) == {351, 354, 357, 360, 888, 891, 905, 908}
+    assert {name for name, values in tainted_publications.items() if values} == {'hia-background-rank.so'}
+    captured = {}
+    calls = []
+    stages = []
+    started = time.monotonic_ns()
+    report = {'schema': 'hepta.audit.ndu-response-native-background-derivation.v1',
+        'scope': 'HOSTED_DATA_AUTHOR_WITH_ACTUAL_NATIVE_COMPILE_PACK_LINK',
+        'native_program_semantics_interpreted_by_host': False,
+        'full_hiastd_owner_execution': False,
+        'historical_cold_qualification_transferred': False, 'whole_cold_qualified': False,
+        'whole_release_qualified': False, 'native_installation_qualified': False,
+        'original_graph': pin(dag_raw), 'original_nodes': len(nodes), 'original_comparisons': 342,
+        'imports': {name: pin(raw) for name, raw in imports.items()},
+        'original_binding_source': pin(old_source), 'typed_identity_literals': candidates,
+        'executed_python_and_fixed_authorities': {str(path): pin(raw)
+            for path, (raw, _) in authors.items()},
+        'physical_hia_source_scope': 'Every source actually captured by the complete original rank DAG and kit composer.',
+        'calls': calls, 'stages': stages, 'passed': False}
+
+    def save():
+        report['elapsed_seconds'] = (time.monotonic_ns() - started) / 1e9
+        (out / 'derivation.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+
+    def source(name, historical=False):
+        raw = (ROOT / name).read_bytes()
+        assert name not in captured or captured[name] == raw, name
+        captured[name] = raw
+        return old_source if historical and name == BINDING else raw
+
+    def unchanged():
+        assert all((ROOT / name).read_bytes() == raw for name, raw in captured.items())
+        assert all(path.read_bytes() == imports[name] for name, path in paths.items())
+        assert all(file_identity(path) == input_identities[name] for name, path in paths.items())
+        assert all(path.read_bytes() == raw and file_identity(path) == identity
+                   for path, (raw, identity) in authors.items())
+        assert OLD_BINDING.read_bytes() == old_source
+        assert (ROOT / DAG).read_bytes() == dag_raw
+
+    def native(label, executable, argv, wire):
+        folder = out / 'calls' / label
+        folder.mkdir(parents=True, mode=0o700)
+        (folder / 'stdin.bin').write_bytes(wire)
+        call = {'label': label, 'status': 'started', 'executable': pin(executable),
+            'argv': list(argv), 'stdin': pin(wire), 'timeout_seconds': 30,
+            'environment': {'PATH': ''}, 'sealed_image_descriptor': True}
+        calls.append(call)
+        save()
+        begin = time.monotonic_ns()
+        try:
+            result = _run_captured(executable, tuple(argv), wire, folder, timeout=30)
+            (folder / 'stdout.bin').write_bytes(result.stdout)
+            (folder / 'stderr.bin').write_bytes(result.stderr)
+            call.update(status='returned', returncode=result.returncode,
+                        stdout=pin(result.stdout), stderr=pin(result.stderr))
+            assert result.returncode == 0 and result.stderr == b'' and 0 < len(result.stdout) <= 64 << 20
+            return result.stdout
+        except BaseException as error:
+            call['error'] = type(error).__name__ + ': ' + str(error)
+            if isinstance(error, subprocess.TimeoutExpired):
+                stdout, stderr = error.output or b'', error.stderr or b''
+                (folder / 'stdout.bin').write_bytes(stdout)
+                (folder / 'stderr.bin').write_bytes(stderr)
+                call.update(status='timeout', stdout=pin(stdout), stderr=pin(stderr),
+                            stdout_complete=False, stderr_complete=False, returncode=None)
+            raise
+        finally:
+            call['elapsed_ns'] = time.monotonic_ns() - begin
+            save()
+
+    try:
+        named = {name: source('examples/hia_bootstrap/' + path) for name, path in (
+            ('source_build_policy.hepta', 'source_release_kit.hepta'),
+            ('selfhost.hepta', 'selfhost.hepta'),
+            ('source_build_packer.hepta', 'source_build_packer.hepta'))}
+        compiled = native('composer-sources', imports['hia-source-build'], ['sources'],
+                          _named_source_request(named))
+        images = _compiled_sources(compiled, named)
+        assert images['selfhost.hepta'] == imports['selfhost.image.bin']
+        composer = native('composer-pack', imports['hia-source-build'], ['pack'], compiled)
+        report['source_kit_composer'] = pin(composer)
+        (out / 'source-kit-composer').write_bytes(composer)
+
+        def evaluate(label, raw, historical=False, derive=False):
+            publications, instructions = graph.parse_graph(raw)
+            values, produced, edits = {}, {}, {}
+            current_nodes = list(instructions)
+            checks = 0
+            stage = {'label': label, 'graph': pin(raw), 'source_domain':
+                'EXPLICIT_RETAINED_BINDING_SOURCE' if historical else 'ACTUAL_CURRENT_SOURCE',
+                'native_calls_begin': len(calls), 'passed': False}
+            stages.append(stage)
+            for index, (operation, handle, operands, payload) in enumerate(instructions):
+                stage['current_node'] = index
+                value = None
+                if operation == 1:
+                    names = tuple(graph._capture_names(payload))
+                    items = tuple(source(path, historical) for _, path in names)
+                    frame = _named_source_request(dict(zip((n for n, _ in names), items, strict=True)),
+                                                  tag=struct.pack('<Q', operands[0]))
+                    value = Value(frame, names, items)
+                elif operation == 2:
+                    group = values[operands[0]]
+                    named_sources = dict(zip((n for n, _ in group.names), group.sources, strict=True))
+                    result = native(label + '-node-' + str(index), imports['hia-source-build'], ['sources'], group.raw)
+                    flats = _compiled_sources(result, named_sources)
+                    value = Value(result, group.names, group.sources,
+                                  tuple(flats[n] for n, _ in group.names))
+                elif operation == 3:
+                    group = values[operands[0]]
+                    result = native(label + '-node-' + str(index), composer, ['build'], group.raw)
+                    _, flats = _kit_with_objects(result)
+                    assert set(flats) == {n for n, _ in group.names}
+                    value = Value(result, group.names, group.sources,
+                                  tuple(flats[n] for n, _ in group.names))
+                elif operation == 4:
+                    parent, ordinal, image = operands
+                    group = values[parent]
+                    assert image in (0, 1) and ordinal < len(group.names)
+                    value = Value((group.images if image else group.sources)[ordinal])
+                elif operation == 6:
+                    executable, selected, wire = operands
+                    assert selected in (0, 3)
+                    result = native(label + '-node-' + str(index), values[executable].raw,
+                                    [] if selected == 0 else ['build'], values[wire].raw)
+                    value = Value(result)
+                elif operation == 7:
+                    product, expected_hash = operands
+                    name = payload.decode('ascii')
+                    assert '/' not in name and name not in produced
+                    result = values[product].raw
+                    assert not expected_hash or sha256(result).digest() == values[expected_hash].raw
+                    produced[name] = result
+                elif operation == 8:
+                    left, right = operands
+                    if values[left].raw != values[right].raw:
+                        selected = [row for row in candidates.values() if index in row['comparisons']]
+                        assert derive and len(selected) == 1, (label, index, pin(values[left].raw), pin(values[right].raw))
+                        row = selected[0]
+                        other = right if row['handle'] == left else left
+                        assert row['handle'] in (left, right)
+                        new = values[other].raw
+                        before = instructions[row['node']][3]
+                        assert len(new) == len(before) and new != before
+                        assert row['node'] not in edits or edits[row['node']]['after_hex'] == new.hex()
+                        edits[row['node']] = {**row, 'before_hex': before.hex(), 'after_hex': new.hex()}
+                        values[row['handle']] = Value(new)
+                        old = current_nodes[row['node']]
+                        current_nodes[row['node']] = (*old[:3], new)
+                    assert values[left].raw == values[right].raw
+                    checks += 1
+                elif operation == 11:
+                    value = Value(imports[payload.decode('ascii')])
+                elif operation == 12:
+                    value = Value(payload)
+                elif operation == 13:
+                    value = Value(sha256(values[operands[0]].raw).digest())
+                elif operation == 15:
+                    parent, offset, size = operands
+                    data = values[parent].raw
+                    assert offset <= len(data)
+                    if size == (1 << 64) - 1:
+                        size = len(data) - offset
+                    assert size <= len(data) - offset
+                    value = Value(data[offset:offset + size])
+                elif operation == 16:
+                    value = Value(b''.join(values[operand].raw for operand in operands))
+                elif operation == 17:
+                    value = Value(struct.pack('<Q', len(values[operands[0]].raw)))
+                else:
+                    raise ValueError('operation outside the original complete rank graph: ' + str(operation))
+                if handle:
+                    assert value is not None and handle not in values
+                    values[handle] = value
+            assert checks == 342 and len(produced) == publications == 2
+            assert bool(edits) == derive
+            if derive:
+                assert set(edits) == set(candidates)
+            for name, data in produced.items():
+                destination = out / label / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(data)
+            current_raw = graph.encode_graph(publications, current_nodes)
+            assert len(current_raw) == len(raw)
+            unchanged()
+            stage.update(passed=True, checks=checks, native_calls=len(calls)-stage['native_calls_begin'],
+                publications={name: pin(data) for name, data in produced.items()},
+                proposed_identity_literals=len(edits), result_graph=pin(current_raw),
+                source_files={name: pin(old_source if historical and name == BINDING else data)
+                              for name, data in captured.items()})
+            save()
+            return current_raw, produced, list(edits.values())
+
+        _, retained_products, _ = evaluate('retained-strict', dag_raw, historical=True)
+        expected_old = next(row['publications'] for row in expected['evaluations']
+                            if row['stage'] == 'background_rank' and row['label'] == 'candidate-strict')
+        assert {name: pin(data) for name, data in retained_products.items()} == expected_old
+        candidate, derived_products, edits = evaluate('current-derive', dag_raw, derive=True)
+        strict, current_products, no_edits = evaluate('current-strict', candidate)
+        assert strict == candidate and no_edits == [] and current_products == derived_products
+        assert current_products['hia-background-rank-build.json'] == retained_products['hia-background-rank-build.json']
+        (out / 'release_stage_background_rank.hiastd').write_bytes(candidate)
+        report.update(complete_current_strict_replay=True,
+            current_graph=pin(candidate), identity_edits=edits,
+            old_publications=expected_old, new_publications={name: pin(data) for name, data in current_products.items()},
+            immutable_historical_build_record_preserved=True,
+            new_current_construction_record_is_this_report=True,
+            captured_actual_sources={name: pin(raw) for name, raw in captured.items()},
+            source_inputs_unchanged=True)
+        unchanged()
+        report['passed'] = True
+    except BaseException as error:
+        report['passed'] = False
+        report['error'] = type(error).__name__ + ': ' + str(error)
+        raise
+    finally:
+        try:
+            unchanged()
+        except BaseException as error:
+            report['passed'] = False
+            report['terminal_input_error'] = type(error).__name__ + ': ' + str(error)
+            save()
+            raise
+        save()
+    print(json.dumps({key: report[key] for key in ('passed', 'current_graph', 'new_publications', 'elapsed_seconds')}))
+
+
+if __name__ == '__main__':
+    main()

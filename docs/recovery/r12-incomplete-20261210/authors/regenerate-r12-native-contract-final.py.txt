@@ -1,0 +1,62 @@
+"""Run the original native contract producer over the current physical authority."""
+from pathlib import Path
+from hashlib import sha256
+import json,struct,subprocess,sys
+ROOT=Path('/tmp/hia-ndu-r12-7f7f')
+OUT=Path('/hia-r12-dependency-7f7f/native-contract-final-01')
+sys.path.insert(0,str(ROOT))
+from tools.hia_native_seed_test_support import NativeSeeds
+from tools.hia_native_worker_source_authority import load_native_source_authority, _capture_source_bytes
+from tools.generate_hia_source_release_cold_admit import native_authority_contract,CONTRACT_PATH
+from tools.qualify_hia_borrowed_u64 import Image
+
+def pin(raw):return {'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+
+def main():
+    OUT.mkdir(mode=0o700,exist_ok=False)
+    sources=load_native_source_authority(ROOT/'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')
+    assert len(sources)==1911
+    expected=native_authority_contract(ROOT,ROOT/'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')
+    source=(ROOT/'examples/hia_bootstrap/source_contract_generate.hepta').read_bytes()
+    metadata=(ROOT/'docs/HIA_NATIVE_SELFHOST_METADATA.json').read_bytes()
+    seeds=NativeSeeds(ROOT,ROOT/'native/bootstrap/linux-x86_64/bin',OUT/'native-seeds')
+    flat=seeds.compile(source,'cold-bulk-word');seeds.save()
+    (OUT/'source-contract-producer.flat').write_bytes(flat)
+    report={'schema':'hepta.audit.native-response-binding-contract-generation.v1','passed':False,
+        'native_authority':pin((ROOT/'docs/HIA_NATIVE_SOURCE_AUTHORITY.json').read_bytes()),
+        'metadata':pin(metadata),'producer_source':pin(source),'producer_image':pin(flat),
+        'original_native_seed_calls':len(seeds.calls),'passes':[],
+        'whole_cold_qualified':False,'whole_native_delivery_qualified':False}
+    with Image(flat) as producer:
+        previous=None
+        for index in range(2):
+            rows={}
+            for name in sources:
+                path=ROOT/name;before=path.stat()
+                raw=_capture_source_bytes(path,before=before,follow_symlinks=False)
+                assert path.is_file() and not path.is_symlink()
+                rows[name]={**pin(raw),'mode':oct(before.st_mode&0o777)}
+            inventory=b'HIASPI01'+struct.pack('<Q',len(rows))+b''.join(
+                struct.pack('<Q',len(name.encode()))+bytes.fromhex(row['sha256'])+name.encode()
+                for name,row in sorted(rows.items()))
+            wire=b'HIASCG01'+struct.pack('<3Q',len(metadata),len(inventory),0)+metadata+inventory
+            (OUT/(str(index)+'.input.hiascg')).write_bytes(wire)
+            code,output,_=producer.call(wire,bytes(8<<20),bytes(1<<20))
+            assert 0<code<=8<<20,code
+            produced=output[:code]
+            assert json.loads(produced)==expected
+            assert previous is None or previous==produced
+            for name,row in rows.items():assert pin((ROOT/name).read_bytes())=={k:row[k]for k in ('bytes','sha256')}
+            (OUT/(str(index)+'.source-manifest.json')).write_text(json.dumps(rows,indent=2,sort_keys=True)+'\n')
+            (OUT/(str(index)+'.native-contract.json')).write_bytes(produced)
+            (ROOT/CONTRACT_PATH).write_bytes(produced)
+            report['passes'].append({'actual_native_return':code,'input':pin(wire),'output':pin(produced),
+                                    'independent_current_file_projection_matches':True})
+            previous=produced
+    from tools.hia_release_contract import validate_release_contract
+    assert validate_release_contract(ROOT)==expected
+    report.update(passed=True,frozen_self_recapture_byte_identical=True)
+    (OUT/'report.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+    print(json.dumps(report,sort_keys=True))
+
+if __name__=='__main__':main()

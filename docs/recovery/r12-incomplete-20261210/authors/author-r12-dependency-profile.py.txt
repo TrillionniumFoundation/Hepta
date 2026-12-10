@@ -1,0 +1,126 @@
+"""Author the complete data relation for the actually reconstructed rank SO."""
+from hashlib import sha256
+import gzip
+import json
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import types
+
+ROOT = Path('/tmp/hia-ndu-r12-7f7f')
+CONSTRUCTION = Path('/hia-r12-dependency-7f7f/background-rank-derivation-01')
+BASE = 'af9f06192492eb41634e5a6584bb160e7833118f'
+sys.path.insert(0, str(ROOT))
+from tools import hia_native_release_dependency_binding as prior
+from tools import hia_ndu_release_dependency_successor as current
+
+
+def original(name):
+    return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=ROOT)
+
+
+def relation(stage, before, after, toolchain):
+    publications, old = prior.graph.parse_graph(before)
+    current_publications, new = prior.graph.parse_graph(after)
+    assert publications == current_publications and len(old) == len(new) and len(before) == len(after)
+    scope = dict(prior.graph_roles.__globals__)
+    scope['CHANGED_SOURCES'] = frozenset((current.BINDING,))
+    role_reader = types.FunctionType(prior.graph_roles.__code__, scope)
+    imports = {} if stage == 'background_rank' else {'hia-background-rank.so': frozenset((current.BINDING,))}
+    _, definitions, users, roles, _ = role_reader(before, imports, toolchain)
+    edits = []
+    for index, (one, two) in enumerate(zip(old, new, strict=True)):
+        if one == two:
+            continue
+        operation, handle, args, raw = one
+        assert one[:3] == two[:3] and operation == 12 and args == () and len(raw) == len(two[3])
+        field = 'sha256' if len(raw) == 32 else 'bytes'
+        assert len(raw) == (32 if field == 'sha256' else 8)
+        views, comparisons, names, dependencies = set(), set(), set(), set()
+        for use in users[handle]:
+            op, produced, pair, payload = old[use]
+            if op == 7:
+                assert field == 'sha256' and pair[1] == handle
+                continue
+            assert op == 8 and produced == 0 and payload == b'' and len(pair) == 2 and pair.count(handle) == 1
+            other = pair[1 - pair.index(handle)]
+            vi, vo, va, vp = definitions[other]
+            assert vo == (13 if field == 'sha256' else 17) and len(va) == 1 and vp == b''
+            actual = roles[va[0]]
+            assert actual.sources == frozenset((current.BINDING,))
+            views.add(vi)
+            comparisons.add(use)
+            names.add(json.dumps(actual.name, separators=(',', ':')))
+            dependencies.update(actual.sources)
+        assert comparisons
+        edits.append({'node': index, 'operation': operation, 'handle': handle, 'args': list(args),
+            'field': field, 'before_hex': raw.hex(), 'after_hex': two[3].hex(),
+            'view_nodes': sorted(views), 'comparison_nodes': sorted(comparisons),
+            'roles': sorted(names), 'source_dependencies': sorted(dependencies)})
+    return {'before': prior.pin(before), 'after': prior.pin(after), 'nodes': len(old),
+            'guards': sum(row[0] == 8 for row in old), 'edits': edits}
+
+
+record_raw = (CONSTRUCTION / 'derivation.json').read_bytes()
+record = json.loads(record_raw)
+assert record['passed'] is True and len(record['calls']) == 50
+old_profile = json.loads((ROOT / prior.PROFILE_PATH).read_bytes())
+bg_path = prior.BOOT + 'release_stage_background_rank.hiastd'
+root_path = prior.BOOT + 'release_stage_generation_root.hiastd'
+bg_old = original(bg_path)
+bg_new = (CONSTRUCTION / 'release_stage_background_rank.hiastd').read_bytes()
+assert prior.pin(bg_old) == record['original_graph'] and prior.pin(bg_new) == record['current_graph']
+root_old = original(root_path)
+published, root_nodes = prior.graph.parse_graph(root_old)
+new_root_nodes = list(root_nodes)
+old_product = record['old_publications']['hia-background-rank.so']
+new_product = record['new_publications']['hia-background-rank.so']
+for index, field in ((430, 'sha256'), (433, 'bytes')):
+    op, handle, args, payload = root_nodes[index]
+    old = bytes.fromhex(old_product[field]) if field == 'sha256' else struct.pack('<Q', old_product[field])
+    new = bytes.fromhex(new_product[field]) if field == 'sha256' else struct.pack('<Q', new_product[field])
+    assert op == 12 and args == () and payload == old
+    new_root_nodes[index] = op, handle, args, new
+root_new = prior.graph.encode_graph(published, new_root_nodes)
+graphs = {stage: relation(stage, one, two, old_profile['retained_profile']['current_toolchain'])
+          for stage, one, two in (('background_rank', bg_old, bg_new), ('generation_root', root_old, root_new))}
+assert [len(graphs[stage]['edits']) for stage in current.STAGES] == [8, 2]
+assert [row['node'] for row in graphs['background_rank']['edits']] == [351, 354, 357, 360, 888, 891, 905, 908]
+assert [row['node'] for row in graphs['generation_root']['edits']] == [430, 433]
+response = json.loads((ROOT / 'docs/HIA_NATIVE_NDU_RESPONSE_BINDING_V2.json').read_bytes())
+relations = {name: response['source_relations'][name] for name in sorted(current.CHANGED_SOURCES)}
+for name, row in relations.items():
+    assert prior.pin(original(name)) == row['before'] == old_profile['source_inputs'][name]
+    assert prior.pin((ROOT / name).read_bytes()) == row['after']
+compressed = gzip.compress(record_raw, mtime=0)
+record_name = 'docs/evidence/hia-ndu-response-binding-v2/background-rank-derivation.json.gz'
+selected = {
+    'schema': 'hepta.hia.ndu-release-dependency-successor.v2',
+    'previous_commit': BASE, 'previous_tree': '6e7aa5d50cecedad54c337e2390f4d2a766d41ff',
+    'physical_source_count': 476, 'changed_stages': list(current.STAGES),
+    'retained_identity_literal_changes': 45, 'additional_identity_literal_changes': 10,
+    'source_relations': relations, 'graphs': graphs,
+    'publication_dependencies': {'background_rank': {}, 'generation_root': {'hia-background-rank.so': [current.BINDING]}},
+    'construction_evidence': {'path': record_name, 'compressed': prior.pin(compressed), 'uncompressed': prior.pin(record_raw)},
+    'old_publications': record['old_publications'], 'new_publications': record['new_publications'],
+    **{key: False for key in current.FALSE_CLAIMS},
+}
+combined = {'current': selected, 'retained': old_profile}
+for stage, before, after in (('background_rank', bg_old, bg_new), ('generation_root', root_old, root_new)):
+    assert current.rewrite(before, stage, profile=combined) == after
+    assert current.rewrite(after, stage, profile=combined, reverse=True) == before
+    assert current.bind_graph(after, stage, profile=combined) == after
+(ROOT / record_name).write_bytes(compressed)
+(ROOT / bg_path).write_bytes(bg_new)
+(ROOT / root_path).write_bytes(root_new)
+profile_raw = (json.dumps(selected, indent=2, sort_keys=True) + '\n').encode()
+(ROOT / current.PROFILE_PATH).write_bytes(profile_raw)
+helper = ROOT / current.SELF
+text, count = re.subn(r'^PROFILE_PIN = .*$', 'PROFILE_PIN = ' + repr(prior.pin(profile_raw)),
+                     helper.read_text(), flags=re.MULTILINE)
+assert count == 1
+helper.write_text(text)
+print(json.dumps({'profile': prior.pin(profile_raw), 'record': prior.pin(compressed),
+                  'graphs': {name: row['after'] for name, row in graphs.items()}}, sort_keys=True))

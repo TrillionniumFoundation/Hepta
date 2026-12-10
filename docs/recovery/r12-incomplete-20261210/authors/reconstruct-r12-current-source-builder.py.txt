@@ -1,0 +1,95 @@
+"""Actual bounded source-builder reconstruction; no borrowed cold qualification."""
+from pathlib import Path
+from hashlib import sha256
+import json
+import resource
+import struct
+import sys
+import time
+
+ROOT = Path('/tmp/hia-ndu-r12-7f7f')
+OUT = Path('/hia-r12-dependency-7f7f/source-builder-construction-01')
+COMPILER = Path('/tmp/hepta-ndu-engine-controls-7f7f/retained-x86-B3.image.bin')
+sys.path.insert(0, str(ROOT))
+from tools.build_hia_source_build import (
+    SOURCES, PACK_MAGIC, _check_compile_receipt, _check_pack_output, _run_captured,
+)
+from tools.qualify_hia_selfhost import compile_stage, invoke
+
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+OUT.mkdir(parents=True, exist_ok=False)
+started = time.monotonic_ns()
+contract_raw = (ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes()
+contract = json.loads(contract_raw)
+compiler = COMPILER.read_bytes()
+assert pin(compiler) == contract['current_construction']['compiler']
+sources = {name: (ROOT / name).read_bytes() for name in SOURCES}
+report = {'schema': 'hepta.audit.r12-source-builder-component-construction.v1',
+    'scope': 'ACTUAL_NATIVE_COMPONENT_CONSTRUCTION_ONLY',
+    'compiler': pin(compiler), 'source_contract': pin(contract_raw),
+    'sources': {name: pin(raw) for name, raw in sources.items()},
+    'calls': [], 'rounds': [], 'passed': False,
+    'current_cold_qualified': False, 'historical_cold_qualification_transferred': False,
+    'whole_release_qualified': False}
+
+
+def save():
+    report['elapsed_seconds'] = (time.monotonic_ns() - started) / 1e9
+    (OUT / 'construction.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+
+
+try:
+    products = []
+    for attempt in range(2):
+        directory = OUT / ('round-' + str(attempt))
+        directory.mkdir(mode=0o700)
+        images = {}
+        for label, name in (('policy', SOURCES[0]), ('packer', SOURCES[2])):
+            path, receipt = compile_stage(directory, label, COMPILER, sources[name])
+            raw = path.read_bytes()
+            _check_compile_receipt(receipt, compiler=compiler, source=sources[name], produced=raw)
+            report['calls'].append({'kind': 'actual-native-compilation', 'attempt': attempt,
+                                    'source': name, 'receipt': receipt})
+            images[label] = (path, raw)
+            save()
+        policy, packer = images['policy'][1], images['packer'][1]
+        frame = struct.pack('<4Q', PACK_MAGIC, len(policy), len(compiler), len(packer)) + policy + compiler + packer
+        (directory / 'pack.input.bin').write_bytes(frame)
+        receipt, output = invoke(directory, 'pack', images['packer'][0], frame)
+        product = _check_pack_output(receipt, output, artifact=packer, source=frame)
+        report['calls'].append({'kind': 'actual-native-packing', 'attempt': attempt,
+                                'receipt': receipt})
+        assert pin(product) == contract['current_construction']['source_builder'], pin(product)
+        (directory / 'hia-source-build').write_bytes(product)
+        result = _run_captured(product, 'compile', sources[SOURCES[1]], directory, timeout=30)
+        (directory / 'self-compile.stdout.bin').write_bytes(result.stdout)
+        (directory / 'self-compile.stderr.bin').write_bytes(result.stderr)
+        assert result.returncode == 0 and result.stderr == b'' and result.stdout == compiler
+        report['calls'].append({'kind': 'actual-native-self-compiler', 'attempt': attempt,
+            'executable': pin(product), 'argv': ['compile'], 'input': pin(sources[SOURCES[1]]),
+            'output': pin(result.stdout), 'stderr': pin(result.stderr), 'returncode': result.returncode,
+            'timeout_seconds': 30, 'sealed_descriptor_execution': True})
+        products.append(product)
+        report['rounds'].append({'attempt': attempt, 'product': pin(product),
+            'policy': pin(policy), 'packer': pin(packer)})
+        save()
+    assert products[0] == products[1]
+    assert all((ROOT / name).read_bytes() == raw for name, raw in sources.items())
+    assert COMPILER.read_bytes() == compiler
+    assert (ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes() == contract_raw
+    (OUT / 'hia-source-build').write_bytes(products[0])
+    (OUT / 'hia-source-build').chmod(0o500)
+    report.update(passed=True, complete_independent_native_constructions_equal=True,
+                  actual_self_compile_matches_complete_compiler=True,
+                  all_inputs_unchanged=True, product=pin(products[0]))
+except BaseException as error:
+    report['error'] = type(error).__name__ + ': ' + str(error)
+    raise
+finally:
+    save()
+print(json.dumps({key: report[key] for key in ('passed', 'product', 'elapsed_seconds')}))

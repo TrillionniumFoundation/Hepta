@@ -1,0 +1,154 @@
+"""Audit-owned author for the explicit af9 response-policy source relation."""
+from pathlib import Path
+from hashlib import sha256
+import difflib
+import json
+import re
+import struct
+import subprocess
+
+ROOT = Path('/tmp/hia-ndu-r12-7f7f')
+BASE = 'af9f06192492eb41634e5a6584bb160e7833118f'
+DAG = 'examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd'
+DEPENDENCY_DAGS = ('examples/hia_bootstrap/release_stage_background_rank.hiastd',
+                   'examples/hia_bootstrap/release_stage_generation_root.hiastd')
+TEXT_PATHS = (
+    'MANIFEST.in', 'docs/HIA_NATIVE_NDU_RANK_BUILD.json', 'docs/HIA_SELFHOST_CORE_SUPPORT.json',
+    'examples/hia_bootstrap/ndu_package_members.hepta',
+    'examples/hia_bootstrap/ndu_rank_binding.hepta',
+    'hepta/hia_ndu_rank_native.py', 'tests/hia_current_caller_input_profile.py',
+    'tests/hia_installed_resource_history.py', 'tests/test_hia_agent_installed_resources.py',
+    'tests/test_hia_ndu_release_members.py', 'tools/generate_hia_ndu_package_members.py',
+    'tools/generate_hia_ndu_rank_binding.py', 'tools/hia_component_ndu_reader_source.py',
+    'tools/hia_current_source_generation.py', 'tools/hia_ndu_package.py',
+    'tools/hia_ndu_release_members.py',
+    'tools/hia_borrowed_u64_preparation_receipt.py', 'tools/hia_borrowed_u64_prepare.py',
+    'tools/qualify_hia_current_source_compiler_binding.py',
+    'tools/qualify_hia_current_u64_release_bindings.py',
+)
+
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+
+def original(name):
+    return subprocess.check_output(['git', 'show', BASE + ':' + name], cwd=ROOT)
+
+
+def relation(old, new):
+    old_text, new_text = old.decode(), new.decode()
+    try:
+        json.loads(old_text)
+        json.loads(new_text)
+    except ValueError:
+        a, b = old_text.splitlines(keepends=True), new_text.splitlines(keepends=True)
+        autojunk = False
+    else:
+        # Native contract producers emit compact JSON. Preserve its original
+        # bytes while recording small exact lexical edits, not two whole files.
+        token = r'"(?:\\.|[^"\\])*"|[^"]+'
+        a, b = re.findall(token, old_text), re.findall(token, new_text)
+        assert ''.join(a) == old_text and ''.join(b) == new_text
+        autojunk = True
+    offsets = [0]
+    for line in a:
+        offsets.append(offsets[-1] + len(line.encode()))
+    splices = []
+    for tag, i, j, x, y in difflib.SequenceMatcher(a=a, b=b, autojunk=autojunk).get_opcodes():
+        if tag != 'equal':
+            splices.append({'offset': offsets[i], 'before': ''.join(a[i:j]), 'after': ''.join(b[x:y])})
+    return {'before': pin(old), 'after': pin(new), 'splices': splices}
+
+
+def nodes(raw):
+    assert struct.unpack_from('<8s2Q', raw) == (b'HIASTD01', 1211, 8)
+    at, result = 24, []
+    for _ in range(1211):
+        op, handle, argc, size = struct.unpack_from('<4Q', raw, at)
+        at += 32
+        args = struct.unpack_from('<' + 'Q' * argc, raw, at)
+        at += argc * 8
+        payload = raw[at:at + size]
+        at += size
+        result.append((op, handle, args, payload))
+    assert at == len(raw)
+    return result
+
+
+changed = set(subprocess.check_output(['git', 'diff', '--name-only'], cwd=ROOT, text=True).splitlines())
+assert changed == set(TEXT_PATHS) | {DAG, *DEPENDENCY_DAGS}, changed ^ (set(TEXT_PATHS) | {DAG, *DEPENDENCY_DAGS})
+relations = {name: relation(original(name), (ROOT / name).read_bytes()) for name in TEXT_PATHS}
+before, after = original(DAG), (ROOT / DAG).read_bytes()
+edits = []
+for i, (a, b) in enumerate(zip(nodes(before), nodes(after), strict=True)):
+    if a != b:
+        assert a[:3] == b[:3] and len(a[3]) == len(b[3])
+        edits.append({'node': i, 'operation': a[0], 'handle': a[1], 'args': list(a[2]),
+                      'before_hex': a[3].hex(), 'after_hex': b[3].hex()})
+assert len(edits) == 6
+dependency = json.loads((ROOT / 'docs/HIA_NATIVE_NDU_RELEASE_DEPENDENCY_V2.json').read_bytes())
+dependency_relations = {}
+for stage, row in dependency['graphs'].items():
+    name = 'examples/hia_bootstrap/release_stage_' + stage + '.hiastd'
+    old, new = original(name), (ROOT / name).read_bytes()
+    assert pin(old) == row['before'] and pin(new) == row['after']
+    magic, count, publications = struct.unpack_from('<8s2Q', old)
+    assert magic == b'HIASTD01' and count == row['nodes']
+    dependency_relations[name] = {**row, 'path': name, 'publications': publications}
+assert set(dependency_relations) == set(DEPENDENCY_DAGS)
+construction = 'docs/evidence/hia-ndu-response-binding-v2/construction.json'
+fixtures = {str(p.relative_to(ROOT)): pin(p.read_bytes())
+            for p in sorted((ROOT / 'tests/fixtures/hia_ndu_response_binding_original_v1').iterdir())}
+prior_manifest = original('MANIFEST.in').decode().splitlines()
+manifest = (ROOT / 'MANIFEST.in').read_text().splitlines()
+assert manifest[:len(prior_manifest)] == prior_manifest
+added = [line.removeprefix('include ') for line in manifest[len(prior_manifest):]]
+assert added == sorted(set(added)) and all(line.startswith('include ')
+                                           for line in manifest[len(prior_manifest):])
+profile_name = 'docs/HIA_NATIVE_NDU_RESPONSE_BINDING_V2.json'
+helper_name = 'tools/hia_ndu_response_binding_successor.py'
+package_prior = '620d2eb097ac9fcdccb8c0251258d3b5c8cc6eb9'
+package_profile = json.loads((ROOT / 'docs/HIA_RELEASE_PACKAGE_SUPPORT_V1.json').read_bytes())
+package_names = set(package_profile['historical_inputs']) | set(package_profile['fixed_added_inputs'])
+package_names |= set(package_profile['current_trace_sources']) | set(package_profile['source_relations'])
+package_changes = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=M',
+    package_prior, BASE], cwd=ROOT, text=True).splitlines()
+package_relations = {}
+for name in sorted(set(package_changes) & package_names):
+    old = subprocess.check_output(['git', 'show', package_prior + ':' + name], cwd=ROOT)
+    package_relations[name] = relation(old, original(name))
+value = {
+    'schema': 'hepta.hia.ndu-response-binding-successor.v2', 'previous_commit': BASE,
+    'previous_tree': '6e7aa5d50cecedad54c337e2390f4d2a766d41ff',
+    'prior_contract': pin(original('docs/HIA_NATIVE_NDU_RANK_BUILD.json')),
+    'current_contract': pin((ROOT / 'docs/HIA_NATIVE_NDU_RANK_BUILD.json').read_bytes()),
+    'changed_roles': ['r12'], 'changed_products': ['engine'],
+    'changed_rank_sources': ['examples/hia_bootstrap/ndu_rank_binding.hepta'],
+    'source_count': 89, 'source_and_contract_count': 91,
+    'native_member_count': 8, 'rank_role_count': 21,
+    'inventory_membership_changed': False, 'historical_numeric_oracle_requalified': False,
+    'cold_qualification_claimed': False, 'whole_native_delivery_qualified': False,
+    'source_relations': relations,
+    'package_prior_commit': package_prior,
+    'package_prior_scope': 'EXPLICIT_RETAINED_PACKAGE_COMPARISON_ONLY',
+    'package_prior_execution_qualified': False,
+    'package_prior_relations': package_relations,
+    'graph_relation': {'path': DAG, 'before': pin(before), 'after': pin(after), 'edits': edits},
+    'dependency_graph_relations': dependency_relations,
+    'retained_fixtures': fixtures, 'construction': {'path': construction, **pin((ROOT / construction).read_bytes())},
+    'additional_sdist_support': added,
+    'added_input_pins': {name: pin((ROOT / name).read_bytes()) for name in added
+                         if name not in (profile_name, helper_name)},
+    'retained_test_sources': {name: pin(original(name)) for name in (
+        'tests/test_hia_borrowed_u64_ndu.py', 'tools/qualify_hia_ndu_rank_binding.py')},
+}
+raw = (json.dumps(value, indent=2, sort_keys=True) + '\n').encode()
+(ROOT / profile_name).write_bytes(raw)
+helper = ROOT / helper_name
+text = helper.read_text()
+text, count = re.subn(r'^PROFILE_PIN = .*$', 'PROFILE_PIN = ' + repr(pin(raw)), text, flags=re.MULTILINE)
+assert count == 1
+helper.write_text(text)
+print(json.dumps({'profile': pin(raw), 'source_relations': len(relations),
+                  'graph_edits': len(edits), 'added_sources': len(added)}, sort_keys=True))
