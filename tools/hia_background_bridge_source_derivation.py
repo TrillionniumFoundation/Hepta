@@ -17,6 +17,7 @@ if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
 from tools import hia_generation_source_derivation as generation
 from tools import hia_background_bridge_native_prepare as preparation
+from tools import hia_background_bridge_generation_derivation as controls
 
 SELF = 'tools/hia_background_bridge_source_derivation.py'
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -27,10 +28,13 @@ require = preparation.require
 
 def validate_preparation_selection(report, source):
     source = Path(source)
-    require(source == ROOT and (source / SELF).read_bytes() == EXECUTED_SOURCE,
+    require(source == ROOT and (source / SELF).read_bytes() == EXECUTED_SOURCE
+            and (source / controls.SELF).read_bytes() == controls.EXECUTED_SOURCE,
             'bridge derivation loaded another physical observer')
-    original = generation.current.current.service.retained_function(
-        generation, 'validate_preparation_selection', GENERATION_PIN)
+    require(controls.ORIGINAL_SOURCES[generation.SELF] == GENERATION_PIN,
+            'bridge derivation changed its complete original generation endpoint')
+    original = controls.retained_function(generation, 'validate_preparation_selection',
+        lambda name: (source / name).read_bytes())
     require(original(report, source) is True,
             'complete original generation preparation checks failed')
     require('background_bridge_successor' in report,

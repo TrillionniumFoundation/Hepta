@@ -125,4 +125,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from tools.hia_background_bridge_generation_derivation import qualifier_main
+    qualifier_main()
