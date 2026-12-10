@@ -102,7 +102,7 @@ class CoreJsonCliSourceTests(unittest.TestCase):
     def test_generated_packer_and_independent_VM_before_native_seed(self):
         self.assertEqual(SOURCE.read_text(),render_assembly(document()))
         self.assertEqual(len(assemble_program(SOURCE.read_bytes()).as_dict()['functions']),4)
-        for profile in (0,1,2):independent_packer_reference(profile)
+        for profile in (0,1,2,3):independent_packer_reference(profile)
 
     def test_incomplete_or_wrong_cold_qualification_cannot_build_executable(self):
         with tempfile.TemporaryDirectory(prefix='hia-json-cli-refusal-') as tmp:
@@ -117,7 +117,7 @@ class CoreJsonCliSourceTests(unittest.TestCase):
 class CoreJsonCliNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        for profile in (0,1,2):independent_packer_reference(profile)  # BEFORE B0
+        for profile in (0,1,2,3):independent_packer_reference(profile)  # BEFORE B0
         from tools.qualify_hia_selfhost import build_seed, compile_stage, mutate_compiler, with_selfhost_module
         cls.original = (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes()
         cls.modified = mutate_compiler(cls.original)
@@ -152,7 +152,7 @@ class CoreJsonCliNativeTests(unittest.TestCase):
         from tools.hia_selfhost_native_observer import build as build_observer
         cls.observer, _ = build_observer(cls.folder, cls.compiler, cls.observer_reference)
         cls.executables = []
-        for profile in (0,1,2):
+        for profile in (0,1,2,3):
             receipt,output = cls.pack(f'pack-{profile}',frame(cls.frontend.read_bytes(),cls.compiler.read_bytes(),profile))
             expected = expected_image(cls.frontend.read_bytes(),cls.compiler.read_bytes(),profile)
             assert receipt['core_u32'] == len(expected) and output[:len(expected)] == expected
@@ -179,7 +179,7 @@ class CoreJsonCliNativeTests(unittest.TestCase):
 
     def test_native_packer_exact_layout_and_atomic_frame_refusals(self):
         for i,data in enumerate((b'',bytes(32),frame(b'',b'\xc3'),frame(b'\xc3',b''),
-                frame(b'\xc3',b'\xc3',3),frame(b'\xc3',b'\xc3')+b'\0',
+                frame(b'\xc3',b'\xc3',4),frame(b'\xc3',b'\xc3')+b'\0',
                 struct.pack('<4Q',MAGIC,2**64-1,1,0)+b'\0')):
             receipt,_ = self.pack(f'bad-frame-{i}',data)
             self.assertEqual(receipt['core_u32'],0xffffffff)
@@ -206,6 +206,43 @@ class CoreJsonCliNativeTests(unittest.TestCase):
             receipt,value = invoke(self.folder,f'execute-{i}',image,data,capacity=1,workspace_size=1)
             self.assertEqual(receipt['core_u32'],hash_reference(data))
             self.assertEqual(value,bytes([hash_reference(data)&255]))
+
+    def test_explicit_borrowed_u64_preserves_all_result_bits_and_never_switches_flat(self):
+        from tests.test_hia_core_json_frontend_native import borrowed_scalar_document
+        from tools.qualify_hia_borrowed_u64 import Image
+        ordinary = json.dumps(borrowed_scalar_document(u64=False)).encode()
+        wide = json.dumps(borrowed_scalar_document()).encode()
+        for profile,payload,expected in ((0,ordinary,0x76543210),(3,wide,0xfedcba9876543210)):
+            raw = self.run_cli(payload,profile=profile)
+            with Image(raw) as native:
+                self.assertEqual(native.call(b'in',b'out',b'work'),(expected,b'out',b'work'))
+        for profile in (0,1,2):
+            self.run_cli(wide,status=2,profile=profile)
+        self.run_cli(ordinary,status=2,profile=3)
+
+    def test_actual_compiler_ABI_is_checked_even_when_a_frontend_ignores_selection(self):
+        from tests.test_hia_core_json_frontend_native import borrowed_scalar_document
+        from tools.hia_selfhost_bulk import Body
+        from tools.hia_selfhost_cases import HEADER
+        from tools.qualify_hia_selfhost import compile_stage
+        # Two deliberately nonconforming, compiled HIA renderers emit a valid
+        # source regardless of the requested operator profile. The successful
+        # real compiler must still be checked before stdout publication.
+        for profile,u64 in ((0,True),(3,False)):
+            assembly = render_assembly(borrowed_scalar_document(u64=u64)).encode()
+            body = Body()
+            for at,value in enumerate(assembly):
+                body.effect('buffer.store',['v1',body.const('usize',at),body.const('u8',value)])
+            result = body.const('u32',len(assembly))
+            renderer,_ = compile_stage(self.folder,'nonconforming-renderer-'+str(profile),
+                self.compiler,(HEADER+body.text()+'  ret('+result+')\nend\n').encode())
+            receipt,packed = self.pack('nonconforming-pack-'+str(profile),
+                frame(renderer.read_bytes(),self.compiler.read_bytes(),profile))
+            path = self.folder/('nonconforming-json-'+str(profile))
+            path.write_bytes(packed[:receipt['core_u32']]);path.chmod(0o700)
+            observed = subprocess.run([path],input=b'ignored',capture_output=True,timeout=15,
+                env={'PATH':'/nonexistent','HOME':'/nonexistent'})
+            self.assertEqual((observed.returncode,observed.stdout,observed.stderr),(2,b'',b''))
 
     def test_native_CLI_output_executes_in_fresh_HIA_observer_without_legacy_child(self):
         from tools.hia_selfhost_native_observer import invoke as native_invoke, frame as observer_frame

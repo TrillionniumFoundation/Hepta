@@ -23,6 +23,7 @@ SOURCES = (
     "tests/test_hia_borrowed_u64_bindings.py",
     "tests/test_hia_native_release_dependency_binding.py",
     "tools/hia_borrowed_u64_cold_profile.py",
+    "tools/hia_borrowed_u64_operator_profile.py",
     "tools/hia_borrowed_u64_preparation_receipt.py",
     "tools/hia_borrowed_u64_prepare.py",
     "tools/hia_borrowed_u64_release_binding.py",

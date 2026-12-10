@@ -46,6 +46,14 @@ def export_document():
         'exports':['second','first'], 'functions':[constant('first',17),constant('second',29)]}
 
 
+def borrowed_scalar_document(*, u64=True):
+    from tools.qualify_hia_borrowed_u64 import scalar_source
+    return assemble_program(scalar_source(
+        'selfhost_flat_u64' if u64 else 'ordinary',
+        'u64' if u64 else 'u32',
+        0xfedcba9876543210 if u64 else 0x76543210)).as_dict()
+
+
 def vm_export_render(value,profile=1):
     from hepta.hia_program_runtime import _Machine,_Owner,_View
     raw=wire(value);arena,keys=arena_sizes(len(raw),4096,128)
@@ -80,6 +88,20 @@ class CoreJsonFrontendHiaSourceTests(unittest.TestCase):
         for candidate in ({**value,'module':'ordinary'}, {**value,'module':'selfhost_elf'},
                           {**value,'exports':['f0']},export_document()):
             self.assertEqual(vm_export_render(candidate,2)[0],0xfffffffb)
+
+    def test_borrowed_u64_requires_explicit_operator_and_module_in_both_directions(self):
+        value = borrowed_scalar_document()
+        expected = render_assembly(value).encode()
+        self.assertEqual(vm_export_render(value,3),(len(expected),expected))
+        for profile in (0,1,2,4,2**64-1):
+            with self.subTest(profile=profile):
+                self.assertEqual(vm_export_render(value,profile)[0],0xfffffffb)
+        for candidate in (borrowed_scalar_document(u64=False), export_document(),
+                          {**value,'module':'selfhost_elf'},
+                          {**value,'module':'selfhost_exec'},
+                          {**value,'exports':['f0']}):
+            with self.subTest(candidate=candidate):
+                self.assertEqual(vm_export_render(candidate,3)[0],0xfffffffb)
 
     def test_independent_VM_representation_and_refusals_before_B0(self):
         program = small_program()
@@ -149,6 +171,43 @@ class CoreJsonFrontendHiaNativeTests(unittest.TestCase):
             self.assertEqual(self.native.render(raw), expected)
             self.assertEqual(self.native.render(raw9), expected9)
         self.assertEqual(self.receipt['forbidden_compiler_modules_loaded'], [])
+
+    def test_native_borrowed_u64_operator_preserves_high_bits_and_rejects_implicit_ABI(self):
+        from tools.compile_hia_core_json import compile_core
+        from tools.qualify_hia_borrowed_u64 import Image
+        cases = [('flat',borrowed_scalar_document(u64=False),0x76543210),
+                 ('flat-u64',borrowed_scalar_document(),0xfedcba9876543210)]
+        for profile,value,expected in cases:
+            destination = self.folder/('borrowed-'+profile)
+            image = compile_core(wire(value),self.manifest,self.compiler,destination,
+                                 output_profile=profile)
+            with Image(image.read_bytes()) as native:
+                self.assertEqual(native.call(b'input',b'output',b'workspace'),
+                                 (expected,b'output',b'workspace'))
+            record = json.loads((destination/'frontend.receipt.json').read_bytes())
+            self.assertEqual(record['native_compile_receipt']['workspace_header']['232'],
+                             3 if profile=='flat-u64' else 0)
+        for profile in ('flat','elf','exec'):
+            destination = self.folder/('u64-refused-'+profile)
+            with self.assertRaises(ValueError):
+                compile_core(wire(borrowed_scalar_document()),self.manifest,
+                             self.compiler,destination,output_profile=profile)
+            self.assertFalse(destination.exists())
+        with self.assertRaises(ValueError):
+            self.native.render(wire(borrowed_scalar_document(u64=False)),output_profile='flat-u64')
+        # A source renderer's promise is insufficient: the actual successful
+        # compiler workspace must agree before any authorized image is written.
+        for profile,other in (('flat',True),('flat-u64',False)):
+            destination = self.folder/('compiler-ABI-refused-'+profile)
+            with patch.object(NativeCoreJsonFrontend,'render',
+                              return_value=render_assembly(borrowed_scalar_document(u64=other)).encode()):
+                with self.assertRaisesRegex(ValueError,'borrowed-return ABI'):
+                    compile_core(b'ignored by test renderer',self.manifest,self.compiler,
+                                 destination,output_profile=profile)
+            self.assertFalse((destination/'frontend.receipt.json').exists())
+            self.assertFalse(list(destination.glob('*.image.bin')))
+            self.assertNotIn('produced_image',json.loads(
+                (destination/'core-json-program.receipt.json').read_bytes()))
 
     def test_native_JSON_exports_compile_link_and_call_with_private_refusals(self):
         import ctypes

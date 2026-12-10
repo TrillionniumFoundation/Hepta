@@ -115,14 +115,15 @@ def dispatcher_reference():
     assert result==0xfffffffe and raw==b'\xa5'*3
     result,raw=vm_window(DISPATCH,b'verify',workspace=bytes(47))
     assert result==0xfffffffd and raw==b'\xa5'
-    for phase,profile in ((3,0),(0,4),(2,3),(5,0)):
+    for phase,profile in ((3,0),(0,5),(2,3),(2,4),(5,0)):
         workspace=bytearray(48)
         struct.pack_into('<Q',workspace,0,phase);struct.pack_into('<Q',workspace,40,profile)
         result,raw=vm_window(DISPATCH,b'assemble',workspace=workspace)
         assert result==0xfffffffd and raw==b'\xa5'
     workspace=struct.pack('<6Q',5,0,0,0,0,3)
     for argument, expected in ((b'--output-profile=flat',1), (b'--output-profile=elf',2),
-                               (b'--output-profile=exec',3), (b'--output-profile=elfx',0),
+                               (b'--output-profile=exec',3), (b'--output-profile=flat-u64',5),
+                               (b'--output-profile=elfx',0), (b'--output-profile=flat-u64x',0),
                                (b'--output-profile=',0), (b'--Output-profile=elf',0)):
         result,raw=vm_window(DISPATCH,argument,workspace=workspace)
         assert result==expected and raw==b'\xa5'
@@ -166,13 +167,61 @@ def packer_reference():
         result,raw=vm_window(PACKER,frame,capacity=len(expected)+1,start=start,count=count)
         assert result==len(expected) and raw==(expected+b'\xa5')[start:start+count],(start,result)
     for source,capacity,status in [(frame[:-1],4,0xffffffff),(frame,4,0xfffffffe),
-                                   (struct.pack('<6Q',MAGIC,1,1,1,4,5)+frame[48:],4,0xffffffff),
+                                   (struct.pack('<6Q',MAGIC,1,1,1,5,5)+frame[48:],4,0xffffffff),
                                    (struct.pack('<6Q',MAGIC,1,1,1,2,0)+frame[48:51],4,0xffffffff)]:
         result,raw=vm_window(PACKER,source,capacity=capacity,count=capacity)
         assert result==status and raw==b'\xa5'*capacity
 
 
 class AgentStdioSourceTests(unittest.TestCase):
+    def test_operator_ABI_metadata_retains_original_author_and_complete_declaration(self):
+        from tools import hia_borrowed_u64_operator_profile as selected
+        cold=selected.retained
+        raw=(cold.ROOT/cold.METADATA).read_bytes()
+        self.assertEqual(cold.pin(raw),selected.OPERATOR_METADATA)
+        retained=selected.metadata_retained(raw)
+        self.assertEqual(cold.pin(retained),cold.CURRENT_METADATA)
+        self.assertEqual(selected.metadata_retained(retained),retained)
+        self.assertEqual(cold.pin(selected.metadata_predecessor(raw)),cold.PREVIOUS_METADATA)
+        self.assertEqual(cold.pin(Path(cold.__file__).read_bytes()),selected.RETAINED_SOURCE)
+        current=json.loads(raw);previous=json.loads(retained)
+        field=current['agent_stdio_application'].pop('output_profile_selection')
+        previous['agent_stdio_application'].pop('output_profile_selection')
+        self.assertEqual(current,previous)
+        self.assertIn('compiler scratch word 232',field)
+        self.assertEqual(current['native_cold_qualification']['qualification_wall_limit_seconds'],180)
+        self.assertEqual(current['native_cold_qualification']['cleanup_wall_limit_seconds'],3)
+        self.assertEqual(len(current['native_cold_qualification']['phase_plan_catalog']),60)
+        for changed in (raw[:-1],raw+b'\n',raw.replace(b'flat-u64',b'flat-u32',1),
+                        raw.replace(b'"production_activated": false',b'"production_activated": true',1)):
+            with self.assertRaises(ValueError):selected.metadata_retained(changed)
+
+    def test_private_compilation_phase_requires_actual_ABI_with_legacy_format_phase_unchanged(self):
+        flat = b'\x55\x48\x89\xe5'
+        for profile,actual,expected in (
+                (0,0,1),(4,3,1),(0,3,0xffffffff),(1,3,0xffffffff),
+                (2,3,0xffffffff),(4,0,0xffffffff),(4,1,0xffffffff),(4,2,0xffffffff),
+                (4,4,0xffffffff),(4,2**32+3,0xffffffff),(3,3,0xfffffffd)):
+            workspace = bytearray(240)
+            struct.pack_into('<Q',workspace,0,7)
+            struct.pack_into('<Q',workspace,40,profile)
+            struct.pack_into('<Q',workspace,232,actual)
+            with self.subTest(profile=profile,actual=actual):
+                self.assertEqual(vm_window(DISPATCH,flat,workspace=workspace),(expected,b'\xa5'))
+        for size in (48,239):
+            workspace=bytearray(size);struct.pack_into('<Q',workspace,0,7)
+            self.assertEqual(vm_window(DISPATCH,flat,workspace=workspace),(0xfffffffd,b'\xa5'))
+        for kind in (1,2):
+            elf=bytearray(64);elf[:7]=b'\x7fELF\x02\x01\x01'
+            struct.pack_into('<HH',elf,16,kind,62)
+            workspace=bytearray(240);struct.pack_into('<Q',workspace,0,7)
+            struct.pack_into('<Q',workspace,40,kind)
+            # Explicit exports may retain compiler profile zero: preserve the
+            # original ELF format check while excluding only borrowed-u64.
+            self.assertEqual(vm_window(DISPATCH,elf,workspace=workspace),(1,b'\xa5'))
+        workspace=struct.pack('<6Q',2,0,0,0,0,0)
+        self.assertEqual(vm_window(DISPATCH,flat,workspace=workspace),(1,b'\xa5'))
+
     def test_generated_sources_and_dispatcher_vm_before_native_seed(self):
         self.assertEqual(DISPATCH.read_text(),render_assembly(document(dispatcher_source(),'agent_stdio_dispatch')))
         self.assertEqual(PACKER.read_text(),render_assembly(document(packer_source(),'agent_stdio_packer')))
@@ -311,7 +360,7 @@ class AgentStdioNativeTests(unittest.TestCase):
         cls.compiler=Path(actual['generations'][-1]['produced_image'])
         assert all(h==sha256(cls.compiler.read_bytes()).hexdigest() for h in outer['generation_sha256'])
         cls.executables={profile:build(cls.root/profile,cls.compiler,cls.cold,output_profile=profile)
-                         for profile in ('flat','elf','exec','portable')}
+                         for profile in ('flat','elf','exec','portable','flat-u64')}
         source=DISPATCH.parents[2]/'examples/hia_bootstrap/selfhost.hepta'
         cls.assembly=(source.parent/'bytesum.hepta').read_bytes()
         cls.sample=assemble_program(cls.assembly).as_dict()
@@ -321,7 +370,7 @@ class AgentStdioNativeTests(unittest.TestCase):
                               capture_output=True,timeout=20,env={'PATH':'','LANG':'C'},**kwargs)
 
     def test_capabilities_and_usage_need_no_stdin_payload_or_host_tools(self):
-        for index,profile in enumerate(('flat','elf','exec','portable')):
+        for index,profile in enumerate(('flat','elf','exec','portable','flat-u64')):
             p=self.invoke(['capabilities'],b'not JSON',profile)
             self.assertEqual((p.returncode,p.stderr),(0,b''))
             self.assertEqual(json.loads(p.stdout),{**EXPECTED_CAPABILITY,'build_profile':index})
@@ -578,12 +627,44 @@ class AgentStdioNativeTests(unittest.TestCase):
             refused=self.invoke(['assemble'],source,profile=profile)
             self.assertEqual((refused.returncode,refused.stdout),(2,b''))
 
-    def test_portable_compiler_selects_all_three_outputs_without_another_binary(self):
+    def test_borrowed_u64_requires_operator_consent_for_all_JSON_and_assembly_commands(self):
+        from tests.test_hia_core_json_frontend_native import borrowed_scalar_document
+        from tools.qualify_hia_borrowed_u64 import Image
+        wide = borrowed_scalar_document()
+        ordinary = borrowed_scalar_document(u64=False)
+        for u64,value in ((True,wide),(False,ordinary)):
+            source=render_assembly(value).encode();wire=json.dumps(value).encode()
+            selected='flat-u64' if u64 else 'flat'
+            for action,payload in (('compile',wire),('verify',wire),('render-assembly',wire),
+                                   ('assemble',source),('check-assembly',source)):
+                with self.subTest(u64=u64,action=action):
+                    result=self.invoke([action],payload,profile=selected)
+                    self.assertEqual((result.returncode,result.stderr),(0,b''))
+                    if action in ('compile','assemble'):
+                        with Image(result.stdout) as native:
+                            self.assertEqual(native.call(b'in',b'out',b'work'),
+                                (0xfedcba9876543210 if u64 else 0x76543210,b'out',b'work'))
+                    elif action=='render-assembly':self.assertEqual(result.stdout,source)
+                    else:self.assertEqual(result.stdout,EXPECTED_VERIFIED)
+                    for refused in (('flat','elf','exec','portable') if u64 else ('flat-u64',)):
+                        result=self.invoke([action],payload,profile=refused)
+                        self.assertEqual((result.returncode,result.stdout),(2,b''))
+        # The module name cannot authorize the new ABI when its entry type is
+        # still u32: real native semantic validation remains mandatory.
+        malformed={**ordinary,'module':'selfhost_flat_u64'}
+        for action,payload in (('compile',json.dumps(malformed).encode()),
+                               ('assemble',render_assembly(malformed).encode())):
+            result=self.invoke([action],payload,profile='flat-u64')
+            self.assertEqual((result.returncode,result.stdout),(2,b''))
+
+    def test_portable_compiler_selects_all_explicit_outputs_without_another_binary(self):
         from tools.qualify_hia_selfhost_cli import echo_source
+        from tests.test_hia_core_json_frontend_native import borrowed_scalar_document
         sources = {
             'flat': self.assembly,
             'elf': self.assembly.replace(b'v8 selfhost\n', b'v8 selfhost_elf\n', 1),
             'exec': echo_source().replace(b'v8 selfhost\n', b'v8 selfhost_exec\n', 1),
+            'flat-u64':render_assembly(borrowed_scalar_document()).encode(),
         }
         expected_default = self.invoke(['assemble'], sources['flat'])
         actual_default = self.invoke(['assemble'], sources['flat'], profile='portable')

@@ -24,6 +24,7 @@ if __package__ in (None, ""):
 
 from tools import hia_native_release_dependency_binding as current
 from tools import hia_borrowed_u64_cold_profile as cold
+from tools import hia_borrowed_u64_operator_profile as operator
 from tools.run_hia_unittest_gate import load_declared_suite, run_suite
 
 SELF = "tools/qualify_hia_current_u64_release_bindings.py"
@@ -144,6 +145,13 @@ def current_inputs(inputs):
                             for stage in current.STAGES)
     for name in sorted(historical_names):
         inputs.read(name)
+    # Preserve the exact original eight-method suite and its original metadata.
+    # The new declaration is admitted by complete byte identity and a complete
+    # inverse, while the physical current source remains separately captured.
+    current_metadata = inputs.raw[cold.METADATA]
+    retained_metadata = operator.metadata_retained(current_metadata)
+    if retained_metadata != current_metadata:
+        replacements[cold.METADATA] = retained_metadata
     inputs.read(CONTROL_MODULE.replace(".", "/") + ".py")
     inputs.imports()
     inputs.verify()
@@ -152,6 +160,9 @@ def current_inputs(inputs):
         "passed": True, "graphs": selected, "source_inputs": len(profile["source_inputs"]),
         "original_nodes": 14224, "original_comparisons": 4786,
         "complete_inverse_and_forward_verified": True, "native_execution_claimed": False,
+        "operator_metadata": {"current": current.pin(current_metadata),
+                              "retained": current.pin(retained_metadata),
+                              "complete_inverse_verified": True},
     }
 
 
@@ -250,12 +261,13 @@ def qualify(source, output):
     output.mkdir(mode=0o700)
     report = {"schema": "hepta.hia.current-u64-release-binding-gate.v1", "passed": False,
               "original_test_count": 8, "current_control_count": CONTROL_COUNT,
-              "changed_historical_inputs": 4, "native_execution_claimed": False,
+              "changed_historical_graph_inputs": 4, "native_execution_claimed": False,
               "whole_cold_qualified": False, "whole_native_delivery_qualified": False}
     inputs = None
     try:
         inputs = Inputs(source)
         profile, replacements, names, report["current"] = current_inputs(inputs)
+        report["changed_historical_inputs"] = len(replacements)
         fixture = output / "historical-inputs"
         fixture_rows = write_fixture(inputs, names, replacements, fixture)
         report["historical"] = run_original(inputs, fixture, output / "original-eight.log")
