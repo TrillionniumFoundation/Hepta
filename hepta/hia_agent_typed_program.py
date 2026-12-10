@@ -27,6 +27,7 @@ PYTHON_OWNERS = (
     'hia_agent_typed_workspace.py', 'hia_typed_workspace_worker_bundle.py',
     'hia_nominal_program_native.py',
     'hia_program_selfhost.py',
+    'hia_typed_current_worker_bundle.py', 'hia_worker_store_profile.py',
 )
 
 
@@ -51,11 +52,11 @@ def _scope(importer):
     from .hia_agent_candidate_native import NativeAgentCandidateImport
     from .hia_agent_typed_workspace import _current_importer
     from .hia_nominal_program_native import SELECTOR, PIN_SELECTOR
-    from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
+    from .hia_typed_program_worker_bundle import is_typed_program_worker_binding
 
     helpers._check_scope_owner()
     active, owner = helpers._ACTIVE, helpers._SCOPE_OWNER
-    if (type(active) is not NativeTypedProgramWorkerBinding or owner is None
+    if (not is_typed_program_worker_binding(active) or owner is None
             or type(importer) is not NativeAgentCandidateImport):
         raise AgentRejected('E_HIA_NATIVE_UNAVAILABLE',
                             'workspace-v6 requires the explicit current native-program Worker')
@@ -72,10 +73,10 @@ def _scope(importer):
 def capability(importer):
     from . import hia_native_helpers as helpers
     from .hia_agent_candidate_native import NativeAgentCandidateImport
-    from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
+    from .hia_typed_program_worker_bundle import is_typed_program_worker_binding
 
     helpers._check_scope_owner()
-    selected = (type(helpers._ACTIVE) is NativeTypedProgramWorkerBinding
+    selected = (is_typed_program_worker_binding(helpers._ACTIVE)
                 and type(importer) is NativeAgentCandidateImport)
     build = None
     if selected:

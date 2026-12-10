@@ -42,7 +42,11 @@ def _identity(program):
 
 class NativeTypedWorkspaceWorkerBinding:
     def __init__(self, snapshot, expected_sha256):
-        from .hia_worker_store_profile import IMPORT_SCHEMA, NativeWorkerStoreBinding
+        from .hia_worker_store_profile import IMPORT_SCHEMA
+        self._initialize(snapshot, expected_sha256, profile_schema=SCHEMA, store_schema=IMPORT_SCHEMA)
+
+    def _initialize(self, snapshot, expected_sha256, *, profile_schema, store_schema):
+        from .hia_worker_store_profile import NativeWorkerStoreBinding
         from .hia_nominal_program_native import (
             _Selection, _relative_member, LEGACY_SELECTORS, SEMANTIC_SOURCES,
         )
@@ -57,7 +61,7 @@ class NativeTypedWorkspaceWorkerBinding:
         if (type(record) is not dict or set(record) != {
                 'schema', 'target', 'abi', 'worker_bundle', 'worker_bundle_sha256',
                 'nominal_manifest', 'nominal_manifest_sha256', 'nominal_groups'}
-                or record['schema'] != SCHEMA or record['target'] != authority.TARGET
+                or record['schema'] != profile_schema or record['target'] != authority.TARGET
                 or record['abi'] != authority.ABI
                 or not authority._digest(record['worker_bundle_sha256'])
                 or not authority._digest(record['nominal_manifest_sha256'])
@@ -68,7 +72,7 @@ class NativeTypedWorkspaceWorkerBinding:
         base = self.capture(authority._path(record['worker_bundle'], snapshot.path.parent),
                             authority.MAX_BUNDLE_BYTES, record['worker_bundle_sha256'])
         base_record = authority._decode(base.raw)
-        if (type(base_record) is not dict or base_record.get('schema') != IMPORT_SCHEMA
+        if (type(base_record) is not dict or base_record.get('schema') != store_schema
                 or base_record.get('target') != authority.TARGET or base_record.get('abi') != authority.ABI):
             raise ValueError('typed Worker requires the original native import profile')
         helpers, helper_record = self.helper_base(self.capture(
@@ -185,7 +189,7 @@ class NativeTypedWorkspaceWorkerBinding:
         self.native_candidate_import = base_binding.native_candidate_import
         self._importer = self.native_candidate_import
         self._selections = dict(self.selections)
-        self.check_files()
+        NativeTypedWorkspaceWorkerBinding.check_files(self)
 
     def helper_base(self, captured):
         """Read only the finite, existing base schema graph before mapping.
@@ -287,12 +291,22 @@ class NativeTypedWorkspaceWorkerBinding:
         return self._base_binding
 
 
-def is_typed_worker_binding(active):
+def is_typed_workspace_worker_binding(active):
     if type(active) is NativeTypedWorkspaceWorkerBinding:
         return True
-    if type(active).__module__ == __package__ + '.hia_typed_program_worker_bundle':
-        from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
-        return type(active) is NativeTypedProgramWorkerBinding
+    if type(active).__module__ == __package__ + '.hia_typed_current_worker_bundle':
+        from .hia_typed_current_worker_bundle import NativeCurrentTypedWorkspaceWorkerBinding
+        return type(active) is NativeCurrentTypedWorkspaceWorkerBinding
+    return False
+
+
+def is_typed_worker_binding(active):
+    if is_typed_workspace_worker_binding(active):
+        return True
+    if type(active).__module__ in (__package__ + '.hia_typed_program_worker_bundle',
+                                  __package__ + '.hia_typed_current_worker_bundle'):
+        from .hia_typed_program_worker_bundle import is_typed_program_worker_binding
+        return is_typed_program_worker_binding(active)
     return False
 
 
