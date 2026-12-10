@@ -4550,6 +4550,12 @@ SOURCE_FILES = (
     'tools/qualify_hia_selfhost_borrowed_installed.py',
     'tools/qualify_hia_typed_native_manifest.py',
     'tools/qualify_hia_typed_release_registration.py',
+    'tools/hia_typed_native_package_successor.py',
+    'tools/generate_hia_typed_native_package_successor.py',
+    'tests/test_hia_typed_native_package_successor.py',
+    'tests/fixtures/hia_typed_native_package_source_successor_v1.json',
+    'tools/hia_typed_native_contract_production.py',
+    'docs/hia_typed_native_package_evidence/native-contract-production.json.gz',
 )
 
 
