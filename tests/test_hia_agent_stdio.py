@@ -177,7 +177,8 @@ class AgentStdioSourceTests(unittest.TestCase):
     def test_operator_ABI_metadata_retains_original_author_and_complete_declaration(self):
         from tools import hia_borrowed_u64_operator_profile as selected
         cold=selected.retained
-        raw=(cold.ROOT/cold.METADATA).read_bytes()
+        current=(cold.ROOT/cold.METADATA).read_bytes()
+        raw=selected.metadata_pre_common(current)
         self.assertEqual(cold.pin(raw),selected.OPERATOR_METADATA)
         retained=selected.metadata_retained(raw)
         self.assertEqual(cold.pin(retained),cold.CURRENT_METADATA)
