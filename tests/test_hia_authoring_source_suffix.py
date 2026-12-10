@@ -16,6 +16,7 @@ from unittest.mock import patch
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from tools import hia_native_package_custody as custody
 from tools.hia_native_package_source_history import pin, rewrite
+from tools import hia_native_package_optional_target_successor as target_successor
 from tests import test_hia_native_package_custody as original_controls
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +56,7 @@ class AuthoringSourceSuffixTests(unittest.TestCase):
     def test_complete_generator_and_custody_relations_are_exact_in_both_directions(self):
         for name, relation in profile()["source_relations"].items():
             with self.subTest(path=name):
-                current = (ROOT / name).read_bytes()
+                current = target_successor.retained_source(ROOT, name)
                 previous = rewrite(current, relation, inverse=True)
                 self.assertEqual(rewrite(previous, relation), current)
                 for raw in (current + b"\n", current[:-1], bytearray(current)):
@@ -66,7 +67,7 @@ class AuthoringSourceSuffixTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     rewrite(current, bad, inverse=True)
         relation = profile()["source_relations"]["tools/hia_native_package_custody.py"]
-        current = (ROOT / "tools/hia_native_package_custody.py").read_bytes()
+        current = target_successor.retained_source(ROOT, "tools/hia_native_package_custody.py")
         previous = rewrite(current, relation, inverse=True)
         expected = previous
         for row in profile()["renames"]:
@@ -81,7 +82,7 @@ class AuthoringSourceSuffixTests(unittest.TestCase):
             with self.subTest(path=name):
                 self.assertEqual(pin((ROOT / name).read_bytes()), expected)
         control = value["retained_development_control"]
-        raw = (ROOT / control["path"]).read_bytes()
+        raw = target_successor.retained_source(ROOT, control["path"])
         lines = raw.splitlines(keepends=True)
         methods = {
             node.name: sha256(b"".join(lines[node.lineno - 1:node.end_lineno])).hexdigest()

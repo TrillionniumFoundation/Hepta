@@ -1,0 +1,81 @@
+name: HIA six verified merged branch cleanup
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hia-native-finalization-20261209
+    paths:
+      - '.github/workflows/hia-six-merged-branch-cleanup.yml'
+      - 'tools/cleanup_hia_merged_branches.py'
+      - 'tests/test_hia_merged_branch_cleanup.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-six-merged-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  exact-six-merged-branches:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Select the isolated evidence directory
+        run: echo "HIA_CLEANUP_OUTPUT=${RUNNER_TEMP}/hia-six-merged-branch-cleanup" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Prove refusals and real local Git atomic behavior
+        id: controls
+        run: python -I -B tools/run_hia_unittest_gate.py tests.test_hia_merged_branch_cleanup
+      - name: Recheck and atomically delete only the exact six merged heads
+        id: cleanup
+        env:
+          HIA_CLEANUP_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B tools/cleanup_hia_merged_branches.py \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$HIA_CLEANUP_OUTPUT" --apply
+      - name: Retain actual outcomes without retrying mutations
+        if: always()
+        env:
+          HIA_STEP_RESULTS: ${{ toJSON(steps) }}
+        run: |
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_CLEANUP_OUTPUT'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          steps = json.loads(os.environ['HIA_STEP_RESULTS'])
+          report = {
+              'schema': 'hepta.hia.six-merged-branch-cleanup-ci-outcomes.v1',
+              'expected_head': os.environ['HIA_EXPECTED_HEAD'],
+              'github_run_id': os.environ['GITHUB_RUN_ID'],
+              'github_run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
+                        for name, row in steps.items()},
+              'automatic_mutation_retry': False,
+          }
+          (root / 'ci-outcomes.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(report, sort_keys=True))
+          PY
+      - name: Upload complete preflight and terminal evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-six-branch-cleanup-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_CLEANUP_OUTPUT }}/
+          compression-level: 1
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,117 @@
+name: HIA current native thirteen-product publication
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hia-native-finalization-20261209
+    paths:
+      - '.github/workflows/hia-native-finalization.yml'
+      - 'tools/derive_hia_background_bridge_publication.py'
+      - 'tools/hia_background_bridge_source_derivation.py'
+      - 'tests/test_hia_background_bridge_publication.py'
+      - 'tools/hia_background_bridge_native_prepare.py'
+      - 'tools/hia_background_bridge_prepare.py'
+      - 'tools/hia_background_bridge_successor.py'
+      - 'docs/HIA_BACKGROUND_BRIDGE_SUCCESSOR_V1.json'
+      - 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-native-finalization-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  current-thirteen-products:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      HIA_EXPECTED_HEAD: ${{ github.sha }}
+    steps:
+      - name: Select the isolated development output
+        shell: bash
+        run: echo "HIA_FINALIZATION=${RUNNER_TEMP}/hia-native-finalization" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install the original development dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y binutils strace
+          python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+      - name: Fetch the frozen seven-root carrier
+        id: root_transport
+        run: git fetch --no-tags --depth=2 origin 10d5d035788cf61cad9db5cb83063d4d0e777fa7
+      - name: Check current bridge receipt and refusal controls
+        id: controls
+        run: |
+          python -I -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_background_bridge_feedback \
+            tests.test_hia_background_bridge_successor \
+            tests.test_hia_background_bridge_publication
+      - name: Derive all thirteen products with the original native gates
+        id: publication
+        run: |
+          set -euo pipefail
+          python -I -B tools/derive_hia_background_bridge_publication.py \
+            --source "$GITHUB_WORKSPACE" \
+            --expected-head "$HIA_EXPECTED_HEAD" \
+            --output "$HIA_FINALIZATION"
+      - name: Preserve all actual outcomes and evidence modes
+        if: always()
+        id: archive
+        env:
+          HIA_STEP_RESULTS: ${{ toJSON(steps) }}
+        run: |
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          import json, os, tarfile
+          root = Path(os.environ['HIA_FINALIZATION'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          steps = json.loads(os.environ['HIA_STEP_RESULTS'])
+          document = {
+              'schema': 'hepta.hia.background-bridge-publication-ci-outcomes.v1',
+              'expected_head': os.environ['HIA_EXPECTED_HEAD'],
+              'github_run_id': os.environ['GITHUB_RUN_ID'],
+              'github_run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
+                        for name, row in steps.items()},
+              'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
+              'remote_references_changed': False,
+          }
+          (root / 'ci-outcomes.json').write_text(json.dumps(document, indent=2, sort_keys=True) + '\n')
+          archive = root.with_name(root.name + '-evidence.tar.gz')
+          with tarfile.open(archive, 'x:gz', compresslevel=1, format=tarfile.PAX_FORMAT) as tar:
+              tar.add(root, arcname='derivation', recursive=True)
+              portable = root.with_name(root.name + '-portable')
+              if portable.is_dir():
+                  tar.add(portable, arcname='portable', recursive=True)
+          digest = sha256()
+          with archive.open('rb') as stream:
+              for chunk in iter(lambda: stream.read(1048576), b''):
+                  digest.update(chunk)
+          archive.with_suffix(archive.suffix + '.sha256').write_text(
+              digest.hexdigest() + '  ' + archive.name + '\n')
+          print(json.dumps(document, sort_keys=True))
+          PY
+      - name: Upload complete success or failure evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-native-finalization-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.HIA_FINALIZATION }}-evidence.tar.gz
+            ${{ env.HIA_FINALIZATION }}-evidence.tar.gz.sha256
+            ${{ env.HIA_FINALIZATION }}/observation.json
+            ${{ env.HIA_FINALIZATION }}/startup-failure.json
+            ${{ env.HIA_FINALIZATION }}/ci-outcomes.json
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

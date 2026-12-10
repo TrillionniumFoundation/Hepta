@@ -160,7 +160,9 @@ def original_cli_guard_view(root=ROOT, *, install=True):
             "executing CLI history reader differs")
     executing = history._read(_EXECUTED_PATH)
     inputs = {name: current.take(name) for name in profile["current_input_sources"]}
-    require({name: history.pin(raw) for name, raw in inputs.items()}
+    from tools import hia_native_package_cli_input_successor as input_successor
+    comparison = input_successor.InputComparison(current, inputs, profile)
+    require({name: history.pin(raw) for name, raw in comparison.sources.items()}
             == profile["current_input_sources"], "complete CLI history support inputs changed")
     prior = original_cli_source(inputs[SOURCE], profile)
     original_history_source(inputs[history.SELF], profile)
@@ -237,6 +239,7 @@ def original_cli_guard_view(root=ROOT, *, install=True):
             "complete_inverse_and_forward_replay_verified": True,
             "suite_complete_inverse_and_forward_replay_verified": True,
             "physical_current_sources": {name: history.pin(raw) for name, raw in inputs.items()},
+            "retained_input_comparison": comparison.review,
             "materialized_owner_sources": {name: history.pin(raw) for name, raw in owners.items()},
             "materialized_current_preflight": history.pin(inputs[PREFLIGHT]),
             "borrowed_current_compiler_source": history.pin(inputs[QUALIFIER]),
@@ -250,6 +253,7 @@ def original_cli_guard_view(root=ROOT, *, install=True):
         record_before = json.dumps(record, sort_keys=True)
         current.verify()
         materialized.verify()
+        comparison.verify()
         if install:
             sys.modules["tools.build_hia_cli_native"] = module
             tools.build_hia_cli_native = module
@@ -272,6 +276,7 @@ def original_cli_guard_view(root=ROOT, *, install=True):
             _verify_namespace(qualifier, qualifier_state)
             current.verify()
             materialized.verify()
+            comparison.verify()
             require(history._read(_EXECUTED_PATH) == executing,
                     "executing CLI history reader changed at terminal")
             require(history._read(ROOT / QUALIFIER)[0] == inputs[QUALIFIER],

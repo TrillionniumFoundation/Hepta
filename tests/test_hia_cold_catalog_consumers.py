@@ -46,11 +46,36 @@ def original(name):
 class ColdCatalogConsumerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.metadata_raw = (ROOT / history.METADATA).read_bytes()
+        from tests.hia_current_caller_input_profile import Capture
+        from tools import hia_borrowed_u64_cold_profile as current
+
+        # These original methods compare the complete fixed C2 consumer domain.
+        # Capture the physical v96 source first and retain it through cleanup;
+        # only their labelled comparison input receives the exact v95 inverse.
+        cls.source_capture = Capture(ROOT)
+        cls.addClassCleanup(cls.source_capture.verify)
+        cls.physical_metadata_raw = cls.source_capture.read(history.METADATA)
+        cls.source_capture.read("tools/hia_borrowed_u64_cold_profile.py")
+        cls.metadata_raw = current.metadata_predecessor(cls.physical_metadata_raw)
         cls.metadata = json.loads(cls.metadata_raw)
         cls.prior = json.loads(history.metadata_predecessor(cls.metadata_raw))
         cls.entries = cls.metadata['native_cold_qualification']['phase_plan_catalog']
         cls.old_entries = cls.prior['native_cold_qualification']['phase_plan_catalog']
+
+    def test_actual_u64_metadata_stays_captured_outside_the_fixed_comparison(self):
+        from tools import hia_borrowed_u64_cold_profile as current
+
+        self.assertEqual(self.source_capture.rows[history.METADATA][0], self.physical_metadata_raw)
+        self.assertEqual(history.pin(self.physical_metadata_raw), current.CURRENT_METADATA)
+        self.assertEqual(history.pin(self.metadata_raw), current.PREVIOUS_METADATA)
+        self.assertNotEqual(self.physical_metadata_raw, self.metadata_raw)
+        with self.assertRaisesRegex(ValueError, 'unreviewed physical C2 source'):
+            history.metadata_predecessor(self.physical_metadata_raw)
+        for altered in (self.physical_metadata_raw[:-1], self.physical_metadata_raw + b'\n',
+                        self.metadata_raw):
+            with self.subTest(pin=history.pin(altered)), self.assertRaises(ValueError):
+                current.metadata_predecessor(altered)
+        self.source_capture.verify()
 
     def test_complete_reviewed_catalog_and_only_the_two_framing_changes(self):
         for entries, expected in ((self.entries, CURRENT_PIN), (self.old_entries, PRIOR_PIN)):

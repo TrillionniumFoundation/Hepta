@@ -1,0 +1,74 @@
+"""Reconstruct the existing native source builder from the observed current B3.
+
+This is finite component construction. It neither admits a cold report nor
+transfers qualification from the independent compiler fixed-point observation.
+The two ordinary compiler calls and native self-repacking retain their original
+per-call limits. Complete source and compiler bytes are checked before/after.
+"""
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+
+SOURCE = Path('/workspace/scratch/82ac8730eb6f/branch-native-work')
+OUTPUT = Path('/workspace/scratch/82ac8730eb6f/branch-native-evidence/source-builder')
+COMPILER = Path('/workspace/scratch/82ac8730eb6f/compiler-evidence/B3.image.bin')
+FIXED_POINTS = COMPILER.parent / 'fixed-points.json'
+sys.path.insert(0, str(SOURCE))
+from tools.qualify_hia_selfhost import compile_stage, invoke
+from tools import build_hia_source_build as original
+
+def pin(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+OUTPUT.mkdir(mode=0o700, exist_ok=False)
+files = {name: (SOURCE / name).read_bytes() for name in original.SOURCES}
+compiler = COMPILER.read_bytes()
+fixed_raw = FIXED_POINTS.read_bytes()
+fixed = json.loads(fixed_raw)
+need(pin(compiler) == {'bytes':646696, 'sha256':'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'}, 'current B3 identity differs')
+need(fixed['source_commit'] == '03be269353d305d9022dd623a5df33bd89fd7d43'
+     and fixed['checks']['B1_B2_B3_equal'] is True
+     and fixed['source_sha256'] == sha256(files[original.SOURCES[1]]).hexdigest(), 'current fixed-point source evidence differs')
+pinned = OUTPUT / 'compiler.image.bin'
+pinned.write_bytes(compiler)
+pinned.chmod(0o400)
+images, calls = {}, {}
+for label, name in (('policy', original.SOURCES[0]), ('packer', original.SOURCES[2])):
+    path, receipt = compile_stage(OUTPUT, label, pinned, files[name])
+    raw = path.read_bytes()
+    original._check_compile_receipt(receipt, compiler=compiler, source=files[name], produced=raw)
+    images[label] = (path, raw)
+    calls[label] = receipt
+frame = struct.pack('<4Q', original.PACK_MAGIC, len(images['policy'][1]), len(compiler), len(images['packer'][1])) + images['policy'][1] + compiler + images['packer'][1]
+receipt, packed = invoke(OUTPUT, 'bootstrap-pack', images['packer'][0], frame)
+executable = original._check_pack_output(receipt, packed, artifact=images['packer'][1], source=frame)
+need(pin(executable) == {'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'}, 'actual current source builder differs')
+self_compile = original._run_captured(executable, 'compile', files[original.SOURCES[1]], OUTPUT)
+need(self_compile.returncode == 0 and self_compile.stderr == b'' and self_compile.stdout == compiler, 'native builder did not reproduce current B3')
+wire = original._source_bundle([files[name] for name in original.SOURCES[:3]])
+sources = dict(zip(original.ROLE_NAMES, [files[name] for name in original.SOURCES[:3]], strict=True))
+selected_images = dict(zip(original.ROLE_NAMES, [images['policy'][1], compiler, images['packer'][1]], strict=True))
+rebuilt, kit, generations = original._rebuild_source_seed(executable, wire, sources, selected_images, OUTPUT)
+need(rebuilt == executable, 'native builder fixed point differs')
+need(COMPILER.read_bytes() == compiler and FIXED_POINTS.read_bytes() == fixed_raw
+     and pinned.read_bytes() == compiler and all((SOURCE / name).read_bytes() == raw for name,raw in files.items()), 'construction input changed')
+target = OUTPUT / 'hia-source-build'
+target.write_bytes(executable)
+target.chmod(0o500)
+(OUTPUT / 'sourcekit.bin').write_bytes(kit)
+report = {'schema':'hepta.hia.background-bridge-source-builder-component.v1', 'passed':True,
+    'source':str(SOURCE), 'current_compiler':pin(compiler), 'fixed_point_observation':pin(fixed_raw),
+    'source_inputs':{name:pin(raw) for name,raw in files.items()}, 'compile_calls':calls,
+    'pack_call':receipt, 'actual_native_builder':pin(executable), 'sourcekit':pin(kit),
+    'native_generations':generations, 'current_compiler_reproduced':True,
+    'source_bytes_preserved':True, 'original_call_limits_preserved':True,
+    'whole_cold_qualified':False, 'whole_release_qualified':False,
+    'native_installation_qualified':False, 'historical_qualification_reused':False}
+(OUTPUT / 'report.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+print(json.dumps({'passed':True,'native_builder':pin(executable),'generations':len(generations)}, sort_keys=True))

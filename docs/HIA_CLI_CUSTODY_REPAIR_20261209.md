@@ -40,3 +40,18 @@ python -B tools/generate_hia_cli_custody_package_successor.py
 python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_assembly_source_history tests.test_hia_cli_custody_package_successor
 python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_discovery_source_successor
 ```
+
+## Complete retained input integration
+
+The next current CI run exposed twelve additional source endpoints in the
+pre-u64 fixture that had not been composed with the current integration. Each
+now has an exact whole-file inverse and forward replay to the already fixed
+`9dcc8256ef89d18cc959b77bfd8eb8107c1a3f64` input. The original 544-file input
+inventory, seven historical method bodies, physical capture implementation and
+refusal assertions remain unchanged. The current negative-test fixture now
+copies the complete captured support closure, including the assembly-history
+reader it actually invokes, and verifies the source capture after copying.
+
+All twelve current and historical reader tests pass with no skips, including
+unknown current bytes, late file/mode/inode changes and historical-view cleanup.
+These are source-regression results; no native product scope is inferred.

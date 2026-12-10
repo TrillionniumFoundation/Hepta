@@ -54,6 +54,8 @@ OPTIONAL_TARGET_SOURCES = frozenset({
     "examples/hia_bootstrap/selfhost_aarch64_compact.hepta",
     "examples/hia_bootstrap/selfhost_aarch64_darwin_compact.hepta",
     "examples/hia_bootstrap/selfhost_aarch64_host4.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64_ios_macho.hepta",
+    "examples/hia_bootstrap/selfhost_aarch64_macos_macho.hepta",
     "tests/hia_aarch64_codegen_abi_caller.S",
     "tests/hia_aarch64_compact_finite_entry.S",
 })

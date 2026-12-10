@@ -515,7 +515,7 @@ def render_error(o:mutbuf,w:mutbuf,phase:u64) -> u32:
         return invoke(o,202,get(w,48),307,ERQ,n,ERO,4096,ERROR_WORK,32768)
     if phase==202:
         n=get(w,ERROR_WORK)
-        if get(o,FEEDBACK)!=0 or n==0 or n>4096:
+        if get(o,FEEDBACK)!=n or n==0 or n>4096:
             return fail(o,7,202)
         request(o,VQ,2)
         put(o,RQ+104,7)

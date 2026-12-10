@@ -1,0 +1,359 @@
+"""Observe the complete current graph and a narrowly typed bridge ABI successor.
+
+All compilation, packing and linking are executed by the captured native HIA
+builder and products. Python dispatches declared graph operations and records
+component evidence; this is not an execution of the complete native release
+owner and grants no release, cold or installation qualification.
+"""
+from copy import deepcopy
+from hashlib import sha256
+import fcntl
+import json
+import os
+from pathlib import Path
+import resource
+import stat
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+
+SOURCE = Path('/workspace/scratch/82ac8730eb6f/branch-native-work')
+OUT = Path('/workspace/scratch/82ac8730eb6f/branch-native-evidence/derivation')
+BUILDER = OUT.parent / 'source-builder/hia-source-build'
+COMPILER = OUT.parent.parent / 'compiler-evidence/B3.image.bin'
+CONSTRUCTOR = OUT.parent.parent / 'runtime-v6-evidence/nominal-component/hia-nominal-constructor'
+BASE = 'be1a7affa7ac7e68a08a05d4db2a928e792ac026'
+BOOT = 'examples/hia_bootstrap/'
+CATALOG = 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'
+CATALOG_SOURCE = BOOT + 'generation_component_identity_catalog.hepta'
+CHANGED = {BOOT + 'background_optimizer_bridge_paths.hepta', BOOT + 'background_optimizer_bridge_paths_packer.hepta'}
+STAGES = ('background_core', 'runtime', 'value', 'value_extension', 'llvm_engine',
+          'llvm_budget', 'llvm_public', 'proof', 'background_rank',
+          'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root')
+FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_gid', 'st_nlink',
+          'st_size', 'st_mtime_ns', 'st_ctime_ns')
+LIMIT = 1830
+started = time.monotonic()
+captured = {}
+sys.path.insert(0, str(SOURCE))
+from tools.hia_native_toolchain_binding import parse_graph, encode_graph, _capture_names
+from tools import generate_hia_generation_identity_catalog as catalog_author
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def pin(raw):
+    return {'bytes':len(raw), 'sha256':sha256(raw).hexdigest()}
+
+def canonical(value):
+    return (json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+'\n').encode()
+
+def read(path):
+    path = Path(path)
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(fd)
+        need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+             and 0 <= before.st_size <= 64 << 20, 'bounded regular complete input required')
+        raw = b''.join(os.pread(fd,min(1 << 20,before.st_size-i),i)
+                       for i in range(0,before.st_size,1 << 20))
+        stamp = lambda value: tuple(getattr(value,key) for key in FIELDS)
+        identity = stamp(before)
+        need(len(raw) == before.st_size and identity == stamp(os.fstat(fd)) == stamp(path.lstat()),
+             'complete input changed during read: '+str(path))
+        prior = captured.get(str(path))
+        need(prior is None or prior == (raw,identity), 'physical input changed after capture')
+        captured[str(path)] = raw,identity
+        return raw
+    finally:
+        os.close(fd)
+
+def save():
+    report['elapsed_seconds'] = time.monotonic()-started
+    (OUT/'report.json').write_bytes(canonical(report))
+
+def run(label,image,argv,wire):
+    need(image[:4] == b'\x7fELF' and len(image) <= 64 << 20 and len(wire) <= 64 << 20,
+         'bounded complete native call required')
+    remaining = LIMIT-(time.monotonic()-started)
+    need(remaining > 0,'original component construction budget exceeded')
+    fd = os.memfd_create('hia-bridge-native-component',os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    try:
+        at = 0
+        while at < len(image):
+            count = os.write(fd,image[at:]); need(count > 0,'short executable write'); at += count
+        fcntl.fcntl(fd,getattr(fcntl,'F_ADD_SEALS',1033),15)
+        need(fcntl.fcntl(fd,getattr(fcntl,'F_GET_SEALS',1034)) == 15,'native executable not sealed')
+        begin = time.monotonic()
+        with tempfile.TemporaryFile(dir=OUT) as stdout, tempfile.TemporaryFile(dir=OUT) as stderr:
+            process = subprocess.run(['/proc/self/fd/'+str(fd),*argv],input=wire,
+                stdout=stdout,stderr=stderr,pass_fds=(fd,),cwd=OUT,env={'PATH':''},timeout=min(120,remaining))
+            need(stdout.tell() <= 64 << 20 and stderr.tell() <= 1 << 20,'native output exceeds fixed limit')
+            stdout.seek(0); stderr.seek(0); raw = stdout.read(); diagnostic = stderr.read()
+        need(os.pread(fd,len(image),0) == image and fcntl.fcntl(fd,getattr(fcntl,'F_GET_SEALS',1034)) == 15,
+             'sealed native executable changed')
+    finally:
+        os.close(fd)
+    report['native_calls'].append({'label':label,'image':pin(image),'argv':list(argv),
+        'stdin':pin(wire),'stdout':pin(raw),'stderr':pin(diagnostic),'returncode':process.returncode,
+        'elapsed_seconds':time.monotonic()-begin,'sealed_memfd':True,'environment':{'PATH':''}})
+    if len(report['native_calls']) % 25 == 0:
+        save(); print('NATIVE_CALLS',len(report['native_calls']),label,flush=True)
+    need(process.returncode == 0 and diagnostic == b'','actual native call failed: '+label)
+    return raw
+
+def named(rows,tag=b'HIANAM01'):
+    need(1 <= len(rows) <= 128 and len({name for name,_ in rows}) == len(rows),'named source domain differs')
+    return tag+struct.pack('<Q',len(rows))+b''.join(struct.pack('<2Q',len(n.encode('ascii')),len(r))+n.encode('ascii')+r for n,r in rows)
+
+def compiled_members(raw,rows):
+    need(len(raw) >= 24 and raw[:8] == b'HIAREL01','native source bundle magic differs')
+    count,reserved = struct.unpack_from('<2Q',raw,8)
+    need(count == 2*len(rows) and reserved == 0,'complete native source domain differs')
+    members = {}; at = 24
+    for _ in range(count):
+        need(at+24 <= len(raw),'truncated native source bundle')
+        n,mode,size = struct.unpack_from('<3Q',raw,at); at += 24
+        need(1 <= n <= 127 and mode == 0o400 and 0 < size <= 1 << 20 and at+n+size <= len(raw),'native source member extent differs')
+        name = raw[at:at+n].decode('ascii'); at += n
+        need(name not in members,'duplicate native source member')
+        members[name] = raw[at:at+size]; at += size
+    need(at == len(raw) and set(members) == {n for n,_ in rows} | {n+'.bin' for n,_ in rows}
+         and all(members[n] == r for n,r in rows),'native builder changed source bytes')
+    return [(name,members[name+'.bin']) for name,_ in rows]
+
+def kit_objects(raw):
+    need(len(raw) > 240 and raw[:4] == b'\x7fELF','complete native kit required')
+    extent,one,two,three,a,b,c,magic = struct.unpack_from('<7Q8s',raw,len(raw)-64)
+    sizes,sites = (one,two,three),(a,b,c); prefix = extent-sum(sizes)
+    need(magic == b'HIAKIMG1' and extent == len(raw)-64 and prefix >= 176
+         and struct.unpack_from('<2Q',raw,96) == (extent,extent)
+         and len(set(sites)) == 3 and all(0 < n <= 1 << 20 for n in sizes),'native kit framing differs')
+    images = []; at = prefix
+    for size,site in zip(sizes,sites,strict=True):
+        need(176 < site <= prefix-4 and raw[site-1] == 0xe8
+             and site+4+struct.unpack_from('<i',raw,site)[0] == at,'native kit call target differs')
+        images.append(raw[at:at+size]); at += size
+    return images
+
+def operands(op,args):
+    if op in (1,11,12): return ()
+    if op in (2,3,4,13,15,17): return args[:1]
+    if op == 6: return args[0],args[2]
+    if op in (7,8,16): return args
+    raise ValueError('unregistered native graph operation')
+
+class Graph:
+    def __init__(self,stage,raw,overrides,imports,label,discover=False):
+        self.stage,self.raw,self.overrides,self.imports = stage,raw,overrides,imports
+        self.label,self.discover = label,discover
+        self.published,self.nodes = parse_graph(raw)
+        need(encode_graph(self.published,self.nodes) == raw,'complete graph is not canonical')
+        self.defs,self.users,self.dependencies,self.names = {},{},{},{}
+        changed = CHANGED | ({CATALOG,CATALOG_SOURCE} if stage == 'generation_root' else set())
+        for index,(op,handle,args,payload) in enumerate(self.nodes):
+            for parent in operands(op,args):
+                need(parent in self.defs and self.defs[parent][0] < index,'undefined or forward graph operand')
+                self.users.setdefault(parent,[]).append(index)
+            if handle:
+                need(handle not in self.defs,'duplicate graph value')
+                self.defs[handle] = index,op,args,payload
+                dependencies = set().union(*(self.dependencies[h] for h in operands(op,args)))
+                if op == 1:
+                    self.names[handle] = _capture_names(payload)
+                    dependencies = {p for _,p in self.names[handle] if p in changed}
+                elif op in (2,3): self.names[handle] = self.names[args[0]]
+                elif op == 4:
+                    path = self.names[args[0]][args[1]][1]
+                    dependencies = {path} if path in changed else set()
+                elif op == 11 and payload == b'hia-background-native-component.so': dependencies = {'bridge-publication'}
+                if stage == 'background_core' and handle in (229,463): dependencies.add('full-u64-error-image')
+                self.dependencies[handle] = dependencies
+        self.allowed = {}
+        # Only digest/extent comparisons belonging to the exact dependency
+        # closure may propose a literal. Execution and unrelated guards fail.
+        for index,(op,handle,args,payload) in enumerate(self.nodes):
+            if op != 8: continue
+            for view,literal in (args,args[::-1]):
+                vi,vo,va,vp = self.defs[view]; li,lo,la,lp = self.defs[literal]
+                if vo not in (13,17) or not self.dependencies[va[0]] or lo != 12: continue
+                need(not vp and not la and len(lp) == (32 if vo == 13 else 8),'typed identity literal differs')
+                row = {'node':li,'handle':literal,'subject':va[0],'view':view,'view_node':vi,
+                    'field':'sha256' if vo == 13 else 'bytes','before_hex':lp.hex(),
+                    'consumers':self.users[literal], 'dependencies':sorted(self.dependencies[va[0]])}
+                need(literal not in self.allowed or self.allowed[literal] == row,'identity literal has ambiguous views')
+                for consumer in self.users[literal]:
+                    co,ch,ca,cp = self.nodes[consumer]
+                    need((co == 8 and not ch and not cp and ca in ((view,literal),(literal,view)))
+                         or (co == 7 and not ch and vo == 13 and ca == (va[0],literal))
+                         or (co == 16 and vo == 17 and not cp), 'identity literal has an untyped consumer')
+                self.allowed[literal] = row
+        self.values,self.bundles,self.capture_rows = {},{},{}
+        self.changes,self.comparisons,self.publications = {},[],{}
+        self.composer = None
+
+    def source(self,name):
+        physical = read(SOURCE/name)
+        return self.overrides.get(name,physical)
+
+    def _composer(self):
+        if self.composer is None:
+            rows = [(a,self.source(BOOT+p)) for a,p in (
+                ('source_build_policy.hepta','source_release_kit.hepta'),('selfhost.hepta','selfhost.hepta'),
+                ('source_build_packer.hepta','source_build_packer.hepta'))]
+            compiled = run(self.label+':composer-sources',builder,['sources'],named(rows))
+            compiled_members(compiled,rows)
+            self.composer = run(self.label+':composer-pack',builder,['pack'],compiled)
+        return self.composer
+
+    def value(self,handle):
+        if handle in self.values: return self.values[handle]
+        index,op,args,payload = self.defs[handle]
+        if op == 1:
+            rows = [(a,self.source(p)) for a,p in _capture_names(payload)]; self.capture_rows[handle] = rows
+            tag = struct.pack('<Q',args[0]); need(tag in (b'HIANAM01',b'HIARAW01',b'HIAKOBJ1'),'unregistered capture tag')
+            if tag == b'HIARAW01': need(len(rows) == 1,'one raw input required'); raw = rows[0][1]
+            else: raw = named(rows,tag)
+        elif op == 2:
+            wire = self.value(args[0]); rows = self.capture_rows[args[0]]
+            raw = run(self.label+':node-'+str(index)+':sources',builder,['sources'],wire)
+            self.bundles[handle] = compiled_members(raw,rows)
+        elif op == 3:
+            wire = self.value(args[0]); rows = self.capture_rows[args[0]]
+            raw = run(self.label+':node-'+str(index)+':kit',self._composer(),['build'],wire)
+            self.bundles[handle] = [(n,r) for (n,_),r in zip(rows,kit_objects(raw),strict=True)]
+        elif op == 4:
+            parent,ordinal,image = args; self.value(parent)
+            rows = self.bundles[parent] if image else self.capture_rows[parent]
+            need(0 <= ordinal < len(rows),'projection outside source domain'); raw = rows[ordinal][1]
+        elif op == 6:
+            image,operation,wire = args
+            need(operation in (0,1,2,3,4),'native operation domain differs')
+            argv = {0:[],1:['compile'],2:['pack'],3:['build'],4:['sources']}[operation]
+            raw = run(self.label+':node-'+str(index)+':run',self.value(image),argv,self.value(wire))
+        elif op == 11:
+            name = payload.decode('ascii'); need(name in self.imports,'missing exact native import: '+name)
+            raw = self.imports[name]
+        elif op == 12: raw = payload
+        elif op == 13: raw = sha256(self.value(args[0])).digest()
+        elif op == 15:
+            original = self.value(args[0]); start,size = args[1:]
+            size = len(original)-start if size == (1 << 64)-1 else size
+            need(0 <= start <= len(original) and 0 <= size <= len(original)-start,'original slice out of bounds')
+            raw = original[start:start+size]
+        elif op == 16: raw = b''.join(self.value(h) for h in args)
+        elif op == 17: raw = struct.pack('<Q',len(self.value(args[0])))
+        else: raise ValueError('unregistered native value')
+        need(type(raw) is bytes and len(raw) <= 64 << 20,'graph value exceeds original limit')
+        self.values[handle] = raw
+        return raw
+
+    def compare(self,index,args):
+        left,right = (self.value(h) for h in args); matched = left == right
+        if not matched:
+            candidates = [h for h in args if h in self.allowed]
+            need(self.discover and len(candidates) == 1,'original graph comparison failed: '+self.label+':'+str(index))
+            literal = candidates[0]; row = self.allowed[literal]
+            need(args[1-args.index(literal)] == row['view'],'changed guard selects another value')
+            actual = self.value(row['view']); need(len(actual) == len(self.value(literal)),'literal extent changed')
+            need(literal not in self.changes or self.changes[literal]['after_hex'] == actual.hex(),'inconsistent identity proposal')
+            self.changes[literal] = dict(row,after_hex=actual.hex())
+            self.values[literal] = actual
+        self.comparisons.append({'node':index,'args':list(args),'matched':matched,'left':pin(left),'right':pin(right)})
+
+    def execute(self):
+        for index,(op,handle,args,payload) in enumerate(self.nodes):
+            if handle: self.value(handle)
+            elif op == 8: self.compare(index,args)
+            elif op == 7:
+                product = self.value(args[0]); expected = self.value(args[1])
+                need(sha256(product).digest() == expected,'original publication digest failed')
+                name = payload.decode('ascii'); need(name not in self.publications,'duplicate publication')
+                self.publications[name] = product
+            else: raise ValueError('unregistered graph statement')
+        need(len(self.publications) == self.published,'complete publication count differs')
+        return self.publications
+
+    def proposed(self):
+        nodes = list(self.nodes)
+        for row in self.changes.values():
+            op,h,args,payload = nodes[row['node']]
+            need(op == 12 and h == row['handle'] and args == () and payload.hex() == row['before_hex'],'proposal changed original literal')
+            nodes[row['node']] = op,h,args,bytes.fromhex(row['after_hex'])
+        return encode_graph(self.published,nodes)
+
+    def observation(self):
+        return {'graph':pin(self.raw),'nodes':len(self.nodes),'original_publications':self.published,
+            'comparisons':self.comparisons,'literal_edits':sorted(self.changes.values(),key=lambda r:r['node']),
+            'publications':{n:pin(r) for n,r in self.publications.items()},'native_recipe_qualification_claimed':False}
+
+def publish(label,products):
+    directory = OUT/label; directory.mkdir(exist_ok=True)
+    for name,raw in products.items(): (directory/name).write_bytes(raw)
+
+OUT.mkdir(mode=0o700,exist_ok=False)
+report = {'schema':'hepta.hia.background-bridge-native-derivation.v1','passed':False,
+    'base_commit':BASE,'budget_seconds':LIMIT,'per_native_call_seconds':120,'native_calls':[],
+    'baseline':{},'discovery':{},'replay':{},'source_modified':False,
+    'whole_cold_qualified':False,'whole_release_qualified':False,'native_installation_qualified':False,
+    'full_hiastd_owner_execution':False,'historical_qualification_reused':False,'observer':pin(read(__file__))}
+resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+try:
+    builder = read(BUILDER); compiler = read(COMPILER); constructor = read(CONSTRUCTOR)
+    need(pin(builder) == {'bytes':819827,'sha256':'a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb'},'current native builder identity differs')
+    need(pin(compiler) == {'bytes':646696,'sha256':'cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03'},'current B3 identity differs')
+    need(pin(constructor) == {'bytes':5980873,'sha256':'84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6'},'current constructor identity differs')
+    report['capabilities'] = {n:pin(r) for n,r in [('builder',builder),('compiler',compiler),('constructor',constructor)]}
+    originals = {n:subprocess.check_output(['git','--no-replace-objects','show',BASE+':'+n],cwd=SOURCE,timeout=30) for n in sorted(CHANGED)}
+    report['source_successor'] = {n:{'previous':pin(originals[n]),'current':pin(read(SOURCE/n))} for n in sorted(CHANGED)}
+    graphs = {stage:read(SOURCE/BOOT/('release_stage_'+stage+'.hiastd')) for stage in STAGES}
+    imports = {'hia-source-build':builder,'selfhost.image.bin':compiler,'hia-nominal-constructor':constructor}
+    for stage in STAGES:
+        graph = Graph(stage,graphs[stage],originals,imports,'baseline-'+stage)
+        products = graph.execute(); imports.update(products); publish('baseline-products',products)
+        report['baseline'][stage] = graph.observation(); save(); print('BASELINE_PASS',stage,len(report['native_calls']),flush=True)
+    published,nodes = parse_graph(graphs['background_core']); selected = list(nodes)
+    abi = []
+    for index,handle,args in ((237,229,(211,5,1)),(672,463,(445,5,1))):
+        old = selected[index]
+        need(old == (16,handle,(2022,2023) if handle == 229 else (2029,2030),b''),'complete original status selection differs')
+        selected[index] = (4,handle,args,b'')
+        abi.append({'node':index,'before':[old[0],old[1],list(old[2]),old[3].hex()],
+                    'after':[4,handle,list(args),'']})
+    report['abi_selection'] = abi
+    current = Graph('background_core',encode_graph(published,selected),{},imports,'discover-background_core',True)
+    proposed_products = current.execute(); candidate = current.proposed()
+    report['discovery']['background_core'] = current.observation()
+    replay = Graph('background_core',candidate,{},imports,'replay-background_core')
+    products = replay.execute(); need(products == proposed_products,'exact background replay differs')
+    imports.update(products); publish('current-products',products)
+    report['replay']['background_core'] = replay.observation()
+    (OUT/'background_core.hiastd').write_bytes(candidate)
+    old_catalog = read(SOURCE/CATALOG); catalog = json.loads(old_catalog)
+    need(canonical(catalog) == old_catalog and catalog['components'][0]['id'] == 1,'complete original catalog differs')
+    catalog['components'][0].update(pin(products['hia-background-native-component.so']))
+    current_catalog = canonical(catalog)
+    current_catalog_source = catalog_author.render_assembly(catalog_author.document(catalog_author._source_program(catalog['components']), 'generation_component_identity_catalog')).encode()
+    (OUT/'component-catalog.json').write_bytes(current_catalog)
+    (OUT/'component-catalog.hepta').write_bytes(current_catalog_source)
+    overrides = {CATALOG:current_catalog,CATALOG_SOURCE:current_catalog_source}
+    current = Graph('generation_root',graphs['generation_root'],overrides,imports,'discover-generation_root',True)
+    proposed_products = current.execute(); candidate = current.proposed()
+    report['discovery']['generation_root'] = current.observation()
+    replay = Graph('generation_root',candidate,overrides,imports,'replay-generation_root')
+    products = replay.execute(); need(products == proposed_products,'exact generation root replay differs')
+    publish('current-products',products)
+    report['replay']['generation_root'] = replay.observation()
+    (OUT/'generation_root.hiastd').write_bytes(candidate)
+    report['catalog'] = {CATALOG:{'previous':pin(old_catalog),'current':pin(current_catalog)},
+        CATALOG_SOURCE:{'previous':pin(read(SOURCE/CATALOG_SOURCE)),'current':pin(current_catalog_source)}}
+    for path,(raw,identity) in list(captured.items()): need(read(path) == raw,'terminal physical input drift')
+    report['source_inputs'] = {Path(n).relative_to(SOURCE).as_posix():pin(r) for n,(r,_) in captured.items() if Path(n).is_relative_to(SOURCE)}
+    report['passed'] = True; save()
+    print('NATIVE_BACKGROUND_BRIDGE_DERIVATION_PASS',len(report['native_calls']),flush=True)
+except BaseException:
+    report['error'] = traceback.format_exc(); save(); raise
