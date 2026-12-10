@@ -5,6 +5,8 @@ import unittest
 from copy import deepcopy
 import json,subprocess
 from unittest.mock import patch
+from contextlib import contextmanager
+import os,tempfile
 from tools import hia_native_final_source_profile as current
 from tools import hia_native_final_source_derivation as selected
 from tools import derive_hia_native_final_publication as publication
@@ -118,13 +120,139 @@ class NativeFinalDefaultWorkerObservationTests(unittest.TestCase):
         expected={'DEVELOPMENT_RECORD':'record','TABLE':'table','POLICY':'policy'}
         for key,role in expected.items():
             self.assertEqual(captured.__globals__[key],history.WORKER_PATHS[role])
-        self.assertEqual(captured.__code__.co_code,original._capture_record.__code__.co_code)
-        self.assertEqual(captured.__code__.co_consts,original._capture_record.__code__.co_consts)
+        program=selected.native_record_program(original)
+        compile(ast.fix_missing_locations(program),'<native-record-complete-inverse>','exec')
+        self.assertIn('native_record_relation',captured.__code__.co_consts)
+        self.assertIn('native_record_relations',captured.__code__.co_consts)
+        self.assertNotIn('development_record',captured.__code__.co_consts)
         verified=scope['_service_record_verify']
         self.assertEqual(verified.__globals__['DEVELOPMENT_RECORD'],history.WORKER_PATHS['record'])
         self.assertEqual(verified.__code__.co_code,original._verify_record.__code__.co_code)
         self.assertEqual(verified.__code__.co_consts,original._verify_record.__code__.co_consts)
         self.assertEqual((original.DEVELOPMENT_RECORD,original.TABLE,original.POLICY),old_paths)
         self.assertEqual(original.DEVELOPMENT_RECORD,history.previous.WORKER_PATHS['record'])
+
+
+class NativeFinalNativeRecordCustodyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.relation=history.load_relation()
+        cls.paths=history.WORKER_PATHS
+        cls.after={role:(ROOT/name).read_bytes() for role,name in cls.paths.items()}
+        cls.before={role:subprocess.check_output(
+            ['/usr/bin/git','--no-replace-objects','-C',str(ROOT),'show',history.BASE_COMMIT+':'+name])
+            for role,name in cls.paths.items()}
+        cls.scope=selected.product_scope()
+        cls.callback=staticmethod(cls.scope['_service_record_capture'])
+        cls.terminal=staticmethod(cls.scope['_service_record_verify'])
+        cls.prior=selected.previous.previous.previous.previous_products.prior
+        raw=Path(cls.prior.__file__).read_bytes()
+        if current.pin(raw)!=current.SERVICE.PRIOR_PRODUCTS_PIN:
+            raise AssertionError('complete original native observer differs')
+        capture=next(n for n in ast.parse(raw).body if isinstance(n,ast.FunctionDef) and n.name=='capture')
+        loops=[n for n in ast.walk(capture) if isinstance(n,ast.For)
+               and isinstance(n.target,ast.Name) and n.target.id=='name'
+               and isinstance(n.iter,ast.Name) and n.iter.id=='names'
+               and any(isinstance(v,ast.Assign) and any(isinstance(t,ast.Subscript)
+                       and isinstance(t.value,ast.Name) and t.value.id=='payloads' for t in v.targets)
+                       for v in ast.walk(n))]
+        if len(loops)!=1:raise AssertionError('one complete original native publication loop required')
+        cls.native_loop=ast.Module(body=loops,type_ignores=[])
+
+    @contextmanager
+    def captured_fixture(self,change='none'):
+        # A local component fixture executes the original native capture loop;
+        # it is not a complete source export or a native delivery qualification.
+        with tempfile.TemporaryDirectory(prefix='hia-default-record-native-capture-') as directory:
+            source=Path(directory)/'source';source.mkdir(mode=0o700)
+            before=self.before if change=='bytes' else self.after
+            for role,name in self.paths.items():
+                path=source/name;path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(before[role]);path.chmod(0o644)
+            argv=['/usr/bin/git','--no-replace-objects','-c','user.name=HIA Runtime Agent',
+                  '-c','user.email=hia-runtime-agent@local.invalid','-C',str(source)]
+            def git(*args):
+                return subprocess.check_output([*argv,*args],stderr=subprocess.PIPE)
+            git('init','-q');git('add','--',*self.paths.values());git('commit','-q','-m','Native record capture fixture')
+            tracked={}
+            for row in git('ls-tree','-r','-z','HEAD').split(b'\0'):
+                if row:
+                    metadata,name=row.split(b'\t',1)
+                    tracked[name.decode()]=tuple(metadata.decode().split())
+            for role,name in self.paths.items():
+                path=source/name
+                if change=='bytes':path.write_bytes(self.after[role])
+            if change=='mode':(source/self.paths['record']).chmod(0o755)
+            with self.prior.SourceTree(source) as reader:
+                namespace=dict(vars(self.prior),reader=reader,names=sorted(self.paths.values()),
+                    before={self.paths[role]:self.prior.pin(raw) for role,raw in before.items()},
+                    git_sources={name:(row[0],row[2]) for name,row in tracked.items()},
+                    observed={},states={},payloads={},mode_changes=[],native_alias_bytes=None,
+                    result={'files':[]})
+                exec(compile(ast.fix_missing_locations(deepcopy(self.native_loop)),
+                             '<complete-original-native-capture-loop>','exec'),namespace)
+                yield source,reader,tracked,namespace
+                reader.verify()
+
+    def invoke(self,source,reader,tracked,namespace):
+        return self.callback(source,reader,tracked,True,namespace['observed'],
+                             namespace['states'],namespace['payloads'],namespace['result'])
+
+    def test_unchanged_native_record_has_no_extra_payload(self):
+        with self.captured_fixture() as (source,reader,tracked,namespace):
+            captured=self.invoke(source,reader,tracked,namespace)
+            row,=namespace['result']['native_record_relations']
+            self.assertIs(row['native_authority_member'],True)
+            self.assertEqual(row['kind'],'native_record_relation')
+            self.assertFalse(row['changed'] or row['mode_changed'] or row['producer_rerun'])
+            self.assertNotIn('development_records',namespace['result'])
+            self.assertEqual(namespace['result']['files'],[])
+            self.assertEqual(namespace['payloads'],{})
+            self.terminal(reader,captured)
+
+    def test_changed_bytes_and_modes_reuse_original_native_publication(self):
+        for change in ('bytes','mode'):
+            with self.subTest(change=change),self.captured_fixture(change) as (source,reader,tracked,namespace):
+                before_files=deepcopy(namespace['result']['files'])
+                before_payloads=deepcopy(namespace['payloads'])
+                captured=self.invoke(source,reader,tracked,namespace)
+                row,=namespace['result']['native_record_relations']
+                self.assertIs(row['native_authority_member'],True)
+                self.assertEqual(row['member'],before_payloads[self.paths['record']][0])
+                self.assertEqual(namespace['result']['files'],before_files)
+                self.assertEqual(namespace['payloads'],before_payloads)
+                self.assertEqual(row['changed'],change=='bytes')
+                self.assertEqual(row['mode_changed'],change=='mode')
+                self.terminal(reader,captured)
+
+    def test_inconsistent_or_duplicate_native_publications_refuse(self):
+        for change in ('missing','duplicate','kind','member','bytes','before'):
+            with self.subTest(change=change),self.captured_fixture('bytes') as (source,reader,tracked,namespace):
+                name=self.paths['record']
+                row=next(row for row in namespace['result']['files'] if row['path']==name)
+                if change=='missing':namespace['payloads'].pop(name)
+                elif change=='duplicate':namespace['result']['files'].append(deepcopy(row))
+                elif change=='kind':row['kind']='development'
+                elif change=='member':row['member']='foreign.bin'
+                elif change=='bytes':
+                    member,raw=namespace['payloads'][name];namespace['payloads'][name]=(member,raw+b'\0')
+                else:row['before']={'bytes':0,'sha256':'0'*64}
+                with self.assertRaises(ValueError):self.invoke(source,reader,tracked,namespace)
+
+    def test_native_record_pin_and_fd_identity_must_match_original_capture(self):
+        for field in ('pin','identity'):
+            with self.subTest(field=field),self.captured_fixture() as (source,reader,tracked,namespace):
+                name=self.paths['record']
+                if field=='pin':namespace['observed'][name]={'bytes':1,'sha256':'0'*64}
+                else:
+                    broken=list(namespace['states'][name]);broken[1]+=1
+                    namespace['states'][name]=tuple(broken)
+                with self.assertRaises(ValueError):self.invoke(source,reader,tracked,namespace)
+
+    def test_native_terminal_verifier_keeps_original_rewrite_refusal(self):
+        with self.captured_fixture() as (source,reader,tracked,namespace):
+            captured=self.invoke(source,reader,tracked,namespace)
+            path=source/self.paths['record'];path.write_bytes(path.read_bytes())
+            with self.assertRaises(ValueError):self.terminal(reader,captured)
 
 if __name__=='__main__':unittest.main()

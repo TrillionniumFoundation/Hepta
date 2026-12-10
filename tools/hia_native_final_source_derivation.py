@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import ast,json,sys
 from types import CodeType,FunctionType,SimpleNamespace
+from copy import deepcopy
 ROOT=Path(__file__).resolve().parents[1]
 if __package__ in (None,''):sys.path.insert(0,str(ROOT))
 from tools import hia_public_typed_source_derivation as previous
@@ -93,6 +94,75 @@ def product_code(products):
                 'original product function differs from complete source: '+name)
     return code
 
+
+def native_record_program(products):
+    """Retain all original capture checks and one existing native publication."""
+    product_code(products)
+    raw=Path(products.__file__).read_bytes()
+    nodes=[node for node in ast.parse(raw).body if isinstance(node,ast.FunctionDef)
+           and node.name=='_capture_record']
+    require(len(nodes)==1,'complete original record capture inventory differs')
+    original=ast.Module(body=nodes,type_ignores=[])
+    selected=deepcopy(original)
+    changes=(
+        ('raw, info = reader.read(DEVELOPMENT_RECORD)',
+         'raw, info = reader.read(DEVELOPMENT_RECORD)\n'
+         'current.require(DEVELOPMENT_RECORD in observed and DEVELOPMENT_RECORD in states '
+         'and prior.pin(raw) == observed[DEVELOPMENT_RECORD] '
+         'and prior.file_identity(info) == states[DEVELOPMENT_RECORD], '
+         '"default Worker record differs from its complete native capture")'),
+        ('if record["changed"] or record["mode_changed"]:\n'
+         '    member = f"product-{len(payloads):06d}.bin"\n'
+         '    payloads[DEVELOPMENT_RECORD] = (member, raw)\n'
+         '    record["member"] = member\n'
+         '    result["files"].append(record)',
+         'native_rows = [item for item in result["files"] if item.get("path") == DEVELOPMENT_RECORD]\n'
+         'if record["changed"] or record["mode_changed"]:\n'
+         '    current.require(len(native_rows) == 1 and native_rows[0].get("kind") == "native" '
+         'and DEVELOPMENT_RECORD in payloads, "default Worker record lacks its unique native publication")\n'
+         '    native = native_rows[0]\n'
+         '    member, content = payloads[DEVELOPMENT_RECORD]\n'
+         '    current.require(content == raw and native.get("member") == member '
+         'and all(native.get(key) == record[key] for key in '
+         '("path", "before", "bytes", "sha256", "mode", "git_mode", "git_blob", "changed", "mode_changed")), '
+         '"default Worker native publication differs from the complete record")\n'
+         '    record["member"] = member\n'
+         'else:\n'
+         '    current.require(not native_rows and DEVELOPMENT_RECORD not in payloads, '
+         '"unchanged default Worker record has an extra publication")'),
+    )
+    replace=preparation.previous.previous.previous.previous._replace_statements
+    parsed=[(ast.parse(before).body,ast.parse(after).body) for before,after in changes]
+    for before,after in parsed:replace(selected,before,after,1)
+    constants=(('development_record','native_record_relation',1),
+               ('development_records','native_record_relations',1))
+    selected=service.replace_constants(selected,constants)
+    def membership(tree,before,after):
+        found=[]
+        for node in ast.walk(tree):
+            if isinstance(node,ast.Dict):
+                for key,value in zip(node.keys,node.values):
+                    if isinstance(key,ast.Constant) and key.value=='native_authority_member':
+                        require(isinstance(value,ast.Constant) and value.value is before,
+                                'original record membership declaration differs')
+                        found.append(value)
+        require(len(found)==1,'one explicit native record membership declaration required')
+        found[0].value=after
+    membership(selected,False,True)
+    restored=deepcopy(selected)
+    membership(restored,True,False)
+    restored=service.replace_constants(restored,tuple((b,a,n) for a,b,n in constants))
+    for before,after in reversed(parsed):replace(restored,after,before,1)
+    require(ast.dump(restored,include_attributes=False)==ast.dump(original,include_attributes=False),
+            'complete original record capture AST inverse differs')
+    return selected
+
+def native_record_capture(original,products):
+    namespace=dict(original.__globals__)
+    tree=native_record_program(products)
+    exec(compile(ast.fix_missing_locations(tree),'<native-final-record-relation>','exec'),namespace)
+    return namespace['_capture_record']
+
 def product_observer_view():
     """Bind the unchanged full record observer to the one published protocol."""
     checked_previous()
@@ -104,8 +174,11 @@ def product_observer_view():
             'complete original service product observer differs')
     bindings={'DEVELOPMENT_RECORD':history.WORKER_PATHS['record'],
               'TABLE':history.WORKER_PATHS['table'],'POLICY':history.WORKER_PATHS['policy']}
-    require(set(bindings.values()).isdisjoint(current.RETIRED),
-            'published Worker observer selected a retired physical input')
+    authority=(ROOT/current.AUTHORITY).read_bytes()
+    current.inverse_authority(authority)
+    require(set(bindings.values())<=set(json.loads(authority)['paths'])
+            and set(bindings.values()).isdisjoint(current.RETIRED),
+            'default Worker record/table/policy must be actual native authority members')
     namespace=dict(vars(products),**bindings)
     code=product_code(products)
     namespace['_verify_record']=FunctionType(code['_verify_record'],namespace,'_verify_record')
@@ -117,11 +190,11 @@ def product_scope(namespace=None):
     checked_previous()
     selected=service.retained_function(previous,'product_scope',PREVIOUS_PIN,
         dict(scope(),previous=product_observer_view()))(namespace)
-    # A partial AST compile can use different global-call opcodes. Retain the
-    # complete original code object while keeping only the explicit new globals.
+    # The protocol 03 record is already in the original native capture. The
+    # explicit full inverse preserves all old checks and reuses that publication.
     products=previous.previous.previous.previous_products
     code=product_code(products)
-    selected['_service_record_capture'].__code__=code['_capture_record']
+    selected['_service_record_capture']=native_record_capture(selected['_service_record_capture'],products)
     require(selected['_service_record_verify'].__code__==code['_verify_record'],
             'complete original terminal record verifier differs')
     return selected
