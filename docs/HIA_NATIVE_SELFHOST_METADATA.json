@@ -2540,6 +2540,40 @@
     "source": "examples/hia_bootstrap/static_budget.hepta",
     "whole_native_delivery_qualified": false
   },
+  "native_static_elf_linker": {
+    "common_data": {
+      "alignment": "power of two from 1 through 4096 bytes",
+      "allocation": "only selected commons, after all symbol resolution, in zero-filled nonexecutable RW storage",
+      "binding": "STB_GLOBAL",
+      "excluded": [
+        "local or weak SHN_COMMON",
+        "function/section/file/TLS or target-specific common types",
+        "zero, non-power-of-two or greater-than-4096 alignment"
+      ],
+      "merge": "maximum size and maximum alignment, independently of input order",
+      "relocations": "original NONE/64/PC32/PLT32/32/32S validation and narrowing checks",
+      "resolution": "defined strong > common > weak; duplicate strong definitions refused",
+      "section_index": "SHN_COMMON",
+      "size": "unsigned st_size; zero permitted; final allocation bounded by output_bytes",
+      "types": [
+        "STT_NOTYPE",
+        "STT_OBJECT",
+        "STT_COMMON"
+      ]
+    },
+    "compiler_limits_changed": false,
+    "general_linker_complete": false,
+    "input_bytes": 8388608,
+    "machine_code_correctness_verified": false,
+    "output_bytes": 8388608,
+    "profile": "hepta.hia.elf-static-linker.v2-common-data",
+    "refusal_output_unchanged": true,
+    "source": "examples/hia_bootstrap/elf_static_linker.hepta",
+    "support_declaration_is_execution_evidence": false,
+    "target": "ELF64 little-endian x86-64 ET_REL to Linux ET_EXEC",
+    "wire_magic": "HIALNK01",
+    "workspace_bytes": 16777216
+  },
   "native_store_artifact_profile": {
     "adapter": "examples/hia_bootstrap/store_artifact_profile.hepta",
     "additional_frozen_dynamic_limit_controls": 41,

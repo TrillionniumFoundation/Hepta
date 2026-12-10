@@ -19,7 +19,6 @@ SOURCES = (
     "docs/HIA_NATIVE_BORROWED_U64_RELEASE_BINDING_V1.json",
     "tests/test_hia_borrowed_u64_bindings.py",
     "tools/hia_borrowed_u64_cold_profile.py",
-    "tools/hia_borrowed_u64_operator_profile.py",
     "tools/hia_borrowed_u64_preparation_receipt.py",
     "tools/hia_borrowed_u64_prepare.py",
     "tools/hia_borrowed_u64_release_binding.py",
