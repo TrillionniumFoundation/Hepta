@@ -19,7 +19,7 @@ SELF = "tools/hia_typed_borrowed_package_successor.py"
 AUTHOR = "tools/generate_hia_typed_borrowed_package_successor.py"
 TEST = "tests/test_hia_typed_borrowed_package_successor.py"
 PROFILE = "tests/fixtures/hia_typed_borrowed_package_source_successor_v1.json"
-PROFILE_PIN = {'bytes': 1061201, 'sha256': '2b6157192494b245544488dcd6eeb87d2b1c5b208830ad0918b2e93ecd609ef8'}
+PROFILE_PIN = {'bytes': 1059803, 'sha256': 'eb24dce655b6c667d6e6d7ee1bee2f912baa2ff3640420c93e4f2645788a1a2e'}
 BASE_COMMIT = "8e7f88913c46e24c9aca3bf459c1e1cf7ee63409"
 SCHEMA = "hepta.hia.typed-borrowed-package-source-successor.v1"
 STATUS = "source_support_bound_pending_native_producer"
@@ -83,7 +83,6 @@ COMPONENT_PACKAGE_SOURCES = (
     'hepta/hia_typed_workspace_worker_bundle.py',
     'tests/fixtures/hia_agent_typed_workspace_original_contract_v1.json',
     'tests/fixtures/hia_mcp_missing_owner_observation.json',
-    'tests/fixtures/hia_typed_current_source_derivation_v1.json',
     'tests/fixtures/hia_typed_program_v6_before/CURRENT-DISCOVERY-REFERENCES.json',
     'tests/fixtures/hia_typed_program_v6_before/DISCOVERY-TABLE-UNCHANGED-REFERENCES.json',
     'tests/fixtures/hia_typed_program_v6_before/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
@@ -100,7 +99,6 @@ COMPONENT_PACKAGE_SOURCES = (
     'tests/test_hia_selfhost_borrowed.py',
     'tests/test_hia_selfhost_borrowed_installed.py',
     'tests/test_hia_typed_current_native_install.py',
-    'tests/test_hia_typed_current_source_derivation.py',
     'tests/test_hia_typed_current_source_profile.py',
     'tests/test_hia_typed_current_worker_build.py',
     'tests/test_hia_typed_current_worker_bundle.py',
@@ -120,7 +118,6 @@ COMPONENT_PACKAGE_SOURCES = (
     'tools/hia_selfhost_borrowed_policy.py',
     'tools/hia_typed_current_native_install.py',
     'tools/hia_typed_current_native_prepare.py',
-    'tools/hia_typed_current_source_derivation.py',
     'tools/hia_typed_current_source_profile.py',
     'tools/hia_typed_native_coordinator.S',
     'tools/package_hia_selfhost_borrowed.py',
@@ -168,6 +165,11 @@ RELATION_PATHS = (
 ADDITIONAL_SUPPORT = (SELF, AUTHOR, TEST, PROFILE, *COMPONENT_PACKAGE_SOURCES)
 # These are source-checkout observers, not installable package prerequisites.
 CHECKOUT_ONLY = frozenset({
+    'tools/hia_typed_current_source_derivation.py',
+    'tests/fixtures/hia_typed_current_source_derivation_v1.json',
+    'tests/test_hia_typed_current_source_derivation.py',
+    'tools/derive_hia_typed_current_publication.py',
+    'tests/test_hia_typed_current_publication.py',
     "tools/generate_hia_selfhost_compact.py",
     "tools/qualify_hia_selfhost_compact.py",
     "tests/test_hia_selfhost_compact.py",
