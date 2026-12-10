@@ -4441,6 +4441,10 @@ SOURCE_FILES = (
     'tests/test_hia_apple_package_successor.py',
     'tools/generate_hia_apple_package_successor.py',
     'tools/hia_apple_package_successor.py',
+    'tests/fixtures/hia_cli_custody_package_source_successor_v1.json',
+    'tests/test_hia_cli_custody_package_successor.py',
+    'tools/generate_hia_cli_custody_package_successor.py',
+    'tools/hia_cli_custody_package_successor.py',
 )
 
 

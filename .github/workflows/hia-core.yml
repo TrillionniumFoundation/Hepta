@@ -43,6 +43,12 @@ jobs:
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
+      - name: Current CLI custody package source controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_cli_assembly_source_history
+          tests.test_hia_cli_custody_package_successor
       - name: Original cold construction and added qualification helper controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: >-
