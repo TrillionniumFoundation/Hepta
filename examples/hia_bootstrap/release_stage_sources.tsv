@@ -1,4 +1,4 @@
-stage	35	152
+stage	36	155
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1704,3 +1704,49 @@ output	35	hia-mcp-service-jobs-v1
 output	35	HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json
 output	35	hia-mcp-job-control-v1.json
 framing	35	0	HIASTD01	source-bound-native-release-dag
+stage	36	native-release-dag-typed_coordinator_v6
+need	36	0	selfhost.image.bin
+need	36	2	hia-nominal-constructor
+need	36	0	hia-release-cold-report.json
+resource	36	docs/HIA_NATIVE_SOURCE_AUTHORITY.json
+resource	36	docs/HIA_SELFHOST_CORE_SUPPORT.json
+resource	36	examples/hia_bootstrap/composite_constructor_owner.hepta
+resource	36	examples/hia_bootstrap/composite_constructor_render.hepta
+resource	36	examples/hia_bootstrap/composite_function_admit.hepta
+resource	36	examples/hia_bootstrap/composite_function_advanced.hepta
+resource	36	examples/hia_bootstrap/composite_function_records.hepta
+resource	36	examples/hia_bootstrap/composite_function_render.hepta
+resource	36	examples/hia_bootstrap/composite_function_terms.hepta
+resource	36	examples/hia_bootstrap/composite_outer_owner.hepta
+resource	36	examples/hia_bootstrap/composite_outer_render.hepta
+resource	36	examples/hia_bootstrap/composite_types.hepta
+resource	36	examples/hia_bootstrap/core_admission.hepta
+resource	36	examples/hia_bootstrap/core_chain_workspace.hepta
+resource	36	examples/hia_bootstrap/core_chain_workspace_json.hepta
+resource	36	examples/hia_bootstrap/core_chain_workspace_materializer.hepta
+resource	36	examples/hia_bootstrap/core_chain_workspace_projector.hepta
+resource	36	examples/hia_bootstrap/core_edit/publication_assembly.hepta
+resource	36	examples/hia_bootstrap/core_edit/publication_frontend.hepta
+resource	36	examples/hia_bootstrap/core_edit/publication_policy.hepta
+resource	36	examples/hia_bootstrap/core_edit/publication_program.hepta
+resource	36	examples/hia_bootstrap/core_edit/publication_render.hepta
+resource	36	examples/hia_bootstrap/core_module_graph.hepta
+resource	36	examples/hia_bootstrap/core_nominal_report_json.hepta
+resource	36	examples/hia_bootstrap/elf_static_linker.hepta
+resource	36	examples/hia_bootstrap/json_canonical.hepta
+resource	36	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	36	examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta
+resource	36	examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta
+resource	36	examples/hia_bootstrap/nominal_constructor_transport_tail.hepta
+resource	36	examples/hia_bootstrap/nominal_json.hepta
+resource	36	examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd
+resource	36	examples/hia_bootstrap/selfhost.hepta
+resource	36	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	36	examples/hia_bootstrap/task_helpers.hepta
+resource	36	examples/hia_bootstrap/typed_native_coordinator_manifest.hepta
+resource	36	examples/hia_bootstrap/typed_native_coordinator_packer.hepta
+resource	36	tools/hia_typed_native_coordinator.S
+output	36	hia-typed-workspace
+output	36	hia-typed-workspace-nominal.json
+output	36	hia-typed-workspace.json
+framing	36	0	HIASTD01	source-bound-native-release-dag

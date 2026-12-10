@@ -2072,6 +2072,10 @@ def dag_import(s:readbuf, w:mutbuf) -> u64:
         put(w, 144, uint(s, 72))
         put(w, 152, get(w, 3024))
         return 1
+    if size == L_COLD_REPORT_IMPORT and same(w, name, C_COLD_REPORT_IMPORT, size) == 1:
+        put(w, 144, uint(s, 80))
+        put(w, 152, get(w, 3032))
+        return 1
     if size == L_SEED_NAME and same(w, name, C_SEED_NAME, size) == 1:
         put(w, 144, get(w, 216))
         put(w, 152, get(w, 3008))
@@ -2605,6 +2609,7 @@ TEXT = {
     'SCHEMA_FLAG': b'--schema', 'SCHEMA_NAME': b'hepta.hia.program.v1',
     'FINALIZE_NAME': b'hia-release-set-finalize', 'INSTALLER_NAME': b'hia-release-set',
     'COLD_POLICY': b'source_release_cold_admit.hepta', 'COLD_NAME': b'hia-release-cold-admit', 'AUDIT_ALIAS': b'source-',
+    'COLD_REPORT_IMPORT': b'hia-release-cold-report.json',
     'OWNER_NAME': b'hia-release-owner', 'CAPTURE_NAME': b'hia-source-capture',
     'ENTRY_NAME': b'hia-release-build', 'ENTRY_ALIAS': b'hia-release-build.hepta',
     'ENTRY_POLICY': b'release_build_entry.hepta', 'ENTRY_PACKER': b'release_build_entry_packer.hepta',
@@ -2667,7 +2672,7 @@ def dag_source():
 # reactivated: they bind historical compiler bytes and duplicate the value
 # publication. Independent helper, NDU, carrier and worker products follow
 # their imported products in this explicit dependency order.
-RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection', 'native_wheel', 'job_control_v1')
+RELEASE_DAGS = ('safe', 'constructor', 'core', 'additional', 'helper_extensions', 'agent_helpers', 'core_companions', 'controller', 'runtime', 'value', 'value_extension', 'llvm_engine', 'llvm_budget', 'llvm_public', 'proof', 'background_core', 'background_rank', 'generation_sidecar', 'generation_frontend', 'generation_prepare', 'generation_root', 'service_slot_lease', 'service_slot_lease_entry', 'ndu_evaluator', 'carrier_policies', 'worker_compat', 'collection', 'native_wheel', 'job_control_v1', 'typed_coordinator_v6')
 
 
 _CONSTANT_ZERO_WORDS = '''def constant_zero_words(w:mutbuf, at:u64, end:u64) -> u64:
