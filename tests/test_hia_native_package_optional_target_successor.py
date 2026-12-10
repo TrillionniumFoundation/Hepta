@@ -10,9 +10,19 @@ from unittest.mock import patch
 from tools import hia_native_package_custody as custody
 from tools import hia_native_package_optional_target_successor as successor
 from tools import hia_native_package_source_history as history
+from tools import hia_native_package_development_successor as development_successor
+from tools.hia_native_package_cli_history import _Capture
 from tests import test_hia_native_package_custody as original
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def retained_comparison_source(name, root=ROOT):
+    """Reconstruct the optional epoch from verified complete current files."""
+    view = development_successor.HistoricalInputs(_Capture(root))
+    raw = view.take(name)
+    view.verify()
+    return raw
 
 
 class AppleOptionalTargetCustodyTests(unittest.TestCase):
@@ -36,7 +46,7 @@ class AppleOptionalTargetCustodyTests(unittest.TestCase):
         self.commit()
 
     def test_only_two_exact_optional_paths_are_added_with_unchanged_classifier_bodies(self):
-        current = (ROOT / successor.SOURCE).read_bytes()
+        current = retained_comparison_source(successor.SOURCE)
         previous = successor.project(current, reverse=True)
         self.assertEqual(successor.compose_classifier(previous), current)
         self.assertEqual(successor.project(previous), current)
@@ -104,6 +114,9 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
         names = {successor.SELF, successor.PROFILE,
                  *self.selected["source_relations"], *self.selected["unchanged_inputs"],
                  *self.selected["support_sources"]}
+        view = development_successor.HistoricalInputs(_Capture(ROOT))
+        names.update(path.relative_to(ROOT).as_posix() for path in view.capture.files)
+        view.verify()
         root = Path(directory)
         for name in names:
             path = root / name
@@ -122,7 +135,7 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
                    if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")}
         self.assertEqual(methods, control["test_method_sha256"])
         for name, relation in self.selected["source_relations"].items():
-            current = (ROOT / name).read_bytes()
+            current = retained_comparison_source(name)
             previous = history.original_source(current, relation)
             self.assertEqual(history.rewrite(previous, relation), current)
         current = (ROOT / successor.DEVELOPMENT).read_bytes()
@@ -133,7 +146,7 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
             self.assertIs(self.selected[key], False)
 
     def test_changed_or_mutable_current_classifier_cannot_enter_either_history_direction(self):
-        current = (ROOT / successor.SOURCE).read_bytes()
+        current = retained_comparison_source(successor.SOURCE)
         previous = successor.project(current, reverse=True)
         for reverse, raw in ((True, current), (False, previous)):
             for changed in (raw + b"\n", raw[:-1], bytearray(raw)):
@@ -143,7 +156,7 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
     def test_all_complete_support_and_current_reader_bytes_remain_pinned(self):
         names = {successor.SELF, successor.PROFILE, *self.selected["source_relations"],
                  *self.selected["unchanged_inputs"], *self.selected["support_sources"]}
-        raw = (ROOT / successor.SOURCE).read_bytes()
+        raw = retained_comparison_source(successor.SOURCE)
         for name in names:
             with tempfile.TemporaryDirectory(prefix="hia-optional-target-source-") as directory:
                 root = self.fixture(directory)
@@ -166,7 +179,7 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
                 return result
             with patch.object(history, "original_source", side_effect=altered):
                 with self.assertRaises(ValueError):
-                    successor.project((root / successor.SOURCE).read_bytes(), reverse=True, root=root)
+                    successor.project(retained_comparison_source(successor.SOURCE, root), reverse=True, root=root)
             self.assertEqual(calls, [True])
 
 

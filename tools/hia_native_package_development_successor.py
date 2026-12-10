@@ -23,7 +23,8 @@ CLASSIFIER = "tools/hia_native_package_custody.py"
 AUTHORITY = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
 COLD = "docs/HIA_COLD_NATIVE_SOURCE_FILES.json"
 DEVELOPMENT = "tests/test_hia_native_package_development.py"
-RELATION_PATHS = (CLASSIFIER, AUTHORITY, COLD, DEVELOPMENT)
+OPTIONAL_TEST = "tests/test_hia_native_package_optional_target_successor.py"
+RELATION_PATHS = (CLASSIFIER, AUTHORITY, COLD, DEVELOPMENT, OPTIONAL_TEST)
 DEVELOPMENT_ADDITIONS = (
     "examples/hia_bootstrap/selfhost_borrowed_adapter.hepta",
     "examples/hia_bootstrap/selfhost_borrowed_packer.hepta",
@@ -44,7 +45,7 @@ NATIVE_ADDITIONS = (
     "examples/hia_bootstrap/typed_native_coordinator_packer.hepta",
     "tools/hia_typed_native_coordinator.S",
 )
-PROFILE_PIN = {'bytes': 16066, 'sha256': '54ee74ece6977cb2bee9567af44024d1010c50df37ec68fde7fc9aa1cec09d25'}
+PROFILE_PIN = {'bytes': 23393, 'sha256': '9b5a5ba2b8b79ee3544eb6d50bc88cffe0e93f659698fb510bfbd8236eaf8191'}
 _EXECUTED_PATH = Path(__file__).resolve(strict=True)
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 require = history.require
@@ -98,6 +99,7 @@ class HistoricalInputs:
         require(canonical(selected) == raw and set(selected) == {
             "schema", "scope", "typed_profile", "optional_profile", "development_test_relation",
             "support_sources", "original_test_ids", "original_development_method_sha256",
+            "optional_test_relation", "original_optional_test_ids", "original_optional_method_sha256",
             "historical_counts", "current_counts", "physical_sources_rewritten",
             "historical_native_qualification_reused", "native_execution_claimed",
             "whole_native_delivery_qualified"}
@@ -128,6 +130,7 @@ class HistoricalInputs:
         self.relations = {name: typed["source_relations"][name]
                           for name in (CLASSIFIER, AUTHORITY, COLD)}
         self.relations[DEVELOPMENT] = selected["development_test_relation"]
+        self.relations[OPTIONAL_TEST] = selected["optional_test_relation"]
         self.current, self.previous = {}, {}
         for name, relation in self.relations.items():
             require(relation["path"] == name, "development successor relation path differs")
@@ -137,6 +140,7 @@ class HistoricalInputs:
                     "development successor complete forward replay differs")
             self.current[name], self.previous[name] = actual, previous
             original_pin = (optional["unchanged_inputs"][name] if name in (AUTHORITY, COLD)
+                            else optional["support_sources"][name] if name == OPTIONAL_TEST
                             else optional["source_relations"][name]["current_source"])
             require(history.pin(previous) == original_pin,
                     "development successor does not reach the exact retained endpoint: " + name)

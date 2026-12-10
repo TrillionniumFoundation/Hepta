@@ -54,6 +54,7 @@ class DevelopmentSourceSuccessorTests(unittest.TestCase):
                 self.assertEqual(successor.project(prior, view.relations[name], reverse=False), actual)
                 expected = (optional["unchanged_inputs"][name]
                             if name in (successor.AUTHORITY, successor.COLD)
+                            else optional["support_sources"][name] if name == successor.OPTIONAL_TEST
                             else optional["source_relations"][name]["current_source"])
                 self.assertEqual(history.pin(prior), expected)
                 self.assertEqual(view.take(name), prior)
@@ -72,6 +73,10 @@ class DevelopmentSourceSuccessorTests(unittest.TestCase):
         suite, planned = load_declared_suite(SELECTORS)
         self.assertEqual(suite.countTestCases(), 77)
         self.assertEqual(sorted(planned), self.view().selected["original_test_ids"])
+        optional, optional_ids = load_declared_suite((
+            "tests.test_hia_native_package_optional_target_successor",))
+        self.assertEqual(optional.countTestCases(), 9)
+        self.assertEqual(sorted(optional_ids), self.view().selected["original_optional_test_ids"])
 
     def test_original_method_bytes_retained_and_current_predicates_only_update_counts(self):
         view = self.view()
@@ -93,6 +98,35 @@ class DevelopmentSourceSuccessorTests(unittest.TestCase):
         self.assertEqual(sorted(counts), [1923, 1923, 1924, 1924])
         self.assertEqual(ast.dump(normalized, include_attributes=False),
                          ast.dump(old[target][0], include_attributes=False))
+        old_optional = methods(view.previous[successor.OPTIONAL_TEST])
+        current_optional = methods(view.current[successor.OPTIONAL_TEST])
+        self.assertEqual({name: sha256(value[1]).hexdigest() for name, value in old_optional.items()},
+                         view.selected["original_optional_method_sha256"])
+        self.assertEqual(set(current_optional), set(old_optional))
+
+        class RestorePhysicalReads(ast.NodeTransformer):
+            replacements = 0
+
+            def visit_Call(self, node):
+                self.generic_visit(node)
+                if isinstance(node.func, ast.Name) and node.func.id == "retained_comparison_source":
+                    if node.keywords or len(node.args) not in (1, 2):
+                        raise ValueError("optional comparison changed the original read contract")
+                    self.replacements += 1
+                    root = node.args[1] if len(node.args) == 2 else ast.Name(id="ROOT", ctx=ast.Load())
+                    return ast.Call(func=ast.Attribute(value=ast.BinOp(
+                        left=root, op=ast.Div(), right=node.args[0]), attr="read_bytes", ctx=ast.Load()),
+                        args=[], keywords=[])
+                return node
+
+        replacements = 0
+        for name in old_optional:
+            normalizer = RestorePhysicalReads()
+            normalized = normalizer.visit(deepcopy(current_optional[name][0]))
+            replacements += normalizer.replacements
+            self.assertEqual(ast.dump(normalized, include_attributes=False),
+                             ast.dump(old_optional[name][0], include_attributes=False), name)
+        self.assertEqual(replacements, 5)
 
     def test_current_classifier_changes_only_the_four_declared_data_paths(self):
         view = self.view()
