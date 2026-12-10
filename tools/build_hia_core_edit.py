@@ -100,9 +100,10 @@ OBJECT_BUILD_IMAGES = {
     CLI + 'shared_build_report.hepta': 'build_shared_report',
     **{path: 'build_' + label for path, label in REGISTER_IMAGES.items()},
     CLI + 'source_input.hepta': 'explicit_source_input',
+    CLI + 'register_relay.hepta': 'build_register_relay',
 }
-# Keep every physical source-link ordinal unchanged. The source-input owner is
-# already the last object payload; only its stored representation becomes packed.
+# Keep the existing source-input physical ordinal and packed representation.
+# The register relay is appended after every earlier object payload.
 PACKED_BUILD_IMAGES = {**PACKED_BUILD_IMAGES,
                        CLI + 'source_input.hepta': 'explicit_source_input'}
 EDIT_QUERY_IMAGES = {
@@ -262,6 +263,7 @@ PROGRAMS = {
         (BOOTSTRAP + 'borrowed_export_wire.hepta', ('borrowed_export',)),
         (BOOTSTRAP + 'borrowed_wrapper.hepta', ('borrowed_wrapper',)),
         *((path, (label,)) for path, label in REGISTER_IMAGES.items()),
+        (CLI + 'register_relay.hepta', ('register_relay',)),
     )),
     'build_object': ('hia-build-object', tuple((path, ()) for path in OBJECT_BUILD_IMAGES)),
     'publish_program': ('hia-publish-program', (
