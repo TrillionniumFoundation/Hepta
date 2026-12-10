@@ -4,6 +4,9 @@ from __future__ import annotations
 import argparse
 import ctypes
 import json
+from hashlib import sha256
+import mmap
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -24,6 +27,7 @@ from hepta.hia_agent_store import AgentRejected
 
 
 PREVIOUS_CATALOG_SHA256 = 'faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bfa78a8398e74'
+PREVIOUS_ROLLBACK_CATALOG_SHA256 = 'b6b8054ce46ae9ceac260e99a3d1beaf5d6c9343bc4c6e5d96281eedd3c3edfd'
 
 
 class AgentSchemaSourceTests(unittest.TestCase):
@@ -38,6 +42,17 @@ class AgentSchemaSourceTests(unittest.TestCase):
         from tools.generate_hia_sqlite_store import document as rollback_document
         self.assertEqual(SOURCE.with_name('sqlite_rollback_policy.hepta').read_text(),
                          render_assembly(rollback_document('policy')))
+        from tools.generate_hia_agent_journal import document as journal_document
+        self.assertEqual(SOURCE.with_name('agent_journal.hepta').read_text(),
+                         render_assembly(journal_document()))
+        from tools.generate_hia_mcp_service import document as service_document
+        from tools.generate_hia_mcp_service_bootstrap import source as service_source
+        from tools.generate_hia_mcp_http import component_source
+        self.assertEqual(SOURCE.with_name('mcp_service_bootstrap.hepta').read_text(),
+                         render_assembly(service_document(service_source(), 'mcp_service_bootstrap')))
+        self.assertEqual(SOURCE.with_name('mcp_http_controller_bootstrap.hepta').read_text(),
+                         render_assembly(service_document(component_source('bootstrap'),
+                                                          'mcp_http_bootstrap')))
 
 
     def test_generated_discovery_matches_current_opcodes(self):
@@ -782,7 +797,8 @@ class RollbackCatalogNativeTests(unittest.TestCase):
         self.assertEqual((status, fields), (0, 9))
         self.assertEqual(struct.unpack_from('<Q', body, 64)[0], 64)
         self.assertEqual(body[136:200], pin.encode('ascii'))
-        for stale in (PREVIOUS_CATALOG_SHA256, '0' * 64, 'f' * 64):
+        for stale in (PREVIOUS_CATALOG_SHA256, PREVIOUS_ROLLBACK_CATALOG_SHA256,
+                      '0' * 64, 'f' * 64):
             with self.subTest(rejected_catalog=stale):
                 status, fields, body = self.call_policy(dict(arguments, catalog_sha256=stale))
                 self.assertEqual((status, fields), (1, 0))
@@ -797,6 +813,100 @@ class RollbackCatalogNativeTests(unittest.TestCase):
         self.assertEqual((status, fields), (0, 9))
 
 
+
+class McpBootstrapCatalogNativeTests(unittest.TestCase):
+    service_manifest = None
+    http_manifest = None
+
+    def setUp(self):
+        if self.service_manifest is None or self.http_manifest is None:
+            self.skipTest('provide both matching native MCP bootstrap images')
+
+    def catalog_admission(self, image, raw, *, http, digest=None):
+        # The component fixture executes the initial argv phases, then supplies
+        # the capture owner's catalog digest at its declared admission boundary.
+        # It does not qualify the filesystem capture or complete MCP transport.
+        from tools.generate_hia_mcp_service_owner_common import C, SLOT, STATE_BYTES
+        with mmap.mmap(-1, STATE_BYTES) as work:
+            pointer = ctypes.addressof(ctypes.c_char.from_buffer(work))
+            source = ctypes.create_string_buffer(b'')
+            output = ctypes.create_string_buffer(128)
+
+            def put(at, value):
+                struct.pack_into('<Q', work, at, value)
+
+            def get(at):
+                return struct.unpack_from('<Q', work, at)[0]
+
+            def step():
+                return image._entry(source, 0, output, len(output), pointer, len(work))
+
+            put(112, 6 if http else 4)
+            put(120, 64)
+            put(128, 64)
+            arguments = [b'/tmp/config.json', b'1' * 64,
+                         b'/tmp/hia-controller.json', b'2' * 64]
+            if http:
+                arguments.extend((b'127.0.0.1', b'0'))
+            at = 65536
+            for index, argument in enumerate(arguments):
+                put(2048 + index * 16, at)
+                put(2056 + index * 16, len(argument))
+                work[at:at + len(argument) + 1] = argument + b'\0'
+                at += len(argument) + 1
+            self.assertEqual(step(), 1)
+            self.assertEqual(struct.unpack_from('<Q', output)[0], 107)
+            put(8, os.geteuid())
+            self.assertEqual(step(), 1)
+            self.assertEqual(struct.unpack_from('<Q', output)[0], 39)
+            put(8, os.getpid())
+            self.assertEqual(step(), 6)
+            self.assertEqual(get(16), 7)
+            bound_pin = bytes(work[35648:35680])
+            pin_at = get(SLOT['catalog_pin'])
+            self.assertEqual(get(SLOT['catalog_pin'] + 8), 64)
+            self.assertEqual(bytes(work[pin_at:pin_at + 64]), bound_pin.hex().encode())
+
+            put(0, 31)
+            put(8, 0)
+            put(312, 5)
+            put(1112, len(raw))
+            put(1128, 7)
+            put(304, 8)
+            work[C['SHA_OUTPUT']:C['SHA_OUTPUT'] + 32] = (
+                sha256(raw).digest() if digest is None else digest)
+            work[C['CATALOG_RAW']:C['CATALOG_RAW'] + len(raw)] = raw
+            result = step()
+            return (bound_pin, result, get(312), get(344),
+                    get(SLOT['catalog'] + 8))
+
+    def test_startup_catalog_pin_matches_current_and_rejects_changed_capture(self):
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage, _installed_json_image
+        catalog_raw = (SOURCE.parents[2] / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json').read_bytes()
+        current_pin = sha256(catalog_raw).digest()
+        owners = (
+            ('service', self.service_manifest, 'mcp_service_bootstrap.hepta',
+             'hepta.hia.mcp-service-bootstrap-native.v1', False),
+            ('http', self.http_manifest, 'mcp_http_controller_bootstrap.hepta',
+             'hepta.hia.mcp-http-controller-bootstrap-native.v1', True),
+        )
+        for label, manifest, name, schema, http in owners:
+            image = _installed_json_image(str(manifest), SOURCE.with_name(name),
+                                          schema, NativeHiaJsonImage)
+            with self.subTest(owner=label, capture='current'):
+                self.assertEqual(self.catalog_admission(image, catalog_raw, http=http),
+                                 (current_pin, 6, 6, len(catalog_raw), len(catalog_raw)))
+            variants = (
+                ('whitespace', catalog_raw + b'\n', None),
+                ('one-byte', catalog_raw[:-1] + bytes([catalog_raw[-1] ^ 1]), None),
+                ('empty-with-current-digest', b'', current_pin),
+            )
+            for case, raw, digest in variants:
+                with self.subTest(owner=label, capture=case):
+                    self.assertEqual(self.catalog_admission(image, raw, http=http, digest=digest),
+                                     (current_pin, 0, 5, 0, 0))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, required=True)
@@ -806,6 +916,8 @@ def main():
     parser.add_argument('--response-manifest', type=Path)
     parser.add_argument('--proof-manifest', type=Path)
     parser.add_argument('--rollback-policy-manifest', type=Path)
+    parser.add_argument('--service-bootstrap-manifest', type=Path)
+    parser.add_argument('--http-bootstrap-manifest', type=Path)
     parser.add_argument('--discovery-manifest', type=Path)
     parser.add_argument('--describe-answer-manifest', type=Path)
     parser.add_argument('--inspection-manifest', type=Path)
@@ -817,6 +929,8 @@ def main():
     AgentSchemaNativeTests.response_manifest = args.response_manifest
     AgentSchemaNativeTests.proof_manifest = args.proof_manifest
     RollbackCatalogNativeTests.manifest = args.rollback_policy_manifest
+    McpBootstrapCatalogNativeTests.service_manifest = args.service_bootstrap_manifest
+    McpBootstrapCatalogNativeTests.http_manifest = args.http_bootstrap_manifest
     AgentSchemaNativeTests.test_root = args.test_root.resolve()
     AgentResponseSchemaNativeTests.manifest = AgentSchemaNativeTests.manifest
     AgentResponseSchemaNativeTests.response_manifest = args.response_manifest
@@ -832,7 +946,8 @@ def main():
     suite = unittest.TestSuite(loader.loadTestsFromTestCase(cls)
                               for cls in (AgentSchemaSourceTests, AgentSchemaNativeTests,
                                           AgentResponseSchemaNativeTests, AgentDiscoveryNativeTests,
-                                          AgentInspectionNativeTests, RollbackCatalogNativeTests))
+                                          AgentInspectionNativeTests, RollbackCatalogNativeTests,
+                                          McpBootstrapCatalogNativeTests))
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 
