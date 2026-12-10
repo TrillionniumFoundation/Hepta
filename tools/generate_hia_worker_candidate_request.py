@@ -17,6 +17,7 @@ CHOICES = {
     'patch_kind': 'patch',
     'assembly_format': 'hia-asm.v1',
     'json_format': 'core-json',
+    'typed_format': 'typed-workspace-json.v6',
     'patch_one': 'hepta.hia.patch.v1',
     'patch_two': 'hepta.hia.patch.v2',
 }
@@ -30,7 +31,7 @@ RESULT = {
 }
 
 POLICY = r'''
-# [pinned catalog, args] -> mode 1=JSON, 2=assembly, 3=patch.v1, 4=patch.v2.
+# [pinned catalog, args] -> mode 1=JSON, 2=assembly, 3=patch.v1, 4=patch.v2, 5=workspace.v6.
 # The output is a context fragment plus ordered immutable source references.
 # [pinned catalog, args, null] returns the existing Journal admission frame.
 # [verified context manifest] returns the bounded attempt and wall limits.
@@ -104,6 +105,8 @@ def candidate_import(s:readbuf, w:mutbuf, o:mutbuf, context:u64, change:u64) -> 
         put(o, 8, 1)
     elif assembly_format(w, format):
         put(o, 8, 2)
+    elif typed_format(w, format):
+        put(o, 8, 5)
     else:
         return 4294967293
     put(o, 0, REQUEST_TAG)
@@ -232,7 +235,9 @@ def admitted_extent(s:readbuf, o:mutbuf) -> u64:
     extent = input_word(s, 16)
     if input_word(s, 24) != 0:
         return 4294967293
-    if mode == 1:
+    if mode == 1 or mode == 5:
+        if mode == 5 and (length(s) != 96 or input_word(s, 56) != 0):
+            return 4294967293
         return admitted_json(s, o, extent)
     if mode == 2:
         if length(s) != 32 or core_extent(extent) == False:

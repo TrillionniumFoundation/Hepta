@@ -195,6 +195,7 @@ CANDIDATES = {
     'native-artifact-metadata': ('worker_native_artifact', 'native-artifact-metadata'),
     'candidate-effect': ('worker_candidate_effect', 'candidate-effect'),
     'candidate-json-ingress': ('worker_candidate_json_ingress', 'candidate-json-ingress'),
+    'candidate-typed': ('worker_candidate_typed', 'candidate-typed'),
     'candidate-admission-diagnostic': ('worker_candidate_admission_diagnostic', 'candidate-admission-diagnostic'),
     'inspection-effect': ('worker_inspection_effect', 'inspection-effect'),
     'borrowed-export-wire': ('borrowed_export_wire', 'borrowed-export-wire'),
