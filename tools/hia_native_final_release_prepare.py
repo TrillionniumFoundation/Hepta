@@ -294,6 +294,155 @@ def prepare(root=ROOT, *, write=False):
         selected.verify()
         _verify_namespaces(namespaces)
 
+def _copy_inventory(root, *, source):
+    """Name every copied entry; reject redirected and non-regular leaves."""
+    import os
+    import stat
+    root = Path(root).absolute()
+    require(root == root.resolve(strict=True), 'copied fixture root is redirected')
+    files, directories = [], {}
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        info = directory.lstat()
+        require(stat.S_ISDIR(info.st_mode), 'copied fixture directory is redirected')
+        name = directory.relative_to(root).as_posix()
+        directories[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+            info.st_uid, info.st_gid, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        with os.scandir(directory) as entries:
+            rows = sorted(entries, key=lambda entry: entry.name)
+        for entry in rows:
+            if source and (entry.name in ('.git', '__pycache__') or entry.name.endswith('.pyc')):
+                continue
+            observed = entry.stat(follow_symlinks=False)
+            path = directory / entry.name
+            if stat.S_ISDIR(observed.st_mode):
+                pending.append(path)
+            else:
+                require(stat.S_ISREG(observed.st_mode) and observed.st_nlink == 1,
+                        'copied fixture input is not a single regular file')
+                files.append(path.relative_to(root).as_posix())
+    return tuple(sorted(files)), directories
+
+def _capture_copy(root, names):
+    captured = Capture(root)
+    for name in names:
+        captured.read(name)
+    captured.verify()
+    return captured
+
+def _copy_rows(capture):
+    return {name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                   'mode': identity[2]}
+            for name, (raw, identity) in capture.rows.items()}
+
+class CopiedFixture:
+    """Bind all source/copy files around the one complete proof replacement."""
+    def __init__(self, source, destination, current, previous):
+        self.source, self.destination = Path(source), Path(destination)
+        require(PROOF.pin(current) == PROOF.CONSTANTS['graph_after']
+                and PROOF.pin(previous) == PROOF.CONSTANTS['graph_before'],
+                'copied fixture requires the two complete registered proof buffers')
+        self.current, self.previous = current, previous
+        self.names, self.source_directories = _copy_inventory(self.source, source=True)
+        require(PROOF.RECIPE in self.names, 'copied source lacks the complete proof graph')
+        self.source_capture = _capture_copy(self.source, self.names)
+        require(self.source_capture.rows[PROOF.RECIPE][0] == current,
+                'copied source proof differs from the actual current buffer')
+        self.source_rows = _copy_rows(self.source_capture)
+        self.fixture_capture = None
+        self.fixture_directories = None
+
+    def _verify_source(self):
+        require(_copy_inventory(self.source, source=True) ==
+                (self.names, self.source_directories),
+                'complete copied source file or directory inventory changed')
+        self.source_capture.verify()
+
+    def _compare_copy(self, capture, *, historical):
+        files, directories = _copy_inventory(self.destination, source=False)
+        require(files == self.names and set(directories) == set(self.source_directories),
+                'complete copied fixture file or directory domain differs')
+        require(all(directories[name][2] == self.source_directories[name][2]
+                    for name in directories), 'copied fixture directory mode differs')
+        for name in self.names:
+            source, source_identity = self.source_capture.rows[name]
+            actual, identity = capture.rows[name]
+            expected = self.previous if historical and name == PROOF.RECIPE else source
+            require(actual == expected and identity[2] == source_identity[2]
+                    and identity[:2] != source_identity[:2],
+                    'complete copied fixture bytes/mode or independent inode differs: ' + name)
+        self._verify_source()
+        capture.verify()
+        return directories
+
+    def __enter__(self):
+        import os
+        require(not self.destination.exists(), 'copied historical fixture must be fresh')
+        try:
+            shutil.copytree(self.source, self.destination,
+                ignore=shutil.ignore_patterns('.git', '__pycache__', '*.pyc'))
+            current_capture = _capture_copy(self.destination, self.names)
+            self._compare_copy(current_capture, historical=False)
+            target = self.destination / PROOF.RECIPE
+            expected = current_capture.rows[PROOF.RECIPE][1]
+            fields = ('st_dev', 'st_ino', 'st_mode', 'st_uid', 'st_nlink',
+                      'st_size', 'st_mtime_ns', 'st_ctime_ns')
+            witness = lambda info: tuple(getattr(info, name) for name in fields)
+            # The already captured regular inode is opened without following a
+            # leaf symlink; only this explicit historical buffer may be written.
+            fd = os.open(target, os.O_WRONLY | os.O_NOFOLLOW)
+            try:
+                require(witness(os.fstat(fd)) == expected,
+                        'copied proof descriptor changed before its historical replacement')
+                os.ftruncate(fd, 0)
+                remaining = memoryview(self.previous)
+                while remaining:
+                    count = os.write(fd, remaining)
+                    require(count > 0, 'copied proof historical write made no progress')
+                    remaining = remaining[count:]
+                after = os.fstat(fd)
+                require((after.st_dev, after.st_ino, after.st_mode, after.st_uid, after.st_nlink) ==
+                        expected[:5] and after.st_size == len(self.previous),
+                        'copied proof inode/mode changed during historical replacement')
+            finally:
+                os.close(fd)
+            self.fixture_capture = _capture_copy(self.destination, self.names)
+            self.fixture_directories = self._compare_copy(self.fixture_capture, historical=True)
+            self.verify()
+            return self
+        except BaseException:
+            self._verify_source()
+            raise
+
+    def verify(self):
+        require(self.fixture_capture is not None,
+                'copied historical fixture is not completely captured')
+        try:
+            require(_copy_inventory(self.destination, source=False) ==
+                    (self.names, self.fixture_directories),
+                    'complete copied historical fixture inventory changed')
+            self.fixture_capture.verify()
+        finally:
+            self._verify_source()
+
+    def record(self):
+        self.verify()
+        copied = _copy_rows(self.fixture_capture)
+        different = sorted(name for name in self.names if copied[name] != self.source_rows[name])
+        require(different == [PROOF.RECIPE], 'copied fixture has an unregistered difference')
+        encoded = lambda value: (json.dumps(value, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        return {'files': len(self.names), 'directories': len(self.source_directories),
+            'source_rows_sha256': sha256(encoded(self.source_rows)).hexdigest(),
+            'fixture_rows_sha256': sha256(encoded(copied)).hexdigest(),
+            'changed_paths': different, 'all_complete_bytes_and_modes_checked': True,
+            'all_source_and_fixture_descriptors_rechecked': True,
+            'source_and_fixture_files_are_independent_inodes': True}
+
+    def __exit__(self, kind, value, traceback):
+        self.verify()
+        return False
+
 def run_borrowed(root=ROOT, *, suite='borrowed'):
     require(suite == 'borrowed', 'only the complete original eight-method borrowed suite is selected')
     root = Path(root).resolve(strict=True)
@@ -302,29 +451,25 @@ def run_borrowed(root=ROOT, *, suite='borrowed'):
     try:
         with tempfile.TemporaryDirectory(prefix='hia-final-proof-predecessor-') as directory:
             fixture = Path(directory) / 'source'
-            shutil.copytree(root, fixture, ignore=shutil.ignore_patterns('.git', '__pycache__', '*.pyc'))
-            target = fixture / PROOF.RECIPE
-            require(target.read_bytes() == selected.current,
-                    'copied current proof graph differs from physical source')
-            target.write_bytes(selected.previous)
-            target.chmod(0o644)
-            output = Path(directory) / 'original-borrowed-result.json'
-            code = (
-                'from pathlib import Path;import sys,json;'
-                'sys.path.insert(0,sys.argv[1]);'
-                'from tests import hia_common_operator_predecessor_controls as original;'
-                'result=original.run(suite="borrowed");'
-                'Path(sys.argv[2]).write_text(json.dumps(result,sort_keys=True)+"\\n")')
-            # The complete original controls run from their separately named
-            # fixture; their own physical ROOT and every original assertion
-            # remain intact. The original outer producer owns the same deadline.
-            subprocess.run([sys.executable, '-I', '-B', '-c', code,
-                            str(fixture), str(output)], check=True, cwd=fixture)
-            result = json.loads(output.read_bytes())
-            require(result['tests'] == 8
-                    and all(result[name] == 0 for name in ('failures', 'errors', 'skips')),
-                    'complete original borrowed assertion inventory differs')
-        return dict(result, native_final_proof_fixture={
+            with CopiedFixture(root, fixture, selected.current, selected.previous) as copied:
+                output = Path(directory) / 'original-borrowed-result.json'
+                code = (
+                    'from pathlib import Path;import sys,json;'
+                    'sys.path.insert(0,sys.argv[1]);'
+                    'from tests import hia_common_operator_predecessor_controls as original;'
+                    'result=original.run(suite="borrowed");'
+                    'Path(sys.argv[2]).write_text(json.dumps(result,sort_keys=True)+"\\n")')
+                # The complete original controls run from their separately named
+                # fixture; their own physical ROOT and every original assertion
+                # remain intact. The original outer producer owns the same deadline.
+                subprocess.run([sys.executable, '-I', '-B', '-c', code,
+                                str(fixture), str(output)], check=True, cwd=fixture)
+                result = json.loads(output.read_bytes())
+                require(result['tests'] == 8
+                        and all(result[name] == 0 for name in ('failures', 'errors', 'skips')),
+                        'complete original borrowed assertion inventory differs')
+                copy_record = copied.record()
+        return dict(result, copied_fixture_custody=copy_record, native_final_proof_fixture={
             'path': PROOF.RECIPE, 'actual_current': PROOF.pin(selected.current),
             'historical_predecessor': PROOF.pin(selected.previous)},
             current_physical_capture_rewritten=False,

@@ -6,6 +6,9 @@ import gzip
 import json
 from pathlib import Path
 import unittest
+import os
+import tempfile
+from contextlib import contextmanager
 from unittest.mock import patch
 from tools import hia_native_final_release_prepare as selected
 from tools import hia_borrowed_u64_release_binding as release
@@ -163,6 +166,117 @@ class FinalReleasePreparationTests(unittest.TestCase):
                          selected.PROOF.CONSTANTS['graph_before'])
         self.assertIs(result['current_physical_capture_rewritten'], False)
         self.assertIs(result['whole_native_delivery_qualified'], False)
+        custody = result['copied_fixture_custody']
+        self.assertGreater(custody['files'], 9000)
+        self.assertEqual(custody['changed_paths'], [selected.PROOF.RECIPE])
+        self.assertIs(custody['all_source_and_fixture_descriptors_rechecked'], True)
+
+    @contextmanager
+    def small_copied_source(self):
+        with tempfile.TemporaryDirectory(prefix='hia-final-copy-control-') as directory:
+            source = Path(directory) / 'source'
+            source.mkdir()
+            proof = source / selected.PROOF.RECIPE
+            proof.parent.mkdir(parents=True)
+            proof.write_bytes(self.current)
+            proof.chmod(0o644)
+            companion = source / 'companion.bin'
+            companion.write_bytes(b'complete companion bytes\0')
+            companion.chmod(0o755)
+            (source / 'empty').mkdir(mode=0o751)
+            yield source, Path(directory) / 'fixture'
+
+    def test_copied_fixture_complete_domain_and_only_proof_difference(self):
+        previous = selected.PROOF.predecessor(self.current)
+        with self.small_copied_source() as (source, fixture):
+            with selected.CopiedFixture(source, fixture, self.current, previous) as owner:
+                record = owner.record()
+                self.assertEqual(record['files'], 2)
+                self.assertEqual(record['changed_paths'], [selected.PROOF.RECIPE])
+                self.assertIs(record['all_complete_bytes_and_modes_checked'], True)
+                self.assertIs(record['all_source_and_fixture_descriptors_rechecked'], True)
+                self.assertEqual((fixture / selected.PROOF.RECIPE).read_bytes(), previous)
+                self.assertEqual((source / selected.PROOF.RECIPE).read_bytes(), self.current)
+                self.assertEqual((fixture / 'companion.bin').stat().st_mode,
+                                 (source / 'companion.bin').stat().st_mode)
+
+    def test_copied_fixture_rejects_tampering_before_original_controls(self):
+        previous = selected.PROOF.predecessor(self.current)
+        original_copy = selected.shutil.copytree
+        for change in ('bytes', 'mode', 'extra', 'directory'):
+            with self.subTest(change=change), self.small_copied_source() as (source, fixture):
+                def copy_with_change(*args, **kwargs):
+                    result = original_copy(*args, **kwargs)
+                    if Path(args[1]) != fixture:
+                        return result
+                    if change == 'bytes':
+                        (fixture / 'companion.bin').write_bytes(b'changed')
+                    elif change == 'mode':
+                        (fixture / 'companion.bin').chmod(0o600)
+                    elif change == 'extra':
+                        (fixture / 'unexpected').write_bytes(b'new source')
+                    else:
+                        (fixture / 'unexpected-directory').mkdir()
+                    return result
+                with patch.object(selected.shutil, 'copytree', copy_with_change):
+                    with self.assertRaises(ValueError):
+                        with selected.CopiedFixture(source, fixture, self.current, previous):
+                            self.fail('original controls must not run with an altered copy')
+
+    def test_copied_fixture_rejects_terminal_bytes_modes_domains_and_aliases(self):
+        previous = selected.PROOF.predecessor(self.current)
+        for change in ('bytes', 'mode', 'extra', 'delete', 'symlink', 'hardlink', 'directory'):
+            with self.subTest(change=change), self.small_copied_source() as (source, fixture):
+                with self.assertRaises(ValueError):
+                    with selected.CopiedFixture(source, fixture, self.current, previous):
+                        target = fixture / 'companion.bin'
+                        if change == 'bytes':
+                            target.write_bytes(b'changed')
+                        elif change == 'mode':
+                            target.chmod(0o600)
+                        elif change == 'extra':
+                            (fixture / 'unexpected').write_bytes(b'new source')
+                        elif change == 'directory':
+                            (fixture / 'unexpected-directory').mkdir()
+                        else:
+                            target.unlink()
+                            if change == 'symlink':
+                                target.symlink_to(source / 'companion.bin')
+                            elif change == 'hardlink':
+                                os.link(source / 'companion.bin', target)
+
+    def test_copied_fixture_rechecks_source_and_detects_same_bytes_rewrites(self):
+        previous = selected.PROOF.predecessor(self.current)
+        for where in ('source', 'fixture'):
+            for change in ('bytes', 'same-bytes'):
+                with self.subTest(where=where, change=change), self.small_copied_source() as (source, fixture):
+                    with self.assertRaises(ValueError):
+                        with selected.CopiedFixture(source, fixture, self.current, previous):
+                            target = (source if where == 'source' else fixture) / 'companion.bin'
+                            before = target.read_bytes()
+                            target.write_bytes(b'changed')
+                            if change == 'same-bytes':
+                                target.write_bytes(before)
+
+    def test_copied_fixture_refuses_unregistered_proof_buffers(self):
+        previous = selected.PROOF.predecessor(self.current)
+        with self.small_copied_source() as (source, fixture):
+            for current, historical in ((previous, previous), (self.current[:-1], previous),
+                                        (self.current, previous[:-1]), (self.current, self.current)):
+                with self.subTest(current=len(current), historical=len(historical)), self.assertRaises(ValueError):
+                    selected.CopiedFixture(source, fixture, current, historical)
+
+    def test_failed_controls_still_check_complete_terminal_fixture(self):
+        previous = selected.PROOF.predecessor(self.current)
+        with self.small_copied_source() as (source, fixture):
+            with self.assertRaisesRegex(RuntimeError, 'original control failed'):
+                with selected.CopiedFixture(source, fixture, self.current, previous):
+                    raise RuntimeError('original control failed')
+        with self.small_copied_source() as (source, fixture):
+            with self.assertRaises(ValueError):
+                with selected.CopiedFixture(source, fixture, self.current, previous):
+                    (fixture / 'companion.bin').write_bytes(b'changed')
+                    raise RuntimeError('original control failed')
 
 if __name__ == '__main__':
     unittest.main()
