@@ -44,13 +44,13 @@ fn f1(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0
 block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
   v3:usize = buffer.len(v0)
   v4:u64 = int.cast(v3) {"mode":"wrap"}
-  v5:u64 = const() {"value":54277375}
+  v5:u64 = const() {"value":54277553}
   v6:bool = compare.ne(v4,v5)
   branch v6 b2(v0,v1,v2,v6) b1(v0,v1,v2)
 block b1(v7:readbuf,v8:mutbuf,v9:mutbuf)
   v15:usize = buffer.len(v8)
   v16:u64 = int.cast(v15) {"mode":"wrap"}
-  v17:u64 = const() {"value":31844478}
+  v17:u64 = const() {"value":31844446}
   v18:bool = compare.lt(v16,v17)
   jump b2(v7,v8,v9,v18)
 block b2(v11:readbuf,v12:mutbuf,v13:mutbuf,v14:bool)
@@ -79,7 +79,7 @@ block b7(v45:readbuf,v46:mutbuf,v47:mutbuf)
   v53:u64 = const() {"value":24}
   v54:usize = int.cast(v53) {"mode":"wrap"}
   v55:u64 = buffer.load.u64.le(v45,v54)
-  v56:u64 = const() {"value":54277375}
+  v56:u64 = const() {"value":54277553}
   v57:bool = compare.ne(v55,v56)
   jump b8(v45,v46,v47,v57)
 block b8(v49:readbuf,v50:mutbuf,v51:mutbuf,v52:bool)
@@ -274,7 +274,7 @@ block b44(v430:readbuf,v431:mutbuf,v432:mutbuf)
   v441:usize = int.cast(v440) {"mode":"wrap"}
   _ = buffer.store.u64.le(v431,v441,v440)
   v442:u64 = const() {"value":16}
-  v443:u64 = const() {"value":31844478}
+  v443:u64 = const() {"value":31844446}
   v444:usize = int.cast(v442) {"mode":"wrap"}
   _ = buffer.store.u64.le(v431,v444,v443)
   v445:u64 = const() {"value":24}
@@ -289,7 +289,7 @@ block b46(v453:readbuf,v454:mutbuf,v455:mutbuf,v456:u64,v457:u64)
   v465:bool = compare.ne(v463,v464)
   branch v465 b48(v453,v454,v455) b49(v453,v454,v455,v456,v457)
 block b47(v458:readbuf,v459:mutbuf,v460:mutbuf)
-  v584:u64 = const() {"value":31844478}
+  v584:u64 = const() {"value":31844446}
   v585:u32 = int.cast(v584) {"mode":"wrap"}
   ret(v585)
 block b48(v466:readbuf,v467:mutbuf,v468:mutbuf)
@@ -858,7 +858,7 @@ block b4(v59:u64,v60:mutbuf)
   branch v115 b5(v60) b6(v59,v60)
 block b5(v117:mutbuf)
   v120:u64 = const() {"value":2048}
-  v121:u64 = const() {"value":4568567}
+  v121:u64 = const() {"value":4567831}
   v122:usize = int.cast(v120) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v122,v121)
   v123:u64 = const() {"value":2064}
@@ -874,19 +874,19 @@ block b5(v117:mutbuf)
   v131:usize = int.cast(v129) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v131,v130)
   v132:u64 = const() {"value":2080}
-  v133:u64 = const() {"value":7413799245160726581}
+  v133:u64 = const() {"value":5146773196423723204}
   v134:usize = int.cast(v132) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v134,v133)
   v135:u64 = const() {"value":2088}
-  v136:u64 = const() {"value":3419722063549873945}
+  v136:u64 = const() {"value":1242753212692520870}
   v137:usize = int.cast(v135) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v137,v136)
   v138:u64 = const() {"value":2096}
-  v139:u64 = const() {"value":15322816302393800900}
+  v139:u64 = const() {"value":7707320288252391621}
   v140:usize = int.cast(v138) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v140,v139)
   v141:u64 = const() {"value":2104}
-  v142:u64 = const() {"value":18123639133181766940}
+  v142:u64 = const() {"value":5367292008206881884}
   v143:usize = int.cast(v141) {"mode":"wrap"}
   _ = buffer.store.u64.le(v117,v143,v142)
   v144:u64 = const() {"value":2113}
@@ -1186,7 +1186,7 @@ block b14(v321:u64,v322:mutbuf)
   branch v368 b15(v322) b16(v321,v322)
 block b15(v370:mutbuf)
   v373:u64 = const() {"value":2048}
-  v374:u64 = const() {"value":18096}
+  v374:u64 = const() {"value":18800}
   v375:usize = int.cast(v373) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v375,v374)
   v376:u64 = const() {"value":2064}
@@ -1202,19 +1202,19 @@ block b15(v370:mutbuf)
   v384:usize = int.cast(v382) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v384,v383)
   v385:u64 = const() {"value":2080}
-  v386:u64 = const() {"value":8717773494801326106}
+  v386:u64 = const() {"value":15538551320019011266}
   v387:usize = int.cast(v385) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v387,v386)
   v388:u64 = const() {"value":2088}
-  v389:u64 = const() {"value":393304039366282743}
+  v389:u64 = const() {"value":1785229428858110609}
   v390:usize = int.cast(v388) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v390,v389)
   v391:u64 = const() {"value":2096}
-  v392:u64 = const() {"value":2163770540227710724}
+  v392:u64 = const() {"value":8929759132742862656}
   v393:usize = int.cast(v391) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v393,v392)
   v394:u64 = const() {"value":2104}
-  v395:u64 = const() {"value":4913493177759080661}
+  v395:u64 = const() {"value":7043954580459232275}
   v396:usize = int.cast(v394) {"mode":"wrap"}
   _ = buffer.store.u64.le(v370,v396,v395)
   v397:u64 = const() {"value":2113}
@@ -1311,7 +1311,7 @@ block b18(v422:u64,v423:mutbuf)
   branch v465 b19(v423) b20(v422,v423)
 block b19(v467:mutbuf)
   v470:u64 = const() {"value":2048}
-  v471:u64 = const() {"value":18096}
+  v471:u64 = const() {"value":18800}
   v472:usize = int.cast(v470) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v472,v471)
   v473:u64 = const() {"value":2064}
@@ -1319,19 +1319,19 @@ block b19(v467:mutbuf)
   v475:usize = int.cast(v473) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v475,v474)
   v476:u64 = const() {"value":2080}
-  v477:u64 = const() {"value":8717773494801326106}
+  v477:u64 = const() {"value":15538551320019011266}
   v478:usize = int.cast(v476) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v478,v477)
   v479:u64 = const() {"value":2088}
-  v480:u64 = const() {"value":393304039366282743}
+  v480:u64 = const() {"value":1785229428858110609}
   v481:usize = int.cast(v479) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v481,v480)
   v482:u64 = const() {"value":2096}
-  v483:u64 = const() {"value":2163770540227710724}
+  v483:u64 = const() {"value":8929759132742862656}
   v484:usize = int.cast(v482) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v484,v483)
   v485:u64 = const() {"value":2104}
-  v486:u64 = const() {"value":4913493177759080661}
+  v486:u64 = const() {"value":7043954580459232275}
   v487:usize = int.cast(v485) {"mode":"wrap"}
   _ = buffer.store.u64.le(v467,v487,v486)
   v488:u64 = const() {"value":2113}
@@ -3350,7 +3350,7 @@ block b4(v55:u64,v56:mutbuf)
   branch v86 b5(v56) b6(v55,v56)
 block b5(v88:mutbuf)
   v91:u64 = const() {"value":2048}
-  v92:u64 = const() {"value":192226}
+  v92:u64 = const() {"value":191732}
   v93:usize = int.cast(v91) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v93,v92)
   v94:u64 = const() {"value":2064}
@@ -3358,19 +3358,19 @@ block b5(v88:mutbuf)
   v96:usize = int.cast(v94) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v96,v95)
   v97:u64 = const() {"value":2080}
-  v98:u64 = const() {"value":5331188956703227026}
+  v98:u64 = const() {"value":4273806901126520683}
   v99:usize = int.cast(v97) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v99,v98)
   v100:u64 = const() {"value":2088}
-  v101:u64 = const() {"value":5378460460352569287}
+  v101:u64 = const() {"value":6027501677744722738}
   v102:usize = int.cast(v100) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v102,v101)
   v103:u64 = const() {"value":2096}
-  v104:u64 = const() {"value":12047252749434178760}
+  v104:u64 = const() {"value":15695371730416135757}
   v105:usize = int.cast(v103) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v105,v104)
   v106:u64 = const() {"value":2104}
-  v107:u64 = const() {"value":5061010411032690557}
+  v107:u64 = const() {"value":17888418113946713943}
   v108:usize = int.cast(v106) {"mode":"wrap"}
   _ = buffer.store.u64.le(v88,v108,v107)
   v109:u64 = const() {"value":2151}

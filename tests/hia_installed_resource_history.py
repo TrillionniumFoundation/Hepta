@@ -277,7 +277,7 @@ class _NduPredecessorData:
 
 
 def _ndu_selected(capture, value):
-    from tools import hia_borrowed_u64_ndu as successor
+    from tools import hia_ndu_response_binding_successor as successor
     if capture.read('tests/hia_installed_resource_history.py') != _EXECUTED_SOURCE:
         raise ValueError('executing installed resource history source differs')
     previous, selected = successor.predecessors(capture.read)
@@ -287,7 +287,7 @@ def _ndu_selected(capture, value):
 
 def ndu_compiler_predecessor_inputs(root=None, *, take=Path.read_bytes):
     """Retained compiler-only test data, never the physical current inventory."""
-    from tools import hia_borrowed_u64_ndu as successor
+    from tools import hia_ndu_response_binding_successor as successor
     capture = _Capture(ROOT if root is None else root, take)
     try:
         if capture.read('tests/hia_installed_resource_history.py') != _EXECUTED_SOURCE:

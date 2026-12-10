@@ -13,8 +13,8 @@ SELF = 'tools/hia_component_ndu_reader_source.py'
 ORIGINAL_READER = 'tools/hia_component_reader_source.py'
 ORIGINAL_READER_PIN = {'bytes': 62012,
     'sha256': 'd4ae73f0e068366cac458f155b40dfadb7afe7ca4744dbe732a2e916eea7d14a'}
-NDU_HISTORY_PIN = {'bytes': 37314,
-    'sha256': '238ebe67f4aa86d339636fc4ec643cf972ea1d803cf5d201d9c733ab13dbee2e'}
+NDU_HISTORY_PIN = {'bytes': 37342,
+    'sha256': '41e58a1ec073779bc47b4b1656eb137f71ea9b49a6546a19eb5e3391e98e565b'}
 _NDU_COMPILER_HISTORY_PIN = {'bytes': 35287,
     'sha256': '779f30ac16c569f6c782ff194346ddfa2a85c923d9beae92f923a82f8cde4894'}
 _EXECUTED_PATH = Path(__file__).absolute()
@@ -49,7 +49,7 @@ def prepare(root, data, *, take=Path.read_bytes):
     if pin(state.read(root / original.FIXTURE)) != original.FIXTURE_PIN:
         raise ValueError('NDU component fixed original authority changed')
     physical_history = state.read(root / original.HISTORY)
-    from tools import hia_borrowed_u64_ndu as package_successor
+    from tools import hia_ndu_response_binding_successor as package_successor
     selected_history, package_review = package_successor.consumer_predecessor(
         original.HISTORY, physical_history, lambda name: state.read(root / name))
     if pin(physical_history) != NDU_HISTORY_PIN or pin(selected_history) != _NDU_COMPILER_HISTORY_PIN:

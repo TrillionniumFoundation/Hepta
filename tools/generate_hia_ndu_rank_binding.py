@@ -104,9 +104,10 @@ def response_binding(s:readbuf,w:mutbuf) -> u64:
         key=key+1
     if same_node(s,a,field(s,a,0,6),q,field(s,q,0,6))==False or digest_binding(s,a,field(s,a,0,8),64)==False:
         return 1
-    if numeric_equal(s,w,get(w,16),a,field(s,a,0,7),read64(s,48))==False:
+    generation=integer(s,w,get(w,16),a,field(s,a,0,7),18446744073709551615)
+    if get(w,520)!=1 or generation!=read64(s,48):
         return 1
-    if numeric_equal(s,w,get(w,16),a,field(s,a,0,9),0)==False or numeric_equal(s,w,get(w,16),a,field(s,a,0,10),0)==False:
+    if nodeword(s,a,field(s,a,0,9),0)!=1 or nodeword(s,a,field(s,a,0,10),0)!=1:
         return 1
     key=11
     while key<=13:
@@ -114,13 +115,11 @@ def response_binding(s:readbuf,w:mutbuf) -> u64:
             return 2
         key=key+1
     recommendation=field(s,a,0,14)
-    if recommendation==18446744073709551615 or nodeword(s,a,recommendation,0)==0:
-        return 0
+    if recommendation==18446744073709551615:
+        return 1
     kind=nodeword(s,a,recommendation,0)
-    if kind==5:
-        return 4
-    if kind==6:
-        return 5
+    if kind==0:
+        return 0
     if kind!=4:
         return 3
     candidates=field(s,q,0,15)

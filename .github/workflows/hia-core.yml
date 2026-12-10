@@ -22,6 +22,9 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Current native response gate refusal and owned-process controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_ndu_response_native_gate
       - name: Original package custody and current input refusal controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -1097,6 +1100,22 @@ jobs:
           set -euo pipefail
           python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Construct current native NDU engine and execute exact response types
+        id: current_ndu_response_native
+        timeout-minutes: 4
+        run: >-
+          python -B tools/qualify_hia_ndu_response_native.py
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-ndu-response-native"
+      - name: Preserve current native response construction and control evidence
+        if: ${{ always() && steps.current_ndu_response_native.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-ndu-response-native-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          path: ${{ runner.temp }}/hia-ndu-response-native/
       - name: Original ordinary callers through HIA JSON wire
         run: >-
           python -B tools/qualify_hia_json_wire_native_callers.py

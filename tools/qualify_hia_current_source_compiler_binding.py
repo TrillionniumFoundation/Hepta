@@ -21,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from tools import hia_borrowed_u64_ndu as ndu
-from tools import hia_borrowed_u64_release_binding as successor
+from tools import hia_borrowed_u64_ndu as retained_ndu
+from tools import hia_ndu_response_binding_successor as response
+from tools import hia_borrowed_u64_release_binding as retained_successor
+from tools import hia_ndu_release_dependency_successor as response_dependencies
 from tools import hia_native_release_dependencies as dependencies
 from tools import hia_native_toolchain_binding as previous
 from tools.export_hia_native_cold_bootstrap import Capture, physical
@@ -82,6 +84,42 @@ def original_bytes(name, raw):
     return raw
 
 
+def current_profile(root, *, read=None):
+    """Admit actual current sources before selecting the unchanged five-stage view."""
+    def captured(name, expected=None, *, maximum=1 << 20):
+        raw = read(name)
+        require(type(maximum) is int and 0 < maximum <= 64 << 20
+                and len(raw) <= maximum and (expected is None or pin(raw) == expected),
+                "current source-compiler capture extent or identity differs")
+        return raw
+    selected = response_dependencies.load_profile(
+        root, read=captured if read is not None else None)
+    return selected["retained"]["retained_profile"]
+
+
+def current_bind_graph(raw, stage, *, profile):
+    require(stage in STAGES, "unregistered source-compiler graph")
+    return retained_successor.bind_graph(raw, stage, profile=profile)
+
+
+def current_reverse(raw, stage, *, profile):
+    require(stage in STAGES, "unregistered source-compiler graph")
+    return retained_successor.reverse(raw, stage, profile=profile)
+
+
+def current_ndu_predecessors(read):
+    original, selected = response.predecessors(read)
+    return original, selected["retained"]
+
+
+# These local comparison interfaces never replace the unchanged modules or
+# admit the two changed background DAGs through their older profile.
+successor = types.SimpleNamespace(PROFILE_PATH=retained_successor.PROFILE_PATH,
+    load_profile=current_profile, bind_graph=current_bind_graph, reverse=current_reverse)
+ndu = types.SimpleNamespace(predecessors=current_ndu_predecessors,
+    source_predecessor=retained_ndu.source_predecessor)
+
+
 def current_graph(stage, physical_raw, authored_raw, *, profile, prior_profile):
     """Admit the complete current graph and its actual author, in both directions."""
     require(stage in STAGES, "unregistered source-compiler graph")
@@ -138,9 +176,10 @@ def current_inputs(inputs):
     for name in (*declared["retained_profiles"], *declared["retained_authors"],
                  *declared["current_sources"], declared["construction_evidence"]["path"]):
         inputs.read(name)
-    profile = successor.load_profile(inputs.root)
+    profile = successor.load_profile(inputs.root, read=inputs.read)
     prior_profile = previous.load_profile(inputs.root)
-    historical_sources, ndu_profile = ndu.predecessors(inputs.read)
+    historical_sources, response_profile = response.predecessors(inputs.read)
+    ndu_profile = response_profile["retained"]
     authority = json.loads(inputs.read(AUTHORITY))
     require(tuple(row["path"].removeprefix(previous.BOOT + "release_stage_")
                   .removesuffix(".hiastd") for row in authority["recipes"]) == STAGES,

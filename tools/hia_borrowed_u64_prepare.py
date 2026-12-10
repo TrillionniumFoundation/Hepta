@@ -80,11 +80,11 @@ def select_main(raw):
            'from tools.generate_hia_cold_toolchain_build import encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE\n'
            'from tools.hia_borrowed_u64_operator_profile import generate')
     change('module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])',
-           'module("u64-release-bindings", "tools.hia_native_release_dependency_binding", ["--root", str(source), "--write"])\n'
+           'module("u64-release-bindings", "tools.hia_ndu_release_dependency_successor", ["--root", str(source), "--write"])\n'
            'module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])')
     change('module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])',
            'module("release-contract-check", "tools.generate_hia_selfhost_contract", ["--check"])\n'
-           'module("u64-release-bindings-check", "tools.hia_native_release_dependency_binding", ["--root", str(source)])\n'
+           'module("u64-release-bindings-check", "tools.hia_ndu_release_dependency_successor", ["--root", str(source)])\n'
            'module("u64-c2-construction-check", "tools.hia_borrowed_u64_operator_profile", ["--source", str(source)])\n'
            'module("u64-data-binding-controls", "tools.qualify_hia_current_u64_release_bindings", ["--source", str(source), "--output", str(output / "u64-data-binding-controls")])')
     change('assert authority_path.read_bytes() == authority_raw and metadata_path.read_bytes() == metadata_raw',

@@ -7,11 +7,21 @@ import tempfile
 import unittest
 
 from tools import hia_current_source_generation as history
-from tools import hia_borrowed_u64_ndu as package_successor
+from tools import hia_ndu_response_binding_successor as package_successor
 
 ROOT = Path(__file__).resolve().parents[1]
-CURRENT_PACKAGE_INPUTS = (package_successor.SELF, package_successor.PROFILE,
-                         'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json')
+_CURRENT_PACKAGE_PROFILE = json.loads((ROOT / package_successor.PROFILE).read_bytes())
+CURRENT_PACKAGE_INPUTS = tuple(sorted({
+    package_successor.SELF, package_successor.PROFILE,
+    package_successor.retained.SELF, package_successor.retained.PROFILE,
+    'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json',
+    'tools/hia_release_package_support.py', 'docs/HIA_RELEASE_PACKAGE_SUPPORT_V1.json',
+    _CURRENT_PACKAGE_PROFILE['construction']['path'],
+    _CURRENT_PACKAGE_PROFILE['graph_relation']['path'],
+    *_CURRENT_PACKAGE_PROFILE['retained_fixtures'],
+    *_CURRENT_PACKAGE_PROFILE['source_relations'],
+    *_CURRENT_PACKAGE_PROFILE['dependency_graph_relations'],
+}))
 
 
 class RetainedInstalledProofSourceTests(unittest.TestCase):

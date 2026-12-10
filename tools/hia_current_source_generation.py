@@ -1416,7 +1416,12 @@ def _current_resource_sources(history):
             if Path(retained.__file__).read_bytes() != relation_reader:
                 raise ValueError('original393 resource relation imported another current reader')
             selected, package_review = raw, None
-            if pin(raw) == {'bytes': 37314, 'sha256':
+            if pin(raw) == {'bytes': 37342, 'sha256':
+                    '41e58a1ec073779bc47b4b1656eb137f71ea9b49a6546a19eb5e3391e98e565b'}:
+                from tools import hia_ndu_response_binding_successor as current_package
+                selected, package_review = current_package.consumer_predecessor(
+                    name, raw, lambda path: history.capture(history.root / path))
+            elif pin(raw) == {'bytes': 37314, 'sha256':
                     '238ebe67f4aa86d339636fc4ec643cf972ea1d803cf5d201d9c733ab13dbee2e'}:
                 selected = retained.ndu_borrowed_u64_reader_predecessor(raw, engine)
                 package_review = {
@@ -1810,18 +1815,27 @@ def retained_stdio_source_predecessor(history, physical):
     if (sha256(engine_raw).hexdigest() != ENGINE_SHA256
             or Path(engine.__file__).read_bytes() != engine_raw):
         raise ValueError('retained stdio immutable inverse engine differs')
-    old = engine.history_inverse(physical, value['relation'], expected)
+    selected, current_review = physical, None
+    relation_current = {'bytes': value['relation']['new_bytes'],
+                        'sha256': value['relation']['new_sha256']}
+    if pin(selected) != relation_current:
+        from tools import hia_ndu_response_binding_successor as current_package
+        selected, current_review = current_package.stdio_package_predecessor(
+            physical, lambda path: history.capture(history.root / path))
+    old = engine.history_inverse(selected, value['relation'], expected)
     from hashlib import sha1
     blob = lambda raw: sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
-    if (blob(physical) != value['current_git_blob']
+    if (blob(selected) != value['current_git_blob']
             or blob(old) != value['original_git_blob']
-            or _forward_source_relation(old, value['relation'], engine) != physical):
+            or _forward_source_relation(old, value['relation'], engine) != selected):
         raise ValueError('retained stdio complete Git source replay differs')
     return old, {
         'scope': value['scope'], 'path': STDIO_SOURCE,
         'authority': {'path': STDIO_SOURCE_FIXTURE, **pin(frozen)},
         'complete_physical_current': pin(physical), 'complete_retained_comparison': pin(old),
         'original_git_blob': value['original_git_blob'], 'current_git_blob': value['current_git_blob'],
+        'physical_current_git_blob': blob(physical),
+        'current_package_source_relation': current_review,
         'complete_inverse_and_forward_replay_verified': True,
         'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
@@ -1885,14 +1899,20 @@ def retained_installed_proof_source_predecessor(history, physical):
     relation_current = {'bytes': value['relation']['new_bytes'],
                         'sha256': value['relation']['new_sha256']}
     selected, package_review, package_support_review, package_inputs = physical, None, None, set()
+    response_review = None
     catalog_current = {'bytes': CURRENT_INSTALLED_PROOF_SOURCE_RELATION['new_bytes'],
                        'sha256': CURRENT_INSTALLED_PROOF_SOURCE_RELATION['new_sha256']}
     if pin(physical) not in (relation_current, catalog_current):
         from tools import hia_borrowed_u64_ndu as package_successor
         from tools import hia_release_package_support as support_successor
         try:
+            if pin(selected) != {'bytes': 117005, 'sha256':
+                    'c66b03c298069b39408c0b23bfbaa6c2756e0838154442c832c5111246a0a0df'}:
+                from tools import hia_ndu_response_binding_successor as current_package
+                selected, response_review = current_package.current_predecessor(
+                    RESOURCE_CALLER, physical, lambda path: history.capture(history.root / path))
             selected, package_support_review = support_successor.consumer_predecessor(
-                RESOURCE_CALLER, physical, lambda path: history.capture(history.root / path))
+                RESOURCE_CALLER, selected, lambda path: history.capture(history.root / path))
             selected, package_review = package_successor.consumer_predecessor(
                 RESOURCE_CALLER, selected, lambda path: history.capture(history.root / path))
         except OSError as error:
@@ -1900,6 +1920,8 @@ def retained_installed_proof_source_predecessor(history, physical):
         package_inputs = {package_successor.SELF, package_successor.PROFILE,
                           'docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json',
                           support_successor.SELF, support_successor.PROFILE}
+        if response_review is not None:
+            package_inputs.update(response_review['captured_source_names'])
     comparison = selected
     if pin(selected) != relation_current:
         comparison = engine.history_inverse(
@@ -1931,6 +1953,7 @@ def retained_installed_proof_source_predecessor(history, physical):
         'complete_inverse_and_forward_replay_verified': True,
         'current_package_caller_relation': package_review,
         'current_package_support_relation': package_support_review,
+        'current_response_policy_caller_relation': response_review,
         'physical_capture_rewritten': False, 'current_test_module_rewritten': False,
         'current_product_execution_qualified': False, 'whole_native_stack_qualified': False,
     }
@@ -2074,7 +2097,7 @@ def _original_component_entry(history, names, unified_review):
         adapter_raw = history.capture(history.root / COMPONENT_ENTRY_NDU_READER)
         prior_adapter, package_adapter_review = adapter_raw, None
         if pin(adapter_raw) != COMPONENT_ENTRY_NDU_READER_PIN:
-            from tools import hia_borrowed_u64_ndu as package_successor
+            from tools import hia_ndu_response_binding_successor as package_successor
             prior_adapter, package_adapter_review = package_successor.consumer_predecessor(
                 COMPONENT_ENTRY_NDU_READER, adapter_raw,
                 lambda name: history.capture(history.root / name))

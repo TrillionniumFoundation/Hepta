@@ -24,7 +24,7 @@ CONTRACTS = (
     ("docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json",
      "9d04ec9fab8a0f0ce2d467a951793fc92a890baae8cae985ab9cbfe7476b89a2"),
     ("docs/HIA_NATIVE_NDU_RANK_BUILD.json",
-     "1ae0f205cec0fb78f74d27a3f04b7505044fba99d741071ed5a0a22a033c3044"),
+     "c206e9491906a4d79142a9fdb468c6184047f08c9ee0ec7b131c42d65e27c161"),
 )
 MEMBERS = (
     ("evaluator", "hia-ndu-evaluator.elf", "_hia_ndu_evaluator.elf", 0o500),
