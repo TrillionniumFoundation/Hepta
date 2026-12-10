@@ -110,6 +110,21 @@ build_core(
 
 安装测试禁用宿主发码器和作者工具导入，实际核对 CLI、Core API 与 source CLI 对象逐字相同，回执 `python_emitter_used=false`、`fallback_used=false`；篡改已安装 packer 后，两入口均拒绝且不发布输出。此结果限于 Linux x86-64 的 `hosted-api-with-matching-native-components` reference 配置，其中包含 Python reference Worker，不能当作完整 Native Worker 资格。此前尝试组合 f2 host 源码与 d0f 冷证据时，原同头 guard 正确拒绝；本轮保留该拒绝并改用同一 7d 源码完成全部阶段，没有放宽身份检查。详见[后继 reference 与安装 API 验收](evidence/hia-full-audit-20261210/packaged-reference-f2.json)。`65` 的六 CP、`994/d0f` 的历史结果和 `f2/7d` 的新资格不互相转移；源码发布也不等于在线服务已升级。
 
+### 3.5 原生候选的最新 CI 尚未通过
+
+本轮继续检查了原生分支 `3b420e3` 的完整 CI。部分工作流实际检出 PR merge `57eeeb77`，另一些显式检出 `3b420e3`；两个提交的 tree 都是 `bf4b9eb8602806612dcc226132f41d5be0966788`。这不能把已通过的 reference wheel、某个冷构建或单项源级控制推广成整套原生发布通过。
+
+| 原始门禁 | 真实结果 | 已定位的缺口与处理 |
+| --- | --- | --- |
+| native package source custody | 77 项中 75 通过、1 失败、1 错误 | 当前有 4 个 borrowed 开发源未进入旧 EXPECTED；历史反向关系拒绝新的 cold source 清单。差异在原 `4bc` 基线已存在。正在补完整可逆后继关系，不能只改数量或摘要。 |
+| complete current caller sources | 测试前失败 | 报 `complete audit manifest endpoint differs`。该错误消息供多个关系使用；已知 MANIFEST 的 178 字节打包变更不等于已证明它就是首个失败原因。 |
+| retained native default controls | 测试发现阶段失败 | CI 缺少 `setuptools.build_meta`。已推送明确的固定依赖修复 `5153139`；相同六个 selector 在另一 Python 3.14.4 环境能进入执行，随后 14 项通过、5 个 setUpClass 错误，仍有历史源码绑定未闭合。原 CI 的 Python 3.12.14 资格不能由此代替。 |
+| formal and final machine bytes | 95 项中 94 项通过、1 错误 | 相对导入闭包检查误取 `hepta/_module.py`；进一步静态审计发现更深的 producer 依赖问题，见第 6 节。此前同一工作流的 60 阶段冷链通过不消除此缺口。 |
+| verified kernels | 120 项 custody 控制通过，之后原生冷 owner 失败 | 外层耗时 315.996 秒、返回 74，756 秒外层预算没有超时；留存 receipt 指向内层原 180 秒期限及 3 秒清理，内层 exit 124。不能将其写成外层 timeout 或推断为 Python fallback。 |
+| Core-only 的 source / native / cold transport | 原始三项 job 均失败 | source 的两个生成器删除既有登记 footer，已推送 `4c67da5` 修复；原两条生成命令通过，9 个产物逐字不变。其他源绑定与原生冷门禁仍未通过。 |
+
+两个小修复都保留了原测试选择、拒绝条件和时间预算。后继工作流处于排队或执行中时，不记为通过。新隔离源码副本最初把文件创建为 `0600`；物理权限修正仅作用于该副本，并记录修正前状态，不改原固定源码和历史证据。原始 job、完整日志摘要、修复提交与测试范围见[本轮 CI 观察](evidence/hia-full-audit-20261210/native-ci-observation.json)。
+
 ## 4. Agent、MCP 与 contextual AI 优化
 
 ### 4.1 MCP 接入已经存在
@@ -185,6 +200,14 @@ REA清单后继已发布3e73307d70b6504b3c07e3e9df06c3a6b385f86f，与local07289
 机器级 Safe Core 将 trap 观察为不返回的 abort，并保留此前的调用方内存效果，不承诺保留不同 HIA trap code。前面的 scalar/call v2 的 first-trap code 等价属于 Core 级性质，不能自动传递为更强的机器级异常承诺。
 
 仓库的七个 Lean 文件还证明了若干有限或抽象的资源、初始化、寄存器等性质。但当前没有从全部 HIA 语言、每个实际后端到真实 CPU/OS/runtime 的统一机器检查证明。
+
+#### 原生候选新增发现：证明消费端的源码闭包未独立闭合
+
+在 `3b420e3/bf4b9eb` 的原生候选上，证明源码清单声明 40 个模块，但按真实相对导入展开后达到 234 个模块，包含生成端代码。静态遍历最先遇到的 `_module` 是 bytecode 模板占位符，`__version__` 是包属性；正确识别这两类情况仍留下 194 个超出声明集合的真实模块。因此，仅修复文件不存在异常、忽略这些导入或扩大白名单，都不能证明消费端与 producer 已经独立。
+
+一个具体依赖来自类型化产品对 `hia_program_selfhost._read` 的复用。这个读取器包含无符号链接打开、普通文件和单硬链接约束、所有者及可写位检查、大小界限，以及读取前后身份比对；不能换成较弱的通用读文件函数。正在设计把这些检查和原 Snapshot/异常身份完整抽成不依赖 producer 的低层模块，并把单纯的选择与捕获定义同执行适配器分开。该重构尚未授予新证明资格，也未实际完成。
+
+这是原生候选的源码范围和独立性门禁缺口，不等于证明了某个已验证定理为假，也不等于运行时必定执行全部 234 个模块。已有主干有限模型的结论仍须按它们各自的源码、语义与机器码范围阅读；完整原生产品安全声明目前不能由这些局部通过推出。
 
 ### 6.2 不能宣称绝对安全
 
@@ -308,6 +331,7 @@ Android 的 [ABI 文档](https://developer.android.com/ndk/guides/abis) 将指�
 | 已修复，限 reference 配置 | 发布入口与资源捕获 | `f2/7d` 同源冷构建、reference wheel、原安装 API 已通过；保留 `994/d0f` 历史失败，不转移为完整原生 Worker 或其他平台资格 |
 | P0 | 新 Agent 的工具发现与原操作恢复 | 原生 describe 与目录读取已通过；新 Agent 独立候选的证明、发码、评测和恢复仍待完成。保持原操作的可认证终态，不能把当前安装与旧在线安装混为一体 |
 | 已修复，待统一安装 | v8 有界调用与内联证明 | 每个公开导出与其完整可达调用闭包均证明；已通过反例、trap、未知结果、漏导出和伪造 receipt 回归，部署仍绑定新安装身份 |
+| P0 | 原生源码后继与证明边界 | 补齐完整可逆源码关系，分离 producer-free 读取与选择定义，保持旧原始体、拒绝条件和预算后再验收；原始 CI 失败单独保留 |
 | P1 | 统一原生发布 | 在同一固定源码上重跑冷链、release、install、verify、installed-source rebuild 和 Worker/runtime 的真实调用方 |
 | P1 | 模块化与容量 | 固定模块/ABI/所有权/链接契约，再验证扩展容量与修改源码后继；不靠删除测试或改预算取得通过 |
 | P1 | 原生后端叶函数成本 | 当前同轮 HIA/Rust 与 HIA/C++ 耗时比约为 7.2。先针对栈布局、调用适配和搬运建立可消除条件，保留必要预算和陷阱语义；验证最终机器码后在预先固定的同轮对照中评测 |

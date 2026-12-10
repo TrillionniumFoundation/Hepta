@@ -7,6 +7,13 @@ one revision or profile does not qualify another.
 See the [complete Chinese audit](HIA_FULL_AUDIT_20261210_ZH.md) and
 [retained validation observations](evidence/hia-full-audit-20261210/validation.json).
 
+## Latest native CI findings
+
+The native candidate at `3b420e3` / tree `bf4b9eb` has unresolved source-custody, current-caller, formal-inventory and cold-owner failures. The PR merge `57eeeb77` has the same tree. The original 77-test custody gate has 75 passes, one failure and one error; the 95-test formal gate has 94 passes and one error. Static proof-source closure expands from 40 declared modules to 234 real modules including producer dependencies. This concerns source-independence qualification, not proof that an existing theorem is false.
+
+Two scoped repairs are published: `4c67da5` preserves generator registration footers (both original commands pass; all nine outputs are byte-identical), and `5153139` installs missing pinned setuptools. The latter enables imports, but the separate Python 3.14.4 six-selector check has 14 passes and five setup errors. Original retained CI used Python 3.12.14. Neither repair qualifies whole native delivery. [Original jobs, source identities, log hashes and repair scope](evidence/hia-full-audit-20261210/native-ci-observation.json).
+
+
 ## Audited revisions
 
 | Surface | Observed source identity | Meaning |
