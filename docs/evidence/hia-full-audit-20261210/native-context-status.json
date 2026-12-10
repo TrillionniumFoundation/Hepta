@@ -1,0 +1,73 @@
+{
+  "schema": "hepta.audit.native-context-status.v1",
+  "recorded_utc": "2026-12-10T14:06:53.910679+00:00",
+  "actual_source": "65ffe1ad406c4e8dd36902debe3fb4e9638c4ea7",
+  "actual_tree": "aa6e8fe43ba35338d35d6e45ba5ea99124981bfa",
+  "native_cp_all_six_passed": true,
+  "original_native_installation_passed": true,
+  "original_installation_seconds": 1370.092,
+  "original_worker_qualification_passed": false,
+  "original_requests_attempted": 6,
+  "first_five_requests_passed": [
+    "hia_describe",
+    "hia_read",
+    "artifact_capture_1",
+    "artifact_capture_2",
+    "artifact_capture_3"
+  ],
+  "context": {
+    "returncode": 4,
+    "terminal": true,
+    "process_group_terminal": true,
+    "request": {
+      "bytes": 1429,
+      "sha256": "0d048b0a52277d96bba12845e0ec3e6992293de9549d07d6dd2faf57a766800d"
+    },
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr": {
+      "bytes": 35,
+      "sha256": "17a748de3bec320d385173a0d9741a214b6dcf2dba11d76336998ed196fd1459"
+    },
+    "trace": {
+      "bytes": 95727,
+      "sha256": "0a5463fe858d892eb8b899e241f12385444b1656e28f9e9998e9d4361033b301"
+    }
+  },
+  "context_stderr": "native HIA Worker launcher refused\n",
+  "candidate_import_reached": false,
+  "later_cases": [],
+  "failure_before_workload_values_fetched": true,
+  "u64_max_value_not_established_as_cause": true,
+  "native_discovery_manifest": {
+    "bytes": 7955,
+    "sha256": "9f0e9700c64a5b728a22bda29d8619e62c5b29e3213187c7c818ea6241c991ad"
+  },
+  "native_catalog_sha256": "b15a2a2a6019c1efc0acf631e73f35d07414237d20d1d75422eeca9c87903846",
+  "static_candidate": {
+    "schema": "hepta.context-metadata.static-candidate-review.v1",
+    "mode": "offline static comparison only",
+    "original_sha256": "60ba164505d4ea28c2331c68c0d84221933311d41d2fd215d860c1d3c554d50d",
+    "candidate_sha256": "45ccd776872b0b6bed0bc01de40b2374a69b584d53c6356ad241834f27df73bf",
+    "bytes": 257273,
+    "changed_lines": [
+      639,
+      704
+    ],
+    "unchanged_224_line": 542,
+    "matches_prior_pure_generator_output": true,
+    "new_native_execution": false,
+    "deployed": false,
+    "qualified": false,
+    "context_failure_closed": false,
+    "diagnostic_safety_interruption": "Further native Context diagnostic reproduction stopped after tool safety interruption; this candidate has only static source consistency evidence."
+  },
+  "candidate_patch_record": "native-context-static-candidate.patch",
+  "candidate_applied_to_product": false,
+  "native_followup_status": "Further native Context diagnostic reproduction stopped after tool safety interruption. Only offline static source consistency review completed thereafter.",
+  "original_worker_raw_logs_retained_at": "ai395:/var/tmp/hia-worker-entry-audit-6e0/worker-gate-final",
+  "complete_worker_raw_archive_downloaded": false,
+  "whole_native_delivery_qualified": false
+}

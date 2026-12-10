@@ -1,0 +1,31 @@
+{
+  "source": "65ffe1ad406c4e8dd36902debe3fb4e9638c4ea7",
+  "manifest_bytes": 7955,
+  "manifest_sha256": "9f0e9700c64a5b728a22bda29d8619e62c5b29e3213187c7c818ea6241c991ad",
+  "resources": {
+    "tool_catalog": {
+      "id": "a-94d9418d101f470ba332737f4fee299d",
+      "sha256": "b15a2a2a6019c1efc0acf631e73f35d07414237d20d1d75422eeca9c87903846",
+      "uri": "hia://artifacts/24c607e15a0e4f5fbab294defb84c9cd"
+    },
+    "verification_examples": {
+      "id": "a-b84bd39701a24bf98cd2ecd2702cafaa",
+      "sha256": "973ed07f957a338dabe1a06f39f3ac2165d87a72496ae8b6667fbacf184c4508",
+      "uri": "hia://artifacts/bc50e15b7e964b8f81c53d899592e125"
+    }
+  },
+  "cold_start": [
+    "read tool_catalog for complete inputSchema/outputSchema; its exact bytes hash to catalog_sha256",
+    "read verification_examples for request shapes; replace every unissued example reference with the indicated actual result",
+    "read assembly_grammar/core_language and an exact opcode catalog",
+    "retain workload, objective and cost-policy JSON as artifacts",
+    "freeze context using discovered profiles",
+    "import or patch an explicit Core candidate",
+    "verify requested claims for the exact subject",
+    "emit using canonical lowering or a checked explicit machine plan",
+    "verify actual encoding and, when admitted, independent native refinement",
+    "evaluate baseline and candidate on the entire frozen workload",
+    "adopt only with qualifying receipts and expected generation/epoch"
+  ],
+  "scope": "Actual original native Worker describe and read; full fresh-agent optimization not qualified."
+}

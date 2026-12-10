@@ -192,3 +192,7 @@ manifest/discovery 阶段的开始时间未记录，不能计算精确总耗时�
 ## 保留归档
 
 原始响应、源码、workload、profile 和记录缺口保留于 `hia-fresh-agent-experiment-6e0.zip`（171,636 字节），SHA-256 `9294cadb0ea028e4ed9c056ac2197fe0a8b7b76e8a17f0c533cf1df640261ff7`。本公开副本只替换配置主机别名，不改实验结论；独立复核已检查 11 个文件、73 次调用计数及基线接纳和 UNKNOWN 结论。
+
+## 当前主干的分别验收
+
+上面的 schema 发现缺口属于旧在线安装。当前主干已在本轮审计基线之前实现精确 `resources.tool_catalog` 和 `verification_examples`。本轮对该实现重跑原四项 discovery 集成测试，4.473 秒、零跳过/失败/错误；见[固定源码与原日志身份](current-discovery.json)。这不回填旧在线实验的 UNKNOWN，也不把本地 service 测试当作 fresh-model 或实际原生安装门禁。

@@ -1,0 +1,309 @@
+{
+  "schema": "hepta.audit.runtime-native-components.v1",
+  "recorded_utc": "2026-12-10T14:06:53.910679+00:00",
+  "actual_local_build_commit_equivalent": "0ffdb8ea889b5701faa66430e23a8d661869781d",
+  "actual_build_qualification": {
+    "schema": "hepta.runtime.native-route-component-qualification.v1",
+    "source_tree": "209d7d9982708eb950a3edea5233bd288a039cfb",
+    "prior_negative_source_tree": "897379b1d02699a91d43038111740cc3a10358f5",
+    "formatted_archive": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/overlay-formatted.tar.gz",
+    "formatted_archive_bytes": 24056,
+    "formatted_archive_sha256": "3b2febe3d7c08fb4e5023551b7fc28bbb7a87bc072990d6dfde3edf2a94a5251",
+    "files": [
+      {
+        "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+        "bytes": 16387,
+        "sha256": "e6bd62967f04fdd48b04b20350583a6feafaa1fbd20567fa8f7cc3d7d2eb288e"
+      },
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "bytes": 31711,
+        "sha256": "058952fdc0614bdfa93bf7018a5559fbbbaffd220177c40aa2b5dd19d35e2725"
+      },
+      {
+        "path": "tests/hia_native_worker_route_external.py",
+        "bytes": 32175,
+        "sha256": "185ccd9cca6a9a9860ef4b7900c4bf56d77a7ab84aca0649166c20ba6c1ab542"
+      }
+    ],
+    "base_head": "27af7d5656953aa672089c760b996a2bc52555fc",
+    "source_identity": "Exact staged Git tree plus clean worktree; clone HEAD remains base and is not asserted candidate HEAD",
+    "host": "desktop",
+    "target": "/home/qian-qi/hia-runtime-native-route-6e0f-2292cf54/target",
+    "build_jobs": 4,
+    "cpu_quota_percent": 400,
+    "memory_max_bytes": 12884901888,
+    "started_at": 1796906955.679603,
+    "gates": [
+      {
+        "label": "fmt",
+        "argv": [
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "started_at": 1796906955.679846,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/fmt.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/fmt.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 4.227
+      },
+      {
+        "label": "unknown-owner-positive",
+        "argv": [
+          "cargo",
+          "nextest",
+          "run",
+          "--locked",
+          "--lib",
+          "--all-features",
+          "--test-threads",
+          "1",
+          "--retries",
+          "0",
+          "--no-fail-fast",
+          "-E",
+          "test(hia_observation_tests)"
+        ],
+        "started_at": 1796906959.9071958,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/unknown-owner-positive.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/unknown-owner-positive.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 361.495
+      },
+      {
+        "label": "check-all",
+        "argv": [
+          "cargo",
+          "check",
+          "--locked",
+          "--all-targets",
+          "--all-features"
+        ],
+        "started_at": 1796907321.4041152,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/check-all.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/check-all.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 97.492
+      },
+      {
+        "label": "check-no-default",
+        "argv": [
+          "cargo",
+          "check",
+          "--locked",
+          "--all-targets",
+          "--no-default-features"
+        ],
+        "started_at": 1796907418.8972807,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/check-no-default.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/check-no-default.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 166.932
+      },
+      {
+        "label": "clippy-all",
+        "argv": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--all-targets",
+          "--all-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "started_at": 1796907585.8317707,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/clippy-all.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/clippy-all.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 117.356
+      },
+      {
+        "label": "clippy-no-default",
+        "argv": [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--all-targets",
+          "--no-default-features",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "started_at": 1796907703.188761,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/clippy-no-default.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/clippy-no-default.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 115.594
+      },
+      {
+        "label": "hia-owner-nextest-all",
+        "argv": [
+          "cargo",
+          "nextest",
+          "run",
+          "--locked",
+          "--all-targets",
+          "--all-features",
+          "--test-threads",
+          "1",
+          "--retries",
+          "0",
+          "--no-fail-fast",
+          "-E",
+          "test(mcp::hia_) | test(hia_routes_retain_native_owner_admission) | test(hia_observation_tests)"
+        ],
+        "started_at": 1796907818.8157752,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/hia-owner-nextest-all.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/hia-owner-nextest-all.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 437.764
+      },
+      {
+        "label": "hia-owner-nextest-no-default",
+        "argv": [
+          "cargo",
+          "nextest",
+          "run",
+          "--locked",
+          "--all-targets",
+          "--no-default-features",
+          "--test-threads",
+          "1",
+          "--retries",
+          "0",
+          "--no-fail-fast",
+          "-E",
+          "test(mcp::hia_) | test(hia_routes_retain_native_owner_admission) | test(hia_observation_tests)"
+        ],
+        "started_at": 1796908256.6770017,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/hia-owner-nextest-no-default.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/hia-owner-nextest-no-default.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 788.984
+      },
+      {
+        "label": "catalog",
+        "argv": [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "tests/hia_mcp_catalog_tests.py",
+          "-v"
+        ],
+        "started_at": 1796909045.7448187,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/catalog.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/catalog.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 1.566
+      },
+      {
+        "label": "external-harness-cli",
+        "argv": [
+          "/usr/bin/python3",
+          "-I",
+          "-B",
+          "tests/hia_native_worker_route_external.py",
+          "--help"
+        ],
+        "started_at": 1796909047.3116326,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/external-harness-cli.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/external-harness-cli.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 0.089
+      },
+      {
+        "label": "release",
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "--all-features",
+          "--release",
+          "--bins",
+          "--examples"
+        ],
+        "started_at": 1796909047.4019015,
+        "stdout": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/release.stdout.log",
+        "stderr": "/home/qian-qi/hia-runtime-native-route-positive-6e0f-d94ac7e9/release.stderr.log",
+        "exit_code": 0,
+        "elapsed_seconds": 728.091
+      }
+    ],
+    "whole_native_mcp_e2e": "pending final same-source native installation; not proved by these component gates",
+    "finished_at": 1796909775.4955764,
+    "source_tree_after": "209d7d9982708eb950a3edea5233bd288a039cfb",
+    "worktree_clean": true,
+    "all_planned_component_gates_passed": true,
+    "release_binary": {
+      "path": "/home/qian-qi/hia-runtime-native-route-6e0f-2292cf54/target/release/hepta-runtime",
+      "bytes": 24619584,
+      "sha256": "09c34fd30ae3c51f3e76a28f50702ebde88d6bd8799dfe3a092c695738724041"
+    }
+  },
+  "actual_owner_terminal": {
+    "at_unix_ms": 1796909775700,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 0,
+    "job_id": "1a2600016e1-10ced-3b72",
+    "launch_nonce": "8e8fc49f780c3946034002397a8c66c9",
+    "log_bytes": {
+      "stderr": {
+        "seen": 0,
+        "stored": 0
+      },
+      "stdout": {
+        "seen": 12560,
+        "stored": 12560
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "succeeded",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "published_client_commit": "7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7",
+  "published_client_local_equivalent": "9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11",
+  "published_client_tree": "04fabb5e0e59046329dd0a4a12cb03e7ea433d3f",
+  "client_changes_since_build": "Only external qualification Python script; no Rust product changes; separate same-product source receipt required.",
+  "external_client_publication": {
+    "base_published_commit": "c944b46774c2e38c046ec5ca26c7c1a444bd7bc0",
+    "local_commit": "9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11",
+    "tree": "04fabb5e0e59046329dd0a4a12cb03e7ea433d3f",
+    "only_path": "tests/hia_native_worker_route_external.py",
+    "blob": "f32b0bf30dbf39647eb4f1fe833b188c7f140d8a",
+    "bytes": 34853,
+    "sha256": "e9e1b9e1cad40f57f8522b7db86a954ccc467ac09b1326867935f3f7d1316247",
+    "actual_release_build_equivalent_local_commit": "0ffdb8ea889b5701faa66430e23a8d661869781d",
+    "actual_release_build_tree": "209d7d9982708eb950a3edea5233bd288a039cfb",
+    "rust_product_files_unchanged": true,
+    "validation": "real original Runtime release MCP initialize+native tools/list passed with only forbidden operator cwd field removed; no Worker requests; CLI help passed"
+  },
+  "raw_archive": {
+    "bytes": 14214,
+    "sha256": "813eb488b00837d97178f719f4e76c480d42c711889574e5dc425e87b70c3af2"
+  },
+  "raw_manifest_entries_independently_verified": 32,
+  "full_repository_new_route_suite_claimed": false,
+  "whole_native_mcp_e2e": "pending original normal qualification",
+  "production_activated": false
+}

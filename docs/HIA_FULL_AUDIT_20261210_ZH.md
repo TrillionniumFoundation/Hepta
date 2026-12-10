@@ -9,12 +9,12 @@
 | HIA 是否为独立语言 | 是。它有独立的汇编语法、Core schema、操作语义、类型与资源规则，能够不经 C、Rust 或 LLVM 输出机器码。但它属于带类型的抽象汇编，不是每条源指令对应一条 CPU 指令的传统汇编。 |
 | 是否有直接机器码后端 | 有。主干直接生成 x86-64 指令和 ELF object；默认实现仍由 Python 承载。单独的自举路径由 HIA 编译器执行。共享库链接与字节生成要分别计入依赖。 |
 | 能否用 HIA 写自己的后端 | 已有真实、可修改并重新自举的有界编译器；当前主干冷链和另一个分支的手机自举都已实际重跑。整个语言、所有后端、安装、持久服务和 runtime 尚未统一闭环。 |
-| Agent 是否必须预训练 HIA | 不需要。现有 MCP 已提供 11 个工具及语法/profile 发现。关键是让模型发现实际接口，再通过检查器、实测和精确身份绑定约束候选。 |
+| Agent 是否必须预训练 HIA | 不必把 HIA 专项预训练设为接入前提。现有 MCP 提供 11 个工具及语法/profile 发现，本轮新上下文 Agent 已写出并接纳一个小型标量基线；完整优化闭环未完成，也未审计模型训练史。 |
 | 优化能否由 Agent 决策 | 可以。源级变换、机器计划和实验调度可以由 Agent 提出；确定性 lowering、ABI、编码、链接和独立检查仍需明确实现。 |
 | NDU 能否优化宏观行为 | 有合理用途，也有现成的有界建议器。但目前没有证明它在完整真实任务成本上优于强普通控制器。 |
 | 能否绝对安全且全面超过 Rust | 不能作此结论。可以在明确假设和受支持性质上给出比一般 Rust 类型检查更强的证明；不能把有限模型、哈希或测试视为无条件安全。 |
 | 能否全局快于 Rust/C++ | 没有这样的证据，也不是可普遍保证的目标。已有强对照实验包含明显失败结果，不能只报告胜出的内核。 |
-| 一套代码是否覆盖所有设备 | 共享 Core 和按目标生成产物可行；当前接受范围未覆盖所有设备。Linux x86、Android ARM64、Apple ABI、Windows 和 GPU/NPU 必须分开验收。 |
+| 一套代码是否覆盖所有设备 | 同一份 HIA 标量源码已生成三类目标对象，并在五台 Linux x86-64 与一台 ARM64 Mac 实际通过全 u8 值域及错误 oracle 控制；手机的这项同源测试尚未完成。完整语言、安装、服务、Windows 和 GPU/NPU 仍须分别验收。 |
 
 ## 2. 本次审计的版本与证据
 
@@ -26,7 +26,12 @@
 | 本轮 Hepta 修复 | [PR #1238](https://github.com/TrillionniumFoundation/Hepta/pull/1238)，审计分支 `audit/hia-full-20261210-6e0` |
 | 本轮 runtime 修复 | [PR #440](https://github.com/TrillionniumFoundation/hepta-runtime/pull/440)，审计分支 `audit/hia-capture-proof-20261210-6e0` |
 | 本轮原生 Worker 入口修复 | [PR #1239](https://github.com/TrillionniumFoundation/Hepta/pull/1239)，基于独立的 `4bc562c` 候选线；未冒充主干或完整 Worker 资格 |
-| 合并后的原生源码 | 远端 `07b3957057d7ab18915a70753cebe1375f0129ac`，tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`；与本地冻结的 `65ffe1a` 完全同树，完整原生交付门禁仍在运行 |
+| 已完成原生 CP 的源码 | 远端 `07b3957057d7ab18915a70753cebe1375f0129ac`，tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`；与本地冻结的 `65ffe1a` 完全同树，六个原始 CP 阶段及 Worker 安装通过；第六个请求 `hia_context` exit 4，后续未到达 |
+| 历史打包资产修复 | 远端 `7beb21ff46a9c670ba23c0669bedad43c3e6f3fe`，tree `0dab41e8e2e9e32daca2587e6233374285c28ebe`；与本地 `994607d` 同树；其 `d0f30eb` portable 冷链通过，但 reference wheel 资源捕获失败，未执行安装 API |
+| 后继资源声明修复 | 远端 `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3` 与本地 `f2f6a8fbc4113519bcf8dd1c41f316d8eed37184` 同树 `bf4b9eb8602806612dcc226132f41d5be0966788`；新便携源码 `7d67a96c218c361b3ea3fbac1233a94288a5c4a1` 的同源冷链、reference wheel 和原安装 API 均通过 |
+| runtime 原二十门禁 | 固定 `27af7d5656953aa672089c760b996a2bc52555fc`；原 20 步全部通过，不能转移为后继原生路由的完整资格 |
+| runtime 原生路由组件门禁 | 产品固定 `0ffdb8ea889b5701faa66430e23a8d661869781d`，tree `209d7d9982708eb950a3edea5233bd288a039cfb`；原 11 步组件门禁全部通过，包括 release；完整安装 MCP 链尚待 |
+| 后继 runtime 外部验收配置 | 远端 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7` 与本地 `9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11` 同树 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`；仅外部 qualifier 变化，5,364 个产品文件不变，不构成新的 MCP 全链资格 |
 | 在线 MCP | 通过实际 `hia_describe`、源码提交、编译、最终 ELF 检查和原生评测观察；它的安装身份与最新源码独立，不能默认已经部署上述修复 |
 
 主干基线有 2,888 个受跟踪文件。源码门禁实际返回 181 个 `.hepta` 文件、188 个 package Python 模块、1,166 个 Python 源文件，并明确保留 `whole_native_delivery_qualified=false`。这些是所有权和范围清点，不是逐行形式化验证的数量。旧 `CURRENT.md` 的 v75-v77、历史文件数和单一草稿 PR 不能继续充当当前进度依据，已替换为按版本区分的[当前状态](CURRENT.md)。
@@ -85,15 +90,23 @@ build_core(
 
 上述整合回归与前述最终源码 148.89 秒冷自举是两项分别完成的检查；不会把重叠测试相加，也不会把开发组件选择当作完整安装路径的验收。
 
-### 3.4 原生候选的完整交付仍有独立失败
+### 3.4 原生交付的已完成阶段与真实安装缺口
 
-另一条原生候选线已合入公共 Core API 的显式 selfhost 入口，并保留原有目标、版本与拒绝边界。11 项组件测试实际通过，包括原生 v6-v9 对象的独立 C 调用方。但该线的安装测试出现了 12 项中 11 项通过、1 项 ERROR：失败发生在参考 wheel 冷构建，尚未执行新增 API。改变 umask 后原失败仍出现。持久化的原生 trace 进一步显示，已打包 `hia-cold-build` 绑定的 authority SHA 是 `6e8364bb8ab1e7ddc97ce18d5e8ee96dc6b2f2a109ce03b67e3120ea1a2be6be`，实际 portable source 的 authority 是 `598afe7331d2b424f3018066ebfea429b5ab17d3df2f09b4c47e8ea87b7e45eb`；精确身份校验正确退出 65。此处需要原生生产链重新生成派生入口和绑定它的 frontend，不能删掉检查或手改 ELF 摘要。
+另一条原生候选线已合入公共 Core API 的显式 selfhost 入口，并保留原有目标、版本与拒绝边界。11 项组件测试实际通过，包括原生 v6-v9 对象的独立 C 调用方。该线较早的一次安装测试出现了 12 项中 11 项通过、1 项 ERROR：失败发生在参考 wheel 冷构建，当时尚未执行新增 API。改变 umask 后原失败仍出现。持久化的原生 trace 进一步显示，已打包 `hia-cold-build` 绑定的 authority SHA 是 `6e8364bb8ab1e7ddc97ce18d5e8ee96dc6b2f2a109ce03b67e3120ea1a2be6be`，实际 portable source 的 authority 是 `598afe7331d2b424f3018066ebfea429b5ab17d3df2f09b4c47e8ea87b7e45eb`；精确身份校验正确退出 65。该故障已经通过原生生产链实际重新派生入口、frontend 与 manifest 修复，发布于 `7beb21f`。独立复核 13 个投影后资产、1,924 项源清单与 14 项 frontend 源输入；其中仅四个派生产物变化，两份 ELF 只有生产者定义的 pin 表变化。五项相同回归在旧版本出现四项断言失败、修后全部通过，拒绝保护未放宽。
 
 此前冻结的 `d32190a` 原完整流程中，六个 CP 阶段均通过，包括 release、安装、验证及 940.628 秒的安装源码重建；677 成员的原生 Worker 安装与 installation-manifest 也通过，但首个 `hia_describe` 退出 4，完整流程失败。后续组件修复不能回填为该次流程通过。
 
 本轮随后修复了五个 schema、rollback、两个 MCP bootstrap、两个 diagnostic 的旧 catalog 绑定，并修复 catalog 生成器本身无法复现当前目录的问题；104 个 generator fixtures 与 11 项组件回归通过。对另 53 个派生产物做独立复现时，发现默认 v1 process bridge 在观察失败时没有置 unknown 标志。原始进程、结果组件与实际 formatter 串联后可复现错误的 accepted；修后 mode 0 返回 `HIA_OPERATION_UNKNOWN`，56 个原生边界案例与 20 项针对性回归通过。mode 1/2 只按各自阶段语义验证，没有借用 mode 0 的响应结论。
 
-这些修复和公共 Core API 已合并到上表的 `07b3957` 树。新的 support 由原生 preparation 实际生成，SHA 为 `8ffcbb0cf52ddffdcb67f4b1cf3a6460618a164609702075c8a5f15ccd66b213`；只改变 11 个实际 HIA 源码身份，资格条件与预算保持原值。新的完整 CP 到 Worker 流程正在独立冻结源码上运行，不能以准备阶段或组件测试代替终态。
+这些修复和公共 Core API 已合并到上表的 `07b3957` 树。新的 support 由原生 preparation 实际生成，SHA 为 `8ffcbb0cf52ddffdcb67f4b1cf3a6460618a164609702075c8a5f15ccd66b213`；只改变 11 个实际 HIA 源码身份，资格条件与预算保持原值。该冻结源码的原完整 CP 链现已全部终态通过：完整冷链 101.797 秒、post-bootstrap 29.777 秒、ordinary release 952.649 秒、depot install 55.913 秒、depot verify，以及 installed-source rebuild 1,013.079 秒。六阶段均确认进程组终结与仅有原生后继；原 Worker 安装随后在 1,370.092 秒实际通过，677 成员的身份验证、首个 describe、read 和三次 artifact 请求均 exit 0。但原第六个请求 **`0006-hia_context` 已终态失败，exit 4、stdout 为空，launcher 报拒绝**；进程组已终结，后续请求未到达。因此完整 Worker 流程在这个精确源码上失败，不能继续记为“进行中”。
+
+已有原生边界记录与静态源核对定位到一处 metadata 布局不一致：当前头长为 240 字节，生成 HIA 中两处对应常量仍为 224。现有生成器在内存中再生的唯一差异就是这两处 `224→240`，第三处 224 保持原样。已准备离线源候选，SHA 为 `45ccd776872b0b6bed0bc01de40b2374a69b584d53c6356ad241834f27df73bf`。后续原生诊断受到工具安全检查中止；候选只保留为离线补丁，未应用到产品、未执行、未部署、未取得原生资格，不能声称故障已修复或这是唯一剩余故障。原始失败与静态候选分别保留于[Context 状态记录](evidence/hia-full-audit-20261210/native-context-status.json)。
+
+历史打包修复 `994607d` 通过原入口生成 portable source `d0f30ebaa8ffc2ab89eff505e9ff1387b4fd453a`（tree `5f22555268a71866bec8ee1369c681c4d6cf5262`），在原 180+3 秒预算内完成 109.900388 秒的冷验收：14 项检查、60 阶段、19 个 family 通过，B1=B2=B3。继续从该同一源码与 B3 构建 reference wheel 时，70.499 秒后在 `AgentResourceBuild` 拒绝缺失资源；该次安装 API 没有执行。缺件为 `docs/HIA_NATIVE_SOURCE_AUTHORITY.json`、`examples/hia_bootstrap/native_controller_filter_packer.hepta` 与 `examples/hia_bootstrap/source_native_filter_pack.hepta`，三者均已在原生权威源码集合中，但未由 `MANIFEST.in` 捕获。该版本的[冷链通过及 wheel 失败](evidence/hia-full-audit-20261210/packaged-portable.json) 保留为历史，不用后继结果改写。
+
+资源声明修复 `f2f6a8fbc4113519bcf8dd1c41f316d8eed37184` 已以同树远端 `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3` 发布；它只增加三个显式 include 及真实资源复制回归。正常便携化流程产生新源码 `7d67a96c218c361b3ea3fbac1233a94288a5c4a1`（tree `8617ad96bbc51283e7adf00d3798f3e7afd2f4d6`）。在这个**相同 7d 提交**上，原冷门禁以 **121.805058501 秒**通过，原 180+3 秒预算不变，14 项检查、60 阶段、19 个 family 全通过；原 reference wheel 构建以 **426.577428672 秒**通过；随后通过 fixture 原有 wheel+SHA 入口执行未修改的安装 CLI/Core API 测试，**1 项、6.938 秒、零跳过**通过。
+
+安装测试禁用宿主发码器和作者工具导入，实际核对 CLI、Core API 与 source CLI 对象逐字相同，回执 `python_emitter_used=false`、`fallback_used=false`；篡改已安装 packer 后，两入口均拒绝且不发布输出。此结果限于 Linux x86-64 的 `hosted-api-with-matching-native-components` reference 配置，其中包含 Python reference Worker，不能当作完整 Native Worker 资格。此前尝试组合 f2 host 源码与 d0f 冷证据时，原同头 guard 正确拒绝；本轮保留该拒绝并改用同一 7d 源码完成全部阶段，没有放宽身份检查。详见[后继 reference 与安装 API 验收](evidence/hia-full-audit-20261210/packaged-reference-f2.json)。`65` 的六 CP、`994/d0f` 的历史结果和 `f2/7d` 的新资格不互相转移；源码发布也不等于在线服务已升级。
 
 ## 4. Agent、MCP 与 contextual AI 优化
 
@@ -109,7 +122,11 @@ build_core(
 
 本轮另做了真正的独立上下文发现实验：新 Agent 没有收到其他审计 Agent 的 HIA 源码或语法示例，只给定“u8 加 17 再减 17”的目标，通过现有 MCP 文档自行写出基线，首次 import 即获得 `core_admitted=true`。它还提出直接返回输入的候选并保留源码。然而候选 import 只取得 dispatch acknowledgement，原 job 后续无法取得终态；两次同 key、同参数观察均为 `HIA_OPERATION_UNKNOWN`，没有换 key 重放。证明、emit 与评测未完成，不能报告提速或完整学习闭环。
 
-该实验还观察到客户端声明把 `hia_verify` 参数显示成 `unknown & unknown & unknown`；读到的文档没有给出完整 inputSchema。这是当前可发现接口的实际缺口，不等于服务器内部没有 schema。73 次调用中另有 5 次只读响应因客户端记录代码异常没有捕获，已明确保留记录缺口。详见[独立上下文实验](evidence/hia-full-audit-20261210/fresh-agent.md)。
+该实验还观察到客户端声明把 `hia_verify` 参数显示成 `unknown & unknown & unknown`；读到的文档没有给出完整 inputSchema。这是该旧在线安装可发现接口的实际缺口，不等于当前主干或服务器内部没有 schema。73 次调用中另有 5 次只读响应因客户端记录代码异常没有捕获，已明确保留记录缺口。详见[独立上下文实验](evidence/hia-full-audit-20261210/fresh-agent.md)。
+
+当前主干的实现早于本次审计基线，已经在 manifest 提供 `resources.tool_catalog` 的精确原始目录和 `verification_examples` 三类完整请求模板，不能把旧在线安装的缺口归因于当前源码。本轮实际重跑其原有四项 discovery 集成测试，4.473 秒全部通过、零跳过：客户端只经 describe/read 分页取得目录并验摘要，再使用发现的条件 schema、反向请求以及真实 Core/emit/native 结果。它是本地 service 集成测试，仍不代替新 Agent 的在线完整实验或原生安装验收，见[本轮发现路径记录](evidence/hia-full-audit-20261210/current-discovery.json)。
+
+最新原生 `65ffe1a` 安装的原 describe/read 还返回同一份 7,955 字节 manifest，实际声明 b15 `tool_catalog`、`verification_examples` 和完整 cold-start 顺序。这是该安装的真实发现声明，仍不构成新 Agent 已完成学习或优化，见[原生安装发现记录](evidence/hia-full-audit-20261210/native-discovery.json)。
 
 ### 4.2 可把搜索和优化决策放在可信核心之外
 
@@ -129,7 +146,13 @@ Core v8 是 Agent 默认 schema，但原来的通用标量证明只接纳 v1-v7�
 
 runtime 原版还会接纳成功 capture 中与请求文本不一致的 SHA 或字节长度，或与 path 请求的 digest/上界不一致的结果。新反向测试先在原版失败，修复后验证 UTF-8 原始字节、准确长度、可选 digest 和上界，保留 rejected 与 unknown 的原操作语义。两个初始失败有原始日志；修复后的 41 项 HIA Rust 子集、额外端点/replay 测试和 9 项 Python catalog 检查已通过。完整 runtime 门禁另按冻结的最终源码记录，不能拿局部通过替代。
 
-继续使用真正的 `preserve_launch_outcome` 生产器构造回归，发现另一处状态错误：持久层写入 `launch_unknown`，HIA provider 却只比较 `unknown`，实际返回 accepted。原谓词下该回归失败，confirmed ACK 控制通过；最小修复与显式原生 Worker 路由正在独立后继源码验证。这个新缺陷尚不能被认定为前述旧在线安装丢失 job 的原因。原冻结 runtime 已完成原 20 门禁中的 15 项：all-feature nextest 实际通过 2,730 项、保留原有 46 项 skips，no-default nextest 通过 2,685 项、保留原有 34 项 skips；release 及后续交付门禁仍在运行。不能把 skips 算成通过或替代全部 20 项终态。
+继续使用真正的 `preserve_launch_outcome` 生产器构造回归，发现另一处状态错误：持久层写入 `launch_unknown`，HIA provider 却只比较 `unknown`，实际返回 accepted。原谓词下该回归失败，confirmed ACK 控制通过；最小修复与显式原生 Worker 路由的后继组件门禁现已完成，实际安装全链仍待验收。这个新缺陷尚不能被认定为前述旧在线安装丢失 job 的原因。原冻结 runtime `27af7d5` 的 20 项原门禁现已全部 exit 0，总耗时 7,432.778 秒，源码前后保持干净，原 owner 确认日志完整且终态已发布。all-feature nextest 通过 2,730 项、保留原有 46 项 skips；no-default 通过 2,685 项、保留原有 34 项 skips；release 与四项出货二进制行为门禁也已通过。两个测试集合不相加计算独立覆盖，skips 不算通过，独立主机的构建环境差异继续记录。
+
+另外，实际 GitHub Actions 的共同原生 helper 集成与 helper 合同均已成功，checkout 分别固定 runtime `63b5d42` 和 Hepta `0ca52f5`；共同集成实际完成 cold、1,242 项语言资格与十项 MCP/SSH/helper/replay 控制。该配置仍是 Python Worker 加原生 helper，明确 `whole_worker_native=false`。新原生路由在 `c944b46` 发布，产品验收固定 `0ffdb8e` 的 tree `209d7d9982708eb950a3edea5233bd288a039cfb`，**原 11 步组件门禁现已全部 exit 0**：包括 fmt、两套 feature 的 check/clippy 与 HIA/owner 子集、真实 unknown/ACK 回归、11 项 catalog、external CLI 和 release。源码树前后相同；验收 clone 的 HEAD 保留在基线，报告以精确 staged tree 绑定产品，不把基线 HEAD 冒充候选提交。
+
+后继外部验收配置仅修改 qualifier，产品 5,364 个文件不变；本地 `9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11` 已发布为同树远端 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`，tree 为 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`。这次发布不构成新的产品门禁或 MCP 全链通过。实际选定安装的原生请求与恢复链尚待，且前述 Worker Context 阻断未关闭；不能继承 `27af7d5` 的二十门禁资格，也不能称在线 provider 已激活。详见[原二十门禁与真实 GitHub 记录](evidence/hia-full-audit-20261210/runtime-validation.md)及[新原生路由组件记录](evidence/hia-full-audit-20261210/runtime-native-components.json)。
+
+后继 GitHub 状态又按实际提交单独读取：`c944` 的共同原生 helper 与 helper 合同成功，主 CI 在后继提交发布后取消；Repository Hygiene 则因 REA 已存清单与当前源码投影不一致失败，后续步骤未执行。正在核对派生清单，未放宽原校验。新 `7466` 工作流在 14:10 UTC 观察时仍排队，不能记为全绿，详见[最新 CI 观察](evidence/hia-full-audit-20261210/runtime-ci-latest.json)。
 
 ## 5. NDU 的作用与未证实的收益
 
@@ -216,14 +239,31 @@ codegen 报告 SHA 为 `abb20c6abca940d5c170d6df2642921604e5ef30b4643fa5f79f5b52
 
 这次没有逐项检查所有 callee-saved 寄存器，也没有完成 Mach-O 独立机器语义证明、iOS 实机运行、完整冷链或 Mac Worker 安装。对象构造、调用方执行和整个产品交付仍是三个验收范围。
 
-### 7.4 一份源码需要多个被验证的目标
+### 7.4 同一份 HIA 程序已在六台局域网主机实际执行
+
+本轮另设同源实验，输入是同一份 **291 字节** HIA 程序，语义为 `(3*x+1) mod 256`，源码 SHA-256 为 `0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884`。HIA 编译器自身以原生机器码执行，直接产生 x86-64 ELF（856 字节）、AArch64 ELF（1,272 字节）和 ARM64 Mach-O（968 字节）三种目标对象。每个目标均在两种不同工作区初值下重复生成，产物逐字相同；对象生成成功与目标机执行分别记录。
+
+| 实际主机 | 本次执行目标 | 正向结果 | 错误 oracle 控制 |
+| --- | --- | --- | --- |
+| `ai395` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
+| `desktop` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
+| `pocket4` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
+| `rog` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
+| `x230` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
+| `mac` | macOS ARM64 Mach-O | 256/256，exit 0，checksum 32,640 | exit 23 |
+
+六台机器分别编译独立 C 调用方并链接既有 HIA 对象；C 编译器没有代替 HIA 生成被测函数。每台机器都调用全部 256 个 u8 输入，并在负向控制中只把输入 137 的预期值改错，实际得到 `actual=156`、`expected=157` 并退出 23。运行后原 HIA 对象摘要不变。`pocket4` 第一次状态读取遇到 SSH 错误，随后对同一 job 的权威观察确认 exit 0、输出完整持久化及终态发布；没有凭启动 acknowledgement 计为通过。硬件清点中的 `main` 别名未额外算作第二台 Mac。精确源码、三种对象、调用方、逐机输出及终态见[局域网同源证据](evidence/hia-full-audit-20261210/lan-portability.json)。
+
+Android 的这项同源测试仍在进行，不能借用前述 `4bc562c` 手机自举与 ABI 结果。这里已经证实的是该小程序跨已测 CPU/OS 目标的源码可移植性；不表示一个二进制跨所有平台，也不表示编译器已在每台机器安装或本机构建成功。全部 u8 值域覆盖仍不覆盖全部 ABI 状态、指令或语言操作；本实验没有新增机器形式化证明、性能对照、完整 Worker/安装、手机 App 或 GPU/NPU 执行资格。
+
+### 7.5 一份源码需要多个被验证的目标
 
 | 平台 | 目前可以支持的判断 | 还缺什么 |
 | --- | --- | --- |
-| Linux x86-64 | 主干直接 ELF、有限自举、Safe Core 和已有 MCP | 完整原生默认服务、持久状态、恢复和统一发布 |
-| Linux AArch64 | 候选分支有直接 A64/ELF emitter 和目标资格工具 | 普通支持路径、同版安装/服务和持续目标测试 |
-| Android ARM64 | 本轮实际手机自举、codegen、JSON、ABI 通过 | 应用打包、权限、Android 服务生命周期、恢复和完整语言范围 |
-| macOS ARM64 | 原生候选 HIA Mach-O 发码；本轮实机独立 C 调用方 31,362 项检查通过 | 完整 ISA/ABI 范围、机器语义证明、冷链、安装与持久 Worker |
+| Linux x86-64 | 主干直接 ELF、有限自举、Safe Core 和已有 MCP；另有同源小程序在五台实机各通过 256 个输入与错误 oracle 控制 | 完整原生默认服务、持久状态、恢复和统一发布 |
+| Linux AArch64 | 候选分支有 A64/ELF 路径；同源实验已由原生 HIA 编译器生成 A64 ELF 对象 | Linux AArch64 目标实际执行、普通支持路径、同版安装/服务和持续目标测试 |
+| Android ARM64 | 精确 `4bc562c` 的实机自举、codegen、JSON、ABI 通过 | 新同源程序测试尚待；应用打包、权限、Android 服务生命周期、恢复和完整语言范围另验 |
+| macOS ARM64 | 原生候选 HIA Mach-O 发码及独立 C 调用方 31,362 项检查通过；另一个同源小程序实验通过全 256 输入及错误 oracle | 完整 ISA/ABI 范围、机器语义证明、冷链、安装与持久 Worker |
 | iOS ARM64 | 原生候选可生成带 iOS 平台标识的 Mach-O；错误目标链接拒绝通过 | iOS 真机、签名/执行政策、SDK/runtime、应用生命周期与完整产品门禁 |
 | Windows | 不能由 Linux ELF 成功推导 | PE/COFF、Win64 ABI、运行时、安装与恢复 |
 | GPU / NPU | CPU 编码不构成加速器后端 | 独立设备 ISA/SDK/runtime、调度、内存一致性和真实执行证据 |
@@ -234,15 +274,15 @@ Android 的 [ABI 文档](https://developer.android.com/ndk/guides/abis) 将指�
 
 | 顺序 | 工作 | 完成条件 |
 | --- | --- | --- |
-| P0 | 原生 Worker 身份和请求入口 | 保留原 controller、预算和身份检查；真实请求、拒绝、幂等、unknown/restart/recovery 均通过，不能只修首个退出码 |
-| P0 | runtime 结果绑定与 catalog 对齐 | 具体修复全门禁通过；实际选定安装的 worker/backend/helper/catalog/source pins 一致；旧部署不自动升级为新资格 |
-| P0 | 发布的冷构建入口与源码一致 | 由原生 owner 重新派生 bootstrap/frontend 与 manifest；同一 portable source 通过原冷构建和安装 API 门禁，不放宽 pin 校验 |
-| P0 | 新 Agent 的工具发现与原操作恢复 | verify inputSchema 可完整发现；实际保留同一操作的可认证终态，完成独立候选的证明、发码与评测 |
+| P0 | 原生 Worker Context 布局与完整请求链 | `65` 第六请求已失败；两常量静态候选尚未原生验收。保留原 controller、预算和身份检查；完成实际请求、拒绝、幂等、unknown/restart/recovery 后才能关闭，不能只改退出码或摘要 |
+| P0 | runtime 结果绑定与选定安装一致 | `27af` 原 20 步与 `0ff` 原 11 步分别通过；仍需同一实际安装的 worker/backend/helper/catalog/source pins 和原生 MCP 全链验收，发布配置修复不代表部署或全链通过 |
+| 已修复，限 reference 配置 | 发布入口与资源捕获 | `f2/7d` 同源冷构建、reference wheel、原安装 API 已通过；保留 `994/d0f` 历史失败，不转移为完整原生 Worker 或其他平台资格 |
+| P0 | 新 Agent 的工具发现与原操作恢复 | 把主干已验证的完整 catalog/模板发布到选定安装；原生发现面另验。实际保留同一操作的可认证终态，完成独立候选的证明、发码与评测 |
 | 已修复，待统一安装 | v8 有界调用与内联证明 | 每个公开导出与其完整可达调用闭包均证明；已通过反例、trap、未知结果、漏导出和伪造 receipt 回归，部署仍绑定新安装身份 |
 | P1 | 统一原生发布 | 在同一固定源码上重跑冷链、release、install、verify、installed-source rebuild 和 Worker/runtime 的真实调用方 |
 | P1 | 模块化与容量 | 固定模块/ABI/所有权/链接契约，再验证扩展容量与修改源码后继；不靠删除测试或改预算取得通过 |
 | P1 | 扩大可信验证范围 | 扩展真实语义、调用、内存与 ISA/ABI 模型，并保留独立 consumer；先完成性质再扩大宣传范围 |
-| P1 | 多设备 | 每种 OS/ABI 和实际设备分别过对象、执行、安装、恢复门禁，复用相同 portable Core 测试语料 |
+| P1 | 多设备 | 同源小程序已在五台 Linux 与一台 Mac 通过，手机此项尚待；每种 OS/ABI 继续分别过对象、执行、安装、恢复门禁，复用相同 portable Core 测试语料 |
 | P2 | 优化和 NDU 收益 | 同模型同预算四组真实任务对照，强 C++/Rust 对照，含失败与全成本，达到预先固定的收益门槛 |
 
 旧实现只能在替代路径通过其真实调用方、恢复和回滚门禁后退役。源码数量、进程 exit 0、生成了安装包或旧测试通过都不构成删除整套旧实现的条件。当前 `whole_native_delivery_qualified`、`old_stack_can_be_removed`、`production_activated` 不能被整体改成 true。

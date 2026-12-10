@@ -11,9 +11,14 @@ See the [complete Chinese audit](HIA_FULL_AUDIT_20261210_ZH.md) and
 
 | Surface | Observed source identity | Meaning |
 | --- | --- | --- |
-| Hepta main | `421c2ca28c664cedc14fe3b840bedaa29f9d47c8` | Tree `e87aa4d35be4c1f717f0d456f72157618256535d`, identical to the reviewed `9496a6a` tree |
-| Native rewrite branch | `hia-native-finalization-20261209` at `4bc562c3cea636eb44160bc6ba2e401bd86b7954` | Separate candidate; its additional native and AArch64 work is not main adoption |
-| hepta-runtime main | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | Rust host and transport integration, with an explicitly configured HIA worker |
+| Hepta main baseline | `421c2ca28c664cedc14fe3b840bedaa29f9d47c8` | Tree `e87aa4d35be4c1f717f0d456f72157618256535d`, identical to the reviewed `9496a6a` tree |
+| Native rewrite baseline | `hia-native-finalization-20261209` at `4bc562c3cea636eb44160bc6ba2e401bd86b7954` | Separate candidate; its additional native and AArch64 work is not main adoption |
+| Integrated native CP source | Local `65ffe1a`, published same-tree `07b3957057d7ab18915a70753cebe1375f0129ac` | Tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`; all six CP stages and Worker installation pass; request six, `hia_context`, fails with exit 4 |
+| Later reference-package source | Published `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3`, same tree as local `f2f6a8f`; materialized source `7d67a96c218c361b3ea3fbac1233a94288a5c4a1` | The same `7d` source passes its cold gate, reference-wheel build and original installed API test; complete native Worker acceptance is separate |
+| hepta-runtime main baseline | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | Rust host and transport integration, with an explicitly configured HIA worker |
+| Runtime original full gates | `27af7d5656953aa672089c760b996a2bc52555fc` | All twenty original gates pass on this frozen source |
+| Runtime native-route component source | `0ffdb8ea889b5701faa66430e23a8d661869781d`, tree `209d7d9982708eb950a3edea5233bd288a039cfb` | All eleven planned component gates, including release, pass; full installed native MCP acceptance remains open |
+| Later external acceptance configuration | Published `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`, same tree as local `9b5b631`; tree `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f` | External qualifier configuration only; all 5,364 product files are unchanged; publication is not a new product or MCP qualification |
 | Installed MCP | Actual `hia_describe` and tool responses | Runtime/source identity must be checked independently; successful calls do not imply either repository's latest source is deployed |
 
 The former v75-v77 index is retained at its
@@ -105,15 +110,66 @@ The integrated candidate is published at `07b3957057d7ab18915a70753cebe1375f0129
 tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`, identical to local frozen `65ffe1a`.
 Its support was produced by the original native preparation owner; only 11
 source identities changed and the qualification predicates/budgets did not.
-The complete original CP-to-Worker controller is running on this exact source.
+All six original CP stages now pass on this exact source, including the
+1,013.079-second installed-source rebuild. Each confirms terminal process groups
+and native-only descendants. The original Worker installation subsequently passed in 1,370.092 seconds:
+677 members, installation identity, first describe/read and three artifact
+requests succeed. The sixth original request, `0006-hia_context`, then ended
+with **exit 4**, empty stdout and a launcher refusal. Its process group reached
+a confirmed terminal state; subsequent request cases were not reached. The
+complete Worker campaign therefore failed on this exact source.
 
-An independent native-branch installed API test also exposed a stale packaged
-cold-build authority pin before reaching the API call. The real native trace
-shows cold-build exit 65 after reading the source authority file. Repeating with
-umask 022 did not repair it. The correct repair is regeneration through the
-existing native packer and frontend binding owners, followed by the original
-portable-cold and installed API gates; that work remains separate from the
-running integrated campaign.
+The retained boundary observation and static source review identify a metadata
+layout mismatch: current metadata has a 240-byte header while two constants in
+the generated HIA still use 224. The existing generator's in-memory output
+differs only at those two constants; a separate third occurrence of 224 is
+unchanged. An offline source candidate has been prepared with SHA-256
+`45ccd776872b0b6bed0bc01de40b2374a69b584d53c6356ad241834f27df73bf`.
+Further native diagnosis was stopped by a tool safety check. The candidate has
+only been retained as an offline patch; it has not been applied to the product,
+executed, deployed or qualified, and the failure is not marked closed.
+See the [original failure and static-candidate status](evidence/hia-full-audit-20261210/native-context-status.json).
+
+An independent native-branch installed API test exposed a stale packaged
+cold-build authority pin before reaching the API call. The actual native trace
+shows exit 65 after reading the source authority; umask 022 did not repair it.
+The native-produced post-projection assets are now published at `7beb21f`
+(local `994607d`, tree `0dab41e8e2e9e32daca2587e6233374285c28ebe`).
+Thirteen publication assets, 1,924 source entries and fourteen frontend inputs
+were independently checked. The unchanged five-test regression failed four
+assertions on the old assets and passed all five on the repaired assets.
+
+The actual portable-source entry produced a new `d0f30eb` source and passed
+its own original 180+3-second cold gate in **109.900388 seconds**, with fourteen
+checks, sixty phases and nineteen families. A subsequent reference-wheel build
+using that same source and B3 failed after 70.499 seconds: `AgentResourceBuild`
+correctly refused the missing `docs/HIA_NATIVE_SOURCE_AUTHORITY.json` resource.
+At that historical `994607d`/`d0f30eb` source, the installed API was not reached.
+That cold pass and wheel failure remain recorded separately; no full CP or
+Worker qualification is transferred from `65ffe1a`.
+
+The subsequent resource-declaration source
+`f2f6a8fbc4113519bcf8dd1c41f316d8eed37184`, tree
+`bf4b9eb8602806612dcc226132f41d5be0966788`, is published as same-tree
+`3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3`. It adds the three missing explicit
+resource includes and their regression. Its normal portable-source entry
+produced `7d67a96c218c361b3ea3fbac1233a94288a5c4a1`, tree
+`8617ad96bbc51283e7adf00d3798f3e7afd2f4d6`. This same `7d` source passed the
+unchanged 180+3-second cold gate in **121.805058501 seconds**, with fourteen
+checks, sixty phases and nineteen families. Its original reference-wheel build
+then passed in **426.577428672 seconds**. The unchanged installed CLI/Core API
+test passed **one test in 6.938 seconds, with no skips**, using that wheel and
+its SHA through the fixture's existing input route.
+
+The installed test forbids host-codegen and authoring imports, checks equal
+CLI/API/source-CLI object bytes and confirms refusal after an installed packer
+is changed. This is the explicit Linux x86-64
+`hosted-api-with-matching-native-components` reference profile, which includes
+a Python reference Worker; it is not complete Native Worker delivery. An earlier
+attempt to combine `f2` host source with `d0f` cold evidence was correctly
+rejected by the unchanged same-source guard and is retained as such. See the
+[separate f2/7d reference acceptance](evidence/hia-full-audit-20261210/packaged-reference-f2.json).
+Source qualification, remote publication and online activation remain separate.
 
 ## Repairs and integration evidence
 
@@ -153,23 +209,50 @@ The original implementation failed the new negative tests. Its catalog update
 is a source change, not an assertion that the observed online service has been
 upgraded. Final runtime gates remain tied to their own immutable commit.
 
-The frozen runtime all-feature nextest completed 2,730 tests successfully with
-46 original skips retained. Its no-default nextest completed 2,685 tests with
-34 original skips; fifteen of the original twenty gates have passed, and the
-release stage is running. A separate genuine producer-backed regression found
-that persisted `launch_unknown` was incorrectly treated as accepted. Its original
-predicate fails the new test while the confirmed ACK control passes. The minimal
-fix and explicit native Worker route are undergoing separate gates. Neither is
-claimed deployed or the established cause of an older online UNKNOWN.
+The frozen runtime `27af7d5` completed **all twenty original gates** in
+7,432.778 seconds, with tracked source clean before and after. All-feature
+nextest passed 2,730 tests with 46 original skips; no-default passed 2,685 with
+34 original skips. The release build and four shipped-binary behavior gates
+also passed. The authoritative owner confirms successful terminal publication
+and complete durable logs. Independent-host environment differences are retained.
+
+Genuine GitHub common-native-helper integration and helper-contract workflows
+also succeeded for runtime `63b5d42` and Hepta `0ca52f5`. The common integration
+includes actual cold/language/MCP/SSH/replay controls but still reports
+`whole_worker_native=false`. This is distinct from the new native Worker route.
+
+A producer-backed regression separately found persisted `launch_unknown`
+incorrectly returned as accepted. The original predicate failed; the repaired
+unknown case and confirmed ACK control both passed. The fix and explicit native
+Worker route are published at `c944b46`. Their separate `0ffdb8e` product gate
+has now passed **all eleven original component gates**, including format, both
+feature check/clippy configurations, both HIA/owner subsets, eleven catalog
+checks, the external CLI entry and the release build. The tested staged tree
+is `209d7d9982708eb950a3edea5233bd288a039cfb`, unchanged after the run; the
+qualification clone's HEAD remains the base and is not presented as the
+candidate commit. These component results do not transfer the old `27af7d5`
+twenty-gate qualification to the new source or establish installed MCP E2E.
+
+A later acceptance-configuration change, local
+`9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11`, is published as
+`7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`, with the same tree
+`04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`. It changes only the external
+qualifier; all 5,364 product files remain unchanged. The actual same-installation
+native MCP request and recovery chain remains pending, with the Worker context
+failure above still open. Neither source is claimed deployed or established as
+the cause of the older online UNKNOWN. See the
+[native-route component record](evidence/hia-full-audit-20261210/runtime-native-components.json).
+See [the full stage and CI record](evidence/hia-full-audit-20261210/runtime-validation.md).
 
 ## Agent entry and optimization
 
 The existing MCP integration already exposes eleven tools: describe, artifact,
 read, context, inspect, candidate, verify, emit, evaluate, adopt and rollback.
 Discovery describes the actual input grammar, capability profiles, budgets,
-unsupported cases and proof assumptions. A fresh model can learn the language
-through these resources and structured failures; pretraining on HIA is not a
-prerequisite.
+unsupported cases and proof assumptions. These resources support learning in
+context without making prior HIA-specific training a deployment requirement.
+The actual fresh-context result below covers one small scalar task; it does
+not establish the model's training provenance or general language mastery.
 
 The observed installed profile uses Linux x86-64 / SysV AMD64, the direct native
 backend, and a Python-hosted worker. A real tool campaign produced a shared ELF,
@@ -184,6 +267,13 @@ emit or evaluation. The client also rendered the verify argument as an opaque
 intersection rather than a discoverable complete inputSchema. See the
 [fresh-context experiment](evidence/hia-full-audit-20261210/fresh-agent.md) for
 the exact positive result, recording gap and incomplete scope.
+
+The current main source already provided exact paginated `resources.tool_catalog`
+and complete `verification_examples` before this audit's baseline. Its original
+four discovery tests now pass in 4.473 seconds with no skips, including real
+Core proof/emission behavior from discovered templates. This corrects attribution
+of the old installed-service gap; it is a local integration result, not a fresh
+online agent campaign or native Worker installation qualification.
 
 Agent-selected transformations and machine plans can remain outside the trusted
 emitter. Each candidate still needs independent verification and measurements.
@@ -239,10 +329,10 @@ proof. See the [negative plan study](evidence/hia-full-audit-20261210/affine-pla
 
 | Target or product surface | Audited capability | Remaining acceptance |
 | --- | --- | --- |
-| Linux x86-64 | Main direct object backend, explicit bounded selfhost compiler, finite Safe Core validator, existing MCP entry | Complete default native Worker/runtime cutover and retained-caller regression |
-| Linux AArch64 | Rewrite candidate has a direct A64/ELF hosted reference emitter, explicit API and native qualification workflow | Same-revision target execution and integration into the ordinary supported release |
-| Android AArch64 | Fresh physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c` | Current whole-language, installed Worker, application/package/permission and recovery gates |
-| macOS ARM64 | Candidate HIA-native Mach-O emission and real independent C caller pass 31,362 checks on an ARM64 Mac | Complete ISA/ABI coverage, independent machine proof, cold chain, installed Worker and recovery |
+| Linux x86-64 | Main direct object backend, explicit bounded selfhost compiler, finite Safe Core validator, existing MCP entry; the same-source scalar object runs on five actual LAN hosts | Complete default native Worker/runtime cutover and retained-caller regression |
+| Linux AArch64 | Rewrite candidate includes A64/ELF paths; the same-source study now generates an A64 ELF object through the native HIA compiler | Actual Linux AArch64 target execution, same-revision installation and ordinary release integration |
+| Android AArch64 | Physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c` | The new same-source scalar study is still pending; whole-language, installed Worker, application/package/permission and recovery gates remain separate |
+| macOS ARM64 | Candidate HIA-native Mach-O emission and an independent C caller pass 31,362 checks; the separate same-source scalar study passes all 256 inputs and its wrong-oracle control | Complete ISA/ABI coverage, independent machine proof, cold chain, installed Worker and recovery |
 | iOS ARM64 | Candidate native emission produces iOS Mach-O; linking that object as macOS is correctly rejected | Actual iOS execution, signing/policy, SDK/runtime and application lifecycle |
 | Windows | A separate PE/COFF, Win64 ABI, runtime and installation qualification is required | No general native product acceptance follows from the Linux path |
 | Phone GPU / NPU | CPU AArch64 encoding establishes no accelerator backend | Separate device ISA/runtime, SDK and execution evidence required |
@@ -275,10 +365,39 @@ and iOS-as-macOS linking exited 1. Object hashes remained unchanged. This does
 not establish every callee-saved register property, full machine refinement,
 iOS execution or complete native Mac delivery. See [retained observation](evidence/hia-full-audit-20261210/macos-native.md).
 
+### Same-source LAN execution
+
+A separate experiment feeds the exact same **291-byte HIA source**, SHA-256
+`0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884`,
+to native HIA compiler images and generates x86-64 ELF (856 bytes), AArch64
+ELF (1,272 bytes) and ARM64 Mach-O (968 bytes) objects. Generation with clean
+and deliberately different workspace contents yields identical target bytes.
+
+The x86 object runs on `ai395`, `desktop`, `pocket4`, `rog` and `x230`; the
+Mach-O object runs on `mac`. **Each of these six actual hosts** passes all
+256 inputs for `(3*x+1) mod 256`, exits 0 and reports checksum 32,640. Each
+same caller also exits 23 when its expected value for input 137 is deliberately
+wrong. Object hashes remain unchanged. C compilers build the independent caller
+and link the existing HIA object; they do not generate the HIA function.
+
+The first `pocket4` status read encountered an SSH error; a later observation
+of the same job confirmed exit 0, complete durable output and terminal
+publication. It was not counted as a pass from an unconfirmed launch. The
+`main` hardware alias is not an additional tested Mac. Exact source/object pins,
+per-host outputs and terminal observations are retained in the
+[same-source LAN record](evidence/hia-full-audit-20261210/lan-portability.json).
+
+The Android execution of this same source is still pending and does not inherit
+the older `4bc562c` phone qualification. This experiment establishes a finite
+source-portability result across the tested CPU/OS targets. It does not qualify
+a common binary, a compiler installed on every host, a full Worker, performance,
+new machine proofs, mobile applications or GPU/NPU execution.
+
 ## Remaining product gates
 
-1. Finish the complete native Worker request/manifest and durable-state route;
-   exercise real success, refusal, replay, unknown-outcome, restart and recovery.
+1. Resolve and qualify the generated metadata-layout candidate before closing
+   the failed native Worker context request; then complete the original request
+   and durable-state route, including refusal, replay, unknown, restart and recovery.
 2. Integrate the native compiler, linker, public API, CLI and runtime on one
    immutable source and selected installation, then reproduce that installation.
 3. Expand the compiler's bounded profile through explicit module/ABI design and
@@ -293,3 +412,7 @@ iOS execution or complete native Mac delivery. See [retained observation](eviden
 **Whole-product native replacement is incomplete.** Keep
 `whole_native_delivery_qualified=false`, `old_stack_can_be_removed=false` and
 `production_activated=false` until the corresponding complete gates pass.
+
+## Later runtime CI observation: 2026-12-10 14:10 UTC
+
+At exact `c944`, common-native-helper integration and helper-contract workflows completed successfully. Full CI was cancelled after the successor publication. Repository Hygiene failed at retained REA evidence consumers because the stored ledger differs from the current source projection; later steps were skipped. That derived-ledger discrepancy is being reviewed without changing the gate. The new `7466` runs were still queued at this observation. See [actual metadata](evidence/hia-full-audit-20261210/runtime-ci-latest.json).
