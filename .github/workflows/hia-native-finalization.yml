@@ -29,8 +29,10 @@ jobs:
     timeout-minutes: 45
     env:
       HIA_EXPECTED_HEAD: ${{ github.sha }}
-      HIA_FINALIZATION: ${{ runner.temp }}/hia-native-finalization
     steps:
+      - name: Select the isolated development output
+        shell: bash
+        run: echo "HIA_FINALIZATION=${RUNNER_TEMP}/hia-native-finalization" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}

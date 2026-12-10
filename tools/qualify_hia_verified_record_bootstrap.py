@@ -23,6 +23,13 @@ from tools.qualify_hia_selfhost import SOURCE, build_seed, compile_stage, source
 EXPECTED_BYTES = 641344
 EXPECTED_SHA256 = "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
 ROOT = Path(__file__).resolve().parents[1]
+CURRENT_SOURCE = {"bytes": 475486,
+                  "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"}
+CURRENT_COMPILER = {"bytes": 646696,
+                    "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"}
+CONSTRUCTION = "docs/HIA_NATIVE_BORROWED_U64_CONSTRUCTION_V1.json"
+CONSTRUCTION_PIN = {"bytes": 117219,
+                    "sha256": "84d4f4d0a182100b79dcf6e34db231f705247cf1b4f427542fca06b483613720"}
 
 
 def pin(path):
@@ -33,7 +40,47 @@ def pin(path):
 def manifest():
     value = source_manifest()
     value[Path(__file__).relative_to(ROOT).as_posix()] = pin(__file__)["sha256"]
+    value[CONSTRUCTION] = pin(ROOT / CONSTRUCTION)["sha256"]
     return value
+
+
+def current_compiler_binding(source):
+    """Select the current source/image pair without borrowing a prior pass.
+
+    The immutable, independently produced u64 component record fixes the
+    expected image for this exact source. The bootstrap below must still build
+    B0 and execute all three fresh native generations and their original checks.
+    The former record compiler identity remains explicit historical data.
+    """
+    if type(source) is not bytes:
+        raise ValueError("record bootstrap requires complete immutable compiler source")
+    actual = {"bytes": len(source), "sha256": sha256(source).hexdigest()}
+    if actual != CURRENT_SOURCE:
+        raise ValueError("unreviewed complete record bootstrap compiler source")
+    raw = (ROOT / CONSTRUCTION).read_bytes()
+    if {"bytes": len(raw), "sha256": sha256(raw).hexdigest()} != CONSTRUCTION_PIN:
+        raise ValueError("complete record bootstrap construction evidence differs")
+    evidence = json.loads(raw)
+    native = evidence["native_abi"]
+    if (evidence["schema"] != "hepta.hia.borrowed-u64-native-construction.v1"
+            or evidence["whole_cold_qualified"] is not False
+            or evidence["whole_release_qualified"] is not False
+            or native["schema"] != "hepta.hia.borrowed-u64-native-experiment.v1"
+            or native["passed"] is not True or native["whole_cold_qualified"] is not False
+            or native["source_root_modified_by_experiment"] is not False
+            or native["experiment_source_pins"]["compiler"] != actual
+            or any(native["generations"][label] != CURRENT_COMPILER
+                   for label in ("experimental-B1", "experimental-B2"))):
+        raise ValueError("record bootstrap source/image construction binding differs")
+    return {
+        "schema": "hepta.verified-record-current-source-binding.v1",
+        "source": {"path": SOURCE.relative_to(ROOT).as_posix(), **actual},
+        "construction": {"path": CONSTRUCTION, **CONSTRUCTION_PIN},
+        "historical_expected_compiler": {"bytes": EXPECTED_BYTES, "sha256": EXPECTED_SHA256},
+        "expected_compiler": dict(CURRENT_COMPILER),
+        "historical_qualification_reused": False,
+        "full_cold_qualification": False, "whole_program_retirement": False,
+    }
 
 
 def save(path, value):
@@ -55,6 +102,8 @@ def bootstrap(output):
         raise ValueError("bootstrap evidence must be outside the source tree")
     before = manifest()
     source = SOURCE.read_bytes()
+    binding = current_compiler_binding(source)
+    expected = binding["expected_compiler"]
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     save(output / "source-manifest.json", before)
     report = {
@@ -64,7 +113,7 @@ def bootstrap(output):
         "source": {"path": str(SOURCE), "bytes": len(source), "sha256": sha256(source).hexdigest()},
         "source_manifest": before, "python": sys.version,
         "python_binary": pin(Path(sys.executable).resolve()),
-        "expected_compiler": {"bytes": EXPECTED_BYTES, "sha256": EXPECTED_SHA256},
+        "expected_compiler": expected, "source_binding": binding,
         "generations": [], "seed": None,
     }
     started = time.monotonic_ns()
@@ -93,8 +142,8 @@ def bootstrap(output):
             unchanged()
             if actual != report["expected_compiler"]:
                 raise AssertionError({"generation": label, "expected": report["expected_compiler"], "actual": actual})
-            if (receipt.get("produced_bytes") != EXPECTED_BYTES
-                    or receipt.get("produced_sha256") != EXPECTED_SHA256
+            if (receipt.get("produced_bytes") != expected["bytes"]
+                    or receipt.get("produced_sha256") != expected["sha256"]
                     or receipt.get("forbidden_compiler_modules_loaded") != []
                     or receipt.get("source_unchanged") is not True):
                 raise AssertionError("native generation receipt differs: " + label)

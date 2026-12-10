@@ -307,8 +307,13 @@ class ColdCoreSourceReferenceTests(unittest.TestCase):
         self.assertEqual(len(current), 504)
         differences = []
         counts = author.compiler_structure(self.source)
-        self.assertEqual(counts, {"functions": 127, "blocks": 1514,
+        from tools import hia_borrowed_u64_cold_profile as current_source
+        self.assertEqual((len(self.source), sha256(self.source).hexdigest()), current_source.COMPILER)
+        self.assertEqual(counts, {"functions": 127, "blocks": 1516,
                                  "backward_direct_calls": 1156, "direct_tail_self_calls": 1})
+        retained_plan = current_source.plan_predecessor(self.current.pack())
+        self.assertEqual((len(retained_plan), sha256(retained_plan).hexdigest()),
+                         current_source.PREVIOUS_PLAN)
         for before, after in zip(old, current):
             if before != after:
                 differences.append(before["index"])

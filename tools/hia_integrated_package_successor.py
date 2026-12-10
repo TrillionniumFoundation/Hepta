@@ -15,7 +15,7 @@ SELF = 'tools/hia_integrated_package_successor.py'
 AUTHOR = 'tools/generate_hia_integrated_package_successor.py'
 TEST = 'tests/test_hia_integrated_package_successor.py'
 PROFILE = 'tests/fixtures/hia_integrated_package_source_successor_v1.json'
-PROFILE_PIN = {'bytes': 773131, 'sha256': 'cd0a314187360524d74f9677d09ef17bbd4b0f24c87e68096ca876a7e2b5db52'}
+PROFILE_PIN = {'bytes': 788274, 'sha256': 'c14770b0c6186765fd879ce4764abe356842944ccb715e415ad68df8416fcdf4'}
 BASE_COMMIT = '882a55233bfe557418a545ed233105fa4adb32af'
 TRACE_COMMIT = '9dcc8256ef89d18cc959b77bfd8eb8107c1a3f64'
 TRACE = 'tools/build_hia_native_distribution.py'
@@ -28,6 +28,7 @@ CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 PRODUCTION = 'docs/hia_background_bridge_successor_evidence/native-contract-production.json.gz'
 ADDITIONAL_SUPPORT = (
     SELF, AUTHOR, TEST, PROFILE,
+    'tests/test_hia_verified_record_bootstrap_source.py',
     'tools/hia_native_package_cli_input_successor.py',
     'tests/test_hia_native_package_cli_input_successor.py',
     'tests/fixtures/hia_native_package_cli_input_successor_v1.json',

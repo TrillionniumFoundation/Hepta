@@ -4449,6 +4449,7 @@ SOURCE_FILES = (
     'tools/generate_hia_integrated_package_successor.py',
     'tests/test_hia_integrated_package_successor.py',
     'tests/fixtures/hia_integrated_package_source_successor_v1.json',
+    'tests/test_hia_verified_record_bootstrap_source.py',
     'tools/hia_native_package_cli_input_successor.py',
     'tests/test_hia_native_package_cli_input_successor.py',
     'tests/fixtures/hia_native_package_cli_input_successor_v1.json',
