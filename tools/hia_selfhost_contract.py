@@ -4568,6 +4568,12 @@ SOURCE_FILES = (
     'tools/hia_borrowed_u64_operator_profile.py',
     'tools/hia_common_operator_native_prepare.py',
     'tools/hia_common_operator_successor.py',
+    'tools/hia_common_native_package_successor.py',
+    'tools/generate_hia_common_native_package_successor.py',
+    'tests/test_hia_common_native_package_successor.py',
+    'tests/fixtures/hia_common_native_package_source_successor_v1.json',
+    'tools/hia_common_native_contract_production.py',
+    'docs/hia_common_native_package_evidence/native-contract-production.json.gz',
 )
 
 
