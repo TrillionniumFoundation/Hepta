@@ -4,7 +4,7 @@
 
 This source integrates the retained A64 reference backend from
 `7c8ab109a90ef91361fef325013355bfa8e96462` with the current common Core checkout.
-The instruction encoder, lowering, object writer, 21 development controls and
+The instruction encoder, scalar lowering, object writer, 21 development controls and
 34 native scenarios retain their original complete source. The two shared
 object checkers retain the same passive executing-source registration used by
 that reference backend.
@@ -65,8 +65,12 @@ callee-saved x19–x28 registers.
 ## Identity and verification boundary
 
 Every call independently rechecks all Core functions, including unused private
-functions. Machine plans, nominal structured input and foreign-buffer public
-wrappers are explicit refusals in this initial profile. A caller-owned
+functions. Machine plans and nominal structured input remain explicit refusals.
+The current emitter additionally admits explicitly declared immutable borrowed
+byte exports through the separately checked AArch64 byte ABI profile. That
+profile has bounded extents and ranges, requires a closed ABI, and refuses
+mixed nominal or scalar export declarations. These source extensions do not
+transfer the historical native qualification to the current revision. A caller-owned
 `_VERIFIED_ADMISSION` callable is refused because this profile has no source
 binding for that arbitrary replacement.
 
@@ -141,3 +145,34 @@ The workflow `hia-aarch64-direct-linux.yml` runs the native gate on
 C caller, final ELF and source inventories. This is a hosted virtual target,
 not the physical-board gate. Local `--prepare-only` produced all 34 objects and
 left the native PASS flags false. A real target result is required separately.
+
+
+## Historical branch consolidation, 2026-12-10
+
+The complete original branch
+[e79fb8b4c35cb6f5e3459cdf888c1dad0b1958e3](https://github.com/TrillionniumFoundation/Hepta/tree/e79fb8b4c35cb6f5e3459cdf888c1dad0b1958e3)
+is retained as a real merge parent. Its 30 changed paths were reviewed in full.
+Nine implementation, object-checker, fixture and qualifier files already have
+exactly the original bytes. Current workflow triggers and the current verified
+byte-export and atomic object-publication extensions remain in place.
+
+The original native evidence is available at its immutable
+[evidence directory](https://github.com/TrillionniumFoundation/Hepta/tree/e79fb8b4c35cb6f5e3459cdf888c1dad0b1958e3/docs/evidence/hia-direct-aarch64-native-20261204).
+The complete original archive, all 904 regular files, and 3,920 original Git
+source blobs were read again. The complete original inspection program was
+executed with only its working-root constant relocated; its full AST inverse
+was checked. Its 101,925-byte independent readback was byte-identical, with
+SHA-256 aba65d69addd4b3e9840d657a5a7bb696d700299cd2649786dc67e06f825a85f.
+
+That historical readback retains all 140 commands, 34 native scenarios,
+354 successful ABI expectations, 25 traps and two observer negatives from
+source 7c8ab109a90ef91361fef325013355bfa8e96462. The original failed preparation,
+workflow-syntax failure and development records remain in the merged history.
+The current tree uses this consolidated reference instead of copying those
+18 historical process artifacts into the active release sources.
+
+This consolidation executed zero new native ARM processes. Current-source
+native ARM, installed-release, mobile and physical-device qualification remain
+open. The complete source-path dispositions, exact emitter forward/inverse
+splices and historical reinspection identity are in
+[HIA_AARCH64_HISTORY_MERGE_20261210.json](HIA_AARCH64_HISTORY_MERGE_20261210.json).
