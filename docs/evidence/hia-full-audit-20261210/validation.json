@@ -212,5 +212,114 @@
     "measured_pairs_independently_proved": 4,
     "rust_comparison_performed": false,
     "universal_speedup_proved": false
+  },
+  "additional_evidence": {
+    "macos": "macos-native.md",
+    "fresh_agent": "fresh-agent.md",
+    "negative_plan": "affine-plan-study.md",
+    "native_integrated_remote": "07b3957057d7ab18915a70753cebe1375f0129ac",
+    "native_integrated_tree": "aa6e8fe43ba35338d35d6e45ba5ea99124981bfa",
+    "whole_native_gate_status": "running",
+    "native_packaged_cold_authority_mismatch": "independently reproduced; native producer repair in progress",
+    "runtime_twenty_gate_status": "15of20PASS; all-feature2730passed46skips; no-default2685passed34skips; release running",
+    "runtime_launch_unknown": "original producer regression fails; minimal fix undergoing gates"
+  },
+  "physical_macos": {
+    "source_commit": "d4cdf0ceb3aac6fb7103596f89802bc841540f63",
+    "native_object_tests": 11,
+    "native_object_seconds": 11.228,
+    "native_calls": 80,
+    "actual_host": "macOS26.6.2 arm64",
+    "caller_compiler": "Apple clang21.0.0",
+    "execution_checks": 31362,
+    "random_rounds": 1024,
+    "all_u8_and_i8_inputs": true,
+    "object_hashes_unchanged_after_execution": true,
+    "oracle_negative_exit": 23,
+    "ios_as_macos_link_exit": 1,
+    "passed": true,
+    "report_sha256": "697c9c9b664f1058019c7edc0c7e1a29008dc7ba8719aad3dc73b35952a6779b",
+    "input_archive_sha256": "c2e800fd5172c9312735efca390e5d533c5f30d7f38d2863f67328ad97c44779",
+    "independent_review": "C oracle,31362 count,Core fixture and7delivery file hashes checked",
+    "scope": "Scalar identity/sums/mixed16args,private helper,owned allocator,128exports. Not full callee-saved ABI,full language,cold,Worker installation,or iOS execution.",
+    "full_archive_sha256": "11260e6b243c44e60e97134849afe5db83932e343f4cf29b5bac229ff9d203dd",
+    "evidence": "macos-native.md"
+  },
+  "fresh_context_agent": {
+    "archive_sha256": "9294cadb0ea028e4ed9c056ac2197fe0a8b7b76e8a17f0c533cf1df640261ff7",
+    "fresh_context": true,
+    "tool_calls": 73,
+    "baseline_core_admitted": true,
+    "baseline_core_sha256": "0e282dc54e5e76a67c8aee12276704b7382ab8a3da5754961ef80cacb26a5085",
+    "candidate_source_retained": true,
+    "candidate_source_sha256": "c0ea38fa0380783afb0fd0d2fa3b4b1765b7ed940eafc1aebc219776d70caf21",
+    "candidate_import": "UNKNOWN",
+    "same_operation_recovery_results": "HIA_OPERATION_UNKNOWN twice; original request and key preserved",
+    "proof_complete": false,
+    "emit_receipt_complete": false,
+    "evaluation_complete": false,
+    "performance_result": null,
+    "cost_data_complete": false,
+    "model_tokens": null,
+    "wall_seconds": null,
+    "monetary_cost": null,
+    "recording_gap": "5 initial read-only process_read results missing due local logging TypeError; subsequent same-job reads retained. Separate from server candidate UNKNOWN.",
+    "schema_discovery_gap": "hia_verify tool declaration renders args unknown intersection; complete request inputSchema not discovered",
+    "deployment": "old61325 catalog and Python-hosted worker; new published code not activated",
+    "evidence": "fresh-agent.md"
+  },
+  "explicit_plan_experiment": {
+    "archive_sha256": "4c581a73a80a429afc7b0949c500106cd61dd0612ebd158b82d3972482e767d1",
+    "timed_calls": 372000000,
+    "warmup_calls": 37200000,
+    "paired_rounds": 31,
+    "csv_rows": 186,
+    "original_five_images_reused": true,
+    "new_text_bytes": 199,
+    "old_v4_text_bytes": 205,
+    "new_median_ns_per_call": 5.613719,
+    "statistics": {
+      "hia_mul_explicit_v4": {
+        "paired_median_ratio": 1.0159073601156334,
+        "paired_ratio_bootstrap_95_percent": [
+          0.9875986674987272,
+          1.030177442037179
+        ],
+        "paired_median_difference_ns_per_call": 0.08600700000000039,
+        "candidate_faster_rounds": 13,
+        "candidate_equal_rounds": 0,
+        "candidate_slower_rounds": 18,
+        "rounds": 31
+      },
+      "hia_mul_canonical": {
+        "paired_median_ratio": 1.1690375460346223,
+        "paired_ratio_bootstrap_95_percent": [
+          1.149694946544519,
+          1.1919995710795046
+        ],
+        "paired_median_difference_ns_per_call": 0.8151710000000003,
+        "candidate_faster_rounds": 1,
+        "candidate_equal_rounds": 0,
+        "candidate_slower_rounds": 30,
+        "rounds": 31
+      },
+      "cpp_gcc14_o3_lto": {
+        "paired_median_ratio": 2.70372351160444,
+        "paired_ratio_bootstrap_95_percent": [
+          2.6184657168869765,
+          2.7796741389721227
+        ],
+        "paired_median_difference_ns_per_call": 3.4927289999999998,
+        "candidate_faster_rounds": 0,
+        "candidate_equal_rounds": 0,
+        "candidate_slower_rounds": 31,
+        "rounds": 31
+      }
+    },
+    "measured_exact_byte_proof": "PASS within original bounded profile",
+    "rust_tested": false,
+    "adopted": false,
+    "improvement_established": false,
+    "evidence": "affine-plan-study.md"
   }
 }

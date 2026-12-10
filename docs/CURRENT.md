@@ -92,6 +92,29 @@ Further actual native checks found stale catalog pins in five schema products
 and the rollback policy. Their component repairs and the complete immutable
 Worker installation have separate gates; complete Worker acceptance remains open.
 
+The later exact `d32190a` campaign passed all six CP stages, the 677-member
+native installation and installation-manifest, but its first `hia_describe`
+exited 4. The complete campaign failed. Subsequent fixes do not retroactively
+qualify that source. Both MCP bootstraps, both diagnostics and the exact catalog
+generator were repaired; a transitive 53-product review then found and repaired
+the default v1 process bridge's missing unknown flag. Its 56 native cases and
+20 targeted tests passed. The native public Core API adapter passed 11 component
+tests, including independent C callers for its bounded v6-v9 inputs.
+
+The integrated candidate is published at `07b3957057d7ab18915a70753cebe1375f0129ac`,
+tree `aa6e8fe43ba35338d35d6e45ba5ea99124981bfa`, identical to local frozen `65ffe1a`.
+Its support was produced by the original native preparation owner; only 11
+source identities changed and the qualification predicates/budgets did not.
+The complete original CP-to-Worker controller is running on this exact source.
+
+An independent native-branch installed API test also exposed a stale packaged
+cold-build authority pin before reaching the API call. The real native trace
+shows cold-build exit 65 after reading the source authority file. Repeating with
+umask 022 did not repair it. The correct repair is regeneration through the
+existing native packer and frontend binding owners, followed by the original
+portable-cold and installed API gates; that work remains separate from the
+running integrated campaign.
+
 ## Repairs and integration evidence
 
 The audit adds a public, explicitly pinned `build_core(..., backend="selfhost")`
@@ -130,6 +153,15 @@ The original implementation failed the new negative tests. Its catalog update
 is a source change, not an assertion that the observed online service has been
 upgraded. Final runtime gates remain tied to their own immutable commit.
 
+The frozen runtime all-feature nextest completed 2,730 tests successfully with
+46 original skips retained. Its no-default nextest completed 2,685 tests with
+34 original skips; fifteen of the original twenty gates have passed, and the
+release stage is running. A separate genuine producer-backed regression found
+that persisted `launch_unknown` was incorrectly treated as accepted. Its original
+predicate fails the new test while the confirmed ACK control passes. The minimal
+fix and explicit native Worker route are undergoing separate gates. Neither is
+claimed deployed or the established cause of an older online UNKNOWN.
+
 ## Agent entry and optimization
 
 The existing MCP integration already exposes eleven tools: describe, artifact,
@@ -143,6 +175,15 @@ The observed installed profile uses Linux x86-64 / SysV AMD64, the direct native
 backend, and a Python-hosted worker. A real tool campaign produced a shared ELF,
 independently checked its retained machine bytes and executed its workload.
 This finite experiment is not a whole-language safety or performance result.
+
+A separate fresh-context agent learned the wrapping-u8 syntax through real MCP
+discovery and its first baseline import was Core-admitted. It retained an
+identity candidate, but the original candidate import became UNKNOWN; two
+identical-key observations preserved that outcome. It did not complete proof,
+emit or evaluation. The client also rendered the verify argument as an opaque
+intersection rather than a discoverable complete inputSchema. See the
+[fresh-context experiment](evidence/hia-full-audit-20261210/fresh-agent.md) for
+the exact positive result, recording gap and incomplete scope.
 
 Agent-selected transformations and machine plans can remain outside the trusted
 emitter. Each candidate still needs independent verification and measurements.
@@ -186,6 +227,14 @@ and all 20 retained SMT files were independently rechecked. The first collector
 invocation correctly refused the unavailable solver; that observation is
 retained separately, not counted as a proof pass. See [method and results](evidence/hia-full-audit-20261210/affine-current.md).
 
+A further six-variant study reused the original five images and driver exactly.
+Removing only `product→rbx` produced a 199-byte text instead of 205 bytes, but
+31 paired rounds and 372 million timed calls established no improvement over
+the old v4 plan: ratio 1.015907, 95% interval 0.987599–1.030177. The new image
+was slower than canonical and C++ in that experiment and was not adopted.
+Its exact measured bytes nevertheless passed the independent bounded machine
+proof. See the [negative plan study](evidence/hia-full-audit-20261210/affine-plan-study.md).
+
 ## Platform boundary
 
 | Target or product surface | Audited capability | Remaining acceptance |
@@ -193,7 +242,8 @@ retained separately, not counted as a proof pass. See [method and results](evide
 | Linux x86-64 | Main direct object backend, explicit bounded selfhost compiler, finite Safe Core validator, existing MCP entry | Complete default native Worker/runtime cutover and retained-caller regression |
 | Linux AArch64 | Rewrite candidate has a direct A64/ELF hosted reference emitter, explicit API and native qualification workflow | Same-revision target execution and integration into the ordinary supported release |
 | Android AArch64 | Fresh physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c` | Current whole-language, installed Worker, application/package/permission and recovery gates |
-| macOS / iOS | Additional target-component work must be qualified against Mach-O, Darwin/Apple ABI and executable policy | A Linux ELF or a remote Linux tool call does not qualify native Apple execution |
+| macOS ARM64 | Candidate HIA-native Mach-O emission and real independent C caller pass 31,362 checks on an ARM64 Mac | Complete ISA/ABI coverage, independent machine proof, cold chain, installed Worker and recovery |
+| iOS ARM64 | Candidate native emission produces iOS Mach-O; linking that object as macOS is correctly rejected | Actual iOS execution, signing/policy, SDK/runtime and application lifecycle |
 | Windows | A separate PE/COFF, Win64 ABI, runtime and installation qualification is required | No general native product acceptance follows from the Linux path |
 | Phone GPU / NPU | CPU AArch64 encoding establishes no accelerator backend | Separate device ISA/runtime, SDK and execution evidence required |
 
@@ -215,6 +265,15 @@ assembled by Clang; the HIA-produced images are retained without modification.
 All three reports still set `full_cold_qualified=false` and `MCP_qualified=false`.
 They establish physical execution of these bounded profiles, not Android app
 delivery or a complete native runtime.
+
+Fresh Apple evidence consists of 11 original native Mach-O tests with 80 actual
+native calls, followed by execution on macOS 26.6.2 ARM64. An independently
+compiled C caller checked scalar identities, up to sixteen arguments, mixed
+narrow/signed/bool/stack arguments, a private helper, owned allocation and 128
+exports. All 31,362 checks passed; the intentionally wrong oracle exited 23,
+and iOS-as-macOS linking exited 1. Object hashes remained unchanged. This does
+not establish every callee-saved register property, full machine refinement,
+iOS execution or complete native Mac delivery. See [retained observation](evidence/hia-full-audit-20261210/macos-native.md).
 
 ## Remaining product gates
 

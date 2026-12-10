@@ -1,0 +1,209 @@
+{
+  "schema": "hia-audit.affine-plan-study.v1",
+  "source_head": "3ce46028148a3cfb5e5098a1ddc7b869073e58a4",
+  "source_tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+  "source_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+  "started_at": "2026-12-10T12:32:57.158291+00:00",
+  "finished_at": "2026-12-10T12:32:59.822423+00:00",
+  "source_sha256_before": {
+    "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+    "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+    "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+  },
+  "source_sha256_after": {
+    "hepta/hia_program_native.py": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b",
+    "hepta/hia_machine_plan.py": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+    "hepta/hia_machine_x64.py": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+  },
+  "source_stable": true,
+  "original_five_images_reused_without_reemission": true,
+  "original_images_and_driver_unchanged": true,
+  "plan_delta": {
+    "base": "hia_mul_explicit_v4",
+    "removed": {
+      "product": "rbx"
+    },
+    "all_other_fields_unchanged": true
+  },
+  "semantic_domain": "u8 affine(x)=(3*x+1) modulo256; all256 inputs compared before timing for every actual loaded image",
+  "timing_protocol": {
+    "rounds": 31,
+    "calls_per_variant_round": 2000000,
+    "warmup_calls_each_measurement": 200000,
+    "timed_calls": 372000000,
+    "warmup_calls": 37200000,
+    "order": "same deterministic shuffle algorithm and seed764391; adding a sixth entry changes the permutations",
+    "driver": "same exact binary and source; dependent unresolved function-pointer ABI call loop for all variants",
+    "clock": "CLOCK_MONOTONIC_RAW",
+    "cpu": 8
+  },
+  "variants": [
+    {
+      "label": "hia_add_canonical",
+      "path": "/tmp/hepta-affine-plan-study-6e0/hia_add_canonical.so",
+      "artifact_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+      "retained_original_image": true,
+      "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+      "text_bytes": 261,
+      "object_bytes": 1040,
+      "plan_profile": null,
+      "object_sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5",
+      "median_ns_per_call": 4.651684,
+      "min_ns_per_call": 4.2791585,
+      "max_ns_per_call": 8.150782,
+      "paired_median_ratio_to_cpp": 2.2304877988392406,
+      "paired_ratio_bootstrap_95_percent": [
+        2.15180339838127,
+        2.341107386838025
+      ]
+    },
+    {
+      "label": "hia_mul_canonical",
+      "path": "/tmp/hepta-affine-plan-study-6e0/hia_mul_canonical.so",
+      "artifact_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+      "retained_original_image": true,
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 247,
+      "object_bytes": 1024,
+      "plan_profile": null,
+      "object_sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290",
+      "median_ns_per_call": 4.7794695,
+      "min_ns_per_call": 4.347543,
+      "max_ns_per_call": 9.551054,
+      "paired_median_ratio_to_cpp": 2.263829633611577,
+      "paired_ratio_bootstrap_95_percent": [
+        2.1656511420580125,
+        2.3260080574037096
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v3",
+      "path": "/tmp/hepta-affine-plan-study-6e0/hia_mul_explicit_v3.so",
+      "artifact_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+      "retained_original_image": true,
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 236,
+      "object_bytes": 1016,
+      "plan_profile": "v3",
+      "object_sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971",
+      "median_ns_per_call": 5.526354,
+      "min_ns_per_call": 5.0973485,
+      "max_ns_per_call": 6.8151045,
+      "paired_median_ratio_to_cpp": 2.6505587039597427,
+      "paired_ratio_bootstrap_95_percent": [
+        2.551452385768598,
+        2.7229529177229206
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v4",
+      "path": "/tmp/hepta-affine-plan-study-6e0/hia_mul_explicit_v4.so",
+      "artifact_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+      "retained_original_image": true,
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 205,
+      "object_bytes": 984,
+      "plan_profile": "v4",
+      "object_sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e",
+      "median_ns_per_call": 5.5991975,
+      "min_ns_per_call": 5.1462615,
+      "max_ns_per_call": 8.32,
+      "paired_median_ratio_to_cpp": 2.664647215744006,
+      "paired_ratio_bootstrap_95_percent": [
+        2.6301118161675348,
+        2.7427230198846786
+      ]
+    },
+    {
+      "label": "cpp_gcc14_o3_lto",
+      "path": "/tmp/hepta-affine-plan-study-6e0/cpp_gcc14_o3_lto.so",
+      "artifact_sha256": "a268da16da8a1b91fd735c867807ce2d167eb19324baa55526984afcd2d87081",
+      "retained_original_image": true,
+      "median_ns_per_call": 2.0523005,
+      "min_ns_per_call": 1.9184855,
+      "max_ns_per_call": 3.9872855,
+      "paired_median_ratio_to_cpp": 1.0,
+      "paired_ratio_bootstrap_95_percent": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v4_stack_product",
+      "path": "/tmp/hepta-affine-plan-study-6e0/hia_mul_explicit_v4_stack_product.so",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 199,
+      "object_bytes": 976,
+      "object_sha256": "955155237d4fc5b1b23625e563e9c49b6009958954aaac26fb1bf70c9715ccb3",
+      "artifact_sha256": "fd487e403963d52f77068b91a15a64d0e99bd906dfdaffa73238a57c4681d8ef",
+      "build_and_readback_elapsed_ns": "52625105",
+      "plan_profile": "v4",
+      "retained_original_image": false,
+      "independent_machine_refinement_performed": false,
+      "median_ns_per_call": 5.613719,
+      "min_ns_per_call": 5.082441,
+      "max_ns_per_call": 6.7627235,
+      "paired_median_ratio_to_cpp": 2.70372351160444,
+      "paired_ratio_bootstrap_95_percent": [
+        2.6184657168869765,
+        2.7796741389721227
+      ]
+    }
+  ],
+  "new_candidate_same_round_comparisons": {
+    "hia_mul_explicit_v4": {
+      "paired_median_ratio": 1.0159073601156334,
+      "paired_ratio_bootstrap_95_percent": [
+        0.9875986674987272,
+        1.030177442037179
+      ],
+      "paired_median_difference_ns_per_call": 0.08600700000000039,
+      "candidate_faster_rounds": 13,
+      "candidate_equal_rounds": 0,
+      "candidate_slower_rounds": 18,
+      "rounds": 31
+    },
+    "hia_mul_canonical": {
+      "paired_median_ratio": 1.1690375460346223,
+      "paired_ratio_bootstrap_95_percent": [
+        1.149694946544519,
+        1.1919995710795046
+      ],
+      "paired_median_difference_ns_per_call": 0.8151710000000003,
+      "candidate_faster_rounds": 1,
+      "candidate_equal_rounds": 0,
+      "candidate_slower_rounds": 30,
+      "rounds": 31
+    },
+    "cpp_gcc14_o3_lto": {
+      "paired_median_ratio": 2.70372351160444,
+      "paired_ratio_bootstrap_95_percent": [
+        2.6184657168869765,
+        2.7796741389721227
+      ],
+      "paired_median_difference_ns_per_call": 3.4927289999999998,
+      "candidate_faster_rounds": 0,
+      "candidate_equal_rounds": 0,
+      "candidate_slower_rounds": 31,
+      "rounds": 31
+    }
+  },
+  "comparison_statistics": {
+    "paired_ratio_definition": "candidate ns/call divided by comparator ns/call in the same round; below1 is faster",
+    "bootstrap": "10000 resamples of31 paired ratios; median estimator; indices249,9749; deterministic Python seed729412",
+    "old_report_cross_run_values_used_as_paired_samples": false
+  },
+  "rust_comparison_performed": false,
+  "ndu_or_learning_policy_attribution": false,
+  "selfhost_compiler_performance_attribution": false,
+  "model_costs_complete": false,
+  "limitations": [
+    "One explicit plan candidate and one tiny scalar ABI workload; no language-wide ranking.",
+    "Same CPU affinity but no reserved CPU or controlled frequency/co-tenancy.",
+    "All256-input actual-image checks are finite observations, not proof of ISA or complete ABI correctness.",
+    "Independent machine proof is collected separately from the timing process against retained bytes.",
+    "Original five images reused exactly; their fresh times are separate from the original155-row experiment.",
+    "No production source, image, installation, selected owner or runtime deployment is changed.",
+    "Build, search, proof, model and deployment costs are excluded from ns/call."
+  ]
+}
