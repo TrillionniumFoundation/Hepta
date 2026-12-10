@@ -11,11 +11,8 @@ AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
 AUTHORITY_MODULES = ('tools.generate_hia_artifact_page_manifest',
                      'tools.generate_hia_worker_install_identity',
                      'tools.generate_hia_worker_protocol_sources')
-MODULES = ('tools.generate_hia_core_host_custody',
-           'tools.generate_hia_core_companion_manifest',
-           'tools.generate_hia_core_companion_stage',
+MODULES = (
            'tools.generate_hia_core_companion_recipe',
-           'tools.generate_hia_core_companion_worker_manifest',
            'tools.generate_hia_source_agent_helper_manifest',
            'tools.generate_hia_agent_helper_recipe',
            'tools.generate_hia_ndu_evaluator_recipe',

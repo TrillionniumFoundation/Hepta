@@ -1,13 +1,13 @@
-"""Explicit development descriptions of the three native Worker protocols.
+"""Development description of the single native Worker installation protocol.
 
-Only protocol 03 is the ordinary release entry. Protocols 01 and 02 have
-separate real installation owners and are retained for complete compatibility
-qualification. No runtime host-language selector is installed.
+Only protocol 03 is published. The retired 01/02 installations and their
+CPython companion bindings are outside this native product. The original
+03 request, helper roles, lifecycle and resource limits remain unchanged.
 """
 from dataclasses import dataclass
 
 DEFAULT_PROTOCOL = "03"
-PROTOCOLS = ("01", "02", "03")
+PROTOCOLS = ("03",)
 
 
 @dataclass(frozen=True)
@@ -29,16 +29,10 @@ class WorkerProtocol:
 
 def protocol(number: str = DEFAULT_PROTOCOL) -> WorkerProtocol:
     if type(number) is not str or number not in PROTOCOLS:
-        raise ValueError("Worker protocol must be explicitly 01, 02, or 03")
-    manifest = {
-        "01": ("source_worker_manifest_compat_v1", "worker_manifest_compat_v1_tables",
-               "HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS"),
-        "02": ("source_worker_manifest_current", "worker_manifest_current_tables",
-               "HIA_WORKER_MANIFEST_CURRENT_RECORDS"),
-        "03": ("source_worker_manifest_default", "worker_manifest_default_tables",
-               "HIA_WORKER_MANIFEST_DEFAULT_RECORDS"),
-    }[number]
-    suffix = "" if number == DEFAULT_PROTOCOL else "_v" + str(int(number))
+        raise ValueError("only native Worker protocol 03 is published")
+    manifest = ("source_worker_manifest_default", "worker_manifest_default_tables",
+                "HIA_WORKER_MANIFEST_DEFAULT_RECORDS")
+    suffix = ""
     return WorkerProtocol(
         number=number,
         options_magic=("HIAWOP" + number).encode("ascii"),
@@ -50,9 +44,9 @@ def protocol(number: str = DEFAULT_PROTOCOL) -> WorkerProtocol:
         install_stem="worker_install" + suffix,
         owner_executable="hia-worker-install-owner",
         entry_executable="hia-worker-install",
-        helper_count={"01": 37, "02": 41, "03": 45}[number],
-        record_count={"01": 130, "02": 134, "03": 145}[number],
-        core_profile="v2" if number == "03" else "v1",
+        helper_count=45,
+        record_count=145,
+        core_profile="v2",
     )
 
 

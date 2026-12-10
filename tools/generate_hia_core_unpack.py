@@ -1,8 +1,8 @@
-"""Author the experimental UNPACK control owner; no object policy in Python.
+"""Author the native sequence UNPACK owner and its raw effect-frame ABI.
 
 This module is an author, not a production runtime import. The HIA machine owns
 cardinality, the n+1 probe, diagnostic choice and all ordinary release order.
-The value bridge remains explicitly dependent on CPython object primitives.
+The caller transports native value handles and one requested primitive at a time.
 """
 from __future__ import annotations
 
@@ -12,33 +12,35 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
-MAGIC = int.from_bytes(b'HIAUNP01', 'little')
+MAGIC = int.from_bytes(b'HIAUNP02', 'little')
 
 SOURCE = r'''
 def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) != 128 or length(o) < 256 or length(w) < 256:
-        return 4294967293
+        return refuse(w)
     if read(s, 0) != UNPACK_MAGIC:
-        return 4294967293
+        return refuse(w)
     kind = read(s, 8)
     if get(w, 0) == 0:
         if kind != 0 or read(s, 16) != 0:
-            return 4294967293
+            return refuse(w)
         arity = read(s, 24)
         profile = read(s, 32)
-        if arity < 1 or arity > 4 or (profile != 31214 and profile != 31404):
-            return 4294967293
+        if arity < 1 or arity > 4 or profile != 1:
+            return refuse(w)
+        if read(s, 40) != 1 or read(s, 48) != 2 or read(s, 56) != 3:
+            return refuse(w)
         at = 64
         while at < 128:
             if read(s, at) != 0:
-                return 4294967293
+                return refuse(w)
             at = at + 8
         # A new invocation requires fresh zero workspace. Cached state or
         # manual magic reset is not an admitted public entry.
         at = 0
         while at < 256:
             if get(w, at) != 0:
-                return 4294967293
+                return refuse(w)
             at = at + 8
         put(w, 0, UNPACK_MAGIC)
         put(w, 24, arity)
@@ -48,17 +50,17 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 80, read(s, 56))
         return request(o, w, 1, 2, 1, 0, 0, 10)
     if get(w, 0) != UNPACK_MAGIC or get(w, 8) == 99:
-        return 4294967293
+        return refuse(w)
     if kind == 2:
         # An infrastructure failure seals the public adapter first. The
         # private abort packet reports mechanically owned cells, never a
         # replacement semantic outcome. HIA still chooses every release.
         if read(s, 16) != get(w, 16) or read(s, 24) & 18446744073709551107 != 0 or read(s, 32) > 1:
-            return 4294967293
+            return refuse(w)
         at = 40
         while at < 128:
             if read(s, at) != 0:
-                return 4294967293
+                return refuse(w)
             at = at + 8
         put(w, 48, read(s, 24))
         put(w, 56, read(s, 32))
@@ -66,11 +68,11 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         put(w, 8, 80)
     else:
         if kind != 1 or read(s, 16) != get(w, 16) or read(s, 24) != get(w, 88) or read(s, 40) > 1:
-            return 4294967293
+            return refuse(w)
         at = 48
         while at < 128:
             if read(s, at) != 0:
-                return 4294967293
+                return refuse(w)
             at = at + 8
         put(w, 128, read(s, 32))
         put(w, 56, read(s, 40))
@@ -81,10 +83,10 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if phase == 10:
             if value == 0:
                 if error == 0:
-                    return 4294967293
+                    return refuse(w)
                 return request(o, w, 3, 0, 9, 0, 0, 11)
             if error != 0:
-                return 4294967293
+                return refuse(w)
             put(w, 48, get(w, 48) | 4)
             put(w, 8, 20)
         elif phase == 11:
@@ -109,7 +111,7 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             return diagnostic(o, w, 1, value, 0)
         elif phase == 16:
             if value != 0 or error != 1:
-                return 4294967293
+                return refuse(w)
             put(w, 8, 80)
         elif phase == 20:
             got = get(w, 40)
@@ -126,7 +128,7 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                         return diagnostic(o, w, 2, get(w, 24), got)
                 else:
                     if error != 0:
-                        return 4294967293
+                        return refuse(w)
                     put(w, 48, get(w, 48) | (1 << (3 + got)))
                     put(w, 40, got + 1)
                     put(w, 8, 20)
@@ -138,14 +140,14 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                         return request(o, w, 9, 0, 2, 0, 0, 30)
                 else:
                     if error != 0:
-                        return 4294967293
+                        return refuse(w)
                     put(w, 48, get(w, 48) | 128)
                     return request(o, w, 9, 0, 7, 0, 0, 25)
         elif phase == 25:
             put(w, 48, get(w, 48) & 18446744073709551487)
-            # Release the excess value BEFORE the 3.14 exact-container size
-            # observation: its finalizer is allowed to mutate the container.
-            if get(w, 32) == 31404:
+            # Release the excess native handle before the sequence length
+            # observation; the ownership effect remains ordered by HIA.
+            if get(w, 32) == 1:
                 return request(o, w, 4, 0, 1, 0, 0, 26)
             return diagnostic(o, w, 3, get(w, 24), 0)
         elif phase == 26:
@@ -172,11 +174,11 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         elif phase == 31:
             if value == 0:
                 if error == 0:
-                    return 4294967293
+                    return refuse(w)
                 put(w, 8, 80)
             else:
                 if error != 0:
-                    return 4294967293
+                    return refuse(w)
                 put(w, 48, get(w, 48) | 256)
                 put(w, 104, 0)
                 put(w, 8, 32)
@@ -192,17 +194,17 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 put(w, 8, 80)
             else:
                 if value != 0:
-                    return 4294967293
+                    return refuse(w)
                 put(w, 104, index + 1)
                 put(w, 8, 32)
         elif phase == 34:
             if value != 0 or error != 0:
-                return 4294967293
+                return refuse(w)
             return request(o, w, 9, 0, 8, 0, 0, 35)
         elif phase == 35:
             put(w, 48, get(w, 48) & 18446744073709551359)
             if error != 0 or get(w, 48) != 0:
-                return 4294967293
+                return refuse(w)
             return complete(o, w, 0)
         elif phase == 80:
             mask = get(w, 48)
@@ -227,23 +229,23 @@ def unpack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                     return request(o, w, 15, 0, 9, 0, 0, 82)
                 return complete(o, w, 2)
             if error != 1:
-                return 4294967293
+                return refuse(w)
             return request(o, w, 14, 0, 9, 0, 0, 99)
         elif phase == 81:
             put(w, 48, get(w, 48) & (18446744073709551615 ^ (1 << get(w, 96))))
             put(w, 8, 80)
         elif phase == 82:
             if error != 0:
-                return 4294967293
+                return refuse(w)
             return complete(o, w, 2)
         else:
-            return 4294967293
-    return 4294967293
+            return refuse(w)
+    return refuse(w)
 
 def request(o:mutbuf, w:mutbuf, opcode:u64, destination:u64, a:u64, b:u64, c:u64, phase:u64) -> u64:
     seq = get(w, 16)
     if seq == 18446744073709551615:
-        return 4294967293
+        return refuse(w)
     seq = seq + 1
     put(w, 16, seq)
     put(w, 8, phase)
@@ -293,6 +295,12 @@ def complete(o:mutbuf, w:mutbuf, status:u64) -> u64:
     put(o, 8, get(w, 16))
     put(o, 16, status)
     return status
+
+def refuse(w:mutbuf) -> u32:
+    if length(w) >= 256:
+        put(w, 0, UNPACK_MAGIC)
+        put(w, 8, 99)
+    return 4294967293
 
 WORD_HELPERS
 '''

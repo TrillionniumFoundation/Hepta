@@ -171,18 +171,16 @@ def read_source_table(raw):
 
 
 def host_custody_metadata(root, required):
-    """Report identity-only data separately from executable native sources."""
-    from tools.hia_core_host_custody import ARCHIVE_PATH, DECODER_SOURCE, metadata
-    if ARCHIVE_PATH not in required:
-        return []
-    if DECODER_SOURCE not in required:
-        raise ValueError('Core host identity data has no captured native decoder')
-    raw = (Path(root) / ARCHIVE_PATH).read_bytes()
-    return [{'schema': 'hepta.hia.complete-host-identity-data.v1',
-             'path': ARCHIVE_PATH, 'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
-             'decoder': DECODER_SOURCE, 'records': metadata(raw),
-             'use': 'complete byte identity inputs for the original eight-field Core manifests',
-             'compiled_or_executed': False}]
+    """Native value release inputs must not reintroduce retired host custody."""
+    retired = {'examples/hia_bootstrap/core_host_custody.hiadat',
+               'examples/hia_bootstrap/source_core_host_custody.hepta',
+               'examples/hia_bootstrap/source_core_companion_manifest.hepta',
+               'examples/hia_bootstrap/source_core_companion_stage.hepta',
+               'examples/hia_bootstrap/source_core_companion_worker_manifest.hepta',
+               'examples/hia_bootstrap/core_companion_worker_manifest_tables.hiastd'}
+    if retired.intersection(required):
+        raise ValueError('retired Core host identity input entered native release')
+    return []
 
 
 def release_dependencies(root, *, names=None):
