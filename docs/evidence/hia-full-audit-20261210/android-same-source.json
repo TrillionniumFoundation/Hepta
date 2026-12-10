@@ -1,0 +1,73 @@
+{
+  "schema": "hepta.audit.android-affine-observation.v1",
+  "scope": "one u8 affine program; no full ABI, installation, network or MCP qualification",
+  "passed": true,
+  "HIA_affine_calls_per_process": 256,
+  "native_HIA_process_invocations": 2,
+  "original_object_unchanged": true,
+  "original_source_unchanged": true,
+  "device_identity_unchanged": true,
+  "target_private_directory_removed": true,
+  "cleanup_errors": [],
+  "unknown_effect": false,
+  "LAN_transport_qualified": false,
+  "MCP_qualified": false,
+  "complete_ABI_qualified": false,
+  "installed_service_qualified": false,
+  "HIA_source_or_object_regenerated": false,
+  "production_services_changed": false,
+  "device": {
+    "alias": "razr",
+    "model": "XT2551-3",
+    "architecture": "aarch64",
+    "SDK": 36,
+    "transport": "USB"
+  },
+  "caller": "Independent AArch64 assembly caller and standard ELF envelope; Clang only assembles caller. Original HIA text preserved.",
+  "results": [
+    {
+      "HIA_text": {
+        "bytes": 616,
+        "sha256": "3bf3dc5e2c37ed6e7f730d8e75ac2bd1ca64f049fc344bd31c54e8136a073077"
+      },
+      "HIA_text_in_image_unchanged": true,
+      "actual_exit": 0,
+      "actual_outputs": {
+        "bytes": 256,
+        "sha256": "78694fa4f1c96155917a82d47c2d12598423e27420899d7ef28e983002b94056"
+      },
+      "all_256_inputs_match_independent_host_oracle": true,
+      "expected_exit": 0,
+      "input_count": 256,
+      "label": "positive",
+      "wrong_host_oracle_rejected": true
+    },
+    {
+      "HIA_text": {
+        "bytes": 616,
+        "sha256": "3bf3dc5e2c37ed6e7f730d8e75ac2bd1ca64f049fc344bd31c54e8136a073077"
+      },
+      "HIA_text_in_image_unchanged": true,
+      "actual_exit": 23,
+      "actual_outputs": {
+        "bytes": 256,
+        "sha256": "78694fa4f1c96155917a82d47c2d12598423e27420899d7ef28e983002b94056"
+      },
+      "all_256_inputs_match_independent_host_oracle": true,
+      "expected_exit": 23,
+      "input_count": 256,
+      "label": "wrong-oracle",
+      "wrong_host_oracle_rejected": true
+    }
+  ],
+  "report": {
+    "bytes": 48853,
+    "sha256": "3f9837fd8d22c9a62a09db49dc6c34131056ef72b2560070257eb01125a53966"
+  },
+  "archive": {
+    "bytes": 46126,
+    "sha256": "a76346bdfbfe66d79067c8b775ba72069d626737f547317212e70ba5bb6df0fd"
+  },
+  "root_independent_full_256_oracle_check": true,
+  "raw_manifest_entries_verified": 99
+}

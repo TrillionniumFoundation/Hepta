@@ -1,0 +1,169 @@
+{
+  "schema": "hepta.audit.runtime-source-ledger-fix.v1",
+  "publication": {
+    "remote": "3e73307d70b6504b3c07e3e9df06c3a6b385f86f",
+    "local": "07289136ebf49d5d5c4902c62090666126b2f370",
+    "tree": "d6ad63828d66636123c1937b02a7fef6971da18f",
+    "parent_remote": "7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7",
+    "qualification": "offline mapping PASS plus original362 suite on desktop PASS; prior failures retained; historicalraw not recertified"
+  },
+  "source_and_scope": {
+    "schema": "hepta.runtime.audit.single-file-publication.v1",
+    "repo": "/dev/shm/hia-runtime-rea-ledger-fix-6e0f",
+    "local_commit": "07289136ebf49d5d5c4902c62090666126b2f370",
+    "tree": "d6ad63828d66636123c1937b02a7fef6971da18f",
+    "parent_local": "9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11",
+    "parent_equivalent_public": "7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7",
+    "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+    "git_blob": "665ea13b6b7e1776fe4d7805137318df260dff39",
+    "bytes": 792075,
+    "sha256": "b6d424d05c0352f2bb8900ce6d5fe7ea1c53a24b850e9869cae03268d66f019a",
+    "qualification": {
+      "scope": "Unchanged original repository-hygiene Retained REA evidence consumers commands on desktop",
+      "job_id": "1a260546a7c-10ced-44b7",
+      "check_mapping": "PASS",
+      "unittest": "362 tests PASS",
+      "raw_reference_authenticity": "NOT_REVERIFIED",
+      "original_local_proc_observation_failure_retained": true,
+      "original_hosted_hygiene_failure_retained": true
+    },
+    "restriction": "Only five current source bytes/SHA records and derived source_manifest_sha256 changed; archived identities and every qualification row unchanged; no product/test/checker edits"
+  },
+  "desktop_original_gate_report": {
+    "all_passed": true,
+    "base_files_copied": 5363,
+    "base_observation_after": {
+      "diff": "",
+      "head": "27af7d5656953aa672089c760b996a2bc52555fc",
+      "index_tree": "209d7d9982708eb950a3edea5233bd288a039cfb"
+    },
+    "base_observation_before": {
+      "diff": "",
+      "head": "27af7d5656953aa672089c760b996a2bc52555fc",
+      "index_tree": "209d7d9982708eb950a3edea5233bd288a039cfb"
+    },
+    "base_unchanged": true,
+    "changed_blobs": {
+      "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json": "665ea13b6b7e1776fe4d7805137318df260dff39",
+      "tests/hia_native_worker_route_external.py": "f32b0bf30dbf39647eb4f1fe833b188c7f140d8a"
+    },
+    "finished_at": 1796912515.7995195,
+    "gates": [
+      {
+        "argv": [
+          "python3",
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "elapsed_seconds": 0.4037742270156741,
+        "exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "/home/qian-qi/hia-runtime-rea-ledger-0728913-6e0f-r2-c2f319ad/00-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1329,
+          "path": "/home/qian-qi/hia-runtime-rea-ledger-0728913-6e0f-r2-c2f319ad/00-stdout.log",
+          "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+        }
+      },
+      {
+        "argv": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "rea_*tests.py",
+          "-v"
+        ],
+        "elapsed_seconds": 24.607723512221128,
+        "exit_code": 0,
+        "stderr": {
+          "bytes": 65308,
+          "path": "/home/qian-qi/hia-runtime-rea-ledger-0728913-6e0f-r2-c2f319ad/01-stderr.log",
+          "sha256": "80de7cccc585dc02576d85fdca2ef679c1fe9e204845f3c1e20e8416e214239c"
+        },
+        "stdout": {
+          "bytes": 0,
+          "path": "/home/qian-qi/hia-runtime-rea-ledger-0728913-6e0f-r2-c2f319ad/01-stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "head": "07289136ebf49d5d5c4902c62090666126b2f370",
+    "pack_sha256": "41455fa9f3679630730804c76ed3dd38217004c0437ebf9438a16bc202270e44",
+    "qualified_base_sha256": "15145f732d6ea7046ec5335c72052f25fcbe2f28b6d8efdc43965672024f3cf2",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "schema": "hepta.runtime.rea-ledger-offline-refresh-gates.v1",
+    "source_origin": "5363 files copied read-only from fully byte-qualified original staged source plus 2 exact genuine Git blobs; current tree reconstructed and matched, no historical cache repair",
+    "started_at": 1796912490.6923206,
+    "tree": "d6ad63828d66636123c1937b02a7fef6971da18f",
+    "worktree_clean_after": true
+  },
+  "original_local_failure": {
+    "scope": "original repository-hygiene Retained REA evidence consumers commands, local isolated checkout",
+    "gates": [
+      {
+        "argv": [
+          "python3",
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.11076934300217545,
+        "stdout": {
+          "path": "/tmp/hia-runtime-rea-ledger-refresh-gates-6e0f/00-stdout.log",
+          "bytes": 1329,
+          "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33"
+        },
+        "stderr": {
+          "path": "/tmp/hia-runtime-rea-ledger-refresh-gates-6e0f/00-stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "argv": [
+          "python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-p",
+          "rea_*tests.py",
+          "-v"
+        ],
+        "exit_code": 1,
+        "elapsed_seconds": 11.414652507999563,
+        "stdout": {
+          "path": "/tmp/hia-runtime-rea-ledger-refresh-gates-6e0f/01-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "/tmp/hia-runtime-rea-ledger-refresh-gates-6e0f/01-stderr.log",
+          "bytes": 68132,
+          "sha256": "f097415556c614f00935fd08c659485fd3a33df79083fdc6314711e7dd36303b"
+        }
+      }
+    ],
+    "all_passed": false
+  },
+  "raw_archive": {
+    "bytes": 66533,
+    "sha256": "fcc978b73ef85a2e3e3d786422428dfc92ac8b0b26048f56c10f6aee5c81c993"
+  },
+  "root_independent_diff": "Exactly5source SHA256/byte pairs plus source_manifest_sha256; actual files rehashed; all other JSON fields identical.",
+  "historical_raw_recertified": false,
+  "current_GitHub_after_fix": "Queued in subsequent exact3e73307d observation; no hosted success claimed",
+  "root_verified_original_manifest_members": 16
+}

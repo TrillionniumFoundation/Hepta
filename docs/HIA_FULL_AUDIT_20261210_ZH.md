@@ -14,7 +14,7 @@
 | NDU 能否优化宏观行为 | 有合理用途，也有现成的有界建议器。但目前没有证明它在完整真实任务成本上优于强普通控制器。 |
 | 能否绝对安全且全面超过 Rust | 不能作此结论。可以在明确假设和受支持性质上给出比一般 Rust 类型检查更强的证明；不能把有限模型、哈希或测试视为无条件安全。 |
 | 能否全局快于 Rust/C++ | 没有这样的证据，也不是可普遍保证的目标。已有强对照实验包含明显失败结果，不能只报告胜出的内核。 |
-| 一套代码是否覆盖所有设备 | 同一份 HIA 标量源码已生成三类目标对象，并在五台 Linux x86-64 与一台 ARM64 Mac 实际通过全 u8 值域及错误 oracle 控制；手机的这项同源测试尚未完成。完整语言、安装、服务、Windows 和 GPU/NPU 仍须分别验收。 |
+| 一套代码是否覆盖所有设备 | 同一份 HIA 标量源码已生成三类目标对象，并在五台 Linux x86-64 与一台 ARM64 Mac 实际通过全 u8 值域及错误 oracle 控制；同源 ARM64 对象也已在 razr 真机通过全部 256 输入与错误 oracle；手机经 USB 执行。完整语言、安装、服务、Windows 和 GPU/NPU 仍须分别验收。 |
 
 ## 2. 本次审计的版本与证据
 
@@ -30,8 +30,10 @@
 | 历史打包资产修复 | 远端 `7beb21ff46a9c670ba23c0669bedad43c3e6f3fe`，tree `0dab41e8e2e9e32daca2587e6233374285c28ebe`；与本地 `994607d` 同树；其 `d0f30eb` portable 冷链通过，但 reference wheel 资源捕获失败，未执行安装 API |
 | 后继资源声明修复 | 远端 `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3` 与本地 `f2f6a8fbc4113519bcf8dd1c41f316d8eed37184` 同树 `bf4b9eb8602806612dcc226132f41d5be0966788`；新便携源码 `7d67a96c218c361b3ea3fbac1233a94288a5c4a1` 的同源冷链、reference wheel 和原安装 API 均通过 |
 | runtime 原二十门禁 | 固定 `27af7d5656953aa672089c760b996a2bc52555fc`；原 20 步全部通过，不能转移为后继原生路由的完整资格 |
-| runtime 原生路由组件门禁 | 产品固定 `0ffdb8ea889b5701faa66430e23a8d661869781d`，tree `209d7d9982708eb950a3edea5233bd288a039cfb`；原 11 步组件门禁全部通过，包括 release；完整安装 MCP 链尚待 |
+| runtime 原生路由组件门禁 | 产品固定 `0ffdb8ea889b5701faa66430e23a8d661869781d`，tree `209d7d9982708eb950a3edea5233bd288a039cfb`；原 11 步组件门禁全部通过，包括 release；完整安装 MCP 链已终态 HOLD 于 Context |
 | 后继 runtime 外部验收配置 | 远端 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7` 与本地 `9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11` 同树 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`；仅外部 qualifier 变化，5,364 个产品文件不变，不构成新的 MCP 全链资格 |
+| runtime 派生清单修复 | 远端 `3e73307d` 与本地 `07289136` 同树 `d6ad63828d66636123c1937b02a7fef6971da18f`；仅五项当前源码摘要/大小和总摘要修复；原 mapping 与 362 项回归通过，历史 raw 未重新认证 |
+| runtime 独立 Describe 入口验收 | 远端 `1bc18d8e` 与本地 `00a9882c` 同树 `1eeb2136183165a0684f279dc80f473e0ff2d9e7`；新增独立入口 qualifier，五项检查通过，完整 Context 流程仍为 HOLD |
 | 在线 MCP | 通过实际 `hia_describe`、源码提交、编译、最终 ELF 检查和原生评测观察；它的安装身份与最新源码独立，不能默认已经部署上述修复 |
 
 主干基线有 2,888 个受跟踪文件。源码门禁实际返回 181 个 `.hepta` 文件、188 个 package Python 模块、1,166 个 Python 源文件，并明确保留 `whole_native_delivery_qualified=false`。这些是所有权和范围清点，不是逐行形式化验证的数量。旧 `CURRENT.md` 的 v75-v77、历史文件数和单一草稿 PR 不能继续充当当前进度依据，已替换为按版本区分的[当前状态](CURRENT.md)。
@@ -112,11 +114,11 @@ build_core(
 
 ### 4.1 MCP 接入已经存在
 
-现有 11 个工具覆盖 describe、artifact、read、context、inspect、candidate、verify、emit、evaluate、adopt、rollback。Agent 可以先读取实际语法、操作语义、profile、预算和不支持范围，再提交文本或 Core JSON。模型没有在预训练中见过 HIA，不妨碍这种按需发现和受限试错。
+现有 11 个工具覆盖 describe、artifact、read、context、inspect、candidate、verify、emit、evaluate、adopt、rollback。Agent 可以先读取实际语法、操作语义、profile、预算和不支持范围，再提交文本或 Core JSON。即使模型此前未学过 HIA，也可以尝试通过这些资源按需发现和受限试错；本实验没有审计模型的训练史。
 
 本轮实际在线链路完成了源码/工作负载/目标提交、上下文冻结、候选接纳、直接共享 ELF 生成、编码检查、独立最终机器码 refinement，以及边界输入的原生执行评测。实际程序仅为 unsigned 8-bit identity，输入为 0、1、23、127、255；baseline 和 candidate 字节完全相同，结果为 `unchanged`。这不是 fresh-model 学习、提速、跨平台或完整 adopt/rollback campaign 实验。成本账本只取得第一页，第二页原只读 operation 保持 UNKNOWN，不把缺失成本填零或称为完整闭环成本。
 
-在线 worker 仍显示 Python 承载、Linux x86-64 / SysV、`self_hosted=false`。实际观察到的 raw catalog SHA 为 `61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8`，早于本轮 f212；其 checker 结果没有新源码要求的 `native_selection_sha256`。主干 runtime 的最新身份字段和新提交不能直接套用给这个已安装服务。另一条 native-helper MCP harness 也明确是 Python Worker 加原生 helper，`whole_worker_native=false`、`fresh_model_learning_test=false`；完整原生 Worker 路由仍需独立验收。
+较早在线观测的 worker 显示 Python 承载、Linux x86-64 / SysV、`self_hosted=false`。实际观察到的 raw catalog SHA 为 `61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8`，早于本轮 f212；其 checker 结果没有新源码要求的 `native_selection_sha256`。主干 runtime 的最新身份字段和新提交不能直接套用给这个已安装服务。另一条 native-helper MCP harness 也明确是 Python Worker 加原生 helper，`whole_worker_native=false`、`fresh_model_learning_test=false`；完整原生 Worker 路由仍需独立验收。
 
 因此下一步不是再建立一套平行工具命名，而是把已存在的工具链统一到固定原生实现和安装身份，并保留拒绝、未知结果、幂等、恢复和回滚的实际语义。让模型输出一个机器码 blob、或让工具打印成功 JSON，都不足以完成此接入。
 
@@ -146,13 +148,19 @@ Core v8 是 Agent 默认 schema，但原来的通用标量证明只接纳 v1-v7�
 
 runtime 原版还会接纳成功 capture 中与请求文本不一致的 SHA 或字节长度，或与 path 请求的 digest/上界不一致的结果。新反向测试先在原版失败，修复后验证 UTF-8 原始字节、准确长度、可选 digest 和上界，保留 rejected 与 unknown 的原操作语义。两个初始失败有原始日志；修复后的 41 项 HIA Rust 子集、额外端点/replay 测试和 9 项 Python catalog 检查已通过。完整 runtime 门禁另按冻结的最终源码记录，不能拿局部通过替代。
 
-继续使用真正的 `preserve_launch_outcome` 生产器构造回归，发现另一处状态错误：持久层写入 `launch_unknown`，HIA provider 却只比较 `unknown`，实际返回 accepted。原谓词下该回归失败，confirmed ACK 控制通过；最小修复与显式原生 Worker 路由的后继组件门禁现已完成，实际安装全链仍待验收。这个新缺陷尚不能被认定为前述旧在线安装丢失 job 的原因。原冻结 runtime `27af7d5` 的 20 项原门禁现已全部 exit 0，总耗时 7,432.778 秒，源码前后保持干净，原 owner 确认日志完整且终态已发布。all-feature nextest 通过 2,730 项、保留原有 46 项 skips；no-default 通过 2,685 项、保留原有 34 项 skips；release 与四项出货二进制行为门禁也已通过。两个测试集合不相加计算独立覆盖，skips 不算通过，独立主机的构建环境差异继续记录。
+继续使用真正的 `preserve_launch_outcome` 生产器构造回归，发现另一处状态错误：持久层写入 `launch_unknown`，HIA provider 却只比较 `unknown`，实际返回 accepted。原谓词下该回归失败，confirmed ACK 控制通过；最小修复与显式原生 Worker 路由的后继组件门禁现已完成，实际安装全链已终态 HOLD 于 Context。这个新缺陷尚不能被认定为前述旧在线安装丢失 job 的原因。原冻结 runtime `27af7d5` 的 20 项原门禁现已全部 exit 0，总耗时 7,432.778 秒，源码前后保持干净，原 owner 确认日志完整且终态已发布。all-feature nextest 通过 2,730 项、保留原有 46 项 skips；no-default 通过 2,685 项、保留原有 34 项 skips；release 与四项出货二进制行为门禁也已通过。两个测试集合不相加计算独立覆盖，skips 不算通过，独立主机的构建环境差异继续记录。
 
 另外，实际 GitHub Actions 的共同原生 helper 集成与 helper 合同均已成功，checkout 分别固定 runtime `63b5d42` 和 Hepta `0ca52f5`；共同集成实际完成 cold、1,242 项语言资格与十项 MCP/SSH/helper/replay 控制。该配置仍是 Python Worker 加原生 helper，明确 `whole_worker_native=false`。新原生路由在 `c944b46` 发布，产品验收固定 `0ffdb8e` 的 tree `209d7d9982708eb950a3edea5233bd288a039cfb`，**原 11 步组件门禁现已全部 exit 0**：包括 fmt、两套 feature 的 check/clippy 与 HIA/owner 子集、真实 unknown/ACK 回归、11 项 catalog、external CLI 和 release。源码树前后相同；验收 clone 的 HEAD 保留在基线，报告以精确 staged tree 绑定产品，不把基线 HEAD 冒充候选提交。
 
-后继外部验收配置仅修改 qualifier，产品 5,364 个文件不变；本地 `9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11` 已发布为同树远端 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`，tree 为 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`。这次发布不构成新的产品门禁或 MCP 全链通过。实际选定安装的原生请求与恢复链尚待，且前述 Worker Context 阻断未关闭；不能继承 `27af7d5` 的二十门禁资格，也不能称在线 provider 已激活。详见[原二十门禁与真实 GitHub 记录](evidence/hia-full-audit-20261210/runtime-validation.md)及[新原生路由组件记录](evidence/hia-full-audit-20261210/runtime-native-components.json)。
+后继外部验收配置仅修改 qualifier，产品 5,364 个文件不变；本地 `9b5b631b8c8dc71a59e38e26b1b7136bc7de7d11` 已发布为同树远端 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`，tree 为 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`。这次发布不构成新的产品门禁或 MCP 全链通过。实际选定安装的完整原生请求与恢复链已终态 HOLD 于 Context，且前述 Worker Context 阻断未关闭；不能继承 `27af7d5` 的二十门禁资格，也不能称在线 provider 已激活。详见[原二十门禁与真实 GitHub 记录](evidence/hia-full-audit-20261210/runtime-validation.md)及[新原生路由组件记录](evidence/hia-full-audit-20261210/runtime-native-components.json)。
 
-后继 GitHub 状态又按实际提交单独读取：`c944` 的共同原生 helper 与 helper 合同成功，主 CI 在后继提交发布后取消；Repository Hygiene 则因 REA 已存清单与当前源码投影不一致失败，后续步骤未执行。正在核对派生清单，未放宽原校验。新 `7466` 工作流在 14:10 UTC 观察时仍排队，不能记为全绿，详见[最新 CI 观察](evidence/hia-full-audit-20261210/runtime-ci-latest.json)。
+后继 GitHub 状态又按实际提交单独读取：`c944` 的共同原生 helper 与 helper 合同成功，主 CI 在后继提交发布后取消；Repository Hygiene 则因 REA 已存清单与当前源码投影不一致失败，后续步骤未执行。该次失败已保留；后继清单修复及原门禁结果见下文，未放宽原校验。新 `7466` 工作流在 14:10 UTC 观察时仍排队，不能记为全绿，详见[最新 CI 观察](evidence/hia-full-audit-20261210/runtime-ci-latest.json)。
+
+后续原正常 MCP campaign 已收取完整终态：实际构建0ff、客户端9b/tree04f（同树公开7466）、安装65。1次describe、6次read、3次artifact完成，4页目录拼成精确b15的234,463字节，11个工具schema匹配。第11个Context返回unknown/HIA_WORKER_TERMINATED，原同一operation的子进程最终退出4；未换key重发、未fallback。全部12原进程均确认终态与持久输出，包括退出124的原超时控制；listener关闭，cleanup_errors为空。完整链保持 HOLD；在原 run03 中，candidate/proof/emit/evaluate 及其后续负控未到达，后继独立 Describe 入口检查另行记录；artifact捕获未授予program admission或execution authority。53个原始成员与444条协议记录已独立核验，见[原生MCP终态](evidence/hia-full-audit-20261210/runtime-native-e2e.json)。
+
+REA清单后继已发布3e73307d70b6504b3c07e3e9df06c3a6b385f86f，与local07289136同树d6ad63828d66636123c1937b02a7fef6971da18f。只改五个当前源码的大小/摘要与总摘要；229 OPEN、0 qualified、历史身份和checker均不变。独立desktop原mapping门禁与完整362测试、零跳过通过。本地容器proc观察失败、旧hosted失败均保留；历史raw cache未重新认证。见[清单修复证据](evidence/hia-full-audit-20261210/runtime-ledger-repair.json)。
+
+随后完成独立的 Describe 入口验收，已发布为 `1bc18d8e`（本地 `00a9882c`，tree `1eeb2136…`）。实际仍使用 `0ff` release binary 与 `65` 安装：五项检查通过，覆盖精确目录、原生 owner argv/report/request/profile 绑定、同参跨 runtime 重启无新 job、launcher/image/helpers 三类错误 SHA 的原操作拒绝，以及源码和安装不变。八次逻辑 HIA 调用全部为 describe，底层含原操作轮询的 45 次 Describe 协议观察；四个原 owner 均有完整持久化终态；三类错误均是产品 SHA 校验明确拒绝，临时 listener 已关闭。原 run03 的 HOLD 报告逐字节保持，Context、candidate、proof、emit、evaluate 和 catalog-domain 错配控制未在这项独立实验中执行。见[独立入口验收](evidence/hia-full-audit-20261210/runtime-native-entry-controls.json)。
 
 ## 5. NDU 的作用与未证实的收益
 
@@ -194,6 +202,26 @@ runtime 原版还会接纳成功 capture 中与请求文本不一致的 SHA 或�
 
 直接写机器码可以避免某些中间层，也允许专门化；这不自动优于成熟编译器。LLVM 的 [向量化文档](https://llvm.org/docs/Vectorizers.html) 展示了成本模型、别名/运行时条件、向量化与展开等实际决策。Agent 仍需解决这些问题并用测量验证结果。
 
+#### 原生候选 65：Rust/C++ 同轮对照
+
+补齐当前Rust对照后，结果仍为明确负结果：使用本次原生65/B3cb47生成的856字节对象，在desktop Xeon E5-2673 v3上，以同一独立dlopen/dlsym函数指针边界运行HIA、Rust1.95.0/LLVM22.1.2和GCC13.3。Rust使用opt3/fatLTO，C++使用-O3/-flto，驱动不参与LTO，三者均是通用x86-64目标。
+
+预先固定31轮，每变体每轮2,000,000次依赖调用、200,000次warmup，顺序按固定种子打乱。全部93行、186,000,000次计时调用保留；三组256输入均通过，各自错误oracle均退出23，没有拼接旧CPP时间。
+
+| 变体 | 中位ns/call | HIA与其同轮配对耗时比 | 比值bootstrap95%区间 |
+| --- | ---: | ---: | --- |
+| 原生HIA | 13.644381 | 1 | — |
+| Rust | 1.893376 | 7.209858 | 7.140569–7.247716 |
+| C++ | 1.901879 | 7.188136 | 7.154172–7.233138 |
+
+HIA全部31轮均更慢。Rust/C++配对比0.999335，区间0.989471–1.008499，未建立两者差异。主机未独占或锁频，区间只描述本组采样；单函数结果不能外推整个语言和其他硬件。
+
+实际反汇编中，HIA公开入口有80B栈帧，再调用含736B栈帧、预算检查和多次栈读写的内部函数；C++计算主体为lea，Rust为lea与inc。静态差异指出了适配和lowering开销，但未单独隔离微架构原因，不能把全部差距归于某个检查。必要检查不能为提速而直接删除，应先证明限定叶函数可消除哪些成本，再验证最终机器码。
+
+此结果绑定原生65；旧主线0ca/Python-emitter实验在不同机器上运行，不能用两个比值推断版本进退。84项manifest已核验，主审从CSV重算中位数和配对比值。详见[三语言报告](evidence/hia-full-audit-20261210/affine-three-language.md)、[精确结果与范围](evidence/hia-full-audit-20261210/affine-three-language.json)及[93行原始计时](evidence/hia-full-audit-20261210/affine-three-language-measurements.csv)。模型、搜索、证明、部署等全成本未计入，也没有新增NDU效益或机器形式化证明。
+
+#### 主线 0ca：独立的 C++ 对照与机器码证明
+
 本轮另外在最终 `0ca52f5` 源码上实际重放有限 affine ABI 基准，只替换原运行器的源码位置和固定提交，不改变样本数、驱动、优化参数或测量方式。对 `(3*x+1) mod 256`，五个实际加载产物均先通过全部 256 个输入；随后同一 CPU 上每轮打乱顺序、31 轮、每种产物每轮 200 万次相同间接调用。结果如下：
 
 | 产物 | 中位耗时 ns/call | 相对 C++ 的逐轮比值中位数 | 配对 bootstrap 95% 区间 |
@@ -204,7 +232,7 @@ runtime 原版还会接纳成功 capture 中与请求文本不一致的 SHA 或�
 | HIA 乘加，显式 v4 leaf 计划 | 5.525 | 2.684 | 2.660–2.735 |
 | C++，GCC 14.2 `-O3 -flto` | 2.043 | 1.000 | 1.000–1.000 |
 
-因此，在这个当前版本的具体内核上，所测 HIA 产物仍慢于强 C++ 对照，显式寄存器计划也未带来收益。反汇编可见 C++ 是 LEA 加 RET；当前 HIA 公开入口仍有参数规范化、栈和内部调用适配。该环境没有 Rust 编译器，未编造 Rust 数值；CPU 绑核但主机不独占，区间只描述这组样本，不是跨硬件排名。完整方法、155 行原始计时和边界见[本轮性能证据](evidence/hia-full-audit-20261210/affine-current.md)。
+因此，在主线 `0ca52f5` 的这个具体内核上，所测 HIA 产物仍慢于强 C++ 对照，显式寄存器计划也未带来收益。反汇编可见 C++ 是 LEA 加 RET；当前 HIA 公开入口仍有参数规范化、栈和内部调用适配。该次实验环境没有 Rust 编译器，其结果没有 Rust 数值；上文 native `65` 的新实验另行补齐了同轮 Rust 对照。CPU 绑核但主机不独占，区间只描述这组样本，不是跨硬件排名。完整方法、155 行原始计时和边界见[本轮性能证据](evidence/hia-full-audit-20261210/affine-current.md)。
 
 这四对已测量 HIA object/final ELF 随后通过独立 Safe Core 验证，禁止导入生产编码器且未重新发码。对精确 Core/object/final 身份、检查器源码和 20 份 SMT 文件又做了严格读回校验；四份报告均完整通过，caller contract 查询 SAT、四项违反性质查询 UNSAT。这说明本次性能对照没有靠放弃既定验证范围换速度；仍不等于完整语言/ISA 安全证明。
 
@@ -233,15 +261,15 @@ codegen 报告 SHA 为 `abb20c6abca940d5c170d6df2642921604e5ef30b4643fa5f79f5b52
 
 ### 7.3 macOS 已有本轮实际 Mach-O 执行
 
-原生候选已经包含 HIA 编写的 AArch64 Mach-O 生成路径。本轮在精确候选源码上执行原对象门禁，11 项测试、80 次真实原生调用通过，包括 27 个拒绝案例；随后把这些实际对象传到 ARM64 Mac，由独立 C 调用方链接并执行。Apple Clang 只编译调用方和链接既有 HIA 对象，未替换 HIA 发码。
+原生候选已经包含 HIA 编写的 AArch64 Mach-O 生成路径。本轮在精确候选源码 `d4cdf0ceb3aac6fb7103596f89802bc841540f63` 上执行原对象门禁，11 项测试、80 次真实原生调用通过，包括 27 个拒绝案例；随后把这些实际对象传到 ARM64 Mac，由独立 C 调用方链接并执行。Apple Clang 只编译调用方和链接既有 HIA 对象，未替换 HIA 发码。
 
 实机 macOS 26.6.2、Apple Clang 21.0.0 下，11 种标量 identity、0–16 参数、混合窄/有符号/布尔及栈参数、私有 helper、owned allocator 和 128 个 exports 共通过 **31,362 项检查**，包括 1,024 轮确定性随机输入以及全部 u8/i8 输入。错误预期值控制实际退出 23，iOS 对象误用于 macOS 链接实际退出 1；执行后对象摘要不变。原始观察报告 SHA 为 `697c9c9b664f1058019c7edc0c7e1a29008dc7ba8719aad3dc73b35952a6779b`，见[实机结果](evidence/hia-full-audit-20261210/macos-native.md)。
 
 这次没有逐项检查所有 callee-saved 寄存器，也没有完成 Mach-O 独立机器语义证明、iOS 实机运行、完整冷链或 Mac Worker 安装。对象构造、调用方执行和整个产品交付仍是三个验收范围。
 
-### 7.4 同一份 HIA 程序已在六台局域网主机实际执行
+### 7.4 同一份 HIA 程序已在六台电脑与 Android 手机实际执行
 
-本轮另设同源实验，输入是同一份 **291 字节** HIA 程序，语义为 `(3*x+1) mod 256`，源码 SHA-256 为 `0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884`。HIA 编译器自身以原生机器码执行，直接产生 x86-64 ELF（856 字节）、AArch64 ELF（1,272 字节）和 ARM64 Mach-O（968 字节）三种目标对象。每个目标均在两种不同工作区初值下重复生成，产物逐字相同；对象生成成功与目标机执行分别记录。
+本轮另设同源实验，编译器固定为原生候选 `65ffe1a` 的 B3 `cb47c168…`，输入是同一份 **291 字节** HIA 程序，语义为 `(3*x+1) mod 256`，源码 SHA-256 为 `0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884`。HIA 编译器自身以原生机器码执行，直接产生 x86-64 ELF（856 字节）、AArch64 ELF（1,272 字节）和 ARM64 Mach-O（968 字节）三种目标对象。每个目标均在两种不同工作区初值下重复生成，产物逐字相同；对象生成成功与目标机执行分别记录。
 
 | 实际主机 | 本次执行目标 | 正向结果 | 错误 oracle 控制 |
 | --- | --- | --- | --- |
@@ -251,10 +279,11 @@ codegen 报告 SHA 为 `abb20c6abca940d5c170d6df2642921604e5ef30b4643fa5f79f5b52
 | `rog` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
 | `x230` | Linux x86-64 ELF | 256/256，exit 0，checksum 32,640 | exit 23 |
 | `mac` | macOS ARM64 Mach-O | 256/256，exit 0，checksum 32,640 | exit 23 |
+| razr XT2551-3 | Android AArch64 ELF，经 USB | 256/256，exit 0，完整 256 字节输出 | exit 23 |
 
 六台机器分别编译独立 C 调用方并链接既有 HIA 对象；C 编译器没有代替 HIA 生成被测函数。每台机器都调用全部 256 个 u8 输入，并在负向控制中只把输入 137 的预期值改错，实际得到 `actual=156`、`expected=157` 并退出 23。运行后原 HIA 对象摘要不变。`pocket4` 第一次状态读取遇到 SSH 错误，随后对同一 job 的权威观察确认 exit 0、输出完整持久化及终态发布；没有凭启动 acknowledgement 计为通过。硬件清点中的 `main` 别名未额外算作第二台 Mac。精确源码、三种对象、调用方、逐机输出及终态见[局域网同源证据](evidence/hia-full-audit-20261210/lan-portability.json)。
 
-Android 的这项同源测试仍在进行，不能借用前述 `4bc562c` 手机自举与 ABI 结果。这里已经证实的是该小程序跨已测 CPU/OS 目标的源码可移植性；不表示一个二进制跨所有平台，也不表示编译器已在每台机器安装或本机构建成功。全部 u8 值域覆盖仍不覆盖全部 ABI 状态、指令或语言操作；本实验没有新增机器形式化证明、性能对照、完整 Worker/安装、手机 App 或 GPU/NPU 执行资格。
+Android 的这项同源测试已独立通过：原 291 字节源码、1,272 字节对象不变，两个独立 AArch64 汇编调用方在真机分别 exit 0 与 23，两次完整 256 字节实际输出均与主机 oracle 一致。最终 ELF 中 616 字节 HIA text 保持原样，Clang 只汇编调用方。临时目录和自身文件已删除并确认不存在，99 个原始成员的大小/摘要已核验。该测试通过 USB 执行，不授予手机 LAN/MCP/完整 ABI 资格；见[手机本次观察](evidence/hia-full-audit-20261210/android-same-source.json)。它与前述 `4bc562c` 资格分别记录。这里已经证实的是该小程序跨已测 CPU/OS 目标的源码可移植性；不表示一个二进制跨所有平台，也不表示编译器已在每台机器安装或本机构建成功。全部 u8 值域覆盖仍不覆盖全部 ABI 状态、指令或语言操作；本实验没有新增机器形式化证明、性能对照、完整 Worker/安装、手机 App 或 GPU/NPU 执行资格。
 
 ### 7.5 一份源码需要多个被验证的目标
 
@@ -262,7 +291,7 @@ Android 的这项同源测试仍在进行，不能借用前述 `4bc562c` 手机�
 | --- | --- | --- |
 | Linux x86-64 | 主干直接 ELF、有限自举、Safe Core 和已有 MCP；另有同源小程序在五台实机各通过 256 个输入与错误 oracle 控制 | 完整原生默认服务、持久状态、恢复和统一发布 |
 | Linux AArch64 | 候选分支有 A64/ELF 路径；同源实验已由原生 HIA 编译器生成 A64 ELF 对象 | Linux AArch64 目标实际执行、普通支持路径、同版安装/服务和持续目标测试 |
-| Android ARM64 | 精确 `4bc562c` 的实机自举、codegen、JSON、ABI 通过 | 新同源程序测试尚待；应用打包、权限、Android 服务生命周期、恢复和完整语言范围另验 |
+| Android ARM64 | 精确 `4bc562c` 的实机自举、codegen、JSON、ABI 通过；本次同源程序 256 输入和错误 oracle 也通过 | 手机经 USB 执行；应用打包、权限、Android 服务生命周期、恢复和完整语言范围另验 |
 | macOS ARM64 | 原生候选 HIA Mach-O 发码及独立 C 调用方 31,362 项检查通过；另一个同源小程序实验通过全 256 输入及错误 oracle | 完整 ISA/ABI 范围、机器语义证明、冷链、安装与持久 Worker |
 | iOS ARM64 | 原生候选可生成带 iOS 平台标识的 Mach-O；错误目标链接拒绝通过 | iOS 真机、签名/执行政策、SDK/runtime、应用生命周期与完整产品门禁 |
 | Windows | 不能由 Linux ELF 成功推导 | PE/COFF、Win64 ABI、运行时、安装与恢复 |
@@ -275,14 +304,15 @@ Android 的 [ABI 文档](https://developer.android.com/ndk/guides/abis) 将指�
 | 顺序 | 工作 | 完成条件 |
 | --- | --- | --- |
 | P0 | 原生 Worker Context 布局与完整请求链 | `65` 第六请求已失败；两常量静态候选尚未原生验收。保留原 controller、预算和身份检查；完成实际请求、拒绝、幂等、unknown/restart/recovery 后才能关闭，不能只改退出码或摘要 |
-| P0 | runtime 结果绑定与选定安装一致 | `27af` 原 20 步与 `0ff` 原 11 步分别通过；仍需同一实际安装的 worker/backend/helper/catalog/source pins 和原生 MCP 全链验收，发布配置修复不代表部署或全链通过 |
+| P0 | runtime 结果绑定与选定安装一致 | `27af` 原 20 步与 `0ff` 原 11 步分别通过；保持已验证的同一安装 worker/backend/helper/catalog/source pins，补齐 Context 之后的完整请求与恢复。发布配置修复不代表部署或全链通过 |
 | 已修复，限 reference 配置 | 发布入口与资源捕获 | `f2/7d` 同源冷构建、reference wheel、原安装 API 已通过；保留 `994/d0f` 历史失败，不转移为完整原生 Worker 或其他平台资格 |
-| P0 | 新 Agent 的工具发现与原操作恢复 | 把主干已验证的完整 catalog/模板发布到选定安装；原生发现面另验。实际保留同一操作的可认证终态，完成独立候选的证明、发码与评测 |
+| P0 | 新 Agent 的工具发现与原操作恢复 | 原生 describe 与目录读取已通过；新 Agent 独立候选的证明、发码、评测和恢复仍待完成。保持原操作的可认证终态，不能把当前安装与旧在线安装混为一体 |
 | 已修复，待统一安装 | v8 有界调用与内联证明 | 每个公开导出与其完整可达调用闭包均证明；已通过反例、trap、未知结果、漏导出和伪造 receipt 回归，部署仍绑定新安装身份 |
 | P1 | 统一原生发布 | 在同一固定源码上重跑冷链、release、install、verify、installed-source rebuild 和 Worker/runtime 的真实调用方 |
 | P1 | 模块化与容量 | 固定模块/ABI/所有权/链接契约，再验证扩展容量与修改源码后继；不靠删除测试或改预算取得通过 |
+| P1 | 原生后端叶函数成本 | 当前同轮 HIA/Rust 与 HIA/C++ 耗时比约为 7.2。先针对栈布局、调用适配和搬运建立可消除条件，保留必要预算和陷阱语义；验证最终机器码后在预先固定的同轮对照中评测 |
 | P1 | 扩大可信验证范围 | 扩展真实语义、调用、内存与 ISA/ABI 模型，并保留独立 consumer；先完成性质再扩大宣传范围 |
-| P1 | 多设备 | 同源小程序已在五台 Linux 与一台 Mac 通过，手机此项尚待；每种 OS/ABI 继续分别过对象、执行、安装、恢复门禁，复用相同 portable Core 测试语料 |
+| P1 | 多设备 | 同源小程序已在五台 Linux、一台 Mac 及一台 Android 手机通过；每种 OS/ABI 继续分别过对象、执行、安装、恢复门禁，复用相同 portable Core 测试语料 |
 | P2 | 优化和 NDU 收益 | 同模型同预算四组真实任务对照，强 C++/Rust 对照，含失败与全成本，达到预先固定的收益门槛 |
 
 旧实现只能在替代路径通过其真实调用方、恢复和回滚门禁后退役。源码数量、进程 exit 0、生成了安装包或旧测试通过都不构成删除整套旧实现的条件。当前 `whole_native_delivery_qualified`、`old_stack_can_be_removed`、`production_activated` 不能被整体改成 true。

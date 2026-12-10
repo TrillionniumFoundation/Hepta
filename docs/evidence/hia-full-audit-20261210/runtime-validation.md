@@ -64,3 +64,11 @@ common仍明确whole_worker_native=false、production_activated=false。
 ## 后继 GitHub 状态（2026-12-10 14:10 UTC 观察）
 
 `c944` 的 [共同原生 helper 集成](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48553294087) 与 [helper 合同](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48553293224) 已终态 SUCCESS；主 CI 48553293533 在后继发布后 CANCELLED。Repository Hygiene 48553293105 在 Retained REA evidence consumers 阶段 FAIL，原错误为 stored ledger differs from current repository mapping/source projection，后续未执行步骤 skipped。该清单差异另行审查，不删除失败或放宽门禁。新 `7466` 四个工作流在本次观察仍 queued，不能算通过。详见[该次原元数据](runtime-ci-latest.json)。
+
+## Latest terminal observations
+
+The normal native MCP campaign is **HOLD**. It uses the actual `0ff` build, `9b` client and `65` installation. Describe, six reads and three artifact captures completed; Context then returned `unknown/HIA_WORKER_TERMINATED`, and its original process exited 4. All 12 original jobs have confirmed durable terminal observations. The temporary listener is closed. Candidate, proof, emission and evaluation were not reached. See [the terminal evidence](runtime-native-e2e.json).
+
+Published `3e73307d` has the same tree as local `07289136`: `d6ad63828d66636123c1937b02a7fef6971da18f`. Only five source size/hash pairs and the derived ledger digest changed. The original mapping check and 362 tests passed on desktop. Historical raw authenticity was not recertified; prior failures remain recorded. See [the ledger repair](runtime-ledger-repair.json).
+
+The same-source program passes on five Linux computers, one Mac and one Android phone. The phone uses USB and an independent AArch64 caller. The separate same-run scalar benchmark measures HIA at 13.644381 ns/call, Rust at 1.893376 and C++ at 1.901879. The paired HIA/comparator ratios are 7.209858 and 7.188136. This is one program on one host, with no universal ranking or NDU claim. See [the method and measurements](affine-three-language.md).

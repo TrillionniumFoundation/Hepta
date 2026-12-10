@@ -17,8 +17,10 @@ See the [complete Chinese audit](HIA_FULL_AUDIT_20261210_ZH.md) and
 | Later reference-package source | Published `3b420e3fe0a08fc9892a98ec48ff5f7b7557dea3`, same tree as local `f2f6a8f`; materialized source `7d67a96c218c361b3ea3fbac1233a94288a5c4a1` | The same `7d` source passes its cold gate, reference-wheel build and original installed API test; complete native Worker acceptance is separate |
 | hepta-runtime main baseline | `4cecfc3a5d3e1ab227b663751a3057ee30cdd10a` | Rust host and transport integration, with an explicitly configured HIA worker |
 | Runtime original full gates | `27af7d5656953aa672089c760b996a2bc52555fc` | All twenty original gates pass on this frozen source |
-| Runtime native-route component source | `0ffdb8ea889b5701faa66430e23a8d661869781d`, tree `209d7d9982708eb950a3edea5233bd288a039cfb` | All eleven planned component gates, including release, pass; full installed native MCP acceptance remains open |
+| Runtime native-route component source | `0ffdb8ea889b5701faa66430e23a8d661869781d`, tree `209d7d9982708eb950a3edea5233bd288a039cfb` | All eleven planned component gates, including release, pass; the installed native MCP campaign reached terminal HOLD at Context |
 | Later external acceptance configuration | Published `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`, same tree as local `9b5b631`; tree `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f` | External qualifier configuration only; all 5,364 product files are unchanged; publication is not a new product or MCP qualification |
+| Runtime source-ledger repair | Published `3e73307d`, local `07289136`, tree `d6ad63828d66636123c1937b02a7fef6971da18f` | Only current source projection fields change; original mapping and 362 tests pass. Historical raw authenticity was not recertified |
+| Independent native Describe controls | Published `1bc18d8e`, local `00a9882c`, tree `1eeb2136183165a0684f279dc80f473e0ff2d9e7` | Five entry checks pass with the original `0ff` binary and `65` installation. The full lifecycle remains HOLD |
 | Installed MCP | Actual `hia_describe` and tool responses | Runtime/source identity must be checked independently; successful calls do not imply either repository's latest source is deployed |
 
 The former v75-v77 index is retained at its
@@ -238,7 +240,7 @@ A later acceptance-configuration change, local
 `7466bb7f53f3d04c25178bb13f94cc6cf7dbe5a7`, with the same tree
 `04fabb5e0e59046329dd0a4a12cb03e7ea433d3f`. It changes only the external
 qualifier; all 5,364 product files remain unchanged. The actual same-installation
-native MCP request and recovery chain remains pending, with the Worker context
+native MCP request and recovery chain has terminal status HOLD at Context, with the Worker context
 failure above still open. Neither source is claimed deployed or established as
 the cause of the older online UNKNOWN. See the
 [native-route component record](evidence/hia-full-audit-20261210/runtime-native-components.json).
@@ -254,7 +256,7 @@ context without making prior HIA-specific training a deployment requirement.
 The actual fresh-context result below covers one small scalar task; it does
 not establish the model's training provenance or general language mastery.
 
-The observed installed profile uses Linux x86-64 / SysV AMD64, the direct native
+The earlier online observation used Linux x86-64 / SysV AMD64, the direct native
 backend, and a Python-hosted worker. A real tool campaign produced a shared ELF,
 independently checked its retained machine bytes and executed its workload.
 This finite experiment is not a whole-language safety or performance result.
@@ -299,15 +301,17 @@ refinement and unconditional physical safety remain false/unestablished.
 A proof receipt or hash is never a substitute for the property it claims to
 prove.
 
-## Current finite performance observation
+## Main 0ca finite performance observation
 
 The exact repaired main source `0ca52f5` was also measured using the existing
 affine ABI protocol, with only the checkout path and expected source commit
 changed. All 256 u8 inputs passed for each loaded image. Across 31 shuffled
 paired rounds and the same indirect-call driver, four HIA variants took
 **2.19–2.68 times the GCC 14.2 -O3 -flto C++ control time**. This single scalar
-microbenchmark does not rank whole languages, and the environment has no Rust
-compiler. CPU affinity was fixed but hardware frequency and co-tenants were
+microbenchmark does not rank whole languages. That earlier main-branch
+measurement environment had no Rust compiler; the later native `65` campaign
+separately includes a same-run Rust comparison, recorded below. CPU affinity
+was fixed but hardware frequency and co-tenants were
 not controlled. The explicit register plans did not produce a speedup here.
 
 All four already-measured HIA object/final ELF pairs then passed independent
@@ -331,7 +335,7 @@ proof. See the [negative plan study](evidence/hia-full-audit-20261210/affine-pla
 | --- | --- | --- |
 | Linux x86-64 | Main direct object backend, explicit bounded selfhost compiler, finite Safe Core validator, existing MCP entry; the same-source scalar object runs on five actual LAN hosts | Complete default native Worker/runtime cutover and retained-caller regression |
 | Linux AArch64 | Rewrite candidate includes A64/ELF paths; the same-source study now generates an A64 ELF object through the native HIA compiler | Actual Linux AArch64 target execution, same-revision installation and ordinary release integration |
-| Android AArch64 | Physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c` | The new same-source scalar study is still pending; whole-language, installed Worker, application/package/permission and recovery gates remain separate |
+| Android AArch64 | Physical-device compiler/packer succession, real codegen mutation, target-built Core JSON and independent ABI calls pass at exact `4bc562c`; the separate same-source scalar study passes all 256 inputs and the wrong-oracle exit-23 control via USB | Whole-language, installed Worker, application/package/permission and recovery gates remain separate |
 | macOS ARM64 | Candidate HIA-native Mach-O emission and an independent C caller pass 31,362 checks; the separate same-source scalar study passes all 256 inputs and its wrong-oracle control | Complete ISA/ABI coverage, independent machine proof, cold chain, installed Worker and recovery |
 | iOS ARM64 | Candidate native emission produces iOS Mach-O; linking that object as macOS is correctly rejected | Actual iOS execution, signing/policy, SDK/runtime and application lifecycle |
 | Windows | A separate PE/COFF, Win64 ABI, runtime and installation qualification is required | No general native product acceptance follows from the Linux path |
@@ -365,7 +369,7 @@ and iOS-as-macOS linking exited 1. Object hashes remained unchanged. This does
 not establish every callee-saved register property, full machine refinement,
 iOS execution or complete native Mac delivery. See [retained observation](evidence/hia-full-audit-20261210/macos-native.md).
 
-### Same-source LAN execution
+### Same-source execution on six LAN computers and one USB phone
 
 A separate experiment feeds the exact same **291-byte HIA source**, SHA-256
 `0b5d0ab949e3ccc95de1b7b6b247c17f1894711f5fb6050b068907a425fbf884`,
@@ -387,8 +391,7 @@ publication. It was not counted as a pass from an unconfirmed launch. The
 per-host outputs and terminal observations are retained in the
 [same-source LAN record](evidence/hia-full-audit-20261210/lan-portability.json).
 
-The Android execution of this same source is still pending and does not inherit
-the older `4bc562c` phone qualification. This experiment establishes a finite
+The Android execution of this same source now passes through USB: independent AArch64 callers return 0 and 23 for correct and wrong oracles, respectively. Both retain all 256 actual outputs. The original HIA source, object and text remain unchanged, and the private test directory is removed. This is separately recorded from the older `4bc562c` phone qualification. See [the actual Android observation](evidence/hia-full-audit-20261210/android-same-source.json). This experiment establishes a finite
 source-portability result across the tested CPU/OS targets. It does not qualify
 a common binary, a compiler installed on every host, a full Worker, performance,
 new machine proofs, mobile applications or GPU/NPU execution.
@@ -415,4 +418,14 @@ new machine proofs, mobile applications or GPU/NPU execution.
 
 ## Later runtime CI observation: 2026-12-10 14:10 UTC
 
-At exact `c944`, common-native-helper integration and helper-contract workflows completed successfully. Full CI was cancelled after the successor publication. Repository Hygiene failed at retained REA evidence consumers because the stored ledger differs from the current source projection; later steps were skipped. That derived-ledger discrepancy is being reviewed without changing the gate. The new `7466` runs were still queued at this observation. See [actual metadata](evidence/hia-full-audit-20261210/runtime-ci-latest.json).
+At exact `c944`, common-native-helper integration and helper-contract workflows completed successfully. Full CI was cancelled after the successor publication. Repository Hygiene failed at retained REA evidence consumers because the stored ledger differs from the current source projection; later steps were skipped. That historical failure is retained. The later ledger repair and original gate results are recorded below; the checker remains unchanged. The new `7466` runs were still queued at this observation. See [actual metadata](evidence/hia-full-audit-20261210/runtime-ci-latest.json).
+
+## Latest terminal observations
+
+The normal native MCP campaign is **HOLD**. It uses the actual `0ff` build, `9b` client and `65` installation. Describe, six reads and three artifact captures completed; Context then returned `unknown/HIA_WORKER_TERMINATED`, and its original process exited 4. All 12 original jobs have confirmed durable terminal observations. The temporary listener is closed. Candidate, proof, emission and evaluation were not reached. See [the terminal evidence](evidence/hia-full-audit-20261210/runtime-native-e2e.json).
+
+Published `3e73307d` has the same tree as local `07289136`: `d6ad63828d66636123c1937b02a7fef6971da18f`. Only five source size/hash pairs and the derived ledger digest changed. The original mapping check and 362 tests passed on desktop. Historical raw authenticity was not recertified; prior failures remain recorded. See [the ledger repair](evidence/hia-full-audit-20261210/runtime-ledger-repair.json).
+
+The same-source program passes on five Linux computers, one Mac and one Android phone. The phone uses USB and an independent AArch64 caller. The separate same-run scalar benchmark measures HIA at 13.644381 ns/call, Rust at 1.893376 and C++ at 1.901879. The paired HIA/comparator ratios are 7.209858 and 7.188136. This is one program on one host, with no universal ranking or NDU claim. See [the method and measurements](evidence/hia-full-audit-20261210/affine-three-language.md).
+
+The independent native Describe entry campaign passes five checks: exact catalog, native owner/report/request binding, same-request restart without a new job, three wrong SHA refusals, and unchanged sources/installations. All eight logical HIA calls are Describe only; the protocol retains 45 Describe calls/observations including original-operation polling. Four original owners have complete durable terminal records. The original run03 HOLD remains byte-identical. Context and the optimization lifecycle were not run in this scope. See [the independent entry evidence](evidence/hia-full-audit-20261210/runtime-native-entry-controls.json).
