@@ -78,6 +78,36 @@ nominal、program-selfhost 和 loaded-source 的截止时间与来源捕获修�
 通过。上述新增文件尚未成为默认发行或默认 Worker 产品，因此这项检查
 不能代替下一阶段的完整来源登记与发行执行。
 
+## 当前三模块 chain 的实际机器码调用
+
+随后已补跑原 `three_module_nested_chain_roundtrip` 的完整有限功能路径。
+原始 9504 字节 workspace-v6 JSON 经本轮 coordinator 生成 7313 字节 primitive
+Core，逐字节匹配原固定黄金结果。当前 HIA Core frontend 与 shared linker
+也由当前 B3 实际重新编译；Core 再经 native frontend 与 HIA compiler 生成
+ELF object，最后由 native shared linker 生成 13072 字节共享库，SHA256 为
+`3ea50f6922c349904a08293a9a4f448814960059e50e794dc70b2dc316b7826e`。
+
+对实际 ELF 复核，仅导出 `main`，未解析导入仅为 `calloc` 和 `free`；私有
+push/write/read/pop/empty 和 f1–f5 未成为动态导出。独立子进程从封印 memfd
+装载这个实际 ELF，以原 scalar `u64(u64)` ABI 调用 `main(42)`，实际返回 42。
+动态装载器和外部 allocator 仍是明确的运行可信依赖，不声称 freestanding
+资源 ABI、性能、新 ABI 或完整语言证明。
+
+同一 E2E 先实际执行两个拒绝输入：consumed chain 再使用，以及存在 live
+read-head loan 时 drop owner。两者都在程序编译前被 native nominal 拒绝，
+stdout 为空，完整 HIATERR1 与原诊断字节和结构一致，未产生 object 或共享库。
+宿主只做字节与 manifest 编排、ELF 元数据检查和真实函数调用；没有宿主 IR
+解析器、语义解释器、代码发射器、系统 C 编译器或系统链接器参与该成功路径。
+
+可复用驱动为 `tests/hia_typed_native_coordinator_e2e.py`，其显式 baseline
+分别绑定当前源码、编译器、coordinator、固定输入、Core/诊断黄金值及实际
+Python 版本。以 `python -I -B` 顺序执行 `--mode build`、`--mode pipeline`、
+`--mode execute`；机器可读记录包含本轮 baseline 与全部输出报告指纹。
+原 archived driver 的 Python 3.14.4 路径要求已替换为本轮 baseline 的明确
+版本绑定，并复用已有 Linux seal 常量；原20秒编译/执行和35秒coordinator
+调用边界及原语义断言保留。这一功能正例与两个拒绝程序单独记账，不增加
+上面的413项库存，也不把它们算作 installed Worker/CLI/MCP 通过。
+
 ## 默认发行和 Worker 的具体接续
 
 恢复材料保留了发行、Agent 和 runtime 的作者实现，但它们基于较早源码。
@@ -120,7 +150,8 @@ nominal、program-selfhost 和 loaded-source 的截止时间与来源捕获修�
 5. **实际闭合门禁。** 完成上面登记后，使用新的完整来源重跑 native cold、
    完整发行 DAG、安装和 bundle 构造；执行原 34 个 Agent host controls
    （归档 git blob `6a7927f1fa5584e1b8fa73a4f2fc5bcfb13c983c`），再进行实际
-   Worker 正例/拒绝与泄漏检查、公开 runtime route 和原 main(42)=42 E2E。
+   Worker 正例/拒绝与泄漏检查、公开 runtime route，并把本轮已通过的
+   main(42)=42 有限 E2E 接到实际安装产品身份。
    需要当前调用身份与结果全部对应后才能提升安装/运行资格和清理旧实现。
 
 这次汇入没有新增公共资源 ABI。公共 entry 仍是原 scalar ABI，chain/buffer
