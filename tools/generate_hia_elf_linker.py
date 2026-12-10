@@ -12,6 +12,7 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
+PROFILE = 'hepta.hia.elf-static-linker.v2-common-data'
 WIRE_LIMIT = 8 << 20
 OUTPUT_LIMIT = 8 << 20
 WORKSPACE_BYTES = 16 << 20
@@ -52,6 +53,11 @@ def link(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         i = i + 1
     if symbols(s, w) == 0:
         return 4294967295
+    if common_storage(w) == 0:
+        return 4294967294
+    total = get(w, 64)
+    if length(o) < total:
+        return 4294967294
     found = global_find(s, w, 32, name)
     if found == 0:
         return 4294967295
@@ -208,7 +214,9 @@ def read_symbol(s:readbuf, w:mutbuf, record:u64, i:u64) -> u64:
     section = uint(s, at + 6, 2)
     value = uint(s, at + 8, 8)
     extent = uint(s, at + 16, 8)
-    if (binding != 0 and binding != 1 and binding != 2) or kind > 4 or byte(s, at + 5) > 3:
+    if (binding != 0 and binding != 1 and binding != 2) or byte(s, at + 5) > 3:
+        return 0
+    if kind > 4 and (kind != 5 or section != 65522):
         return 0
     if (i < local and binding != 0) or (i >= local and binding == 0):
         return 0
@@ -219,6 +227,7 @@ def read_symbol(s:readbuf, w:mutbuf, record:u64, i:u64) -> u64:
     put(w, sym + 8, n)
     defined = 0
     flags = 0
+    alignment = 0
     if i == 0:
         j = 0
         while j < 24:
@@ -229,33 +238,58 @@ def read_symbol(s:readbuf, w:mutbuf, record:u64, i:u64) -> u64:
         if value != 0 or extent != 0:
             return 0
     else:
-        if section == 65521:
-            defined = 2
-        else:
-            if section >= get(w, record + 24):
+        if section == 65522:
+            # SHN_COMMON uses st_value as alignment, not as an address.
+            # Only global data commons are in this bounded profile. Pending
+            # size/alignment share the existing symbol record until all strong
+            # definitions have been seen; overridden commons consume no space.
+            if binding != 1 or (kind != 0 and kind != 1 and kind != 5):
                 return 0
-            sec = 16384 + (get(w, record + 16) + section) * 48
-            flags = get(w, sec + 16)
-            if (flags & 2) == 0:
-                # File/debug-only symbols have no runtime address;
-                # record them as undefined, refusing any actual use.
-                defined = 0
+            if value == 0 or value > 4096 or (value & (value - 1)) != 0:
+                return 0
+            alignment = value
+            value = extent
+            defined = 3
+            flags = 3
+        else:
+            if section == 65521:
+                defined = 2
             else:
-                if value > get(w, sec + 8) or extent > get(w, sec + 8) - value:
+                if section >= get(w, record + 24):
                     return 0
-                defined = 1
-                value = 4194304 + get(w, sec + 24) + value
+                sec = 16384 + (get(w, record + 16) + section) * 48
+                flags = get(w, sec + 16)
+                if (flags & 2) == 0:
+                    # File/debug-only symbols have no runtime address;
+                    # record them as undefined, refusing any actual use.
+                    defined = 0
+                else:
+                    if value > get(w, sec + 8) or extent > get(w, sec + 8) - value:
+                        return 0
+                    defined = 1
+                    value = 4194304 + get(w, sec + 24) + value
     put(w, sym + 16, value)
-    put(w, sym + 24, binding | (kind << 8) | (defined << 16) | (flags << 24))
+    put(w, sym + 24, binding | (kind << 8) | (defined << 16) | (flags << 24) | (alignment << 32))
     if binding != 0 and defined != 0:
+        rank = binding
+        if defined == 3:
+            rank = 3
         old = global_find(s, w, get(w, sym), n)
         if old != 0:
             previous = get(w, old + 24)
-            if previous == 1 and binding == 1:
+            # Strong definitions > common storage > weak definitions.
+            if previous == 1 and rank == 1:
                 return 0
-            if previous == 2 and binding == 1:
+            if previous == 3 and rank == 3:
+                selected = get(w, old + 16)
+                if value > get(w, selected + 16):
+                    put(w, selected + 16, value)
+                info = get(w, selected + 24)
+                if alignment > (info >> 32):
+                    put(w, selected + 24, (info & 4294967295) | (alignment << 32))
+            if (previous == 2 and rank != 2) or (previous == 3 and rank == 1):
                 put(w, old + 16, sym)
-                put(w, old + 24, binding)
+                put(w, old + 24, rank)
         else:
             if get(w, 24) >= 8192:
                 return 0
@@ -263,9 +297,29 @@ def read_symbol(s:readbuf, w:mutbuf, record:u64, i:u64) -> u64:
             put(w, old, get(w, sym))
             put(w, old + 8, n)
             put(w, old + 16, sym)
-            put(w, old + 24, binding)
+            put(w, old + 24, rank)
             put(w, 24, get(w, 24) + 1)
     return 1
+
+def common_storage(w:mutbuf) -> u64:
+    i = 0
+    while i < get(w, 24):
+        row = 1310720 + i * 32
+        if get(w, row + 24) == 3:
+            sym = get(w, row + 16)
+            info = get(w, sym + 24)
+            out = aligned(get(w, 64), info >> 32)
+            size = get(w, sym + 16)
+            # Check before addition, including a full-width hostile st_size.
+            if out > 8388608 or size > 8388608 - out:
+                return 0
+            put(w, sym + 16, 4194304 + out)
+            put(w, sym + 24, (info & 65535) | (1 << 16) | (3 << 24))
+            put(w, 64, out + size)
+        i = i + 1
+    put(w, 48, get(w, 64) - get(w, 56))
+    return 1
+
 
 def relocations(s:readbuf, w:mutbuf) -> u64:
     obj = 0

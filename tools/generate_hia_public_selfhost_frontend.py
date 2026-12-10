@@ -33,6 +33,15 @@ def render_public_core(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     mode = get(w, 40)
     put(o, 48, get(w, 48))
     put(o, 56, get(w, 56))
+    if mode == 0 and explicit_source(s):
+        if length(s) > WIRE_LIMIT:
+            return input_refusal(o, w, 4294967294)
+        at = 0
+        while at < length(s):
+            store(o, CANONICAL_OFFSET + at, byte(s, at))
+            at = at + 1
+        frame(o, 1, 5, length(s), 0, 0, 0, 0, 0, 0)
+        return 1
     result = widen(decode_json(s, w, o))
     if result >= 4294967292:
         if mode == 0:
@@ -249,6 +258,19 @@ def public_refusal(o:mutbuf, w:mutbuf, reason:u64, name:u64) -> u32:
         token(o, w, name, 0)
     frame(o, 2, 0, 0, 0, 0, 0, 2, 0, get(w, 56) - CANONICAL_OFFSET)
     return PROFILE_REFUSAL
+
+def explicit_source(s:readbuf) -> bool:
+    at = 0
+    skipping = True
+    while at < length(s) and skipping:
+        ch = byte(s, at)
+        if ch == 32 or ch == 9 or ch == 10 or ch == 13:
+            at = at + 1
+        else:
+            skipping = False
+    if length(s) - at < 8:
+        return False
+    return byte(s, at) == 104 and byte(s, at + 1) == 105 and byte(s, at + 2) == 97 and byte(s, at + 3) == 45 and byte(s, at + 4) == 97 and byte(s, at + 5) == 115 and byte(s, at + 6) == 109 and byte(s, at + 7) == 46
 
 def input_refusal(o:mutbuf, w:mutbuf, status:u64) -> u32:
     output_begin(w, CANONICAL_OFFSET, CANONICAL_OFFSET + WIRE_LIMIT)

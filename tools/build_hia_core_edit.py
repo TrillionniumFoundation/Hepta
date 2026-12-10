@@ -99,7 +99,12 @@ OBJECT_BUILD_IMAGES = {
     BOOTSTRAP + 'sha256_stream.hepta': 'build_shared_hash',
     CLI + 'shared_build_report.hepta': 'build_shared_report',
     **{path: 'build_' + label for path, label in REGISTER_IMAGES.items()},
+    CLI + 'source_input.hepta': 'explicit_source_input',
 }
+# Keep every physical source-link ordinal unchanged. The source-input owner is
+# already the last object payload; only its stored representation becomes packed.
+PACKED_BUILD_IMAGES = {**PACKED_BUILD_IMAGES,
+                       CLI + 'source_input.hepta': 'explicit_source_input'}
 EDIT_QUERY_IMAGES = {
     BOOTSTRAP + 'core_patch.hepta': 'edit_base_extract',
     CORE_ADMISSION: 'edit_base_admission',

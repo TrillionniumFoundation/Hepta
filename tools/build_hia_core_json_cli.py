@@ -19,6 +19,7 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 from tools.generate_hia_core_json_cli import MAGIC, LIMIT
+from hepta.hia_core_json_frontend_native import OUTPUT_PROFILES
 from tools.build_hia_json_preflight import (admit_cold_build, current_sources,
                                            build as build_frontend)
 from tools.build_hia_source_build import _check_pack_output
@@ -29,7 +30,7 @@ SOURCE = ROOT/'examples/hia_bootstrap/core_json_cli_packer.hepta'
 
 
 def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='flat') -> Path:
-    if type(output_profile) is not str or output_profile not in ('flat','elf','exec'):
+    if type(output_profile) is not str or output_profile not in OUTPUT_PROFILES:
         raise ValueError('unknown native JSON CLI output profile')
     compiler_raw, cold_raw, packer_source = compiler.read_bytes(), cold_report.read_bytes(), SOURCE.read_bytes()
     frontend_source = (ROOT/'examples/hia_bootstrap/core_json_frontend.hepta').read_bytes()
@@ -46,7 +47,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     packer, compile_receipt = compile_stage(output, 'native-packer', compiler, packer_source)
     packer_raw = packer.read_bytes()
     frame = struct.pack('<4Q', MAGIC, len(frontend_raw), len(compiler_raw),
-                        ('flat','elf','exec').index(output_profile))
+                        OUTPUT_PROFILES.index(output_profile))
     frame += frontend_raw + compiler_raw
     if len(frame) > LIMIT:
         raise ValueError('qualified images exceed unchanged packer source capacity')
@@ -97,7 +98,7 @@ def main():
     parser.add_argument('--compiler', type=Path, required=True)
     parser.add_argument('--cold-report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--output-profile', choices=('flat','elf','exec'), default='flat')
+    parser.add_argument('--output-profile', choices=OUTPUT_PROFILES, default='flat')
     args = parser.parse_args()
     print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
                 output_profile=args.output_profile))

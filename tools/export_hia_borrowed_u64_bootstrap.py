@@ -20,6 +20,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 from tools import export_hia_native_cold_bootstrap as retained
 from tools import hia_borrowed_u64_cold_profile as cold
+from tools import hia_borrowed_u64_operator_profile as operator
 from tools import hia_borrowed_u64_preparation_receipt as selection
 
 SELF = "tools/export_hia_borrowed_u64_bootstrap.py"
@@ -27,6 +28,7 @@ RETAINED = (48009, "5774c1bd2549576790fe04a1b979dc1a57f87d2a3d8e4d2c927c2088ac7f
 EXECUTED_SOURCES = {
     SELF: Path(__file__).read_bytes(),
     "tools/hia_borrowed_u64_cold_profile.py": Path(cold.__file__).read_bytes(),
+    "tools/hia_borrowed_u64_operator_profile.py": Path(operator.__file__).read_bytes(),
     "tools/hia_borrowed_u64_preparation_receipt.py": Path(selection.__file__).read_bytes(),
 }
 
@@ -53,7 +55,7 @@ def _statement(module, expected):
 
 
 def reviewed_metadata(raw):
-    previous = cold.metadata_predecessor(raw)
+    previous = operator.metadata_predecessor(raw)
     # This is the complete original reader, including its exact metadata pin,
     # complete ordered catalog pin, sixty phases and original node count.
     result = retained.reviewed_preparation_metadata(previous)

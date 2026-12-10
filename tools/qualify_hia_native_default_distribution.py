@@ -228,6 +228,29 @@ def installation(source, wheel, producer_path, compiler, cold_report, ordinary_c
         save(output / "result.json", report)
 
 
+def retained_backend_directories(case, temporary_paths, wheel_directory, original_directory):
+    """Keep construction evidence and retain the publisher's real directory context."""
+    class RetainedDirectory:
+        def __init__(self):
+            self.path = case / ("work-" + str(len(temporary_paths)))
+            self.path.mkdir(mode=0o700)
+            temporary_paths.append(self.path)
+        def __enter__(self):
+            return str(self.path)
+        def __exit__(self, *_):
+            return False
+
+    def directory(*, prefix, dir=None):
+        if prefix == "hia-wheel-":
+            require(dir is None, "construction evidence cannot select another parent")
+            return RetainedDirectory()
+        require(prefix == ".hia-wheel-publish-" and dir == wheel_directory,
+                "unexpected backend publication temporary domain")
+        return original_directory(prefix=prefix, dir=dir)
+
+    return directory
+
+
 def build_defaults(source, output, *, reuse_cold_for_false=False):
     from tools import hia_wheel_backend as backend
     from tools import build_hia_native_distribution as adapter
@@ -251,21 +274,12 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
     original_build = adapter.build
     original_reference_build = reference.build
     original_select = backend._select_cold_inputs
+    original_directory = backend.TemporaryDirectory
     reference_calls = []
     for label, explicit in (("omitted", False), ("explicit-false", True)):
         case = output / label
         case.mkdir(mode=0o700)
         calls, temporary_paths, selected = [], [], []
-        class RetainedDirectory:
-            def __init__(self, prefix):
-                require(prefix == "hia-wheel-", "unexpected backend temporary domain")
-                self.path = case / ("work-" + str(len(temporary_paths)))
-                self.path.mkdir(mode=0o700)
-                temporary_paths.append(self.path)
-            def __enter__(self):
-                return str(self.path)
-            def __exit__(self, *_):
-                return False
         def observed_select(work):
             if explicit and reuse_cold_for_false:
                 require(first_inputs is not None, "no qualified first default cold to reuse")
@@ -292,7 +306,8 @@ def build_defaults(source, output, *, reuse_cold_for_false=False):
         try:
             wheels = case / "wheels"
             wheels.mkdir()
-            with patch.object(backend, "TemporaryDirectory", RetainedDirectory), \
+            directory = retained_backend_directories(case, temporary_paths, wheels, original_directory)
+            with patch.object(backend, "TemporaryDirectory", directory), \
                     patch.object(backend, "_select_cold_inputs", observed_select), \
                     patch.object(adapter, "build", observed_build), \
                     patch.object(reference, "build", observed_reference):

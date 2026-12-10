@@ -107,6 +107,7 @@ def derivation_program():
     chosen = typed.current.service.replace_constants(ast.Module(body=nodes, type_ignores=[]), (
         ('tools/hia_current_source_derivation.py', selected.SELF, 1),
         ('tools/hia_background_bridge_native_prepare.py', selected.preparation.SELF, 1),
+        ('tools/author_hia_native_distribution_frontend.py', 'tools/author_hia_typed_native_distribution_frontend.py', 1),
         ('CURRENT_BRIDGE_THIRTEEN_PRODUCTS_PASS', 'TYPED_CURRENT_THIRTEEN_PRODUCTS_PASS', 1),))
     chosen = selected.previous._statement_successor(chosen,
         "run('preparation', 'tools/hia_typed_current_native_prepare.py', "

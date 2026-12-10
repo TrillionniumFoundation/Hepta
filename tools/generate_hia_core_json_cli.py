@@ -66,6 +66,7 @@ def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=
     emit('49 c7 40 30'); word(1 << 20)             # maximum nodes
     emit('49 c7 40 38'); word(128)                 # maximum depth
     emit('41 c7 40 28'); hole('profile')
+    emit('45 8b 78 28')                           # r15d = admitted operator profile
     emit('e8'); hole('frontend')
     emit('83 f8 fe'); branch('0f 84', 'space')
     if legacy_frontend_errors:
@@ -86,6 +87,18 @@ def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=
     emit('e8'); hole('compiler')
     emit('83 f8 fe'); branch('0f 84', 'space')
     emit('3d'); word(LIMIT); branch('0f 87', 'invalid')
+    # Successful native compilation retains its semantic output selection at
+    # scratch word 232. Bind both directions of the borrowed-u64 ABI before
+    # publishing any output; a payload module or flat byte format is not consent.
+    emit('49 83 bc 24'); word(arena_offset + 232); emit('03')
+    branch('0f 87', 'invalid')
+    emit('41 83 ff 03'); branch('0f 84', 'require_u64')
+    emit('49 83 bc 24'); word(arena_offset + 232); emit('03')
+    branch('0f 84', 'invalid'); branch('e9', 'abi_matched')
+    label('require_u64')
+    emit('49 83 bc 24'); word(arena_offset + 232); emit('03')
+    branch('0f 85', 'invalid')
+    label('abi_matched')
     if require_elf:
         emit('83 f8 40'); branch('0f 82','invalid')
         emit('41 81 3c 24 7f 45 4c 46'); branch('0f 85','invalid')
@@ -122,7 +135,7 @@ def source_program():
     frontend = read_word(s, 8)
     compiler = read_word(s, 16)
     profile = read_word(s, 24)
-    if frontend == 0 or compiler == 0 or frontend > 1048576 or compiler > 1048576 or profile > 2:
+    if frontend == 0 or compiler == 0 or frontend > 1048576 or compiler > 1048576 or profile > 3:
         return 4294967295
     if length(s) != 32 + frontend + compiler:
         return 4294967295

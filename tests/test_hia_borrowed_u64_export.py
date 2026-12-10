@@ -31,7 +31,9 @@ class BorrowedU64ExportTests(unittest.TestCase):
         raw = (ROOT / export.cold.METADATA).read_bytes()
         with self.assertRaisesRegex(ValueError, "complete reviewed native preparation metadata"):
             export.retained.reviewed_preparation_metadata(raw)
-        old = export.cold.metadata_predecessor(raw)
+        with self.assertRaisesRegex(ValueError, "unreviewed complete u64 metadata"):
+            export.cold.metadata_predecessor(raw)
+        old = export.operator.metadata_predecessor(raw)
         self.assertEqual(export.retained.reviewed_preparation_metadata(old), 479890)
         self.assertEqual(export.reviewed_metadata(raw), 479890)
         for changed in (old, raw + b"\n", raw[:-1]):
@@ -43,6 +45,29 @@ class BorrowedU64ExportTests(unittest.TestCase):
             document["native_cold_qualification"][field] = value
             with self.assertRaises(ValueError):
                 export.reviewed_metadata((json.dumps(document, sort_keys=True, indent=2) + "\n").encode())
+
+    def test_executed_current_and_retained_metadata_readers_are_both_bound(self):
+        names = ("tools/hia_borrowed_u64_cold_profile.py",
+                 "tools/hia_borrowed_u64_operator_profile.py")
+        rows = dict(export.EXECUTED_SOURCES)
+        rows["tools/export_hia_native_cold_bootstrap.py"] = Path(export.retained.__file__).read_bytes()
+
+        class Source:
+            root = ROOT
+
+            def read(self, name):
+                return rows[name]
+
+        export.check_executed_sources(Source())
+        for name in names:
+            self.assertEqual(rows[name], (ROOT / name).read_bytes())
+            original = rows[name]
+            try:
+                rows[name] += b"\n"
+                with self.assertRaisesRegex(ValueError, "export reader differs from its executing source"):
+                    export.check_executed_sources(Source())
+            finally:
+                rows[name] = original
 
     def test_complete_old_export_body_and_preparation_inverse_remain_required(self):
         raw = Path(export.retained.__file__).read_bytes()

@@ -133,8 +133,10 @@ try:
   client=Client(config,D/('entry-'+fault))
   initial=client.invoke();snapshot=jobs(client.state);assert len(snapshot)==1
   original_record=next(iter(snapshot.values()));assert original_record['launch_state']=='launch_unknown'
-  assert initial['response']['status']=='accepted',initial
+  assert initial['response']['status']=='unknown',initial
+  assert initial['response']['error']['retry_action']=='observe_original',initial
   repeated=client.invoke();assert repeated['response']['status']=='unknown' and jobs(client.state)==snapshot
+  assert initial['response']==repeated['response'],(initial,repeated)
   record('entry-'+fault+'-retains-unknown-no-relaunch',first=initial,replay=repeated,jobs=snapshot)
   if fault=='absent':entry.with_suffix('.held').rename(entry)
   else:entry.chmod(0o500)
