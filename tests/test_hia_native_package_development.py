@@ -45,6 +45,10 @@ EXPECTED = (
     "tests/x86_privileged_qemu/boot.S",
     "tools/hia_cell_bridge_entry.S",
     "tools/hia_core_unpack_transaction.S",
+    "examples/hia_bootstrap/selfhost_borrowed_adapter.hepta",
+    "examples/hia_bootstrap/selfhost_borrowed_packer.hepta",
+    "examples/hia_bootstrap/selfhost_borrowed_projector.hepta",
+    "tools/hia_selfhost_borrowed_coordinator.S",
 )
 
 
@@ -57,11 +61,13 @@ def project(raw, profile, reverse):
     # relation. Original method bodies, endpoints and fixture stay unchanged.
     from tools.hia_native_package_source_history import rewrite
     from tools import hia_native_package_optional_target_successor as target_successor
+    from tools import hia_native_package_development_successor as development_successor
     suffix_raw = (ROOT / SUFFIX_PROFILE).read_bytes()
     if identity(suffix_raw) != SUFFIX_PROFILE_PIN:
         raise ValueError("complete authoring suffix successor profile differs")
     suffix = json.loads(suffix_raw)["source_relations"][SOURCE]
     if reverse:
+        raw = development_successor.classifier(raw, reverse=True)
         raw = target_successor.project(raw, reverse=True)
         raw = rewrite(raw, suffix, inverse=True)
     expected = profile["current_source" if reverse else "original_source"]
@@ -84,6 +90,7 @@ def project(raw, profile, reverse):
     if not reverse:
         result = rewrite(result, suffix)
         result = target_successor.project(result)
+        result = development_successor.classifier(result)
     return result
 
 
@@ -315,10 +322,10 @@ class DevelopmentPackageCustodyTests(unittest.TestCase):
         sources = current_sources()
         native = json.loads((ROOT / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json").read_bytes())["paths"]
         cold = json.loads((ROOT / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").read_bytes())["files"]
-        self.assertEqual(len(native), 1912)
-        self.assertEqual(len(set(native)), 1912)
-        self.assertEqual(len(cold), 1911)
-        self.assertEqual(len(set(cold)), 1911)
+        self.assertEqual(len(native), 1924)
+        self.assertEqual(len(set(native)), 1924)
+        self.assertEqual(len(cold), 1923)
+        self.assertEqual(len(set(cold)), 1923)
         self.assertEqual(set(sources), set(native))
         self.assertEqual(set(native), set(cold) | {"docs/HIA_SELFHOST_CORE_SUPPORT.json"})
         self.assertEqual(set(native) - set(cold), {"docs/HIA_SELFHOST_CORE_SUPPORT.json"})
