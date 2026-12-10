@@ -21,12 +21,15 @@ from tools import hia_current_source_derivation as previous
 from tools import qualify_hia_current_source_derivation as history
 from tools import hia_typed_current_native_prepare as preparation
 from tools import hia_typed_current_source_profile as typed
+from tools import hia_background_bridge_source_derivation as bridge_derivation
 
 SELF = 'tools/hia_typed_current_source_derivation.py'
 PROFILE = typed.PROFILE
 RELATION = 'tests/fixtures/hia_typed_current_source_derivation_v1.json'
 RELATION_PIN = {'bytes': 14079, 'sha256': 'd3f6f8e82789654d6c0900d2ea74ac775d2d6bd6ed8b136b38a1eb2ea8b55ff5'}
 PREVIOUS_PIN = (8179, '0b949cfe8ad3194e1ac69cb443e407c7eab3559cacfc21f977ac8bcb07b16827')
+BRIDGE_DERIVATION_PIN = (4181, 'a180f4b50bb9cc10e5abbb048decf5cfe2b73fa652c287c42a6f812e94062b85')
+BRIDGE_GENERATION_PIN = (14011, '1d91aec29c244119b54f8a271ec8e4be467573de5c8415f47ab44c148708fbc0')
 WORKER_PATHS = history.WORKER_PATHS
 SUPPORT = (SELF, RELATION, 'tests/test_hia_typed_current_source_derivation.py')
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -147,13 +150,43 @@ def preparation_validator():
     return namespace['validate_preparation_selection']
 
 
+def generation_preparation_validator():
+    """Keep the actual e46 generation selector and its whole original body."""
+    controls, generation = bridge_derivation.controls, bridge_derivation.generation
+    require(pin(Path(controls.__file__).read_bytes()) == BRIDGE_GENERATION_PIN,
+            'complete current bridge generation selector differs')
+    read = lambda name: (ROOT / name).read_bytes()
+    original = controls.retained_function(generation, 'validate_preparation_selection', read)
+    raw = controls.source_predecessor(generation.SELF, read(generation.SELF))
+    nodes = [node for node in ast.parse(raw).body if isinstance(node, ast.FunctionDef)
+             and node.name == 'validate_preparation_selection']
+    require(len(nodes) == 1, 'complete retained generation validator inventory differs')
+    selected = previous._statement_successor(ast.Module(body=nodes, type_ignores=[]),
+        'original = current.current.service.retained_function(current, "validate_preparation_selection", CURRENT_CAPTURE_PIN)',
+        'original = _typed_base_validator')
+    scope = dict(original.__globals__, _typed_base_validator=preparation_validator())
+    exec(compile(ast.fix_missing_locations(selected), '<typed-retained-generation-validator>', 'exec'), scope)
+    return scope['validate_preparation_selection']
+
+
+def bridge_preparation_validator():
+    """Select only the 1924 base callback in the complete current bridge gate."""
+    raw = Path(bridge_derivation.__file__).read_bytes()
+    require(pin(raw) == BRIDGE_DERIVATION_PIN,
+            'complete current bridge preparation observer differs')
+    nodes = [node for node in ast.parse(raw).body if isinstance(node, ast.FunctionDef)
+             and node.name == 'validate_preparation_selection']
+    require(len(nodes) == 1, 'complete current bridge validator inventory differs')
+    selected = previous._statement_successor(ast.Module(body=nodes, type_ignores=[]),
+        'original = controls.retained_function(generation, "validate_preparation_selection", lambda name: (source / name).read_bytes())',
+        'original = _typed_generation_validator()')
+    scope = dict(vars(bridge_derivation), _typed_generation_validator=generation_preparation_validator)
+    exec(compile(ast.fix_missing_locations(selected), '<typed-current-bridge-validator>', 'exec'), scope)
+    return scope['validate_preparation_selection']
+
+
 def validate_preparation_selection(report, source):
-    require(preparation_validator()(report, source) is True,
-            'complete original preparation selection failed')
-    require('generation_composite_successor' in report,
-            'typed preparation generation selection record is missing')
-    preparation.generation.unchanged(Path(source), report['generation_composite_successor'])
-    return True
+    return bridge_preparation_validator()(report, source)
 
 
 def product_scope(namespace=None):

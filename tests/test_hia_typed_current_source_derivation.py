@@ -266,9 +266,10 @@ class TypedCurrentSourceDerivationControls(unittest.TestCase):
             'source_authority': dict(zip(('bytes', 'sha256'), typed.AUTHORITY_PIN)),
             'typed_current_source_successor': preparation.capture_selection(ROOT),
             'borrowed_u64_successor': preparation.previous.borrowed.capture_selection(ROOT),
-            'generation_composite_successor': preparation.generation.capture_selection(ROOT)}
+            'generation_composite_successor': preparation.bridge.capture_retained_generation(ROOT),
+            'background_bridge_successor': preparation.bridge.capture_selection(ROOT)}
 
-    def test_actual_three_physical_selectors_and_all_original_limits_are_checked(self):
+    def test_actual_four_physical_selectors_and_all_original_limits_are_checked(self):
         report = self.selection_report()
         self.assertTrue(current.validate_preparation_selection(report, ROOT))
         for name, value in (('source_count', 1912), ('phase_count', 59),
@@ -278,7 +279,7 @@ class TypedCurrentSourceDerivationControls(unittest.TestCase):
             with self.subTest(field=name), self.assertRaises(ValueError):
                 current.validate_preparation_selection(dict(report, **{name: value}), ROOT)
         for name in ('typed_current_source_successor', 'borrowed_u64_successor',
-                     'generation_composite_successor'):
+                     'generation_composite_successor', 'background_bridge_successor'):
             changed = deepcopy(report)
             changed[name]['profile'] = 'unregistered-selection'
             with self.subTest(selection=name), self.assertRaises(ValueError):
@@ -289,7 +290,11 @@ class TypedCurrentSourceDerivationControls(unittest.TestCase):
             current.validate_preparation_selection(renamed, ROOT)
         absent = dict(report)
         del absent['generation_composite_successor']
-        with self.assertRaisesRegex(ValueError, 'generation selection record is missing'):
+        with self.assertRaisesRegex(ValueError, 'generation preparation selection record is missing'):
+            current.validate_preparation_selection(absent, ROOT)
+        absent = dict(report)
+        del absent['background_bridge_successor']
+        with self.assertRaisesRegex(ValueError, 'actual bridge preparation selection receipt is required'):
             current.validate_preparation_selection(absent, ROOT)
 
     def test_new_observer_remains_outside_all_installed_and_native_domains(self):
