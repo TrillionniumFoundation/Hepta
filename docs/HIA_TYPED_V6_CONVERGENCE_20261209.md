@@ -629,3 +629,18 @@ Python 版本。以 `python -I -B` 顺序执行 `--mode build`、`--mode pipelin
 这次汇入没有新增公共资源 ABI。公共 entry 仍是原 scalar ABI，chain/buffer
 参数和结果仍拒绝；task resource 不在此 chain slice。它也没有扩大原语言的
 function、block、operation、signature、单 image 或 JSON/scratch 边界。
+
+
+## Retained 8e native wheel: actual artifact-only installation readback
+
+The original `8e7f88913c46e24c9aca3bf459c1e1cf7ee63409` full gate completed its native wheel build before the qualifier failed at temporary publication directory construction. The existing wheel was independently admitted and installed with that exact source's original, unchanged `qualify_hia_native_default_distribution.py` artifact-only entry. No native build was repeated and no original source or report was changed.
+
+AI395 job `1a25e8551e2-10ced-147a` terminated successfully with exit 0 and complete durable output. The original qualifier reported `COMPLETE_NATIVE_WHEEL_PIP_INSTALL_AND_ORIGINAL_7_CLI`: pip installed 376 files, including 369 native command members, with all original bytes and executable status checks satisfied. It verified the exact archive inventory, original cold admission, native dispatcher reproduction, source manifest, pip metadata, absence of hosted runtime files, and unchanged terminal inputs.
+
+All seven ordinary/installed pairs matched return code, stdout and stderr: help, version, capabilities, catalog, bad-command, check-assembly and import-assembly. Both bad-command calls returned the original status 2; every other command returned 0. All fourteen native captures had terminal process groups, their original 60-second budgets, and execution traces without a forbidden hosted runtime. The existing source-qualified ordinary depot supplied the comparison CLI; another installer was unnecessary.
+
+The actual wheel is 316198304 bytes, SHA256 `50b42697f6b1cf283e796b0cc8368403cef64cd9ccd4eeb7718244d90ea928fb`. The original artifact readback result is 216687 bytes, SHA256 `6229336c00f2561aa33dc01c8e5986a95e6bee46f739923d0e273a45f3daba3d`. All 61 original selection, result, command, stdout, stderr and trace files were copied losslessly; their 79197-byte archive has SHA256 `d324e6cabe5bd0ee617f895d368be35fbdb6fb4acbe8b17fe9f17ad39f8676af`. Exact remote paths, argv, per-file identities and every command receipt are retained in the accompanying JSON entry.
+
+The independent review of fix `6c72723055764954c033427c1f0f4df21a9c7518` also passed four actual publication, collision, cleanup and refusal controls. The publisher itself is unchanged. Only construction evidence remains retained; publication delegates to the real, previously captured `TemporaryDirectory` constructor and requires the exact destination parent.
+
+This result qualifies the retained 8e artifact's installation and original seven CLI cases. It does not qualify the two default public build calls, the current 1924 source, typed Worker/business behavior, or whole-native delivery. Those scope flags remain false.
