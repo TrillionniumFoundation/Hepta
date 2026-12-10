@@ -2723,7 +2723,268 @@
       }
     }
   },
-  "latest_source_commit": "f05c3a62d11f16c6ca0483349befc3f60a4d53db",
+  "latest_protocol03_and_native_derivation": {
+    "actual_controls": [
+      {
+        "log": "current-native-worker-install-controls-v2.stderr",
+        "passed": true,
+        "scope": "native installer, Worker construction, current v24 bundle",
+        "seconds": 2.212,
+        "tests": 34
+      },
+      {
+        "log": "current-typed-background-8e-controls.stderr",
+        "passed": true,
+        "scope": "typed source/profile and complete 8e bridge preparation",
+        "seconds": 40.521,
+        "tests": 36
+      },
+      {
+        "log": "current-typed-publication-phase-a-controls-v4.stderr",
+        "passed": true,
+        "scope": "phase A with explicit adapter/owner custody",
+        "seconds": 1.392,
+        "tests": 14
+      },
+      {
+        "includes_phase_a_tests": true,
+        "log": "current-typed-publication-phase-b-controls-v2.stderr",
+        "passed": true,
+        "scope": "phase B plus all phase A controls",
+        "seconds": 2.045,
+        "tests": 19
+      }
+    ],
+    "evidence_pins": {
+      "current-native-worker-install-controls-v2.stderr": {
+        "bytes": 7014,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-native-worker-install-controls-v2.stderr",
+        "sha256": "06fabf95a28839dbda6007ced777a6f63e1b005e8fea0dcfdb1baef8d628fdb6"
+      },
+      "current-native-worker-install-controls.stderr": {
+        "bytes": 9939,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-native-worker-install-controls.stderr",
+        "sha256": "962769ef99929ed9029fe4b67efba433397a12938f46a7959696567717500121"
+      },
+      "current-typed-background-8e-controls.stderr": {
+        "bytes": 7680,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-background-8e-controls.stderr",
+        "sha256": "11ca5316c3289a2c7fc96ac8de3d0b85b2a6feceba55a42c51a9b80733cbe1c5"
+      },
+      "current-typed-background-preparation-controls.stderr": {
+        "bytes": 7680,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-background-preparation-controls.stderr",
+        "sha256": "1de81635e395dcc633288e7d90f9fcb43e9229ce55d00b77b6ff2d75d19bec17"
+      },
+      "current-typed-publication-phase-a-controls-v2.stderr": {
+        "bytes": 3168,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-a-controls-v2.stderr",
+        "sha256": "52026d0a3108f6e0569d13a57161ac982651445818bd73cdf76fc37e0a302ef0"
+      },
+      "current-typed-publication-phase-a-controls-v3.stderr": {
+        "bytes": 4147,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-a-controls-v3.stderr",
+        "sha256": "8e32592cef73709f43288892b8065d13d9168388cfc2cc77fb386417b27aef58"
+      },
+      "current-typed-publication-phase-a-controls-v4.stderr": {
+        "bytes": 3168,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-a-controls-v4.stderr",
+        "sha256": "79a48480f1993461f2e9a99d0f64453d35dd83180a4ea01a8128084fa57f106b"
+      },
+      "current-typed-publication-phase-a-controls.stderr": {
+        "bytes": 2938,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-a-controls.stderr",
+        "sha256": "75e58840a551f44600eadb1d71202159967369ba3f93d986316db7e2de438e5c"
+      },
+      "current-typed-publication-phase-b-controls-v2.stderr": {
+        "bytes": 4244,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-b-controls-v2.stderr",
+        "sha256": "413d6933d829a0c3024f2ec3b586cea7aa7a502e2f1c96c243720cccd0a51a70"
+      },
+      "current-typed-publication-phase-b-controls.stderr": {
+        "bytes": 5095,
+        "path": "/workspace/scratch/82ac8730eb6f/runtime-v6-evidence/current-typed-publication-phase-b-controls.stderr",
+        "sha256": "48d2a86fd13972b180c82020cc084bb513a753879a9047b0d7ea2ce5ab0f0d44"
+      }
+    },
+    "logical_cherry_pick_order": [
+      {
+        "commit": "5da42a258c8b2b680b88fe63e06beb625da48033",
+        "role": "native_protocol03"
+      },
+      {
+        "commit": "65e85b781340b7128bfe2395cb17ac87a5a1c6dc",
+        "role": "complete_bridge_composition"
+      },
+      {
+        "commit": "a3fcb4f1de12aa2f2d7ca4a4eaa8f8c3888bdb24",
+        "role": "complete_8e_selector"
+      },
+      {
+        "commit": "f40b3a46f77fa5a62255e8a6e9d3f65971b1c920",
+        "role": "phase_a_original_producer"
+      },
+      {
+        "commit": "a3d7a5fde09cf40a02ea8e1c0679548da938f3fd",
+        "role": "adapter_owner_input_custody"
+      },
+      {
+        "commit": "8e099394563ea77da646709bb8962a9c054b3ebb",
+        "role": "phase_b_complete_nine_stages"
+      }
+    ],
+    "phase_a": {
+      "actual_full_native_preparation_result_attached": false,
+      "actual_owner_requests_and_sealed_stdin_retained": true,
+      "before_contract_retained_as_exact_git_blob": true,
+      "cold_source_count": 1923,
+      "host_contract_fields_synthesized": false,
+      "native_source_count": 1924,
+      "original_roots": 7,
+      "phases": 60,
+      "physical_capture_rows_rewritten": false,
+      "prepared_outputs_use_separate_explicit_after_view": true,
+      "preseed_invocations": 61,
+      "preseed_sources": 16,
+      "producer_stdout_is_contract": true,
+      "qualification_nodes": 479890,
+      "stages": [
+        "source-input",
+        "preseed",
+        "preparation",
+        "preparation-products"
+      ],
+      "terminal_status": "native-source-products-pending-reviewed-commit"
+    },
+    "phase_b": {
+      "actual_full_nine_stage_result_attached": false,
+      "all_original_trace_assertions_preserved": true,
+      "before_after_native_manifest_bytes_equal_required": true,
+      "committed_git_inputs_required": true,
+      "complete_original_main_ast_inverse_verified": true,
+      "complete_original_preparation_reader_retained": true,
+      "construction_outer_seconds": 360,
+      "explicit_manifest_and_contract_bytes_and_sha256_required": true,
+      "independent_frontend_builds": 2,
+      "native_cleanup_seconds": 3,
+      "native_work_seconds": 180,
+      "no_tracked_source_or_development_changes_required": true,
+      "old_1912_and_a05_pins_modified": false,
+      "portable_complete_inverse_required": true,
+      "public_products": 13,
+      "stages": [
+        "source-input",
+        "preseed",
+        "preparation",
+        "preparation-products",
+        "authoring",
+        "construction",
+        "bootstrap-export",
+        "frontend",
+        "portable-projection"
+      ]
+    },
+    "protocol03": {
+      "actual_full_current_native_install_executed_here": false,
+      "base_v24_roles": 18,
+      "cleanup_seconds": 3,
+      "complete_original_capsule_kinds": 6,
+      "entry": "hia-worker-install",
+      "entry_exec_from_sealed_memfd": true,
+      "external_entry_sha256_required": true,
+      "full_current_v24_base_preserved": true,
+      "nominal_manifest_groups": 5,
+      "original_argv0_and_companion_bindings_preserved": true,
+      "original_work_seconds": 3600,
+      "outer_observer_seconds": 3603,
+      "same_cold_semantic_images": 11,
+      "same_package_nominal_unique_image_embedding_required": true,
+      "typed_helper_roles": 6
+    },
+    "qualification": {
+      "external_runtime_route": false,
+      "full_installed_typed_worker": false,
+      "live_service_activated": false,
+      "matching_1924_source_cold": false,
+      "retirement_authorized_by_these_controls": false,
+      "whole_1924_native_release": false,
+      "whole_hia_rewrite_complete": false
+    },
+    "remaining_actual_gates": [
+      "A: actual original-root preseed and complete preparation on exact committed combined pending source",
+      "Review actual native products and bind complete new native-production/package successor without changing old pending or 1912 expectations",
+      "B: fresh complete nine-stage chain and portable inverse on the clean committed successor",
+      "Fresh physical native-only export, complete 60-phase cold/mutations, original full release/install/rebuild chain",
+      "Same-round protocol03 typed Worker construction and actual installed typed main42/refusal requests without checkout/tools/host HIA compiler",
+      "Current public runtime route qualification before retirement or branch cleanup authority"
+    ],
+    "schema": "hepta.hia.typed-current-protocol03-and-native-derivation.v1",
+    "scope": "current source and process controls; fresh 1924 production qualification pending",
+    "source_commit": "8e099394563ea77da646709bb8962a9c054b3ebb",
+    "source_pins": {
+      "tests/test_hia_typed_current_native_install.py": {
+        "bytes": 10372,
+        "sha256": "1b93ba0bb1f66edc720e306424f7303beaed918035779f5fa9b5805f00cae414"
+      },
+      "tests/test_hia_typed_current_publication.py": {
+        "bytes": 23705,
+        "sha256": "aa1d0eb009173e7363d8fb25150d8f62e5baea5a9fbea0d413299bf9c8e6c442"
+      },
+      "tests/test_hia_typed_current_source_derivation.py": {
+        "bytes": 18215,
+        "sha256": "eaa1fbcb68d85fbe40a26077307549962cab3c828cfa1ff3e35453d76b4c4cd5"
+      },
+      "tests/test_hia_typed_current_source_profile.py": {
+        "bytes": 6636,
+        "sha256": "7b4e9657e621a339dd50170daf75b017d4833bd448d6113852ce6d55c5b696ed"
+      },
+      "tests/test_hia_typed_current_worker_build.py": {
+        "bytes": 11221,
+        "sha256": "496fa0ef439a797e42c38334288cfeddf73136f2562219e8027c8bb80d552eec"
+      },
+      "tests/test_hia_typed_current_worker_bundle.py": {
+        "bytes": 13429,
+        "sha256": "fb6557fb445a5536f7b4961c341ebe67b188725a87a2ac7579d81df7ffdd381b"
+      },
+      "tools/build_hia_typed_current_worker.py": {
+        "bytes": 23603,
+        "sha256": "3eb5b17134212fadc46a0ee62bf3de9b0844aee27363f5134c318bab9dae92e4"
+      },
+      "tools/derive_hia_background_bridge_publication.py": {
+        "bytes": 27855,
+        "sha256": "fc646350d61a2685f653e896e69835a736cb0957920839fa1fac72b05e8f94ed"
+      },
+      "tools/derive_hia_typed_current_publication.py": {
+        "bytes": 33032,
+        "sha256": "f776a7b4213f08b69a19f93a0e4fd797cf370188ad86c7efadeac3234da6d44e"
+      },
+      "tools/hia_background_bridge_generation_derivation.py": {
+        "bytes": 18137,
+        "sha256": "cfb8c509590236517916e3fade65f9616268406b719b970d032aa99e33426e95"
+      },
+      "tools/hia_typed_current_native_install.py": {
+        "bytes": 10238,
+        "sha256": "6fcac4031f7c69a1fc6b03749c9d73e02e74f4a829fc71babf0bee0a03da1435"
+      },
+      "tools/hia_typed_current_native_prepare.py": {
+        "bytes": 5421,
+        "sha256": "ee7bf9272820c2763ed9ffc02dfa4a596fcd9236c2e3a16fd28ff308be25f5c1"
+      },
+      "tools/hia_typed_current_source_derivation.py": {
+        "bytes": 14366,
+        "sha256": "a9926869b36808810f2c10bd75e164735a9e04359794c8635ce555a4feaf21e8"
+      },
+      "tools/hia_typed_current_source_profile.py": {
+        "bytes": 6370,
+        "sha256": "ecb57fa01c3020ffe6b0539a7189e1bff6786aba5007ea4a0b16ef01fb9af0c8"
+      }
+    },
+    "source_tree": "e124a8959b74be0929d31f741b12143dcffc676d",
+    "test_fixture_scope": "actual process/Git/descriptor controls and synthetic metadata; not a native release or cold receipt",
+    "validation_base": "8e7f88913c46e24c9aca3bf459c1e1cf7ee63409",
+    "validation_only_merge_commits_are_not_required_imports": true
+  },
+  "latest_source_commit": "8e099394563ea77da646709bb8962a9c054b3ebb",
   "native_components": {
     "coordinator_build": {
       "bytes": 43105,

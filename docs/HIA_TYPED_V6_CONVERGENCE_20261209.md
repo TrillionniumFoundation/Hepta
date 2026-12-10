@@ -1,6 +1,156 @@
 # 当前源码下的 typed workspace v6 汇入与验证
 
-## 最新阶段：完整 v24 接口与独立 1924-source 原生登记
+## 最新阶段：protocol 03 安装入口和两阶段原生源码派生
+
+本节代码验证身份为 `8e099394563ea77da646709bb8962a9c054b3ebb`，Git tree 为
+`e124a8959b74be0929d31f741b12143dcffc676d`。它在独立验证分支接续完整
+`8e7f88913c46e24c9aca3bf459c1e1cf7ee63409` 基线；两个本地基线合并只用于
+验证，不需要重复移植。下表列出的实际代码提交可以依次移植到已有等价前序
+源码的集成分支。其它成员正在集成的 MCP、borrowed-byte、包登记及其原生
+产物仍须以各自实际提交和新一次运行记录核对。
+
+**1924 当前 typed 来源的完整 cold、原生 release、installed typed Worker
+和外部 runtime 路由尚未由本节验证。** 已实现源码和观察器不等于这些门禁
+已通过。早先 1912 基线的实际运行和有限组件 main42 证据分别保留，不转移
+为新 1924 来源的资格；本节没有修改线上控制器或远端 Git 引用。
+
+| 顺序 | 提交 | 实际闭合的源码问题 |
+| --- | --- | --- |
+| 7 | `5da42a258c8b2b680b88fe63e06beb625da48033` | 将完整 Worker 构造接到外部摘要绑定的原生 protocol 03 安装入口；重建同轮 11 个 nominal semantic images，要求逐一存在于同一个已验证 package 的 nominal executable |
+| 8 | `65e85b781340b7128bfe2395cb17ac87a5a1c6dc` | typed preparation 组合完整 current background-bridge successor、原 generation 和 borrowed-u64 选择器，保留原 owner/request、阶段、预算及失败条件 |
+| 9 | `a3fcb4f1de12aa2f2d7ca4a4eaa8f8c3888bdb24` | 准确绑定 8e 的完整 generation/workflow 选择器，修复实际复现的旧 e46 pin 拒绝 |
+| 10 | `f40b3a46f77fa5a62255e8a6e9d3f65971b1c920` | 阶段 A：从准确干净的 1924 来源实际执行原始七 root preseed、完整 typed/bridge preparation 和原产品捕获，保留待审的真实 native producer 输出 |
+| 11 | `a3d7a5fde09cf40a02ea8e1c0679548da938f3fd` | 在启动前将 preparation adapter/owner 纳入原观察器完整模块 Git/descriptor 捕获，并显式复核实际 adapter 源码 |
+| 12 | `8e099394563ea77da646709bb8962a9c054b3ebb` | 阶段 B：用新实际 manifest/contract 的明确字节数和摘要，在新干净提交上重跑完整九阶段、13 产物、两次 frontend 构建与 portable 完整逆关系 |
+
+第 7 项修复了实际的构造依赖冲突：旧宿主 builder 要求 `.py` 出现在 cold
+来源集合中，纯 HIA 的 1924 authority 无法满足。新入口执行原生
+`hia-worker-install` 的完整 protocol 03 安装契约，原 basename、argv0 及四个
+内嵌 companion 关系仍由原入口校验；实际 executable 通过封印 memfd 执行。
+工作预算为原 3600 秒、外层观察为 3603 秒、cleanup 为 3 秒。任意 wait
+异常都清理其进程组；清理未确认时不把输出流封存为终态证据。
+
+原生安装返回后，构造器复核同一个 native package、六个原 Worker capsule、
+完整 v24 的 18 个角色以及 controller 结果。它从同一个 package 取 nominal
+executable，以同轮 compiler/cold 实际重编译全部 11 个 semantic images，
+要求每个完整 image 在该 executable 中唯一存在，再输出五组 nominal
+manifests 和 typed 六角色依赖。旧角色行和原对象身份保留；已有角色冲突
+直接拒绝。这里没有创建一个接受历史 cold 的替代入口。
+
+### 新观察器保留的实际边界
+
+`tools/derive_hia_typed_current_publication.py` 是完整 checkout 的开发观察器，
+与其测试均不进入 installed、sdist 或 native1924 来源域。原
+`tools/derive_hia_background_bridge_publication.py` 仍为 27855 字节、SHA256
+`fc646350d61a2685f653e896e69835a736cb0957920839fa1fac72b05e8f94ed`。
+旧 1912/a05 预期未被放宽或替换。
+
+阶段 A 保留完整初始 1924 Git blob/descriptor 清单、真实 before/after、
+全部 original preseed 输入和 61 次调用、preparation 的 owner/request、
+封存 stdin、stdout/stderr、实际源码产品和 diff。完整原 preparation reader
+仍检查 60 phases、479890 nodes、原 metadata/catalog、recipe、producer 和
+调用关系。HIASCG01 中的 1924 项必须对应实际准备后的来源；唯一的 contract
+输入项仍对应实际准备前的 contract，避免合同自引用。新 contract 必须逐字
+等于本轮原生 producer 的 stdout，宿主观察器不生成合同字段。
+
+普通 author 的 owner 请求可能包含原进程环境，保留在私有证据目录。对外
+来源关系应绑定其完整摘要，不把私有环境直接加入仓库。native contract
+producer 的环境是明确的 `PATH=""`。所有 source/capture 物理记录保留原值；
+待提交产物通过独立 `PreparedInputs` 视图读取，并且只能对应完整 after 清单。
+
+阶段 A 的成功状态只是 `native-source-products-pending-reviewed-commit`。
+审查这些实际产物后，仍需用独立显式 package successor 绑定新 producer
+证据，完整逆回冻结的 pending package；不能修改旧 1912/a05 预期使其接受新
+来源。新的 package/native 结果与源码提交完成后，阶段 B 才能开始。
+
+阶段 B 必须明确提供阶段 A 实际产出的 manifest 和 contract 的完整摘要，
+不能从旧常量借用，也不能省略。完整原 `main` 只在私有 namespace 中选择
+新 typed 入口和 profile；独立控制逐节点逆向恢复整个旧 main。它严格用
+`Source` 核对 Git 字节，准备前后 manifest 必须逐字相同，tracked 状态和
+开发来源必须保持不变。原 180 秒 native 工作预算、3 秒 cleanup、360 秒
+构造观察界限、原 trace、两次独立 frontend、全部 13 个文件的字节/mode、
+archive 和 portable 完整逆关系均保留。cold、安装和回收资格仍单独为 false。
+
+### 本增量实际验证
+
+| 范围 | 实际结果 | 可以据此确认的范围 |
+| --- | --- | --- |
+| protocol 03 安装观察、完整 Worker 构造及 v24 bundle | 34/34，2.212 秒 | 实际封印进程、结果保管、元数据/拒绝；小 ELF fixture 不是一次 HIA 发行安装 |
+| typed source/profile、完整 8e bridge 组合 | 36/36，40.521 秒 | 准确选择器源码、全部原控制和完整逆关系 |
+| 阶段 A 最终 adapter/owner 源码保管 | 14/14，1.392 秒 | 实际 1924 Git 捕获、真实进程/owner、sealed stdin、物理替换和拒绝 |
+| 阶段 B 与上述 A 控制合并 | 19/19，2.045 秒 | 完整九阶段 AST 逆关系、原 preparation body、明确 pin、真实 CLI 缺 pin 拒绝；包含前面的 14 项，不能累加 |
+
+首次阶段 B 的 code-object 比较发现 Python 在完整导入模块与私有 AST 上下文
+中选择的调用 opcode 不同。改为在同一私有编译上下文比较完整原函数体，
+并独立逆向恢复完整原 main，最终 19 项全部通过；初次失败和重跑日志均
+保留。这里没有报告一次尚未运行的原生 preseed/preparation 或九阶段成功。
+完整指纹与原始日志位置在 JSON 的 `latest_protocol03_and_native_derivation`。
+
+### 同源运行命令链
+
+首先在准确、干净、已提交的 1924 pending 来源执行 A。Git transport 只提供
+原始七 roots 的冻结对象，不提供旧 qualification。必须包含 carrier
+`10d5d035788cf61cad9db5cb83063d4d0e777fa7` 及其唯一 parent
+`5622dafbcfa10ad0c6f99214994ee7dcf71523e0`。观察器会复核两个完整 commit、
+tree、3577 字节的原 manifest 及七个实际 blob/mode/pin。
+
+```bash
+python -I -B tools/derive_hia_typed_current_publication.py prepare \
+  --source "$HIA_TYPED_SOURCE_A" --expected-head "$HIA_TYPED_HEAD_A" \
+  --output "$HIA_TYPED_PHASE_A" --root-git-source "$HIA_ORIGINAL_ROOT_GIT"
+```
+
+审查 A 的实际产品并完成新 producer/package 来源绑定后，把新代码、实际
+native 产物和来源 profile 合成新的干净提交 B。以下四个值分别取自 A 的
+`observation.json` 中 `pending_preparation.source_manifest` 与
+`pending_preparation.native_contract`，不要使用初始旧 contract 或虚构值。
+
+```bash
+python -I -B tools/derive_hia_typed_current_publication.py derive \
+  --source "$HIA_TYPED_SOURCE_B" --expected-head "$HIA_TYPED_HEAD_B" \
+  --output "$HIA_TYPED_PHASE_B" --root-git-source "$HIA_ORIGINAL_ROOT_GIT" \
+  --native-manifest-bytes "$HIA_TYPED_MANIFEST_BYTES" \
+  --native-manifest-sha256 "$HIA_TYPED_MANIFEST_SHA256" \
+  --native-contract-bytes "$HIA_TYPED_CONTRACT_BYTES" \
+  --native-contract-sha256 "$HIA_TYPED_CONTRACT_SHA256"
+```
+
+随后先用 B 刚构造的原生 exporter 实际生成完整 native-only 来源，再执行原
+完整 cold/install/rebuild 链。这里的 `--export` 是本轮物理源码导出目录，
+不是九阶段中的 bootstrap 产品目录：
+
+```bash
+python -I -B tools/hia_native_cold_export.py \
+  --source "$HIA_TYPED_SOURCE_B" --preparation "$HIA_TYPED_PHASE_B/preparation" \
+  --build "$HIA_TYPED_PHASE_B/build" --output "$HIA_TYPED_NATIVE_EXPORT"
+
+python -I -B tools/hia_native_cold_chain.py \
+  --source "$HIA_TYPED_SOURCE_B" --head "$HIA_TYPED_HEAD_B" \
+  --preparation "$HIA_TYPED_PHASE_B/preparation" --build "$HIA_TYPED_PHASE_B/build" \
+  --export "$HIA_TYPED_NATIVE_EXPORT" --output "$HIA_TYPED_COLD_STAGE" \
+  --cold-storage "$HIA_TYPED_COLD_STORAGE"
+```
+
+新 cold-storage 的父目录须符合原私有目录检查。保留 60 phases、三代固定点
+与 mutation、原 deadline 和所有安装阶段，不使用 `--stop-after-cold` 声称
+整套通过。实际 release owner
+必须完成已登记的 typed stage 并产出该轮 verified native package。最后才可
+用同轮 compiler/cold/package 和同轮绑定原生安装入口构造完整 typed Worker：
+
+```bash
+python -I -B tools/build_hia_typed_current_worker.py \
+  --output "$HIA_TYPED_WORKER" --compiler "$HIA_TYPED_COMPILER" \
+  --cold-report "$HIA_TYPED_COLD_REPORT" --package "$HIA_TYPED_PACKAGE" \
+  --package-sha256 "$HIA_TYPED_PACKAGE_SHA256" \
+  --native-worker-install "$HIA_TYPED_NATIVE_INSTALL" \
+  --native-worker-install-sha256 "$HIA_TYPED_NATIVE_INSTALL_SHA256"
+```
+
+真实无 checkout、无 tools、无宿主 HIA compiler/parser 的 installed typed
+Worker 请求及 runtime 公开 route 仍是后续实际验收。A/B 的观察器、登记和
+元数据控制都不能替代这些执行，也不能授权提前清理仍被调用的旧实现。
+
+## 历史阶段：完整 v24 接口与独立 1924-source 原生登记（f05c3a62）
 
 本阶段源码为 `f05c3a62d11f16c6ca0483349befc3f60a4d53db`，完整 Git tree 为
 `88cb416f535d7a639778616b207e22b2ee4e38f8`。显式 typed Worker 现在保留当前
