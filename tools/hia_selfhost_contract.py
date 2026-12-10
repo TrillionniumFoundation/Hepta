@@ -4560,6 +4560,7 @@ SOURCE_FILES = (
     'tools/generate_hia_common_operator_package_successor.py',
     'tests/test_hia_common_operator_package_successor.py',
     'tests/fixtures/hia_common_operator_package_source_successor_v1.json',
+    'tools/generate_hia_common_source_phase_plans.py',
     'docs/HIA_WORKSPACE_INSTALLED_COMPOSITION.md',
     'tests/hia_common_operator_predecessor_controls.py',
     'tests/test_hia_common_operator_successor.py',

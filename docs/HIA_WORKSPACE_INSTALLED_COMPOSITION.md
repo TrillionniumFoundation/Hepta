@@ -77,3 +77,26 @@ The existing installed-source member reconstruction method now includes the
 new member in addition to all prior roles. It must actually run on the new
 ordinary package. No earlier source, package, cold, native or MCP result is
 inherited by this change.
+
+## Preparation metadata custody
+
+The first actual COMMON/operator preparation at `0a598951989a468b44848a0ac87f049488045e26`
+completed all fifteen native authoring and checking steps, then correctly
+refused its final input-identity readback. The retained phase author rewrote
+`docs/HIA_NATIVE_SELFHOST_METADATA.json` with identical bytes, changing its
+physical modification identity while it was still a selected input.
+
+`tools/generate_hia_common_source_phase_plans.py` retains that complete original
+phase author's pinned source and replaces exactly its publication statement.
+All phase files still use the original write operation. Metadata publication
+instead requires the complete existing COMMON metadata, identical proposed
+bytes, and matching descriptor-based physical identity before and after the
+comparison. Symlinks, hard links, changed bytes and changed identities remain
+refused. The original read-only check, sixty phases and 180-second phase budget
+with its existing three-second allowance are unchanged.
+
+The preparation selector includes both the original author and this successor
+in its immutable input capture. The package registers the additional support
+source and recomputes the complete source relations against the retained B
+objects. This repair does not transfer B's native contract, cold qualification,
+ordinary package or installed-member evidence to the changed C sources.

@@ -19,7 +19,7 @@ SELF = 'tools/hia_common_operator_package_successor.py'
 AUTHOR = 'tools/generate_hia_common_operator_package_successor.py'
 TEST = 'tests/test_hia_common_operator_package_successor.py'
 PROFILE = 'tests/fixtures/hia_common_operator_package_source_successor_v1.json'
-PROFILE_PIN = {'bytes': 842848, 'sha256': '45bf98af8ad0731423a026e261860f62561b7c4450cbe4e1812a7b55c585a895'}
+PROFILE_PIN = {'bytes': 843293, 'sha256': 'bd2bf43c1edc57577d8e64799c20fb2916c6438014444371c27b15bd2af91449'}
 BASE_COMMIT = 'a2b18ab121ec3c955cb6bdbe87cf4f18d857b9f7'
 FEATURE_COMMIT = 'fb54288bb052843cb393ce1a93ba581394ea0670'
 SCHEMA = 'hepta.hia.common-operator-package-source-successor.v1'
@@ -63,6 +63,7 @@ FEATURE_RELATIONS = (
 )
 RELATION_PATHS = tuple(sorted(set(REGISTRATION) | set(FEATURE_RELATIONS)))
 COMPONENT_SUPPORT = (
+    'tools/generate_hia_common_source_phase_plans.py',
     'docs/HIA_WORKSPACE_INSTALLED_COMPOSITION.md',
     'tests/hia_common_operator_predecessor_controls.py',
     'tests/test_hia_common_operator_successor.py',

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools import hia_common_operator_successor as current
 from tools import hia_common_operator_native_prepare as preparation
@@ -19,6 +20,73 @@ from tools import hia_background_bridge_prepare as binding
 from tests import hia_common_operator_predecessor_controls as controls
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class CommonPhasePublicationTests(unittest.TestCase):
+    def test_real_original_generate_keeps_metadata_identity_and_writes_other_products(self):
+        from tools import generate_hia_common_source_phase_plans as phase
+        raw = (ROOT / current.METADATA).read_bytes()
+        with tempfile.TemporaryDirectory(prefix='hia-common-phase-control-') as directory:
+            root = Path(directory)
+            target = root / current.METADATA
+            target.parent.mkdir(parents=True)
+            target.write_bytes(raw)
+            plan = root / 'plan.hiacases'
+            plan.write_bytes(b'previous plan')
+            read = current.receipt_function('read_source', sources=(current.METADATA,))
+            before = read(root, current.METADATA)
+            program = phase.original.Plan()
+            program.drop(program.literal(b'phase publication control'))
+            outputs = {current.METADATA: raw, 'plan.hiacases': program.pack()}
+            with patch.object(phase.original, 'source_outputs', return_value=outputs):
+                result = phase.generate(root)
+            self.assertEqual(read(root, current.METADATA), before)
+            self.assertEqual(plan.read_bytes(), outputs['plan.hiacases'])
+            self.assertEqual(result['changed'], ['plan.hiacases'])
+            self.assertEqual((result['phase_count'], result['qualification_wall_limit_seconds'],
+                              result['cleanup_wall_limit_seconds']), (60, 180, 3))
+            self.assertIs(result['whole_cold_qualified'], False)
+
+    def test_changed_metadata_or_redirected_physical_input_is_refused(self):
+        from tools import generate_hia_common_source_phase_plans as phase
+        raw = (ROOT / current.METADATA).read_bytes()
+        with tempfile.TemporaryDirectory(prefix='hia-common-phase-refusal-') as directory:
+            root = Path(directory)
+            target = root / current.METADATA
+            target.parent.mkdir(parents=True)
+            target.write_bytes(raw)
+            stamp = target.stat()
+            for candidate in (raw + b'\n', raw[:-1], bytearray(raw)):
+                with self.assertRaises(ValueError):
+                    phase.publish_phase(root, current.METADATA, candidate)
+                self.assertEqual(target.stat(), stamp)
+                self.assertEqual(target.read_bytes(), raw)
+            old = target.with_name('original.json')
+            target.rename(old)
+            target.symlink_to(old.name)
+            with self.assertRaises(ValueError):
+                phase.publish_phase(root, current.METADATA, raw)
+            target.unlink()
+            target.hardlink_to(old)
+            with self.assertRaises(ValueError):
+                phase.publish_phase(root, current.METADATA, raw)
+
+    def test_complete_original_author_and_readonly_check_remain_bound(self):
+        from tools import generate_hia_common_source_phase_plans as phase
+        raw = Path(phase.original.__file__).read_bytes()
+        phase.generation_program(raw)
+        for changed in (raw + b'\n', raw.replace(b'"phase_count": 60', b'"phase_count": 61')):
+            self.assertNotEqual(changed, raw)
+            with self.assertRaises(ValueError):
+                phase.generation_program(changed)
+        with tempfile.TemporaryDirectory(prefix='hia-common-phase-check-') as directory:
+            root = Path(directory)
+            plan = root / 'plan.hiacases'
+            plan.write_bytes(b'old')
+            with patch.object(phase.original, 'source_outputs', return_value={'plan.hiacases': b'new'}):
+                with self.assertRaises(ValueError):
+                    phase.generate(root, check=True)
+            self.assertEqual(plan.read_bytes(), b'old')
 
 
 class CommonOperatorSuccessorTests(unittest.TestCase):

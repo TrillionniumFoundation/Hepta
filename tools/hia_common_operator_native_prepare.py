@@ -24,6 +24,8 @@ PREVIOUS_PIN = (5421, 'ee7bf9272820c2763ed9ffc02dfa4a596fcd9236c2e3a16fd28ff308b
 SCHEMA = 'hepta.hia.common-operator-preparation-selection.v1'
 PROFILE = current.PROFILE
 SOURCES = (SELF, *current.SOURCES,
+    'tools/generate_hia_common_source_phase_plans.py',
+    'tools/generate_hia_cold_source_phase_plans.py',
     'tests/test_hia_common_operator_successor.py',
     'tests/hia_common_operator_predecessor_controls.py',
     'tools/generate_hia_elf_linker.py',
@@ -77,6 +79,8 @@ def select_main(raw):
          'args = parser.parse_args()', 1),
         ('from tools.hia_typed_current_source_profile import generate',
          'from tools.hia_common_operator_successor import generate', 1),
+        ('module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans", ["--source", str(source)])',
+         'module("source-qualification-phases", "tools.generate_hia_common_source_phase_plans", ["--source", str(source)])', 1),
         ('module("u64-data-binding-controls", "tests.hia_background_bridge_predecessor_controls", ["--suite", "borrowed"])',
          'module("u64-data-binding-controls", "tests.hia_common_operator_predecessor_controls", ["--suite", "borrowed"])', 1),
         ('module("u64-c2-construction-check", "tools.hia_borrowed_u64_cold_profile", ["--source", str(source)])',

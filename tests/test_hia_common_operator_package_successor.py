@@ -59,7 +59,9 @@ class CommonOperatorPackageTests(unittest.TestCase):
         self.assertEqual(len(self.physical[receipt]), 5404)
         self.assertFalse(set(self.physical).intersection(successor.CHECKOUT_ONLY))
         self.assertFalse(set(successor.ADDITIONAL_SUPPORT).intersection(state['source_pins']))
-        self.assertEqual(len(successor.ADDITIONAL_SUPPORT), 11)
+        self.assertEqual(len(successor.ADDITIONAL_SUPPORT), 12)
+        self.assertIn('tools/generate_hia_common_source_phase_plans.py',
+                      successor.ADDITIONAL_SUPPORT)
 
     def test_package_caller_retains_history_and_marks_C_pending(self):
         captured = custody.Capture(ROOT)
