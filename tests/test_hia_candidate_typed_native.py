@@ -14,7 +14,9 @@ import unittest
 
 from hepta.hia_json_preflight_native import NativeHiaJsonImage
 from hepta.hia_nominal_program_native import PROFILE as NP, SCHEMA as NS, SOURCE_FILES as NOMINAL
-from hepta.hia_typed_native_coordinator import PROFILE, ROLE_SOURCES, ROLES, WORKSPACE_SCHEMA
+from hepta.hia_typed_native_coordinator import (
+    PROFILE, ROLE_SOURCES, ROLES, WORKSPACE_SCHEMA, EXECUTABLE_LIMIT,
+)
 from hepta.hia_typed_native_product import NATIVE_SOURCE_FILES, SCHEMA
 
 
@@ -82,6 +84,37 @@ class CandidateTypedNativeTests(unittest.TestCase):
 
     def test_exact_product_nominal_and_all_source_bindings(self):
         self.binding()
+
+    def test_original_product_envelope_and_complete_explicit_source_inventory(self):
+        product, nominal = manifests()
+        added = 'examples/hia_bootstrap/core_cli/source_input.hepta'
+        self.assertEqual((len(product['source_sha256']), len(nominal['source_sha256'])), (39, 26))
+        self.assertIn(added, product['source_sha256'])
+        self.assertIn(added, nominal['source_sha256'])
+        # Product metadata retains its original envelope. The installed Worker
+        # additionally retains its separate eight MiB sealed-role limit.
+        cursor = 65536
+        for role, _, _ in ROLES:
+            product['roles'][role]['offset'] = cursor
+            product['roles'][role]['image_bytes'] = 1 << 20
+            cursor += 1 << 20
+        nominal['executable_bytes'] = 8 << 20
+        product['executable_bytes'] = cursor + nominal['executable_bytes']
+        product['nominal_manifest_sha256'] = sha256(encode(nominal)).hexdigest()
+        self.assertEqual(product['executable_bytes'], EXECUTABLE_LIMIT)
+        self.assertEqual(struct.unpack_from('<Q', self.invoke(encode([product, nominal])), 8)[0], EXECUTABLE_LIMIT)
+        bad = deepcopy(product); bad['executable_bytes'] += 1
+        self.invoke(encode([bad, nominal]), refused=True)
+        old_product, old_nominal = deepcopy(product), deepcopy(nominal)
+        del old_product['source_sha256'][added]
+        del old_nominal['source_sha256'][added]
+        old_product['nominal_manifest_sha256'] = sha256(encode(old_nominal)).hexdigest()
+        self.invoke(encode([old_product, old_nominal]), refused=True)
+        for target in (0, 1):
+            p, n = deepcopy(product), deepcopy(nominal)
+            (p, n)[target]['source_sha256'][added] = '7' * 64
+            p['nominal_manifest_sha256'] = sha256(encode(n)).hexdigest()
+            self.invoke(encode([p, n]), refused=True)
 
     def test_metadata_neighbours_are_refused(self):
         product, nominal = manifests()
