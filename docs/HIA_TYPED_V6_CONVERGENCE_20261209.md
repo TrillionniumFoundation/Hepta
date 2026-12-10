@@ -1,5 +1,133 @@
 # 当前源码下的 typed workspace v6 汇入与验证
 
+## 最新显式 Agent 汇入：545 项当前控制与实际 main42
+
+当前已验证源码提交为 `3db5efac5de625c25dc552041f1a5b08db47f871`，基于
+`882a55233bfe557418a545ed233105fa4adb32af` 和前述 E2E 驱动。下方最初的
+413 项记录属于先前的加法式组件阶段；本节说明随后完成的实际接口移植。
+机器可读的 44 个变更源码指纹、恢复来源、19 个证据指纹及完整登记清单见
+JSON 的 `latest_agent_integration`。
+
+**当前完整 source contract 尚未通过。** 对这份源码实际调用
+`validate_release_contract` 会拒绝 `release source contract differs from the
+current source closure`。原 native authority/cold 清单及默认 release DAG
+没有被旧归档覆盖。新代码和组件测试不能提升 matching-source cold、默认
+发行、完整 installed Worker 或外部 MCP 的资格。
+
+| 可独立复核的提交 | 实际修改 |
+| --- | --- |
+| `dd07909e2a4c092b554595fb3078cb88fa6e0ba2` | 最新 v5r2 安装选择器；canonical adapter record 检查不再 import 作者工具；严格的 38-source、five-hash 产品选择器；两个隔离包控制 |
+| `bcb58eedf221d0a578da7b5c45bd832e59dbd44d` | 恢复缺少的 v3 adapters/base Worker；移植显式 v3/v6 candidate、inspection、discovery 和 Worker 绑定；保留默认发现协议 |
+| `3db5efac5de625c25dc552041f1a5b08db47f871` | 补入完整产品尚缺的 11 个 package source resources；验证 38 个 source 的真实安装目录布局 |
+
+v3 基础取自同仓真实提交
+`85d684b9f79759e60050225c2cac343f2572b519`，v6 接口来自原 Agent host 作者包；
+installed 修复取自最新证据分支的
+`3f5179d02cc18538256224077ac834e447d16d8b` archive。所有恢复源与当前修改的
+差异均逐项保留。特别保留当前 nominal 的绝对 deadline、实际 Worker/importer
+同一性、完整五组 nominal authority、既有 Store/Core/scheduler 对象与调用者。
+生产 product 的预期 manifest、compiler、cold、authority、source-contract
+五个摘要都必须由外部已准入的调用者提供。开发 manifest 不会被提升成生产
+capsule，工具参数也不能选择程序路径。
+
+### 默认入口兼容与显式 typed discovery
+
+最初直接拼接旧 v3 discovery 会使当前 HIA bootstrap 的 receipts/resource
+inventory 失配；真实回归观察到了该失败。最终移植保持以下五个当前文件
+与 `882a5523` 逐字相同：
+
+- `hepta/hia_agent_discovery_native.py`
+- `hepta/hia_agent_describe_answer_native.py`
+- `tools/generate_hia_agent_discovery.py`
+- `examples/hia_bootstrap/agent_discovery.hepta`
+- `examples/hia_bootstrap/agent_describe_answer.hepta`
+
+默认 24 个 resource roles、72 KiB workspace 和原 bootstrap receipts 不变。
+只有显式选择完整 typed Worker 时才发布 v3 的三个资源；v6 Worker 再发布
+一个带真实 issued references 的短索引。它们通过现有 Service discovery
+metadata ports 返回。默认或不完整选择在写入 language profile 之前以
+`E_HIA_NATIVE_UNAVAILABLE` 拒绝。没有把 v3/v6 grammar 塞入默认 native 表，
+没有删除 bootstrap 断言，也没有把缺少资源变成成功响应。
+
+### 本次最终源码的实际验证
+
+| 验证范围 | 数量 | 结果与限界 |
+| --- | ---: | --- |
+| v2–v6 lineage 原生组件 | 362 | 六组全部再次执行，无跳过；typed 77、JSON 82、nested 50、resource 50、returned 60、chain 43 |
+| 当前协调器原生控制 | 51 | 34 个固定 workspace 与 17 个控制全部通过，实际启动 native executable |
+| Agent/Worker host、deadline、bootstrap、installed layout、package 控制 | 132 | 全部通过；其中原 host 34、v3 路由 34、bundle identity 5、base bundle 23、deadline 12、bootstrap 9、无作者工具安装布局 2、显式 discovery 10、package source 3 |
+| 当前三模块实际机器调用 | 1 个正例 | `main(42) == 42`，实际封印 memfd 装载 ELF |
+| 同一 E2E 的编译前拒绝 | 2 个反例 | consumed chain 再使用、live read-head loan 时 drop；完整原诊断一致，无 object/library 产出 |
+
+545 项是前三行控制的合计，最后两行功能路径另列，避免混用方法数与程序数。
+Host/mock 控制并未被记为 native qualifier。中断的第一次重跑没有完整报告，
+未计入通过；最终 `coordinator-agent-current-v2-tests.json` 才是本阶段的
+完整 51 项结果。
+
+协调器由当前 39-source 开发契约重新构建，manifest SHA256 为
+`2ade756fe5ce73a59502f44528d7f37489b77dbc2680d9ab4fe1870f2b59132f`。
+该 39-source 集合中已有文件的新修改为 `hia_typed_native_coordinator.py` 和
+`hia_nominal_program_native.py`；实际 native executable 仍是 7615015 字节，
+SHA256 `66867d0e45da8f85de398b10445699757da6667d643b0ca79532206e6d9c9c67`。
+这不等同于产品的 38-source 原生 custody 契约。
+
+真实 timeout 控制停住 `hia-admit-agent-json`，实际 30.244526064 秒后由原
+30 秒 timer 返回 timeout。外层仍 35 秒、cleanup 仍 3 秒；终态 ECHILD，
+没有外层 kill 剩余子进程。v6 runner 的 Linux seal/procfs 兼容只复用已有
+ABI 常量和有界同父进程身份观察，不改变运行预算或信号权限。
+
+新 `coordinator-agent-current-e2e` 重跑 native frontend、B3 compiler 和 HIA
+shared linker，再从真实共享库执行 `main(42)`。Core 仍为 7313 字节，最终
+ELF 仍为 13072 字节、SHA256
+`3ea50f6922c349904a08293a9a4f448814960059e50e794dc70b2dc316b7826e`。
+仅有动态 export `main`；allocator 导入仍为 `calloc/free`。该路径使用当前
+开发构建，不包含完整生产 Worker、外部 MCP 或通用资源 ABI 的资格。
+
+### 下一次统一来源登记的精确并集
+
+本次默认 native authority 仍有 1912 个路径。仅 typed 新增的正确集合为以下
+12 项，并集应为 1924；与其他当前 native 修改合入后应重新计算，不能直接
+采用旧 archive 的整个 authority。
+
+```text
+examples/hia_bootstrap/core_chain_workspace.hepta
+examples/hia_bootstrap/core_chain_workspace_json.hepta
+examples/hia_bootstrap/core_chain_workspace_materializer.hepta
+examples/hia_bootstrap/core_chain_workspace_projector.hepta
+examples/hia_bootstrap/core_typed_workspace.hepta
+examples/hia_bootstrap/core_typed_workspace_json.hepta
+examples/hia_bootstrap/core_typed_workspace_materializer.hepta
+examples/hia_bootstrap/core_typed_workspace_projector.hepta
+examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd
+examples/hia_bootstrap/typed_native_coordinator_manifest.hepta
+examples/hia_bootstrap/typed_native_coordinator_packer.hepta
+tools/hia_typed_native_coordinator.S
+```
+
+完整产品 38 路径、开发 coordinator 39 路径和已有 SOURCE_FILES 修改列表，
+都保存在 JSON 的 `latest_agent_integration.native_registration`。开发 Python
+owner/author 文件属于显式开发契约，不能因该列表自动混入原生 authority。
+需要随后用当前 source producer 统一再生 source contract，加入实际 native
+release 阶段，构造同 cold 的完整 nominal/v3 Worker/v6 product，再执行真正
+无 checkout、无作者 tools、无宿主 compiler/parser 的 installed Worker 路径。
+此前或本节没有声称这些尚未执行的门禁通过。
+
+### 已完成证据的空间整理
+
+为给完整门禁释放空间，已将五组较早或中断的 coordinator 观察目录中
+1601 个文件压缩到 `prior-coordinator-observations.tar.gz`；原始总字节数
+772290152，归档 107454020 字节。归档逐文件重新核对长度与 SHA256 后才
+移除相应展开目录；完整文件索引与归档指纹保留。当前 coordinator manifest、
+当前 v2 完整观察、两个 main42 E2E 产物及全部报告仍展开保留。
+
+已发布的独立 runtime fixture 修复也核实本地 `257f6a9` 与远端 `c740c51`
+树均为 `6f41be97b8ca443889996f62620d65d2c131ae95`，工作树无修改；保留
+已验证的唯一提交 bundle、补丁和测试日志后，回收该可重建旧 checkout。
+没有删除其他任务目录、当前 HIA checkout 或未发布的新接口提交。
+
+## 最初的 lineage/coordinator 加法式组件阶段
+
+
 此记录对应 `03be269353d305d9022dd623a5df33bd89fd7d43` 上的加法式源码汇入。
 原有类型、资源、返回借用、chain 共 362 项控制和原生协调器 51 项控制已经
 在本轮重新执行并全部通过。机器可读来源、源码 SHA256、报告指纹和限制见
@@ -74,8 +202,9 @@ nominal、program-selfhost 和 loaded-source 的截止时间与来源捕获修�
 为原有 32 字节拒绝帧。外层仍为 35 秒，cleanup 仍为 3 秒；终态 ECHILD
 成立，外层未杀死任何剩余子进程。修改前、仅 seal 修改后和最终报告分别保留。
 
-当前 native authority 仍为原有 1912 路径，原 `validate_release_contract`
-通过。上述新增文件尚未成为默认发行或默认 Worker 产品，因此这项检查
+在最初加法式阶段，native authority 仍为原有 1912 路径，当时的
+`validate_release_contract` 通过；这不是随后 Agent 源码修改后的验证。上述
+新增文件当时尚未成为默认发行或默认 Worker 产品，因此这项检查
 不能代替下一阶段的完整来源登记与发行执行。
 
 ## 当前三模块 chain 的实际机器码调用
@@ -130,15 +259,11 @@ Python 版本。以 `python -I -B` 顺序执行 `--mode build`、`--mode pipelin
    和所需导出；保留当前来源域、原 caller 和容量限制。若新增消费者需要
    其他输入，应从实际导入闭包补齐并完整复核。
 
-3. **Agent/Worker。** Agent 作者归档 git blob
-   `0bc7f858022bc29ec22ab7d0123d50d8e94fc14c` 中的 v6 program bundle
-   包裹一个完整原 typed-v3 bundle。当前最终分支尚缺该 v3 基础的三个
-   `hia_typed_json_*_adapter.py`、部分文档和 worker 注册。先补齐真实依赖；
-   随后对当前 candidate import、native helper registry、Agent service、
-   discovery、inspection 和工具 catalog 作针对性移植，保留当前 loaded-source
-   修复。新 product selection 要独立核对 manifest、compiler、cold、authority、
-   source-contract 五个外部摘要，且其 nominal 必须与原 Worker 的完整 nominal
-   相同。调用者参数不能选择可执行路径，不能自动降级到宿主语义实现。
+3. **Agent/Worker 源码已移植，安装未准入。** 本节原规划的 v3 adapters、
+   base bundle 与显式 v6 接口已经由上方三提交落实，当前 132 项 host/source
+   控制及原生组件重新通过。生产产品仍需完整 cold-bound capsule 与同一
+   nominal authority，不能用开发 manifest 替代；完整 Worker 安装与实际
+   公开 route 仍须随后执行。
 
 4. **runtime 对接。** runtime-author git blob
    `dfa994c5b6461d6aad9ce199a7bdab3f332588be` 含 28 个作者路径，基于旧
@@ -148,8 +273,8 @@ Python 版本。以 `python -I -B` 顺序执行 `--mode build`、`--mode pipelin
    build/prepare 路径或把旧生成清单算作已执行结果。
 
 5. **实际闭合门禁。** 完成上面登记后，使用新的完整来源重跑 native cold、
-   完整发行 DAG、安装和 bundle 构造；执行原 34 个 Agent host controls
-   （归档 git blob `6a7927f1fa5584e1b8fa73a4f2fc5bcfb13c983c`），再进行实际
+   完整发行 DAG、安装和 bundle 构造；原 34 个 Agent host controls 已纳入
+   本轮 132 项通过记录，仍须随后进行实际
    Worker 正例/拒绝与泄漏检查、公开 runtime route，并把本轮已通过的
    main(42)=42 有限 E2E 接到实际安装产品身份。
    需要当前调用身份与结果全部对应后才能提升安装/运行资格和清理旧实现。
