@@ -22,17 +22,19 @@ from tests.hia_worker_release_alias_controls import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY = {
-    "worker_install_v1_owner": "2e31e4c5b7b1f6b8d06eb04839baec5b2a13485142b2877a82fa4785aa138fc8",
-    "worker_install_v1_dag": "84086b218550517fe8fdfd8c63c8884c4f5d53560b15db2e0f2d691b61b7a5ab",
-    "worker_install_v2_owner": "9fb7238498ae5d418dd85a1be0f1b176c38467764a6922b29a67bc7342ce21a4",
-    "worker_install_v2_dag": "06ed89eb0898f8b4ce3c684053921937774894b84896e0a316a78c1b034bbacd",
+# Exact current native source bytes at a2b18ab1. The legacy DAGs in this
+# predecessor have 1539 blocks and are the actual release failure witnesses.
+PREDECESSOR = {
+    "worker_install_v1_owner": "3e04a79e766102a38060a1ea39df2d5345b4bab5dfd8a6483cc1b59cbc5a9a72",
+    "worker_install_v1_dag": "1886f9e639236ac44a03cf900a7cd514841cc36dde1f5f8ce85787e79f8b143b",
+    "worker_install_v2_owner": "f670f22df033096a51932da4d39b6e6e784cd88f72b62c0026fb9653761c61bc",
+    "worker_install_v2_dag": "bb68509867f1f73fb9cbcdb47003a5bce78451c118f1759f826064350bf1ae72",
 }
 
 
 class WorkerReleaseAliasTests(unittest.TestCase):
     def test_only_the_exact_readonly_header_guards_are_locally_bound(self):
-        original_source=owner.policy_source(stage=True,protocol='02')
+        original_source=owner.policy_source(stage=True,protocol='02',compact_header=False)
         original=next(node for node in ast.parse(original_source).body if node.name=='artifact_header')
         original_text=ast.get_source_segment(original_source,original)
         self.assertEqual(sha256(original_text.encode()).hexdigest(),
@@ -70,16 +72,20 @@ class WorkerReleaseAliasTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             owner.compact_artifact_header(inverse.replace('get(w, 49496) != 0','get(w, 49496) != 1'))
 
-    def test_complete_current_dag_fits_all_original_compiler_bounds(self):
+    def test_every_complete_protocol_dag_fits_all_original_compiler_bounds(self):
         from tools.hia_selfhost_limits import MAX_BLOCKS,MAX_FUNCTIONS,MAX_INSTRUCTIONS
         self.assertEqual((MAX_BLOCKS,MAX_FUNCTIONS,MAX_INSTRUCTIONS),(1536,128,8192))
-        current=document(owner.policy_source(stage=True),'worker_install_dag')
-        raw=render_assembly(current).encode()
-        self.assertEqual(raw,(ROOT/'examples/hia_bootstrap/worker_install_dag.hepta').read_bytes())
-        self.assertLessEqual(len(current['functions']),MAX_FUNCTIONS)
-        self.assertLessEqual(sum(len(function['blocks']) for function in current['functions']),MAX_BLOCKS)
-        self.assertLessEqual(sum(len(block['ops']) for function in current['functions']
-                                 for block in function['blocks']),MAX_INSTRUCTIONS)
+        for number in ('01','02','03'):
+            with self.subTest(protocol=number):
+                name=protocol(number).install_stem+'_dag'
+                current=document(owner.policy_source(stage=True,protocol=number),
+                                 canonical_module(number,name))
+                raw=render_assembly(current).encode()
+                self.assertEqual(raw,(ROOT/'examples/hia_bootstrap'/(name+'.hepta')).read_bytes())
+                self.assertLessEqual(len(current['functions']),MAX_FUNCTIONS)
+                self.assertLessEqual(sum(len(function['blocks']) for function in current['functions']),MAX_BLOCKS)
+                self.assertLessEqual(sum(len(block['ops']) for function in current['functions']
+                                         for block in function['blocks']),MAX_INSTRUCTIONS)
 
     def test_original_publication_functions_are_retained_exactly(self):
         self.assertEqual(sha256(owner.WORKER_DAG.encode()).hexdigest(), ORIGINAL_DAG_SHA256)
@@ -91,15 +97,24 @@ class WorkerReleaseAliasTests(unittest.TestCase):
         self.assertEqual(ast.get_source_segment(current, function),
                          ast.get_source_segment(owner.WORKER_DAG, original))
 
-    def test_protocol_01_and_02_full_native_policies_keep_their_original_bytes(self):
+    def test_compatibility_policies_retain_the_complete_predecessor_except_header_binding(self):
         for number in ("01", "02"):
             selected = protocol(number)
             for stage in (False, True):
                 name = selected.install_stem + ("_dag" if stage else "_owner")
-                generated = render_assembly(document(owner.policy_source(stage=stage, protocol=number),
+                original=owner.policy_source(stage=stage,protocol=number,compact_header=False)
+                predecessor=render_assembly(document(original,canonical_module(number,name))).encode()
+                self.assertEqual(sha256(predecessor).hexdigest(),PREDECESSOR[name])
+                current=owner.policy_source(stage=stage,protocol=number)
+                self.assertEqual(current,owner.compact_artifact_header(original) if stage else original)
+                generated = render_assembly(document(current,
                                                      canonical_module(number, name))).encode()
-                self.assertEqual(sha256(generated).hexdigest(), LEGACY[name])
                 self.assertEqual(generated, (ROOT/"examples/hia_bootstrap"/(name+".hepta")).read_bytes())
+                if stage:
+                    before=document(original,canonical_module(number,name))
+                    after=document(current,canonical_module(number,name))
+                    self.assertEqual(sum(len(f['blocks']) for f in before['functions']),1539)
+                    self.assertEqual(sum(len(f['blocks']) for f in after['functions']),1503)
 
     def test_four_registered_mappings_equal_the_independent_specification(self):
         self.assertEqual(RELEASE_ALIASES, MAPPINGS)

@@ -357,14 +357,17 @@ def compact_artifact_header(source):
     return replace_once(source,original,replacement)
 
 
-def policy_source(*,stage=False,protocol="03"):
+def policy_source(*,stage=False,protocol="03",compact_header=True):
     policy,dag=raw_policies(protocol);words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
     base.POLICY=policy+constants;base.DAG_POLICY=dag;base.MAGICS['OWNER']=b'HIAWIN01'
     try:source=base.policy_source(stage=stage)
     finally:base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER']=old
     for name,value in words.items():source=re.sub(r'\b'+name+r'\b',str(value),source)
     if re.search(r'\bW_[A-Z_]+\b',source):raise ValueError('unresolved Worker constants')
-    if stage and protocol=='03':
+    # Every retained protocol has the same fixed, read-only artifact guards.
+    # Their unbound legacy form exceeds the original 1536-block compiler limit
+    # after current authoring. Keep it available only to equivalence controls.
+    if stage and compact_header:
         source=compact_artifact_header(source)
     if not stage:
         source=compact_owner_constants(source)

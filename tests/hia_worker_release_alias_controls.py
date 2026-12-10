@@ -178,8 +178,8 @@ def workspace_refusals():
 
 
 @lru_cache(maxsize=None)
-def function_source(name, protocol="03"):
-    source = policy_source(stage=True, protocol=protocol)
+def function_source(name, protocol="03", *, compact_header=True):
+    source = policy_source(stage=True, protocol=protocol, compact_header=compact_header)
     functions = {node.name: node for node in ast.parse(source).body}
     needed, pending = {name}, [name]
     while pending:

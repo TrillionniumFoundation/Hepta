@@ -279,7 +279,8 @@ def qualify(compiler: Path, output: Path):
         try:
             for label,protocol in (('original','02'),('current','03')):
                 prefix='def probe(s:readbuf,o:mutbuf,w:mutbuf) -> u32:\n    return artifact_header(w,get(w,16))\n\n'
-                text=render_assembly(document(prefix+controls.function_source('artifact_header',protocol),
+                text=render_assembly(document(prefix+controls.function_source('artifact_header',protocol,
+                                             compact_header=label!='original'),
                                              'worker_header_'+label)).encode()
                 path,receipt=compile_stage(output,'header-'+label,compiler,text)
                 data=path.read_bytes()
