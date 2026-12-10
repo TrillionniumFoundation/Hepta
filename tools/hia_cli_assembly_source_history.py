@@ -39,7 +39,7 @@ NATIVE_GIT_BLOBS = {
     'previous': '6f3b8d3712542c25af779a0104ee7fae139d48f9',
 }
 NATIVE_CAPTURE = 'tests/hia_current_caller_input_profile.py'
-NATIVE_CAPTURE_PIN = {'bytes': 18511, 'sha256': '78157bb06494b1a715609c047972b2c92fb9c66d399f26e16b0ee2a66b004122'}
+NATIVE_CAPTURE_PIN = {'bytes': 18513, 'sha256': '7b9910d35dcbf04ecc63f987aa7d18debaa4ba850dacbfbc38126caae5565e85'}
 NATIVE_OLD_EFFECT = b'            result = self.common["verify_program"](value(a))\n'
 NATIVE_NEW_EFFECT = (
     b'            from .hia_program_tools import verify_program_input\n'

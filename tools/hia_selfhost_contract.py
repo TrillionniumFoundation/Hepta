@@ -4649,6 +4649,11 @@ SOURCE_FILES = (
     'tools/hia_public_typed_source_profile.py',
     'tools/qualify_hia_agent_journal_catalog_binding.py',
     'tools/qualify_hia_public_selfhost_release.py',
+    'tools/hia_public_typed_produced_package_successor.py',
+    'tools/generate_hia_public_typed_produced_package_successor.py',
+    'tests/test_hia_public_typed_produced_package_successor.py',
+    'tests/fixtures/hia_public_typed_produced_package_source_successor_v1.json',
+    'docs/hia_public_typed_native_package_evidence/native-contract-production.json.gz',
 )
 
 
