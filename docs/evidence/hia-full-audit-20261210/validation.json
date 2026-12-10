@@ -110,5 +110,107 @@
     "negative_controls": 4,
     "guard_changed": false,
     "catalog_bytes_changed": false
+  },
+  "final_cold": {
+    "all_exported_git_blobs_verified": 2891,
+    "all_six_produced_images_sha256_rechecked": true,
+    "catalog_sha256": "f212956a6578f782767624f1ec123ffa70c394ae77d0f0cdc8d49665773bd88b",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 3728291,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 35939377507254
+    },
+    "cleanup_wall_limit_seconds": 3,
+    "command": [
+      "python3",
+      "-I",
+      "-S",
+      "-B",
+      "/dev/shm/hepta-final-journal-source-6e0/tools/replay_hia_selfhost_cold.py",
+      "--output",
+      "/dev/shm/hepta-final-journal-cold-6e0.json"
+    ],
+    "exit_observed_before_deadline": true,
+    "generation_bytes": [
+      673413,
+      673413,
+      673413
+    ],
+    "generation_sha256": [
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+      "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0"
+    ],
+    "isolation": {
+      "fresh_home": true,
+      "fresh_processes": true,
+      "python_site_disabled": true,
+      "security_sandbox": false,
+      "shared_host_dependencies": [
+        "CPython executable and standard library",
+        "GNU ld",
+        "libc",
+        "kernel",
+        "hardware"
+      ],
+      "source_only_copy": true,
+      "virtual_machine": false
+    },
+    "journal_catalog_pin_little_endian_u64": [
+      9437143921153348338,
+      18032152241882035830,
+      14839589984634454896,
+      10076869550233015496
+    ],
+    "journal_regenerated_bytes_equal": true,
+    "journal_source_sha256": "7675948f06fc8041d7816d0379258afcd93c5f4b2af75013ce98c4a7b9217411",
+    "modified_generation_sha256": [
+      "166b7c524aa7018f7a7e1145dbe68f0df9889f724bafaa6a3efcc642239a9e93",
+      "04ea7e20c64109b3ff3e6f96b4a35283b44d6051cc442d5d11d98e2be1044ed2",
+      "04ea7e20c64109b3ff3e6f96b4a35283b44d6051cc442d5d11d98e2be1044ed2"
+    ],
+    "nested_checks_passed": 5049,
+    "nested_checks_total": 5049,
+    "nested_report": "/dev/shm/hepta-final-journal-cold-6e0.cold/qualification.json",
+    "nested_report_sha256": "a1e251b088c98962a054ba6407cc287aca20a8f8238f94df27b20078ff165f4f",
+    "original_report": "/dev/shm/hepta-final-journal-cold-6e0.json",
+    "outer_checks_passed": 11,
+    "outer_checks_total": 11,
+    "owner_status": "OWNED_PROCESS_COMPLETED",
+    "phase_count": 38,
+    "phase_raw_artifact_archives_sha256_rechecked": true,
+    "phase_returncodes_all_zero": true,
+    "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec",
+    "qualification_wall_limit_seconds": 180,
+    "report_copy": "/tmp/hepta-final-journal-cold-6e0.json",
+    "report_copy_byte_identical": true,
+    "report_sha256": "5f5e65e634ed6e50ea6f3d1148c19b0bce792c0aa74453ea2250c07aba506dc1",
+    "seed_sha256": "1ec66146a42a8b51ac9a436e42b524505ada72cfb5385fc73c9da350b232a1e9",
+    "source_commit_local": "3ce46028148a3cfb5e5098a1ddc7b869073e58a4",
+    "source_commit_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+    "source_export": "/dev/shm/hepta-final-journal-source-6e0",
+    "source_manifest_files_verified": 925,
+    "source_tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "timed_out": false,
+    "wall_elapsed_ns": 148885543865
+  },
+  "current_affine_benchmark": {
+    "evidence": "affine-current.json",
+    "source_commit_remote": "0ca52f59a568e778648b719f9c53d925b3bc1b3b",
+    "source_tree": "bc045f0ea0d843e986b89eec6e8edf0563a4e08b",
+    "paired_ratio_range_to_cpp": [
+      2.1923506599409266,
+      2.683854887802433
+    ],
+    "measured_pairs_independently_proved": 4,
+    "rust_comparison_performed": false,
+    "universal_speedup_proved": false
   }
 }

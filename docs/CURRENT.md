@@ -57,6 +57,15 @@ complete original compiler images satisfy `B1 = B2 = B3`; the changed-source
 images satisfy `M1 != M2 = M3 != B3`. This establishes the tested compiler
 profile's native succession, not whole-language or whole-product correctness.
 
+The repaired main candidate was then frozen at remote
+`0ca52f59a568e778648b719f9c53d925b3bc1b3b` (local `3ce4602`, tree
+`bc045f0ea0d843e986b89eec6e8edf0563a4e08b`) and independently cold-rebuilt
+again after the journal fix. It passed in **148.885543865 seconds**, with the
+same 180+3 budgets, 11 outer checks, 38 phases and 5,049 nested checks. The
+owner exited before deadline and completed cleanup with ECHILD. All 2,891
+exported Git blobs, 925 cold-source entries, 38 raw phase archives and six B/M
+image hashes were checked. See the [exact frozen-source summary](evidence/hia-full-audit-20261210/cold-final-0ca52.json).
+
 The main compiler source has 125 functions, 1,470 blocks and 8,136 instructions
 against limits of 128, 1,536 and 8,192. The remaining headroom is only 3 functions,
 66 blocks and 56 instructions. Extending the complete backend needs a deliberate
@@ -77,8 +86,11 @@ installed image and unchanged configuration: a trailing `--installation-manifest
 returns 2, while the already-supported leading form returns the expected
 identity. A production HIA entry fix, including the controller request order,
 is retained in [PR #1239](https://github.com/TrillionniumFoundation/Hepta/pull/1239).
-Its ten native entry tests pass. Real request preflight now reaches the journal
-workflow and exposes a later refusal; complete Worker acceptance remains open.
+Its ten native entry tests pass. Real request preflight subsequently exposed a
+stale native journal catalog binding, now repaired on that separate branch.
+Further actual native checks found stale catalog pins in five schema products
+and the rollback policy. Their component repairs and the complete immutable
+Worker installation have separate gates; complete Worker acceptance remains open.
 
 ## Repairs and integration evidence
 
@@ -97,9 +109,9 @@ totality queries establish normal return only when their own obligations pass.
 
 The final combined proof, Safe Core, public selfhost API and native journal
 suite completed **178 tests in 60.044 seconds**, with no skips, failures or
-errors. It explicitly
-selected the original baseline B3 image as a development compiler; this is an
-integration regression result, not a new cold qualification for this source.
+errors. It explicitly selected a separately rebuilt B3 image and repaired
+development journal manifest. This suite is an integration regression result;
+the separate final-source cold replay above supplies the new cold qualification.
 An initial run correctly refused its native setup because neither allowed
 compiler-selection environment variable had been supplied. The support contract
 was regenerated and checked against all 924 declared source files.
@@ -155,6 +167,24 @@ runtime or service. `whole_language_soundness_proved`, complete compiler
 refinement and unconditional physical safety remain false/unestablished.
 A proof receipt or hash is never a substitute for the property it claims to
 prove.
+
+## Current finite performance observation
+
+The exact repaired main source `0ca52f5` was also measured using the existing
+affine ABI protocol, with only the checkout path and expected source commit
+changed. All 256 u8 inputs passed for each loaded image. Across 31 shuffled
+paired rounds and the same indirect-call driver, four HIA variants took
+**2.19–2.68 times the GCC 14.2 -O3 -flto C++ control time**. This single scalar
+microbenchmark does not rank whole languages, and the environment has no Rust
+compiler. CPU affinity was fixed but hardware frequency and co-tenants were
+not controlled. The explicit register plans did not produce a speedup here.
+
+All four already-measured HIA object/final ELF pairs then passed independent
+Safe Core verification with pinned Z3 4.15.4, producer imports forbidden and
+no re-emission. Exact Core/object/final identities, all checker source hashes
+and all 20 retained SMT files were independently rechecked. The first collector
+invocation correctly refused the unavailable solver; that observation is
+retained separately, not counted as a proof pass. See [method and results](evidence/hia-full-audit-20261210/affine-current.md).
 
 ## Platform boundary
 
