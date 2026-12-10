@@ -112,6 +112,22 @@ def typed_program_resources(existing):
     return tuple(name for name in names if name not in existing)
 
 
+def public_selfhost_resources(existing):
+    """Copy the exact complete native public owner's source custody data."""
+    tree = ast.parse((ROOT / 'hepta/hia_public_selfhost_native.py').read_text())
+    declarations = [node for node in tree.body if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == 'PACKAGE_RESOURCES'
+                            for target in node.targets)]
+    if len(declarations) != 1:
+        raise ValueError('one complete-public package resource tuple is required')
+    names = ast.literal_eval(declarations[0].value)
+    if (type(names) is not tuple or any(type(name) is not str or not name
+            or Path(name).is_absolute() or '..' in Path(name).parts for name in names)
+            or len(names) != len(set(names))):
+        raise ValueError('invalid or duplicate complete-public package resources')
+    return tuple(name for name in names if name not in existing)
+
+
 class AgentResourceBuild(build_py):
     def run(self):
         super().run()
@@ -121,6 +137,7 @@ class AgentResourceBuild(build_py):
                  + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES
                  + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES)
         names = names + typed_program_resources(names)
+        names = names + public_selfhost_resources(names)
         for name in names + tuple(name for name in SELFHOST_BORROWED_RESOURCES if name not in names):
             source=ROOT/name
             if not source.is_file():raise ValueError('missing Agent package resource: '+name)

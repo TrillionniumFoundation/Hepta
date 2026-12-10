@@ -63,6 +63,7 @@ NATIVE_WHEEL_DAGS = (
 # order and stage-11 fourteen-route product identities remain their own domain.
 JOB_CONTROL_V1_DAGS = (*NATIVE_WHEEL_DAGS, 'job_control_v1')
 TYPED_COORDINATOR_V6_DAGS = (*JOB_CONTROL_V1_DAGS, 'typed_coordinator_v6')
+PUBLIC_SELFHOST_DAGS = (*TYPED_COORDINATOR_V6_DAGS, 'public_selfhost')
 
 
 def catalog_layout(names):
@@ -74,9 +75,16 @@ def catalog_layout(names):
         base, extensions, profile = (
             HISTORICAL_BASE_GROUPS, HISTORICAL_EXTENSION_STAGES, 'historical-fourteen')
     elif 'native_wheel' in names:
-        if tuple(names) not in (NATIVE_WHEEL_DAGS, JOB_CONTROL_V1_DAGS, TYPED_COORDINATOR_V6_DAGS):
+        if tuple(names) not in (NATIVE_WHEEL_DAGS, JOB_CONTROL_V1_DAGS,
+                               TYPED_COORDINATOR_V6_DAGS, PUBLIC_SELFHOST_DAGS):
             raise ValueError('native wheel requires the complete registered release DAG order')
-        if tuple(names) == TYPED_COORDINATOR_V6_DAGS:
+        if tuple(names) == PUBLIC_SELFHOST_DAGS:
+            base, extensions, profile = (
+                BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34,
+                              'job_control_v1': 35, 'typed_coordinator_v6': 36,
+                              'public_selfhost': 37},
+                'current-native-public-selfhost-thirty-seven')
+        elif tuple(names) == TYPED_COORDINATOR_V6_DAGS:
             base, extensions, profile = (
                 BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34,
                               'job_control_v1': 35, 'typed_coordinator_v6': 36},

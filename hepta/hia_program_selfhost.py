@@ -448,7 +448,7 @@ def _verify_selfhost_input(document, *, capture=None, timeout_seconds=30, deadli
     return VerifiedProgram(core.canonical_bytes, raw), value["schema"]
 
 
-def build_program_selfhost(document, output, *, manifest, manifest_sha256,
+def build_program_selfhost(document, output, *, manifest=None, manifest_sha256=None,
                            timeout_seconds=30, target=TARGET, kind="object",
                            machine_plan=None, foreign_buffer_exports=()):
     """Compile bounded Core or native-lowered nominal inputs without the Python emitter."""
@@ -473,6 +473,15 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
         _reject("E_HIA_SELFHOST_OUTPUT", "output must be a new path under an existing nonsymlink directory")
+    from .hia_public_selfhost_native import NativePublicOwner, complete_profile_selected
+    if (manifest is None) != (manifest_sha256 is None):
+        _reject("E_HIA_SELFHOST_PIN", "explicit compiler selection requires both manifest and SHA256")
+    if manifest is None or complete_profile_selected(manifest):
+        if target != TARGET:
+            _reject("E_HIA_SELFHOST_TARGET", "complete native public owner requires Linux x86-64")
+        selection = NativePublicOwner.package() if manifest is None else NativePublicOwner(manifest, manifest_sha256)
+        from .hia_public_program_selfhost import build_public_program_selfhost
+        return build_public_program_selfhost(document, destination, deadline=deadline, selection=selection)
     # An independent explicit D selection extends this original call surface.
     # Legacy x86/A64 manifests retain the complete existing path below. Once
     # selected, a D pin, source or native refusal cannot fall back to it.

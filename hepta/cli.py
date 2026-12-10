@@ -106,7 +106,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
     args = parser.parse_args(argv)
     if args.hia_action == "build":
         selected = (args.selfhost_manifest, args.selfhost_manifest_sha256)
-        if args.backend == "selfhost" and not all(selected):
+        if args.backend == "selfhost" and (selected[0] is None) != (selected[1] is None):
             parser.error("--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256")
         if args.backend != "selfhost" and any(value is not None for value in selected):
             parser.error("selfhost compiler options require --backend selfhost")
@@ -166,7 +166,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             else:
                 print(text, end='')
             return 0
-        if args.hia_action == 'build' and args.backend == 'selfhost':
+        if args.hia_action == 'build' and (args.backend == 'selfhost' or args.backend == 'auto' and args.kind == 'object'):
             # The selected public selfhost owner admits the original input
             # under the build's single deadline, including native D profiles.
             program = read_bounded(args.input)
@@ -212,7 +212,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
             output_json(inspect_program(program))
             return 0
         if args.hia_action == 'build':
-            if args.backend == 'selfhost':
+            if args.backend == 'selfhost' or args.backend == 'auto' and args.kind == 'object':
                 from .hia_program_selfhost import build_program_selfhost
                 result = build_program_selfhost(program, args.output,
                     manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
