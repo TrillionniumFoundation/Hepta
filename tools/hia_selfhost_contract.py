@@ -4556,6 +4556,17 @@ SOURCE_FILES = (
     'tests/fixtures/hia_typed_native_package_source_successor_v1.json',
     'tools/hia_typed_native_contract_production.py',
     'docs/hia_typed_native_package_evidence/native-contract-production.json.gz',
+    'tools/hia_common_operator_package_successor.py',
+    'tools/generate_hia_common_operator_package_successor.py',
+    'tests/test_hia_common_operator_package_successor.py',
+    'tests/fixtures/hia_common_operator_package_source_successor_v1.json',
+    'docs/HIA_WORKSPACE_INSTALLED_COMPOSITION.md',
+    'tests/hia_common_operator_predecessor_controls.py',
+    'tests/test_hia_common_operator_successor.py',
+    'tests/test_hia_workspace_release_member.py',
+    'tools/hia_borrowed_u64_operator_profile.py',
+    'tools/hia_common_operator_native_prepare.py',
+    'tools/hia_common_operator_successor.py',
 )
 
 
