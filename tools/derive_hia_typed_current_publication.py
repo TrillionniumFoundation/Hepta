@@ -32,6 +32,8 @@ from tools import derive_hia_background_bridge_publication as retained
 from tools import export_hia_borrowed_u64_bootstrap as export
 from tools import hia_typed_current_source_derivation as selected
 from tools import hia_typed_current_source_profile as typed
+from tools import hia_native_prepare_process as prepare_process
+from tools import hia_selfhost_process_owner as process_owner
 
 SELF = 'tools/derive_hia_typed_current_publication.py'
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -106,8 +108,9 @@ def check_producer_input(raw, metadata, before, after):
 
 def capture_owner_call(directory, row, capture, read_source, *, parent_pid, source_root):
     """Read actual source-bound owner/request records, retaining original deadlines."""
-    from tools import hia_native_prepare_process as adapter
-    from tools import hia_selfhost_process_owner as owner
+    adapter, owner = prepare_process, process_owner
+    need(read_source('tools/hia_native_prepare_process.py') == Path(adapter.__file__).read_bytes(),
+         'preparation adapter differs from its exact admitted Git source')
     label = row['label']
     need(type(label) is str and re.fullmatch('[A-Za-z0-9_-]+', label), 'preparation call label differs')
     ownership = row['process_ownership']

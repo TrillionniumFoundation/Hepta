@@ -165,8 +165,14 @@ class TypedPublicationOwnerControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             row = self.fixture(root)
-            result, capture = self.check(root, row)
+            source_reads = []
+            def read(source_name):
+                source_reads.append(source_name)
+                return (ROOT / source_name).read_bytes()
+            result, capture = self.check(root, row, read=read)
             self.assertTrue(result['complete'])
+            self.assertEqual(source_reads, ['tools/hia_native_prepare_process.py',
+                                             'tools/hia_selfhost_process_owner.py'])
             self.assertEqual(result['stdout'], row['input'])
             self.assertEqual(len(capture.rows), 7)
             request = current.original.unique((root / 'native-contract-producer.owner.json.request.json').read_bytes())
@@ -189,8 +195,11 @@ class TypedPublicationOwnerControls(unittest.TestCase):
             row = self.fixture(root)
             with self.assertRaisesRegex(ValueError, 'source/deadline/parent'):
                 self.check(root, row, parent_pid=os.getpid() + 100000)
-            with self.assertRaisesRegex(ValueError, 'source/deadline/parent'):
+            with self.assertRaisesRegex(ValueError, 'exact admitted Git source'):
                 self.check(root, row, read=lambda name: (ROOT / name).read_bytes() + b'\n')
+            with self.assertRaisesRegex(ValueError, 'source/deadline/parent'):
+                self.check(root, row, read=lambda name: (ROOT / name).read_bytes() +
+                           (b'\n' if name.endswith('hia_selfhost_process_owner.py') else b''))
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             row = self.fixture(root, timeout=31)
