@@ -64,12 +64,19 @@
 .equ ARGV_LIMIT, 12
 .else
 .ifdef WORKER_INSPECTION
-/* Forty descriptor roles occupy [32768, 33088). */
+.ifdef WORKER_CANDIDATE
+.equ ARGV, 33104
+.else
 .equ ARGV, 33088
+.endif
 .else
 .equ ARGV, 33024
 .endif
+.ifdef WORKER_CANDIDATE
+.equ CARRIED, 33216
+.else
 .equ CARRIED, 33200
+.endif
 .equ NUMBERS, 33408
 .equ ARGV_LIMIT, 12
 .endif
@@ -111,7 +118,7 @@
 .ifdef WORKER_CONTEXT
 .ifdef WORKER_INSPECTION
 .ifdef WORKER_CANDIDATE
-.equ ROLE_COUNT, 38
+.equ ROLE_COUNT, 42
 .else
 .ifdef WORKER_ROLLBACK
 .equ ROLE_COUNT, 35
@@ -1209,10 +1216,47 @@ worker_emit_proof_hole: .long 0
  test rax, rax
  js .Lrefused
  cmp QWORD PTR [rbp+FD_INFO+24], 0
+ .ifdef WORKER_CANDIDATE
+ je .Lworker_empty_stderr
+ /* Only the sealed typed coordinator may transport a refusal frame. */
+ cmp QWORD PTR [rbp+COMMAND+24], 38
  jne .Lrefused
+ cmp QWORD PTR [rbp+CURRENT], 1
+ jne .Lrefused
+ mov rax, [rbp+OBS+24]
+ cmp rax, 512
+ je .Lworker_typed_refusal
+ cmp rax, 768
+ je .Lworker_typed_refusal
+ cmp rax, 1024
+ jne .Lrefused
+.Lworker_typed_refusal:
+ cmp QWORD PTR [rbp+FD_INFO+24], 32
+ jb .Lrefused
+ cmp QWORD PTR [rbp+FD_INFO+24], 65568
+ ja .Lrefused
+ mov edi, DWORD PTR [rbp+PROCESS+16]
+ lea rsi, [rbp+FD_INFO]
+ call .Lhia_worker_fd_observe
+ test rax, rax
+ js .Lrefused
+ cmp QWORD PTR [rbp+FD_INFO+24], 0
+ jne .Lrefused
+ mov edi, DWORD PTR [rbp+PROCESS+16]
+ mov eax, 3
+ syscall
+ mov rax, [rbp+PROCESS+24]
+ mov [rbp+PROCESS+16], rax
+ mov QWORD PTR [rbp+PROCESS+24], -1
+ jmp .Lworker_stderr_closed
+.Lworker_empty_stderr:
+ .else
+ jne .Lrefused
+ .endif
  mov edi, DWORD PTR [rbp+PROCESS+24]
  mov eax, 3
  syscall
+.Lworker_stderr_closed:
  .ifdef WORKER_ARTIFACT
  mov edi, DWORD PTR [rbp+PROCESS+16]
  lea rsi, [rbp+FD_INFO]
