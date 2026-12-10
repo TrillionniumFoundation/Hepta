@@ -1,18 +1,99 @@
 {
-  "schema": "hepta.hia.core-unpack-abi.v1",
-  "protocol": "HIAUNP01",
-  "input_bytes": 128,
-  "output_bytes": 256,
-  "workspace_bytes": 256,
-  "arity_minimum": 1,
+  "abort_header": [
+    "magic",
+    "2",
+    "sequence",
+    "owned_cell_mask",
+    "error_present",
+    "zero[11]"
+  ],
+  "ack_header": [
+    "magic",
+    "1",
+    "sequence",
+    "opcode",
+    "result_word",
+    "error_present",
+    "zero[10]"
+  ],
   "arity_maximum": 4,
-  "runtime_profiles": [31214, 31404],
-  "platform": "CPython GIL Linux x86_64 LP64 without Py_TRACE_REFS",
-  "transaction_abi": "hepta.hia.core-unpack-cpython-transaction.v1",
-  "transaction_sha256": "7cae34a202e02d184ddc60a8ea386c2b65a0686b9f5f35033ebbe3242332c811",
-  "object_type_offset": 8,
-  "type_name_offset": 24,
-  "iterator_type_slot": 62,
-  "CPython_object_runtime_still_hosted": true,
-  "ordinary_Core_images_and_protocol_unchanged": true
+  "arity_minimum": 1,
+  "cells": {
+    "error": 9,
+    "excess": 7,
+    "items": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "iterator": 2,
+    "result": 8,
+    "source": 1
+  },
+  "cpython_object_abi": false,
+  "diagnostic_template_offset": 128,
+  "effect_header": [
+    "magic",
+    "sequence",
+    "opcode",
+    "destination_cell",
+    "a",
+    "b",
+    "c",
+    "zero[9]"
+  ],
+  "effects": {
+    "clear_error": 15,
+    "diagnostic": 8,
+    "error_is_type": 3,
+    "export_result": 13,
+    "has_iterator": 5,
+    "is_sequence": 6,
+    "iterator": 1,
+    "kind_name": 7,
+    "next": 2,
+    "raise_error": 14,
+    "release": 9,
+    "sequence_length": 10,
+    "tuple_new": 11,
+    "tuple_set_item": 12,
+    "value_kind": 4
+  },
+  "entry_abi": "hia-byte-six-argument-v1",
+  "entry_statuses": {
+    "abort_complete": 2,
+    "complete": 0,
+    "effect": 1,
+    "refusal": 4294967293
+  },
+  "initial_header": [
+    "magic",
+    "0",
+    "0",
+    "arity",
+    "1",
+    "1",
+    "2",
+    "3",
+    "zero[8]"
+  ],
+  "input_bytes": 128,
+  "kind_tags": {
+    "list": 2,
+    "mapping": 3,
+    "tuple": 1
+  },
+  "native_only": true,
+  "output_bytes": 256,
+  "ownership": "HIA chooses every read, n+1 probe, transfer, release, diagnostic and abort cleanup",
+  "platform": "HIA native value-handle protocol; no object-address or interpreter ABI",
+  "protocol": "HIAUNP02",
+  "refusal": "valid-size workspace is sealed by HIA before refusal; no retry permission",
+  "runtime_profiles": [
+    1
+  ],
+  "schema": "hepta.hia.core-unpack-native-abi.v2",
+  "terminal_effect": 14,
+  "workspace_bytes": 256
 }
