@@ -91,23 +91,72 @@ def validate_nominal(value, compiler_sha256, source_sha256):
     _member(value['executable_path'])
 
 
+def _elf_header():
+    # The retained fixed ELF envelope; no author module or assembler is needed.
+    return (b'\x7fELF\x02\x01\x01'+bytes(9)+struct.pack('<HHIQQQIHHHHHH',2,62,1,0x4000b0,64,0,0,64,56,2,0,0,0)
+        +struct.pack('<IIQQQQQQ',1,5,0,0x400000,0x400000,0,0,4096)
+        +struct.pack('<IIQQQQQQ',0x6474e551,6,0,0,0,0,0,16))
+
+
+def _read_adapter_binding(packer, adapter_source, *, calls):
+    """Read only the fixed canonical constant record from an admitted source.
+
+    The caller separately binds the complete packer and adapter source bytes.
+    This reader does not parse or verify the surrounding HIA program. It admits
+    only the current generated declaration: seventeen ordered u64 constants,
+    one empty return and one end marker. Noncanonical declarations fail closed.
+    Native owners remain responsible for language and program admission.
+    """
+    if (type(packer) is not bytes or type(adapter_source) is not bytes
+            or type(calls) is not int or calls != 8):
+        raise ValueError('coordinator binding requires its fixed byte inputs and eight sites')
+    marker = b'\nfn adapter_binding() -> () effects() entry(entry)\nblock entry()\n'
+    if packer.count(b'fn adapter_binding(') != 1 or packer.count(marker) != 1:
+        raise ValueError('coordinator packer requires one canonical adapter binding')
+    declaration = packer.split(marker, 1)[1]
+    suffix = b'  ret()\nend\n'
+    if not declaration.endswith(suffix):
+        raise ValueError('coordinator binding is not the final canonical declaration')
+    rows = declaration[:-len(suffix)].splitlines(keepends=True)
+    if len(rows) != 17:
+        raise ValueError('coordinator binding requires all seventeen ordered words')
+    words = []
+    for index, row in enumerate(rows):
+        prefix = b'  word' + str(index).encode('ascii') + b':u64 = const() {"value":'
+        if not row.startswith(prefix) or not row.endswith(b'}\n'):
+            raise ValueError('coordinator binding word is not its canonical constant')
+        digits = row[len(prefix):-2]
+        if (not 1 <= len(digits) <= 20 or not all(48 <= value <= 57 for value in digits)
+                or len(digits) > 1 and digits[0] == 48):
+            raise ValueError('coordinator binding word is not a canonical unsigned integer')
+        value = int(digits)
+        if value >= 1 << 64:
+            raise ValueError('coordinator binding word exceeds u64')
+        words.append(value)
+    payload = struct.pack('<17Q', *words)
+    source, adapter, size, *holes = struct.unpack('<32s32s9Q', payload)
+    if (source != sha256(adapter_source).digest() or not 0 < size < 1 << 20
+            or len(set(holes)) != calls or any(not 0 < hole <= size - 4 for hole in holes)):
+        raise ValueError('HIA packer adapter binding differs from its admitted source')
+    return adapter, size, tuple(holes)
+
+
 def inspect_placement(binary, *, roles, nominal, sources):
     """Verify exact source-bound adapter, seven payloads and closed ELF layout.
 
     This is an independent byte-placement check, not a payload semantic pass.
-    Adapter constants are read from the retained HIA source by the existing
-    binding reader; no host assembler runs during build or selection.
+    Adapter constants are read from the retained, canonical HIA binding
+    record. No tools package, HIA parser or host assembler runs in selection.
     """
-    from tools.generate_hia_native_filter import read_adapter_binding, elf_header
     from .hia_nominal_program_native import _inspect_executable
 
     if type(binary) is not bytes or not 176 < len(binary) <= EXECUTABLE_LIMIT:
         raise ValueError('coordinator executable exceeds its explicit container')
-    binding = read_adapter_binding(sources[PACKER], sources[ADAPTER], calls=8)
+    binding = _read_adapter_binding(sources[PACKER], sources[ADAPTER], calls=8)
     adapter_digest, size, holes = binding
     if not 0 < size < 65536 - 176:
         raise ValueError('coordinator adapter exceeds its separate fixed envelope')
-    header = bytearray(elf_header())
+    header = bytearray(_elf_header())
     struct.pack_into('<2Q', header, 96, len(binary), len(binary))
     if binary[:176] != header:
         raise ValueError('coordinator requires the exact static RX ELF and NX stack')
@@ -224,3 +273,7 @@ class NativeTypedCoordinatorSelection:
                 errors.append((str(before.path), type(error).__name__, str(error)))
         if errors:
             raise ValueError('coordinator selection changed: ' + repr(errors))
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
