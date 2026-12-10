@@ -98,12 +98,26 @@ class TypedCurrentSourceProfileControls(unittest.TestCase):
         self.assertIn(typed.PROFILE, text)
         self.assertIn('typed_current_source_successor', text)
         self.assertNotIn('current_native_source_successor', text)
-        self.assertIn('_capture_generation_selection', text)
+        self.assertIn('_capture_retained_generation_selection', text)
+        self.assertIn('_capture_bridge_selection', text)
+        self.assertIn('background_bridge_successor', text)
+        self.assertIn('--background-bridge-profile', text)
+        self.assertIn('tools.hia_background_bridge_prepare', text)
+        self.assertNotIn('tools.hia_generation_composite_prepare', text)
         self.assertIn('_capture_u64_selection', text)
         self.assertIn('target_or_successor_compiler_used', text)
         self.assertEqual(text.count('_unchanged_typed_selection('), 2)
-        self.assertEqual(text.count('_unchanged_generation_selection('), 2)
+        self.assertEqual(text.count('_unchanged_retained_generation_selection('), 2)
+        self.assertEqual(text.count('_unchanged_bridge_selection('), 2)
         self.assertEqual(text.count('_unchanged_u64_selection('), 2)
+        scope = preparation.preparation_function().__globals__
+        self.assertIs(scope['_capture_retained_generation_selection'],
+                      preparation.bridge.capture_retained_generation)
+        self.assertIs(scope['_unchanged_retained_generation_selection'],
+                      preparation.bridge.unchanged_retained_generation)
+        self.assertIs(scope['_capture_bridge_selection'], preparation.bridge.capture_selection)
+        self.assertIs(scope['_unchanged_bridge_selection'], preparation.bridge.unchanged)
+        self.assertNotIn('_capture_generation_selection', scope)
 
     def test_changed_original_preparation_source_is_not_admitted(self):
         raw = Path(preparation.previous.borrowed.retained.__file__).read_bytes()

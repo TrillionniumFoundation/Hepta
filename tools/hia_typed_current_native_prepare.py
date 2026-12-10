@@ -1,6 +1,6 @@
 """Explicit 1924-source preparation retaining the full current native gate.
 
-The complete generation/composite preparer is the predecessor. Its phases,
+The complete current background-bridge preparer is the predecessor. Its phases,
 owner helpers, deadlines, native contract producer and refusal controls remain
 intact. This independent entry selects the additive typed source authority and
 records its own source-selection receipt; it never pretends to be old 1912.
@@ -16,10 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
 from tools import hia_generation_native_prepare as generation
+from tools import hia_background_bridge_native_prepare as bridge
 from tools import hia_typed_current_source_profile as typed
 
 SELF = 'tools/hia_typed_current_native_prepare.py'
 PREVIOUS_SELECTOR_PIN = (7371, '21ecceb26b4a43511b9341054a24fa310dcfbc59c7e47fd59b95677762f9bdf4')
+BRIDGE_SELECTOR_PIN = (8997, '24fa8440dc7c1634978d10c2a5f8e28ec0e59dc6c3cdb47f8115f526a46ecae5')
 SCHEMA = 'hepta.hia.typed-current-native-source-selection.v1'
 SOURCES = (typed.SELF, SELF, 'tests/test_hia_typed_current_source_profile.py')
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -30,7 +32,9 @@ require, pin, dump = typed.require, typed.pin, previous.dump
 def select_main(raw):
     require(pin(Path(generation.__file__).read_bytes()) == PREVIOUS_SELECTOR_PIN,
             'complete generation native preparation selector differs')
-    original = generation.select_main(raw)
+    require(pin(Path(bridge.__file__).read_bytes()) == BRIDGE_SELECTOR_PIN,
+            'complete current background-bridge preparation selector differs')
+    original = bridge.select_main(raw)
     selected = deepcopy(original)
     edits = (
         ('parser.add_argument("--native-source-profile", choices=("' + typed.current.PROFILE + '",), required=True)',
@@ -48,7 +52,7 @@ def select_main(raw):
     restored = deepcopy(selected)
     for before, after, count in reversed(parsed):
         previous._replace_statements(restored, after, before, count)
-    require(dump(restored) == dump(original), 'complete generation preparation main inverse differs')
+    require(dump(restored) == dump(original), 'complete background-bridge preparation main inverse differs')
     return selected
 
 
@@ -89,8 +93,10 @@ def preparation_function():
                  _unchanged_u64_selection=previous.borrowed.selection.unchanged,
                  _capture_typed_selection=capture_selection,
                  _unchanged_typed_selection=unchanged,
-                 _capture_generation_selection=generation.capture_selection,
-                 _unchanged_generation_selection=generation.unchanged)
+                 _capture_retained_generation_selection=bridge.capture_retained_generation,
+                 _unchanged_retained_generation_selection=bridge.unchanged_retained_generation,
+                 _capture_bridge_selection=bridge.capture_selection,
+                 _unchanged_bridge_selection=bridge.unchanged)
     exec(compile(ast.fix_missing_locations(selected), '<typed-current-native-preparation-selection>', 'exec'), scope)
     return scope['main']
 
