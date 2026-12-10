@@ -43,6 +43,40 @@ def nominal_data(data, *, cold='d' * 64, duplicate=False):
 
 
 class TypedCurrentWorkerBuildControls(unittest.TestCase):
+    def test_same_package_nominal_binding_publishes_all_actual_image_pins(self):
+        with current_fixture() as data:
+            original = nominal_data(data)
+            images = {label: (original.parent / (label + '.image.bin')).read_bytes()
+                      for label in SEMANTIC_SOURCES}
+            output = data.root / 'new-nominal'
+            output.mkdir()
+            path = builder.publish_nominal_program(output,
+                (original.parent / 'hia-nominal-constructor').read_bytes(), images,
+                compiler_sha256='c' * 64, cold_report_sha256='d' * 64,
+                source_sha256=data.program['source_sha256'])
+            value = json.loads(path.read_bytes())
+            self.assertEqual(value['semantic_image_sha256'], data.program['semantic_image_sha256'])
+            self.assertEqual(value['cold_report_sha256'], 'd' * 64)
+            groups = builder.nominal_groups(path, compiler_sha256='c' * 64, cold_report_sha256='d' * 64)
+            self.assertEqual([item['selector'] for item in groups], list(LEGACY_SELECTORS))
+
+    def test_missing_or_unrelated_nominal_image_refuses_before_publication(self):
+        with current_fixture() as data:
+            original = nominal_data(data)
+            images = {label: (original.parent / (label + '.image.bin')).read_bytes()
+                      for label in SEMANTIC_SOURCES}
+            output = data.root / 'new-nominal'
+            output.mkdir()
+            cases = [dict(images, owner=b'not embedded'),
+                     {key: raw for key, raw in images.items() if key != 'owner'}]
+            for changed in cases:
+                with self.assertRaises(ValueError):
+                    builder.publish_nominal_program(output,
+                        (original.parent / 'hia-nominal-constructor').read_bytes(), changed,
+                        compiler_sha256='c' * 64, cold_report_sha256='d' * 64,
+                        source_sha256=data.program['source_sha256'])
+                self.assertEqual(list(output.iterdir()), [])
+
     def test_actual_metadata_groups_enter_original_current_constructor(self):
         with current_fixture() as data:
             manifest = nominal_data(data)

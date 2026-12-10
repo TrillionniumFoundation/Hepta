@@ -1,10 +1,11 @@
 """Build the explicit typed Worker from one matching current cold/package tuple.
 
-This development entry retains the ordinary complete v24 Worker builder. The
+This development entry invokes the ordinary complete native protocol-03 installer. The
 three typed coordinator products must already be in that same native release
 package, produced by its registered HIASTD01 recipe. It never promotes a
 development coordinator manifest or synthesizes a cold receipt. Native HIA
-compilation constructs six typed helpers and the complete nominal executable;
+compilation constructs six typed helpers and all eleven nominal semantic images.
+Those images must occur uniquely in the same-package nominal executable;
 Python writes only their custody metadata. Default discovery and activation
 remain separate, and this build does not establish installed request execution.
 """
@@ -167,6 +168,66 @@ def build_typed_helpers(output, compiler, cold_report, admitted_sources):
     return manifests
 
 
+def publish_nominal_program(output, executable, images, *, compiler_sha256,
+                            cold_report_sha256, source_sha256):
+    """Bind eleven actual images to one already admitted native release ELF."""
+    from hepta.hia_nominal_program_native import SOURCE_FILES, manifest_value
+    from tools.build_hia_sqlite_pager import verify_executable
+    if (type(images) is not dict or set(images) != set(SEMANTIC_SOURCES)
+            or any(type(raw) is not bytes or not 0 < len(raw) <= authority.MAX_IMAGE_BYTES
+                   for raw in images.values())
+            or type(source_sha256) is not dict or set(source_sha256) != set(SOURCE_FILES)
+            or any(not authority._digest(value) for value in source_sha256.values())
+            or not authority._digest(compiler_sha256) or not authority._digest(cold_report_sha256)):
+        raise ValueError('native nominal binding requires all actual images and exact source/cold identities')
+    for raw in images.values():
+        verify_executable(executable, raw)
+    paths = [output / (label + '.image.bin') for label in images]
+    program = output / 'hia-nominal-constructor'
+    manifest = output / 'program-manifest.json'
+    if any(path.exists() or path.is_symlink() for path in (*paths, program, manifest)):
+        raise ValueError('native nominal binding outputs must be new')
+    for label, raw in images.items():
+        write_new(output / (label + '.image.bin'), raw)
+    write_new(program, executable, 0o500)
+    value = manifest_value(program, compiler_sha256=compiler_sha256,
+        cold_report_sha256=cold_report_sha256, source_sha256=source_sha256,
+        semantic_image_sha256={label: sha256(raw).hexdigest() for label, raw in images.items()})
+    publish_json(manifest, value)
+    return manifest
+
+
+def build_nominal_binding(output, compiler, cold_report, admitted_sources, product):
+    """Compile only through the HIA source builder, retaining its real cold custody."""
+    from hepta.hia_nominal_program_native import SOURCE_FILES
+    from tools.build_hia_json_preflight import admit_cold_build
+    from tools.build_hia_source_build import compile_source_batch
+    compiler_before, cold_before = _take(compiler, 1 << 20), _take(cold_report, 8 << 20)
+    if admit_cold_build(compiler_before.raw, cold_before.raw) != admitted_sources:
+        raise ValueError('nominal binding lost the same current cold source tuple')
+    held = {name: _take(ROOT / name, 4 << 20) for name in SOURCE_FILES}
+    if any(admitted_sources.get(name) != sha256(item.raw).hexdigest() for name, item in held.items()):
+        raise ValueError('nominal binding source differs from the same cold native domain')
+    sources = {Path(name).name: held[name].raw for name in SEMANTIC_SOURCES.values()}
+    if len(sources) != len(SEMANTIC_SOURCES):
+        raise ValueError('nominal semantic compilation names are not unique')
+    product.check()
+    output.mkdir(mode=0o700)
+    compiled = compile_source_batch(output / 'native-build', compiler, cold_report, sources)
+    if set(compiled) != set(sources):
+        raise ValueError('native nominal compilation returned an incomplete semantic image domain')
+    same_captured((*((item, 4 << 20) for item in held.values()),
+                   (compiler_before, 1 << 20), (cold_before, 8 << 20)))
+    product.check()
+    manifest = publish_nominal_program(output, product.nominal_executable,
+        {label: compiled[Path(name).name] for label, name in SEMANTIC_SOURCES.items()},
+        compiler_sha256=sha256(compiler_before.raw).hexdigest(),
+        cold_report_sha256=sha256(cold_before.raw).hexdigest(),
+        source_sha256={name: sha256(item.raw).hexdigest() for name, item in held.items()})
+    product.check()
+    return manifest
+
+
 def extend_current_chain(worker_manifest, expected_sha256, additions):
     """Clone only bundle metadata edges; preserve every old role and resource."""
     root = worker_manifest.parent.resolve(strict=True)
@@ -239,11 +300,11 @@ def extend_current_chain(worker_manifest, expected_sha256, additions):
     return output, digest
 
 
-def build(output, compiler, cold_report, package, package_sha256, *, readonly_artifact_roots=()):
+def build(output, compiler, cold_report, package, package_sha256, *, readonly_artifact_roots=(),
+          native_worker_install=None, native_worker_install_sha256=None):
     from tools.build_hia_json_preflight import admit_cold_build, current_sources
     from tools.hia_typed_current_source_profile import inverse_authority, ADDITIONS
-    from tools.build_hia_worker_release import build as build_current_worker
-    from tools.build_hia_nominal_constructor import build as build_nominal
+    from tools.hia_typed_current_native_install import install_worker
     from hepta.hia_typed_native_product import NativeTypedCoordinatorProductSelection, MANIFEST_NAME
     compiler, cold_report, package = (Path(path).resolve(strict=True) for path in (compiler, cold_report, package))
     output = Path(output).absolute()
@@ -259,21 +320,26 @@ def build(output, compiler, cold_report, package, package_sha256, *, readonly_ar
                    'cold_report_sha256': sha256(cold_before.raw).hexdigest(),
                    'source_authority_sha256': sources['docs/HIA_NATIVE_SOURCE_AUTHORITY.json'],
                    'source_contract_sha256': sources['docs/HIA_SELFHOST_CORE_SUPPORT.json']}
-    # Original complete builder installs and verifies the exact package, rebuilds
-    # every required current role, and checks its unchanged v24 constructor.
-    ordinary, ordinary_pin = build_current_worker(output, compiler, cold_report, package,
-        package_sha256, readonly_artifact_roots=readonly_artifact_roots)
+    # The original bound native entry owns the full protocol-03 source/cold/
+    # package installation. Old development builders require Python drivers in
+    # their cold maps and cannot be used with this native-only source domain.
+    ordinary, ordinary_pin, installation = install_worker(output, compiler, cold_report, package,
+        package_sha256, installer=native_worker_install,
+        installer_sha256=native_worker_install_sha256, source=ROOT,
+        readonly_artifact_roots=readonly_artifact_roots)
     original = authority._decode(_take(ordinary, authority.MAX_BUNDLE_BYTES).raw)
     if original.get('schema') != STORE_SCHEMA:
         raise ValueError('same-cold ordinary builder did not produce the complete current v24 Worker')
     release = authority._path(original['release_path'], ordinary.parent)
+    if release != output / 'store' / package_sha256:
+        raise ValueError('native ordinary Worker does not bind this exact package release')
+    with authority.native_helpers_scope(str(ordinary), ordinary_pin) as binding:
+        binding.check()
     manifest = _take(release / MANIFEST_NAME, 32768)
     product = NativeTypedCoordinatorProductSelection(manifest.path, sha256(manifest.raw).hexdigest(),
         **{'expected_' + name: value for name, value in build_tuple.items()})
-    nominal = build_nominal(output / 'typed-current-nominal', compiler, cold_report)
-    if nominal.read_bytes() != product.nominal_executable:
-        raise ValueError('actual same-cold nominal build differs from the native release product')
-    program_manifest = nominal.parent / 'program-manifest.json'
+    program_manifest = build_nominal_binding(output / 'typed-current-nominal',
+        compiler, cold_report, sources, product)
     groups = nominal_groups(program_manifest, compiler_sha256=build_tuple['compiler_sha256'],
                             cold_report_sha256=build_tuple['cold_report_sha256'])
     helpers = build_typed_helpers(output / 'typed-current-helpers', compiler, cold_report, sources)
@@ -283,7 +349,7 @@ def build(output, compiler, cold_report, package, package_sha256, *, readonly_ar
         'abi': authority.ABI, 'worker_bundle': base.name, 'worker_bundle_sha256': base_pin,
         'nominal_manifest': program_manifest.relative_to(output).as_posix(),
         'nominal_manifest_sha256': sha256(program_manifest.read_bytes()).hexdigest(),
-        'nominal_groups': [dict(row, manifest_path=(nominal.parent / row['manifest_path']).relative_to(output).as_posix())
+        'nominal_groups': [dict(row, manifest_path=(program_manifest.parent / row['manifest_path']).relative_to(output).as_posix())
                            for row in groups]})
     selected = {'manifest_path': manifest.path.relative_to(output).as_posix(),
                 'manifest_sha256': product.manifest_sha256, **build_tuple}
@@ -303,6 +369,9 @@ def build(output, compiler, cold_report, package, package_sha256, *, readonly_ar
         'build': build_tuple, 'package_sha256': package_sha256,
         'ordinary_worker_sha256': ordinary_pin, 'typed_program_worker_sha256': profile_pin,
         'nominal_groups': groups, 'typed_helpers': list(TYPED_HELPERS),
+        'ordinary_native_protocol': '03', 'ordinary_native_installation': installation,
+        'nominal_executable_reused_from_same_native_release': True,
+        'eleven_actual_semantic_images_recompiled_and_uniquely_embedded': True,
         'complete_v24_constructor_checked': True, 'source_cold_admitted': True,
         'native_release_product_taken_from_verified_package': True,
         'host_semantic_compiler_or_parser_used': False, 'development_metadata_authoring': True,
@@ -317,10 +386,14 @@ def main():
     for name in ('output', 'compiler', 'cold-report', 'package'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--package-sha256', required=True)
+    parser.add_argument('--native-worker-install', required=True, type=Path)
+    parser.add_argument('--native-worker-install-sha256', required=True)
     parser.add_argument('--readonly-artifact-root', action='append', type=Path, default=[])
     args = parser.parse_args()
     profile, pin = build(args.output, args.compiler, args.cold_report, args.package,
-                         args.package_sha256, readonly_artifact_roots=args.readonly_artifact_root)
+                         args.package_sha256, readonly_artifact_roots=args.readonly_artifact_root,
+                         native_worker_install=args.native_worker_install,
+                         native_worker_install_sha256=args.native_worker_install_sha256)
     print(json.dumps({'manifest': str(profile), 'sha256': pin, 'production_activated': False}, sort_keys=True))
 
 
