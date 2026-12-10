@@ -27,6 +27,8 @@ QUALIFICATION = {'native_production_qualified': False, 'whole_cold_qualified': F
 EXECUTED_SOURCE=Path(__file__).read_bytes()
 require,pin,encoded=previous.require,previous.pin,previous.encoded
 SERVICE,common=previous.SERVICE,previous.common
+# The unchanged original publication constructor uses this retained service.
+current=previous.previous.current
 METADATA,CURRENT_METADATA=previous.METADATA,previous.CURRENT_METADATA
 operator,RETAINED_RECEIPT=previous.operator,previous.RETAINED_RECEIPT
 RECEIPT_PATH=previous.RECEIPT_PATH
