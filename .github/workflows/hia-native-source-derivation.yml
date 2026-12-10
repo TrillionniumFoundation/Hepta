@@ -15,6 +15,22 @@ on:
       - 'tests/test_hia_generation_source_derivation.py'
       - 'tools/hia_generation_source_derivation.py'
       - 'tools/qualify_hia_generation_source_derivation.py'
+      - 'tools/hia_background_bridge_generation_derivation.py'
+      - 'tools/qualify_hia_background_bridge_generation_controls.py'
+      - 'tests/test_hia_background_bridge_generation_derivation.py'
+      - 'tests/test_hia_background_bridge_generation_controls.py'
+      - 'tools/hia_background_bridge_source_derivation.py'
+      - 'tools/hia_background_bridge_native_prepare.py'
+      - 'tools/hia_background_bridge_prepare.py'
+      - 'tools/hia_background_bridge_successor.py'
+      - 'docs/HIA_BACKGROUND_BRIDGE_SUCCESSOR_V1.json'
+      - 'tests/test_hia_background_bridge_successor.py'
+      - 'tests/hia_background_bridge_predecessor_controls.py'
+      - 'examples/hia_bootstrap/background_optimizer_bridge_paths.hepta'
+      - 'examples/hia_bootstrap/background_optimizer_bridge_paths_packer.hepta'
+      - 'tools/hia_background_optimizer_bridge_paths_bridge.S'
+      - 'tools/generate_hia_background_optimizer_bridge_paths.py'
+      - 'tools/generate_hia_background_optimizer_bridge_paths_packer.py'
       - 'tests/fixtures/hia_generation_native_contract_production_v1.json'
       - 'tests/fixtures/hia_generation_package_source_successor_v1.json'
       - 'tests/test_hia_generation_package_successor.py'
@@ -345,7 +361,7 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
-            tests.test_hia_generation_source_derivation tests.test_hia_generation_composite_successor \
+            tests.test_hia_background_bridge_generation_derivation tests.test_hia_background_bridge_generation_controls tests.test_hia_background_bridge_successor \
             tests.test_hia_borrowed_u64_export \
             tests.test_hia_front_inline_reads \
             tests.test_hia_reference_word_access \
@@ -360,6 +376,7 @@ jobs:
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
             tests.test_hia_agent_proof_source_history \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-source-tests.log"
+          python -I -B tools/qualify_hia_background_bridge_generation_controls.py --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-source-predecessor-controls" 2>&1 | tee "$HIA_DERIVATION/generation-source-predecessor-controls.log"
           python -I -B tools/hia_generation_source_derivation.py retained-controls \
             --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-predecessor-controls" \
             2>&1 | tee "$HIA_DERIVATION/generation-predecessor-controls.log"
@@ -399,7 +416,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_generation_native_prepare.py \
+          python -I -B tools/hia_background_bridge_native_prepare.py --background-bridge-profile background-full-u64-error-length-v1 \
             --frontend-vm-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
             --native-source-profile current-package-rank-status-1912-v1 \
             --generation-composite-profile generation-borrowed-composites-v1 \
@@ -411,7 +428,7 @@ jobs:
           from hashlib import sha256
           import json, os, subprocess, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_generation_source_derivation import validate_preparation_selection
+          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
@@ -501,7 +518,7 @@ jobs:
           from pathlib import Path
           import json, os, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_generation_source_derivation import validate_preparation_selection
+          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
