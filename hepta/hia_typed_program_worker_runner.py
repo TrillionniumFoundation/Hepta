@@ -267,14 +267,14 @@ def run_workspace(product, raw):
     from .hia_loaded_source import loaded_source_identity
     from .hia_program_selfhost import _sealed_executable
     from .hia_typed_native_product import NativeTypedCoordinatorProductSelection
-    from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding, _product_identity
+    from .hia_typed_program_worker_bundle import is_typed_program_worker_binding, _product_identity
 
     started = time.monotonic()
     _require(type(raw) is bytes and 0 < len(raw) <= MAX_INPUT_BYTES,
              'typed program input must be immutable bytes within 8 MiB')
     helpers._check_scope_owner()
     active, scope_owner = helpers._ACTIVE, helpers._SCOPE_OWNER
-    _require(type(active) is NativeTypedProgramWorkerBinding
+    _require(is_typed_program_worker_binding(active)
              and type(product) is NativeTypedCoordinatorProductSelection
              and active.typed_program() is product, 'typed program differs from the current Worker')
     source_names = ('hia_typed_program_worker_runner.py', 'hia_typed_program_worker_bundle.py',

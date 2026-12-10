@@ -31,6 +31,7 @@ PYTHON_OWNERS = (
     'hia_nominal_program_native.py', 'hia_typed_json_facts_adapter.py',
     'hia_typed_json_materializer_adapter.py', 'hia_typed_json_projector_adapter.py',
     'hia_typed_workspace_worker_bundle.py',
+    'hia_typed_current_worker_bundle.py', 'hia_worker_store_profile.py',
 )
 
 
@@ -105,7 +106,7 @@ def publish_selected_resources(service):
     """Extend only an administrator-selected typed Worker, leaving default ABI intact."""
     from . import hia_native_helpers as helpers
     from .hia_typed_workspace_worker_bundle import is_typed_worker_binding
-    from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
+    from .hia_typed_program_worker_bundle import is_typed_program_worker_binding
 
     helpers._check_scope_owner()
     active = helpers._ACTIVE
@@ -113,7 +114,7 @@ def publish_selected_resources(service):
         return False
     _scope(service._native_candidate_import)
     publish_resources(service)
-    if type(active) is NativeTypedProgramWorkerBinding:
+    if is_typed_program_worker_binding(active):
         from .hia_agent_typed_program import publish_resources as publish_v6_resources
         publish_v6_resources(service)
     return True

@@ -136,6 +136,13 @@ _MECHANICAL_SELECTED = False
 
 def _ordinary_active_binding():
     active = _ACTIVE
+    if type(active).__module__ == __package__ + '.hia_typed_current_worker_bundle':
+        from .hia_typed_current_worker_bundle import (
+            NativeCurrentTypedWorkspaceWorkerBinding, NativeCurrentTypedProgramWorkerBinding)
+        if type(active) not in (NativeCurrentTypedWorkspaceWorkerBinding,
+                               NativeCurrentTypedProgramWorkerBinding):
+            raise ValueError('unknown current typed Worker custody type')
+        return active.ordinary_binding()
     if type(active).__module__ == __package__ + '.hia_typed_program_worker_bundle':
         from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
         if type(active) is not NativeTypedProgramWorkerBinding:
@@ -493,6 +500,12 @@ def native_helpers_scope(path=None, expected_sha256=None):
         elif schema == 'hepta.hia.native-helpers.v4' and abi == 'hia-worker-artifact-delivery-v1':
             from .hia_artifact_delivery_worker import NativeArtifactWorkerBinding
             binding = NativeArtifactWorkerBinding(captured, expected_sha256)
+        elif schema == 'hepta.hia.typed-current-program-worker-bundle.v6' and abi == ABI:
+            from .hia_typed_current_worker_bundle import NativeCurrentTypedProgramWorkerBinding
+            binding = NativeCurrentTypedProgramWorkerBinding(captured, expected_sha256)
+        elif schema == 'hepta.hia.typed-current-workspace-worker-bundle.v3' and abi == ABI:
+            from .hia_typed_current_worker_bundle import NativeCurrentTypedWorkspaceWorkerBinding
+            binding = NativeCurrentTypedWorkspaceWorkerBinding(captured, expected_sha256)
         elif schema == 'hepta.hia.typed-program-worker-bundle.v6' and abi == ABI:
             from .hia_typed_program_worker_bundle import NativeTypedProgramWorkerBinding
             binding = NativeTypedProgramWorkerBinding(captured, expected_sha256)

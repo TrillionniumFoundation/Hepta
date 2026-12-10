@@ -46,12 +46,17 @@ class NativeTypedProgramWorkerBinding:
     """A distinct fixed wrapper; no user tool argument selects executable code."""
 
     def __init__(self, snapshot, expected_sha256):
-        from .hia_loaded_source import loaded_source_identity
-        from .hia_nominal_program_native import _Selection
-        from .hia_typed_native_product import NativeTypedCoordinatorProductSelection
         from .hia_typed_workspace_worker_bundle import (
             SCHEMA as V3_SCHEMA, NativeTypedWorkspaceWorkerBinding,
         )
+        self._initialize(snapshot, expected_sha256, profile_schema=SCHEMA,
+                         base_schema=V3_SCHEMA, base_type=NativeTypedWorkspaceWorkerBinding)
+
+    def _initialize(self, snapshot, expected_sha256, *, profile_schema, base_schema, base_type):
+        from .hia_loaded_source import loaded_source_identity
+        from .hia_nominal_program_native import _Selection
+        from .hia_typed_native_product import NativeTypedCoordinatorProductSelection
+        self._base_type = base_type
 
         self.owner = (authority.os.getpid(), authority.threading.get_ident())
         self.sha256 = expected_sha256
@@ -61,7 +66,7 @@ class NativeTypedProgramWorkerBinding:
         record = authority._decode(snapshot.raw)
         if (type(record) is not dict or set(record) != {
                 'schema', 'target', 'abi', 'base_bundle', 'base_bundle_sha256', 'typed_program'}
-                or record['schema'] != SCHEMA or record['target'] != authority.TARGET
+                or record['schema'] != profile_schema or record['target'] != authority.TARGET
                 or record['abi'] != authority.ABI
                 or not authority._digest(record['base_bundle_sha256'])):
             raise ValueError('unsupported explicit v6 Worker wrapper')
@@ -76,7 +81,7 @@ class NativeTypedProgramWorkerBinding:
         if sha256(base.raw).hexdigest() != record['base_bundle_sha256']:
             raise ValueError('v6 Worker original v3 base identity differs')
         value = authority._decode(base.raw)
-        if (type(value) is not dict or value.get('schema') != V3_SCHEMA
+        if (type(value) is not dict or value.get('schema') != base_schema
                 or value.get('target') != authority.TARGET or value.get('abi') != authority.ABI
                 or not authority._digest(value.get('nominal_manifest_sha256'))):
             raise ValueError('v6 Worker requires one explicit original typed-v3 base')
@@ -101,7 +106,7 @@ class NativeTypedProgramWorkerBinding:
         product.check()
         nominal.check()
 
-        old = NativeTypedWorkspaceWorkerBinding(base, record['base_bundle_sha256'])
+        old = base_type(base, record['base_bundle_sha256'])
         if _identity(old._program) != _identity(nominal):
             raise ValueError('v6 Worker nominal preflight differs from actual original constructor')
         _same_nominal(product, old._program)
@@ -121,7 +126,7 @@ class NativeTypedProgramWorkerBinding:
         self.native_candidate_import = old.native_candidate_import
         self._importer = old.native_candidate_import
         self._selections = dict(old.selections)
-        self.check_files()
+        NativeTypedProgramWorkerBinding.check_files(self)
 
     def check_owner(self):
         if self.owner != (authority.os.getpid(), authority.threading.get_ident()):
@@ -130,10 +135,9 @@ class NativeTypedProgramWorkerBinding:
     def check_files(self):
         from .hia_loaded_source import loaded_source_identity
         from .hia_typed_native_product import NativeTypedCoordinatorProductSelection
-        from .hia_typed_workspace_worker_bundle import NativeTypedWorkspaceWorkerBinding
 
         self.check_owner()
-        if (type(self._base) is not NativeTypedWorkspaceWorkerBinding
+        if (type(self._base) is not self._base_type
                 or self._base is not self._base_original
                 or type(self._product) is not NativeTypedCoordinatorProductSelection
                 or self._product is not self._product_original
@@ -183,10 +187,18 @@ class NativeTypedProgramWorkerBinding:
 
     def ordinary_binding(self):
         self.check_owner()
-        from .hia_typed_workspace_worker_bundle import NativeTypedWorkspaceWorkerBinding
-        if type(self._base) is not NativeTypedWorkspaceWorkerBinding or self._base is not self._base_original:
+        if type(self._base) is not self._base_type or self._base is not self._base_original:
             raise ValueError('v6 Worker lost its original ordinary binding')
         return self._base.ordinary_binding()
+
+
+def is_typed_program_worker_binding(active):
+    if type(active) is NativeTypedProgramWorkerBinding:
+        return True
+    if type(active).__module__ == __package__ + '.hia_typed_current_worker_bundle':
+        from .hia_typed_current_worker_bundle import NativeCurrentTypedProgramWorkerBinding
+        return type(active) is NativeCurrentTypedProgramWorkerBinding
+    return False
 
 
 from .hia_loaded_source import register_loaded_module as _register_loaded_source
