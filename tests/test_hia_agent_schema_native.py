@@ -30,6 +30,121 @@ PREVIOUS_CATALOG_SHA256 = 'faa057a2318d88a0b4cd296f3eaf315c3a1dbbfd98909dc63c8bf
 PREVIOUS_ROLLBACK_CATALOG_SHA256 = 'b6b8054ce46ae9ceac260e99a3d1beaf5d6c9343bc4c6e5d96281eedd3c3edfd'
 
 
+def catalog_transitive_outputs():
+    from importlib import import_module
+    BOOT = "examples/hia_bootstrap/"
+    from hepta.hia_agent_assembly import render_assembly
+    from tools.generate_hia_artifact_publication import document
+    from tools.generate_hia_mcp_service import document as service_document
+
+    result = {}
+
+    def put(path, value):
+        if path in result:
+            raise ValueError("duplicate generated output: " + path)
+        result[path] = value.encode("utf-8") if isinstance(value, str) else value
+
+    def assembly(name, program):
+        put(BOOT + name + ".hepta", render_assembly(program))
+
+    # Ten ordinary MCP/configuration outputs.
+    for producer, name in (
+        ("generate_hia_mcp_catalog", "mcp_catalog_wire"),
+        ("generate_hia_mcp_connection", "mcp_connection"),
+        ("generate_hia_mcp_negotiation", "mcp_negotiation"),
+        ("generate_hia_mcp_service_session", "mcp_service_session"),
+        ("generate_hia_mcp_terminal", "mcp_terminal_admission"),
+        ("generate_hia_mcp_sdk_request", "mcp_sdk_request"),
+        ("generate_hia_mcp_http_metadata", "mcp_http_metadata"),
+    ):
+        module = import_module("tools." + producer)
+        put(BOOT + name + ".hepta", module.render())
+
+    from tools import generate_hia_mcp_service_dispatch as dispatch
+    from tools import generate_hia_mcp_http as http
+    from tools import generate_hia_worker_config_json as config
+    assembly("mcp_service_dispatch",
+             service_document(dispatch.source(), "mcp_service_dispatch"))
+    assembly("mcp_http_dispatch",
+             service_document(http.component_source("dispatch"), "mcp_http_dispatch"))
+    assembly("worker_config_json",
+             config.document(config.source_program(), "worker_config_json"))
+
+    # Ten versioned HIA roles plus their separate extension JSON.
+    from tools import generate_hia_mcp_job_control_v1 as jobs
+    for path, raw in jobs.outputs().items():
+        put(path, raw)
+
+    # Nine resource/discovery/installation wrappers.
+    for producer, function, name, options in (
+        ("generate_hia_discovery_bootstrap_plan", "source_program",
+         "discovery_bootstrap_plan", {}),
+        ("generate_hia_discovery_bootstrap_assemble", "source_program",
+         "discovery_bootstrap_assemble", {}),
+        ("generate_hia_readonly_worker_capsule", "source_program",
+         "worker_readonly_capsule", {}),
+        ("generate_hia_readonly_worker_capsule", "source_program",
+         "worker_native_capsule", {"artifact": True}),
+        ("generate_hia_worker_bootstrap_flow", "program", "worker_bootstrap_flow", {}),
+        ("generate_hia_controller_install", "policy_source", "controller_install", {}),
+        ("generate_hia_controller_install", "policy_source", "controller_probe",
+         {"stage": True}),
+        ("generate_hia_release_owner", "policy_source", "release_owner", {}),
+        ("generate_hia_release_owner", "policy_source", "release_dag", {"stage": True}),
+    ):
+        module = import_module("tools." + producer)
+        assembly(name, module.document(getattr(module, function)(**options), name))
+
+    # Twenty-three Journal transports, flows, observations, and records.
+    from tools import generate_hia_agent_journal_transport as transport
+    from tools import generate_hia_worker_artifact_journal as artifact
+    from tools import generate_hia_worker_inspection_journal as inspection
+    from tools import generate_hia_worker_candidate_journal as candidate
+    from tools import generate_hia_worker_adopt_journal as adopt
+    from tools import generate_hia_worker_emit_journal as emit
+    from tools import generate_hia_worker_evaluate_journal as evaluate
+    from tools import generate_hia_worker_verify_journal as verify
+    from tools import generate_hia_worker_rollback_journal as rollback
+    from tools.generate_hia_agent_journal import TOOLS
+    from tools.generate_hia_worker_journal_observation import source_program as observation
+    from tools.generate_hia_worker_journal_records import source_program as records
+
+    assembly("agent_journal_transport",
+             transport.document(transport.transport_program(), "agent_journal_transport"))
+    assembly("worker_artifact_journal",
+             document(artifact.source_program(), "artifact_journal"))
+    for name, producer in inspection.SOURCES.items():
+        assembly(name, document(producer(), name))
+
+    for label, tool, ordinal, plan, outcome, inline, errors in (
+        ("candidate", candidate.TOOL, TOOLS.index(candidate.TOOL.decode("ascii")) + 1,
+         3, b"HIACND01", False, ()),
+        ("adopt", adopt.TOOL.encode("ascii"), TOOLS.index(adopt.TOOL) + 1,
+         2, b"HIAIND01", True, adopt.ERRORS),
+        ("emit", emit.TOOL.encode("ascii"), TOOLS.index(emit.TOOL) + 1,
+         2, b"HIAIND01", False, emit.ERRORS),
+        ("evaluate", evaluate.TOOL.encode("ascii"), TOOLS.index(evaluate.TOOL) + 1,
+         2, b"HIAIND01", False, evaluate.ERRORS),
+        ("rollback", rollback.TOOL, 11, 1, b"HIAIND01", True, ()),
+    ):
+        sources = {
+            "worker_" + label + "_journal":
+                inspection.context_bound_flow(tool, ordinal, plan, outcome,
+                    inline_transaction=inline, extra_errors=errors),
+            "worker_" + label + "_journal_observation": observation(tool),
+            "worker_" + label + "_journal_records": records(tool),
+        }
+        for name, code in sources.items():
+            assembly(name, document(code, name))
+    for name, program in verify.sources().items():
+        assembly(name, program)
+    if len(result) != 53:
+        raise ValueError("additional producer inventory changed")
+    if not all(type(raw) is bytes for raw in result.values()):
+        raise TypeError("generated output must have exact byte representation")
+    return result
+
+
 class AgentSchemaSourceTests(unittest.TestCase):
     def test_generated_source_matches_catalog(self):
         from hepta.hia_agent_assembly import render_assembly
@@ -81,6 +196,12 @@ class AgentSchemaSourceTests(unittest.TestCase):
         from tools.generate_hia_mcp_request import render as request_source
         self.assertEqual(SOURCE.with_name('mcp_request_route.hepta').read_text(), request_source())
 
+
+    def test_transitive_catalog_derived_sources_match(self):
+        root = Path(__file__).resolve().parents[1]
+        for relative, expected in catalog_transitive_outputs().items():
+            with self.subTest(source=relative):
+                self.assertEqual((root / relative).read_bytes(), expected)
 
     def test_generated_discovery_matches_current_opcodes(self):
         from hepta.hia_agent_assembly import render_assembly
