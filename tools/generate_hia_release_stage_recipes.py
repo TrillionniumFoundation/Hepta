@@ -159,8 +159,9 @@ def constructor(recipe):
     names = {Path(COMPONENTS[role]).name: COMPONENTS[role] for role in CONSTRUCTOR_IMAGES}
     sources, images = recipe.compile(names)
     for ordinal, role in enumerate(CONSTRUCTOR_IMAGES, 39):
-        objects.append(recipe.embed(2, 4, ordinal, [sources[Path(COMPONENTS[role]).name]]))
-    executable = recipe.link(2, 5, objects)
+        operation = 7 if role == 'source-input' else 4
+        objects.append(recipe.embed(2, operation, ordinal, [sources[Path(COMPONENTS[role]).name]]))
+    executable = recipe.link(2, 6, objects)
     for image in images.values():
         recipe.check_image(executable, image)
     recipe.publish(outputs(2)[0], executable)

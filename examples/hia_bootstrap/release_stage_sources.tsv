@@ -49,6 +49,7 @@ compile	2	constructor	publication_program.hepta	core_edit/publication_program.he
 compile	2	constructor	publication_policy.hepta	core_edit/publication_policy.hepta
 compile	2	constructor	publication_render.hepta	core_edit/publication_render.hepta
 compile	2	constructor	publication_assembly.hepta	core_edit/publication_assembly.hepta
+compile	2	constructor	source_input.hepta	core_cli/source_input.hepta
 kit	2	source_sqlite_unit.hepta	nominal_constructor_transport_adapters.hepta
 kit	2	source_sqlite_unit.hepta	nominal_constructor_transport_tail.hepta
 kit	2	source_sqlite_unit.hepta	nominal_constructor_publication_adapters.hepta
@@ -62,6 +63,8 @@ framing	2	2	HIACTAD1	hia-wire-policy-checks-required
 framing	2	3	HIASQAD1	hia-wire-policy-checks-required
 framing	2	4	HIACTIM1	hia-wire-policy-checks-required
 framing	2	5	HIACTLK1	hia-wire-policy-checks-required
+framing	2	6	HIACTLK1	explicit-source-constructor-24-objects
+framing	2	7	HIACTIM1	explicit-source-image-role-59
 stage	3	core-edit
 need	3	0	hia-source-build
 need	3	1	hia-safe-core-prove
@@ -120,42 +123,44 @@ compile	3	nominal-1	unit-1.hepta	core_cli/build_codegen.hepta
 compile	3	nominal-1	unit-2.hepta	core_cli/patch.hepta
 compile	3	nominal-1	unit-3.hepta	core_cli/release_fixed_inflate.hepta
 compile	3	nominal-1	unit-4.hepta	core_cli/shared_build_report.hepta
-compile	3	nominal-1	unit-5.hepta	core_edit/apply.hepta
-compile	3	nominal-1	unit-6.hepta	core_edit/batch_apply.hepta
-compile	3	nominal-1	unit-7.hepta	core_edit/batch_capture.hepta
-compile	3	nominal-1	unit-8.hepta	core_edit/batch_normalize.hepta
-compile	3	nominal-1	unit-9.hepta	core_edit/batch_query.hepta
-compile	3	nominal-1	unit-10.hepta	core_edit/impact.hepta
-compile	3	nominal-1	unit-11.hepta	core_edit/impact_json_io.hepta
-compile	3	nominal-2	unit-0.hepta	core_edit/impact_patch.hepta
-compile	3	nominal-2	unit-1.hepta	core_edit/nominal_base_span.hepta
-compile	3	nominal-2	unit-2.hepta	core_edit/patch_word_io.hepta
-compile	3	nominal-2	unit-3.hepta	core_edit/publication_batch_policy.hepta
-compile	3	nominal-2	unit-4.hepta	core_edit/publication_batch_receipt.hepta
-compile	3	nominal-2	unit-5.hepta	core_edit/publication_edit_policy.hepta
-compile	3	nominal-2	unit-6.hepta	core_edit/publication_frontend.hepta
-compile	3	nominal-2	unit-7.hepta	core_edit/publication_json_view.hepta
-compile	3	nominal-2	unit-8.hepta	core_edit/publication_patch.hepta
-compile	3	nominal-2	unit-9.hepta	core_edit/publication_patch_policy.hepta
-compile	3	nominal-2	unit-10.hepta	core_edit/publication_pretty.hepta
-compile	3	nominal-2	unit-11.hepta	core_edit/publication_single_edit.hepta
-compile	3	nominal-3	unit-0.hepta	core_edit/query.hepta
-compile	3	nominal-3	unit-1.hepta	core_nominal_report_json.hepta
-compile	3	nominal-3	unit-2.hepta	core_patch.hepta
-compile	3	nominal-3	unit-3.hepta	elf_shared_linker.hepta
-compile	3	nominal-3	unit-4.hepta	elf_verified_linker.hepta
-compile	3	nominal-3	unit-5.hepta	json_canonical.hepta
-compile	3	nominal-3	unit-6.hepta	nominal_json.hepta
-compile	3	nominal-3	unit-7.hepta	safe_core_elf_inventory.hepta
-compile	3	nominal-3	unit-8.hepta	sha256.hepta
-compile	3	nominal-3	unit-9.hepta	sha256_stream.hepta
-compile	3	nominal-3	unit-10.hepta	task_helpers.hepta
-compile	3	nominal-3	unit-11.hepta	verified_scalar_object.hepta
-compile	3	nominal-4	unit-0.hepta	verified_scalar_subject.hepta
-compile	3	nominal-4	unit-1.hepta	verified_simd_core.hepta
-compile	3	nominal-4	unit-2.hepta	verified_simd_sse2_object.hepta
-compile	3	nominal-4	unit-3.hepta	worker_register_layout.hepta
-compile	3	nominal-4	unit-4.hepta	worker_register_schedule.hepta
+compile	3	nominal-1	unit-5.hepta	core_cli/source_input.hepta
+compile	3	nominal-1	unit-6.hepta	core_edit/apply.hepta
+compile	3	nominal-1	unit-7.hepta	core_edit/batch_apply.hepta
+compile	3	nominal-1	unit-8.hepta	core_edit/batch_capture.hepta
+compile	3	nominal-1	unit-9.hepta	core_edit/batch_normalize.hepta
+compile	3	nominal-1	unit-10.hepta	core_edit/batch_query.hepta
+compile	3	nominal-1	unit-11.hepta	core_edit/impact.hepta
+compile	3	nominal-2	unit-0.hepta	core_edit/impact_json_io.hepta
+compile	3	nominal-2	unit-1.hepta	core_edit/impact_patch.hepta
+compile	3	nominal-2	unit-2.hepta	core_edit/nominal_base_span.hepta
+compile	3	nominal-2	unit-3.hepta	core_edit/patch_word_io.hepta
+compile	3	nominal-2	unit-4.hepta	core_edit/publication_batch_policy.hepta
+compile	3	nominal-2	unit-5.hepta	core_edit/publication_batch_receipt.hepta
+compile	3	nominal-2	unit-6.hepta	core_edit/publication_edit_policy.hepta
+compile	3	nominal-2	unit-7.hepta	core_edit/publication_frontend.hepta
+compile	3	nominal-2	unit-8.hepta	core_edit/publication_json_view.hepta
+compile	3	nominal-2	unit-9.hepta	core_edit/publication_patch.hepta
+compile	3	nominal-2	unit-10.hepta	core_edit/publication_patch_policy.hepta
+compile	3	nominal-2	unit-11.hepta	core_edit/publication_pretty.hepta
+compile	3	nominal-3	unit-0.hepta	core_edit/publication_single_edit.hepta
+compile	3	nominal-3	unit-1.hepta	core_edit/query.hepta
+compile	3	nominal-3	unit-2.hepta	core_nominal_build_hash.hepta
+compile	3	nominal-3	unit-3.hepta	core_nominal_report_json.hepta
+compile	3	nominal-3	unit-4.hepta	core_patch.hepta
+compile	3	nominal-3	unit-5.hepta	elf_shared_linker.hepta
+compile	3	nominal-3	unit-6.hepta	elf_verified_linker.hepta
+compile	3	nominal-3	unit-7.hepta	json_canonical.hepta
+compile	3	nominal-3	unit-8.hepta	nominal_json.hepta
+compile	3	nominal-3	unit-9.hepta	safe_core_elf_inventory.hepta
+compile	3	nominal-3	unit-10.hepta	sha256.hepta
+compile	3	nominal-3	unit-11.hepta	sha256_stream.hepta
+compile	3	nominal-4	unit-0.hepta	task_helpers.hepta
+compile	3	nominal-4	unit-1.hepta	verified_scalar_object.hepta
+compile	3	nominal-4	unit-2.hepta	verified_scalar_subject.hepta
+compile	3	nominal-4	unit-3.hepta	verified_simd_core.hepta
+compile	3	nominal-4	unit-4.hepta	verified_simd_sse2_object.hepta
+compile	3	nominal-4	unit-5.hepta	worker_register_layout.hepta
+compile	3	nominal-4	unit-6.hepta	worker_register_schedule.hepta
 compile	3	dispatch-unbound	core_nominal_report_json.hepta	core_nominal_report_json.hepta
 compile	3	dispatch-unbound	argument_payload.hepta	core_cli/argument_payload.hepta
 compile	3	dispatch-unbound	arguments.hepta	core_cli/arguments.hepta
