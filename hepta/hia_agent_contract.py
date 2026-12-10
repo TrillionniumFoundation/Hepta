@@ -32,6 +32,9 @@ DISCOVERY_FILES = (
 
 
 NATIVE_SOURCE_FILES = (
+    'examples/hia_bootstrap/core_public_json_frontend.hepta',
+    'examples/hia_bootstrap/core_public_json_cli_packer.hepta',
+    'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json',
     'examples/hia_bootstrap/core_typed_workspace.hepta',
     'examples/hia_bootstrap/core_typed_workspace_json.hepta',
     'examples/hia_bootstrap/core_typed_workspace_materializer.hepta',

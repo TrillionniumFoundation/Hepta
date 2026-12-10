@@ -473,6 +473,15 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
         _reject("E_HIA_SELFHOST_OUTPUT", "output must be a new path under an existing nonsymlink directory")
+    # An independent explicit D selection extends this original call surface.
+    # Legacy x86/A64 manifests retain the complete existing path below. Once
+    # selected, a D pin, source or native refusal cannot fall back to it.
+    from .hia_public_program_selfhost import public_profile_selected, build_public_program_selfhost
+    if public_profile_selected(manifest):
+        if target != TARGET:
+            _reject("E_HIA_SELFHOST_TARGET", "public D compiler requires its explicit Linux x86-64 target")
+        return build_public_program_selfhost(document, destination,
+            manifest=manifest, manifest_sha256=manifest_sha256, deadline=deadline)
     from .hia_program import SCALARS
     nominal_capture = {}
     program, nominal_schema = _verify_selfhost_input(document, capture=nominal_capture,

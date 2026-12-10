@@ -197,6 +197,10 @@ def control_initial(w:mutbuf) -> u64:
             return control_ask(w, 5, 11, value, 0, 0, 0)
         if action == 5:
             return control_ask(w, 6, 14, value, 0, 0, 0)
+        if action == 9 and get(w, C_BACKEND) == 1:
+            # The explicit selfhost owner admits the original bytes using
+            # its own one-deadline input/nominal/compiler protocol.
+            return control_ask(w, 42, 24, value, get(w, C_NS), 0, 0)
         return control_ask(w, 4, 20, value, 0, 0, 0)
     if phase == 11:
         put(w, C_PROGRAM, value)
