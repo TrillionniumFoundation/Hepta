@@ -107,8 +107,6 @@ def report(r,m):
     if r.protocol.number!='01':
         from tools.hia_artifact_page_worker_recipe import publish_page
         publish_page(r)
-        from tools.hia_core_companion_worker_recipe import publish_core
-        publish_core(r)
 
 def scheduler(r,family):
     paths=[u['source'] for u in family['units']]
@@ -142,8 +140,10 @@ def profile(r,m):
         from tools.hia_artifact_page_worker_recipe import wrap_page, LEGACY_PROFILE, CURRENT_PROFILE
         source_profile=CURRENT_PROFILE if 'native_source_authority' in m else LEGACY_PROFILE
         page=wrap_page(r,scheduling,source_profile=source_profile)
-        from tools.hia_core_companion_worker_recipe import wrap_core
-        wrapped=wrap_core(r,page)
+        # The native capsule owns all tool semantics. Its profile binds the
+        # complete Page/scheduler bundle directly; no CPython object companion
+        # wrapper or copied host-source identity archive participates.
+        wrapped=page
     value=r.bind(1,0,r.package(),wrapped,*(r.import_product(name) for _,name,_ in PROFILE_IMAGES),*refs)
     r.publish('worker.json',value)
 
@@ -229,6 +229,8 @@ def entry(r,m):
         publish_workspace(r)
 
 def recipes(native_source_authority=None, *, protocol='03'):
+    if native_source_authority is None:
+        raise ValueError('native Worker recipes require the complete source authority')
     m=worker_model(ROOT,native_source_authority,protocol=protocol);result={}
     for kind in STAGES:
         r=WorkerRecipe(protocol)
@@ -248,7 +250,7 @@ def recipes(native_source_authority=None, *, protocol='03'):
     return result
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--native-source-authority',type=Path);p.add_argument('--protocol',choices=PROTOCOLS,default='03');a=p.parse_args();records=[]
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--native-source-authority',type=Path,required=True);p.add_argument('--protocol',choices=PROTOCOLS,default='03');a=p.parse_args();records=[]
     for kind,r in recipes(a.native_source_authority,protocol=a.protocol).items():
         raw=r.binary();target=ROOT/recipe_path(a.protocol,kind)
         if a.check:

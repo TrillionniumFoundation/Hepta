@@ -1,13 +1,13 @@
 """Explicit development descriptions of the three native Worker protocols.
 
-Only protocol 03 is the ordinary release entry. Protocols 01 and 02 have
-separate real installation owners and are retained for complete compatibility
-qualification. No runtime host-language selector is installed.
+Only protocol 03 is published. The retired 01/02 installations and their
+CPython companion bindings are outside this native product. The original
+03 request, helper roles, lifecycle and resource limits remain unchanged.
 """
 from dataclasses import dataclass
 
 DEFAULT_PROTOCOL = "03"
-PROTOCOLS = ("01", "02", "03")
+PROTOCOLS = ("03",)
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class WorkerProtocol:
 
 def protocol(number: str = DEFAULT_PROTOCOL) -> WorkerProtocol:
     if type(number) is not str or number not in PROTOCOLS:
-        raise ValueError("Worker protocol must be explicitly 01, 02, or 03")
+        raise ValueError("only native Worker protocol 03 is published")
     manifest = {
         "01": ("source_worker_manifest_compat_v1", "worker_manifest_compat_v1_tables",
                "HIA_WORKER_MANIFEST_COMPAT_V1_RECORDS"),

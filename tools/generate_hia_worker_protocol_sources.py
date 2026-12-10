@@ -40,7 +40,7 @@ def generated_files(native_source_authority=None):
         suffix = "_v2" if profile == "v2" else ""
         add("examples/hia_bootstrap/source_worker_continuation_pack" + suffix + ".hepta",
             text.encode("ascii"))
-    for number in ("01", "03"):
+    for number in ("03",):
         text, stats = binding.render(protocol=number)
         suffix = "_v1" if number == "01" else ""
         add("examples/hia_bootstrap/source_worker_install_bind" + suffix + ".hepta",
