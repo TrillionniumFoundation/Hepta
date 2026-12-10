@@ -1,0 +1,128 @@
+# 当前源码下的 typed workspace v6 汇入与验证
+
+此记录对应 `03be269353d305d9022dd623a5df33bd89fd7d43` 上的加法式源码汇入。
+原有类型、资源、返回借用、chain 共 362 项控制和原生协调器 51 项控制已经
+在本轮重新执行并全部通过。机器可读来源、源码 SHA256、报告指纹和限制见
+`HIA_TYPED_V6_CONVERGENCE_20261209.json`。
+
+这 413 项是当前源码的有限组件验证。默认发行、Agent/Worker 安装选择、完整
+matching-source cold 和整套 HIA 重写尚未因此获得资格。原有文档中的历史
+通过记录仍只属于其原执行；本记录补充当前执行，不把历史结果重新标记。
+
+## 汇入边界
+
+62 个 lineage 文件取自公开提交
+`5be2d4a900361ede2589b77ce13b9c21c0f354d2`：15 份 HIA 所有者及其作者程序、
+5 个有限字节绑定器、原始测试与 fixture、6 份范围文档。它们包括 v2 类型与
+名义身份、v3 嵌套记录、v4 既有资源、v5 返回借用和 v6 chain 所有权。
+
+另 9 个协调器文件取自恢复材料中最新 protocol-v2 的
+`native-v2/protocol/NEW-9-SOURCE.tar.xz`，外层归档 git blob 为
+`e66ab0739f2405374784f7108b1be3a7384aa909`。六个 HIA 阶段与完整 nominal
+ELF 由新的 HIA packer 组合，`.S` 系统调用适配器保留为明确的可信边界。
+它接收原始 workspace-v6 JSON，最终通过 primitive admission 后才输出 Core。
+
+71 个源码路径此前均不存在。本次没有覆盖已有生产实现，特别没有回退当前
+nominal、program-selfhost 和 loaded-source 的截止时间与来源捕获修复。
+
+汇入和两处观察器修复分别提交，便于独立复核：
+
+| 提交 | 内容 |
+| --- | --- |
+| `efba979b75ac20ca907f4f3da7dac824e31fa13f` | 原样汇入 71 个文件 |
+| `98e15a58338a5757ed9c94e79ed351f5469cae6a` | 测试 owner 复用已有 Linux seal 常量 |
+| `74cbf24854a6acfffa63ef2ab088ad8f7c004040` | procfs 无 task/children 时保留有界父子身份观察 |
+
+## 本轮实际执行
+
+当前源码生成的 B1/B2/B3 编译器字节相同，B3 为 646696 字节，SHA256 为
+`cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03`。
+这些是由已声明 B0 信任起点产生的当前编译器组件，不是本轮完整 cold 报告。
+
+17 个 lineage image、协调器的 7 次编译均使用该 B3 实际执行。完整 nominal
+也从当前源码重建：21 个组件、3 个 transport 和 1 个 embedder，随后使用
+原有 native embed/link 操作。每次编译保留原 20 秒及 1 MiB 边界，并复核
+原有完整 receipt；没有调用宿主语义实现生成成功结果。nominal 成品为
+5980873 字节，SHA256 为
+`84619bd15d8408f52c04519af11664cc4fa52cac352e7ad6680b6d50429123c6`。
+其显式开发 manifest 的 `cold_report_sha256` 为 `null`。生产 cold 构建入口
+没有修改，也没有合成 cold 报告。
+
+| 当前测试组 | 原有方法数 | 本轮结果 |
+| --- | ---: | --- |
+| typed workspace | 77 | 全通过 |
+| native JSON | 82 | 全通过 |
+| nested records | 50 | 全通过 |
+| resources | 50 | 全通过 |
+| returned loans | 60 | 全通过 |
+| chain workspace | 43 | 全通过 |
+| native coordinator | 51 | 全通过 |
+
+全部 fixture、语义断言和方法库存未更改，无跳过。15 个 lineage 作者程序的
+输出与已保存 HIA 源逐字节一致；协调器作者程序也通过 `--check`。
+
+协调器原 helper 在此 Linux/Python 构建上有两个可复现的执行前问题。Python
+未导出 `fcntl.F_ADD_SEALS/F_GET_SEALS`，原版 39 项在原生执行前报错；改用
+现有 `hia_program_selfhost` 中相同 Linux ABI 常量后，50 项通过。此 procfs
+还省略 `/proc/<pid>/task/<pid>/children`，原停止子进程控制会立即退出观察。
+后继仅在该文件缺失时，复用 owner 已采用的有界 `/proc/<pid>/stat` 身份
+机制，筛选同一协调器的直接子进程。发送信号前仍验证父子、start ticks
+及保留 pidfd，没有扩大信号目标范围。
+
+最终 deadline 控制确实停止 `hia-admit-agent-json` 子进程，原 30 秒绝对
+定时器返回 timeout 拒绝，实测 30.149778849 秒。stdout 为零字节；stderr
+为原有 32 字节拒绝帧。外层仍为 35 秒，cleanup 仍为 3 秒；终态 ECHILD
+成立，外层未杀死任何剩余子进程。修改前、仅 seal 修改后和最终报告分别保留。
+
+当前 native authority 仍为原有 1912 路径，原 `validate_release_contract`
+通过。上述新增文件尚未成为默认发行或默认 Worker 产品，因此这项检查
+不能代替下一阶段的完整来源登记与发行执行。
+
+## 默认发行和 Worker 的具体接续
+
+恢复材料保留了发行、Agent 和 runtime 的作者实现，但它们基于较早源码。
+接续需按语义移植，重新产生当前来源绑定，不能覆盖当前清单或沿用旧成功记录。
+
+1. **原生发行阶段。** 从 release-author 归档 git blob
+   `61db400f20a10468a43a6e0a463d388a412e5291` 取出新增 formatter、recipe、
+   generator 与控制。将 `typed_coordinator_v6` 接入当前 release extension
+   catalog、release owner、wheel DAG 和 stage-source 表，保留所有已有阶段。
+   原设计增加一个阶段、发布 coordinator、nominal manifest、product manifest
+   三件。recipe 对每个 HIA 输入执行两次实际编译并比较，导入同一发行调用
+   的完整 nominal，独立构造并比较整个 ELF，再由 native formatter 输出两份
+   manifest。旧 archive 的阶段数量只作输入历史，当前数量必须重新求得。
+
+2. **当前来源登记。** 将当前实际使用的四份 chain HIA、四份 typed-v3
+   HIA、coordinator packer/manifest、release recipe 和 `.S` adapter 纳入
+   当前 native authority/cold-source 的并集。归档清单相对当前还含三项无关
+   carrier/unpack 差异，并删除了当前 background-rank-error packer；不能
+   整份替换。继续使用当前原生 source producer 重新生成完整 source contract
+   和所需导出；保留当前来源域、原 caller 和容量限制。若新增消费者需要
+   其他输入，应从实际导入闭包补齐并完整复核。
+
+3. **Agent/Worker。** Agent 作者归档 git blob
+   `0bc7f858022bc29ec22ab7d0123d50d8e94fc14c` 中的 v6 program bundle
+   包裹一个完整原 typed-v3 bundle。当前最终分支尚缺该 v3 基础的三个
+   `hia_typed_json_*_adapter.py`、部分文档和 worker 注册。先补齐真实依赖；
+   随后对当前 candidate import、native helper registry、Agent service、
+   discovery、inspection 和工具 catalog 作针对性移植，保留当前 loaded-source
+   修复。新 product selection 要独立核对 manifest、compiler、cold、authority、
+   source-contract 五个外部摘要，且其 nominal 必须与原 Worker 的完整 nominal
+   相同。调用者参数不能选择可执行路径，不能自动降级到宿主语义实现。
+
+4. **runtime 对接。** runtime-author git blob
+   `dfa994c5b6461d6aad9ce199a7bdab3f332588be` 含 28 个作者路径，基于旧
+   runtime `90431713506d19b98409f6874b7ae09941a08b3d`。应移植公开 catalog、
+   configuration validator、route source binding 和 Rust 集成断言，并按当前
+   runtime 身份重新生成 source relation。不能直接覆盖当前 candidate 的
+   build/prepare 路径或把旧生成清单算作已执行结果。
+
+5. **实际闭合门禁。** 完成上面登记后，使用新的完整来源重跑 native cold、
+   完整发行 DAG、安装和 bundle 构造；执行原 34 个 Agent host controls
+   （归档 git blob `6a7927f1fa5584e1b8fa73a4f2fc5bcfb13c983c`），再进行实际
+   Worker 正例/拒绝与泄漏检查、公开 runtime route 和原 main(42)=42 E2E。
+   需要当前调用身份与结果全部对应后才能提升安装/运行资格和清理旧实现。
+
+这次汇入没有新增公共资源 ABI。公共 entry 仍是原 scalar ABI，chain/buffer
+参数和结果仍拒绝；task resource 不在此 chain slice。它也没有扩大原语言的
+function、block、operation、signature、单 image 或 JSON/scratch 边界。
