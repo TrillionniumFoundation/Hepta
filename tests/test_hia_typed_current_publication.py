@@ -344,6 +344,7 @@ class TypedCommittedPublicationControls(unittest.TestCase):
         reversed_constants = {
             current.selected.SELF: 'tools/hia_current_source_derivation.py',
             current.selected.preparation.SELF: 'tools/hia_background_bridge_native_prepare.py',
+            'tools/author_hia_typed_native_distribution_frontend.py': 'tools/author_hia_native_distribution_frontend.py',
             'TYPED_CURRENT_THIRTEEN_PRODUCTS_PASS': 'CURRENT_BRIDGE_THIRTEEN_PRODUCTS_PASS'}
         counts = {name: 0 for name in reversed_constants}
         for node in ast.walk(restored):
