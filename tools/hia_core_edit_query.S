@@ -31,11 +31,47 @@
 .equ DRIVER_TEXT,CTRL+2048
 .equ DRIVER_TEXT_LIMIT,512
 _start:
- # The linked entry is called with the original kernel stack underneath.
+ # Transport bounded argv prefixes to the existing HIA query owner.
  add rsp,8
  mov r15,rsp
+ sub rsp,224
+ mov r14,rsp
+ mov rdi,r14
+ mov ecx,28
+ xor eax,eax
+ rep stosq
+ movabs rax,3544423347230165320
+ mov [r14],rax
+ mov rax,[r15]
+ mov [r14+8],rax
+ cmp rax,1
+ jb arguments_captured
+ mov rsi,[r15+8]
+ lea rdi,[r14+16]
+ mov ecx,32
+ call capture_argument_bytes
+ cmp QWORD PTR [r15],2
+ jb arguments_captured
+ mov rsi,[r15+16]
+ lea rdi,[r14+48]
+ mov ecx,16
+ call capture_argument_bytes
  cmp QWORD PTR [r15],3
- ja usage
+ jb arguments_captured
+ mov rsi,[r15+24]
+ lea rdi,[r14+64]
+ mov ecx,65
+ call capture_argument_bytes
+arguments_captured:
+ mov rdi,r14
+ mov esi,136
+ lea rdx,[r14+144]
+ mov ecx,48
+ xor r8d,r8d
+ xor r9d,r9d
+ call edit_query_start
+ test rax,rax
+ jnz HIA_status
  xor edi,edi
  mov esi,TOTAL_N
  mov edx,3
@@ -48,67 +84,28 @@ _start:
  jae io_failure
  mov r12,rax
  lea rbp,[r12+SCR_AT]
- cmp QWORD PTR [r15],1
- je read_input
- mov rsi,[r15+16]
- lea rdi,[rip+compact_option]
-option_byte:
- mov al,[rdi]
- cmp al,[rsi]
- jne usage
- inc rdi
- inc rsi
- test al,al
- jne option_byte
- mov QWORD PTR [rbp+COMPACT_MODE],1
- # The compact Agent entry can return the existing HIA-owned refusal.
- # This is an argv[0] transport selector, not a new public CLI option.
- mov rsi,[r15+8]
- lea rdi,[rip+agent_query_alias]
-agent_alias_byte:
- mov al,[rdi]
- cmp al,[rsi]
- jne compact_origin
- inc rdi
- inc rsi
- test al,al
- jne agent_alias_byte
- mov QWORD PTR [rbp+AGENT_DIAGNOSTICS],1
-compact_origin:
- cmp QWORD PTR [r15],2
- je read_input
- mov rsi,[r15+24]
+ mov rax,[r14+144]
+ mov [rbp+COMPACT_MODE],rax
+ mov rax,[r14+152]
+ mov [rbp+AGENT_DIAGNOSTICS],rax
+ lea rsi,[r14+160]
  lea rdi,[rbp+ORIGIN_DIGEST]
- mov ecx,32
-digest_byte:
- call hex_digit
- shl eax,4
- mov r11d,eax
- call hex_digit
- or eax,r11d
- stosb
- dec ecx
- jnz digest_byte
- cmp BYTE PTR [rsi],0
- jne usage
- mov QWORD PTR [rbp+COMPACT_MODE],2
+ mov ecx,4
+ rep movsq
+ add rsp,224
  jmp read_input
-hex_digit:
- movzx eax,BYTE PTR [rsi]
+capture_argument_bytes:
+ test ecx,ecx
+ jz capture_argument_done
+ mov al,[rsi]
  inc rsi
- sub eax,48
- cmp eax,9
- jbe hex_ready
- sub eax,49
- cmp eax,5
- ja usage
- add eax,10
-hex_ready:
+ mov [rdi],al
+ inc rdi
+ dec ecx
+ test al,al
+ jnz capture_argument_bytes
+capture_argument_done:
  ret
-compact_option:
- .asciz "--agent-compact"
-agent_query_alias:
- .asciz "hia-prepare-agent-edit-query"
 read_input:
  xor edi,edi
  mov rax,[rbp+S]
