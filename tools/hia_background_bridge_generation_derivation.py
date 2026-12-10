@@ -38,6 +38,76 @@ FIXTURE_AUTHORS = (
     'tools/generate_hia_background_optimizer_bridge_paths_packer.py',
     'tools/hia_background_optimizer_bridge_paths_bridge.S',
 )
+WORKFLOW = generation.WORKFLOW
+WORKFLOW_PIN = (36800, 'e43df62ddeac7463c790419f873aabd3c4c7b5cbc35cdffc964cadfa350204fa')
+WORKFLOW_WATCHES = (
+    SELF, 'tools/qualify_hia_background_bridge_generation_controls.py',
+    'tests/test_hia_background_bridge_generation_derivation.py',
+    'tests/test_hia_background_bridge_generation_controls.py',
+    'tools/hia_background_bridge_source_derivation.py',
+    'tools/hia_background_bridge_native_prepare.py',
+    'tools/hia_background_bridge_prepare.py', bridge.SELF, bridge.PROFILE,
+    'tests/test_hia_background_bridge_successor.py',
+    'tests/hia_background_bridge_predecessor_controls.py',
+    *bridge.NATIVE_SOURCES, *bridge.AUTHORS,
+)
+
+
+def workflow_edits():
+    marker = b"      - 'tools/qualify_hia_generation_source_derivation.py'\n"
+    added = b''.join(("      - '" + name + "'\n").encode() for name in WORKFLOW_WATCHES)
+    command = b'          python -I -B tools/hia_generation_source_derivation.py retained-controls '
+    historical = (
+        b'          python -I -B tools/qualify_hia_background_bridge_generation_controls.py '
+        b'--source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-source-predecessor-controls" '
+        b'2>&1 | tee "$HIA_DERIVATION/generation-source-predecessor-controls.log"\n')
+    return (
+        (marker, marker + added, 1),
+        (b'tests.test_hia_generation_source_derivation tests.test_hia_generation_composite_successor',
+         b'tests.test_hia_background_bridge_generation_derivation '
+         b'tests.test_hia_background_bridge_generation_controls tests.test_hia_background_bridge_successor', 1),
+        (command, historical + command, 1),
+        (b'python -I -B tools/hia_generation_native_prepare.py ',
+         b'python -I -B tools/hia_background_bridge_native_prepare.py '
+         b'--background-bridge-profile background-full-u64-error-length-v1 ', 1),
+        (b'from tools.hia_generation_source_derivation import validate_preparation_selection',
+         b'from tools.hia_background_bridge_source_derivation import validate_preparation_selection', 2),
+    )
+
+
+def choose_workflow(before):
+    require(type(before) is bytes and generation.current.pin(before) == WORKFLOW_PIN,
+            'complete original generation workflow differs')
+    require(all(("      - '" + name + "'\n").encode() not in before
+                for name in WORKFLOW_WATCHES), 'bridge workflow watch is already registered')
+    edits = workflow_edits()
+    raw = before
+    for old, new, count in edits:
+        require(raw.count(old) == count, 'bridge workflow selection anchor differs')
+        raw = raw.replace(old, new)
+    restored = raw
+    for old, new, count in reversed(edits):
+        require(restored.count(new) == count, 'bridge workflow inverse anchor differs')
+        restored = restored.replace(new, old)
+    require(restored == before, 'complete bridge workflow inverse differs')
+    return raw
+
+
+def workflow_predecessor(raw):
+    require(type(raw) is bytes, 'complete bridge workflow bytes required')
+    if generation.current.pin(raw) == WORKFLOW_PIN:
+        return raw
+    before = raw
+    for old, new, count in reversed(workflow_edits()):
+        require(before.count(new) == count, 'bridge workflow inverse anchor differs')
+        before = before.replace(new, old)
+    require(generation.current.pin(before) == WORKFLOW_PIN and choose_workflow(before) == raw,
+            'complete bridge workflow predecessor or forward replay differs')
+    return before
+
+
+def retained_generation_workflow(raw, *, profile):
+    return generation.workflow_predecessor(workflow_predecessor(raw), profile=profile)
 
 
 def source_predecessor(name, raw):
@@ -91,6 +161,10 @@ def context(root, read):
     require(len(previous) == 9 and not set(previous).intersection(originals),
             'complete bridge predecessor domain differs')
     originals.update(previous)
+    physical_workflow = read(WORKFLOW)
+    originals[WORKFLOW] = workflow_predecessor(physical_workflow)
+    require(choose_workflow(originals[WORKFLOW]) == physical_workflow,
+            'bridge generation workflow did not select the complete current gates')
 
     def retained(name):
         physical = read(name)
@@ -210,6 +284,8 @@ def _record(capture, selected):
             'physical': pin(capture.read(name)),
             'historical': dict(zip(('bytes', 'sha256'), expected))}
             for name, expected in ORIGINAL_SOURCES.items()},
+        'workflow_predecessor': {'physical': pin(capture.read(WORKFLOW)),
+                                 'historical': pin(workflow_predecessor(capture.read(WORKFLOW)))},
         'actual_bridge_inputs': {name: pin(capture.read(name))
                                 for name in bridge.predecessors(capture.read, profile=selected)},
         'complete_original_function_inverse_verified': True,
@@ -225,6 +301,7 @@ def retained_controls(source, output):
     scope = dict(vars(generation))
     scope.update(load_profile=load_profile, generation_predecessors=generation_predecessors,
                  bridge_fixture_predecessors=bridge_fixture_predecessors,
+                 workflow_predecessor=retained_generation_workflow,
                  write_retained_fixture=write_retained_fixture)
     exec(compile(ast.fix_missing_locations(tree), '<bridge-generation-retained-controls>', 'exec'), scope)
     try:
@@ -245,7 +322,7 @@ def current_inputs(capture):
     tree = selected_function(raw, qualifier, 'current_inputs')
 
     def workflow_predecessor(physical, *, profile):
-        prior = generation.workflow_predecessor(physical, profile=generation_profile)
+        prior = retained_generation_workflow(physical, profile=generation_profile)
         return qualifier.previous.workflow_predecessor(prior, profile=profile)
 
     generation_profile = deepcopy(profile)
