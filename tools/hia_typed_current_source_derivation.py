@@ -29,7 +29,7 @@ RELATION = 'tests/fixtures/hia_typed_current_source_derivation_v1.json'
 RELATION_PIN = {'bytes': 14079, 'sha256': 'd3f6f8e82789654d6c0900d2ea74ac775d2d6bd6ed8b136b38a1eb2ea8b55ff5'}
 PREVIOUS_PIN = (8179, '0b949cfe8ad3194e1ac69cb443e407c7eab3559cacfc21f977ac8bcb07b16827')
 BRIDGE_DERIVATION_PIN = (4181, 'a180f4b50bb9cc10e5abbb048decf5cfe2b73fa652c287c42a6f812e94062b85')
-BRIDGE_GENERATION_PIN = (14011, '1d91aec29c244119b54f8a271ec8e4be467573de5c8415f47ab44c148708fbc0')
+BRIDGE_GENERATION_PIN = (18137, 'cfb8c509590236517916e3fade65f9616268406b719b970d032aa99e33426e95')
 WORKER_PATHS = history.WORKER_PATHS
 SUPPORT = (SELF, RELATION, 'tests/test_hia_typed_current_source_derivation.py')
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -151,7 +151,7 @@ def preparation_validator():
 
 
 def generation_preparation_validator():
-    """Keep the actual e46 generation selector and its whole original body."""
+    """Keep the actual 8e generation selector and its whole original body."""
     controls, generation = bridge_derivation.controls, bridge_derivation.generation
     require(pin(Path(controls.__file__).read_bytes()) == BRIDGE_GENERATION_PIN,
             'complete current bridge generation selector differs')
