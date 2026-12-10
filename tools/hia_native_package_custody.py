@@ -85,6 +85,10 @@ DEVELOPMENT_PACKAGE_SOURCES = frozenset({
     "tests/x86_privileged_qemu/boot.S",
     "tools/hia_cell_bridge_entry.S",
     "tools/hia_core_unpack_transaction.S",
+    "examples/hia_bootstrap/selfhost_borrowed_adapter.hepta",
+    "examples/hia_bootstrap/selfhost_borrowed_packer.hepta",
+    "examples/hia_bootstrap/selfhost_borrowed_projector.hepta",
+    "tools/hia_selfhost_borrowed_coordinator.S",
 })
 PACKAGE_SOURCE_SUFFIXES = SOURCE_SUFFIXES | {".hia"}
 
