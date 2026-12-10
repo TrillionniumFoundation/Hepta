@@ -119,6 +119,17 @@ stream limit prevents publication. This is ownership of the trusted compiler
 process; it does not turn arbitrary operator-selected machine code into a
 security sandbox.
 
+The build budget starts before Core admission and covers compiler selection,
+sealed capture, execution, ELF inspection, staging and publication. Preparation
+cost is deducted from the child's available time, and the child retains the
+same absolute monotonic deadline. Expired preparation cannot launch a compiler;
+a late child result or late ELF inspection cannot authorize publication. If
+publication or its readback crosses the deadline, the adapter withdraws only
+its own still-linked output and raises `E_HIA_SELFHOST_TIMEOUT`. Hosted checks
+are synchronous: expiry is checked at operation boundaries, so this is not
+preemption of arbitrary Python or filesystem operations. Cleanup still runs
+before a failed build returns.
+
 The completed object is independently inspected as ELF64 for machine 62. Its
 defined symbols must exactly match the requested exports; its undefined
 symbols may only be the supported `calloc` and `free` runtime imports. The

@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
+    'tests/test_hia_ndu_contract_types.py',
+    'tests/test_hia_program_selfhost_deadline.py',
     'tests/test_hia_selfhost_call_graph_efficiency.py',
     'docs/HIA_WORKER_SCHEDULING_CUSTODY.md',
     'tools/build_hia_worker_scheduling_bundle.py',
@@ -398,6 +400,7 @@ SOURCE_FILES = (
     'docs/HIA_PROGRAM.md',
     'docs/HIA_AGENT_MACHINE_PLANS.md',
     'docs/HIA_AGENT_MACRO_POLICY.md',
+    'tests/test_hia_agent_macro_policy.py',
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
     'tests/test_hia_agent_tool_discovery.py',
@@ -770,6 +773,31 @@ def file_digests(root=ROOT):
 
 def support_contract(root=ROOT):
     return {
+        'native_static_elf_linker': {
+            'profile': 'hepta.hia.elf-static-linker.v2-common-data',
+            'source': 'examples/hia_bootstrap/elf_static_linker.hepta',
+            'target': 'ELF64 little-endian x86-64 ET_REL to Linux ET_EXEC',
+            'wire_magic': 'HIALNK01',
+            'input_bytes': 8388608, 'output_bytes': 8388608,
+            'workspace_bytes': 16777216,
+            'common_data': {
+                'section_index': 'SHN_COMMON', 'binding': 'STB_GLOBAL',
+                'types': ['STT_NOTYPE', 'STT_OBJECT', 'STT_COMMON'],
+                'alignment': 'power of two from 1 through 4096 bytes',
+                'size': 'unsigned st_size; zero permitted; final allocation bounded by output_bytes',
+                'resolution': 'defined strong > common > weak; duplicate strong definitions refused',
+                'merge': 'maximum size and maximum alignment, independently of input order',
+                'allocation': 'only selected commons, after all symbol resolution, in zero-filled nonexecutable RW storage',
+                'relocations': 'original NONE/64/PC32/PLT32/32/32S validation and narrowing checks',
+                'excluded': ['local or weak SHN_COMMON', 'function/section/file/TLS or target-specific common types',
+                             'zero, non-power-of-two or greater-than-4096 alignment'],
+            },
+            'refusal_output_unchanged': True,
+            'compiler_limits_changed': False,
+            'general_linker_complete': False,
+            'machine_code_correctness_verified': False,
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_assembly_source_build': {
             'policy': 'examples/hia_bootstrap/source_build_policy.hepta',
             'compiler': 'examples/hia_bootstrap/selfhost.hepta',

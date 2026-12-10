@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: '3.14.10'
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -19,6 +19,12 @@ jobs:
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
+      - name: Exact NDU build and response JSON contracts
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_ndu_contract_types
+      - name: Original selfhost build deadline through publication
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
+      - name: Macro planning installation identity controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy
       - name: Core source and independent reference controls
         run: |
           python -B - <<'PY'
@@ -153,7 +159,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: '3.14.10'
       - name: Install qualified Clang 20 native execution prerequisites
         run: |
           set -euo pipefail

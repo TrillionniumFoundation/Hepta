@@ -273,7 +273,7 @@ def _sealed_executable(raw):
         raise
 
 
-def _run(fd, wire, timeout_seconds, cwd):
+def _run(fd, wire, timeout_seconds, cwd, *, deadline=None):
     """Bound all streams and retain leader ownership through group cleanup.
 
     The admitted compiler has no fork/clone operation. This is lifetime control
@@ -281,7 +281,10 @@ def _run(fd, wire, timeout_seconds, cwd):
     """
     _require_posix_ownership()
     started = time.monotonic()
-    deadline = started + timeout_seconds
+    deadline = (started + timeout_seconds if deadline is None
+                else min(deadline, started + timeout_seconds))
+    if started >= deadline:
+        _reject("E_HIA_SELFHOST_TIMEOUT", "native compilation exhausted its original wall-time budget")
     proc = subprocess.Popen(["/proc/self/fd/" + str(fd)], pass_fds=(fd,),
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             env={"PATH": ""}, cwd=cwd, start_new_session=True, close_fds=True)
@@ -381,12 +384,25 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 3600):
         _reject("E_HIA_SELFHOST_BUDGET", "compilation deadline must be finite and in (0,3600] seconds")
+    # One budget owns admission, pinning, execution and publication. Passing the
+    # full timeout to the child after preparation used to grant a fresh budget;
+    # inspection and publication could then accept an arbitrarily late result.
+    deadline = time.monotonic() + timeout_seconds
+
+    def remaining():
+        budget = deadline - time.monotonic()
+        if budget <= 0:
+            _reject("E_HIA_SELFHOST_TIMEOUT", "native build exhausted its original wall-time budget")
+        return budget
+
     destination = _path(output)
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):
         _reject("E_HIA_SELFHOST_OUTPUT", "output must be a new path under an existing nonsymlink directory")
     from .hia_program import verify_program, SCALARS
+    remaining()
     program = verify_program(document)
+    remaining()
     value = program.as_dict()
     if value["schema"] != "hepta.hia.program.v8" or program.structured_bytes is not None:
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost accepts explicit primitive Core v8, not nominal input")
@@ -405,31 +421,38 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
                       allow_nan=False).encode("utf-8")
     if len(wire) > MAX_INPUT_BYTES:
         _reject("E_HIA_SELFHOST_PROFILE", "native Core wire exceeds 8 MiB")
+    remaining()
     directory = _OutputDirectory(destination.parent)
     try:
         selection = _Selection(manifest, manifest_sha256)
+        remaining()
         fd, seals = _sealed_executable(selection.executable)
         try:
             directory.check()
             with tempfile.TemporaryDirectory(prefix=".hia-selfhost-", dir=directory.anchor) as temporary:
-                data, capture = _run(fd, wire, timeout_seconds, temporary)
+                data, capture = _run(fd, wire, remaining(), temporary, deadline=deadline)
+                remaining()
                 symbols = inspect_object_symbols(data, "ELF64", 62)
+                remaining()
                 if symbols["defined"] != frozenset(exports) or not symbols["undefined"] <= IMPORTS:
                     _reject("E_HIA_SELFHOST_OBJECT", "native object import/export inventory differs")
                 selection.check()
                 directory.check()
+                remaining()
                 stage = Path(temporary) / "program.o"
                 captured_destination = directory.anchor / destination.name
                 with stage.open("xb") as stream:
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
+                remaining()
                 publication = publish_verified(stage, captured_destination, data)
                 try:
                     selection.check()
                     directory.check()
                     verify_published(stage, destination, data)
                     directory.check()
+                    remaining()
                 except BaseException:
                     withdraw_own_link(stage, captured_destination)
                     raise

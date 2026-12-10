@@ -90,12 +90,21 @@ The immutable input uses schema `hepta.hia.agent.macro-state.v1`:
 | --- | --- |
 | `context_sha256`, `objective_sha256` | Frozen tool context and optimization objective |
 | `agent_sha256` | Model, prompt, tools and generation settings identity |
-| `installation` | Exact worker, backend and catalog SHA-256 identities |
+| `installation` | Exact worker, backend and catalog SHA-256 identities, plus the selected `native_helpers_sha256` when discovery supplies it |
 | `generation` | Nonzero bounded policy generation |
 | `budget` | Original lifecycle wall-time and model-token allowances |
 | `ledger` | Every completed, failed, rejected, timed out, cancelled or uncertain attempt |
 | `stop_remaining_ns` | Forecast remaining cost of retaining the incumbent |
 | `plans` | Zero to sixteen explicit plans, each ending in `stop` |
+
+Copy the complete discovered installation identity. A configured native helper
+bundle adds its nonzero lowercase SHA-256 as `native_helpers_sha256`; omit that
+field when no bundle is selected. Explicit nulls, missing required pins and
+unknown installation fields are rejected. The optional pin remains part of the
+state digest, native objective and plan-support bindings, and returned next state.
+The unchanged three-pin profile keeps its original identity. Retaining this pin
+does not select, load or authorize a helper; actual execution remains with the
+configured worker and its existing installation checks.
 
 Each plan contains `id`, `actions`, `remaining_cost_ns`, `uncertainty_ns`,
 `model_tokens` and `support_sha256`. The forecast covers the complete remaining
