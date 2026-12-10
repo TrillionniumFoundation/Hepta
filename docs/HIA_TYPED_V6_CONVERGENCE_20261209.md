@@ -112,6 +112,39 @@ release 阶段，构造同 cold 的完整 nominal/v3 Worker/v6 product，再执�
 无 checkout、无作者 tools、无宿主 compiler/parser 的 installed Worker 路径。
 此前或本节没有声称这些尚未执行的门禁通过。
 
+### 无 checkout/tools 的实际安装目录组件 E2E
+
+新增驱动 `tests/hia_typed_installed_component_e2e.py` 已在独立目录真实执行。
+它只安装 16 个机械 byte/source/process 桥模块、明确的数据资源和实际 native
+产物；目录没有 `pyproject.toml`、`.git` 或 `tools` package。执行进程使用
+`-I -S -B`，PATH 为空。import allowlist 实际拒绝 tools、host HIA parser 和
+emitter 导入；audit hook 实际拒绝读取原 checkout。缺失已安装 HIA source
+的测试直接拒绝，没有从仍存在的源仓库补读。这里并不声称新 OS sandbox。
+
+同一真实安装目录先执行两个原 native 拒绝，再执行 coordinator → native
+Core frontend → B3 → native shared linker → native ELF inventory，最后经封印
+memfd 调用 `main(42)`，实际返回 42。初次尝试发现 final ELF inspection 的
+确需要原生 inventory owner；随后由当前 B3 实际编译原
+`safe_core_elf_inventory.hepta`，image SHA256 为
+`1d0bd74c4220650dd8c1db30d634a43cda8a75367c65259da5cafd50fbc337cf`。
+最终实际选择该 native inspector，未借默认 package fallback 补环境。最终
+共享库字节与此前 E2E 完全相同，动态 exports/imports 仍为 main 与 calloc/free。
+
+编译观察器是原 `tools/hia_selfhost_child.py` 的逐字副本，以独立文件安装；
+它只导入标准库并调用固定 native byte ABI。它不是 tools package 或宿主
+HIA 编译器。原 20 秒/1 MiB compiler 边界与 coordinator 的进程回收约束不变。
+最终 `installed-component-e2e-v3/RESULT.json` 和 `TERMINAL.json` 记录成功，
+包含实际 guard 拒绝、三次 native 调用、native compiler receipt 和模块路径。
+
+这一新结果闭合的是安装目录中的有限组件功能链。完整生产 Worker 仍未通过：
+现有 typed-v3 wrapper 只接受原 `hepta.hia.native-helpers.v6`，而当前完整
+ordinary Worker 发布 `hepta.hia.native-helpers.v24`。需要新的显式当前 profile
+完整绑定，保留 v24 的所有 native role、reference、Store、Evaluate、terminal
+与 admission 约束，不能靠降级到旧 v6 选择关闭差距。此外还需要与同一次
+1924-source cold 对应的 5 组 nominal manifests、11 个 semantic image pins、
+相同完整 nominal executable、typed 六角色和 inspection helper/base 图。
+代码与实际构建将继续补齐；本记录未重用旧 cold 或把开发 capsule 改称生产。
+
 ### 已完成证据的空间整理
 
 为给完整门禁释放空间，已将五组较早或中断的 coordinator 观察目录中
