@@ -579,3 +579,7 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
             "cold_report_sha256": selection.value["bootstrap_cold_report_sha256"],
             "new_a64_compiler_cold_qualified": False}
     return report
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
