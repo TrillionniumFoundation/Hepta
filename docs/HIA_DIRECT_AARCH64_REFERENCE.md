@@ -176,3 +176,36 @@ native ARM, installed-release, mobile and physical-device qualification remain
 open. The complete source-path dispositions, exact emitter forward/inverse
 splices and historical reinspection identity are in
 [HIA_AARCH64_HISTORY_MERGE_20261210.json](HIA_AARCH64_HISTORY_MERGE_20261210.json).
+
+
+## Retained native HIA AArch64 finite execution
+
+A second original evidence branch records native HIA Core objects executed on
+Linux AArch64 in Actions run 47636312293 on 2026-12-06. The immutable
+[complete evidence](https://github.com/TrillionniumFoundation/Hepta/tree/ef25e30aa5ac86329804ece762384a460569d744/docs/evidence/hia-aarch64-linux-original-run-47636312293)
+and its exact workflow are preserved by a real merge of that branch.
+
+The target consumed the original batch of 34 Core objects. It compiled the
+finite C callers and linked them to those objects, then observed all 354
+positive calls, 25 expected traps and two refusal controls. It ran 106 commands
+under the original per-command and 20-minute workflow limits. It did not
+recompile Core on the target.
+
+The complete original independent reader has now been rerun unchanged against
+the full retained archive. All 23 outer archive members, the complete original
+ZIP and tar, 414 prepared files, 424 raw command records, and all 34 ELF
+relationships passed. Both complete CSVs are byte-identical. The report is
+identical apart from the reader's newly measured elapsed time.
+
+This reread checks all 4,028 recorded source-input projections and the complete
+8,976-row historical before/after source inventory. It does not newly read the
+original 591,800,546 source bytes or execute target code. The current source
+does not inherit installed-release, MCP, LAN, mobile, physical-board or general
+backend qualification from that historical run.
+
+The one added workflow is a historical consumer fixed to source
+f1defcc186dbc44e87307be0b6e5a3b75ca95f68 and the original prepared object archive.
+It remains available in the merged history alongside all 13 evidence paths;
+the active workflow tree is kept for current-source gates. Its complete
+review and the new retained-byte reinspection are indexed in
+[HIA_AARCH64_NATIVE_FINITE_HISTORY_MERGE_20261210.json](HIA_AARCH64_NATIVE_FINITE_HISTORY_MERGE_20261210.json).
