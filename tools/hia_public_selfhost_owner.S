@@ -216,8 +216,6 @@ owner_call_hole: .long 0
     mov [r13+RESULT_LEN],rbx
     cmp eax,4
     je completed
-    test rbx,rbx
-    jz bad_frame
     cmp rbx,WIRE_LIMIT
     ja bad_frame
     mov rax,[r13+PUBLIC_FD]

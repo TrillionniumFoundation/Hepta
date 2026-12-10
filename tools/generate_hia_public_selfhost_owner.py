@@ -50,7 +50,7 @@ def owner(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 4294967293
 
 def begin(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) == 0 or length(s) > WIRE or get(w, STATUS) != 0:
+    if length(s) > WIRE or get(w, STATUS) != 0:
         return 4294967295
     i = 0
     nonzero_compiler = 0
@@ -381,34 +381,37 @@ def source_program():
         conditions += [f'byte(o, at + {i}) == {byte}' for i, byte in enumerate(value.encode())]
         labels += '    if ' + ' and '.join(conditions) + f':\n        return {index}\n'
     labels += '    return 0\n'
-    # Exact SHA-256 rounds and padding, over a bounded read-only input slice.
-    # Only the checked start/count/output offset are new; no hash primitives
-    # or host callbacks enter the generated image.
+    # The unchanged SHA round body retains its three-buffer ABI. Slice
+    # coordinates occupy three disjoint words after its 1088-byte schedule;
+    # carrying three extra live scalars through the rounds would exceed the
+    # native compiler's original sixteen block-parameter limit.
     hashed = hash_source(word_memory=True, inline_helpers=True)
-    hashed = hashed[:hashed.index('\ndef rotate(')]
-    hashed = hashed.replace('def sha256(s: readbuf, o: mutbuf, w: mutbuf)',
-        'def hash_piece(s: readbuf, o: mutbuf, w: mutbuf, start: u64, count: u64, output: u64)')
-    hashed = hashed.replace('length(s) > 8388608 or length(o) < 32 or length(w) < 1088',
-        'count > 8388608 or start > length(s) or count > length(s) - start or output > length(o) or length(o) - output < 32 or length(w) < 1088')
-    hashed = hashed.replace('length(s)', 'count')
-    hashed = hashed.replace('start > count or count > count - start', 'start > length(s) or count > length(s) - start')
+    hashed = hashed[:hashed.index('\ndef padded_byte(')]
+    hashed = hashed.replace('length(s)', 'get(w, 1112)')
+    hashed = hashed.replace('length(o) < 32 or length(w) < 1088',
+        'get(w, 1120) > length(o) or length(o) - get(w, 1120) < 32 or length(w) < 1128')
     hashed = hashed.replace('padded_byte(s, block + i * 4 + j, padded)',
-        'padded_byte(s, start, count, block + i * 4 + j, padded)')
-    hashed = hashed.replace('store(o, i * 4 + j,', 'store(o, output + i * 4 + j,')
-    # The inline SHA source and the retained helper have different annotation
-    # formatting, so replace the helper as one explicit complete definition.
-    hashed = hashed[:hashed.index('\ndef padded_byte(')] + '''
-def padded_byte(s:readbuf, start:u64, count:u64, index:u64, total:u64) -> u64:
-    if index < count:
-        return byte(s, start + index)
-    if index == count:
+        'padded_piece(s, w, block + i * 4 + j, padded)')
+    hashed = hashed.replace('store(o, i * 4 + j,', 'store(o, get(w, 1120) + i * 4 + j,')
+    hashed += '''
+
+def hash_piece(s:readbuf, o:mutbuf, w:mutbuf, start:u64, count:u64, output:u64) -> u32:
+    if length(w) < 1128 or start > length(s) or count > length(s) - start or count > 8388608:
+        return 4294967293
+    put(w, 1104, start)
+    put(w, 1112, count)
+    put(w, 1120, output)
+    return sha256(s, o, w)
+
+def padded_piece(s:readbuf, w:mutbuf, index:u64, total:u64) -> u64:
+    if index < get(w, 1112):
+        return byte(s, get(w, 1104) + index)
+    if index == get(w, 1112):
         return 128
     if index < total - 8:
         return 0
-    return ((count << 3) >> ((total - 1 - index) * 8)) & 255
+    return ((get(w, 1112) << 3) >> ((total - 1 - index) * 8)) & 255
 '''
-    if 'def hash_piece(' not in hashed:
-        raise ValueError('SHA authoring entry changed')
     decoded = json_source()
     nodes = ast.parse(POLICY + labels + hashed + decoded).body
     # All accesses in this program are guarded by the original buffer views;

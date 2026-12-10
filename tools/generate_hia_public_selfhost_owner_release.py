@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,9 +16,11 @@ import subprocess
 import tempfile
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_native_filter import bind_adapter
-from tools.generate_hia_typed_native_coordinator import elf_header
+from tools.generate_hia_native_filter import bind_adapter, elf_header
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
+from hepta.hia_public_selfhost_native import (
+    SCHEMA, PROFILE, TARGET, SOURCE_FILES, AUTHORITY, CONTRACT, PUBLIC_METADATA,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = 'examples/hia_bootstrap/core_public_selfhost_owner.hepta'
@@ -34,6 +37,190 @@ CONTAINER_LIMIT = 8 << 20
 SYMBOLS = ('owner_call_hole', 'public_address_hole', 'public_length_hole',
     'nominal_address_hole', 'nominal_length_hole', 'binding_address_hole')
 SIGNATURES = (b'\xe8', b'\x48\x8d\x35', b'\xba', b'\x48\x8d\x35', b'\xba', b'\x48\x8d\x35')
+MANIFEST_MAGIC = b'HIAPOM01'
+SOURCE_DIGESTS_AT = 488
+MANIFEST_FRAME_BYTES = SOURCE_DIGESTS_AT + 32 * len(SOURCE_FILES)
+
+
+@dataclass(frozen=True)
+class Field:
+    kind: str
+    offset: int
+
+
+def manifest_template(development):
+    def component(size, digest):
+        return {'bytes': Field('number', size), 'sha256': Field('hex', digest)}
+    return {'schema': SCHEMA, 'profile': PROFILE, 'target': TARGET,
+        'executable_path': PRODUCT, 'executable_bytes': Field('number', 200),
+        'executable_sha256': Field('hex', 208), 'compiler': component(64, 72),
+        'source_contract_sha256': Field('hex', 104), 'source_authority_sha256': Field('hex', 136),
+        'cold_report_sha256': None if development else Field('hex', 168),
+        'components': {'owner': component(40, 240), 'public': component(48, 272),
+            'nominal': component(56, 304)}, 'packer_sha256': Field('hex', 336),
+        'public_components': {name: component(368 + i * 40, 376 + i * 40)
+            for i, name in enumerate(('admission', 'frontend', 'compiler'))},
+        'sources': {name: Field('hex', SOURCE_DIGESTS_AT + i * 32) for i, name in enumerate(SOURCE_FILES)}}
+
+
+def emission_plan(value):
+    result = []
+    def literal(raw):
+        if result and type(result[-1]) is bytes:
+            result[-1] += raw
+        else:
+            result.append(raw)
+    def emit(item):
+        if isinstance(item, Field):
+            if item.kind == 'hex':
+                literal(b'"')
+            result.append(item)
+            if item.kind == 'hex':
+                literal(b'"')
+        elif type(item) is dict:
+            literal(b'{')
+            for index, key in enumerate(sorted(item)):
+                if index:
+                    literal(b',')
+                literal(json.dumps(key).encode() + b':')
+                emit(item[key])
+            literal(b'}')
+        elif type(item) in (str, int) or item is None:
+            literal(json.dumps(item, ensure_ascii=False, allow_nan=False).encode())
+        else:
+            raise ValueError('unsupported closed public manifest field')
+    emit(value)
+    literal(b'\n')
+    return result
+
+
+def manifest_source(prefix_bytes):
+    public_prefix_bytes = len(bytes.fromhex(json.loads((ROOT / PUBLIC_METADATA).read_bytes())['prefix_hex']))
+    plans = [emission_plan(manifest_template(mode == 0)) for mode in (0, 1)]
+    pool, literals = bytearray(), {}
+    for plan in plans:
+        for item in plan:
+            if type(item) is bytes and item not in literals:
+                literals[item] = (len(pool), len(item))
+                pool.extend(item)
+    padded = bytes(pool) + bytes((-len(pool)) % 8)
+    maximum = max(sum(len(item) if type(item) is bytes else 64 if item.kind == 'hex' else 20
+        for item in plan) for plan in plans)
+    if len(padded) > 16384 or maximum > 32768:
+        raise ValueError('public manifest exceeds its original finite JSON envelope')
+    code = f'''def manifest(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) != {MANIFEST_FRAME_BYTES} or length(o) < 32768 or length(w) < {len(padded)}:
+        return 4294967295
+    if read_word(s, 0) != {int.from_bytes(MANIFEST_MAGIC, 'little')} or read_word(s, 8) != 1:
+        return 4294967295
+    mode = read_word(s, 16)
+    if mode > 1 or read_word(s, 24) != {len(SOURCE_FILES)} or read_word(s, 32) != {prefix_bytes}:
+        return 4294967295
+    owner = read_word(s, 40)
+    public = read_word(s, 48)
+    nominal = read_word(s, 56)
+    compiler = read_word(s, 64)
+    if owner == 0 or owner > 1048576 or public <= 176 or public > 2097152 or nominal <= 176 or nominal > 8388608 or compiler == 0 or compiler > 1048576:
+        return 4294967295
+    size = {prefix_bytes + 128} + owner + public + nominal
+    if size > 8388608 or read_word(s, 200) != size:
+        return 4294967295
+    admission = read_word(s, 368)
+    frontend = read_word(s, 408)
+    if admission == 0 or admission > 1048576 or frontend == 0 or frontend > 1048576:
+        return 4294967295
+    if read_word(s, 448) != compiler or public != {public_prefix_bytes} + admission + frontend + compiler:
+        return 4294967295
+    if manifest_equal(s, 72, 456) == False or manifest_equal(s, 104, {SOURCE_DIGESTS_AT + 32 * SOURCE_FILES.index(CONTRACT)}) == False or manifest_equal(s, 136, {SOURCE_DIGESTS_AT + 32 * SOURCE_FILES.index(AUTHORITY)}) == False:
+        return 4294967295
+    nonzero = 0
+    i = 0
+    while i < 32:
+        nonzero = nonzero | byte(s, 168 + i)
+        i = i + 1
+    if (mode == 0 and nonzero != 0) or (mode == 1 and nonzero == 0):
+        return 4294967295
+'''
+    for index in range(0, len(padded), 512):
+        code += f'    manifest_initialize_{index // 512}(w)\n'
+    code += '    if mode == 0:\n        return manifest_render_0(s, o, w)\n    return manifest_render_1(s, o, w)\n'
+    for mode, plan in enumerate(plans):
+        calls = []
+        for item in plan:
+            if type(item) is bytes:
+                at, n = literals[item]
+                calls.append(f'    p = manifest_literal(w, o, p, {at}, {n})')
+            elif item.kind == 'hex':
+                calls.append(f'    p = manifest_digest(s, o, p, {item.offset})')
+            elif item.kind == 'number':
+                calls.append(f'    p = manifest_decimal(o, p, read_word(s, {item.offset}))')
+            else:
+                raise ValueError('unknown public manifest field')
+        chunks = [calls[index:index + 20] for index in range(0, len(calls), 20)]
+        code += f'\ndef manifest_render_{mode}(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    p = 0\n'
+        for index in range(len(chunks)):
+            code += f'    p = manifest_render_{mode}_{index}(s, o, w, p)\n'
+        code += '    return p\n'
+        for index, chunk in enumerate(chunks):
+            code += f'\ndef manifest_render_{mode}_{index}(s:readbuf, o:mutbuf, w:mutbuf, p:u64) -> u64:\n'
+            code += '\n'.join(chunk) + '\n    return p\n'
+    for index in range(0, len(padded), 512):
+        code += f'\ndef manifest_initialize_{index // 512}(w:mutbuf) -> u64:\n'
+        for at in range(index, min(index + 512, len(padded)), 8):
+            code += f'    put_word(w, {at}, {int.from_bytes(padded[at:at + 8], "little")})\n'
+        code += '    return 0\n'
+    code += '''
+def manifest_equal(s:readbuf, left:u64, right:u64) -> bool:
+    i = 0
+    while i < 32:
+        if byte(s, left + i) != byte(s, right + i):
+            return False
+        i = i + 1
+    return True
+
+def manifest_literal(w:mutbuf, o:mutbuf, at:u64, start:u64, n:u64) -> u64:
+    i = 0
+    while i < n:
+        store(o, at + i, byte(w, start + i))
+        i = i + 1
+    return at + n
+
+def manifest_hex(value:u64) -> u64:
+    if value < 10:
+        return 48 + value
+    return 87 + value
+
+def manifest_digest(s:readbuf, o:mutbuf, at:u64, start:u64) -> u64:
+    i = 0
+    while i < 32:
+        value = byte(s, start + i)
+        store(o, at + i * 2, manifest_hex(value >> 4))
+        store(o, at + i * 2 + 1, manifest_hex(value & 15))
+        i = i + 1
+    return at + 64
+
+def manifest_decimal(o:mutbuf, at:u64, value:u64) -> u64:
+    position = 7
+    while position > 0 and manifest_power(position) > value:
+        position = position - 1
+    while True:
+        digit = 0
+        power = manifest_power(position)
+        while value >= power:
+            value = value - power
+            digit = digit + 1
+        store(o, at, 48 + digit)
+        at = at + 1
+        if position == 0:
+            return at
+        position = position - 1
+    return 0
+'''
+    code += '\ndef manifest_power(position:u64) -> u64:\n'
+    for index in range(8):
+        code += f'    if position == {index}:\n        return {10 ** index}\n'
+    code += '    return 0\n'
+    return code
 
 
 def author_adapter(directory, source):
@@ -81,6 +268,8 @@ def author_adapter(directory, source):
 def packer_source(adapter, holes):
     prefix = elf_header() + adapter
     code = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) >= 8 and read_word(s, 0) == {int.from_bytes(MANIFEST_MAGIC, 'little')}:
+        return manifest(s, o, w)
     if length(s) < {HEADER_BYTES} or length(s) > {CONTAINER_LIMIT}:
         return 4294967295
     if read_word(s, 0) != {int.from_bytes(MAGIC, 'little')} or read_word(s, 8) != 1 or read_word(s, 16) != 3:
@@ -182,7 +371,7 @@ def put_four(o:mutbuf, at:u64, value:u64) -> u64:
         i = i + 1
     return 0
 '''
-    return code
+    return code + manifest_source(len(prefix))
 
 
 def document(source, adapter, holes):
