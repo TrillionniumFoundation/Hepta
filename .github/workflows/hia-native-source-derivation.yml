@@ -16,6 +16,42 @@ on:
       - 'tools/hia_generation_source_derivation.py'
       - 'tools/qualify_hia_generation_source_derivation.py'
       - 'tools/hia_background_bridge_generation_derivation.py'
+      - 'tools/hia_public_typed_workflow.py'
+      - 'tools/qualify_hia_public_typed_source_controls.py'
+      - 'tests/test_hia_public_typed_source_workflow.py'
+      - 'tests/fixtures/hia_public_typed_workflow_prerequisites_v1.json.gz'
+      - 'tools/hia_public_typed_source_profile.py'
+      - 'tools/hia_public_typed_native_prepare.py'
+      - 'tools/hia_public_typed_source_history.py'
+      - 'tools/generate_hia_public_typed_source_history.py'
+      - 'tools/hia_public_typed_source_derivation.py'
+      - 'tools/export_hia_public_typed_bootstrap.py'
+      - 'tools/derive_hia_public_typed_publication.py'
+      - 'tools/author_hia_public_typed_native_distribution_frontend.py'
+      - 'tests/test_hia_public_typed_source_profile.py'
+      - 'tools/hia_public_typed_native_contract_production.py'
+      - 'tests/test_hia_public_typed_native_contract_production.py'
+      - 'tools/hia_public_typed_native_package_successor.py'
+      - 'tools/generate_hia_public_typed_native_package_successor.py'
+      - 'tests/test_hia_public_typed_native_package_successor.py'
+      - 'tools/hia_public_typed_produced_package_successor.py'
+      - 'tools/generate_hia_public_typed_produced_package_successor.py'
+      - 'tests/test_hia_public_typed_produced_package_successor.py'
+      - 'tests/fixtures/hia_public_typed_produced_package_source_successor_v1.json'
+      - 'docs/hia_public_typed_native_package_evidence/native-contract-production.json.gz'
+      - 'tests/fixtures/hia_public_typed_source_history_v1.json'
+      - 'tests/fixtures/hia_public_typed_source_history_v2.json'
+      - 'tests/fixtures/hia_public_typed_native_package_source_successor_v1.json'
+      - 'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json'
+      - 'examples/hia_bootstrap/core_cli/source_input.hepta'
+      - 'examples/hia_bootstrap/core_public_json_cli_packer.hepta'
+      - 'examples/hia_bootstrap/core_public_json_frontend.hepta'
+      - 'examples/hia_bootstrap/core_public_release_packer.hepta'
+      - 'examples/hia_bootstrap/core_public_selfhost_owner.hepta'
+      - 'examples/hia_bootstrap/core_public_selfhost_owner_packer.hepta'
+      - 'examples/hia_bootstrap/release_stage_public_selfhost.hiastd'
+      - 'examples/hia_bootstrap/worker_candidate_typed.hepta'
+      - 'tools/hia_public_selfhost_owner.S'
       - 'tools/qualify_hia_background_bridge_generation_controls.py'
       - 'tests/test_hia_background_bridge_generation_derivation.py'
       - 'tests/test_hia_background_bridge_generation_controls.py'
@@ -248,9 +284,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.14'
-      - name: Install declared source gate dependency
-        id: source_gate_dependency
-        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+      - name: Install pinned source test prerequisites
+        run: >
+          python -B -m pip install --no-deps
+          attrs==26.1.0 jsonschema==4.26.0 jsonschema-specifications==2025.9.1
+          packaging==26.4 pip==25.0.1 referencing==0.37.0 rpds-py==2026.9.1
+          setuptools==78.1.1 typing_extensions==4.16.0 wheel==0.46.3
+          z3-solver==4.15.4.0
       - name: Bind the clean exact source and original construction roots
         id: inputs
         shell: bash
@@ -324,8 +364,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_current_source_derivation.py capture-inputs \
-            --authority-profile current-package-rank-status-1912-v1 \
+          python -I -B tools/hia_public_typed_source_derivation.py capture-inputs \
+            --authority-profile public-typed-native-source-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --output "$HIA_DERIVATION/source-input" \
@@ -354,12 +394,22 @@ jobs:
             --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/preseed" \
             --root-receipt "$HIA_DERIVATION/original-roots/original-roots.json" \
             2>&1 | tee "$HIA_DERIVATION/preseed.log"
+      - name: Recover and bind the complete retained source controls
+        id: public_typed_retained_controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_public_typed_source_controls.py prepare \
+            --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/public-typed-retained-controls" \
+            --github-output "$GITHUB_OUTPUT"
       - name: Qualify both endian source transforms and descriptor custody
         id: direct_edges
         shell: bash
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py \
+          python -B tools/qualify_hia_public_typed_source_controls.py gate \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_DERIVATION/public-typed-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" -- \
             tests.test_hia_seed_direct_edges tests.test_hia_native_source_manifest \
             tests.test_hia_background_bridge_generation_derivation tests.test_hia_background_bridge_generation_controls tests.test_hia_background_bridge_successor \
             tests.test_hia_borrowed_u64_export \
@@ -376,11 +426,13 @@ jobs:
             tests.test_hia_caller_qualifier_source_gate tests.test_hia_service_bootstrap_sources \
             tests.test_hia_agent_proof_source_history \
             2>&1 | tee "$HIA_DERIVATION/direct-edge-source-tests.log"
-          python -I -B tools/qualify_hia_background_bridge_generation_controls.py --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-source-predecessor-controls" 2>&1 | tee "$HIA_DERIVATION/generation-source-predecessor-controls.log"
-          python -I -B tools/hia_generation_source_derivation.py retained-controls \
+          python -I -B tools/qualify_hia_public_typed_source_controls.py bridge-controls --fixture "$HIA_DERIVATION/public-typed-retained-controls" --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-source-predecessor-controls" 2>&1 | tee "$HIA_DERIVATION/generation-source-predecessor-controls.log"
+          python -I -B tools/qualify_hia_public_typed_source_controls.py generation-controls \
+            --fixture "$HIA_DERIVATION/public-typed-retained-controls" --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" \
             --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/generation-predecessor-controls" \
             2>&1 | tee "$HIA_DERIVATION/generation-predecessor-controls.log"
-          python -I -B tools/qualify_hia_generation_source_derivation.py \
+          python -I -B tools/qualify_hia_public_typed_source_controls.py generation-qualification \
+            --fixture "$HIA_DERIVATION/public-typed-retained-controls" --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" \
             --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/source-history-controls" \
             2>&1 | tee "$HIA_DERIVATION/source-history-controls.log"
           timeout --signal=TERM --kill-after=3s 240s \
@@ -388,37 +440,31 @@ jobs:
             --bootstrap "$HIA_DERIVATION/original-roots" \
             --output "$HIA_DERIVATION/endian-composition-native" \
             2>&1 | tee "$HIA_DERIVATION/endian-composition-native.log"
-      - name: Qualify digest memo sources and the complete current native frame
+      - name: Check retained digest memo sources and the complete original native frame
         id: digest_memo
         shell: bash
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py \
+          python -B tools/qualify_hia_public_typed_source_controls.py gate \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_DERIVATION/public-typed-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" -- \
             tests.test_hia_cold_chunk_digest_memo tests.test_hia_cold_driver_frame \
             tests.test_hia_cold_bulk_word tests.test_hia_cold_driver_frame_current \
             2>&1 | tee "$HIA_DERIVATION/digest-memo-source-tests.log"
           mkdir "$HIA_DERIVATION/digest-memo-empty-cache"
-          python -I -B -X "pycache_prefix=$HIA_DERIVATION/digest-memo-empty-cache" - <<'PY_FRAME' \
+          python -I -B tools/qualify_hia_public_typed_source_controls.py frame-current \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_DERIVATION/public-typed-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" --output "$HIA_DERIVATION" \
             2>&1 | tee "$HIA_DERIVATION/digest-memo-native-frame.log"
-          import os, runpy, sys
-          from pathlib import Path
-          source = Path(os.environ['GITHUB_WORKSPACE'])
-          output = Path(os.environ['HIA_DERIVATION'])
-          sys.path.insert(0, str(source))
-          sys.argv = ['tools.qualify_hia_cold_driver_frame',
-                      '--bootstrap', str(output / 'original-roots'),
-                      '--output', str(output / 'digest-memo-native-frame'),
-                      '--mode', 'current-source-compiler']
-          runpy.run_module('tools.qualify_hia_cold_driver_frame', run_name='__main__')
-          PY_FRAME
       - name: Prepare and read back the complete current source authority
         id: preparation
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_background_bridge_native_prepare.py --background-bridge-profile background-full-u64-error-length-v1 \
+          python -I -B tools/hia_public_typed_native_prepare.py --background-bridge-profile background-full-u64-error-length-v1 \
             --frontend-vm-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
-            --native-source-profile current-package-rank-status-1912-v1 \
+            --native-source-profile public-typed-native-source-v1 \
+            --common-operator-profile public-typed-common-operator-source-v1 \
             --generation-composite-profile generation-borrowed-composites-v1 \
             --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
             --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
@@ -428,17 +474,17 @@ jobs:
           from hashlib import sha256
           import json, os, subprocess, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
+          from tools.hia_public_typed_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           captured_profile = json.loads((root / 'source-input/report.json').read_bytes())['authority_profile']
           assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1912
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1934
           assert not prep['changed_development_artifacts']
           assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
-          assert captured_profile == {'name': 'current-package-rank-status-1912-v1', 'paths': 1912,
-          'complete_authority': {'bytes': 115217, 'sha256': '9c91ed2a76c82c997815ff449ad5e5a47f5cc1806ecff1e549027675b6d2809f'}}
+          assert captured_profile == {'name': 'public-typed-native-source-v1', 'paths': 1934,
+          'complete_authority': {'bytes': 116577, 'sha256': 'b9a17f7b5741ca22b851f0d13cbf779185eb827b5d0d97160192d87d26558c19'}}
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
@@ -458,8 +504,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HIA_DERIVATION"
-          python -I -B tools/hia_generation_source_derivation.py capture-products \
-            --authority-profile current-package-rank-status-1912-v1 \
+          python -I -B tools/hia_public_typed_source_derivation.py capture-products \
+            --authority-profile public-typed-native-source-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --preparation "$HIA_DERIVATION/preparation" \
             --source-input "$HIA_DERIVATION/source-input" \
@@ -467,14 +513,18 @@ jobs:
             2>&1 | tee "$HIA_DERIVATION/preparation-products.log"
       - name: Preserve complete Page predecessor and current source controls
         run: |
-          python -B tools/run_hia_unittest_gate.py \
+          python -B tools/qualify_hia_public_typed_source_controls.py gate \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_DERIVATION/public-typed-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" -- \
             tests.test_hia_artifact_page_native_source_profile \
             tests.test_hia_native_page_composition \
             tests.test_hia_page_profile_composition
       - name: Preserve Worker release aliases and original publication refusals
         run: |
           timeout --signal=TERM --kill-after=3s 120s \
-            python -B tools/run_hia_unittest_gate.py \
+            python -B tools/qualify_hia_public_typed_source_controls.py gate \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_DERIVATION/public-typed-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}" -- \
             tests.test_hia_worker_release_alias tests.test_hia_worker_install_owner_generation \
             tests.test_hia_release_owner_constants tests.test_hia_job_control_v1_release
       - name: Observe normal source authoring of all five frontend inputs
@@ -482,7 +532,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/author_hia_native_distribution_frontend.py \
+          python -I -B tools/author_hia_public_typed_native_distribution_frontend.py \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" --output "$HIA_DERIVATION/authoring" \
             2>&1 | tee "$HIA_DERIVATION/authoring.log"
@@ -518,12 +568,12 @@ jobs:
           from pathlib import Path
           import json, os, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
+          from tools.hia_public_typed_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
           PY
-          python -I -B tools/export_hia_borrowed_u64_bootstrap.py \
+          python -I -B tools/export_hia_public_typed_bootstrap.py \
             --source-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
@@ -656,3 +706,39 @@ jobs:
             !${{ env.HIA_DERIVATION }}/delivery.tar
           compression-level: 1
           if-no-files-found: warn
+
+  public-typed-current-source-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install pinned actual source control prerequisites
+        run: >
+          python -B -m pip install --no-deps
+          attrs==26.1.0 jsonschema==4.26.0 jsonschema-specifications==2025.9.1
+          packaging==26.4 pip==25.0.1 referencing==0.37.0 rpds-py==2026.9.1
+          setuptools==78.1.1 typing_extensions==4.16.0 wheel==0.46.3
+          z3-solver==4.15.4.0
+      - name: Check the complete actual public and typed source bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_public_typed_source_profile \
+            tests.test_hia_public_typed_native_contract_production \
+            tests.test_hia_public_typed_produced_package_successor \
+            tests.test_hia_public_typed_source_workflow \
+            2>&1 | tee "$RUNNER_TEMP/hia-public-typed-current-source-controls.log"
+      - name: Preserve the complete actual source control outcome
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hia-public-typed-source-controls-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-public-typed-current-source-controls.log
+          retention-days: 14
+          if-no-files-found: error

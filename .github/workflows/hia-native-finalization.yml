@@ -8,6 +8,42 @@ on:
     paths:
       - '.github/workflows/hia-native-finalization.yml'
       - 'tools/derive_hia_background_bridge_publication.py'
+      - 'tools/hia_public_typed_workflow.py'
+      - 'tools/qualify_hia_public_typed_source_controls.py'
+      - 'tests/test_hia_public_typed_source_workflow.py'
+      - 'tests/fixtures/hia_public_typed_workflow_prerequisites_v1.json.gz'
+      - 'tools/hia_public_typed_source_profile.py'
+      - 'tools/hia_public_typed_native_prepare.py'
+      - 'tools/hia_public_typed_source_history.py'
+      - 'tools/generate_hia_public_typed_source_history.py'
+      - 'tools/hia_public_typed_source_derivation.py'
+      - 'tools/export_hia_public_typed_bootstrap.py'
+      - 'tools/derive_hia_public_typed_publication.py'
+      - 'tools/author_hia_public_typed_native_distribution_frontend.py'
+      - 'tests/test_hia_public_typed_source_profile.py'
+      - 'tools/hia_public_typed_native_contract_production.py'
+      - 'tests/test_hia_public_typed_native_contract_production.py'
+      - 'tools/hia_public_typed_native_package_successor.py'
+      - 'tools/generate_hia_public_typed_native_package_successor.py'
+      - 'tests/test_hia_public_typed_native_package_successor.py'
+      - 'tools/hia_public_typed_produced_package_successor.py'
+      - 'tools/generate_hia_public_typed_produced_package_successor.py'
+      - 'tests/test_hia_public_typed_produced_package_successor.py'
+      - 'tests/fixtures/hia_public_typed_produced_package_source_successor_v1.json'
+      - 'docs/hia_public_typed_native_package_evidence/native-contract-production.json.gz'
+      - 'tests/fixtures/hia_public_typed_source_history_v1.json'
+      - 'tests/fixtures/hia_public_typed_source_history_v2.json'
+      - 'tests/fixtures/hia_public_typed_native_package_source_successor_v1.json'
+      - 'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json'
+      - 'examples/hia_bootstrap/core_cli/source_input.hepta'
+      - 'examples/hia_bootstrap/core_public_json_cli_packer.hepta'
+      - 'examples/hia_bootstrap/core_public_json_frontend.hepta'
+      - 'examples/hia_bootstrap/core_public_release_packer.hepta'
+      - 'examples/hia_bootstrap/core_public_selfhost_owner.hepta'
+      - 'examples/hia_bootstrap/core_public_selfhost_owner_packer.hepta'
+      - 'examples/hia_bootstrap/release_stage_public_selfhost.hiastd'
+      - 'examples/hia_bootstrap/worker_candidate_typed.hepta'
+      - 'tools/hia_public_selfhost_owner.S'
       - 'tools/hia_background_bridge_source_derivation.py'
       - 'tests/test_hia_background_bridge_publication.py'
       - 'tools/hia_background_bridge_native_prepare.py'
@@ -44,25 +80,45 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y binutils strace
-          python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+          python -B -m pip install --no-deps attrs==26.1.0 jsonschema==4.26.0 jsonschema-specifications==2025.9.1 packaging==26.4 pip==25.0.1 referencing==0.37.0 rpds-py==2026.9.1 setuptools==78.1.1 typing_extensions==4.16.0 wheel==0.46.3 z3-solver==4.15.4.0
       - name: Fetch the frozen seven-root carrier
         id: root_transport
         run: git fetch --no-tags --depth=2 origin 10d5d035788cf61cad9db5cb83063d4d0e777fa7
-      - name: Check current bridge receipt and refusal controls
+      - name: Recover and bind the complete retained publication controls
+        id: public_typed_retained_controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/qualify_hia_public_typed_source_controls.py prepare \
+            --source "$GITHUB_WORKSPACE" --output "$HIA_FINALIZATION-retained-controls" \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Check the complete actual public and typed source bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_public_typed_source_profile \
+            tests.test_hia_public_typed_native_contract_production \
+            tests.test_hia_public_typed_produced_package_successor \
+            tests.test_hia_public_typed_source_workflow
+      - name: Check the complete retained bridge receipt and refusal controls
         id: controls
         run: |
-          python -I -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_background_bridge_feedback \
-            tests.test_hia_background_bridge_successor \
-            tests.test_hia_background_bridge_publication
+          python -I -B tools/qualify_hia_public_typed_source_controls.py finalization-gate \
+            --source "$GITHUB_WORKSPACE" --fixture "$HIA_FINALIZATION-retained-controls" \
+            --pin "${{ steps.public_typed_retained_controls.outputs.sha256 }}"
       - name: Derive all thirteen products with the original native gates
         id: publication
         run: |
           set -euo pipefail
-          python -I -B tools/derive_hia_background_bridge_publication.py \
+          python -I -B tools/derive_hia_public_typed_publication.py derive \
             --source "$GITHUB_WORKSPACE" \
             --expected-head "$HIA_EXPECTED_HEAD" \
-            --output "$HIA_FINALIZATION"
+            --output "$HIA_FINALIZATION" \
+            --native-manifest-bytes 193897 \
+            --native-manifest-sha256 4fcf0ef863a3aeb9a38a74308f76326f3fe389babc3cd89eacac1f451c9d9317 \
+            --native-contract-bytes 378932 \
+            --native-contract-sha256 d20acb805a6fe528c1d24ade9783ba075a0721a5eaca3933b78471bc7124eece
       - name: Preserve all actual outcomes and evidence modes
         if: always()
         id: archive
@@ -77,7 +133,7 @@ jobs:
           root.mkdir(mode=0o700, parents=True, exist_ok=True)
           steps = json.loads(os.environ['HIA_STEP_RESULTS'])
           document = {
-              'schema': 'hepta.hia.background-bridge-publication-ci-outcomes.v1',
+              'schema': 'hepta.hia.public-typed-publication-ci-outcomes.v1',
               'expected_head': os.environ['HIA_EXPECTED_HEAD'],
               'github_run_id': os.environ['GITHUB_RUN_ID'],
               'github_run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
@@ -93,6 +149,9 @@ jobs:
               portable = root.with_name(root.name + '-portable')
               if portable.is_dir():
                   tar.add(portable, arcname='portable', recursive=True)
+              retained = root.with_name(root.name + '-retained-controls')
+              if retained.is_dir():
+                  tar.add(retained, arcname='retained-controls', recursive=True)
           digest = sha256()
           with archive.open('rb') as stream:
               for chunk in iter(lambda: stream.read(1048576), b''):
