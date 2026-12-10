@@ -126,7 +126,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         backend = field_equal(s, w, 4, SELFHOST_LITERAL)
         if get(w, 16) == 9:
             if backend == 1:
-                if field_truth(w, 17) == 0 or field_truth(w, 18) == 0:
+                if (get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1) != (get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1):
                     put(w, 24, 0)
                     refusal(w, 8, 0, 0, 0, 0)
             else:
@@ -153,6 +153,8 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 put(w, 24, 0)
                 refusal(w, 12, 0, 0, 0, 0)
         if get(w, 8) == 0:
+            if get(w, 16) == 9 and field_equal(s, w, 4, AUTO_LITERAL) == 1 and field_equal(s, w, 5, SHARED_LITERAL) == 0:
+                backend = 1
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
     while index < 128:
@@ -673,6 +675,8 @@ def source_program(*, argument_only=False):
         for continuation in (
             "    if read64(s, 0) == STEP_MAGIC:\n        return control_step(s, o, w)\n",
             "        if get(w, 8) == 0:\n"
+            "            if get(w, 16) == 9 and field_equal(s, w, 4, AUTO_LITERAL) == 1 and field_equal(s, w, 5, SHARED_LITERAL) == 0:\n"
+            "                backend = 1\n"
             "            control_seed(w, get(w, 16), field_truth(w, 3), backend)\n",
         ):
             if source.count(continuation) != 1:

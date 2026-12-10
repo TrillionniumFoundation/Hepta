@@ -169,6 +169,29 @@ nominal_length_hole: .long 0
     call seal_fd
 read_raw:
     call check_deadline
+    mov DWORD PTR [r13+POLL_ROWS],0
+    mov DWORD PTR [r13+POLL_ROWS+4],1
+    mov rax,[r13+TIMER_FD]
+    mov DWORD PTR [r13+POLL_ROWS+8],eax
+    mov DWORD PTR [r13+POLL_ROWS+12],1
+read_poll:
+    mov eax,7
+    lea rdi,[r13+POLL_ROWS]
+    mov esi,2
+    mov edx,-1
+    syscall
+    cmp rax,-4
+    je read_poll
+    test rax,rax
+    jle io
+    test WORD PTR [r13+POLL_ROWS+6],0x28
+    jnz io
+    test WORD PTR [r13+POLL_ROWS+14],0x28
+    jnz io
+    test WORD PTR [r13+POLL_ROWS+14],1
+    jnz timeout
+    test WORD PTR [r13+POLL_ROWS+6],0x11
+    jz io
     mov rbx,[r13+RAW_LEN]
     xor eax,eax
     xor edi,edi

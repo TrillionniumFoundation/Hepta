@@ -296,7 +296,7 @@ def packer_source(adapter, holes):
         return 4294967295
     public_at = {HEADER_BYTES} + owner
     nominal_at = public_at + public
-    if child(s, public_at, public) == False or child(s, nominal_at, nominal) == False:
+    if child(s, public_at, public, False) == False or child(s, nominal_at, nominal, True) == False:
         return 4294967295
     size = {len(prefix)} + owner + public + nominal + 128
     if size > {CONTAINER_LIMIT} or length(o) < size:
@@ -320,22 +320,42 @@ def packer_source(adapter, holes):
         i = i + 1
     return size
 
-def child(s:readbuf, at:u64, n:u64) -> bool:
+def child(s:readbuf, at:u64, n:u64, complete:bool) -> bool:
     if read_word(s, at) != {int.from_bytes(b'\x7fELF\x02\x01\x01\0', 'little')} or read_word(s, at + 8) != 0:
         return False
-    if read_word(s, at + 16) != {2 + (62 << 16) + (1 << 32)} or read_word(s, at + 24) != 4194480:
+    if read_word(s, at + 16) != {2 + (62 << 16) + (1 << 32)}:
         return False
     if read_word(s, at + 32) != 64 or read_word(s, at + 40) != 0 or read_word(s, at + 48) != {64 << 32 | 56 << 48}:
         return False
-    if read_word(s, at + 56) != 2 or read_word(s, at + 64) != {1 + (5 << 32)}:
+    if read_word(s, at + 64) != {1 + (5 << 32)}:
         return False
     if read_word(s, at + 72) != 0 or read_word(s, at + 80) != 4194304 or read_word(s, at + 88) != 4194304:
         return False
-    if read_word(s, at + 96) != n or read_word(s, at + 104) != n or read_word(s, at + 112) != 4096:
+    if read_word(s, at + 112) != 4096:
         return False
-    if read_word(s, at + 120) != {0x6474e551 + (6 << 32)} or read_word(s, at + 128) != 0 or read_word(s, at + 136) != 0:
+    stack = 120
+    if complete:
+        if n < 232 or read_word(s, at + 24) != 4194536 or read_word(s, at + 56) != 3:
+            return False
+        rx = read_word(s, at + 96)
+        data = read_word(s, at + 128)
+        size = read_word(s, at + 152)
+        if rx < 232 or rx > n or read_word(s, at + 104) != rx or data < rx or data > n or (data & 4095) != 0:
+            return False
+        if read_word(s, at + 120) != {1 + (6 << 32)} or read_word(s, at + 136) != 4194304 + data or read_word(s, at + 144) != 4194304 + data:
+            return False
+        if size == 0 or size != n - data or read_word(s, at + 160) != size or read_word(s, at + 168) != 4096:
+            return False
+        stack = 176
+    else:
+        if read_word(s, at + 24) != 4194480 or read_word(s, at + 56) != 2 or read_word(s, at + 96) != n or read_word(s, at + 104) != n:
+            return False
+    return stack_segment(s, at + stack)
+
+def stack_segment(s:readbuf, at:u64) -> bool:
+    if read_word(s, at) != {0x6474e551 + (6 << 32)} or read_word(s, at + 8) != 0 or read_word(s, at + 16) != 0:
         return False
-    return read_word(s, at + 144) == 0 and read_word(s, at + 152) == 0 and read_word(s, at + 160) == 0 and read_word(s, at + 168) == 16
+    return read_word(s, at + 24) == 0 and read_word(s, at + 32) == 0 and read_word(s, at + 40) == 0 and read_word(s, at + 48) == 16
 '''
     for index, chunk in enumerate(chunks):
         code += f'\ndef template_{index}(o:mutbuf) -> u64:\n'
@@ -402,10 +422,107 @@ def expected_container(adapter, holes, owner, public, nominal, bindings):
     return bytes(result)
 
 
+def build_recipe(root, adapter, holes):
+    from tools.generate_hia_native_controller_release import FILTER_POLICY, WIDE_FILTER
+    from tools.generate_hia_release_collection_release import CollectionRecipe
+    from tools.generate_hia_release_stage_recipes import PROGRAMS, Recipe
+
+    class PublicOwnerRecipe(CollectionRecipe):
+        def expected_public(self, metadata, images):
+            prefix = bytes.fromhex(metadata['prefix_hex'])
+            if ([row['role'] for row in metadata['calls']] != ['frontend', 'admission', 'frontend', 'compiler']
+                    or metadata['roles'] != ['admission', 'frontend', 'compiler']):
+                raise ValueError('original public member source declaration changed')
+            ordered = tuple(images[name] for name in metadata['roles'])
+            extent = self.length(self.concat(self.literal(prefix), *ordered))
+            replacements = {96: (8, extent), 104: (8, extent)}
+            for row in metadata['calls']:
+                at = row['offset']
+                if prefix[at - 1:at + 4] != b'\xe8' + bytes(4):
+                    raise ValueError('original public member call site changed')
+                before = ordered[:metadata['roles'].index(row['role'])]
+                distance = self.length(self.concat(self.literal(prefix[at + 4:]), *before))
+                replacements[at] = (4, self.node(15, (distance, 0, 4)))
+            return self.concat(self.replaced_prefix(prefix, replacements), *ordered)
+
+        def expected_owner(self, prefix, images, bindings):
+            owner, public, nominal = images
+            extent = self.length(self.concat(self.literal(prefix), *images, bindings))
+            replacements = {96: (8, extent), 104: (8, extent)}
+            preceding = ((), (owner,), None, (owner, public), None, images)
+            for index, (hole, signature) in enumerate(zip(holes, SIGNATURES, strict=True)):
+                at = 176 + hole
+                if prefix[at - len(signature):at + 4] != signature + bytes(4):
+                    raise ValueError('complete owner independent relocation differs')
+                if index in (2, 4):
+                    value = self.length(public if index == 2 else nominal)
+                else:
+                    value = self.length(self.concat(self.literal(prefix[at + 4:]), *preceding[index]))
+                replacements[at] = (4, self.node(15, (value, 0, 4)))
+            return self.concat(self.replaced_prefix(prefix, replacements), *images, bindings)
+
+        def manifest_wire(self, prefix_bytes, actual, images, public_images, compiler):
+            result = self.concat(
+                self.literal(struct.pack('<8s4Q', MANIFEST_MAGIC, 1, 1, len(SOURCE_FILES), prefix_bytes)),
+                *(self.length(image) for image in images), self.length(compiler), self.digest(compiler),
+                self.digest(self.source_views[CONTRACT]), self.digest(self.source_views[AUTHORITY]),
+                self.digest(self.import_product('hia-release-cold-report.json')),
+                self.length(actual), self.digest(actual), *(self.digest(image) for image in images),
+                self.digest(self.compiled[PACKER]),
+                *(part for image in public_images for part in (self.length(image), self.digest(image))),
+                *(self.digest(self.source_views[name]) for name in SOURCE_FILES))
+            self.node(8, (self.length(result), self.q(MANIFEST_FRAME_BYTES)))
+            return result
+
+    root = Path(root).resolve(strict=True)
+    captured = {name: (root / name).read_bytes() for name in SOURCE_FILES if name != RECIPE}
+    recipe = PublicOwnerRecipe()
+    for name in SOURCE_FILES:
+        recipe.source(name)
+    compiled = tuple(sorted({OWNER, PACKER, PROGRAMS + 'selfhost.hepta',
+        PROGRAMS + FILTER_POLICY, PROGRAMS + WIDE_FILTER,
+        PROGRAMS + 'core_admission.hepta', PROGRAMS + 'core_public_json_frontend.hepta'}))
+    recipe.compile_exact(compiled)
+    recipe.wide_builder = recipe.checked_kit(WIDE_FILTER)
+    packer = recipe.native_filter(recipe.compiled[PACKER], wide=True)
+    compiler = recipe.import_product('selfhost.image.bin')
+    recipe.node(8, (compiler, recipe.compiled[PROGRAMS + 'selfhost.hepta']))
+    public = recipe.import_product('hia-public-selfhost')
+    nominal = recipe.import_product('hia-nominal-constructor')
+    public_images = {'admission': recipe.compiled[PROGRAMS + 'core_admission.hepta'],
+        'frontend': recipe.compiled[PROGRAMS + 'core_public_json_frontend.hepta'], 'compiler': compiler}
+    metadata = json.loads(captured[PUBLIC_METADATA])
+    recipe.node(9, (recipe.source_views[PUBLIC_METADATA],), sha256(captured[PUBLIC_METADATA]).digest())
+    recipe.node(8, (public, recipe.expected_public(metadata, public_images)))
+    recipe.node(9, (recipe.source_views[ADAPTER],), sha256(captured[ADAPTER]).digest())
+    bindings = recipe.concat(recipe.digest(compiler), recipe.digest(recipe.source_views[CONTRACT]))
+    bindings = recipe.concat(bindings, bindings)
+    images = (recipe.compiled[OWNER], public, nominal)
+    request = recipe.concat(recipe.literal(struct.pack('<8s2Q', MAGIC, 1, 3)),
+        *(recipe.length(image) for image in images), recipe.literal(bytes(16)), bindings, *images)
+    actual = recipe.run(packer, request, 0)
+    prefix = elf_header() + adapter
+    recipe.node(8, (actual, recipe.expected_owner(prefix, images, bindings)))
+    manifest = recipe.run(packer, recipe.manifest_wire(len(prefix), actual, images,
+        tuple(public_images[name] for name in ('admission', 'frontend', 'compiler')), compiler), 0)
+    for name in SOURCE_FILES:
+        recipe.node(8, (recipe.source_views[name], Recipe.source(recipe, name)))
+    if any((root / name).read_bytes() != raw for name, raw in captured.items()):
+        raise ValueError('public owner source changed during release authoring')
+    recipe.publish(PRODUCT, actual)
+    recipe.publish(PRODUCT_MANIFEST, manifest)
+    if recipe.published != [PRODUCT, PRODUCT_MANIFEST]:
+        raise ValueError('complete public native publication order differs')
+    if len(recipe.nodes) > 8192 or recipe.next_handle > 2049 or len(recipe.binary()) > IMAGE_LIMIT:
+        raise ValueError('complete public recipe exceeds the original native DAG limits')
+    return recipe
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--author-output', type=Path, required=True)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--packer-only', action='store_true')
     args = parser.parse_args()
     source = (ROOT / ADAPTER).read_bytes()
     adapter, holes, commands = author_adapter(args.author_output, source)
@@ -427,6 +544,18 @@ def main():
         'adapter_sha256': sha256(adapter).hexdigest(), 'holes': dict(zip(SYMBOLS, holes)),
         'authoring_commands': commands, 'whole_cold_qualified': False, 'default_native_owner_installed': False}
     (args.author_output / 'RESULT.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+    if not args.packer_only:
+        recipe = build_recipe(ROOT, adapter, holes)
+        recipe_bytes = recipe.binary()
+        if args.check:
+            if (ROOT / RECIPE).read_bytes() != recipe_bytes:
+                raise ValueError('retained complete public release DAG differs')
+        else:
+            (ROOT / RECIPE).write_bytes(recipe_bytes)
+        report['release_recipe'] = {'path': RECIPE, 'bytes': len(recipe_bytes),
+            'sha256': sha256(recipe_bytes).hexdigest(), 'nodes': len(recipe.nodes),
+            'handles': recipe.next_handle - 1, 'publications': recipe.published}
+        (args.author_output / 'RESULT.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
     print(json.dumps({key: report[key] for key in ('source', 'bytes', 'sha256', 'counts', 'adapter_bytes')}, sort_keys=True))
 
 

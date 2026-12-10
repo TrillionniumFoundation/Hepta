@@ -352,19 +352,47 @@ def _input_bytes(document):
     return raw, expected_core, expected_original
 
 
-def build_public_program_selfhost(document, destination, *, manifest, manifest_sha256, deadline):
+def build_public_program_selfhost(document, destination, *, manifest=None, manifest_sha256=None,
+                                 deadline, selection=None):
     """Implement the existing API after its original argument/output guards."""
     from .hia_program import HIAProgramRejected
     from .object_symbols import inspect_object_symbols
     destination = _path(destination)
-    selection = NativePublicCompiler(manifest, manifest_sha256)
+    complete = selection is not None
+    if complete:
+        from .hia_public_selfhost_native import NativePublicOwner
+        if type(selection) is not NativePublicOwner:
+            _reject('one captured complete native public owner is required')
+    else:
+        selection = NativePublicCompiler(manifest, manifest_sha256)
     _remaining(deadline)
     submitted, expected_core, expected_original = _input_bytes(document)
     packet = selection.packet(submitted, timeout_seconds=_remaining(deadline), deadline=deadline)
     input_capture = packet['capture']
     original, nominal_capture, nominal_profile = packet['canonical'], None, None
+    original_sha256 = sha256(original).hexdigest()
     source_admission = None
-    if packet['action'] == 1:
+    if complete:
+        native = packet['native_owner']
+        if (packet['action'] != 0 or expected_core is not None and packet['canonical'] != expected_core
+                or expected_original is not None and (native['origin_profile'] == 0
+                    or native['original_bytes'] != len(expected_original)
+                    or native['original_sha256'] != sha256(expected_original).hexdigest())):
+            raise HIAProgramRejected('structured input and executable core differ', 'E_HIA_CORE')
+        original_sha256 = native['original_sha256']
+        nominal_profile = native['nominal_profile'] or None
+        nominal_capture = {'selection_origin': selection.origin,
+            'selection_sha256': selection.manifest_sha256,
+            'executable_sha256': selection.value['components']['nominal']['sha256'],
+            'compiler_sha256': selection.value['compiler']['sha256'],
+            'source_sha256': selection.value['sources'], 'capture': packet['capture'],
+            'native_orchestration': True, 'host_semantic_fallback': False}
+        if native['origin_profile'] == 5:
+            source_admission = {'format': 'explicit-hia-asm', 'input_sha256': original_sha256,
+                'canonical_source_sha256': native['source_sha256'],
+                'native_profile': native['nominal_profile'], 'capture': nominal_capture,
+                'host_semantic_fallback': False}
+    elif packet['action'] == 1:
         continuation_profile = packet['profile']
         if expected_original is not None and original != expected_original:
             raise HIAProgramRejected('structured input and executable core differ', 'E_HIA_CORE')
@@ -425,9 +453,9 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
     finally:
         directory.close()
     report = {'schema': 'hepta.hia.program.selfhost-native.v1', 'ok': True,
-        'status': 'native_emitted_not_executed', 'profile': PROFILE,
+        'status': 'native_emitted_not_executed', 'profile': selection.value['profile'],
         'target': TARGET, 'kind': 'object', 'output': str(destination),
-        'input_sha256': sha256(original).hexdigest(),
+        'input_sha256': original_sha256,
         'core_sha256': sha256(packet['canonical']).hexdigest(),
         'compiler_wire_sha256': sha256(packet['wire']).hexdigest(),
         'compiler_manifest_sha256': selection.manifest_sha256,
@@ -435,7 +463,7 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
         'compiler_source_sha256': selection.value['sources'],
         'compiler_cold_report_sha256': selection.value['cold_report_sha256'],
         'compiler_provenance': {'compiler_sha256': selection.value['compiler']['sha256'],
-            'frontend_sha256': selection.value['components']['frontend']['sha256'],
+            'frontend_sha256': selection.value['public_components' if complete else 'components']['frontend']['sha256'],
             'packer_sha256': selection.value['packer_sha256']},
         'artifact_sha256': publication['sha256'], 'artifact_bytes': publication['bytes'],
         'object_sha256': sha256(data).hexdigest(), 'exports': exports,
@@ -446,6 +474,9 @@ def build_public_program_selfhost(document, destination, *, manifest, manifest_s
             'compiler_executed': True, 'generated_program_executed': False,
             'hosted_cli_and_publication': True, 'operator_pin_is_correctness_proof': False,
             'whole_native_delivery_qualified': False, 'production_activated': False}}
+    if complete:
+        report['native_owner'] = packet['native_owner']
+        report['claims']['complete_native_continuation_owner'] = True
     if source_admission is not None:
         report['native_input_capture'] = input_capture
         report['source_admission'] = source_admission
