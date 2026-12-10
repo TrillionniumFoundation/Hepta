@@ -62,6 +62,7 @@ NATIVE_WHEEL_DAGS = (
 # This successor adds a separately named service; the complete earlier release
 # order and stage-11 fourteen-route product identities remain their own domain.
 JOB_CONTROL_V1_DAGS = (*NATIVE_WHEEL_DAGS, 'job_control_v1')
+TYPED_COORDINATOR_V6_DAGS = (*JOB_CONTROL_V1_DAGS, 'typed_coordinator_v6')
 
 
 def catalog_layout(names):
@@ -73,9 +74,14 @@ def catalog_layout(names):
         base, extensions, profile = (
             HISTORICAL_BASE_GROUPS, HISTORICAL_EXTENSION_STAGES, 'historical-fourteen')
     elif 'native_wheel' in names:
-        if tuple(names) not in (NATIVE_WHEEL_DAGS, JOB_CONTROL_V1_DAGS):
+        if tuple(names) not in (NATIVE_WHEEL_DAGS, JOB_CONTROL_V1_DAGS, TYPED_COORDINATOR_V6_DAGS):
             raise ValueError('native wheel requires the complete registered release DAG order')
-        if tuple(names) == JOB_CONTROL_V1_DAGS:
+        if tuple(names) == TYPED_COORDINATOR_V6_DAGS:
+            base, extensions, profile = (
+                BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34,
+                              'job_control_v1': 35, 'typed_coordinator_v6': 36},
+                'current-native-typed-coordinator-thirty-six')
+        elif tuple(names) == JOB_CONTROL_V1_DAGS:
             base, extensions, profile = (
                 BASE_GROUPS, {**EXTENSION_STAGES, 'native_wheel': 34, 'job_control_v1': 35},
                 'current-native-job-control-thirty-five')
@@ -97,7 +103,8 @@ def catalog_layout(names):
 # registered DAG executes. release_owner.dag_import resolves runner and capture
 # from the existing cold base product table, before registered publications.
 INITIAL_PRODUCTS = frozenset(('hia-source-build', 'hia-elf-link', 'selfhost.image.bin',
-                              'hia-subprocess', 'hia-source-capture'))
+                              'hia-subprocess', 'hia-source-capture',
+                              'hia-release-cold-report.json'))
 PREFIX = 'native-release-dag-'
 
 

@@ -22,6 +22,7 @@ OWNER = 'tools/generate_hia_release_owner.py'
 TABLE = PROGRAMS + 'release_stage_sources.tsv'
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
 COLD_FILES = 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json'
+SOURCE_CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 CAPTURE_TAGS = {int.from_bytes(x, 'little') for x in (b'HIANAM01', b'HIARAW01', b'HIAKOBJ1', b'HIAMUL01')}
 
 
@@ -232,8 +233,13 @@ def check_authorities(root, required):
     root = Path(root)
     authority = load_native_source_authority(root / AUTHORITY)
     cold = load_cold_files(root / COLD_FILES)
+    if SOURCE_CONTRACT in cold:
+        raise ValueError('generated source contract must not be its own cold input')
+    # The native contract producer emits this file from the other captured
+    # inputs. The release may capture the result after cold admission, but
+    # adding it to the producer's input list would introduce a self hash.
     missing = {AUTHORITY: sorted(set(required) - set(authority)),
-               COLD_FILES: sorted(set(required) - set(cold))}
+               COLD_FILES: sorted(set(required) - {SOURCE_CONTRACT} - set(cold))}
     if any(missing.values()):
         raise ValueError('native release source dependencies absent from authority: '
                          + json.dumps(missing, sort_keys=True))
@@ -243,7 +249,10 @@ def check_authorities(root, required):
 def synchronize_authorities(root, required):
     root = Path(root)
     authority = checked_paths(sorted(set(load_native_source_authority(root / AUTHORITY)) | set(required)))
-    cold = checked_paths(sorted(set(load_cold_files(root / COLD_FILES)) | set(required)))
+    old_cold = load_cold_files(root / COLD_FILES)
+    if SOURCE_CONTRACT in old_cold:
+        raise ValueError('generated source contract must not be its own cold input')
+    cold = checked_paths(sorted(set(old_cold) | (set(required) - {SOURCE_CONTRACT})))
     # Preserve each catalog's existing scope, including the frozen support contract
     # which the native Worker catalog includes separately from cold source files.
     values = ((AUTHORITY, {'schema': 'hepta.hia.native-source-authority.v1', 'paths': list(authority)}),
