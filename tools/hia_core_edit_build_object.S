@@ -360,6 +360,10 @@ input_complete:
  jnz source_read_failed
 source_closed:
  mov rdi,r12
+ mov rsi,[rbp+88]
+ call explicit_source_for_core
+ mov [rbp+88],rax
+ mov rdi,r12
  mov esi,RAW_N
  call protect_readonly
 check_core:
@@ -1857,9 +1861,9 @@ proof_child:
  syscall
  jmp io_failure
 
-# The whole Core has already passed admission. Only the independently described
-# borrowed-byte recurrence enters this ISA-specific path.
-# Invoke an admitted HIA image held in a source-verified DEFLATE record.
+# Invoke a pinned HIA image held in a source-verified DEFLATE record.
+# Source syntax may enter before user Core admission; the caller separately
+# enforces the existing complete admission for the translated user program.
 # rax names the record. The ordinary six HIA call arguments stay intact.
 call_verified_component:
  push rbx
@@ -3077,5 +3081,103 @@ usage:
 exit:
  push 60
  pop rax
+ syscall
+ ud2
+
+# Source selection and syntax stay in the HIA image. This carrier only gives
+# it disjoint bounded views, copies successful Core bytes, and writes a
+# bounded HIA-produced diagnostic. Each caller still performs Core admission.
+.text
+explicit_source_for_core:
+ push rbx
+ push rbp
+ push r12
+ push r13
+ push r14
+ push r15
+ sub rsp,8
+ mov r12,rdi
+ mov r13,rsi
+ xor edi,edi
+ mov esi,16908288
+ mov edx,3
+ mov r10d,34
+ mov r8,-1
+ xor r9d,r9d
+ mov eax,9
+ syscall
+ test rax,rax
+ js explicit_source_transport_failure
+ mov r14,rax
+ mov rdi,r12
+ mov rsi,r13
+ mov rdx,r14
+ mov ecx,16777216
+ lea r8,[r14+16777216]
+ mov r9d,131072
+ lea rax,[rip+explicit_source_input_start]
+ call call_verified_component
+ mov ebp,eax
+ test eax,eax
+ jz explicit_source_unchanged
+ cmp eax,1
+ je explicit_source_translated
+ cmp eax,2
+ jb explicit_source_transport_failure
+ cmp eax,3
+ ja explicit_source_transport_failure
+ mov rdx,[r14+16777216]
+ test rdx,rdx
+ jz explicit_source_transport_failure
+ cmp rdx,512
+ ja explicit_source_transport_failure
+ mov rsi,r14
+explicit_source_diagnostic:
+ mov edi,1
+ mov eax,1
+ syscall
+ cmp rax,-4
+ je explicit_source_diagnostic
+ test rax,rax
+ jle explicit_source_transport_failure
+ add rsi,rax
+ sub rdx,rax
+ jnz explicit_source_diagnostic
+ mov edi,ebp
+ jmp explicit_source_exit
+explicit_source_translated:
+ mov rbx,[r14+16777216]
+ test rbx,rbx
+ jz explicit_source_transport_failure
+ cmp rbx,8388608
+ ja explicit_source_transport_failure
+ mov rdi,r12
+ mov rsi,r14
+ mov rcx,rbx
+ cld
+ rep movsb
+ jmp explicit_source_release
+explicit_source_unchanged:
+ mov rbx,r13
+explicit_source_release:
+ mov rdi,r14
+ mov esi,16908288
+ mov eax,11
+ syscall
+ test rax,rax
+ jnz explicit_source_transport_failure
+ mov rax,rbx
+ add rsp,8
+ pop r15
+ pop r14
+ pop r13
+ pop r12
+ pop rbp
+ pop rbx
+ ret
+explicit_source_transport_failure:
+ mov edi,4
+explicit_source_exit:
+ mov eax,60
  syscall
  ud2

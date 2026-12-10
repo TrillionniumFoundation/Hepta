@@ -50,6 +50,7 @@ COMPONENTS = {
     'publish-policy': 'examples/hia_bootstrap/core_edit/publication_policy.hepta',
     'assembly-roundtrip': 'examples/hia_bootstrap/core_edit/publication_render.hepta',
     'assembly-publication': 'examples/hia_bootstrap/core_edit/publication_assembly.hepta',
+    'source-input': 'examples/hia_bootstrap/core_cli/source_input.hepta',
     'linker': 'examples/hia_bootstrap/elf_static_linker.hepta',
 }
 
@@ -64,7 +65,8 @@ CONSTRUCTOR_IMAGES = {
     'publish-frontend': 'publish_frontend', 'publish-program': 'publish_program',
     'publish-policy': 'publish_policy',
     'assembly-roundtrip': 'assembly_roundtrip',
-    'assembly-publication': 'assembly_publication'}
+    'assembly-publication': 'assembly_publication',
+    'source-input': 'explicit_source_input'}
 
 def build(output: Path, compiler: Path, cold: Path) -> Path:
     compiler_body, cold_body = compiler.read_bytes(), cold.read_bytes()
