@@ -41,10 +41,11 @@
     "nested_check_count": 5049
   },
   "integrated_regression": {
-    "code_commit": "9e7992762e0e8ebdc78c02804020a826d6fe55a4",
-    "support_contract_sha256": "fa96bd560ba9bc4e50f45531a3ef61d61218aee1e62831074ccf656b6c90886b",
+    "code_commit": "ea534741911730039334adf1a76600cde0131857",
+    "support_contract_sha256": "69d0979145e88e1e09afe5d9e5b093d821e00ab731af7dbc162af1400a508c61",
     "environment": {
-      "HEPTA_HIA_SELFHOST_BUILD_DEVELOPMENT_COMPILER": "baseline-main B3.image.bin"
+      "HEPTA_HIA_SELFHOST_BUILD_DEVELOPMENT_COMPILER": "B3 from the separately qualified a4a88b8/d5db source",
+      "HEPTA_HIA_AGENT_JOURNAL_DEVELOPMENT_MANIFEST": "explicit repaired main journal development manifest"
     },
     "compiler_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
     "command": [
@@ -60,15 +61,20 @@
       "tests.test_hia_safe_core_loader_contract",
       "tests.test_hia_safe_core_unsigned_casts",
       "tests.test_hia_safe_core_cmovne",
-      "tests.test_hia_program_selfhost"
+      "tests.test_hia_program_selfhost",
+      "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged",
+      "tests.test_hia_agent_journal_native.JournalNativeTests.test_exact_current_catalog_binding_preserves_native_refusal",
+      "tests.test_hia_agent_journal_native.JournalNativeTests.test_selected_source_and_catalog_drift_fail_closed_before_SQL",
+      "tests.test_hia_agent_journal_native.JournalNativeTests.test_installed_wheel_ordinary_call_no_tools_and_source_catalog_binding",
+      "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_artifact_restart_replay_alias_and_no_effect_cost_or_update"
     ],
-    "tests": 173,
-    "seconds": 52.226,
+    "tests": 178,
+    "seconds": 60.044,
     "failures": 0,
     "errors": 0,
     "skips": 0,
     "log": "integrated-proof-api-tests.log",
-    "log_sha256": "46879c5e3e08f6b5298e7b48fc6f8b613edab54503a9f02a94d14bcf6a50f01c",
+    "log_sha256": "e24b8bdb9f62d3e90c6f9072c76eb347e4578493ac8247bee20d36ea5a1e585b",
     "new_cold_qualification": false
   },
   "physical_android": {
@@ -94,5 +100,15 @@
   ],
   "whole_native_delivery_qualified": false,
   "production_activated": false,
-  "old_stack_can_be_removed": false
+  "old_stack_can_be_removed": false,
+  "journal_catalog_regression": {
+    "catalog_sha256": "f212956a6578f782767624f1ec123ffa70c394ae77d0f0cdc8d49665773bd88b",
+    "original_native_action": 11,
+    "original_native_reason": 7,
+    "repaired_native_action": 12,
+    "repaired_native_reason": 0,
+    "negative_controls": 4,
+    "guard_changed": false,
+    "catalog_bytes_changed": false
+  }
 }

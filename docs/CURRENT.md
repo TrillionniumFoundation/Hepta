@@ -95,13 +95,22 @@ unreachable private behavior and normal-return totality are not claimed. Agent
 emission and required-claim consumption recompute each call proof. Separate v2
 totality queries establish normal return only when their own obligations pass.
 
-The final combined proof, Safe Core and public selfhost API suite completed **173
-tests in 52.226 seconds**, with no skips, failures or errors. It explicitly
+The final combined proof, Safe Core, public selfhost API and native journal
+suite completed **178 tests in 60.044 seconds**, with no skips, failures or
+errors. It explicitly
 selected the original baseline B3 image as a development compiler; this is an
 integration regression result, not a new cold qualification for this source.
 An initial run correctly refused its native setup because neither allowed
 compiler-selection environment variable had been supplied. The support contract
 was regenerated and checked against all 924 declared source files.
+
+Extending the catalog also required updating the main native journal's four
+embedded SHA-256 words. Its previous native image actually refused the current
+catalog with reason 7. The regenerated HIA now accepts the exact current bytes
+and refuses changed bytes, including equivalent JSON formatting. Installed-wheel
+requests, source/catalog drift refusal before SQL, and restart/replay checks
+pass. The independent native rewrite candidate has the same class of correction
+against its own different catalog; their pins and qualification remain separate.
 
 The companion runtime repair binds successful source-capture results to the
 requested UTF-8 bytes, exact byte length, optional path digest and capture bound.

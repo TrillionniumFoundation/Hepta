@@ -78,7 +78,7 @@ build_core(
 
 它保留原生适配器的输入、目标、object-only、容量、截止时间和拒绝边界；两项 pin 缺失、外部 linker 参数、编译失败等不会触发宿主后端 fallback。真实安装 wheel 测试禁止导入宿主编码器和作者工具、使用空 PATH，仍生成与已有原生 CLI 一致的 ELF。该修复没有自动切换 AgentService 的默认编译器。
 
-加入有界调用证明后，Core API、标量证明、Safe Core 与自举入口的最终整合测试为 173 项、52.226 秒，零跳过/失败/错误。它显式使用主干 B3 作为开发编译器，不冒充修改后整个源码的重新冷资格。第一次未指定编译器的运行被 setup 正确拒绝，随后补齐显式输入；没有放宽测试或预算。
+加入有界调用证明和原生 journal 目录绑定修复后，Core API、标量证明、Safe Core、自举入口与 journal 的最终整合测试为 178 项、60.044 秒，零跳过/失败/错误。它显式选择已经冷重建的 B3 与开发 journal manifest，不冒充修改后整个源码的重新冷资格。第一次未指定编译器的运行被 setup 正确拒绝，随后补齐显式输入；没有放宽测试或预算。
 
 ## 4. Agent、MCP 与 contextual AI 优化
 
@@ -102,7 +102,9 @@ Core v8 是 Agent 默认 schema，但原来的通用标量证明只接纳 v1-v7�
 
 另一个实际断点是合法 v8 调用与内联：原件和候选都能验证并生成对象，但 Agent 的行为证明无法承接独立 call checker。已加入显式 `hia.scalar-acyclic-direct-calls-bitvector-first-traps.v2`，对每个公开标量入口的真实调用闭包进行独立比较，允许正确内联后删除不可公开访问的 helper。每个闭包仍最多 16 个函数、32 个 block、512 个操作、每侧 32 次符号调用展开，禁止递归、资源、loan 和 foreign effects；不承诺不可达私有函数行为、VM ticks 或 native refinement。生成和 required-claim 消费时重新计算证明，合法缓存观察不会被包装成新证明。另有显式 v2 totality API；等价保留一个 trap 与所有输入正常返回是两种性质。
 
-最终单项联合门禁为 157 项、46.871 秒，通过了真实 u64 内联共享 ELF 生成与执行，以及错误 callee/内联、trap 顺序、遗漏导出/闭包、伪造范围/solver、旧资源检查路径和 foreign-buffer context 隔离的回归。更大的 173 项整合门禁见上一节，两组数字不相加计算覆盖量。这些均是当前源码范围的回归资格，未宣称完整 native runtime 部署。
+该次单项联合门禁为 157 项、46.871 秒，通过了真实 u64 内联共享 ELF 生成与执行，以及错误 callee/内联、trap 顺序、遗漏导出/闭包、伪造范围/solver、旧资源检查路径和 foreign-buffer context 隔离的回归。最终 178 项整合门禁见上一节，重叠集合不相加计算覆盖量。这些均是当前源码范围的回归资格，未宣称完整 native runtime 部署。
+
+继续核对派生 HIA 源时还发现，扩展 catalog 后，主干 journal 的四个内嵌 SHA-256 常量没有同步：真实 native stage 9 拒绝当前目录，普通安装入口同样报 catalog identity mismatch。已用主干自己的生成器更新这四个常量并再生 support；没有修改目录、profile 或拒绝保护。当前原始字节被接受，新增换行、前导空格、等价 JSON 重排及单字节变化均拒绝。真实安装 wheel 中禁用作者工具和旧参考 owner 后的普通请求、SQL 前漂移拒绝、重启/replay 也通过。候选分支的相同问题针对其自己的目录另行修复，不能混用两个目录的摘要。
 
 runtime 原版还会接纳成功 capture 中与请求文本不一致的 SHA 或字节长度，或与 path 请求的 digest/上界不一致的结果。新反向测试先在原版失败，修复后验证 UTF-8 原始字节、准确长度、可选 digest 和上界，保留 rejected 与 unknown 的原操作语义。两个初始失败有原始日志；修复后的 41 项 HIA Rust 子集、额外端点/replay 测试和 9 项 Python catalog 检查已通过。完整 runtime 门禁另按冻结的最终源码记录，不能拿局部通过替代。
 
