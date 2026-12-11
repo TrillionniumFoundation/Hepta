@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
@@ -122,6 +123,35 @@ def support_names(root):
     return tuple(sorted(names))
 
 
+def ndu_historical_inputs(capture):
+    """Keep all seven constructor predecessors in an explicit data reader."""
+    from tools import hia_ndu_constructor_successor as constructor
+    previous, profile = constructor.predecessors(capture.read)
+    require(len(previous) == 7 and set(previous) == set(profile["source_relations"]),
+            "complete constructor history domain differs")
+    current_bytes = {name: capture.read(name) for name in previous}
+    previous_bytes = dict(previous)
+
+    def read(name):
+        actual = capture.read(name)
+        if name in previous:
+            require(actual == current_bytes[name], "current constructor source changed: " + name)
+            return previous[name]
+        return actual
+
+    def verify():
+        require(previous == previous_bytes, "constructor historical input map changed")
+        for name, raw in current_bytes.items():
+            require(capture.read(name) == raw,
+                    "terminal current constructor source differs: " + name)
+            require(constructor.predecessor(raw, profile["source_relations"][name]) == previous[name],
+                    "complete constructor source inverse differs: " + name)
+        capture.verify()
+
+    verify()
+    return previous, SimpleNamespace(root=capture.root, read=read, verify=verify), verify
+
+
 def historical_buffers(kind, capture):
     """Derive named data after actual reads; never replace capture.read/rows."""
     require(kind in EXPECTED_COUNTS, "registered complete retained-control selection required")
@@ -139,11 +169,13 @@ def historical_buffers(kind, capture):
         from tests import hia_native_final_service_capture_scope as authority_history
         selected, consumer_buffers = policy.historical_buffers(capture)
         depot_selected, depot_buffers = policy.depot_historical_buffers(capture)
+        ndu_buffers, ndu_data, ndu_verify = ndu_historical_inputs(capture)
         require(set(depot_buffers) == set(policy.DEPOT_PATHS),
                 "complete depot data-preimage inventory differs")
         def verifier():
             selected.verify()
             depot_selected.verify()
+            ndu_verify()
             capture.verify()
         # Preserve the original eighteen-row historical domain independently.
         buffers.update({name: selected.previous_files[name]
@@ -165,14 +197,14 @@ def historical_buffers(kind, capture):
         from tools import hia_background_bridge_generation_derivation as bridge
         def historical_data(name):
             physical_or_archive = archive[name] if name in archive else capture.read(name)
-            return depot_buffers.get(name, consumer_buffers.get(name, buffers.get(name, physical_or_archive)))
+            return ndu_buffers.get(name, depot_buffers.get(name, consumer_buffers.get(name, buffers.get(name, physical_or_archive))))
         # Enumerate and bind the unchanged bridge reader's complete dependencies,
         # including its source-only assembly author and evidence files. This is
         # a named data read, not the current physical capture callback or rows.
         bridge.load_profile(capture.root, read=historical_data)
         # The unchanged original qualifier declares fourteen strict-NDU fixture
         # dependencies beyond its base inventory; retain that complete domain.
-        bridge.generation.retained_fixture_inputs(capture)
+        bridge.generation.retained_fixture_inputs(ndu_data)
         if kind == "generation-predecessor":
             require(EXPORTER not in buffers, "historical export reader was already selected")
             buffers[EXPORTER] = exporter_predecessor(capture.read(EXPORTER))
@@ -230,6 +262,47 @@ def depot_historical_buffers(kind, capture):
     return result, archive, verify
 
 
+def integrated_historical_buffers(kind, capture):
+    """Compose independent depot, mainline and constructor source histories."""
+    buffers, archive, original_verify = current_historical_buffers(kind, capture)
+    if kind == "workflow":
+        return buffers, archive, original_verify
+    from tools import hia_native_mainline_audit_source_history as mainline
+    from tools import hia_native_final_proof_consumer_prepare as consumer
+    # The mainline API retains its exact preceding 21/22-row domain. Do not
+    # feed it the separately retained 26/27-row depot selection.
+    mainline_buffers, mainline_archive, mainline_verify = mainline.compose_fixture_buffers(
+        kind, capture, buffers, archive, original_verify)
+    selected, additional = consumer.depot_historical_buffers(capture)
+    ndu_buffers, _, ndu_verify = ndu_historical_inputs(capture)
+    expected = 22 if kind == "generation-predecessor" else 21
+    require(mainline_archive is archive and len(mainline_buffers) == expected + 3
+            and len(additional) == 5 and set(additional) == set(consumer.DEPOT_PATHS)
+            and set(additional).isdisjoint(mainline_buffers)
+            and set(additional).isdisjoint(archive),
+            "independent complete source histories overlap or omit an input")
+    result = dict(mainline_buffers, **additional)
+    require(len(ndu_buffers) == 7 and set(ndu_buffers).isdisjoint(result)
+            and set(ndu_buffers).isdisjoint(archive),
+            "complete constructor inputs overlap an independent history")
+    result.update(ndu_buffers)
+    original_buffers, final_buffers = dict(buffers), dict(result)
+    require(len(result) == expected + 15
+            and {name: result[name] for name in buffers} == buffers,
+            "integrated fixture changed the original historical domain")
+
+    def verify():
+        mainline_verify()
+        selected.verify()
+        ndu_verify()
+        capture.verify()
+        require(buffers == original_buffers and result == final_buffers,
+                "integrated complete source histories changed")
+
+    verify()
+    return result, archive, verify
+
+
 class Fixture:
     """Keep current descriptor rows, archive data and fixture rows distinct."""
     def __init__(self, kind, source, destination):
@@ -244,7 +317,7 @@ class Fixture:
         authority = self.physical.read(current.current.AUTHORITY)
         self.native_paths = tuple(current.selected_authority_paths(authority, current.PROFILE))
         require(len(self.native_paths) == 1878, "complete actual native source domain differs")
-        self.buffers, self.archive, self.verify_relations = depot_historical_buffers(kind, self.physical)
+        self.buffers, self.archive, self.verify_relations = integrated_historical_buffers(kind, self.physical)
         self.support = support_names(self.source)
         names = set(original.fixture_names(self.physical)) | set(self.native_paths) | set(self.support)
         if kind != "workflow":

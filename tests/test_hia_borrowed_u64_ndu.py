@@ -233,5 +233,12 @@ class BorrowedU64NduPackageTests(unittest.TestCase):
             self.assertTrue((ROOT / name).is_file(), name)
 
 
+def load_tests(loader, suite, pattern):
+    """Retain all twelve original borrowed-u64 controls in their named domain."""
+    from tests.hia_ndu_constructor_retained_controls import retained_suite
+    from tests.hia_ndu_package_historical_controls import historical_package_suite
+    return retained_suite(historical_package_suite(suite, globals()), globals())
+
+
 if __name__ == '__main__':
     unittest.main()

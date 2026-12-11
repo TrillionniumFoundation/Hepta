@@ -209,5 +209,11 @@ class NduPackageHostSourceTests(unittest.TestCase):
                          (b"HIANDUI1", 1, 99, len(native_frame)))
 
 
+def load_tests(loader, suite, pattern):
+    """Keep one original setup comparison in its complete public data domain."""
+    from tests.hia_ndu_package_historical_controls import historical_package_suite
+    return historical_package_suite(suite, globals())
+
+
 if __name__ == "__main__":
     unittest.main()

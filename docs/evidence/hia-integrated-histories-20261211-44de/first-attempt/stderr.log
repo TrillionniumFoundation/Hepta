@@ -1,0 +1,62 @@
+test_both_original_domains_keep_physical_current_inputs (tests.test_hia_integrated_retained_source_histories.IntegratedRetainedSourceHistoryTests.test_both_original_domains_keep_physical_current_inputs) ... 
+  test_both_original_domains_keep_physical_current_inputs (tests.test_hia_integrated_retained_source_histories.IntegratedRetainedSourceHistoryTests.test_both_original_domains_keep_physical_current_inputs) (kind='bridge-source') ... ERROR
+  test_both_original_domains_keep_physical_current_inputs (tests.test_hia_integrated_retained_source_histories.IntegratedRetainedSourceHistoryTests.test_both_original_domains_keep_physical_current_inputs) (kind='generation-predecessor') ... ERROR
+
+======================================================================
+ERROR: test_both_original_domains_keep_physical_current_inputs (tests.test_hia_integrated_retained_source_histories.IntegratedRetainedSourceHistoryTests.test_both_original_domains_keep_physical_current_inputs) (kind='bridge-source')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/native-port-6727/tests/test_hia_integrated_retained_source_histories.py", line 19, in test_both_original_domains_keep_physical_current_inputs
+    old, old_archive, old_verify = selected.current_historical_buffers(kind, capture)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/qualify_hia_native_final_retained_controls.py", line 187, in current_historical_buffers
+    buffers, archive, original_verify = historical_buffers(kind, capture)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/qualify_hia_native_final_retained_controls.py", line 175, in historical_buffers
+    bridge.generation.retained_fixture_inputs(capture)
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_generation_source_derivation.py", line 212, in retained_fixture_inputs
+    _, selected = strict.predecessors(capture.read)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_ndu_binding_successor.py", line 97, in predecessors
+    previous_raw = predecessor(current_raw, selected["rank_contract_relation"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_ndu_binding_successor.py", line 78, in predecessor
+    previous = project(raw, relation, reverse=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_audit_package_successor.py", line 50, in project
+    require(pin(raw) == relation[before], "complete audit manifest endpoint differs")
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_audit_package_successor.py", line 22, in require
+    raise ValueError(message)
+ValueError: complete audit manifest endpoint differs
+
+======================================================================
+ERROR: test_both_original_domains_keep_physical_current_inputs (tests.test_hia_integrated_retained_source_histories.IntegratedRetainedSourceHistoryTests.test_both_original_domains_keep_physical_current_inputs) (kind='generation-predecessor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/native-port-6727/tests/test_hia_integrated_retained_source_histories.py", line 19, in test_both_original_domains_keep_physical_current_inputs
+    old, old_archive, old_verify = selected.current_historical_buffers(kind, capture)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/qualify_hia_native_final_retained_controls.py", line 187, in current_historical_buffers
+    buffers, archive, original_verify = historical_buffers(kind, capture)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/qualify_hia_native_final_retained_controls.py", line 175, in historical_buffers
+    bridge.generation.retained_fixture_inputs(capture)
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_generation_source_derivation.py", line 212, in retained_fixture_inputs
+    _, selected = strict.predecessors(capture.read)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_ndu_binding_successor.py", line 97, in predecessors
+    previous_raw = predecessor(current_raw, selected["rank_contract_relation"])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_ndu_binding_successor.py", line 78, in predecessor
+    previous = project(raw, relation, reverse=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_audit_package_successor.py", line 50, in project
+    require(pin(raw) == relation[before], "complete audit manifest endpoint differs")
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_audit_package_successor.py", line 22, in require
+    raise ValueError(message)
+ValueError: complete audit manifest endpoint differs
+
+----------------------------------------------------------------------
+Ran 1 test in 29.055s
+
+FAILED (errors=2)

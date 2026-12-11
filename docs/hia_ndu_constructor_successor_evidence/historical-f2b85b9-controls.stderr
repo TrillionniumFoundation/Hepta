@@ -1,0 +1,75 @@
+test_current_resource_review_preserves_complete_original_inventory (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_current_resource_review_preserves_complete_original_inventory) ... ERROR
+test_current_wheel_inventory_adds_the_actual_compiler_resource_once (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_current_wheel_inventory_adds_the_actual_compiler_resource_once) ... ERROR
+test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once) ... ERROR
+test_original_setup_subset_requires_the_explicit_complete_stage (tests.test_hia_ndu_package_sources.NduPackageSourceTests.test_original_setup_subset_requires_the_explicit_complete_stage) ... ok
+
+======================================================================
+ERROR: test_current_resource_review_preserves_complete_original_inventory (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_current_resource_review_preserves_complete_original_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/test_hia_borrowed_u64_ndu.py", line 164, in test_current_resource_review_preserves_complete_original_inventory
+    sources, images, names = history.reviewed_inventory(ROOT, baseline)
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/hia_installed_resource_history.py", line 569, in reviewed_inventory
+    raise ValueError('reviewed source is outside the exact native closure: ' + name)
+ValueError: reviewed source is outside the exact native closure: docs/HIA_NATIVE_NDU_RANK_BUILD.json
+
+======================================================================
+ERROR: test_current_wheel_inventory_adds_the_actual_compiler_resource_once (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_current_wheel_inventory_adds_the_actual_compiler_resource_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/test_hia_borrowed_u64_ndu.py", line 177, in test_current_wheel_inventory_adds_the_actual_compiler_resource_once
+    sources, images, current = successor.current_package_inventory(ROOT, baseline)
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_borrowed_u64_ndu.py", line 278, in current_package_inventory
+    package_manifest = manifest_predecessor(package_manifest, capture.read)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 263, in manifest_predecessor
+    selected = profile(read)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 236, in profile
+    value = source_profile(read)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 202, in source_profile
+    roundtrip(read(name), row)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 108, in roundtrip
+    previous = audit.project(raw, relation, reverse=True)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_audit_package_successor.py", line 50, in project
+    require(pin(raw) == relation[before], "complete audit manifest endpoint differs")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_audit_package_successor.py", line 22, in require
+    raise ValueError(message)
+ValueError: complete audit manifest endpoint differs
+
+======================================================================
+ERROR: test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once (tests.test_hia_borrowed_u64_ndu.BorrowedU64NduPackageTests.test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/test_hia_borrowed_u64_ndu.py", line 210, in test_source_distribution_keeps_all_old_names_and_declares_every_new_helper_once
+    from tests.test_hia_agent_installed_resources import RESOURCES, SDIST_SUPPORT_FILES
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/test_hia_agent_installed_resources.py", line 986, in <module>
+    SDIST_SUPPORT_FILES += additional_sdist_support()
+                           ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/hia_current_caller_input_profile.py", line 130, in additional_sdist_support
+    value = profile(current_package=True)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tests/hia_current_caller_input_profile.py", line 123, in profile
+    value = audit_successor.extend_caller_profile(
+        value, capture.read, package_successor.extend_caller_profile)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 270, in extend_caller_profile
+    selected = profile(read)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 236, in profile
+    value = source_profile(read)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 202, in source_profile
+    roundtrip(read(name), row)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_f7_package_successor.py", line 108, in roundtrip
+    previous = audit.project(raw, relation, reverse=True)
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_audit_package_successor.py", line 50, in project
+    require(pin(raw) == relation[before], "complete audit manifest endpoint differs")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-runtime-ndu-successor-44de-v1/historical-f2b85b9/tools/hia_audit_package_successor.py", line 22, in require
+    raise ValueError(message)
+ValueError: complete audit manifest endpoint differs
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.215s
+
+FAILED (errors=3)
