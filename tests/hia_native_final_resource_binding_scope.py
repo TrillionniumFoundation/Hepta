@@ -153,15 +153,21 @@ class CurrentResourceObserver:
         public_agent = self.selected.retained_read('public', AGENT)
         public_native = package.lineage.literal_inventory(public_agent, 'NATIVE_SOURCE_FILES')
         old_declared = set((*runtime, *original.CUSTODY_NATIVE_RESOURCES))
-        require(set(public_native) == old_declared | set(ADDITIONS)
+        final_native = package.lineage.literal_inventory(
+            self.selected.retained_read('final', AGENT), 'NATIVE_SOURCE_FILES')
+        require(old_declared <= set(public_native)
+                and set(public_native) - old_declared == set(ADDITIONS) - set(package.native.ADDITIONS)
+                and set(final_native) == (set(public_native) - retired) | set(package.native.ADDITIONS)
+                and len(set(public_native) - old_declared) == 7
+                and len(package.native.ADDITIONS) == 2
                 and not old_declared.intersection(ADDITIONS),
-                'nine current resource additions do not match the complete public contract')
+                'current resource additions differ from the complete public and final contracts')
         roles = {name: package.lineage.literal_inventory(self.agent_source, name) for name in ROLES}
         require(all(getattr(contract, name) == values for name, values in roles.items()),
                 'loaded current resource roles differ from their complete source')
         self.names = (*runtime, *self.custody)
         require(len(self.names) == len(set(self.names)) == 199
-                and set(roles['NATIVE_SOURCE_FILES']) == set(self.names)
+                and set(roles['NATIVE_SOURCE_FILES']) == set(self.names) == set(final_native)
                 and len(roles['NATIVE_SOURCE_FILES']) == 199,
                 'complete actual current resource inventory differs')
         authority = json.loads(self.selected.base_read(package.native.AUTHORITY))['paths']
