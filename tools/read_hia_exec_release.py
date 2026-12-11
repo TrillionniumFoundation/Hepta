@@ -46,6 +46,15 @@ CURRENT_PHASE_CATALOG_PIN = {
 }
 CURRENT_QUALIFICATION_NODES = 479890
 
+# The retained C2 catalog above stays byte pinned. The v96 source profile has
+# one exact reference-core plan successor and selects its own complete catalog.
+BORROWED_U64_PHASE_CATALOG_PIN = {
+    'bytes': 10674,
+    'sha256': '03a712b9fe260feeb2b87b7768d1a738c028ba32d8cd41deba967666265b9718',
+}
+BORROWED_U64_PROFILE = 'selfhost-core-linux-x86_64-v96-borrowed-u64-flat'
+RETAINED_C2_PROFILE = 'selfhost-core-linux-x86_64-v95-bounded-recursion'
+
 
 def require(ok, message):
     if not ok:
@@ -82,6 +91,33 @@ def reviewed_phase_catalog(entries):
     require(pin(raw) == CURRENT_PHASE_CATALOG_PIN,
          'complete reviewed native phase catalog bytes differ')
     return CURRENT_QUALIFICATION_NODES
+
+
+def reviewed_borrowed_u64_phase_catalog(entries):
+    """Bind all current records and replay the single declared plan successor."""
+    require(type(entries) is list and len(entries) == 60
+            and all(type(row) is dict for row in entries),
+            'reviewed native sixty-phase catalog required')
+    raw = json.dumps(entries, sort_keys=True, separators=(',', ':'),
+                     ensure_ascii=True, allow_nan=False).encode('utf-8')
+    require(pin(raw) == BORROWED_U64_PHASE_CATALOG_PIN,
+            'complete reviewed native phase catalog bytes differ')
+    retained = [dict(row) for row in entries]
+    require(retained[12]['id'] == 'reference-core'
+            and retained[12]['node_count'] == 504
+            and retained[12]['plan_sha256'] ==
+                '2180a1c89a9fd72afd39916180e576405af998ebde22245fa04f080504a9db9f',
+            'complete current reference-core successor differs')
+    retained[12]['plan_sha256'] = 'c270d00e9486451cec0dcbddaaf2f9839a1818879537d449cefe82c948841125'
+    return reviewed_phase_catalog(retained)
+
+
+def selected_phase_catalog(entries, profile):
+    """Select only the two explicit source profiles; preserve both full pins."""
+    if profile == BORROWED_U64_PROFILE:
+        return reviewed_borrowed_u64_phase_catalog(entries)
+    require(profile == RETAINED_C2_PROFILE, 'unreviewed native phase source profile')
+    return reviewed_phase_catalog(entries)
 
 
 def pairs(values):
@@ -317,7 +353,7 @@ def native_report(cold_raw, compiler, contract, sources):
                   {name: {'original': True, 'modified': True} for name in families}),
             'all nineteen original/modified native families required')
     entries = metadata['phase_plan_catalog']
-    reviewed_phase_catalog(entries)
+    selected_phase_catalog(entries, contract['profile'])
     catalog = {row['id']: row for row in entries}
     phases = cold.get('phases')
     require(len(catalog) == 60 and type(phases) is list and len(phases) == 60,

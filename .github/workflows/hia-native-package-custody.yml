@@ -19,12 +19,26 @@ jobs:
             git fetch --no-tags --depth=1 --filter=blob:none origin 036a05d9ac86884b0a2402999b27e927998ac8c7
           fi
           test "$(git rev-parse 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py)" = 73172d50d1f1317e7ab54d5c37d8b05cb163e978
-      - name: Complete original custody and current development-source controls
+      - name: Prepare the complete public historical package test domain
+        run: |
+          set -euo pipefail
+          umask 022
+          historical="$RUNNER_TEMP/hia-package-c648"
+          git init -q "$historical"
+          git -C "$historical" remote add origin https://github.com/TrillionniumFoundation/Hepta.git
+          git -C "$historical" config remote.origin.promisor true
+          git -C "$historical" config remote.origin.partialclonefilter blob:none
+          git -C "$historical" fetch --no-tags --depth=1 --filter=blob:none origin c648a02f8adef36b10885fed5fa58a74378183c2
+          git -C "$historical" checkout --detach c648a02f8adef36b10885fed5fa58a74378183c2
+      - name: Current package data and retained comparison inputs
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
-            tests.test_hia_native_package_custody \
-            tests.test_hia_native_package_imports \
-            tests.test_hia_native_package_source_history \
-            tests.test_hia_native_package_development \
-            tests.test_hia_native_package_cli_history
+            tests.test_hia_native_package_development_successor \
+            tests.test_hia_native_package_optional_target_successor \
+            tests.test_hia_native_package_test_domains
+      - name: All original custody controls and strict current package admission
+        run: |
+          set -euo pipefail
+          python -B tools/qualify_hia_native_package_test_domains.py \
+            --historical-root "$RUNNER_TEMP/hia-package-c648"

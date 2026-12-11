@@ -1,0 +1,91 @@
+{
+  "schema": "hepta.audit.retained-integration-checks.v1",
+  "started_at": "2026-12-11T04:21:41.484046+00:00",
+  "head": "912aa7f0db82443de560a2040457b34e74be3792",
+  "tree": "bd4140353c48e5f7c4bc2f53b513e04791b2de2f",
+  "parents": [
+    "be16d021dc4c18885fc06be067c09f0b1176b854",
+    "0f0d44e426962e047a22047fbaab748e747cb404"
+  ],
+  "source_status_before": "",
+  "python": "/tmp/hepta-audit-44de/retained-integration-system-venv/bin/python",
+  "workflow_python": "3.12.14",
+  "local_python": "3.13.5",
+  "local_python_build": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "setuptools": "78.1.1",
+    "attrs": "26.1.0",
+    "jsonschema-specifications": "2025.9.1",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1"
+  },
+  "fcntl_capabilities": {
+    "F_ADD_SEALS": true,
+    "F_GET_SEALS": true
+  },
+  "memfd_create_available": true,
+  "commands": [
+    [
+      "/tmp/hepta-audit-44de/retained-integration-system-venv/bin/python",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_native_default_distribution",
+      "tests.test_hia_native_default_retained_controls",
+      "tests.test_hia_cold_codec_loops",
+      "tests.test_hia_cold_archive_owner_source_successor",
+      "tests.test_hia_native_final_cold_archive_controls"
+    ],
+    [
+      "/tmp/hepta-audit-44de/retained-integration-system-venv/bin/python",
+      "-I",
+      "-B",
+      "tools/qualify_hia_native_default_retained_controls.py",
+      "--source",
+      "/tmp/hepta-audit-44de/Hepta-retained-integration",
+      "--output",
+      "/tmp/hepta-audit-44de/retained-integration-evidence/system-python-attempt/retained-report"
+    ]
+  ],
+  "stages": [
+    {
+      "command": [
+        "/tmp/hepta-audit-44de/retained-integration-system-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_native_default_distribution",
+        "tests.test_hia_native_default_retained_controls",
+        "tests.test_hia_cold_codec_loops",
+        "tests.test_hia_cold_archive_owner_source_successor",
+        "tests.test_hia_native_final_cold_archive_controls"
+      ],
+      "returncode": 0,
+      "seconds": 37.47964214199965,
+      "log": "/tmp/hepta-audit-44de/retained-integration-evidence/system-python-attempt/retained-suite.log"
+    },
+    {
+      "command": [
+        "/tmp/hepta-audit-44de/retained-integration-system-venv/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_default_retained_controls.py",
+        "--source",
+        "/tmp/hepta-audit-44de/Hepta-retained-integration",
+        "--output",
+        "/tmp/hepta-audit-44de/retained-integration-evidence/system-python-attempt/retained-report"
+      ],
+      "returncode": 0,
+      "seconds": 0.5653016859996569,
+      "log": "/tmp/hepta-audit-44de/retained-integration-evidence/system-python-attempt/independent-observer.log"
+    }
+  ],
+  "original_historical_child_budget_seconds": 60,
+  "outer_workflow_budget_seconds": 900,
+  "whole_native_qualification_claimed": false,
+  "qualification_scope": "ordinary retained-source controls on the integrated source; alternate local Python version; not remote CI or native execution",
+  "source_status_after": "",
+  "head_after": "912aa7f0db82443de560a2040457b34e74be3792",
+  "finished_at": "2026-12-11T04:22:20.299516+00:00",
+  "passed": true
+}

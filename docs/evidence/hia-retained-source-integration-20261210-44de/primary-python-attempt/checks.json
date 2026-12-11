@@ -1,0 +1,62 @@
+{
+  "schema": "hepta.audit.retained-integration-checks.v1",
+  "started_at": "2026-12-11T04:18:28.539603+00:00",
+  "head": "912aa7f0db82443de560a2040457b34e74be3792",
+  "tree": "bd4140353c48e5f7c4bc2f53b513e04791b2de2f",
+  "parents": [
+    "be16d021dc4c18885fc06be067c09f0b1176b854",
+    "0f0d44e426962e047a22047fbaab748e747cb404"
+  ],
+  "source_status_before": "",
+  "python": "/tmp/hepta-audit-44de/retained-integration-venv/bin/python",
+  "workflow_python": "3.12.14",
+  "local_python": "3.12.16",
+  "setuptools": "78.1.1",
+  "jsonschema": "4.26.0",
+  "commands": [
+    [
+      "/tmp/hepta-audit-44de/retained-integration-venv/bin/python",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_native_default_distribution",
+      "tests.test_hia_native_default_retained_controls",
+      "tests.test_hia_cold_codec_loops",
+      "tests.test_hia_cold_archive_owner_source_successor",
+      "tests.test_hia_native_final_cold_archive_controls"
+    ],
+    [
+      "/tmp/hepta-audit-44de/retained-integration-venv/bin/python",
+      "-I",
+      "-B",
+      "tools/qualify_hia_native_default_retained_controls.py",
+      "--source",
+      "/tmp/hepta-audit-44de/Hepta-retained-integration",
+      "--output",
+      "/tmp/hepta-audit-44de/retained-integration-evidence/retained-report"
+    ]
+  ],
+  "stages": [
+    {
+      "command": [
+        "/tmp/hepta-audit-44de/retained-integration-venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_native_default_distribution",
+        "tests.test_hia_native_default_retained_controls",
+        "tests.test_hia_cold_codec_loops",
+        "tests.test_hia_cold_archive_owner_source_successor",
+        "tests.test_hia_native_final_cold_archive_controls"
+      ],
+      "returncode": 1,
+      "seconds": 48.00077120599963,
+      "log": "/tmp/hepta-audit-44de/retained-integration-evidence/retained-suite.log"
+    }
+  ],
+  "original_historical_child_budget_seconds": 60,
+  "outer_workflow_budget_seconds": 900,
+  "whole_native_qualification_claimed": false,
+  "source_status_after": "",
+  "head_after": "912aa7f0db82443de560a2040457b34e74be3792",
+  "finished_at": "2026-12-11T04:19:16.622245+00:00",
+  "passed": false
+}

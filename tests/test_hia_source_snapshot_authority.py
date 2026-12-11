@@ -1,10 +1,9 @@
 """Source-domain staging controls; these do not grant cold qualification."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -134,12 +133,14 @@ class SourceSnapshotAuthorityTests(unittest.TestCase):
 
     def test_change_during_actual_copy_is_refused_before_snapshot_marker(self):
         destination = self.destination()
-        copy = shutil.copyfileobj
-        def copy_then_change(inp, out, length):
-            copy(inp, out, length)
-            if Path(inp.name).name == "Makefile":
-                Path(inp.name).write_bytes(b"changed during copying\n")
-        with patch.object(staging.shutil, "copyfileobj", side_effect=copy_then_change):
+        staging_input = staging._staging_input
+        @contextmanager
+        def copy_then_change(original, before):
+            with staging_input(original, before) as chunks:
+                yield chunks
+            if Path(original).name == "Makefile":
+                Path(original).write_bytes(b"changed during copying\n")
+        with patch.object(staging, "_staging_input", side_effect=copy_then_change):
             with self.assertRaisesRegex(ValueError, "changed during staging"):
                 staging.stage_source_snapshot(destination, root=self.root)
         self.assertFalse((destination / staging.MARKER).exists())

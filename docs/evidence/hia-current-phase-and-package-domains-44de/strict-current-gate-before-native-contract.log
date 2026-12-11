@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/qualify_hia_native_package_test_domains.py", line 274, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/qualify_hia_native_package_test_domains.py", line 269, in main
+    record['current_contract'] = current_contract_gate()
+                                 ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/qualify_hia_native_package_test_domains.py", line 237, in current_contract_gate
+    sources = preflight.current_sources()
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/build_hia_json_preflight.py", line 23, in current_sources
+    contract = validate_release_contract(ROOT)
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/hia_release_contract.py", line 48, in validate_release_contract
+    raise ValueError('release source contract differs from the current source closure')
+ValueError: release source contract differs from the current source closure

@@ -56,7 +56,7 @@ def project(raw, profile, reverse):
     # Compose the exact naming successor with the retained development
     # relation. Original method bodies, endpoints and fixture stay unchanged.
     from tools.hia_native_package_source_history import rewrite
-    from tools import hia_native_package_optional_target_successor as target_successor
+    from tools import hia_native_package_development_successor as target_successor
     suffix_raw = (ROOT / SUFFIX_PROFILE).read_bytes()
     if identity(suffix_raw) != SUFFIX_PROFILE_PIN:
         raise ValueError("complete authoring suffix successor profile differs")

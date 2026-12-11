@@ -44,6 +44,7 @@ BEHAVIOR_FIXTURE_PIN = {'bytes': 378805, 'sha256': '6215141499231dca05b9edf889d8
 RELATED_INPUTS = ('examples/hia_bootstrap/carrier_cell_policy.hepta', 'examples/hia_bootstrap/carrier_image_policy.hepta', 'examples/hia_bootstrap/release_stage_carrier_policies.hiastd', 'hepta/hia_carrier_build_identity.py', 'hepta/hia_carrier_cell_abi.json', 'hepta/hia_carrier_image_abi.json', 'hepta/hia_carrier_policy_release.py', 'hepta/hia_cell_frame.py', 'hepta/hia_current_carrier_worker_bundle.py', 'hepta/hia_native_carrier_worker_bundle.py', 'hepta/hia_native_helpers.py', 'hepta/hia_native_image.py', 'hepta/hia_service_artifact_bridge.py', 'hepta/hia_service_artifact_native.py', 'hepta/hia_service_verification_native.py', 'hepta/native/carrier_cell_abi.c', 'hepta/native/carrier_cell_dispatch.inc', 'hepta/native/carrier_image_abi.c', 'hepta/native/carrier_image_dispatch.inc', 'hepta/native/native_carrier_build.py', 'tests/hia_carrier_policy_controls.py', 'tests/hia_current_carrier_controls.py', 'tests/hia_current_carrier_verification_controls.py', 'tools/capture_hia_current_carrier_bundle.py', 'tools/capture_hia_native_carrier_bundle.py', 'tools/generate_hia_carrier_cell_policy.py', 'tools/generate_hia_carrier_image_policy.py', 'tools/generate_hia_carrier_policy_release.py')
 SCHEMA = 'hepta.hia.bootstrap-carrier-service-predecessor.v1'
 SCOPE = 'EXPLICIT_PREDECESSOR_446_PORT_9_METHOD_DOMAIN'
+TYPED_SERVICE_CURRENT = {'bytes': 281820, 'sha256': 'f8d2f4789d348606cabb9eebb5992f59398e146efcb67e17fdc64c17499b0760', 'git_blob': 'a6b01c23dab278e03bab2b52268d906de7f75d0a'}
 _EXECUTED_PATH = Path(__file__).resolve()
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 
@@ -314,6 +315,9 @@ def verify_unchanged(history):
                != history._preparation):
         raise ValueError('carrier predecessor physical and historical domains changed')
     _verify_current(history._root, history._take, history['captures'], history._initial)
+    if identity(history['captures'][DISCOVERY_SERVICE_RELATION['source']][0]) == TYPED_SERVICE_CURRENT:
+        from tools import hia_behavior_typed_service_successor as typed_service
+        typed_service.verify_history(history)
 
 
 def prepare(root, supplied=None, *, take=Path.read_bytes):
@@ -363,6 +367,10 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
         for name, raw in supplied.items():
             if type(raw) is not bytes or captures[name][0] != raw:
                 raise ValueError('carrier supplied source differs from actual physical bytes')
+    typed_service = None
+    if identity(captures[DISCOVERY_SERVICE_RELATION['source']][0]) == TYPED_SERVICE_CURRENT:
+        from tools.hia_behavior_typed_service_successor import Selection
+        typed_service = Selection(root, take, captures)
     initial = dict(captures)
     _verify_current(root, take, captures, initial)
     prepared = {name: captures[name] for name in
@@ -370,10 +378,11 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
     prepared[SOURCE] = (prior, captures[SOURCE][1])
     discovery_source = DISCOVERY_SERVICE_RELATION['source']
     discovery_actual = captures[discovery_source][0]
-    discovery = identity(discovery_actual) == DISCOVERY_SERVICE_RELATION['current']
+    discovery_input = discovery_actual if typed_service is None else typed_service.comparison
+    discovery = identity(discovery_input) == DISCOVERY_SERVICE_RELATION['current']
     if discovery:
         prepared[discovery_source] = (
-            discovery_service_predecessor(discovery_actual), captures[discovery_source][1])
+            discovery_service_predecessor(discovery_input), captures[discovery_source][1])
     prepared[RUNTIME] = (runtime_predecessor(captures[RUNTIME][0]),
                          captures[RUNTIME][1])
     prepared[PREPARATION] = (preparation_predecessor(captures[PREPARATION][0]),
@@ -438,6 +447,12 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
                     'complete_forward_replay_verified': True,
                     'qualification_granted': False,
                 }
+            if typed_service is not None:
+                step = preparation['discovery_service_source_history']
+                step['physical_current_source'] = step.pop('actual_source')
+                step['comparison_source'] = identity(discovery_input)
+                step['comparison_is_physical_source'] = False
+                preparation['typed_service_input_successor'] = typed_service.report
         finally:
             if inner is not None:
                 behavior.verify_unchanged(inner)
@@ -447,7 +462,11 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
                 if got != raw or check[name][1] != mode:
                     raise ValueError('carrier prepared source view changed before closure')
             _verify_current(root, take, captures, initial)
+            if typed_service is not None:
+                typed_service.verify()
     history = _History(root, take, captures, view, original['entries'], preparation)
+    if typed_service is not None:
+        typed_service.bind(history)
     verify_unchanged(history)
     return view, history
 

@@ -300,5 +300,10 @@ class ColdCatalogConsumerTests(unittest.TestCase):
             self.assertTrue((ROOT / name).is_file())
 
 
+def load_tests(loader, suite, pattern):
+    from tools.hia_current_phase_catalog_successor import retained_catalog_suite
+    return retained_catalog_suite(suite, globals())
+
+
 if __name__ == '__main__':
     unittest.main()
