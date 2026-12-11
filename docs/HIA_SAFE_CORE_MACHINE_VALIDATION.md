@@ -154,6 +154,12 @@ retains captured source/object/image bytes, canonical Core, every produced SMT
 query and result, and a terminal `attempt.json`, including rejected attempts and
 counterexamples. The checker does not load or execute the image. A later consumer
 must still bind the exact inspected bytes to its own authorized loading action.
+If the checker returns a partial `validation` record before a refutation or
+deadline failure, the rejected attempt also retains that record: exact input and
+checker identities, scope, assumptions, and the obligations completed so far.
+The outer attempt remains `ok: false` with `status: rejected`; partial or unknown
+results never authorize execution. Failures before such a record exists retain
+their error and captured inputs without inventing proof evidence.
 
 Each successful result carries `subject`, `property`, `profile`, `assumptions`,
 `checker` and `unproved_obligations` in its raw validation record. For the CLI
