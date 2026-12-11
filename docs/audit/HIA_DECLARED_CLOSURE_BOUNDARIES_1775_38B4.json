@@ -1,0 +1,498 @@
+{
+  "schema": "hia.audit.declared-closure-boundaries.v1",
+  "source": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+  "tree": "bbbeb7a46971a24c865aeb847f33d11d6dce9456",
+  "contract": {
+    "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "git_blob": "5591ec0eaf4a4672316ce932f5983e11cb67ced4",
+    "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec"
+  },
+  "scope": "Source-contract inventory and declared ownership/host boundaries. A support declaration is not execution evidence and these overlapping areas are not a migration percentage.",
+  "claims": {
+    "compiler_correctness_formally_proved": false,
+    "native_execution_is_security_sandboxed": false,
+    "support_declaration_is_execution_evidence": false,
+    "whole_HIA_language_self_hosted": false
+  },
+  "source_authority": {
+    "members": 968,
+    "roles": {
+      "authoring_aid": "tools/generate_hia_selfhost.py",
+      "cold_replay": "tools/replay_hia_selfhost_cold.py",
+      "compiler_source": "examples/hia_bootstrap/selfhost.hepta",
+      "qualification": "tools/qualify_hia_selfhost.py",
+      "seed_entry": "tools/qualify_hia_selfhost.py:build_seed",
+      "seed_package": "hepta/**/*.py",
+      "successor_loader": "tools/hia_selfhost_child.py"
+    },
+    "seed_external_dependencies": [
+      "CPython standard library",
+      "GNU ld",
+      "libc and the system dynamic loader"
+    ],
+    "executable_trusted_dependencies": [
+      "Linux kernel",
+      "x86-64 hardware",
+      "stdin/stdout descriptor contracts"
+    ],
+    "owned_object_trusted_dependencies": [
+      "ordinary GNU ld and system dynamic loader",
+      "libc calloc/free and their allocation/lifetime contract"
+    ],
+    "successor_trusted_dependencies": [
+      "stdlib-only ctypes/mmap loader",
+      "Linux kernel",
+      "x86-64 hardware",
+      "caller-owned private buffers"
+    ],
+    "audit_and_current_index_included": false,
+    "readme_included": true,
+    "definition": "explicit SOURCE_FILES plus every hepta/**/*.py file"
+  },
+  "areas": [
+    {
+      "area": "agent_binary64_application",
+      "source": "examples/hia_bootstrap/agent_binary64.hepta",
+      "selection": "explicit HEPTA_HIA_AGENT_BINARY64_MANIFEST; default unchanged; no fallback",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "agent_binary64_format_application",
+      "source": "examples/hia_bootstrap/agent_binary64_format.hepta",
+      "selection": "explicit HEPTA_HIA_AGENT_BINARY64_FORMAT_MANIFEST; default unchanged; no fallback",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "agent_candidate_patch_result",
+      "source": "examples/hia_bootstrap/core_patch.hepta",
+      "selection": "explicit HEPTA_HIA_CORE_PATCH_MANIFEST in ordinary hia_candidate patch requests; no fallback",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "agent_data_json_application",
+      "source": "examples/hia_bootstrap/agent_data_json.hepta",
+      "selection": "explicit HEPTA_HIA_AGENT_DATA_JSON_MANIFEST; default unchanged; no fallback",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "agent_request_journal",
+      "source": "examples/hia_bootstrap/agent_journal.hepta",
+      "selection": "explicit HEPTA_HIA_AGENT_JOURNAL_MANIFEST; no fallback",
+      "native_owners": [
+        "original canonical request and key SHA-256",
+        "tool and Unicode key admission",
+        "conflict, reservation, replay and unknown decisions",
+        "cached JSON grammar, lexical number projection and original syntax positions",
+        "cached BLOB UTF-8 first error span and verification replay route",
+        "atomic effect selection and phase acknowledgements",
+        "canonical terminal response, cost details and write instructions"
+      ],
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "agent_snapshot_application",
+      "source": "examples/hia_bootstrap/agent_snapshot.hepta",
+      "selection": "operator HEPTA_HIA_AGENT_SNAPSHOT_MANIFEST; hosted default unchanged"
+    },
+    {
+      "area": "agent_snapshot_json_application",
+      "sources": [
+        "examples/hia_bootstrap/agent_snapshot_json.hepta",
+        "examples/hia_bootstrap/agent_snapshot_json_packer.hepta"
+      ]
+    },
+    {
+      "area": "agent_stdio_application",
+      "sources": [
+        "examples/hia_bootstrap/agent_stdio_dispatch.hepta",
+        "examples/hia_bootstrap/agent_stdio_packer.hepta"
+      ]
+    },
+    {
+      "area": "artifact_publication_application",
+      "sources": [
+        "examples/hia_bootstrap/artifact_publication_policy.hepta",
+        "examples/hia_bootstrap/artifact_publication_packer.hepta",
+        "examples/hia_bootstrap/sha256_stream.hepta"
+      ],
+      "selection": "explicit standalone hia-artifact; defaults unchanged",
+      "host_boundaries": [
+        "authoring with binutils",
+        "build/code custody",
+        "installation",
+        "default Agent persistence"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "capability_renaming_application",
+      "source": "examples/hia_bootstrap/capability_renaming.hepta",
+      "selection": "operator HEPTA_HIA_CAPABILITY_RENAMING_MANIFEST; default unchanged",
+      "host_boundaries": [
+        "verifier-owned object snapshot",
+        "opaque string interning",
+        "buffer allocation and object materialization",
+        "remaining general Core verifier",
+        "build, executable custody and installation"
+      ]
+    },
+    {
+      "area": "composite_complete_elaboration",
+      "selection": "all five explicit source/image-bound owner manifests; default reference route retained; no selected-owner fallback",
+      "native_owners": [
+        "complete type sessions, parameter and task signatures, and returned-loan origins",
+        "complete nominal constructor admission and ordered signature registry",
+        "complete function admission, instruction and terminator lowering",
+        "complete task helper generation and state transitions",
+        "complete expanded module inventories, exports, schema and result assembly"
+      ],
+      "host_boundaries": [
+        "public bounded snapshot, source/image custody, fixed typed forwarding and object materialization",
+        "final primitive Core admission and program backend",
+        "build/install/default selection and durable Agent request authority"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "composite_constructor_admission",
+      "sources": [
+        "examples/hia_bootstrap/composite_constructor_owner.hepta",
+        "examples/hia_bootstrap/composite_constructor_render.hepta"
+      ],
+      "selection": "explicit HEPTA_HIA_COMPOSITE_CONSTRUCTOR_MANIFEST and native types; no fallback",
+      "native_owners": [
+        "document/profile/module shape and ordered function inventory",
+        "function field/name/duplicate checks and parameter service timing",
+        "ordered return resolution, stored-loan admission, v4 origins and effects",
+        "complete signature registry and unused concrete task checks"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "composite_function_lowering",
+      "sources": [
+        "examples/hia_bootstrap/composite_function_admit.hepta",
+        "examples/hia_bootstrap/composite_function_records.hepta",
+        "examples/hia_bootstrap/composite_function_advanced.hepta",
+        "examples/hia_bootstrap/composite_function_terms.hepta",
+        "examples/hia_bootstrap/composite_function_render.hepta"
+      ],
+      "selection": "explicit HEPTA_HIA_COMPOSITE_FUNCTIONS_MANIFEST; all five source/image-bound kernels and native types/helpers required; no fallback",
+      "native_owners": [
+        "complete ordered first-pass block/parameter/SSA admission",
+        "complete scalar, record, partial-record, enum and task instruction lowering",
+        "complete jump/branch/return/trap/match lowering and cleanup",
+        "fresh names, value slots, consumption and helper cache state",
+        "complete Core function construction, including returned-loan origins"
+      ],
+      "host_boundaries": [
+        "bounded input snapshot, typed service forwarding and object materialization",
+        "nominal constructor and outer module lowering require their separate owner selections",
+        "final primitive admission and backend",
+        "build/install/default selection and durable Agent request authority"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "composite_outer_lowering",
+      "sources": [
+        "examples/hia_bootstrap/composite_outer_owner.hepta",
+        "examples/hia_bootstrap/composite_outer_render.hepta"
+      ],
+      "selection": "explicit HEPTA_HIA_COMPOSITE_OUTER_MANIFEST with native types, functions and helpers; no fallback",
+      "native_owners": [
+        "ordered function lowering requests and complete function/helper inventories",
+        "expanded function/block limits at the original late gate",
+        "export name, membership, privacy, duplicate checks and sorting",
+        "schema choice and complete Core module construction"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "composite_type_sessions",
+      "source": "examples/hia_bootstrap/composite_types.hepta",
+      "selection": "explicit HEPTA_HIA_COMPOSITE_TYPES_MANIFEST; source/image-bound session; no fallback",
+      "native_owners": [
+        "complete nominal declaration/reference/layout/partial-type sessions",
+        "composite-v4 returned-loan formal names, record paths, offsets and permissions",
+        "complete ordered parameter admission and issued nominal identities",
+        "complete task poll/cancel protocol admission against the signature registry"
+      ],
+      "host_boundaries": [
+        "input snapshot and object transport",
+        "nominal constructor and outer module lowering",
+        "primitive verification",
+        "build/install/default selection",
+        "durable Agent request authority"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "core_admission_application",
+      "source": "examples/hia_bootstrap/core_admission.hepta",
+      "selection": "operator HEPTA_HIA_CORE_ADMISSION_MANIFEST; default unchanged",
+      "host_boundaries": [
+        "strict bounded snapshot/JSON decoding and canonical transport",
+        "composite normalization",
+        "object and executable custody",
+        "incremental cache and metadata",
+        "allocation"
+      ],
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "core_admission_cli",
+      "source": "examples/hia_bootstrap/core_admission_cli_packer.hepta",
+      "whole_native_delivery_qualified": false,
+      "default_changed": false,
+      "profile": "unchanged full primitive v1-v8 admission, not compiler profile"
+    },
+    {
+      "area": "core_module_graph_application",
+      "source": "examples/hia_bootstrap/core_module_graph.hepta",
+      "host_boundaries": [
+        "JSON framing",
+        "Core materialization and verification",
+        "filesystem/build/custody",
+        "installation"
+      ]
+    },
+    {
+      "area": "core_patch_application",
+      "source": "examples/hia_bootstrap/core_patch.hepta",
+      "selection": "explicit HEPTA_HIA_CORE_PATCH_MANIFEST; default unchanged; no fallback",
+      "host_boundaries": [
+        "authoring and build custody",
+        "installed Python entry and object materialization",
+        "filesystem publication",
+        "Agent metadata/reference authority",
+        "request journal and crash recovery",
+        "nominal/composite normalization"
+      ],
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "core_workspace_facts_application",
+      "sources": [
+        "examples/hia_bootstrap/core_workspace_facts.hepta",
+        "examples/hia_bootstrap/core_workspace_facts_packer.hepta"
+      ],
+      "host_boundaries": [
+        "build/custody",
+        "Core materialization/verification",
+        "installation"
+      ],
+      "default_changed": false
+    },
+    {
+      "area": "core_workspace_json_application",
+      "source": "examples/hia_bootstrap/core_workspace_json.hepta",
+      "host_boundaries": [
+        "general Core type/resource verification",
+        "filesystem/build/install custody"
+      ]
+    },
+    {
+      "area": "core_workspace_json_standalone_application",
+      "source": "examples/hia_bootstrap/core_workspace_json_packer.hepta",
+      "selection": "explicit standalone hia-workspace-json, default unchanged"
+    },
+    {
+      "area": "core_workspace_materialization_application",
+      "sources": [
+        "examples/hia_bootstrap/core_workspace_materialize.hepta",
+        "examples/hia_bootstrap/core_workspace_cli_packer.hepta"
+      ],
+      "host_boundaries": [
+        "authoring/build/custody",
+        "default workspace loader",
+        "general Core/nominal support",
+        "installation"
+      ],
+      "default_changed": false
+    },
+    {
+      "area": "core_workspace_pipeline_application",
+      "source": "examples/hia_bootstrap/core_workspace_pipeline_packer.hepta",
+      "selection": "explicit standalone hia-workspace-compile or pipeline-manifest; defaults unchanged; no fallback",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "executable_cli",
+      "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc"
+    },
+    {
+      "area": "function_shape_application",
+      "source": "examples/hia_bootstrap/function_shape.hepta",
+      "selection": "operator HEPTA_HIA_FUNCTION_SHAPE_MANIFEST; default unchanged",
+      "host_boundaries": [
+        "exact bounded caller snapshot and JSON serialization",
+        "allocation and executable custody",
+        "block-map object materialization",
+        "remaining primitive structure and complete body/resource verifier"
+      ]
+    },
+    {
+      "area": "immutable_release_installation",
+      "target": "Linux x86-64"
+    },
+    {
+      "area": "json_preflight_diagnostics",
+      "source": "examples/hia_bootstrap/json_preflight.hepta",
+      "selection": "explicit HEPTA_HIA_JSON_PREFLIGHT_MANIFEST; no fallback on native refusal"
+    },
+    {
+      "area": "native_assembly_source_build",
+      "target": "Linux x86-64",
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "native_candidate_attempt_budget",
+      "source": "examples/hia_bootstrap/candidate_budget.hepta",
+      "selection": "explicit operator-selected single image; default remains hosted"
+    },
+    {
+      "area": "native_execution_budget",
+      "source": "examples/hia_bootstrap/execution_budget.hepta",
+      "selection": "explicit HEPTA_HIA_EXECUTION_BUDGET_MANIFEST pinned for the store lifetime",
+      "native_owners": [
+        "bounded decimal cumulative-cost arithmetic and timeout policy",
+        "durable preclaim, one runner invocation and exact completion CAS",
+        "unknown-outcome fencing and read-only observations"
+      ],
+      "host_boundaries": [
+        "fixed SQL with exact row counts/readback",
+        "connection/filesystem identity, process execution and confirmed termination"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "native_release_selection",
+      "target": "Linux x86-64",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "native_retirement_state",
+      "source": "examples/hia_bootstrap/retirement_state.hepta",
+      "target": "Linux x86-64; creator-process foreign resource custody",
+      "selection": "explicit HEPTA_HIA_RETIREMENT_STATE_MANIFEST; pinned per-owner image; no fallback",
+      "native_owners": [
+        "original identity pin and observation classifications",
+        "single-use observation and effect claims",
+        "at-most-once native and identity release",
+        "identity-checked disk retry and complete predicates"
+      ],
+      "host_boundaries": [
+        "actual foreign handles, loader objects and syscalls",
+        "multiversion generation transfer and pending capacity",
+        "timestamps, exception diagnostics and thread locking"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false,
+      "durable_recovery_journal": false,
+      "installed_release_garbage_collection": false
+    },
+    {
+      "area": "native_slot_ledger",
+      "source": "examples/hia_bootstrap/slot_ledger.hepta",
+      "selection": "explicit HEPTA_HIA_SLOT_LEDGER_MANIFEST; no selected fallback",
+      "host_boundaries": [
+        "SQLite statements and actual durability",
+        "artifact/proof/evaluation admission",
+        "native process invocation and foreign-buffer publication"
+      ]
+    },
+    {
+      "area": "native_static_elf_linker",
+      "source": "examples/hia_bootstrap/elf_static_linker.hepta",
+      "target": "ELF64 little-endian x86-64 ET_REL to Linux ET_EXEC",
+      "profile": "hepta.hia.elf-static-linker.v2-common-data"
+    },
+    {
+      "area": "native_worker_helper_bundle",
+      "selection": "operator-pinned explicit bundle; every ambient manifest refuses"
+    },
+    {
+      "area": "nominal_raw_json_packet",
+      "source": "examples/hia_bootstrap/nominal_json.hepta",
+      "selection": "explicit installed_nominal_json manifest; public normalizer route unchanged",
+      "native_owners": [
+        "complete UTF-8 and JSON preflight",
+        "decoded duplicate-key rejection",
+        "source-ordered integer digit policy",
+        "decoded dictionary keys and original insertion order",
+        "typed packet tags, exact node lengths and source offsets",
+        "optional constructor wrapper"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "program_shape_application",
+      "source": "examples/hia_bootstrap/program_shape.hepta",
+      "selection": "operator HEPTA_HIA_PROGRAM_SHAPE_MANIFEST; default unchanged",
+      "host_boundaries": [
+        "exact bounded caller snapshot and JSON serialization",
+        "allocation and executable custody",
+        "function/block-map materialization",
+        "composite normalization",
+        "complete body/type/resource flow verifier"
+      ]
+    },
+    {
+      "area": "source_naming",
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "area": "task_helper_generation",
+      "source": "examples/hia_bootstrap/task_helpers.hepta",
+      "selection": "explicit HEPTA_HIA_TASK_HELPERS_MANIFEST; source/image-bound image; no fallback",
+      "native_owners": [
+        "complete start/poll/cancel/join/close Core function generation",
+        "generated names, control flow, effects, cleanup and padding"
+      ],
+      "host_boundaries": [
+        "resolved descriptor transport and result object custody",
+        "nominal constructor and outer module lowering",
+        "final primitive admission and program backend",
+        "build/install/default selection"
+      ],
+      "whole_native_delivery_qualified": false,
+      "default_changed": false
+    },
+    {
+      "area": "worker_request_admission",
+      "source": "examples/hia_bootstrap/worker_request.hepta",
+      "selection": "explicit HEPTA_HIA_WORKER_REQUEST_MANIFEST; no fallback"
+    }
+  ],
+  "runtime_hia_contract": {
+    "source": "b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f",
+    "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+    "git_blob": "3c1a0bdb9cadfd46d75e1b260d7f00802321fb51",
+    "tool_count": 11,
+    "tool_names": [
+      "hia_adopt",
+      "hia_artifact",
+      "hia_candidate",
+      "hia_context",
+      "hia_describe",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_inspect",
+      "hia_read",
+      "hia_rollback",
+      "hia_verify"
+    ],
+    "scope": "Eleven HIA tools; separate from the REA compatibility ledger."
+  },
+  "rea_scope_note": "The REA 6.8.0 compatibility ledger records a different upstream tool inventory and source mapping. Its OPEN count is not the number of HIA compiler selfhosting blockers."
+}
