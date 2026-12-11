@@ -12,6 +12,10 @@ jobs:
         run: python -m pip install jsonschema==4.26.0
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Hosted macOS arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Hosted Android arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -231,6 +235,7 @@ jobs:
               'tests.test_hia_core_json_cli',
               'tests.test_hia_program_selfhost.SelfhostBuildNativeTests',
               'tests.test_hia_agent_selfhost_producer',
+              'tests.test_hia_agent_selfhost_shared',
               'tests.test_hia_elf_linker',
               'tests.test_hia_agent_identity_native',
               'tests.test_hia_agent_slice_native',

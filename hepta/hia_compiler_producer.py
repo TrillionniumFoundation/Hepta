@@ -17,6 +17,7 @@ from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_pro
 
 _ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
+SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
 
 
 def _wire(value):
@@ -28,14 +29,18 @@ class SelfhostProducer:
     kind = "selfhost"
     codegen_backend = "hia-selfhost"
 
-    def __init__(self, manifest, manifest_sha256):
+    def __init__(self, manifest, manifest_sha256, *, delivery_profile=None):
+        if delivery_profile is not None and (type(delivery_profile) is not str or
+                delivery_profile != SELFHOST_SCALAR_SHARED_DELIVERY):
+            raise ValueError("unknown operator-selected selfhost delivery profile")
+        self.delivery_profile = delivery_profile
         self.manifest = Path(manifest).absolute()
         self.selection = _Selection(self.manifest, manifest_sha256)
 
     def description(self):
         self.selection.check()
         value = self.selection.value
-        return {"schema": IDENTITY_SCHEMA, "kind": self.kind, "profile": PROFILE,
+        description = {"schema": IDENTITY_SCHEMA, "kind": self.kind, "profile": PROFILE,
                 "target": TARGET, "manifest_schema": SCHEMA,
                 "compiler_manifest_sha256": self.selection.sha256,
                 "compiler_executable_sha256": value["executable_sha256"],
@@ -46,6 +51,9 @@ class SelfhostProducer:
                 "qualification": "development" if value["cold_report_sha256"] is None else
                     "operator_pinned_cold_report_identity_not_independent_replay",
                 "whole_worker_self_hosted": False}
+        if self.delivery_profile is not None:
+            description["delivery_profile"] = self.delivery_profile
+        return description
 
     def backend_identity(self, worker_source_sha256):
         return sha256(_wire({"producer": self.description(),
@@ -113,13 +121,16 @@ def selected_compiler_producer():
 
 
 @contextmanager
-def compiler_producer_scope(manifest=None, manifest_sha256=None):
+def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_profile=None):
     """An explicit worker scope; no environment or tool-argument selection."""
     if (manifest is None) != (manifest_sha256 is None):
         raise ValueError("selfhost compiler manifest and SHA256 must be selected together")
+    if delivery_profile is not None and manifest is None:
+        raise ValueError("selfhost delivery profile requires both compiler manifest and SHA256")
     if _ACTIVE.get() is not None:
         raise ValueError("a compiler producer is already selected in this worker scope")
-    producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256)
+    producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256,
+                                                            delivery_profile=delivery_profile)
     token = _ACTIVE.set(producer)
     try:
         yield producer
