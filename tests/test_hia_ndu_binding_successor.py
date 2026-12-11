@@ -140,5 +140,11 @@ class StrictBindingSuccessorTests(unittest.TestCase):
         self.assertEqual(len(second["inventory"]["ndu_fixed_sources"]), 91)
 
 
+def load_tests(loader, suite, pattern):
+    """Retain all eight original strict-binding controls in their named domain."""
+    from tests.hia_ndu_constructor_retained_controls import retained_suite
+    return retained_suite(suite, globals())
+
+
 if __name__ == "__main__":
     unittest.main()

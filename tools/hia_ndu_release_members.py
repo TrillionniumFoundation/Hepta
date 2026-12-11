@@ -19,7 +19,7 @@ SELF_BYTES = SELF.read_bytes()
 LEAF_CONTRACT = "docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json"
 LEAF_CONTRACT_SHA256 = "9d04ec9fab8a0f0ce2d467a951793fc92a890baae8cae985ab9cbfe7476b89a2"
 RANK_CONTRACT = "docs/HIA_NATIVE_NDU_RANK_BUILD.json"
-RANK_CONTRACT_SHA256 = "d0fd5efae2bc3f7b8ea621984d445fd1da34c71b3c9b0b0a431ebe60205f43b1"
+RANK_CONTRACT_SHA256 = "6666b081cae7e9c6c0fedf9a70c4837e35ed104e0ab83c49105975632419a9db"
 
 # role, public Store member, unchanged installed resource, exact file mode.
 MEMBERS = (
