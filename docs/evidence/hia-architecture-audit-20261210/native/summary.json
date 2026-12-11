@@ -1,0 +1,89 @@
+{
+  "schema": "hepta.audit.native-backend-publication-summary.v1",
+  "source_identity": "source_identity.json",
+  "baseline": {
+    "commit": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+    "tree": "e87aa4d35be4c1f717f0d456f72157618256535d"
+  },
+  "public_api_candidate": {
+    "commit": "7b6a04be83d244dab9987259cc1d0cf942844175",
+    "tree": "7b32cda2020d4dea554f76d8db4716132259f247",
+    "parent_commit": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8"
+  },
+  "test_campaigns": [
+    {
+      "source_commit": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+      "test_count": 92,
+      "wall_seconds": 31.866,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "log": "tests/direct_backend_421c2ca.log",
+      "log_sha256": "c70c41f9243cc4afd2c7152d6f3067f7da3837f37c80f9444eba15fb31a41dae"
+    },
+    {
+      "source_commit": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+      "test_count": 55,
+      "wall_seconds": 17.361,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "log": "tests/selfhost_source_421c2ca.log",
+      "log_sha256": "be91048c26782a42b88cae19e37c076f72a0510da3b5024ef3be67939758be0b"
+    },
+    {
+      "source_commit": "7b6a04be83d244dab9987259cc1d0cf942844175",
+      "test_count": 41,
+      "wall_seconds": 5.373,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "log": "tests/public_api_7b6a04b.log",
+      "log_sha256": "ccade8398e4d2914646462a76df1f8915c9d5bc012d3fbfac25e093f1cbf9bd0"
+    }
+  ],
+  "test_campaigns_overlap": true,
+  "cold_campaigns": [
+    {
+      "commit": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+      "tree": "e87aa4d35be4c1f717f0d456f72157618256535d",
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "wall_seconds": 150.896072693,
+      "work_limit_seconds": 180,
+      "cleanup_limit_seconds": 3,
+      "outer_checks": 11,
+      "nested_checks": 5049,
+      "phase_count": 38,
+      "completed_phase_count": 38,
+      "phase_exception_count": 0,
+      "fixed_point": "B1 = B2 = B3; M1 != M2 = M3 != B3",
+      "summary": "cold/421c2ca/summary.json",
+      "outer_report_sha256": "d2c3d4e38926d9d180c25910a61b2657891ac8a7a53f036adc71d5147d3e31bc",
+      "nested_report_uncompressed_sha256": "5e12e9269462c1ae3775adf96ce4c98339aab85a5fde3cd4000584cbc1eb0fd7"
+    },
+    {
+      "commit": "7b6a04be83d244dab9987259cc1d0cf942844175",
+      "tree": "7b32cda2020d4dea554f76d8db4716132259f247",
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "wall_seconds": 131.73571078,
+      "work_limit_seconds": 180,
+      "cleanup_limit_seconds": 3,
+      "outer_checks": 11,
+      "nested_checks": 5049,
+      "phase_count": 38,
+      "completed_phase_count": 38,
+      "phase_exception_count": 0,
+      "fixed_point": "B1 = B2 = B3; M1 != M2 = M3 != B3",
+      "summary": "cold/7b6a04b/summary.json",
+      "outer_report_sha256": "70b301d1d19274c0aea8c1932c09559c62000bc34d3d734cee1b5b64683bc81f",
+      "nested_report_uncompressed_sha256": "6bd52b064ea2b57201bca387904cbeea7654916be033467aeb1f1915e0f8f0a3"
+    }
+  ],
+  "capacity": "capacity.json",
+  "compatibility_review": "compatibility_review.md",
+  "claims_and_limits": "scope.json",
+  "full_evidence_index": "FULL_EVIDENCE_INDEX.json",
+  "whole_product_qualification_claimed": false,
+  "generated_images_included": false,
+  "new_product_tests_run": false
+}

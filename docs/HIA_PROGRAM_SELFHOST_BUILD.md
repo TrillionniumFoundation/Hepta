@@ -51,6 +51,30 @@ refused. No compiler is selected from an environment variable, discovered
 through `PATH`, or substituted when this selection fails. Both manifest
 arguments are required for `selfhost` and are rejected with `native`.
 
+The public Core API exposes the same explicit selection for agent adapters:
+
+```python
+from hepta.hia_core_api import build_core
+
+receipt = build_core(
+    primitive_core_v8,
+    "/absolute/existing-output-directory/program.o",
+    backend="selfhost",
+    manifest="/absolute/new-compiler-directory/compiler-manifest.json",
+    manifest_sha256=reviewed_manifest_sha256,
+    timeout_seconds=30,
+)
+```
+
+Both selection arguments are mandatory and are refused with `backend="native"`.
+The selfhost route rejects an external `linker` argument and retains the native
+compiler's target, object-only, primitive-input and budget restrictions. Public
+Core verification runs inside that backend's original deadline. Compilation or
+pinning failures propagate without selecting another backend or publishing an
+output. The existing default remains `backend="native"`; its shared-library
+linker still defaults to `ld`. This API extension does not change the ordinary
+Agent service's compile handler or its durable state.
+
 The emitted `compiler-manifest.json` uses
 `hepta.hia.program-selfhost-compiler.v1`. It pins the executable basename,
 length and SHA256; compiler, frontend and packer image digests; cold report

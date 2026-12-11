@@ -1,0 +1,17 @@
+These commands identify EXISTING executions. Packaging did not run them.
+Source commit: 421c2ca28c664cedc14fe3b840bedaa29f9d47c8
+Working directory: /tmp/hepta-verifier-source-aafc30a1
+
+47-test structural gate (original standalone log was not retained):
+python -B tools/run_hia_unittest_gate.py tests.test_hia_program tests.test_hia_program_composite tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests
+
+143-test final verifier gate:
+/tmp/hepta-verifier-venv-aafc30a1/bin/python -B tools/run_hia_unittest_gate.py tests.test_hia_formal_inventory tests.test_hia_safe_core tests.test_hia_safe_core_artifact tests.test_hia_safe_core_loader_contract tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne tests.test_hia_safe_core_loaded tests.test_hia_proof_source_inventory tests.test_hia_scalar_proof_contract tests.test_hia_scalar_proof_identity tests.test_hia_agent_native_proof_contract tests.test_hia_translation_validation tests.test_hia_translation_guard_partition
+
+24-test agent machine boundary and snapshot gate:
+/tmp/hepta-verifier-venv-aafc30a1/bin/python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_native_machine_validation tests.test_hia_safe_core_snapshot
+
+Retained seven-model Lean inventory (entrypoint / arguments reconstructed from the report and pinned environment; not a retained literal shell transcript):
+/tmp/hepta-verifier-venv-aafc30a1/bin/python -B tools/qualify_hia_formal_inventory.py --expected-head 421c2ca28c664cedc14fe3b840bedaa29f9d47c8 --lean /tmp/hepta-lean-checker-aafc30a1/lean-4.19.0-linux/bin/lean --output-directory /tmp/hepta-formal-inventory-aafc30a1
+
+Further exact component proof inputs, receipts, stdout/stderr and tool identities are retained in raw-proof-evidence.original.tar.gz. Paths describe the original environment, not a guarantee that a new environment contains the same tools.
