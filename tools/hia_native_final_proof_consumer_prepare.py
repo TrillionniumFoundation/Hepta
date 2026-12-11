@@ -798,50 +798,351 @@ def proof_generated(read=None, *, include_selection=False):
 
 
 
+from tools import hia_sidecar_callback_release_binding as SIDECAR
+
+SIDECAR_STAGE = "generation_sidecar"
+SIDECAR_PATHS = tuple(sorted(SIDECAR.NATIVE_PATHS))
+SIDECAR_CURRENT_PATHS = tuple(sorted((*NDU_CURRENT_PATHS, *SIDECAR_PATHS)))
+SIDECAR_GRAPH_PATHS = dict(DEPOT_GRAPH_PATHS, **{SIDECAR_STAGE: SIDECAR.RECIPE})
+
+
+def _sidecar_dependencies():
+    raw = (ROOT / SIDECAR.PROFILE).read_bytes()
+    require(SIDECAR.pin(raw) == SIDECAR.PROFILE_PIN,
+            "complete sidecar dependency profile differs")
+    record = json.loads(raw)
+    names = (SIDECAR.SELF, SIDECAR.AUTHOR, SIDECAR.PROFILE,
+             SIDECAR.admission.FIXTURE, *SIDECAR_PATHS,
+             *record["source_files"], *record["stage24_unchanged"],
+             *(row["path"] for row in record["evidence"].values()))
+    require(all(type(name) is str and name and not name.startswith("/")
+                and "\\" not in name and ".." not in Path(name).parts for name in names),
+            "sidecar dependency paths differ")
+    return tuple(dict.fromkeys(names))
+
+
+SIDECAR_SOURCES = tuple(dict.fromkeys((*NDU_SOURCES, *_sidecar_dependencies())))
+PROOF_SOURCES = SIDECAR_SOURCES
+
+
+def _sidecar_constants():
+    return SIDECAR.encoded({
+        "profile": SIDECAR.PROFILE_PIN, "old_pins": SIDECAR.OLD_PINS,
+        "paths": SIDECAR.NATIVE_PATHS, "roles": SIDECAR.ROLES,
+        "author_base": SIDECAR.admission.BASE,
+        "author_base_carrier": SIDECAR.admission.BASE_CARRIER,
+    })
+
+
+class CurrentSidecarInputs:
+    """Actual sidecar inputs with five separately named complete preimages."""
+
+    def __init__(self, root=ROOT, read=None, *, physical=None):
+        self.root = Path(root).absolute()
+        require(self.root == ROOT and self.root == self.root.resolve(strict=True),
+                "sidecar selection requires its actual executing checkout")
+        self.physical = Capture(self.root) if physical is None else physical
+        require(type(self.physical) is Capture and self.physical.root == self.root,
+                "sidecar physical capture owner differs")
+        self.take = (lambda name: (self.root / name).read_bytes()) if read is None else read
+        self.captures = {}
+        self.modules = (sys.modules[__name__], SIDECAR, SIDECAR.admission, NDU_BINDING.toolchain)
+        for module in self.modules:
+            _checked_ndu_module(module, self.read)
+        require(SIDECAR.parse_graph is NDU_BINDING.toolchain.parse_graph
+                and SIDECAR.encode_graph is NDU_BINDING.toolchain.encode_graph,
+                "sidecar graph codec source binding differs")
+        self.namespaces = [(module, HISTORY._namespace(module)) for module in self.modules]
+        self.constants = _sidecar_constants()
+        for name in _sidecar_dependencies():
+            self.read(name)
+        context = SIDECAR.context(self.root, read=self.read)
+        self.profile = context[0]
+        self.previous = {**context[1], **context[3]}
+        authored = SIDECAR._endpoints(context)
+        self.current = {name: self.read(name) for name in SIDECAR_PATHS}
+        require(set(self.previous) == set(self.current) == set(SIDECAR_PATHS)
+                and len(self.current) == 5 and self.current == authored,
+                "five actual sidecar endpoints are not the complete registered successor")
+        self._current, self._previous = dict(self.current), dict(self.previous)
+        self._profile = SIDECAR.encoded(self.profile)
+        self.stage24 = {}
+        depot_old = None
+        for name, old_pin in self.profile["stage24_unchanged"].items():
+            actual = self.read(name)
+            if SIDECAR.pin(actual) != old_pin:
+                require(name == depots.GRAPH, "sidecar stage24 changed outside the reviewed depot graph")
+                if depot_old is None:
+                    depot_old, _ = depots.predecessors(self.read)
+                require(SIDECAR.pin(depot_old[name]) == old_pin,
+                        "depot graph does not recover the complete sidecar stage24 predecessor")
+            self.stage24[name] = {"historical": old_pin, "physical_current": SIDECAR.pin(actual)}
+        self._stage24 = SIDECAR.encoded(self.stage24)
+        self.verify()
+
+    def read(self, name):
+        actual = self.physical.read(name)
+        require(self.take(name) == actual,
+                "sidecar callback differs from actual physical bytes: " + name)
+        require(name not in self.captures or self.captures[name] == actual,
+                "complete current sidecar input changed: " + name)
+        self.captures[name] = actual
+        return actual
+
+    def verify(self):
+        require(self.current == self._current and self.previous == self._previous
+                and SIDECAR.encoded(self.profile) == self._profile
+                and SIDECAR.encoded(self.stage24) == self._stage24
+                and _sidecar_constants() == self.constants,
+                "complete sidecar source selection or constants changed")
+        for module, namespace in self.namespaces:
+            require(sys.modules.get(module.__name__) is module, "sidecar source module was replaced")
+            HISTORY._verify_namespace(module, namespace)
+        for name, raw in tuple(self.captures.items()):
+            require(self.take(name) == raw, "terminal sidecar callback differs: " + name)
+        self.physical.verify()
+
+    def graph_forward(self, raw):
+        require(raw == self.previous[SIDECAR.RECIPE],
+                "retained author did not reproduce the complete previous sidecar graph")
+        generated = SIDECAR.outputs(self.root, read=self.read)
+        require(generated == self.current,
+                "sidecar author did not reproduce all five actual current endpoints")
+        self.verify()
+        return generated[SIDECAR.RECIPE]
+
+    def record(self):
+        self.verify()
+        return {
+            "schema": "hepta.hia.current-sidecar-release-selection.v1",
+            "complete_predecessors": 5,
+            "paths": {name: {"actual_current": SIDECAR.pin(self.current[name]),
+                             "historical_predecessor": SIDECAR.pin(self.previous[name])}
+                      for name in SIDECAR_PATHS},
+            "current_stage24_selection": self.stage24,
+            "physical_inputs": {name: dict(SIDECAR.pin(raw),
+                identity=list(self.physical.rows[name][1])) for name, raw in sorted(self.captures.items())},
+            "complete_inverse_and_forward_verified": True,
+            "physical_capture_rewritten": False, "historical_source_published": False,
+            "historical_qualification_transferred": False, "native_execution_claimed": False,
+            "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
+        }
+
+
+def checked_sidecar_preimages(current, old, read=None):
+    require(type(current) is dict and type(old) is dict
+            and set(current) == set(old) == set(SIDECAR_CURRENT_PATHS)
+            and len(SIDECAR_CURRENT_PATHS) == 31
+            and set(SIDECAR_PATHS).isdisjoint(NDU_CURRENT_PATHS),
+            "copied fixture requires twenty-six original and five sidecar preimages")
+    checked_ndu_preimages({name: current[name] for name in NDU_CURRENT_PATHS},
+                         {name: old[name] for name in NDU_CURRENT_PATHS}, read)
+    selected = CurrentSidecarInputs(ROOT, read)
+    try:
+        require({name: current[name] for name in SIDECAR_PATHS} == selected.current
+                and {name: old[name] for name in SIDECAR_PATHS} == selected.previous,
+                "complete sidecar fixture differs from actual current inputs")
+    finally:
+        selected.verify()
+    return True
+
+
+class CurrentSidecarReader(CurrentNduReader):
+    """Preserve all twenty-six rows and append five complete sidecar rows."""
+
+    def __init__(self, root=ROOT, read=None):
+        self.sidecar_inputs = None
+        super().__init__(root, read)
+        self.sidecar_inputs = CurrentSidecarInputs(root, self.take, physical=self.physical)
+        self.current_files.update(self.sidecar_inputs.current)
+        self.previous_files.update(self.sidecar_inputs.previous)
+        checked_sidecar_preimages(self.current_files, self.previous_files, self.physical.read)
+        self.verify()
+
+    def verify(self):
+        super().verify()
+        if self.sidecar_inputs is not None:
+            self.sidecar_inputs.verify()
+
+    def forward_graph(self, stage, raw):
+        if stage != SIDECAR_STAGE:
+            return super().forward_graph(stage, raw)
+        return self.sidecar_inputs.graph_forward(raw)
+
+    def sidecar_record(self):
+        self.verify()
+        return self.sidecar_inputs.record()
+
+
+def _sidecar_namespaces():
+    rows = _ndu_namespaces()
+    for module in (SIDECAR, SIDECAR.admission):
+        _checked_ndu_module(module, lambda name: (ROOT / name).read_bytes())
+        rows.append((module, HISTORY._namespace(module)))
+    return rows
+
+
+def _current_sidecar_bridge_profile(old):
+    _retained_depot_bridge_profile(old)
+    relation = SIDECAR.checked_relations(ROOT)[SIDECAR.RECIPE]
+    require(SIDECAR_STAGE not in old["graphs"],
+            "sidecar selection must remain outside the original two bridge graph rows")
+    selected = deepcopy(old)
+    selected["schema"] = "hepta.hia.current-sidecar-bridge-selection.v1"
+    selected["sidecar_graph_selection"] = {
+        "stage": SIDECAR_STAGE, "path": SIDECAR.RECIPE,
+        "previous": dict(relation["before"]), "current": dict(relation["after"])}
+    selected["retained_sidecar_bridge_profile"] = old
+    selected["sidecar_callback_profile"] = dict(SIDECAR.PROFILE_PIN)
+    selected["historical_qualification_transferred"] = False
+    selected["whole_cold_qualified"] = False
+    selected["whole_native_delivery_qualified"] = False
+    return selected
+
+
+def _retained_sidecar_bridge_profile(value):
+    require(type(value) is dict and "retained_sidecar_bridge_profile" in value,
+            "explicit current sidecar bridge selection required")
+    old = value["retained_sidecar_bridge_profile"]
+    require(value == _current_sidecar_bridge_profile(old),
+            "complete current sidecar bridge selection differs")
+    return old
+
+
+def _current_sidecar_bridge_view(base):
+    def load_profile(root=ROOT, *, read=None):
+        selected = CurrentSidecarReader(root, read)
+        try:
+            return _current_sidecar_bridge_profile(base.load_profile(root, read=read))
+        finally:
+            selected.verify()
+
+    def retained_reader(read, *, profile):
+        return base.retained_reader(read, profile=_retained_sidecar_bridge_profile(profile))
+
+    def retained_graph(raw, stage, *, profile):
+        return base.retained_graph(raw, stage, profile=_retained_sidecar_bridge_profile(profile))
+
+    def bind_graph(raw, stage, *, profile):
+        return base.bind_graph(raw, stage, profile=_retained_sidecar_bridge_profile(profile))
+
+    def predecessors(read, *, profile):
+        selected = CurrentSidecarReader(ROOT, read)
+        try:
+            return base.predecessors(read, profile=_retained_sidecar_bridge_profile(profile))
+        finally:
+            selected.verify()
+
+    return SimpleNamespace(**dict(vars(base), load_profile=load_profile,
+        retained_reader=retained_reader, retained_graph=retained_graph,
+        bind_graph=bind_graph, predecessors=predecessors))
+
+
+def _current_sidecar_factory(base):
+    namespace = _ndu_namespace(base.binding_view)
+    original_bridge = base.bridge_view
+    namespace["bridge_view"] = lambda: _current_sidecar_bridge_view(original_bridge())
+    return SimpleNamespace(**namespace)
+
+
+def _sidecar_view():
+    # Keep all helper functions in the same private scope. In particular, the
+    # older depot bridge must use the selected current reader for overlapping
+    # later source relations, while its original profile stays nested intact.
+    namespace = _ndu_namespace(_depot_view)
+    namespace.update(DepotReader=CurrentSidecarReader,
+        CurrentSidecarReader=CurrentSidecarReader,
+        DEPOT_SOURCES=SIDECAR_SOURCES, DEPOT_GRAPH_PATHS=SIDECAR_GRAPH_PATHS,
+        checked_depot_preimages=checked_sidecar_preimages,
+        _depot_namespaces=_sidecar_namespaces)
+    base = namespace["_depot_view"]()
+    # Select graph custody before adding the NDU loader closure. That closure
+    # then captures the explicit sidecar bridge instead of an earlier factory.
+    base = namespace["_current_sidecar_factory"](base)
+    return namespace["_current_ndu_factory"](base)
+
+
+from tools import hia_current_prepare_compiler_binding as PREPARE_COMPILER
+
+COMPONENT_CURRENT_PATHS = tuple(sorted(set(SIDECAR_CURRENT_PATHS) | set(PREPARE_COMPILER.NATIVE_PATHS)))
+COMPONENT_SOURCES = tuple(dict.fromkeys((*SIDECAR_SOURCES, *PREPARE_COMPILER.SOURCES)))
+PROOF_SOURCES = COMPONENT_SOURCES
+
+
+def component_reader(root=ROOT, read=None):
+    reader = PREPARE_COMPILER.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
+    return reader(root, read)
+
+
+def checked_component_preimages(current, old, read=None):
+    require(len(COMPONENT_CURRENT_PATHS) == 33 and len(SIDECAR_CURRENT_PATHS) == 31,
+            "complete current component path union differs")
+    return PREPARE_COMPILER.checked_preimages(current, old, read,
+        base_paths=SIDECAR_CURRENT_PATHS, base_check=checked_sidecar_preimages)
+
+
+def _component_namespaces():
+    rows = _sidecar_namespaces()
+    _checked_ndu_module(PREPARE_COMPILER, lambda name: (ROOT / name).read_bytes())
+    rows.append((PREPARE_COMPILER, HISTORY._namespace(PREPARE_COMPILER)))
+    return rows
+
+
+def _component_view():
+    reader = PREPARE_COMPILER.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
+    namespace = _ndu_namespace(_sidecar_view)
+    namespace.update(CurrentSidecarReader=reader, SIDECAR_SOURCES=COMPONENT_SOURCES,
+                     checked_sidecar_preimages=checked_component_preimages,
+                     _sidecar_namespaces=_component_namespaces)
+    return namespace["_sidecar_view"]()
+
+
 def bridge_view():
-    return _ndu_view().bridge_view()
+    return _component_view().bridge_view()
 
 
 def binding_view(selected_bridge=None):
-    return _ndu_view().binding_view(selected_bridge)
+    return _component_view().binding_view(selected_bridge)
 
 
 def native_bridge_view():
-    return _ndu_view().native_bridge_view()
+    return _component_view().native_bridge_view()
 
 
 def common_native_view():
-    return _ndu_view().common_native_view()
+    return _component_view().common_native_view()
 
 
 def bridge_derivation_view():
-    return _ndu_view().bridge_derivation_view()
+    return _component_view().bridge_derivation_view()
 
 
 def prepare(root=ROOT, *, write=False):
-    selected = CurrentNduReader(root)
+    selected = component_reader(root)
     try:
-        result = _ndu_view().prepare(root, write=write)
+        result = _component_view().prepare(root, write=write)
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
                     native_final_generation_depot_selection=selected.depot_record(),
-                    native_final_ndu_source_selection=selected.ndu_record())
+                    native_final_ndu_source_selection=selected.ndu_record(),
+                    native_final_sidecar_source_selection=selected.sidecar_record(),
+                    native_final_prepare_compiler_selection=selected.prepare_compiler_record())
     finally:
         selected.verify()
 
 
 def run_borrowed(root=ROOT, *, suite="borrowed"):
-    selected = CurrentNduReader(root)
+    selected = component_reader(root)
     try:
-        result = _ndu_view().run_borrowed(root, suite=suite)
-        require(result["copied_fixture_custody"]["changed_paths"] == list(NDU_CURRENT_PATHS)
-                and [name for name in result["copied_fixture_custody"]["changed_paths"]
-                     if name not in NDU_PATHS] == list(DEPOT_CURRENT_PATHS),
-                "complete borrowed fixture differs from nineteen original and seven constructor paths")
+        result = _component_view().run_borrowed(root, suite=suite)
+        require(result["copied_fixture_custody"]["changed_paths"] == list(COMPONENT_CURRENT_PATHS),
+                "complete borrowed fixture differs from the current thirty-three-path union")
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
                     native_final_generation_depot_selection=selected.depot_record(),
-                    native_final_ndu_source_selection=selected.ndu_record())
+                    native_final_ndu_source_selection=selected.ndu_record(),
+                    native_final_sidecar_source_selection=selected.sidecar_record(),
+                    native_final_prepare_compiler_selection=selected.prepare_compiler_record())
     finally:
         selected.verify()
 
