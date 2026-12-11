@@ -277,6 +277,8 @@ tool('hia_verify',
 CANONICAL = obj({'kind': {'const': 'canonical'}, 'lowering_profile': PROFILE})
 PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
             'plan': ARTIFACT, 'verification_receipt': ARTIFACT})
+HOSTED_MACOS = 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'
+HOSTED_ANDROID = 'hepta.hia.program.android-arm64-scalar-object-hosted.v1'
 
 tool('hia_emit',
      'Emit machine code using the operator-selected HIA producer. The direct producer accepts '
@@ -285,7 +287,11 @@ tool('hia_emit',
      'server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: '
      'one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import '
      'shared linkage and fresh independent supplied-byte proof before publication. That profile '
-     'does not enable evaluation or adoption. Callers cannot choose an executable, compiler pin '
+     'does not enable evaluation or adoption. An administrator may separately select a finite '
+     'hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function '
+     'and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those '
+     'profiles provide Core admission only and refuse ARM proof claims, evaluation, adoption '
+     'and rollback; no target code is executed. Callers cannot choose a target, executable, compiler pin '
      'or delivery profile. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
@@ -300,7 +306,10 @@ tool('hia_emit',
           'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False},
-          'selfhost_delivery_profile': {'const': 'selfhost-scalar-shared-v1'}},
+          'selfhost_delivery_profile': {'const': 'selfhost-scalar-shared-v1'},
+          'hosted_scalar_object_profile': enum(HOSTED_MACOS, HOSTED_ANDROID),
+          'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
+          'object_format': enum('MACHO64', 'ELF64')},
          required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile', 'target_profile',
                    'codegen_backend', 'llvm_codegen_used', 'external_assembler_used', 'linker_used',
                    'native_execution_observed', 'adopted'],
@@ -310,7 +319,20 @@ tool('hia_emit',
                           'else': {'properties': {'linker_used': {'const': False}}}}},
                 {'if': {'required': ['selfhost_delivery_profile']},
                  'then': {'properties': {'codegen_backend': {'const': 'hia-selfhost'},
-                                         'linker_used': {'const': True}}}}]))
+                                         'linker_used': {'const': True}}}},
+                {'if': {'anyOf': [{'required': [name]} for name in
+                                  ('hosted_scalar_object_profile', 'target_triple', 'object_format')]},
+                 'then': {'required': ['hosted_scalar_object_profile', 'target_triple', 'object_format'],
+                          'properties': {'codegen_backend': {'const': 'hia-direct'},
+                                         'linker_used': {'const': False}}}},
+                {'if': {'required': ['hosted_scalar_object_profile'],
+                        'properties': {'hosted_scalar_object_profile': {'const': HOSTED_MACOS}}},
+                 'then': {'properties': {'target_triple': {'const': 'arm64-apple-macos13'},
+                                         'object_format': {'const': 'MACHO64'}}}},
+                {'if': {'required': ['hosted_scalar_object_profile'],
+                        'properties': {'hosted_scalar_object_profile': {'const': HOSTED_ANDROID}}},
+                 'then': {'properties': {'target_triple': {'const': 'aarch64-linux-android'},
+                                         'object_format': {'const': 'ELF64'}}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
@@ -520,6 +542,23 @@ for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
     bad = copy.deepcopy(selected_shared)
     bad['result'][key] = value
     validate_case('hia_emit', 'outputSchema', bad, False, 'emit.shared_reject_' + key)
+for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
+                          (HOSTED_ANDROID, 'aarch64-linux-android', 'ELF64')):
+    selected_hosted = copy.deepcopy(completed)
+    selected_hosted['result'].update(hosted_scalar_object_profile=name,
+                                     target_triple=target, object_format=fmt)
+    validate_case('hia_emit', 'outputSchema', selected_hosted, True, 'emit.hosted_' + fmt)
+    for key in ('hosted_scalar_object_profile', 'target_triple', 'object_format'):
+        bad = copy.deepcopy(selected_hosted)
+        del bad['result'][key]
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_' + fmt + '_require_' + key)
+    for key, value in (('codegen_backend', 'hia-selfhost'), ('linker_used', True),
+            ('target_triple', 'aarch64-linux-android' if fmt == 'MACHO64' else 'arm64-apple-macos13'),
+            ('object_format', 'ELF64' if fmt == 'MACHO64' else 'MACHO64'),
+            ('selfhost_delivery_profile', 'selfhost-scalar-shared-v1')):
+        bad = copy.deepcopy(selected_hosted)
+        bad['result'][key] = value
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_' + fmt + '_reject_' + key)
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True
