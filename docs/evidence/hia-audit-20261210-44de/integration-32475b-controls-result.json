@@ -1,0 +1,226 @@
+{
+  "source_commit": "32475b7568ed9fb270b6217c0452709f30091aaf",
+  "source_tree": "09c208d46cd4347f9606ef375fb92418d32f2f3a",
+  "all_processes_passed": false,
+  "source_clean_terminal": true,
+  "native_execution_qualified": false,
+  "cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "processes": [
+    {
+      "label": "checkout-init",
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-checkout",
+        "--filter=blob:none",
+        "--no-tags",
+        "--reference-if-able",
+        "/home/qq/hepta-audit-44de-20261210/source-087fac",
+        "--single-branch",
+        "--branch",
+        "audit/hia-retained-source-integration-20261210-44de",
+        "https://github.com/TrillionniumFoundation/Hepta.git",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 13.586434223223478
+    },
+    {
+      "label": "checkout-fixed",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "checkout",
+        "--detach",
+        "32475b7568ed9fb270b6217c0452709f30091aaf"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 46.48915982013568
+    },
+    {
+      "label": "fetch-589b7f6",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "origin",
+        "589b7f63c4d0942660a85b42ebb1c3e651b4519b"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.015975247137248516
+    },
+    {
+      "label": "fetch-89c25c9",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "origin",
+        "89c25c93143d84a935e2b3978c05e9cbbe885334"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.007587377913296223
+    },
+    {
+      "label": "fetch-036a05d",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "origin",
+        "036a05d9ac86884b0a2402999b27e927998ac8c7"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.00759110227227211
+    },
+    {
+      "label": "venv",
+      "argv": [
+        "/usr/bin/python3",
+        "-m",
+        "venv",
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.3657926763407886
+    },
+    {
+      "label": "dependencies",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "setuptools==78.1.1",
+        "wheel==0.46.3",
+        "z3-solver==4.15.4.0",
+        "jsonschema==4.26.0"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 53.54320496087894
+    },
+    {
+      "label": "package-author",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/generate_hia_native_package_development_successor.py"
+      ],
+      "returncode": 1,
+      "elapsed_seconds": 0.11434297496452928
+    },
+    {
+      "label": "phase-author",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_phase_catalog_successor.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.06379789998754859
+    },
+    {
+      "label": "current-package-contract",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_package_test_domains.py",
+        "--mode",
+        "current-contract"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.8664922961033881
+    },
+    {
+      "label": "source-controls",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_native_package_development_successor",
+        "tests.test_hia_native_package_optional_target_successor",
+        "tests.test_hia_native_package_test_domains",
+        "tests.test_hia_current_phase_catalog_successor",
+        "tests.test_hia_cold_catalog_consumers"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 2.675644817762077
+    },
+    {
+      "label": "original-package-77",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_package_test_domains.py",
+        "--historical-root",
+        "/home/qq/hepta-core-audit-44de-package-v1/public-source-c648"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 12.565467331092805
+    },
+    {
+      "label": "bridge-generation",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_final_retained_controls.py",
+        "bridge-generation",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls-evidence/bridge-generation"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 40.94608711497858
+    },
+    {
+      "label": "generation-predecessor",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_final_retained_controls.py",
+        "generation-predecessor",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls-evidence/generation-predecessor"
+      ],
+      "returncode": 1,
+      "elapsed_seconds": 22.7616816079244
+    },
+    {
+      "label": "source-predecessor",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_final_retained_controls.py",
+        "source-predecessor",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls-evidence/source-predecessor"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 151.39693676680326
+    }
+  ]
+}

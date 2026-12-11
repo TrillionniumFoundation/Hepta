@@ -43,6 +43,54 @@ class CoreOnlyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'absent test selector'):
                 check(root)
 
+    def test_remote_source_links_do_not_hide_adjacent_missing_local_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            remote = '[Historical source](https://github.com/example/repository/blob/' + 'a' * 40 + '/tools/remote.py)\n'
+            document = root / 'docs/START.md'
+            document.write_text(remote)
+            self.assertEqual(check(root)['status'], 'PASS')
+            document.write_text(remote + 'Run python tools/missing_local.py\n')
+            with self.assertRaisesRegex(ValueError, 'absent documented script tools/missing_local.py'):
+                check(root)
+
+    def test_complete_source_identity_only_selects_the_historical_evidence_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            (root / 'docs/evidence').mkdir()
+            text = 'Source: `' + 'a' * 40 + '`.\nObserved tools/historical_script.py\n'
+            evidence = root / 'docs/evidence/REVIEW.md'
+            evidence.write_text(text)
+            self.assertEqual(check(root)['status'], 'PASS')
+            evidence.write_text(text.replace('a' * 40, 'a' * 7))
+            with self.assertRaisesRegex(ValueError, 'absent documented script'):
+                check(root)
+            evidence.write_text(text)
+            (root / 'docs/START.md').write_text(text)
+            with self.assertRaisesRegex(ValueError, 'absent documented script'):
+                check(root)
+
+    def test_historical_evidence_still_rejects_removed_cli_instructions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            (root / 'docs/evidence').mkdir()
+            (root / 'docs/evidence/REVIEW.md').write_text(
+                'Source: `' + 'a' * 40 + '`.\nhepta build input.hepta\n')
+            with self.assertRaisesRegex(ValueError, 'removed CLI instruction'):
+                check(root)
+
     def test_relative_alias_import_of_removed_parser_refuses(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

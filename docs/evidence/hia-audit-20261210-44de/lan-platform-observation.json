@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.lan-platform-observation.v1",
+  "hardware_observations": [
+    {
+      "configured_host": "ai395",
+      "source": "h.hardware_snapshot",
+      "sampled_at_unix_ms": 1796970964267,
+      "platform": "linux",
+      "machine": "x86_64",
+      "cpu_model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "kernel": "7.0.0-38-generic"
+    },
+    {
+      "configured_host": "desktop",
+      "source": "h.hardware_snapshot",
+      "sampled_at_unix_ms": 1796970964515,
+      "platform": "linux",
+      "machine": "x86_64",
+      "cpu_model": "Intel(R) Xeon(R) CPU E5-2673 v3 @ 2.40GHz",
+      "kernel": "7.0.0-43-generic"
+    },
+    {
+      "configured_host": "rog",
+      "source": "h.hardware_snapshot",
+      "sampled_at_unix_ms": 1796970964893,
+      "platform": "linux",
+      "machine": "x86_64",
+      "cpu_model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "kernel": "7.0.0-44-generic"
+    }
+  ],
+  "hardware_projection_fields": [
+    "configured_host",
+    "source",
+    "sampled_at_unix_ms",
+    "platform",
+    "machine",
+    "cpu_model",
+    "kernel"
+  ],
+  "private_hardware_metadata_omitted": true,
+  "desktop_os_advertised_isa": {
+    "kind": "read_only_cpu_feature_snapshot",
+    "machine": "x86_64",
+    "model": "Intel(R) Xeon(R) CPU E5-2673 v3 @ 2.40GHz",
+    "platform": "Linux",
+    "proves_HIA_target_conformance": false,
+    "selected_features": {
+      "avx": true,
+      "avx2": true,
+      "avx512bw": false,
+      "avx512cd": false,
+      "avx512dq": false,
+      "avx512f": false,
+      "avx512vl": false,
+      "bmi1": true,
+      "bmi2": true,
+      "fma": true,
+      "popcnt": true,
+      "sse2": true,
+      "sse4_1": true,
+      "sse4_2": true,
+      "ssse3": true
+    }
+  },
+  "desktop_job": {
+    "id": "1a263d24cb8-10ced-77e8",
+    "request_digest": "c385855a35da1d4c4722dedbf9ed1a3ba84d98bfb351dec8979c1b044cf1c327",
+    "exit_code": 0,
+    "timed_out": false
+  },
+  "source": "configured-host authenticated read-only tools",
+  "HIA_target_conformance_qualified": false,
+  "notes": [
+    "These are current hardware/kernel observations, not new HIA conformance runs.",
+    "The desktop advertises AVX2 and does not advertise the five listed AVX-512 flags.",
+    "Use per-device target feature admission or baseline code with admitted specialized dispatch.",
+    "Configured aliases are not a proof of unique physical machines."
+  ],
+  "same_x86_64_v4_plan_on_all_observed_hosts_qualified": false,
+  "new_HIA_execution_in_this_snapshot": false
+}
