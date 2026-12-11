@@ -421,7 +421,7 @@ continues to use its existing worker, backend, catalog and runtime profile pins.
 
 Discovery exposes the selected backend, an executable v8 example, canonical
 object output, and the limits of the selected proof and machine-plan profiles.
-This first slice admits the existing bounded primitive v8 compiler and scalar
+This default object slice admits the existing bounded primitive v8 compiler and scalar
 public ABI only. Internal buffers, loans and direct calls remain governed by
 that existing compiler's admission. Shared output, foreign buffer exports and
 Agent machine plans are unsupported. Nominal/composite Core and unsupported
@@ -446,6 +446,39 @@ loans, retained object encoding replay, request replay across service restart,
 and the one-request worker. Separate C callers check ordinary scalar results;
 that explicit test linkage is not hidden service linkage or a universal proof.
 The native CI gate supplies its current source cold report to those tests.
+
+### 11.2. Explicit finite selfhost shared delivery
+
+An administrator may add
+`--selfhost-delivery-profile selfhost-scalar-shared-v1` to the same paired
+compiler selection. This selection admits only one pure primitive-v8 `u8`
+parameter/result, one straight-line Core block and the fixed zero-import
+body/wrapper ELF layout. It preserves the actual compiler object receipt,
+links that object using GNU ld, and requires a fresh five-obligation supplied-byte
+validation before publishing shared output. No direct emitter substitutes for
+the active selected compiler.
+
+The selected profile is part of the producer/backend identity and frozen
+discovery/context. Its `hia_emit` result adds the explicit
+`selfhost_delivery_profile` marker and reports `linker_used: true`. Its separate
+`hepta.hia.agent.build.v3` record binds the original object, final image, linked
+receipt and retained queries. Omitting the delivery option keeps the object
+profile and original result/description shape. Tool callers cannot change the
+administrator selection.
+
+An explicit `lowering_refinement` request on the retained native subject runs
+a new independent proof without reemission. `encoding_check` remains the
+separate same-producer object/final comparison. Neither claim authorizes
+execution; `hia_evaluate` and `hia_adopt` explicitly refuse in this selected
+profile. The complete scope, assumptions, discovery flow and receipts are in
+[HIA_AGENT_SELFHOST_SHARED_V1.md](HIA_AGENT_SELFHOST_SHARED_V1.md).
+
+The Python one-request worker controls do not qualify the Rust MCP router or
+SSH transport. A runtime must forward the same fixed administrator options
+for discovery and requests, bind them into its profile/request identity, and
+register the exact generated catalog. Every changed source pair needs its own
+real integration gate; the earlier object-only gate and standalone shared
+campaign are separate historical evidence.
 
 ## 12. Catalog validation scope
 

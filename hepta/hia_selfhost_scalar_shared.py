@@ -1,6 +1,8 @@
 """Pinned native selfhost object, independent finite proof, then shared output.
 
-This explicit API is separate from the existing object-only CLI/MCP producer.
+This explicit API is separate from the default object-only CLI/Agent producer.
+An Agent may use it only through its same active explicitly selected shared
+delivery producer; no selection is cleared or silently replaced.
 It never invokes the hosted machine emitter. GNU ld links the actual compiler
 stdout without libc/CRT, and the independent supplied-byte checker must pass
 before publication. No image is loaded or called here; serialized results do
@@ -16,7 +18,8 @@ import tempfile
 import time
 
 from .artifact_publication import publish_verified, verify_published, withdraw_own_link
-from .hia_compiler_producer import SelfhostProducer, selected_compiler_producer
+from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SelfhostProducer,
+                                    selected_compiler_producer)
 from .hia_program import verify_program
 from .hia_program_selfhost import TARGET, _OutputDirectory, _path, _require_host
 from .hia_safe_core import _checker_source_identity, _leaf_core_profile, _profile, validate_safe_core_artifact
@@ -45,13 +48,20 @@ def _admit(document):
     return checked, function
 
 
-def _explicit_selection():
+def _explicit_selection(expected_producer=None):
     # The shared native-helper selector checks do not emit machine code. Avoid
     # silently overriding an already selected worker producer/controller.
     from .hia_scalar_leaf import _hosted_producer
     _hosted_producer()
-    require(selected_compiler_producer() is None,
-            "this standalone API needs its own explicit pinned compiler selection")
+    active = selected_compiler_producer()
+    if expected_producer is None:
+        require(active is None,
+                "this standalone API needs its own explicit pinned compiler selection")
+    else:
+        require(type(expected_producer) is SelfhostProducer and active is expected_producer
+                and expected_producer.delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY,
+                "shared delivery must use the exact active operator-selected producer")
+        expected_producer.description()
 
 
 def _source_identity():
@@ -65,7 +75,7 @@ def _source_identity():
 
 def build_verified_selfhost_scalar_shared(document, output, *, manifest, manifest_sha256,
         target=TARGET, linker="ld", timeout_seconds=60, timeout_ms=15000,
-        query_directory=None, command_log=None):
+        query_directory=None, command_log=None, selected_producer=None):
     """Publish a new shared image only after fresh independent all-input proof.
 
     The one original total deadline covers admission, compiler execution,
@@ -91,11 +101,15 @@ def build_verified_selfhost_scalar_shared(document, output, *, manifest, manifes
         return value
 
     _require_host()
-    _explicit_selection()
+    _explicit_selection(selected_producer)
     checked, function = _admit(document)
     remaining(60)
     before = _source_identity()
-    producer = SelfhostProducer(manifest, manifest_sha256)
+    producer = (SelfhostProducer(manifest, manifest_sha256) if selected_producer is None
+                else selected_producer)
+    require(producer.manifest == Path(manifest).absolute()
+            and producer.selection.sha256 == manifest_sha256,
+            "active compiler manifest path or original byte pin differs")
     producer_identity = producer.description()
     destination = _path(output)
     require(not destination.exists() and not destination.is_symlink()
@@ -137,7 +151,7 @@ def build_verified_selfhost_scalar_shared(document, output, *, manifest, manifes
                 artifact_layout=SELFHOST_SCALAR_LAYOUT, timeout_ms=proof_ms, query_directory=query_directory)
 
             def recheck():
-                _explicit_selection()
+                _explicit_selection(selected_producer)
                 require(before == _source_identity(), "builder or checker source changed")
                 require(producer.description() == producer_identity, "compiler selection changed")
                 producer.check_receipt(raw, checked, object_bytes)
@@ -179,5 +193,6 @@ def build_verified_selfhost_scalar_shared(document, output, *, manifest, manifes
                    "generated_program_executed": False, "actual_loaded_bytes_observed": False,
                    "serialized_receipt_authorizes_execution": False,
                    "whole_worker_self_hosted": False, "whole_language_soundness_proved": False,
-                   "loaded_python_correspondence_proved": False, "mcp_profile_enabled": False,
+                   "loaded_python_correspondence_proved": False,
+                   "mcp_profile_enabled": selected_producer is not None,
                    "production_activated": False}}
