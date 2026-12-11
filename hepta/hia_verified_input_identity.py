@@ -36,6 +36,7 @@ SELECTORS = (
     "HEPTA_HIA_INSTRUCTION_POLICY_MANIFEST", "HEPTA_HIA_CAPABILITY_RENAMING_MANIFEST",
     "HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST", "HEPTA_HIA_SAFE_CORE_ELF_INVENTORY_MANIFEST",
     "HEPTA_HIA_CNF_MANIFEST", "HEPTA_HIA_CORE_PROOF_WIRE_MANIFEST",
+    "HEPTA_HIA_NOMINAL_PROGRAM_MANIFEST", "HEPTA_HIA_NOMINAL_PROGRAM_MANIFEST_SHA256",
 )
 
 
@@ -108,6 +109,8 @@ class _InputScope:
         self.selectors = _selectors()
         self.bundle = _bundle_identity()
         self.images = {}
+        from .hia_nominal_program_observation import NominalProgramCapture
+        self.programs = NominalProgramCapture()
 
     def check_route(self):
         _require(self.owner == (os.getpid(), threading.get_ident()), "input proof scope changed process or thread")
@@ -127,6 +130,7 @@ class _InputScope:
 
     def finish(self):
         self.check_route()
+        self.programs.check_owners()
         _require(self.sources == loaded_source_identity(__name__, INPUT_SOURCE_FILES),
                  "primitive input execution source changed during validation")
         records = []
@@ -135,22 +139,32 @@ class _InputScope:
                      "selected native helper changed after execution")
             records.append({"manifest_path": key[0], **original})
         records.sort(key=lambda record: (record["factory"], record["manifest_path"]))
-        return {"profile": PROFILE, "python_sources": dict(self.sources),
+        programs = self.programs.records()
+        result = {"profile": PROFILE, "python_sources": dict(self.sources),
                 "selectors": dict(self.selectors), "native_bundle": dict(self.bundle),
                 "native_helpers": records,
                 "native_helper_semantics": "operator-selected trusted code; actual mappings identified, not independently refined"}
+        # Preserve the exact existing mmap-only shape when none was executed.
+        # A nominal program record does not broaden any primitive-only proof
+        # consumer's original accepted fields or refusal conditions.
+        if programs:
+            result["native_programs"] = programs
+        return result
 
 
 @contextmanager
 def input_execution_scope():
     from .hia_json_preflight_native import _INPUT_IMAGE_OBSERVERS, _INPUT_IMAGE_SELECTIONS
+    from .hia_nominal_program_observation import _OBSERVERS
     scope = _InputScope()
     selections = _INPUT_IMAGE_SELECTIONS.get()
     selection_token = _INPUT_IMAGE_SELECTIONS.set({} if selections is None else selections)
     observer_token = _INPUT_IMAGE_OBSERVERS.set((*_INPUT_IMAGE_OBSERVERS.get(), scope.observe))
+    program_token = _OBSERVERS.set((*_OBSERVERS.get(), scope.programs.observe))
     try:
         yield scope
     finally:
+        _OBSERVERS.reset(program_token)
         _INPUT_IMAGE_OBSERVERS.reset(observer_token)
         _INPUT_IMAGE_SELECTIONS.reset(selection_token)
 

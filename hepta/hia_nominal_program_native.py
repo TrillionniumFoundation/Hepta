@@ -181,7 +181,7 @@ class _Selection:
         self.check()
 
     @classmethod
-    def package(cls):
+    def package(cls, *, optional=False):
         from . import hia_native_helpers as helpers
         from .hia_default_native import _capture_package
         from .hia_json_preflight_native import _source_resource_path
@@ -192,9 +192,13 @@ class _Selection:
             _reject("an active request bundle must explicitly select its complete nominal program")
         captured = _capture_package()
         if captured is None:
+            if optional:
+                return None
             _reject("select a pinned complete nominal program or install its matching-source wheel")
         directory, pin, snapshots = captured
         if len(pin) < 9:
+            if optional:
+                return None
             _reject("installed package does not own a complete native CLI")
         records = [snapshot for snapshot, _ in snapshots if snapshot.path.name == "RECORD"]
         if len(records) != 1:
@@ -382,21 +386,51 @@ def lower_nominal(raw, *, timeout_seconds=30, deadline=None, native_program=None
                          native_program=native_program, allow_primitive=False)
 
 
+def selected_nominal_admission(raw):
+    """Use a complete nominal owner for an ordinary detached composite input.
+
+    A portable checkout or an explicitly selected reference/component domain
+    remains unselected. Once a complete program or package is selected, every
+    call executes its whole nominal and primitive admission; errors propagate.
+    An active Worker never acquires an additional package authority here.
+    """
+    from . import hia_native_helpers as helpers
+
+    helpers._check_scope_owner()
+    if helpers._ACTIVE is not None or helpers._SCOPE_OWNER is not None:
+        return None
+    selectors = helpers._selectors()
+    if any(key != SELECTOR for key in selectors):
+        return None
+    if SELECTOR in os.environ or PIN_SELECTOR in os.environ:
+        if os.environ.get(SELECTOR) or os.environ.get(PIN_SELECTOR):
+            return lower_nominal(raw)
+        return None  # The existing explicit empty reference selection.
+    if any(key in os.environ for key in LEGACY_SELECTORS):
+        return None  # Including empty component selectors in reference controls.
+    return _admit_source(raw, allow_primitive=False, optional_package=True)
+
+
 def admit_source(raw, *, timeout_seconds=30, deadline=None):
     """Transport source bytes to the complete HIA source and Core owners."""
     return _admit_source(raw, timeout_seconds=timeout_seconds, deadline=deadline,
                          allow_primitive=True)
 
 
-def _admit_source(raw, *, timeout_seconds=30, deadline=None, native_program=None,
-                  allow_primitive=False):
-    from .hia_program import HIAProgramRejected
-    from .hia_program_selfhost import _run, _sealed_executable, _reject as reject_budget
-
+def _require_native_host():
     if (sys.platform != "linux" or os.uname().machine not in ("x86_64", "amd64")
             or sys.byteorder != "little" or ctypes.sizeof(ctypes.c_void_p) != 8
             or not hasattr(os, "memfd_create")):
         _reject("complete nominal execution requires Linux x86-64 LP64")
+
+
+def _admit_source(raw, *, timeout_seconds=30, deadline=None, native_program=None,
+                  allow_primitive=False, optional_package=False):
+    from .hia_program import HIAProgramRejected
+    from .hia_program_selfhost import _run, _sealed_executable, _reject as reject_budget
+
+    if not optional_package:
+        _require_native_host()
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 3600):
         _reject("complete nominal deadline must be finite and in (0,3600] seconds")
@@ -418,7 +452,14 @@ def _admit_source(raw, *, timeout_seconds=30, deadline=None, native_program=None
     if bool(path) != bool(expected):
         _reject("complete nominal manifest and SHA256 must be supplied together")
     remaining()
-    if native_program is None:
+    if optional_package:
+        if native_program is not None or path or expected:
+            _reject("optional package admission cannot combine another nominal selection")
+        selection = _Selection.package(optional=True)
+        if selection is None:
+            return None
+        _require_native_host()
+    elif native_program is None:
         selection = _Selection(path, expected) if path else (_Selection.legacy() or _Selection.package())
     else:
         if SELECTOR in os.environ or PIN_SELECTOR in os.environ:
@@ -428,6 +469,8 @@ def _admit_source(raw, *, timeout_seconds=30, deadline=None, native_program=None
     remaining()
     fd, seals = _sealed_executable(selection.executable)
     try:
+        from .hia_nominal_program_observation import observe_program
+        observe_program(selection, fd, seals)
         with tempfile.TemporaryDirectory(prefix="hia-nominal-") as directory:
             result, capture = _run(fd, raw, remaining(), directory, deadline=deadline,
                 argv0="hia-admit-agent-json", stdout_limit=MAX_RESULT_BYTES, accepted_statuses=(0, 2, 3))

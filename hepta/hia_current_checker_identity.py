@@ -116,6 +116,8 @@ class CheckerCapture:
         self.sources = SourceSnapshot(self.filenames)
         self.images = []
         self.selections = {}
+        from .hia_nominal_program_observation import NominalProgramCapture
+        self.programs = NominalProgramCapture()
         self._check_route()
 
     def _check_route(self):
@@ -166,6 +168,7 @@ class CheckerCapture:
 
     def check(self):
         self._check_route()
+        self.programs.check_owners()
         # Finish all owner callbacks before the final physical observations.
         # A late callback must not hide a change to an earlier source/image.
         for image, _, _, _, _, _, _, _, binding, _ in self.images:
@@ -188,6 +191,7 @@ class CheckerCapture:
                 _require(self.bundle[0].images.get(key) is image, "pinned image index was replaced")
             records.append({"manifest": str(manifest), "origin": origin, **identity})
         self.sources.check()
+        self.programs.records()
         return records
 
     def identity(self):
@@ -196,12 +200,16 @@ class CheckerCapture:
 
     def finish(self):
         records = self.check()
-        return {"profile": PROFILE, "source_identity": self.sources.digest(),
+        programs = self.programs.records()
+        result = {"profile": PROFILE, "source_identity": self.sources.digest(),
                 "sources": json.loads(json.dumps(self.sources._identity)), "selectors": dict(self.selectors),
                 "native_bundle": dict(self.bundle[2]), "observed_native_images": records,
                 "whole_native_stack_qualified": False,
                 "native_semantic_refinement_proved": False,
                 "serialized_evidence_is_authority": False}
+        if programs:
+            result["observed_native_programs"] = programs
+        return result
 
 
 def current_capture(filenames):
@@ -222,15 +230,18 @@ def checker_identity(filenames):
 @contextmanager
 def checker_scope(filenames):
     from .hia_json_preflight_native import _CURRENT_CHECKER_IMAGE_OBSERVERS, _INPUT_IMAGE_SELECTIONS
+    from .hia_nominal_program_observation import _OBSERVERS
     scope = CheckerCapture(filenames)
     scope_token = _SCOPES.set((*_SCOPES.get(), scope))
     selections = _INPUT_IMAGE_SELECTIONS.get()
     selection_token = _INPUT_IMAGE_SELECTIONS.set({} if selections is None else selections)
     observer_token = _CURRENT_CHECKER_IMAGE_OBSERVERS.set(
         (*_CURRENT_CHECKER_IMAGE_OBSERVERS.get(), scope.observe))
+    program_token = _OBSERVERS.set((*_OBSERVERS.get(), scope.programs.observe))
     try:
         yield scope
     finally:
+        _OBSERVERS.reset(program_token)
         _CURRENT_CHECKER_IMAGE_OBSERVERS.reset(observer_token)
         _INPUT_IMAGE_SELECTIONS.reset(selection_token)
         _SCOPES.reset(scope_token)

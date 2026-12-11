@@ -1033,6 +1033,23 @@ def _verify_program_reference(program):
     data, raw = _decode(program)
     if (type(data) is dict and type(data.get("schema")) is str
             and data["schema"] in COMPOSITE_SCHEMAS):
+        if _VERIFIED_ADMISSION.get() is None:
+            from .hia_nominal_program_native import selected_nominal_admission
+            native = selected_nominal_admission(raw)
+            if native is not None:
+                original, core, profile, _capture = native
+                if original != raw or profile != int(data["schema"][-1]):
+                    _reject("complete native nominal input identity differs", "E_HIA_CORE")
+                # The selected executable has just admitted the entire nominal
+                # input and the resulting primitive bodies. This host step
+                # checks only the returned canonical representation; it does
+                # not repeat semantic policy or reuse a verification receipt.
+                from .hia_schema import composite_core_schema
+                decoded, canonical = _decode(core)
+                if (canonical != core or type(decoded) is not dict
+                        or decoded.get("schema") != composite_core_schema(data["schema"])):
+                    _reject("complete native nominal Core is not canonical", "E_HIA_CORE")
+                return VerifiedProgram(core, raw)
         from .hia_program_composite import elaborate_program
         # The entire input was bounded/strictly decoded above.  The whole
         # generated program is independently checked, with no receipt bypass.

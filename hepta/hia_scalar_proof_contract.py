@@ -7,6 +7,8 @@ execute code. Existing result fields remain available to existing consumers.
 from __future__ import annotations
 
 from copy import deepcopy
+from contextvars import ContextVar
+from functools import wraps
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -70,6 +72,28 @@ _DEPENDENCIES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | set(INPUT_SOURCE
     "hia_bounded_memory.py", "hia_optimization.py", "hia_program_llvm.py",
     "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
 }))
+_PROGRAM_CAPTURE = ContextVar("hia_scalar_proof_program_capture", default=None)
+
+
+def bind_nominal_program_execution(function):
+    """Observe actual whole-program admission through every proof return path.
+
+    The public entry retains its original profile and refusal conditions. The
+    finally block also removes observers if an unexpected exception escapes.
+    No optional program is selected merely to identify a checker.
+    """
+    @wraps(function)
+    def checked(*args, **kwargs):
+        from .hia_nominal_program_observation import NominalProgramCapture, _OBSERVERS
+        capture = NominalProgramCapture()
+        capture_token = _PROGRAM_CAPTURE.set(capture)
+        observer_token = _OBSERVERS.set((*_OBSERVERS.get(), capture.observe))
+        try:
+            return function(*args, **kwargs)
+        finally:
+            _OBSERVERS.reset(observer_token)
+            _PROGRAM_CAPTURE.reset(capture_token)
+    return checked
 
 
 def _item(identity, statement):
@@ -103,7 +127,8 @@ def _source_identity(name):
 
 def begin_scalar_proof(name):
     """Observe named checker inputs before checking; an absent identity fails closed."""
-    scope = {"name": name, "source_identity": None}
+    scope = {"name": name, "source_identity": None,
+             "native_program_capture": _PROGRAM_CAPTURE.get()}
     try:
         scope["source_identity"] = _source_identity(name)
     except (OSError, ValueError) as error:
@@ -152,6 +177,14 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
     name = scope["name"]
     identity = scope["source_identity"]
     solver = _solver_identity(result)
+    programs, program_error = [], None
+    capture = scope.get("native_program_capture")
+    if capture is not None:
+        try:
+            capture.check_owners()
+        except Exception as error:
+            program_error = type(error).__name__
+            _unestablished(result, "scope_native_program_identity_changed_or_unavailable")
     if result["status"] in {"proved", "disproved"}:
         try:
             if identity is None or identity != _source_identity(name):
@@ -172,6 +205,15 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                 # A missing, replaced or unreadable solver is incomplete
                 # evidence. Preserve the scoped report, never a proof claim.
                 _unestablished(result, "scope_solver_identity_changed_or_unavailable")
+    if capture is not None and program_error is None:
+        try:
+            # Every owner/solver callback above has completed. Independently
+            # re-read the selected executable and complete captured inputs at
+            # this terminal boundary, inside the original proof deadline.
+            programs = capture.records()
+        except Exception as error:
+            program_error = type(error).__name__
+            _unestablished(result, "scope_native_program_identity_changed_or_unavailable")
     if started_ns is not None:
         result["wall_ns"] = time.monotonic_ns() - started_ns
         if (type(deadline_ms) is int and deadline_ms > 0
@@ -265,6 +307,12 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                  "runtime": {"implementation": platform.python_implementation(), "version": platform.python_version()},
                  "solver": deepcopy(solver), "machine_checked_implementation": False},
         execution_authority=False)
+    if programs:
+        result["checker"]["native_programs"] = programs
+        result["assumptions"].append(_item("native_nominal_admission",
+            "The actually observed source-bound HIA nominal program performs complete input admission; its executable and selection were rechecked, but its semantic refinement is not machine-proved."))
+    if program_error is not None:
+        result["checker"]["native_program_identity_error"] = program_error
     return result
 
 

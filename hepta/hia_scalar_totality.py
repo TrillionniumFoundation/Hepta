@@ -13,7 +13,8 @@ from pathlib import Path
 import time
 
 from .hia_scalar_proof_contract import (
-    CIRCUIT_TOTALITY_CHECKER, STRUCTURAL_TOTALITY_CHECKER, begin_scalar_proof, finish_scalar_proof,
+    CIRCUIT_TOTALITY_CHECKER, STRUCTURAL_TOTALITY_CHECKER, begin_scalar_proof,
+    bind_nominal_program_execution, finish_scalar_proof,
 )
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_scalar_symbolic_native import selected_scalar_symbolic
@@ -86,6 +87,7 @@ def _native_circuit_totality(result, scope, program, fn, graph, deadline_ns):
     return True
 
 
+@bind_nominal_program_execution
 def validate_scalar_totality(document, *, function=None, timeout_ms=2000):
     """Prove one public scalar function returns normally on every typed input.
 
@@ -279,6 +281,7 @@ def _native_call_totality(result, scope, program, fn, closures, deadline_ns):
     return True
 
 
+@bind_nominal_program_execution
 def validate_scalar_call_totality(document, *, function, timeout_ms=10000):
     """Prove normal return for one bounded direct-call closure on all inputs.
 
