@@ -282,9 +282,9 @@ Rust 默认安全类型系统不自动证明算法输出正确、一定终止或
 
 当前 authority 是 1,878 paths，retained contract 加自身是 1,934；**58 个被引用的退休文件在 exact Git tree 中确实不存在，另有 2 个新 authority 输入未纳入 retained map**。三个 consumer 分别仍依赖旧资源列表/contract。简单还原所有旧文件会违背 retirement，单纯修改旧 hash 又会破坏来源关系；应完成语义 consumer 迁移并保留历史证据。
 
-另有七个生成漂移：五个 agent schema HIA 与当前 catalog 不一致，两个 composite errors generator 会删除已经存在的 loaded-source 登记尾部。两个 generator 是本轮推进的独立小修复；schema 必须在当前 catalog/source domain 冻结后完整生成，不能只替换常量。
+另有七个生成漂移：五个 agent schema HIA 与当前 catalog 不一致，两个 composite errors generator 会删除已经存在的 loaded-source 登记尾部。两个 generator 的独立修复已通过 8 项限定验证，两个真实生成入口的 9 个输出逐字节保持原样；schema 必须在当前 catalog/source domain 冻结后完整生成，不能只替换常量。
 
-已有 native Worker Context 的 224/240 字节头错配也已得到普通正向源码证据：producer 是 8 + (24 roles + 5 base fields) × 8 = 240，生成 consumer 的两处 offset 仍是 224。修复两处真实读取边界并加 producer/consumer 和 generator 一致性测试，三项通过。没有执行之前中断的 native 诊断，没有变更旧 qualification、安装 pin 或 production 标记；实际 worker 必须重新生成并单独验收。
+已有 native Worker Context 的 224/240 字节头错配也已得到普通正向源码证据：producer 是 8 + (24 roles + 5 base fields) × 8 = 240，生成 consumer 的两处 offset 仍是 224。修复两处真实读取边界并加 producer/consumer 和 generator 一致性测试，在原 1021fec 基线上三项通过。叠加到 804a7b3e 后，三项选择中仅 generator 一致性实际执行并通过，另两项在 class setup 被缺失的 release_stage_worker_compat.hiastd 阻断，尚未进入 consumer；准确结果为一个 executed pass、一个 class setup error、零 failure/skip。没有执行之前中断的 native 诊断，没有变更旧 qualification、安装 pin 或 production 标记；实际 worker 必须重新生成并单独验收。组合补丁已发布为 [draft PR #1241](https://github.com/TrillionniumFoundation/Hepta/pull/1241)，状态仍为 HOLD_RETIRED_RESOURCE_INITIALIZATION。
 
 同一 804a7b3e 的 Direct AArch64 reference CI 成功，只能保留其本身的范围。Runtime draft PR #440 的 hosted joint integration 成功，同样不能替代 whole-native Context 之后尚未到达的 candidate/verify/emit/evaluate 链。
 
@@ -312,6 +312,6 @@ Rust 默认安全类型系统不自动证明算法输出正确、一定终止或
 
 ## 12. 本次证据与声明限制
 
-[本次证据目录](evidence/hia-architecture-audit-20261210/README.md)收录 native/public API 的轻量原始报告、verifier 原始证明/失败日志、跨平台精确来源矩阵、whole-tree 清点、真实 hosted MCP 收据及 CI 诊断。较大的 nested 原始报告有完整长度/hash 和独立归档索引；轻量目录不会把未包含的大文件伪装成已公开的完整重放材料。
+[本次证据目录](evidence/hia-architecture-audit-20261210/README.md)收录 native/public API 的轻量原始报告、verifier 原始证明/失败日志、跨平台精确来源矩阵、whole-tree 清点与真实 hosted MCP 收据。六个 CI 的原始日志、来源闭包差异、generator 验证和组合 HOLD 另保存在 [native repair evidence](https://github.com/TrillionniumFoundation/Hepta/blob/5c9fe50935c13108d7bde78a8bc9e3408f3b8600/docs/evidence/hia-native-source-repairs-20261210/README.md)。较大的 nested 原始报告有完整长度/hash 和独立归档索引；轻量目录不会把未包含的大文件伪装成已公开的完整重放材料。
 
 本轮不把测试数相加夸大覆盖率，不把本轮文档提交当作已经执行过的代码提交，不把有限证明改称全语言证明，不把已有安装强行归属到未知 Git SHA，也不把尚未完成的原生或设备运行写为成功。具体修复的发布和 PR 终态以各自 GitHub 收据为准。

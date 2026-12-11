@@ -51,7 +51,7 @@ The [installed hosted MCP smoke](evidence/hia-architecture-audit-20261210/instal
 
 1. Migrate the later candidate's source closure: 58 retired resources remain referenced; two authority inputs are absent from the retained contract. Preserve historical closure and generate new contracts through the admitted producer.
 2. Repair composite error generators, regenerate current schemas, and complete CLI/caller-manifest successor relations without replacing old expected pins.
-3. Qualify the 240-byte producer / stale 224-byte consumer discovery repair. Positive source tests alone do not qualify a new native worker or uniquely explain the generic exit status.
+3. Qualify [draft PR #1241](https://github.com/TrillionniumFoundation/Hepta/pull/1241): generator registration and the 240-byte producer / stale 224-byte consumer repair. Its original source tests passed; on 804a7b3e, two Context test bodies are blocked by retired-resource initialization while generator consistency passes. Positive source tests do not qualify a new native worker or uniquely explain the generic exit status.
 4. Freeze inputs, then run construction, matching-source cold, complete retained regression and installed runtime/worker lifecycle. Latest cold-build exits 65/74 and the Context HOLD remain blockers; green ARM reference CI does not replace them.
 5. Integrate exact AArch64/Darwin components under common source, keeping target ABI/object/runtime/signing/install/recovery gates. Android compact target self-bootstrap updates the old image-size blocker, not complete common-product qualification.
 6. Extend proved subsets and measure task-level optimization against strong same-budget ordinary, Rust and C++ controls, including all search/proof costs.
