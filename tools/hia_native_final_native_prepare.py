@@ -84,7 +84,14 @@ def select_main(raw):
         ('from tools.hia_public_typed_source_profile import generate',
          'from tools.hia_native_final_source_profile import generate',1),
         ('module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])',
-         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1))
+         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1),
+        # The final domain admits exact canonical bytes, including key order.
+        # Keep the original writer for every other preparation artifact.
+        ('write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)',
+         'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\n'
+         '_final_cold_bytes = _final_cold_canonical(source_files)\n'
+         '_final_cold_inverse(_final_cold_bytes)\n'
+         '(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)',1))
     replace=previous.previous.previous.previous._replace_statements
     parsed=[(ast.parse(a).body,ast.parse(b).body,count) for a,b,count in edits]
     for before,after,count in parsed:replace(result,before,after,count)

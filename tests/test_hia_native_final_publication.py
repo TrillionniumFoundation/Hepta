@@ -40,6 +40,74 @@ class NativeFinalPublicationSelectionTests(unittest.TestCase):
         observation,committed=publication.observation_classes()
         self.assertEqual((observation.__name__,committed.__name__),('Observation','CommittedObservation'))
 
+    def test_native_preparation_emits_the_exact_final_cold_catalog(self):
+        from tools import hia_native_cold_prepare as original
+        raw=Path(original.__file__).read_bytes()
+        program=selected.preparation.select_main(raw)
+        initial=[n for n in ast.walk(ast.parse(raw)) if isinstance(n,ast.Assign)
+                 and any(isinstance(t,ast.Name) and t.id=='source_files' for t in n.targets)]
+        self.assertEqual(len(initial),1)
+        scope={'paths':json.loads((ROOT/current.AUTHORITY).read_bytes())['paths'],
+               'CONTRACT_PATH':current.CONTRACT}
+        exec(compile(ast.fix_missing_locations(ast.Module(body=initial,type_ignores=[])),
+                     '<original-cold-catalog-input>','exec'),scope)
+        self.assertEqual(list(scope['source_files']),['schema','mode','files'])
+        blocks=[]
+        for node in ast.walk(program):
+            body=getattr(node,'body',None)
+            if isinstance(body,list):
+                for index,item in enumerate(body):
+                    if isinstance(item,ast.ImportFrom) and any(
+                            alias.asname=='_final_cold_canonical' for alias in item.names):
+                        blocks.append(body[index:index+4])
+        self.assertEqual(len(blocks),1)
+        writes={}
+        class Destination:
+            def __truediv__(self,name):
+                self.name=name
+                return self
+            def write_bytes(self,data):
+                writes[self.name]=data
+                return len(data)
+        scope['source']=Destination()
+        exec(compile(ast.fix_missing_locations(ast.Module(body=blocks[0],type_ignores=[])),
+                     '<actual-selected-cold-catalog-write>','exec'),scope)
+        expected=(ROOT/current.COLD_FILES).read_bytes()
+        self.assertEqual(writes,{current.COLD_FILES:expected})
+        self.assertEqual(current.pin(expected),current.COLD_PIN)
+        self.assertEqual(json.loads(expected),scope['source_files'])
+        self.assertEqual(len(scope['source_files']['files']),1877)
+
+    def test_canonical_selection_keeps_original_process_and_writer_bodies(self):
+        from tools import hia_native_cold_prepare as original
+        native=selected.preparation
+        raw=Path(original.__file__).read_bytes()
+        before=native.service.retained_function(native.previous,'select_main',
+            native.PREVIOUS_PIN,native.scope())(raw)
+        after=native.select_main(raw)
+        for name in ('invoke','module','write_json'):
+            old=[n for n in ast.walk(before) if isinstance(n,ast.FunctionDef) and n.name==name]
+            new=[n for n in ast.walk(after) if isinstance(n,ast.FunctionDef) and n.name==name]
+            self.assertEqual(len(old),1)
+            self.assertEqual(len(new),1)
+            self.assertEqual(ast.dump(old[0],include_attributes=False),
+                             ast.dump(new[0],include_attributes=False))
+        def producer(tree):
+            return [n for n in ast.walk(tree) if isinstance(n,ast.Call)
+                    and isinstance(n.func,ast.Name) and n.func.id=='invoke' and n.args
+                    and isinstance(n.args[0],ast.Constant) and n.args[0].value=='native-contract-producer']
+        self.assertEqual(len(producer(before)),1)
+        self.assertEqual(len(producer(after)),1)
+        self.assertEqual(ast.dump(producer(before)[0],include_attributes=False),
+                         ast.dump(producer(after)[0],include_attributes=False))
+        raw=Path(native.__file__).read_bytes()
+        old_edit,new_edit=native.release.CANONICAL_COLD_ENTRYPOINT_EDIT
+        predecessor=raw.replace(new_edit,old_edit,1)
+        for endpoint in (predecessor,raw):
+            restored=native.release.entrypoint_predecessor(native.SELF,endpoint)
+            self.assertEqual(current.pin(restored),tuple(native.release.ENTRYPOINT_PINS[native.SELF]))
+        self.assertTrue(callable(native.preparation_function()))
+
     def test_complete_frontend_inverse_and_parent_pin(self):
         raw=(ROOT/frontend.PARENT).read_bytes()
         compile(ast.fix_missing_locations(frontend.selected_program(raw)),'<final-frontend>','exec')
