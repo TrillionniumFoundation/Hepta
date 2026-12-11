@@ -28,7 +28,9 @@ from .hia_program import verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE)
+    SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
+    SELFHOST_SHARED_DOMAIN)
+from .hia_compiler_producer import SELFHOST_SCALAR_SHARED_DELIVERY
 
 
 def _now():
@@ -80,6 +82,10 @@ def _value_observation(observation):
     return value
 
 class HIAAgentService:
+    def _selfhost_shared(self):
+        return (self.producer is not None
+                and self.producer.delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY)
+
     def __init__(self, state_root, *, artifact_roots=()):
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
@@ -197,6 +203,25 @@ class HIAAgentService:
             bodies["validation"]["encoding_check"] = "rerun the same pinned selfhost producer and compare the entire retained object; this is not a compiler-correctness proof"
             bodies["validation"]["independent_native_refinement"].update(
                 available=False, reason="the selected producer emits objects; this proof profile requires shared images")
+            if self._selfhost_shared():
+                from .hia_selfhost_scalar_shared import PROFILE as DELIVERY_PROFILE
+                from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
+                bodies["backend"].update(profile=DELIVERY_PROFILE, output_kinds=["shared"],
+                    external_abi="exactly one pure u8 argument/result; complete RAX normalized",
+                    max_exports=1, runtime_imports=[], shared_linker="GNU ld only",
+                    core_scope="primitive v8; one straight-line block; const, wrapping add/sub/mul and bitwise operations",
+                    delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
+                    evaluate_supported=False, adopt_supported=False,
+                    fresh_independent_proof_before_publication=True)
+                bodies["lowering"].update(rules="operator-pinned native selfhost object; closed zero-import shared linkage; fresh supplied-byte validation before publication")
+                bodies["validation"]["encoding_check"] = "rerun the same pinned compiler and linker and compare the complete retained object and final image; this is not independent semantic refinement"
+                bodies["validation"]["independent_native_refinement"] = {
+                    "available": True, "method": SELFHOST_SHARED_METHOD,
+                    "profile": SELFHOST_SHARED_SERVICE_PROFILE, "artifact_profile": SELFHOST_SCALAR_ARTIFACT_PROFILE,
+                    "output_kind": "shared", "entry_abi": "one pure primitive-v8 u8 argument/result and one Core block",
+                    "foreign_buffer_exports": [], "limits": dict(LIMITS),
+                    "inputs": "exact retained actual selfhost object, final ELF and Core; fresh proof without reemission",
+                    "proof_scope": SELFHOST_SHARED_DOMAIN, "evaluation_or_adoption_enabled": False}
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -227,6 +252,9 @@ class HIAAgentService:
                                ("self_hosting_core_guide", "HIA_SELF_HOSTING_CORE.md"),
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
+        if self._selfhost_shared():
+            self.resources["selfhost_shared_guide"] = self.store.put(
+                _agent_resource_path("docs/HIA_AGENT_SELFHOST_SHARED_V1.md").read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
         self.resources["examples"] = self.store.json(self._examples(
@@ -250,6 +278,11 @@ class HIAAgentService:
                 "verify actual encoding and, when admitted, independent native refinement",
                 "evaluate baseline and candidate on the entire frozen workload",
                 "adopt only with qualifying receipts and expected generation/epoch"]
+        elif self._selfhost_shared():
+            cold_start += ["import an explicit pure primitive-v8 u8-to-u8 straight-line Core candidate",
+                "emit shared through the selected native compiler; publication requires fresh independent supplied-byte validation",
+                "verify lowering_refinement on the exact retained object/final subject for a fresh scoped proof",
+                "retain separate object and linked receipts; evaluation and adoption are unavailable in this profile"]
         else:
             cold_start += ["import explicit primitive v8 Core with scalar exports; emit a canonical object",
                 "verify encoding by rerunning the same operator-pinned producer",
@@ -324,9 +357,11 @@ class HIAAgentService:
                     "/subject/build_receipt": "hia_emit.result.build_receipt from that same candidate/context build"},
                 "scope": "Encoding rederivation and independent native refinement are distinct checks; the latter requires the discovered shared-only Safe Core profile."},
         }
-        if self.producer is not None:
+        if self.producer is not None and not self._selfhost_shared():
             examples["emitted_native"]["arguments"]["claims"] = ["encoding_check"]
             examples["emitted_native"]["scope"] = "Rerun the same operator-pinned selfhost producer and compare the complete object. Independent shared-image refinement is unsupported by this object-only profile."
+        elif self._selfhost_shared():
+            examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. Evaluation and adoption remain unavailable."
         for name, example in examples.items():
             validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
                      "verification_examples." + name)
@@ -942,7 +977,7 @@ class HIAAgentService:
                     "reason": domain, "checker_evidence": evidence}
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            elif evidence.get("method") == SAFE_CORE_METHOD and status == "proved" and self._remaining_ms(context) <= 0:
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
@@ -984,7 +1019,7 @@ class HIAAgentService:
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") == SAFE_CORE_METHOD:
+            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program)
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
@@ -1016,6 +1051,9 @@ class HIAAgentService:
         if timeout_ms <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before emission", "codegen")
         if self.producer is not None:
+            if self._selfhost_shared():
+                return self._compile_selfhost_shared(program, kind, machine_plan, timeout_ms,
+                                                     foreign_buffer_exports=foreign_buffer_exports)
             return self._compile_selfhost(program, kind, machine_plan, timeout_ms,
                                           foreign_buffer_exports=foreign_buffer_exports)
         from .hia_program_native import emit_program_machine, compile_program_machine
@@ -1067,6 +1105,44 @@ class HIAAgentService:
             "object_sha256": raw["object_sha256"], "artifact_sha256": raw["artifact_sha256"],
             "commands": []}
 
+    def _compile_selfhost_shared(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+        if (not self._selfhost_shared() or kind != "shared" or machine_plan is not None
+                or foreign_buffer_exports != ()):
+            reject("E_HIA_SELFHOST_PROFILE", "the selected shared profile admits canonical pure-u8 shared output only", "codegen")
+        from .hia_selfhost_scalar_shared import build_verified_selfhost_scalar_shared
+        deadline = time.monotonic() + timeout_ms / 1000
+        with tempfile.TemporaryDirectory(prefix="selfhost-shared-build-", dir=self.store.root) as directory:
+            output, query_directory = Path(directory) / "program.so", Path(directory) / "queries"
+            linked = build_verified_selfhost_scalar_shared(program, output,
+                manifest=self.producer.manifest, manifest_sha256=self.producer.selection.sha256,
+                selected_producer=self.producer, timeout_seconds=min(60, deadline - time.monotonic()),
+                query_directory=query_directory)
+            data, object_bytes = output.read_bytes(), bytes.fromhex(linked["object_bytes_hex"])
+            queries = [{"name": path.name, "sha256": sha256(path.read_bytes()).hexdigest(),
+                        "artifact": self.store.put(path.read_bytes(), "machine-validation-query")}
+                       for path in sorted(query_directory.glob("*.smt2"))]
+        linked.pop("output", None)
+        producer = self.producer.description()
+        self.producer.check_receipt(linked["producer_receipt"], program, object_bytes)
+        if (linked["object_sha256"] != sha256(object_bytes).hexdigest()
+                or linked["artifact_sha256"] != sha256(data).hexdigest()
+                or len(queries) != 5 or time.monotonic() >= deadline):
+            reject("E_HIA_RECEIPT_BINDING", "shared object/final proof or original build deadline differs", "codegen")
+        object_artifact = self.store.put(object_bytes, "build-object", {
+            "schema": "hepta.hia.agent.build-object.v2", "core_sha256": program.sha256,
+            "machine_plan_sha256": None, "installation": self.identities, "producer": producer})
+        return data, {"schema": "hepta.hia.agent.selfhost-shared-build.v1", "kind": "shared",
+            "core_sha256": program.sha256, "input_sha256": program.input_sha256,
+            "implementation_sha256": self.identities["backend_sha256"],
+            "producer": producer, "producer_receipt": linked["producer_receipt"],
+            "delivery_profile": SELFHOST_SCALAR_SHARED_DELIVERY,
+            "build_deadline_met": True,
+            "linked_receipt": self.store.json(linked, "selfhost-linked-receipt"),
+            "linked_validation_queries": queries,
+            "foreign_buffer_exports": [], "machine_plan_sha256": None,
+            "object_artifact": object_artifact, "object_sha256": sha256(object_bytes).hexdigest(),
+            "artifact_sha256": sha256(data).hexdigest(), "commands": linked["commands"]}
+
     def _hia_emit(self, args):
         self._profile(args["backend_profile"], "backend")
         context = self._context(args["context"])
@@ -1074,8 +1150,10 @@ class HIAAgentService:
         for ref in args["verification_receipts"]:
             self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
-        if self.producer is not None and (codegen["kind"] != "canonical" or args["output_kind"] != "object"):
-            reject("E_HIA_SELFHOST_PROFILE", "selfhost supports canonical scalar objects only", "codegen")
+        if self.producer is not None:
+            selected_kind = "shared" if self._selfhost_shared() else "object"
+            if codegen["kind"] != "canonical" or args["output_kind"] != selected_kind:
+                reject("E_HIA_SELFHOST_PROFILE", "selfhost output differs from the selected canonical delivery profile", "codegen")
         if codegen["kind"] == "canonical":
             self._profile(codegen["lowering_profile"], "lowering")
         else:
@@ -1090,6 +1168,8 @@ class HIAAgentService:
         exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
         data, native_build = self._compile(program, args["output_kind"], plan, self._remaining_ms(context),
                                           **({"foreign_buffer_exports": exports} if exports else {}))
+        if self._selfhost_shared() and self._remaining_ms(context) <= 0:
+            reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before artifact publication", "codegen")
         metadata = {"context": args["context"], "candidate": args["candidate"],
             "core_sha256": program.sha256, "output_kind": args["output_kind"], "codegen": codegen,
             "machine_plan": plan, "installation": self.identities, "signatures": _signatures(program, exports),
@@ -1097,17 +1177,25 @@ class HIAAgentService:
             "object_artifact": native_build["object_artifact"], "object_sha256": native_build["object_sha256"]}
         if self.producer is not None:
             metadata["producer"] = native_build["producer"]
+        if self._selfhost_shared():
+            metadata["delivery_profile"] = SELFHOST_SCALAR_SHARED_DELIVERY
         artifact = self.store.put(data, "native", metadata)
         receipt = self.store.json({"schema": ("hepta.hia.agent.build.v1" if self.producer is None
+                                             else "hepta.hia.agent.build.v3" if self._selfhost_shared()
                                              else "hepta.hia.agent.build.v2"), **metadata,
             "native_artifact": artifact, "native_build": native_build,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "verification_receipts": args["verification_receipts"]}, "build-receipt")
+        if self._selfhost_shared():
+            self._build_inputs(receipt, args["context"], artifact)
+        if self._selfhost_shared() and self._remaining_ms(context) <= 0:
+            reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before result publication", "codegen")
         return {"candidate": args["candidate"], "native_artifact": artifact, "build_receipt": receipt,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "codegen_backend": "hia-direct" if self.producer is None else "hia-selfhost",
             "llvm_codegen_used": False, "external_assembler_used": False,
-            "linker_used": args["output_kind"] == "shared", "native_execution_observed": False, "adopted": False}
+            "linker_used": args["output_kind"] == "shared", "native_execution_observed": False, "adopted": False,
+            **({"selfhost_delivery_profile": SELFHOST_SCALAR_SHARED_DELIVERY} if self._selfhost_shared() else {})}
 
     def _native(self, ref, context=None):
         data, metadata = self.store.get(ref, kind="native")
@@ -1135,7 +1223,9 @@ class HIAAgentService:
         if any(record.get(name) != value for name, value in metadata.items()):
             reject("E_HIA_RECEIPT_BINDING", "build record differs from retained native metadata")
         built = record.get("native_build")
-        expected_schema = "hepta.hia.agent.build.v1" if self.producer is None else "hepta.hia.agent.build.v2"
+        expected_schema = ("hepta.hia.agent.build.v1" if self.producer is None else
+                           "hepta.hia.agent.build.v3" if self._selfhost_shared() else
+                           "hepta.hia.agent.build.v2")
         if record.get("schema") != expected_schema:
             reject("E_HIA_RECEIPT_BINDING", "build receipt schema differs from the selected producer")
         if (type(built) is not dict or type(record.get("object_artifact")) is not dict
@@ -1153,56 +1243,140 @@ class HIAAgentService:
             "machine_plan_sha256": built.get("machine_plan_sha256"), "installation": self.identities}
         if self.producer is not None:
             producer = self.producer.description()
+            shared = self._selfhost_shared()
             if (record.get("producer") != producer or built.get("producer") != producer
-                    or record["output_kind"] != "object" or record["machine_plan"] is not None
+                    or record["output_kind"] != ("shared" if shared else "object")
+                    or record["machine_plan"] is not None
                     or record["codegen"]["kind"] != "canonical"
                     or built.get("machine_plan_sha256") is not None
                     or built.get("foreign_buffer_exports") != []
-                    or built.get("schema") != "hepta.hia.agent.selfhost-build.v1"):
+                    or built.get("schema") != ("hepta.hia.agent.selfhost-shared-build.v1" if shared
+                                                else "hepta.hia.agent.selfhost-build.v1")):
                 reject("E_HIA_RECEIPT_BINDING", "selfhost build does not match its selected producer profile")
-            self.producer.check_receipt(built.get("producer_receipt"), program, data)
+            self.producer.check_receipt(built.get("producer_receipt"), program, object_bytes)
             expected_metadata.update(schema="hepta.hia.agent.build-object.v2", producer=producer)
         if (object_metadata != expected_metadata or sha256(object_bytes).hexdigest() != record["object_sha256"]
                 or record["object_artifact"]["sha256"] != record["object_sha256"]
                 or record["output_kind"] == "object" and object_bytes != data):
             reject("E_HIA_RECEIPT_BINDING", "retained object differs from its exact build binding")
+        if self._selfhost_shared():
+            self._check_selfhost_shared_build(ref, record, program, object_bytes, data)
         return record, data, object_bytes, program
+
+    def _check_selfhost_shared_build(self, ref, record, program, object_bytes, final_bytes):
+        """Consume the original linked receipt without treating it as a new proof."""
+        from .hia_selfhost_scalar_shared import PROFILE, _source_identity
+        from .hia_program_selfhost import TARGET
+        from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+        from .hia_selfhost_shared_proof import consume
+        built = record["native_build"]
+        if (record.get("delivery_profile") != SELFHOST_SCALAR_SHARED_DELIVERY
+                or built.get("delivery_profile") != SELFHOST_SCALAR_SHARED_DELIVERY
+                or built.get("build_deadline_met") is not True):
+            reject("E_HIA_RECEIPT_BINDING", "shared delivery identity or original build deadline differs")
+        linked, _ = self.store.get_json(built.get("linked_receipt"), kind="selfhost-linked-receipt")
+        expected = {"schema": "hepta.hia.selfhost-scalar-shared-build.v1", "ok": True,
+            "profile": PROFILE, "target": TARGET, "kind": "shared",
+            "status": "independently_smt_validated_not_executed", "artifact_layout": SELFHOST_SCALAR_LAYOUT,
+            "core_sha256": program.sha256, "input_sha256": program.input_sha256,
+            "object_sha256": sha256(object_bytes).hexdigest(), "object_bytes": len(object_bytes),
+            "object_bytes_hex": object_bytes.hex(), "artifact_sha256": sha256(final_bytes).hexdigest(),
+            "artifact_bytes": len(final_bytes), "exports": sorted(program.scalar_entrypoints),
+            "producer": self.producer.description(), "producer_receipt": built["producer_receipt"],
+            "source_identity": _source_identity(), "commands": built.get("commands"),
+            "flags": ["-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", "-z", "relro",
+                      "-z", "now", "--build-id=none", "--hash-style=both"],
+            "claims": {"native_compiler_executed": True, "python_emitter_used": False,
+                "fallback_used": False, "external_assembler_used": False, "external_linker_used": True,
+                "fresh_independent_actual_byte_validation": True, "generated_program_executed": False,
+                "actual_loaded_bytes_observed": False, "serialized_receipt_authorizes_execution": False,
+                "whole_worker_self_hosted": False, "whole_language_soundness_proved": False,
+                "loaded_python_correspondence_proved": False, "mcp_profile_enabled": True,
+                "production_activated": False}}
+        if (type(linked) is not dict or any(linked.get(key) != value for key, value in expected.items())
+                or "output" in linked or type(linked.get("validation")) is not dict):
+            reject("E_HIA_RECEIPT_BINDING", "linked receipt differs from the retained object, final image or selected producer")
+        validation = linked["validation"]
+        try:
+            binding = bind_selfhost_scalar_artifact(object_bytes, final_bytes, expected["exports"][0])
+        except ValueError as exc:
+            reject("E_HIA_RECEIPT_BINDING", "retained selfhost shared bytes fail their independent layout: " + str(exc))
+        if validation.get("image_binding") != binding["binding"]:
+            reject("E_HIA_RECEIPT_BINDING", "linked proof does not bind the complete retained body and wrapper")
+        self._check_machine_queries(built.get("linked_validation_queries"), validation)
+        subject = {"candidate_core_sha256": program.sha256,
+                   "native_artifact": record["native_artifact"], "build_receipt": ref}
+        evidence = {"method": SELFHOST_SHARED_METHOD, "outcome": "proved",
+            "profile": validation.get("profile"), "service_profile": SELFHOST_SHARED_SERVICE_PROFILE,
+            "delivery_profile": SELFHOST_SCALAR_SHARED_DELIVERY,
+            "artifact_binding": self._native_refinement_binding(subject, record, program, object_bytes, final_bytes),
+            "source_identity": validation.get("source_identity"),
+            "checker_sha256": digest(validation.get("source_identity")),
+            "solver": validation.get("solver"), "validation": validation,
+            "deadline_met": built["build_deadline_met"]}
+        consume("proved", subject, evidence)
 
     @staticmethod
     def _native_refinement_binding(subject, built, program, object_bytes, final_bytes):
-        return {"candidate_core_sha256": program.sha256, "input_sha256": program.input_sha256,
+        binding = {"candidate_core_sha256": program.sha256, "input_sha256": program.input_sha256,
             "native_artifact": subject["native_artifact"], "build_receipt": subject["build_receipt"],
             "object_artifact": built["object_artifact"], "object_sha256": sha256(object_bytes).hexdigest(),
             "final_image_sha256": sha256(final_bytes).hexdigest(), "output_kind": built["output_kind"],
             "entry_symbols": [fn["name"] for fn in program.as_dict()["functions"]],
             "foreign_buffer_exports": built["native_build"].get("foreign_buffer_exports")}
+        if built.get("delivery_profile") == SELFHOST_SCALAR_SHARED_DELIVERY:
+            from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+            binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
+                           artifact_layout=SELFHOST_SCALAR_LAYOUT)
+        return binding
 
     def _independent_native_refinement(self, args, program, context):
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
+        selected_shared = self._selfhost_shared()
+        method, service_profile, artifact_profile, domain = (
+            SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
+        validation_options = {}
+        if selected_shared:
+            from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
+            from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+            method, service_profile, artifact_profile, domain = (
+                SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
+                SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SHARED_DOMAIN)
+            validation_options["artifact_layout"] = SELFHOST_SCALAR_LAYOUT
         subject = args["subject"]
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], args["context"], subject["native_artifact"])
         if retained.sha256 != program.sha256:
             reject("E_HIA_RECEIPT_BINDING", "retained machine subject differs from the requested Core", "verification")
         identity = _checker_source_identity()
-        evidence = {"method": SAFE_CORE_METHOD, "profile": ARTIFACT_PROFILE,
-            "service_profile": SAFE_CORE_SERVICE_PROFILE,
+        evidence = {"method": method, "profile": artifact_profile,
+            "service_profile": service_profile,
             "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
             "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
             "validation": None, "queries": [], "deadline_met": False}
+        if selected_shared:
+            evidence["delivery_profile"] = SELFHOST_SCALAR_SHARED_DELIVERY
 
         def finish(status, reason=None):
             evidence["outcome"] = status
             if reason is not None:
                 evidence["reason"] = reason
-            return status, SAFE_CORE_DOMAIN, evidence
+            return status, domain, evidence
 
         if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
-            _profile(program, foreign_buffer_exports=())
+            if selected_shared:
+                from .hia_selfhost_scalar_shared import _admit
+                _admit(program)
+            else:
+                _profile(program, foreign_buffer_exports=())
         except SafeCoreRejected as exc:
+            return finish("unsupported", str(exc))
+        except ValueError as exc:
+            if not selected_shared:
+                raise
             return finish("unsupported", str(exc))
         remaining = min(60000, self._remaining_ms(context))
         if remaining < 100:
@@ -1212,7 +1386,7 @@ class HIAAgentService:
             query_directory = Path(directory) / "queries"
             try:
                 evidence["validation"] = validate_safe_core_artifact(program, object_bytes, final_bytes,
-                    timeout_ms=remaining, query_directory=query_directory)
+                    timeout_ms=remaining, query_directory=query_directory, **validation_options)
                 status = "proved"
             except SafeCoreRejected as exc:
                 evidence["validation"] = exc.validation
@@ -1243,19 +1417,27 @@ class HIAAgentService:
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], context, subject["native_artifact"])
         expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes)
-        if program.sha256 != retained.sha256 or evidence.get("artifact_binding") != expected:
+        method = SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD
+        if (evidence.get("method") != method or program.sha256 != retained.sha256
+                or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
-            from .hia_safe_core_elf import bind_final_artifact
-            binding = bind_final_artifact(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
+            if self._selfhost_shared():
+                from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
+            else:
+                from .hia_safe_core_elf import bind_final_artifact as binder
+            binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
-        queries = evidence.get("queries")
+        self._check_machine_queries(evidence.get("queries"), validation)
+
+    def _check_machine_queries(self, queries, validation):
         if type(queries) is not list:
             reject("E_HIA_PROOF_SCOPE", "machine proof lacks retained query identities", "verification")
         reports = [] if validation is None else validation.get("obligations", [])
-        if validation is not None and len(queries) != len(reports):
+        if (type(reports) is not list or any(type(report) is not dict for report in reports)
+                or validation is not None and len(queries) != len(reports)):
             reject("E_HIA_PROOF_SCOPE", "machine proof query inventory differs", "verification")
         for index, query in enumerate(queries):
             if type(query) is not dict or set(query) != {"name", "sha256", "artifact"}:
@@ -1325,6 +1507,8 @@ class HIAAgentService:
             "scope": "observed request prefix; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"}
 
     def _hia_evaluate(self, args):
+        if self._selfhost_shared():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable evaluation", "execution")
         from .hia_agent_runner import run_native_batch, run_reference_batch
         from .hia_agent_buffers import validate_cases
         started = time.monotonic_ns()
@@ -1536,6 +1720,8 @@ class HIAAgentService:
         return snapshot
 
     def _hia_adopt(self, args):
+        if self._selfhost_shared():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable adoption", "adoption")
         context = self._context(args["context"])
         evaluation, _ = self.store.get_json(args["evaluation_receipt"], kind="evaluation-receipt")
         if (evaluation["context"] != args["context"] or evaluation["candidate_artifact"] != args["candidate_artifact"]

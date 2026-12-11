@@ -27,9 +27,10 @@ class Instruction:
     size: int
 
 
-def decode(data):
+def decode(data, *, selfhost_scalar_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
+    require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -108,6 +109,20 @@ def decode(data):
                 op, args = "ud2", ()
             else:
                 raise SafeCoreMachineRejected("unsupported 0F opcode")
+        elif (selfhost_scalar_forms and rex == 0x48 and opcode == 0x8b
+              and data[pc:pc + 2] == b"\x04\x24"):
+            # The selfhost scalar body probes its newly allocated stack frame.
+            # Admit only MOV RAX,[RSP], without changing the ordinary ModRM
+            # profile. The existing memory model retains arbitrary initial
+            # bytes and still proves this read lies within the active stack.
+            take(2)
+            op, args = "load", (0, 4, 0)
+        elif selfhost_scalar_forms and rex == 0x48 and opcode == 0x25:
+            # AND RAX,sign-extended imm32 has the same modeled ALU semantics
+            # as the admitted register ModRM spelling. Only this exact REX.W
+            # accumulator form is added to the explicit selfhost profile.
+            immediate = int.from_bytes(take(4), "little", signed=True)
+            op, args = "immediate_alu", ("and", 0, immediate)
         elif opcode in (0x89, 0x8b, 0x8d, 0x88):
             mode, reg, rm, disp, group = modrm()
             if opcode == 0x88:
@@ -177,9 +192,9 @@ class State:
 class Executor:
     """Symbolically execute exact decoded bytes under an explicit caller contract."""
 
-    def __init__(self, theory, binding, words, loan):
+    def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
-        self.code = decode(binding["text"])
+        self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms)
         self.calls, self.entry = binding["calls"], binding["entry"]
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
                 "call instruction inventory differs from checked relocations")

@@ -66,6 +66,21 @@ def bind_scalar_leaf_artifact(object_bytes, final_bytes, export):
     model must establish the pure leaf instruction and Core semantics before
     loading.  This function neither emits nor executes machine code.
     """
+    return _bind_zero_import_scalar_artifact(object_bytes, final_bytes, export,
+                                            layout=LEAF_LAYOUT)
+
+
+def _bind_zero_import_scalar_artifact(object_bytes, final_bytes, export, *,
+                                      layout, internal_prefix=False):
+    """Common closed loader checks; callers separately admit machine control flow.
+
+    The public leaf entry keeps its exact whole-function symbol requirement.
+    A different explicit profile may admit an unsymbolized internal prefix and
+    one public wrapper covering the remaining suffix. Every text byte is still
+    bound to the same unique executable mapping; this helper admits no imports,
+    relocations, extra dynamic symbols, loader hooks or writable code.
+    """
+    require(type(internal_prefix) is bool, "explicit closed text partition required")
     obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
     abi = inspect_owned_shared_elf(final_bytes, (export,))
     require(abi["unresolved_imports"] == [], "leaf images cannot import functions")
@@ -92,13 +107,18 @@ def bind_scalar_leaf_artifact(object_bytes, final_bytes, export):
             "leaf object must have zero relocations")
 
     null = {"name": "", "info": 0, "other": 0, "shndx": 0, "value": 0, "size": 0}
+    source_symbols = obj.symbols(".symtab")
+    require(len(source_symbols) == 3, "closed scalar object symbol count differs")
+    entry = source_symbols[2]["value"] if internal_prefix else 0
+    require((0 < entry < source["size"]) if internal_prefix else entry == 0,
+            "closed scalar body/wrapper partition differs")
     src = {"name": export, "info": 18, "other": 0, "shndx": source["index"],
-           "value": 0, "size": source["size"]}
-    dst = dict(src, shndx=linked["index"], value=linked["addr"])
+           "value": entry, "size": source["size"] - entry}
+    dst = dict(src, shndx=linked["index"], value=linked["addr"] + entry)
     dynamic = final.section(".dynamic")
-    require(obj.symbols(".symtab") == [null,
+    require(source_symbols == [null,
             {"name": "", "info": 3, "other": 0, "shndx": source["index"], "value": 0, "size": 0}, src],
-            "leaf object must contain exactly one complete public function")
+            "closed scalar object must contain exactly its public function suffix")
     require(final.symbols(".symtab") == [null,
             {"name": "_DYNAMIC", "info": 1, "other": 0, "shndx": dynamic["index"],
              "value": dynamic["addr"], "size": 0}, dst] and
@@ -106,7 +126,7 @@ def bind_scalar_leaf_artifact(object_bytes, final_bytes, export):
             "leaf final function, import or dynamic symbol inventory differs")
     require(_functions(obj, source, ".symtab") == {export: src} and
             _functions(final, linked, ".symtab") == {export: dst},
-            "leaf function does not cover all text")
+            "closed scalar public function extent differs")
     for elf in (obj, final):
         require(elf.section(".symtab")["info"] == 2 and
                 elf.section(".symtab")["link"] == elf.section(".strtab")["index"],
@@ -184,12 +204,12 @@ def bind_scalar_leaf_artifact(object_bytes, final_bytes, export):
         tags[tag] = value
     require(terminated and tags == expected_tags, "leaf dynamic loader authorities differ")
     _lookup_tables(final, tags, export)
-    return {"text": linked["data"], "text_vaddr": linked["addr"], "entry": 0, "calls": {},
-            "binding": {"layout": LEAF_LAYOUT, "object_sha256": sha256(object_bytes).hexdigest(),
+    return {"text": linked["data"], "text_vaddr": linked["addr"], "entry": entry, "calls": {},
+            "binding": {"layout": layout, "object_sha256": sha256(object_bytes).hexdigest(),
                         "final_image_sha256": sha256(final_bytes).hexdigest(),
                         "linked_text_sha256": sha256(linked["data"]).hexdigest(),
                         "linked_text_file_offset": linked["offset"], "linked_text_vaddr": linked["addr"],
-                        "relocations": [], "entry_offset": 0, "entry_symbol": export,
+                        "relocations": [], "entry_offset": entry, "entry_symbol": export,
                         "dynamic_binding": "NOW", "dynamic_imports": [],
                         "external_semantics": "no imported calls or loader hooks",
                         "effective_relro_vaddr": [protected_start, protected_end]}}
