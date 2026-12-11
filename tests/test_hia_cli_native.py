@@ -80,19 +80,20 @@ def parser_outcome(owner, argv, *, selected):
     return answer, output.getvalue(), errors.getvalue()
 
 
-def entry_outcome(argv, manifest=None):
+def entry_outcome(argv, manifest=None, *, owner=None):
     output, errors = io.StringIO(), io.StringIO()
     with ExitStack() as stack:
         stack.enter_context(redirect_stdout(output))
         stack.enter_context(redirect_stderr(errors))
         if manifest is not None:
             stack.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
+        if manifest is not None or owner is not None:
             stack.enter_context(patch.object(cli, "_reference_hia_main",
                                             side_effect=AssertionError("retained CLI entered")))
             stack.enter_context(patch.object(argparse, "ArgumentParser",
                                             side_effect=AssertionError("retained parser entered")))
         try:
-            answer = ("return", cli.hia_main(argv))
+            answer = ("return", owner.run(argv, cli) if owner is not None else cli.hia_main(argv))
         except SystemExit as error:
             answer = ("exit", error.code)
         except BaseException as error:
@@ -284,6 +285,121 @@ class CliNativeTests(unittest.TestCase):
                                      'kind': 'object', 'target': 'x86_64-unknown-linux-gnu'})
         self.observations.append({'test': self.id(), 'calls': calls,
                                   'native_build_semantics_qualified_by_this_control': False})
+
+
+    def test_all_platform_backend_and_target_choices_match_reference(self):
+        for backend in cli.HIA_BUILD_BACKENDS:
+            for target in cli.HIA_BUILD_TARGETS:
+                argv = ["build", "source.core.hepta", "-o", "output.o",
+                        "--backend", backend, "--target", target]
+                if backend == "selfhost":
+                    argv += ["--selfhost-manifest", "compiler.json",
+                             "--selfhost-manifest-sha256", "c" * 64]
+                with self.subTest(backend=backend, target=target):
+                    actual = self.assert_parse_same(argv)
+                    self.assertEqual(actual[0][0], "namespace")
+                    self.assertEqual(actual[0][1]["backend"], backend)
+                    self.assertEqual(actual[0][1]["target"], target)
+
+    def test_hia_continuation_emits_actual_platform_objects_in_hosted_environment(self):
+        from tools.qualify_hia_macos_arm64_scalar import fixtures
+        folder = self.folder / "platform-objects"
+        folder.mkdir(mode=0o700)
+        source = folder / "scalar.core.hepta"
+        source.write_text(json.dumps(fixtures()[0]["document"]))
+        cases = (
+            ("native", "x86_64-unknown-linux-gnu", 11, "ELF64", 62),
+            ("aarch64-direct", "aarch64-unknown-linux-gnu", 43, "ELF64", 183),
+            ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
+            ("android-arm64-scalar-object-hosted", "aarch64-linux-android", 44, "ELF64", 183),
+        )
+        real_effect = CliSession._effect
+        rows = []
+        for backend, target, command, object_format, machine in cases:
+            with self.subTest(backend=backend):
+                output = folder / (backend + ".o")
+                argv = ["build", str(source), "-o", str(output),
+                        "--backend", backend, "--target", target]
+                entered = []
+                def effect(session, operation, *args):
+                    entered.append(operation)
+                    return real_effect(session, operation, *args)
+                # These hosted profiles reject every native helper selector.
+                # Exercise the real pinned HIA continuation without setting one;
+                # the public selected-environment refusal is covered separately.
+                with patch.dict(os.environ, environment({"PATH": ""}), clear=True):
+                    expected = entry_outcome(argv)
+                    self.assertEqual(expected[0], ("return", 0), expected)
+                    reference_bytes = output.read_bytes()
+                    output.unlink()
+                    with patch.object(CliSession, "_effect", effect):
+                        actual = entry_outcome(argv, owner=self.owner)
+                self.assertEqual(actual, expected)
+                data = output.read_bytes()
+                self.assertEqual(data, reference_bytes)
+                self.assertEqual(set(entered) & {11, 42, 43, 44}, {command})
+                report = json.loads(actual[1])
+                self.assertEqual(report["target"], target)
+                self.assertEqual(report["artifact_sha256"], sha256(data).hexdigest())
+                if object_format == "ELF64":
+                    self.assertEqual(data[:6], b"\x7fELF\x02\x01")
+                    self.assertEqual(struct.unpack_from("<HH", data, 16), (1, machine))
+                else:
+                    self.assertEqual(struct.unpack_from("<II", data), (0xFEEDFACF, machine))
+                    self.assertEqual(struct.unpack_from("<I", data, 12)[0], 1)
+                rows.append({"backend": backend, "target": target, "format": object_format,
+                             "machine": machine, "artifact_sha256": sha256(data).hexdigest(),
+                             "actual_native_effects": entered})
+        self.observations.append({"test": self.id(), "objects": rows,
+                                  "native_helper_selector_present": False,
+                                  "target_execution_qualified": False,
+                                  "whole_native_delivery_qualified": False})
+
+    def test_platform_target_conflicts_and_native_helper_refusals_do_not_publish(self):
+        from tools.qualify_hia_macos_arm64_scalar import fixtures
+        folder = self.folder / "platform-refusals"
+        folder.mkdir(mode=0o700)
+        source = folder / "scalar.core.hepta"
+        source.write_text(json.dumps(fixtures()[0]["document"]))
+        cases = (
+            ("native", "x86_64-unknown-linux-gnu"),
+            ("aarch64-direct", "aarch64-unknown-linux-gnu"),
+            ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13"),
+            ("android-arm64-scalar-object-hosted", "aarch64-linux-android"),
+        )
+        for backend, admitted_target in cases:
+            for target in cli.HIA_BUILD_TARGETS:
+                if target == admitted_target:
+                    continue
+                output = folder / (backend + "-" + target + ".o")
+                argv = ["build", str(source), "-o", str(output),
+                        "--backend", backend, "--target", target]
+                with self.subTest(backend=backend, target=target), \
+                        patch.dict(os.environ, environment(), clear=True):
+                    expected = entry_outcome(argv)
+                    actual = entry_outcome(argv, owner=self.owner)
+                    self.assertEqual(actual, expected)
+                    self.assertEqual(actual[0], ("return", 2))
+                    self.assertFalse(output.exists())
+                    if backend == "native":
+                        self.assertEqual(entry_outcome(argv, self.manifest), expected)
+        for backend, target in cases[1:]:
+            output = folder / (backend + "-selected.o")
+            argv = ["build", str(source), "-o", str(output),
+                    "--backend", backend, "--target", target]
+            with self.subTest(backend=backend, refusal="native helper selection"), \
+                    patch.dict(os.environ, environment(), clear=True):
+                actual = entry_outcome(argv, self.manifest)
+                self.assertEqual(actual[0], ("return", 2), actual)
+                self.assertIn("does not accept native helper selections", actual[1])
+                self.assertIn(SELECTOR, actual[1])
+                self.assertFalse(output.exists())
+            argv += ["--selfhost-manifest", "compiler.json",
+                     "--selfhost-manifest-sha256", "d" * 64]
+            with self.subTest(backend=backend, refusal="selfhost pins"), \
+                    patch.dict(os.environ, environment(), clear=True):
+                self.assertEqual(entry_outcome(argv, self.manifest), entry_outcome(argv))
+                self.assertFalse(output.exists())
 
     def test_argparse_order_abbreviation_clusters_repetition_and_sentinel(self):
         cases = [
