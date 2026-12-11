@@ -214,3 +214,13 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 所有路线的最终对象都可以是原生机器码，但这不代表构建时整个后端都已经由 HIA 承担。把低开销 leaf 移入 HIA 自举编译器并通过公开工具选择，仍是明确工作项。
 
 重新装配当前未改的 selfhost.hepta（466,227 字节，SHA256 388b182e42675f11435867dd99520e9452a4ff48e23c0766a3952b662acc7627）得到 125/128 函数、1470/1536 块、8136/8192 操作，剩余 56 操作。下一步优先模块化及独立编译，保留既有资源契约。
+
+### 独立 selfhost shared API 的真实执行记录
+
+精确源码 5b1b200fed0dfeea2a7aa6d666f31cbfafbfc255 上，使用本轮同源冷启动 B3 与新生成的 compiler manifest：9/9 程序完成真实编译、GNU 链接、45 项独立 SMT 义务和 9216 次完整 RAX/装载字节观察，全部通过；2942 个受控文件前后清单一致，所有者 exit 0 且清理完成。命令实际约 2.032 秒，原始 180+3 秒额度未改。这只验证该 standalone pure-u8 API，不转移到另一提交、宽 profile、MCP 或生产部署。
+
+公开摘要：[HIA_SELFHOST_SHARED_ACTUAL_20261211_38B4.json](HIA_SELFHOST_SHARED_ACTUAL_20261211_38B4.json)。容量双重见证：[HIA_SELFHOST_CAPACITY_20261211_38B4.json](HIA_SELFHOST_CAPACITY_20261211_38B4.json)。
+
+[匹配性能可复核证据](https://github.com/TrillionniumFoundation/Hepta/tree/25c565627d74893583af8048899df6dd1330dd0a/docs/evidence/hia-audit-20261211/leaf-affine) 保留样本、命令、独立证明查询及产物 hex。公开文件明确是移除私有路径后的衍生件，原 capture 身份另行记录；它们不是未经改动的原始回执。121 个性能证据文件没有进入 compiler/bootstrap source authority。
+
+原 #1263 超时记录中，B1=B2=B3 及修改后收敛产物实际上已经生成；之后整套资格阶段触及 180 秒且缺少最终成功报告。准确结论是完整资格未完成，而不是编译器没有生成 B3。
