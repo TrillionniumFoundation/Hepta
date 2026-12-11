@@ -232,7 +232,8 @@ def main():
     engine.captured, engine.PINS = {}, {}
     report = {
         "schema": "hepta.hia.current-publication-root-native-construction.v1", "passed": False,
-        "scope": "COMPLETE_CURRENT_ROOT_COMPONENT_CONSTRUCTION", "native_calls": [], "dependencies": {},
+        "scope": "CANDIDATE_CURRENT_ROOT_COMPONENT_CONSTRUCTION", "native_calls": [], "dependencies": {},
+        "candidate_source_overrides_explicit": True, "physical_current_root_qualified": False,
         "whole_cold_qualified": False, "whole_release_qualified": False, "same_installation_qualified": False,
         "historical_qualification_transferred": False, "source_modified": False,
         "budget_seconds": engine.LIMIT, "per_native_call_seconds": engine.PER_CALL,
@@ -301,6 +302,8 @@ def main():
             for name, raw in actual.items():
                 (output / "products" / (str(ordinal) + "-" + name)).write_bytes(raw)
             engine.save()
+        require(report["strict_replays"][0] == report["strict_replays"][1],
+                "two complete root observations differ")
         for name, raw in {**overrides, GRAPH: candidate}.items():
             destination = output / "candidate" / name
             destination.parent.mkdir(parents=True, exist_ok=True)
