@@ -172,11 +172,17 @@ def _seal_bridge_image(raw):
 def _bridge_identity(bridge):
     if type(bridge) is not dict or set(bridge) != {"binary", "build_receipt"}:
         _reject("bridge requires binary and build_receipt paths")
+    adapter = ROOT / "rust/hia-ndu-bridge"
+    builder = ROOT / "tools/build_hia_ndu_bridge.py"
+    if not (adapter / "upstream.json").is_file() or not builder.is_file():
+        _reject("native NDU advice requires the matching source checkout with rust/hia-ndu-bridge "
+                "and tools/build_hia_ndu_bridge.py; the wheel installs the hosted macro CLI, "
+                "not these native build assets")
     binary = Path(bridge["binary"]).resolve()
     receipt_path = Path(bridge["build_receipt"]).resolve()
     receipt_bytes = _read_file(receipt_path, 4 * 1024 * 1024)
     receipt = _json(receipt_bytes)
-    locked = _json((ROOT / "rust/hia-ndu-bridge/upstream.json").read_bytes())
+    locked = _json((adapter / "upstream.json").read_bytes())
     expected = {"schema": "hepta.hia.ndu-build.v1", "upstream": locked,
                 "original_rust_sources_unchanged": True,
                 "all_original_non_manifest_inputs_unchanged": True,
@@ -188,12 +194,11 @@ def _bridge_identity(bridge):
             type(receipt.get(k)) is not type(v) or receipt[k] != v
             for k, v in expected.items()):
         _reject("bridge build receipt has wrong source, scope or build gates")
-    adapter = ROOT / "rust/hia-ndu-bridge"
     inputs = {str(p.relative_to(adapter)): sha256(p.read_bytes()).hexdigest()
               for p in sorted(adapter.rglob("*")) if p.is_file()}
     if (receipt.get("adapter_files") != inputs
             or receipt.get("cargo_lock_sha256") != inputs.get("Cargo.lock")
-            or receipt.get("builder_sha256") != sha256((ROOT / "tools/build_hia_ndu_bridge.py").read_bytes()).hexdigest()):
+            or receipt.get("builder_sha256") != sha256(builder.read_bytes()).hexdigest()):
         _reject("bridge adapter, lock or builder differs from the recorded build")
     data = _read_file(binary, 128 * 1024 * 1024)
     binary_sha = sha256(data).hexdigest()

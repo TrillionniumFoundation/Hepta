@@ -8,8 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14.10'
-      - name: Install independent schema comparison dependency
-        run: python -m pip install jsonschema==4.26.0
+      - name: Install schema comparison and isolated wheel prerequisites
+        run: python -m pip install jsonschema==4.26.0 setuptools==84.2.1 wheel==0.48.0
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -26,7 +26,7 @@ jobs:
       - name: Original selfhost build deadline through publication
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning installation identity controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_installed_cli
       - name: Core source and independent reference controls
         run: |
           python -B - <<'PY'

@@ -402,6 +402,7 @@ SOURCE_FILES = (
     'docs/HIA_AGENT_MACHINE_PLANS.md',
     'docs/HIA_AGENT_MACRO_POLICY.md',
     'tests/test_hia_agent_macro_policy.py',
+    'tests/test_hia_macro_installed_cli.py',
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
     'tests/test_hia_agent_tool_discovery.py',
