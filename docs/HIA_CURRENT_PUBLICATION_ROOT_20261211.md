@@ -3,7 +3,9 @@
 The publication-policy migrations and current prepare/sidecar products now have
 a complete root candidate. This change materializes its three source endpoints:
 the seven-component identity catalog, the HIA catalog program, and the root
-construction graph. The physical-source replay is a separate required step.
+construction graph. The first physical-source replay has now passed for its
+explicit source snapshot. The later metadata successor is a fourth source
+relationship and requires a fresh replay from the final combined source.
 
 ## Observed construction
 
@@ -46,6 +48,38 @@ The graph interpreter and original construction assertions are unchanged.
 External dependencies are built through the retained product registry; this
 component observation does not claim that every dependency graph has executed
 all of its statements. A complete release run remains necessary.
+
+## Actual physical replay and current metadata
+
+The physical replay completed at commit
+`9453e0aedb82c470faec2edf93a92997f71ce368`, tree
+`1d34020d2007920ce9b2dc689131a82f9d132e34`. It made 264 successful native calls,
+captured 469 complete inputs (464 repository sources and five external inputs),
+and executed the root twice with an empty source-override map. Both complete
+observations matched the candidate, all 578 comparisons passed, and both
+complete products had the size and digest reported above. The process exited
+successfully after 67.69 seconds. The compressed record is retained as
+`docs/hia_current_publication_root_evidence/physical-current-root.json.gz`.
+
+The subsequent default-admission and package integrations change some captured
+host Python inputs. This 9453 record remains evidence for its original source;
+it is not qualification for those changed inputs.
+
+The previous root metadata still described a 12,899,088-byte product. The new
+`tools/hia_current_publication_root_release.py` preserves that entire metadata
+as its historical predecessor and records the actual constructed root product,
+its exact construction source, complete evidence, and current component
+identities. The current metadata is 144,104 bytes, SHA-256
+`8e6822023bb540345609672677f8ac0449fc111f19ee3516d57ab24df21834d7`.
+
+Only the original graph's two metadata-identity literals change in this next
+step. Combined with the preceding 26 literals, the four-source relationship
+contains 28 identity-literal edits and preserves every original execution and
+comparison operation. Its complete inverse reproduces all four predecessor
+files. The resulting 107,716-byte graph has SHA-256
+`c5f20e4523dc59762f5014299ace8281fe0c6cf1ccf1c02fb892bface21f0e8a`.
+Current execution and whole-delivery qualification remain false in this
+metadata until separately observed through the production pipeline.
 
 ## Remaining delivery boundary
 
