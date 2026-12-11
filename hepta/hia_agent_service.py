@@ -397,6 +397,7 @@ class HIAAgentService:
         started = time.monotonic_ns()
         request_id = "unadmitted-" + uuid.uuid4().hex
         key, reserved, context_id, response = None, False, None, None
+        proof_preparing, proof_terminal_started = False, False
         try:
             # Snapshot before inspecting any mutable producer dictionaries.
             arguments = decode_data(wire(arguments))
@@ -453,16 +454,38 @@ class HIAAgentService:
                                               (wire(response).decode(), key))
                         reserved = False
             else:
+                # A signal between the effect, response assignment, validation
+                # and publication must leave the admitted verify intent unknown.
+                proof_preparing = tool == "hia_verify"
                 result = getattr(self, "_" + tool)(arguments)
                 response = {"contract_version": VERSION, "request_id": request_id,
                             "status": "completed", "result": result}
                 validate(response, self.tools[tool]["outputSchema"], "result")
                 if tool == "hia_verify":
                     self._check_machine_proof_deadline(context, result["checks"])
+                    prepared = self._prepare_proof_publication(arguments, response)
+                    if prepared is not None:
+                        with self.store.proof_publication_transaction():
+                            self._retain_proof_publication(prepared, response)
+                            self._check_machine_proof_deadline(context, result["checks"])
+                            # Once terminal publication begins, an unconfirmed
+                            # COMMIT must never be followed by a replacement row.
+                            proof_terminal_started = True
+                            self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
+                                (context_id, tool, request_id, str(time.monotonic_ns() - started), response["status"],
+                                 wire({"error": None, "replayed": False}).decode()))
+                            self._write_proof_response(prepared, wire(response))
+                        reserved = False
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
+            if proof_terminal_started:
+                raise
             response = self._error(request_id, exc)
+        except BaseException:
+            if proof_preparing:
+                proof_terminal_started = True
+            raise
         finally:
-            if response is not None:
+            if response is not None and not proof_terminal_started:
                 # Preserve every attempted request, including malformed, slower,
                 # timed-out and rejected candidates; exact replay costs no effect.
                 self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
@@ -1016,8 +1039,8 @@ class HIAAgentService:
                 reject("E_HIA_PROOF_SCOPE", "proof scope or retained checker conclusion differs; rerun verification with a fresh request key", "verification")
         return record
 
-    def _replay_verification(self, response, arguments):
-        """Observe an original result only if its complete scope remains valid."""
+    def _checked_verification_response(self, response, arguments):
+        """Check exact retained scope without publishing or upgrading it."""
         try:
             validate(response, self.tools["hia_verify"]["outputSchema"], "replayed verification")
         except AgentRejected as exc:
@@ -1032,6 +1055,149 @@ class HIAAgentService:
                 or retained["validation_profile"] != arguments["validation_profile"]
                 or [check["claim"] for check in retained["checks"]] != arguments["claims"]):
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
+        return retained
+
+    def _replay_verification(self, response, arguments):
+        """Observe an original result; old receipts never gain an association."""
+        retained = self._checked_verification_response(response, arguments)
+        ref = response["result"]["verification_receipt"]
+        row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                    (ref["id"],)).fetchone()
+        if row is not None:
+            material = self._selfhost_proof_material(retained)
+            self._checked_proof_association(row, ref, material)
+
+    @staticmethod
+    def _has_selfhost_proof(checks):
+        return any(check["claim"] == "lowering_refinement" and check["status"] == "proved"
+                   and check["checker"]["method"] == SELFHOST_SCALAR_METHOD for check in checks)
+
+    def _selfhost_proof_material(self, record):
+        """Reobserve supplied bytes and scope; this is not execution admission."""
+        from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact
+        from .hia_safe_core import _selfhost_scalar_profile
+        if not self._has_selfhost_proof(record["checks"]):
+            reject("E_HIA_PROOF_BINDING", "association requires a proved selfhost scalar refinement")
+        subject = record["subject"]
+        built, final_bytes, object_bytes, program = self._build_inputs(
+            subject["build_receipt"], record["context"], subject["native_artifact"])
+        _selfhost_scalar_profile(program)
+        entry = program.as_dict()["functions"][0]["name"]
+        image = bind_selfhost_scalar_artifact(object_bytes, final_bytes, entry)["binding"]
+        offset = image["linked_text_file_offset"] + image["entry_offset"]
+        signatures = _signatures(program)
+        if set(signatures) != {entry} or type(offset) is not int or not 0 <= offset < len(final_bytes):
+            reject("E_HIA_PROOF_BINDING", "actual scalar entry does not bind the complete signature inventory")
+        row = self.store.db.execute("SELECT artifact,created_ns FROM contexts WHERE id=?",
+                                    (record["context"]["id"],)).fetchone()
+        check = next(check for check in record["checks"] if check["claim"] == "lowering_refinement")
+        evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+        material = {"verification": record,
+            "origin_context": {"reference": record["context"], "artifact": decode_data(row["artifact"]),
+                               "created_ns": row["created_ns"]},
+            "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
+            "image_binding": image, "signatures": signatures,
+            "expected_symbol_file_offsets": {entry: offset},
+            "proof_evidence": {"artifact": check["evidence_artifact"], "queries": evidence["queries"],
+                "source_identity": evidence["source_identity"], "solver": evidence["solver"]},
+            "installation": self.identities, "catalog_sha256": self.catalog_sha256,
+            "global_safety_proved": False, "execution_authority_granted": False,
+            "live_execution_bytes_observed": False}
+        # No mutable Core, context, response or producer dictionary is retained.
+        return decode_data(wire(material))
+
+    def _prepare_proof_publication(self, arguments, response):
+        """Compute outside the write transaction, after output validation."""
+        if not self._has_selfhost_proof(response["result"]["checks"]):
+            return None
+        record = self._checked_verification_response(response, arguments)
+        request_digest = digest({"tool": "hia_verify", "arguments": arguments})
+        if response["request_id"] != "r-" + request_digest:
+            reject("E_HIA_PROOF_BINDING", "proof response differs from its admitted request identity")
+        return wire({"verification_receipt": response["result"]["verification_receipt"],
+            "material": self._selfhost_proof_material(record),
+            "publication": {"key": digest({"tool": "hia_verify", "key": arguments["request_key"]}),
+                "request_key": arguments["request_key"], "digest": request_digest,
+                "request_id": response["request_id"], "response_sha256": sha256(wire(response)).hexdigest()}})
+
+    def _retain_proof_publication(self, prepared, response):
+        """Tentative association only; caller commits it with the exact response."""
+        if type(prepared) is not bytes or not self.store.db.in_transaction:
+            raise RuntimeError("proof publication requires frozen bytes and an active transaction")
+        value = decode_data(prepared)
+        publication, ref = value["publication"], value["verification_receipt"]
+        if wire(value) != prepared or sha256(wire(response)).hexdigest() != publication["response_sha256"]:
+            reject("E_HIA_PROOF_BINDING", "prepared proof response identity changed")
+        request = self.store.db.execute("SELECT * FROM requests WHERE key=?", (publication["key"],)).fetchone()
+        if (request is None or request["tool"] != "hia_verify" or request["state"] != "running"
+                or request["response"] is not None or request["digest"] != publication["digest"]):
+            reject("E_HIA_PROOF_BINDING", "proof publication lacks its exact durable running request")
+        existing = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                         (ref["id"],)).fetchone()
+        if existing is not None:
+            # An identical fresh verification may deduplicate its receipt. Keep
+            # the original publisher and witness; another request cannot own it.
+            self._checked_proof_association(existing, ref, value["material"])
+            return
+        binding = self.store.json({"schema": "hepta.hia.agent.selfhost-proof-binding.v1", **value},
+                                  "selfhost-proof-binding", {"verification_receipt": ref})
+        self.store.db.execute("INSERT INTO selfhost_proof_bindings VALUES (?,?,?,?,?,?)",
+            (ref["id"], wire(binding).decode(), publication["key"], publication["digest"],
+             publication["request_id"], publication["response_sha256"]))
+
+    def _write_proof_response(self, prepared, response_bytes):
+        value = decode_data(prepared)
+        publication = value["publication"]
+        if (not self.store.db.in_transaction or type(response_bytes) is not bytes
+                or sha256(response_bytes).hexdigest() != publication["response_sha256"]):
+            raise RuntimeError("proof terminal publication differs from its frozen response")
+        changed = self.store.db.execute(
+            "UPDATE requests SET state='completed',response=? WHERE key=? AND digest=? AND tool='hia_verify' AND state='running' AND response IS NULL",
+            (response_bytes.decode("utf-8"), publication["key"], publication["digest"])).rowcount
+        if changed != 1:
+            raise RuntimeError("proof terminal publication lost its original running request")
+
+    def _checked_proof_association(self, row, ref, material):
+        binding_ref = decode_data(row["binding"])
+        data, metadata = self.store.get(binding_ref, kind="selfhost-proof-binding")
+        binding = decode_data(data)
+        if (wire(binding) != data or set(binding) != {"schema", "verification_receipt", "material", "publication"}
+                or binding["schema"] != "hepta.hia.agent.selfhost-proof-binding.v1"
+                or wire(binding["verification_receipt"]) != wire(ref)
+                or wire(metadata) != wire({"verification_receipt": ref})
+                or wire(binding["material"]) != wire(material)):
+            reject("E_HIA_PROOF_BINDING", "retained proof association differs from its actual scope")
+        witness = binding["publication"]
+        expected = {"key": row["request_key"], "digest": row["request_digest"],
+            "request_id": row["request_id"], "response_sha256": row["response_sha256"],
+            "request_key": witness.get("request_key")}
+        if (wire(witness) != wire(expected) or type(witness["request_key"]) is not str
+                or witness["key"] != digest({"tool": "hia_verify", "key": witness["request_key"]})
+                or witness["request_id"] != "r-" + witness["digest"]):
+            reject("E_HIA_PROOF_BINDING", "retained publication identity differs from its original request")
+        request = self.store.db.execute("SELECT * FROM requests WHERE key=?", (witness["key"],)).fetchone()
+        if (request is None or request["tool"] != "hia_verify" or request["state"] != "completed"
+                or request["digest"] != witness["digest"] or type(request["response"]) is not str
+                or sha256(request["response"].encode("utf-8")).hexdigest() != witness["response_sha256"]):
+            reject("E_HIA_PROOF_BINDING", "retained proof association lacks its exact completed journal witness")
+        result = material["verification"]
+        expected_response = {"contract_version": VERSION, "request_id": witness["request_id"],
+            "status": "completed", "result": {"candidate": result["candidate"], "subject": result["subject"],
+                "verification_receipt": ref, "checks": result["checks"], "adopted": False}}
+        if request["response"].encode("utf-8") != wire(expected_response):
+            reject("E_HIA_PROOF_BINDING", "publication witness does not retain this exact proof response")
+        return binding_ref, binding
+
+    def _retained_selfhost_proof_binding(self, ref, context, candidate):
+        """Read an existing association; never backfill or authorize execution."""
+        if installation_manifest() != self.identities:
+            reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during proof association lookup")
+        record = self._verification(ref, context, candidate)
+        row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                    (ref["id"],)).fetchone()
+        if row is None:
+            reject("E_HIA_PROOF_BINDING", "verification has no retained selfhost proof association")
+        return self._checked_proof_association(row, ref, self._selfhost_proof_material(record))
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if timeout_ms <= 0:

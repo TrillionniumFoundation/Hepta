@@ -17,9 +17,11 @@ PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
     'tests/test_hia_agent_selfhost_producer.py',
     'tests/test_hia_agent_selfhost_shared.py',
+    'tests/test_hia_agent_proof_publication.py',
     'tests/test_hia_safe_core_selfhost.py',
     'docs/HIA_SELFHOST_SHARED_DELIVERY.md',
     'docs/HIA_SELFHOST_SCALAR_PROOF.md',
+    'docs/HIA_SELFHOST_PROOF_ASSOCIATION.md',
     'tests/test_hia_ndu_contract_types.py',
     'tests/test_hia_program_selfhost_deadline.py',
     'tests/test_hia_agent_verification_deadline.py',
