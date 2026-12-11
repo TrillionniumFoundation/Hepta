@@ -199,5 +199,9 @@ class PackageCliInputSuccessorTests(unittest.TestCase):
             value.verify()
 
 
+from tools.hia_native_package_cli_additional_successor import bind_retained_original_scope
+bind_retained_original_scope(globals())
+
+
 if __name__ == "__main__":
     unittest.main()
