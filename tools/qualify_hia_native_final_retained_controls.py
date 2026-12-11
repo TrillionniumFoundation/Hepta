@@ -138,7 +138,13 @@ def historical_buffers(kind, capture):
         from tools import hia_common_operator_successor as metadata
         from tests import hia_native_final_service_capture_scope as authority_history
         selected, consumer_buffers = policy.historical_buffers(capture)
-        verifier = selected.verify
+        depot_selected, depot_buffers = policy.depot_historical_buffers(capture)
+        require(set(depot_buffers) == set(policy.DEPOT_PATHS),
+                "complete depot data-preimage inventory differs")
+        def verifier():
+            selected.verify()
+            depot_selected.verify()
+            capture.verify()
         # Preserve the original eighteen-row historical domain independently.
         buffers.update({name: selected.previous_files[name]
                         for name in policy.previous.CURRENT_PATHS})
@@ -159,7 +165,7 @@ def historical_buffers(kind, capture):
         from tools import hia_background_bridge_generation_derivation as bridge
         def historical_data(name):
             physical_or_archive = archive[name] if name in archive else capture.read(name)
-            return consumer_buffers.get(name, buffers.get(name, physical_or_archive))
+            return depot_buffers.get(name, consumer_buffers.get(name, buffers.get(name, physical_or_archive)))
         # Enumerate and bind the unchanged bridge reader's complete dependencies,
         # including its source-only assembly author and evidence files. This is
         # a named data read, not the current physical capture callback or rows.
@@ -200,6 +206,30 @@ def current_historical_buffers(kind, capture):
     return result, archive, verify
 
 
+
+def depot_historical_buffers(kind, capture):
+    """Compose five complete depot preimages outside the old 21/22 domain."""
+    buffers, archive, original_verify = current_historical_buffers(kind, capture)
+    if kind == "workflow":
+        return buffers, archive, original_verify
+    from tools import hia_native_final_proof_consumer_prepare as consumer
+    selected, additional = consumer.depot_historical_buffers(capture)
+    expected = 22 if kind == "generation-predecessor" else 21
+    require(len(buffers) == expected and len(additional) == 5
+            and set(additional) == set(consumer.DEPOT_PATHS)
+            and set(additional).isdisjoint(buffers),
+            "explicit original and depot historical domains differ")
+    result = dict(buffers, **additional)
+    require(len(result) == expected + 5,
+            "complete current depot fixture omitted a whole preimage")
+    def verify():
+        original_verify()
+        selected.verify()
+        capture.verify()
+    verify()
+    return result, archive, verify
+
+
 class Fixture:
     """Keep current descriptor rows, archive data and fixture rows distinct."""
     def __init__(self, kind, source, destination):
@@ -214,7 +244,7 @@ class Fixture:
         authority = self.physical.read(current.current.AUTHORITY)
         self.native_paths = tuple(current.selected_authority_paths(authority, current.PROFILE))
         require(len(self.native_paths) == 1878, "complete actual native source domain differs")
-        self.buffers, self.archive, self.verify_relations = current_historical_buffers(kind, self.physical)
+        self.buffers, self.archive, self.verify_relations = depot_historical_buffers(kind, self.physical)
         self.support = support_names(self.source)
         names = set(original.fixture_names(self.physical)) | set(self.native_paths) | set(self.support)
         if kind != "workflow":
