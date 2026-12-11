@@ -237,6 +237,7 @@ jobs:
               'tests.test_hia_agent_selfhost_shared',
               'tests.test_hia_agent_proof_publication',
               'tests.test_hia_agent_proof_consumer',
+              'tests.test_hia_agent_equivalence_publication',
               'tests.test_hia_elf_linker',
               'tests.test_hia_agent_identity_native',
               'tests.test_hia_agent_slice_native',
@@ -277,6 +278,7 @@ jobs:
               'tests.test_hia_agent_data_json_native',
               'tests.test_hia_agent_binary64_native',
               'tests.test_hia_agent_binary64_format_native',
+              'tests.test_hia_agent_selfhost_loaded',
           )
           suite = unittest.defaultTestLoader.loadTestsFromNames(names)
           expected = suite.countTestCases()

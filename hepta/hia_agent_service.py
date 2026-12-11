@@ -468,6 +468,9 @@ class HIAAgentService:
                 if tool == "hia_verify":
                     self._check_machine_proof_deadline(context, result["checks"])
                     prepared = self._prepare_proof_publication(arguments, response)
+                    # Equivalence results have no machine-proof association.
+                    # Preparation still spends their original context budget.
+                    self._check_machine_proof_deadline(context, result["checks"])
                     if prepared is not None:
                         with self.store.proof_publication_transaction():
                             self._retain_proof_publication(prepared, response)
@@ -483,7 +486,15 @@ class HIAAgentService:
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
             if proof_terminal_started:
                 raise
-            response = self._error(request_id, exc)
+            try:
+                response = self._error(request_id, exc)
+            except BaseException:
+                # A failure inside this handler is not caught by the sibling
+                # BaseException clause. Never finalize the earlier completed
+                # proof response when its rejection could not be constructed.
+                if proof_preparing:
+                    proof_terminal_started = True
+                raise
         except BaseException:
             if proof_preparing:
                 proof_terminal_started = True
@@ -545,10 +556,21 @@ class HIAAgentService:
         return max(0, (deadline - time.time_ns()) // 1_000_000)
 
     def _check_machine_proof_deadline(self, context, checks):
-        """Refuse late proof publication after artifact or schema preparation."""
-        if any(check["status"] == "proved" and check["checker"]["method"] in INDEPENDENT_MACHINE_METHODS
-               for check in checks) and self._remaining_ms(context) <= 0:
-            reject("E_HIA_BUDGET", "context deadline expired while retaining or publishing machine proof",
+        """Refuse decisive proof results after artifact or schema preparation.
+
+        Both proved and refuted equivalence results consume the frozen budget.
+        An unknown result retains its evidence without becoming a conclusion.
+        The existing machine-proof entry point also covers that shared boundary.
+        """
+        machine_proved = any(check["status"] == "proved"
+                             and check["checker"]["method"] in INDEPENDENT_MACHINE_METHODS
+                             for check in checks)
+        equivalence_decided = any(check["claim"] == "behavior_equivalence"
+                                  and check["status"] in {"proved", "refuted"}
+                                  for check in checks)
+        if (machine_proved or equivalence_decided) and self._remaining_ms(context) <= 0:
+            result = "machine proof" if machine_proved else "behavior equivalence result"
+            reject("E_HIA_BUDGET", "context deadline expired while retaining or publishing " + result,
                    "verification")
 
     def _hia_describe(self, args):

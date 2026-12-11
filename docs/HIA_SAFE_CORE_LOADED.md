@@ -21,6 +21,80 @@ Missing `/proc/self/maps` or `/proc/self/mem`, an unsealed descriptor, stale
 loader mapping, wrong entry, short read, changed executable bytes, unknown
 permissions or a gap is a refusal. There is no weaker fallback.
 
+## Explicit selfhost scalar entry
+
+`bind_loaded_selfhost_scalar_artifact(object_bytes, final_bytes, export, fd,
+entry)` is a separate public entry for the restricted selfhost scalar image.
+It always invokes the independent no-import selfhost ELF binder. It accepts no
+caller-selected binder, layout, proof receipt or execution authority. The
+existing `bind_loaded_safe_core_artifact` default and explicit scalar-leaf
+selection keep their original accepted layouts and report format.
+
+Before loading, obtain a fresh `validate_selfhost_scalar_artifact` result for
+the exact Core, object and final image. That semantic check enforces its
+unsigned/bool, at-most-six-word, effect-free scalar profile. Retain the sealed
+descriptor and the caller's own loader reference; before the first target
+function invocation, call the selfhost loaded observer and compare its entire
+`image_binding` with the fresh checker's `image_binding`. Observe again after
+the finite calls when collecting before/after evidence. The loaded observer
+does not perform the Core semantic check or make that comparison on behalf of
+a lifecycle consumer.
+
+The new report schema is
+`hepta.hia.safe-core-selfhost-scalar-loaded-binding.v1`. Its explicit artifact
+profile is `hia.safe-core.selfhost-scalar.no-import-elf.x86_64.v1`; it records
+the exact export, entry file offset, complete sealed bytes, whole executable
+segment and repeated kernel mapping observations. This image has no PLT,
+imports or initialization hooks under its separate structural ELF contract.
+The loader's own behavior remains outside the live-byte observation.
+
+`semantic_validation_performed`, `native_function_invoked`,
+`serialized_evidence_is_authority` and `execution_authority_granted` are false.
+The observer neither opens selfhost `evaluate`/`adopt`/`rollback` nor changes
+the MCP catalog. A serialized successful observation cannot authorize later
+execution or establish that private memory has remained unchanged.
+
+The additional regression module is
+`tests.test_hia_safe_core_selfhost_loaded`, appended to the original formal
+workflow test inventory. It links the already committed affine byte fixture,
+performs a fresh five-obligation semantic check, and checks the exact loaded
+image before and after finite inputs including nonzero high ABI bits. This
+is independent checker/binder/loaded-byte qualification of that supplied
+fixture, not a claim that the current selfhost compiler produced it. The new
+negative controls observe isolated private changes in the body, wrapper and
+text tail; altered bytes are never called. Other controls retain the descriptor
+after refusal and cover the wrong entry, other inode, unsealed file, changed
+extent or permissions, unavailable/short memory observations, incomplete RX
+coverage and changed repeated mapping evidence.
+
+## Current compiler integration gate
+
+`tests.test_hia_agent_selfhost_loaded` adds one test to the native-application
+workflow, after its original modules. It requires
+`HEPTA_HIA_SOURCE_BUILD_COLD_REPORT` and refuses a development compiler. The
+original `AgentSelfhostSharedTests` fixture builds its compiler frontend from
+that matching cold report; its fourteen tests are not inherited or changed.
+The source contract and exact workflow inventory include the new module.
+
+One disposable isolated Python child compiles a real candidate, requests a
+fresh service `lowering_refinement` proof with the compiler and linker
+unavailable to that proof request, retains the five SMT queries and exact
+object/final bytes, then checks the no-import ELF before loading. The child
+uses the invoking Python environment with `-I`; pinned dependencies must be
+installed in that environment rather than supplied only through `PYTHONPATH`.
+It observes the sealed mapping with the fixed selfhost loaded binder and
+requires full `image_binding` equality with the fresh proof and the
+service-retained entry offset before any target call. It calls the original
+image for the 256 u8 inputs, observes again, and closes its own loader reference,
+descriptor and fixture. The original gate's stdout retains the actual artifact
+bytes, queries, proof, two observations and all finite results for inspection.
+
+This gate qualifies only the exact source/cold/compiler combination that
+actually runs it. The earlier supplied-byte controls cannot stand in for this
+gate. It does not exercise the service's evaluation budget owner, the runner's
+production admission path or a generation lease. Those requirements remain
+separate before any selfhost `evaluate`, `adopt` or `rollback` path is enabled.
+
 ## End-to-end qualification
 
 After checking out a clean, independently frozen commit, run:

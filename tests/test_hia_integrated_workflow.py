@@ -145,6 +145,8 @@ class CoreWorkflowContractTests(unittest.TestCase):
         required.add('tests.test_hia_agent_selfhost_shared')
         required.add('tests.test_hia_agent_proof_publication')
         required.add('tests.test_hia_agent_proof_consumer')
+        required.add('tests.test_hia_agent_equivalence_publication')
+        required.add('tests.test_hia_agent_selfhost_loaded')
         required.add('tests.test_hia_agent_runner_sealed')
         required.add('tests.test_hia_agent_selfhost_producer')
         self.assertEqual(set(names), required)

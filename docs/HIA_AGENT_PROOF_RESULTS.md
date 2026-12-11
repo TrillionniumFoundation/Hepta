@@ -87,6 +87,34 @@ The request must name the exact artifact and its build receipt. Its method is
 `independent_safe_core_machine_validation`; canonical-lowering requests still
 return `unsupported`, and plan conclusions retain their conditional scope.
 
+## Original verification budget through publication
+
+Both `proved` and `refuted` behavior-equivalence results spend the original
+context deadline through assumption/evidence/receipt retention, output-schema
+validation and publication preparation. These results do not have a machine
+proof association, so the deadline is checked even when association preparation
+returns no value. If one of those boundaries exhausts the budget, the request
+finishes as `rejected` with `E_HIA_BUDGET`; it cannot publish a successful late
+conclusion. The original attempted evidence remains diagnostic evidence. Exact
+replay observes that rejection without rerunning verification or charging a
+second attempt. The hosted and explicitly selected HIA request journals use
+the same check before their terminal action.
+
+An already `unknown` result stays `unknown`, including its retained incomplete
+checker evidence; it is not promoted or given a renewed budget. A machine-proof
+preparation that expires before terminal publication is also rejected before
+entering the success-only association transaction. Original transaction and
+lost-acknowledgement rules continue to apply.
+
+If constructing the rejection is itself interrupted, both journals preserve
+the original durable running intent without publishing the earlier successful
+response or a completed cost. Observing that original request returns unknown
+without rerunning its verifier; it does not manufacture a new terminal result.
+
+These are observed checks at the stated boundaries. They do not promise a hard
+real-time bound for a later SQL commit, filesystem operation, scheduler pause
+or asynchronous interruption, nor prove the correctness of the host clock.
+
 ## Requesting independent native refinement
 
 Read `validation.independent_native_refinement` in the discovered validation

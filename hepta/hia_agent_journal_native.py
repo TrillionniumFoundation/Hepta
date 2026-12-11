@@ -411,7 +411,13 @@ def call_with_native_journal(service, tool, arguments, manifest):
             hosted.validate(response, service.tools[tool]['outputSchema'], 'result')
             if tool == 'hia_verify':
                 service._check_machine_proof_deadline(context, result['checks'])
-                prepared_proof = service._prepare_proof_publication(arguments, response)
+                prepared = service._prepare_proof_publication(arguments, response)
+                # A behavior proof/refutation has no association transaction,
+                # but preparation still spends its original context budget.
+                service._check_machine_proof_deadline(context, result['checks'])
+                # Do not carry a rejected preparation into the success-only
+                # association transaction in finally.
+                prepared_proof = prepared
     except (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error) as exc:
         try:
             response = service._error(request_id, exc)
