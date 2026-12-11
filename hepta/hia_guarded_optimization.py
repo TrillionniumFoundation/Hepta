@@ -19,6 +19,7 @@ from .hia_program import verify_program, SCALARS, WIDTHS, HIAProgramRejected
 from .hia_optimization import (OptimizationRejected, DEFAULT_POLICY, PINNED_Z3_VERSION,
                                _policy, _solver_identity, _digest, _wire, checker_identity)
 from .hia_inductive import UNSIGNED, MAX_CONSTRAINTS, validate_invariants, check_function
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 
 
 SCHEMA = "hepta.hia.guarded-reduction-proposal.v1"
@@ -311,6 +312,7 @@ class _Unproved(Exception):
         self.status, self.reason = status, reason
 
 
+@bind_nominal_proof_inputs
 def verify_guarded_optimization(base, proposal, policy=None):
     started = time.monotonic_ns()
     policy = _policy({**DEFAULT_POLICY, "timeout_ms": 30000} if policy is None else policy)
@@ -321,7 +323,10 @@ def verify_guarded_optimization(base, proposal, policy=None):
                          "whole_language_soundness_proved": False, "performance_qualified": False}}
 
     def finish(status, reason):
-        report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
+        report.update(status=status, reason=reason)
+        record_nominal_proof_inputs(report, checker=guarded_checker_identity,
+                                    started_ns=started, timeout_ms=policy["timeout_ms"])
+        report["elapsed_ns"] = time.monotonic_ns() - started
         report["verification_sha256"] = _digest(report)
         return report
 

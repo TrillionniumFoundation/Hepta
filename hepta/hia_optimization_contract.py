@@ -19,6 +19,8 @@ from pathlib import Path
 # This public contract can precede the optimizer import in a client process.
 # Establish its solver observer before any subsequent optional Z3 import.
 from . import hia_solver_environment as _solver_environment
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 from .hia_program import _decode, scalar_value_valid, verify_program
 from .hia_static_budget import analyze_static_budget
 
@@ -28,12 +30,12 @@ POLICY_SCHEMA = "hepta.hia.expansion-resource-policy.v1"
 MODES = frozenset({"candidate_requalified", "both_fit_same_quotas"})
 LIMITS = ("max_allocator_interactions", "max_vm_ticks", "max_call_depth",
           "max_live_heap_bytes")
-SOURCE_FILES = (
+SOURCE_FILES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | {
     "hia_optimization_contract.py", "hia_call_expansion.py", "hia_optimization.py",
     "hia_program.py", "hia_capability_flow.py", "hia_program_composite.py", "hia_schema.py", "hia_opcodes.py",
     "hia_json_preflight.py", "hia_static_budget.py", "hia_heap_bound.py",
     "hia_program_runtime.py", "hia_bounded_memory.py", "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py",
-)
+}))
 
 # Statements about the selected semantic relation, not an extension of it.
 BEHAVIOR = {
@@ -143,6 +145,7 @@ def _fits(budget, policy):
     return all(row[key] <= policy[key] for row in budget["functions"] for key in LIMITS)
 
 
+@bind_nominal_proof_inputs
 def _check(base, proposal, policy, function, arguments):
     from .hia_call_expansion import verify_leaf_call_expansion
 
@@ -197,6 +200,7 @@ def _check(base, proposal, policy, function, arguments):
     }
     if contract_checker_identity() != identity:
         _reject("checker changed during contract qualification")
+    record_nominal_proof_inputs(report, checker=contract_checker_identity)
     report["sha256"] = sha256(_wire(report)).hexdigest()
     return report, candidate
 

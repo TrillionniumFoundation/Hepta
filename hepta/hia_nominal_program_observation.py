@@ -6,11 +6,14 @@ terminal check. Serialized records are evidence, never execution authority.
 """
 from __future__ import annotations
 from contextvars import ContextVar
+from functools import wraps
 from hashlib import sha256
 import os
 import threading
+import time
 
 _OBSERVERS = ContextVar("hia_nominal_program_observers", default=())
+_PROOF_CAPTURE = ContextVar("hia_nominal_proof_capture", default=None)
 SCHEMA = "hepta.hia.complete-nominal-program-observation.v1"
 
 
@@ -138,6 +141,46 @@ class NominalProgramCapture:
     def check(self):
         self.check_owners()
         return self.records()
+
+
+def bind_nominal_proof_inputs(function):
+    """Keep actual admission observations alive through a legacy proof entry."""
+    @wraps(function)
+    def checked(*args, **kwargs):
+        capture = NominalProgramCapture()
+        capture_token = _PROOF_CAPTURE.set(capture)
+        observer_token = _OBSERVERS.set((*_OBSERVERS.get(), capture.observe))
+        try:
+            return function(*args, **kwargs)
+        finally:
+            _OBSERVERS.reset(observer_token)
+            _PROOF_CAPTURE.reset(capture_token)
+    return checked
+
+
+def record_nominal_proof_inputs(report, *, checker=None, started_ns=None, timeout_ms=None):
+    """Bind the actual program before the caller seals its original report.
+
+    Empty captures preserve the original report shape and selection behavior.
+    The caller retains its original digest function and refusal/profile body.
+    A custody failure propagates; no completed proof or candidate is returned.
+    """
+    capture = _PROOF_CAPTURE.get()
+    if capture is None or not capture.programs:
+        return
+    capture.check_owners()
+    if checker is not None:
+        _require(checker() == report.get("checker_sha256"),
+                 "proof checker changed after program owner callbacks")
+    # No owner/checker callbacks follow this independent terminal byte sweep.
+    report["native_programs"] = capture.records()
+    if (report.get("status") == "verified" and type(started_ns) is int
+            and type(timeout_ms) is int and timeout_ms >= 0
+            and time.monotonic_ns() - started_ns >= timeout_ms * 1_000_000):
+        report.update(status="timeout", reason="verification deadline exhausted during final program observation")
+        for name, value in report.get("claims", {}).items():
+            if value is True:
+                report["claims"][name] = False
 
 
 from .hia_loaded_source import register_loaded_module as _register_loaded_source

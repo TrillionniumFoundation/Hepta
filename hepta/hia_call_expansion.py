@@ -18,6 +18,7 @@ import time
 
 from .hia_program import verify_program
 from .hia_optimization import OptimizationRejected, _digest, checker_identity
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 
 SCHEMA = "hepta.hia.leaf-call-expansion.v1"
 VERIFY_SCHEMA = "hepta.hia.leaf-call-expansion-check.v1"
@@ -168,6 +169,7 @@ def _trace(block, functions, selected, *, caller):
     return trace, _rename_term(block["term"], env)
 
 
+@bind_nominal_proof_inputs
 def verify_leaf_call_expansion(base, proposal):
     started = time.monotonic_ns()
     report = {"schema": VERIFY_SCHEMA, "status": "rejected", "target": "x86_64-unknown-linux-gnu",
@@ -228,6 +230,7 @@ def verify_leaf_call_expansion(base, proposal):
                       call_sites=len(selected), effect_order_preserved=True)
     except (ValueError, KeyError, TypeError, IndexError) as error:
         report["reason"] = str(error)
+    record_nominal_proof_inputs(report, checker=expansion_checker_identity)
     report["verification_wall_ns"] = time.monotonic_ns() - started
     report["verification_sha256"] = _digest({k: v for k, v in report.items() if k != "verification_wall_ns"})
     return report
@@ -256,6 +259,7 @@ def propose_expanded_guarded(base, *, callees=None, maximum=None):
             "expansion": expansion, "guarded": guarded}
 
 
+@bind_nominal_proof_inputs
 def _check_expanded_guarded(base, proposal, policy=None):
     from .hia_guarded_optimization import verify_guarded_optimization, guarded_program
     started = time.monotonic_ns()
@@ -299,6 +303,7 @@ def _check_expanded_guarded(base, proposal, policy=None):
     except (ValueError, KeyError, TypeError, IndexError) as error:
         report["reason"] = str(error)
         candidate = None
+    record_nominal_proof_inputs(report, checker=expanded_guarded_checker_identity)
     report["verification_wall_ns"] = time.monotonic_ns() - started
     report["verification_sha256"] = _digest({k: v for k, v in report.items() if k != "verification_wall_ns"})
     return report, candidate

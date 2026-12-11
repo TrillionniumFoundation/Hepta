@@ -12,6 +12,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from .hia_opcodes import SCALARS
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 
 SCHEMA = "hepta.hia.initialization-coverage.v1"
 MAX_BLOCKS = 128
@@ -208,6 +209,7 @@ def initialization_coverage(function):
             "claims": {"whole_language_soundness_proved": False, "backend_refinement_proved": False}}
 
 
+@bind_nominal_proof_inputs
 def verify_initialization_coverage(program):
     """Reverify actual Core bytes; a saved witness never authorizes emission."""
     from .hia_program import verify_program
@@ -216,8 +218,11 @@ def verify_initialization_coverage(program):
     functions = [initialization_coverage(fn) for fn in checked.as_dict()["functions"]]
     if sha256(Path(__file__).read_bytes()).hexdigest() != before:
         raise ValueError("initialization checker changed during coverage analysis")
-    return {"schema": SCHEMA, "core_sha256": checked.sha256,
+    report = {"schema": SCHEMA, "core_sha256": checked.sha256,
             "checker_sha256": before, "functions": functions,
             "limits": ["Closed local scalar/buffer profile and structurally checked complete counted-store loops only.",
                        "Mathematical prefix theorem does not machine-prove the Python CFG bridge or LLVM implementation.",
                        "Allocation/refusal/bounds/drop stay observable; allocator family choice and initialization work can change."]}
+    record_nominal_proof_inputs(report,
+        checker=lambda: sha256(Path(__file__).read_bytes()).hexdigest())
+    return report
