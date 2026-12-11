@@ -537,9 +537,19 @@ class Arm64EncodingNativeTests(unittest.TestCase):
         source.mkdir()
         shutil.copytree(root / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__'))
         resources = {'docs/' + name for name in contract.DISCOVERY_FILES}
-        for name in vars(contract):
-            if name == 'NATIVE_SOURCE_FILES' or name.endswith('_BUILD_FILES'):
-                resources.update(getattr(contract, name))
+        for group in (
+            contract.NATIVE_SOURCE_FILES,
+            contract.SOURCE_BUILD_FILES,
+            contract.COMPILER_BUILD_FILES,
+            contract.BACKEND_BUILD_FILES,
+            contract.PUBLICATION_BUILD_FILES,
+            contract.EMITTER_BUILD_FILES,
+            contract.BYTE_WRAPPER_BUILD_FILES,
+            contract.MACHINE_OBJECT_BUILD_FILES,
+            contract.EXECUTION_OBSERVATION_BUILD_FILES,
+            contract.CONTINUATION_BUILD_FILES,
+        ):
+            resources.update(group)
         for line in (root / 'MANIFEST.in').read_text().splitlines():
             if line.startswith('include '):
                 resources.add(line.removeprefix('include ').strip())
