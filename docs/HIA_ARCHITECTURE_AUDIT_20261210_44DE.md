@@ -2,7 +2,7 @@
 
 审计日期按用户时区记为 2026-12-10（America/New_York）；原始执行和后续状态查询保留其 UTC 时间，部分为 2026-12-11。
 
-CI 状态查询时间戳：2026-12-11T06:34:04Z。后续运行应追加独立收据，不回写本文列出的原始失败。
+本次状态更新记录时间：2026-12-11T07:15:27Z。后续运行应追加独立收据，不回写本文列出的原始失败。
 
 本报告更新 [2026-12-10 历史审计](HIA_ARCHITECTURE_AUDIT_20261210.md)，保留旧报告和旧失败的原始含义。审计对象包括 Hepta 的主线路线、独立 v96 原生候选及 hepta-runtime；不同分支、不同执行源码、不同安装实例的结果分别记录。“通过”只适用于所列源码、输入集合、目标和预算，文档能力声明不替代运行结果。
 
@@ -37,14 +37,17 @@ CI 状态查询时间戳：2026-12-11T06:34:04Z。后续运行应追加独立收
 | 十三项交付输入，Hepta #1246 | 087faccc398b22099931d97a962811ef41e7bc04 | 六十阶段 native cold 运行源码 |
 | 来源集成前一公开版本 | 32475b7568ed9fb270b6217c0452709f30091aaf | 77/39/162 等保留控制及完整默认发行失败 |
 | 来源集成当前版本，Hepta #1247 | 6727d9d655e8465c165568669fd1ea4976cdf773 | 工作流/历史 exporter 修复，公开源码 29+6 控制 |
+| stage20 proof consumer，Hepta #1249 | a8c77836931c0c40820513c074677f539fbeff44 | 完整来源后继关系；候选字节绑定的 8+3 控制通过，仍为 source-only |
 | Runtime #443 当前配对 | 5d8057df9d1afd66d30c8d3cee835c138d2f511f | 固定 Hepta fb52 的 push/PR 真实集成 |
 | 三平台有限组件后端 | a4bc3058714120355fa18611cf9f041c92edc416 | 同一 470-byte Core 三设备直接后端实验 |
 
-fb52 的 tree 为 b9f5b525552d7f12d35ff976a89112ad4448e88f；Runtime 5d8057 的 tree 为 85ec11ed1d95f48db8b1efb5e2e12b348f0dd195；6727d9d 的 tree 为 28a27036ad34cc40577b51fa37a986d781c162cf。“主线路线”不代表分支已合入默认分支，合并状态须读取 [Hepta #1245](https://github.com/TrillionniumFoundation/Hepta/pull/1245)、[#1246](https://github.com/TrillionniumFoundation/Hepta/pull/1246)、[#1247](https://github.com/TrillionniumFoundation/Hepta/pull/1247) 和 [Runtime #443](https://github.com/TrillionniumFoundation/hepta-runtime/pull/443)。
+fb52 的 tree 为 b9f5b525552d7f12d35ff976a89112ad4448e88f；Runtime 5d8057 的 tree 为 85ec11ed1d95f48db8b1efb5e2e12b348f0dd195；6727d9d 的 tree 为 28a27036ad34cc40577b51fa37a986d781c162cf。[Hepta #1245](https://github.com/TrillionniumFoundation/Hepta/pull/1245) 已合并为 **b9c63fce45f2b85f7770c0c517dc485aee9fbab1**，合并 tree 与 fb52、原 native-tested prospective 完全一致；合并前 12 个 check-runs 全部成功。[合并收据](evidence/hia-audit-20261210-44de/main-1245-merge-receipt.json) 保留门禁、父提交和 tree。独立原生候选 [#1246](https://github.com/TrillionniumFoundation/Hepta/pull/1246)、[#1247](https://github.com/TrillionniumFoundation/Hepta/pull/1247)、[#1249](https://github.com/TrillionniumFoundation/Hepta/pull/1249) 和 [Runtime #443](https://github.com/TrillionniumFoundation/hepta-runtime/pull/443) 的状态分别判断。
 
 ### 2.2 全树清点与审阅边界
 
 fb52 清点为 **2,929 个跟踪文件**，其中 1,185 个 Python、653 个 JSON、397 个 Markdown、181 个 .hepta、48 个 Rust 和 8 个 Lean 文件。1,185 个 Python 文件的语法解析没有错误。审查沿语言、后端、自举、工具协议、状态所有权、发行、证明、NDU、基准与目标平台路径展开。[完整清点](evidence/hia-audit-20261210-44de/source-inventory.json)
+
+原生候选 6727d9d 另有 **10,311 个跟踪条目、4,662 个 Python 文件**。本轮从固定 Git 对象逐个读取并核对全部 Python 文件的 blob 身份，共 **62,509,026 bytes**；在 Python 3.12.16 下全部通过 AST 解析，耗时约 9.465 s。完整路径、长度、SHA256 与 Git blob 清单已保存。这个候选的规模不能用旧主线清点替代，两棵树有重叠也不能简单相加；语法解析不代表逐行语义正确或原生发行通过。[原生候选清点摘要](evidence/hia-audit-20261210-44de/native-6727-source-inventory-summary.json)、[完整逐文件清单](evidence/hia-audit-20261210-44de/native-6727-source-inventory.json.gz)
 
 大量 HIA 和声明文件来自 generator。生成行数、文件数或某组测试通过率不能换算成系统完成百分比；AST 解析不替代运行依赖检查。Runtime 完整 Rust 构建、默认/无远程文件系统两组测试和发布二进制控制，由其原有 CI 分别承担。
 
@@ -151,6 +154,10 @@ B1=B2=B3 的 SHA256 为 cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c8
 
 修复必须为实际 producer 输出建立显式完整的 successor 关系，保留历史 pin、原 producer、原命令和预算，再执行剩余及完整原 gate。不能把旧 expected 改成新长度后授予资格。新的完整执行可能暴露后续阻碍，本文不提前宣布全部关闭。
 
+stage20 的来源修复现已公开为 **a8c77836 / PR #1249**。它保留完整 54,179-byte 历史图，只通过具名逆向/正向关系迁移两个 typed literal；954 个节点、两个 publication、原比较和原预算不变。候选字节绑定的本地运行通过 8 项新控制与 3 项原控制，包括原十四图 author replay；公开 tree 与已审查的本地 914ecad checkpoint 同为 477285195e706f423ab4426151f5cb6e18bd5069，commit 身份没有混称。普通入口已接入，新源码工作流仍需取得真实结果。中央 native 合同保持旧值并会拒绝新图，必须在全部修复合流后由实际 producer 重新生成。[源码、边界与原始失败证据](https://github.com/TrillionniumFoundation/Hepta/blob/a8c77836931c0c40820513c074677f539fbeff44/docs/HIA_PROOF_CONSUMER_SUCCESSOR.md)
+
+原失败的完整 native-owner build 记录也已按原 3,948-byte / SHA cba648910ff6ea485232b982b68db2ea21d2c23d73d5cd7da3895afd49e2e491 回收：内层 native-owner exit 74、耗时 697.389504785 s、非 timeout，与外层 exit 1 分别记录。该原工作路径后来不可用，回收来自此前完整工具回读；未制造缺失的 receipt 原始字节，也没有据此宣称精确的内部首次失败节点。[原 native-owner 记录](evidence/hia-audit-20261210-44de/native-default-32475b-first-native-owner-build.json)
+
 当前应分别记录：**编译器有界自举已成立；v96 原生构建与 native cold 已成立；同一当前源码的完整默认发行、安装后 Worker、恢复与回滚闭环尚未成立。**
 
 ## 5. Agent、MCP 与 Runtime 的实际状态
@@ -198,9 +205,9 @@ PR artifact 名含 GitHub prospective merge 71ec5e8，但集成 workflow 明确 
 
 fb52 独立 source CI 已通过：554/554，另有 7/9/46 分组结果，组间重叠。此前 cc6 的 548 成功加 1 个 jsonschema ImportError 保留；fb52 补齐固定 jsonschema==4.26.0 后通过。[source 原始日志](evidence/hia-audit-20261210-44de/main-fb52-source-ci.log)
 
-fb52 的 PR native job **149754395859** 已 SUCCESS，原有全部步骤完成。实际执行 GitHub 预合并 **8d6e7d656a31c52aa6ef5ab52dae878c156c7314**，tree 已独立核对与 fb52 同为 b9f5b525552d7f12d35ff976a89112ad4448e88f；artifact 16492704835 为 720,195,405 bytes。对应 push native job 149754366664 在本次文档冻结时仍运行。[native PR job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48717155447/job/149754395859)
+fb52 的 PR native job **149754395859** 与 push native job **149754366664** 均已 SUCCESS，原有全部步骤完成。PR 实际执行 GitHub 预合并 **8d6e7d656a31c52aa6ef5ab52dae878c156c7314**，tree 已独立核对与 fb52 同为 b9f5b525552d7f12d35ff976a89112ad4448e88f；artifact 16492704835 为 720,195,405 bytes。全部 12 个 check-runs 成功后，#1245 才执行合并，并再次核对合并 tree。push 完整日志为 481,333 bytes / SHA ec52e0b5b39464bab266ef07402600a0ef3eb3769f6d841f808af092f4295d07。[native PR job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48717155447/job/149754395859)、[push 完整日志](evidence/hia-audit-20261210-44de/main-fb52-push-native-ci.log)
 
-Runtime run **48719976611** 的 exact-head job **149763837364** 与 prospective-merge job **149763837868** 在本次文档冻结时仍运行。后者执行 71ec5e8c9e8adadcca69480d3e065eabddda3dea，tree 与 5d8057 相同。#443 已更新真实配对成功的 body，仍为 draft，未合并；pending 不能写成 green。[Runtime 原门禁](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48719976611)
+Runtime run **48719976611** 的 exact-head job **149763837364** 与 prospective-merge job **149763837868** 均已 SUCCESS。两项分别完成默认配置 **2,727 passed / 46 skipped**、无远程文件系统配置 **2,682 passed / 34 skipped** 及各自后续 release/控制步骤；跳过项没有计为通过，两组有重叠也不能合计成独立测试覆盖。全部 11 个 check-runs 成功后，#443 才转为 ready 并实际合并为 **cf704302a7375f9c8f137ba0db39c3fbacf6a436**。合并 tree 与 5d8057、被测预合并 71ec5e8 同为 85ec11ed1d95f48db8b1efb5e2e12b348f0dd195。[Runtime 原门禁](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48719976611)、[合并收据与原测试摘要](evidence/hia-audit-20261210-44de/runtime-443-merge-receipt.json)、[exact 完整日志](evidence/hia-audit-20261210-44de/runtime-5d8057-rust-exact.log.gz)、[prospective 完整日志](evidence/hia-audit-20261210-44de/runtime-5d8057-rust-prospective.log.gz)
 
 ## 6. 上下文 AI 与 NDU：架构位置和已有反证
 
@@ -354,7 +361,9 @@ schema const/enum/tag 比较仅对精确内置 ASCII str 且长度≤256 使用�
 | 公开 32475b 控制 | current contract、38 source、77 package、39 bridge-generation、162 source-predecessor PASS | 整轮含 package-author 缺对象及 29 中 1 fail，不能写 all_processes_passed=true |
 | 原 29 的真实失败修复 | workflow 补 operator watch；仅 generation-predecessor 使用完整 d80a189 exporter | 原方法、期望、数量和 240/900 s 不变 |
 | 最新公开来源重验 | 6727d9d fresh checkout 原 29/29、现有 6/6 PASS，终态 clean | 独立 source regression，不授予 native/cold/product |
-| Runtime 最新配对 | 5d8057 + fb52 push/PR 两次真实集成 PASS | 两项完整 Rust CI 终态仍待 |
+| stage20 当前 proof consumer | a8c77836 公开完整来源关系，候选 8+3 控制 PASS | 全部 source pin、普通入口与历史图保留；仍需最终实际构造 |
+| 主线修复合并 | #1245 合并为 b9c63fce，12 checks SUCCESS，tree 与被测源码相同 | 独立 v96 原生候选仍按自身来源验收 |
+| Runtime 最新配对与合并 | 5d8057 + fb52 两次集成、两项完整 Rust 与全部 11 checks SUCCESS；#443 合并为 cf704302 | hosted 路线验证，不授予 v96 全原生发行资格 |
 | 三设备相同 Core | 同一 470-byte Core，各 256/256 | 有限函数/所列 backend，不是全语言或所有设备 |
 
 32475b 的一次 package author 失败来自 partial clone 缺少声明的旧 SELF blob，strict lazy-fetch 禁止临时取回。显式 materialize 完整公开对象后，原作者检查通过；已发布 workflow 也显式准备固定来源。不能取消“不隐式取回”的检查掩盖缺失对象。[32475b 原始结果](evidence/hia-audit-20261210-44de/integration-32475b-controls-result.json)
@@ -370,7 +379,7 @@ schema const/enum/tag 比较仅对精确内置 ASCII str 且长度≤256 使用�
 | P0 | release DAG 的三个当前 successor | stage20 proof reader、stage24 两个 runtime catalog 与 Root、stage27 NDU constructor/products/contract 全部真实构造对应；旧 pin 和原失败保留 |
 | P0 | 同一公开源码完整默认发行 | 原 default release、安装、独立 rebuild 和全部 interface gate 成功，失败/unknown 可定位 |
 | P0 | 安装后的全原生 Worker | 同一源码/产物上十一工具、持久化/journal、租约、预算、重启、unknown、采纳/回滚与退休全部通过 |
-| P0 | 当前 PR 门禁 | exact/prospective Rust、push native 的真实终态；不移用旧成功 |
+| P0 | 新原生候选门禁 | 同一最终合流源码上的 source/native/default/installed 真实终态；不移用旧成功 |
 | P1 | 自举容量/模块化 | 新增长策略能编译自身，保留修改源码固定点、完整语义和资源控制 |
 | P1 | 共同多目标实现 | 相同 Core 语义下 x86-64/AArch64/Darwin 等 conformance、对象/ABI/链接/加载/安装收据 |
 | P1 | 手机正式交付 | 签名/安装、离线和进程/OS 重启恢复、更新/回滚、目标发现；独立 LAN 服务单独验收 |
@@ -386,4 +395,4 @@ schema const/enum/tag 比较仅对精确内置 ASCII str 且长度≤256 使用�
 
 本轮执行环境曾重置，部分 /tmp 中间文件丢失。已存在的公开 Git 提交、远端原始运行和 GitHub CI 不因此失效。可恢复材料按原 hash 取回；无法恢复的本地 29/6 原始文件没有伪造重建，而是在相同公开 tree 的 6727d9d 上重新运行原命令，产生新的独立收据。旧结果与新重跑分别标注。
 
-文档冻结时，完整默认发行的 stage20/24/27 successor 修复、Runtime 两条 Rust 门禁及 Hepta push native 仍有后续工作。新增结果应追加精确源码、命令/预算、退出状态和原始证据，再更新相应结论。本报告没有声称已持续执行四十小时，也没有声称所有 blocker 已关闭。
+文档冻结时，stage20 来源修复已经公开，stage24/27 后继构造及其消费者集成、原生分支主线修复移植和最终完整默认发行仍有后续工作。Hepta #1245 与 Runtime #443 均已在各自完整检查成功后实际合并。新增结果应追加精确源码、命令/预算、退出状态和原始证据，再更新相应结论。本报告没有声称已持续执行四十小时，也没有声称所有 blocker 已关闭。

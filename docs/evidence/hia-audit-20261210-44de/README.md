@@ -23,6 +23,7 @@
 
 - [source-inventory.json](source-inventory.json)：fb52 的 2,929 个跟踪文件、扩展名分布及 1,185 个 Python 语法解析结果。不能据此计算整个系统完成百分比。
 - [v96-source-readback.json](v96-source-readback.json)：公开 6727d9 的编译器、limits、support/language contract、multi-result、returned-loan、native controller 和文档的完整长度/SHA256/Git blob。read_only=true，不授予新的执行资格。
+- [native-6727-source-inventory-summary.json](native-6727-source-inventory-summary.json)、[完整清单 gzip](native-6727-source-inventory.json.gz)：固定 6727d9d 的 10,311 个跟踪条目，全部 4,662 个 Python Git blob、62,509,026 bytes 的身份与 AST 解析。Python 3.12.16 下零语法错误；这不是逐行语义或原生执行资格。gzip 370,656 bytes / SHA 3abd86762d473a0a4a9a550601062b60c93ee9dec47597f2545bdf7dd311ec60，完整展开 1,146,828 bytes / SHA f9cfa24e930564287c6d7e6cea4886d29b733e764d6a209cbd3e5ebabb4fe8ff。
 
 ## 主线路线冷启动与 CI
 
@@ -35,12 +36,16 @@
 | [main-fb52-cold-process.json](main-fb52-cold-process.json)、[stdout](main-fb52-cold.stdout.log) | 外部执行身份、时间和原始摘要输出 |
 | [main-fb52-source-ci.log](main-fb52-source-ci.log) | 固定 jsonschema==4.26.0 后原 source gate；554/554，另有 7/9/46 分组 |
 | [main-fb52-pr-native-ci.log](main-fb52-pr-native-ci.log) | 原 PR native job 149754395859 完整成功日志，481,299 bytes |
+| [main-fb52-push-native-ci.log](main-fb52-push-native-ci.log) | 原 push native job 149754366664 完整成功日志，481,333 bytes / SHA ec52e0b5b39464bab266ef07402600a0ef3eb3769f6d841f808af092f4295d07 |
+| [main-1245-merge-receipt.json](main-1245-merge-receipt.json) | 全部 12 个 check-runs 成功、实际合并 b9c63fce、父提交与 tree 对应；不授予独立 v96 发行资格 |
 
 cc6 gzip 的 SHA256 为 a2ed009f266d78befa504fb92634f0340b2c4409af04b2304baa55ef067c4cb1。fb52 cold 保留 11 outer、5049 nested、38 phases 与原 180+3 s；不同主机上的耗时不可解释为代码加速。
 
 native PR 日志 SHA256 为 3015a96303d84f0a098aa6bfef28d95a9c519836ef1e79cc90cec3da096df603。实际 checkout 是预合并 8d6e7d656a31c52aa6ef5ab52dae878c156c7314，其 tree 与 fb52 同为 b9f5b525552d7f12d35ff976a89112ad4448e88f。公开 artifact 16492704835 为 720,195,405 bytes；这个完整 ZIP 没有因为列在索引中就被声称已全部收入本轻量目录。[原 native job](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48717155447/job/149754395859)
 
 [2026-12-11T06:47:25Z CI 状态快照](ci-snapshot-20261211-0647.json) 保存两仓精确 head 的 check-runs、三项尚未完成 job 的步骤及 PR 状态。查询时 Hepta push native 正在第 64 步；Runtime exact Rust 正在无远程文件系统测试，prospective Rust 正在 release build。该快照中的 pending/in_progress 不属于成功终态。
+
+后续 Hepta push native 已成功；#1245 只在全部 check-runs 成功后合并为 b9c63fce45f2b85f7770c0c517dc485aee9fbab1，tree 与 fb52 和已测预合并相同。旧 06:47 快照保持原样，成功依据由新增原始日志与合并收据提供。
 
 ## 原生构建与冷启动
 
@@ -56,6 +61,8 @@ native PR 日志 SHA256 为 3015a96303d84f0a098aa6bfef28d95a9c519836ef1e79cc90ce
 ## 完整默认发行的失败
 
 [原结果](native-default-32475b-first-result.json)、[终态](native-default-32475b-first-terminal.json)、[process stdout](native-default-32475b-first-process.stdout.log)、[process stderr](native-default-32475b-first-process.stderr.log) 和 [qualifier stderr](native-default-32475b-first-qualifier.stderr.log) 保存固定 32475b 的原入口失败。
+
+[完整原 native-owner build 记录](native-default-32475b-first-native-owner-build.json) 为 3,948 bytes / SHA cba648910ff6ea485232b982b68db2ea21d2c23d73d5cd7da3895afd49e2e491，内层 exit 74、697.389504785 s、非 timeout。后续原 work 路径不可用，此完整文件来自此前完整工具回读并按原身份恢复；缺失 receipt 的原始字节没有制造补齐。完整来源说明还保存在 [stage20 公开证据](https://github.com/TrillionniumFoundation/Hepta/tree/a8c77836931c0c40820513c074677f539fbeff44/docs/evidence/hia-proof-consumer-source-20261210-44de)。
 
 完整原 qualifier 使用 build-default，未提供外部编译器/冷报告，原 cold budget 未改，运行前后 source clean；退出 1、外部 884.2301086857915 s，非 timeout。此前显式 Git materialization 后的 package author、phase author、current contract 都成功，不能用这三项 PASS 替代完整发行 FAIL。
 
@@ -95,7 +102,14 @@ native PR 日志 SHA256 为 3015a96303d84f0a098aa6bfef28d95a9c519836ef1e79cc90ce
 
 两次实际 checkout Runtime 5d8057 和 Hepta fb52，23 source、11 cold、10 language assertions/1242 checks、10 integration checks 全部通过，十一工具 loop、lease/rollback/release 与 restart/原 operation replay 均有实际记录。PR artifact 名中的 prospective merge 不替代 workflow 明确记录的 source-head checkout。
 
-先前 209075 + cc6 的成功属于历史配对，不转移到新来源。当前成功也不授予 v96 全原生 Worker 或生产部署。Runtime exact/prospective Rust jobs 的完整终态是另外的必要门禁；冻结时仍运行。
+先前 209075 + cc6 的成功属于历史配对，不转移到新来源。当前成功也不授予 v96 全原生 Worker 或生产部署。Runtime exact/prospective Rust jobs 均已 SUCCESS；全部 11 个 check-runs 成功后，#443 转为 ready 并实际合并为 cf704302a7375f9c8f137ba0db39c3fbacf6a436，tree 与 exact source/被测预合并相同。
+
+[runtime-443-merge-receipt.json](runtime-443-merge-receipt.json) 保存全部检查、合并与原始测试摘要。两项 job 各自完成默认配置 2727 passed / 46 skipped、无远程文件系统配置 2682 passed / 34 skipped，不能把跳过项记为通过，也不能将有重叠的两组累加为独立覆盖。
+
+| 完整日志 | 压缩 bytes / SHA256 | 原始 bytes / SHA256 |
+| --- | --- | --- |
+| [exact](runtime-5d8057-rust-exact.log.gz) | 252359 / c0b390560dbc3c96d4d6715004936694aef6fbcc743572137c03e67a51026fe2 | 1309282 / feecfecb324950cde5eb58c9197b48531c3b30ecdd2cc455678e05e1a7b32ad0 |
+| [prospective](runtime-5d8057-rust-prospective.log.gz) | 248628 / 5df3f33a68b9b8711abc136085f6c3398504133027d3f9134445dfc0348e8c4d | 1291666 / 16d5a515d74e50a7f5eb454c9bf813d68e7fab0f9bb76e0853f377843bb4effd |
 
 ## 基准算术复核
 
