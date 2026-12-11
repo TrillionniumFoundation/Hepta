@@ -71,6 +71,74 @@ class NativeFinalResourceBindingTests(unittest.TestCase):
                 raise RuntimeError('controlled source failure')
         self.assertIs(current.original.observe_native_source_bindings, original)
 
+    def test_record_copy_and_internal_qualification_mutation_are_independent(self):
+        selected = current.CurrentResourceObserver(ROOT)
+        selected.observe(ROOT, current.original.EXPECTED_BUNDLED_SOURCE_BINDINGS)
+        detached = selected.report()
+        detached['installed_worker_qualified'] = True
+        self.assertFalse(selected.report()['installed_worker_qualified'])
+        with self.assertRaisesRegex(ValueError, 'observation already completed'):
+            selected.observe(ROOT, current.original.EXPECTED_BUNDLED_SOURCE_BINDINGS)
+        selected._record['installed_worker_qualified'] = True
+        with self.assertRaisesRegex(ValueError, 'observation record changed'):
+            selected.report()
+
+    def test_scope_exit_refuses_foreign_namespace_mutation_and_restores_owned_alias(self):
+        original = current.original.observe_native_source_bindings
+        custody = current.original.CUSTODY_NATIVE_RESOURCES
+        try:
+            with self.assertRaisesRegex(ValueError, 'namespace changed'):
+                with current.current_binding_scope({'ROOT': ROOT}):
+                    current.original.CUSTODY_NATIVE_RESOURCES = custody[:-1]
+                    raise RuntimeError('controlled foreign binding mutation')
+            self.assertIs(current.original.observe_native_source_bindings, original)
+        finally:
+            current.original.CUSTODY_NATIVE_RESOURCES = custody
+
+    def test_current_role_comparison_keeps_both_actual_compilers_and_all_other_roles(self):
+        from tests import hia_current_caller_input_profile as history
+        from tests import hia_retained_solver_contract_data as solver
+        selected = current.package.Selection(ROOT)
+        raw = selected.base_read(current.AGENT)
+        roles = history.roles(raw)
+        namespace = dict(roles, ROOT=ROOT, RESOURCES=history.resources(roles))
+        saved = dict(namespace)
+        comparison = current._compiler_comparison(selected, raw)
+        self.assertEqual(comparison.replace(solver.COMPILER_PRIOR, solver.COMPILER_CURRENT, 1), raw)
+        with self.assertRaisesRegex(ValueError, 'complete current source differs'):
+            solver.solver_source_predecessor(raw)
+        with self.assertRaisesRegex(ValueError, 'complete physical source'):
+            current._compiler_comparison(selected, raw + b'\n')
+        with current.current_resource_roles(namespace) as review:
+            self.assertEqual(namespace['COMPILER_BUILD_FILES'], current.COMPILER_INPUTS[:1])
+            self.assertEqual(current.contract.COMPILER_BUILD_FILES, current.COMPILER_INPUTS)
+            for name in history.ROLE_NAMES:
+                if name != 'COMPILER_BUILD_FILES':
+                    self.assertEqual(namespace[name], roles[name])
+            self.assertEqual(review['scope'],
+                             'EXPLICIT_CURRENT_RESOURCES_CLOSED_COMPILER_ASSERTION_DATA')
+            self.assertEqual(review['complete_retained_comparison'], current.pin(comparison))
+            self.assertEqual(review['complete_physical_sources'][current.AGENT], current.pin(raw))
+            for name in ('physical_capture_rewritten', 'current_product_execution_qualified',
+                         'historical_assertions_changed', 'whole_native_stack_qualified'):
+                self.assertFalse(review[name])
+        self.assertEqual(namespace, saved)
+        selected.verify()
+
+    def test_current_role_comparison_restores_test_data_on_error_and_rejects_changed_roles(self):
+        from tests import hia_current_caller_input_profile as history
+        roles = history.roles((ROOT / current.AGENT).read_bytes())
+        namespace = dict(roles, ROOT=ROOT, RESOURCES=history.resources(roles))
+        saved = dict(namespace)
+        with self.assertRaisesRegex(RuntimeError, 'controlled role failure'):
+            with current.current_resource_roles(namespace):
+                raise RuntimeError('controlled role failure')
+        self.assertEqual(namespace, saved)
+        namespace['NATIVE_SOURCE_FILES'] = namespace['NATIVE_SOURCE_FILES'][:-1]
+        with self.assertRaisesRegex(ValueError, 'declarations differ from actual source'):
+            with current.current_resource_roles(namespace):
+                self.fail('altered source declaration accepted')
+
 
 if __name__ == '__main__':
     unittest.main()

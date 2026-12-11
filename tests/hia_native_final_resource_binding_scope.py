@@ -28,6 +28,13 @@ AGENT = 'hepta/hia_agent_contract.py'
 EXECUTED_SOURCE = Path(__file__).read_bytes()
 ORIGINAL_PIN = {'bytes': 20827, 'sha256': '25bc4b9c1fbec9a583eeaa3a0bfb67ba592ba7fea5dce743220a70d2d0221a7b'}
 METHOD = 'test_complete_source_binding_map_matches_each_actual_runtime_bridge'
+ROLE_METHOD = 'test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged'
+CALLER = 'tests/hia_current_caller_input_profile.py'
+SOLVER = 'tests/hia_retained_solver_contract_data.py'
+COMPILER_INPUTS = (
+    'examples/hia_bootstrap/core_json_cli_packer.hepta',
+    'examples/hia_bootstrap/selfhost_aarch64.hepta',
+)
 ADDITIONS = (
     'docs/HIA_PROOF_CONSTRUCTOR_SUCCESSOR.json',
     'docs/HIA_PUBLIC_SELFHOST_CONTAINER.json',
@@ -184,12 +191,18 @@ class CurrentResourceObserver:
         self._agent_namespace = package.custody._namespace(contract)
         self.calls = 0
         self._record = None
+        self._sealed_record = None
         self.verify()
 
     def verify(self):
         require((self.names, self.custody, tuple(sorted(self.expected.items())),
                  package.canonical(self.source_pins)) == self._initial,
                 'complete current resource observation domain changed')
+        require(type(self.calls) is int
+                and ((self.calls == 0 and self._record is None and self._sealed_record is None)
+                     or (self.calls == 1 and self._record is not None
+                         and package.canonical(self._record) == self._sealed_record)),
+                'complete current resource observation record changed')
         package.custody._verify_namespace(original, self._old_namespace)
         package.custody._verify_namespace(contract, self._agent_namespace)
         _function_matches(self.old_source, self.old_function)
@@ -201,6 +214,7 @@ class CurrentResourceObserver:
 
     def observe(self, resource_root, bundled):
         self.verify()
+        require(self.calls == 0, 'current resource observation already completed')
         require(Path(resource_root).resolve(strict=True) == self.root
                 and bundled == _literal(self.old_source, 'EXPECTED_BUNDLED_SOURCE_BINDINGS'),
                 'actual resource root or complete runtime bundle binding differs')
@@ -224,6 +238,7 @@ class CurrentResourceObserver:
                 'physical_capture_rewritten': False,
                 'whole_native_delivery_qualified': False, 'installed_worker_qualified': False,
             }
+            self._sealed_record = package.canonical(self._record)
             return observed
         finally:
             self.verify()
@@ -238,6 +253,7 @@ class CurrentResourceObserver:
 @contextmanager
 def current_binding_scope(namespace):
     observer = CurrentResourceObserver(namespace['ROOT'])
+    original_namespace = observer._old_namespace
     previous = original.observe_native_source_bindings
     replacement = observer.observe
     original.observe_native_source_bindings = replacement
@@ -248,19 +264,100 @@ def current_binding_scope(namespace):
         observer.report()
         completed = True
     finally:
-        held = original.observe_native_source_bindings
-        original.observe_native_source_bindings = previous
-        observer._old_namespace = package.custody._namespace(original)
-        require(held is replacement, 'selected current resource observer binding changed')
-        observer.verify()
+        try:
+            require(original.observe_native_source_bindings is replacement,
+                    'selected current resource observer binding changed')
+            observer.verify()
+        finally:
+            original.observe_native_source_bindings = previous
+            observer._old_namespace = original_namespace
+            observer.verify()
         if completed:
             require(observer.calls == 1, 'current source gate did not perform one complete observation')
+
+
+def _compiler_comparison(selected, raw):
+    from tests import hia_retained_solver_contract_data as solver
+    require(raw == selected.base_read(AGENT),
+            'current closed-compiler comparison differs from complete physical source')
+    source = selected.base_read(SOLVER)
+    require(Path(solver.__file__).resolve() == selected.root / SOLVER
+            and solver.COMPILER_CURRENT == _literal(source, 'COMPILER_CURRENT')
+            and solver.COMPILER_PRIOR == _literal(source, 'COMPILER_PRIOR')
+            and COMPILER_INPUTS == _literal(EXECUTED_SOURCE, 'COMPILER_INPUTS')
+            and _literal(raw, 'COMPILER_BUILD_FILES') == COMPILER_INPUTS
+            and contract.COMPILER_BUILD_FILES == COMPILER_INPUTS,
+            'actual two-compiler declaration or retained comparison bytes differ')
+    _function_matches(source, solver.solver_source_predecessor)
+    require(raw.count(solver.COMPILER_CURRENT) == 1
+            and raw.count(solver.COMPILER_PRIOR) == 0,
+            'one exact current compiler declaration required')
+    comparison = raw.replace(solver.COMPILER_CURRENT, solver.COMPILER_PRIOR, 1)
+    require(comparison.count(solver.COMPILER_PRIOR) == 1
+            and comparison.replace(solver.COMPILER_PRIOR, solver.COMPILER_CURRENT, 1) == raw
+            and _literal(comparison, 'COMPILER_BUILD_FILES') == COMPILER_INPUTS[:1],
+            'complete current compiler assertion-data inverse and replay differ')
+    for name in COMPILER_INPUTS:
+        selected.base_read(name)
+    return comparison
+
+
+def _role_program(raw):
+    nodes = [node for node in ast.parse(raw).body if isinstance(node, ast.FunctionDef)
+             and node.name == 'original_resource_roles']
+    require(len(nodes) == 1, 'one complete original resource role function required')
+    before = ast.Module(body=nodes, type_ignores=[])
+    selected = deepcopy(before)
+    changes = (
+        ('previous = solver.solver_source_predecessor(current)',
+         'previous = _current_closed_compiler(current)'),
+        ("review = _retained_review(capture, previous, 'EXPLICIT_ORIGINAL_CLOSED_COMPILER_ROLE_DATA')",
+         "review = _retained_review(capture, previous, 'EXPLICIT_CURRENT_RESOURCES_CLOSED_COMPILER_ASSERTION_DATA')"),
+    )
+    for old, new in changes:
+        _replace(selected, old, new)
+    restored = deepcopy(selected)
+    for old, new in reversed(changes):
+        _replace(restored, new, old)
+    require(_dump(restored) == _dump(before),
+            'complete original resource role function inverse differs')
+    return selected
+
+
+@contextmanager
+def current_resource_roles(namespace):
+    from tests import hia_current_caller_input_profile as history
+    from tests import hia_retained_solver_contract_data as solver
+    selected = package.Selection(namespace['ROOT'])
+    require(selected.root == ROOT == package.ROOT
+            and selected.base_read(SELF) == EXECUTED_SOURCE
+            and Path(history.__file__).resolve() == selected.root / CALLER,
+            'current resource role selection changed physical source root or helper')
+    selected.base_read(TEST)
+    helper = selected.base_read(CALLER)
+    _function_matches(helper, history.original_resource_roles.__wrapped__)
+    _compiler_comparison(selected, selected.base_read(AGENT))
+    modules = tuple((module, package.custody._namespace(module))
+                    for module in (history, solver, contract))
+    private = dict(vars(history), _current_closed_compiler=lambda raw: _compiler_comparison(selected, raw))
+    exec(compile(ast.fix_missing_locations(_role_program(helper)),
+                 '<explicit-current-resource-role-assertion-data>', 'exec'), private)
+    try:
+        with private['original_resource_roles'](namespace) as review:
+            yield review
+    finally:
+        for module, expected in modules:
+            package.custody._verify_namespace(module, expected)
+        selected.verify()
 
 
 def current_source_binding_setup(namespace, previous_factory):
     previous = previous_factory(namespace)
     def set_up(test):
-        previous(test)
+        if test._testMethodName == ROLE_METHOD:
+            test.retained_source_review = test.enterContext(current_resource_roles(namespace))
+        else:
+            previous(test)
         if test._testMethodName == METHOD:
             test.current_resource_observer = test.enterContext(current_binding_scope(namespace))
     return set_up
