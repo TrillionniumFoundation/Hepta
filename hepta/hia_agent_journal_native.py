@@ -408,6 +408,8 @@ def call_with_native_journal(service, tool, arguments, manifest):
             response = {'contract_version': hosted.VERSION, 'request_id': request_id,
                         'status': 'completed', 'result': result}
             hosted.validate(response, service.tools[tool]['outputSchema'], 'result')
+            if tool == 'hia_verify':
+                service._check_machine_proof_deadline(context, result['checks'])
     except (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error) as exc:
         try:
             response = service._error(request_id, exc)

@@ -120,11 +120,45 @@ compiler bytes). A development success never becomes a matching-source cold
 qualification. Native CI supplies its newly produced cold report. Regenerating
 the support contract records source identities and does not claim execution.
 
-Independent service `lowering_refinement` returns `unsupported` for this shared
-delivery. `hia_evaluate`, `hia_adopt` and `hia_rollback` reject with
-`E_HIA_SELFHOST_LIFECYCLE` before executing candidates or changing slots. These
-gates require separate evidence for retained-object/final machine validation,
-execution/cost accounting, lifecycle authorization and generation/lease behavior.
+## Independent supplied-byte refinement
+
+The separately identified service proof profile
+`hia.agent.selfhost-scalar.no-import-elf.x86_64.v1` consumes the exact retained
+Core, object and final shared image. Its method is
+`independent_selfhost_scalar_machine_validation`; it does not call either the
+selected compiler or GNU ld. Discovery and the native verification example
+identify this profile separately from same-producer `encoding_check`.
+
+The proof profile is narrower than shared delivery: one effect-free primitive
+v8 acyclic function, zero through six unsigned/bool SysV integer argument words,
+unsigned/bool results and intermediate values, at most 16 blocks and 64 Core
+operations, and the independent decoder's explicit instruction forms. Signed
+values, extra ABI words, calls, loops, effects and unsupported instructions do
+not gain a proof merely because shared emission accepts them. Bits above the
+declared scalar argument width remain arbitrary in the machine model.
+
+The independent ELF binder checks the complete retained object/final text,
+the exported wrapper and anonymous body boundaries, symbol/hash lookup,
+load mappings and the closed no-import/no-relocation dynamic metadata. Five
+ordered SMT obligations require a satisfiable caller contract followed by
+unsatisfiable modeled memory-bound, SysV-preservation, terminal-path and
+Core-return violation queries. All exact queries, checker/solver identities,
+assumptions and open obligations remain attached to the original subject.
+
+Receipt consumption checks those identities again and rebinds the actual
+retained bytes with the selected independent binder. Missing or changed
+queries, profiles, scopes, solver identities or deadlines cannot satisfy the
+claim. A fixed entry deadline covers preparation, decoding, model and solver
+work, evidence construction and the final completion check. A preparation
+timeout remains an `unknown` scoped result with its diagnostic and no completed
+raw proof. These deadline checks do not provide an operating-system hard
+real-time guarantee.
+
+`hia_evaluate`, `hia_adopt` and `hia_rollback` still reject with
+`E_HIA_SELFHOST_LIFECYCLE` before executing candidates or changing slots,
+including when a valid independent scalar proof is supplied. These gates require
+their own execution/cost accounting, lifecycle authorization and generation/lease
+qualification. The new mathematical validation does not authorize native loading.
 The current adapter does not claim full Core self-hosting, universal refinement,
 absolute safety, cross-platform delivery or a performance advantage over another
 language.

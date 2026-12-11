@@ -24,10 +24,19 @@ PROOF_FIELDS = (
 )
 SAFE_CORE_METHOD = "independent_safe_core_machine_validation"
 SAFE_CORE_SERVICE_PROFILE = "hia.agent.safe-core.scalar-supplied-elf.x86_64.v1"
+SELFHOST_SCALAR_METHOD = "independent_selfhost_scalar_machine_validation"
+SELFHOST_SCALAR_SERVICE_PROFILE = "hia.agent.selfhost-scalar.no-import-elf.x86_64.v1"
+INDEPENDENT_MACHINE_METHODS = frozenset({SAFE_CORE_METHOD, SELFHOST_SCALAR_METHOD})
 SAFE_CORE_DOMAIN = (
     SAFE_CORE_SERVICE_PROFILE + ": exact retained Core/object/final ELF; one unsigned scalar "
     "acyclic function, no borrowed or foreign entries. All-input return/abort refinement, "
     "modeled memory bounds, SysV saved state and termination under explicit caller/loader assumptions."
+)
+SELFHOST_SCALAR_DOMAIN = (
+    SELFHOST_SCALAR_SERVICE_PROFILE + ": exact retained primitive v8 Core/object/final no-import ELF; "
+    "one effect-free unsigned/bool acyclic function with at most six integer ABI words. "
+    "All-input return refinement, unchanged caller bytes, modeled stack bounds, SysV saved state "
+    "and termination under explicit caller/loader assumptions; no execution or slot authority."
 )
 
 _CHECKERS = {
@@ -40,6 +49,7 @@ _CHECKERS = {
     "canonical_lowering_unsupported": "hepta.hia_agent_service.HIAAgentService._hia_verify",
     "complete_native_rederivation": "hepta.hia_agent_service.HIAAgentService._compile",
     SAFE_CORE_METHOD: "hepta.hia_safe_core.validate_safe_core_artifact",
+    SELFHOST_SCALAR_METHOD: "hepta.hia_safe_core.validate_selfhost_scalar_artifact",
 }
 _PROPERTIES = {
     "core_admission": "The installed whole-program verifier accepts these exact canonical Core bytes; this is an admission predicate, not a language soundness theorem.",
@@ -51,6 +61,7 @@ _PROPERTIES = {
     "canonical_lowering_unsupported": "The exact candidate's canonical lowering refines its Core semantics to the target machine; this profile has no checker establishing this property.",
     "complete_native_rederivation": "The retained native bytes and object identity equal complete reemission and linkage by the same installed implementation with the checked symbol and ABI inventory.",
     SAFE_CORE_METHOD: "For every input to the exact retained final ELF in the single-function unsigned scalar acyclic Safe Core profile, the independent Core/x86/ELF models establish return/abort refinement, modeled memory bounds, SysV saved-register/stack preservation and model termination, under the stated caller, loader and solver assumptions; no borrowed/foreign entry is admitted.",
+    SELFHOST_SCALAR_METHOD: "For every ABI word input to the exact retained no-import final ELF in the effect-free primitive v8 unsigned/bool scalar profile, the independent Core/x86/ELF models establish return refinement, unchanged caller bytes, stack bounds, SysV preservation and model termination. Narrow-argument high bits remain arbitrary; no producer reemission, imported abort semantics, execution or slot authority is used.",
 }
 
 
@@ -68,9 +79,24 @@ def _safe_core_method(status, subject, evidence):
     from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROPERTY, ARTIFACT_OBLIGATIONS,
         SCHEMA, CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS, _checker_source_identity,
         _solver_identity)
-    _require(evidence.get("method") == SAFE_CORE_METHOD and evidence.get("outcome") == status
-             and evidence.get("profile") == ARTIFACT_PROFILE
-             and evidence.get("service_profile") == SAFE_CORE_SERVICE_PROFILE,
+    method = evidence.get("method")
+    _require(type(method) is str and method in INDEPENDENT_MACHINE_METHODS,
+             "unrecognized independent machine checker")
+    artifact_profile, property_text = ARTIFACT_PROFILE, ARTIFACT_PROPERTY
+    claims, assumptions, limits, unproved = CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS
+    service_profile, identity_provider = SAFE_CORE_SERVICE_PROFILE, _checker_source_identity
+    if method == SELFHOST_SCALAR_METHOD:
+        from .hia_safe_core import (SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SCALAR_PROPERTY,
+            SELFHOST_SCALAR_CLAIMS, SELFHOST_SCALAR_ASSUMPTIONS, SELFHOST_SCALAR_LIMITS,
+            SELFHOST_SCALAR_UNPROVED_OBLIGATIONS, _selfhost_scalar_checker_source_identity)
+        artifact_profile, property_text = SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SCALAR_PROPERTY
+        claims, assumptions = SELFHOST_SCALAR_CLAIMS, SELFHOST_SCALAR_ASSUMPTIONS
+        limits, unproved = SELFHOST_SCALAR_LIMITS, SELFHOST_SCALAR_UNPROVED_OBLIGATIONS
+        service_profile, identity_provider = (SELFHOST_SCALAR_SERVICE_PROFILE,
+                                             _selfhost_scalar_checker_source_identity)
+    _require(evidence.get("outcome") == status
+             and evidence.get("profile") == artifact_profile
+             and evidence.get("service_profile") == service_profile,
              "independent machine checker conclusion or profile differs")
     binding = evidence.get("artifact_binding")
     _require(type(binding) is dict and binding.get("candidate_core_sha256") == subject["candidate_core_sha256"]
@@ -80,7 +106,7 @@ def _safe_core_method(status, subject, evidence):
              and type(binding.get("object_artifact")) is dict
              and binding["object_artifact"].get("sha256") == binding.get("object_sha256"),
              "independent machine evidence belongs to different retained build inputs")
-    identity = _checker_source_identity()
+    identity = identity_provider()
     _require(evidence.get("source_identity") == identity and evidence.get("checker_sha256") == digest(identity),
              "independent consumer source closure differs")
     validation = evidence.get("validation")
@@ -88,7 +114,7 @@ def _safe_core_method(status, subject, evidence):
         _require(status in {"unknown", "unsupported"} and type(evidence.get("reason")) is str
                  and evidence.get("solver") is None,
                  "no independent checker result can establish a machine proof or refutation")
-        return SAFE_CORE_METHOD
+        return method
     _require(type(validation) is dict and binding.get("output_kind") == "shared"
              and binding.get("foreign_buffer_exports") == []
              and type(binding.get("entry_symbols")) is list and len(binding["entry_symbols"]) == 1,
@@ -105,20 +131,20 @@ def _safe_core_method(status, subject, evidence):
         _require(False, "the retained machine solver identity cannot be re-established")
     _require(solver == actual_solver and validation.get("solver") == solver,
              "independent machine solver binding or native library differs")
-    checker = {"name": _CHECKERS[SAFE_CORE_METHOD], "source_identity": identity,
+    checker = {"name": _CHECKERS[method], "source_identity": identity,
                "solver": solver, "producer_reemission_used": False}
-    _require(validation.get("schema") == SCHEMA and validation.get("profile") == ARTIFACT_PROFILE
-             and validation.get("artifact_input_profile") == ARTIFACT_PROFILE
+    _require(validation.get("schema") == SCHEMA and validation.get("profile") == artifact_profile
+             and validation.get("artifact_input_profile") == artifact_profile
              and validation.get("validation_mode") == "independent_supplied_bytes"
              and validation.get("subject") == raw_subject
-             and validation.get("property") == ARTIFACT_PROPERTY
+             and validation.get("property") == property_text
              and validation.get("core_sha256") == raw_subject["core_sha256"]
              and validation.get("input_sha256") == raw_subject["input_sha256"]
              and validation.get("function") == entry and validation.get("foreign_buffer_exports") == []
              and validation.get("backend_implementation_sha256") is None
              and validation.get("source_identity") == identity and validation.get("checker") == checker
-             and validation.get("assumptions") == ASSUMPTIONS and validation.get("limits") == LIMITS
-             and validation.get("unproved_obligations") == UNPROVED_OBLIGATIONS,
+             and validation.get("assumptions") == assumptions and validation.get("limits") == limits
+             and validation.get("unproved_obligations") == unproved,
              "raw machine checker scope or exact input identity differs")
     image = validation.get("image_binding")
     _require(type(image) is dict and image.get("object_sha256") == raw_subject["object_sha256"]
@@ -136,7 +162,7 @@ def _safe_core_method(status, subject, evidence):
     if status == "proved":
         _require(evidence.get("deadline_met") is True and "counterexample" not in evidence
                  and validation.get("ok") is True and validation.get("complete") is True
-                 and validation.get("status") == "smt_validated" and validation.get("claims") == CLAIMS
+                 and validation.get("status") == "smt_validated" and validation.get("claims") == claims
                  and len(rows) == len(ARTIFACT_OBLIGATIONS)
                  and all(row.get("result") == row["expected"] for row in rows),
                  "incomplete, late or failing machine obligations cannot establish refinement")
@@ -157,7 +183,21 @@ def _safe_core_method(status, subject, evidence):
                       or validation.get("complete") is False and validation.get("ok") is False
                          and validation.get("status") == "unknown"),
                  "machine checker failure cannot be upgraded to a completed result")
-    return SAFE_CORE_METHOD
+    if method == SELFHOST_SCALAR_METHOD:
+        import math
+        _require(validation.get("core_schema") == "hepta.hia.program.v8",
+                 "selfhost scalar proof has a different primitive Core schema")
+        wall, model, budget = (validation.get("total_wall_seconds"),
+                              validation.get("model_elapsed_seconds"), validation.get("wall_budget_ms"))
+        _require(type(wall) in {int, float} and math.isfinite(wall)
+                 and type(model) in {int, float} and math.isfinite(model) and 0 <= model <= wall
+                 and type(budget) is int and 100 <= budget <= 60000
+                 and budget == evidence.get("requested_timeout_ms")
+                 and validation.get("deadline_scope") == "entry through report construction and final deadline check",
+                 "selfhost scalar proof lacks its complete fixed wall budget")
+        if status == "proved":
+            _require(wall < budget / 1000, "late selfhost scalar validation cannot establish refinement")
+    return method
 
 
 def proof_subject(record, target_profile):
@@ -295,24 +335,31 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "complete_native_rederivation":
         assumptions.append(_item("same_implementation_rederivation", "The retained Core/plan is rechecked and emitted with the same identified lowering, encoder and linkage implementation; matching bytes can preserve a common implementation defect."))
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
-    if method == SAFE_CORE_METHOD:
-        from .hia_safe_core import ASSUMPTIONS
-        _require(domain == SAFE_CORE_DOMAIN, "independent machine proof domain differs")
+    if method in INDEPENDENT_MACHINE_METHODS:
+        from .hia_safe_core import ASSUMPTIONS, SELFHOST_SCALAR_ASSUMPTIONS
+        selfhost = method == SELFHOST_SCALAR_METHOD
+        expected_domain = SELFHOST_SCALAR_DOMAIN if selfhost else SAFE_CORE_DOMAIN
+        raw_assumptions = SELFHOST_SCALAR_ASSUMPTIONS if selfhost else ASSUMPTIONS
+        _require(domain == expected_domain, "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
-                           for index, statement in enumerate(ASSUMPTIONS))
-        assumptions.append(_item("agent_scalar_projection", "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here."))
+                           for index, statement in enumerate(raw_assumptions))
+        projection = ("The Agent path admits the exact no-import ELF of one effect-free primitive v8 unsigned/bool acyclic function, at most six integer ABI words and an empty foreign export manifest."
+                      if selfhost else "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here.")
+        assumptions.append(_item("agent_scalar_projection", projection))
         obligations = [item for item in obligations
                        if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
         obligations.extend([
             _item("complete_hardware_isa_refinement", "The independent Core/x86/ELF models are trusted; their refinement to the complete hardware ISA and actual CPU behavior is not kernel-proved."),
-            _item("caller_ffi_loader_validity", "Modeled SysV saved state, stack alignment and memory bounds are checked; real caller validity, stack liveness, loader mapping, abort resolution and absence of hostile interposition remain assumptions."),
+            _item("caller_ffi_loader_validity", "Modeled SysV saved state, stack alignment and memory bounds are checked; real caller validity, stack liveness and correct mapping/export resolution of the checked no-import ELF remain assumptions."
+                  if selfhost else "Modeled SysV saved state, stack alignment and memory bounds are checked; real caller validity, stack liveness, loader mapping, abort resolution and absence of hostile interposition remain assumptions."),
             _item("resources_outside_machine_model", "The model admits a live 16 KiB stack and acyclic execution; real stack exhaustion, heap/process resources, wall time and native execution costs are not proved."),
-            _item("distinct_native_trap_codes", "Native traps are observed as nonreturning abort; preservation of individual HIA trap codes is not established."),
         ])
+        if not selfhost:
+            obligations.append(_item("distinct_native_trap_codes", "Native traps are observed as nonreturning abort; preservation of individual HIA trap codes is not established."))
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD} else None
+    solver = evidence.get("solver") if method in INDEPENDENT_MACHINE_METHODS | {"compositional_scalar_effect"} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -331,7 +378,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in INDEPENDENT_MACHINE_METHODS | {"compositional_scalar_effect"} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -361,5 +408,9 @@ def proof_contract_description():
         "independent_native_refinement": {"method": SAFE_CORE_METHOD, "profile": SAFE_CORE_SERVICE_PROFILE,
             "domain": SAFE_CORE_DOMAIN, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False},
+        "selfhost_scalar_native_refinement": {"method": SELFHOST_SCALAR_METHOD,
+            "profile": SELFHOST_SCALAR_SERVICE_PROFILE, "domain": SELFHOST_SCALAR_DOMAIN,
+            "retained_object_required": True, "producer_reemission_used": False,
+            "whole_language_refinement": False, "execution_authority_granted": False},
         "receipt_consumption": "Recheck exact subject/profile/checker, retained evidence conclusion and assumptions before satisfying any required claim.",
     }

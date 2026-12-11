@@ -1,16 +1,20 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "f3f8fea48776564cfc260d9dfbcb736785c26d0376cb5db22143b632d66b997a",
-  "document_sha256": "c8ec9bc83abf01edc0eb70d862f27acd0ec13f3bbbf0385fa6c376ef9fa58bbc",
-  "generator_sha256": "78d92a4c674571f202a3c026b74375789a6609a8d0eb0dbcc259f73c44eab76a",
+  "catalog_sha256": "e7452ff3389f4c0cae8354dc56af1e50923dec43b074610f023ff5c27b830ea5",
+  "document_sha256": "365e2e20a59382013e98a85ac5cdc39ea8ce9023b7459ada7422248695f25054",
+  "generator_sha256": "47eea0b9616199d30681b1e21445de14bc21b2b31f4a5ed0b62a9956fad64fcb",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
-    "status": "not_run"
+    "status": "passed",
+    "source_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
+    "source_path": "deploy/mcp_tool_contract.py",
+    "source_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
+    "scope": "Catalog shape/integrity only; no runtime tools registered"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 91,
+  "check_count": 96,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -355,6 +359,16 @@
       "expected": "accept"
     },
     {
+      "case": "verify.selfhost_scalar_method_shape_only",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.reject_unknown_machine_method",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "verify.native_selection_required",
       "passed": true,
       "expected": "reject"
@@ -443,6 +457,18 @@
       "case": "verify.retained_evidence_artifact_required",
       "passed": true,
       "expected": "reject"
+    },
+    {
+      "case": "runtime_catalog.reviewed_checker_accepts_catalog",
+      "passed": true
+    },
+    {
+      "case": "runtime_catalog.missing_annotation_rejected",
+      "passed": true
+    },
+    {
+      "case": "runtime_catalog.schema_drift_rejected",
+      "passed": true
     }
   ],
   "claims": {

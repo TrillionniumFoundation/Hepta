@@ -204,20 +204,22 @@ class AgentSelfhostSharedTests(unittest.TestCase):
             'uint8_t (*choose)(bool) = dlsym(library,"select_value"); if(!choose) return 4;',
             "if(choose(false)!=83 || choose(true)!=19) return 5;")
 
-    def test_separate_proof_and_lifecycle_gates_remain_closed(self):
+    def test_independent_scalar_proof_keeps_lifecycle_gates_closed(self):
         candidate, receipt = self.prepare()
         emitted = self.session.emit(candidate, receipts=[receipt])
         proof = self.session.verify(candidate, subject={"kind": "native_artifact",
             "backend_profile": self.session.backend, "native_artifact": emitted["native_artifact"],
             "build_receipt": emitted["build_receipt"]}, claims=["lowering_refinement"])
-        self.assertEqual(proof["checks"][0]["status"], "unsupported")
+        self.assertEqual(proof["checks"][0]["status"], "proved")
+        self.assertFalse(proof["checks"][0]["execution_authority_granted"])
+        receipts = [receipt, proof["verification_receipt"]]
         requests = {
             "hia_evaluate": dict(baseline_artifact=emitted["native_artifact"],
                 candidate_artifact=emitted["native_artifact"], build_receipt=emitted["build_receipt"],
-                verification_receipts=[receipt]),
+                verification_receipts=receipts),
             "hia_adopt": dict(target_slot="shared-test", expected_current={"generation": "0", "epoch": "0"},
                 candidate_artifact=emitted["native_artifact"], evaluation_receipt=emitted["build_receipt"],
-                verification_receipts=[receipt]),
+                verification_receipts=receipts),
             "hia_rollback": dict(target_slot="shared-test", expected_current={"generation": "0", "epoch": "0"},
                 retained_generation="0", reason="unsupported shared delivery"),
         }
@@ -226,6 +228,196 @@ class AgentSelfhostSharedTests(unittest.TestCase):
                 result = self.client.call(tool, self.session.arguments(**fields), expected_status="rejected")
                 self.assertEqual(result["error"]["code"], "E_HIA_SELFHOST_LIFECYCLE")
         self.assertEqual(self.service.store.db.execute("SELECT COUNT(*) FROM slots").fetchone()[0], 0)
+
+    def proof_arguments(self, candidate, emitted):
+        return self.session.arguments(candidate=candidate, base_program=None,
+            validation_profile=self.session.profiles["validation"], claims=["lowering_refinement"],
+            subject={"kind": "native_artifact", "backend_profile": self.session.backend,
+                "native_artifact": emitted["native_artifact"], "build_receipt": emitted["build_receipt"]})
+
+    def test_discovered_proof_binds_actual_bytes_and_replays_without_the_producer(self):
+        from hepta.hia_proof_contract import SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_SERVICE_PROFILE
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, SELFHOST_SCALAR_ARTIFACT_PROFILE
+        profile = self.session.read_json(self.session.manifest["profile_manifests"]["validation"])
+        discovered = profile["independent_native_refinement"]
+        self.assertTrue(discovered["available"])
+        self.assertEqual(discovered["method"], SELFHOST_SCALAR_METHOD)
+        self.assertEqual(discovered["profile"], SELFHOST_SCALAR_SERVICE_PROFILE)
+        self.assertEqual(discovered["limits"]["abi_argument_words"], 6)
+        examples = self.service._verification_examples()["examples"]["emitted_native"]
+        self.assertIn("lowering_refinement", examples["arguments"]["claims"])
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        arguments = self.proof_arguments(candidate, emitted)
+        with (patch.object(self.producer, "build", side_effect=AssertionError("native compiler invoked")),
+              patch.object(self.producer.linker, "link", side_effect=AssertionError("linker invoked")),
+              patch.object(self.service, "_compile", side_effect=AssertionError("service reemission")),
+              patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("Python emitter"))):
+            response = self.client.call("hia_verify", arguments)
+            result = response["result"]
+            check = result["checks"][0]
+            self.assertEqual(check["status"], "proved")
+            self.assertEqual(check["checker"]["method"], SELFHOST_SCALAR_METHOD)
+            self.assertEqual(check["checker"]["name"], "hepta.hia_safe_core.validate_selfhost_scalar_artifact")
+            self.assertFalse(check["global_safety_proved"])
+            self.assertFalse(check["execution_authority_granted"])
+            self.assertEqual(self.client.call("hia_verify", arguments), response)
+            self.service._verification(result["verification_receipt"], self.session.context, candidate)
+        evidence = self.session.read_json(check["evidence_artifact"])
+        validation = evidence["validation"]
+        self.assertEqual(validation["profile"], SELFHOST_SCALAR_ARTIFACT_PROFILE)
+        self.assertEqual([(r["name"], r["result"]) for r in validation["obligations"]],
+                         list(ARTIFACT_OBLIGATIONS))
+        self.assertEqual(len(evidence["queries"]), 5)
+        self.assertIn("hia_safe_core_selfhost_elf.py", evidence["source_identity"])
+        self.assertEqual(validation["subject"]["final_image_sha256"], emitted["native_artifact"]["sha256"])
+        self.assertEqual(validation["image_binding"]["imports"], [])
+        self.assertFalse(validation["checker"]["producer_reemission_used"])
+        self.assertLess(validation["total_wall_seconds"], validation["wall_budget_ms"] / 1000)
+        self.assertGreaterEqual(validation["total_wall_seconds"], validation["model_elapsed_seconds"])
+        self.service.close()
+        self.service = HIAAgentService(self.state)
+        self.client = ToolClient(self.service.call)
+        self.assertEqual(self.client.call("hia_verify", arguments), response)
+
+    def test_signed_extra_word_and_object_proof_scopes_remain_unsupported(self):
+        signed = add_program(typ="i8")
+        signed["schema"] = "hepta.hia.program.v8"
+        extra = scalar_program()
+        extra["functions"][0]["params"].extend(
+            {"name": "unused" + str(i), "type": "u8"} for i in range(6))
+        cases = [(signed, [0], "shared"), (extra, [0] * 7, "shared"),
+                 (scalar_program(), [0], "object")]
+        for index, (document, arguments, kind) in enumerate(cases):
+            with self.subTest(case=index):
+                self.session = Session(self.client, prefix="unsupported-" + str(index))
+                workload = {"schema": "hepta.hia.agent.workload.v1", "warmup_iterations": 0,
+                    "repetitions": 1, "cases": [{"function": "transform", "arguments": arguments}]}
+                candidate, receipt = self.prepare(document, workload)
+                emitted = self.session.emit(candidate, receipts=[receipt], kind=kind)
+                with patch("hepta.hia_safe_core.validate_selfhost_scalar_artifact",
+                           side_effect=AssertionError("unsupported scope must not start the model")):
+                    result = self.client.result("hia_verify", self.proof_arguments(candidate, emitted))
+                self.assertEqual(result["checks"][0]["status"], "unsupported")
+                evidence = self.session.read_json(result["checks"][0]["evidence_artifact"])
+                self.assertIsNone(evidence["validation"])
+                self.assertIsNone(evidence["solver"])
+                self.assertEqual(evidence["queries"], [])
+
+    def test_selfhost_proof_consumption_rejects_scope_query_and_deadline_rebinding(self):
+        from hepta.hia_proof_contract import SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE
+        from hepta.hia_safe_core import ARTIFACT_PROFILE
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        result = self.client.result("hia_verify", self.proof_arguments(candidate, emitted))
+        self.assertEqual(result["checks"][0]["status"], "proved")
+        original = self.session.read_json(result["verification_receipt"])
+        raw = self.session.read_json(original["checks"][0]["evidence_artifact"])
+        changes = [
+            lambda e: e.update(method={"invalid": "non-string"}),
+            lambda e: e.update(method=SAFE_CORE_METHOD),
+            lambda e: e.update(service_profile=SAFE_CORE_SERVICE_PROFILE),
+            lambda e: e.update(profile=ARTIFACT_PROFILE),
+            lambda e: e["artifact_binding"].update(object_sha256="0" * 64),
+            lambda e: e["source_identity"].update(hia_safe_core_selfhost_elf="0" * 64),
+            lambda e: e["validation"]["image_binding"].update(imports=["abort"]),
+            lambda e: e["validation"]["limits"].update(abi_argument_words=7),
+            lambda e: e["validation"]["claims"].update(service_evaluation_or_slot_lifecycle_qualified=True),
+            lambda e: e["validation"].update(core_schema="hepta.hia.program.v1"),
+            lambda e: e["validation"]["obligations"].pop(),
+            lambda e: e["validation"]["obligations"][-1].update(result="unknown"),
+            lambda e: e["queries"][0].update(sha256="0" * 64),
+            lambda e: e.update(deadline_met=False),
+            lambda e: e.update(requested_timeout_ms=e["requested_timeout_ms"] + 1),
+            lambda e: e["validation"].update(total_wall_seconds=e["validation"]["wall_budget_ms"] / 1000),
+            lambda e: e["validation"].update(model_elapsed_seconds=e["validation"]["total_wall_seconds"] + 1),
+        ]
+        for index, change in enumerate(changes):
+            with self.subTest(change=index):
+                record, evidence = deepcopy(original), deepcopy(raw)
+                change(evidence)
+                evidence["proof_binding"] = {k: v for k, v in record["checks"][0].items()
+                    if k not in {"assumptions_artifact", "evidence_artifact"}}
+                record["checks"][0]["evidence_artifact"] = self.service.store.json(evidence, "verification-evidence")
+                forged = self.service.store.json(record, "verification-receipt")
+                with self.assertRaises(AgentRejected) as caught:
+                    self.service._verification(forged, self.session.context, candidate)
+                self.assertEqual(caught.exception.code, "E_HIA_PROOF_SCOPE")
+
+    def test_preparation_deadline_keeps_an_unknown_scoped_result_without_raw_proof(self):
+        from hepta.hia_safe_core import SafeCoreRejected, SCHEMA, SELFHOST_SCALAR_ARTIFACT_PROFILE
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        diagnostic = {"schema": SCHEMA, "profile": SELFHOST_SCALAR_ARTIFACT_PROFILE,
+            "ok": False, "status": "unknown", "complete": False, "claims": {},
+            "phase": "preparation", "total_wall_seconds": 0.2, "model_elapsed_seconds": None}
+        with patch("hepta.hia_safe_core.validate_selfhost_scalar_artifact",
+                   side_effect=SafeCoreRejected("entry deadline exhausted", validation=diagnostic)):
+            result = self.client.result("hia_verify", self.proof_arguments(candidate, emitted))
+        self.assertEqual(result["checks"][0]["status"], "unknown")
+        evidence = self.session.read_json(result["checks"][0]["evidence_artifact"])
+        self.assertEqual(evidence["preparation_failure"], diagnostic)
+        self.assertIsNone(evidence["validation"])
+        self.assertIsNone(evidence["solver"])
+        self.assertEqual(evidence["queries"], [])
+        self.service._verification(result["verification_receipt"], self.session.context, candidate)
+
+    def test_completed_selfhost_proof_cannot_be_published_after_context_expiry(self):
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        with patch.object(self.service, "_remaining_ms", side_effect=[60000, 0]):
+            result = self.client.result("hia_verify", self.proof_arguments(candidate, emitted))
+        self.assertEqual(result["checks"][0]["status"], "unknown")
+        evidence = self.session.read_json(result["checks"][0]["evidence_artifact"])
+        self.assertTrue(evidence["validation"]["complete"])
+        self.assertFalse(evidence["deadline_met"])
+        self.assertFalse(result["checks"][0]["execution_authority_granted"])
+
+    def test_proof_artifact_retention_consumes_the_same_context_deadline(self):
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        for kind in ("verification-assumptions", "verification-evidence", "verification-receipt"):
+            with self.subTest(delayed_kind=kind):
+                expired = [False]
+                retain = self.service.store.json
+
+                def delayed(value, artifact_kind, *args, **kwargs):
+                    result = retain(value, artifact_kind, *args, **kwargs)
+                    if artifact_kind == kind:
+                        expired[0] = True
+                    return result
+
+                arguments = self.proof_arguments(candidate, emitted)
+                with (patch.object(self.service.store, "json", side_effect=delayed),
+                      patch.object(self.service, "_remaining_ms", side_effect=lambda _context: 0 if expired[0] else 60000)):
+                    result = self.client.call("hia_verify", arguments, expected_status="rejected")
+                self.assertTrue(expired[0])
+                self.assertEqual(result["error"]["code"], "E_HIA_BUDGET")
+                with patch("hepta.hia_safe_core.validate_selfhost_scalar_artifact",
+                           side_effect=AssertionError("replay must retain the original rejection")):
+                    self.assertEqual(self.client.call("hia_verify", arguments, expected_status="rejected"), result)
+
+    def test_response_schema_validation_cannot_publish_a_late_machine_proof(self):
+        from hepta import hia_agent_service as service_module
+        candidate, receipt = self.prepare()
+        emitted = self.session.emit(candidate, receipts=[receipt])
+        expired = [False]
+        validate = service_module.validate
+
+        def delayed(value, schema, label="arguments"):
+            result = validate(value, schema, label)
+            if (label == "result" and type(value) is dict and value.get("status") == "completed"
+                    and type(value.get("result")) is dict and "checks" in value["result"]):
+                expired[0] = True
+            return result
+
+        arguments = self.proof_arguments(candidate, emitted)
+        with (patch.object(service_module, "validate", side_effect=delayed),
+              patch.object(self.service, "_remaining_ms", side_effect=lambda _context: 0 if expired[0] else 60000)):
+            result = self.client.call("hia_verify", arguments, expected_status="rejected")
+        self.assertTrue(expired[0])
+        self.assertEqual(result["error"]["code"], "E_HIA_BUDGET")
+        self.assertEqual(self.client.call("hia_verify", arguments, expected_status="rejected"), result)
 
     def test_retained_native_receipts_require_typed_identity_and_owned_capture(self):
         candidate, receipt = self.prepare()

@@ -298,6 +298,16 @@ and memory checks do not discharge real caller/loader/liveness assumptions or
 prove refinement to the complete hardware ISA. This method does not change the
 unsupported whole-Core canonical claim or the conditional machine-plan claim.
 
+An explicitly selected selfhost shared producer exposes the separate
+`independent_selfhost_scalar_machine_validation` method. It consumes the retained
+primitive v8 unsigned/bool scalar Core and no-import object/final ELF, with at
+most six integer ABI argument words. Its own discovered profile, assumptions,
+consumer source and exact ordered query identities must agree on consumption.
+Signed values, additional arguments and unsupported instruction forms do not
+gain proof coverage from the broader delivery profile. This proof does not
+enable selfhost service execution, adoption or rollback. Schema acceptance of a
+method name alone is not proof evidence.
+
 Each result must state its exact claim and domain. An allocation,
 trap-order or interface change cannot be accepted as an equivalent optimization
 merely because its output values match a few examples. Behavior-changing feature

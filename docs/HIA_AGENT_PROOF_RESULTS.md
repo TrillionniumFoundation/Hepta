@@ -76,6 +76,7 @@ not merely a requested solver version.
 | Canonical lowering refinement | This Agent profile returns `unsupported` | The requested Core-to-machine refinement has not been established |
 | Encoding check | Exact retained native bytes and object identity match complete reemission/linkage by the same installed implementation | Common encoder/lowering defects, independent ISA validation, ABI/FFI/loading safety and native resource bounds |
 | Independent native refinement | Exact retained shared ELF refines its single-function unsigned scalar acyclic Core in the independent Core/x86/ELF model, with modeled memory bounds, SysV saved state and terminal outcome coverage | Soundness of the models/solver, full hardware ISA refinement, real caller/stack/loader/abort validity, real resource exhaustion and side channels |
+| Independent selfhost scalar refinement | Exact retained no-import shared ELF refines its effect-free primitive v8 unsigned/bool scalar Core for every argument word, including arbitrary unused high bits, with at most six ABI words | Soundness of the models/solver, hardware ISA refinement, real caller/stack/loader validity, resources and side channels; service execution and slot lifecycle remain disabled |
 
 A frozen-workload evaluation is observational evidence for those cases. Passing
 that workload does not produce an all-input equivalence conclusion. An
@@ -94,6 +95,25 @@ profile and the `machine_validation_guide` resource. The Agent projection is
 unsigned scalar acyclic function, and an empty foreign export manifest. The raw
 validator's borrowed-buffer support is not exposed through the Agent scalar ABI.
 The profile records the raw checker ID and all fixed limits.
+
+When an administrator selects selfhost scalar shared delivery, discovery instead
+identifies `hia.agent.selfhost-scalar.no-import-elf.x86_64.v1` and the method
+`independent_selfhost_scalar_machine_validation`. It uses the separate
+`validate_selfhost_scalar_artifact` entry point on retained Core/object/final
+bytes. This profile requires effect-free primitive v8, unsigned/bool values,
+acyclic control flow, at most six integer ABI words and no imports or dynamic
+relocations. The broader shared delivery's signed and seven-to-sixteen-argument
+cases do not acquire an independent proof. Object-only selection stays
+unsupported by the shared-image proof. Read the discovered limits and scope;
+do not infer them from the producer's emission coverage.
+
+The selfhost receipt uses its own property, assumptions and consumer source
+identity, including the independent no-import ELF binder. It retains the fixed
+entry budget and both total wall time and model time. Preparation expiry keeps
+an `unknown` diagnostic without inventing a completed raw proof or a solver
+identity. The service rebinds exact retained bytes, profiles, solver and ordered
+query identities before accepting or replaying a conclusion. A selfhost proof
+does not enable `hia_evaluate`, `hia_adopt` or `hia_rollback`.
 
 After `hia_emit`, request `lowering_refinement` for the returned
 `native_artifact` and `build_receipt`. The build receipt retains an immutable

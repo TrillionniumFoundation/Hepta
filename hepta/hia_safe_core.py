@@ -28,6 +28,8 @@ PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v1"
 ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1"
 PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
+SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-selfhost-scalar.no-import-elf.x86_64.v1"
+SELFHOST_SCALAR_PROPERTY = "all-input unsigned scalar Core-to-final-image return refinement, unchanged caller bytes, bounded stack and SysV preservation"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -90,11 +92,49 @@ CHECKER_SOURCE_FILES = (
     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
 )
 
+SELFHOST_SCALAR_OPERATIONS = OPERATIONS - {
+    "int.add.checked", "int.sub.checked", "buffer.len", "buffer.load", "buffer.store",
+}
+SELFHOST_SCALAR_ASSUMPTIONS = [
+    "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+    "The entry receives at most six unsigned or boolean scalar words in the SysV integer registers; bits above each declared scalar width remain arbitrary and are not assumed zero.",
+    "The loader maps the inspected no-import ELF bytes with the checked permissions and resolves the checked export to its bound entry; no imported function or libc abort semantics is used.",
+    "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+    "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made.",
+]
+SELFHOST_SCALAR_CLAIMS = {
+    "all_input_refinement_in_independent_model": True,
+    "exact_final_image_and_loader_metadata_bound": True,
+    "no_imports_or_dynamic_relocations": True,
+    "caller_memory_unchanged": True,
+    "sysv_saved_registers_and_stack_checked": True,
+    "acyclic_model_termination_checked": True,
+    "machine_checked_isa_refinement_proved": False,
+    "python_checker_soundness_proved": False,
+    "whole_language_soundness_proved": False,
+    "timing_or_side_channels_proved": False,
+    "serialized_receipt_authorizes_execution": False,
+    "service_evaluation_or_slot_lifecycle_qualified": False,
+}
+SELFHOST_SCALAR_LIMITS = dict(LIMITS, borrowed_ranges=0, foreign_extent=0,
+                            primitive_schema="hepta.hia.program.v8", effects=0)
+SELFHOST_SCALAR_UNPROVED_OBLIGATIONS = [row for row in UNPROVED_OBLIGATIONS
+    if row["property"] != "foreign_pointer_provenance_and_liveness"] + [
+        {"property": "caller_stack_provenance_and_liveness", "status": "assumed",
+         "reason": "The SysV caller supplies the live private nonwrapping stack."}]
+
 
 def _checker_source_identity():
     """Identify the consumer models separately from producer provenance."""
     return {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in CHECKER_SOURCE_FILES}
+
+
+def _selfhost_scalar_checker_source_identity():
+    identity = _checker_source_identity()
+    name = "hia_safe_core_selfhost_elf.py"
+    identity[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+    return identity
 
 
 class SafeCoreRejected(ValueError):
@@ -189,6 +229,26 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
         done.add(name)
     for name in blocks:
         visit(name)
+    return fn, blocks
+
+
+def _selfhost_scalar_profile(checked):
+    """One shared admission rule for the proof and its explicit consumers."""
+    fn, blocks = _profile(checked, profile_version=2)
+    require(checked.as_dict()["schema"] == "hepta.hia.program.v8" and fn["effects"] == [] and
+            len(fn["params"]) <= 6 and all(p["type"] in WIDTHS_V2 for p in fn["params"]),
+            "selfhost scalar proof requires effect-free primitive v8 and at most six unsigned/bool words")
+    for block in blocks.values():
+        require(all(p["type"] in WIDTHS_V2 for p in block["params"]),
+                "selfhost scalar block parameters must be unsigned or boolean")
+        require(block["term"]["op"] in {"ret", "jump", "branch"},
+                "selfhost scalar proof does not admit a trap terminator")
+        for operation in block["ops"]:
+            require(all(p["type"] in WIDTHS_V2 for p in operation["out"]),
+                    "selfhost scalar operation results must be unsigned or boolean")
+            require(operation["op"] in SELFHOST_SCALAR_OPERATIONS and
+                    (operation["op"] != "int.cast" or operation["attrs"]["mode"] == "wrap"),
+                    "selfhost scalar proof does not admit effects or checked arithmetic/casts")
     return fn, blocks
 
 
@@ -363,26 +423,85 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     noncanonical encoding only when the independent model proves all obligations;
     producer receipts and matching hashes never substitute for that computation.
     """
+    return _validate_artifact(document, object_bytes, final_bytes,
+        foreign_buffer_exports=foreign_buffer_exports, timeout_ms=timeout_ms,
+        query_directory=query_directory, profile_version=profile_version, selfhost_scalar=False,
+        overall_started=None)
+
+
+def validate_selfhost_scalar_artifact(document, object_bytes, final_bytes, *,
+                                      timeout_ms=15000, query_directory=None):
+    """Prove only the explicit effect-free v8 scalar/no-import ELF profile.
+
+    This accepts supplied bytes, invokes no compiler, and does not authorize
+    loading, service evaluation, adoption or rollback. The existing direct
+    abort/PLT profile is neither selected nor widened by this entry point.
+    """
+    started = time.monotonic()
+    return _validate_artifact(document, object_bytes, final_bytes,
+        foreign_buffer_exports=(), timeout_ms=timeout_ms, query_directory=query_directory,
+        profile_version=2, selfhost_scalar=True, overall_started=started)
+
+
+def _validate_artifact(document, object_bytes, final_bytes, *, foreign_buffer_exports,
+                       timeout_ms, query_directory, profile_version, selfhost_scalar, overall_started):
     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
+    overall_deadline = None if overall_started is None else overall_started + timeout_ms / 1000
+
+    def check_preparation():
+        if overall_deadline is not None:
+            now = time.monotonic()
+            if now >= overall_deadline:
+                raise SafeCoreRejected("total validation deadline expired during preparation; no completed proof",
+                    validation={"schema": SCHEMA, "profile": SELFHOST_SCALAR_ARTIFACT_PROFILE,
+                        "ok": False, "status": "unknown", "complete": False, "claims": {},
+                        "phase": "preparation", "total_wall_seconds": now - overall_started,
+                        "model_elapsed_seconds": None})
+
+    check_preparation()
     checked = verify_program(document)
+    check_preparation()
     _, artifact_profile, widths = _profile_configuration(profile_version)
-    fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
-                         profile_version=profile_version)
-    identity = _checker_source_identity()
+    fn, blocks = (_selfhost_scalar_profile(checked) if selfhost_scalar else
+        _profile(checked, foreign_buffer_exports=foreign_buffer_exports, profile_version=profile_version))
+    identity_provider = _checker_source_identity
+    binder = bind_final_artifact
+    checker_name = "hepta.hia_safe_core.validate_safe_core_artifact"
+    property_text, claims, assumptions_text = ARTIFACT_PROPERTY, CLAIMS, ASSUMPTIONS
+    unproved_obligations, limits = UNPROVED_OBLIGATIONS, LIMITS
+    if selfhost_scalar:
+        from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact
+        binder = bind_selfhost_scalar_artifact
+        identity_provider = _selfhost_scalar_checker_source_identity
+        artifact_profile = SELFHOST_SCALAR_ARTIFACT_PROFILE
+        checker_name = "hepta.hia_safe_core.validate_selfhost_scalar_artifact"
+        property_text, claims, assumptions_text = (SELFHOST_SCALAR_PROPERTY,
+            SELFHOST_SCALAR_CLAIMS, SELFHOST_SCALAR_ASSUMPTIONS)
+        unproved_obligations = SELFHOST_SCALAR_UNPROVED_OBLIGATIONS
+        limits = SELFHOST_SCALAR_LIMITS
+    check_preparation()
+    identity = identity_provider()
+    check_preparation()
     checker_identity = identity
-    binding = bind_final_artifact(object_bytes, final_bytes, fn["name"])
+    binding = binder(object_bytes, final_bytes, fn["name"])
+    check_preparation()
     try:
         z = importlib.import_module("z3")
     except ImportError as exc:
         raise SafeCoreRejected("pinned z3-solver is unavailable; no proof result") from exc
+    check_preparation()
     solver_identity = _solver_identity(z)
+    check_preparation()
     retained = None
     if query_directory is not None:
         retained = Path(query_directory).absolute()
         retained.mkdir(parents=False, exist_ok=False)
     t = _Theory(z, timeout_ms, widths=widths)
+    if overall_deadline is not None:
+        t.deadline = overall_deadline
+        check_preparation()
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
@@ -418,15 +537,15 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
+        checker = {"name": checker_name,
                    "source_identity": checker_identity, "solver": solver_identity,
                    "producer_reemission_used": False}
-        return {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
+        result = {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
                 "validation_mode": "independent_supplied_bytes", "subject": subject,
-                "property": ARTIFACT_PROPERTY,
-                "checker": checker, "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
+                "property": property_text,
+                "checker": checker, "unproved_obligations": [dict(row) for row in unproved_obligations],
                 "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
                 "core_schema": checked.as_dict()["schema"], "backend_implementation_sha256": None,
                 "source_identity": identity, "solver": solver_identity, "image_binding": binding["binding"],
@@ -434,9 +553,15 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 "model_counts": {"decoded_instructions": len(machine.code), "symbolic_machine_steps": machine.steps,
                                  "machine_terminal_paths": len(observed), "core_terminal_paths": len(reference),
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
-                "obligations": list(reports), "claims": dict(CLAIMS) if complete else {},
-                "assumptions": list(ASSUMPTIONS), "limits": dict(LIMITS),
+                "obligations": list(reports), "claims": dict(claims) if complete else {},
+                "assumptions": list(assumptions_text), "limits": dict(limits),
                 "elapsed_seconds": time.monotonic() - t.started}
+        if overall_started is not None:
+            result.update(total_wall_seconds=time.monotonic() - overall_started,
+                          model_elapsed_seconds=result["elapsed_seconds"],
+                          deadline_scope="entry through report construction and final deadline check",
+                          wall_budget_ms=timeout_ms)
+        return result
 
     def check_deadline():
         try:
@@ -448,7 +573,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     for index, (name, violation, expected) in enumerate(obligations):
         check_deadline()
         solver = z.Solver(ctx=t.ctx)
-        solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
+        if overall_deadline is None:
+            solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
         solver.add(*assumptions, violation)
         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
@@ -457,6 +583,16 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         if retained is not None:
             with (retained / filename).open("xb") as stream:
                 stream.write(query_bytes)
+        if overall_deadline is not None:
+            # Query construction, hashing and retention consume the same
+            # entry budget. Do not give the solver their already spent time.
+            check_deadline()
+            remaining_ms = int((t.deadline - time.monotonic()) * 1000)
+            if remaining_ms < 1:
+                raise SafeCoreRejected("total validation deadline has no complete solver millisecond remaining",
+                                       validation=report("unknown", complete=False))
+            solver.set(timeout=remaining_ms)
+            check_deadline()
         started = time.monotonic()
         result = str(solver.check())
         reports.append({"name": name, "result": result, "expected": expected,
@@ -475,10 +611,13 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             raise SafeCoreRejected(name + ": " + result + (" (" + solver.reason_unknown() + ")" if result == "unknown" else ""),
                                    counterexample=counterexample,
                                    validation=report("refuted" if counterexample is not None else "unknown", complete=False))
-    require(identity == _checker_source_identity() and solver_identity == _solver_identity(z),
+    require(identity == identity_provider() and solver_identity == _solver_identity(z),
             "checker or solver source changed during validation")
     check_deadline()
-    return report("smt_validated", complete=True)
+    result = report("smt_validated", complete=True)
+    if overall_deadline is not None:
+        check_deadline()
+    return result
 
 
 def build_safe_core(document, output, *, foreign_extent=None, linker="ld", timeout_ms=15000,

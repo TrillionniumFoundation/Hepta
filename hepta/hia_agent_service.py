@@ -28,7 +28,8 @@ from .hia_program import verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE)
+    SAFE_CORE_SERVICE_PROFILE, SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_DOMAIN,
+    SELFHOST_SCALAR_SERVICE_PROFILE, INDEPENDENT_MACHINE_METHODS)
 
 
 def _now():
@@ -210,8 +211,16 @@ class HIAAgentService:
                     evaluation_enabled=False, adoption_enabled=False, rollback_enabled=False)
                 bodies["lowering"]["rules"] = "explicit operator-pinned bounded selfhost compiler; canonical object and separately pinned pure scalar shared delivery"
                 bodies["validation"]["encoding_check"] = "rerun the pinned selfhost compiler and fixed GNU ld; compare the complete retained object and final shared ELF; no independent correctness proof"
-                bodies["validation"]["independent_native_refinement"].update(
-                    available=False, reason="selfhost shared delivery has not separately qualified this service proof profile")
+                from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SCALAR_LIMITS
+                bodies["validation"]["independent_native_refinement"] = {
+                    "method": SELFHOST_SCALAR_METHOD, "profile": SELFHOST_SCALAR_SERVICE_PROFILE,
+                    "artifact_profile": SELFHOST_SCALAR_ARTIFACT_PROFILE, "available": True,
+                    "output_kind": "shared", "entry_abi": "one effect-free primitive v8 unsigned/bool acyclic function; at most six SysV integer words",
+                    "foreign_buffer_exports": [], "limits": dict(SELFHOST_SCALAR_LIMITS),
+                    "inputs": "the exact retained build object, final no-import ELF and canonical Core; no reemission",
+                    "proof_scope": SELFHOST_SCALAR_DOMAIN,
+                    "unsupported": "signed values, extra ABI words, loops, effects, calls and unsupported instruction forms",
+                    "execution_authority_granted": False}
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -346,6 +355,9 @@ class HIAAgentService:
         if self.producer is not None:
             examples["emitted_native"]["arguments"]["claims"] = ["encoding_check"]
             examples["emitted_native"]["scope"] = "Rerun the same operator-pinned selfhost producer and compare the complete object. Independent shared-image refinement is unsupported by this object-only profile."
+            if self.producer.linker is not None:
+                examples["emitted_native"]["arguments"]["claims"] = ["encoding_check", "lowering_refinement"]
+                examples["emitted_native"]["scope"] = "Reemission equality and independent supplied-byte proof are separate checks. The latter admits the discovered effect-free unsigned/bool primitive v8 no-import ELF subset with at most six ABI words; execution and slot lifecycle remain disabled."
         for name, example in examples.items():
             validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
                      "verification_examples." + name)
@@ -445,6 +457,8 @@ class HIAAgentService:
                 response = {"contract_version": VERSION, "request_id": request_id,
                             "status": "completed", "result": result}
                 validate(response, self.tools[tool]["outputSchema"], "result")
+                if tool == "hia_verify":
+                    self._check_machine_proof_deadline(context, result["checks"])
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
             response = self._error(request_id, exc)
         finally:
@@ -502,6 +516,13 @@ class HIAAgentService:
         row = self.store.db.execute("SELECT created_ns FROM contexts WHERE id=?", (context["ref"]["id"],)).fetchone()
         deadline = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
         return max(0, (deadline - time.time_ns()) // 1_000_000)
+
+    def _check_machine_proof_deadline(self, context, checks):
+        """Refuse late proof publication after artifact or schema preparation."""
+        if any(check["status"] == "proved" and check["checker"]["method"] in INDEPENDENT_MACHINE_METHODS
+               for check in checks) and self._remaining_ms(context) <= 0:
+            reject("E_HIA_BUDGET", "context deadline expired while retaining or publishing machine proof",
+                   "verification")
 
     def _hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
@@ -940,7 +961,8 @@ class HIAAgentService:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
             scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                 profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            if evidence.get("method") == SAFE_CORE_METHOD and status == "proved" and self._remaining_ms(context) <= 0:
+            if (type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS
+                    and status == "proved" and self._remaining_ms(context) <= 0):
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
@@ -954,6 +976,7 @@ class HIAAgentService:
             "base_program": args["base_program"], "base_core_sha256": None if original is None else original.sha256,
             "validation_profile": args["validation_profile"], "subject": args["subject"],
             "checks": checks, "installation": self.identities}, "verification-receipt")
+        self._check_machine_proof_deadline(context, checks)
         return {"candidate": args["candidate"], "subject": args["subject"],
                 "verification_receipt": receipt, "checks": checks, "adopted": False}
 
@@ -982,7 +1005,7 @@ class HIAAgentService:
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") == SAFE_CORE_METHOD:
+            if type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program)
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
@@ -1219,14 +1242,26 @@ class HIAAgentService:
     def _independent_native_refinement(self, args, program, context):
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
+        selfhost = self.producer is not None and self.producer.linker is not None
+        method, artifact_profile = SAFE_CORE_METHOD, ARTIFACT_PROFILE
+        service_profile, domain = SAFE_CORE_SERVICE_PROFILE, SAFE_CORE_DOMAIN
+        identity_provider, validator = _checker_source_identity, validate_safe_core_artifact
+        if selfhost:
+            from .hia_safe_core import (SELFHOST_SCALAR_ARTIFACT_PROFILE,
+                _selfhost_scalar_checker_source_identity, _selfhost_scalar_profile,
+                validate_selfhost_scalar_artifact)
+            method, artifact_profile = SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_ARTIFACT_PROFILE
+            service_profile, domain = SELFHOST_SCALAR_SERVICE_PROFILE, SELFHOST_SCALAR_DOMAIN
+            identity_provider, validator = (_selfhost_scalar_checker_source_identity,
+                                            validate_selfhost_scalar_artifact)
         subject = args["subject"]
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], args["context"], subject["native_artifact"])
         if retained.sha256 != program.sha256:
             reject("E_HIA_RECEIPT_BINDING", "retained machine subject differs from the requested Core", "verification")
-        identity = _checker_source_identity()
-        evidence = {"method": SAFE_CORE_METHOD, "profile": ARTIFACT_PROFILE,
-            "service_profile": SAFE_CORE_SERVICE_PROFILE,
+        identity = identity_provider()
+        evidence = {"method": method, "profile": artifact_profile,
+            "service_profile": service_profile,
             "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
             "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
             "validation": None, "queries": [], "deadline_met": False}
@@ -1235,28 +1270,42 @@ class HIAAgentService:
             evidence["outcome"] = status
             if reason is not None:
                 evidence["reason"] = reason
-            return status, SAFE_CORE_DOMAIN, evidence
+            return status, domain, evidence
 
         if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
-        if self.producer is not None:
+        if self.producer is not None and not selfhost:
             return finish("unsupported", "selfhost shared delivery requires separate independent service proof qualification")
         try:
-            _profile(program, foreign_buffer_exports=())
+            if selfhost:
+                _selfhost_scalar_profile(program)
+            else:
+                _profile(program, foreign_buffer_exports=())
         except SafeCoreRejected as exc:
             return finish("unsupported", str(exc))
         remaining = min(60000, self._remaining_ms(context))
         if remaining < 100:
             return finish("unknown", "less than the minimum 100 ms remains in the frozen verification budget")
+        if selfhost:
+            evidence["requested_timeout_ms"] = remaining
         status, reason = "unknown", None
         with tempfile.TemporaryDirectory(prefix="machine-proof-", dir=self.store.root) as directory:
             query_directory = Path(directory) / "queries"
             try:
-                evidence["validation"] = validate_safe_core_artifact(program, object_bytes, final_bytes,
+                evidence["validation"] = validator(program, object_bytes, final_bytes,
                     timeout_ms=remaining, query_directory=query_directory)
                 status = "proved"
             except SafeCoreRejected as exc:
                 evidence["validation"] = exc.validation
+                if (selfhost and type(exc.validation) is dict
+                        and exc.validation.get("phase") == "preparation"
+                        and exc.validation.get("status") == "unknown"
+                        and exc.validation.get("complete") is False
+                        and exc.validation.get("claims") == {}):
+                    # Preparation has no completed byte binding or solver identity.
+                    # Keep that diagnostic without presenting it as a raw proof.
+                    evidence["preparation_failure"] = exc.validation
+                    evidence["validation"] = None
                 counterexample = exc.counterexample
                 violation_names = {name for name, expected in ARTIFACT_OBLIGATIONS if expected == "unsat"}
                 if (type(counterexample) is dict and counterexample.get("obligation") in violation_names
@@ -1286,10 +1335,20 @@ class HIAAgentService:
         expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes)
         if program.sha256 != retained.sha256 or evidence.get("artifact_binding") != expected:
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
+        selfhost = self.producer is not None and self.producer.linker is not None
+        expected_method = SELFHOST_SCALAR_METHOD if selfhost else SAFE_CORE_METHOD
+        if evidence.get("method") != expected_method:
+            reject("E_HIA_PROOF_SCOPE", "machine proof method differs from the selected producer profile", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
             from .hia_safe_core_elf import bind_final_artifact
-            binding = bind_final_artifact(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
+            binder = bind_final_artifact
+            if selfhost:
+                from .hia_safe_core import _selfhost_scalar_profile
+                from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact
+                _selfhost_scalar_profile(retained)
+                binder = bind_selfhost_scalar_artifact
+            binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
         queries = evidence.get("queries")

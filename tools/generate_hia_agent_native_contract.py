@@ -223,7 +223,8 @@ PROOF_CHECKER = obj({
     'method': enum('core_admission', 'canonical_core_identity', 'finite_domain',
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
-                   'complete_native_rederivation', 'independent_safe_core_machine_validation'),
+                   'complete_native_rederivation', 'independent_safe_core_machine_validation',
+                   'independent_selfhost_scalar_machine_validation'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
     'python': obj({'implementation': text(64), 'version': text(64)}),
@@ -556,6 +557,19 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+selfhost_scope = copy.deepcopy(scoped_response)
+selfhost_subject = {'kind': 'native_artifact', 'backend_profile': profile,
+                    'native_artifact': ref, 'build_receipt': ref}
+selfhost_scope['result']['subject'] = selfhost_subject
+selfhost_check = selfhost_scope['result']['checks'][0]
+selfhost_check['claim'] = selfhost_check['property']['id'] = 'lowering_refinement'
+selfhost_check['subject'].update(selfhost_subject)
+selfhost_check['checker'].update(name='hepta.hia_safe_core.validate_selfhost_scalar_artifact',
+                                 method='independent_selfhost_scalar_machine_validation')
+validate_case('hia_verify', 'outputSchema', selfhost_scope, True, 'verify.selfhost_scalar_method_shape_only')
+bad = copy.deepcopy(selfhost_scope)
+bad['result']['checks'][0]['checker']['method'] = 'unqualified_machine_proof'
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.reject_unknown_machine_method')
 bad = copy.deepcopy(scoped_response)
 del bad['result']['checks'][0]['checker']['native_selection_sha256']
 validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_selection_required')
