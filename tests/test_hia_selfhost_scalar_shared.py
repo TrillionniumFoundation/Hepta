@@ -16,12 +16,12 @@ from unittest.mock import patch
 from hepta.elf_shared_abi import ELFSharedABIRejected
 from hepta.hia_native_differential import _pin_native_artifact
 from hepta.hia_safe_core import (
-    SELFHOST_SCALAR_ARTIFACT_PROFILE, SafeCoreRejected, validate_safe_core_artifact,
+    SELFHOST_LEAF_ARTIFACT_PROFILE as SELFHOST_SCALAR_ARTIFACT_PROFILE, SafeCoreRejected, validate_safe_core_artifact,
 )
 from hepta.hia_safe_core_elf import SafeCoreELFRejected, bind_final_artifact
 from hepta.hia_safe_core_leaf_elf import bind_scalar_leaf_artifact
 from hepta.hia_safe_core_loaded import bind_loaded_safe_core_artifact
-from hepta.hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+from hepta.hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from hepta.hia_safe_core_x64 import SafeCoreMachineRejected, decode
 from hepta.hia_selfhost_scalar_shared import build_verified_selfhost_scalar_shared
 

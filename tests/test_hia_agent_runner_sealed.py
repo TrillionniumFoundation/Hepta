@@ -1,8 +1,11 @@
 """The compatibility runner executes its checked bytes across loader races."""
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager
+import ctypes
 from hashlib import sha256
 import errno
+import io
 import json
 import os
 from pathlib import Path
@@ -258,6 +261,326 @@ class SealedRunnerTests(unittest.TestCase):
         self.assertEqual(reference["status"], "returned", reference)
         self.assertEqual(reference["report"]["observations"][0]["values"], [99])
         self.assertFalse(reference["report"]["native_code_executed"])
+
+
+@unittest.skipUnless(NATIVE, "Linux x86-64, memfd and a C shared linker are required")
+class SymbolOffsetBindingTests(unittest.TestCase):
+    """Internal entry binding; this foreign fixture grants no HIA proof scope."""
+
+    @classmethod
+    def setUpClass(cls):
+        import struct
+
+        cls.temporary = tempfile.TemporaryDirectory(prefix="hia-runner-entry-offset-")
+        cls.addClassCleanup(cls.temporary.cleanup)
+        cls.directory = Path(cls.temporary.name)
+        source = cls.directory / "entries.c"
+        source.write_text("""
+unsigned long entries_seen = 0;
+unsigned long answer(unsigned long value) { ++entries_seen; return value + 7; }
+unsigned long other(unsigned long value) { ++entries_seen; return value + 99; }
+unsigned long mark(unsigned char *output, unsigned long size) {
+    ++entries_seen;
+    if (size) output[0] = 73;
+    return 0;
+}
+""")
+        cls.image_path = cls.directory / "entries.so"
+        built = subprocess.run([shutil.which("cc"), "-shared", "-fPIC", "-O0",
+                                "-Wl,--build-id=none", str(source), "-o", str(cls.image_path)],
+                               text=True, capture_output=True, timeout=30)
+        if built.returncode:
+            raise RuntimeError(built.stdout + built.stderr)
+        cls.image = cls.image_path.read_bytes()
+        # Derive expected positions from the retained ELF, independently of the
+        # live-address/mapping routine being tested. A normal C fixture may have
+        # NOBITS/CRT sections outside the deliberately narrower SafeCore parser;
+        # this fixture-only ELF64 table read does not grant a HIA proof receipt.
+        header = struct.unpack_from("<16sHHIQQQIHHHHHH", cls.image)
+        assert header[0][:6] == b"\x7fELF\x02\x01" and header[1:4] == (3, 62, 1)
+        section_offset, section_bytes, section_count = header[6], header[11], header[12]
+        assert section_bytes == 64 and 0 < section_count <= 4096
+        assert 0 <= section_offset <= len(cls.image) - section_count * section_bytes
+        sections = [struct.unpack_from("<IIQQQQIIQQ", cls.image, section_offset + i * 64)
+                    for i in range(section_count)]
+        tables = [section for section in sections if section[1] == 11]
+        assert len(tables) == 1
+        symbols = tables[0]
+        assert symbols[9] == 24 and symbols[5] % 24 == 0
+        assert 0 <= symbols[4] <= len(cls.image) - symbols[5]
+        assert 0 <= symbols[6] < len(sections)
+        strings = sections[symbols[6]]
+        assert strings[1] == 3 and 0 <= strings[4] <= len(cls.image) - strings[5]
+        names = cls.image[strings[4]:strings[4] + strings[5]]
+        cls.offsets = {}
+        for position in range(symbols[4], symbols[4] + symbols[5], 24):
+            name_offset, info, _, index, value, size = struct.unpack_from("<IBBHQQ", cls.image, position)
+            assert 0 <= name_offset < len(names)
+            end = names.find(b"\0", name_offset)
+            assert end >= 0
+            name = names[name_offset:end].decode("ascii")
+            if name in {"answer", "other", "mark"}:
+                assert name not in cls.offsets and info == 0x12 and 0 < index < len(sections)
+                section = sections[index]
+                assert section[1] == 1 and section[2] & 6 == 6 and size > 0
+                assert section[3] <= value <= section[3] + section[5] - size
+                assert 0 <= section[4] <= len(cls.image) - section[5]
+                cls.offsets[name] = section[4] + value - section[3]
+        if set(cls.offsets) != {"answer", "other", "mark"} or len(set(cls.offsets.values())) != 3:
+            raise AssertionError("fixture does not have three distinct retained entries")
+        cls.signatures = {name: {"params": ["u64"], "returns": ["u64"]}
+                          for name in ("answer", "other")}
+
+    def expected(self):
+        return {name: self.offsets[name] for name in self.signatures}
+
+    @contextmanager
+    def loaded(self):
+        import _ctypes
+        from hepta.hia_program_selfhost import _sealed_executable
+
+        with ExitStack() as owner:
+            descriptor, _ = _sealed_executable(self.image)
+            owner.callback(os.close, descriptor)
+            library = ctypes.CDLL("/proc/self/fd/" + str(descriptor), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+            owner.callback(_ctypes.dlclose, library._handle)
+            functions = {}
+            try:
+                for name in self.signatures:
+                    function = getattr(library, name)
+                    function.argtypes, function.restype = [ctypes.c_uint64], ctypes.c_uint64
+                    functions[name] = function
+                yield descriptor, library, functions
+            finally:
+                functions.clear()
+                for name in self.signatures:
+                    if isinstance(vars(library).get(name), ctypes._CFuncPtr):
+                        delattr(library, name)
+
+    def child_request(self, *, mode="native", expected=None):
+        path, data = self.image_path, self.image
+        if mode == "reference":
+            program = verify_program(assemble_program(SOURCE.replace("VALUE", "7")))
+            data = program.canonical_bytes
+            path = self.directory / "reference.json"
+            path.write_bytes(data)
+        request = {"artifact": str(path), "artifact_sha256": sha256(data).hexdigest(),
+                   "signatures": self.signatures if mode == "native" else {},
+                   "cases": [{"function": "answer", "arguments": [0]}],
+                   "warmup": 0, "repetitions": 1, "mode": mode,
+                   "snapshot_files": [[]], "foreign_buffer_exports": [],
+                   "expected_symbol_file_offsets": expected}
+        return subprocess.run([sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
+                               str(os.getpid()), str(256 << 20), "5"],
+                              input=json.dumps(request), text=True, capture_output=True,
+                              cwd=ROOT, timeout=10)
+
+    def test_exact_offsets_bind_every_symbol_without_changing_legacy_observation(self):
+        from hepta.native_mapping_identity import verify_loaded_symbols
+
+        with self.loaded() as (descriptor, library, functions):
+            before = ctypes.c_ulong.in_dll(library, "entries_seen")
+            self.assertEqual(before.value, 0)
+            legacy = verify_loaded_symbols(descriptor, functions)
+            bound = verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=self.expected())
+            self.assertEqual(bound, legacy)
+            self.assertEqual({name: row["file_offset"] for name, row in bound["symbols"].items()},
+                             self.expected())
+            self.assertEqual(before.value, 0)
+            self.assertEqual(functions["answer"](5), 12)
+            self.assertEqual(functions["other"](5), 104)
+            self.assertEqual(before.value, 2)
+
+    def test_expected_offsets_reject_exact_name_type_and_file_bounds(self):
+        from hepta.native_mapping_identity import verify_loaded_symbols
+
+        class Dictionary(dict):
+            pass
+
+        class Integer(int):
+            pass
+
+        values = [{}, {"answer": self.offsets["answer"]},
+                  {**self.expected(), "extra": 0},
+                  {b"answer": self.offsets["answer"], "other": self.offsets["other"]},
+                  Dictionary(self.expected()), list(self.expected().items())]
+        values.extend({**self.expected(), "answer": invalid} for invalid in
+                      (True, False, 0.0, "0", -1, len(self.image), len(self.image) + 1, 1 << 64,
+                       Integer(self.offsets["answer"])))
+        with self.loaded() as (descriptor, library, functions):
+            for expected in values:
+                with self.subTest(expected=expected), self.assertRaisesRegex(NativeMappingRejected, "expected symbol"):
+                    verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=expected)
+            self.assertEqual(ctypes.c_ulong.in_dll(library, "entries_seen").value, 0)
+
+    def test_same_image_wrong_offset_refuses_before_any_target_call(self):
+        from hepta.native_mapping_identity import verify_loaded_symbols
+
+        wrong = {**self.expected(), "answer": self.offsets["other"]}
+        with self.loaded() as (descriptor, library, functions):
+            with self.assertRaisesRegex(NativeMappingRejected, "actual native entry differs"):
+                verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=wrong)
+            self.assertEqual(ctypes.c_ulong.in_dll(library, "entries_seen").value, 0)
+        before = set(os.listdir("/proc/self/fd"))
+        with self.assertRaisesRegex(NativeMappingRejected, "actual native entry differs"):
+            with _sealed_native_functions(self.image, self.signatures,
+                                          expected_symbol_file_offsets=wrong):
+                self.fail("mismatched actual entry was yielded to a caller")
+        self.assertEqual(set(os.listdir("/proc/self/fd")), before)
+
+    def test_mapping_snapshot_survives_caller_changes_during_observation(self):
+        from hepta.native_mapping_identity import verify_loaded_symbols
+
+        expected, seen, real_open = self.expected(), [], open
+        def changed(path, *args, **kwargs):
+            if path == "/proc/self/maps":
+                expected.clear()
+                seen.append(True)
+            return real_open(path, *args, **kwargs)
+
+        with self.loaded() as (descriptor, _library, functions):
+            with patch("builtins.open", side_effect=changed):
+                result = verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=expected)
+        self.assertEqual(seen, [True])
+        self.assertEqual(expected, {})
+        self.assertEqual({name: row["file_offset"] for name, row in result["symbols"].items()}, self.expected())
+
+    def test_expected_offsets_preserve_seal_inode_device_permission_and_uniqueness_gates(self):
+        from hepta.hia_program_selfhost import _sealed_executable
+        from hepta.native_mapping_identity import verify_loaded_symbols
+
+        with self.loaded() as (descriptor, _library, functions):
+            other, _ = _sealed_executable(self.image)
+            try:
+                with self.assertRaisesRegex(NativeMappingRejected, "different file object"):
+                    verify_loaded_symbols(other, functions, expected_symbol_file_offsets=self.expected())
+            finally:
+                os.close(other)
+            unsealed = os.memfd_create("hia-unsealed-offset-control", getattr(os, "MFD_ALLOW_SEALING", 2))
+            try:
+                os.write(unsealed, self.image)
+                with self.assertRaisesRegex(NativeMappingRejected, "fully sealed"):
+                    verify_loaded_symbols(unsealed, functions, expected_symbol_file_offsets=self.expected())
+            finally:
+                os.close(unsealed)
+            contents = Path("/proc/self/maps").read_bytes()
+            address = ctypes.cast(functions["answer"], ctypes.c_void_p).value
+            lines = contents.splitlines()
+            index = next(i for i, line in enumerate(lines)
+                         if int(line.split(b"-", 1)[0], 16) <= address <
+                         int(line.split(None, 1)[0].split(b"-")[1], 16))
+            original = lines[index].split(None, 5)
+            wrong_device = (b"1:1" if tuple(int(value, 16) for value in original[3].split(b":")) == (0, 0)
+                            else b"0:0")
+            for field, replacement, reason in ((1, b"rwxp", "nonwritable executable"),
+                                                (3, wrong_device, "different file object"),
+                                                (4, b"0", "different file object")):
+                revised = list(original)
+                revised[field] = replacement
+                altered = list(lines)
+                altered[index] = b" ".join(revised)
+                with self.subTest(field=field), patch("builtins.open", return_value=io.BytesIO(b"\n".join(altered))):
+                    with self.assertRaisesRegex(NativeMappingRejected, reason):
+                        verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=self.expected())
+            with patch("builtins.open", return_value=io.BytesIO(contents.rstrip(b"\n") + b"\n" + lines[index] + b"\n")):
+                with self.assertRaisesRegex(NativeMappingRejected, "unique identity"):
+                    verify_loaded_symbols(descriptor, functions, expected_symbol_file_offsets=self.expected())
+
+    def test_sealed_owner_freezes_offsets_before_loader_callbacks(self):
+        expected, calls, real_load = self.expected(), [], ctypes.CDLL
+        def mutate(path, *args, **kwargs):
+            expected["answer"] = self.offsets["other"]
+            calls.append(path)
+            return real_load(path, *args, **kwargs)
+
+        with patch.object(ctypes, "CDLL", side_effect=mutate):
+            with _sealed_native_functions(self.image, self.signatures,
+                                          expected_symbol_file_offsets=expected) as functions:
+                self.assertEqual(functions["answer"](5), 12)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(expected["answer"], self.offsets["other"])
+
+    def test_parent_freezes_offsets_and_real_child_checks_every_symbol(self):
+        from hepta import hia_agent_runner as runner
+
+        expected, seen, original_wire = self.expected(), [], runner.wire
+        def serialize(request):
+            self.assertIsNot(request["expected_symbol_file_offsets"], expected)
+            expected.clear()
+            seen.append(dict(request["expected_symbol_file_offsets"]))
+            return original_wire(request)
+
+        with patch.object(runner, "wire", side_effect=serialize):
+            result = run_native_batch(self.image, self.signatures,
+                [{"function": name, "arguments": [5]} for name in self.signatures],
+                timeout_ms=3000, warmup=1, repetitions=2, expected_symbol_file_offsets=expected)
+        self.assertEqual(seen, [self.expected()])
+        self.assertEqual(result["status"], "returned", result)
+        self.assertEqual([row["values"] for row in result["report"]["observations"]], [[12], [104]])
+        self.assertEqual(result["report"]["measured_calls"], 4)
+
+    def test_none_omits_private_child_field_and_reference_cannot_take_offsets(self):
+        from hepta import hia_agent_runner as runner
+
+        seen, original_wire = [], runner.wire
+        def serialize(request):
+            self.assertNotIn("expected_symbol_file_offsets", request)
+            seen.append(request["mode"])
+            return original_wire(request)
+
+        with patch.object(runner, "wire", side_effect=serialize):
+            result = run_native_batch(self.image, self.signatures,
+                [{"function": "answer", "arguments": [0]}], timeout_ms=3000,
+                expected_symbol_file_offsets=None)
+        self.assertEqual(seen, ["native"])
+        self.assertEqual(result["status"], "returned", result)
+        self.assertEqual(result["report"]["observations"][0]["values"], [7])
+        with patch.object(runner.subprocess, "Popen", side_effect=AssertionError("reference binding started a child")):
+            with self.assertRaisesRegex(ValueError, "cannot accompany reference"):
+                run_native_batch(b"{}", {}, [], _mode="reference", expected_symbol_file_offsets={"answer": 0})
+
+    def test_private_child_rejects_present_null_bad_names_and_reference_field(self):
+        for expected in (None, {}, {**self.expected(), "answer": True},
+                         {**self.expected(), "other": len(self.image)}):
+            with self.subTest(expected=expected):
+                result = self.child_request(expected=expected)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("E_NATIVE_MAPPING", result.stderr)
+        for expected in (None, {}):
+            with self.subTest(reference=expected):
+                result = self.child_request(mode="reference", expected=expected)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_wrong_entry_in_real_child_cannot_write_the_owned_buffer(self):
+        from hepta.hia_agent_buffers import PROFILE, buffer_observation
+
+        signatures = {"mark": {"params": ["mutbuf"], "returns": ["u32"],
+                               "abi": PROFILE, "max_buffer_bytes": 1}}
+        cases = [{"function": "mark", "arguments": [{"bytes_hex": "00"}]}]
+        positive = run_native_batch(self.image, signatures, cases, timeout_ms=3000,
+            capture_buffers=True, expected_symbol_file_offsets={"mark": self.offsets["mark"]})
+        self.assertEqual(positive["status"], "returned", positive)
+        self.assertEqual(positive["captured_buffers"][0]["data"], b"I")
+        rejected = run_native_batch(self.image, signatures, cases, timeout_ms=3000,
+            capture_buffers=True, expected_symbol_file_offsets={"mark": self.offsets["answer"]})
+        self.assertEqual(rejected["status"], "faulted", rejected)
+        self.assertTrue(rejected["termination_confirmed"])
+        self.assertIsNone(rejected["report"])
+        self.assertEqual(rejected["captured_buffers"][0]["data"], b"\0")
+        self.assertEqual(rejected["buffer_snapshots"][0]["buffers"],
+                         [buffer_observation(0, "mutbuf", b"\0")])
+
+    def test_parent_rejects_malformed_offsets_before_starting_a_child(self):
+        from hepta import hia_agent_runner as runner
+
+        with patch.object(runner.subprocess, "Popen", side_effect=AssertionError("invalid offset started a child")):
+            for expected in ({}, {**self.expected(), "answer": 1.0},
+                             {**self.expected(), "answer": False}, {**self.expected(), "extra": 0}):
+                with self.subTest(expected=expected), self.assertRaises(NativeMappingRejected):
+                    run_native_batch(self.image, self.signatures,
+                        [{"function": "answer", "arguments": [0]}], expected_symbol_file_offsets=expected)
 
 
 if __name__ == "__main__":

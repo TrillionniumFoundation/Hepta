@@ -298,6 +298,16 @@ and memory checks do not discharge real caller/loader/liveness assumptions or
 prove refinement to the complete hardware ISA. This method does not change the
 unsupported whole-Core canonical claim or the conditional machine-plan claim.
 
+An explicitly selected selfhost shared producer exposes the separate
+`independent_selfhost_scalar_machine_validation` method. It consumes the retained
+primitive v8 unsigned/bool scalar Core and no-import object/final ELF, with at
+most six integer ABI argument words. Its own discovered profile, assumptions,
+consumer source and exact ordered query identities must agree on consumption.
+Signed values, additional arguments and unsupported instruction forms do not
+gain proof coverage from the broader delivery profile. This proof does not
+enable selfhost service execution, adoption or rollback. Schema acceptance of a
+method name alone is not proof evidence.
+
 Each result must state its exact claim and domain. An allocation,
 trap-order or interface change cannot be accepted as an equivalent optimization
 merely because its output values match a few examples. Behavior-changing feature
@@ -423,8 +433,9 @@ Discovery exposes the selected backend, an executable v8 example, canonical
 object output, and the limits of the selected proof and machine-plan profiles.
 This default object slice admits the existing bounded primitive v8 compiler and scalar
 public ABI only. Internal buffers, loans and direct calls remain governed by
-that existing compiler's admission. Shared output, foreign buffer exports and
-Agent machine plans are unsupported. Nominal/composite Core and unsupported
+that existing compiler's admission. Without the separate delivery selection in
+sections 11.2 or 11.3, shared output is unsupported. Foreign buffer exports and Agent
+machine plans are unsupported. Nominal/composite Core and unsupported
 schemas are refused by the existing compiler adapter; there is no schema
 upgrade or fallback to direct code generation.
 
@@ -447,38 +458,86 @@ and the one-request worker. Separate C callers check ordinary scalar results;
 that explicit test linkage is not hidden service linkage or a universal proof.
 The native CI gate supplies its current source cold report to those tests.
 
-### 11.2. Explicit finite selfhost shared delivery
+### 11.2. Separately selected scalar shared delivery
 
-An administrator may add
-`--selfhost-delivery-profile selfhost-scalar-shared-v1` to the same paired
-compiler selection. This selection admits only one pure primitive-v8 `u8`
-parameter/result, one straight-line Core block and the fixed zero-import
-body/wrapper ELF layout. It preserves the actual compiler object receipt,
-links that object using GNU ld, and requires a fresh five-obligation supplied-byte
-validation before publishing shared output. No direct emitter substitutes for
-the active selected compiler.
+The optional `hepta.hia.agent.selfhost-shared-scalar.v1` delivery profile links
+the unchanged compiler's retained object into a Linux x86-64 shared ELF. It
+requires three additional administrator flags together with the compiler pair:
+`--selfhost-delivery-profile`, `--selfhost-linker` and `--selfhost-linker-sha256`.
+The profile string must match exactly; the linker path must be absolute and its
+SHA256 must identify the actual GNU ld executable. Tool callers cannot select
+these values. The delivery identity, including the resolved path, exact bytes,
+version output, fixed environment, ELF emulation and flags, participates in the
+selected backend pin.
 
-The selected profile is part of the producer/backend identity and frozen
-discovery/context. Its `hia_emit` result adds the explicit
-`selfhost_delivery_profile` marker and reports `linker_used: true`. Its separate
-`hepta.hia.agent.build.v3` record binds the original object, final image, linked
-receipt and retained queries. Omitting the delivery option keeps the object
-profile and original result/description shape. Tool callers cannot change the
-administrator selection.
+This delivery admits exactly one primitive v8 function and scalar export, no
+effects or runtime imports, one non-unit scalar result, at most sixteen scalar
+parameters and an acyclic control-flow graph. Its published opcode whitelist
+contains only wrapping integer arithmetic, bit/boolean operations, comparisons,
+selection, constants and wrapping integer casts. Calls, resources, checked or
+trapping operations, loops, foreign buffers and Agent plans remain outside this
+delivery profile. The compiler's original object output remains available.
 
-An explicit `lowering_refinement` request on the retained native subject runs
-a new independent proof without reemission. `encoding_check` remains the
-separate same-producer object/final comparison. Neither claim authorizes
-execution; `hia_evaluate` and `hia_adopt` explicitly refuse in this selected
-profile. The complete scope, assumptions, discovery flow and receipts are in
-[HIA_AGENT_SELFHOST_SHARED_V1.md](HIA_AGENT_SELFHOST_SHARED_V1.md).
+The helper seals the selected GNU ld image in a parent-owned Linux memfd and
+executes that image through the existing process guardian and bounded capture.
+It retains the complete compiler object receipt against the object bytes, then
+records a separate linker capture and final ELF identity. The dynamic loader and
+GNU ld's shared-library dependencies remain trusted host components. The adapter
+does not invoke the Python emitter, ELF writer, C linker driver or LLVM backend.
 
-The Python one-request worker controls do not qualify the Rust MCP router or
-SSH transport. A runtime must forward the same fixed administrator options
-for discovery and requests, bind them into its profile/request identity, and
-register the exact generated catalog. Every changed source pair needs its own
-real integration gate; the earlier object-only gate and standalone shared
-campaign are separate historical evidence.
+Shared results use `hepta.hia.agent.build.v3` and
+`hepta.hia.agent.selfhost-linked-build.v1`, report `codegen_backend: "hia-selfhost"`,
+`linker_used: true` and the exact `delivery_profile`. Selfhost object results keep
+their v2 receipt, report `linker_used: false` and omit `delivery_profile`.
+`encoding_check` reruns the selected compiler and fixed linkage, comparing both
+the entire retained object and final ELF. Replay is reproducibility evidence.
+The separate independent service proof admits the narrower unsigned/bool,
+effect-free, acyclic subset with at most six ABI words, sixteen blocks and
+sixty-four operations. It checks the retained Core/object/final bytes with its
+own no-import ELF binder and instruction model. A signed or wider emitted
+program does not gain that proof merely because emission succeeded. See
+[HIA_SELFHOST_SCALAR_PROOF.md](HIA_SELFHOST_SCALAR_PROOF.md).
+
+`hia_evaluate`, `hia_adopt` and `hia_rollback` are explicitly gated pending their
+separate qualification. Ordinary emission does not execute the result or grant
+adoption authority. Actual native integration tests use an independent C caller
+to load the final image and check all 256 inputs of a wrapping u8 function and
+both values of a boolean branch. Those are finite test observations, not service
+authorization or a universal refinement proof. See
+[HIA_SELFHOST_SHARED_DELIVERY.md](HIA_SELFHOST_SHARED_DELIVERY.md) for the exact
+linker contract, receipt layering and remaining qualification gates.
+
+### 11.3. Separate pure-u8 shared delivery
+
+An administrator may instead add
+`--selfhost-delivery-profile selfhost-scalar-shared-v1` to the paired compiler
+selection. This distinct profile does not accept the linker flags from section
+11.2. It admits one pure primitive-v8 `u8` parameter/result, one straight-line
+Core block and a fixed zero-import body/wrapper ELF. It retains the actual
+compiler object receipt, links that object using the selected GNU ld helper,
+and requires a fresh five-obligation supplied-byte validation before publishing
+shared output. No direct emitter substitutes for the selected compiler.
+
+The selection participates in producer/backend identity and frozen discovery.
+Its emit result uses `selfhost_delivery_profile: "selfhost-scalar-shared-v1"`,
+with `linker_used: true`. The marker is mutually exclusive with section 11.2's
+`delivery_profile`. Its build.v3 receipt contains a
+`hepta.hia.agent.selfhost-shared-build.v1` record binding the original object,
+final image, linked receipt and retained queries. The two build protocols,
+artifact layouts and proof methods are not interchangeable.
+
+An explicit `lowering_refinement` request runs a new independent proof on the
+retained native subject without reemission. `encoding_check` remains the
+same-producer comparison. Evaluation, adoption and rollback are unavailable.
+See [HIA_AGENT_SELFHOST_SHARED_V1.md](HIA_AGENT_SELFHOST_SHARED_V1.md) for the
+discovery flow and [HIA_SELFHOST_PROFILE_UNION.md](HIA_SELFHOST_PROFILE_UNION.md)
+for the separate identities and integration controls.
+
+These Python worker controls do not qualify a Rust MCP router or SSH transport.
+A runtime must forward the same fixed administrator options for discovery and
+requests, bind them into its profile/request identity, and register the exact
+generated catalog. Each changed source pair needs its own real integration
+gate; prior object-only and shared campaigns remain historical evidence.
 
 ## 12. Catalog validation scope
 

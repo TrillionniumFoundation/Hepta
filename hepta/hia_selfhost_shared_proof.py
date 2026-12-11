@@ -44,10 +44,10 @@ def claims():
 
 
 def consume(status, subject, evidence):
-    from .hia_safe_core import (SELFHOST_SCALAR_ARTIFACT_PROFILE, ARTIFACT_PROPERTY,
+    from .hia_safe_core import (SELFHOST_LEAF_ARTIFACT_PROFILE as SELFHOST_SCALAR_ARTIFACT_PROFILE, ARTIFACT_PROPERTY,
         ARTIFACT_OBLIGATIONS, SCHEMA, LIMITS, UNPROVED_OBLIGATIONS,
         _checker_source_identity, _solver_identity)
-    from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+    from .hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT
     require(evidence.get("method") == METHOD and evidence.get("outcome") == status
             and evidence.get("profile") == SELFHOST_SCALAR_ARTIFACT_PROFILE
             and evidence.get("service_profile") == SERVICE_PROFILE

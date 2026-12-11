@@ -61,7 +61,7 @@ remaining cost. Keeping the incumbent wins ties; plan IDs make other ties
 independent of input order. Its own measured controller interval is retained.
 
 ```sh
-python tools/hia_agent_macro_policy.py ordinary \
+python -m hepta.hia_agent_macro_cli ordinary \
   --input /absolute/path/to/macro-state.json \
   --output /absolute/path/to/ordinary-advice.json
 ```
@@ -142,8 +142,33 @@ actual external receipts. Do not copy expected invocations into measured
 
 ## Explicit execution
 
+The wheel installs `hepta.hia_agent_macro_cli`, invoked with
+`python -m hepta.hia_agent_macro_cli`. The package retains its sole `hia` console
+entry; it installs no separate macro console command. The module runs the hosted
+Python entry without importing repository `tools` or `tests`. `ordinary` and
+`assess` work from an installed wheel outside a source checkout. The old
+`tools/hia_agent_macro_policy.py` remains a thin source-tree compatibility wrapper.
+
+The wheel does **not** include the NDU executable, its original build receipt,
+or the `rust/hia-ndu-bridge` and `tools/build_hia_ndu_bridge.py` source assets.
+Native `advise` therefore requires importing Hepta from the matching source
+checkout and explicitly selecting that checkout's source-bound executable and
+build receipt. Build assets are resolved beside the package actually imported;
+the native adapter does not search the current directory or another installation
+for missing assets. Use `python -I -m hepta.hia_agent_macro_cli` for the installed
+interpreter when the current directory must be excluded from Python's module
+search. Missing assets yield a charged, retained `BLOCKED` result. No source or
+executable is downloaded, built or substituted by this command.
+
+Installed ordinary advice is an ordinary control, not an NDU evaluation.
+Installed assessment retains the existing `P1 HOLD` and unauthenticated-evidence
+boundary. Neither command proves task-level benefit or grants execution or
+adoption authority. The separately opted-in stopping guard can still retain the
+incumbent without loading an unused image, with `native_ndu_evaluated: false`
+as documented above.
+
 ```sh
-python tools/hia_agent_macro_policy.py advise \
+python -m hepta.hia_agent_macro_cli advise \
   --input /absolute/state.json \
   --native-binary /absolute/source-bound-ndu \
   --native-build-receipt /absolute/build-receipt.json \
@@ -184,7 +209,7 @@ all task and budget checks pass. Budget overruns and failures remain visible in
 the verdict rather than disappearing from its denominator.
 
 ```sh
-python tools/hia_agent_macro_policy.py assess \
+python -m hepta.hia_agent_macro_cli assess \
   --input /absolute/registered-observations.json \
   --output /absolute/new-comparison-verdict.json
 ```

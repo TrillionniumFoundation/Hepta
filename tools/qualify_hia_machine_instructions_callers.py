@@ -1,4 +1,4 @@
-"""Exercise all 41 HIA instruction controls and unchanged original 52 callers."""
+"""Exercise all 41 HIA instruction controls and all 52 selected machine callers."""
 from __future__ import annotations
 import argparse
 from collections import Counter

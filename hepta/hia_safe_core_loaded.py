@@ -15,11 +15,15 @@ import sys
 
 from .hia_safe_core_elf import _ELF, bind_final_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
-from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+from .hia_safe_core_selfhost_elf import (ELF_PROFILE as SELFHOST_ELF_PROFILE,
+                                       bind_selfhost_scalar_artifact)
+from .hia_safe_core_selfhost_leaf_elf import (SELFHOST_SCALAR_LAYOUT as SELFHOST_LEAF_LAYOUT,
+                                            bind_selfhost_scalar_artifact as bind_selfhost_leaf_artifact)
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 MAX_MAPS_BYTES = 16 * 1024 * 1024
+SELFHOST_LOADED_SCHEMA = "hepta.hia.safe-core-selfhost-scalar-loaded-binding.v1"
 
 
 class SafeCoreLoadedRejected(ValueError):
@@ -66,21 +70,54 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     must name the same exact object/final bytes as that fresh checker result.
     This function does not load the image or call the entry itself. Like the
     checker, it assumes a conforming sequential host and the selected profile's
-    external contracts; it cannot constrain later host changes. The new leaf
-    layout must be explicitly selected and has no imported-call contract.
+    external contracts; it cannot constrain later host changes. The leaf and
+    narrow selfhost layouts each require explicit selection of their fixed
+    zero-import binder. The unsigned selfhost observer has its separate API.
     """
+    return _bind_loaded_artifact(object_bytes, final_bytes, export, fd, entry,
+                                artifact_layout=artifact_layout, selfhost_scalar=False)
+
+
+def bind_loaded_selfhost_scalar_artifact(object_bytes, final_bytes, export, fd, entry):
+    """Observe a selfhost no-import ELF using its fixed independent binder.
+
+    First obtain a fresh ``validate_selfhost_scalar_artifact`` result for the
+    same Core/object/final bytes. Load the image only under that profile's
+    contracts, retain the descriptor and dlopen reference, then call this
+    observer before the first target-function invocation. Its image binding
+    must equal the fresh checker's image binding. This does not itself check
+    Core semantics, consume proof authority, load the image or invoke code.
+
+    The ELF binder independently enforces the no-import/no-initializer layout;
+    dlopen's own behavior remains outside this observation. The current live
+    bytes are observed under a conforming sequential host, not protected from
+    concurrent or later hostile-host changes. No lifecycle is enabled here.
+    """
+    return _bind_loaded_artifact(object_bytes, final_bytes, export, fd, entry,
+                                artifact_layout=None, selfhost_scalar=True)
+
+
+def _bind_loaded_artifact(object_bytes, final_bytes, export, fd, entry, *,
+                          artifact_layout, selfhost_scalar):
+    """Closed internal dispatch; no caller-supplied binder or proof authority."""
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
     require(type(fd) is int and fd >= 0, "an owned sealed descriptor is required")
     require(type(export) is str and 0 < len(export) <= 512, "an explicit bounded export name is required")
     require(type(object_bytes) is bytes and type(final_bytes) is bytes
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
-    require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT},
+    require(artifact_layout is None or type(artifact_layout) is str
+            and artifact_layout in {LEAF_LAYOUT, SELFHOST_LEAF_LAYOUT},
             "unknown loaded-artifact layout")
-    binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
-              bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
-    bound = binder(object_bytes, final_bytes, export)
+    require(type(selfhost_scalar) is bool and (not selfhost_scalar or artifact_layout is None),
+            "unknown internal loaded-artifact profile")
+    if selfhost_scalar:
+        bound = bind_selfhost_scalar_artifact(object_bytes, final_bytes, export)
+    elif artifact_layout == SELFHOST_LEAF_LAYOUT:
+        bound = bind_selfhost_leaf_artifact(object_bytes, final_bytes, export)
+    else:
+        bound = (bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)(
+            object_bytes, final_bytes, export)
     expected = bound["binding"]
     owned = None
     memory = None
@@ -116,13 +153,17 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
         require(mapping == verify_loaded_symbols(owned, {export: entry})
                 and ranges == _executable_ranges(start, segment["filesz"], segment["offset"], mapping),
                 "loaded mapping changed during observation")
-        return {"schema": "hepta.hia.safe-core-loaded-binding.v1", "image_binding": expected,
+        report = {"schema": "hepta.hia.safe-core-loaded-binding.v1", "image_binding": expected,
                 "loaded_mapping": mapping, "executable_ranges": ranges,
                 "loaded_executable_sha256": sha256(loaded).hexdigest(),
                 "loaded_executable_bytes": len(loaded), "entry_file_offset": entry_offset,
                 "exact_sealed_file_bytes_observed": True, "exact_live_executable_bytes_observed": True,
                 "semantic_validation_performed": False, "native_function_invoked": False,
                 "whole_language_soundness_proved": False, "serialized_evidence_is_authority": False}
+        if selfhost_scalar:
+            report.update(schema=SELFHOST_LOADED_SCHEMA, artifact_profile=SELFHOST_ELF_PROFILE,
+                          entry_symbol=export, execution_authority_granted=False)
+        return report
     except SafeCoreLoadedRejected:
         raise
     except (OSError, TypeError, ValueError, OverflowError) as error:

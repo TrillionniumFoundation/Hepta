@@ -11,6 +11,10 @@ from dataclasses import dataclass, field
 import struct
 
 
+DEFAULT_DECODER_PROFILE = "hia.safe-core.x64.v1"
+SELFHOST_SCALAR_DECODER_PROFILE = "hia.safe-core.x64.selfhost-scalar.v1"
+
+
 class SafeCoreMachineRejected(ValueError):
     pass
 
@@ -27,10 +31,17 @@ class Instruction:
     size: int
 
 
-def decode(data, *, selfhost_scalar_forms=False):
+def decode(data, *, profile=DEFAULT_DECODER_PROFILE, selfhost_scalar_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
-    require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
+    require(type(profile) is str and profile in {DEFAULT_DECODER_PROFILE, SELFHOST_SCALAR_DECODER_PROFILE},
+            "unknown decoder profile")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
+    # The narrow body/wrapper selector adds only the stack probe and RAX mask.
+    # Combining selectors would obscure the broader profile's EAX normalization.
+    require(not selfhost_scalar_forms or profile == DEFAULT_DECODER_PROFILE,
+            "narrow selfhost forms cannot be combined with another decoder profile")
+    selfhost_scalar = profile == SELFHOST_SCALAR_DECODER_PROFILE
+    require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -109,20 +120,23 @@ def decode(data, *, selfhost_scalar_forms=False):
                 op, args = "ud2", ()
             else:
                 raise SafeCoreMachineRejected("unsupported 0F opcode")
-        elif (selfhost_scalar_forms and rex == 0x48 and opcode == 0x8b
-              and data[pc:pc + 2] == b"\x04\x24"):
-            # The selfhost scalar body probes its newly allocated stack frame.
-            # Admit only MOV RAX,[RSP], without changing the ordinary ModRM
-            # profile. The existing memory model retains arbitrary initial
-            # bytes and still proves this read lies within the active stack.
+        elif ((selfhost_scalar or selfhost_scalar_forms) and rex == 0x48
+              and opcode == 0x8b and data[pc:pc + 2] == b"\x04\x24"):
+            # The selfhost stack probe is exactly MOV RAX, qword ptr [RSP].
+            # No other displacement-free or indexed SIB form is admitted.
             take(2)
             op, args = "load", (0, 4, 0)
-        elif selfhost_scalar_forms and rex == 0x48 and opcode == 0x25:
-            # AND RAX,sign-extended imm32 has the same modeled ALU semantics
-            # as the admitted register ModRM spelling. Only this exact REX.W
-            # accumulator form is added to the explicit selfhost profile.
+        elif (selfhost_scalar or selfhost_scalar_forms) and opcode == 0x25:
+            require(rex == 0x48, "unreviewed accumulator AND prefix")
+            # REX.W + 25 id sign-extends the imm32 operand to 64 bits.
             immediate = int.from_bytes(take(4), "little", signed=True)
             op, args = "immediate_alu", ("and", 0, immediate)
+        elif selfhost_scalar and rex is None and opcode == 0x89 and data[pc:pc + 1] == b"\xc0":
+            # The selfhost u32 normalization is exactly MOV EAX, EAX.
+            # Its 32-bit destination zeroes the high half of RAX; MOV leaves
+            # flags unchanged. No other narrow move or prefix is admitted.
+            take(1)
+            op, args = "zero_extend_eax", ()
         elif opcode in (0x89, 0x8b, 0x8d, 0x88):
             mode, reg, rm, disp, group = modrm()
             if opcode == 0x88:
@@ -194,7 +208,9 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
-        self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms)
+        self.code = decode(binding["text"],
+                           profile=binding.get("decoder_profile", DEFAULT_DECODER_PROFILE),
+                           selfhost_scalar_forms=selfhost_scalar_forms)
         self.calls, self.entry = binding["calls"], binding["entry"]
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
                 "call instruction inventory differs from checked relocations")
@@ -321,6 +337,8 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "zero_extend_eax":
+                    regs[0] = z.ZeroExt(32, z.Extract(31, 0, regs[0]))
                 elif op == "cmovne":
                     destination, source = args
                     # Both operands and ZF belong to the pre-instruction state;

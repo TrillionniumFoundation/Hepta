@@ -21,12 +21,30 @@ class NativeMappingRejected(ValueError):
     pass
 
 
-def verify_loaded_symbols(fd, symbols):
+def _checked_symbol_file_offsets(expected, symbols, file_bytes):
+    """Freeze an internal caller's complete expected entry set, never a proof."""
+    if type(expected) is not dict:
+        raise NativeMappingRejected("E_NATIVE_MAPPING: expected symbol offsets require a plain dictionary")
+    frozen = expected.copy()
+    if (type(symbols) is not dict or not 1 <= len(symbols) <= 128
+            or any(type(name) is not str or not name or len(name) > 512 for name in symbols)
+            or any(type(name) is not str for name in frozen) or set(frozen) != set(symbols)):
+        raise NativeMappingRejected("E_NATIVE_MAPPING: expected symbol names must exactly match resolved entries")
+    if (type(file_bytes) is not int or file_bytes <= 0
+            or any(type(offset) is not int or not 0 <= offset < file_bytes for offset in frozen.values())):
+        raise NativeMappingRejected("E_NATIVE_MAPPING: expected symbol offsets must be integers within file bytes")
+    return frozen
+
+
+def verify_loaded_symbols(fd, symbols, *, expected_symbol_file_offsets=None):
     """Observe actual loaded entries before any native function is invoked.
 
     The caller retains both the descriptor and its own dlopen reference until
     all native calls finish. No mutable publication pathname or memfd display
-    name is used as identity. Missing kernel evidence is a refusal.
+    name is used as identity. Missing kernel evidence is a refusal. An optional
+    server-derived entry set additionally binds each actual file offset before
+    the first target call; neither that set nor this observation grants proof
+    or execution authority. The loader's own initialization is outside this gate.
     """
     def reject(reason):
         raise NativeMappingRejected("E_NATIVE_MAPPING: " + reason)
@@ -47,6 +65,8 @@ def verify_loaded_symbols(fd, symbols):
         seals = fcntl.fcntl(fd, get_seals)
         if not stat.S_ISREG(initial.st_mode) or initial.st_size <= 0 or seals & required != required:
             reject("native descriptor is not a fully sealed nonempty regular file")
+        expected = (None if expected_symbol_file_offsets is None else
+                    _checked_symbol_file_offsets(expected_symbol_file_offsets, symbols, initial.st_size))
         expected_device = (os.major(initial.st_dev), os.minor(initial.st_dev))
         addresses = {}
         for name, function in symbols.items():
@@ -88,6 +108,9 @@ def verify_loaded_symbols(fd, symbols):
                     matches[name].append({"file_offset": file_offset, "permissions": permissions})
         if any(len(rows) != 1 for rows in matches.values()):
             reject("native entry has no unique identity-matched executable mapping")
+        if expected is not None and any(matches[name][0]["file_offset"] != offset
+                                        for name, offset in expected.items()):
+            reject("actual native entry differs from the required symbol file offset")
         final = os.fstat(fd)
         if ((final.st_dev, final.st_ino, final.st_size) != (initial.st_dev, initial.st_ino, initial.st_size)
                 or fcntl.fcntl(fd, get_seals) & required != required):

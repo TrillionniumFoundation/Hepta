@@ -314,6 +314,11 @@ class AgentStore:
                 key TEXT PRIMARY KEY, digest TEXT NOT NULL, tool TEXT NOT NULL,
                 state TEXT NOT NULL, response TEXT, started_ns TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS selfhost_proof_bindings (
+                verification_id TEXT PRIMARY KEY, binding TEXT NOT NULL,
+                request_key TEXT NOT NULL, request_digest TEXT NOT NULL,
+                request_id TEXT NOT NULL, response_sha256 TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS costs (
                 sequence INTEGER PRIMARY KEY AUTOINCREMENT, context_id TEXT,
                 tool TEXT NOT NULL, request_id TEXT NOT NULL, wall_ns TEXT NOT NULL,
@@ -373,6 +378,39 @@ class AgentStore:
                 raise
             else:
                 self.db.execute("COMMIT")
+
+    @contextmanager
+    def proof_publication_transaction(self):
+        """Publish proof association and terminal witness on one connection.
+
+        A COMMIT can succeed before its acknowledgement is lost. Preserve that
+        durable result; roll back only when SQLite still reports a transaction.
+        The caller must not write a replacement terminal response after the
+        terminal publication has started, even if COMMIT raises a domain error.
+        """
+        with self.lock:
+            try:
+                active = self.db.in_transaction
+            except BaseException as error:
+                raise RuntimeError("proof publication transaction ownership is unconfirmed") from error
+            if active:
+                raise RuntimeError("proof publication cannot own an existing transaction")
+            try:
+                # BEGIN may take effect before an acknowledgement/interrupt.
+                # The entry check above prevents rolling back somebody else's
+                # transaction when that acknowledgement is not observed.
+                self.db.execute("BEGIN IMMEDIATE")
+                yield
+                self.db.execute("COMMIT")
+            except BaseException:
+                try:
+                    if self.db.in_transaction:
+                        self.db.execute("ROLLBACK")
+                except BaseException as error:
+                    # A cleanup SQL error cannot enter ordinary rejection and
+                    # write a terminal inside an unconfirmed transaction.
+                    raise RuntimeError("proof publication rollback is unconfirmed") from error
+                raise
 
     def close(self):
         self.execution_budgets.close()

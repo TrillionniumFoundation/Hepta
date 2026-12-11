@@ -28,9 +28,14 @@ from .hia_program import verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
-    SELFHOST_SHARED_DOMAIN)
-from .hia_compiler_producer import SELFHOST_SCALAR_SHARED_DELIVERY
+    SAFE_CORE_SERVICE_PROFILE, SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_DOMAIN,
+    SELFHOST_SCALAR_SERVICE_PROFILE, INDEPENDENT_MACHINE_METHODS,
+    SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE, SELFHOST_SHARED_DOMAIN)
+from .hia_compiler_producer import SELFHOST_SCALAR_SHARED_DELIVERY, exact_json
+
+_SELFHOST_PROOF_SCAN_ROWS = 128
+_SELFHOST_PROOF_SCAN_BYTES = 8 * 1024**2
+_SELFHOST_PROOF_OBSERVATION_BYTES = 8 * 1024**2
 
 
 def _now():
@@ -203,9 +208,32 @@ class HIAAgentService:
             bodies["validation"]["encoding_check"] = "rerun the same pinned selfhost producer and compare the entire retained object; this is not a compiler-correctness proof"
             bodies["validation"]["independent_native_refinement"].update(
                 available=False, reason="the selected producer emits objects; this proof profile requires shared images")
-            if self._selfhost_shared():
+            if self.producer.linker is not None:
+                from .hia_selfhost_link import SHARED_SCALAR_LINK_V1, PURE_OPERATIONS, SCALAR_TYPES
+                delivery = producer["delivery"]
+                bodies["backend"].update(profile=SHARED_SCALAR_LINK_V1,
+                    output_kinds=["object", "shared"], delivery=delivery,
+                    shared_linker="administrator-pinned GNU ld; no runtime libraries",
+                    shared_scope={"core_schema": "hepta.hia.program.v8", "functions": 1,
+                        "exports": 1, "max_parameters": 16, "results": 1,
+                        "types": sorted(SCALAR_TYPES), "operations": sorted(PURE_OPERATIONS),
+                        "effects": [], "acyclic_cfg": True, "casts": "wrap only"},
+                    evaluation_enabled=False, adoption_enabled=False, rollback_enabled=False)
+                bodies["lowering"]["rules"] = "explicit operator-pinned bounded selfhost compiler; canonical object and separately pinned pure scalar shared delivery"
+                bodies["validation"]["encoding_check"] = "rerun the pinned selfhost compiler and fixed GNU ld; compare the complete retained object and final shared ELF; no independent correctness proof"
+                from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SCALAR_LIMITS
+                bodies["validation"]["independent_native_refinement"] = {
+                    "method": SELFHOST_SCALAR_METHOD, "profile": SELFHOST_SCALAR_SERVICE_PROFILE,
+                    "artifact_profile": SELFHOST_SCALAR_ARTIFACT_PROFILE, "available": True,
+                    "output_kind": "shared", "entry_abi": "one effect-free primitive v8 unsigned/bool acyclic function; at most six SysV integer words",
+                    "foreign_buffer_exports": [], "limits": dict(SELFHOST_SCALAR_LIMITS),
+                    "inputs": "the exact retained build object, final no-import ELF and canonical Core; no reemission",
+                    "proof_scope": SELFHOST_SCALAR_DOMAIN,
+                    "unsupported": "signed values, extra ABI words, loops, effects, calls and unsupported instruction forms",
+                    "execution_authority_granted": False}
+            elif self._selfhost_shared():
                 from .hia_selfhost_scalar_shared import PROFILE as DELIVERY_PROFILE
-                from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
+                from .hia_safe_core import SELFHOST_LEAF_ARTIFACT_PROFILE
                 bodies["backend"].update(profile=DELIVERY_PROFILE, output_kinds=["shared"],
                     external_abi="exactly one pure u8 argument/result; complete RAX normalized",
                     max_exports=1, runtime_imports=[], shared_linker="GNU ld only",
@@ -217,7 +245,7 @@ class HIAAgentService:
                 bodies["validation"]["encoding_check"] = "rerun the same pinned compiler and linker and compare the complete retained object and final image; this is not independent semantic refinement"
                 bodies["validation"]["independent_native_refinement"] = {
                     "available": True, "method": SELFHOST_SHARED_METHOD,
-                    "profile": SELFHOST_SHARED_SERVICE_PROFILE, "artifact_profile": SELFHOST_SCALAR_ARTIFACT_PROFILE,
+                    "profile": SELFHOST_SHARED_SERVICE_PROFILE, "artifact_profile": SELFHOST_LEAF_ARTIFACT_PROFILE,
                     "output_kind": "shared", "entry_abi": "one pure primitive-v8 u8 argument/result and one Core block",
                     "foreign_buffer_exports": [], "limits": dict(LIMITS),
                     "inputs": "exact retained actual selfhost object, final ELF and Core; fresh proof without reemission",
@@ -287,6 +315,10 @@ class HIAAgentService:
             cold_start += ["import explicit primitive v8 Core with scalar exports; emit a canonical object",
                 "verify encoding by rerunning the same operator-pinned producer",
                 "retain the object and producer-bound build receipt; this profile does not support shared evaluation or adoption"]
+            if self.producer.linker is not None:
+                cold_start += ["shared delivery admits one pure scalar acyclic v8 function through the pinned GNU ld",
+                    "retain original object and final ELF; encoding replay compares both complete artifacts",
+                    "independent service proof, evaluation, adoption and rollback require separate qualification"]
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
@@ -360,6 +392,9 @@ class HIAAgentService:
         if self.producer is not None and not self._selfhost_shared():
             examples["emitted_native"]["arguments"]["claims"] = ["encoding_check"]
             examples["emitted_native"]["scope"] = "Rerun the same operator-pinned selfhost producer and compare the complete object. Independent shared-image refinement is unsupported by this object-only profile."
+            if self.producer.linker is not None:
+                examples["emitted_native"]["arguments"]["claims"] = ["encoding_check", "lowering_refinement"]
+                examples["emitted_native"]["scope"] = "Reemission equality and independent supplied-byte proof are separate checks. The latter admits the discovered effect-free unsigned/bool primitive v8 no-import ELF subset with at most six ABI words; execution and slot lifecycle remain disabled."
         elif self._selfhost_shared():
             examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. Evaluation and adoption remain unavailable."
         for name, example in examples.items():
@@ -401,6 +436,7 @@ class HIAAgentService:
         started = time.monotonic_ns()
         request_id = "unadmitted-" + uuid.uuid4().hex
         key, reserved, context_id, response = None, False, None, None
+        proof_preparing, proof_terminal_started = False, False
         try:
             # Snapshot before inspecting any mutable producer dictionaries.
             arguments = decode_data(wire(arguments))
@@ -457,14 +493,49 @@ class HIAAgentService:
                                               (wire(response).decode(), key))
                         reserved = False
             else:
+                # A signal between the effect, response assignment, validation
+                # and publication must leave the admitted verify intent unknown.
+                proof_preparing = tool == "hia_verify"
                 result = getattr(self, "_" + tool)(arguments)
                 response = {"contract_version": VERSION, "request_id": request_id,
                             "status": "completed", "result": result}
                 validate(response, self.tools[tool]["outputSchema"], "result")
+                if tool == "hia_verify":
+                    self._check_machine_proof_deadline(context, result["checks"])
+                    prepared = self._prepare_proof_publication(arguments, response)
+                    # Equivalence results have no machine-proof association.
+                    # Preparation still spends their original context budget.
+                    self._check_machine_proof_deadline(context, result["checks"])
+                    if prepared is not None:
+                        with self.store.proof_publication_transaction():
+                            self._retain_proof_publication(prepared, response)
+                            self._check_machine_proof_deadline(context, result["checks"])
+                            # Once terminal publication begins, an unconfirmed
+                            # COMMIT must never be followed by a replacement row.
+                            proof_terminal_started = True
+                            self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
+                                (context_id, tool, request_id, str(time.monotonic_ns() - started), response["status"],
+                                 wire({"error": None, "replayed": False}).decode()))
+                            self._write_proof_response(prepared, wire(response))
+                        reserved = False
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
-            response = self._error(request_id, exc)
+            if proof_terminal_started:
+                raise
+            try:
+                response = self._error(request_id, exc)
+            except BaseException:
+                # A failure inside this handler is not caught by the sibling
+                # BaseException clause. Never finalize the earlier completed
+                # proof response when its rejection could not be constructed.
+                if proof_preparing:
+                    proof_terminal_started = True
+                raise
+        except BaseException:
+            if proof_preparing:
+                proof_terminal_started = True
+            raise
         finally:
-            if response is not None:
+            if response is not None and not proof_terminal_started:
                 # Preserve every attempted request, including malformed, slower,
                 # timed-out and rejected candidates; exact replay costs no effect.
                 self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
@@ -518,6 +589,24 @@ class HIAAgentService:
         row = self.store.db.execute("SELECT created_ns FROM contexts WHERE id=?", (context["ref"]["id"],)).fetchone()
         deadline = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
         return max(0, (deadline - time.time_ns()) // 1_000_000)
+
+    def _check_machine_proof_deadline(self, context, checks):
+        """Refuse decisive proof results after artifact or schema preparation.
+
+        Both proved and refuted equivalence results consume the frozen budget.
+        An unknown result retains its evidence without becoming a conclusion.
+        The existing machine-proof entry point also covers that shared boundary.
+        """
+        machine_proved = any(check["status"] == "proved"
+                             and check["checker"]["method"] in INDEPENDENT_MACHINE_METHODS
+                             for check in checks)
+        equivalence_decided = any(check["claim"] == "behavior_equivalence"
+                                  and check["status"] in {"proved", "refuted"}
+                                  for check in checks)
+        if (machine_proved or equivalence_decided) and self._remaining_ms(context) <= 0:
+            result = "machine proof" if machine_proved else "behavior equivalence result"
+            reject("E_HIA_BUDGET", "context deadline expired while retaining or publishing " + result,
+                   "verification")
 
     def _hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
@@ -753,6 +842,8 @@ class HIAAgentService:
                 "method": "context_budget_exhausted", "reason": "context wall budget exhausted",
                 "deadline_met": False, **evidence}
 
+        if expired():
+            return exhausted()
         from .hia_optimization import PURE, DEFAULT_POLICY, verify_optimization
         from .hia_program import WIDTHS, integer_range
         if expired():
@@ -883,8 +974,9 @@ class HIAAgentService:
         if expired():
             # Retain the checker's exact report and digest instead of changing
             # its conclusion to disguise a late result as timely evidence.
-            return exhausted(checker_report=report)
+            return exhausted(checker_report=report, completed_checker_report=report)
         return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+
 
     def _subject(self, args, program):
         subject = args["subject"]
@@ -952,19 +1044,21 @@ class HIAAgentService:
                         "implicit_optimizer_used": False}
             elif claim == "encoding_check":
                 subject = args["subject"]
-                built = self._build_receipt(subject["build_receipt"], args["context"], subject["native_artifact"])
-                actual, _ = self.store.get(subject["native_artifact"], kind="native")
+                built, actual, original_object, _ = self._build_inputs(
+                    subject["build_receipt"], args["context"], subject["native_artifact"])
                 exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
                 reemitted, rebuilt = self._compile(program, built["output_kind"], built["machine_plan"], self._remaining_ms(context),
                     **({"foreign_buffer_exports": exports} if exports else {}))
                 bytes_equal = actual == reemitted
-                object_equal = rebuilt["object_sha256"] == built["native_build"]["object_sha256"]
+                rederived_object, _ = self.store.get(rebuilt["object_artifact"], kind="build-object")
+                object_equal = original_object == rederived_object
                 matches = bytes_equal and object_equal
                 status = "proved" if matches else "refuted"
                 domain = "Exact actual artifact equals reverified Core/plan reemission and linkage by the same installed implementation, with checked closed symbol/ABI inventory; no independent semantic refinement claim"
                 evidence = {"method": "complete_native_rederivation", "actual_sha256": sha256(actual).hexdigest(),
                     "rederived_sha256": sha256(reemitted).hexdigest(), "bytes_equal": bytes_equal,
                     "object_identity_equal": object_equal,
+                    "object_bytes_equal": object_equal,
                     "native_build": rebuilt, "no_llvm_or_external_assembler": True}
             else:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
@@ -977,7 +1071,8 @@ class HIAAgentService:
                     "reason": domain, "checker_evidence": evidence}
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
+            elif (type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS
+                    and status == "proved" and self._remaining_ms(context) <= 0):
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
@@ -991,6 +1086,7 @@ class HIAAgentService:
             "base_program": args["base_program"], "base_core_sha256": None if original is None else original.sha256,
             "validation_profile": args["validation_profile"], "subject": args["subject"],
             "checks": checks, "installation": self.identities}, "verification-receipt")
+        self._check_machine_proof_deadline(context, checks)
         return {"candidate": args["candidate"], "subject": args["subject"],
                 "verification_receipt": receipt, "checks": checks, "adopted": False}
 
@@ -1019,7 +1115,7 @@ class HIAAgentService:
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD}:
+            if type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program)
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
@@ -1030,8 +1126,8 @@ class HIAAgentService:
                 reject("E_HIA_PROOF_SCOPE", "proof scope or retained checker conclusion differs; rerun verification with a fresh request key", "verification")
         return record
 
-    def _replay_verification(self, response, arguments):
-        """Observe an original result only if its complete scope remains valid."""
+    def _checked_verification_response(self, response, arguments):
+        """Check exact retained scope without publishing or upgrading it."""
         try:
             validate(response, self.tools["hia_verify"]["outputSchema"], "replayed verification")
         except AgentRejected as exc:
@@ -1046,6 +1142,336 @@ class HIAAgentService:
                 or retained["validation_profile"] != arguments["validation_profile"]
                 or [check["claim"] for check in retained["checks"]] != arguments["claims"]):
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
+        return retained
+
+    def _replay_verification(self, response, arguments):
+        """Observe an original result; old receipts never gain an association."""
+        retained = self._checked_verification_response(response, arguments)
+        ref = response["result"]["verification_receipt"]
+        row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                    (ref["id"],)).fetchone()
+        if row is not None:
+            material = self._selfhost_proof_material(retained)
+            self._checked_proof_association(row, ref, material)
+
+    @staticmethod
+    def _has_selfhost_proof(checks):
+        return any(check["claim"] == "lowering_refinement" and check["status"] == "proved"
+                   and check["checker"]["method"] == SELFHOST_SCALAR_METHOD for check in checks)
+
+    def _selfhost_proof_material(self, record):
+        """Reobserve supplied bytes and scope; this is not execution admission."""
+        from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact
+        from .hia_safe_core import _selfhost_scalar_profile
+        if not self._has_selfhost_proof(record["checks"]):
+            reject("E_HIA_PROOF_BINDING", "association requires a proved selfhost scalar refinement")
+        subject = record["subject"]
+        built, final_bytes, object_bytes, program = self._build_inputs(
+            subject["build_receipt"], record["context"], subject["native_artifact"])
+        _selfhost_scalar_profile(program)
+        entry = program.as_dict()["functions"][0]["name"]
+        image = bind_selfhost_scalar_artifact(object_bytes, final_bytes, entry)["binding"]
+        offset = image["linked_text_file_offset"] + image["entry_offset"]
+        signatures = _signatures(program)
+        if set(signatures) != {entry} or type(offset) is not int or not 0 <= offset < len(final_bytes):
+            reject("E_HIA_PROOF_BINDING", "actual scalar entry does not bind the complete signature inventory")
+        row = self.store.db.execute("SELECT artifact,created_ns FROM contexts WHERE id=?",
+                                    (record["context"]["id"],)).fetchone()
+        check = next(check for check in record["checks"] if check["claim"] == "lowering_refinement")
+        evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+        material = {"verification": record,
+            "origin_context": {"reference": record["context"], "artifact": decode_data(row["artifact"]),
+                               "created_ns": row["created_ns"]},
+            "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
+            "image_binding": image, "signatures": signatures,
+            "expected_symbol_file_offsets": {entry: offset},
+            "proof_evidence": {"artifact": check["evidence_artifact"], "queries": evidence["queries"],
+                "source_identity": evidence["source_identity"], "solver": evidence["solver"]},
+            "installation": self.identities, "catalog_sha256": self.catalog_sha256,
+            "global_safety_proved": False, "execution_authority_granted": False,
+            "live_execution_bytes_observed": False}
+        # No mutable Core, context, response or producer dictionary is retained.
+        return decode_data(wire(material))
+
+    def _prepare_proof_publication(self, arguments, response):
+        """Compute outside the write transaction, after output validation."""
+        if not self._has_selfhost_proof(response["result"]["checks"]):
+            return None
+        record = self._checked_verification_response(response, arguments)
+        request_digest = digest({"tool": "hia_verify", "arguments": arguments})
+        if response["request_id"] != "r-" + request_digest:
+            reject("E_HIA_PROOF_BINDING", "proof response differs from its admitted request identity")
+        return wire({"verification_receipt": response["result"]["verification_receipt"],
+            "material": self._selfhost_proof_material(record),
+            "publication": {"key": digest({"tool": "hia_verify", "key": arguments["request_key"]}),
+                "request_key": arguments["request_key"], "digest": request_digest,
+                "request_id": response["request_id"], "response_sha256": sha256(wire(response)).hexdigest()}})
+
+    def _retain_proof_publication(self, prepared, response):
+        """Tentative association only; caller commits it with the exact response."""
+        if type(prepared) is not bytes or not self.store.db.in_transaction:
+            raise RuntimeError("proof publication requires frozen bytes and an active transaction")
+        value = decode_data(prepared)
+        publication, ref = value["publication"], value["verification_receipt"]
+        if wire(value) != prepared or sha256(wire(response)).hexdigest() != publication["response_sha256"]:
+            reject("E_HIA_PROOF_BINDING", "prepared proof response identity changed")
+        request = self.store.db.execute("SELECT * FROM requests WHERE key=?", (publication["key"],)).fetchone()
+        if (request is None or request["tool"] != "hia_verify" or request["state"] != "running"
+                or request["response"] is not None or request["digest"] != publication["digest"]):
+            reject("E_HIA_PROOF_BINDING", "proof publication lacks its exact durable running request")
+        existing = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                         (ref["id"],)).fetchone()
+        if existing is not None:
+            # An identical fresh verification may deduplicate its receipt. Keep
+            # the original publisher and witness; another request cannot own it.
+            self._checked_proof_association(existing, ref, value["material"])
+            return
+        binding = self.store.json({"schema": "hepta.hia.agent.selfhost-proof-binding.v1", **value},
+                                  "selfhost-proof-binding", {"verification_receipt": ref})
+        self.store.db.execute("INSERT INTO selfhost_proof_bindings VALUES (?,?,?,?,?,?)",
+            (ref["id"], wire(binding).decode(), publication["key"], publication["digest"],
+             publication["request_id"], publication["response_sha256"]))
+
+    def _write_proof_response(self, prepared, response_bytes):
+        value = decode_data(prepared)
+        publication = value["publication"]
+        if (not self.store.db.in_transaction or type(response_bytes) is not bytes
+                or sha256(response_bytes).hexdigest() != publication["response_sha256"]):
+            raise RuntimeError("proof terminal publication differs from its frozen response")
+        changed = self.store.db.execute(
+            "UPDATE requests SET state='completed',response=? WHERE key=? AND digest=? AND tool='hia_verify' AND state='running' AND response IS NULL",
+            (response_bytes.decode("utf-8"), publication["key"], publication["digest"])).rowcount
+        if changed != 1:
+            raise RuntimeError("proof terminal publication lost its original running request")
+
+    def _checked_proof_association(self, row, ref, material):
+        binding_ref = decode_data(row["binding"])
+        data, metadata = self.store.get(binding_ref, kind="selfhost-proof-binding")
+        binding = decode_data(data)
+        if (wire(binding) != data or set(binding) != {"schema", "verification_receipt", "material", "publication"}
+                or binding["schema"] != "hepta.hia.agent.selfhost-proof-binding.v1"
+                or wire(binding["verification_receipt"]) != wire(ref)
+                or wire(metadata) != wire({"verification_receipt": ref})
+                or wire(binding["material"]) != wire(material)):
+            reject("E_HIA_PROOF_BINDING", "retained proof association differs from its actual scope")
+        witness = binding["publication"]
+        expected = {"key": row["request_key"], "digest": row["request_digest"],
+            "request_id": row["request_id"], "response_sha256": row["response_sha256"],
+            "request_key": witness.get("request_key")}
+        if (wire(witness) != wire(expected) or type(witness["request_key"]) is not str
+                or witness["key"] != digest({"tool": "hia_verify", "key": witness["request_key"]})
+                or witness["request_id"] != "r-" + witness["digest"]):
+            reject("E_HIA_PROOF_BINDING", "retained publication identity differs from its original request")
+        request = self.store.db.execute("SELECT * FROM requests WHERE key=?", (witness["key"],)).fetchone()
+        if (request is None or request["tool"] != "hia_verify" or request["state"] != "completed"
+                or request["digest"] != witness["digest"] or type(request["response"]) is not str
+                or sha256(request["response"].encode("utf-8")).hexdigest() != witness["response_sha256"]):
+            reject("E_HIA_PROOF_BINDING", "retained proof association lacks its exact completed journal witness")
+        result = material["verification"]
+        expected_response = {"contract_version": VERSION, "request_id": witness["request_id"],
+            "status": "completed", "result": {"candidate": result["candidate"], "subject": result["subject"],
+                "verification_receipt": ref, "checks": result["checks"], "adopted": False}}
+        if request["response"].encode("utf-8") != wire(expected_response):
+            reject("E_HIA_PROOF_BINDING", "publication witness does not retain this exact proof response")
+        return binding_ref, binding
+
+    def _retained_selfhost_proof_binding(self, ref, context, candidate):
+        """Read an existing association; never backfill or authorize execution."""
+        if installation_manifest() != self.identities:
+            reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during proof association lookup")
+        record = self._verification(ref, context, candidate)
+        row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                    (ref["id"],)).fetchone()
+        if row is None:
+            reject("E_HIA_PROOF_BINDING", "verification has no retained selfhost proof association")
+        return self._checked_proof_association(row, ref, self._selfhost_proof_material(record))
+
+    def _selfhost_operation_snapshot(self, operation_context):
+        """Freeze a current operation identity; do not claim its execution budget."""
+        context = self._context(operation_context)
+        row = self.store.db.execute("SELECT artifact,created_ns FROM contexts WHERE id=?",
+                                    (operation_context["id"],)).fetchone()
+        artifact = decode_data(row["artifact"])
+        if artifact["sha256"] != operation_context["sha256"]:
+            reject("E_HIA_CONTEXT_IDENTITY", "operation context differs from its retained artifact")
+        return wire({"record": context, "artifact": artifact, "created_ns": row["created_ns"],
+            "deadline_ns": str(int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000)})
+
+    def _check_selfhost_observation_context(self, operation_context):
+        if type(operation_context) is not bytes:
+            raise TypeError("operation context observation must be immutable bytes")
+        frozen = decode_data(operation_context)
+        if time.time_ns() >= int(frozen["deadline_ns"]):
+            reject("E_HIA_BUDGET", "operation deadline expired during retained proof observation", "verification")
+        ref = frozen["record"]["ref"]
+        if self._selfhost_operation_snapshot(ref) != operation_context:
+            reject("E_HIA_CONTEXT_IDENTITY", "operation context changed during retained proof observation")
+        if installation_manifest() != self.identities:
+            reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during retained proof observation")
+        if time.time_ns() >= int(frozen["deadline_ns"]):
+            reject("E_HIA_BUDGET", "operation deadline expired during retained identity checks", "verification")
+        return frozen["record"]
+
+    def _selfhost_association_observations(self, operation_context):
+        """Bounded server-owned lookup hints; a match still needs full admission."""
+        self._check_selfhost_observation_context(operation_context)
+        rows = self.store.db.execute("SELECT * FROM selfhost_proof_bindings ORDER BY verification_id LIMIT ?",
+                                    (_SELFHOST_PROOF_SCAN_ROWS + 1,)).fetchall()
+        if len(rows) > _SELFHOST_PROOF_SCAN_ROWS:
+            reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association inventory exceeds the observation bound")
+        observations, total = [], 0
+        for row in rows:
+            self._check_selfhost_observation_context(operation_context)
+            row = dict(row)
+            total += len(wire(row))
+            if total > _SELFHOST_PROOF_SCAN_BYTES:
+                reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association bytes exceed the observation bound")
+            ref = decode_data(row["binding"])
+            data, metadata = self.store.get(ref, kind="selfhost-proof-binding")
+            total += len(data)
+            if total > _SELFHOST_PROOF_SCAN_BYTES:
+                reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association bytes exceed the observation bound")
+            value = decode_data(data)
+            try:
+                if (wire(value) != data
+                        or set(value) != {"schema", "verification_receipt", "material", "publication"}
+                        or value["schema"] != "hepta.hia.agent.selfhost-proof-binding.v1"
+                        or value["verification_receipt"]["id"] != row["verification_id"]
+                        or wire(metadata) != wire({"verification_receipt": value["verification_receipt"]})):
+                    reject("E_HIA_PROOF_BINDING", "association lookup differs from its retained publication")
+                native = value["material"]["artifact_binding"]["native_artifact"]
+                if (type(native) is not dict or set(native) != {"id", "sha256", "uri"}
+                        or any(type(item) is not str for item in native.values())):
+                    reject("E_HIA_PROOF_BINDING", "association lookup lacks an exact native reference")
+            except (KeyError, TypeError, ValueError):
+                reject("E_HIA_PROOF_BINDING", "association lookup contains an incomplete retained publication")
+            observations.append({"row": row, "binding_artifact": ref, "binding": value})
+        result = wire(observations)
+        self._check_selfhost_observation_context(operation_context)
+        return result
+
+    def _observe_selfhost_image_proof(self, native_ref, *, origin_context, operation_context,
+                                      associations, selected_build_receipt=None):
+        """Reobserve one origin's proof under a separate operation deadline."""
+        self._check_selfhost_observation_context(operation_context)
+        final_bytes, metadata, program = self._native(native_ref, origin_context)
+        if metadata["output_kind"] != "shared":
+            reject("E_HIA_PROOF_BINDING", "retained proof observation requires a shared selfhost image")
+        matching, scope = [], None
+        for item in decode_data(associations):
+            self._check_selfhost_observation_context(operation_context)
+            hinted = item["binding"]
+            if wire(hinted["material"]["artifact_binding"]["native_artifact"]) != wire(native_ref):
+                continue
+            verification = hinted["verification_receipt"]
+            binding_ref, binding = self._retained_selfhost_proof_binding(
+                verification, origin_context, metadata["candidate"])
+            row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                        (verification["id"],)).fetchone()
+            if (row is None or wire(dict(row)) != wire(item["row"])
+                    or wire(binding_ref) != wire(item["binding_artifact"])
+                    or wire(binding) != wire(hinted)):
+                reject("E_HIA_PROOF_BINDING", "retained proof association changed during observation")
+            material = binding["material"]
+            actual_scope = {key: material[key] for key in
+                ("origin_context", "image_binding", "signatures", "installation", "catalog_sha256")}
+            actual_scope["artifact_binding"] = {key: value for key, value in material["artifact_binding"].items()
+                                                if key != "build_receipt"}
+            if scope is not None and wire(scope) != wire(actual_scope):
+                reject("E_HIA_PROOF_BINDING", "matching retained proofs disagree about their native scope")
+            scope = actual_scope
+            # An explicit candidate build is a selection key, never an authority.
+            # Even other matching publications are checked before this filter.
+            if (selected_build_receipt is None
+                    or wire(material["artifact_binding"]["build_receipt"]) == wire(selected_build_receipt)):
+                matching.append((binding_ref, binding))
+        if not matching:
+            reject("E_HIA_PROOF_BINDING", "native image lacks a complete retained proof association")
+        # The server index was sorted by verification ID. Preserve this fixed
+        # choice and every eligible association; do not fall back past corruption.
+        binding_ref, binding = matching[0]
+        built_ref = binding["material"]["artifact_binding"]["build_receipt"]
+        built, observed_final, object_bytes, observed_program = self._build_inputs(
+            built_ref, origin_context, native_ref)
+        if (observed_final != final_bytes or observed_program.canonical_bytes != program.canonical_bytes
+                or wire(metadata["signatures"]) != wire(binding["material"]["signatures"])):
+            reject("E_HIA_PROOF_BINDING", "native observation changed after retained proof lookup")
+        result = wire({"native_artifact": native_ref, "origin_context": binding["material"]["origin_context"],
+            "candidate": metadata["candidate"], "build_receipt": built_ref,
+            "object_artifact": built["object_artifact"], "core_sha256": program.sha256,
+            "core_bytes_base64": base64.b64encode(program.canonical_bytes).decode("ascii"),
+            "object_bytes_base64": base64.b64encode(object_bytes).decode("ascii"),
+            "final_bytes_base64": base64.b64encode(final_bytes).decode("ascii"),
+            "selected_binding_artifact": binding_ref, "selected_binding": binding,
+            "matching_binding_artifacts": [ref for ref, _ in matching],
+            "signatures": metadata["signatures"], "execution_authority_granted": False,
+            "live_execution_bytes_observed": False})
+        self._check_selfhost_observation_context(operation_context)
+        return result
+
+    def _observe_selfhost_proof_pair(self, *, operation_context, request_key, baseline_artifact,
+                                    candidate_artifact, build_receipt, verification_receipts):
+        """Return frozen comparison evidence only; no target execution or publication."""
+        from .hia_agent_buffers import validate_cases
+        if self.producer is None or self.producer.linker is None:
+            reject("E_HIA_PROOF_BINDING", "proof-pair observation requires the selected selfhost shared profile")
+        # Freeze caller aliases once. The public catalog is unchanged; these are
+        # existing evaluate selection fields, not caller-supplied proof facts.
+        arguments = decode_data(wire({"catalog_sha256": self.catalog_sha256,
+            "context": operation_context, "request_key": request_key,
+            "baseline_artifact": baseline_artifact, "candidate_artifact": candidate_artifact,
+            "build_receipt": build_receipt, "verification_receipts": verification_receipts}))
+        validate(arguments, self.tools["hia_evaluate"]["inputSchema"], "proof observation selections")
+        operation = self._selfhost_operation_snapshot(arguments["context"])
+        context = self._check_selfhost_observation_context(operation)
+        if context["baseline_program"] is None or context["baseline_core_sha256"] is None:
+            reject("E_HIA_BASELINE", "proof-pair observation requires a frozen nonempty baseline Core")
+        _data, baseline_meta, baseline_program = self._native(arguments["baseline_artifact"])
+        _data, candidate_meta, _program = self._native(arguments["candidate_artifact"], arguments["context"])
+        if (wire(context["baseline_program"]) != wire(baseline_meta["candidate"])
+                or context["baseline_core_sha256"] != baseline_program.sha256
+                or self._program(context["baseline_program"]).canonical_bytes != baseline_program.canonical_bytes):
+            reject("E_HIA_BASELINE", "selected baseline differs from the operation's frozen Core")
+        associations = self._selfhost_association_observations(operation)
+        selections = (("baseline", arguments["baseline_artifact"], baseline_meta["context"], None),
+                      ("candidate", arguments["candidate_artifact"], candidate_meta["context"], arguments["build_receipt"]))
+        observed = {role: self._observe_selfhost_image_proof(ref, origin_context=origin,
+            operation_context=operation, associations=associations, selected_build_receipt=built)
+            for role, ref, origin, built in selections}
+        baseline, candidate = (decode_data(observed[role]) for role in ("baseline", "candidate"))
+        if wire(baseline["signatures"]) != wire(candidate["signatures"]):
+            reject("E_HIA_ABI", "baseline and candidate frozen public ABI differ")
+        objective = self._required_claims(context, arguments["candidate_artifact"],
+                                          arguments["verification_receipts"], baseline_program.sha256)
+        workload, _ = self.store.get_json(context["workload"])
+        validate(workload, WORKLOAD_SCHEMA, "workload")
+        validate_cases(baseline["signatures"], workload["cases"])
+        policy, _ = self.store.get_json(context["budget"]["cost_policy"])
+        validate(policy, COST_POLICY_SCHEMA, "cost_policy")
+        if self._selfhost_association_observations(operation) != associations:
+            reject("E_HIA_PROOF_BINDING", "retained association inventory changed during pair observation")
+        for role, ref, origin, built in selections:
+            if self._observe_selfhost_image_proof(ref, origin_context=origin,
+                    operation_context=operation, associations=associations,
+                    selected_build_receipt=built) != observed[role]:
+                reject("E_HIA_PROOF_BINDING", "retained image proof changed during pair observation")
+        request_digest = digest({"tool": "hia_evaluate", "arguments": arguments})
+        result = wire({"schema": "hepta.hia.agent.selfhost-proof-pair-observation.v1",
+            "operation_context": decode_data(operation),
+            "prospective_request": {"arguments": arguments, "digest": request_digest,
+                "request_id": "r-" + request_digest, "durable_request_created": False},
+            "baseline": baseline, "candidate": candidate, "workload": workload,
+            "objective": objective, "cost_policy": policy,
+            "installation": self.identities, "catalog_sha256": self.catalog_sha256,
+            "association_scan_limits": {"rows": _SELFHOST_PROOF_SCAN_ROWS, "bytes": _SELFHOST_PROOF_SCAN_BYTES},
+            "observation_only": True, "target_execution_observed": False,
+            "execution_authority_granted": False, "live_execution_bytes_observed": False,
+            "execution_budget_owner_claimed": False, "behavior_equivalence_proved_here": False,
+            "net_optimization_benefit_proved": False, "global_safety_proved": False})
+        if len(result) > _SELFHOST_PROOF_OBSERVATION_BYTES:
+            reject("E_HIA_PROOF_LOOKUP_BOUND", "frozen proof-pair observation exceeds its byte bound")
+        self._check_selfhost_observation_context(operation)
+        return result
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if timeout_ms <= 0:
@@ -1083,27 +1509,47 @@ class HIAAgentService:
 
     def _compile_selfhost(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         deadline = time.monotonic() + timeout_ms / 1000
+        if kind == "shared":
+            if self.producer.linker is None or machine_plan is not None or foreign_buffer_exports:
+                reject("E_HIA_SELFHOST_SHARED_PROFILE", "shared selfhost delivery requires its explicit scalar delivery profile", "codegen")
+            from .hia_selfhost_link import admit_shared_scalar
+            admit_shared_scalar(program)
+        elif kind != "object":
+            reject("E_HIA_SELFHOST_PROFILE", "selfhost output kind is unsupported", "codegen")
+        link_receipt = None
         with tempfile.TemporaryDirectory(prefix="selfhost-build-", dir=self.store.root) as directory:
             output = Path(directory) / "program.o"
-            raw = self.producer.build(program, output, kind=kind, machine_plan=machine_plan,
+            raw = self.producer.build(program, output, kind="object", machine_plan=machine_plan,
                 foreign_buffer_exports=foreign_buffer_exports,
                 timeout_seconds=min(3600, deadline - time.monotonic()))
-            data = output.read_bytes()
-        raw.pop("output", None)
-        self.producer.check_receipt(raw, program, data)
+            object_bytes = output.read_bytes()
+            raw.pop("output", None)
+            self.producer.check_receipt(raw, program, object_bytes)
+            data = object_bytes
+            if kind == "shared":
+                shared = Path(directory) / "program.so"
+                link_receipt = self.producer.linker.link(program, object_bytes, raw, shared,
+                    timeout_seconds=deadline - time.monotonic())
+                data = shared.read_bytes()
+                self.producer.linker.check_receipt(link_receipt, program, object_bytes, data)
         producer = self.producer.description()
         if time.monotonic() >= deadline:
             reject("E_HIA_BUDGET", "frozen context deadline expired during selfhost emission", "codegen")
-        object_artifact = self.store.put(data, "build-object", {
+        object_artifact = self.store.put(object_bytes, "build-object", {
             "schema": "hepta.hia.agent.build-object.v2", "core_sha256": program.sha256,
             "machine_plan_sha256": None, "installation": self.identities, "producer": producer})
-        return data, {"schema": "hepta.hia.agent.selfhost-build.v1",
-            "kind": "object", "core_sha256": program.sha256, "input_sha256": program.input_sha256,
+        result = {"schema": "hepta.hia.agent.selfhost-build.v1",
+            "kind": kind, "core_sha256": program.sha256, "input_sha256": program.input_sha256,
             "implementation_sha256": self.identities["backend_sha256"],
             "producer": producer, "producer_receipt": raw, "foreign_buffer_exports": [],
             "machine_plan_sha256": None, "object_artifact": object_artifact,
             "object_sha256": raw["object_sha256"], "artifact_sha256": raw["artifact_sha256"],
             "commands": []}
+        if link_receipt is not None:
+            result.update(schema="hepta.hia.agent.selfhost-linked-build.v1",
+                delivery_profile=link_receipt["delivery_profile"], link_receipt=link_receipt,
+                artifact_sha256=link_receipt["artifact_sha256"], commands=link_receipt["commands"])
+        return data, result
 
     def _compile_selfhost_shared(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if (not self._selfhost_shared() or kind != "shared" or machine_plan is not None
@@ -1151,9 +1597,10 @@ class HIAAgentService:
             self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
         if self.producer is not None:
-            selected_kind = "shared" if self._selfhost_shared() else "object"
-            if codegen["kind"] != "canonical" or args["output_kind"] != selected_kind:
-                reject("E_HIA_SELFHOST_PROFILE", "selfhost output differs from the selected canonical delivery profile", "codegen")
+            allowed_kinds = ({"shared"} if self._selfhost_shared() else
+                             {"object", "shared"} if self.producer.linker is not None else {"object"})
+            if codegen["kind"] != "canonical" or args["output_kind"] not in allowed_kinds:
+                reject("E_HIA_SELFHOST_PROFILE", "selected selfhost producer does not support this output or plan", "codegen")
         if codegen["kind"] == "canonical":
             self._profile(codegen["lowering_profile"], "lowering")
         else:
@@ -1177,25 +1624,29 @@ class HIAAgentService:
             "object_artifact": native_build["object_artifact"], "object_sha256": native_build["object_sha256"]}
         if self.producer is not None:
             metadata["producer"] = native_build["producer"]
-        if self._selfhost_shared():
-            metadata["delivery_profile"] = SELFHOST_SCALAR_SHARED_DELIVERY
+            if args["output_kind"] == "shared":
+                metadata["delivery_profile"] = native_build["delivery_profile"]
         artifact = self.store.put(data, "native", metadata)
         receipt = self.store.json({"schema": ("hepta.hia.agent.build.v1" if self.producer is None
-                                             else "hepta.hia.agent.build.v3" if self._selfhost_shared()
+                                             else "hepta.hia.agent.build.v3" if args["output_kind"] == "shared"
                                              else "hepta.hia.agent.build.v2"), **metadata,
             "native_artifact": artifact, "native_build": native_build,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "verification_receipts": args["verification_receipts"]}, "build-receipt")
         if self._selfhost_shared():
             self._build_inputs(receipt, args["context"], artifact)
-        if self._selfhost_shared() and self._remaining_ms(context) <= 0:
-            reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before result publication", "codegen")
-        return {"candidate": args["candidate"], "native_artifact": artifact, "build_receipt": receipt,
+            if self._remaining_ms(context) <= 0:
+                reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before result publication", "codegen")
+        result = {"candidate": args["candidate"], "native_artifact": artifact, "build_receipt": receipt,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "codegen_backend": "hia-direct" if self.producer is None else "hia-selfhost",
             "llvm_codegen_used": False, "external_assembler_used": False,
-            "linker_used": args["output_kind"] == "shared", "native_execution_observed": False, "adopted": False,
-            **({"selfhost_delivery_profile": SELFHOST_SCALAR_SHARED_DELIVERY} if self._selfhost_shared() else {})}
+            "linker_used": args["output_kind"] == "shared", "native_execution_observed": False, "adopted": False}
+        if self._selfhost_shared():
+            result["selfhost_delivery_profile"] = SELFHOST_SCALAR_SHARED_DELIVERY
+        elif self.producer is not None and args["output_kind"] == "shared":
+            result["delivery_profile"] = native_build["delivery_profile"]
+        return result
 
     def _native(self, ref, context=None):
         data, metadata = self.store.get(ref, kind="native")
@@ -1224,7 +1675,7 @@ class HIAAgentService:
             reject("E_HIA_RECEIPT_BINDING", "build record differs from retained native metadata")
         built = record.get("native_build")
         expected_schema = ("hepta.hia.agent.build.v1" if self.producer is None else
-                           "hepta.hia.agent.build.v3" if self._selfhost_shared() else
+                           "hepta.hia.agent.build.v3" if record["output_kind"] == "shared" else
                            "hepta.hia.agent.build.v2")
         if record.get("schema") != expected_schema:
             reject("E_HIA_RECEIPT_BINDING", "build receipt schema differs from the selected producer")
@@ -1243,17 +1694,29 @@ class HIAAgentService:
             "machine_plan_sha256": built.get("machine_plan_sha256"), "installation": self.identities}
         if self.producer is not None:
             producer = self.producer.description()
-            shared = self._selfhost_shared()
+            shared = record["output_kind"] == "shared"
+            expected_build = ("hepta.hia.agent.selfhost-shared-build.v1" if self._selfhost_shared() else
+                              "hepta.hia.agent.selfhost-linked-build.v1" if shared else
+                              "hepta.hia.agent.selfhost-build.v1")
+            allowed_kinds = ({"shared"} if self._selfhost_shared() else
+                             {"object", "shared"} if self.producer.linker is not None else {"object"})
             if (record.get("producer") != producer or built.get("producer") != producer
-                    or record["output_kind"] != ("shared" if shared else "object")
-                    or record["machine_plan"] is not None
+                    or record["output_kind"] not in allowed_kinds or record["machine_plan"] is not None
                     or record["codegen"]["kind"] != "canonical"
                     or built.get("machine_plan_sha256") is not None
                     or built.get("foreign_buffer_exports") != []
-                    or built.get("schema") != ("hepta.hia.agent.selfhost-shared-build.v1" if shared
-                                                else "hepta.hia.agent.selfhost-build.v1")):
+                    or built.get("schema") != expected_build):
                 reject("E_HIA_RECEIPT_BINDING", "selfhost build does not match its selected producer profile")
             self.producer.check_receipt(built.get("producer_receipt"), program, object_bytes)
+            if shared and not self._selfhost_shared():
+                from .hia_selfhost_link import SHARED_SCALAR_LINK_V1
+                link_receipt = built.get("link_receipt")
+                if (self.producer.linker is None or record.get("delivery_profile") != SHARED_SCALAR_LINK_V1
+                        or built.get("delivery_profile") != SHARED_SCALAR_LINK_V1
+                        or type(link_receipt) is not dict
+                        or built.get("commands") != link_receipt.get("commands")):
+                    reject("E_HIA_RECEIPT_BINDING", "shared build differs from its selected delivery profile")
+                self.producer.linker.check_receipt(link_receipt, program, object_bytes, data)
             expected_metadata.update(schema="hepta.hia.agent.build-object.v2", producer=producer)
         if (object_metadata != expected_metadata or sha256(object_bytes).hexdigest() != record["object_sha256"]
                 or record["object_artifact"]["sha256"] != record["object_sha256"]
@@ -1267,7 +1730,7 @@ class HIAAgentService:
         """Consume the original linked receipt without treating it as a new proof."""
         from .hia_selfhost_scalar_shared import PROFILE, _source_identity
         from .hia_program_selfhost import TARGET
-        from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+        from .hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
         from .hia_selfhost_shared_proof import consume
         built = record["native_build"]
         if (record.get("delivery_profile") != SELFHOST_SCALAR_SHARED_DELIVERY
@@ -1293,7 +1756,7 @@ class HIAAgentService:
                 "whole_worker_self_hosted": False, "whole_language_soundness_proved": False,
                 "loaded_python_correspondence_proved": False, "mcp_profile_enabled": True,
                 "production_activated": False}}
-        if (type(linked) is not dict or any(linked.get(key) != value for key, value in expected.items())
+        if (type(linked) is not dict or any(not exact_json(linked.get(key), value) for key, value in expected.items())
                 or "output" in linked or type(linked.get("validation")) is not dict):
             reject("E_HIA_RECEIPT_BINDING", "linked receipt differs from the retained object, final image or selected producer")
         validation = linked["validation"]
@@ -1325,7 +1788,7 @@ class HIAAgentService:
             "entry_symbols": [fn["name"] for fn in program.as_dict()["functions"]],
             "foreign_buffer_exports": built["native_build"].get("foreign_buffer_exports")}
         if built.get("delivery_profile") == SELFHOST_SCALAR_SHARED_DELIVERY:
-            from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+            from .hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
         return binding
@@ -1333,23 +1796,31 @@ class HIAAgentService:
     def _independent_native_refinement(self, args, program, context):
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
-        selected_shared = self._selfhost_shared()
-        method, service_profile, artifact_profile, domain = (
-            SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
-        validation_options = {}
-        if selected_shared:
-            from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
-            from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
-            method, service_profile, artifact_profile, domain = (
-                SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
-                SELFHOST_SCALAR_ARTIFACT_PROFILE, SELFHOST_SHARED_DOMAIN)
+        selfhost = self.producer is not None and self.producer.linker is not None
+        method, artifact_profile = SAFE_CORE_METHOD, ARTIFACT_PROFILE
+        service_profile, domain = SAFE_CORE_SERVICE_PROFILE, SAFE_CORE_DOMAIN
+        identity_provider, validator = _checker_source_identity, validate_safe_core_artifact
+        selected_shared, validation_options = self._selfhost_shared(), {}
+        if selfhost:
+            from .hia_safe_core import (SELFHOST_SCALAR_ARTIFACT_PROFILE,
+                _selfhost_scalar_checker_source_identity, _selfhost_scalar_profile,
+                validate_selfhost_scalar_artifact)
+            method, artifact_profile = SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_ARTIFACT_PROFILE
+            service_profile, domain = SELFHOST_SCALAR_SERVICE_PROFILE, SELFHOST_SCALAR_DOMAIN
+            identity_provider, validator = (_selfhost_scalar_checker_source_identity,
+                                            validate_selfhost_scalar_artifact)
+        elif selected_shared:
+            from .hia_safe_core import SELFHOST_LEAF_ARTIFACT_PROFILE
+            from .hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT
+            method, artifact_profile = SELFHOST_SHARED_METHOD, SELFHOST_LEAF_ARTIFACT_PROFILE
+            service_profile, domain = SELFHOST_SHARED_SERVICE_PROFILE, SELFHOST_SHARED_DOMAIN
             validation_options["artifact_layout"] = SELFHOST_SCALAR_LAYOUT
         subject = args["subject"]
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], args["context"], subject["native_artifact"])
         if retained.sha256 != program.sha256:
             reject("E_HIA_RECEIPT_BINDING", "retained machine subject differs from the requested Core", "verification")
-        identity = _checker_source_identity()
+        identity = identity_provider()
         evidence = {"method": method, "profile": artifact_profile,
             "service_profile": service_profile,
             "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes),
@@ -1366,8 +1837,12 @@ class HIAAgentService:
 
         if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
+        if self.producer is not None and not (selfhost or selected_shared):
+            return finish("unsupported", "selfhost shared delivery requires separate independent service proof qualification")
         try:
-            if selected_shared:
+            if selfhost:
+                _selfhost_scalar_profile(program)
+            elif selected_shared:
                 from .hia_selfhost_scalar_shared import _admit
                 _admit(program)
             else:
@@ -1381,15 +1856,26 @@ class HIAAgentService:
         remaining = min(60000, self._remaining_ms(context))
         if remaining < 100:
             return finish("unknown", "less than the minimum 100 ms remains in the frozen verification budget")
+        if selfhost:
+            evidence["requested_timeout_ms"] = remaining
         status, reason = "unknown", None
         with tempfile.TemporaryDirectory(prefix="machine-proof-", dir=self.store.root) as directory:
             query_directory = Path(directory) / "queries"
             try:
-                evidence["validation"] = validate_safe_core_artifact(program, object_bytes, final_bytes,
+                evidence["validation"] = validator(program, object_bytes, final_bytes,
                     timeout_ms=remaining, query_directory=query_directory, **validation_options)
                 status = "proved"
             except SafeCoreRejected as exc:
                 evidence["validation"] = exc.validation
+                if (selfhost and type(exc.validation) is dict
+                        and exc.validation.get("phase") == "preparation"
+                        and exc.validation.get("status") == "unknown"
+                        and exc.validation.get("complete") is False
+                        and exc.validation.get("claims") == {}):
+                    # Preparation has no completed byte binding or solver identity.
+                    # Keep that diagnostic without presenting it as a raw proof.
+                    evidence["preparation_failure"] = exc.validation
+                    evidence["validation"] = None
                 counterexample = exc.counterexample
                 violation_names = {name for name, expected in ARTIFACT_OBLIGATIONS if expected == "unsat"}
                 if (type(counterexample) is dict and counterexample.get("obligation") in violation_names
@@ -1417,16 +1903,26 @@ class HIAAgentService:
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], context, subject["native_artifact"])
         expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes)
-        method = SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD
-        if (evidence.get("method") != method or program.sha256 != retained.sha256
-                or evidence.get("artifact_binding") != expected):
+        if program.sha256 != retained.sha256 or evidence.get("artifact_binding") != expected:
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
+        selfhost = self.producer is not None and self.producer.linker is not None
+        expected_method = (SELFHOST_SCALAR_METHOD if selfhost else
+                           SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
+        if evidence.get("method") != expected_method:
+            reject("E_HIA_PROOF_SCOPE", "machine proof method differs from the selected producer profile", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
-            if self._selfhost_shared():
-                from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
-            else:
-                from .hia_safe_core_elf import bind_final_artifact as binder
+            from .hia_safe_core_elf import bind_final_artifact
+            binder = bind_final_artifact
+            if selfhost:
+                from .hia_safe_core import _selfhost_scalar_profile
+                from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact
+                _selfhost_scalar_profile(retained)
+                binder = bind_selfhost_scalar_artifact
+            elif self._selfhost_shared():
+                from .hia_selfhost_scalar_shared import _admit
+                from .hia_safe_core_selfhost_leaf_elf import bind_selfhost_scalar_artifact as binder
+                _admit(retained)
             binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
@@ -1509,6 +2005,8 @@ class HIAAgentService:
     def _hia_evaluate(self, args):
         if self._selfhost_shared():
             reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable evaluation", "execution")
+        if self.producer is not None and self.producer.linker is not None:
+            reject("E_HIA_SELFHOST_LIFECYCLE", "selfhost shared evaluation requires separate qualification", "execution")
         from .hia_agent_runner import run_native_batch, run_reference_batch
         from .hia_agent_buffers import validate_cases
         started = time.monotonic_ns()
@@ -1722,6 +2220,8 @@ class HIAAgentService:
     def _hia_adopt(self, args):
         if self._selfhost_shared():
             reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable adoption", "adoption")
+        if self.producer is not None and self.producer.linker is not None:
+            reject("E_HIA_SELFHOST_LIFECYCLE", "selfhost shared adoption requires separate qualification", "adoption")
         context = self._context(args["context"])
         evaluation, _ = self.store.get_json(args["evaluation_receipt"], kind="evaluation-receipt")
         if (evaluation["context"] != args["context"] or evaluation["candidate_artifact"] != args["candidate_artifact"]
@@ -1794,6 +2294,10 @@ class HIAAgentService:
         return current
 
     def _hia_rollback(self, args):
+        if self._selfhost_shared():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable rollback", "adoption")
+        if self.producer is not None and self.producer.linker is not None:
+            reject("E_HIA_SELFHOST_LIFECYCLE", "selfhost shared rollback requires separate qualification", "adoption")
         if self._slot_ledger is not None:
             self._slot_ledger.validate_u64(args["retained_generation"], "retained_generation")
         else:

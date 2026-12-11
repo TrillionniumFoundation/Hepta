@@ -321,6 +321,7 @@ def call_with_native_journal(service, tool, arguments, manifest):
     started = hosted.time.monotonic_ns()
     request_id = 'unadmitted-' + hosted.uuid.uuid4().hex
     context_id, response = None, None
+    prepared_proof = None
     native_failed = False
     domain_errors = (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error)
     def native_step(operation, *arguments, acknowledgement=False):
@@ -408,6 +409,15 @@ def call_with_native_journal(service, tool, arguments, manifest):
             response = {'contract_version': hosted.VERSION, 'request_id': request_id,
                         'status': 'completed', 'result': result}
             hosted.validate(response, service.tools[tool]['outputSchema'], 'result')
+            if tool == 'hia_verify':
+                service._check_machine_proof_deadline(context, result['checks'])
+                prepared = service._prepare_proof_publication(arguments, response)
+                # A behavior proof/refutation has no association transaction,
+                # but preparation still spends its original context budget.
+                service._check_machine_proof_deadline(context, result['checks'])
+                # Do not carry a rejected preparation into the success-only
+                # association transaction in finally.
+                prepared_proof = prepared
     except (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error) as exc:
         try:
             response = service._error(request_id, exc)
@@ -422,13 +432,40 @@ def call_with_native_journal(service, tool, arguments, manifest):
         raise
     finally:
         if not native_failed:
-            instruction = session.finish(response)
-            if instruction.flags & COST_WRITE:
-                service.store.db.execute(
-                    'INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)',
-                    (context_id, str(tool), request_id, str(hosted.time.monotonic_ns() - started),
-                     instruction.status, instruction.cost_details.decode('utf-8')))
-            if instruction.flags & JOURNAL_WRITE:
-                service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
-                                        (instruction.response.decode('utf-8'), session.key))
+            def write_instruction(instruction, prepared=None):
+                if instruction.flags & COST_WRITE:
+                    service.store.db.execute(
+                        'INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)',
+                        (context_id, str(tool), request_id, str(hosted.time.monotonic_ns() - started),
+                         instruction.status, instruction.cost_details.decode('utf-8')))
+                if prepared is not None:
+                    service._write_proof_response(prepared, instruction.response)
+                elif instruction.flags & JOURNAL_WRITE:
+                    service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
+                                            (instruction.response.decode('utf-8'), session.key))
+            if prepared_proof is None:
+                write_instruction(session.finish(response))
+            else:
+                terminal_started = False
+                try:
+                    with service.store.proof_publication_transaction():
+                        service._retain_proof_publication(prepared_proof, response)
+                        # Charge all association preparation and file retention
+                        # before the only stateful finish call. A late result can
+                        # still roll back and publish its original rejection.
+                        service._check_machine_proof_deadline(context, response['result']['checks'])
+                        terminal_started = True
+                        instruction = native_step(session.finish, response, acknowledgement=True)
+                        if (instruction.action != FINAL or instruction.flags != COST_WRITE | JOURNAL_WRITE
+                                or instruction.status != 'completed'):
+                            raise RuntimeError('native journal did not authorize the exact proof publication')
+                        write_instruction(instruction, prepared_proof)
+                except domain_errors as exc:
+                    if terminal_started:
+                        # Includes SQL and COMMIT errors after finish starts.
+                        # Do not invoke finish again or overwrite a COMMIT whose
+                        # acknowledgement was lost. Replay observes durable SQL.
+                        raise
+                    response = service._error(request_id, exc)
+                    write_instruction(session.finish(response))
     return response

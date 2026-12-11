@@ -1,4 +1,4 @@
-"""Exercise six HIA Code state owners and all original 52 encoder callers."""
+"""Exercise six HIA Code state owners and all 52 selected encoder callers."""
 from __future__ import annotations
 
 import argparse

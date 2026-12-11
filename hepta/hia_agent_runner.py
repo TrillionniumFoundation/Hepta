@@ -52,7 +52,13 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds):
 
 def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions=1,
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
-                     foreign_buffer_exports=(), capture_buffers=False):
+                     foreign_buffer_exports=(), capture_buffers=False,
+                     expected_symbol_file_offsets=None):
+    """Run retained bytes; optional entry offsets come only from the server.
+
+    This internal argument is not an Agent tool field or an execution admission.
+    It binds target entries before their first call, not dlopen initialization.
+    """
     if sys.platform != "linux" or not 64 * 1024 * 1024 <= memory_bytes <= 4 * 1024 * 1024 * 1024:
         reject("E_HIA_EXECUTION_PROFILE", "native execution requires Linux and 64 MiB..4 GiB address-space budget")
     if timeout_ms <= 0:
@@ -60,6 +66,12 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 "started": False, "wall_ns": "0", "returncode": None, "report": None}
     started = time.monotonic_ns()
     deadline = started + timeout_ms * 1_000_000
+    expected_offsets = None
+    if expected_symbol_file_offsets is not None:
+        from .native_mapping_identity import _checked_symbol_file_offsets
+        if _mode != "native":
+            reject("E_HIA_EXECUTION_PROFILE", "expected native entry offsets cannot accompany reference execution")
+        expected_offsets = _checked_symbol_file_offsets(expected_symbol_file_offsets, signatures, len(artifact_bytes))
     if _mode == "native":
         validate_cases(signatures, cases)
     if capture_buffers and len(cases) != 1:
@@ -89,6 +101,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                    "warmup": warmup, "repetitions": repetitions, "mode": _mode,
                    "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports],
                    "snapshot_files": snapshot_files}
+        if expected_offsets is not None:
+            request["expected_symbol_file_offsets"] = expected_offsets
         payload = wire(request)
         if time.monotonic_ns() >= deadline:
             # Serialization and snapshot preparation consume the same budget
@@ -202,13 +216,16 @@ def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buf
 
 
 @contextmanager
-def _sealed_native_functions(data, signatures):
+def _sealed_native_functions(data, signatures, *, expected_symbol_file_offsets=None):
     """Keep the checked bytes and their actual loader entries under one owner."""
     import _ctypes
 
     from .hia_program_selfhost import _sealed_executable
-    from .native_mapping_identity import NativeMappingRejected, verify_loaded_symbols
+    from .native_mapping_identity import (NativeMappingRejected, _checked_symbol_file_offsets,
+                                          verify_loaded_symbols)
 
+    expected_offsets = (None if expected_symbol_file_offsets is None else
+                        _checked_symbol_file_offsets(expected_symbol_file_offsets, signatures, len(data)))
     with ExitStack() as custody:
         fd, _seals = _sealed_executable(data)
         custody.callback(os.close, fd)
@@ -230,7 +247,10 @@ def _sealed_native_functions(data, signatures):
             # A new /proc/self/fd/N pathname may resolve through an old dlopen
             # cache entry. Bind the actual functions to this sealed inode and
             # its nonwritable executable mapping before the first invocation.
-            verify_loaded_symbols(fd, functions)
+            if expected_offsets is None:
+                verify_loaded_symbols(fd, functions)
+            else:
+                verify_loaded_symbols(fd, functions, expected_symbol_file_offsets=expected_offsets)
             yield functions
         finally:
             functions.clear()
@@ -251,6 +271,15 @@ def main():
     data = stable_read(artifact, 64 * 1024 * 1024)
     if sha256(data).hexdigest() != request["artifact_sha256"]:
         return 3
+    expected_offsets = {}
+    if "expected_symbol_file_offsets" in request:
+        if request.get("mode") != "native":
+            return 2
+        from .native_mapping_identity import _checked_symbol_file_offsets
+        # A present null is not the omitted legacy option. The trusted parent
+        # freezes this field; the disposable child validates it independently.
+        expected_offsets["expected_symbol_file_offsets"] = _checked_symbol_file_offsets(
+            request["expected_symbol_file_offsets"], request["signatures"], len(data))
     if request.get("mode") == "reference":
         from .hia_agent_service import _vm_observation
         from .hia_program import verify_program
@@ -277,7 +306,7 @@ def main():
     validate_cases(request["signatures"], request["cases"])
     # An open ordinary inode can still be overwritten after its last hash.
     # Seal the already checked data; never reopen the publication path to run it.
-    with _sealed_native_functions(data, request["signatures"]) as functions:
+    with _sealed_native_functions(data, request["signatures"], **expected_offsets) as functions:
         observations, total_ns, calls = [], 0, 0
         for case_index, case in enumerate(request["cases"]):
             fn = functions[case["function"]]

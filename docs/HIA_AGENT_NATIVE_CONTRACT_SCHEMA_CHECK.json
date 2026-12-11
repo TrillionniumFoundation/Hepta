@@ -1,20 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "c60546de2d9c485c263d8315a6bb7e684a588ae5bfc623c6e8369cca9fe080b3",
-  "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "eaac74c0c3e6bdcb414e473ab14cdbd3e0853f95be6ae13633ffe73e34e24268",
+  "catalog_sha256": "a8450b49a64060a58f4b2300208afe9b53168bc604948ae46e38f997645a6360",
+  "document_sha256": "9a453c5bc403e3c09f52f2227255918d57d1d1d43ff186edcc9743a5d2761003",
+  "generator_sha256": "3bae2130252d2f9749128294f53f39aa76fbdc38fd32b1c77f092d6615a5eb1d",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
-    "status": "passed",
-    "source_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
-    "source_path": "deploy/mcp_tool_contract.py",
-    "source_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
-    "scope": "Catalog shape/integrity only; no runtime tools registered"
+    "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 95,
+  "check_count": 100,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -294,6 +290,31 @@
       "expected": "reject"
     },
     {
+      "case": "emit.selfhost_pinned_shared_receipt",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-selfhost_False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-direct_False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-direct_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_unknown_selfhost_shared_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "emit.explicit_selfhost_shared_receipt",
       "passed": true,
       "expected": "accept"
@@ -310,6 +331,11 @@
     },
     {
       "case": "emit.shared_reject_selfhost_delivery_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_mixed_selfhost_delivery_profiles",
       "passed": true,
       "expected": "reject"
     },
@@ -360,6 +386,16 @@
     },
     {
       "case": "verify.reject_unknown_shared_method",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.selfhost_scalar_method_shape_only",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.reject_unknown_machine_method",
       "passed": true,
       "expected": "reject"
     },
@@ -452,18 +488,6 @@
       "case": "verify.retained_evidence_artifact_required",
       "passed": true,
       "expected": "reject"
-    },
-    {
-      "case": "runtime_catalog.reviewed_checker_accepts_catalog",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.missing_annotation_rejected",
-      "passed": true
-    },
-    {
-      "case": "runtime_catalog.schema_drift_rejected",
-      "passed": true
     }
   ],
   "claims": {

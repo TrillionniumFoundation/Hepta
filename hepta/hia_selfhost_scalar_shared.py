@@ -23,7 +23,7 @@ from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SelfhostPro
 from .hia_program import verify_program
 from .hia_program_selfhost import TARGET, _OutputDirectory, _path, _require_host
 from .hia_safe_core import _checker_source_identity, _leaf_core_profile, _profile, validate_safe_core_artifact
-from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+from .hia_safe_core_selfhost_leaf_elf import SELFHOST_SCALAR_LAYOUT
 from .native_tool_identity import digest_executable
 
 PROFILE = "hepta.hia.selfhost-pure-u8-scalar-shared.x86_64.v1"
