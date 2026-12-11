@@ -15,6 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
+    'hepta/hia_android_arm64_scalar.py',
+    'hepta/hia_machine_aarch64_elf.py',
+    'tests/test_hia_android_arm64_scalar.py',
+    'tools/qualify_hia_android_arm64_scalar.py',
+    'tools/android_arm64_scalar_observer.c',
+    'tools/android_arm64_scalar_observer.S',
+    'tools/android_arm64_scalar_link.ld',
+    'docs/HIA_DIRECT_ANDROID_ARM64_SCALAR.md',
     'tests/test_hia_arm64_scalar.py',
     'tools/qualify_hia_macos_arm64_scalar.py',
     'tools/macos_arm64_scalar_observer.c',
