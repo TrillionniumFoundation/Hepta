@@ -232,5 +232,159 @@ class MacOSArm64ScalarSourceTests(unittest.TestCase):
             validate_observer("case 0 07\ncase 0 07\n", workload, [b""], False)
 
 
+
+
+class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
+    """Public dispatch controls emit real objects without executing ARM code."""
+
+    def setUp(self):
+        self.environment = patch.dict(os.environ, {
+            k: v for k, v in os.environ.items()
+            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
+        }, clear=True)
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+        temporary = tempfile.TemporaryDirectory(prefix="core-target-dispatch-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+
+    def test_three_exact_targets_publish_the_existing_producers_bytes(self):
+        from hepta.hia_core_api import BUILD_TARGETS, build_core
+        from hepta.hia_program_native import emit_program_machine
+        from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        targets = (
+            ("x86_64-unknown-linux-gnu", emit_program_machine, "ELF64", 62),
+            ("arm64-apple-macos13", emit_macos_arm64_scalar_object, "MACHO64", 0x0100000c),
+            ("aarch64-linux-android", emit_android_arm64_scalar_object, "ELF64", 183),
+        )
+        self.assertEqual(BUILD_TARGETS, tuple(row[0] for row in targets))
+        for target, emitter, object_format, machine in targets:
+            for typ in ("u8", "u32", "u64"):
+                with self.subTest(target=target, typ=typ):
+                    program = verify_program(scalar_document(typ))
+                    expected = emitter(program)
+                    destination = self.root / (target + "-" + typ + ".o")
+                    with patch.object(subprocess, "Popen",
+                                      side_effect=AssertionError("object emission started a host tool")):
+                        result = build_core(program, destination, target=target)
+                    self.assertIs(result["ok"], True)
+                    self.assertEqual(result["target"], target)
+                    self.assertEqual(destination.read_bytes(), expected.object_bytes)
+                    inventory = inspect_object_symbols(destination.read_bytes(), object_format, machine)
+                    expected_imports = frozenset({"abort"}) if target == BUILD_TARGETS[0] else frozenset()
+                    self.assertEqual(inventory["undefined"], expected_imports)
+                    self.assertIn("macos_scalar", inventory["defined"])
+                    if target != BUILD_TARGETS[0]:
+                        self.assertFalse(result["fallback_used"])
+                        self.assertFalse(result["self_hosted"])
+                        self.assertFalse(result["native_execution_established"])
+
+    def test_hosted_cli_builds_exact_target_bytes_without_x86_fallback(self):
+        import io
+        import json
+        from contextlib import redirect_stdout, redirect_stderr
+        from hepta import cli
+        from hepta.hia_core_api import BUILD_TARGETS
+        from hepta.hia_program_native import emit_program_machine
+        from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        document = scalar_document()
+        source = self.root / "scalar.core.json"
+        source.write_text(json.dumps(document))
+        program = verify_program(document)
+        for target, emitter in zip(BUILD_TARGETS, (
+                emit_program_machine, emit_macos_arm64_scalar_object,
+                emit_android_arm64_scalar_object)):
+            expected = emitter(program).object_bytes
+            output = self.root / (target + "-cli.o")
+            out, err = io.StringIO(), io.StringIO()
+            with self.subTest(target=target), redirect_stdout(out), redirect_stderr(err), \
+                    patch.object(subprocess, "Popen",
+                                 side_effect=AssertionError("CLI object emission started a host tool")):
+                if target == BUILD_TARGETS[0]:
+                    status = cli.hia_main(["build", str(source), "-o", str(output),
+                                           "--target", target])
+                else:
+                    with patch("hepta.hia_program_native.build_program_machine",
+                               side_effect=AssertionError("ARM request fell back to x86")):
+                        status = cli.hia_main(["build", str(source), "-o", str(output),
+                                               "--target=" + target])
+            self.assertEqual(status, 0, (out.getvalue(), err.getvalue()))
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["target"], target)
+            self.assertEqual(output.read_bytes(), expected)
+
+    def test_invalid_target_and_arm_options_refuse_before_input_or_output(self):
+        from hepta.hia_core_api import BUILD_TARGETS, build_core
+        cases = [{"target": target} for target in (
+            None, "", [], True, "aarch64-unknown-linux-gnu", "arm64-apple-ios16")]
+        for target in BUILD_TARGETS[1:]:
+            cases += [{"target": target, **option} for option in (
+                {"kind": "shared"}, {"linker": "ld"}, {"command_log": []},
+                {"machine_plan": {}}, {"foreign_buffer_exports": ()},
+                {"bounded_resource_limits": {}}, {"manifest": "unused"},
+            )]
+        destination = self.root / "never-created" / "program.o"
+        with patch("hepta.hia_program.verify_program",
+                   side_effect=AssertionError("rejected option read the input")), \
+                patch("hepta.hia_core_api.verify_core",
+                      side_effect=AssertionError("rejected option read the input")), \
+                patch.object(subprocess, "Popen",
+                             side_effect=AssertionError("rejected option started a process")):
+            for options in cases:
+                with self.subTest(options=options), self.assertRaises(ValueError):
+                    build_core(None, destination, **options)
+        self.assertFalse(destination.parent.exists())
+
+    def test_arm_dispatch_keeps_selected_helpers_and_selfhost_refusals(self):
+        from hepta.hia_core_api import BUILD_TARGETS, build_core
+        from hepta.hia_program_selfhost import SelfhostBuildRejected
+        destination = self.root / "never-created" / "program.o"
+        for target in BUILD_TARGETS[1:]:
+            for selector in ("HEPTA_HIA_CLI_MANIFEST", "HEPTA_HIA_CORE_ADMISSION_MANIFEST",
+                             "HEPTA_HIA_JSON_WIRE_MANIFEST"):
+                with self.subTest(target=target, selector=selector), \
+                        patch.dict(os.environ, {selector: "/unused/operator-selection.json"}), \
+                        patch("hepta.hia_program.verify_program",
+                              side_effect=AssertionError("selected ARM helper read input")), \
+                        self.assertRaisesRegex(ValueError, "native helper selections"):
+                    build_core(None, destination, target=target)
+            with self.subTest(selfhost_target=target), \
+                    patch.object(subprocess, "Popen",
+                                 side_effect=AssertionError("selfhost ARM request started a process")), \
+                    self.assertRaises(SelfhostBuildRejected) as caught:
+                build_core(None, destination, backend="selfhost", target=target,
+                           manifest="/unused/compiler.json", manifest_sha256="0" * 64)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+        self.assertFalse(destination.parent.exists())
+
+    def test_help_states_hosted_arm_condition_and_unknown_target_is_not_reinterpreted(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        from hepta import cli
+        from hepta.hia_core_api import BUILD_TARGETS, BUILD_TARGET_HELP
+        discovery = cli.agent_capabilities()["build"]
+        self.assertEqual(discovery["target_choices"], list(BUILD_TARGETS))
+        self.assertEqual(discovery["native_cli_emission_targets"], [BUILD_TARGETS[0]])
+        self.assertEqual(discovery["hosted_arm_object_targets"], list(BUILD_TARGETS[1:]))
+        self.assertTrue(discovery["arm_objects_require_no_native_helpers"])
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as caught:
+            cli.hia_main(["build", "--help"])
+        self.assertEqual(caught.exception.code, 0)
+        rendered = " ".join(out.getvalue().split())
+        self.assertIn(BUILD_TARGET_HELP, rendered)
+        for target in BUILD_TARGETS:
+            self.assertIn(target, out.getvalue())
+        destination = self.root / "unknown.o"
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                patch("hepta.hia_program_tools.read_bounded",
+                      side_effect=AssertionError("invalid target read input")), \
+                self.assertRaises(SystemExit) as caught:
+            cli.hia_main(["build", "missing.json", "-o", str(destination),
+                          "--target", "aarch64-unknown-linux-gnu"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertFalse(destination.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -794,7 +794,7 @@ def _metadata():
     option_strings = {field: [text for text, number in grammar.TOKENS if number == field]
                       for field in range(19) if field not in (15, 16)}
     choice_values = {2: grammar.SCHEMAS, 4: ("native", "selfhost"), 5: ("object",),
-                     6: ("x86_64-unknown-linux-gnu",), 16: grammar.ACTIONS}
+                     6: grammar.BUILD_TARGETS, 16: grammar.ACTIONS}
     def metavar(field):
         if field in choice_values:
             return "{" + ",".join(choice_values[field]) + "}"
@@ -837,6 +837,8 @@ def _metadata():
                     help_text = "show this help message and exit"
                 elif field == 1:
                     help_text = "show program's version number and exit"
+                elif field == 6:
+                    help_text = grammar.BUILD_TARGET_HELP
                 elif field == 17:
                     help_text = "Operator-selected native compiler manifest"
                 elif field == 18:

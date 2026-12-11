@@ -8,6 +8,12 @@ The Python APIs are
 `hepta.hia_android_arm64_scalar.build_android_arm64_scalar_object`.
 
 The only target is `aarch64-linux-android`, and the producer is hosted Python.
+The ordinary explicit interface is
+`hia build source.core.json --backend native --target aarch64-linux-android -o program.o`,
+or `hepta.hia_core_api.build_core(program, output, target="aarch64-linux-android")`.
+It accepts only object output, without linker or extra build options. Native
+CLI/helper selections are refused, without switching producer or clearing the
+operator's environment selection.
 This route does not select an installed CLI/MCP producer, an ARM selfhost
 compiler, Android App/JNI/Bionic delivery, or GPU/NPU execution. Its discovery
 record is not an execution permit or a proof receipt. A separate finite device
