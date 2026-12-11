@@ -7,6 +7,7 @@ These historical observations grant no current native or cold qualification.
 from __future__ import annotations
 import argparse
 import ast
+from hashlib import sha1
 import json
 import os
 from pathlib import Path
@@ -49,6 +50,48 @@ COMMANDS = {
 }
 EXPECTED_COUNTS = {"workflow": 5, "bridge-source": 25, "bridge-generation": 39,
                    "generation-predecessor": 29, "source-predecessor": 162}
+EXPORTER = "tools/export_hia_borrowed_u64_bootstrap.py"
+EXPORTER_CURRENT = {"bytes": 6507,
+                    "sha256": "6060729e58aebe82272be44554fb1d2dccc14d89f1dbfb743afa8c08635b3f77"}
+EXPORTER_HISTORY = {
+    "source_commit": "d80a189bfe1668fe7225ce655f0582de5993d2d0",
+    "source_tree": "a1669cf591a506b1a15a439e3162c36f1b916a2d",
+    "git_blob": "102eb293ea8a11ebd1f202f1b5333a1b13c4cd59",
+    "bytes": 6351,
+    "sha256": "94107c5b2bbfd0e2057cbc047b7e2159541d5139ed0040eedca16f07616b0c0d",
+}
+
+
+def exporter_predecessor(raw):
+    """Pair the old YAML and metadata with their complete public export reader.
+
+    The later operator reader added one dependency and changed one metadata
+    selection. Recover every byte of the original d80a189 reader; do not edit
+    its original tests, their dependency loop, or the current physical reader.
+    """
+    require(type(raw) is bytes and pin(raw) == EXPORTER_CURRENT,
+            "complete current borrowed export reader differs")
+    imports = b"from tools import hia_borrowed_u64_cold_profile as cold\n"
+    sources = b'    "tools/hia_borrowed_u64_cold_profile.py": Path(cold.__file__).read_bytes(),\n'
+    edits = (
+        (imports, imports + b"from tools import hia_borrowed_u64_operator_profile as operator\n"),
+        (sources, sources + b'    "tools/hia_borrowed_u64_operator_profile.py": Path(operator.__file__).read_bytes(),\n'),
+        (b"    previous = cold.metadata_predecessor(raw)\n",
+         b"    previous = operator.metadata_predecessor(raw)\n"),
+    )
+    previous = raw
+    for before, after in reversed(edits):
+        require(previous.count(after) == 1, "complete historical exporter inverse anchor differs")
+        previous = previous.replace(after, before)
+    require(pin(previous) == {key: EXPORTER_HISTORY[key] for key in ("bytes", "sha256")}
+            and sha1(b"blob " + str(len(previous)).encode() + b"\0" + previous).hexdigest()
+            == EXPORTER_HISTORY["git_blob"], "complete public historical export reader differs")
+    restored = previous
+    for before, after in edits:
+        require(restored.count(before) == 1, "complete historical exporter forward anchor differs")
+        restored = restored.replace(before, after)
+    require(restored == raw, "whole historical exporter forward replay differs")
+    return previous
 
 
 def original_ids(kind, read):
@@ -122,6 +165,9 @@ def historical_buffers(kind, capture):
         # The unchanged original qualifier declares fourteen strict-NDU fixture
         # dependencies beyond its base inventory; retain that complete domain.
         bridge.generation.retained_fixture_inputs(capture)
+        if kind == "generation-predecessor":
+            require(EXPORTER not in buffers, "historical export reader was already selected")
+            buffers[EXPORTER] = exporter_predecessor(capture.read(EXPORTER))
     capture.verify()
     verifier()
     return buffers, archive, verifier
@@ -204,6 +250,8 @@ class Fixture:
                 if name in self.physical.rows else None), "historical": pin(raw)}
                 for name, raw in self.buffers.items()},
             "retired_archive_files": {name: pin(raw) for name, raw in self.archive.items()},
+            "historical_reader_sources": ({EXPORTER: dict(EXPORTER_HISTORY)}
+                                           if self.kind == "generation-predecessor" else {}),
             "current_physical_capture_rewritten": False, "retired_sources_claimed_physical": False,
             "historical_qualification_transferred": False, "native_execution_claimed": False,
             "whole_cold_qualified": False, "whole_native_delivery_qualified": False,

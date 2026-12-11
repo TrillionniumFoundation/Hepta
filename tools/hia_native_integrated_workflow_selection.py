@@ -32,6 +32,7 @@ WATCHES = (
     "tests/fixtures/hia_current_phase_catalog_successor*",
     "tests/fixtures/hia_current_phase_catalog_reader_90b0.py.txt",
     "docs/HIA_CURRENT_PHASE_CATALOG_CONSUMER.md",
+    "tools/hia_borrowed_u64_operator_profile.py",
 )
 
 

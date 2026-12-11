@@ -5,6 +5,8 @@ permissions:
 jobs:
   complete-custody:
     runs-on: ubuntu-latest
+    env:
+      GIT_NO_LAZY_FETCH: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,11 +17,63 @@ jobs:
       - name: Materialize the exact retained original producer
         run: |
           set -euo pipefail
-          if ! git cat-file -e 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py; then
-            git fetch --no-tags --depth=1 --filter=blob:none origin 036a05d9ac86884b0a2402999b27e927998ac8c7
+          if ! GIT_NO_LAZY_FETCH=1 git --no-replace-objects cat-file -e 036a05d9ac86884b0a2402999b27e927998ac8c7^{commit}; then
+            GIT_NO_LAZY_FETCH=0 git --no-replace-objects fetch --no-tags --depth=1 --filter=blob:none origin 036a05d9ac86884b0a2402999b27e927998ac8c7
           fi
-          test "$(git rev-parse 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py)" = 73172d50d1f1317e7ab54d5c37d8b05cb163e978
+          GIT_NO_LAZY_FETCH=0 git --no-replace-objects cat-file blob 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py > /dev/null
+          GIT_NO_LAZY_FETCH=1 git --no-replace-objects cat-file blob 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py > /dev/null
+          test "$(GIT_NO_LAZY_FETCH=1 git --no-replace-objects rev-parse 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py)" = 73172d50d1f1317e7ab54d5c37d8b05cb163e978
+      - name: Materialize the declared public package author sources
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json, os, re, subprocess
+          from tools import hia_native_package_development_successor as selected
+          raw = (selected.ROOT / selected.PROFILE).read_bytes()
+          selected.require(selected.pin(raw) == selected.PROFILE_PIN,
+                           'complete package comparison profile differs before preparation')
+          profile = json.loads(raw, object_pairs_hook=selected.pairs)
+          selected.require(profile['base_commit'] == selected.BASE_COMMIT,
+                           'declared historical package author source differs')
+          sources = (
+              (profile['source_base']['head'], selected.COMPARISONS + selected.CONTROLS +
+               (selected.SELF, selected.AUTHOR, selected.TEST, selected.DOCUMENT)),
+              (selected.BASE_COMMIT, selected.CONTROLS),
+          )
+          online = {**os.environ, 'GIT_NO_LAZY_FETCH': '0', 'GIT_OPTIONAL_LOCKS': '0'}
+          offline = {**os.environ, 'GIT_NO_LAZY_FETCH': '1', 'GIT_OPTIONAL_LOCKS': '0'}
+          git = ['/usr/bin/git', '--no-replace-objects', '-C', str(selected.ROOT)]
+          for ref, names in sources:
+              selected.require(re.fullmatch('[0-9a-f]{40}', ref) is not None,
+                               'declared package author source must be a complete commit')
+              subprocess.run([*git, 'fetch', '--no-tags', '--depth=1', '--filter=blob:none',
+                              'origin', ref], env=online, check=True)
+              for name in names:
+                  subprocess.run([*git, 'cat-file', 'blob', ref + ':' + name],
+                                 env=online, stdout=subprocess.DEVNULL, check=True)
+          for ref, names in sources:
+              for name in names:
+                  subprocess.run([*git, 'cat-file', 'blob', ref + ':' + name],
+                                 env=offline, stdout=subprocess.DEVNULL, check=True)
+          tree = subprocess.check_output([*git, 'rev-parse', sources[0][0] + '^{tree}'],
+                                         env=offline).decode().strip()
+          selected.require(tree == profile['source_base']['tree'],
+                           'complete package author source tree differs')
+          print(json.dumps({'source_base': profile['source_base'],
+                            'historical_base': selected.BASE_COMMIT,
+                            'complete_blobs_read_without_fetching': sum(len(names) for _, names in sources)},
+                           sort_keys=True))
+          PY
+      - name: Check the original package and phase authors without fetching
+        env:
+          GIT_NO_LAZY_FETCH: '1'
+        run: |
+          set -euo pipefail
+          python -I -B tools/generate_hia_native_package_development_successor.py
+          python -I -B tools/generate_hia_current_phase_catalog_successor.py
       - name: Prepare the complete public historical package test domain
+        env:
+          GIT_NO_LAZY_FETCH: '0'
         run: |
           set -euo pipefail
           umask 022
