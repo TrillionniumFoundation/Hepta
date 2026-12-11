@@ -215,44 +215,231 @@ def historical_buffers(capture):
     return selected, {name: selected.previous_files[name] for name in ADDITIONAL_PATHS}
 
 
+
+# Keep the preceding fourteen-input API as an explicit historical domain.
+# Normal preparation additionally binds five current generation-depot inputs.
+from tools import hia_current_generation_depot_successor as depots
+
+DEPOT_PATHS = tuple(sorted(depots.PATHS))
+DEPOT_CURRENT_PATHS = tuple(sorted((*CURRENT_PATHS, *DEPOT_PATHS)))
+DEPOT_GRAPH_PATHS = dict(GRAPH_PATHS, **{depots.STAGE: depots.GRAPH})
+DEPOT_SOURCES = tuple(dict.fromkeys((*SOURCES, *depots.SOURCES)))
+SOURCES = DEPOT_SOURCES
+PROOF_SOURCES = DEPOT_SOURCES
+
+
+class DepotReader(ConsumerReader):
+    """Actual input custody plus nineteen named complete source preimages."""
+
+    def __init__(self, root=ROOT, read=None):
+        self.depot_captures = {}
+        self.depot_namespaces = []
+        self.depot_profile = None
+        super().__init__(root, read)
+        require(len(DEPOT_PATHS) == 5 and len(DEPOT_CURRENT_PATHS) == 19
+                and set(DEPOT_PATHS).isdisjoint(CURRENT_PATHS),
+                "complete depot predecessor inventory differs")
+        for name in depots.SOURCES:
+            raw = self.physical.read(name)
+            require(self.take(name) == raw,
+                    "depot callback differs from actual complete bytes: " + name)
+            self.depot_captures[name] = raw
+        old, self.depot_profile = depots.predecessors(self.physical.read)
+        for name in DEPOT_PATHS:
+            self.current_files[name] = self.depot_captures[name]
+            self.previous_files[name] = old[name]
+        checked_depot_preimages(self.current_files, self.previous_files, self.physical.read)
+        self.depot_namespaces = [(module, HISTORY._namespace(module))
+                                for module in (depots, depots.depots, depots.catalog_author)]
+        self.verify()
+
+    def verify(self):
+        super().verify()
+        for module, before in self.depot_namespaces:
+            require(sys.modules.get(module.__name__) is module,
+                    "depot relation module was replaced")
+            HISTORY._verify_namespace(module, before)
+        for name, raw in self.depot_captures.items():
+            require(self.take(name) == raw,
+                    "terminal depot callback differs from physical bytes: " + name)
+        self.physical.verify()
+
+    def forward_graph(self, stage, raw):
+        if stage != depots.STAGE:
+            return super().forward_graph(stage, raw)
+        require(raw == self.previous_files[depots.GRAPH],
+                "retained author did not reproduce the whole previous root graph")
+        result = depots.bind_graph(raw, stage, profile=self.depot_profile)
+        require(result == self.current_files[depots.GRAPH],
+                "depot author did not reproduce the complete current root graph")
+        self.verify()
+        return result
+
+    def depot_record(self):
+        self.verify()
+        return depots.observation(self.physical.read)
+
+
+def checked_depot_preimages(current, old, read=None):
+    require(type(current) is dict and type(old) is dict
+            and set(current) == set(old) == set(DEPOT_CURRENT_PATHS),
+            "copied fixture requires fourteen consumer and five depot preimages")
+    checked_preimages({name: current[name] for name in CURRENT_PATHS},
+                      {name: old[name] for name in CURRENT_PATHS})
+    selected_read = read or (lambda name: current[name] if name in current else (ROOT / name).read_bytes())
+    expected, _ = depots.predecessors(selected_read)
+    require(all(expected[name] == old[name] for name in DEPOT_PATHS),
+            "complete five-source depot inverse differs")
+    return True
+
+
+def _depot_namespaces():
+    rows = _policy_namespaces()
+    rows.extend((module, HISTORY._namespace(module))
+                for module in (depots, depots.depots, depots.catalog_author))
+    return rows
+
+
+
+def _current_depot_bridge_profile(old, profile):
+    # This is a separately named current selection; the complete retained
+    # profile remains nested and is passed unchanged to every original reader.
+    original = previous.previous.BRIDGE.checked_profile(old)
+    require(original == old
+            and old["graphs"][depots.STAGE]["current"] == profile["relations"][depots.GRAPH]["before"],
+            "complete historical bridge/root endpoint differs")
+    selected = json.loads(json.dumps(old))
+    selected["schema"] = "hepta.hia.current-generation-depot-bridge-selection.v1"
+    selected["graphs"][depots.STAGE]["current"] = dict(profile["relations"][depots.GRAPH]["after"])
+    selected["retained_bridge_profile"] = old
+    selected["generation_depot_profile"] = dict(depots.PROFILE_PIN)
+    selected["historical_qualification_transferred"] = False
+    selected["whole_cold_qualified"] = False
+    selected["whole_native_delivery_qualified"] = False
+    return selected
+
+
+def _retained_depot_bridge_profile(value):
+    require(type(value) is dict and "retained_bridge_profile" in value,
+            "explicit current depot bridge selection required")
+    old = value["retained_bridge_profile"]
+    profile = depots.load_profile()
+    require(value == _current_depot_bridge_profile(old, profile),
+            "complete current depot bridge selection differs")
+    return old
+
+
+def _current_depot_bridge_view(base):
+    def load_profile(root=ROOT, *, read=None):
+        selected = DepotReader(root, read)
+        try:
+            old = base.load_profile(root, read=read)
+            return _current_depot_bridge_profile(old, selected.depot_profile)
+        finally:
+            selected.verify()
+
+    def retained_reader(read, *, profile):
+        return base.retained_reader(read, profile=_retained_depot_bridge_profile(profile))
+
+    def retained_graph(raw, stage, *, profile):
+        return base.retained_graph(raw, stage, profile=_retained_depot_bridge_profile(profile))
+
+    def bind_graph(raw, stage, *, profile):
+        return base.bind_graph(raw, stage, profile=_retained_depot_bridge_profile(profile))
+
+    def predecessors(read, *, profile):
+        selected = DepotReader(ROOT, read)
+        try:
+            old = _retained_depot_bridge_profile(profile)
+            return previous.previous.BRIDGE.predecessors(selected.read, profile=old)
+        finally:
+            selected.verify()
+
+    return SimpleNamespace(**dict(vars(base), load_profile=load_profile,
+        retained_reader=retained_reader, retained_graph=retained_graph,
+        bind_graph=bind_graph, predecessors=predecessors))
+
+
+def _current_depot_factory(base):
+    # Rebind complete existing functions into one private namespace. Only the
+    # bridge selection changes; its old profile and all old algorithms remain.
+    before = base.binding_view.__globals__
+    namespace = dict(before)
+    original_bridge = base.bridge_view
+    for name, value in before.items():
+        if type(value) is FunctionType and value.__globals__ is before:
+            selected = FunctionType(value.__code__, namespace, value.__name__,
+                                    value.__defaults__, value.__closure__)
+            selected.__kwdefaults__ = value.__kwdefaults__
+            selected.__annotations__ = value.__annotations__.copy()
+            require(LOADED._code_shape(selected.__code__) == LOADED._code_shape(value.__code__),
+                    "complete current depot factory method changed: " + name)
+            namespace[name] = selected
+    namespace["bridge_view"] = lambda: _current_depot_bridge_view(original_bridge())
+    return SimpleNamespace(**namespace)
+
+
+
+def _depot_view():
+    checked_previous()
+    namespace = dict(vars(previous), MODULE=MODULE, PolicyReader=DepotReader,
+                     SOURCES=DEPOT_SOURCES, GRAPH_PATHS=DEPOT_GRAPH_PATHS,
+                     checked_preimages=checked_depot_preimages,
+                     _policy_namespaces=_depot_namespaces)
+    original = previous._previous_view
+    selected = FunctionType(original.__code__, namespace, original.__name__,
+                            original.__defaults__, original.__closure__)
+    selected.__kwdefaults__ = original.__kwdefaults__
+    require(LOADED._code_shape(selected.__code__) == LOADED._code_shape(original.__code__),
+            "complete original depot preparation factory changed")
+    return _current_depot_factory(selected())
+
+
+def depot_historical_buffers(capture):
+    selected = DepotReader(capture.root, capture.read)
+    return selected, {name: selected.previous_files[name] for name in DEPOT_PATHS}
+
+
 def bridge_view():
-    return _previous_view().bridge_view()
+    return _depot_view().bridge_view()
 
 
 def binding_view(selected_bridge=None):
-    return _previous_view().binding_view(selected_bridge)
+    return _depot_view().binding_view(selected_bridge)
 
 
 def native_bridge_view():
-    return _previous_view().native_bridge_view()
+    return _depot_view().native_bridge_view()
 
 
 def common_native_view():
-    return _previous_view().common_native_view()
+    return _depot_view().common_native_view()
 
 
 def bridge_derivation_view():
-    return _previous_view().bridge_derivation_view()
+    return _depot_view().bridge_derivation_view()
 
 
 def prepare(root=ROOT, *, write=False):
-    selected = ConsumerReader(root)
+    selected = DepotReader(root)
     try:
-        result = _previous_view().prepare(root, write=write)
+        result = _depot_view().prepare(root, write=write)
         return dict(result, native_final_policy_selection=selected.record(),
-                    native_final_proof_consumer_selection=selected.consumer_record())
+                    native_final_proof_consumer_selection=selected.consumer_record(),
+                    native_final_generation_depot_selection=selected.depot_record())
     finally:
         selected.verify()
 
 
 def run_borrowed(root=ROOT, *, suite="borrowed"):
-    selected = ConsumerReader(root)
+    selected = DepotReader(root)
     try:
-        result = _previous_view().run_borrowed(root, suite=suite)
-        require(result["copied_fixture_custody"]["changed_paths"] == list(CURRENT_PATHS),
-                "complete borrowed fixture differs from fourteen registered paths")
+        result = _depot_view().run_borrowed(root, suite=suite)
+        require(result["copied_fixture_custody"]["changed_paths"] == list(DEPOT_CURRENT_PATHS),
+                "complete borrowed fixture differs from nineteen registered paths")
         return dict(result, native_final_policy_selection=selected.record(),
-                    native_final_proof_consumer_selection=selected.consumer_record())
+                    native_final_proof_consumer_selection=selected.consumer_record(),
+                    native_final_generation_depot_selection=selected.depot_record())
     finally:
         selected.verify()
 
