@@ -590,6 +590,7 @@ SOURCE_FILES = (
     'tests/test_hia_ndu_session.py',
     'tests/test_hia_next_evaluation.py',
     'tests/test_hia_optimization_cli.py',
+    'tests/test_hia_optimization_source_inventory.py',
     'tests/test_hia_partial_record_scenarios.py',
     'tests/test_hia_program_native.py',
     'tests/test_hia_agent_runner_deadline.py',

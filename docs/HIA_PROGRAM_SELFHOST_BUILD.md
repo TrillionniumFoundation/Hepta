@@ -103,6 +103,11 @@ kind of selection into a whole-product or production qualification.
 The route has its own profile,
 `hepta.hia.program.selfhost-elf-linux-x86_64.v1`, and requires Linux x86-64,
 little-endian LP64, executable sealed memfds, and `/proc` descriptor access.
+Unsupported host architectures, operating systems, and Python builds without
+the sealing interfaces return `E_HIA_SELFHOST_TARGET` before the backend reads
+Core input or inspects output paths. Importing the backend does not require
+`fcntl`; that dependency is admitted only on a supported host. This diagnostic
+does not add a Windows, Darwin, or AArch64 selfhost build target.
 It accepts the retained bounded primitive compiler language. Exact opcode,
 resource, effect, call and ownership rules remain specified by the selected
 `HIA_SELFHOST_CORE_SUPPORT.json` and enforced by the native compiler.
@@ -123,7 +128,9 @@ Key bounds are:
 
 The Python API can set an explicit finite compilation deadline in `(0, 3600]`
 seconds. This covers child execution and complete pipe draining; it does not
-claim a deadline for public verification, source custody or publication.
+grant a fresh budget after public verification or source custody. The same
+original deadline also bounds admission, selection and publication, as described
+below.
 
 Explicit exports retain their exact set. If the input omits exports, the
 existing public verifier's scalar entrypoints are used. Internal owned and
