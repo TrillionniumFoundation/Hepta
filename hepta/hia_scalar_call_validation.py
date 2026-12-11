@@ -15,7 +15,8 @@ from pathlib import Path
 import time
 
 from .hia_scalar_proof_contract import (
-    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, finish_scalar_proof,
+    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, bind_nominal_program_execution,
+    finish_scalar_proof,
 )
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_runtime import HIAProgramTrap, execute_program
@@ -157,6 +158,7 @@ def _native_call_equivalence(report, selected, checked, closures, scope, deadlin
     return True
 
 
+@bind_nominal_program_execution
 def validate_scalar_calls(before, after, *, function, timeout_ms=10000):
     """Freshly compare a bounded direct-call closure, including first-trap code."""
     started = time.monotonic_ns()

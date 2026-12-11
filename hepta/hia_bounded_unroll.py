@@ -15,8 +15,10 @@ from hashlib import sha256
 from pathlib import Path
 import time
 
-from .hia_scalar_proof_contract import (CIRCUIT_BOUND_CHECKER, begin_scalar_proof, finish_scalar_proof,
-                                        same_scalar_proof_scope)
+from .hia_scalar_proof_contract import (
+    CIRCUIT_BOUND_CHECKER, begin_scalar_proof, bind_nominal_program_execution,
+    finish_scalar_proof, same_scalar_proof_scope,
+)
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_translation_validation import (
     MAX_BLOCKS, MAX_OPERATIONS, MAX_TIMEOUT_MS, QUALIFIED_CORE_SCHEMAS,
@@ -253,6 +255,7 @@ def _replay_bound(result, marker, name, arguments):
         result["reason"] = "bound_counterexample_replay_disagrees"
 
 
+@bind_nominal_program_execution
 def validate_bounded_translation(before, after, *, function, max_backedges, timeout_ms=2000):
     """Prove the bound and then compare values/first traps for all typed inputs.
 

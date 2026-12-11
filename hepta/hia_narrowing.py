@@ -19,6 +19,7 @@ from .hia_program import HIAProgramRejected, WIDTHS, verify_program
 from .hia_optimization import (DEFAULT_POLICY, OptimizationRejected, _digest,
                                _policy, _solver_identity, checker_identity,
                                verify_optimization, PURE)
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 
 SCHEMA = "hepta.hia.modular-narrowing-proposal.v1"
 VERIFY_SCHEMA = "hepta.hia.modular-narrowing-verification.v1"
@@ -228,11 +229,16 @@ def _report(schema, identity, policy):
 
 
 def _finish(report, started, status, reason):
-    report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
+    report.update(status=status, reason=reason)
+    identity = chain_checker_identity if report["schema"] == CHAIN_VERIFY_SCHEMA else narrowing_checker_identity
+    record_nominal_proof_inputs(report, checker=identity,
+                                started_ns=started, timeout_ms=report["policy"]["timeout_ms"])
+    report["elapsed_ns"] = time.monotonic_ns() - started
     report["verification_sha256"] = _digest(report)
     return report
 
 
+@bind_nominal_proof_inputs
 def verify_modular_narrowing(base, proposal, policy=None):
     started = time.monotonic_ns()
     policy = _policy(policy)
@@ -309,6 +315,7 @@ def _freeze_chain(base, proposal):
         "base_sha256": original.sha256, "guarded": guard, "narrowing": narrow}
 
 
+@bind_nominal_proof_inputs
 def verify_guarded_narrowing(base, proposal, policy=None):
     from .hia_guarded_optimization import verify_guarded_optimization
     started = time.monotonic_ns()

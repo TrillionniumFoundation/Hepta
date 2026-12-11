@@ -19,6 +19,7 @@ from .hia_optimization import (OptimizationRejected, _digest, _solver_identity,
                                verify_optimization)
 from .hia_guarded_optimization import (propose_guarded_reduction,
     verify_guarded_optimization, guarded_checker_identity, _freeze, _compose)
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 
 
 SCHEMA = "hepta.hia.reduction-pipeline-proposal.v1"
@@ -160,7 +161,9 @@ def _verify_frozen(original, narrowed, fast, frozen, policy):
         "deadline_scope": "Each of two independent verification stages owns its policy deadline."}
 
     def finish(status, reason, program=None):
-        report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns()-started)
+        report.update(status=status, reason=reason)
+        record_nominal_proof_inputs(report, checker=reduction_checker_identity)
+        report["elapsed_ns"] = time.monotonic_ns()-started
         report["verification_sha256"] = _digest(report)
         return report, program
 
@@ -185,14 +188,18 @@ def _verify_frozen(original, narrowed, fast, frozen, policy):
     return finish("verified", "both scalar equivalence and guarded induction independently checked", program)
 
 
+@bind_nominal_proof_inputs
 def verify_reduction_pipeline(base, proposal, policy=None):
     try:
         return _verify_frozen(*_freeze_pipeline(base, proposal), policy)[0]
     except (ValueError, KeyError, TypeError) as exc:
-        return {"schema": VERIFY_SCHEMA, "status": "rejected", "reason": str(exc),
-                "claims": {"core_resource_trace_equivalence_checked": False}}
+        report = {"schema": VERIFY_SCHEMA, "status": "rejected", "reason": str(exc),
+                  "claims": {"core_resource_trace_equivalence_checked": False}}
+        record_nominal_proof_inputs(report)
+        return report
 
 
+@bind_nominal_proof_inputs
 def _admit(base, proposal, policy):
     proof, program = _verify_frozen(*_freeze_pipeline(base, proposal), policy)
     if proof["status"] != "verified":

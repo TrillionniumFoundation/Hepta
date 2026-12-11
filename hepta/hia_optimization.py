@@ -21,6 +21,7 @@ import time
 # Importing the installation helper does not load the optional solver package.
 from . import hia_solver_environment as _solver_environment
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+from .hia_nominal_program_observation import bind_nominal_proof_inputs, record_nominal_proof_inputs
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 from .hia_cnf_native import (
     SAT, SPARSE_REQUEST, UNSAT,
@@ -474,6 +475,7 @@ def _fresh(z3, name, typ, context=None):
             else z3.BitVec(name, WIDTHS[typ], ctx=context), typ)
 
 
+@bind_nominal_proof_inputs
 def verify_optimization(base, candidate, policy=None):
     """Return verified/rejected/unknown/timeout; only verified may be built.
 
@@ -498,7 +500,10 @@ def verify_optimization(base, candidate, policy=None):
                          "deployment_authority": False}}
 
     def finish(status, reason):
-        report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
+        report.update(status=status, reason=reason)
+        record_nominal_proof_inputs(report, checker=checker_identity,
+                                    started_ns=started, timeout_ms=policy["timeout_ms"])
+        report["elapsed_ns"] = time.monotonic_ns() - started
         report["verification_sha256"] = _digest(report)
         return report
 

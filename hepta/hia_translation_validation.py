@@ -30,7 +30,8 @@ from .hia_scalar_symbolic_native import (
     selected_scalar_symbolic,
 )
 from .hia_scalar_proof_contract import (
-    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, finish_scalar_proof, same_scalar_proof_scope,
+    CIRCUIT_TRANSLATION_CHECKER, begin_scalar_proof, bind_nominal_program_execution,
+    finish_scalar_proof, same_scalar_proof_scope,
 )
 
 SCHEMA = "hepta.hia.translation-validation.v1"
@@ -473,6 +474,7 @@ def _native_translation(result, cnf, checked, first, second, graphs, deadline_ns
     return True
 
 
+@bind_nominal_program_execution
 def validate_translation(before, after, *, function=None, timeout_ms=2000):
     """Compare all typed inputs of one function; return a JSON evidence receipt.
 
