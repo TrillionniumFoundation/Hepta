@@ -66,3 +66,69 @@ fixtures never constitute a new matching-source cold qualification.
 This protocol assumes the current worker's one request per service and
 connection. The transaction lock alone does not qualify arbitrary concurrent
 service calls sharing that connection.
+
+## Read-only consumption of both images
+
+`_observe_selfhost_proof_pair` is an internal observation method. It does not
+implement `hia_evaluate`, and no public tool schema or lifecycle guard invokes
+it. It freezes the existing evaluation selection fields and returns canonical
+immutable JSON bytes. The result contains prospective request identity, not a
+created durable request or execution capability. There is no target load,
+reference/target execution, producer build, new solver run, association repair,
+budget-owner claim, cost write, slot change or lease creation.
+
+The service first resolves each complete native artifact reference through its
+own store. The baseline's origin context comes from retained native metadata.
+The operation context must freeze that exact nonempty baseline Core reference
+and canonical Core identity. For this first consumer, the candidate's origin
+must equal the operation context. This does not imply that the baseline is an
+active slot; no slot selection authority is introduced.
+
+Both images require existing server proof associations even when the objective
+omits `lowering_refinement` from its required claims. A bounded scan of the
+server-owned association table supplies lookup hints. Each matching association
+is then checked through the complete retained proof, Core/object/final bytes,
+independent ELF binder, source/solver/query identities and original successful
+journal witness. A second lookup and image observation reject changes during
+preparation. Corrupt matching entries are not skipped in favor of another proof.
+Equivalent valid entries are ordered by verification ID; the chosen original
+publication and all eligible binding references are frozen. Candidate build
+receipt selection must also match its retained association. A digest or an
+Agent-supplied offset map cannot substitute for this chain.
+
+The scan admits at most 128 rows and 8 MiB of accumulated association records
+and content. Individual artifact reads retain the existing store's bounded
+read rules; an over-limit read is rejected before it can qualify an observation.
+The final canonical observation is at most 8 MiB and retains the original JSON
+wire limits. These bounds do not promise hard real-time filesystem or SQLite
+operations. The original operation deadline covers lookup, revalidation,
+freezing and the final check. Origin contexts retain their original provenance;
+their subsequently expired budgets are neither renewed nor borrowed for the
+new operation. Current operation expiry or context identity drift rejects the
+observation.
+
+The returned bytes include the exact observed Core, object and final image,
+selected proof association and original publication witness, ABI and independently
+derived entry binding. They also freeze workload, objective, cost policy and
+the current operation identity. Caller dictionaries and dictionaries decoded
+from the result cannot mutate those bytes. These observations remain data:
+`execution_authority_granted`, `live_execution_bytes_observed`,
+`execution_budget_owner_claimed`, `global_safety_proved` and
+`net_optimization_benefit_proved` are all false. Two independent refinements do
+not prove baseline/candidate equivalence; the original objective claim checks
+remain additional requirements. Unknown external costs remain unknown.
+
+Existing administrator-selected native storage/JSON helpers keep their original
+selection and no-fallback behavior. The absence of target execution is not a
+claim that every installation uses only Python helpers. Future protected
+execution still needs same-child live RX/private-COW binding, execution-budget
+ownership, termination/UNKNOWN handling and final publication controls. Stored
+observations cannot be replayed as authorization for those future effects.
+
+`tests.test_hia_agent_proof_consumer` uses real compiler-produced images and
+independently proved receipts. Its read-only controls cover both required
+associations, exact origins and the current deadline, old missing associations,
+corrupt query/scope/witness observations, deterministic multiple-proof selection,
+lookup bounds, caller alias freezing, objective claims and unchanged lifecycle
+guards. The new module joins the original explicit native CI inventory; all
+previous module entries and strict inventory/result checks remain present.

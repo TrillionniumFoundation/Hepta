@@ -31,6 +31,10 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SCALAR_METHOD, SELFHOST_SCALAR_DOMAIN,
     SELFHOST_SCALAR_SERVICE_PROFILE, INDEPENDENT_MACHINE_METHODS)
 
+_SELFHOST_PROOF_SCAN_ROWS = 128
+_SELFHOST_PROOF_SCAN_BYTES = 8 * 1024**2
+_SELFHOST_PROOF_OBSERVATION_BYTES = 8 * 1024**2
+
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -768,46 +772,50 @@ class HIAAgentService:
 
     def _behavior_equivalence(self, original, revised, timeout_ms):
         """A conservative proof decision, separate from workload testing."""
-        # The caller passes only the remaining frozen context budget. Imports,
-        # decoding and domain admission spend it too; they cannot start a fresh
-        # enumeration or solver interval after that budget has expired.
-        deadline = time.monotonic_ns() + max(0, min(10000, timeout_ms)) * 1_000_000
+        # The caller has already debited request admission from the frozen
+        # context. Preparation, observations and the fallback share this one
+        # deadline; none may start another full copy of that remaining budget.
+        deadline = time.monotonic_ns() + min(10000, timeout_ms) * 1_000_000
 
-        def exhausted(report=None):
-            evidence = {"method": "context_budget_exhausted", "reason": "context wall budget exhausted"}
-            if report is not None:
-                evidence["completed_checker_report"] = report
-            return "unknown", "Verification cannot exceed the frozen context deadline", evidence
+        def expired():
+            return time.monotonic_ns() >= deadline
 
-        if timeout_ms <= 0:
+        def exhausted(**evidence):
+            return "unknown", "Verification cannot exceed the frozen context deadline", {
+                "method": "context_budget_exhausted", "reason": "context wall budget exhausted",
+                "deadline_met": False, **evidence}
+
+        if expired():
             return exhausted()
         from .hia_optimization import PURE, DEFAULT_POLICY, verify_optimization
         from .hia_program import WIDTHS, integer_range
-        if time.monotonic_ns() >= deadline:
+        if expired():
             return exhausted()
         if original.canonical_bytes == revised.canonical_bytes:
-            original_sha, revised_sha = original.sha256, revised.sha256
-            if time.monotonic_ns() >= deadline:
+            evidence = {
+                "method": "canonical_core_identity", "base_sha256": original.sha256,
+                "candidate_sha256": revised.sha256, "all_inputs": True}
+            if expired():
                 return exhausted()
-            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
-                "method": "canonical_core_identity", "base_sha256": original_sha,
-                "candidate_sha256": revised_sha, "all_inputs": True}
+            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", evidence
         left = original.as_dict()
-        if time.monotonic_ns() >= deadline:
+        if expired():
             return exhausted()
         right = revised.as_dict()
-        if time.monotonic_ns() >= deadline:
+        if expired():
             return exhausted()
         signatures = _signatures(original)
-        if time.monotonic_ns() >= deadline:
+        if expired():
             return exhausted()
         finite = signatures == _signatures(revised) and bool(signatures)
+        if expired():
+            return exhausted()
         # Only pure scalar functions without calls, allocation or ownership can
         # use finite value enumeration as complete semantic evidence. The
         # structural resource/effect checker is used for wider programs.
         for document in (left, right):
             for fn in document["functions"]:
-                if time.monotonic_ns() >= deadline:
+                if expired():
                     return exhausted()
                 if len(fn["blocks"]) > 128 or sum(len(b["ops"]) for b in fn["blocks"]) > 4096:
                     finite = False
@@ -817,6 +825,8 @@ class HIAAgentService:
                 visiting, done = set(), set()
 
                 def acyclic(name):
+                    if expired():
+                        return False
                     if name in visiting:
                         return False
                     if name in done:
@@ -832,13 +842,20 @@ class HIAAgentService:
                     return True
                 if not acyclic(fn["entry"]):
                     finite = False
+                if expired():
+                    return exhausted()
         interface = lambda d: {fn["name"]: {k: fn[k] for k in ("params", "returns", "effects")} for fn in d["functions"]}
-        if interface(left) != interface(right):
+        left_interface = interface(left)
+        if expired():
+            return exhausted()
+        if left_interface != interface(right):
             finite = False
+        if expired():
+            return exhausted()
         domains, total = {}, 0
         if finite:
             for name, signature in signatures.items():
-                if time.monotonic_ns() >= deadline:
+                if expired():
                     return exhausted()
                 bits = sum(1 if typ == "bool" else WIDTHS.get(typ, 1000000) for typ in signature["params"])
                 if bits > 12 or total + (1 << bits) > 4096:
@@ -847,26 +864,27 @@ class HIAAgentService:
                 domains[name] = [[False, True] if typ == "bool" else range(integer_range(typ)[0], integer_range(typ)[1] + 1)
                                  for typ in signature["params"]]
                 total += 1 << bits
+        if expired():
+            return exhausted()
         if finite:
             transcript = sha256()
             checked = 0
 
-            def finite_timeout():
-                return "unknown", "Pure acyclic scalar finite domain; exhaustive enumeration deadline expired", {
-                    "method": "finite_domain", "checked": checked, "required": total,
-                    "complete": False, "deadline_met": False}
+            def finite_exhausted():
+                return exhausted(method="finite_domain", checked=checked,
+                                 required=total, complete=False)
 
             for name, input_domains in domains.items():
                 for arguments in itertools.product(*input_domains):
-                    if time.monotonic_ns() >= deadline:
-                        return finite_timeout()
+                    if expired():
+                        return finite_exhausted()
                     case = {"function": name, "arguments": list(arguments)}
                     before = _vm_observation(original, case, steps=10000)
-                    if time.monotonic_ns() >= deadline:
-                        return finite_timeout()
+                    if expired():
+                        return finite_exhausted()
                     after = _vm_observation(revised, case, steps=10000)
-                    if time.monotonic_ns() >= deadline:
-                        return finite_timeout()
+                    if expired():
+                        return finite_exhausted()
                     if "budget_exceeded" in {before["status"], after["status"]}:
                         return "unknown", "Pure acyclic scalar finite domain; reference budget prevented completeness", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
@@ -874,29 +892,34 @@ class HIAAgentService:
                         "first_trap": row.get("trap_code"), "resources": row["ledger"]["resources"]}
                     first, second = observables(before), observables(after)
                     transcript.update(wire({"case": case, "before": first, "after": second}))
+                    if expired():
+                        return finite_exhausted()
                     checked += 1
-                    if time.monotonic_ns() >= deadline:
-                        return finite_timeout()
                     if first != second:
-                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
+                        evidence = {
                             "method": "finite_domain", "counterexample": case, "before": first, "after": second,
                             "checked": checked, "required": total, "complete": False}
-            evidence = {"method": "finite_domain", "checked": checked, "required": total, "complete": True,
+                        if expired():
+                            return finite_exhausted()
+                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", evidence
+            evidence = {
+                "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
                 "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
-            if time.monotonic_ns() >= deadline:
-                return "unknown", "Exhaustive scalar enumeration finished after its frozen verification deadline", {
-                    "method": "finite_domain", "checked": checked, "required": total,
-                    "complete": False, "deadline_met": False}
+            if expired():
+                return finite_exhausted()
             return "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", evidence
-        remaining_ms = max(0, (deadline - time.monotonic_ns()) // 1_000_000)
+        remaining_ms = min(5000, max(0, (deadline - time.monotonic_ns()) // 1_000_000))
         if remaining_ms <= 0:
             return exhausted()
-        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": min(5000, remaining_ms)})
-        if time.monotonic_ns() >= deadline:
-            return exhausted(report)
+        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": remaining_ms})
         status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
+        if expired():
+            # Retain the checker's exact report and digest instead of changing
+            # its conclusion to disguise a late result as timely evidence.
+            return exhausted(checker_report=report, completed_checker_report=report)
         return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
+
 
     def _subject(self, args, program):
         subject = args["subject"]
@@ -984,7 +1007,14 @@ class HIAAgentService:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
             scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                 profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            if (type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS
+            if claim == "behavior_equivalence" and status in {"proved", "refuted"} and self._remaining_ms(context) <= 0:
+                status = "unknown"
+                domain = "The frozen context deadline expired before equivalence publication"
+                evidence = {"method": "context_budget_exhausted", "deadline_met": False,
+                    "reason": domain, "checker_evidence": evidence}
+                scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
+                    profile=args["validation_profile"], installation=self.identities, evidence=evidence)
+            elif (type(evidence.get("method")) is str and evidence["method"] in INDEPENDENT_MACHINE_METHODS
                     and status == "proved" and self._remaining_ms(context) <= 0):
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
@@ -1198,6 +1228,193 @@ class HIAAgentService:
         if row is None:
             reject("E_HIA_PROOF_BINDING", "verification has no retained selfhost proof association")
         return self._checked_proof_association(row, ref, self._selfhost_proof_material(record))
+
+    def _selfhost_operation_snapshot(self, operation_context):
+        """Freeze a current operation identity; do not claim its execution budget."""
+        context = self._context(operation_context)
+        row = self.store.db.execute("SELECT artifact,created_ns FROM contexts WHERE id=?",
+                                    (operation_context["id"],)).fetchone()
+        artifact = decode_data(row["artifact"])
+        if artifact["sha256"] != operation_context["sha256"]:
+            reject("E_HIA_CONTEXT_IDENTITY", "operation context differs from its retained artifact")
+        return wire({"record": context, "artifact": artifact, "created_ns": row["created_ns"],
+            "deadline_ns": str(int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000)})
+
+    def _check_selfhost_observation_context(self, operation_context):
+        if type(operation_context) is not bytes:
+            raise TypeError("operation context observation must be immutable bytes")
+        frozen = decode_data(operation_context)
+        if time.time_ns() >= int(frozen["deadline_ns"]):
+            reject("E_HIA_BUDGET", "operation deadline expired during retained proof observation", "verification")
+        ref = frozen["record"]["ref"]
+        if self._selfhost_operation_snapshot(ref) != operation_context:
+            reject("E_HIA_CONTEXT_IDENTITY", "operation context changed during retained proof observation")
+        if installation_manifest() != self.identities:
+            reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during retained proof observation")
+        if time.time_ns() >= int(frozen["deadline_ns"]):
+            reject("E_HIA_BUDGET", "operation deadline expired during retained identity checks", "verification")
+        return frozen["record"]
+
+    def _selfhost_association_observations(self, operation_context):
+        """Bounded server-owned lookup hints; a match still needs full admission."""
+        self._check_selfhost_observation_context(operation_context)
+        rows = self.store.db.execute("SELECT * FROM selfhost_proof_bindings ORDER BY verification_id LIMIT ?",
+                                    (_SELFHOST_PROOF_SCAN_ROWS + 1,)).fetchall()
+        if len(rows) > _SELFHOST_PROOF_SCAN_ROWS:
+            reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association inventory exceeds the observation bound")
+        observations, total = [], 0
+        for row in rows:
+            self._check_selfhost_observation_context(operation_context)
+            row = dict(row)
+            total += len(wire(row))
+            if total > _SELFHOST_PROOF_SCAN_BYTES:
+                reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association bytes exceed the observation bound")
+            ref = decode_data(row["binding"])
+            data, metadata = self.store.get(ref, kind="selfhost-proof-binding")
+            total += len(data)
+            if total > _SELFHOST_PROOF_SCAN_BYTES:
+                reject("E_HIA_PROOF_LOOKUP_BOUND", "retained proof association bytes exceed the observation bound")
+            value = decode_data(data)
+            try:
+                if (wire(value) != data
+                        or set(value) != {"schema", "verification_receipt", "material", "publication"}
+                        or value["schema"] != "hepta.hia.agent.selfhost-proof-binding.v1"
+                        or value["verification_receipt"]["id"] != row["verification_id"]
+                        or wire(metadata) != wire({"verification_receipt": value["verification_receipt"]})):
+                    reject("E_HIA_PROOF_BINDING", "association lookup differs from its retained publication")
+                native = value["material"]["artifact_binding"]["native_artifact"]
+                if (type(native) is not dict or set(native) != {"id", "sha256", "uri"}
+                        or any(type(item) is not str for item in native.values())):
+                    reject("E_HIA_PROOF_BINDING", "association lookup lacks an exact native reference")
+            except (KeyError, TypeError, ValueError):
+                reject("E_HIA_PROOF_BINDING", "association lookup contains an incomplete retained publication")
+            observations.append({"row": row, "binding_artifact": ref, "binding": value})
+        result = wire(observations)
+        self._check_selfhost_observation_context(operation_context)
+        return result
+
+    def _observe_selfhost_image_proof(self, native_ref, *, origin_context, operation_context,
+                                      associations, selected_build_receipt=None):
+        """Reobserve one origin's proof under a separate operation deadline."""
+        self._check_selfhost_observation_context(operation_context)
+        final_bytes, metadata, program = self._native(native_ref, origin_context)
+        if metadata["output_kind"] != "shared":
+            reject("E_HIA_PROOF_BINDING", "retained proof observation requires a shared selfhost image")
+        matching, scope = [], None
+        for item in decode_data(associations):
+            self._check_selfhost_observation_context(operation_context)
+            hinted = item["binding"]
+            if wire(hinted["material"]["artifact_binding"]["native_artifact"]) != wire(native_ref):
+                continue
+            verification = hinted["verification_receipt"]
+            binding_ref, binding = self._retained_selfhost_proof_binding(
+                verification, origin_context, metadata["candidate"])
+            row = self.store.db.execute("SELECT * FROM selfhost_proof_bindings WHERE verification_id=?",
+                                        (verification["id"],)).fetchone()
+            if (row is None or wire(dict(row)) != wire(item["row"])
+                    or wire(binding_ref) != wire(item["binding_artifact"])
+                    or wire(binding) != wire(hinted)):
+                reject("E_HIA_PROOF_BINDING", "retained proof association changed during observation")
+            material = binding["material"]
+            actual_scope = {key: material[key] for key in
+                ("origin_context", "image_binding", "signatures", "installation", "catalog_sha256")}
+            actual_scope["artifact_binding"] = {key: value for key, value in material["artifact_binding"].items()
+                                                if key != "build_receipt"}
+            if scope is not None and wire(scope) != wire(actual_scope):
+                reject("E_HIA_PROOF_BINDING", "matching retained proofs disagree about their native scope")
+            scope = actual_scope
+            # An explicit candidate build is a selection key, never an authority.
+            # Even other matching publications are checked before this filter.
+            if (selected_build_receipt is None
+                    or wire(material["artifact_binding"]["build_receipt"]) == wire(selected_build_receipt)):
+                matching.append((binding_ref, binding))
+        if not matching:
+            reject("E_HIA_PROOF_BINDING", "native image lacks a complete retained proof association")
+        # The server index was sorted by verification ID. Preserve this fixed
+        # choice and every eligible association; do not fall back past corruption.
+        binding_ref, binding = matching[0]
+        built_ref = binding["material"]["artifact_binding"]["build_receipt"]
+        built, observed_final, object_bytes, observed_program = self._build_inputs(
+            built_ref, origin_context, native_ref)
+        if (observed_final != final_bytes or observed_program.canonical_bytes != program.canonical_bytes
+                or wire(metadata["signatures"]) != wire(binding["material"]["signatures"])):
+            reject("E_HIA_PROOF_BINDING", "native observation changed after retained proof lookup")
+        result = wire({"native_artifact": native_ref, "origin_context": binding["material"]["origin_context"],
+            "candidate": metadata["candidate"], "build_receipt": built_ref,
+            "object_artifact": built["object_artifact"], "core_sha256": program.sha256,
+            "core_bytes_base64": base64.b64encode(program.canonical_bytes).decode("ascii"),
+            "object_bytes_base64": base64.b64encode(object_bytes).decode("ascii"),
+            "final_bytes_base64": base64.b64encode(final_bytes).decode("ascii"),
+            "selected_binding_artifact": binding_ref, "selected_binding": binding,
+            "matching_binding_artifacts": [ref for ref, _ in matching],
+            "signatures": metadata["signatures"], "execution_authority_granted": False,
+            "live_execution_bytes_observed": False})
+        self._check_selfhost_observation_context(operation_context)
+        return result
+
+    def _observe_selfhost_proof_pair(self, *, operation_context, request_key, baseline_artifact,
+                                    candidate_artifact, build_receipt, verification_receipts):
+        """Return frozen comparison evidence only; no target execution or publication."""
+        from .hia_agent_buffers import validate_cases
+        if self.producer is None or self.producer.linker is None:
+            reject("E_HIA_PROOF_BINDING", "proof-pair observation requires the selected selfhost shared profile")
+        # Freeze caller aliases once. The public catalog is unchanged; these are
+        # existing evaluate selection fields, not caller-supplied proof facts.
+        arguments = decode_data(wire({"catalog_sha256": self.catalog_sha256,
+            "context": operation_context, "request_key": request_key,
+            "baseline_artifact": baseline_artifact, "candidate_artifact": candidate_artifact,
+            "build_receipt": build_receipt, "verification_receipts": verification_receipts}))
+        validate(arguments, self.tools["hia_evaluate"]["inputSchema"], "proof observation selections")
+        operation = self._selfhost_operation_snapshot(arguments["context"])
+        context = self._check_selfhost_observation_context(operation)
+        if context["baseline_program"] is None or context["baseline_core_sha256"] is None:
+            reject("E_HIA_BASELINE", "proof-pair observation requires a frozen nonempty baseline Core")
+        _data, baseline_meta, baseline_program = self._native(arguments["baseline_artifact"])
+        _data, candidate_meta, _program = self._native(arguments["candidate_artifact"], arguments["context"])
+        if (wire(context["baseline_program"]) != wire(baseline_meta["candidate"])
+                or context["baseline_core_sha256"] != baseline_program.sha256
+                or self._program(context["baseline_program"]).canonical_bytes != baseline_program.canonical_bytes):
+            reject("E_HIA_BASELINE", "selected baseline differs from the operation's frozen Core")
+        associations = self._selfhost_association_observations(operation)
+        selections = (("baseline", arguments["baseline_artifact"], baseline_meta["context"], None),
+                      ("candidate", arguments["candidate_artifact"], candidate_meta["context"], arguments["build_receipt"]))
+        observed = {role: self._observe_selfhost_image_proof(ref, origin_context=origin,
+            operation_context=operation, associations=associations, selected_build_receipt=built)
+            for role, ref, origin, built in selections}
+        baseline, candidate = (decode_data(observed[role]) for role in ("baseline", "candidate"))
+        if wire(baseline["signatures"]) != wire(candidate["signatures"]):
+            reject("E_HIA_ABI", "baseline and candidate frozen public ABI differ")
+        objective = self._required_claims(context, arguments["candidate_artifact"],
+                                          arguments["verification_receipts"], baseline_program.sha256)
+        workload, _ = self.store.get_json(context["workload"])
+        validate(workload, WORKLOAD_SCHEMA, "workload")
+        validate_cases(baseline["signatures"], workload["cases"])
+        policy, _ = self.store.get_json(context["budget"]["cost_policy"])
+        validate(policy, COST_POLICY_SCHEMA, "cost_policy")
+        if self._selfhost_association_observations(operation) != associations:
+            reject("E_HIA_PROOF_BINDING", "retained association inventory changed during pair observation")
+        for role, ref, origin, built in selections:
+            if self._observe_selfhost_image_proof(ref, origin_context=origin,
+                    operation_context=operation, associations=associations,
+                    selected_build_receipt=built) != observed[role]:
+                reject("E_HIA_PROOF_BINDING", "retained image proof changed during pair observation")
+        request_digest = digest({"tool": "hia_evaluate", "arguments": arguments})
+        result = wire({"schema": "hepta.hia.agent.selfhost-proof-pair-observation.v1",
+            "operation_context": decode_data(operation),
+            "prospective_request": {"arguments": arguments, "digest": request_digest,
+                "request_id": "r-" + request_digest, "durable_request_created": False},
+            "baseline": baseline, "candidate": candidate, "workload": workload,
+            "objective": objective, "cost_policy": policy,
+            "installation": self.identities, "catalog_sha256": self.catalog_sha256,
+            "association_scan_limits": {"rows": _SELFHOST_PROOF_SCAN_ROWS, "bytes": _SELFHOST_PROOF_SCAN_BYTES},
+            "observation_only": True, "target_execution_observed": False,
+            "execution_authority_granted": False, "live_execution_bytes_observed": False,
+            "execution_budget_owner_claimed": False, "behavior_equivalence_proved_here": False,
+            "net_optimization_benefit_proved": False, "global_safety_proved": False})
+        if len(result) > _SELFHOST_PROOF_OBSERVATION_BYTES:
+            reject("E_HIA_PROOF_LOOKUP_BOUND", "frozen proof-pair observation exceeds its byte bound")
+        self._check_selfhost_observation_context(operation)
+        return result
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if timeout_ms <= 0:

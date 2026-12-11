@@ -14,6 +14,7 @@ import os
 import sys
 
 from .hia_safe_core_elf import _ELF, bind_final_artifact
+from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -56,15 +57,16 @@ def _executable_ranges(start, size, file_offset, mapping):
     return ranges
 
 
-def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry):
+def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry, *, artifact_layout=None):
     """Observe supplied object/final ELF, sealed file, entry and actual RX bytes.
 
     Run the independent Safe Core semantic checker before loading any candidate.
     Then call this binding check before invoking the entry. The returned evidence
     must name the same exact object/final bytes as that fresh checker result.
     This function does not load the image or call the entry itself. Like the
-    checker, it assumes a conforming sequential host and retains the existing
-    libc-abort/foreign-memory contracts; it cannot constrain later host changes.
+    checker, it assumes a conforming sequential host and the selected profile's
+    external contracts; it cannot constrain later host changes. The new leaf
+    layout must be explicitly selected and has no imported-call contract.
     """
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
     require(type(fd) is int and fd >= 0, "an owned sealed descriptor is required")
@@ -72,7 +74,10 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry)
     require(type(object_bytes) is bytes and type(final_bytes) is bytes
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
-    bound = bind_final_artifact(object_bytes, final_bytes, export)
+    require(artifact_layout is None or type(artifact_layout) is str and artifact_layout == LEAF_LAYOUT,
+            "unknown loaded-artifact layout")
+    bound = (bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)(
+        object_bytes, final_bytes, export)
     expected = bound["binding"]
     owned = None
     memory = None

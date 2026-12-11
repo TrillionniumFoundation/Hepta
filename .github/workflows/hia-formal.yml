@@ -48,6 +48,7 @@ jobs:
           tests.test_hia_safe_core_cmovne
           tests.test_hia_safe_core_loaded
           tests.test_hia_safe_core_selfhost
+          tests.test_hia_scalar_leaf
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
