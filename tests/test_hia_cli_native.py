@@ -258,6 +258,37 @@ class CliNativeTests(unittest.TestCase):
             with self.subTest(columns=columns):
                 self.assert_parse_same(['build', '--help'], {'COLUMNS': str(columns)})
 
+    def test_explicit_target_parsing_keeps_selected_arm_emission_refused(self):
+        from tests.test_hia_arm64_scalar import scalar_document
+        from hepta.hia_core_api import BUILD_TARGETS
+        source = self.folder / 'target-selection.core.hepta'
+        source.write_text(json.dumps(scalar_document()))
+        for target in BUILD_TARGETS:
+            for tail in (['--target', target], ['--target=' + target], ['--t', target]):
+                self.assert_parse_same(['build', str(source), '-o', 'not-published.o'] + tail)
+        self.assert_parse_same(['build', str(source), '-o', 'not-published.o',
+                                '--target', 'aarch64-unknown-linux-gnu'])
+        for target in BUILD_TARGETS[1:]:
+            output = self.folder / (target + '-selected-refused.o')
+            argv = ['build', str(source), '-o', str(output), '--target', target]
+            with self.subTest(target=target), patch.dict(os.environ, environment(), clear=True), \
+                    patch('hepta.hia_program_native.build_program_machine',
+                          side_effect=AssertionError('selected ARM request fell back to x86')), \
+                    patch('hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object',
+                          side_effect=AssertionError('selected helper bypassed for macOS')), \
+                    patch('hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object',
+                          side_effect=AssertionError('selected helper bypassed for Android')):
+                actual = entry_outcome(argv, self.manifest)
+            self.assertEqual(actual[0], ('return', 2), actual)
+            report = json.loads(actual[1])
+            self.assertEqual(report['status'], 'error')
+            self.assertIn('native helper selections', report['diagnostics'][0]['message'])
+            self.assertIn(SELECTOR, report['diagnostics'][0]['message'])
+            self.assertFalse(output.exists())
+            self.observations.append({'test': self.id(), 'target': target, 'actual': actual,
+                                      'selected_native_cli_used': True,
+                                      'arm_code_emitted': False, 'fallback_used': False})
+
     def test_hia_continuation_routes_selfhost_without_entering_direct_emitter(self):
         from tests.test_hia_agent_entry import fixture
         import hepta.hia_program_selfhost as compiler
@@ -514,6 +545,7 @@ class CliNativeTests(unittest.TestCase):
                 with (patch.dict(os.environ, environment(), clear=True),
                       patch.object(hia_program_tools, "read_bounded", return_value=b"opaque"),
                       patch.object(hia_program, "verify_program", return_value=object()),
+                      patch("hepta.hia_core_api.verify_core", return_value=object()),
                       patch.object(hia_agent_assembly, "diagnose_assembly", return_value=result),
                       patch.object(hia_program_native, "build_program_machine", return_value=result),
                       patch.object(cli, "output_json", output)):

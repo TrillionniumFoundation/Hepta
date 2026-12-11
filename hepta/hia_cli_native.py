@@ -387,8 +387,10 @@ class CliSession:
         elif operation == 10:
             result = self.common["inspect_program"](value(a))
         elif operation == 11:
-            from .hia_program_native import build_program_machine
-            result = build_program_machine(value(a), field(b, c), kind="object", linker="cc")
+            from .hia_core_api import BUILD_TARGETS, build_core
+            target = field(b, 6)
+            result = build_core(value(a), field(b, c), kind="object", target=target,
+                linker="cc" if target == BUILD_TARGETS[0] else None)
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
