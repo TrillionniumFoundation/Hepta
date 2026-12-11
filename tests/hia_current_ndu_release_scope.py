@@ -8,6 +8,7 @@ production graph authors; no current capture is relabelled as a 26-path tree.
 from __future__ import annotations
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -47,8 +48,10 @@ def original_source():
 
 
 def git(*args):
-    return subprocess.check_output(["git", "-c", "core.fsmonitor=false", *args],
-                                   cwd=ROOT, timeout=120)
+    return subprocess.check_output(["git", "-c", "core.fsmonitor=false",
+                                   "-c", "protocol.allow=never", "-c", "protocol.file.allow=always", *args],
+                                   cwd=ROOT, timeout=120,
+                                   env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0"))
 
 
 def historical_fixture(destination):
@@ -59,10 +62,21 @@ def historical_fixture(destination):
     # The original custody author checks actual HEAD, index and Git objects.
     # Keep that contract by creating ordinary Git metadata for this exact
     # historical tree before independently extracting every archived byte.
-    subprocess.run(["git", "clone", "--shared", "--no-checkout", str(ROOT), str(destination)],
-                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
-    process = subprocess.Popen(["git", "-c", "core.fsmonitor=false", "archive", "--format=tar", commit],
-                               cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    command = ["git", "-c", "core.fsmonitor=false", "-c", "protocol.allow=never",
+               "-c", "protocol.file.allow=always"]
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    subprocess.run([*command, "clone", "--shared", "--no-checkout", str(ROOT), str(destination)],
+                   env=environment, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    # A shallow clone transfers referenced tips only. Import this separately
+    # supplied original tip and its boundary through ordinary local Git.
+    imported = subprocess.run([*command, "-C", str(destination), "fetch", "--no-tags", "--update-shallow",
+                               str(ROOT), commit], env=environment, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=120)
+    if imported.returncode != 0:
+        raise ValueError("explicit local historical Git import failed: " +
+                         (imported.stdout + imported.stderr).decode(errors="replace"))
+    process = subprocess.Popen([*command, "archive", "--format=tar", commit],
+                               cwd=ROOT, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     names = []
     try:
         with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
@@ -93,10 +107,13 @@ def historical_fixture(destination):
     expected = git("ls-tree", "-r", "--name-only", commit).decode().splitlines()
     if sorted(names) != sorted(expected) or (destination / TEST_SOURCE).read_bytes() != original_source():
         raise ValueError("complete historical fixture inventory differs")
-    subprocess.run(["git", "-C", str(destination), "reset", "--mixed", commit],
-                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
-    actual = subprocess.check_output(["git", "-C", str(destination), "rev-parse", "HEAD"],
-                                     timeout=30).decode().strip()
+    reset = subprocess.run([*command, "-C", str(destination), "reset", "--mixed", commit],
+                           env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    if reset.returncode != 0:
+        raise ValueError("original historical Git checkout failed: " +
+                         (reset.stdout + reset.stderr).decode(errors="replace"))
+    actual = subprocess.check_output([*command, "-C", str(destination), "rev-parse", "HEAD"],
+                                     env=environment, timeout=30).decode().strip()
     if actual != commit:
         raise ValueError("historical Git checkout does not select the complete original commit")
     # Both files are prerequisites authored by the original checkout. They are
