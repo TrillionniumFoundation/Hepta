@@ -280,8 +280,10 @@ PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
 tool('hia_emit',
      'Emit machine code using the operator-selected HIA producer. The direct producer accepts '
      'canonical lowering or an explicit supported checked Agent machine plan. The selfhost '
-     'producer accepts only explicit primitive v8 scalar canonical object output with its '
-     'server-pinned compiler; callers cannot choose an executable or compiler pin. No implicit optimizer, '
+     'producer accepts explicit primitive v8 scalar canonical object output with its '
+     'server-pinned compiler. An administrator may additionally enable the pinned pure scalar '
+     'shared delivery profile; it does not enable evaluation or adoption. Callers cannot choose '
+     'an executable, compiler pin or linker pin. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -294,9 +296,15 @@ tool('hia_emit',
           'backend_profile': PROFILE, 'target_profile': PROFILE,
           'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
+          'delivery_profile': {'const': 'hepta.hia.agent.selfhost-shared-scalar.v1'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False}},
-         allOf=[{'if': {'properties': {'codegen_backend': {'const': 'hia-selfhost'}}},
-                 'then': {'properties': {'linker_used': {'const': False}}}}]))
+         required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile',
+                   'target_profile', 'codegen_backend', 'llvm_codegen_used',
+                   'external_assembler_used', 'linker_used', 'native_execution_observed', 'adopted'],
+         allOf=[{'if': {'properties': {'codegen_backend': {'const': 'hia-selfhost'},
+                                      'linker_used': {'const': True}}},
+                 'then': {'required': ['delivery_profile']},
+                 'else': {'not': {'required': ['delivery_profile']}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
@@ -498,6 +506,16 @@ selected_selfhost['result']['linker_used'] = False
 validate_case('hia_emit', 'outputSchema', selected_selfhost, True, 'emit.selfhost_object_receipt')
 selected_selfhost['result']['linker_used'] = True
 validate_case('hia_emit', 'outputSchema', selected_selfhost, False, 'emit.selfhost_reject_linker_claim')
+selected_selfhost['result']['delivery_profile'] = 'hepta.hia.agent.selfhost-shared-scalar.v1'
+validate_case('hia_emit', 'outputSchema', selected_selfhost, True, 'emit.selfhost_pinned_shared_receipt')
+for backend, linked in [('hia-selfhost', False), ('hia-direct', False), ('hia-direct', True)]:
+    bad = copy.deepcopy(selected_selfhost)
+    bad['result'].update(codegen_backend=backend, linker_used=linked)
+    validate_case('hia_emit', 'outputSchema', bad, False,
+                  'emit.reject_shared_profile_on_' + backend + '_' + str(linked))
+bad = copy.deepcopy(selected_selfhost)
+bad['result']['delivery_profile'] = 'unqualified-profile'
+validate_case('hia_emit', 'outputSchema', bad, False, 'emit.reject_unknown_selfhost_shared_profile')
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True

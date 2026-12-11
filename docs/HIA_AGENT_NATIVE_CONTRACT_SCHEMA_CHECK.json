@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "d50c7ec7842449dfe4095d0ffa08d1d85d68979038b35af1643ee06ffcd53da5",
-  "document_sha256": "ebddcc022e4e0c6e321d3c21b6be4be35d73575681b0dd66fc075039d87b59e0",
-  "generator_sha256": "5f1fbf1d37871b01e1ed34ad9f7ab7dc5799d82ed8d5cf40b0a5b31ef355da74",
+  "catalog_sha256": "f3f8fea48776564cfc260d9dfbcb736785c26d0376cb5db22143b632d66b997a",
+  "document_sha256": "c8ec9bc83abf01edc0eb70d862f27acd0ec13f3bbbf0385fa6c376ef9fa58bbc",
+  "generator_sha256": "78d92a4c674571f202a3c026b74375789a6609a8d0eb0dbcc259f73c44eab76a",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 86,
+  "check_count": 91,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -286,6 +286,31 @@
     },
     {
       "case": "emit.selfhost_reject_linker_claim",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.selfhost_pinned_shared_receipt",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-selfhost_False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-direct_False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_shared_profile_on_hia-direct_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.reject_unknown_selfhost_shared_profile",
       "passed": true,
       "expected": "reject"
     },

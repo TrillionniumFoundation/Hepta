@@ -423,8 +423,9 @@ Discovery exposes the selected backend, an executable v8 example, canonical
 object output, and the limits of the selected proof and machine-plan profiles.
 This first slice admits the existing bounded primitive v8 compiler and scalar
 public ABI only. Internal buffers, loans and direct calls remain governed by
-that existing compiler's admission. Shared output, foreign buffer exports and
-Agent machine plans are unsupported. Nominal/composite Core and unsupported
+that existing compiler's admission. Without the separate delivery selection in
+section 11.2, shared output is unsupported. Foreign buffer exports and Agent
+machine plans are unsupported. Nominal/composite Core and unsupported
 schemas are refused by the existing compiler adapter; there is no schema
 upgrade or fallback to direct code generation.
 
@@ -446,6 +447,50 @@ loans, retained object encoding replay, request replay across service restart,
 and the one-request worker. Separate C callers check ordinary scalar results;
 that explicit test linkage is not hidden service linkage or a universal proof.
 The native CI gate supplies its current source cold report to those tests.
+
+### 11.2. Separately selected scalar shared delivery
+
+The optional `hepta.hia.agent.selfhost-shared-scalar.v1` delivery profile links
+the unchanged compiler's retained object into a Linux x86-64 shared ELF. It
+requires three additional administrator flags together with the compiler pair:
+`--selfhost-delivery-profile`, `--selfhost-linker` and `--selfhost-linker-sha256`.
+The profile string must match exactly; the linker path must be absolute and its
+SHA256 must identify the actual GNU ld executable. Tool callers cannot select
+these values. The delivery identity, including the resolved path, exact bytes,
+version output, fixed environment, ELF emulation and flags, participates in the
+selected backend pin.
+
+This delivery admits exactly one primitive v8 function and scalar export, no
+effects or runtime imports, one non-unit scalar result, at most sixteen scalar
+parameters and an acyclic control-flow graph. Its published opcode whitelist
+contains only wrapping integer arithmetic, bit/boolean operations, comparisons,
+selection, constants and wrapping integer casts. Calls, resources, checked or
+trapping operations, loops, foreign buffers and Agent plans remain outside this
+delivery profile. The compiler's original object output remains available.
+
+The helper seals the selected GNU ld image in a parent-owned Linux memfd and
+executes that image through the existing process guardian and bounded capture.
+It retains the complete compiler object receipt against the object bytes, then
+records a separate linker capture and final ELF identity. The dynamic loader and
+GNU ld's shared-library dependencies remain trusted host components. The adapter
+does not invoke the Python emitter, ELF writer, C linker driver or LLVM backend.
+
+Shared results use `hepta.hia.agent.build.v3` and
+`hepta.hia.agent.selfhost-linked-build.v1`, report `codegen_backend: "hia-selfhost"`,
+`linker_used: true` and the exact `delivery_profile`. Selfhost object results keep
+their v2 receipt, report `linker_used: false` and omit `delivery_profile`.
+`encoding_check` reruns the selected compiler and fixed linkage, comparing both
+the entire retained object and final ELF. Replay is reproducibility evidence;
+the independent service proof remains unsupported for this delivery.
+
+`hia_evaluate`, `hia_adopt` and `hia_rollback` are explicitly gated pending their
+separate qualification. Ordinary emission does not execute the result or grant
+adoption authority. Actual native integration tests use an independent C caller
+to load the final image and check all 256 inputs of a wrapping u8 function and
+both values of a boolean branch. Those are finite test observations, not service
+authorization or a universal refinement proof. See
+[HIA_SELFHOST_SHARED_DELIVERY.md](HIA_SELFHOST_SHARED_DELIVERY.md) for the exact
+linker contract, receipt layering and remaining qualification gates.
 
 ## 12. Catalog validation scope
 
