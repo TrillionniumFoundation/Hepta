@@ -1223,7 +1223,8 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),
                              {Path(name).stem for name in observed})
 
-AgentInstalledResourceSourceTests.setUp = retained_resource_role_setup(globals())
+from tests.hia_native_final_resource_binding_scope import current_source_binding_setup
+AgentInstalledResourceSourceTests.setUp = current_source_binding_setup(globals(), retained_resource_role_setup)
 
 
 class AgentInstalledResourceTests(unittest.TestCase):
