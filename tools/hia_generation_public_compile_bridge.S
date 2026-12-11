@@ -72,128 +72,38 @@ hia_generation_public_compile_metadata:
  jb .Gpc_range_pop_reject
 .Gpc_ow_ok:
  add rsp,8
- cmp r10d,0
- je .Gpc_bind_wire
- cmp r10d,1
- je .Gpc_compile_wire
- cmp r10d,2
- je .Gpc_exception_wire
- cmp r10d,3
- je .Gpc_engine_wire
- cmp rsi,32
- jne .Gpc_reject
- movabs rax,0x31304d4c4c414948
- cmp [rdi],rax
- jne .Gpc_reject
- mov rax,[rdi+8]
- or rax,[rdi+16]
- or rax,[rdi+24]
- jnz .Gpc_reject
- jmp .Gpc_identity
-.Gpc_engine_wire:
- cmp rsi,64
- jb .Gpc_reject
- movabs rax,0x3130564c4c414948
- cmp [rdi],rax
- jne .Gpc_reject
- cmp QWORD PTR [rdi+8],2
- ja .Gpc_reject
- cmp QWORD PTR [rdi+16],1
- ja .Gpc_reject
- mov rax,rsi
- sub rax,64
- cmp rax,[rdi+24]
- jne .Gpc_reject
- mov rax,[rdi+32]
- or rax,[rdi+40]
- or rax,[rdi+48]
- or rax,[rdi+56]
- jnz .Gpc_reject
- jmp .Gpc_identity
-.Gpc_bind_wire:
- cmp rsi,256
- jne .Gpc_reject
- cmp rcx,128
- jb .Gpc_reject
- movabs rax,0x3142435047414948
- cmp [rdi],rax
- jne .Gpc_reject
- mov r11d,136
-.Gpc_bind_reserved:
- cmp QWORD PTR [rdi+r11],0
- jne .Gpc_reject
- add r11,8
- cmp r11,256
- jb .Gpc_bind_reserved
- jmp .Gpc_save
-.Gpc_compile_wire:
- cmp rsi,256
- jb .Gpc_reject
- cmp rcx,512
- jb .Gpc_reject
- movabs rax,0x314342564d414948
- cmp [rdi],rax
- jne .Gpc_reject
- cmp QWORD PTR [rdi+8],1
- ja .Gpc_reject
- je .Gpc_retire_wire
- cmp rcx,1049088
- jb .Gpc_reject
- cmp QWORD PTR [rdi+16],0
- jne .Gpc_reject
- cmp QWORD PTR [rdi+88],0
- jne .Gpc_reject
- mov rax,[rdi+40]
- test rax,rax
- jz .Gpc_reject
- cmp rax,8388608
- ja .Gpc_reject
- mov r11,[rdi+48]
- cmp r11,5136
- ja .Gpc_reject
+ push rdi
+ push rsi
+ push rdx
+ push rcx
+ push r8
+ push r9
+ push r10
+ sub rsp,16
+ movabs rax,3544407962640533832
+ mov [rsp],rax
+ mov [rsp+8],r10
+ mov r8,rsp
+ mov r9d,16
+ movsxd rax,DWORD PTR [rip+.Gpc_policy+19]
+ lea r11,[rip+.Gpc_policy+19+4]
  add rax,r11
- jc .Gpc_reject
- mov r11,[rdi+56]
- test r11,r11
- jz .Gpc_reject
- cmp r11,4095
- ja .Gpc_reject
- add rax,r11
- jc .Gpc_reject
- add rax,256
- jc .Gpc_reject
- cmp rax,rsi
- jne .Gpc_reject
- mov r11d,96
- jmp .Gpc_compile_reserved
-.Gpc_retire_wire:
- cmp rsi,256
- jne .Gpc_reject
- mov r11d,16
-.Gpc_compile_reserved:
- cmp QWORD PTR [rdi+r11],0
- jne .Gpc_reject
- add r11,8
- cmp r11,256
- jb .Gpc_compile_reserved
+ call rax
+ mov r11d,eax
+ add rsp,16
+ pop r10
+ pop r9
+ pop r8
+ pop rcx
+ pop rdx
+ pop rsi
+ pop rdi
+ test r11d,r11d
+ jnz .Gpc_reject
+ test r10d,r10d
+ jz .Gpc_save
  jmp .Gpc_identity
-.Gpc_exception_wire:
- cmp rsi,128
- jne .Gpc_reject
- cmp rcx,128
- jb .Gpc_reject
- movabs rax,0x314543564d414948
- cmp [rdi],rax
- jne .Gpc_reject
- cmp QWORD PTR [rdi+8],1
- ja .Gpc_reject
- mov r11d,16
-.Gpc_exception_reserved:
- cmp QWORD PTR [rdi+r11],0
- jne .Gpc_reject
- add r11,8
- cmp r11,128
- jb .Gpc_exception_reserved
+.org .Gpc_base+862,0x90
 .Gpc_identity:
  movabs rax,0x3157435047414948
  cmp [r8],rax
