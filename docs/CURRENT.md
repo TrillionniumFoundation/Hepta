@@ -8,8 +8,10 @@ As of **2026-12-11, America/New_York**. See the [current full architecture audit
 
 | Scope | Exact source | Meaning |
 | --- | --- | --- |
-| Common Hepta candidate | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Integrated leaf/immediate, selfhost scalar shared, explicit Agent delivery, Linux AArch64 and narrow Mac/Android producers |
-| Paired Runtime candidate | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | New catalog/schema/router alignment; both real MCP/SSH workflows pin the common Hepta source |
+| Current Hepta candidate | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold and CLI pass, full official CI pending |
+| Retained backend/device/Agent subject | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Original source for observations below; not relabeled as a whole-tree 1775 rerun |
+| Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh full/joint gates pending |
+| Retained Runtime observation | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | Actual successful common/audited MCP/SSH pair with 890, and fixed binary for the fresh-context Agent trial |
 | Matched performance experiment | `c9f3ca809e96df6832f797cce9139e970fd787dc` | Tiny scalar ABI comparison, not a new measurement on the common candidate |
 | Separately inspected native branch | `3a14d407e174ac7e337b8325e851679f673673b4` | Fresh bounded v95 cold success; historical full installation/source/native failures are not erased |
 | Existing configured worker | `2598f4309791d3a023cd5df585ad26810b20c744` | Source and current installation pins checked separately; no production activation by this audit |
@@ -28,7 +30,7 @@ Complete common-source inventory: **3,114 tracked files, 181 .hepta files, 201 p
 | Default selfhost API/Agent producer | Explicit operator-pinned primitive-v8 canonical x64 object, no Python-emitter fallback | Hosted admission, CLI, protocol, custody and persistence remain |
 | Explicit selfhost scalar shared | One pure u8 parameter/result, one block, at most 64 operations; actual HIA compiler, GNU linker and independent final-byte checking | Separate administrator selection; evaluate/adopt unavailable; no leaf plan or whole-worker claim |
 | Low-overhead leaf | Explicit hosted pure-u8 leaf and immediate forms with independent supplied-byte proof | Not yet owned by the HIA selfhost compiler or the default MCP producer |
-| Agent discovery | Eleven versioned tools and bounded language/profile/example/proof resources | Successful scripted transport is separate from actual unfamiliar-Agent learning |
+| Agent discovery | Eleven versioned tools and bounded resources; one real fresh-context task completed through independent downstream execution | One bounded observation, without model-prior-knowledge attestation or general learning proof |
 | Formal checking | Scoped Core-to-final-byte properties and actual loaded-image binding | Whole checker/ISA/language/concurrency/FFI soundness and hardware assumptions remain |
 | NDU | Caller-side explicit finite-plan advice with retained costs and strong ordinary controls | Not an implicit compiler optimizer; learned macro dynamics and net real-task benefit are not established |
 | Linux AArch64 | Explicit hosted primitive Core v1-v8 ELF object production | QEMU and encoding evidence only for this wider path; no HIA-owned A64 selfhost or complete ISA proof |
@@ -36,7 +38,15 @@ Complete common-source inventory: **3,114 tracked files, 181 .hepta files, 201 p
 
 The selfhost source still uses **125/128 functions, 1,470/1,536 blocks and 8,136/8,192 operations**. Only 56 operations remain. Modularization and explicit multi-image boundaries are preferable to silently increasing the resource contract.
 
-## Current common-source observations
+## CLI successor 1775
+
+The original 890 full native CLI gate found unsynchronized help/choices and actual backend/target routing. The successor corrects HIA control/format, dispatch and kind/target forwarding while preserving selected-native refusals for hosted ARM producers. It retains every original CLI test and adds actual object/architecture and conflict controls.
+
+Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds within 180+3**. Original CLI gate: **23 tests, zero skips, 8.879 seconds** on CPython 3.14.4. Complete official CI uses its own 3.14.10 profile and remains required. The authority still has 968 members, with eight updated hashes plus normal contract regeneration; backend, selfhost compiler, Core API and Agent service implementation bytes are unchanged. No old hardware observation is relabeled as a new 1775 run.
+
+[Exact-source CLI evidence](audit/evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json) and [environment scope](audit/evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json).
+
+## Retained 890 backend and platform observations
 
 | Observation | Result | Exact scope |
 | --- | --- | --- |
@@ -54,6 +64,16 @@ All three hardware campaigns used the same 22 fixture files and the same complet
 
 Evidence: [backend summary](audit/evidence/final-89028d51/PUBLIC_SUMMARY.json), [capacity](audit/evidence/final-89028d51/PUBLIC_SELFHOST_CAPACITY.json), [platform summary](audit/evidence/final-89028d51/PLATFORM_SUMMARY.json). Public summaries declare redaction and preserve original capture identities; they are not new execution or proof receipts.
 
+## One real fresh-context Agent observation
+
+An Agent with a new conversation context received only the mathematical function `((x XOR 90) + 17) modulo 256`, fixed facade entry and a 30-minute / 60-call budget. It learned from actual public tools/resources, submitted one admitted HIA candidate, emitted a shared artifact with the actual HIA compiler and obtained a supplied-byte proof in **53 calls and 743 seconds**.
+
+A separate consumer retrieved exact issued Core/object/final bytes, without rebuilding or relinking. It checked **256 independent Core-oracle cases, five fresh SMT obligations and 1,024 complete-RAX native calls**, with sealed and live executable bytes stable before/after. All 3,114 source files stayed unchanged. The approximately 0.630-second consumer preserved its separate 120-second budget.
+
+The observation remains bound to **677/890**, not a later source. Model usage/cost is unknown, not zero. Preserved pagination and transport-read failures are described in the report. This is one simple task, not proof of general learnability, model prior-knowledge isolation, whole-language soundness, NDU benefit or production activation.
+
+[Full bounded trial and actual reproducibility material](audit/evidence/fresh-agent-890-677/README.md).
+
 ## Performance and safety
 
 On the retained tiny u8 ABI workload, the low-overhead leaf measured about 1.52 ns/call, similar to the matched Rust and C++ controls. Paired bootstrap intervals crossed a ratio of 1. Canonical routes took approximately 1.87–2.01 times the matched control time. The experiment did not establish universal superiority or a predefined statistical equivalence claim. CPU affinity was fixed but co-tenancy and frequency were not controlled; model/search/proof/deployment cost is excluded from the runtime-only timing.
@@ -70,7 +90,7 @@ The supplied-byte verifier proves stated properties in its declared finite Core/
 4. Relieve the real selfhost capacity boundary through explicit modular source/ABI/build contracts; preserve failure ordering, random rescans and original resource limits.
 5. Move low-overhead lowering into a HIA-owned producer and then expose an explicit Agent plan; hosted leaf speed does not qualify selfhost canonical speed.
 6. Extend target-specific lowering, ABI, object, system, installation and recovery checks. Windows, whole Android applications, GPU and NPU remain separate engineering tasks.
-7. Validate actual unfamiliar-Agent task delivery and NDU benefit with public discovery, complete costs, strong same-budget controls and actual downstream use.
+7. Extend the completed single fresh-context task to repair, multiple tasks/targets and real lifecycle use; assess NDU separately with complete costs and strong same-budget controls.
 8. Expand exact formal properties and implementation refinement while retaining explicit OS/hardware/caller assumptions.
 
 ## Repository ownership and historical evidence

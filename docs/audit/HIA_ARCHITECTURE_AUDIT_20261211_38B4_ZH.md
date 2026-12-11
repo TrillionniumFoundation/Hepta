@@ -12,9 +12,9 @@ HIA 已有独立的语法、类型、控制流、资源及效果语义，也有�
 
 ## 精确版本、已完成合入及共同候选
 
-共同 Hepta 候选为 [89028d51093ad1f2aa4010bda62d7ae2c4285cb6](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，包含 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径。3114 个受控文件的完整身份在新鲜后端及三端验证前后保持不变。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
+当前共同 Hepta 候选为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold 和原生 CLI 检查；完整官方 CI 尚在进行。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
 
-配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 当前为 `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`、tree `a6e60b06b28cf223dbcb43a18e06b379bb571200`。它保留 `01735f0e` 原失败并修复实际 router 描述与 catalog 不一致。两条联合门禁固定 Hepta 89028d51。6774115f 在 router 修复之后，用官方生成器同步该源码变动造成的 REA mapping；229 个 OPEN 状态和历史资格没有改变。
+配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 当前为 `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`、tree `74b69169476bc46bcfff00640363e1a89c72c734`，两条联合门禁固定 Hepta 1775。它以 6774115f 与已经合入的安装清单文档 5953493 为父提交；对 677 仅修改两个 workflow pin 和该文档，Rust、依赖、catalog、provider、harness 及生成契约字节不变。677 先前修复实际 router 描述并正常重生 REA mapping，229 个 OPEN 状态没有改变。677/890 的真实联合成功仍保留在其原版本；新 b927/1775 必须取得自己的完整与联合资格。
 
 **以下是已经合入的第一阶段历史；共同候选的完整 CI 与最终合入状态见末节。本机专项、模拟器及旧版本成功不替代共同版本资格。**
 
@@ -92,7 +92,7 @@ runtime 已有 11 个工具：hia_describe、hia_artifact、hia_read、hia_conte
 
 该 profile 是管理员配置，不是 Agent 的一次 tool 参数。原 object 默认继续省略新字段；改变 delivery 会改变 profile/request 身份。source manifest、catalog、实际 Rust router 描述及 fixed argv 必须同时一致。
 
-Agent 应从版本化发现资源学习当前语法、目标、ABI、例子、错误及证明边界；冻结上下文和预算后，提交源码/补丁及显式计划，再验证、发射、独立检查真实字节、测量与采用。MCP schema 能传递知识，不证明模型必然学会，需要真实冷启动 Agent 全流程验收。
+Agent 应从版本化发现资源学习当前语法、目标、ABI、例子、错误及证明边界；冻结上下文和预算后，提交源码/补丁及显式计划，再验证、发射、独立检查真实字节、测量与采用。MCP schema 能传递知识，不证明模型必然学会。本轮已经完成一个独立新上下文 Agent 的真实发现、首次写码、发射、证明及下游执行试验，详见末节；它只关闭这一个有限用例，不构成一般学习能力定理。
 
 算法、布局、融合、切块、内联、向量化及寄存器选择可放到 Agent 层；后端仍负责合法指令、ABI、重定位与确定性输出。可信边界应让 Agent 提出候选，让独立检查器判断具体性质。
 
@@ -209,7 +209,7 @@ QEMU 运行是有价值的 ISA/ABI 证据，不等于物理手机验收。Clang 
 | P1 | 可验证低开销后端 | 先证明 leaf，再扩展 CFG、循环、SIMD、多函数，完整匹配对照验证净收益 |
 | P1 | 跨平台统一接口 | 共同源码与 target profile，Linux A64/Mac/Android 各有实际执行与目标验证 |
 | P1 | 证明范围及可信基 | 扩展调用、循环、内存、并发的具体性质并验证 checker 健全性 |
-| P1 | 冷启动 Agent 使用 | 仅靠公开工具/资源完成真实任务，保留全部成本、失败和实际结果 |
+| P1 | 扩展已完成的单任务 Agent 验收 | 覆盖诊断修复、多个任务/目标与实际生命周期；保留失败和完整成本，未知费用不计为零 |
 | P2 | NDU 宏观收益 | 同 Agent/预算/任务、强普通对照及真实下游运行，累计成本或成功率改善 |
 | P2 | GPU/NPU 与完整设备运行时 | 单独设计、编译、安装、调度及真机验收 |
 
@@ -285,7 +285,7 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 此节待原始完整 CI 与实际联合结果终态后更新。所有旧失败和原 source pins 保留。生产配置未改；整个 worker 全 HIA 自举、shared evaluate/adopt/rollback、完整 A64 selfhost/ISA 证明、GPU/NPU、通用性能领先和 NDU 净收益仍未由本轮有限结果证明。
 
-### 容量扩展的最小具体候选（尚未实施）
+### 容量扩展的最小具体候选（独立实施中，尚未取得资格）
 
 完整函数清单显示，`selfhost.hepta` 的 `f33/keyword` 独占 584 条指令、49 个块，只有 `f30/next_token` 调用它。当前有 98 个关键词，token ID 为 300–397。最小首步是把不可变关键词数据放入独立 HIA 初始化映像，再用语义编译器中的完整字节查表替换比较阶梯；保留 scanner、数字解析、CFG 重扫和首次错误顺序。
 
@@ -303,6 +303,22 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 runtime `6774115f` 对 Hepta `89028d51` 的 [common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502257)、[audited](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502129) 及 [49 项两配置 helper](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502264) 均通过。原 object 实际 MCP/公开 CLI 字节相同并经独立 C consumer 执行 256 个输入；新 shared 场景保留独立最终字节证明、查询和实际 object/final 捕获，但没有调用其 shared 函数。该联合成功不能替代 Hepta 完整 CLI 作业，后者发现的平台 route 缺陷正在独立后继候选修复。完整 Rust CI 仍单独跟踪。
 
-### 原生 CLI 后继修复进行中
+### 原生 CLI 修复候选 1775 的匹配资格
 
-890 的 exact push 和 PR 完整 Core native 作业均在原生 15 动作 CLI 检查失败。已确认不仅帮助文字需要同步：HIA continuation 仅区分 native/selfhost，foreign build 未传递新 target。独立后继候选正在修正实际分派、HIA 控制/格式源码和 target/kind 传递，保留所有 hosted profile 在选定 native manifest 环境下的拒绝边界。原 890 的有效局部结果保留，不能改写为完整发布资格。新 Agent 观察固定 890/677，后续结果不自动转移到另一源码。
+890 的 exact push 和 PR 完整 Core native 作业均在原生 15 动作 CLI 检查失败。问题包括帮助/choices、HIA continuation 仅区分 native/selfhost，以及 foreign build 没有传递 target。原始失败记录保留；1775 是另外的修复提交。
+
+1775 同步了实际 HIA 控制与格式源码、明确平台分派，并传递 kind/target。原 20 项 CLI 测试全保留，加入 3 项实际对象架构、冲突目标和 selected-native 拒绝检查。匹配源码 cold 为 11/11、嵌套 5049/5049，80.755 秒，保留原 180+3 秒；原 CLI gate 为 23 项、0 skip、8.879 秒。3114 个文件执行前后不变。source authority 仍为 968 个成员，只有 8 项 hash 改变，另有正常重生的契约文件；后端、selfhost 编译器、Core API 和 Agent 服务代码未改。
+
+这组本地 CLI 使用 CPython 3.14.4；官方完整 CI 使用自身 3.14.10 环境，仍须单独完成。实际发射的 ELF/Mach-O machine 字段已检查，但不是新的 ARM 真机调用。所有 hosted ARM 后端在 selected native manifest 环境下继续拒绝。公开证据：[1775 摘要](evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json)、[8 项来源差量](evidence/cli-platform-sync-1775befa/PUBLIC_SOURCE_AUTHORITY_DIFF.json)、[本地环境](evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json)、[CLI 原始日志](evidence/cli-platform-sync-1775befa/cli-native-tests.public.log)。
+
+### 独立新上下文 Agent：一次实际闭环
+
+本轮启动全新会话上下文的 Agent，只提供目标函数 `((x XOR 90) + 17) mod 256`、固定 facade 入口和 30 分钟/60 调用预算，没有提供 HIA 语法或程序模板。它通过实际 Runtime 的 tools/list 与公开资源学习语法，第一次候选即通过，完成 HIA 自举发射、GNU 链接和独立 supplied-byte 证明。实际为 53 次 facade 调用、743 秒、1 个候选，无预算重置。根代理从保留记录独立复核到 1 次列表、26 accepted 和同身份的 26 completed；每次参数原样转发。
+
+该试验冻结 Hepta 89028d51 与 Runtime 6774115f。MCP 保留 Core 637 字节、对象 888 字节、共享 ELF 13176 字节。实际 compiler provenance 区分原编译器 B3 `bfd603…` 与包含 Core JSON 前端、打包器的可执行 bundle `f7cb758…`；回执记录编译器以 sealed memfd 执行，未调用 Python emitter、LLVM 或外部汇编器。
+
+Agent 自己未执行函数。根代理随后另行读取这三个确切产物，不重编译、不重链接；重新求解五项最终字节义务，以独立数学 oracle 检查全部 256 个 Core 输入，并对四组参数高位组合执行 1024 次完整 RAX 调用。sealed 文件字节及实际 RX 映射前后相同，3114 个源码文件前后相同，库与描述符关闭。该消费者约 0.630 秒，原 120 秒额度未改。
+
+试验保留了一个不完整分页 JSON 的本地解析错误，以及至少 4 次 transport read 错误；后者精确总数未知，不能伪装为零或精确统计。只重读原任务字节范围，没有重启业务身份。模型 token、费用与完整外部成本未知。这里的新上下文不是模型先验知识/权重或完整工具能力隔离的证明；单个纯 u8 程序也不能证明所有 Agent 都能学会整门语言。
+
+公开材料：[完整试验说明与复核入口](evidence/fresh-agent-890-677/README.md)、[结构化结果](evidence/fresh-agent-890-677/PUBLIC_TRIAL.json)、[实际消费者结果](evidence/fresh-agent-890-677/consumer/summary.json)、[全部调用观察](evidence/fresh-agent-890-677/consumer/observations.jsonl)。这关闭 B09 的一个有限实证用例；一般学习基准、shared evaluate/adopt、NDU 收益及生产切换仍各自开放。

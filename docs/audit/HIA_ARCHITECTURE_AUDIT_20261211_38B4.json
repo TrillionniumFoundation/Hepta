@@ -165,10 +165,12 @@
     "absolute_safety_proved": false,
     "universal_performance_superiority": false,
     "one_source_all_devices_qualified": false,
-    "production_deployment_changed": false
+    "production_deployment_changed": false,
+    "fresh_context_agent_single_task_execution_observed": true,
+    "general_cold_start_agent_learnability_proved": false
   },
   "coverage_limit": "Whole tracked-tree inventory and critical execution-chain review with targeted real execution and exact-source CI; not a claim of manual line-by-line review of every file or every remote branch.",
-  "progress": "Shared MCP/SSH and bounded physical/backend scopes pass on 677/890; full native CLI routing is under source repair, complete Rust CI pending, fresh-context Agent trial running.",
+  "progress": "CLI successor 1775 passes matching-source cold and original local CLI gate; complete official CI and new b927/1775 joint/full gates pending. One fresh-context Agent task completed on frozen 677/890 with independently verified and executed issued bytes.",
   "integrations": [
     {
       "repo": "Hepta",
@@ -236,7 +238,7 @@
       "title": "Selfhost shared Agent lifecycle",
       "status": "open",
       "acceptance": "Exact combined producer/runtime tree, independent final-image check, execution/evaluate/adopt/rollback",
-      "partial_progress": "Default object merged; scalar shared build/proof passed actual 677/890 MCP/SSH, but evaluate/adopt/rollback remain unsupported."
+      "partial_progress": "Actual 677/890 MCP/SSH finite shared build and proof, plus new Agent-produced shared artifact independently executed; shared evaluate/adopt/rollback remain unsupported."
     },
     {
       "id": "B05",
@@ -266,8 +268,9 @@
     {
       "id": "B09",
       "title": "Cold-start Agent learnability",
-      "status": "experiment_running",
-      "acceptance": "Actual model uses only discovery/resources and completes source/proof/emission/use with retained receipts"
+      "status": "closed_single_bounded_experiment",
+      "acceptance": "Actual model uses only discovery/resources and completes source/proof/emission/use with retained receipts",
+      "evidence": "53 calls/743 seconds, first candidate, actual HIA producer, fresh supplied-byte proof, 256 independent Core oracle cases and 1024 full-RAX/loaded-byte observations; general learnability unproved."
     },
     {
       "id": "B10",
@@ -284,8 +287,8 @@
     {
       "id": "B12",
       "title": "Native CLI new backend and target synchronization",
-      "status": "open_under_repair",
-      "source": "89028d51",
+      "status": "matching_source_local_qualification_pass_official_full_ci_pending",
+      "source": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
       "acceptance": "Preserved actual native CLI, target/format dispatch, hosted selection refusal and installation gate; matching-source cold and original full CI"
     }
   ],
@@ -564,18 +567,22 @@
   "final_candidate": {
     "Hepta": {
       "pr": 1269,
-      "source": "89028d51093ad1f2aa4010bda62d7ae2c4285cb6",
-      "tree": "305d8545846ddbabdd9d759a038f41f1becb44ff",
-      "status": "pending_complete_original_ci"
+      "source": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+      "tree": "bbbeb7a46971a24c865aeb847f33d11d6dce9456",
+      "status": "matching_source_cold_and_original_cli_pass_full_ci_pending",
+      "superseded": [
+        "89028d51093ad1f2aa4010bda62d7ae2c4285cb6"
+      ]
     },
     "runtime": {
       "pr": 449,
-      "source": "6774115f7563ec69d32bd4ee0d83eb5119c2ddf0",
-      "tree": "a6e60b06b28cf223dbcb43a18e06b379bb571200",
-      "status": "pending_fresh_original_ci",
+      "source": "b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f",
+      "tree": "74b69169476bc46bcfff00640363e1a89c72c734",
+      "status": "fresh_pair_full_and_joint_ci_pending",
       "superseded": [
         "01735f0e628820185a64442c3c23b76f0b9a38b7",
-        "934682cbff7e75470d2f4989c9d6d1a59ce58a64"
+        "934682cbff7e75470d2f4989c9d6d1a59ce58a64",
+        "6774115f7563ec69d32bd4ee0d83eb5119c2ddf0"
       ]
     }
   },
@@ -1378,7 +1385,7 @@
     "tree": "305d8545846ddbabdd9d759a038f41f1becb44ff"
   },
   "capacity_proposal": {
-    "status": "READ_ONLY_PROPOSAL_NOT_IMPLEMENTED_OR_QUALIFIED",
+    "status": "independent_candidate_implementation_started_not_qualified",
     "files": [
       {
         "name": "PROPOSAL.md",
@@ -1642,22 +1649,219 @@
     "shared_function_executed_by_joint": false
   },
   "fresh_agent_trial": {
-    "status": "RUNNING",
-    "agent": "/root/fresh_agent_trial",
-    "fork_turns": "none",
-    "task": "hia_audit_transform(x) = ((x XOR 90) + 17) modulo 256",
-    "call_limit": 60,
-    "wall_limit_seconds": 1800,
+    "schema": "hia.audit.fresh-agent-trial.v1",
+    "status": "PASS_BOUNDED_SINGLE_TASK_WITH_INDEPENDENT_CONSUMER",
     "source": "89028d51093ad1f2aa4010bda62d7ae2c4285cb6",
-    "runtime": "6774115f7563ec69d32bd4ee0d83eb5119c2ddf0",
-    "initial_hia_program_or_example_created": false,
-    "model_prior_knowledge_attested": false,
-    "tool_capability_isolation_attested": false,
-    "observed_allowed_facade_calls_only_required": true,
-    "model_usage": null
+    "source_tree": "305d8545846ddbabdd9d759a038f41f1becb44ff",
+    "runtime_source": "6774115f7563ec69d32bd4ee0d83eb5119c2ddf0",
+    "runtime_tree": "a6e60b06b28cf223dbcb43a18e06b379bb571200",
+    "task": "hia_audit_transform(x) = ((x XOR 90) + 17) modulo 256",
+    "input_type": "u8",
+    "output_type": "u8",
+    "budget": {
+      "started_at": "2026-12-11T20:12:21Z",
+      "finished_at": "2026-12-11T20:24:44Z",
+      "elapsed_seconds": 743,
+      "wall_limit_seconds": 1800,
+      "facade_calls": 53,
+      "facade_call_limit": 60,
+      "sessions": 1,
+      "resets": 0,
+      "model_tokens": null,
+      "model_cost": null,
+      "external_costs_complete": false
+    },
+    "method": {
+      "new_conversation_context": true,
+      "fork_turns": "none",
+      "hia_grammar_or_program_supplied_in_task": false,
+      "visible_tools": "actual eleven HIA tools projected unchanged from runtime tools/list",
+      "program_injected_by_facade": false,
+      "candidate_attempts": 1,
+      "source_revisions_after_admission_failure": 0,
+      "generated_function_executed_by_learning_agent": false,
+      "downstream_consumer_separate": true,
+      "model_prior_knowledge_attested": false,
+      "model_weights_attested": false,
+      "complete_tool_capability_isolation_attested": false,
+      "tool_restriction_basis": "trial instructions and reviewed fixed facade; not an OS capability sandbox",
+      "production_config_changed": false,
+      "adopted": false
+    },
+    "transport": {
+      "facade_sha256": "d26a32952109a498504b3bed352de2d87275deb7f9ddb6820b63fa72d2cfa1f3",
+      "configuration_sha256": "c5bbc3f66b53491f52443ecea267b678a8a1370286ed57da3df798daf7e668b0",
+      "runtime_binary_sha256": "0d5daad15cd3201ff005486d4579607c4e5f690c2d5ae560cb238f85fba6fc7b",
+      "jobctl_binary_sha256": "00316aa87e09dc7cb3127240670edb780a421760bdeeaf681771b33687e6f2f0",
+      "runtime_build": "677 debug build, Cargo dev with optimization and debug info, not a release/performance qualification",
+      "catalog_sha256": "c60546de2d9c485c263d8315a6bb7e684a588ae5bfc623c6e8369cca9fe080b3",
+      "delivery_profile": "selfhost-scalar-shared-v1",
+      "compiler_manifest_sha256": "0e493bb6597c09ea6c668ee168207ef17a0151bfa41860acedd38fd02084772d",
+      "cold_report_sha256": "6d060307157c3c25079ff94c14862b190581d3b433b10e492c490ff880592f31"
+    },
+    "authored": {
+      "format": "hia-asm.v1",
+      "bytes": 274,
+      "source_sha256": "9df62faac989fe59ff8a0e2b7ca26e1ee97dc7db7d98002a989fac182073f8e3",
+      "core_sha256": "5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00"
+    },
+    "references": {
+      "core": {
+        "id": "a-fa80cd074f27403787578941b44de5f4",
+        "sha256": "5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00",
+        "uri": "hia://artifacts/ebf08b7fb24c447ea84df8dc46b307b9"
+      },
+      "object": {
+        "id": "a-6ad608d07c0e4164a7b601257c3cb49c",
+        "sha256": "2adc92ae7ab9518eec53936b45fd7c58becea0726535a021feff6efd96e2a088",
+        "uri": "hia://artifacts/2e1bde07bef040bbb803a9dbf813c0b4"
+      },
+      "final": {
+        "id": "a-02f9c8715c194c7eb81ef2cd94511c1a",
+        "sha256": "55ac8b0a4afc1d7d4949942cedf5c215501aa6f0565a5e3477f6420629d6e78e",
+        "uri": "hia://artifacts/3e211d0b0d384add88f7035246fea1e1"
+      }
+    },
+    "receipts": {
+      "build_sha256": "dfa80bbad87c74ebc42e310e3dcc6646da6f94099b1c59dd0e782992c3c4fa0e",
+      "linked_sha256": "d91cb05c6b2e1b276f6b7e1cca2615213601595dd7a61ff69caa8f39ebea0a5c",
+      "fresh_agent_native_proof_sha256": "cf7954d7e12bccf027c2f1a27b18d66ee527fa959d9723799081fd614149de09",
+      "fresh_agent_native_evidence_sha256": "d4ccf77d3b548e060554ada1bc844463263de9e2e910a9542c71a97d0980b394"
+    },
+    "build": {
+      "backend": "hia-selfhost",
+      "output_kind": "shared",
+      "target": "x86_64-unknown-linux-gnu",
+      "object_bytes": 888,
+      "shared_bytes": 13176,
+      "gnu_linker_used": true,
+      "llvm_codegen_used": false,
+      "external_assembler_used": false,
+      "fallback_used": false
+    },
+    "record_index": {
+      "facade_calls": 53,
+      "tool_counts": {
+        "tools/list": 1,
+        "hia_describe": 4,
+        "hia_read": 30,
+        "hia_artifact": 8,
+        "hia_context": 2,
+        "hia_candidate": 2,
+        "hia_verify": 4,
+        "hia_emit": 2
+      },
+      "domain_status_counts": {
+        "tool_list": 1,
+        "accepted": 26,
+        "completed": 26
+      },
+      "all_facades_completed": true,
+      "all_params_unchanged": true,
+      "all_no_program_injection": true
+    },
+    "independent_consumer": {
+      "actual_loaded_bytes_stable": true,
+      "automatic_retry": false,
+      "cleanup": {
+        "descriptor_closed": true,
+        "library_closed": true
+      },
+      "compiler_or_linker_invoked": false,
+      "core_cases": 256,
+      "export": "hia_audit_transform",
+      "fresh_independent_obligations": 5,
+      "full_source_stable": true,
+      "input_hashes": {
+        "core": "5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00",
+        "final": "55ac8b0a4afc1d7d4949942cedf5c215501aa6f0565a5e3477f6420629d6e78e",
+        "object": "2adc92ae7ab9518eec53936b45fd7c58becea0726535a021feff6efd96e2a088"
+      },
+      "issued_inputs_sha256": "4d7535d31b722c3f5a500c2b4ab760ee1dec1459c464d25aaa6551e9acca9ff7",
+      "model_weights_attested": false,
+      "native_calls": 1024,
+      "old_receipt_used_as_execution_authority": false,
+      "original_errors": [],
+      "performance_benchmark": false,
+      "proof_property": "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation",
+      "schema": "hepta.hia.audit.fresh-agent-consumer.v1",
+      "source": "89028d51093ad1f2aa4010bda62d7ae2c4285cb6",
+      "source_files": 3114,
+      "status": "PASS",
+      "task": "((x XOR 90) + 17) modulo 256",
+      "tree": "305d8545846ddbabdd9d759a038f41f1becb44ff",
+      "universal_agent_learnability_proved": false,
+      "wall_seconds": 0.62999765900895,
+      "whole_budget_seconds": 120,
+      "whole_language_soundness_proved": false
+    },
+    "failures_and_limits": [
+      {
+        "kind": "preflight_configuration_rejection",
+        "scope": "before Agent trial, excluded from its 53 calls",
+        "reason": "operator host does not accept command-sandbox allowed_cwd_prefixes; unsupported declaration removed, original failure retained",
+        "system_ssh_or_keys_changed": false
+      },
+      {
+        "kind": "local_pagination_parse_error",
+        "scope": "Agent report",
+        "reason": "incomplete catalog resource page parsed as whole JSON; complete initial tools/list schemas already read; no candidate restart"
+      },
+      {
+        "kind": "process_read_transport_errors",
+        "minimum_failed_responses": 4,
+        "exact_count": null,
+        "reason": "some failed parallel helper responses were not fully retained; reread only original jobs/byte offsets; no domain request restarted"
+      },
+      {
+        "kind": "generalization",
+        "reason": "one bounded pure-u8 function; not general cold-start learnability or a model-prior-knowledge experiment"
+      },
+      {
+        "kind": "proof_trust",
+        "reason": "Python Core/x86/ELF/checker and identified Z3 remain trusted; full ISA, checker soundness, full language, concurrency/faults/side channels not proved"
+      }
+    ],
+    "claim_limits": {
+      "universal_agent_learnability_proved": false,
+      "whole_worker_selfhosted": false,
+      "whole_language_soundness_proved": false,
+      "absolute_safety_proved": false,
+      "production_activated": false,
+      "performance_benchmark": false,
+      "ndu_economic_benefit_established": false
+    },
+    "public_evidence": "docs/audit/evidence/fresh-agent-890-677",
+    "consumer_summary_sha256": "c16d65fa52ca0584fb30cd4511309ee78bd145a5e021bce9418f3f4225d4d376",
+    "trial_record_index_sha256": "4d1853c049bf70838fdfdfd8237616a20df0361b207cadfeb1618c7c7d3d8223"
   },
   "current_main": {
     "Hepta": "52e770dcd62d4a8a85a773c561aa103598d387ed",
     "runtime": "5953493e7da60a2b1a8c3a0675162a4766a01fce"
+  },
+  "cli_successor": {
+    "source": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+    "tree": "bbbeb7a46971a24c865aeb847f33d11d6dce9456",
+    "cold": {
+      "outer_passed": 11,
+      "outer_total": 11,
+      "nested_passed": 5049,
+      "nested_total": 5049,
+      "wall_seconds": 80.75463772693183,
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3
+    },
+    "cli": {
+      "tests": 23,
+      "skips": 0,
+      "seconds": 8.879,
+      "python": "3.14.4"
+    },
+    "official_python": "3.14.10",
+    "official_full_ci": "pending",
+    "source_authority_members": 968,
+    "source_authority_changed": 8,
+    "backend_and_agent_implementation_boundaries_unchanged": true,
+    "evidence": "docs/audit/evidence/cli-platform-sync-1775befa"
   }
 }
