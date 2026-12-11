@@ -4,6 +4,22 @@ on:
   push:
     paths:
       - '.github/workflows/hia-native-source-derivation.yml'
+      - 'tools/hia_native_final_workflow_history.py'
+      - 'tools/hia_native_final_workflow_selection.py'
+      - 'tests/fixtures/hia_native_final_workflow_history_v1.json'
+      - 'tests/hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_service_source_capture.py'
+      - 'tests/test_hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_workflow_selection.py'
+      - 'tools/hia_native_final_source_profile.py'
+      - 'tools/hia_native_final_native_prepare.py'
+      - 'tools/hia_native_final_policy_prepare.py'
+      - 'tools/hia_native_final_source_derivation.py'
+      - 'tools/hia_native_final_source_history.py'
+      - 'tools/author_hia_native_final_distribution_frontend.py'
+      - 'tools/export_hia_native_final_bootstrap.py'
+      - 'docs/HIA_NATIVE_SOURCE_COMPOSITION.json'
+      - 'docs/HIA_CORE_NATIVE_RETIREMENT.json'
       - 'tools/hia_current_native_prepare.py'
       - 'tools/hia_current_native_source_profile.py'
       - 'tools/hia_current_source_derivation.py'
@@ -319,13 +335,23 @@ jobs:
           }, indent=2) + '\n')
           print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
           PY
+      - name: Check complete final workflow and retained capture source selections
+        id: final_source_selection
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_native_final_workflow_selection \
+            tests.test_hia_native_final_service_capture_scope \
+            2>&1 | tee "$HIA_DERIVATION/final-source-selection.log"
+          git diff --exit-code
       - name: Capture the complete committed source inputs before preparation
         id: source_capture
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_current_source_derivation.py capture-inputs \
-            --authority-profile current-package-rank-status-1912-v1 \
+          python -I -B tools/hia_native_final_source_derivation.py capture-inputs \
+            --authority-profile native-proof-retirement-register-source-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
             --output "$HIA_DERIVATION/source-input" \
@@ -416,9 +442,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/hia_background_bridge_native_prepare.py --background-bridge-profile background-full-u64-error-length-v1 \
+          python -I -B tools/hia_native_final_native_prepare.py --background-bridge-profile background-full-u64-error-length-v1 \
             --frontend-vm-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
-            --native-source-profile current-package-rank-status-1912-v1 \
+            --native-source-profile native-proof-retirement-register-source-v1 \
+            --common-operator-profile native-proof-retirement-register-common-operator-source-v1 \
             --generation-composite-profile generation-borrowed-composites-v1 \
             --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
             --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
@@ -428,17 +455,17 @@ jobs:
           from hashlib import sha256
           import json, os, subprocess, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
+          from tools.hia_native_final_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           seeds = json.loads((root / 'preseed/report.json').read_bytes())
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           captured_profile = json.loads((root / 'source-input/report.json').read_bytes())['authority_profile']
           assert seeds['passed'] and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61
-          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1912
+          assert prep['passed'] and not prep['changed_sources'] and prep['source_count'] == 1878
           assert not prep['changed_development_artifacts']
           assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
-          assert captured_profile == {'name': 'current-package-rank-status-1912-v1', 'paths': 1912,
-          'complete_authority': {'bytes': 115217, 'sha256': '9c91ed2a76c82c997815ff449ad5e5a47f5cc1806ecff1e549027675b6d2809f'}}
+          assert captured_profile == {'name': 'native-proof-retirement-register-source-v1', 'paths': 1878,
+          'complete_authority': {'bytes': 112859, 'sha256': 'f9ee94c7937c40ef68aacac70bcebd9a799ea920e22d99f90fced558f2d380ec'}}
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
           expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
           captured = json.loads((root / 'source-input/report.json').read_bytes())
@@ -458,8 +485,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HIA_DERIVATION"
-          python -I -B tools/hia_generation_source_derivation.py capture-products \
-            --authority-profile current-package-rank-status-1912-v1 \
+          python -I -B tools/hia_native_final_source_derivation.py capture-products \
+            --authority-profile native-proof-retirement-register-source-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --preparation "$HIA_DERIVATION/preparation" \
             --source-input "$HIA_DERIVATION/source-input" \
@@ -482,7 +509,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -I -B tools/author_hia_native_distribution_frontend.py \
+          python -I -B tools/author_hia_native_final_distribution_frontend.py \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" --output "$HIA_DERIVATION/authoring" \
             2>&1 | tee "$HIA_DERIVATION/authoring.log"
@@ -518,12 +545,12 @@ jobs:
           from pathlib import Path
           import json, os, sys
           sys.path.insert(0, os.environ['GITHUB_WORKSPACE'])
-          from tools.hia_background_bridge_source_derivation import validate_preparation_selection
+          from tools.hia_native_final_source_derivation import validate_preparation_selection
           root = Path(os.environ['HIA_DERIVATION'])
           prep = json.loads((root / 'preparation/report.json').read_bytes())
           assert validate_preparation_selection(prep, Path(os.environ['GITHUB_WORKSPACE']))
           PY
-          python -I -B tools/export_hia_borrowed_u64_bootstrap.py \
+          python -I -B tools/export_hia_native_final_bootstrap.py \
             --source-profile inline-read-guarded-word-c2-service-borrowed-u64-v1 \
             --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
             --expected-tree "$(git rev-parse HEAD^{tree})" \
