@@ -1,0 +1,127 @@
+"""Explicit operator-selected compiler producer for the one-request worker.
+
+Selection does not grant arbitrary tool callers executable or path authority.
+The existing selfhost builder owns native execution and its original deadline;
+this adapter only binds that producer to the Agent's profiles and receipts.
+"""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from contextvars import ContextVar
+from hashlib import sha256
+import json
+from pathlib import Path
+import time
+
+from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_program_selfhost
+
+_ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
+IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
+
+
+def _wire(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+class SelfhostProducer:
+    kind = "selfhost"
+    codegen_backend = "hia-selfhost"
+
+    def __init__(self, manifest, manifest_sha256):
+        self.manifest = Path(manifest).absolute()
+        self.selection = _Selection(self.manifest, manifest_sha256)
+
+    def description(self):
+        self.selection.check()
+        value = self.selection.value
+        return {"schema": IDENTITY_SCHEMA, "kind": self.kind, "profile": PROFILE,
+                "target": TARGET, "manifest_schema": SCHEMA,
+                "compiler_manifest_sha256": self.selection.sha256,
+                "compiler_executable_sha256": value["executable_sha256"],
+                "compiler_source_sha256": dict(value["source_sha256"]),
+                "compiler_cold_report_sha256": value["cold_report_sha256"],
+                "compiler_provenance": {key: value[key] for key in
+                    ("compiler_sha256", "frontend_sha256", "packer_sha256")},
+                "qualification": "development" if value["cold_report_sha256"] is None else
+                    "operator_pinned_cold_report_identity_not_independent_replay",
+                "whole_worker_self_hosted": False}
+
+    def backend_identity(self, worker_source_sha256):
+        return sha256(_wire({"producer": self.description(),
+                             "worker_source_sha256": worker_source_sha256})).hexdigest()
+
+    def build(self, program, output, *, kind, machine_plan, timeout_seconds,
+              foreign_buffer_exports=()):
+        deadline = time.monotonic() + timeout_seconds
+        self.selection.check()
+        result = build_program_selfhost(program, output, manifest=self.manifest,
+            manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
+            foreign_buffer_exports=foreign_buffer_exports, timeout_seconds=deadline - time.monotonic())
+        self.selection.check()
+        if time.monotonic() >= deadline:
+            from .hia_program_selfhost import SelfhostBuildRejected
+            raise SelfhostBuildRejected("E_HIA_SELFHOST_TIMEOUT", "producer exhausted its original compilation budget")
+        return result
+
+    def check_receipt(self, receipt, program, data):
+        """Check the retained producer observation against the exact subject."""
+        from .hia_agent_store import reject
+        selected = self.description()
+        exports = sorted(program.scalar_entrypoints)
+        value = program.as_dict()
+        value["exports"] = exports
+        compiler_wire = _wire(value)
+        expected = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
+                    "status": "native_emitted_not_executed", "profile": PROFILE,
+                    "target": TARGET, "kind": "object",
+                    "input_sha256": program.input_sha256, "core_sha256": program.sha256,
+                    "compiler_wire_sha256": sha256(compiler_wire).hexdigest(),
+                    "artifact_sha256": sha256(data).hexdigest(), "artifact_bytes": len(data),
+                    "object_sha256": sha256(data).hexdigest(), "exports": exports}
+        expected.update({key: selected[key] for key in (
+            "compiler_manifest_sha256", "compiler_executable_sha256",
+            "compiler_source_sha256", "compiler_cold_report_sha256", "compiler_provenance")})
+        if (type(receipt) is not dict
+                or any(receipt.get(key) != expected_value for key, expected_value in expected.items())):
+            reject("E_HIA_RECEIPT_BINDING", "selfhost producer receipt differs from its exact inputs")
+        capture = receipt.get("capture")
+        if (type(capture) is not dict or capture.get("returncode") != 0
+                or capture.get("execution") != "sealed-memfd-exec"
+                or capture.get("leader_reaped") is not True
+                or capture.get("stdout_complete") is not True
+                or capture.get("stderr_complete") is not True
+                or capture.get("stderr_bytes") != 0
+                or capture.get("stdin_sha256") != sha256(compiler_wire).hexdigest()
+                or capture.get("stdin_written_bytes") != len(compiler_wire)
+                or capture.get("stdout_sha256") != sha256(data).hexdigest()
+                or capture.get("stdout_bytes") != len(data)):
+            reject("E_HIA_RECEIPT_BINDING", "selfhost receipt lacks its completed native compilation")
+        claims = receipt.get("claims")
+        required_claims = {"native_representation_and_codegen": True,
+            "python_emitter_used": False, "external_linker_used": False,
+            "fallback_used": False, "compiler_executed": True,
+            "generated_program_executed": False, "hosted_cli_and_publication": True,
+            "operator_pin_is_correctness_proof": False,
+            "whole_native_delivery_qualified": False, "production_activated": False}
+        if claims != required_claims:
+            reject("E_HIA_RECEIPT_BINDING", "selfhost receipt scope differs from its producer")
+
+
+def selected_compiler_producer():
+    return _ACTIVE.get()
+
+
+@contextmanager
+def compiler_producer_scope(manifest=None, manifest_sha256=None):
+    """An explicit worker scope; no environment or tool-argument selection."""
+    if (manifest is None) != (manifest_sha256 is None):
+        raise ValueError("selfhost compiler manifest and SHA256 must be selected together")
+    if _ACTIVE.get() is not None:
+        raise ValueError("a compiler producer is already selected in this worker scope")
+    producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256)
+    token = _ACTIVE.set(producer)
+    try:
+        yield producer
+    finally:
+        _ACTIVE.reset(token)

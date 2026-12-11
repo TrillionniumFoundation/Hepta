@@ -278,8 +278,10 @@ PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
             'plan': ARTIFACT, 'verification_receipt': ARTIFACT})
 
 tool('hia_emit',
-     'Emit machine code with HIA direct code generation only. Use the published canonical '
-     'lowering or an explicit, supported and checked Agent machine plan. No implicit optimizer, '
+     'Emit machine code using the operator-selected HIA producer. The direct producer accepts '
+     'canonical lowering or an explicit supported checked Agent machine plan. The selfhost '
+     'producer accepts only explicit primitive v8 scalar canonical object output with its '
+     'server-pinned compiler; callers cannot choose an executable or compiler pin. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -290,9 +292,11 @@ tool('hia_emit',
                 verification_receipts=array(ARTIFACT, 16))),
      obj({'candidate': ARTIFACT, 'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT,
           'backend_profile': PROFILE, 'target_profile': PROFILE,
-          'codegen_backend': {'const': 'hia-direct'}, 'llvm_codegen_used': {'const': False},
+          'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
-          'native_execution_observed': {'const': False}, 'adopted': {'const': False}}))
+          'native_execution_observed': {'const': False}, 'adopted': {'const': False}},
+         allOf=[{'if': {'properties': {'codegen_backend': {'const': 'hia-selfhost'}}},
+                 'then': {'properties': {'linker_used': {'const': False}}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
@@ -488,6 +492,12 @@ completed = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fix
                  'external_assembler_used': False, 'linker_used': False,
                  'native_execution_observed': False, 'adopted': False}}
 validate_case('hia_emit', 'outputSchema', completed, True, 'emit.completed_receipt_shape')
+selected_selfhost = copy.deepcopy(completed)
+selected_selfhost['result']['codegen_backend'] = 'hia-selfhost'
+selected_selfhost['result']['linker_used'] = False
+validate_case('hia_emit', 'outputSchema', selected_selfhost, True, 'emit.selfhost_object_receipt')
+selected_selfhost['result']['linker_used'] = True
+validate_case('hia_emit', 'outputSchema', selected_selfhost, False, 'emit.selfhost_reject_linker_claim')
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True

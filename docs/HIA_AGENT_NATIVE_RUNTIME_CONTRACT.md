@@ -390,6 +390,63 @@ components in HIA. Self-hosting still requires actual HIA compiler sources and a
 repeatable multi-generation bootstrap. An Agent-driven optimization loop does not
 itself establish self-hosting or autonomous recursive improvement.
 
+### 11.1. Operator-selected selfhost object producer
+
+The worker now accepts one optional, paired administrator selection:
+`--selfhost-compiler-manifest PATH --selfhost-compiler-sha256 SHA256`. The digest
+is the SHA256 of the complete manifest file bytes, not of its executable. The
+existing `hepta.hia.program-selfhost-compiler.v1` manifest independently pins the
+closed native executable, its sources, compiler/frontend/packer identities and
+an optional cold report identity. This selection is not a tool argument; an
+Agent cannot provide an executable, manifest path or pin through `hia_emit`.
+The selected producer is fixed for the worker. Omitting both arguments retains
+the direct producer. Supplying only one argument is an admission failure.
+
+For example, the administrator obtains the exact installed worker identities
+with the same producer selection used for subsequent requests:
+
+```sh
+python -B -E -s -m hepta.hia_agent_worker --installation-manifest \
+  --selfhost-compiler-manifest /srv/hia/compiler/compiler-manifest.json \
+  --selfhost-compiler-sha256 MANIFEST_SHA256
+```
+
+The selfhost `backend_sha256` binds the actual installed worker source inventory
+and the complete producer description. That description includes the manifest,
+executable, compiler sources and declared provenance identities. Moving identical
+installed bytes does not change the identity. A null cold report digest remains
+an explicit development build; a non-null operator pin records an identity and
+does not independently replay or prove its qualification. The worker report
+continues to use its existing worker, backend, catalog and runtime profile pins.
+
+Discovery exposes the selected backend, an executable v8 example, canonical
+object output, and the limits of the selected proof and machine-plan profiles.
+This first slice admits the existing bounded primitive v8 compiler and scalar
+public ABI only. Internal buffers, loans and direct calls remain governed by
+that existing compiler's admission. Shared output, foreign buffer exports and
+Agent machine plans are unsupported. Nominal/composite Core and unsupported
+schemas are refused by the existing compiler adapter; there is no schema
+upgrade or fallback to direct code generation.
+
+Successful `hia_emit` reports `codegen_backend: "hia-selfhost"`, with no external
+assembler, linker, candidate execution or adoption. Its retained
+`hepta.hia.agent.build.v2` receipt includes `producer.kind: "selfhost"` and the
+original completed native compiler receipt. The object artifact and its metadata
+bind the same producer and installed source. `encoding_check` reexecutes this
+same pinned native compiler and compares the complete retained object; it never
+replaces that producer with the direct emitter. The direct producer retains its
+existing `hepta.hia.agent.build.v1` receipt and `"hia-direct"` result.
+
+This is a compiler producer integration. Python still owns the service,
+admission, durable request lifecycle and publication; it is not a self-hosted
+whole worker or full Core closure. The shared-only independent machine proof,
+evaluation and adoption profiles do not become available for these objects.
+Actual native tests cover discovery, direct calls and branches, internal returned
+loans, retained object encoding replay, request replay across service restart,
+and the one-request worker. Separate C callers check ordinary scalar results;
+that explicit test linkage is not hidden service linkage or a universal proof.
+The native CI gate supplies its current source cold report to those tests.
+
 ## 12. Catalog validation scope
 
 The accompanying catalog contains self-contained JSON Schemas for the
