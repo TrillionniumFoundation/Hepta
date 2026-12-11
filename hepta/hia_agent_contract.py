@@ -25,12 +25,14 @@ DISCOVERY_FILES = (
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
     "HIA_AGENT_ARM64_OBJECT_V1.md",
+    "HIA_ARM64_NATIVE_ENCODING.md",
 )
 
 
 NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/machine_plan.hepta',
     'examples/hia_bootstrap/machine_encoding.hepta',
+    'examples/hia_bootstrap/arm64_encoding.hepta',
     'examples/hia_bootstrap/machine_state.hepta',
     'examples/hia_bootstrap/machine_instructions.hepta',
     'examples/hia_bootstrap/worker_report.hepta',
