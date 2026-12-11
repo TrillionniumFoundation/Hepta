@@ -10,6 +10,11 @@ import tempfile
 from . import __version__
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
+HIA_BUILD_BACKENDS = ("native", "selfhost", "aarch64-direct",
+                      "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
+HIA_BUILD_TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
+                     "arm64-apple-macos13", "aarch64-linux-android")
+
 def agent_capabilities():
     """Describe the Core-only hosted entry, not whole native closure."""
     return {
@@ -21,7 +26,7 @@ def agent_capabilities():
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
         "build": {"backend": "native", "kind": "object",
                   "target": "x86_64-unknown-linux-gnu", "fallback": False,
-                  "available_backends": ["native", "selfhost", "aarch64-direct", "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"],
+                  "available_backends": list(HIA_BUILD_BACKENDS),
                   "aarch64_direct": {"target": "aarch64-unknown-linux-gnu",
                                      "kind": "object", "self_hosted": False,
                                      "native_execution_qualified": False},
@@ -80,9 +85,9 @@ def _reference_hia_main(argv=None):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=["native", "selfhost", "aarch64-direct", "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"], default="native")
+            command.add_argument("--backend", choices=HIA_BUILD_BACKENDS, default="native")
             command.add_argument("--kind", choices=["object"], default="object")
-            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "arm64-apple-macos13", "aarch64-linux-android"], default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=HIA_BUILD_TARGETS, default="x86_64-unknown-linux-gnu")
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)

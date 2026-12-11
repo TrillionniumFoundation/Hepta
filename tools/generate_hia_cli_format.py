@@ -793,8 +793,7 @@ def _metadata():
     symbols = {name: intern(text) for name, text in fixed.items()}
     option_strings = {field: [text for text, number in grammar.TOKENS if number == field]
                       for field in range(19) if field not in (15, 16)}
-    choice_values = {2: grammar.SCHEMAS, 4: ("native", "selfhost"), 5: ("object",),
-                     6: ("x86_64-unknown-linux-gnu",), 16: grammar.ACTIONS}
+    choice_values = {**grammar.CHOICES, 16: grammar.ACTIONS}
     def metavar(field):
         if field in choice_values:
             return "{" + ",".join(choice_values[field]) + "}"
