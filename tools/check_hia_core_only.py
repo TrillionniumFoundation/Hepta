@@ -23,6 +23,20 @@ FORBIDDEN_MODULES=frozenset({
 # names; changing those names would not be a source migration.
 ACTIVE_SOURCE_ROOTS = frozenset({'examples', 'tests', 'formal', 'benchmarks'})
 CORE_SOURCE_SCHEMA = re.compile(r'hepta\.hia\.(?:program|composite)\.v[0-9]+\Z')
+HISTORICAL_EVIDENCE_SOURCE = re.compile(r'^Source: `([0-9a-f]{40})`\.$', re.MULTILINE)
+
+
+def _current_documented_scripts(text, relative):
+    """Check local instructions against this tree, preserving versioned evidence.
+
+    An immutable-source review under docs/evidence names its own source commit;
+    its path strings are observations of that tree, not current local commands.
+    All other Core-only document checks still apply to the complete raw text.
+    """
+    if relative.parts[:2] == ('docs', 'evidence') and HISTORICAL_EVIDENCE_SOURCE.search(text):
+        return ()
+    local = re.sub(r'https?://[^\s<>`]+', '', text)
+    return re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py\b', local)
 
 
 def _is_active_json_source(path, relative):
@@ -121,7 +135,7 @@ def check(root=ROOT):
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
             if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
-            for reference in re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py\b',text):
+            for reference in _current_documented_scripts(text, p.relative_to(root)):
                 if not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')
     for name in ['docs/HIA_SOURCE_SCALAR_EXPORTS_20261028.md',

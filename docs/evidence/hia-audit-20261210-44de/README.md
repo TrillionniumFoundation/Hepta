@@ -47,6 +47,8 @@ native PR 日志 SHA256 为 3015a96303d84f0a098aa6bfef28d95a9c519836ef1e79cc90ce
 
 后续 Hepta push native 已成功；#1245 只在全部 check-runs 成功后合并为 b9c63fce45f2b85f7770c0c517dc485aee9fbab1，tree 与 fb52 和已测预合并相同。旧 06:47 快照保持原样，成功依据由新增原始日志与合并收据提供。
 
+审计文档提交 8a0914 的 PR source job 149821195567 在文档脚本引用检查失败：[完整原日志 gzip](audit-8a0914-document-reference-ci.log.gz)。检查器把外部链接、以及明确标注完整来源提交的历史证据中的路径，都按 main 本地脚本检查，因此误报跨分支源码。报告改为引用同一固定原生提交的 controller 发布声明；检查器同时修正了来源域：外部 URL 不作本地命令，docs/evidence 下具有完整 Source 提交头的审查按具名历史观察处理，其余当前本地引用、删除语言边界和旧 CLI 禁用检查保持执行。原始审查文件完全未改，新增三项控制覆盖相邻本地命令、来源头/目录范围和旧 CLI 仍被拒绝。真实 support_contract 生产器仅重算两个开发源码身份，926 个声明路径及其他合同字段不变。这个失败属于后续审计文档检查，不能覆盖或反向否定已完成的 #1245 原修复验证；当前提交仍等待自身完整 CI。
+
 ## 原生构建与冷启动
 
 - [native-fb103-derivation-summary.json](native-fb103-derivation-summary.json) 和 [native-fb103-stages.stdout.log](native-fb103-stages.stdout.log)：原九阶段派生、真实 producer 输出与十三项交付成员的来源/长度/hash/退出状态。九阶段约 427.382 s，原构造 360 s、native 180+3 s 未改；这些记录不授予 installed Worker 资格。
@@ -149,3 +151,5 @@ Desktop 的 [只读脚本](desktop-isa-snapshot.py)、[原始 stdout](desktop-is
 归档应按 manifest 核对完整成员、长度与 SHA256，再读取结果。运行新验证前应使用精确 source、原固定依赖、正常 umask、显式完整 Git 对象、独立输出目录和原预算；不能合成 current_sources、覆盖旧 pin、删除失败或把 unknown 计为 PASS。
 
 本 README 的文件表是阅读索引。[FILES.json](FILES.json) 按路径列出本目录除清单自身以外所有文件的长度、SHA256 与 Git blob 身份；它定义该版本具体收录的完整文件集合。本目录不授予生产激活，不宣称所有 blocker 已关闭。
+
+源码域修复的原11项 Core-only 控制与新增3项一起完成 **14/14 PASS**：unittest 27.403 s，外部27.512603364 s，180 s界限；[原stderr](document-source-domain/source-controls.stderr)、[过程记录](document-source-domain/source-controls.process.json)。这只验证当前开发检查器，不替代 native 构造或整包安装。
