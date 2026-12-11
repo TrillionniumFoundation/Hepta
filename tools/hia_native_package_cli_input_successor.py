@@ -1,9 +1,10 @@
 """Compare retained CLI support pins without replacing physical current inputs.
 
 The existing package guard materializes its original builder and the nine
-actual current owners. Only its two obsolete support-pin comparisons receive
-complete, bidirectionally checked predecessors. This is source test custody;
-it grants no cold, native execution, or product qualification.
+actual current owners. Its original two-path comparison remains fixed; an
+explicit additional successor handles four later support inputs and one complete
+continuation of the original CLI path. This is source test custody; it grants no
+cold, native execution, or product qualification.
 """
 import json
 from pathlib import Path
@@ -110,10 +111,13 @@ class InputComparison:
         require(history.pin(previous) == PREVIOUS_READER_PIN
                 and compose_reader(previous) == reader_raw,
                 "CLI input successor changed another original guard statement")
+        from tools.hia_native_package_cli_additional_successor import AdditionalComparison
+        self.additional = AdditionalComparison(current, inputs, retained_profile,
+                                               original_support=self.support)
         require(set(selected["support_sources"]) == {TEST},
                 "CLI input successor support inventory differs")
         for name, expected in selected["support_sources"].items():
-            require(history.pin(self.support.take(name)) == expected,
+            require(history.pin(self.additional.support_predecessor(name, self.support.take(name))) == expected,
                     "CLI input successor complete support source changed: " + name)
         relations = selected["source_relations"]
         require(type(relations) is dict and set(relations) == set(PATHS)
@@ -128,7 +132,9 @@ class InputComparison:
                 relation = relations[name]
                 require(relation["original_source"] == retained_profile["current_input_sources"][name],
                         "CLI input successor selected another predecessor: " + name)
-                compared[name] = history.original_source(data, relation)
+                compared[name] = history.original_source(self.additional.original_input(name, data), relation)
+            elif name in self.additional.paths:
+                compared[name] = self.additional.sources[name]
             require(history.pin(compared[name]) == retained_profile["current_input_sources"][name],
                     "CLI input successor unprojected support source changed: " + name)
         self.sources = MappingProxyType(compared)
@@ -144,6 +150,7 @@ class InputComparison:
             "physical_capture_rewritten": False, "original_assertions_rewritten": False,
             "native_authority_changed": False, "native_execution_claimed": False,
             "whole_native_delivery_qualified": False,
+            "additional_input_comparison": self.additional.review,
         }
         self._review = canonical(self.review)
         self.verify()
@@ -160,3 +167,4 @@ class InputComparison:
                     "CLI input successor physical input changed at terminal: " + name)
         self.current.verify()
         self.support.verify()
+        self.additional.verify()
