@@ -9,6 +9,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -70,8 +71,10 @@ def historical_fixture(destination):
                 elif member.isfile():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with target.open("xb") as stream:
-                        stream.write(archive.extractfile(member).read())
-                    target.chmod(member.mode & 0o777)
+                        shutil.copyfileobj(archive.extractfile(member), stream, length=1 << 20)
+                    # Git tree modes describe a normal 0644/0755 checkout;
+                    # archive's default tar.umask can add group write access.
+                    target.chmod(0o755 if member.mode & 0o111 else 0o644)
                     names.append(member.name)
                 else:
                     raise ValueError("historical fixture requires complete regular source files")
