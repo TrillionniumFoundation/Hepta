@@ -107,3 +107,6 @@ The regression module `tests.test_hia_scalar_leaf` exercises actual ELF linkage,
 all-input model checks, all 256 u8 inputs with dirty high ABI bits, sealed loaded
 bytes, the old canonical layout, independent noncanonical bytes and static
 rejection controls. This document makes no timing or Rust/C++ superiority claim.
+
+The separate [v2 immediate-choice plan](HIA_SCALAR_LEAF_IMMEDIATES_V2.md) is
+explicitly opt-in and retains this v1 plan, instruction policy and default behavior.
