@@ -1,0 +1,107 @@
+{
+  "schema": "hia.audit.keyword-module-independent-review.v1",
+  "source": "c39158c1c50959d364aba2b7dc41b9ac8b8f6035",
+  "tree": "78304618db4c5a196317a383796377d0becc4914",
+  "base": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+  "source_blob": "345828b48c7e01281dcf85a064dab0ce02ee550f",
+  "root_reviewed_nongenerated_files": [
+    ".github/workflows/hia-core.yml",
+    "docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md",
+    "tests/test_hia_selfhost_keyword_delivery.py",
+    "tests/test_hia_selfhost_keyword_modules.py",
+    "tools/build_hia_selfhost_keyword_bundle.py",
+    "tools/generate_hia_selfhost_keyword_modules.py",
+    "tools/hia_selfhost_contract.py",
+    "tools/hia_selfhost_keyword_cases.py",
+    "tools/hia_selfhost_keyword_child.py",
+    "tools/hia_selfhost_keyword_delivery.py",
+    "tools/hia_selfhost_keyword_delivery_cases.py",
+    "tools/qualify_hia_selfhost_keyword_bundle.py"
+  ],
+  "workspace_lower_bound_instruction_present": true,
+  "guards_unchanged_from_prior_manual_review": true,
+  "workspace_source_output_refusal_order_checked": true,
+  "table_full_content_authentication_claimed": false,
+  "bare_semantic_standalone_compiler_claimed": false,
+  "default_MCP_producer_switched": false,
+  "ELF_delivery_body_and_prefix_bindings_reviewed": true,
+  "qualification_pending": true,
+  "classic_cold": {
+    "cold_budget": [
+      180,
+      3
+    ],
+    "cold_nested_checks": 5049,
+    "cold_nested_false": [],
+    "cold_nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+    "cold_sha256": "aa3b86fcada386d53117d66a00f43d116275895d804de1db1ee86c60e68b031d",
+    "cold_status": "COLD_SELFHOST_REPLAY_PASS",
+    "source_after_sha256": "556848e808d798b299aa1e3d1ce3863287225ca7b4bb37c3e50278a1e1a50fbd",
+    "source_before_equals_after": true,
+    "source_before_sha256": "556848e808d798b299aa1e3d1ce3863287225ca7b4bb37c3e50278a1e1a50fbd",
+    "source_count": 3127,
+    "source_manifest_count": 982,
+    "outer_checks_passed": 11,
+    "wall_seconds": 78.14159505208954,
+    "observation": "root independently read original cold and before/after reports"
+  },
+  "first_failed_module_attempt": {
+    "outer": {
+      "checks": 5,
+      "elapsed_ns": null,
+      "failed": {
+        "nested_native_qualification_pass": false,
+        "nested_source_identity_matches": false,
+        "owned_process_completed_before_original_deadline": false
+      },
+      "file": "keyword-bundle.json",
+      "owner": {
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 15568203,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 551237896125987
+        },
+        "exit_observed_before_deadline": true,
+        "returncode": 1,
+        "status": "QUALIFICATION_FAILED",
+        "timed_out": false
+      },
+      "sha256": "75b0b2e3115fd9d23be6df483c8138d60616d997fc42b033b7ccf4d501cfde9d",
+      "status": "FAIL"
+    },
+    "nested": {
+      "checks": 5125,
+      "elapsed_ns": 92738874019,
+      "failed": {
+        "family_modified-alpha-R1": false,
+        "family_modified-alpha-R2": false,
+        "family_modified-module-R1": false,
+        "family_modified-module-R2": false,
+        "family_names_modified_status": false,
+        "family_names_original_status": false,
+        "family_original-alpha-R1": false,
+        "family_original-alpha-R2": false,
+        "family_original-module-R1": false,
+        "family_original-module-R2": false
+      },
+      "file": "keyword-bundle.evidence/qualification.json",
+      "owner": {},
+      "sha256": "4e99f736edeb6491b4a65eced04840e115ba292c3e3a0f2b79c22298aa1c0ae8",
+      "status": "FAIL"
+    },
+    "status": "failed_preserved",
+    "cause_under_review": "names family alpha/module own-source image identity",
+    "resource_limits_unchanged": true,
+    "cleanup_complete": true,
+    "confirmed_cause": "Legacy names reference reads monolithic selfhost.hepta, and its phase ignores the supplied semantic source; R1/R2 outputs are compared with the new bundle. Candidate-specific component reconstruction is required, including the previously passing old-monolith ELF case."
+  },
+  "source_review_scope": "Human-readable sources and qualification/packaging invariants; generated Core is tied to deterministic source-regeneration checks, not claimed as line-by-line review.",
+  "qualification_claimed": false,
+  "whole_product_selfhost": false
+}

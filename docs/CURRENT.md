@@ -8,7 +8,7 @@ As of **2026-12-11, America/New_York**. See the [current full architecture audit
 
 | Scope | Exact source | Meaning |
 | --- | --- | --- |
-| Current Hepta candidate | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold and CLI pass, full official CI pending |
+| Current Hepta candidate | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold, CLI and full official push CI pass; original PR CI pending |
 | Retained backend/device/Agent subject | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Original source for observations below; not relabeled as a whole-tree 1775 rerun |
 | Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh joint/helper gates passed; full Runtime gate pending |
 | Retained Runtime observation | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | Actual successful common/audited MCP/SSH pair with 890, and fixed binary for the fresh-context Agent trial |
@@ -86,7 +86,15 @@ On the retained tiny u8 ABI workload, the low-overhead leaf measured about 1.52 
 
 [Public reproducibility material](https://github.com/TrillionniumFoundation/Hepta/tree/25c565627d74893583af8048899df6dd1330dd0a/docs/evidence/hia-audit-20261211/leaf-affine) preserves samples, command identities, scoped solver queries and artifact bytes.
 
-The supplied-byte verifier proves stated properties in its declared finite Core/ISA/ELF model. It does not prove the full Python checker, full CPU ISA, foreign pointer liveness, concurrency, side channels or every HIA program. A narrow functional-correctness guarantee may be stronger than ordinary Rust type checking for that property; it is not a whole-language safety ranking.
+The supplied-byte verifier proves stated properties in its declared finite Core/ISA/ELF model. It does not prove the full Python checker, full CPU ISA, foreign pointer liveness, concurrency, side channels or every HIA program. A narrow functional-correctness guarantee may be stronger than ordinary Rust type checking for that property; it is not a whole-language safety ranking. Rust verification tools can also establish additional specified properties; fair comparisons must use the same property, scope, assumptions and final execution object.
+
+## Independent capacity candidate
+
+[PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) publishes the separate keyword initializer/semantic/packer design at `c39158c1c50959d364aba2b7dc41b9ac8b8f6035`, tree `78304618db4c5a196317a383796377d0becc4914`. The semantic component uses 125 functions / 1,457 blocks / 7,749 instructions: 387 fewer instructions and 13 fewer blocks, with unchanged per-image limits. The 128-function ceiling remains. Default classic cold, Core-JSON manifest and Agent/MCP producer are unchanged.
+
+Independent source review found and corrected two ABI issues before the freeze: larger valid workspace rejection and changed first-error ordering for multiple invalid lengths. Frozen-source classic cold passed 11/11 outer and 5,049/5,049 inner checks in 78.14 seconds with all 3,127 tracked files unchanged. **The first full module qualification failed:** ten of 5,125 inner checks concern names-family alpha/module source image identities. The failure and complete cleanup are preserved. The old helper hard-codes the monolithic selfhost source, including its previously passing ELF reconstruction. The candidate is not yet qualified or merged; component-aware reconstruction must retain every original relevant positive and negative control.
+
+The [full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md) records source identities, actual capacity, table/ownership assumptions and the original failure hashes.
 
 ## Remaining product acceptance
 

@@ -12,7 +12,7 @@ HIA 已有独立的语法、类型、控制流、资源及效果语义，也有�
 
 ## 精确版本、已完成合入及共同候选
 
-当前共同 Hepta 候选为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold 和原生 CLI 检查；完整官方 CI 尚在进行。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
+当前共同 Hepta 候选为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold、原生 CLI 检查及完整官方 push CI；原 PR CI 仍在进行。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
 
 配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 当前为 `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`、tree `74b69169476bc46bcfff00640363e1a89c72c734`，两条联合门禁固定 Hepta 1775。它以 6774115f 与已经合入的安装清单文档 5953493 为父提交；对 677 仅修改两个 workflow pin 和该文档，Rust、依赖、catalog、provider、harness 及生成契约字节不变。677 先前修复实际 router 描述并正常重生 REA mapping，229 个 OPEN 状态没有改变。677/890 的真实联合成功仍保留在其原版本；新 b927/1775 必须取得自己的完整与联合资格。
 
@@ -166,6 +166,8 @@ T_total = T_model + T_search + T_verify + T_emit + T_measure + T_adopt + N × T_
 
 一个小程序若通过全部输入功能正确性与最终机器 refinement 检查，可以得到比通常 Rust 类型检查更多的功能语义保证。这不等于整个 HIA 的内存、并发、FFI、库、设备和异常恢复整体优于 Rust。比较必须说明程序范围、性质、假设和最终执行对象。
 
+Rust 也能叠加形式化工具，不能把 HIA 的专门证明与 Rust 的普通类型检查混为整个语言的公平比较。[Verus](https://verus-lang.github.io/verus/guide/) 面向 Rust 系统代码的功能正确性证明，同时公开不证明自身 verifier 和 Rust/LLVM 编译器的范围；[Kani](https://model-checking.github.io/kani/) 通过模型检查验证安全性和用户性质，并保留资源耗尽及语言特性限制。应比较同一性质、相同输入范围、相同环境假设和最终执行对象。
+
 合理路线是公开形式语义；保持 Agent 为不可信提案者；独立解析及验证最终产物；绑定源码、实际字节、目标、检查器与假设；装载后绑定实际内存映像；逐步证明检查器实现与模型的对应关系。超时、unknown、超出 profile 均不得标成已证明。
 
 证明工程可依次收敛为：冻结一个明确的 Core/ISA/内存模型；证明独立 decoder、语义模型及检查器实现的对应关系；将调用和模块间 ABI 作为组合证明的契约；对可验证的 solver 结果保留独立可检查证书；最后扩展并发、异常、FFI 和设备边界。这里的目标是缩小并明确可信基，不是声称能删除所有可信假设。仅证明一个抽象 Lean 模型，或从相同编译器重复生成相同字节，都没有完成检查器实现健全性的证明。
@@ -301,15 +303,23 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 此节待原始完整 CI 与实际联合结果终态后更新。所有旧失败和原 source pins 保留。生产配置未改；整个 worker 全 HIA 自举、shared evaluate/adopt/rollback、完整 A64 selfhost/ISA 证明、GPU/NPU、通用性能领先和 NDU 净收益仍未由本轮有限结果证明。
 
-### 容量扩展的最小具体候选（独立实施中，尚未取得资格）
+### 容量模块候选 c391：已发布，匹配资格进行中
 
-完整函数清单显示，`selfhost.hepta` 的 `f33/keyword` 独占 584 条指令、49 个块，只有 `f30/next_token` 调用它。当前有 98 个关键词，token ID 为 300–397。最小首步是把不可变关键词数据放入独立 HIA 初始化映像，再用语义编译器中的完整字节查表替换比较阶梯；保留 scanner、数字解析、CFG 重扫和首次错误顺序。
+原始只读清单发现 `f33/keyword` 使用 584 条指令、49 个块，只有 `f30/next_token` 调用；原 compiler 为 125 函数 / 1470 块 / 8136 操作，距 128 / 1536 / 8192 上限只剩 3 / 66 / 56。本轮已经把方案实现并推送为独立 [PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274)，精确提交 `c39158c1c50959d364aba2b7dc41b9ac8b8f6035`、tree `78304618db4c5a196317a383796377d0becc4914`，基于 1775，尚未替换默认 producer。
 
-拟使用现有 1 MiB workspace 中未分配的尾部 `[1016592,1021888)`，共 5296 字节，承载版本头、长度桶和全部关键词记录。现有表地址与资源上限不变。已有多映像 packer 负责先初始化、再调用语义编译器；必须明确处理阶段之间的 scratch 清零，不能让初始化表被后续清除。
+三个真实 HIA 映像分别承担关键词表初始化、语义编译及打包。固定原生入口检查三个 buffer 的长度、地址加法及非重叠后，只清除工作区前 1 MiB，先调用 initializer，再调用 semantic；中间不清除表。查表逐项比较长度和四个完整 u64，不用哈希碰撞或源码指纹代替语义。98 个关键词及 token 300–397 保留。
 
-移除旧关键词函数实现后，候选的预算基数为 7552 条指令、1421 个块。新的查表、入口和调用点代码必须实际满足 `7552 + 新增指令 ≤ 8192`、`1421 + 新增块 ≤ 1536`、`125 + 额外函数 ≤ 128`。584 是转移的旧指令规模，不是已测净节省；函数上限仍存在。
+新 semantic 的实际静态计数是 **125 函数 / 1457 块 / 7749 操作**，净释放 **13 个块、387 条操作**，剩余 3 / 79 / 443；initializer 为 8 / 13 / 1639，三格式 packer 为 10 / 49 / 760。没有提高原资源上限，也没有解除 128 函数上限。多一次表初始化与查找有成本，不能把容量减少当作性能提升。
 
-下一候选需重新验证关键词精确语义、共享 workspace 生命周期及首次拒绝/重扫顺序，取得同源组件和 bundle 的 B1/B2/B3 与修改见证，并保持原 180+3 秒资格预算。不能直接把新的模块方案记作容量 blocker 已关闭。完整只读材料：[模块方案](evidence/selfhost-capacity-89028d51/PROPOSAL.md)、[结构化预算](evidence/selfhost-capacity-89028d51/proposal.json)、[125 函数调用清单](evidence/selfhost-capacity-89028d51/function-index.json)。
+独立审查发现并修复两个实际 ABI 差异：新入口最初拒绝大于 1 MiB 的合法工作区；最初又把源码上限检查放到工作区检查之前，改变多个长度同时非法时的首个返回状态。冻结的 c391 已采用工作区小于下限才拒绝，并保持“工作区不足 → 源码过长 → 输出过长”顺序。开发期真实对照覆盖七种非法组合、旧新各一次，以及两次较大工作区和 64 字节 tail 哨兵；最终资格仍需在冻结源码上重新取得。
+
+新的 build/qualification 入口要求匹配当前 source manifest 的完整 cold 报告；分别固定三个组件及 bundle 的来源和字节。flat、ELF object、Linux syscall executable 三种包装使用同一组合，ET_EXEC 的完整固定前缀和实际组件体逐代绑定。结构校验只证明初始化协议与范围，**不能认证任意被篡改的合法结构表**；完整入口依赖固定 initializer 与私有、无外部并发修改的工作区。裸 semantic 映像不是完整编译器。
+
+原 17 个不含单体 own-source 假设的资格族保持不变，ELF/CLI 由真实 bundle 重编三个组件并重新打包。资格必须取得 B1/B2/B3、修改后三代的因果性、原错误/容量/输入输出约束及 180+3 秒的进程所有权限制。**目前仍是独立候选：默认 classic cold、Core JSON manifest、Agent/MCP producer 均未切换，完整模块资格与官方 CI 不能记为已经通过。**
+
+冻结 c391 的原 cold 已通过：11/11 外层、5049/5049 内部，78.141595 秒，3127 个受控文件前后完全相同，报告 SHA256 `aa3b86fcada386d53117d66a00f43d116275895d804de1db1ee86c60e68b031d`。随后第一次完整模块资格真实失败，原始 180+3 秒限制未改且清理完整；5125 项内部检查中 10 项失败，分别是 names 测试族原始/修改组的 alpha/module R1/R2 八项，以及两个族状态。内部报告 SHA256 `4e99f736edeb6491b4a65eced04840e115ba292c3e3a0f2b79c22298aa1c0ae8`，外层报告 `75b0b2e3115fd9d23be6df483c8138d60616d997fc42b033b7ccf4d501cfde9d`。根因已定位：旧 names helper 硬读单体 selfhost.hepta，phase 没有使用传入的 semantic source，所以 R1/R2 重建旧单体却与新 bundle 比较；此前通过的 alpha ELF 路径也只覆盖旧单体。必须补上组件感知的真实改名与重组链，不能仅替换期待哈希。原失败完整保留。
+
+[冻结候选设计与公开入口](https://github.com/TrillionniumFoundation/Hepta/blob/c39158c1c50959d364aba2b7dc41b9ac8b8f6035/docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md)。原始只读 [方案](evidence/selfhost-capacity-89028d51/PROPOSAL.md)、[预算](evidence/selfhost-capacity-89028d51/proposal.json) 和 [125 函数调用清单](evidence/selfhost-capacity-89028d51/function-index.json) 保留为实施前证据。
 
 ### 已合入的安装清单说明修复
 
