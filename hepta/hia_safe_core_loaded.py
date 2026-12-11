@@ -15,6 +15,7 @@ import sys
 
 from .hia_safe_core_elf import _ELF, bind_final_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
+from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -74,10 +75,12 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     require(type(object_bytes) is bytes and type(final_bytes) is bytes
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
-    require(artifact_layout is None or type(artifact_layout) is str and artifact_layout == LEAF_LAYOUT,
+    require(artifact_layout is None or type(artifact_layout) is str and
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT},
             "unknown loaded-artifact layout")
-    bound = (bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)(
-        object_bytes, final_bytes, export)
+    binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
+              bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
+    bound = binder(object_bytes, final_bytes, export)
     expected = bound["binding"]
     owned = None
     memory = None
