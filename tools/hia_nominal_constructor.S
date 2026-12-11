@@ -133,65 +133,72 @@ _start:
  syscall
  test rax,rax
  jne io_failure
- lea rsi,[rip+stdio_publish]
- call argument_equal
+ /* Capture only the bounded command bytes; HIA selects the handler. */
+ sub rsp,72
+ movabs rax,3544417858211629384
+ mov [rsp],rax
+ mov rax,[rsp+80]
+ mov [rsp+8],rax
+ mov QWORD PTR [rsp+16],1
+ xor ecx,ecx
+.Lnominal_command_capture:
+ mov al,[rbx+rcx]
+ mov [rsp+rcx+32],al
+ inc ecx
+ test al,al
+ je .Lnominal_command_captured
+ cmp ecx,25
+ jb .Lnominal_command_capture
+.Lnominal_command_captured:
+ mov rsi,rcx
+ lea rdi,[rsp+32]
+ lea rdx,[rsp+64]
+ xor ecx,ecx
+ mov r8,rsp
+ mov r9d,24
+ call owner
+ add rsp,72
+ cmp eax,1
+ je stdin_publish
+ cmp eax,2
+ je stdin_render
+ cmp eax,3
+ je stdin_input_refusal
+ cmp eax,4
+ je stdin_verify
+ cmp eax,5
+ je stdin_inspect
+ cmp eax,6
+ je stdin_normalize
+ cmp eax,7
+ je stdin_agent_admit
+ cmp eax,8
+ je malformed
  test eax,eax
- jnz stdin_publish
- lea rsi,[rip+stdio_render]
- call argument_equal
- test eax,eax
- jnz stdin_render
- lea rsi,[rip+stdio_input_refusal]
- call argument_equal
- test eax,eax
- jnz stdin_input_refusal
- cmp QWORD PTR [rsp+8],1
- jne malformed
- lea rsi,[rip+stdio_verify]
- call argument_equal
- test eax,eax
- jnz stdin_verify
- lea rsi,[rip+stdio_inspect]
- call argument_equal
- test eax,eax
- jnz stdin_inspect
- lea rsi,[rip+stdio_normalize]
- call argument_equal
- test eax,eax
- jnz stdin_normalize
- lea rsi,[rip+stdio_agent_admit]
- call argument_equal
- test eax,eax
- jnz stdin_agent_admit
+ jne io_failure
  lea rsi,[rip+request]
  mov edx,64
  call read_exact
- mov rax,INPUT_MAGIC
- cmp QWORD PTR [rip+request],rax
- je normal_header
- mov rax,HANDOFF_INPUT
- cmp QWORD PTR [rip+request],rax
- jne malformed
- mov rax,[rip+request+32]
- test rax,rax
+ /* The HIA owner admits the complete captured nominal transport header. */
+ sub rsp,24
+ movabs rax,3544404685546932552
+ mov [rsp],rax
+ mov QWORD PTR [rsp+8],1
+ lea rdi,[rip+request]
+ mov esi,64
+ lea rdx,[rip+handoff_role]
+ mov ecx,8
+ mov r8,rsp
+ mov r9d,16
+ call owner
+ add rsp,24
+ test eax,eax
  je malformed
- cmp rax,9
- ja malformed
- mov [rip+handoff_role],rax
- jmp reserved_header
-normal_header:
- cmp QWORD PTR [rip+request+32],0
- jne malformed
-reserved_header:
- mov rax,[rip+request+40]
- or rax,[rip+request+48]
- or rax,[rip+request+56]
- jne malformed
- cmp QWORD PTR [rip+request+16],1
- ja malformed
  mov r15,[rip+request+24]
- cmp r15,RAW_LIMIT
- ja too_large
+ cmp eax,2
+ je too_large
+ cmp eax,1
+ jne io_failure
  mov esi,1
  test r15,r15
  cmovnz rsi,r15
@@ -2050,21 +2057,6 @@ stdio_limit:
 stdio_io:
  mov edi,4
  jmp exit
-argument_equal:
- mov rdi,rbx
-check_arg_byte:
- mov al,[rdi]
- cmp al,[rsi]
- jne different_argument
- inc rdi
- inc rsi
- test al,al
- jne check_arg_byte
- mov eax,1
- ret
-different_argument:
- xor eax,eax
- ret
 exit:
  mov eax,60
  syscall
@@ -2076,15 +2068,6 @@ exit:
 .balign 8
 sigpipe: .quad 1,0,0,0
 helper_stream_name: .asciz "hia-function-helpers"
-stdio_verify: .asciz "hia-verify-core-json"
-stdio_inspect: .asciz "hia-inspect-core-json"
-stdio_normalize: .asciz "hia-normalize-core"
-stdio_agent_admit: .asciz "hia-admit-agent-json"
-stdio_publish: .asciz "hia-publish-program"
-stdio_render: .asciz "hia-render-assembly"
-.ifndef HIA_NOMINAL_BUILD
-stdio_input_refusal: .asciz "hia-report-input-refusal"
-.endif
 .ifdef HIA_NOMINAL_BUILD
 /* The HIA object writer supplies these independent read-only image spans. */
 .set owner, core_nominal_owner_start
