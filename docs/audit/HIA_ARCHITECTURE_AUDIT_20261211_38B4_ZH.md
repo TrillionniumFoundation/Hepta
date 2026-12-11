@@ -1,0 +1,186 @@
+# HIA 全仓架构与闭环审计（2026-12-11）
+
+## 结论与范围
+
+HIA 已有独立的语法、类型、控制流、资源及效果语义，也有直接生成 x86-64 机器码与 ELF 对象的自有后端。它更准确地属于带类型和资源约束的低层抽象汇编，而非每条语句对应一条物理指令的传统汇编。Python 承担部分实现不会使语言失去独立性；存在大量 .hepta 源码也不能证明全部工具链已完成 HIA 自举。
+
+限定 profile 的自举编译器可以真实重建自身。主线的整个 worker、协议、状态与持久化仍不是全 HIA 闭环。本轮已把实际 HIA 自举编译器接入 Agent 的对象文件生产路径，保留 whole_worker_self_hosted:false。
+
+当前不成立的主张：整个 HIA 的绝对安全、所有程序性能超过 Rust/C++、同一份源码已能在全部电脑和手机完整运行、所有 native 分支的成果已经形成一个共同合格发布。
+
+审计采用整仓受控文件清单、关键执行链源码复核、来源与发布契约、完整 CI 步骤、真实冷启动、独立最终字节验证及匹配性能测试。不宣称逐行审完每个历史分支。观察到超过一千个 Hepta 远端分支；不同分支的成功结果不能拼成一个不存在的完整版本。
+
+## 精确版本与已完成合入
+
+| 仓库 | 审计起点 | 已合入提交 | 已验证源树 |
+| --- | --- | --- | --- |
+| Hepta | b9c63fce45f2b85f7770c0c517dc485aee9fbab1 | 620f4f878adbb73327687b1d3c8511eb203bb721 | f5366c5e3e08edb91c5a73d9aff4f81e56b9d4c2 |
+| hepta-runtime | cf704302a7375f9c8f137ba0db39c3fbacf6a436 | c00bc4d29a1d70e0ebeca0c276a2f1929b451681 | 85012dcc54c000f8659dfad3786eaeba38319082 |
+
+Hepta 合并树与审查、CI 对象 d03dc0f22e3e32e91c664d377e284c5fb68640ba 完全相同；runtime 合并树与已验证的 8f4939d789af000971f9e2bb47bc7e5dd98483ec 相同。
+
+Hepta 此树有 2,933 个受控文件、181 个 .hepta 文件。189 个 hepta/ 生产 Python 模块均经 AST 解析，无语法错误。runtime 起点有 5,359 个文件、561 个 Rust 文件。数量不是完成率。
+
+已合并 [Hepta #1256](https://github.com/TrillionniumFoundation/Hepta/pull/1256) 与 [runtime #445](https://github.com/TrillionniumFoundation/hepta-runtime/pull/445)，包含前置 #1255/#444 的改进。Hepta 六次精确 head CI 全通过，native 作业 72 步和 source 作业 17 步无失败、无跳过步骤；runtime 七次 CI 全通过，包含精确 head、拟合并状态及联合门禁。步骤是否跳过与测试内部的平台 skip 是不同口径。
+
+证据：[Hepta Core 48787853987](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48787853987)、[formal 48787854005](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48787854005)、[runtime CI 48806872483](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48806872483)、[联合门禁 48806872396](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48806872396)。结构化记录在同目录 JSON。
+
+## 1. 独立语言与直接机器码后端
+
+实际链路是 HIA/Core → 语义与资源检查 → canonical lowering 或显式机器计划 → x86-64 编码 → ELF 对象 → 必要时链接和装载。
+
+关键源码：[hia_program_native.py](../../hepta/hia_program_native.py)、[hia_machine_x64.py](../../hepta/hia_machine_x64.py)、[hia_machine_elf.py](../../hepta/hia_machine_elf.py)、[hia_machine_plan.py](../../hepta/hia_machine_plan.py)。语言入口见 [HIA_AGENT_ASSEMBLY.md](../HIA_AGENT_ASSEMBLY.md) 与 [HIA_PROGRAM.md](../HIA_PROGRAM.md)。
+
+对象路径无需先翻译为 C、Rust 或 LLVM IR，能由自有编码器直接产生机器字节。shared 输出可以另用 GNU ld/链接驱动；直接后端不等于没有链接器。链接后的布局、重定位和实际装载映像仍需验证。
+
+SSA、块参数、借用、所有权和效果是高于硬件指令的抽象。一条操作展开为多条指令是合理设计，但必须公开其语义和 lowering，不能仅以“汇编器”名称省略代码生成正确性责任。
+
+## 2. 自举与整套闭环
+
+[hia_program_selfhost.py](../../hepta/hia_program_selfhost.py) 会运行固定身份的 HIA 编译器并使用实际 ELF 输出。仓库已有 selfhost、Core JSON frontend、机器编码、机器状态、Core lowering/emitter、对象构造等 HIA 源码与构建资源。
+
+本轮在 ROG 对命名分支 hia-native-final-integration 的精确提交 3a14d407e174ac7e337b8325e851679f673673b4 重跑：
+
+| 项目 | 实际观察 |
+| --- | --- |
+| 源码契约 | 通过 |
+| cold 状态 | NATIVE_COLD_SELFHOST_REPLAY_PASS |
+| profile | selfhost-core-linux-x86_64-v95-bounded-recursion |
+| 外部命令时间 | 146.49 秒 |
+| 原始额度 | 资格 180 秒、清理 3 秒，未放宽 |
+| 原始三代 | B1 = B2 = B3 |
+| 修改后三代 | M1 != M2 = M3，修改产物与原始产物不同 |
+| source manifest / phases | 1,905 个成员 / 60 阶段 |
+| 资格族 | 19 族，两组编译器均覆盖 |
+
+cold v2 报告内部 wall_elapsed_ns 为 94,282,728,869；外部时间包含命令整体工作，二者口径不同。完整报告 SHA256 为 f274b0dd43f5888f773209bb50c06cece8dc1dab32f1fe21e2ae651168a13cde。
+
+同一精确提交的历史默认安装、source/native 大门禁仍有失败和后续未执行。新通过的 cold gate 不能替代安装与业务资格。该命名分支也不是最新所有 native 候选的集合。
+
+闭环应分别验收：编译器自行重建；完整后端所有者与原调用者；服务、journal、持久化和恢复；共同版本的真实安装、设备执行、升级与回退。当前只在限定层次有成功证据。
+
+selfhost 契约仍有明确规模界限：128 函数、1,536 总块、8,192 指令、256 块/函数、16 参数和 1 MiB 资源区。扩大范围应推进模块化及独立编译，不能仅增加上限或删掉失败门禁。
+
+## 3. Agent 接入与 contextual 优化
+
+runtime 已有 11 个工具：hia_describe、hia_artifact、hia_read、hia_context、hia_inspect、hia_candidate、hia_verify、hia_emit、hia_evaluate、hia_adopt、hia_rollback。
+
+新合入的 producer 使用管理员固定的 manifest + SHA256，绑定可执行文件、源文件、cold report 和请求身份；Agent 不可通过参数随意选择编译器路径。重放保留原请求所有权，完成重放不重复编译。源码复核确认原始期限贯穿准备、编译、检查与发布，未删减原有调用者或替换对照。
+
+当前 selfhost Agent profile：
+
+| 属性 | 边界 |
+| --- | --- |
+| 输入 | 显式 primitive Core v8 |
+| 输出 | Linux x86-64 canonical ELF object |
+| 导出 | ≤16 非 unit 标量参数，零或一个标量/unit 结果 |
+| Python 编码器后备 | 无 |
+| shared、evaluate、adopt | 此 profile 不支持 |
+| 自选机器计划、foreign buffer | 此 profile 不支持 |
+| 整个 worker 自举 | false |
+| 重生成相同对象即独立正确性证明 | 否 |
+
+实现见 [hia_compiler_producer.py](../../hepta/hia_compiler_producer.py)。实际联合门禁使用同源 cold B3、MCP/SSH 发射、公开 CLI 对象逐字节比较，再由单独标识的 C consumer 链接并执行全部 256 个 u8 identity 输入。consumer 链接不能计入“对象产生无需链接器”的阶段。
+
+Agent 应从版本化发现资源学习当前语法、目标、ABI、例子、错误及证明边界；冻结上下文和预算后，提交源码/补丁及显式计划，再验证、发射、独立检查真实字节、测量与采用。MCP schema 能传递知识，不证明模型必然学会，需要真实冷启动 Agent 全流程验收。
+
+算法、布局、融合、切块、内联、向量化及寄存器选择可放到 Agent 层；后端仍负责合法指令、ABI、重定位与确定性输出。可信边界应让 Agent 提出候选，让独立检查器判断具体性质。
+
+## 4. NDU 优化宏观行为
+
+[hia_agent_macro_discovery.py](../../hepta/hia_agent_macro_discovery.py) 与 [HIA_AGENT_MACRO_POLICY.md](../HIA_AGENT_MACRO_POLICY.md) 表明当前 NDU 是显式调用者侧建议：mcp_tool_registered、implicit_compiler_optimization、learned_macro_dynamics 和 recursive_utility_evaluated 均为 false。缺少 native bridge 时返回 BLOCKED，不以普通规划器冒充 NDU。
+
+可建议的动作包含发现、提案、验证、发射、测量、采用、使用、回退和停止。实际工具仍拥有证明、预算、权限及状态检查。一次成功建议不等于代码性能或业务收益改善。
+
+建议优化总成本：
+
+T_total = T_model + T_search + T_verify + T_emit + T_measure + T_adopt + N × T_runtime。
+
+预期调用次数与实际调用次数分开记录。比较 fixed、greedy、普通规划器与 NDU 时，应保持同一 Agent、同样初始预算、同任务、完整候选信息与全部失败成本，并验证实际下游使用。普通精确 argmin 选择相同且更便宜时，应保留这个结果。通过删减普通对照或把未知成本写成零不能证明 NDU 有益。
+
+## 5. Verifier、安全性及 Rust 比较
+
+当前 [hia_safe_core.py](../../hepta/hia_safe_core.py) 的独立模型检查最终链接机器字节，覆盖全部允许输入的 return/abort、调用者内存效果、内存界限与 SysV 寄存器/栈保存。检查的是具体最终产物，不只是源代码哈希。
+
+主线范围是无符号、无环、单 borrowed range 的小 profile：1 函数、≤16 块、≤64 操作、6 ABI 参数字、1 借用区间，以及明确的栈、机器路径和文本界限。v2 添加 u16 等有限范围，不能推广为所有 HIA 程序。
+
+源码明确以下主张为 false：
+
+- machine_checked_isa_refinement_proved；
+- python_checker_soundness_proved；
+- foreign_pointer_provenance_or_liveness_proved；
+- whole_language_soundness_proved；
+- timing_or_side_channels_proved。
+
+可信假设仍含调用者提供有效存活分配和栈、独立 Core/x86/ELF 模型、固定 Z3、装载器、系统和硬件行为。现有 Lean 文件证明其明确模型中的定理，并不自动证明全部 Python、Z3、ELF 装载器或完整 CPU ISA。
+
+一个小程序若通过全部输入功能正确性与最终机器 refinement 检查，可以得到比通常 Rust 类型检查更多的功能语义保证。这不等于整个 HIA 的内存、并发、FFI、库、设备和异常恢复整体优于 Rust。比较必须说明程序范围、性质、假设和最终执行对象。
+
+合理路线是公开形式语义；保持 Agent 为不可信提案者；独立解析及验证最终产物；绑定源码、实际字节、目标、检查器与假设；装载后绑定实际内存映像；逐步证明检查器实现与模型的对应关系。超时、unknown、超出 profile 均不得标成已证明。
+
+“绝对安全”不能成为无范围的验收口号。形式化证明总有规格与前提；错误需求、未建模并发/中断、硬件故障和侧信道不会因有 verifier 自动消失。seL4 公开其硬件、启动等假设，CompCert 也证明明确的语义保持范围，而非全部外围环境。
+
+参考：[seL4 assumptions](https://sel4.systems/Verification/assumptions.html)、[CompCert manual](https://compcert.org/man/manual001.html)、[Rust undefined behavior](https://doc.rust-lang.org/stable/reference/behavior-considered-undefined.html)。
+
+## 6. 性能结论与本轮候选
+
+目前 canonical 后端采用保守栈槽和包装调用约定；v3/v4 只提供限定的显式选择。它不是具备成熟跨模块、自动向量化与完整寄存器分配的通用全局优化器。直接产生机器码不会自动快于 C++/Rust。
+
+本轮已停止重复开发尚未验证的 v5 广义叶函数原型，保留其证据但不发布，转向已有独立验证的 pure-u8 leaf 路线。该路线可去掉包装、栈帧和 spill，范围仍是窄小标量程序。不能从一个 affine kernel 推出所有程序均更快。
+
+合入前必须满足相同功能/ABI、全部允许输入与实际全返回寄存器检查、独立最终对象/装载字节验证、相同 CPU/编译选项、配对测量、原始样本和完整 C/Rust 对照。证明、模型调用、搜索与编译成本应单独披露。
+
+本轮检查发现 #1263 的 push Core CI 通过，但 pull-request Core CI 失败；只选绿色记录会掩盖问题。#1259/#1262 的当前精确 head 全套 CI 通过，仍须核对共同源版本和整合结果。后续实测与修复记录追加在本报告同一文件。
+
+## 7. 跨平台：一份源码与不同目标产物
+
+源语义与目标实现应分离。同一份可移植源码可以针对多个目标生成不同二进制；不能把一份 x86-64 ELF 当成 Apple Mach-O、Android A64 或 Windows PE。
+
+| 设备 | 必须验证的环节 | 当前判断 |
+| --- | --- | --- |
+| Linux x86-64 电脑 | SysV、ELF、Linux 接口、装载和证明 | 主线主要路径 |
+| Linux AArch64 | A64 编码、AAPCS64、ELF、系统接口、最终机器模型 | 更广 Core 候选在整合和实测 |
+| Apple Silicon Mac | A64、Darwin ABI、Mach-O、SDK/链接、真实执行 | 有 hosted scalar 候选；不能称完整语言支持 |
+| Android 手机 | arm64-v8a、Android ABI、Bionic/NDK/JNI 或明确入口、生命周期及真机 | 有 scalar 候选，整套运行时未闭合 |
+| Windows | Win64/ARM64 ABI、PE/COFF、系统/装载接口 | 不能从 Linux x64 成功推导 |
+| GPU/NPU | 设备代码与对应 runtime/SDK | 与 CPU A64 后端分开完成 |
+
+当前发现 Android #1261 的专项测试/native 作业通过，但完整 Core source 门禁失败：生产模块被错误列入 bootstrap 清单。必须修正真实来源分类并重新跑原门禁，不能只宣传专项成功。
+
+QEMU 运行是有价值的 ISA/ABI 证据，不等于物理手机验收。Clang 编码对照说明被测指令与参考一致，不证明整个语言、系统调用或生产运行时。手机 GPU/NPU 也不会因为 CPU 是 AArch64 就自动获得支持。
+
+参考：[Android NDK ABI](https://developer.android.com/ndk/guides/abis)。
+
+## 8. 当前生产部署与新主线分开判断
+
+历史 hia_describe 请求返回 publication_invalid 并引用过去失败的任务。今天从真实配置的解释器和源码目录执行新的只读 --installation-manifest，worker/backend/catalog 三项身份与配置匹配；源码树和已安装 runtime 二进制身份也匹配。
+
+因此不能把历史 exit 127 误报为今天仍缺少解释器。现有生产元组仍是旧版本，不能据此声称新主线 selfhost producer 已经部署。本轮未更改生产配置，未覆盖历史失败/未知任务的原所有权。
+
+生产升级应先建立版本化安装候选，保留 source/backend/catalog/producer 一致的 pins、真实请求、完整业务与恢复、回退证据，再做明确切换。消除旧失败记录不构成升级验证。
+
+## 9. 下一步与关闭标准
+
+| 优先级 | 工作 | 关闭标准 |
+| --- | --- | --- |
+| P0 | 一个共同的原生发布版本 | 同一源码通过 cold、全部原调用者、实际 pip/CLI 安装、worker、持久化及恢复 |
+| P0 | 自举 Agent 产物链 | object/shared、独立最终字节、真实执行，再扩展 evaluate/adopt/rollback |
+| P0 | 来源清单与发布分类 | production/bootstrap/调用者集合准确；不以更新 hash 隐藏未完成迁移 |
+| P1 | 可验证低开销后端 | 先证明 leaf，再扩展 CFG、循环、SIMD、多函数，完整匹配对照验证净收益 |
+| P1 | 跨平台统一接口 | 共同源码与 target profile，Linux A64/Mac/Android 各有实际执行与目标验证 |
+| P1 | 证明范围及可信基 | 扩展调用、循环、内存、并发的具体性质并验证 checker 健全性 |
+| P1 | 冷启动 Agent 使用 | 仅靠公开工具/资源完成真实任务，保留全部成本、失败和实际结果 |
+| P2 | NDU 宏观收益 | 同 Agent/预算/任务、强普通对照及真实下游运行，累计成本或成功率改善 |
+| P2 | GPU/NPU 与完整设备运行时 | 单独设计、编译、安装、调度及真机验收 |
+
+所有 blocker 的关闭必须对应这些可检查标准。native 目录名、测试数量、分散分支各自通过或编译器能编译自身，都不能替代整个产品闭环。
+
+本报告不把形式化证明中不可消除的公开假设伪装成可用“多跑测试”关闭的缺陷，也不把当前尚未完成的工程任务写成已解决。
+
+## 本轮后续整合记录
+
+本节与同目录 JSON 持续按精确提交和实际结果更新，保留一份最终报告。性能、平台和文档修复的最终合入状态将在资格检查结束后写入。
+
+### 已合入叶函数基础（本轮）
+
+[Hepta #1259](https://github.com/TrillionniumFoundation/Hepta/pull/1259) 已经 source review、精确 head CI 和本轮独立测试复核后合入，提交 52e770dcd62d4a8a85a773c561aa103598d387ed。新增的是明确、可独立验证的 pure-u8 leaf 路线，不是隐式全局优化器。后续 immediate 与 selfhost shared 两个 sibling 候选在共同版本整合和完整资格验证中。
