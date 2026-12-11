@@ -97,6 +97,25 @@ class CurrentSidecarReleaseBindingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "codec source binding differs"):
                 current.CurrentSidecarInputs(ROOT)
 
+    def test_current_bridge_selection_preserves_the_original_two_graph_rows(self):
+        import json
+        bridge = current.previous.previous.BRIDGE
+        old = bridge.checked_profile(json.loads((ROOT / bridge.PROFILE).read_bytes()))
+        depot = current._current_depot_bridge_profile(old, current.depots.load_profile())
+        selected = current._current_sidecar_bridge_profile(depot)
+        self.assertEqual(set(old["graphs"]), {"background_core", "generation_root"})
+        self.assertEqual(selected["graphs"], depot["graphs"])
+        relation = current.SIDECAR.checked_relations(ROOT)[current.SIDECAR.RECIPE]
+        self.assertEqual(selected["sidecar_graph_selection"], {
+            "stage": current.SIDECAR_STAGE, "path": current.SIDECAR.RECIPE,
+            "previous": relation["before"], "current": relation["after"]})
+        self.assertEqual(current._retained_sidecar_bridge_profile(selected), depot)
+        altered = deepcopy(selected)
+        altered["sidecar_graph_selection"]["current"]["bytes"] += 1
+        with self.assertRaisesRegex(ValueError, "complete current sidecar bridge selection differs"):
+            current._retained_sidecar_bridge_profile(altered)
+
+
 
 if __name__ == "__main__":
     unittest.main()
