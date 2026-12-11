@@ -30,6 +30,8 @@ from tools import hia_borrowed_u64_ndu as ndu
 from tools import hia_borrowed_u64_release_binding as successor
 from tools import hia_native_release_dependencies as dependencies
 from tools import hia_native_toolchain_binding as previous
+from tools import hia_proof_constructor_successor as proof_constructor
+from tools import hia_current_compiler_binding_history as constructor_history
 from tools.export_hia_native_cold_bootstrap import Capture, physical
 from tools.hia_core_host_custody import ARCHIVE_PATH
 from tools.run_hia_unittest_gate import load_declared_suite, run_suite
@@ -157,18 +159,32 @@ def reader_predecessor(name, raw):
     return previous_raw
 
 
+def current_reader_original(name, raw):
+    """Compose the new complete reader relation with the unchanged old relation."""
+    selected = constructor_history.prior_reader(raw) if name == constructor_history.READER else raw
+    return reader_predecessor(name, selected)
+
+
 def current_source_bytes(name, raw):
     """Capture current sources; validate original and successor domains separately."""
     if name in READER_SUCCESSORS:
-        reader_predecessor(name, raw)
+        current_reader_original(name, raw)
     else:
         original_bytes(name, raw)
     return raw
 
 
-def current_graph(stage, physical_raw, authored_raw, *, profile, prior_profile):
-    """Admit the complete current graph and its actual author, in both directions."""
+def current_graph(stage, physical_raw, authored_raw, *, profile, prior_profile, read=None):
+    """Bind the complete proof constructor around every retained u64 check."""
     require(stage in STAGES, "unregistered source-compiler graph")
+    current_raw = physical_raw
+    if stage == "proof":
+        require(pin(physical_raw) == proof_constructor.CONSTANTS["graph_after"],
+                "current production graph differs: " + stage)
+        proof_constructor.metadata(read)
+        physical_raw = proof_constructor.predecessor(physical_raw, read)
+        require(proof_constructor.forward(physical_raw, read) == current_raw,
+                "complete current proof constructor inverse/forward differs")
     require(pin(physical_raw) == profile["graphs"][stage]["current"],
             "current production graph differs: " + stage)
     require(successor.bind_graph(physical_raw, stage, profile=profile) == physical_raw,
@@ -178,10 +194,13 @@ def current_graph(stage, physical_raw, authored_raw, *, profile, prior_profile):
             "source-compiler inverse is not the exact retained V3 input")
     require(authored_raw == restored,
             "actual current author did not reproduce the complete retained input")
-    require(successor.bind_graph(authored_raw, stage, profile=profile) == physical_raw,
+    replayed = successor.bind_graph(authored_raw, stage, profile=profile)
+    require(replayed == physical_raw,
             "actual author and strict successor did not reproduce current production")
+    if stage == "proof":
+        require(proof_constructor.forward(replayed, read) == current_raw,
+                "actual author and complete proof successor did not reproduce current production")
     return restored
-
 
 class Inputs:
     def __init__(self, root):
@@ -189,6 +208,8 @@ class Inputs:
         require(self.root == ROOT, "source gate must execute from the selected physical source")
         self.capture, self.raw = Capture(), {}
         require(self.read(SELF) == EXECUTED_SOURCE, "executing source gate bytes changed")
+        require(self.read(constructor_history.SELF) == constructor_history.EXECUTED_SOURCE,
+                "executing complete constructor history bytes changed")
         for name in ORIGINAL_PINS:
             current_source_bytes(name, self.read(name))
 
@@ -218,11 +239,13 @@ class Inputs:
 
 
 def current_inputs(inputs):
+    for name in (proof_constructor.SELF, proof_constructor.METADATA, proof_constructor.OLD_METADATA):
+        inputs.read(name)
     declared = json.loads(inputs.read(successor.PROFILE_PATH))
     for name in (*declared["retained_profiles"], *declared["retained_authors"],
                  *declared["current_sources"], declared["construction_evidence"]["path"]):
         inputs.read(name)
-    profile = successor.load_profile(inputs.root)
+    profile = constructor_history.binding_profile(inputs.root, inputs.read)
     prior_profile = previous.load_profile(inputs.root)
     historical_sources, ndu_profile = ndu.predecessors(inputs.read)
     authority = json.loads(inputs.read(AUTHORITY))
@@ -240,7 +263,7 @@ def current_inputs(inputs):
         if stage == "proof":
             inputs.read(module.PROOF_SHA_PATH)
         authored = module.build_recipe()[0].binary()
-        old = current_graph(stage, raw, authored, profile=profile, prior_profile=prior_profile)
+        old = current_graph(stage, raw, authored, profile=profile, prior_profile=prior_profile, read=inputs.read)
         replacements[row["path"]] = old
         current.append({"stage": stage, "path": row["path"],
                         "author": row["author_module"], "author_output": pin(authored),
@@ -353,7 +376,7 @@ def qualify(source, output):
         inputs = Inputs(source)
         report["reader_source_successors"] = {
             name: {"current": pin(inputs.read(name)),
-                   "retained_original": pin(reader_predecessor(name, inputs.read(name))),
+                   "retained_original": pin(current_reader_original(name, inputs.read(name))),
                    "complete_inverse_and_forward_verified": True}
             for name in READER_SUCCESSORS}
         replacements, report["current"] = current_inputs(inputs)

@@ -22,6 +22,9 @@ jobs:
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code
         id: source_prerequisites
+      - name: Prepare original complete host identity inputs for compiler controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: python -B -m tools.generate_hia_core_host_custody
       - name: Original package custody and current input refusal controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: |
@@ -39,7 +42,7 @@ jobs:
             tests.test_hia_source_contract_input_capture \
             tests.test_hia_release_contract \
             tests.test_hia_source_release_cold_admit_authority \
-            tests.test_hia_current_source_compiler_binding
+            tests.test_hia_constructor_source_compiler_binding
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
@@ -3151,10 +3154,12 @@ jobs:
           HEPTA_HIA_WORKER_REPORT_FIXTURE_EVIDENCE: ${{ runner.temp }}/worker-report-fixture
       - name: Complete committed-source fixture controls for native CLI installation
         run: python -B -m unittest -v tests.test_hia_cli_installed_source_fixture
+      - name: Prepare original host identity inputs for installed compiler controls
+        run: python -B -m tools.generate_hia_core_host_custody
       - name: Verify explicit current native source compiler binding
         run: |
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_current_source_compiler_binding
-          python -B tools/qualify_hia_current_source_compiler_binding.py \
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_constructor_source_compiler_binding
+          python -B tools/qualify_hia_constructor_source_compiler_binding.py \
             --source . --output "$RUNNER_TEMP/hia-cli-source-compiler-binding"
       - name: Capture complete committed source for native CLI installation
         id: cli_installed_source
