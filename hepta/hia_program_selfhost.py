@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import ctypes
-import fcntl
 from hashlib import sha256
 import json
 import math
@@ -56,8 +55,10 @@ MAX_OBJECT_BYTES = 1 << 20
 MAX_STDERR_BYTES = 65536
 IMPORTS = frozenset({"calloc", "free"})
 # Linux UAPI values are stable even when a Python build omits these names.
-F_ADD_SEALS = getattr(fcntl, "F_ADD_SEALS", 1033)
-F_GET_SEALS = getattr(fcntl, "F_GET_SEALS", 1034)
+# Import fcntl after host admission so unsupported hosts can discover the
+# backend and receive its public target diagnostic.
+F_ADD_SEALS = 1033
+F_GET_SEALS = 1034
 REQUIRED_SEALS = 0x0001 | 0x0002 | 0x0004 | 0x0008
 
 
@@ -70,6 +71,21 @@ class SelfhostBuildRejected(ValueError):
 
 def _reject(code, message):
     raise SelfhostBuildRejected(code, message)
+
+
+def _require_host():
+    if (sys.platform != "linux" or platform.machine().lower() not in {"x86_64", "amd64"}
+            or sys.byteorder != "little"
+            or any(ctypes.sizeof(kind) != 8 for kind in
+                   (ctypes.c_void_p, ctypes.c_long, ctypes.c_size_t))
+            or not callable(getattr(os, "memfd_create", None))
+            or any(not hasattr(os, name) for name in ("MFD_CLOEXEC", "MFD_ALLOW_SEALING"))):
+        _reject("E_HIA_SELFHOST_TARGET", "sealed native compilation requires Linux x86-64 LP64")
+    try:
+        import fcntl
+    except ImportError:
+        _reject("E_HIA_SELFHOST_TARGET", "sealed native compilation requires Python fcntl support")
+    return fcntl
 
 
 def _digest(value):
@@ -227,10 +243,7 @@ class _Selection:
     def __init__(self, path, expected_sha256, *, target=TARGET):
         if target not in {TARGET, AARCH64_TARGET}:
             _reject("E_HIA_SELFHOST_TARGET", "unsupported native compiler output target")
-        if (sys.platform != "linux" or platform.machine().lower() not in {"x86_64", "amd64"}
-                or sys.byteorder != "little" or ctypes.sizeof(ctypes.c_void_p) != 8
-                or not hasattr(os, "memfd_create")):
-            _reject("E_HIA_SELFHOST_TARGET", "sealed native compilation requires Linux x86-64 LP64")
+        _require_host()
         if not _digest(expected_sha256):
             _reject("E_HIA_SELFHOST_PIN", "an exact lowercase compiler manifest SHA256 is required")
         manifest = _read(path, MAX_MANIFEST_BYTES)
@@ -288,6 +301,7 @@ class _Selection:
 
 
 def _sealed_executable(raw):
+    fcntl = _require_host()
     fd = os.memfd_create("hia-selfhost-compiler", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
     try:
         offset = 0
@@ -469,6 +483,9 @@ def build_program_selfhost(document, output, *, manifest=None, manifest_sha256=N
             _reject("E_HIA_SELFHOST_TIMEOUT", "native build exhausted its original wall-time budget")
         return budget
 
+    # Both x86-64 and AArch64 output profiles execute their selected compiler
+    # on this Linux x86-64 host. Preserve that distinction before any effects.
+    _require_host()
     destination = _path(output)
     if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
             or destination.parent.resolve() != destination.parent):

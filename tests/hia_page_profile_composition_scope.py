@@ -189,6 +189,7 @@ class Prepared:
         require(which in FIXTURES, "unknown original Page author scope")
         self.which, self.root = which, Path(root).resolve(strict=True)
         self.captured, self.views = {}, {}
+        self.historical, self.retired_profile = {}, None
         self.authority = self.root / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
         paths = [
             SELF, FIXTURES[which][0], "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
@@ -230,6 +231,11 @@ class Prepared:
         self.runtime_names = tuple(sorted(p.name for p in (self.root / "hepta").glob("*.py")))
         for name in sorted(set(paths)):
             path = self.root / name
+            if name == "examples/hia_bootstrap/worker_install_v2_profile.hiastd" and not os.path.lexists(path):
+                from tools.hia_page_retired_profile import RetiredProfile
+                self.retired_profile = RetiredProfile(self.root)
+                self.historical[path] = self.retired_profile.raw
+                continue
             require(path.is_file() and not path.is_symlink(), "Page scope input is not regular: " + name)
             before = _identity(path.stat())
             raw = path.read_bytes()
@@ -265,18 +271,33 @@ class Prepared:
             for protocol, name in (("02", "worker_install_v2_profile.hiastd"),
                                    ("03", "worker_install_profile.hiastd")):
                 path = self.root / "examples/hia_bootstrap" / name
-                self.views[path] = predecessor_profile(self.captured[path][1], protocol)
+                raw = self.historical[path] if path in self.historical else self.captured[path][1]
+                if protocol == "03" and self.retired_profile is not None:
+                    require(raw == self.retired_profile.current_raw,
+                            "current Page profile differs from captured source")
+                    raw = self.retired_profile.previous_current
+                self.views[path] = predecessor_profile(raw, protocol)
         self._sealed_views = tuple(sorted((str(p), raw) for p, raw in self.views.items()))
         self.fixture = fixture
         self.verify()
 
     def read(self, path):
         path = Path(path)
-        require(path in self.captured, "unbound original Page fixture path: " + str(path))
+        require(path in self.captured or path in self.historical,
+                "unbound original Page fixture path: " + str(path))
         self.verify()
-        return self.views.get(path, self.captured[path][1])
+        raw = self.historical[path] if path in self.historical else self.captured[path][1]
+        return self.views.get(path, raw)
 
     def verify(self):
+        if self.retired_profile is not None:
+            self.retired_profile.verify()
+            require(self.historical == {self.root / "examples/hia_bootstrap/worker_install_v2_profile.hiastd":
+                                       self.retired_profile.raw}
+                    and not set(self.historical).intersection(self.captured),
+                    "historical Page profile data or physical domain changed")
+        else:
+            require(not self.historical, "undeclared historical Page profile data")
         require(tuple(sorted(p.name for p in (self.root / "hepta").glob("*.py"))) == self.runtime_names,
                 "Page predecessor runtime path enumeration changed")
         require(tuple(sorted((str(p), raw) for p, raw in self.views.items())) == self._sealed_views,
@@ -296,6 +317,11 @@ class Prepared:
             "captured_inputs": {p.relative_to(self.root).as_posix():
                 {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
                 for p, (_, raw) in sorted(self.captured.items())},
+            "historical_inputs": {p.relative_to(self.root).as_posix():
+                {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+                for p, raw in sorted(self.historical.items())},
+            "retired_profile_relation": (self.retired_profile.observation()
+                                         if self.retired_profile is not None else None),
             "view_paths": [p.relative_to(self.root).as_posix() for p in sorted(self.views)],
         }
 
@@ -308,13 +334,25 @@ def load_original(which, module_name):
     namespace["ROOT"] = _PathView(prepared, ROOT)
     if which == "native-composition":
         namespace["page"] = _NativeAuthorView()
+    historical_worker = None
+    if which == "retained-profile":
+        from tools.hia_page_retired_profile import RetainedWorkerAuthor
+        historical_worker = RetainedWorkerAuthor(prepared.retired_profile)
+        namespace["worker_model"] = historical_worker.worker_model
+        namespace["install"] = historical_worker.install
     cls = namespace[class_name]
     require(cls.setUp is unittest.TestCase.setUp and cls.tearDown is unittest.TestCase.tearDown,
             "original Page per-method setup scope changed")
     def set_up(self):
         prepared.verify()
+        if historical_worker is not None:
+            historical_worker.verify()
     def tear_down(self):
         prepared.verify()
+        if historical_worker is not None:
+            historical_worker.verify()
     cls.setUp, cls.tearDown = set_up, tear_down
     cls.original_page_scope_evidence = prepared.evidence()
+    if historical_worker is not None:
+        cls.original_page_scope_evidence["retained_worker_functions"] = historical_worker.observation()
     return cls

@@ -1,0 +1,50 @@
+test_all_legacy_table_records_survive_byte_for_byte (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_all_legacy_table_records_survive_byte_for_byte) ... ok
+test_current_outputs_are_distinct_and_complete_checked_in_bytes (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_current_outputs_are_distinct_and_complete_checked_in_bytes) ... ok
+test_current_record_changes_only_mode_and_complete_source_map_bound (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_current_record_changes_only_mode_and_complete_source_map_bound) ... ok
+test_default_profile_preserves_complete_original_three_outputs (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_default_profile_preserves_complete_original_three_outputs) ... ok
+test_default_wrap_and_explicit_legacy_have_same_full_events (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_default_wrap_and_explicit_legacy_have_same_full_events) ... ok
+test_explicit_current_wrapper_selects_actual_separate_source_and_table (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_explicit_current_wrapper_selects_actual_separate_source_and_table) ... ok
+test_full_native_profile_preserves_all_other_nodes_and_source_pins (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_full_native_profile_preserves_all_other_nodes_and_source_pins) ... ERROR
+test_non_native_profiles_and_protocol01_keep_original_selector (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_non_native_profiles_and_protocol01_keep_original_selector) ... ERROR
+test_unknown_profiles_refuse_before_any_recipe_effect (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_unknown_profiles_refuse_before_any_recipe_effect) ... ok
+test_historical_generation_is_byte_identical (tests.test_hia_native_page_composition.NativePageCompositionTests.test_historical_generation_is_byte_identical) ... ok
+test_invalid_and_complete_over_budget_authorities_do_not_fall_back (tests.test_hia_native_page_composition.NativePageCompositionTests.test_invalid_and_complete_over_budget_authorities_do_not_fall_back) ... ok
+test_native_profile_changes_only_the_explicit_page_mode (tests.test_hia_native_page_composition.NativePageCompositionTests.test_native_profile_changes_only_the_explicit_page_mode) ... ok
+test_native_table_preserves_every_historical_record (tests.test_hia_native_page_composition.NativePageCompositionTests.test_native_table_preserves_every_historical_record) ... ok
+test_actual_legacy_and_current_outputs_and_exact_complete_scheduler (tests.test_hia_page_profile_composition.CurrentPageProfileCompositionTests.test_actual_legacy_and_current_outputs_and_exact_complete_scheduler) ... ok
+test_original_native_observer_has_only_two_explicit_current_path_rebindings (tests.test_hia_page_profile_composition.CurrentPageProfileCompositionTests.test_original_native_observer_has_only_two_explicit_current_path_rebindings) ... ok
+test_retained_views_are_sealed_and_never_claim_native_execution (tests.test_hia_page_profile_composition.CurrentPageProfileCompositionTests.test_retained_views_are_sealed_and_never_claim_native_execution) ... ok
+test_two_path_inverse_rejects_unrelated_current_profile_changes (tests.test_hia_page_profile_composition.CurrentPageProfileCompositionTests.test_two_path_inverse_rejects_unrelated_current_profile_changes) ... ok
+
+======================================================================
+ERROR: test_full_native_profile_preserves_all_other_nodes_and_source_pins (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_full_native_profile_preserves_all_other_nodes_and_source_pins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/native-port-6727/tests/fixtures/hia_page_profiles/retained_profile.py.txt", line 153, in test_full_native_profile_preserves_all_other_nodes_and_source_pins
+    model = worker_model(ROOT, self.authority, protocol=protocol)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_worker_protocol_model.py", line 10, in worker_model
+    selected = selected_protocol(protocol)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_worker_protocols.py", line 32, in protocol
+    raise ValueError("only native Worker protocol 03 is published")
+ValueError: only native Worker protocol 03 is published
+
+======================================================================
+ERROR: test_non_native_profiles_and_protocol01_keep_original_selector (tests.test_hia_artifact_page_native_source_profile.ArtifactPageNativeSourceProfileTests.test_non_native_profiles_and_protocol01_keep_original_selector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/native-port-6727/tests/fixtures/hia_page_profiles/retained_profile.py.txt", line 188, in test_non_native_profiles_and_protocol01_keep_original_selector
+    model = worker_model(ROOT, protocol=protocol)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_worker_protocol_model.py", line 10, in worker_model
+    selected = selected_protocol(protocol)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/native-port-6727/tools/hia_worker_protocols.py", line 32, in protocol
+    raise ValueError("only native Worker protocol 03 is published")
+ValueError: only native Worker protocol 03 is published
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.811s
+
+FAILED (errors=2)

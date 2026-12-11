@@ -1,0 +1,50 @@
+test_normal_author_keeps_complete_original_fourteen_graph_replay (tests.test_hia_proof_consumer_successor.ProofConsumerPreparationTests.test_normal_author_keeps_complete_original_fourteen_graph_replay) ... ERROR
+test_normal_entrypoints_have_complete_public_inverses (tests.test_hia_proof_consumer_successor.ProofConsumerPreparationTests.test_normal_entrypoints_have_complete_public_inverses) ... ok
+test_normal_fixture_adds_three_rows_without_changing_original_eighteen (tests.test_hia_proof_consumer_successor.ProofConsumerPreparationTests.test_normal_fixture_adds_three_rows_without_changing_original_eighteen) ... ok
+test_reader_keeps_actual_current_rows_and_all_fourteen_whole_preimages (tests.test_hia_proof_consumer_successor.ProofConsumerPreparationTests.test_reader_keeps_actual_current_rows_and_all_fourteen_whole_preimages) ... ok
+test_all_thirty_release_dags_have_no_historical_proof_identity_literal (tests.test_hia_proof_consumer_successor.ProofConsumerSuccessorTests.test_all_thirty_release_dags_have_no_historical_proof_identity_literal) ... ok
+test_complete_graph_inverse_changes_only_two_typed_literals (tests.test_hia_proof_consumer_successor.ProofConsumerSuccessorTests.test_complete_graph_inverse_changes_only_two_typed_literals) ... ok
+test_consumer_uses_complete_current_producer_identity (tests.test_hia_proof_consumer_successor.ProofConsumerSuccessorTests.test_consumer_uses_complete_current_producer_identity) ... ok
+test_original_strict_binder_history_still_executes_in_full (tests.test_hia_proof_consumer_successor.ProofConsumerSuccessorTests.test_original_strict_binder_history_still_executes_in_full) ... ok
+test_complete_original_source_and_control_domains_are_unchanged (tests.test_hia_native_final_retained_controls.FinalRetainedControlSelectionTests.test_complete_original_source_and_control_domains_are_unchanged) ... ok
+test_named_history_preserves_actual_current_capture_and_retired_provenance (tests.test_hia_native_final_retained_controls.FinalRetainedControlSelectionTests.test_named_history_preserves_actual_current_capture_and_retired_provenance) ... ok
+test_original_qualifier_bodies_keep_every_240_second_child_deadline (tests.test_hia_native_final_retained_controls.FinalRetainedControlSelectionTests.test_original_qualifier_bodies_keep_every_240_second_child_deadline) ... ok
+test_complete_native_products_bind_all_retained_root_edges (tests.test_hia_current_generation_depot_successor.CurrentGenerationDepotTests.test_complete_native_products_bind_all_retained_root_edges) ... ok
+test_current_reader_retains_actual_rows_and_nineteen_whole_preimages (tests.test_hia_current_generation_depot_successor.CurrentGenerationDepotTests.test_current_reader_retains_actual_rows_and_nineteen_whole_preimages) ... ok
+test_normal_fixture_adds_five_rows_outside_old_twenty_one (tests.test_hia_current_generation_depot_successor.CurrentGenerationDepotTests.test_normal_fixture_adds_five_rows_outside_old_twenty_one) ... FAIL
+
+======================================================================
+ERROR: test_normal_author_keeps_complete_original_fourteen_graph_replay (tests.test_hia_proof_consumer_successor.ProofConsumerPreparationTests.test_normal_author_keeps_complete_original_fourteen_graph_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tests/test_hia_proof_consumer_successor.py", line 93, in test_normal_author_keeps_complete_original_fourteen_graph_replay
+    result = selected.prepare(ROOT)
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tools/hia_native_final_proof_consumer_prepare.py", line 346, in prepare
+    result = _depot_view().prepare(root, write=write)
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tools/hia_native_final_release_prepare.py", line 276, in prepare
+    result = binding_view().prepare(root, write=write)
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tools/hia_background_bridge_prepare.py", line 86, in prepare
+    root, capture, profile, selected, runtime_verify = _selected(root, 'prepare')
+                                                       ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tools/hia_background_bridge_prepare.py", line 60, in _selected
+    require(all(bridge.pin(capture.read(row['path'])) == row['current'] for row in profile['graphs'].values()),
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'normal bridge preparation requires its reviewed current graphs')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tools/hia_background_bridge_successor.py", line 49, in require
+    raise ValueError('background bridge successor: ' + message)
+ValueError: background bridge successor: normal bridge preparation requires its reviewed current graphs
+
+======================================================================
+FAIL: test_normal_fixture_adds_five_rows_outside_old_twenty_one (tests.test_hia_current_generation_depot_successor.CurrentGenerationDepotTests.test_normal_fixture_adds_five_rows_outside_old_twenty_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hepta-core-audit-44de-default-fix-v1/source-6727d9d/tests/test_hia_current_generation_depot_successor.py", line 53, in test_normal_fixture_adds_five_rows_outside_old_twenty_one
+    self.assertEqual(capture.rows[name][0],(ROOT/name).read_bytes())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3370 != b'{\n  "components": [\n    {\n      "art[3429 chars]n}\n'
+
+----------------------------------------------------------------------
+Ran 14 tests in 127.069s
+
+FAILED (failures=1, errors=1)

@@ -1,0 +1,32 @@
+{
+  "cases": [],
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py\", line 317, in build_defaults\n    name = backend.build_wheel(str(wheels))\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/hia_wheel_backend.py\", line 184, in build_wheel\n    wheel = build(work / 'release', compiler, report)\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py\", line 300, in observed_build\n    value = original_build(*args, **kwargs)\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 880, in build\n    receipt, sources, captured, observer = _invoke_distribution(output, cold_directory=cold_directory)\n                                           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 766, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 282, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             \"native product construction failed: \" + label)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+  "passed": false,
+  "schema": "hepta.hia.native-default-pep517-install-qualification.v1",
+  "scope": "ACTUAL_PUBLIC_PEP517_DEFAULT_AND_FALSE_NATIVE_BUILDS",
+  "source_head": "32475b7568ed9fb270b6217c0452709f30091aaf",
+  "source_inputs": {
+    "tools/build_hia_native_command_wheel.py": {
+      "bytes": 22050,
+      "sha256": "9a2e787f70018d023c0d64ac670981f269a2c744613df238a09d16720cd4cd1a"
+    },
+    "tools/build_hia_native_distribution.py": {
+      "bytes": 51201,
+      "sha256": "da2bb4145aeecd99657edd251a6db5bfe8a3be2c880bce68d0651951d1408174"
+    },
+    "tools/hia_native_sdist.py": {
+      "bytes": 35100,
+      "sha256": "221424d724f42460a5f71359d46bb798c1e277e7b296306d40db037a90b6b103"
+    },
+    "tools/hia_wheel_backend.py": {
+      "bytes": 9946,
+      "sha256": "34ee0a9257fcd6671ecfa50572dcd6c12f9b1c9189b14c08d36a057958849865"
+    },
+    "tools/qualify_hia_native_default_distribution.py": {
+      "bytes": 22560,
+      "sha256": "0f80cb7e8cdfad6ff54f685b20d51eaeb96fad7dd95300b8230d45969a87f11c"
+    }
+  },
+  "whole_native_delivery_qualified": false,
+  "worker_business_qualified": false
+}

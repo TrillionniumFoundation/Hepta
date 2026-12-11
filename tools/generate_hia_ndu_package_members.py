@@ -32,11 +32,12 @@ CONTRACTS = (
     ("docs/HIA_NATIVE_NDU_RANK_BUILD.json",
      "d8197dbc670c6d316e49025070d0584aab5895c8d063e7467253476d1228ee76"),
 )
-CURRENT_PROFILE = "strict-response-v97"
+CURRENT_PROFILE = "constructor-identity-v98"
 RANK_PROFILE_PINS = {
     "borrowed-u32-v95": CONTRACTS[1][1],
     "borrowed-u64-v96": "1ae0f205cec0fb78f74d27a3f04b7505044fba99d741071ed5a0a22a033c3044",
     "strict-response-v97": "d0fd5efae2bc3f7b8ea621984d445fd1da34c71b3c9b0b0a431ebe60205f43b1",
+    "constructor-identity-v98": "6666b081cae7e9c6c0fedf9a70c4837e35ed104e0ab83c49105975632419a9db",
 }
 
 

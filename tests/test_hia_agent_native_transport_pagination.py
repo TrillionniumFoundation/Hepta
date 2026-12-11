@@ -21,6 +21,14 @@ SPEC.loader.exec_module(transport)
 
 
 class TransportSourceHistoryTests(unittest.TestCase):
+    def test_pagination_successor_keeps_complete_deadline_source(self):
+        from tests import hia_mcp_pagination_source_history as pagination
+        current = PATH.read_bytes()
+        previous = pagination.predecessor(current)
+        self.assertEqual(pagination.pin(current), pagination.CURRENT)
+        self.assertEqual(pagination.pin(previous), pagination.PREVIOUS)
+        self.assertEqual(pagination.forward(previous), current)
+
     def test_complete_inverse_retains_all_original_strict_wire_controls(self):
         root = PATH.parents[1]
         fixture = root / "tests/fixtures/hia_mcp_transport_deadline_history_v1.json"
@@ -40,6 +48,9 @@ class TransportSourceHistoryTests(unittest.TestCase):
         pin = lambda value: {"bytes": len(value), "sha256": sha256(value).hexdigest()}
         for name, row in relation["files"].items():
             current = (root / name).read_bytes()
+            if name == "tools/hia_agent_native_transport.py":
+                from tests import hia_mcp_pagination_source_history as pagination
+                current = pagination.predecessor(current)
             self.assertEqual(pin(current), row["current"])
             text = current.decode()
             for change in reversed(row["replacements"]):
@@ -89,7 +100,8 @@ for line in sys.stdin:
             time.sleep(0.08)
         result = {"tools":[{"name":"tool-" + str(count)}]}
         if count == 1 or mode == "repeated":
-            result["nextCursor"] = "next" if mode == "repeated" else str(count)
+            result["nextCursor"] = {"repeated":"next", "empty-cursor":"",
+                                    "null-cursor":None}.get(mode, str(count))
     print(json.dumps({"jsonrpc":"2.0","id":request["id"],"result":result}),flush=True)
     if mode == "repeated" and count == 3:
         break
@@ -119,6 +131,23 @@ class NativeDiscoveryPaginationTests(unittest.TestCase):
                 client.list_tools()
             self.assertEqual(sum(row["request"]["method"] == "tools/list"
                                  for row in client.protocol_records), 2)
+
+    def test_real_empty_opaque_cursor_is_forwarded_without_ending_discovery(self):
+        with self.server("empty-cursor") as client:
+            self.assertEqual([row["name"] for row in client.list_tools()], ["tool-1", "tool-2"])
+            requests = [row["request"] for row in client.protocol_records
+                        if row["request"]["method"] == "tools/list"]
+            self.assertEqual([row["params"] for row in requests], [{}, {"cursor": ""}])
+
+    def test_real_null_cursor_is_not_a_complete_observation(self):
+        with self.server("null-cursor") as client:
+            with self.assertRaisesRegex(transport.QualificationFailure, "cursor"):
+                client.list_tools()
+            pages = [row for row in client.protocol_records
+                     if row["request"]["method"] == "tools/list"]
+            self.assertEqual(len(pages), 1)
+            self.assertIn("nextCursor", pages[0]["response"]["result"])
+            self.assertIsNone(pages[0]["response"]["result"]["nextCursor"])
 
     def test_real_slow_pages_share_one_original_deadline(self):
         with self.server("deadline", timeout=0.12) as client:
@@ -157,13 +186,18 @@ class NativeDiscoveryPaginationTests(unittest.TestCase):
 
     def test_malformed_pages_cursors_and_duplicate_names_are_refused(self):
         for page in (None, {}, {"tools":{}}, {"tools":[None]}, {"tools":[{"name":""}]},
-                     {"tools":[], "nextCursor":3}, {"tools":[], "nextCursor":""},
+                     {"tools":[], "nextCursor":3}, {"tools":[], "nextCursor":None},
                      {"tools":[{"name":"same"},{"name":"same"}]}):
             with self.subTest(page=page), self.assertRaises(transport.QualificationFailure):
                 self.client([page]).list_tools()
         with self.assertRaisesRegex(transport.QualificationFailure, "tool name"):
             self.client([{"tools":[{"name":"same"}],"nextCursor":"one"},
                          {"tools":[{"name":"same"}]}]).list_tools()
+
+    def test_repeated_empty_cursor_keeps_the_existing_cycle_bound(self):
+        with self.assertRaisesRegex(transport.QualificationFailure, "cursor"):
+            self.client([{"tools":[], "nextCursor":""},
+                         {"tools":[], "nextCursor":""}]).list_tools()
 
     def test_fresh_cursor_pages_still_have_a_finite_limit(self):
         pages = [{"tools":[], "nextCursor":str(index)} for index in range(4)]

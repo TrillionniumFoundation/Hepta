@@ -1,0 +1,81 @@
+name: HIA current proof consumer source controls
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hia-proof-consumer-source.yml'
+      - 'tools/hia_proof_consumer_successor.py'
+      - 'tools/hia_current_depot_catalogs.py'
+      - 'tools/build_hia_current_generation_depots.py'
+      - 'tools/hia_current_generation_depot_successor.py'
+      - 'tools/generate_hia_generation_identity_catalog.py'
+      - 'tools/generate_hia_background_rank_proof_depot_catalog.py'
+      - 'tests/test_hia_current_generation_depot_successor.py'
+      - 'docs/HIA_CURRENT_GENERATION_DEPOT_SUCCESSOR_V1.json'
+      - 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'
+      - 'docs/hia_current_generation_depot_evidence/**'
+      - 'examples/hia_bootstrap/background_rank_proof_depot_catalog.hepta'
+      - 'examples/hia_bootstrap/native_runtime_depot_resource_catalog.hepta'
+      - 'examples/hia_bootstrap/generation_component_identity_catalog.hepta'
+      - 'tools/hia_proof_constructor_successor.py'
+      - 'tools/hia_native_final_proof_consumer_prepare.py'
+      - 'tools/hia_native_final_policy_prepare.py'
+      - 'tools/hia_native_final_native_prepare.py'
+      - 'tools/hia_native_final_source_derivation.py'
+      - 'tools/qualify_hia_native_final_retained_controls.py'
+      - 'tests/test_hia_proof_consumer_successor.py'
+      - 'tests/test_hia_native_final_retained_controls.py'
+      - 'docs/HIA_PROOF_CONSTRUCTOR_SUCCESSOR.json'
+      - 'examples/hia_bootstrap/release_stage_*.hiastd'
+  push:
+    paths:
+      - '.github/workflows/hia-proof-consumer-source.yml'
+      - 'tools/hia_proof_consumer_successor.py'
+      - 'tools/hia_current_depot_catalogs.py'
+      - 'tools/build_hia_current_generation_depots.py'
+      - 'tools/hia_current_generation_depot_successor.py'
+      - 'tools/generate_hia_generation_identity_catalog.py'
+      - 'tools/generate_hia_background_rank_proof_depot_catalog.py'
+      - 'tests/test_hia_current_generation_depot_successor.py'
+      - 'docs/HIA_CURRENT_GENERATION_DEPOT_SUCCESSOR_V1.json'
+      - 'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json'
+      - 'docs/hia_current_generation_depot_evidence/**'
+      - 'examples/hia_bootstrap/background_rank_proof_depot_catalog.hepta'
+      - 'examples/hia_bootstrap/native_runtime_depot_resource_catalog.hepta'
+      - 'examples/hia_bootstrap/generation_component_identity_catalog.hepta'
+      - 'tools/hia_proof_constructor_successor.py'
+      - 'tools/hia_native_final_proof_consumer_prepare.py'
+      - 'tools/hia_native_final_policy_prepare.py'
+      - 'tools/hia_native_final_native_prepare.py'
+      - 'tools/hia_native_final_source_derivation.py'
+      - 'tools/qualify_hia_native_final_retained_controls.py'
+      - 'tests/test_hia_proof_consumer_successor.py'
+      - 'tests/test_hia_native_final_retained_controls.py'
+      - 'docs/HIA_PROOF_CONSTRUCTOR_SUCCESSOR.json'
+      - 'examples/hia_bootstrap/release_stage_*.hiastd'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.14'
+      - name: Install source-control dependency
+        run: python -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+      - name: Verify the current consumer and complete retained source controls
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -I -B tools/hia_proof_consumer_successor.py
+          python -I -B tools/hia_current_generation_depot_successor.py
+          python -I -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_proof_consumer_successor \
+            tests.test_hia_native_final_retained_controls \
+            tests.test_hia_current_generation_depot_successor

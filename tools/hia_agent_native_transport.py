@@ -250,10 +250,13 @@ class MCPStdio:
                     raise QualificationFailure("MCP tool catalog has a malformed or repeated tool name")
                 names.add(name)
                 tools.append(tool)
-            cursor = result.get("nextCursor")
-            if cursor is None:
+            # MCP ends pagination by omitting nextCursor. A present cursor is
+            # an opaque string, including an empty string; JSON null is not an
+            # alternate end marker and cannot certify a complete observation.
+            if "nextCursor" not in result:
                 return tools
-            if not isinstance(cursor, str) or not cursor or cursor in cursors:
+            cursor = result["nextCursor"]
+            if not isinstance(cursor, str) or cursor in cursors:
                 raise QualificationFailure("MCP tool catalog has an invalid or repeated cursor")
             cursors.add(cursor)
             params = {"cursor": cursor}

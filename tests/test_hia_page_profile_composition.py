@@ -64,5 +64,9 @@ class CurrentPageProfileCompositionTests(unittest.TestCase):
             prepared.verify()
 
 
+from tests.hia_page_retired_profile_controls import bind as _bind_retired_profile_inputs
+_bind_retired_profile_inputs(globals())
+
+
 if __name__ == "__main__":
     unittest.main()

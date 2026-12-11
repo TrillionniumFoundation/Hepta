@@ -135,7 +135,13 @@ def source_predecessor(raw, relation):
 def predecessors(read, *, strict_binding=True):
     """Capture current inputs and return only explicitly labelled prior data."""
     strict_profile = None
+    constructor_profile = None
     if strict_binding:
+        from tools import hia_ndu_constructor_successor as constructor
+        constructor_inputs, constructor_profile = constructor.predecessors(read, allow_previous=True)
+        if constructor_profile is not None:
+            current_read = read
+            read = lambda name: constructor_inputs[name] if name in constructor_inputs else current_read(name)
         from tools import hia_ndu_binding_successor as strict
         strict_inputs, strict_profile = strict.predecessors(read)
         physical_read = read
@@ -170,6 +176,8 @@ def predecessors(read, *, strict_binding=True):
         previous[name] = source_predecessor(actual, relation)
     if strict_profile is not None:
         selected = {**selected, "strict_binding_successor": strict_profile}
+    if constructor_profile is not None:
+        selected = {**selected, "constructor_successor": constructor_profile}
     return previous, selected
 
 
@@ -197,13 +205,18 @@ def inventory_successor(previous, selected):
     }
     if "strict_binding_successor" in selected:
         from tools import hia_ndu_binding_successor as strict
-        return strict.inventory_successor(result, selected["strict_binding_successor"])
+        result = strict.inventory_successor(result, selected["strict_binding_successor"])
+    if "constructor_successor" in selected:
+        from tools import hia_ndu_constructor_successor as constructor
+        result = constructor.inventory_successor(result, selected["constructor_successor"])
     return result
 
 
 def graph_predecessor(recipe, *, read=None):
     """Recover the exact preceding complete 1211-node/eight-publication DAG."""
     read = read or (lambda name: (ROOT / name).read_bytes())
+    from tools import hia_ndu_constructor_successor as constructor
+    recipe = constructor.retained_recipe(recipe, read=read)
     from tools import hia_ndu_binding_successor as strict
     recipe = strict.graph_predecessor(recipe, read=read)
     selected = profile(read)
