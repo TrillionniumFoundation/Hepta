@@ -14,6 +14,7 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
+# Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'docs/HIA_AGENT_SELFHOST_SHARED_V1.md',
     'tests/test_hia_agent_selfhost_shared.py',
@@ -47,7 +48,6 @@ SOURCE_FILES = (
     'tools/hia_continuation_pack_child.py',
     'examples/hia_bootstrap/continuation_policy.hepta',
     'examples/hia_bootstrap/continuation_packer.hepta',
-
     'docs/HIA_EXECUTION_OBSERVATION_NATIVE.md',
     'docs/HIA_EXECUTION_OBSERVATION_ABI.json',
     'tests/test_hia_execution_observation_native.py',
@@ -65,9 +65,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/execution_observation_004.hepta',
     'examples/hia_bootstrap/execution_observation_005.hepta',
     'examples/hia_bootstrap/execution_observation_006.hepta',
-
     'examples/hia_bootstrap/machine_object_011.hepta',
-
     'docs/HIA_MACHINE_OBJECT_NATIVE.md',
     'docs/HIA_MACHINE_OBJECT_ABI.json',
     'tests/test_hia_machine_object_native.py',
@@ -90,7 +88,6 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/machine_object_008.hepta',
     'examples/hia_bootstrap/machine_object_009.hepta',
     'examples/hia_bootstrap/machine_object_010.hepta',
-
     'docs/HIA_BYTE_WRAPPER_NATIVE.md',
     'docs/HIA_BYTE_WRAPPER_ABI.json',
     'tests/test_hia_byte_wrapper_native.py',
@@ -167,14 +164,12 @@ SOURCE_FILES = (
     'tools/hia_core_lowering_policy.py',
     'tools/qualify_hia_core_lowering_callers.py',
     'docs/HIA_CORE_LOWERING_ABI.json',
-
     'docs/HIA_MACHINE_PLAN_NATIVE.md',
     'examples/hia_bootstrap/machine_plan.hepta',
     'tests/test_hia_machine_plan_native.py',
     'tools/build_hia_machine_plan.py',
     'tools/generate_hia_machine_plan.py',
     'tools/qualify_hia_machine_plan_native_callers.py',
-
     'docs/HIA_MACHINE_ENCODING_NATIVE.md',
     'examples/hia_bootstrap/machine_encoding.hepta',
     'tests/test_hia_machine_encoding_native.py',
@@ -211,7 +206,6 @@ SOURCE_FILES = (
     'tools/build_hia_json_wire.py',
     'tools/generate_hia_json_wire.py',
     'tools/qualify_hia_json_wire_native_callers.py',
-
     'tools/build_hia_cli_native.py',
     'tools/generate_hia_cli_control.py',
     'tools/generate_hia_cli_format.py',
@@ -773,6 +767,22 @@ SOURCE_FILES = (
     'tests/test_hia_agent_binary64_format_native.py',
     'docs/HIA_AGENT_BINARY64_FORMAT_NATIVE.md',
     'tests/test_hia_agent_artifact_store_native.py',
+    'tests/test_hia_android_arm64_scalar.py',
+    'tools/qualify_hia_android_arm64_scalar.py',
+    'tools/android_arm64_scalar_observer.c',
+    'tools/android_arm64_scalar_observer.S',
+    'tools/android_arm64_scalar_link.ld',
+    'docs/HIA_DIRECT_ANDROID_ARM64_SCALAR.md',
+    'tests/test_hia_arm64_scalar.py',
+    'tools/qualify_hia_macos_arm64_scalar.py',
+    'tools/macos_arm64_scalar_observer.c',
+    'tools/macos_arm64_scalar_observer.S',
+    'docs/HIA_DIRECT_ARM64_SCALAR.md',
+    'tests/test_hia_aarch64_main.py',
+    'tests/fixtures/hia_aarch64_main_encoding.json',
+    'tools/hia_aarch64_main_fixtures.py',
+    'tools/qualify_hia_aarch64_main.py',
+    'docs/HIA_DIRECT_AARCH64_MAIN.md',
 )
 
 

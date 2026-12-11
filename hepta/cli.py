@@ -21,7 +21,16 @@ def agent_capabilities():
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
         "build": {"backend": "native", "kind": "object",
                   "target": "x86_64-unknown-linux-gnu", "fallback": False,
-                  "available_backends": ["native", "selfhost"],
+                  "available_backends": ["native", "selfhost", "aarch64-direct", "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"],
+                  "aarch64_direct": {"target": "aarch64-unknown-linux-gnu",
+                                     "kind": "object", "self_hosted": False,
+                                     "native_execution_qualified": False},
+                  "hosted_arm64_scalar": {"targets": ["arm64-apple-macos13", "aarch64-linux-android"],
+                                          "input": "primitive v8; one block/function; u8/u32/u64 wrapping scalars",
+                                          "max_parameters": 6, "max_operations": 64,
+                                          "kind": "object", "self_hosted": False,
+                                          "native_execution_qualified": False,
+                                          "mcp_producer_available": False},
                   "selfhost": {"input": "bounded primitive Core v8 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
@@ -71,9 +80,9 @@ def _reference_hia_main(argv=None):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=["native", "selfhost"], default="native")
+            command.add_argument("--backend", choices=["native", "selfhost", "aarch64-direct", "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"], default="native")
             command.add_argument("--kind", choices=["object"], default="object")
-            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "arm64-apple-macos13", "aarch64-linux-android"], default="x86_64-unknown-linux-gnu")
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
@@ -182,9 +191,18 @@ def _reference_hia_main(argv=None):
                 result = build_program_selfhost(program, args.output,
                     manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
                     kind=args.kind, target=args.target)
+            elif args.backend == 'aarch64-direct':
+                from .hia_program_aarch64_direct import build_program_aarch64_direct
+                result = build_program_aarch64_direct(program, args.output,
+                    kind=args.kind, target=args.target)
+            elif args.backend in {'macos-arm64-scalar-object-hosted', 'android-arm64-scalar-object-hosted'}:
+                from .hia_core_api import build_core
+                result = build_core(program, args.output, backend=args.backend,
+                    kind=args.kind, target=args.target)
             else:
                 from .hia_program_native import build_program_machine
-                result = build_program_machine(program, args.output, kind='object', linker='cc')
+                result = build_program_machine(program, args.output, kind=args.kind,
+                    linker='cc', target=args.target)
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':
