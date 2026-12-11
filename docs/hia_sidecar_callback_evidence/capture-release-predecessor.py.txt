@@ -1,0 +1,196 @@
+"""Capture complete sidecar callback release evidence without running semantics on the host."""
+from __future__ import annotations
+import ast,copy,gzip,json,os,stat,struct,sys,time
+from pathlib import Path
+from hashlib import sha256
+os.umask(0o022)
+ROOT=Path('/var/tmp/hia-sidecar-callback-native-policy-20261210-e732/source')
+TASK=ROOT.parent;OUT=TASK/'release-record-v2';OUT.mkdir(exist_ok=False)
+sys.path.insert(0,str(ROOT))
+from tools import generate_hia_sidecar_callback_policy as author
+from tools.hia_native_toolchain_binding import parse_graph,encode_graph,_capture_names
+from hepta.hia_agent_assembly import _parse_assembly_document
+METADATA='docs/HIA_NATIVE_GENERATION_CANONICAL_SIDECAR_RELEASE_BUILD.json'
+RECIPE='examples/hia_bootstrap/release_stage_generation_sidecar.hiastd'
+PROFILE='tests/fixtures/hia_sidecar_callback_release_predecessor.json'
+EVIDENCE='docs/hia_sidecar_callback_evidence'
+FIELDS=('st_dev','st_ino','st_mode','st_nlink','st_uid','st_gid','st_size','st_mtime_ns','st_ctime_ns')
+captured={};started=time.monotonic()
+def need(ok,message):
+ if not ok:raise ValueError(message)
+def pin(raw):return {'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+def encoded(value):return (json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+'\n').encode('ascii')
+def read(path):
+ path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ try:
+  s=os.fstat(fd);identity=[getattr(s,k) for k in FIELDS]
+  need(stat.S_ISREG(s.st_mode) and s.st_nlink==1 and s.st_size<=64<<20,'complete physical bounded input required')
+  raw=b''.join(os.pread(fd,min(1<<20,s.st_size-i),i) for i in range(0,s.st_size,1<<20))
+  need(len(raw)==s.st_size and identity==[getattr(os.fstat(fd),k) for k in FIELDS]==[getattr(path.lstat(),k) for k in FIELDS],'physical input drift')
+  need(str(path) not in captured or captured[str(path)]==(raw,identity),'recaptured bytes or FD identity differs')
+  captured[str(path)]=(raw,identity);return raw
+ finally:os.close(fd)
+def stats(raw):
+ doc=_parse_assembly_document(raw)
+ return {'functions':len(doc['functions']),'blocks':sum(len(f['blocks']) for f in doc['functions']),
+ 'operations':sum(len(b['ops']) for f in doc['functions'] for b in f['blocks']),
+ 'max_function_blocks':max(len(f['blocks']) for f in doc['functions'])}
+def elf(raw):
+ need(raw[:7]==b'\x7fELF\x02\x01\x01' and len(raw)>=64,'complete ELF64 required')
+ off=struct.unpack_from('<Q',raw,40)[0];size,count,names=struct.unpack_from('<3H',raw,58)
+ need(size==64 and count>0 and names<count and off+size*count<=len(raw),'complete ELF section bounds differ')
+ sections=[struct.unpack_from('<IIQQQQIIQQ',raw,off+i*64) for i in range(count)]
+ s=sections[names];strings=raw[s[4]:s[4]+s[5]]
+ result={}
+ for section in sections:
+  at=section[0];end=strings.index(0,at);name=strings[at:end].decode('ascii')
+  need(name not in result and section[4]+section[5]<=len(raw),'complete ELF section identity differs')
+  result[name]=(section,raw[section[4]:section[4]+section[5]])
+ return result
+old={METADATA:read(ROOT/METADATA),RECIPE:read(ROOT/RECIPE)}
+need(pin(old[METADATA])=={'bytes':252158,'sha256':'cad8a06f55d68600f37eb544923f104b317bbb5832ca2167a3ca5a6dfde3b33b'},'old full metadata differs')
+need(pin(old[RECIPE])=={'bytes':71117,'sha256':'2754e95c4e2b6c9e1b0fdf7b565df67a62a907bc027c4e31dc3b63e4668fc40f'},'old full graph differs')
+metadata=json.loads(old[METADATA]);published,nodes=parse_graph(old[RECIPE])
+need(published==1 and len(nodes)==1250 and encode_graph(published,nodes)==old[RECIPE],'graph identity differs')
+definitions={h:(i,op,args,data) for i,(op,h,args,data) in enumerate(nodes) if h}
+observer=read(ROOT/'docs/hia_generation_borrowed_composite_evidence/observer.py.txt')
+tree=ast.parse(observer)
+selected=('named','compiled_members','kit_objects')
+blocks=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in selected]
+need(tuple(n.name for n in blocks)==selected,'complete parser definitions differ')
+exec(compile(ast.Module(body=blocks,type_ignores=[]),'retained native observer','exec'),globals(),globals())
+report_raw=read(TASK/'native-stage21-v2/report.json');report=json.loads(report_raw)
+need(report['passed'] and report['all_captured_inputs_unchanged'] and not report['whole_cold_qualified']
+ and not report['whole_release_qualified'] and not report['same_installation_qualified']
+ and len(report['native_calls'])==117 and report['budget_seconds']==1830
+ and report['per_native_call_seconds']==120,'complete actual native observation differs')
+bylabel={row['label']:row for row in report['native_calls']}
+need(len(bylabel)==117,'duplicate native call labels')
+for row in report['native_calls']:
+ need(row['returncode']==0 and row['sealed_memfd'] and row['environment']=={'PATH':''}
+  and 0<=row['elapsed_seconds']<=120 and row['stderr']==pin(b''),'native call qualification differs')
+compiled={};compiled_calls={}
+def call(label):
+ row=bylabel[label];folder=Path(row['physical_call_directory'])
+ wire=read(folder/'stdin.bin');out=read(folder/'stdout.bin');err=read(folder/'stderr.bin')
+ need(pin(wire)==row['stdin'] and pin(out)==row['stdout'] and pin(err)==row['stderr'],'complete native call physical bytes differ')
+ return row,wire,out
+def note(path,source,flat,label):
+ need(report['actual_source_pins'][path]==pin(source),'actual full physical source pin differs')
+ row={'source':pin(source),'flat':pin(flat),'stats':stats(source)}
+ if path in compiled:need(compiled[path]==row,'actual duplicate source/image differs')
+ else:compiled[path]=row
+ compiled_calls.setdefault(path,[]).append(label)
+for i,(op,handle,args,payload) in enumerate(nodes):
+ if op not in (2,3):continue
+ aliases=_capture_names(definitions[args[0]][3])
+ source_rows=[(name,read(ROOT/path)) for name,path in aliases]
+ label='current-discovery:node-'+str(i)+(':'+'sources' if op==2 else ':kit')
+ row,wire,out=call(label)
+ tag=struct.pack('<Q',definitions[args[0]][2][0])
+ need(wire==named(source_rows,tag),'actual complete named source packet differs')
+ if op==2:images=compiled_members(out,source_rows)
+ else:images=[(name,image) for (name,_),image in zip(source_rows,kit_objects(out),strict=True)]
+ for (alias,path),(name,source),(flat_name,flat) in zip(aliases,source_rows,images,strict=True):
+  need(alias==name==flat_name,'source image ordinal differs');note(path,source,flat,label)
+module_paths=[row['path'] for row in metadata['modules']]
+need(len(module_paths)==45 and len(set(module_paths))==45 and set(module_paths)<=set(compiled),'complete45 HIA module coverage differs')
+need(all(len(compiled_calls[path])>=2 for path in module_paths),'full45 repeated native source compilation missing')
+source_files={path:pin(read(ROOT/path)) for path in metadata['source_files']}
+changed_sources=sorted(path for path in source_files if source_files[path]!=metadata['source_files'][path])
+need(changed_sources==sorted([*author.BASE,'examples/hia_bootstrap/selfhost.hepta']),'finite metadata source updates differ')
+changed_modules=sorted(path for path in module_paths if any(metadata['modules'][module_paths.index(path)][key]!=compiled[path][key] for key in ('source','flat','stats')))
+need(changed_modules==sorted([author.SOURCE,author.PACKER,'examples/hia_bootstrap/selfhost.hepta']),'finite current module updates differ')
+construction_nodes=(1027,1042,1057,1072,1087,1103,1118,1133,1149,1164,1178,1193,1208,1223,1232)
+construction=[]
+for oldrow,index in zip(metadata['native_construction_graph'],construction_nodes,strict=True):
+ row,wire,out=call('current-discovery:node-'+str(index)+':run')
+ construction.append({'id':oldrow['id'],'node':index,'image':row['image'],'packet':pin(wire),'output':pin(out),'label':row['label']})
+wrappers={}
+for item in construction:
+ oldrow=next(row for row in metadata['native_construction_graph'] if row['id']==item['id'])
+ name=oldrow['packer']
+ need(name not in wrappers or wrappers[name]==item['image'],'same complete wrapper image differs')
+ wrappers[name]=item['image']
+need(set(wrappers)==set(metadata['wrappers']),'twelve wrapper domain differs')
+for name,identity in wrappers.items():
+ if name!='generation_sidecar_canonical_future_packer':need(identity==metadata['wrappers'][name]['image'],'unrelated wrapper changed')
+for item,oldrow in zip(construction,metadata['native_construction_graph'],strict=True):
+ if item['id'] not in ('code','sidecar-object','sidecar-image'):
+  need(item['packet']==oldrow['packet'] and item['output']==oldrow['output'],'unrelated native packer product changed')
+kits={name:call('current-discovery:node-'+str(node)+':kit')[0]['stdout'] for name,node in [('small',848),('wide',871)]}
+composer=call('current-discovery:composer-pack')[0]['stdout']
+need(compiled['examples/hia_bootstrap/selfhost.hepta']['flat']==report['capabilities']['compiler'],'native compiler full bytes identity differs')
+source_current={path:read(ROOT/path) for path in author.BASE}
+generated=author.generated(ROOT)
+need(generated==source_current,'current exact sidecar source author differs')
+before_carrier,current_carrier,_,_=author.checked_carrier(author.fixture(ROOT)[author.ADAPTER],source_current[author.ADAPTER])
+object_bytes=read(TASK/'native-stage21-v2/current-sidecar_object.bin')
+product_bytes=read(TASK/'native-stage21-v2/current-hia-generation-sidecar-component.so')
+need(pin(object_bytes)==construction[-2]['output'] and pin(product_bytes)==construction[-1]['output'],'actual final object/product differs')
+sections=elf(object_bytes);text=sections['.text'][1];relsec=sections['.rela.text']
+need(relsec[0][-1]==24 and len(relsec[1])%24==0,'complete dynamic relocation framing differs')
+relocations=[list(struct.unpack_from('<QQq',relsec[1],i)) for i in range(0,len(relsec[1]),24)]
+need(len(relocations)==7 and all(row[1:]==before[1:] for row,before in zip(relocations,metadata['source_bound_dynamic_imports'],strict=True)),'complete native import domain differs')
+symbols=sections['.symtab'];strtab=sections['.strtab'][1]
+need(symbols[0][-1]==24 and len(symbols[1])%24==0,'complete native symbol framing differs')
+exports=[];imports=[]
+for i in range(0,len(symbols[1]),24):
+ name,info,other,index,value,extent=struct.unpack_from('<IBBHQQ',symbols[1],i)
+ stop=strtab.index(0,name);name=strtab[name:stop].decode('ascii')
+ if info>>4 and index and name:exports.append([name,value,extent])
+ if info>>4 and not index and name:imports.append(name)
+need(sorted(exports)==sorted(metadata['exports']) and sorted(imports)==['dlsym','free','malloc'],'native export/import ABI differs')
+root_recipe='examples/hia_bootstrap/release_stage_generation_root.hiastd'
+root_metadata='docs/HIA_NATIVE_GENERATION_ROOT_RELEASE_BUILD.json'
+stage24={}
+for path in (root_recipe,root_metadata):
+ actual=read(ROOT/path);oldpath=TASK/'predecessor'/path
+ if oldpath.exists():need(read(oldpath)==actual,'root-owned stage24 changed')
+ stage24[path]=pin(actual)
+evidence={}
+evidence_dir=ROOT/EVIDENCE;evidence_dir.mkdir(exist_ok=True)
+for name,path in [('native-construction',TASK/'native-stage21-v2/report.json'),
+ ('policy-observations',TASK/'policy-controls-v1/observations/observations.json'),
+ ('transport-observations',TASK/'transport-controls-v1/observations/observations.json')]:
+ raw=read(path);packed=gzip.compress(raw,compresslevel=9,mtime=0)
+ destination=EVIDENCE+'/'+name+'.json.gz'
+ if (ROOT/destination).exists():need((ROOT/destination).read_bytes()==packed,'existing exact evidence differs')
+ else:(ROOT/destination).write_bytes(packed)
+ evidence[name]={'path':destination,'compressed':pin(packed),'uncompressed':pin(raw)}
+records={}
+for name,path in [('source-generation',TASK/'generation-v3/RESULT.json'),('double-build',TASK/'native-double-build-v1/RESULT.json'),
+ ('policy-controls',TASK/'policy-controls-v1/RESULT.json'),('transport-build',TASK/'transport-native-build-v2/RESULT.json'),
+ ('transport-controls',TASK/'transport-controls-v1/RESULT.json')]:
+ raw=read(path);value=json.loads(raw)
+ need((value.get('status')=='PASS' if name=='source-generation' else value.get('passed') is True) and value['whole_cold_qualified'] is False,'actual completed component control did not pass: '+name)
+ records[name]={'record':value,**pin(raw)}
+jobs={}
+for label,job in [('stage21','1a26107fed4-10ced-51ab'),('policy','1a261022279-10ced-5158'),
+ ('transport-build','1a261101728-10ced-5208'),('transport','1a261158b78-10ced-5243')]:
+ path=Path('/home/qq/.local/state/hepta-runtime-mac-worker/jobs')/job/'exit.json'
+ raw=read(path);value=json.loads(raw);need(value['exit_code']==0,'actual durable control job did not succeed')
+ jobs[label]={'job_id':job,'record':value,**pin(raw)}
+profile={'schema':'hepta.hia.sidecar-callback-release-predecessor.v1','native_paths_added':[],'native_paths_deleted':[],
+ 'whole_cold_qualified':False,'source_baseline_head':'6a16ad654caec5fc3cad8f32424aaf6d09055841',
+ 'predecessor':{METADATA:{'utf8':old[METADATA].decode('ascii'),**pin(old[METADATA])},
+ RECIPE:{'hex':old[RECIPE].hex(),**pin(old[RECIPE])}},
+ 'current_sources':{path:pin(raw) for path,raw in source_current.items()},
+ 'source_files':source_files,'compiled':{path:compiled[path] for path in module_paths},'compiled_calls':compiled_calls,
+ 'changed_metadata_source_paths':changed_sources,'changed_metadata_module_paths':changed_modules,
+ 'construction':construction,'wrappers':wrappers,'kits':kits,'composer':composer,
+ 'carrier':pin(current_carrier),'text':pin(text),'relocations':relocations,'exports':exports,'imports':imports,
+ 'actual_records':records,'evidence':evidence,'terminal_jobs':jobs,
+ 'stage24_unchanged':stage24,
+ 'actual_stage21_graph':{'candidate':report['candidate_graph'],'previous':pin(old[RECIPE]),
+ 'edits':report['discovery']['literal_edits'],'bindings':report['complete_original_bindings'],
+ 'subjects':report['replay']['subjects'],'nodes':1250,'publications':1,'comparisons':392,
+ 'replay_comparison_nodes':[row['node'] for row in report['replay']['comparisons']]}}
+raw=encoded(profile);(ROOT/PROFILE).write_bytes(raw)
+for path,(raw,identity) in list(captured.items()):need(read(path)==raw and captured[path][1]==identity,'final physical captured input differs')
+summary={'passed':True,'scope':'complete actual observation capture only','seconds':time.monotonic()-started,
+ 'profile':{'path':PROFILE,**pin((ROOT/PROFILE).read_bytes())},'evidence':evidence,'captures':len(captured),
+ 'module_count':45,'source_count':46,'changed_sources':changed_sources,'changed_modules':changed_modules,
+ 'carrier':pin(current_carrier),'current_text':pin(text),'relocations':relocations,'exports':exports,
+ 'stage24_unchanged':stage24,'all_captured_bytes_and_nine_identities_unchanged':True,'whole_cold_qualified':False}
+(OUT/'RESULT.json').write_bytes(encoded(summary));print(json.dumps(summary,sort_keys=True),flush=True)
