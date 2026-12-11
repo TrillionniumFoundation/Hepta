@@ -1,0 +1,25 @@
+--- a/tools/qualify_hia_native_final_retained_controls.py
++++ b/tools/qualify_hia_native_final_retained_controls.py
+@@ -200,6 +200,13 @@
+     return result, archive, verify
+ 
+ 
++def mainline_historical_buffers(kind, capture):
++    """Compose named Python-source preimages after the unchanged 21/22 rows."""
++    buffers, archive, verifier = current_historical_buffers(kind, capture)
++    from tools import hia_native_mainline_audit_source_history as mainline
++    return mainline.compose_fixture_buffers(kind, capture, buffers, archive, verifier)
++
++
+ class Fixture:
+     """Keep current descriptor rows, archive data and fixture rows distinct."""
+     def __init__(self, kind, source, destination):
+@@ -214,7 +221,7 @@
+         authority = self.physical.read(current.current.AUTHORITY)
+         self.native_paths = tuple(current.selected_authority_paths(authority, current.PROFILE))
+         require(len(self.native_paths) == 1878, "complete actual native source domain differs")
+-        self.buffers, self.archive, self.verify_relations = current_historical_buffers(kind, self.physical)
++        self.buffers, self.archive, self.verify_relations = mainline_historical_buffers(kind, self.physical)
+         self.support = support_names(self.source)
+         names = set(original.fixture_names(self.physical)) | set(self.native_paths) | set(self.support)
+         if kind != "workflow":

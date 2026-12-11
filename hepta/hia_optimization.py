@@ -20,6 +20,7 @@ import time
 # Observe any later Z3 import as soon as this public proof entry point is loaded.
 # Importing the installation helper does not load the optional solver package.
 from . import hia_solver_environment as _solver_environment
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 from .hia_cnf_native import (
     SAT, SPARSE_REQUEST, UNSAT,
@@ -43,6 +44,12 @@ PURE = frozenset({"const", "select", "int.cast", "int.neg.checked", "bit.not",
 DEFAULT_POLICY = {"schema": POLICY_SCHEMA, "target": "x86_64-unknown-linux-gnu",
                   "timeout_ms": 5000, "max_scalar_operations": 4096,
                   "max_obligations": 1024, "preconditions": []}
+CHECKER_SOURCE_FILES = tuple(sorted({
+    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_program_runtime.py",
+    "hia_bounded_memory.py", "hia_program_llvm.py", "hia_solver_environment.py",
+    "hia_solver_identity.py", "hia_loaded_source.py", "hia_scalar_symbolic_native.py",
+    "hia_cnf_native.py",
+}))
 
 
 class OptimizationRejected(ValueError):
@@ -58,10 +65,13 @@ def _digest(value):
 
 
 def checker_identity():
+    """Bind the shared admission closure and both hosted/native proof helpers.
+
+    Selected native image identities remain bound separately below. Source
+    custody does not establish loaded-code identity or checker soundness.
+    """
     digest = sha256()
-    for name in ("hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
-                 "hia_program_composite.py", "hia_json_preflight.py",
-                 "hia_program_runtime.py", "hia_bounded_memory.py", "hia_solver_environment.py", "hia_solver_identity.py", "hia_loaded_source.py"):
+    for name in CHECKER_SOURCE_FILES:
         digest.update(name.encode() + b"\0" + Path(__file__).with_name(name).read_bytes() + b"\0")
     native = selected_scalar_symbolic()
     if native is not None:
