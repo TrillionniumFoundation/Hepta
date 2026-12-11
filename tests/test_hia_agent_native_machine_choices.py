@@ -1,4 +1,4 @@
-"""Exercise v2 machine plans through the unchanged eleven-tool boundary."""
+"""Exercise explicit machine plans through the unchanged eleven-tool boundary."""
 from __future__ import annotations
 
 import json
@@ -65,6 +65,56 @@ class ScalarRegisterChoicesTests(existing.MachinePlanTests):
             validation_profile=self.session.profiles["validation"],
             subject={"kind": "agent_machine_plan", "backend_profile": self.session.backend,
                      "plan_profile": self.session.profiles["plan"], "plan": plan_ref}, claims=["lowering_refinement"]))
+
+
+class LeafRegisterDiscoveryTests(existing.AgentToolCase):
+    def test_discovered_v4_plan_emits_a_checked_scalar_leaf(self):
+        session = self.session
+        discovery = self.client.result("hia_describe", {"section": "plans"})
+        profile = session.read_json(discovery["resources"][0])
+        schema = session.read_json(discovery["resources"][1])
+        advertised = [item["properties"]["schema"]["const"] for item in schema["oneOf"]]
+        self.assertEqual(profile["supported_schemas"], advertised)
+        self.assertEqual(profile["plan_schema"], schema)
+        self.assertIn("hepta.hia.agent.machine-plan.v4", advertised)
+        self.assertIn("v4", profile["choices"])
+        self.assertIn("r8/r9", profile["choices"])
+        self.assertIn("leaf", profile["choices"])
+        self.assertFalse(profile["unchecked_bytes"])
+        self.assertFalse(profile["automatic_layout_search"])
+
+        session.freeze(existing.exhaustive_u8_workload())
+        program = session.import_program(existing.add_program(optimized=True))
+        plan = {"schema": "hepta.hia.agent.machine-plan.v4", "core_sha256": program["sha256"],
+                "block_order": {}, "function_order": ["transform"],
+                "scratch_registers": {"r10": "r10", "r11": "r11"},
+                "instruction_selection": {"move_immediate": "movabs", "alu_immediate": "imm32",
+                                          "scalar_select": "branch"},
+                "function_alignment": 1,
+                "value_registers": {"transform": {"x": "r8", "increment": "r9"}}}
+        plan_ref = session.artifact(plan)
+        checked = session.verify(program, claims=["lowering_refinement"], subject={
+            "kind": "agent_machine_plan", "backend_profile": session.backend,
+            "plan_profile": session.profiles["plan"], "plan": plan_ref})
+        self.assertEqual(checked["checks"][0]["status"], "proved")
+        evidence = session.read_json(checked["checks"][0]["evidence_artifact"])
+        choices = {item["choice"]: item for item in evidence["choice_checks"]}
+        witness = choices["value_registers"]["witness"]["functions"]["transform"]
+        self.assertEqual(witness["caller_clobbered_leaf_registers"], ["r8", "r9"])
+        self.assertEqual(witness["leaf_opcode_inventory"], ["const", "int.add.wrap"])
+        self.assertTrue(choices["caller_clobbered_leaf_values"]["checked"])
+        assumptions = session.read_json(checked["checks"][0]["assumptions_artifact"])
+        self.assertFalse(assumptions["universal_core_to_machine_refinement_proved"])
+
+        build = session.emit(program, kind="object", codegen={"kind": "agent_plan",
+            "plan_profile": session.profiles["plan"], "plan": plan_ref,
+            "verification_receipt": checked["verification_receipt"]})
+        self.assertEqual(build["candidate"], program)
+        self.assertFalse(build["native_execution_observed"])
+        self.assertFalse(build["linker_used"])
+        self.assertFalse(build["llvm_codegen_used"])
+        self.assertFalse(build["external_assembler_used"])
+        self.assertTrue(session.read(build["native_artifact"]).startswith(b"\x7fELF\x02\x01"))
 
 
 if __name__ == "__main__":
