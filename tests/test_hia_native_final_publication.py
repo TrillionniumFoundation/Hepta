@@ -69,6 +69,8 @@ class NativeFinalPublicationSelectionTests(unittest.TestCase):
             def write_bytes(self,data):
                 writes[self.name]=data
                 return len(data)
+            def read_bytes(self):
+                return writes.get(self.name,b'')
         scope['source']=Destination()
         exec(compile(ast.fix_missing_locations(ast.Module(body=blocks[0],type_ignores=[])),
                      '<actual-selected-cold-catalog-write>','exec'),scope)
@@ -101,9 +103,14 @@ class NativeFinalPublicationSelectionTests(unittest.TestCase):
         self.assertEqual(ast.dump(producer(before)[0],include_attributes=False),
                          ast.dump(producer(after)[0],include_attributes=False))
         raw=Path(native.__file__).read_bytes()
+        canonical=raw
+        for before,after in reversed(native.release.IDEMPOTENT_WRITE_ENTRYPOINT_EDITS):
+            self.assertEqual(canonical.count(after),1)
+            canonical=canonical.replace(after,before,1)
+        self.assertEqual(current.pin(canonical),native.release.CANONICAL_COLD_ENTRYPOINT_PIN)
         old_edit,new_edit=native.release.CANONICAL_COLD_ENTRYPOINT_EDIT
-        predecessor=raw.replace(new_edit,old_edit,1)
-        for endpoint in (predecessor,raw):
+        predecessor=canonical.replace(new_edit,old_edit,1)
+        for endpoint in (predecessor,canonical,raw):
             restored=native.release.entrypoint_predecessor(native.SELF,endpoint)
             self.assertEqual(current.pin(restored),tuple(native.release.ENTRYPOINT_PINS[native.SELF]))
         self.assertTrue(callable(native.preparation_function()))
