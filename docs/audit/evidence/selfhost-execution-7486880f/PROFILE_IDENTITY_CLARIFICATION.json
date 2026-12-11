@@ -1,0 +1,64 @@
+{
+  "schema": "hepta.audit.b04-installation-profile-clarification.v1",
+  "source_commit": "7486880f39d0b422bf724475ac9d61ed9ebdc82b",
+  "source_tree": "6f45fc642d03dc3500229b86b32540424cc42929",
+  "clarification": "PUBLIC_SUMMARY.json installation is the default unselected hosted backend identity. It is not the administrator-selected selfhost scalar execution backend identity. The worker/catalog sources are common, while the backend identity also binds the selected producer/delivery/execution profile.",
+  "original_summary": {
+    "commit": "9ca40ab1c130b7cbdceeb00aa53b1e1c81fede86",
+    "path": "docs/audit/evidence/selfhost-execution-7486880f/PUBLIC_SUMMARY.json",
+    "sha256": "fe717c7ca4f125c62e3da8a850e4bf36befa1a2ad160b2bf902be0bb86d8fa3b",
+    "unchanged": true
+  },
+  "compiler_manifest_sha256": "7e32bebaec5eec4d672b4035ec65181843c942343289ecd801ede6653a9e6111",
+  "observed_profiles": [
+    {
+      "name": "default_hosted",
+      "returncode": 0,
+      "installation": {
+        "backend_sha256": "a6151e88e0565c556ae02b42b11a5447a30cf2f7613fe5e567924ddf34f8f862",
+        "catalog_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+        "worker_sha256": "26dc782a27347c017761496d7c359e8ca5f973165c2cd161274520768926e23d"
+      }
+    },
+    {
+      "name": "selfhost_object",
+      "returncode": 0,
+      "installation": {
+        "backend_sha256": "89dbb721feeb4aea51152ac9aeb152f28cbaaeba419db2be3d71378e064ecd76",
+        "catalog_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+        "worker_sha256": "26dc782a27347c017761496d7c359e8ca5f973165c2cd161274520768926e23d"
+      }
+    },
+    {
+      "name": "selfhost_shared_delivery_only",
+      "returncode": 0,
+      "installation": {
+        "backend_sha256": "9d184721f0735c2150d22abf93755f9d52bf1c98b3a2c0c76326388681dee59f",
+        "catalog_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+        "worker_sha256": "26dc782a27347c017761496d7c359e8ca5f973165c2cd161274520768926e23d"
+      }
+    },
+    {
+      "name": "selfhost_scalar_shared_execution",
+      "installation": {
+        "backend_sha256": "8c953e76e7d05e5d2b0778bd10300d1905178c1f9f156edc0b57917c37dbf76e",
+        "catalog_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+        "worker_sha256": "26dc782a27347c017761496d7c359e8ca5f973165c2cd161274520768926e23d"
+      },
+      "origin": "original explicit-selection local-driver capture"
+    }
+  ],
+  "handoff_control": {
+    "original_local_driver_rejected_default_backend_pin": true,
+    "MCP_or_worker_state_created": false,
+    "production_modified": false,
+    "interpretation": "A default-profile pin cannot authorize the explicitly selected execution profile. The original local handoff failure is retained. The later driver must obtain the exact selected identity; the official joint harness already obtains its identity from the selected worker."
+  },
+  "source_observation": {
+    "bytes": 4240,
+    "sha256": "3325aa3f823691507d5af876f233958bc1ea66c9bb79d29c748a910fddab9668",
+    "redaction": "Operator executable/manifest paths are omitted from this derived public record. The original source observation is retained unchanged."
+  },
+  "new_native_or_solver_qualification_by_this_record": false,
+  "full_joint_qualification_claimed": false
+}
