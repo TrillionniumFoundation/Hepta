@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
+    'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+    'tools/check_hia_arm64_scalar_object.py',
+    'tests/test_hia_arm64_object_validation.py',
     'docs/HIA_AGENT_ARM64_OBJECT_V1.md',
     'tests/test_hia_agent_hosted_scalar_producer.py',
     'tools/generate_hia_agent_native_contract.py',
