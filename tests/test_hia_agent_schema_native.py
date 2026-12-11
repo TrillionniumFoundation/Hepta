@@ -30,6 +30,40 @@ class AgentSchemaSourceTests(unittest.TestCase):
         self.assertEqual(payloads.SOURCE.read_text(), render_assembly(document(profile='payload')))
         self.assertEqual(plans.SOURCE.read_text(), render_assembly(document(profile='plan')))
 
+    def test_current_candidate_formats_are_admitted_by_generated_core(self):
+        import struct
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_agent_store import wire
+        from hepta.hia_json_decode_native import arena_sizes
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+
+        document, pin = catalog()
+        role, tool = next((role, tool) for role, tool in enumerate(document['tools'], 1)
+                          if tool['name'] == 'hia_candidate')
+        checked = assemble_program(SOURCE.read_bytes())
+        source = {'id': 'fixture:artifact', 'sha256': 'a' * 64,
+                  'uri': 'hia://artifacts/fixture-artifact'}
+        for source_format in ('core-json', 'hia-asm.v1', 'typed-workspace-json.v3',
+                              'typed-workspace-json.v6'):
+            with self.subTest(source_format=source_format):
+                arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
+                             'context': {'id': 'fixture:context', 'sha256': 'c' * 64},
+                             'change': {'kind': 'import', 'format': source_format,
+                                        'source': source}}
+                validate(arguments, tool['inputSchema'])
+                raw = wire(arguments)
+                arena_size, parser_size = arena_sizes(len(raw), 262144, 128)
+                arena = bytearray(max(128, arena_size) + 8192)
+                struct.pack_into('<Q64s', arena, 0, role, pin.encode('ascii'))
+                owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(parser_size)),
+                          _Owner(-3, arena))
+                machine = _Machine(checked, 10000000, 16 << 20, None, 128)
+                result = machine.invoke(checked.as_dict()['functions'][0], [
+                    _View(owners[0], False), _View(owners[1], True),
+                    _View(owners[2], True)])[0]
+                self.assertEqual(result, 0)
+                self.assertEqual(bytes(owners[0].data), raw)
+
 
     def test_generated_discovery_matches_current_opcodes(self):
         from hepta.hia_agent_assembly import render_assembly

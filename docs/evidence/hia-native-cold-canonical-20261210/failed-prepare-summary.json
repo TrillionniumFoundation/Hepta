@@ -1,0 +1,109 @@
+{
+  "cold_catalog": {
+    "canonical_reencoding_equals_original_bytes": true,
+    "failed_output": {
+      "bytes": 112837,
+      "sha256": "b8ffff61cb5511865c81c3e6cf372517e4a98a96a07186499460c53e7802f8c5"
+    },
+    "json_value_equal": true,
+    "ordered_file_members": 1877,
+    "original": {
+      "bytes": 112837,
+      "sha256": "c127eab28922f36cb43ba2d4d53231d5c438362ca7b11bc9d3e10c1164cc9a5f"
+    }
+  },
+  "complete_native_production_admitted": false,
+  "elapsed_ns": 297790911538,
+  "failed_owner": {
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 546056,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 6046480758065
+    },
+    "original_cleanup_seconds": 3,
+    "original_work_seconds": 120,
+    "returncode": 1,
+    "status": "QUALIFICATION_FAILED",
+    "timed_out": false
+  },
+  "failed_stdout_reusable_for_fixed_source": false,
+  "installed_worker_qualified": false,
+  "native_producer": {
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 520085,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 5944792787452
+    },
+    "input": {
+      "bytes": 315556,
+      "sha256": "b352c74a55f61922ad24f9a0faaf4278bb7beb25ff95276e879421a7c0ff548b"
+    },
+    "original_cleanup_seconds": 3,
+    "original_work_seconds": 30,
+    "preparation_completed": true,
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 371742,
+      "sha256": "786a712cf9994b1137a9cb94a04c5fb9b18276f46723a3904fb005746272485f"
+    }
+  },
+  "preparation": {
+    "calls": 14,
+    "error": "Traceback (most recent call last):\n  File \"<common-operator-typed-native-preparation>\", line 1, in main\n  File \"<common-operator-typed-native-preparation>\", line 74, in module\n  File \"<common-operator-typed-native-preparation>\", line 67, in invoke\nRuntimeError: preparation child ownership did not complete: QUALIFICATION_FAILED\n",
+    "first_failed_call": "u64-c2-construction-check",
+    "passed": false,
+    "successful_calls": 13
+  },
+  "preparation_products_stage_executed": false,
+  "preseed": {
+    "native_invocations": 61,
+    "passed": true,
+    "source_inputs": 16
+  },
+  "returncode": 1,
+  "schema": "hepta.audit.native-final-prepare-first-failure.v1",
+  "scope": "original raw reports, owner requests/receipts, source manifests, producer stdin/stdout and failed source bytes; native executable images and preseed intermediate binary products are not duplicated",
+  "source": {
+    "head": "055720fb344fd5f768b7782f56703752505d3eb7",
+    "tree": "a008d0da093cf2b160d97a71325aa30b756c8ff7"
+  },
+  "source_input_completed": true,
+  "stage_status": [
+    {
+      "label": "source-input",
+      "process_group_terminal": true,
+      "returncode": 0,
+      "terminal": true
+    },
+    {
+      "label": "preseed",
+      "process_group_terminal": true,
+      "returncode": 0,
+      "terminal": true
+    },
+    {
+      "label": "preparation",
+      "process_group_terminal": true,
+      "returncode": 1,
+      "terminal": true
+    }
+  ],
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false
+}

@@ -1,0 +1,130 @@
+diff --git a/tests/test_hia_native_final_publication.py b/tests/test_hia_native_final_publication.py
+index c539733e4..871b2acb2 100644
+--- a/tests/test_hia_native_final_publication.py
++++ b/tests/test_hia_native_final_publication.py
+@@ -40,6 +40,74 @@ class NativeFinalPublicationSelectionTests(unittest.TestCase):
+         observation,committed=publication.observation_classes()
+         self.assertEqual((observation.__name__,committed.__name__),('Observation','CommittedObservation'))
+ 
++    def test_native_preparation_emits_the_exact_final_cold_catalog(self):
++        from tools import hia_native_cold_prepare as original
++        raw=Path(original.__file__).read_bytes()
++        program=selected.preparation.select_main(raw)
++        initial=[n for n in ast.walk(ast.parse(raw)) if isinstance(n,ast.Assign)
++                 and any(isinstance(t,ast.Name) and t.id=='source_files' for t in n.targets)]
++        self.assertEqual(len(initial),1)
++        scope={'paths':json.loads((ROOT/current.AUTHORITY).read_bytes())['paths'],
++               'CONTRACT_PATH':current.CONTRACT}
++        exec(compile(ast.fix_missing_locations(ast.Module(body=initial,type_ignores=[])),
++                     '<original-cold-catalog-input>','exec'),scope)
++        self.assertEqual(list(scope['source_files']),['schema','mode','files'])
++        blocks=[]
++        for node in ast.walk(program):
++            body=getattr(node,'body',None)
++            if isinstance(body,list):
++                for index,item in enumerate(body):
++                    if isinstance(item,ast.ImportFrom) and any(
++                            alias.asname=='_final_cold_canonical' for alias in item.names):
++                        blocks.append(body[index:index+4])
++        self.assertEqual(len(blocks),1)
++        writes={}
++        class Destination:
++            def __truediv__(self,name):
++                self.name=name
++                return self
++            def write_bytes(self,data):
++                writes[self.name]=data
++                return len(data)
++        scope['source']=Destination()
++        exec(compile(ast.fix_missing_locations(ast.Module(body=blocks[0],type_ignores=[])),
++                     '<actual-selected-cold-catalog-write>','exec'),scope)
++        expected=(ROOT/current.COLD_FILES).read_bytes()
++        self.assertEqual(writes,{current.COLD_FILES:expected})
++        self.assertEqual(current.pin(expected),current.COLD_PIN)
++        self.assertEqual(json.loads(expected),scope['source_files'])
++        self.assertEqual(len(scope['source_files']['files']),1877)
++
++    def test_canonical_selection_keeps_original_process_and_writer_bodies(self):
++        from tools import hia_native_cold_prepare as original
++        native=selected.preparation
++        raw=Path(original.__file__).read_bytes()
++        before=native.service.retained_function(native.previous,'select_main',
++            native.PREVIOUS_PIN,native.scope())(raw)
++        after=native.select_main(raw)
++        for name in ('invoke','module','write_json'):
++            old=[n for n in ast.walk(before) if isinstance(n,ast.FunctionDef) and n.name==name]
++            new=[n for n in ast.walk(after) if isinstance(n,ast.FunctionDef) and n.name==name]
++            self.assertEqual(len(old),1)
++            self.assertEqual(len(new),1)
++            self.assertEqual(ast.dump(old[0],include_attributes=False),
++                             ast.dump(new[0],include_attributes=False))
++        def producer(tree):
++            return [n for n in ast.walk(tree) if isinstance(n,ast.Call)
++                    and isinstance(n.func,ast.Name) and n.func.id=='invoke' and n.args
++                    and isinstance(n.args[0],ast.Constant) and n.args[0].value=='native-contract-producer']
++        self.assertEqual(len(producer(before)),1)
++        self.assertEqual(len(producer(after)),1)
++        self.assertEqual(ast.dump(producer(before)[0],include_attributes=False),
++                         ast.dump(producer(after)[0],include_attributes=False))
++        raw=Path(native.__file__).read_bytes()
++        old_edit,new_edit=native.release.CANONICAL_COLD_ENTRYPOINT_EDIT
++        predecessor=raw.replace(new_edit,old_edit,1)
++        for endpoint in (predecessor,raw):
++            restored=native.release.entrypoint_predecessor(native.SELF,endpoint)
++            self.assertEqual(current.pin(restored),tuple(native.release.ENTRYPOINT_PINS[native.SELF]))
++        self.assertTrue(callable(native.preparation_function()))
++
+     def test_complete_frontend_inverse_and_parent_pin(self):
+         raw=(ROOT/frontend.PARENT).read_bytes()
+         compile(ast.fix_missing_locations(frontend.selected_program(raw)),'<final-frontend>','exec')
+diff --git a/tools/hia_native_final_native_prepare.py b/tools/hia_native_final_native_prepare.py
+index d765e2202..d21946485 100644
+--- a/tools/hia_native_final_native_prepare.py
++++ b/tools/hia_native_final_native_prepare.py
+@@ -84,7 +84,14 @@ def select_main(raw):
+         ('from tools.hia_public_typed_source_profile import generate',
+          'from tools.hia_native_final_source_profile import generate',1),
+         ('module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])',
+-         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1))
++         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1),
++        # The final domain admits exact canonical bytes, including key order.
++        # Keep the original writer for every other preparation artifact.
++        ('write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)',
++         'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\n'
++         '_final_cold_bytes = _final_cold_canonical(source_files)\n'
++         '_final_cold_inverse(_final_cold_bytes)\n'
++         '(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)',1))
+     replace=previous.previous.previous.previous._replace_statements
+     parsed=[(ast.parse(a).body,ast.parse(b).body,count) for a,b,count in edits]
+     for before,after,count in parsed:replace(result,before,after,count)
+diff --git a/tools/hia_native_final_policy_prepare.py b/tools/hia_native_final_policy_prepare.py
+index c0c5e96df..10d5ebceb 100644
+--- a/tools/hia_native_final_policy_prepare.py
++++ b/tools/hia_native_final_policy_prepare.py
+@@ -273,9 +273,26 @@ def _selected_source(name,changes=(),*,kind=ast.FunctionDef):
+             'whole predecessor source and AST inverse differ: '+name)
+     return selected
+ 
++
++# Exact complete-byte successor; the original ENTRYPOINT_PINS remain authoritative.
++CANONICAL_COLD_ENTRYPOINT = 'tools/hia_native_final_native_prepare.py'
++CANONICAL_COLD_ENTRYPOINT_PIN = (6027, '6d1cf1ef9fe03b60af5ffc74bc8d54061845729f2a7f8f3ef556041d53f4d2f1')
++CANONICAL_COLD_ENTRYPOINT_EDIT = (
++    b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1))\n',
++    b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1),\n        # The final domain admits exact canonical bytes, including key order.\n        # Keep the original writer for every other preparation artifact.\n        (\'write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)\',\n         \'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\\n\'\n         \'_final_cold_bytes = _final_cold_canonical(source_files)\\n\'\n         \'_final_cold_inverse(_final_cold_bytes)\\n\'\n         \'(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)\',1))\n',
++)
++
+ def entrypoint_predecessor(name,raw):
+     require(name in ENTRYPOINT_PINS and type(raw)is bytes,
+             'registered complete producer entrypoint required')
++    current_raw=raw
++    if name==CANONICAL_COLD_ENTRYPOINT and pin(raw)==CANONICAL_COLD_ENTRYPOINT_PIN:
++        original_edit,current_edit=CANONICAL_COLD_ENTRYPOINT_EDIT
++        require(raw.count(current_edit)==1,
++                'complete canonical producer edit is not unique')
++        raw=raw.replace(current_edit,original_edit,1)
++        require(raw.count(original_edit)==1 and raw.replace(original_edit,current_edit,1)==current_raw,
++                'complete canonical producer source inverse differs')
+     before=b'from tools import hia_native_final_release_prepare as release'
+     after=b'from tools import hia_native_final_policy_prepare as release'
+     require(raw.count(after)==1 and raw.count(before)==0,

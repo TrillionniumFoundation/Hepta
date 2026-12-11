@@ -1,0 +1,65 @@
+diff --git a/examples/hia_bootstrap/worker_artifact_authority.hepta b/examples/hia_bootstrap/worker_artifact_authority.hepta
+index 10053a2..211c938 100644
+--- a/examples/hia_bootstrap/worker_artifact_authority.hepta
++++ b/examples/hia_bootstrap/worker_artifact_authority.hepta
+@@ -636,7 +636,7 @@ fn f11(v0:readbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf)
+   v2:usize = buffer.len(v0)
+   v3:u64 = int.cast(v2) {"mode":"wrap"}
+-  v4:u64 = const() {"value":224}
++  v4:u64 = const() {"value":240}
+   v5:u64 = const() {"value":184}
+   v6:u64 = int.add.wrap(v4,v5)
+   v7:bool = compare.lt(v3,v6)
+@@ -701,7 +701,7 @@ block b13(v71:readbuf,v72:mutbuf)
+   ret(v79)
+ block b14(v75:readbuf,v76:mutbuf,v77:u64,v78:u64)
+   v80:u64 = const() {"value":8}
+-  v81:u64 = const() {"value":224}
++  v81:u64 = const() {"value":240}
+   v82:u64 = int.add.wrap(v80,v81)
+   v83:u64 = int.add.wrap(v82,v77)
+   v84:u64 = int.add.wrap(v83,v78)
+diff --git a/tests/test_hia_discovery_bootstrap.py b/tests/test_hia_discovery_bootstrap.py
+index 61c52c2..86e1a5f 100644
+--- a/tests/test_hia_discovery_bootstrap.py
++++ b/tests/test_hia_discovery_bootstrap.py
+@@ -153,6 +153,22 @@ class DiscoveryBootstrapTests(unittest.TestCase):
+             ordinal = RESOURCE_ROLES.index(('resources', name)) + 5
+             self.assertEqual(json.loads(fields[ordinal]), self.service.resources[name])
+ 
++    def test_context_consumer_accepts_current_discovery_metadata(self):
++        count, metadata = self.invoke(self.frame(b'HIADBT01', MANIFEST_SLOT + 1))
++        self.assertNotEqual(count, BAD)
++        checked = assemble_program(
++            (ROOT / 'examples/hia_bootstrap/worker_artifact_authority.hepta').read_bytes())
++        raw = b'HIARFM01' + metadata
++        owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(512)),
++                  _Owner(-3, bytearray(8)))
++        machine = _Machine(checked, 10000000, 16 << 20, None, 128)
++        size = machine.invoke(checked.as_dict()['functions'][0], [
++            _View(owners[0], False), _View(owners[1], True), _View(owners[2], True)])[0]
++        expected = wire(self.service.manifest)
++        self.assertEqual(size, len(expected))
++        self.assertEqual(bytes(owners[1].data[:size]), expected)
++        self.assertEqual(bytes(owners[0].data), raw)
++
+     def test_receipt_digest_substitution_and_unissued_references_are_refused(self):
+         slot = len(PROFILE_NAMES) + RESOURCES.index('tool_catalog')
+         rows = list(self.receipts)
+@@ -168,6 +184,15 @@ class DiscoveryBootstrapTests(unittest.TestCase):
+ 
+ 
+ class DiscoveryDocumentPackTests(unittest.TestCase):
++    def test_artifact_authority_source_matches_current_generator(self):
++        from hepta.hia_agent_assembly import render_assembly
++        from tools.generate_hia_artifact_publication import document
++        from tools.generate_hia_worker_artifact_authority import SOURCE, source_program
++        # Discovery resources change the shared header width. Check the exact
++        # consumed source so an updated authoring policy cannot hide stale HIA.
++        expected = render_assembly(document(source_program(), 'worker_artifact_authority'))
++        self.assertEqual((ROOT / SOURCE).read_bytes(), expected.encode('utf-8'))
++
+     def test_worker_and_service_document_owners_admit_the_same_exact_inventory(self):
+         from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
+         from tools.generate_hia_worker_install_bind import policy_source

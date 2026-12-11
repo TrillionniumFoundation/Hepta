@@ -890,6 +890,14 @@ def document(kernel):
         'module': 'composite_constructor_' + kernel, 'functions': functions})
 
 
+def diagnostic_module_source():
+    """Render diagnostic data with its loaded-source registration."""
+    return ('"""Generated constructor diagnostic ABI; rejection decisions belong to HIA."""\n'
+            + 'ERRORS = ' + pformat(ERRORS, width=100) + '\n\n\n'
+            + 'from .hia_loaded_source import register_loaded_module as _register_loaded_source\n'
+            + '_register_loaded_source(__name__)\n')
+
+
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
     for kernel in ('owner', 'render'):
@@ -897,5 +905,4 @@ if __name__ == '__main__':
         target.write_text(render_assembly(document(kernel)))
         print(target.name, target.stat().st_size)
     (root / 'hepta/hia_composite_constructor_errors.py').write_text(
-        '"""Generated constructor diagnostic ABI; rejection decisions belong to HIA."""\n'
-        + 'ERRORS = ' + pformat(ERRORS, width=100) + '\n')
+        diagnostic_module_source())

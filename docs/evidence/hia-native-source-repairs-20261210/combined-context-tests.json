@@ -1,0 +1,30 @@
+{
+  "base_head": "804a7b3e9596085d98e78e2fea4a2865d0267175",
+  "blocked_process_events": [],
+  "context_patch_applied_cleanly": true,
+  "context_patch_base_head": "1021fec22af909a20d45a5305176b4bbbbb671ee",
+  "error_records": [
+    {
+      "test_id": "setUpClass (tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests)",
+      "traceback": "Traceback (most recent call last):\n  File \"/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/tests/test_hia_discovery_bootstrap.py\", line 74, in setUpClass\n    cls.service = HIAAgentService(Path(cls.temporary.name) / 'state')\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_service.py\", line 4363, in _service_bootstrap_dispatch___init__\n    return callee(arguments.pop('self'), arguments.pop('state_root'), **arguments)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_service.py\", line 425, in __init__\n    self.identities = installation_manifest()\n                      ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_contract.py\", line 437, in installation_manifest\n    entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/examples/hia_bootstrap/release_stage_worker_compat.hiastd'\n"
+    }
+  ],
+  "errors": 1,
+  "failure_records": [],
+  "failures": 0,
+  "generator_patch_already_applied": true,
+  "native_qualification_claimed": false,
+  "native_selectors_inherited": false,
+  "passed": false,
+  "previous_eight_generator_tests_rerun": false,
+  "process_execution_permitted": false,
+  "schema": "hepta.audit.combined-context-source-tests.v1",
+  "seconds": 1.3837208380000448,
+  "skipped": 0,
+  "test_selectors": [
+    "tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_context_consumer_accepts_current_discovery_metadata",
+    "tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_manifest_and_worker_metadata_publish_both_retained_resources",
+    "tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests.test_artifact_authority_source_matches_current_generator"
+  ],
+  "tests": 1
+}

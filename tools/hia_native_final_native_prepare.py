@@ -10,6 +10,7 @@ if __package__ in (None,''):sys.path.insert(0,str(ROOT))
 from tools import hia_public_typed_native_prepare as previous
 from tools import hia_native_final_source_profile as selected
 from tools import hia_native_final_policy_prepare as release
+from tools import hia_native_final_worker_sources as worker_sources
 SELF='tools/hia_native_final_native_prepare.py'
 EXECUTED_SOURCE=Path(__file__).read_bytes()
 PREVIOUS_PIN=(7002,'7f0b5f19da4b70cb6d2ad9daa56b517a72433d10d3bebb8d3fdbc6bb4400d90e')
@@ -20,8 +21,8 @@ TYPED_RECORD='native_final_source_successor'
 COMMON_RECORD='native_final_operator_source_successor'
 require,pin,service=selected.require,selected.pin,selected.SERVICE
 bridge=previous.bridge
-TYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS,*release.PROOF_SOURCES)))
-SOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF,*release.PROOF_SOURCES)))
+TYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS,*release.PROOF_SOURCES,*worker_sources.SOURCES)))
+SOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF,*release.PROOF_SOURCES,*worker_sources.SOURCES)))
 
 def checked_previous():
     selected.checked_previous()
@@ -84,7 +85,19 @@ def select_main(raw):
         ('from tools.hia_public_typed_source_profile import generate',
          'from tools.hia_native_final_source_profile import generate',1),
         ('module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])',
-         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1))
+         'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])',1),
+        # The final domain admits exact canonical bytes, including key order.
+        # Keep the original writer for every other preparation artifact.
+        ('write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)',
+         'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\n'
+         '_final_cold_bytes = _final_cold_canonical(source_files)\n'
+         '_final_cold_inverse(_final_cold_bytes)\n'
+         'if (source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").read_bytes() != _final_cold_bytes:\n'
+         '    (source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)',1),
+        ('module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])',
+         'module("worker-native-authority", "tools.hia_native_final_worker_sources", ["--native-source-authority", str(authority_path)])',1),
+        ('module("worker-native-authority-check", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path), "--check"])',
+         'module("worker-native-authority-check", "tools.hia_native_final_worker_sources", ["--native-source-authority", str(authority_path), "--check"])',1))
     replace=previous.previous.previous.previous._replace_statements
     parsed=[(ast.parse(a).body,ast.parse(b).body,count) for a,b,count in edits]
     for before,after,count in parsed:replace(result,before,after,count)

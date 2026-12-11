@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/hia-retained-native-default-controls.yml b/.github/workflows/hia-retained-native-default-controls.yml
+index d0843e7f2..01bd5b15d 100644
+--- a/.github/workflows/hia-retained-native-default-controls.yml
++++ b/.github/workflows/hia-retained-native-default-controls.yml
+@@ -23,7 +23,7 @@ jobs:
+         with:
+           python-version: '3.12.14'
+       - name: Install pinned source-control prerequisites
+-        run: python -B -m pip install jsonschema==4.26.0
++        run: python -B -m pip install jsonschema==4.26.0 setuptools==78.1.1
+       - name: Execute current controls and every retained branch assertion
+         shell: bash
+         run: |

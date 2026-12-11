@@ -1,0 +1,69 @@
+test_native_preparation_emits_the_exact_final_cold_catalog (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_native_preparation_emits_the_exact_final_cold_catalog) ... ERROR
+test_canonical_selection_keeps_original_process_and_writer_bodies (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_canonical_selection_keeps_original_process_and_writer_bodies) ... ERROR
+test_original_publication_asts_select_explicit_final_entries (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_original_publication_asts_select_explicit_final_entries) ... ok
+
+======================================================================
+ERROR: test_native_preparation_emits_the_exact_final_cold_catalog (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_native_preparation_emits_the_exact_final_cold_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tests/test_hia_native_final_publication.py", line 46, in test_native_preparation_emits_the_exact_final_cold_catalog
+    program=selected.preparation.select_main(raw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_native_prepare.py", line 81, in select_main
+    original=service.retained_function(previous,'select_main',PREVIOUS_PIN,scope())(raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<service-profile-retained-select_main>", line 92, in select_main
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_release_prepare.py", line 243, in select_main
+    return command_successor(base.select_main(raw))
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_common_operator_native_prepare.py", line 74, in select_main
+    original = previous.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_typed_current_native_prepare.py", line 37, in select_main
+    original = bridge.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_background_bridge_native_prepare.py", line 38, in select_main
+    original_profile = bridge.load_profile(ROOT)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-policy-bridge-view>", line 4, in load_profile
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_policy_prepare.py", line 351, in __init__
+    entrypoint_predecessor(name,raw)
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_policy_prepare.py", line 284, in entrypoint_predecessor
+    require(pin(old)==tuple(ENTRYPOINT_PINS[name]) and old.replace(before,after,1)==raw,
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_background_bridge_successor.py", line 49, in require
+    raise ValueError('background bridge successor: ' + message)
+ValueError: background bridge successor: complete original producer entrypoint inverse differs
+
+======================================================================
+ERROR: test_canonical_selection_keeps_original_process_and_writer_bodies (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_canonical_selection_keeps_original_process_and_writer_bodies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tests/test_hia_native_final_publication.py", line 85, in test_canonical_selection_keeps_original_process_and_writer_bodies
+    before=native.service.retained_function(native.previous,'select_main',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<service-profile-retained-select_main>", line 92, in select_main
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_release_prepare.py", line 243, in select_main
+    return command_successor(base.select_main(raw))
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_common_operator_native_prepare.py", line 74, in select_main
+    original = previous.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_typed_current_native_prepare.py", line 37, in select_main
+    original = bridge.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_background_bridge_native_prepare.py", line 38, in select_main
+    original_profile = bridge.load_profile(ROOT)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-policy-bridge-view>", line 4, in load_profile
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_policy_prepare.py", line 351, in __init__
+    entrypoint_predecessor(name,raw)
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_native_final_policy_prepare.py", line 284, in entrypoint_predecessor
+    require(pin(old)==tuple(ENTRYPOINT_PINS[name]) and old.replace(before,after,1)==raw,
+  File "/workspace/scratch/aafc30a1b256/Hepta-native-final-catalog-canonical-055720/tools/hia_background_bridge_successor.py", line 49, in require
+    raise ValueError('background bridge successor: ' + message)
+ValueError: background bridge successor: complete original producer entrypoint inverse differs
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.585s
+
+FAILED (errors=2)

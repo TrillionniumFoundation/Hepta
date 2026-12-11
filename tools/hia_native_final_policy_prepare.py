@@ -273,9 +273,50 @@ def _selected_source(name,changes=(),*,kind=ast.FunctionDef):
             'whole predecessor source and AST inverse differ: '+name)
     return selected
 
+
+# Exact complete-byte successor; the original ENTRYPOINT_PINS remain authoritative.
+CANONICAL_COLD_ENTRYPOINT = 'tools/hia_native_final_native_prepare.py'
+CANONICAL_COLD_ENTRYPOINT_PIN = (6027, '6d1cf1ef9fe03b60af5ffc74bc8d54061845729f2a7f8f3ef556041d53f4d2f1')
+CANONICAL_COLD_ENTRYPOINT_EDIT = (
+    b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1))\n',
+    b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1),\n        # The final domain admits exact canonical bytes, including key order.\n        # Keep the original writer for every other preparation artifact.\n        (\'write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)\',\n         \'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\\n\'\n         \'_final_cold_bytes = _final_cold_canonical(source_files)\\n\'\n         \'_final_cold_inverse(_final_cold_bytes)\\n\'\n         \'(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)\',1))\n',
+)
+
+
+# Complete-byte successor for idempotent cold/catalog author selection.
+IDEMPOTENT_WRITE_ENTRYPOINT_PIN = (6852, 'a50b51fad3f0329958e67673d800e12616315a3af4f2f0c97167b9802790e5ef')
+IDEMPOTENT_WRITE_ENTRYPOINT_EDITS = (
+    (b'from tools import hia_native_final_policy_prepare as release\n',
+     b'from tools import hia_native_final_policy_prepare as release\nfrom tools import hia_native_final_worker_sources as worker_sources\n'),
+    (b'\nTYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS,*release.PROOF_SOURCES)))\nSOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF,*release.PROOF_SOURCES)))\n',
+     b'\nTYPED_SOURCES=tuple(dict.fromkeys((*previous.TYPED_SOURCES,*selected.SOURCES,SELF,*selected.ADDITIONS,*release.PROOF_SOURCES,*worker_sources.SOURCES)))\nSOURCES=tuple(dict.fromkeys((*previous.SOURCES,*selected.SOURCES,SELF,*release.PROOF_SOURCES,*worker_sources.SOURCES)))\n'),
+    (b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1),\n        # The final domain admits exact canonical bytes, including key order.\n        # Keep the original writer for every other preparation artifact.\n        (\'write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)\',\n         \'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\\n\'\n         \'_final_cold_bytes = _final_cold_canonical(source_files)\\n\'\n         \'_final_cold_inverse(_final_cold_bytes)\\n\'\n         \'(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)\',1))\n',
+     b'    edits=(\n        (\'from tools.hia_public_typed_source_profile import generate\',\n         \'from tools.hia_native_final_source_profile import generate\',1),\n        (\'module("u64-c2-construction-check", "tools.hia_public_typed_source_profile", ["--source", str(source)])\',\n         \'module("u64-c2-construction-check", "tools.hia_native_final_source_profile", ["--source", str(source)])\',1),\n        # The final domain admits exact canonical bytes, including key order.\n        # Keep the original writer for every other preparation artifact.\n        (\'write_json(source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json", source_files)\',\n         \'from tools.hia_native_final_source_profile import canonical as _final_cold_canonical, inverse_cold as _final_cold_inverse\\n\'\n         \'_final_cold_bytes = _final_cold_canonical(source_files)\\n\'\n         \'_final_cold_inverse(_final_cold_bytes)\\n\'\n         \'if (source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").read_bytes() != _final_cold_bytes:\\n\'\n         \'    (source / "docs/HIA_COLD_NATIVE_SOURCE_FILES.json").write_bytes(_final_cold_bytes)\',1),\n        (\'module("worker-native-authority", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path)])\',\n         \'module("worker-native-authority", "tools.hia_native_final_worker_sources", ["--native-source-authority", str(authority_path)])\',1),\n        (\'module("worker-native-authority-check", "tools.generate_hia_native_worker_sources", ["--native-source-authority", str(authority_path), "--check"])\',\n         \'module("worker-native-authority-check", "tools.hia_native_final_worker_sources", ["--native-source-authority", str(authority_path), "--check"])\',1))\n'),
+)
+
 def entrypoint_predecessor(name,raw):
     require(name in ENTRYPOINT_PINS and type(raw)is bytes,
             'registered complete producer entrypoint required')
+    if name==CANONICAL_COLD_ENTRYPOINT and pin(raw)==IDEMPOTENT_WRITE_ENTRYPOINT_PIN:
+        selected_raw=raw
+        for before,after in reversed(IDEMPOTENT_WRITE_ENTRYPOINT_EDITS):
+            require(raw.count(after)==1,'complete idempotent producer edit is not unique')
+            raw=raw.replace(after,before,1)
+        require(pin(raw)==CANONICAL_COLD_ENTRYPOINT_PIN,
+                'complete canonical producer predecessor differs')
+        replay=raw
+        for before,after in IDEMPOTENT_WRITE_ENTRYPOINT_EDITS:
+            require(replay.count(before)==1,'complete idempotent producer preimage is not unique')
+            replay=replay.replace(before,after,1)
+        require(replay==selected_raw,'complete idempotent producer source forward replay differs')
+    current_raw=raw
+    if name==CANONICAL_COLD_ENTRYPOINT and pin(raw)==CANONICAL_COLD_ENTRYPOINT_PIN:
+        original_edit,current_edit=CANONICAL_COLD_ENTRYPOINT_EDIT
+        require(raw.count(current_edit)==1,
+                'complete canonical producer edit is not unique')
+        raw=raw.replace(current_edit,original_edit,1)
+        require(raw.count(original_edit)==1 and raw.replace(original_edit,current_edit,1)==current_raw,
+                'complete canonical producer source inverse differs')
     before=b'from tools import hia_native_final_release_prepare as release'
     after=b'from tools import hia_native_final_policy_prepare as release'
     require(raw.count(after)==1 and raw.count(before)==0,

@@ -1,0 +1,120 @@
+test_context_consumer_accepts_current_discovery_metadata (tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_context_consumer_accepts_current_discovery_metadata) ... ok
+test_manifest_and_worker_metadata_publish_both_retained_resources (tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_manifest_and_worker_metadata_publish_both_retained_resources) ... ok
+test_artifact_authority_source_matches_current_generator (tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests.test_artifact_authority_source_matches_current_generator) ... ok
+test_current_candidate_formats_are_admitted_by_generated_core (tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_current_candidate_formats_are_admitted_by_generated_core) ... ok
+test_generated_discovery_matches_current_opcodes (tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_discovery_matches_current_opcodes) ... ok
+test_generated_inspection_matches_current_core_renderer (tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_inspection_matches_current_core_renderer) ... ok
+test_generated_source_matches_catalog (tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_source_matches_catalog) ... ok
+test_constructor_diagnostics_reproduce_complete_module (tests.test_hia_composite_diagnostic_sources.CompositeDiagnosticSourceTests.test_constructor_diagnostics_reproduce_complete_module) ... ok
+test_function_diagnostics_reproduce_complete_module (tests.test_hia_composite_diagnostic_sources.CompositeDiagnosticSourceTests.test_function_diagnostics_reproduce_complete_module) ... ok
+test_native_preparation_emits_the_exact_final_cold_catalog (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_native_preparation_emits_the_exact_final_cold_catalog) ... ERROR
+test_canonical_selection_keeps_original_process_and_writer_bodies (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_canonical_selection_keeps_original_process_and_writer_bodies) ... ERROR
+test_original_publication_asts_select_explicit_final_entries (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_original_publication_asts_select_explicit_final_entries) ... ok
+
+======================================================================
+ERROR: test_native_preparation_emits_the_exact_final_cold_catalog (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_native_preparation_emits_the_exact_final_cold_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tests/test_hia_native_final_publication.py", line 46, in test_native_preparation_emits_the_exact_final_cold_catalog
+    program=selected.preparation.select_main(raw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_native_prepare.py", line 81, in select_main
+    original=service.retained_function(previous,'select_main',PREVIOUS_PIN,scope())(raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<service-profile-retained-select_main>", line 92, in select_main
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_release_prepare.py", line 243, in select_main
+    return command_successor(base.select_main(raw))
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_common_operator_native_prepare.py", line 74, in select_main
+    original = previous.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_typed_current_native_prepare.py", line 37, in select_main
+    original = bridge.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_background_bridge_native_prepare.py", line 38, in select_main
+    original_profile = bridge.load_profile(ROOT)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-policy-bridge-view>", line 4, in load_profile
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_policy_prepare.py", line 382, in __init__
+    store_old=store_predecessors(store_current,self.root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_policy_prepare.py", line 346, in store_predecessors
+    result=namespace['all_predecessors'](current,root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-store-predecessor-batch>", line 3, in all_predecessors
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_service_store_release_binding.py", line 78, in context
+    record=profile(root);old=originals(root);sources=admission.generated(root)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/generate_hia_service_store_admission.py", line 340, in generated
+    carrier,obj=assembled_text(adapter)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/generate_hia_service_store_admission.py", line 243, in assembled_text
+    obj=assemble(Path(directory),ADAPTER,source)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/build_hia_sqlite_pager.py", line 57, in assemble
+    subprocess.run(command, input=b'', stdout=subprocess.DEVNULL, stderr=errors,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/aafc30a1b256/run_hia_canonical_source_checks.py", line 56, in guard
+    raise RuntimeError('source-only check does not launch processes: ' + event)
+RuntimeError: source-only check does not launch processes: subprocess.Popen
+
+======================================================================
+ERROR: test_canonical_selection_keeps_original_process_and_writer_bodies (tests.test_hia_native_final_publication.NativeFinalPublicationSelectionTests.test_canonical_selection_keeps_original_process_and_writer_bodies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tests/test_hia_native_final_publication.py", line 85, in test_canonical_selection_keeps_original_process_and_writer_bodies
+    before=native.service.retained_function(native.previous,'select_main',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<service-profile-retained-select_main>", line 92, in select_main
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_release_prepare.py", line 243, in select_main
+    return command_successor(base.select_main(raw))
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_common_operator_native_prepare.py", line 74, in select_main
+    original = previous.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_typed_current_native_prepare.py", line 37, in select_main
+    original = bridge.select_main(raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_background_bridge_native_prepare.py", line 38, in select_main
+    original_profile = bridge.load_profile(ROOT)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-policy-bridge-view>", line 4, in load_profile
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_policy_prepare.py", line 382, in __init__
+    store_old=store_predecessors(store_current,self.root)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_native_final_policy_prepare.py", line 346, in store_predecessors
+    result=namespace['all_predecessors'](current,root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<whole-store-predecessor-batch>", line 3, in all_predecessors
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/hia_service_store_release_binding.py", line 78, in context
+    record=profile(root);old=originals(root);sources=admission.generated(root)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/generate_hia_service_store_admission.py", line 340, in generated
+    carrier,obj=assembled_text(adapter)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/generate_hia_service_store_admission.py", line 243, in assembled_text
+    obj=assemble(Path(directory),ADAPTER,source)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-schema-regeneration-804/tools/build_hia_sqlite_pager.py", line 57, in assemble
+    subprocess.run(command, input=b'', stdout=subprocess.DEVNULL, stderr=errors,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1823, in _execute_child
+    sys.audit("subprocess.Popen", executable, args, cwd, env)
+  File "/workspace/scratch/aafc30a1b256/run_hia_canonical_source_checks.py", line 56, in guard
+    raise RuntimeError('source-only check does not launch processes: ' + event)
+RuntimeError: source-only check does not launch processes: subprocess.Popen
+
+----------------------------------------------------------------------
+Ran 12 tests in 18.081s
+
+FAILED (errors=2)
