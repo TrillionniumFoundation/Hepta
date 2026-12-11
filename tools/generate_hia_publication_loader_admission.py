@@ -178,33 +178,39 @@ def check_program(raw):
     return dict(zip(('functions', 'blocks', 'operations', 'maximum_function_blocks'), counts, strict=True))
 
 
-def generated(root=ROOT):
+def transformed(root=ROOT):
     old = fixture(root)
     adapter, before, after = adapter_transform(old[ADAPTER])
     result = {SOURCE: source_transform(old[SOURCE]), ADAPTER: adapter,
               PACKER: packer_transform(old[PACKER], after)}
     for path, raw in result.items():
+        if path.endswith('.hepta'):
+            check_program(raw)
+    return old, result
+
+
+def generated(root=ROOT):
+    old, result = transformed(root)
+    for path, raw in result.items():
         actual = (Path(root) / path).read_bytes()
         if actual not in (old[path], raw):
             raise ValueError('unrelated complete publication loader endpoint: ' + path)
-        if path.endswith('.hepta'):
-            check_program(raw)
     return result
 
 
 def predecessor(path, raw, root=ROOT):
-    old = fixture(root)
+    old, result = transformed(root)
     if path not in old:
         raise ValueError('publication loader source outside complete predecessor domain')
     if raw == old[path]:
         return raw
-    if generated(root)[path] != raw:
+    if result[path] != raw:
         raise ValueError('unrelated publication loader successor: ' + path)
     return old[path]
 
 
 def retained_reader(read, root=ROOT):
-    old, new = fixture(root), generated(root)
+    old, new = transformed(root)
     for path in NATIVE_PATHS:
         if read(path) != new[path]:
             raise ValueError('current complete publication loader endpoint differs: ' + path)

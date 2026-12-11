@@ -19,6 +19,7 @@ SOURCE='examples/hia_bootstrap/generation_lease_owner_runtime_policy.hepta'
 PACKER='examples/hia_bootstrap/generation_runtime_owned_fusion_packer.hepta'
 ADAPTER='tools/hia_generation_runtime_publication_env_root_bridge.S'
 FIXTURE='tests/fixtures/hia_publication_env_admission_predecessor.json'
+NATIVE_PATHS=(SOURCE,PACKER,ADAPTER)
 MAGIC=b'HIAPEA01'
 SPANS=((0x184e,0x19d9,0x1d43,1),(0x2e73,0x3097,0x3740,2))
 OWNER_HOLE=0x1134
@@ -343,12 +344,26 @@ def generated(root=ROOT):
     return result
 
 def predecessor(path,raw,root=ROOT):
-    old=fixture(root)
+    if type(raw) is not bytes:raise ValueError('publication source must be complete bytes')
     if path==SOURCE:return source_predecessor(raw)
+    old=fixture(root)
     if path not in old:raise ValueError('publication source outside predecessor domain')
     if raw==old[path]:return raw
-    if generated(root)[path]!=raw:raise ValueError('unrelated publication endpoint')
+    adapter=adapter_transform(old[ADAPTER])
+    if path==ADAPTER:
+        expected=adapter
+    else:
+        carrier=original_text(old[ADAPTER]);current,_=assembled_text(adapter)
+        expected=packer_transform(old[PACKER],carrier,current)
+    if expected!=raw:raise ValueError('unrelated publication endpoint')
     return old[path]
+
+def retained_reader(read,root=ROOT):
+    """Compose the complete inverse with an already selected source reader."""
+    def previous(path):
+        raw=read(path)
+        return predecessor(path,raw,root) if path in NATIVE_PATHS else raw
+    return previous
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true')
