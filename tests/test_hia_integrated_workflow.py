@@ -31,6 +31,54 @@ def script(name):
 
 
 class CoreWorkflowContractTests(unittest.TestCase):
+    def test_selected_machine_callers_match_every_frozen_identity_and_denominator(self):
+        def literal(tree, name):
+            values = [node.value for node in tree.body if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == name
+                              for target in node.targets)]
+            self.assertEqual(len(values), 1, name)
+            return ast.literal_eval(values[0])
+
+        def flatten_ids(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from flatten_ids(item)
+                else:
+                    yield item.id()
+
+        encoding = ast.parse((ROOT / 'tools/qualify_hia_machine_encoding_native_callers.py').read_text())
+        modules = literal(encoding, 'ORIGINAL_MODULES')
+        loader = unittest.TestLoader()
+        loaded = list(flatten_ids(loader.loadTestsFromNames(modules)))
+        self.assertEqual(loader.errors, [])
+        self.assertEqual(len(loaded), 52)
+        self.assertEqual(len(set(loaded)), 52)
+        # Collection does not invoke run(), setUpClass(), or any native fixture.
+        for family in ('machine_object', 'byte_wrapper', 'core_emitter',
+                       'core_lowering', 'machine_state', 'machine_instructions'):
+            with self.subTest(family=family):
+                source = ROOT / ('tools/qualify_hia_' + family + '_callers.py')
+                tree = ast.parse(source.read_text())
+                if family in ('machine_object', 'byte_wrapper', 'core_emitter', 'core_lowering'):
+                    self.assertEqual(literal(tree, 'ORIGINAL_IDS'), loaded)
+                    denominator = 'original_machine_denominator'
+                else:
+                    denominator = 'guarded_original_caller_denominator'
+                if family == 'machine_state':
+                    self.assertEqual(literal(tree, 'ORIGINAL_MODULES'), modules)
+                counts = [ast.literal_eval(value) for node in ast.walk(tree)
+                          if isinstance(node, ast.Dict)
+                          for key, value in zip(node.keys, node.values)
+                          if isinstance(key, ast.Constant) and key.value == denominator]
+                self.assertEqual(counts, [52])
+                groups = [node for node in ast.walk(tree) if isinstance(node, ast.Tuple)
+                          and len(node.elts) >= 3 and isinstance(node.elts[0], ast.Constant)
+                          and node.elts[0].value in ('original-machine', 'original-callers')
+                          and isinstance(node.elts[1], ast.Name)
+                          and node.elts[1].id == 'ORIGINAL_MODULES']
+                self.assertEqual(len(groups), 1)
+                self.assertEqual(ast.literal_eval(groups[0].elts[2]), 52)
+
     def test_actual_source_generator_shell_refuses_mutation_and_first_failed_generator(self):
         command = script('Regenerate actual HIA sources')
         components = command.split('for component in ', 1)[1].split('; do', 1)[0].split()
