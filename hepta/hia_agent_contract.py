@@ -414,6 +414,21 @@ def check_vocabulary(schema):
         check_vocabulary(schema["additionalProperties"])
 
 
+def _schema_literal_equal(left, right):
+    """Compare short ASCII string literals without serializing them twice.
+
+    Exact strings in this bounded subset have the same equality as their JSON
+    encodings, including escaped ASCII characters. All other values retain the
+    selected wire owner's admission and equality behavior. This only compares
+    schema literals; actual request, artifact and response encoding is unchanged.
+    """
+    if (type(left) is str and type(right) is str
+            and len(left) <= 256 and len(right) <= 256
+            and left.isascii() and right.isascii()):
+        return left == right
+    return wire(left) == wire(right)
+
+
 def validate(value, schema, label="arguments"):
     def fail(reason):
         reject("E_HIA_SCHEMA", label + ": " + reason)
@@ -437,9 +452,9 @@ def validate(value, schema, label="arguments"):
         "boolean": type(value) is bool, "null": value is None}
     if typ is not None and not valid_type.get(typ, False):
         fail("expected " + str(typ))
-    if "const" in schema and wire(value) != wire(schema["const"]):
+    if "const" in schema and not _schema_literal_equal(value, schema["const"]):
         fail("constant differs")
-    if "enum" in schema and not any(wire(value) == wire(v) for v in schema["enum"]):
+    if "enum" in schema and not any(_schema_literal_equal(value, v) for v in schema["enum"]):
         fail("not in the declared choices")
     for key, wanted in (("oneOf", 1), ("anyOf", None)):
         if key in schema:
@@ -457,7 +472,7 @@ def validate(value, schema, label="arguments"):
                             continue
                         tags = {name: child["const"] for name, child in
                             sub.get("properties", {}).items() if type(child) is dict and "const" in child}
-                        if tags and all(name in value and wire(value[name]) == wire(tag)
+                        if tags and all(name in value and _schema_literal_equal(value[name], tag)
                                         for name, tag in tags.items()):
                             tagged.append(sub)
                     if len(tagged) == 1:
