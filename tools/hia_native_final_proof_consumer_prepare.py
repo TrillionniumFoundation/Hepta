@@ -985,11 +985,13 @@ def _sidecar_namespaces():
 def _current_sidecar_bridge_profile(old):
     _retained_depot_bridge_profile(old)
     relation = SIDECAR.checked_relations(ROOT)[SIDECAR.RECIPE]
-    require(old["graphs"][SIDECAR_STAGE]["current"] == relation["before"],
-            "complete historical sidecar bridge graph endpoint differs")
+    require(SIDECAR_STAGE not in old["graphs"],
+            "sidecar selection must remain outside the original two bridge graph rows")
     selected = deepcopy(old)
     selected["schema"] = "hepta.hia.current-sidecar-bridge-selection.v1"
-    selected["graphs"][SIDECAR_STAGE]["current"] = dict(relation["after"])
+    selected["sidecar_graph_selection"] = {
+        "stage": SIDECAR_STAGE, "path": SIDECAR.RECIPE,
+        "previous": dict(relation["before"]), "current": dict(relation["after"])}
     selected["retained_sidecar_bridge_profile"] = old
     selected["sidecar_callback_profile"] = dict(SIDECAR.PROFILE_PIN)
     selected["historical_qualification_transferred"] = False
