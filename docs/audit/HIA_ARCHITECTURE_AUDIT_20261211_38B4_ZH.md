@@ -184,3 +184,33 @@ QEMU 运行是有价值的 ISA/ABI 证据，不等于物理手机验收。Clang 
 ### 已合入叶函数基础（本轮）
 
 [Hepta #1259](https://github.com/TrillionniumFoundation/Hepta/pull/1259) 已经 source review、精确 head CI 和本轮独立测试复核后合入，提交 52e770dcd62d4a8a85a773c561aa103598d387ed。新增的是明确、可独立验证的 pure-u8 leaf 路线，不是隐式全局优化器。后续 immediate 与 selfhost shared 两个 sibling 候选在共同版本整合和完整资格验证中。
+
+### 新的匹配性能证据与容量复核
+
+ROG 的 AMD Ryzen AI MAX+ 395 上，固定 CPU 31；GCC 15.2.0 -O3/-flto 与 Rust 1.100.0 opt-level=3/fat LTO 使用同一个 C u8 调用 ABI。31 轮，每轮每路线 200 万调用；先检查全部 256 个输入。六个 HIA 映像都新鲜执行有限模型中的最终 ELF 证明，并各做 1024 次 sealed/full-RAX 观察。
+
+| 路线 | 中位 ns/调用 | 配对时间比 / C++ | 配对时间比 / Rust |
+| --- | ---: | ---: | ---: |
+| canonical add | 3.0147 | 2.0113 | 2.0108 |
+| canonical mul | 2.8383 | 1.8704 | 1.8713 |
+| 显式 v4 | 2.8284 | 1.8605 | 1.8621 |
+| leaf v1 | 1.5199 | 1.00029 | 1.00310 |
+| leaf v2 | 1.5214 | 0.99981 | 1.00410 |
+| C++ | 1.5222 | 1.0000 | 1.00166 |
+| Rust | 1.5192 | 0.99834 | 1.0000 |
+
+时间比是逐轮配对比值的中位数，不是两个总体中位数相除。leaf v1/C++ 的 bootstrap 95% 区间为 [0.99773, 1.00262]，leaf v1/Rust 为 [0.99864, 1.00501]；leaf v2 对两者的区间同样跨过 1。该小函数测得相近，未证明普遍超越 C++/Rust，也不是预先定义等效界限的正式等效性检验。
+
+CPU 固定但没有独占，频率及其他任务未控制；间接调用开销占比高。上述 ns 不包含模型、搜索、证明和部署成本。C/Rust 的窄 ABI 不要求完整 RAX 规范化，HIA 额外保证及观察了该性质。原始精确源码为 c9f3ca809e96df6832f797cce9139e970fd787dc。
+
+必须区分这三条产物路线：
+
+| 路线 | 构建时所有者 | Agent/优化边界 |
+| --- | --- | --- |
+| 既有 direct canonical/v1–v4 | Python 托管的直接编码器，可选 HIA helpers | 既有 MCP 有对应有限机器计划与生命周期 |
+| 本轮 HIA selfhost producer | 实际 HIA 编译器，Python/Rust 协调 | 目前合格主线是 v8 canonical object，尚无 leaf 计划 |
+| 新 pure-u8 leaf | Python 托管的独立显式 producer | 独立 API；不是 MCP 默认或 HIA selfhost producer |
+
+所有路线的最终对象都可以是原生机器码，但这不代表构建时整个后端都已经由 HIA 承担。把低开销 leaf 移入 HIA 自举编译器并通过公开工具选择，仍是明确工作项。
+
+重新装配当前未改的 selfhost.hepta（466,227 字节，SHA256 388b182e42675f11435867dd99520e9452a4ff48e23c0766a3952b662acc7627）得到 125/128 函数、1470/1536 块、8136/8192 操作，剩余 56 操作。下一步优先模块化及独立编译，保留既有资源契约。

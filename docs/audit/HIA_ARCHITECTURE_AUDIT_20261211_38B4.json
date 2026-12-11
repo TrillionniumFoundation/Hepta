@@ -263,6 +263,104 @@
       "title": "Production installation upgrade",
       "status": "open",
       "acceptance": "Versioned pinned installation, actual lifecycle and rollback; existing historical requests retain ownership"
+    },
+    {
+      "id": "B11",
+      "title": "Selfhost and Agent access to low-overhead leaf plans",
+      "status": "open",
+      "acceptance": "HIA-owned explicit leaf lowering plus supported MCP profile, exact independent final-byte proof and real lifecycle; hosted leaf performance does not qualify selfhost canonical producer."
     }
-  ]
+  ],
+  "selfhost_capacity": {
+    "source": "examples/hia_bootstrap/selfhost.hepta",
+    "source_sha256": "388b182e42675f11435867dd99520e9452a4ff48e23c0766a3952b662acc7627",
+    "source_bytes": 466227,
+    "functions": {
+      "used": 125,
+      "limit": 128
+    },
+    "blocks": {
+      "used": 1470,
+      "limit": 1536
+    },
+    "operations": {
+      "used": 8136,
+      "limit": 8192
+    },
+    "remaining_operations": 56
+  },
+  "performance": {
+    "source": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+    "cpu": "AMD RYZEN AI MAX+ 395",
+    "cpu_affinity": 31,
+    "host_reserved": false,
+    "frequency_controlled": false,
+    "rounds": 31,
+    "calls_per_variant_per_round": 2000000,
+    "compiler_cpp": "GCC 15.2.0 -O3 -flto",
+    "compiler_rust": "rustc 1.100.0 opt-level=3 lto=fat codegen-units=1 target-cpu=x86-64",
+    "variants": [
+      {
+        "name": "canonical_add",
+        "median_ns": 3.0147195,
+        "paired_ratio_cpp": 2.011323222510454,
+        "paired_ratio_rust": 2.010844586055958
+      },
+      {
+        "name": "canonical_mul",
+        "median_ns": 2.8383445,
+        "paired_ratio_cpp": 1.8703959303463118,
+        "paired_ratio_rust": 1.8712908045886139
+      },
+      {
+        "name": "explicit_v4",
+        "median_ns": 2.8284055,
+        "paired_ratio_cpp": 1.8604672671692886,
+        "paired_ratio_rust": 1.8621456993806516
+      },
+      {
+        "name": "leaf_v1",
+        "median_ns": 1.519878,
+        "paired_ratio_cpp": 1.0002917628644101,
+        "paired_ratio_cpp_bootstrap95": [
+          0.9977334632544187,
+          1.0026183883927084
+        ],
+        "paired_ratio_rust": 1.003101610848646,
+        "paired_ratio_rust_bootstrap95": [
+          0.998641094143578,
+          1.0050054168993803
+        ]
+      },
+      {
+        "name": "leaf_v2",
+        "median_ns": 1.5213605,
+        "paired_ratio_cpp": 0.9998051261714187,
+        "paired_ratio_cpp_bootstrap95": [
+          0.9975409538436296,
+          1.0039873165839106
+        ],
+        "paired_ratio_rust": 1.0041026389440397,
+        "paired_ratio_rust_bootstrap95": [
+          0.9949748916891787,
+          1.0056745504592504
+        ]
+      },
+      {
+        "name": "rust",
+        "median_ns": 1.519232
+      },
+      {
+        "name": "cpp",
+        "median_ns": 1.5221625
+      }
+    ],
+    "limitations": [
+      "One tiny scalar ABI benchmark; no general language ranking.",
+      "HIA full RAX normalisation is additionally checked; C/Rust narrow ABI does not require it.",
+      "All 256 u8 values checked; each HIA image has 1024 sealed full-RAX observations plus finite-model final-byte proofs.",
+      "Model/search/proof/deployment costs excluded from runtime ns/call.",
+      "Leaf profiles are hosted standalone APIs, not the selfhost MCP/default producer."
+    ]
+  }
 }
