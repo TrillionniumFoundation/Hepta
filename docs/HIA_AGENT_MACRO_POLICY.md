@@ -142,11 +142,12 @@ actual external receipts. Do not copy expected invocations into measured
 
 ## Explicit execution
 
-The wheel installs `hepta.hia_agent_macro_cli` and the `hia-macro` console
-command. Both run the same hosted Python entry without importing repository
-`tools` or `tests`. `ordinary` and `assess` work from an installed wheel outside
-a source checkout. The old `tools/hia_agent_macro_policy.py` remains a thin
-source-tree compatibility wrapper.
+The wheel installs `hepta.hia_agent_macro_cli`, invoked with
+`python -m hepta.hia_agent_macro_cli`. The package retains its sole `hia` console
+entry; it installs no separate macro console command. The module runs the hosted
+Python entry without importing repository `tools` or `tests`. `ordinary` and
+`assess` work from an installed wheel outside a source checkout. The old
+`tools/hia_agent_macro_policy.py` remains a thin source-tree compatibility wrapper.
 
 The wheel does **not** include the NDU executable, its original build receipt,
 or the `rust/hia-ndu-bridge` and `tools/build_hia_ndu_bridge.py` source assets.

@@ -78,7 +78,7 @@ class MacroInstalledCliTests(unittest.TestCase):
         paths = json.loads(setup_run([str(cls.python), "-I", "-B", "-c",
             "import json,sysconfig; print(json.dumps(sysconfig.get_paths()))"]).stdout)
         cls.site = Path(paths["purelib"])
-        cls.console = Path(paths["scripts"]) / ("hia-macro.exe" if os.name == "nt" else "hia-macro")
+        cls.scripts = Path(paths["scripts"])
         (cls.site / "sitecustomize.py").write_text(ISOLATION_GUARD)
         cls.cwd = cls.root / "unrelated"
         cls.cwd.mkdir()
@@ -89,14 +89,11 @@ class MacroInstalledCliTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("not the selected package's build asset\n")
 
-    def invoke(self, mode, data, *, console=False, extra=()):
+    def invoke(self, mode, data, *, extra=()):
         directory = Path(tempfile.mkdtemp(prefix="case-", dir=self.root))
         source, output = directory / "input.json", directory / "result.json"
         source.write_bytes(wire(data))
-        entry = [str(self.console)] if console else ["-m", "hepta.hia_agent_macro_cli"]
-        # Executing the console script with its installed interpreter also
-        # works when the temporary filesystem disallows direct script exec.
-        command = [str(self.python), "-I", "-B", *entry, mode,
+        command = [str(self.python), "-I", "-B", "-m", "hepta.hia_agent_macro_cli", mode,
                    "--input", str(source), "--output", str(output), *map(str, extra)]
         process = subprocess.run(command, cwd=self.cwd, env=self.environment,
                                  capture_output=True, text=True, timeout=20)
@@ -109,39 +106,45 @@ class MacroInstalledCliTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stdout)
         self.assertEqual(result["status"], "ADVISORY")
         self.assertEqual(result["selected_id"], "measure")
+        self.assertEqual(result["policy"], "full_budget_argmin")
+        self.assertEqual(result["next_action"], "evaluate")
+        self.assertFalse(result["net_benefit_established"])
         self.assertFalse(result["native_ndu_evaluated"])
         self.assertFalse(result["execution_authorized"])
         self.assertGreater(result["controller_wall_ns"], 0)
         if os.name != "nt":
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
         child = subprocess.run([str(self.python), "-I", "-B", "-c", '''
-import importlib.metadata,json,sys
+import json,sys
 import hepta.hia_agent_macro_cli as cli
 from hepta.hia_agent_macro_discovery import macro_policy_guidance
-entry = [x.value for x in importlib.metadata.distribution("hia-core").entry_points
-         if x.group == "console_scripts" and x.name == "hia-macro"]
-print(json.dumps({"module":cli.__file__,"entry":entry,"guidance":macro_policy_guidance({}),
+print(json.dumps({"module":cli.__file__,"guidance":macro_policy_guidance({}),
                   "sys_path":sys.path}))
 '''], cwd=self.cwd, env=self.environment, capture_output=True, text=True, timeout=20)
         self.assertEqual(child.returncode, 0, child.stderr)
         observed = json.loads(child.stdout)
         self.assertEqual(observed["module"], str(self.site / "hepta/hia_agent_macro_cli.py"))
-        self.assertEqual(observed["entry"], ["hepta.hia_agent_macro_cli:main"])
         self.assertNotIn(str(ROOT), observed["sys_path"])
         self.assertNotIn(str(self.source), observed["sys_path"])
         guidance = observed["guidance"]
         self.assertTrue(guidance["entrypoint"].startswith("python -m hepta.hia_agent_macro_cli "))
         self.assertFalse(guidance["mcp_tool_registered"])
+        self.assertIsNone(guidance["entrypoint_delivery"]["console_script"])
         self.assertFalse(guidance["entrypoint_delivery"]["native_bridge_packaged"])
         self.assertFalse(guidance["entrypoint_delivery"]["repository_tools_import_required"])
 
-    @unittest.skipIf(os.name == "nt", "Windows console launcher is a native executable")
-    def test_real_installed_console_entry_runs_the_same_ordinary_policy(self):
-        process, result, _ = self.invoke("ordinary", state(), console=True)
-        self.assertEqual(process.returncode, 0, process.stdout)
-        self.assertEqual(result["policy"], "full_budget_argmin")
-        self.assertEqual(result["next_action"], "evaluate")
-        self.assertFalse(result["net_benefit_established"])
+    def test_installed_wheel_preserves_the_only_hia_console_entry(self):
+        process = subprocess.run([str(self.python), "-I", "-B", "-c", '''
+import importlib.metadata,json
+entries = {x.name:x.value for x in importlib.metadata.distribution("hia-core").entry_points
+           if x.group == "console_scripts"}
+print(json.dumps(entries))
+'''], cwd=self.cwd, env=self.environment, capture_output=True, text=True, timeout=20)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(json.loads(process.stdout), {"hia": "hepta.cli:hia_main"})
+        suffix = ".exe" if os.name == "nt" else ""
+        self.assertTrue((self.scripts / ("hia" + suffix)).is_file())
+        self.assertFalse((self.scripts / ("hia-macro" + suffix)).exists())
 
     def test_installed_advice_retains_a_charged_missing_bridge_result(self):
         process, result, _ = self.invoke("advise", state())

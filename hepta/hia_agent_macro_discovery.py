@@ -19,7 +19,7 @@ def macro_policy_guidance(installation):
         "entrypoint": "python -m hepta.hia_agent_macro_cli advise --input STATE --output ADVICE --native-binary BINARY --native-build-receipt RECEIPT",
         "entrypoint_delivery": {
             "installed_module": "hepta.hia_agent_macro_cli",
-            "console_script": "hia-macro",
+            "console_script": None,
             "hosted_python": True,
             "repository_tools_import_required": False,
             "ordinary_and_assess_require_native_bridge": False,
