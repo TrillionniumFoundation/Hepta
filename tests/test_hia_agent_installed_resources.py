@@ -983,7 +983,8 @@ SDIST_SUPPORT_FILES=(
 SDIST_SUPPORT_FILES=tuple(dict.fromkeys(SDIST_SUPPORT_FILES))
 from tests.hia_current_caller_input_profile import (
     additional_sdist_support, retained_resource_role_setup)
-SDIST_SUPPORT_FILES += additional_sdist_support()
+from tools.hia_native_final_component_package import current_sdist_support
+SDIST_SUPPORT_FILES = current_sdist_support(SDIST_SUPPORT_FILES, additional_sdist_support())
 WHEEL_PACKAGE_FILES=(
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',

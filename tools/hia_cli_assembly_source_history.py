@@ -77,7 +77,9 @@ def native_bridge_predecessor(root, data, *, take=Path.read_bytes):
             or Path(__file__).read_bytes() != EXECUTED_SOURCE):
         raise ValueError('CLI native assembly physical source or executing reader differs')
     capture_raw, engine_raw = capture.read(NATIVE_CAPTURE), capture.read(ENGINE)
-    if (pin(capture_raw) != NATIVE_CAPTURE_PIN
+    from tools.hia_native_final_component_package import original_public_caller_source
+    historical_capture = original_public_caller_source(root, capture_raw, capture.read)
+    if (pin(historical_capture) != NATIVE_CAPTURE_PIN
             or custody._EXECUTED_SOURCE != capture_raw
             or custody._EXECUTED_PATH.read_bytes() != capture_raw
             or pin(engine_raw) != ENGINE_PIN
