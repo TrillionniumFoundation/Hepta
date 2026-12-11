@@ -88,7 +88,7 @@ class CurrentPrepareProductBindingTests(unittest.TestCase):
 
     def test_actual_current_reader_preserves_all_33_buffers_and_37_relations(self):
         from tools import hia_native_final_proof_consumer_prepare as outer
-        reader = binding.make_reader(outer, base=outer.CurrentSidecarReader)(ROOT)
+        reader = outer.component_reader(ROOT)
         expected = set(outer.SIDECAR_CURRENT_PATHS) | set(products.NATIVE_PATHS)
         self.assertEqual(len(expected), 33)
         self.assertEqual(set(reader.current_files), expected)

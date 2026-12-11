@@ -146,5 +146,10 @@ class CurrentNduReleaseBindingTests(unittest.TestCase):
         self.assertIs(result["physical_capture_rewritten"], False)
         captured.verify()
 
+def load_tests(loader, tests, pattern):
+    from tests.hia_current_ndu_release_scope import select
+    return select(loader, tests, pattern, CurrentNduReleaseBindingTests)
+
+
 if __name__ == "__main__":
     unittest.main()
