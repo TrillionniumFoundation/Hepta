@@ -224,7 +224,8 @@ PROOF_CHECKER = obj({
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
-                   'independent_selfhost_scalar_machine_validation'),
+                   'independent_selfhost_scalar_machine_validation',
+                   'independent_selfhost_scalar_shared_validation'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
     'python': obj({'implementation': text(64), 'version': text(64)}),
@@ -283,8 +284,11 @@ tool('hia_emit',
      'canonical lowering or an explicit supported checked Agent machine plan. The selfhost '
      'producer accepts explicit primitive v8 scalar canonical object output with its '
      'server-pinned compiler. An administrator may additionally enable the pinned pure scalar '
-     'shared delivery profile; it does not enable evaluation or adoption. Callers cannot choose '
-     'an executable, compiler pin or linker pin. No implicit optimizer, '
+     'shared delivery profile. The separate selfhost-scalar-shared-v1 profile admits one pure '
+     'primitive-v8 u8 argument/result and one straight-line block, with zero-import shared '
+     'linkage and fresh independent supplied-byte proof before publication. These profiles '
+     'do not enable evaluation or adoption. Callers cannot choose an executable, compiler pin, '
+     'delivery profile or linker pin. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -298,14 +302,17 @@ tool('hia_emit',
           'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'delivery_profile': {'const': 'hepta.hia.agent.selfhost-shared-scalar.v1'},
+           'selfhost_delivery_profile': {'const': 'selfhost-scalar-shared-v1'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False}},
          required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile',
                    'target_profile', 'codegen_backend', 'llvm_codegen_used',
                    'external_assembler_used', 'linker_used', 'native_execution_observed', 'adopted'],
          allOf=[{'if': {'properties': {'codegen_backend': {'const': 'hia-selfhost'},
                                       'linker_used': {'const': True}}},
-                 'then': {'required': ['delivery_profile']},
-                 'else': {'not': {'required': ['delivery_profile']}}}]))
+                  'then': {'oneOf': [{'required': ['delivery_profile']},
+                                     {'required': ['selfhost_delivery_profile']}]},
+                  'else': {'not': {'anyOf': [{'required': ['delivery_profile']},
+                                            {'required': ['selfhost_delivery_profile']}]}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
@@ -517,6 +524,18 @@ for backend, linked in [('hia-selfhost', False), ('hia-direct', False), ('hia-di
 bad = copy.deepcopy(selected_selfhost)
 bad['result']['delivery_profile'] = 'unqualified-profile'
 validate_case('hia_emit', 'outputSchema', bad, False, 'emit.reject_unknown_selfhost_shared_profile')
+selected_shared = copy.deepcopy(completed)
+selected_shared['result'].update(codegen_backend='hia-selfhost', linker_used=True,
+                                selfhost_delivery_profile='selfhost-scalar-shared-v1')
+validate_case('hia_emit', 'outputSchema', selected_shared, True, 'emit.explicit_selfhost_shared_receipt')
+for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
+                   ('selfhost_delivery_profile', 'unqualified-shared')):
+    bad = copy.deepcopy(selected_shared)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.shared_reject_' + key)
+bad = copy.deepcopy(selected_shared)
+bad['result']['delivery_profile'] = 'hepta.hia.agent.selfhost-shared-scalar.v1'
+validate_case('hia_emit', 'outputSchema', bad, False, 'emit.reject_mixed_selfhost_delivery_profiles')
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True
@@ -557,6 +576,11 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+shared_scope = copy.deepcopy(scoped_response)
+shared_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_shared_validation'
+validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost_shared_method_shape')
+shared_scope['result']['checks'][0]['checker']['method'] = 'unqualified_shared_method'
+validate_case('hia_verify', 'outputSchema', shared_scope, False, 'verify.reject_unknown_shared_method')
 selfhost_scope = copy.deepcopy(scoped_response)
 selfhost_subject = {'kind': 'native_artifact', 'backend_profile': profile,
                     'native_artifact': ref, 'build_receipt': ref}

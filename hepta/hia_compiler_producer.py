@@ -17,6 +17,20 @@ from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_pro
 
 _ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
+SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
+
+
+def _delivery_selection(delivery_profile, linker, linker_sha256):
+    """Keep the two operator-selected delivery protocols distinct."""
+    from .hia_selfhost_link import SHARED_SCALAR_LINK_V1
+    if delivery_profile is not None and (type(delivery_profile) is not str or
+            delivery_profile not in {SELFHOST_SCALAR_SHARED_DELIVERY, SHARED_SCALAR_LINK_V1}):
+        raise ValueError("unknown operator-selected selfhost delivery profile")
+    if delivery_profile == SHARED_SCALAR_LINK_V1:
+        if linker is None or linker_sha256 is None:
+            raise ValueError("selfhost shared delivery profile, linker and SHA256 must be selected together with a compiler")
+    elif linker is not None or linker_sha256 is not None:
+        raise ValueError("selfhost shared delivery profile, linker and SHA256 must be selected together with a compiler")
 
 
 def _wire(value):
@@ -43,10 +57,12 @@ class SelfhostProducer:
 
     def __init__(self, manifest, manifest_sha256, *, delivery_profile=None,
                  linker=None, linker_sha256=None):
+        _delivery_selection(delivery_profile, linker, linker_sha256)
+        self.delivery_profile = delivery_profile
         self.manifest = Path(manifest).absolute()
         self.selection = _Selection(self.manifest, manifest_sha256)
         self.linker = None
-        if delivery_profile is not None:
+        if delivery_profile is not None and delivery_profile != SELFHOST_SCALAR_SHARED_DELIVERY:
             from .hia_selfhost_link import PinnedScalarLinker
             self.linker = PinnedScalarLinker(linker, linker_sha256)
 
@@ -66,6 +82,8 @@ class SelfhostProducer:
                 "whole_worker_self_hosted": False}
         if self.linker is not None:
             description["delivery"] = self.linker.description()
+        elif self.delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY:
+            description["delivery_profile"] = self.delivery_profile
         return description
 
     def backend_identity(self, worker_source_sha256):
@@ -135,12 +153,11 @@ def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_pro
     """An explicit worker scope; no environment or tool-argument selection."""
     if (manifest is None) != (manifest_sha256 is None):
         raise ValueError("selfhost compiler manifest and SHA256 must be selected together")
-    delivery = (delivery_profile, linker, linker_sha256)
-    if any(value is not None for value in delivery):
-        from .hia_selfhost_link import SHARED_SCALAR_LINK_V1
-        if (not all(value is not None for value in delivery) or manifest is None
-                or delivery_profile != SHARED_SCALAR_LINK_V1):
-            raise ValueError("selfhost shared delivery profile, linker and SHA256 must be selected together with a compiler")
+    _delivery_selection(delivery_profile, linker, linker_sha256)
+    if delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY and manifest is None:
+        raise ValueError("selfhost delivery profile requires both compiler manifest and SHA256")
+    if delivery_profile is not None and manifest is None:
+        raise ValueError("selfhost shared delivery profile, linker and SHA256 must be selected together with a compiler")
     if _ACTIVE.get() is not None:
         raise ValueError("a compiler producer is already selected in this worker scope")
     producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256,

@@ -1,0 +1,519 @@
+{
+  "schema": "hepta.hia.aarch64-main.independent-encodings.v1",
+  "tool": "Ubuntu clang version 20.1.8 (2ubuntu8)",
+  "target": "aarch64-unknown-linux-gnu",
+  "cases": [
+    {
+      "name": "register-move",
+      "ops": [
+        [
+          "mov_rr",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "mov x9, x10",
+      "text_hex": "e9030aaac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "paired-frame",
+      "ops": [
+        [
+          "push",
+          "x29"
+        ],
+        [
+          "mov_rr",
+          "x29",
+          "sp"
+        ],
+        [
+          "alu_imm",
+          "sub",
+          "sp",
+          4096
+        ],
+        [
+          "load",
+          "x12",
+          "sp",
+          0
+        ],
+        [
+          "leave"
+        ]
+      ],
+      "assembly": "stp x29, x30, [sp, #-16]!\nmov x29, sp\nsub sp, sp, #1, lsl #12\nldr x12, [sp]\nmov sp, x29\nldp x29, x30, [sp], #16",
+      "text_hex": "fd7bbfa9fd030091ff0740d1ec0340f9bf030091fd7bc1a8c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "constant-wide",
+      "ops": [
+        [
+          "mov_imm",
+          "x9",
+          4660
+        ]
+      ],
+      "assembly": "movz x9, #4660",
+      "text_hex": "894682d2c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "constant-two-halves",
+      "ops": [
+        [
+          "mov_imm",
+          "x9",
+          305419896
+        ]
+      ],
+      "assembly": "movz x9, #22136\nmovk x9, #4660, lsl #16",
+      "text_hex": "09cf8ad28946a2f2c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "load-negative-offset",
+      "ops": [
+        [
+          "load",
+          "x9",
+          "x29",
+          -8
+        ]
+      ],
+      "assembly": "sub x16, x29, #8\nldr x9, [x16]",
+      "text_hex": "b02300d1090240f9c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "store-positive-offset",
+      "ops": [
+        [
+          "store",
+          "x29",
+          4095,
+          "x9"
+        ]
+      ],
+      "assembly": "add x16, x29, #4095\nstr x9, [x16]",
+      "text_hex": "b0ff3f91090200f9c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "address-large-negative",
+      "ops": [
+        [
+          "lea",
+          "x0",
+          "x29",
+          -65536
+        ]
+      ],
+      "assembly": "movz x16, #0\nmovk x16, #1, lsl #16\nsub x16, x29, x16, uxtx\nadd x0, x16, #0",
+      "text_hex": "100080d23000a0f2b06330cb00020091c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "address-stack-large-positive",
+      "ops": [
+        [
+          "lea",
+          "x0",
+          "sp",
+          65536
+        ]
+      ],
+      "assembly": "movz x16, #0\nmovk x16, #1, lsl #16\nadd x16, sp, x16, uxtx\nadd x0, x16, #0",
+      "text_hex": "100080d23000a0f2f063308b00020091c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "load-byte",
+      "ops": [
+        [
+          "load_u8",
+          "x9",
+          "x0",
+          0
+        ]
+      ],
+      "assembly": "ldrb w9, [x0]",
+      "text_hex": "09004039c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "store-byte",
+      "ops": [
+        [
+          "store_u8",
+          "x0",
+          0,
+          "x10"
+        ]
+      ],
+      "assembly": "strb w10, [x0]",
+      "text_hex": "0a000039c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "add-flags",
+      "ops": [
+        [
+          "add",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "adds x9, x9, x10",
+      "text_hex": "29010aabc0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "subtract-flags",
+      "ops": [
+        [
+          "sub",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "subs x9, x9, x10",
+      "text_hex": "29010aebc0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "and-flags",
+      "ops": [
+        [
+          "and_",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "ands x9, x9, x10",
+      "text_hex": "29010aeac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "or-flags",
+      "ops": [
+        [
+          "or_",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "orr x9, x9, x10\ntst x9, x9",
+      "text_hex": "29010aaa3f0109eac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "xor-flags",
+      "ops": [
+        [
+          "xor",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "eor x9, x9, x10\ntst x9, x9",
+      "text_hex": "29010aca3f0109eac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "compare-set-signed",
+      "ops": [
+        [
+          "cmp",
+          "x9",
+          "x10"
+        ],
+        [
+          "setcc",
+          "l",
+          "x9"
+        ]
+      ],
+      "assembly": "cmp x9, x10\ncset x9, lt",
+      "text_hex": "3f010aebe9a79f9ac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "add-carry-condition",
+      "ops": [
+        [
+          "add",
+          "x9",
+          "x10"
+        ],
+        [
+          "jcc",
+          "b",
+          "target"
+        ],
+        [
+          "mov_imm",
+          "x9",
+          0
+        ],
+        [
+          "label",
+          "target"
+        ]
+      ],
+      "assembly": "adds x9, x9, x10\nb.cc .Lskip\nb .Ltarget\n.Lskip:\nmovz x9, #0\n.Ltarget:",
+      "text_hex": "29010aab4300005402000014090080d2c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "subtract-borrow-condition",
+      "ops": [
+        [
+          "sub",
+          "x9",
+          "x10"
+        ],
+        [
+          "jcc",
+          "b",
+          "target"
+        ],
+        [
+          "mov_imm",
+          "x9",
+          0
+        ],
+        [
+          "label",
+          "target"
+        ]
+      ],
+      "assembly": "subs x9, x9, x10\nb.cs .Lskip\nb .Ltarget\n.Lskip:\nmovz x9, #0\n.Ltarget:",
+      "text_hex": "29010aeb4200005402000014090080d2c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "left-shift-zero",
+      "ops": [
+        [
+          "shift_imm",
+          "shl",
+          "x9",
+          0
+        ]
+      ],
+      "assembly": "lsl x9, x9, #0",
+      "text_hex": "29fd40d3c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "left-shift-63",
+      "ops": [
+        [
+          "shift_imm",
+          "shl",
+          "x9",
+          63
+        ]
+      ],
+      "assembly": "lsl x9, x9, #63",
+      "text_hex": "290141d3c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "right-shift-17",
+      "ops": [
+        [
+          "shift_imm",
+          "shr",
+          "x9",
+          17
+        ]
+      ],
+      "assembly": "lsr x9, x9, #17",
+      "text_hex": "29fd51d3c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "signed-shift-63",
+      "ops": [
+        [
+          "shift_imm",
+          "sar",
+          "x9",
+          63
+        ]
+      ],
+      "assembly": "asr x9, x9, #63",
+      "text_hex": "29fd7f93c0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "variable-left-shift",
+      "ops": [
+        [
+          "shift_cl",
+          "shl",
+          "x9"
+        ]
+      ],
+      "assembly": "lsl x9, x9, x10",
+      "text_hex": "2921ca9ac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "variable-right-shift",
+      "ops": [
+        [
+          "shift_cl",
+          "shr",
+          "x9"
+        ]
+      ],
+      "assembly": "lsr x9, x9, x10",
+      "text_hex": "2925ca9ac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "variable-signed-shift",
+      "ops": [
+        [
+          "shift_cl",
+          "sar",
+          "x9"
+        ]
+      ],
+      "assembly": "asr x9, x9, x10",
+      "text_hex": "2929ca9ac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "signed-multiply",
+      "ops": [
+        [
+          "imul_rr",
+          "x9",
+          "x10"
+        ]
+      ],
+      "assembly": "smulh x14, x9, x10\nmul x9, x9, x10\nasr x15, x9, #63\ncmp x14, x15",
+      "text_hex": "2e7d4a9b297d0a9b2ffd7f93df010febc0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "unsigned-multiply",
+      "ops": [
+        [
+          "mul",
+          "x10"
+        ]
+      ],
+      "assembly": "umulh x2, x9, x10\nmul x9, x9, x10",
+      "text_hex": "227dca9b297d0a9bc0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "unsigned-divide",
+      "ops": [
+        [
+          "div",
+          "x10"
+        ]
+      ],
+      "assembly": "udiv x14, x9, x10\nmsub x2, x14, x10, x9\nmov x9, x14",
+      "text_hex": "2e09ca9ac2a50a9be9030eaac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "signed-divide",
+      "ops": [
+        [
+          "idiv",
+          "x10"
+        ]
+      ],
+      "assembly": "sdiv x14, x9, x10\nmsub x2, x14, x10, x9\nmov x9, x14",
+      "text_hex": "2e0dca9ac2a50a9be9030eaac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "negate",
+      "ops": [
+        [
+          "neg",
+          "x9"
+        ]
+      ],
+      "assembly": "negs x9, x9",
+      "text_hex": "e90309ebc0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "bit-invert",
+      "ops": [
+        [
+          "bitnot",
+          "x9"
+        ]
+      ],
+      "assembly": "mvn x9, x9",
+      "text_hex": "e90329aac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "byte-reverse",
+      "ops": [
+        [
+          "reverse64",
+          "x9"
+        ]
+      ],
+      "assembly": "rev x9, x9",
+      "text_hex": "290dc0dac0035fd6",
+      "relocations": []
+    },
+    {
+      "name": "external-call",
+      "ops": [
+        [
+          "call",
+          "abort"
+        ]
+      ],
+      "assembly": "bl abort\nmov x9, x0",
+      "text_hex": "00000094e90300aac0035fd6",
+      "relocations": [
+        {
+          "offset": 0,
+          "symbol": "abort",
+          "type": 283,
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "name": "unconditional-jump",
+      "ops": [
+        [
+          "jmp",
+          "target"
+        ],
+        [
+          "mov_imm",
+          "x9",
+          0
+        ],
+        [
+          "label",
+          "target"
+        ]
+      ],
+      "assembly": "b .Ltarget\nmovz x9, #0\n.Ltarget:",
+      "text_hex": "02000014090080d2c0035fd6",
+      "relocations": []
+    }
+  ]
+}

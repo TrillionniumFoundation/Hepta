@@ -22,6 +22,7 @@ COMMANDS = {
     34: "print_formatted_error", 35: "import_common", 36: "import_assembly",
     37: "import_edit_query", 38: "import_edit_apply", 39: "import_batch_query",
     40: "import_batch_apply", 41: "import_impact", 42: "build_selfhost",
+    43: "build_aarch64_direct", 44: "build_hosted_arm64_scalar",
 }
 # These remain foreign implementation boundaries and are not called HIA
 # implementations merely because the continuation selects their invocation.
@@ -229,9 +230,16 @@ def control_initial(w:mutbuf) -> u64:
             put(w, C_PHASE, 80)
             return 0
         if action == 9:
-            if get(w, C_BACKEND) == 1:
+            backend = get(w, C_BACKEND)
+            if backend == 0:
+                return control_ask(w, 11, 24, value, get(w, C_NS), 0, 0)
+            if backend == 1:
                 return control_ask(w, 42, 24, value, get(w, C_NS), 0, 0)
-            return control_ask(w, 11, 24, value, get(w, C_NS), 3, 0)
+            if backend == 2:
+                return control_ask(w, 43, 24, value, get(w, C_NS), 0, 0)
+            if backend == 3 or backend == 4:
+                return control_ask(w, 44, 24, value, get(w, C_NS), 0, 0)
+            return 199
         if action == 10:
             return control_ask(w, 3, 30, get(w, C_NS), 7, 8388608, 0)
         if action == 11:

@@ -17,6 +17,8 @@ from .hia_safe_core_elf import _ELF, bind_final_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import (ELF_PROFILE as SELFHOST_ELF_PROFILE,
                                        bind_selfhost_scalar_artifact)
+from .hia_safe_core_selfhost_leaf_elf import (SELFHOST_SCALAR_LAYOUT as SELFHOST_LEAF_LAYOUT,
+                                            bind_selfhost_scalar_artifact as bind_selfhost_leaf_artifact)
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -68,8 +70,9 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     must name the same exact object/final bytes as that fresh checker result.
     This function does not load the image or call the entry itself. Like the
     checker, it assumes a conforming sequential host and the selected profile's
-    external contracts; it cannot constrain later host changes. The new leaf
-    layout must be explicitly selected and has no imported-call contract.
+    external contracts; it cannot constrain later host changes. The leaf and
+    narrow selfhost layouts each require explicit selection of their fixed
+    zero-import binder. The unsigned selfhost observer has its separate API.
     """
     return _bind_loaded_artifact(object_bytes, final_bytes, export, fd, entry,
                                 artifact_layout=artifact_layout, selfhost_scalar=False)
@@ -103,12 +106,15 @@ def _bind_loaded_artifact(object_bytes, final_bytes, export, fd, entry, *,
     require(type(object_bytes) is bytes and type(final_bytes) is bytes
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
-    require(artifact_layout is None or type(artifact_layout) is str and artifact_layout == LEAF_LAYOUT,
+    require(artifact_layout is None or type(artifact_layout) is str
+            and artifact_layout in {LEAF_LAYOUT, SELFHOST_LEAF_LAYOUT},
             "unknown loaded-artifact layout")
     require(type(selfhost_scalar) is bool and (not selfhost_scalar or artifact_layout is None),
             "unknown internal loaded-artifact profile")
     if selfhost_scalar:
         bound = bind_selfhost_scalar_artifact(object_bytes, final_bytes, export)
+    elif artifact_layout == SELFHOST_LEAF_LAYOUT:
+        bound = bind_selfhost_leaf_artifact(object_bytes, final_bytes, export)
     else:
         bound = (bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)(
             object_bytes, final_bytes, export)

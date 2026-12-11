@@ -1,0 +1,219 @@
+"""Source controls only for the finite hosted Android scalar object route.
+
+No test here runs A64, ADB or a phone. The Mac byte receipts below are frozen
+from reviewed commit 316ce4a6979d32a068a16358718b86fafc66a90b / tree c52450fb,
+native summary SHA256 043f28b41a95cc8d6039bea53c31a22422c67ae02838216fac02ca93ecfcccba.
+They protect the original producer while its lowering is shared.
+"""
+from copy import deepcopy
+from hashlib import sha256
+import importlib
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from hepta.hia_android_arm64_scalar import (
+    PROFILE, TARGET, AndroidArm64ScalarRejected, android_arm64_scalar_object_profile,
+    build_android_arm64_scalar_object, emit_android_arm64_scalar_object,
+)
+from hepta.hia_arm64_scalar import emit_macos_arm64_scalar_object
+from hepta.hia_program import HIAProgramRejected, execute_program, verify_program
+from hepta.hia_routes import route_inventory
+from hepta.object_symbols import inspect_object_symbols
+from tests.test_hia_arm64_scalar import scalar_document
+from tools.qualify_hia_android_arm64_scalar import elf_function, require_shell_v2_feature, validate_android_observer
+from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
+
+
+FROZEN_MAC = {
+    "hia_portable_u8_added": ("642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5", "b4c4f7c087d7bbd0531ff4cf6c34dee55eb0e801176b4971eba9ab1fca388c2c"),
+    "hia_portable_u8_multiplied": ("f73b090a5fe8b164464910c87b166826605c571ae739f12906bc211916b52a35", "84b32e1b71814abbd289b5339c3e3e3f7b3f790cb3da03d760ae2e5c74ce2926"),
+    "hia_portable_u8_subtracted": ("19c07dac71b7838ce53bc46015377e7563d8c72628f93e0c541b91a91ab478e8", "a62a06856ebafa48bb38e3e50a62692333b134ac2762da19f4c937f4d99c3636"),
+    "hia_portable_u32_added": ("1195afc1b41597b898a59b5b234b4089e461b4e3136d91178477f3a9e6f17af9", "8a5ae1e7cd1aafe623b450cdc3a9dae382fc1a5135f7b7cd1b60e7c877f2db57"),
+    "hia_portable_u32_multiplied": ("9af63cd641541c343f337402c4496f1af336d9c0d8bacb204dd1a294e6b7c552", "37fe6d95c2e3bc3de3bf61372654397a1d69f3585af2cb05ea6fa85de7884a49"),
+    "hia_portable_u32_subtracted": ("fc88500c164dd81c081636a916830c101a8fff3126ffc8f053044c510716210a", "cc0cfe9bffa1599e7b7aa882c17cb97950ab87137fae8918af293e3ae434e280"),
+    "hia_portable_u64_added": ("8974eac2ab5ca869ef397d369894d1c0cec983fa49965082be27f7e3ced6cbef", "1bfba3049a6cfab8d5a5c5c0fbb6f2a868b949aab1f98408e2d50e0f66302b6f"),
+    "hia_portable_u64_multiplied": ("84127bd975df2105d8f418962de83212310e684ec05c0069f74c9f3489df8ef0", "291f0b98783fd8e9b6f734e8027a4957c6553fd103b260a16cbb11da39c0f835"),
+    "hia_portable_u64_subtracted": ("4f797dac51f262decb23d80242d8bed9514d5da57b55e27cbdcd56e652bae202", "aaa7aecd8ea0d2648400848b7d4932e6f80e839b00f2df63d7008b139c877c95"),
+    "hia_portable_six_u64": ("0b46eaf01d1bf01ce01760565c27e26231caf48c488dfe788f5ddb994bd570a7", "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"),
+    "hia_portable_constant_u64": ("5fb168c757beed5beaae9517e81be78a61dfa7ea2ba92c7a445bb8565badbb01", "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"),
+}
+
+
+class AndroidArm64ScalarSourceTests(unittest.TestCase):
+    def setUp(self):
+        self.environment = patch.dict(os.environ, {
+            k: v for k, v in os.environ.items()
+            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
+        }, clear=True)
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+        temporary = tempfile.TemporaryDirectory(prefix="android-scalar-source-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+
+    def test_public_discovery_builds_actual_android_elf_without_host_tools(self):
+        entries = {row["backend"]: row for row in route_inventory()["backends"]}
+        row = entries["android-arm64-scalar-object-hosted"]
+        module, name = row["entry"].rsplit(".", 1)
+        builder = getattr(importlib.import_module(module), name)
+        self.assertEqual((row["target"], row["profile"], row["producer"]), (TARGET, PROFILE, "hosted-python"))
+        self.assertFalse(row["self_hosted"])
+        self.assertFalse(row["mcp_producer_available"])
+        self.assertEqual(entries["direct-machine"]["entry"], "hepta.hia_program_native.build_program_machine")
+        for typ in ("u8", "u32", "u64"):
+            with self.subTest(typ=typ), patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected host tool")):
+                output = self.root / (typ + ".o")
+                result = builder(scalar_document(typ), output)
+                self.assertTrue(result["ok"])
+                self.assertEqual(result["format"], "ELF64")
+                self.assertEqual(result["machine"], 183)
+                self.assertFalse(result["native_execution_established"])
+                self.assertFalse(result["loaded_python_correspondence_proved"])
+                self.assertEqual(inspect_object_symbols(output.read_bytes(), "ELF64", 183),
+                                 {"defined": frozenset({"macos_scalar"}), "undefined": frozenset()})
+
+    def test_current_core_and_finite_frame_boundaries(self):
+        for typ in ("u8", "u32", "u64"):
+            for count in (0, 1, 6):
+                with self.subTest(typ=typ, count=count):
+                    checked = verify_program(scalar_document(typ, count=count, operations=64))
+                    image = emit_android_arm64_scalar_object(checked)
+                    self.assertEqual(image, emit_android_arm64_scalar_object(checked))
+                    self.assertEqual(image.core_sha256, checked.sha256)
+                    self.assertEqual(image.input_sha256, checked.input_sha256)
+                    self.assertLessEqual(image.frame_bytes, 560)
+                    self.assertEqual(image.frame_bytes % 16, 0)
+                    self.assertLessEqual(len(image.object_bytes), 65536)
+                    self.assertEqual(elf_function(image.object_bytes, "macos_scalar", len(image.text_bytes)), image.text_bytes)
+
+    def test_invalid_current_core_never_publishes(self):
+        for name, change in (("range", lambda d: d["functions"][0]["blocks"][0]["ops"][0]["attrs"].update(value=256)),
+                             ("name", lambda d: d["functions"][0]["blocks"][0]["ops"][1].update(args=["undefined", "p0"]))):
+            document = scalar_document()
+            change(document)
+            output = self.root / (name + ".o")
+            with self.subTest(name=name), self.assertRaises(HIAProgramRejected):
+                build_android_arm64_scalar_object(document, output)
+            self.assertFalse(output.exists())
+
+    def test_valid_core_outside_profile_retains_refusals(self):
+        old = scalar_document()
+        old["schema"] = "hepta.hia.program.v1"
+        multiple = scalar_document()
+        extra = deepcopy(multiple["functions"][0])
+        extra["name"] = "extra"
+        multiple["functions"].append(extra)
+        for document in (old, scalar_document(count=7), scalar_document(operations=65), multiple):
+            checked = verify_program(document)
+            with self.subTest(document=document), self.assertRaises(AndroidArm64ScalarRejected):
+                emit_android_arm64_scalar_object(checked)
+
+    def test_explicit_target_and_hosted_selection_are_required(self):
+        checked = verify_program(scalar_document())
+        for target in ("arm64-apple-macos13", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu", None):
+            with self.subTest(target=target), self.assertRaises(AndroidArm64ScalarRejected):
+                emit_android_arm64_scalar_object(checked, target=target)
+        for keyword in ({"machine_plan": {}}, {"foreign_buffer_exports": []}):
+            with self.assertRaises(AndroidArm64ScalarRejected):
+                emit_android_arm64_scalar_object(checked, **keyword)
+        with self.assertRaises(AndroidArm64ScalarRejected):
+            emit_android_arm64_scalar_object(scalar_document())
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selection.json"}):
+            with self.assertRaises(AndroidArm64ScalarRejected):
+                emit_android_arm64_scalar_object(checked)
+
+    def test_source_change_and_publication_keep_original_refusals(self):
+        checked = verify_program(scalar_document())
+        with patch("hepta.hia_android_arm64_scalar._source_snapshot", side_effect=["before", "after"]):
+            with self.assertRaises(AndroidArm64ScalarRejected):
+                emit_android_arm64_scalar_object(checked)
+        present = self.root / "present.o"
+        present.write_bytes(b"retain original")
+        with self.assertRaises(AndroidArm64ScalarRejected):
+            build_android_arm64_scalar_object(checked, present)
+        self.assertEqual(present.read_bytes(), b"retain original")
+        output = self.root / "withdraw.o"
+        with patch("hepta.hia_android_arm64_scalar._source_snapshot", side_effect=["before", "before", "before", "after"]):
+            with self.assertRaises(AndroidArm64ScalarRejected):
+                build_android_arm64_scalar_object(checked, output)
+        self.assertFalse(output.exists())
+
+    def test_profile_is_detached_and_has_no_unearned_qualification(self):
+        first = android_arm64_scalar_object_profile()
+        first["core_schemas"].clear()
+        second = android_arm64_scalar_object_profile()
+        self.assertEqual(second["core_schemas"], ["hepta.hia.program.v8"])
+        for field in ("self_hosted", "mcp_producer_available", "backend_refinement_proved",
+                      "native_execution_established", "bionic_jni_or_app_delivery_qualified",
+                      "whole_native_delivery_qualified", "external_assembler_used", "external_linker_used"):
+            self.assertIs(second[field], False)
+        self.assertEqual(second["relocations"], 0)
+
+    def test_mac_frozen_object_and_text_bytes_survive_shared_lowering(self):
+        workload = fixtures()
+        self.assertEqual(set(FROZEN_MAC), {row["name"] for row in workload})
+        for fixture in workload:
+            checked = verify_program(fixture["document"])
+            mac = emit_macos_arm64_scalar_object(checked)
+            android = emit_android_arm64_scalar_object(checked)
+            with self.subTest(name=fixture["name"]):
+                self.assertEqual((sha256(mac.object_bytes).hexdigest(), sha256(mac.text_bytes).hexdigest()),
+                                 FROZEN_MAC[fixture["name"]])
+                self.assertEqual(android.text_bytes, mac.text_bytes)
+                self.assertEqual(elf_function(android.object_bytes, fixture["name"], len(android.text_bytes)), android.text_bytes)
+
+    def test_every_step_width_normalization_and_portable_core_results(self):
+        workload = fixtures()
+        self.assertEqual(len(fixture_files()), 22)
+        identities = {name: sha256(raw).hexdigest() for name, raw in fixture_files().items()}
+        self.assertEqual(sha256(canonical(identities)).hexdigest(),
+                         "7daf9dff3dfe8728d45de51a3f2c89cf018c959606ebf46096a909ea25071e16")
+        self.assertEqual(sum(len(row["cases"]) for row in workload), 868)
+        self.assertEqual({len(row["document"]["functions"][0]["params"]) for row in workload}, {0, 1, 6})
+        for typ in ("u8", "u32", "u64"):
+            image = emit_android_arm64_scalar_object(verify_program(scalar_document(typ, count=6, operations=64)))
+            words = struct.unpack("<" + "I" * (len(image.text_bytes) // 4), image.text_bytes)
+            self.assertEqual(sum(word & 0xffc00000 == 0xd3400000 for word in words), 0 if typ == "u64" else 142)
+        for fixture in workload:
+            checked = verify_program(fixture["document"])
+            for case in fixture["cases"]:
+                result = execute_program(checked, fixture["name"], case["arguments"], max_steps=128)
+                self.assertEqual((result["status"], result["values"]), ("returned", [case["expected"]]))
+
+    def test_observation_parser_rejects_incomplete_ordinary_records(self):
+        # Synthetic parser controls are never counted as execution evidence.
+        workload = [{"cases": [{"expected": 7}]}]
+        observation = [7, 4096, 4096, *[0x13579bdf24680000 | i for i in range(19, 30)], 0, 0]
+        case = "case 0 0000000000000007 " + " ".join(format(value, "016x") for value in observation)
+        correct = "text 0 before c0035fd6\n" + case + "\ntext 0 after c0035fd6\n"
+        parsed = validate_android_observer(correct, workload, [bytes.fromhex("c0035fd6")])
+        self.assertFalse(parsed["loaded_mapping_permissions_observed"])
+        self.assertFalse(parsed["fp_simd_registers_observed"])
+        for incomplete in (correct.replace(case + "\n", ""), correct.replace("case 0 0000000000000007", "case 0 0000000000000008"),
+                           correct + "extra\n", correct.replace("text 0 after c0035fd6\n", ""),
+                           case + "\ntext 0 before c0035fd6\ntext 0 after c0035fd6\n",
+                           correct.replace("case 0 0000000000000007", "case 0 7")):
+            with self.assertRaises(ValueError):
+                validate_android_observer(incomplete, workload, [bytes.fromhex("c0035fd6")])
+
+    def test_original_adb_cli_feature_lines_are_recognized_without_widening(self):
+        # Exact 220-byte original operator capture; no device execution here.
+        original = ("shell_v2\ncmd\nstat_v2\nls_v2\nfixed_push_mkdir\napex\nabb\n"
+                    "fixed_push_symlink_timestamp\nabb_exec\nremount_shell\ntrack_app\n"
+                    "sendrecv_v2\nsendrecv_v2_brotli\nsendrecv_v2_lz4\nsendrecv_v2_zstd\n"
+                    "sendrecv_v2_dry_run_send\nopenscreen_mdns\n")
+        self.assertEqual(sha256(original.encode()).hexdigest(),
+                         "983d32f92fb7c66b6a5cc1a97371de9d691e8d08cf1a52ffb29ed3fd862b70f2")
+        self.assertIn("shell_v2", require_shell_v2_feature(original))
+        for unavailable in ("", "cmd\nstat_v2\n", "shell_v2,cmd\n", "shell_v2_extra\n"):
+            with self.assertRaises(ValueError):
+                require_shell_v2_feature(unavailable)
+
+
+if __name__ == "__main__":
+    unittest.main()

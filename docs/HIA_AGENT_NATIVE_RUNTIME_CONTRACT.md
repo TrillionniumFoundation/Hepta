@@ -431,10 +431,10 @@ continues to use its existing worker, backend, catalog and runtime profile pins.
 
 Discovery exposes the selected backend, an executable v8 example, canonical
 object output, and the limits of the selected proof and machine-plan profiles.
-This first slice admits the existing bounded primitive v8 compiler and scalar
+This default object slice admits the existing bounded primitive v8 compiler and scalar
 public ABI only. Internal buffers, loans and direct calls remain governed by
 that existing compiler's admission. Without the separate delivery selection in
-section 11.2, shared output is unsupported. Foreign buffer exports and Agent
+sections 11.2 or 11.3, shared output is unsupported. Foreign buffer exports and Agent
 machine plans are unsupported. Nominal/composite Core and unsupported
 schemas are refused by the existing compiler adapter; there is no schema
 upgrade or fallback to direct code generation.
@@ -490,8 +490,13 @@ Shared results use `hepta.hia.agent.build.v3` and
 `linker_used: true` and the exact `delivery_profile`. Selfhost object results keep
 their v2 receipt, report `linker_used: false` and omit `delivery_profile`.
 `encoding_check` reruns the selected compiler and fixed linkage, comparing both
-the entire retained object and final ELF. Replay is reproducibility evidence;
-the independent service proof remains unsupported for this delivery.
+the entire retained object and final ELF. Replay is reproducibility evidence.
+The separate independent service proof admits the narrower unsigned/bool,
+effect-free, acyclic subset with at most six ABI words, sixteen blocks and
+sixty-four operations. It checks the retained Core/object/final bytes with its
+own no-import ELF binder and instruction model. A signed or wider emitted
+program does not gain that proof merely because emission succeeded. See
+[HIA_SELFHOST_SCALAR_PROOF.md](HIA_SELFHOST_SCALAR_PROOF.md).
 
 `hia_evaluate`, `hia_adopt` and `hia_rollback` are explicitly gated pending their
 separate qualification. Ordinary emission does not execute the result or grant
@@ -501,6 +506,38 @@ both values of a boolean branch. Those are finite test observations, not service
 authorization or a universal refinement proof. See
 [HIA_SELFHOST_SHARED_DELIVERY.md](HIA_SELFHOST_SHARED_DELIVERY.md) for the exact
 linker contract, receipt layering and remaining qualification gates.
+
+### 11.3. Separate pure-u8 shared delivery
+
+An administrator may instead add
+`--selfhost-delivery-profile selfhost-scalar-shared-v1` to the paired compiler
+selection. This distinct profile does not accept the linker flags from section
+11.2. It admits one pure primitive-v8 `u8` parameter/result, one straight-line
+Core block and a fixed zero-import body/wrapper ELF. It retains the actual
+compiler object receipt, links that object using the selected GNU ld helper,
+and requires a fresh five-obligation supplied-byte validation before publishing
+shared output. No direct emitter substitutes for the selected compiler.
+
+The selection participates in producer/backend identity and frozen discovery.
+Its emit result uses `selfhost_delivery_profile: "selfhost-scalar-shared-v1"`,
+with `linker_used: true`. The marker is mutually exclusive with section 11.2's
+`delivery_profile`. Its build.v3 receipt contains a
+`hepta.hia.agent.selfhost-shared-build.v1` record binding the original object,
+final image, linked receipt and retained queries. The two build protocols,
+artifact layouts and proof methods are not interchangeable.
+
+An explicit `lowering_refinement` request runs a new independent proof on the
+retained native subject without reemission. `encoding_check` remains the
+same-producer comparison. Evaluation, adoption and rollback are unavailable.
+See [HIA_AGENT_SELFHOST_SHARED_V1.md](HIA_AGENT_SELFHOST_SHARED_V1.md) for the
+discovery flow and [HIA_SELFHOST_PROFILE_UNION.md](HIA_SELFHOST_PROFILE_UNION.md)
+for the separate identities and integration controls.
+
+These Python worker controls do not qualify a Rust MCP router or SSH transport.
+A runtime must forward the same fixed administrator options for discovery and
+requests, bind them into its profile/request identity, and register the exact
+generated catalog. Each changed source pair needs its own real integration
+gate; prior object-only and shared campaigns remain historical evidence.
 
 ## 12. Catalog validation scope
 

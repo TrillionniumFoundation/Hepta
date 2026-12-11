@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
+from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
@@ -33,9 +34,11 @@ TOKENS = (
 SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 9))
 DEFAULTS = {2: SCHEMAS[-1], 4: "native", 5: "object",
             6: "x86_64-unknown-linux-gnu"}
+CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object",), 6: HIA_BUILD_TARGETS}
 LITERALS = tuple(dict.fromkeys(
     [text for text, _ in TOKENS] + list(ACTIONS) + list(FIELDS) +
-    list(SCHEMAS) + list(DEFAULTS.values()) + ["selfhost"]))
+    list(SCHEMAS) + list(DEFAULTS.values()) +
+    [value for values in CHOICES.values() for value in values]))
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
@@ -119,7 +122,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, 152, copy_at)
     parse_root(s, w)
     if get(w, 8) == 0:
-        backend = field_equal(s, w, 4, SELFHOST_LITERAL)
+        backend = backend_value(s, w)
         if get(w, 16) == 9:
             if backend == 1:
                 if field_truth(w, 17) == 0 or field_truth(w, 18) == 0:
@@ -571,9 +574,12 @@ def _tables():
     for index, text in enumerate(ACTIONS, 1):
         lines += [f"    if literal_equal(s, w, begin, size, {LITERAL_IDS[text]}):", f"        return {index}"]
     pieces.append("\n".join(lines + ["    return 0", ""]))
+    lines = ["def backend_value(s:readbuf, w:mutbuf) -> u64:"]
+    for index, value in enumerate(HIA_BUILD_BACKENDS[1:], 1):
+        lines += [f"    if field_equal(s, w, 4, {LITERAL_IDS[value]}) != 0:", f"        return {index}"]
+    pieces.append("\n".join(lines + ["    return 0", ""]))
     lines = ["def choice_ok(s:readbuf, w:mutbuf, field:u64, begin:u64, size:u64) -> u64:"]
-    for field in (2, 4, 5, 6):
-        values = SCHEMAS if field == 2 else ("native", "selfhost") if field == 4 else (DEFAULTS[field],)
+    for field, values in CHOICES.items():
         lines.append(f"    if field == {field}:")
         for value in values:
             lines += [f"        if literal_equal(s, w, begin, size, {LITERAL_IDS[value]}):", "            return 1"]
@@ -633,7 +639,6 @@ def _decimal():
 def source_program():
     from tools.hia_cli_control_phases import SOURCE as PHASE_SOURCE, SYMBOLS as PHASE_SYMBOLS
     values = dict(SYMBOLS)
-    values["SELFHOST_LITERAL"] = LITERAL_IDS["selfhost"]
     values.update(PHASE_SYMBOLS)
     class Replace(ast.NodeTransformer):
         def visit_Name(self, node):

@@ -25,10 +25,15 @@ from .native_tool_identity import digest_executable
 
 PLAN_SCHEMA = "hepta.hia.scalar-leaf-plan.v1"
 PROFILE = "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"
+PLAN_SCHEMA_V2 = "hepta.hia.scalar-leaf-plan.v2"
+PROFILE_V2 = "hepta.hia.pure-u8-sysv-leaf.x86_64.v2"
+INSTRUCTION_PROFILE_V2 = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 VALUE_REGISTERS = ("r8", "r9", "rdx")
 OPERATIONS = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
                         "bit.and", "bit.or", "bit.xor", "bit.not"})
+_IMMEDIATE_ACTIONS = {"int.add.wrap": "add", "int.sub.wrap": "sub",
+                      "bit.and": "and", "bit.or": "or", "bit.xor": "xor"}
 _SELECTORS = tuple("HEPTA_HIA_" + name + "_MANIFEST" for name in (
     "MACHINE_PLAN", "CORE_LOWERING", "CORE_EMITTER", "BYTE_WRAPPER",
     "MACHINE_ENCODING", "MACHINE_STATE", "MACHINE_INSTRUCTIONS", "MACHINE_OBJECT"))
@@ -94,9 +99,15 @@ def _plan(checked, supplied, block):
         plan, _ = _decode(supplied)
     except HIAProgramRejected as exc:
         raise ScalarLeafRejected("E_HIA_SCALAR_LEAF: bounded plain JSON plan required") from exc
-    require(type(plan) is dict and set(plan) == {"schema", "profile", "core_sha256", "value_registers"},
+    require(type(plan) is dict, "leaf plan must be a plain JSON object")
+    version2 = plan.get("schema") == PLAN_SCHEMA_V2
+    fields = {"schema", "profile", "core_sha256", "value_registers"}
+    if version2:
+        fields.update({"constant_forms", "operation_forms"})
+    require(set(plan) == fields,
             "leaf plan has missing or unreviewed fields")
-    require(plan["schema"] == PLAN_SCHEMA and plan["profile"] == PROFILE and
+    require(plan["schema"] == (PLAN_SCHEMA_V2 if version2 else PLAN_SCHEMA) and
+            plan["profile"] == (PROFILE_V2 if version2 else PROFILE) and
             plan["core_sha256"] == checked.sha256, "leaf plan profile or Core identity differs")
     mapping = plan["value_registers"]
     starts = {p["name"]: 0 for p in block["params"]}
@@ -114,7 +125,42 @@ def _plan(checked, supplied, block):
         intervals = sorted((starts[v], ends[v], v) for v in starts if mapping[v] == reg)
         require(all(left[1] < right[0] for left, right in zip(intervals, intervals[1:])),
                 "interfering SSA definitions share " + reg)
+    if version2:
+        _instruction_choices(plan, block)
     return plan
+
+
+def _instruction_choices(plan, block):
+    """Admit explicit forms only; never infer a profitable rewrite or alias."""
+    definitions = {op["out"][0]["name"]: op for op in block["ops"]}
+    constants = {name: op["attrs"]["value"] for name, op in definitions.items() if op["op"] == "const"}
+    constant_forms, operation_forms = plan["constant_forms"], plan["operation_forms"]
+    require(type(constant_forms) is dict and set(constant_forms) == set(constants) and
+            all(type(form) is str and form in {"materialize64", "embedded_only"}
+                for form in constant_forms.values()),
+            "v2 requires an explicit form for every constant")
+    require(type(operation_forms) is dict and set(operation_forms) == set(definitions) - set(constants) and
+            all(type(form) is str and form in {"register", "rhs_simm8", "rhs_simm32"}
+                for form in operation_forms.values()),
+            "v2 requires an explicit form for every nonconstant operation")
+    for name, form in operation_forms.items():
+        if form == "register":
+            continue
+        op = definitions[name]
+        require(op["op"] in _IMMEDIATE_ACTIONS and len(op["args"]) == 2 and op["args"][1] in constants,
+                "an immediate form needs a supported operation and an actual constant RHS")
+        literal = constants[op["args"][1]]
+        require(type(literal) is int and 0 <= literal <= (127 if form == "rhs_simm8" else 255),
+                "the selected signed immediate must represent the u8 literal exactly")
+    for name, form in constant_forms.items():
+        if form != "embedded_only":
+            continue
+        require(name not in block["term"]["values"], "an embedded constant cannot be returned")
+        for output, op in definitions.items():
+            for index, value in enumerate(op["args"]):
+                if value == name:
+                    require(index == 1 and operation_forms[output] in {"rhs_simm8", "rhs_simm32"},
+                            "every embedded constant use must be an explicitly selected immediate RHS")
 
 
 @dataclass(frozen=True)
@@ -128,6 +174,7 @@ class ScalarLeafMachine:
     export: str
     profile: str = PROFILE
     target: str = TARGET
+    scalar_instruction_profile: str | None = None
 
 
 def emit_scalar_leaf(program, *, machine_plan):
@@ -138,17 +185,28 @@ def emit_scalar_leaf(program, *, machine_plan):
     plan = _plan(checked, machine_plan, block)
     identity = _implementation_hash()
     registers = plan["value_registers"]
+    version2 = plan["schema"] == PLAN_SCHEMA_V2
+    constants = {op["out"][0]["name"]: op["attrs"]["value"] for op in block["ops"] if op["op"] == "const"}
     code = Code()
     code.mov_rr(registers[fn["params"][0]["name"]], "rdi")
     binary = {"int.add.wrap": code.add, "int.sub.wrap": code.sub,
               "int.mul.wrap": code.imul, "bit.and": code.and_, "bit.or": code.or_, "bit.xor": code.xor}
     for op in block["ops"]:
-        destination = registers[op["out"][0]["name"]]
+        output = op["out"][0]["name"]
+        destination = registers[output]
         if op["op"] == "const":
-            code.mov_imm(destination, op["attrs"]["value"])
+            if not version2 or plan["constant_forms"][output] == "materialize64":
+                code.mov_imm(destination, op["attrs"]["value"])
         else:
             code.mov_rr(destination, registers[op["args"][0]])
-            if op["op"] == "bit.not":
+            form = plan["operation_forms"][output] if version2 else "register"
+            if form != "register":
+                immediate = Code(alu_immediate="imm8_if_exact" if form == "rhs_simm8" else "imm32")
+                immediate.alu_imm(_IMMEDIATE_ACTIONS[op["op"]], destination, constants[op["args"][1]])
+                encoded, pending = immediate.finalize()
+                require(pending == [], "a scalar immediate must not have relocations")
+                code.emit(encoded)
+            elif op["op"] == "bit.not":
                 code.bitnot(destination)
             else:
                 binary[op["op"]](destination, registers[op["args"][1]])
@@ -162,7 +220,8 @@ def emit_scalar_leaf(program, *, machine_plan):
     require(identity == _implementation_hash(), "leaf producer source changed during emission")
     return ScalarLeafMachine(obj, text, checked.sha256, checked.input_sha256,
                              json.dumps(plan, sort_keys=True, separators=(",", ":")).encode("utf-8"),
-                             identity, fn["name"])
+                             identity, fn["name"], profile=PROFILE_V2 if version2 else PROFILE,
+                             scalar_instruction_profile=INSTRUCTION_PROFILE_V2 if version2 else None)
 
 
 def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", timeout_ms=15000,
@@ -219,7 +278,8 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
         budget = min(timeout_ms, int(remaining(60) * 1000))
         require(budget >= 100, "insufficient remaining total budget for leaf validation")
         validation = validate_safe_core_artifact(checked, image.object_bytes, data,
-            timeout_ms=budget, query_directory=query_directory, artifact_layout=LEAF_LAYOUT)
+            timeout_ms=budget, query_directory=query_directory, artifact_layout=LEAF_LAYOUT,
+            scalar_instruction_profile=image.scalar_instruction_profile)
 
         def recheck():
             _hosted_producer()
@@ -238,7 +298,8 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
         except BaseException:
             withdraw_own_link(candidate, destination)
             raise
-    return {"schema": "hepta.hia.scalar-leaf-build.v1", "ok": True, "profile": PROFILE,
+    report = {"schema": "hepta.hia.scalar-leaf-build.v2" if image.scalar_instruction_profile else
+                        "hepta.hia.scalar-leaf-build.v1", "ok": True, "profile": image.profile,
             "status": "smt_validated_not_executed", "output": str(destination), "target": TARGET,
             "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
             "machine_plan_sha256": sha256(image.plan_bytes).hexdigest(),
@@ -253,3 +314,7 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
                        "implicit_profitability_optimizer_used": False, "assembler_used": False,
                        "external_linker_used": True, "native_execution_qualified": False,
                        "self_hosted": False, "whole_language_soundness_proved": False}}
+    if image.scalar_instruction_profile is not None:
+        report["scalar_instruction_profile"] = image.scalar_instruction_profile
+        report["claims"]["explicit_complete_instruction_plan"] = True
+    return report

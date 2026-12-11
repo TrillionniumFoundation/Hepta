@@ -12,6 +12,12 @@ jobs:
         run: python -m pip install jsonschema==4.26.0 setuptools==84.2.1 wheel==0.48.0
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Hosted macOS arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Hosted Android arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted Linux AArch64 direct object and explicit platform source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -70,6 +76,8 @@ jobs:
               'tests.test_hia_core_json_cli.CoreJsonCliSourceTests',
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
               'tests.test_hia_agent_selfhost_shared.SharedScalarConfigurationTests',
+              'tests.test_hia_agent_selfhost_shared_narrow.SharedProducerConfigurationTests',
+              'tests.test_hia_agent_selfhost_profile_union',
               'tests.test_hia_selfhost_word_io.WordIOSourceTests',
               'tests.test_hia_selfhost_emitter_words.EmitterSourceTests',
               'tests.test_hia_sha256_stream_native.Sha256StreamSourceTests',
@@ -235,6 +243,7 @@ jobs:
               'tests.test_hia_program_selfhost.SelfhostBuildNativeTests',
               'tests.test_hia_agent_selfhost_producer',
               'tests.test_hia_agent_selfhost_shared',
+              'tests.test_hia_agent_selfhost_shared_narrow',
               'tests.test_hia_agent_proof_publication',
               'tests.test_hia_agent_proof_consumer',
               'tests.test_hia_agent_equivalence_publication',
