@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from copy import deepcopy
 from hashlib import sha256
 import json
+import stat
 import unittest
 from unittest.mock import patch
 
@@ -183,11 +184,24 @@ class ProofConsumerNativeTests(unittest.TestCase):
         query = binding["material"]["proof_evidence"]["queries"][0]["artifact"]
         path = self.service.store.artifacts / query["sha256"]
         original_query = path.read_bytes()
-        path.write_bytes(original_query + b"\n")
+        original_mode = stat.S_IMODE(path.stat().st_mode)
+
+        def replace_private_query(data):
+            # The real store publishes 0400 files. This negative fixture owns
+            # its temporary directory; restore the real mode before observing.
+            path.chmod(original_mode | stat.S_IWUSR)
+            try:
+                path.write_bytes(data)
+            finally:
+                path.chmod(original_mode)
+
         try:
+            replace_private_query(original_query + b"\n")
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), original_mode)
             self.rejected(pair, {"E_HIA_ARTIFACT_CORRUPT"})
         finally:
-            path.write_bytes(original_query)
+            replace_private_query(original_query)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), original_mode)
         for target in ("body_offset", "execution_authority_granted"):
             with self.subTest(target=target):
                 changed = deepcopy(binding)
