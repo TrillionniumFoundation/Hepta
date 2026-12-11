@@ -95,7 +95,7 @@ invoke_lease 必须回到同一个 execution admission + child 路线，不能�
 | tests/test_hia_agent_selfhost_shared.py、新的 execution 专项测试 | 保留旧 v1 refusal；覆盖新 profile 的实际闭环与拒绝控制 |
 | docs/HIA_AGENT_SELFHOST_SHARED_V1.md、docs/HIA_SELFHOST_CORE_SUPPORT.json | 能力边界与正常 source-contract 生成 |
 | runtime src/mcp/hia_provider.rs、src/mcp/hia_provider_tests.rs | Option selector、profile/request/argv/pin 绑定、仅新 profile 允许成功结果 |
-| runtime tests/hia_native_helper_mcp_integration.py | 真实 MCP 新 profile 全链以及原 object/shared-v1 对照 |
+| [hepta-runtime 的 tests 目录](https://github.com/TrillionniumFoundation/hepta-runtime/tree/b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f/tests) 中的 `hia_native_helper_mcp_integration.py` | 真实 MCP 新 profile 全链以及原 object/shared-v1 对照 |
 
 可直接复用且先不改：hia_safe_core.py、hia_safe_core_selfhost_elf.py、hia_safe_core_loaded.py 的现有窄证明/绑定；预算和 slot/journal 状态机。若新增文件或协议回执被纳入 authority，正常重生 source contract、安装包资源与 pins。若公开 catalog/schema/工具说明确需变化，由 tools/generate_hia_agent_native_contract.py 正常生成，runtime 的 src/mcp/hia_tool_catalog.json、deploy/contracts/hepta-hia-agent-native-v1.json 同步；涉及 server.rs 描述则按既有 REA ledger 生成流程处理。不要手改已发布资格或把旧 pin 平移到新源码。
 
