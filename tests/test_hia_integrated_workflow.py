@@ -95,6 +95,7 @@ class CoreWorkflowContractTests(unittest.TestCase):
         required.add('tests.test_hia_program_selfhost.SelfhostBuildNativeTests')
         required.add('tests.test_hia_agent_runner_sealed')
         required.add('tests.test_hia_agent_selfhost_producer')
+        required.add('tests.test_hia_agent_selfhost_shared')
         self.assertEqual(set(names), required)
         self.assertEqual(len(names), len(required))
 

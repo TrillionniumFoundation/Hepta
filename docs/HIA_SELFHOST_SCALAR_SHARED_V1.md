@@ -118,7 +118,9 @@ checked before reporting PASS. The caller must supervise this original process
 with a bounded process owner and retain any failed original attempt.
 
 No result is claimed by this document before the exact-source campaign
-completes. A successful finite campaign does not qualify the unchanged
-object-only MCP interface for shared evaluation or adoption; that needs a
-separate explicit delivery profile and its own discovery, receipt, proof,
-runner, replay and Runtime integration.
+completes. A successful standalone finite campaign does not qualify an Agent
+or Runtime integration. The default object-only worker selection remains
+unchanged. The separate opt-in profile is described in
+[HIA_AGENT_SELFHOST_SHARED_V1.md](HIA_AGENT_SELFHOST_SHARED_V1.md); it requires
+its own discovery, receipt, proof, replay and Runtime qualification and
+explicitly does not enable shared evaluation or adoption.
