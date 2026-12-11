@@ -1,0 +1,26 @@
+
+$EVIDENCE_DIR/hia_add_canonical.so:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000010dc <affine>:
+    10dc:	55                   	push   %rbp
+    10dd:	48 89 e5             	mov    %rsp,%rbp
+    10e0:	48 81 ec 10 00 00 00 	sub    $0x10,%rsp
+    10e7:	4c 8b 9c 24 00 00 00 	mov    0x0(%rsp),%r11
+    10ee:	00 
+    10ef:	48 89 f8             	mov    %rdi,%rax
+    10f2:	48 c1 e0 38          	shl    $0x38,%rax
+    10f6:	48 c1 e8 38          	shr    $0x38,%rax
+    10fa:	48 89 85 f0 ff ff ff 	mov    %rax,-0x10(%rbp)
+    1101:	48 8d bd f0 ff ff ff 	lea    -0x10(%rbp),%rdi
+    1108:	48 8d b5 f8 ff ff ff 	lea    -0x8(%rbp),%rsi
+    110f:	e8 0c ff ff ff       	call   1020 <__hia_native_fn_0>
+    1114:	48 8b 85 f8 ff ff ff 	mov    -0x8(%rbp),%rax
+    111b:	48 c1 e0 38          	shl    $0x38,%rax
+    111f:	48 c1 e8 38          	shr    $0x38,%rax
+    1123:	c9                   	leave
+    1124:	c3                   	ret

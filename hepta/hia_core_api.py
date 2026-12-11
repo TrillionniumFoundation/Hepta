@@ -17,6 +17,10 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     pin. That backend admits only its bounded primitive v8 x86-64 ELF object
     profile; it performs public verification within its own compilation budget.
     No external linker is accepted or invoked by the selfhost route.
+    aarch64-direct explicitly selects the hosted primitive v1-v8 Linux
+    AArch64 object emitter. It does not link, execute or claim self-hosting.
+    macos-arm64-scalar-object-hosted and android-arm64-scalar-object-hosted
+    retain their separate one-block primitive-v8 unsigned scalar domains.
     """
     if backend == "selfhost":
         if manifest is None or manifest_sha256 is None:
@@ -27,10 +31,24 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
         return build_program_selfhost(program, output, manifest=manifest,
                                       manifest_sha256=manifest_sha256,
                                       kind=kind, **options)
-    if backend != "native":
-        raise ValueError("explicit native or selfhost backend required")
     if manifest is not None or manifest_sha256 is not None:
         raise ValueError("compiler manifest options require the selfhost backend")
+    if backend == "aarch64-direct":
+        if linker is not None:
+            raise ValueError("aarch64-direct object emission does not accept a linker")
+        from .hia_program_aarch64_direct import build_program_aarch64_direct
+        return build_program_aarch64_direct(program, output, kind=kind, **options)
+    if backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
+        if kind != "object" or linker is not None:
+            raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
+        if backend == "macos-arm64-scalar-object-hosted":
+            from .hia_arm64_scalar import build_macos_arm64_scalar_object
+            return build_macos_arm64_scalar_object(program, output, **options)
+        from .hia_android_arm64_scalar import build_android_arm64_scalar_object
+        return build_android_arm64_scalar_object(program, output, **options)
+    if backend != "native":
+        raise ValueError("explicit native, selfhost, aarch64-direct, "
+                         "macos-arm64-scalar-object-hosted or android-arm64-scalar-object-hosted backend required")
 
     from .hia_program_native import build_program_machine
     return build_program_machine(verify_core(program), output, kind=kind,

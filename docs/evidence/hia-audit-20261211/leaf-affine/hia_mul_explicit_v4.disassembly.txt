@@ -1,0 +1,26 @@
+
+$EVIDENCE_DIR/hia_mul_explicit_v4.so:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+Disassembly of section .text:
+
+00000000000010a7 <affine>:
+    10a7:	55                   	push   %rbp
+    10a8:	48 89 e5             	mov    %rsp,%rbp
+    10ab:	48 83 ec 10          	sub    $0x10,%rsp
+    10af:	4c 8b 94 24 00 00 00 	mov    0x0(%rsp),%r10
+    10b6:	00 
+    10b7:	48 89 f8             	mov    %rdi,%rax
+    10ba:	48 c1 e0 38          	shl    $0x38,%rax
+    10be:	48 c1 e8 38          	shr    $0x38,%rax
+    10c2:	48 89 85 f0 ff ff ff 	mov    %rax,-0x10(%rbp)
+    10c9:	48 8d bd f0 ff ff ff 	lea    -0x10(%rbp),%rdi
+    10d0:	48 8d b5 f8 ff ff ff 	lea    -0x8(%rbp),%rsi
+    10d7:	e8 44 ff ff ff       	call   1020 <__hia_native_fn_0>
+    10dc:	48 8b 85 f8 ff ff ff 	mov    -0x8(%rbp),%rax
+    10e3:	48 c1 e0 38          	shl    $0x38,%rax
+    10e7:	48 c1 e8 38          	shr    $0x38,%rax
+    10eb:	c9                   	leave
+    10ec:	c3                   	ret
