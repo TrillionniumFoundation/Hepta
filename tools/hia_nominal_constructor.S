@@ -166,32 +166,26 @@ _start:
  lea rsi,[rip+request]
  mov edx,64
  call read_exact
- mov rax,INPUT_MAGIC
- cmp QWORD PTR [rip+request],rax
- je normal_header
- mov rax,HANDOFF_INPUT
- cmp QWORD PTR [rip+request],rax
- jne malformed
- mov rax,[rip+request+32]
- test rax,rax
+ /* The HIA owner admits the complete captured nominal transport header. */
+ sub rsp,24
+ movabs rax,3544404685546932552
+ mov [rsp],rax
+ mov QWORD PTR [rsp+8],1
+ lea rdi,[rip+request]
+ mov esi,64
+ lea rdx,[rip+handoff_role]
+ mov ecx,8
+ mov r8,rsp
+ mov r9d,16
+ call owner
+ add rsp,24
+ test eax,eax
  je malformed
- cmp rax,9
- ja malformed
- mov [rip+handoff_role],rax
- jmp reserved_header
-normal_header:
- cmp QWORD PTR [rip+request+32],0
- jne malformed
-reserved_header:
- mov rax,[rip+request+40]
- or rax,[rip+request+48]
- or rax,[rip+request+56]
- jne malformed
- cmp QWORD PTR [rip+request+16],1
- ja malformed
  mov r15,[rip+request+24]
- cmp r15,RAW_LIMIT
- ja too_large
+ cmp eax,2
+ je too_large
+ cmp eax,1
+ jne io_failure
  mov esi,1
  test r15,r15
  cmovnz rsi,r15
