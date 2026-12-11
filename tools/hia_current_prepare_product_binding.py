@@ -14,6 +14,7 @@ from types import CodeType, FunctionType
 
 from tools import hia_current_prepare_compiler_binding as previous
 from tools import hia_prepare_compiler_release_successor as products
+from tools import hia_current_prepare_physical_evidence as physical_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 SELF = "tools/hia_current_prepare_product_binding.py"
@@ -21,7 +22,7 @@ EXECUTED_SOURCE = Path(__file__).read_bytes()
 NATIVE_PATHS = tuple(products.NATIVE_PATHS)
 OVERLAPPING_PATHS = (*previous.OVERLAPPING_PATHS, products.METADATA, products.GRAPH)
 ADDITIONAL_PATHS = tuple(previous.ADDITIONAL_PATHS)
-SOURCES = tuple(dict.fromkeys((SELF, *previous.SOURCES, *products.SOURCES)))
+SOURCES = tuple(dict.fromkeys((SELF, *previous.SOURCES, *products.SOURCES, *physical_evidence.SOURCES)))
 require = previous.require
 
 
@@ -31,10 +32,12 @@ class CurrentPrepareProductInputs(previous.CurrentPrepareInputs):
     def __init__(self, root=ROOT, read=None, *, physical=None):
         self.production_report = None
         self._production_bytes = None
+        self.physical_report = None
+        self._physical_bytes = None
         super().__init__(root, read, physical=physical)
         outer = previous._outer()
         require(self.read(SELF) == EXECUTED_SOURCE, "executing production selector source differs")
-        for module in (sys.modules[__name__], products):
+        for module in (sys.modules[__name__], products, physical_evidence):
             outer._checked_ndu_module(module, self.read)
             require(module not in self.modules, "production module was already selected")
             self.modules.append(module)
@@ -48,6 +51,8 @@ class CurrentPrepareProductInputs(previous.CurrentPrepareInputs):
         self._current, self._previous = dict(self.current), dict(self.previous)
         self.production_report = record
         self._production_bytes = products._REPORT_BYTES
+        self.physical_report = physical_evidence.checked_record(self.read)
+        self._physical_bytes = physical_evidence._REPORT_BYTES
         self.verify()
 
     def verify(self):
@@ -56,6 +61,10 @@ class CurrentPrepareProductInputs(previous.CurrentPrepareInputs):
             require(products.canonical(self.production_report) == self._production_bytes
                     and self._production_bytes == products._REPORT_BYTES,
                     "complete recorded production construction changed")
+        if self.physical_report is not None:
+            require(products.canonical(self.physical_report) == self._physical_bytes
+                    and self._physical_bytes == physical_evidence._REPORT_BYTES,
+                    "complete actual physical graph construction changed")
 
     def comparison_current(self, current):
         require(type(current) is dict, "complete current production mapping required")
@@ -82,6 +91,12 @@ class CurrentPrepareProductInputs(previous.CurrentPrepareInputs):
                 "compiler": products.COMPILER_PIN, "source_builder": products.BUILDER_PIN,
                 "native_calls": 156, "prepare_nodes": 768, "prepare_comparisons": 246,
                 "strict_product_replays": 2, "products": {products.PRODUCT: products.PRODUCT_PIN}},
+            complete_physical_graph_construction={
+                "report": {"path": physical_evidence.REPORT, "compressed": physical_evidence.REPORT_PIN,
+                           "expanded": physical_evidence.EXPANDED_PIN},
+                "native_calls": 104, "complete_actual_source_captures": 162,
+                "source": physical_evidence.SOURCE_STATE, "strict_replays_per_graph": 2,
+                "actual_current_metadata_and_graphs_bound": True},
             composed_generation_library_binding_verified=True,
             remaining_product_binding="generation root and depot consumers of the current prepare library",
         )
