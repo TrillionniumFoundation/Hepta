@@ -214,8 +214,12 @@ def installation_manifest():
         entries[native_source] = sha256(_agent_resource_path(native_source).read_bytes()).hexdigest()
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
-    return {"worker_sha256": sha256(wire(entries)).hexdigest(),
-            "backend_sha256": _implementation_hash(),
+    from .hia_compiler_producer import selected_compiler_producer
+    producer = selected_compiler_producer()
+    worker_sha256 = sha256(wire(entries)).hexdigest()
+    return {"worker_sha256": worker_sha256,
+            "backend_sha256": (_implementation_hash() if producer is None else
+                               producer.backend_identity(worker_sha256)),
             "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"],
             **native_helpers_identity()}
 

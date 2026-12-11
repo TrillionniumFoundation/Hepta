@@ -28,10 +28,14 @@ def main(argv=None):
     parser.add_argument("--expected-catalog-sha256")
     parser.add_argument("--native-helpers-manifest")
     parser.add_argument("--expected-native-helpers-sha256")
+    parser.add_argument("--selfhost-compiler-manifest")
+    parser.add_argument("--selfhost-compiler-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
+    from .hia_compiler_producer import compiler_producer_scope
     try:
-        with native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256):
+        with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256),
+              compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.

@@ -285,6 +285,24 @@ print("direct object, common Core API and CLI: no LLVM, no process")
         self.assertFalse(entry["fallback_used"])
         self.assertIn("direct-llvm", backends)
 
+        # Discovery must expose the implemented public selection without
+        # presenting its bounded native compiler as a whole native product.
+        from hepta import hia_program_selfhost as selfhost
+        from hepta.cli import agent_capabilities
+        selected = backends["selfhost"]
+        self.assertIn("selfhost", agent_capabilities()["build"]["available_backends"])
+        self.assertEqual(selected["entry"], "hepta.hia_program_selfhost.build_program_selfhost")
+        self.assertEqual(selected["profile"], selfhost.PROFILE)
+        self.assertEqual(selected["target"], selfhost.TARGET)
+        self.assertEqual(selected["kinds"], ["object"])
+        self.assertEqual(selected["required_options"], ["manifest", "manifest_sha256"])
+        self.assertIn("--backend selfhost", selected["selection"])
+        self.assertIn("primitive Core v8", selected["input"])
+        self.assertTrue(selected["hosted_admission_and_publication"])
+        for claim in ("whole_language_self_hosted", "whole_native_delivery_qualified",
+                      "llvm_ir_used", "assembler_used", "external_linker_used", "fallback_used"):
+            self.assertFalse(selected[claim], claim)
+
     def test_all_versioned_agent_core_examples_are_emitted_without_llvm(self):
         paths = sorted((ROOT / "examples/hia_program").glob("*.hepta"))
         self.assertGreaterEqual(len(paths), 10)

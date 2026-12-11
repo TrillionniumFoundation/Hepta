@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
@@ -11,7 +12,8 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_safe_core import SafeCoreRejected
-from tools.check_hia_safe_core import MAX_INPUT_BYTES, _snapshot
+from tools.check_hia_safe_core import MAX_INPUT_BYTES, _snapshot, check
+from tests.test_hia_program import arithmetic
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +69,39 @@ class SafeCoreSnapshotTests(unittest.TestCase):
         self.assertEqual(len(descriptors), 1)
         with self.assertRaises(OSError):
             os.fstat(descriptors[0])
+
+    def test_rejected_attempt_retains_partial_proof_without_approval(self):
+        source, obj, image = (self.root / name for name in ("core.hepta", "candidate.o", "candidate.so"))
+        source.write_text(json.dumps(arithmetic("int.add.wrap", "u32")))
+        obj.write_bytes(b"test object snapshot")
+        image.write_bytes(b"test image snapshot")
+        identities = {name: sha256(path.read_bytes()).hexdigest()
+                      for name, path in (("source", source), ("object", obj), ("image", image))}
+        for status in ("unknown", "refuted"):
+            with self.subTest(status=status):
+                partial = {
+                    "status": status, "ok": False, "complete": False, "claims": {},
+                    "subject": dict(identities), "profile": "diagnostic-test-profile",
+                    "checker": {"name": "injected_checker_failure"},
+                    "assumptions": ["test assumption"],
+                    "unproved_obligations": [{"property": "whole_language", "status": "unproved"}],
+                    "obligations": [{"name": "caller_contract_nonvacuous", "result": "sat", "expected": "sat"}],
+                }
+                counterexample = None if status == "unknown" else {"obligation": "test_obligation"}
+                failure = SafeCoreRejected("injected " + status, counterexample=counterexample,
+                                           validation=partial)
+                output = self.root / ("attempt-" + status)
+                with patch("tools.check_hia_safe_core.validate_safe_core_artifact", side_effect=failure):
+                    result = check(source, obj, image, output)
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["status"], "rejected")
+                self.assertEqual(result["validation"], partial)
+                self.assertEqual(result["error"]["counterexample"], counterexample)
+                self.assertEqual({name: row["sha256"] for name, row in result["inputs"].items()}, identities)
+                self.assertEqual(json.loads((output / "attempt.json").read_bytes()), result)
+                self.assertFalse(result["compiler_invoked"])
+                self.assertFalse(result["native_execution_observed"])
+                self.assertFalse(result["adopted"])
 
     def test_in_place_file_growth_is_rejected(self):
         source = self.root / "input.o"
