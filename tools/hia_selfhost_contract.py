@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
+    'tests/test_hia_arm64_scalar.py',
+    'tools/qualify_hia_macos_arm64_scalar.py',
+    'tools/macos_arm64_scalar_observer.c',
+    'tools/macos_arm64_scalar_observer.S',
+    'docs/HIA_DIRECT_ARM64_SCALAR.md',
     'tools/check_hia_caller_inventory.py',
     'tests/test_hia_caller_inventory.py',
     'tests/test_hia_agent_selfhost_producer.py',
