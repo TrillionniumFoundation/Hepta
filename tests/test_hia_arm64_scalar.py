@@ -314,6 +314,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), expected)
 
     def test_invalid_target_and_arm_options_refuse_before_input_or_output(self):
+        from hepta import hia_arm64_scalar as macos_scalar
+        from hepta import hia_android_arm64_scalar as android_scalar
         from hepta.hia_core_api import BUILD_TARGETS, build_core
         cases = [{"target": target} for target in (
             None, "", [], True, "aarch64-unknown-linux-gnu", "arm64-apple-ios16")]
@@ -324,8 +326,10 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                 {"bounded_resource_limits": {}}, {"manifest": "unused"},
             )]
         destination = self.root / "never-created" / "program.o"
-        with patch("hepta.hia_program.verify_program",
-                   side_effect=AssertionError("rejected option read the input")), \
+        with patch.object(macos_scalar, "verify_program",
+                          side_effect=AssertionError("rejected option read the input")), \
+                patch.object(android_scalar, "verify_program",
+                             side_effect=AssertionError("rejected option read the input")), \
                 patch("hepta.hia_core_api.verify_core",
                       side_effect=AssertionError("rejected option read the input")), \
                 patch.object(subprocess, "Popen",
@@ -334,8 +338,14 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                 with self.subTest(options=options), self.assertRaises(ValueError):
                     build_core(None, destination, **options)
         self.assertFalse(destination.parent.exists())
+        self.assertIs(macos_scalar.verify_program, verify_program)
+        self.assertIs(android_scalar.verify_program, verify_program)
 
     def test_arm_dispatch_keeps_selected_helpers_and_selfhost_refusals(self):
+        # Patch the actual consumers after import. Patching their dependency
+        # during a first lazy import would retain the mock in the new module.
+        from hepta import hia_arm64_scalar as macos_scalar
+        from hepta import hia_android_arm64_scalar as android_scalar
         from hepta.hia_core_api import BUILD_TARGETS, build_core
         from hepta.hia_program_selfhost import SelfhostBuildRejected
         destination = self.root / "never-created" / "program.o"
@@ -344,8 +354,10 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                              "HEPTA_HIA_JSON_WIRE_MANIFEST"):
                 with self.subTest(target=target, selector=selector), \
                         patch.dict(os.environ, {selector: "/unused/operator-selection.json"}), \
-                        patch("hepta.hia_program.verify_program",
-                              side_effect=AssertionError("selected ARM helper read input")), \
+                        patch.object(macos_scalar, "verify_program",
+                                     side_effect=AssertionError("selected ARM helper read input")), \
+                        patch.object(android_scalar, "verify_program",
+                                     side_effect=AssertionError("selected ARM helper read input")), \
                         self.assertRaisesRegex(ValueError, "native helper selections"):
                     build_core(None, destination, target=target)
             with self.subTest(selfhost_target=target), \
@@ -356,6 +368,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                            manifest="/unused/compiler.json", manifest_sha256="0" * 64)
             self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
         self.assertFalse(destination.parent.exists())
+        self.assertIs(macos_scalar.verify_program, verify_program)
+        self.assertIs(android_scalar.verify_program, verify_program)
 
     def test_help_states_hosted_arm_condition_and_unknown_target_is_not_reinterpreted(self):
         import io
