@@ -4738,6 +4738,22 @@ SOURCE_FILES = (
     'tests/test_hia_sidecar_callback_transport.py',
     'tools/generate_hia_sidecar_callback_policy.py',
     'tools/hia_sidecar_callback_release_binding.py',
+    'tools/hia_native_final_component_package.py',
+    'tools/generate_hia_native_final_component_package.py',
+    'tests/test_hia_native_final_component_package.py',
+    'docs/HIA_NATIVE_FINAL_COMPONENT_PACKAGE.md',
+    'tests/fixtures/hia_native_final_component_package_v1.json',
+    'tests/fixtures/hia_native_final_component_package_history_v1.json.gz',
+    'docs/HIA_PREPARE_COMPILER_ADMISSION.md',
+    'docs/evidence/hia-prepare-compiler-admission-20261211/component-report.json',
+    'docs/evidence/hia-prepare-compiler-admission-20261211/source-tests.log',
+    'tests/test_hia_current_ndu_release_binding.py',
+    'tests/test_hia_current_prepare_compiler_binding.py',
+    'tests/test_hia_current_sidecar_release_binding.py',
+    'tests/test_hia_prepare_compiler_admission.py',
+    'tools/generate_hia_prepare_compiler_admission.py',
+    'tools/hia_current_prepare_compiler_binding.py',
+    'tools/qualify_hia_prepare_compiler_admission.py',
 )
 
 
