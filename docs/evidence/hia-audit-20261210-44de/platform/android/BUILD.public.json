@@ -1,0 +1,808 @@
+{
+  "observation": "same-source reemission of exact Pocket4 object, then C ABI compilation/linking",
+  "original_report": {
+    "bytes": 19741,
+    "sha256": "4a2d196c627a67e4352d602f2c8b13216d01e8153083a8e04c4e4439d4d1b5b7"
+  },
+  "projection": {
+    "execution_status_return_values_denominators_hashes_budgets_and_claims_unchanged": true,
+    "is_original_report": false,
+    "operations": [
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/2/argv/17",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/runtime.c"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/2/argv/19",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/runtime.o"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/3/argv/7",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/link.ld"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/3/argv/8",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/core.o"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/3/argv/9",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/runtime.o"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/3/argv/11",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/android/portable-add7.elf"
+      },
+      {
+        "operation": "omit",
+        "pointer": "/host/node",
+        "reason": "device serial or transport/workstation identity"
+      }
+    ],
+    "original_retained_privately": true
+  },
+  "result": {
+    "binary": {
+      "bytes": 66840,
+      "sha256": "4d127339930a1e7a758712c68dd4ebed6a5e18e6eba8ac276ebc1c215a177d74"
+    },
+    "claims": {
+      "android_artifact_prepared": true,
+      "android_native_execution": false,
+      "current_main_qualified": false,
+      "self_hosted_compiler": false,
+      "universal_cross_platform": false,
+      "whole_common_installation_qualified": false
+    },
+    "clang_version": "Ubuntu clang version 20.1.8 (2ubuntu8)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-20/bin\n",
+    "commands": [
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/usr/bin/clang-20",
+          "--version"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 3992449708616500,
+        "direct_children_echild": true,
+        "elapsed_ns": 116526107,
+        "ended_ns": 3992444825142607,
+        "label": "clang-version",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 5,
+        "started_ns": 3992444708616500,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 122,
+          "sha256": "0a35c3c3d3a4a06999836451b2bf08a150450ef081bb83c49b60f37b704c7ff0"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      },
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/opt/rocm/llvm/bin/ld.lld",
+          "--version"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 3992449825527631,
+        "direct_children_echild": true,
+        "elapsed_ns": 116827558,
+        "ended_ns": 3992444942355189,
+        "label": "lld-version",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 5,
+        "started_ns": 3992444825527631,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 129,
+          "sha256": "7796341201106054b28b73fa20a230d0aaf9454719c8eaa2110a5f7909b64bf3"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      },
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/usr/bin/clang-20",
+          "--target=aarch64-linux-gnu",
+          "-x",
+          "c",
+          "-std=c11",
+          "-ffreestanding",
+          "-nostdinc",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "-fno-pie",
+          "-fno-asynchronous-unwind-tables",
+          "-fno-unwind-tables",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-c",
+          "$ARTIFACT/android/runtime.c",
+          "-o",
+          "$ARTIFACT/android/runtime.o"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 3992479942649771,
+        "direct_children_echild": true,
+        "elapsed_ns": 265692857,
+        "ended_ns": 3992445208342628,
+        "label": "compile-finite-caller",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 35,
+        "started_ns": 3992444942649771,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      },
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/opt/rocm/llvm/bin/ld.lld",
+          "-m",
+          "aarch64linux",
+          "-static",
+          "-z",
+          "noexecstack",
+          "-T",
+          "$ARTIFACT/android/link.ld",
+          "$ARTIFACT/android/core.o",
+          "$ARTIFACT/android/runtime.o",
+          "-o",
+          "$ARTIFACT/android/portable-add7.elf"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 3992490208956140,
+        "direct_children_echild": true,
+        "elapsed_ns": 66662677,
+        "ended_ns": 3992445275618817,
+        "label": "link-static",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 45,
+        "started_ns": 3992445208956140,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      }
+    ],
+    "core": {
+      "bytes": 470,
+      "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+    },
+    "denominator": 256,
+    "expected": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "expected_counters": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "host": {
+      "machine": "x86_64",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "system": "Linux"
+    },
+    "imported_pocket4_object": {
+      "bytes": 1032,
+      "sha256": "7cfe026f819b3c7f04312dada3fd4187ff045b3f35ff0966b2342dbdacaa28a1"
+    },
+    "independent_reemission": {
+      "equal_to_pocket4": true,
+      "external_processes_during_hia_emission": [],
+      "implementation_sha256": "441ddba2ea919b614a65d1b100e3af04be82b9a55d7afb338009524d7bca0a45",
+      "object": {
+        "bytes": 1032,
+        "sha256": "7cfe026f819b3c7f04312dada3fd4187ff045b3f35ff0966b2342dbdacaa28a1"
+      },
+      "profile": "hepta.hia.program.direct-linux-aarch64-reference.v1",
+      "target": "aarch64-unknown-linux-gnu",
+      "text": {
+        "bytes": 220,
+        "sha256": "23c92726fafeb176288d2ac2de420b55b30e584f63867533f510b38a3ec3faca"
+      }
+    },
+    "linker_version": "AMD LLD 24.0.0 (https://github.com/ROCm/llvm-project.git d6f6cb691863e9258034ab48c1dfce21689d5606) (compatible with GNU linkers)\n",
+    "loaded_source_inventory": {
+      "hepta/__init__.py": {
+        "bytes": 93,
+        "git_blob_sha1": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "mode": 384,
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      },
+      "hepta/elf_shared_abi.py": {
+        "bytes": 12544,
+        "git_blob_sha1": "deb5ea62065b59d7b6b78364205381703453575d",
+        "mode": 384,
+        "sha256": "7c63baabf65df97717fe85ac64d12e572001b05f199ed7625d84dba2a56dc749"
+      },
+      "hepta/hia_aarch64_elf.py": {
+        "bytes": 6494,
+        "git_blob_sha1": "aadfc7d7b3aae066bbcd7a5ba882b01a80662a45",
+        "mode": 384,
+        "sha256": "8d71f69231533eeaafcafa31beb2d89f9455ec095554a630a10b95a3bc25f097"
+      },
+      "hepta/hia_capability_flow.py": {
+        "bytes": 3359,
+        "git_blob_sha1": "c03e433da702e75cf18bdc6c3d42b2567209f390",
+        "mode": 384,
+        "sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00"
+      },
+      "hepta/hia_capability_renaming_native.py": {
+        "bytes": 6037,
+        "git_blob_sha1": "148deb6714c73e12c5929924d996674f43556651",
+        "mode": 384,
+        "sha256": "402fa5e46097e5853750b3f0ff1c044dbbe1d9c1d04ac37fce9c66cb2d809fc8"
+      },
+      "hepta/hia_cnf_native.py": {
+        "bytes": 46846,
+        "git_blob_sha1": "f109b1207ed5dbf778ae5917f3c3e9ff7b8ec5b6",
+        "mode": 384,
+        "sha256": "9b0f04244457482451ca3890776429a404ea883c9c4d5509deb33b083cdd633f"
+      },
+      "hepta/hia_core_admission_native.py": {
+        "bytes": 5716,
+        "git_blob_sha1": "32e6ba870674016239acaa55c311f136be4dc251",
+        "mode": 384,
+        "sha256": "44d6baf2dfd4d1b8b0e82a35928680dd68ae75b1f5e5c79b3e295789eca0e6dd"
+      },
+      "hepta/hia_core_diagnostic_protocol.py": {
+        "bytes": 929,
+        "git_blob_sha1": "d248a5e09a0b4fc4118149970bee2374a63587b0",
+        "mode": 384,
+        "sha256": "7ce318ef23bf9fc8465a4ac655816ab0542cb84b363d8b9bdd94a6fc5b20236a"
+      },
+      "hepta/hia_core_proof_wire_native.py": {
+        "bytes": 5052,
+        "git_blob_sha1": "474d4bab6d1716cdd3fe8b27074ab638db2c953b",
+        "mode": 384,
+        "sha256": "9937e55f9ba1ec0757e143e6fc6ecd71b54a353854e66d393b1ee0cd8835ec33"
+      },
+      "hepta/hia_default_native.py": {
+        "bytes": 24442,
+        "git_blob_sha1": "38cea7977c8963fbad782324b1b4e88a3ad4187b",
+        "mode": 384,
+        "sha256": "1fcff8c78eb757c19c7c10d55a903954787cb281d1609533b2f0c41a0694ac4a"
+      },
+      "hepta/hia_default_native_pin.py": {
+        "bytes": 97,
+        "git_blob_sha1": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+        "mode": 384,
+        "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448"
+      },
+      "hepta/hia_function_shape_native.py": {
+        "bytes": 4167,
+        "git_blob_sha1": "590202a9318e2d0345bd7bc26110ae072ee2d764",
+        "mode": 384,
+        "sha256": "f018f8f832bc186f7e6dc1732497ee8833a4c631a6e2cdef2fe7361e949a2348"
+      },
+      "hepta/hia_instruction_policy_native.py": {
+        "bytes": 3450,
+        "git_blob_sha1": "dbfa0c3d4ca64374352f3689f72993d07af8cd71",
+        "mode": 384,
+        "sha256": "93ab8b0dc9531d3079ad270ad1f0a53acfdee1f2cdc4d451bf42a4ba59567139"
+      },
+      "hepta/hia_json_canonical_native.py": {
+        "bytes": 3762,
+        "git_blob_sha1": "35c0508834e550cf41695efdd2070bd0c0bb73fb",
+        "mode": 384,
+        "sha256": "925fd1caf5def2e665c85fa1649fef898bff893419fd3c0e2476bc9f4eed140d"
+      },
+      "hepta/hia_json_decode.py": {
+        "bytes": 2717,
+        "git_blob_sha1": "80413ffc357bd776d90429f32d70748a01fbce35",
+        "mode": 384,
+        "sha256": "2377d06f3baf95e5b019e5e579d308bb49f8fa92ed37c262fcff39ec4a523460"
+      },
+      "hepta/hia_json_decode_native.py": {
+        "bytes": 6957,
+        "git_blob_sha1": "41c1b90c5ad549b2ae15c462ebc80f63cccb08bf",
+        "mode": 384,
+        "sha256": "10ee2b3dea27020aac4b97d3569bd74992486bd73ef43138fd82487d5062ae94"
+      },
+      "hepta/hia_json_preflight.py": {
+        "bytes": 10722,
+        "git_blob_sha1": "a5919ea230e10d0df5e30ef818da93eb0679c2b4",
+        "mode": 384,
+        "sha256": "44f40592d633707fa217089978e21dde6d3c535bda44982c432d1439a656db2a"
+      },
+      "hepta/hia_json_preflight_native.py": {
+        "bytes": 15185,
+        "git_blob_sha1": "852d94642d01662f48e09c172c328742a12a2a0f",
+        "mode": 384,
+        "sha256": "32934d14925ef84c68d883cd0dcb72c866f7f3f14a2ec0de1c45185f67dd8959"
+      },
+      "hepta/hia_loaded_source.py": {
+        "bytes": 9828,
+        "git_blob_sha1": "ddd5cd9e080cf27143bdc90a14e36008ff133039",
+        "mode": 384,
+        "sha256": "f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a"
+      },
+      "hepta/hia_machine_aarch64_direct.py": {
+        "bytes": 12348,
+        "git_blob_sha1": "d331173077dd084033043cc3ccd322284cd349e9",
+        "mode": 384,
+        "sha256": "03e77579783c19733b7106091597e16fd62c28cbc670df220117d579e2b226d9"
+      },
+      "hepta/hia_machine_aarch64_elf.py": {
+        "bytes": 7372,
+        "git_blob_sha1": "de0a5ff9a07500b6b741d28cf5271c99b87c21a9",
+        "mode": 384,
+        "sha256": "0162cfd8f68cff9462c2230f7d78d56c2c067149b7d8ac28254b0d14d9c4a01a"
+      },
+      "hepta/hia_native_admission_io.py": {
+        "bytes": 14675,
+        "git_blob_sha1": "689585e59c0e7e7fea8a52a6e2a6ddd5b9c27025",
+        "mode": 384,
+        "sha256": "749db0a1c56d87b4ee5f89ad437412b3d87e0c5beef331d26d17be6bcd1d9403"
+      },
+      "hepta/hia_native_helpers.py": {
+        "bytes": 35618,
+        "git_blob_sha1": "70667dbd0abc40d6154147d5253f42a2823396fa",
+        "mode": 384,
+        "sha256": "747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37"
+      },
+      "hepta/hia_opcodes.py": {
+        "bytes": 23584,
+        "git_blob_sha1": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+        "mode": 384,
+        "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+      },
+      "hepta/hia_program.py": {
+        "bytes": 49527,
+        "git_blob_sha1": "174667d98c5682b6a30fbd956b9b30b92bc965d6",
+        "mode": 384,
+        "sha256": "fe6c9ce9e3a7161f4889d6dec5e8562b1dbca5d6c74b6255480dcb02b8453127"
+      },
+      "hepta/hia_program_aarch64_direct.py": {
+        "bytes": 33703,
+        "git_blob_sha1": "84501d424eddcee38bb2992e340a22cb3cc01e16",
+        "mode": 384,
+        "sha256": "6323523344e03530391b4883147441497c08aefd5b471f655a5e6544188c93e0"
+      },
+      "hepta/hia_program_shape_native.py": {
+        "bytes": 2897,
+        "git_blob_sha1": "5b777ac1e23d90c808d2d22c7d413b3b64bf0c0f",
+        "mode": 384,
+        "sha256": "ff7cfd459bf122ea0a41e87139a8aa8d66631bf6d080196522b12cb34d8681f7"
+      },
+      "hepta/hia_safe_core_elf.py": {
+        "bytes": 29742,
+        "git_blob_sha1": "94bd1925842aa4501c8ee1c3f5f444fdba320c6a",
+        "mode": 384,
+        "sha256": "0152d38cdda722dac9adcdec0663a13b541e966fd836e3e72faf0cc8ed0b75a1"
+      },
+      "hepta/hia_safe_core_elf_inventory_native.py": {
+        "bytes": 36080,
+        "git_blob_sha1": "90d439acdf829d2d9f073a68d0a9a3e7afe57efb",
+        "mode": 384,
+        "sha256": "97f3234134459bd92165ad43ca181d3328e469c85cbfd3fc19a358142cdd239a"
+      },
+      "hepta/hia_safe_core_x64.py": {
+        "bytes": 43479,
+        "git_blob_sha1": "d826621913c8c9bba7f2ed09daeee4e51ba6bd85",
+        "mode": 384,
+        "sha256": "d907e2c72e4bf358c76275477c78517b836795a9ef6f1ed633c9689ecde0682e"
+      },
+      "hepta/hia_safe_core_x64_decode_native.py": {
+        "bytes": 42791,
+        "git_blob_sha1": "35bdf4fd56669fa976bf7e5447d3f4b651daa35c",
+        "mode": 384,
+        "sha256": "e8145f36624e92c6a7caae82db7cc0032007ead2cf981cc7b4edca634540076a"
+      },
+      "hepta/hia_schema.py": {
+        "bytes": 6731,
+        "git_blob_sha1": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+        "mode": 384,
+        "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+      },
+      "hepta/hia_sha256_native.py": {
+        "bytes": 2689,
+        "git_blob_sha1": "c5d1d90d156903e85c2a321d21a77728dec03c62",
+        "mode": 384,
+        "sha256": "bf3d473c834e4e464006f0f9be0024e60f80b4785b52f130e70acaa256096132"
+      },
+      "hepta/hia_sha256_stream_native.py": {
+        "bytes": 3097,
+        "git_blob_sha1": "49683f5115d817f15da19153abe9cce53bbe1a4d",
+        "mode": 384,
+        "sha256": "ec054c45d73191444a27d748de87ab6d5af5fdc3383c2c7c93b0457f8bb727a6"
+      },
+      "hepta/hia_verified_input_identity.py": {
+        "bytes": 8592,
+        "git_blob_sha1": "a9ab84f207079eb67437468d7675bbcd2452543d",
+        "mode": 384,
+        "sha256": "2392ce66eb731d6e028c36d805a6cae4e16a5ec7f822fe5b4a7bb7a474fb7734"
+      },
+      "hepta/hia_worker_bundle.py": {
+        "bytes": 9204,
+        "git_blob_sha1": "0708b6c6fa4ce0d24ec63ad7791fe43dea2df124",
+        "mode": 384,
+        "sha256": "9cd75b900a94921aab637c9e4622cd423754d510fedda719b33c51be11750aff"
+      },
+      "hepta/hia_worker_scheduling_bundle.py": {
+        "bytes": 21678,
+        "git_blob_sha1": "ca92ee4c4ad1b44d4a4170340c3c037f53170e40",
+        "mode": 384,
+        "sha256": "a577fade050f0b29a2405e0a54c062081a0a6e709d944431b0e31064b79a1019"
+      },
+      "hepta/object_structure.py": {
+        "bytes": 6342,
+        "git_blob_sha1": "1b807f653e546eda9f81e8a0842a10b0c5c8821f",
+        "mode": 384,
+        "sha256": "eb0d5eb3b016d5699646753dc07fdd51895eec4c1e169422eac476166fd3c662"
+      },
+      "hepta/object_symbols.py": {
+        "bytes": 14839,
+        "git_blob_sha1": "cdd427e89afc312926c3217782a9f2ce9eb9b58d",
+        "mode": 384,
+        "sha256": "f06746178591b9d50de295247e0e6ab54e19ca3236d5dcbb9e1dbf502014e328"
+      },
+      "tools/build_hia_darwin_aarch64_reference.py": {
+        "bytes": 27492,
+        "git_blob_sha1": "af4ccddf98f919c3b0b330ae5eb8d6e29d0e70f8",
+        "mode": 384,
+        "sha256": "84c4a1bc501a04bc6783f50ad4e612d49eb5dce28881a74625cc1246271ca735"
+      },
+      "tools/emit_hia_darwin_aarch64_reference.py": {
+        "bytes": 10059,
+        "git_blob_sha1": "5aca09e511fa6b8041b1530844102ea956119c31",
+        "mode": 384,
+        "sha256": "2903959261648e106c913c77315e6a60b22d3e76a249bb9c3409987a4461c47c"
+      },
+      "tools/hia_aarch64_direct_linux_fixtures.py": {
+        "bytes": 16493,
+        "git_blob_sha1": "39d5f9fce7086d972d480386575e1df9aa2c3ea7",
+        "mode": 384,
+        "sha256": "a04aed2b62cfaa8a4e423914369457967b2842b27e309c01f4ba70f229b74f78"
+      },
+      "tools/hia_android_aarch64_current.py": {
+        "bytes": 18584,
+        "git_blob_sha1": "2d42875348b4ebce1c4786f0baf82ba4373f030a",
+        "mode": 384,
+        "sha256": "1b19e5495981cf4fa3496bfb07e87728c5f3a64051c512fcb13da32622ffddb1"
+      },
+      "tools/hia_android_workspace_input.py": {
+        "bytes": 7652,
+        "git_blob_sha1": "31a81c4bb718d0707e2051c3908f03b7ae34c485",
+        "mode": 384,
+        "sha256": "8530b1e9e0cb6b9bc9ff90f9dac20827b7e878189fc554bb6409bbf6ca3828a5"
+      }
+    },
+    "required_exports": [
+      "transform"
+    ],
+    "runtime_object": {
+      "bytes": 20520,
+      "sha256": "994935913c3a671f65be50b9fc1c20b922e515560369ccd1d3ab976fcfa6e38d"
+    },
+    "runtime_source": {
+      "bytes": 48470,
+      "sha256": "803bfff4ec02295639e83a5fe193d90643ede83966da6dcfab0f12411ee1449e"
+    },
+    "schema": "hia-audit-portable-aarch64-link.v1",
+    "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+    "status": "PASS_AARCH64_ARTIFACT_PREPARED",
+    "structure": {
+      "entrypoint": 4195732,
+      "external_functions": [
+        "_start",
+        "abort",
+        "calloc",
+        "free",
+        "malloc",
+        "memcpy",
+        "memmove",
+        "memset",
+        "transform"
+      ],
+      "format": "ELF64",
+      "machine": 183,
+      "no_unresolved_symbols": true
+    }
+  },
+  "schema": "hia-audit-public-result-projection.v1"
+}

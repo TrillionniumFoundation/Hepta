@@ -1,0 +1,153 @@
+{
+  "notes": [
+    "Physical runs were performed remotely on the configured hosts and one already-authorized USB phone; local checks only recheck retained evidence.",
+    "Mac observed actual RX-loaded payload before/after and linked instruction binding; Linux/Android do not claim live-image byte or descendant-forest proof.",
+    "Android used directly emitted HIA ELF object, normal existing C compiler for the finite ABI caller, and existing LLD; no HIA-to-C/LLVM code generation.",
+    "Pocket4 lacked ld.lld in its normal path; its direct AArch64 object was independently re-emitted and matched byte-for-byte on ai395 before final linking.",
+    "Reported operation elapsed times include process/transport costs and are not performance benchmark comparisons.",
+    "Setup failures and unknown transport-launch histories remain intact locally, outside this minimal public projection."
+  ],
+  "original_summary": {
+    "bytes": 5601,
+    "sha256": "21aee82e4f88718dc7ec33a78a897822763e23b11c36ec0eb6693e1ed4772fa6"
+  },
+  "portable_core": {
+    "bytes": 470,
+    "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+  },
+  "program": "one u8 input; return (x + 7) mod 256",
+  "public_projection": {
+    "original_reports_unchanged_and_retained": true,
+    "private_lan_addresses_and_adb_serial_omitted": true,
+    "result_projections_are_explicit": true,
+    "transport_envelopes_omitted": true
+  },
+  "rows": [
+    {
+      "actual_rx_loaded_payload": {
+        "bytes": 220,
+        "sha256": "6992388c179455806818a6d33905c588a4d7a1cc20647a23670646e0f5397805"
+      },
+      "arch": "arm64",
+      "backend_profile": "hepta.hia.program.direct-apple-arm64-scalar-reference.v1",
+      "binary": {
+        "bytes": 34096,
+        "sha256": "121862de6f08d547fcfdebd7befa74ecd2cebf1e3eb860aa009ed6ec6cb80580"
+      },
+      "cleanup_seconds": 3,
+      "core": {
+        "bytes": 470,
+        "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+      },
+      "cpu_seconds": 10,
+      "denominator": 256,
+      "host": "mac",
+      "loaded_image_bytes_observed": true,
+      "native_operation_elapsed_ns": 1597511250,
+      "object": {
+        "bytes": 647,
+        "sha256": "6586ae9285d7b4698abfaafcd06410d8ad2c516c757b4941eb15f22ddb355d24"
+      },
+      "original_result_sha256": "cbb17e58e93c175ba6d33e6968720f70c7d235e91ec7a5cbdbd0ed3afe27f2cf",
+      "public_result": "mac/RESULT.public.json",
+      "public_result_sha256": "f19de0af790eeb0549620d752cbc1dac677793ddb01c00ef152fe2347523b351",
+      "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+      "status": "PASS_FINITE_NATIVE",
+      "system": "macOS",
+      "target": "arm64-apple-macos13",
+      "text": {
+        "bytes": 220,
+        "sha256": "23c92726fafeb176288d2ac2de420b55b30e584f63867533f510b38a3ec3faca"
+      },
+      "work_seconds": 30
+    },
+    {
+      "arch": "x86_64",
+      "backend_profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "binary": {
+        "bytes": 16032,
+        "sha256": "00b0273543c81fcb2453392de39642e64f0fb9261ed254f4328be07c214ebc4e"
+      },
+      "cleanup_seconds": 3,
+      "core": {
+        "bytes": 470,
+        "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+      },
+      "cpu_seconds": 10,
+      "denominator": 256,
+      "host": "pocket4",
+      "loaded_image_bytes_observed": false,
+      "native_operation_elapsed_ns": 3511406,
+      "object": {
+        "bytes": 976,
+        "sha256": "ea5af60788b1e822c8c886b52df106910366a50620f1dea8cb6b320c6372579a"
+      },
+      "original_result_sha256": "6ad29d09760ece742b5706f575ef6bed051d4a90a8be49bdc92237b2f0d6cb7d",
+      "public_result": "linux/RESULT.public.json",
+      "public_result_sha256": "1afee49d15aa2cf2b84635a73618dbeef830e7733bba3c41bd5f3b5685f07ef5",
+      "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+      "status": "PASS_FINITE_NATIVE",
+      "system": "Linux",
+      "target": "x86_64-unknown-linux-gnu",
+      "text": {
+        "bytes": 197,
+        "sha256": "81991b4f5b171887daebb104c09c2ad92cedb4b67cb095950569d81dfec3a47c"
+      },
+      "work_seconds": 30
+    },
+    {
+      "arch": "aarch64",
+      "backend_profile": "hepta.hia.program.direct-linux-aarch64-reference.v1",
+      "binary": {
+        "bytes": 66840,
+        "sha256": "4d127339930a1e7a758712c68dd4ebed6a5e18e6eba8ac276ebc1c215a177d74"
+      },
+      "cleanup_seconds": 3,
+      "core": {
+        "bytes": 470,
+        "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+      },
+      "cpu_seconds": 10,
+      "denominator": 256,
+      "host": "physical-android-via-authorized-usb-bridge",
+      "loaded_image_bytes_observed": false,
+      "model": "XT2551-3",
+      "native_operation_elapsed_ns": 32861645,
+      "object": {
+        "bytes": 1032,
+        "sha256": "7cfe026f819b3c7f04312dada3fd4187ff045b3f35ff0966b2342dbdacaa28a1"
+      },
+      "original_result_sha256": "0685200fb4cccdb727a16310694db6fa544c918a50406d361cfcb542e1af82f6",
+      "public_result": "android/RESULT.public.json",
+      "public_result_sha256": "d2911b45b084910d1aa4d43e54917a701522c0adfbbb8d66f93583d6fcb79011",
+      "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+      "status": "PASS_FINITE_ANDROID_NATIVE",
+      "system": "Android 16 API 36",
+      "target": "aarch64-unknown-linux-gnu",
+      "text": {
+        "bytes": 220,
+        "sha256": "23c92726fafeb176288d2ac2de420b55b30e584f63867533f510b38a3ec3faca"
+      },
+      "work_seconds": 25
+    }
+  ],
+  "schema": "hia-audit-cross-platform-finite-public-summary.v1",
+  "schema_profile": "hepta.hia.program.v1",
+  "scope": {
+    "absolute_safety": false,
+    "all_lan_devices": false,
+    "common_installation_release": false,
+    "exhaustive_input_domain_for_this_one_u8_function": true,
+    "full_abi_proof": false,
+    "full_language_backend_refinement": false,
+    "full_selfhosting": false,
+    "human_readable_hepta_frontend_replayed": false,
+    "main_release": false,
+    "performance_comparison": false,
+    "phone_independent_lan_mcp_service": false,
+    "same_core_bytes": true,
+    "same_public_backend_commit": true
+  },
+  "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+  "status": "PASS_SAME_CORE_FINITE_3_TARGETS"
+}

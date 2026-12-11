@@ -1,0 +1,857 @@
+{
+  "observation": "physical Linux x86_64 run; Android linking unavailable on this host",
+  "original_report": {
+    "bytes": 23706,
+    "sha256": "6ad29d09760ece742b5706f575ef6bed051d4a90a8be49bdc92237b2f0d6cb7d"
+  },
+  "projection": {
+    "execution_status_return_values_denominators_hashes_budgets_and_claims_unchanged": true,
+    "is_original_report": false,
+    "operations": [
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/1/argv/4",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/linux/caller.c"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/1/argv/5",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/linux/core.o"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/1/argv/7",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/linux/portable-add7"
+      },
+      {
+        "operation": "replace-workstation-artifact-prefix",
+        "pointer": "/commands/2/argv/0",
+        "reason": "account path removed; artifact name and argv order retained",
+        "replacement": "$ARTIFACT/linux/portable-add7"
+      },
+      {
+        "operation": "omit",
+        "pointer": "/host/node",
+        "reason": "device serial or transport/workstation identity"
+      }
+    ],
+    "original_retained_privately": true
+  },
+  "result": {
+    "android_artifact": {
+      "status": "MISSING_EXISTING_CROSS_TOOLCHAIN"
+    },
+    "claims": {
+      "android_artifact_prepared": false,
+      "android_native_execution": false,
+      "current_main_qualified": false,
+      "linux_x86_finite_execution": true,
+      "self_hosted_compiler": false,
+      "universal_cross_platform": false,
+      "whole_common_installation_qualified": false
+    },
+    "commands": [
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/usr/bin/gcc",
+          "--version"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 1187838467960849,
+        "direct_children_echild": true,
+        "elapsed_ns": 5845470,
+        "ended_ns": 1187833473806319,
+        "label": "gcc-version",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 5,
+        "started_ns": 1187833467960849,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 239,
+          "sha256": "6e876a25bb7fdb71ab2914e8f1eeaa00cc61d20a36a6c2981ab7d4d7ceab42f8"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      },
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "/usr/bin/gcc",
+          "-O0",
+          "-fno-builtin",
+          "-fno-stack-protector",
+          "$ARTIFACT/linux/caller.c",
+          "$ARTIFACT/linux/core.o",
+          "-o",
+          "$ARTIFACT/linux/portable-add7"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 1187953474031838,
+        "direct_children_echild": true,
+        "elapsed_ns": 115686644,
+        "ended_ns": 1187833589718482,
+        "label": "linux-link-caller",
+        "native_cpu_seconds": null,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 120,
+        "started_ns": 1187833474031838,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      },
+      {
+        "address_space_limit_enforced": false,
+        "argv": [
+          "$ARTIFACT/linux/portable-add7"
+        ],
+        "cleanup_error": null,
+        "cleanup_seconds": 3,
+        "deadline_ns": 1187863590195380,
+        "direct_children_echild": true,
+        "elapsed_ns": 3511406,
+        "ended_ns": 1187833593706786,
+        "label": "linux-execute-add7",
+        "native_cpu_seconds": 10,
+        "process_group_empty": true,
+        "returncode": 0,
+        "seconds": 30,
+        "started_ns": 1187833590195380,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 928,
+          "sha256": "66bf5b34c455a9cdb44868028d1e95800368fda1b06d59b1d79f3853ad95a974"
+        },
+        "subreaper_supported": false,
+        "timed_out": false
+      }
+    ],
+    "core": {
+      "bytes": 470,
+      "sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9"
+    },
+    "cross_tools": {
+      "clang": "/usr/bin/clang",
+      "linker": null
+    },
+    "emission": {
+      "android-aarch64": {
+        "core_sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9",
+        "exports": [
+          "transform"
+        ],
+        "implementation_sha256": "441ddba2ea919b614a65d1b100e3af04be82b9a55d7afb338009524d7bca0a45",
+        "input_sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9",
+        "object": {
+          "bytes": 1032,
+          "sha256": "7cfe026f819b3c7f04312dada3fd4187ff045b3f35ff0966b2342dbdacaa28a1"
+        },
+        "profile": "hepta.hia.program.direct-linux-aarch64-reference.v1",
+        "target": "aarch64-unknown-linux-gnu",
+        "text": {
+          "bytes": 220,
+          "sha256": "23c92726fafeb176288d2ac2de420b55b30e584f63867533f510b38a3ec3faca"
+        }
+      },
+      "linux-x86_64": {
+        "core_sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9",
+        "exports": [
+          "transform"
+        ],
+        "implementation_sha256": "3d80b29d34fbb5278575667de98007f3463ce2e3563a982d2b019114d26131c0",
+        "input_sha256": "84cf5013dceb8e562e9fa6518cd57fb6bf02805f8631e74975019c94e0c1cba9",
+        "object": {
+          "bytes": 976,
+          "sha256": "ea5af60788b1e822c8c886b52df106910366a50620f1dea8cb6b320c6372579a"
+        },
+        "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+        "target": "x86_64-unknown-linux-gnu",
+        "text": {
+          "bytes": 197,
+          "sha256": "81991b4f5b171887daebb104c09c2ad92cedb4b67cb095950569d81dfec3a47c"
+        }
+      }
+    },
+    "external_processes_during_hia_emission": [],
+    "host": {
+      "machine": "x86_64",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "system": "Linux"
+    },
+    "linux_native": {
+      "binary": {
+        "bytes": 16032,
+        "sha256": "00b0273543c81fcb2453392de39642e64f0fb9261ed254f4328be07c214ebc4e"
+      },
+      "binary_unchanged": true,
+      "denominator": 256,
+      "gcc_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "loaded_image_bytes_observed": false,
+      "results": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "status": "PASS_FINITE_NATIVE"
+    },
+    "loaded_source_inventory": {
+      "hepta/__init__.py": {
+        "bytes": 93,
+        "git_blob_sha1": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "mode": 384,
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      },
+      "hepta/artifact_publication.py": {
+        "bytes": 6749,
+        "git_blob_sha1": "3464a0ff4cb02794045d04e12cac6ba8534fff7a",
+        "mode": 384,
+        "sha256": "8ea8207f42ff0958bc04df990ad84b4dcd1b1c566a1c8ab83b1fe3f47396a1ae"
+      },
+      "hepta/clang_capture.py": {
+        "bytes": 17604,
+        "git_blob_sha1": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe",
+        "mode": 384,
+        "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a"
+      },
+      "hepta/elf_shared_abi.py": {
+        "bytes": 12544,
+        "git_blob_sha1": "deb5ea62065b59d7b6b78364205381703453575d",
+        "mode": 384,
+        "sha256": "7c63baabf65df97717fe85ac64d12e572001b05f199ed7625d84dba2a56dc749"
+      },
+      "hepta/hia_aarch64_elf.py": {
+        "bytes": 6494,
+        "git_blob_sha1": "aadfc7d7b3aae066bbcd7a5ba882b01a80662a45",
+        "mode": 384,
+        "sha256": "8d71f69231533eeaafcafa31beb2d89f9455ec095554a630a10b95a3bc25f097"
+      },
+      "hepta/hia_byte_wrapper_native.py": {
+        "bytes": 1314,
+        "git_blob_sha1": "1db4fe4497bdd3d57b48dc555a6791b7c07c7b73",
+        "mode": 384,
+        "sha256": "a090a59b49296aa5ab94cc90a2e61f01e91d452350c3cb6a08c66480d1dc3368"
+      },
+      "hepta/hia_byte_wrapper_selection.py": {
+        "bytes": 9742,
+        "git_blob_sha1": "3c65c7435f9f8fdac848feaba3d72566dbb03980",
+        "mode": 384,
+        "sha256": "b126f85c0d8ffd05fd10754c502efdf341a2f4235754fdc6f1536bd98bdcd29f"
+      },
+      "hepta/hia_capability_flow.py": {
+        "bytes": 3359,
+        "git_blob_sha1": "c03e433da702e75cf18bdc6c3d42b2567209f390",
+        "mode": 384,
+        "sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00"
+      },
+      "hepta/hia_capability_renaming_native.py": {
+        "bytes": 6037,
+        "git_blob_sha1": "148deb6714c73e12c5929924d996674f43556651",
+        "mode": 384,
+        "sha256": "402fa5e46097e5853750b3f0ff1c044dbbe1d9c1d04ac37fce9c66cb2d809fc8"
+      },
+      "hepta/hia_cnf_native.py": {
+        "bytes": 46846,
+        "git_blob_sha1": "f109b1207ed5dbf778ae5917f3c3e9ff7b8ec5b6",
+        "mode": 384,
+        "sha256": "9b0f04244457482451ca3890776429a404ea883c9c4d5509deb33b083cdd633f"
+      },
+      "hepta/hia_core_admission_native.py": {
+        "bytes": 5716,
+        "git_blob_sha1": "32e6ba870674016239acaa55c311f136be4dc251",
+        "mode": 384,
+        "sha256": "44d6baf2dfd4d1b8b0e82a35928680dd68ae75b1f5e5c79b3e295789eca0e6dd"
+      },
+      "hepta/hia_core_compare_native.py": {
+        "bytes": 11738,
+        "git_blob_sha1": "044d907a4317c4b031d73067bc7d02fc84b87577",
+        "mode": 384,
+        "sha256": "2af9419a36c3ed0f6eb83a3d165269860d8f3aa6f8dbc4d920461221c4bb7240"
+      },
+      "hepta/hia_core_diagnostic_protocol.py": {
+        "bytes": 929,
+        "git_blob_sha1": "d248a5e09a0b4fc4118149970bee2374a63587b0",
+        "mode": 384,
+        "sha256": "7ce318ef23bf9fc8465a4ac655816ab0542cb84b363d8b9bdd94a6fc5b20236a"
+      },
+      "hepta/hia_core_emitter_native.py": {
+        "bytes": 2683,
+        "git_blob_sha1": "bbb3623414077260753068b31201d34a18709b00",
+        "mode": 384,
+        "sha256": "3440053122fb9648ea653c818568d1b46188c35fc9e1461111e593658f547c62"
+      },
+      "hepta/hia_core_emitter_selection.py": {
+        "bytes": 9835,
+        "git_blob_sha1": "21367a51442c5337a3bc554223d4953281f6cc44",
+        "mode": 384,
+        "sha256": "de87f0103c4d8f462cb1053e3f2fddfca0c65b787b918549f2e692ab46081644"
+      },
+      "hepta/hia_core_integer_native.py": {
+        "bytes": 16110,
+        "git_blob_sha1": "635c68cca4f464dad68788fed647c3d09daaad8f",
+        "mode": 384,
+        "sha256": "117ef614e315875ff22e73aea34f5e4bc2f238af3336f937dd82dcdfcceb3a20"
+      },
+      "hepta/hia_core_lowering_native.py": {
+        "bytes": 29533,
+        "git_blob_sha1": "908cc5ceed26de6e4591545d5013479d533c9174",
+        "mode": 384,
+        "sha256": "cb8eddb7f4cdd1261699a55e304f4380e81359ad717f4cc50b137fdd43dcb9f4"
+      },
+      "hepta/hia_core_lowering_selection.py": {
+        "bytes": 16321,
+        "git_blob_sha1": "5ac24e0d9295d093f4637f635da4aefe824f5502",
+        "mode": 384,
+        "sha256": "4c035b65bf7e0ab79a9e9bfb9a0737d53d9a6a0b88933ac2f1739ded740b7d6f"
+      },
+      "hepta/hia_core_proof_wire_native.py": {
+        "bytes": 5052,
+        "git_blob_sha1": "474d4bab6d1716cdd3fe8b27074ab638db2c953b",
+        "mode": 384,
+        "sha256": "9937e55f9ba1ec0757e143e6fc6ecd71b54a353854e66d393b1ee0cd8835ec33"
+      },
+      "hepta/hia_default_native.py": {
+        "bytes": 24442,
+        "git_blob_sha1": "38cea7977c8963fbad782324b1b4e88a3ad4187b",
+        "mode": 384,
+        "sha256": "1fcff8c78eb757c19c7c10d55a903954787cb281d1609533b2f0c41a0694ac4a"
+      },
+      "hepta/hia_default_native_pin.py": {
+        "bytes": 97,
+        "git_blob_sha1": "965d4de2d7d90d2cf2cf5fd2cae0bb1afae5d792",
+        "mode": 384,
+        "sha256": "5cc6c54f6f380372159bc19c605c86313ac308a3bb0929dd77484c4f1e6c2448"
+      },
+      "hepta/hia_function_shape_native.py": {
+        "bytes": 4167,
+        "git_blob_sha1": "590202a9318e2d0345bd7bc26110ae072ee2d764",
+        "mode": 384,
+        "sha256": "f018f8f832bc186f7e6dc1732497ee8833a4c631a6e2cdef2fe7361e949a2348"
+      },
+      "hepta/hia_host_import.py": {
+        "bytes": 2641,
+        "git_blob_sha1": "4e23c24ebe16bc83eef4fb8b1f4c3fbed496c3e2",
+        "mode": 384,
+        "sha256": "f58b477c044929b8228fc7dc30f66ba33c377654c521098c2f2bdbfe9a93af93"
+      },
+      "hepta/hia_instruction_policy_native.py": {
+        "bytes": 3450,
+        "git_blob_sha1": "dbfa0c3d4ca64374352f3689f72993d07af8cd71",
+        "mode": 384,
+        "sha256": "93ab8b0dc9531d3079ad270ad1f0a53acfdee1f2cdc4d451bf42a4ba59567139"
+      },
+      "hepta/hia_json_canonical_native.py": {
+        "bytes": 3762,
+        "git_blob_sha1": "35c0508834e550cf41695efdd2070bd0c0bb73fb",
+        "mode": 384,
+        "sha256": "925fd1caf5def2e665c85fa1649fef898bff893419fd3c0e2476bc9f4eed140d"
+      },
+      "hepta/hia_json_decode.py": {
+        "bytes": 2717,
+        "git_blob_sha1": "80413ffc357bd776d90429f32d70748a01fbce35",
+        "mode": 384,
+        "sha256": "2377d06f3baf95e5b019e5e579d308bb49f8fa92ed37c262fcff39ec4a523460"
+      },
+      "hepta/hia_json_decode_native.py": {
+        "bytes": 6957,
+        "git_blob_sha1": "41c1b90c5ad549b2ae15c462ebc80f63cccb08bf",
+        "mode": 384,
+        "sha256": "10ee2b3dea27020aac4b97d3569bd74992486bd73ef43138fd82487d5062ae94"
+      },
+      "hepta/hia_json_preflight.py": {
+        "bytes": 10722,
+        "git_blob_sha1": "a5919ea230e10d0df5e30ef818da93eb0679c2b4",
+        "mode": 384,
+        "sha256": "44f40592d633707fa217089978e21dde6d3c535bda44982c432d1439a656db2a"
+      },
+      "hepta/hia_json_preflight_native.py": {
+        "bytes": 15185,
+        "git_blob_sha1": "852d94642d01662f48e09c172c328742a12a2a0f",
+        "mode": 384,
+        "sha256": "32934d14925ef84c68d883cd0dcb72c866f7f3f14a2ec0de1c45185f67dd8959"
+      },
+      "hepta/hia_loaded_source.py": {
+        "bytes": 9828,
+        "git_blob_sha1": "ddd5cd9e080cf27143bdc90a14e36008ff133039",
+        "mode": 384,
+        "sha256": "f50c160e9d181b40b48902cbd5d15f078f20ea91096d3dd07599524f135e2f5a"
+      },
+      "hepta/hia_machine_aarch64_direct.py": {
+        "bytes": 12348,
+        "git_blob_sha1": "d331173077dd084033043cc3ccd322284cd349e9",
+        "mode": 384,
+        "sha256": "03e77579783c19733b7106091597e16fd62c28cbc670df220117d579e2b226d9"
+      },
+      "hepta/hia_machine_aarch64_elf.py": {
+        "bytes": 7372,
+        "git_blob_sha1": "de0a5ff9a07500b6b741d28cf5271c99b87c21a9",
+        "mode": 384,
+        "sha256": "0162cfd8f68cff9462c2230f7d78d56c2c067149b7d8ac28254b0d14d9c4a01a"
+      },
+      "hepta/hia_machine_elf.py": {
+        "bytes": 8289,
+        "git_blob_sha1": "a7aae9cbce2c94607cd69f79b210fda54c0cbeb0",
+        "mode": 384,
+        "sha256": "a7e2a89e7c053a4a6016a0be8ab0478e8879b166377e8a32711c0037afe88866"
+      },
+      "hepta/hia_machine_object_native.py": {
+        "bytes": 2028,
+        "git_blob_sha1": "9ed453fbf7186fa28f4acf2ac86f18246cf41fa9",
+        "mode": 384,
+        "sha256": "3dbde86e89e1fd3202d209cca9cb0e3c07b9fd0e55c43cf0bfc2178e5d742d59"
+      },
+      "hepta/hia_machine_object_selection.py": {
+        "bytes": 9957,
+        "git_blob_sha1": "3de6d00bea86a76a481a92d19f7123213a9910be",
+        "mode": 384,
+        "sha256": "25672cb6ea4ca6ecb5615888abf89ee2eb75c729e9e2a0139d6c53cade9497fe"
+      },
+      "hepta/hia_machine_plan.py": {
+        "bytes": 14956,
+        "git_blob_sha1": "813ef7502aa58fbd157397f0dda1e90869ef3c61",
+        "mode": 384,
+        "sha256": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794"
+      },
+      "hepta/hia_machine_x64.py": {
+        "bytes": 21514,
+        "git_blob_sha1": "be01b190b4333fd2fc280fb9f00891f68a67e7a8",
+        "mode": 384,
+        "sha256": "5e6a53a9e4d7abe04e5e81a6160930f8cfed56261fbdd1172d2cb120228d56f6"
+      },
+      "hepta/hia_native_admission_io.py": {
+        "bytes": 14675,
+        "git_blob_sha1": "689585e59c0e7e7fea8a52a6e2a6ddd5b9c27025",
+        "mode": 384,
+        "sha256": "749db0a1c56d87b4ee5f89ad437412b3d87e0c5beef331d26d17be6bcd1d9403"
+      },
+      "hepta/hia_native_byte_abi.py": {
+        "bytes": 6803,
+        "git_blob_sha1": "e15324977e15e642a60de351bad5034f34893d4c",
+        "mode": 384,
+        "sha256": "9f41e1309450bb87b44b20ebf5f1d6eeee1e291f18e5c3f75749f6dcf9cbb63c"
+      },
+      "hepta/hia_native_helpers.py": {
+        "bytes": 35618,
+        "git_blob_sha1": "70667dbd0abc40d6154147d5253f42a2823396fa",
+        "mode": 384,
+        "sha256": "747c63098d9989971e40d737d7c1ffd96caa60b6095d8dc0d1015dcbe08cfb37"
+      },
+      "hepta/hia_opcodes.py": {
+        "bytes": 23584,
+        "git_blob_sha1": "d707bf40cd234920954d5adf9fa1ec8069e8c731",
+        "mode": 384,
+        "sha256": "b9ea614bfce6b66a9d108550114bc8845b4260490ddb756d3d419463075e44eb"
+      },
+      "hepta/hia_program.py": {
+        "bytes": 49527,
+        "git_blob_sha1": "174667d98c5682b6a30fbd956b9b30b92bc965d6",
+        "mode": 384,
+        "sha256": "fe6c9ce9e3a7161f4889d6dec5e8562b1dbca5d6c74b6255480dcb02b8453127"
+      },
+      "hepta/hia_program_aarch64_direct.py": {
+        "bytes": 33703,
+        "git_blob_sha1": "84501d424eddcee38bb2992e340a22cb3cc01e16",
+        "mode": 384,
+        "sha256": "6323523344e03530391b4883147441497c08aefd5b471f655a5e6544188c93e0"
+      },
+      "hepta/hia_program_native.py": {
+        "bytes": 63001,
+        "git_blob_sha1": "598fe2fce2f8eb4af173706731cb660a4c676993",
+        "mode": 384,
+        "sha256": "67abf0b1d27d99557ef24e6feeb777232cc7b64ff7ca45ac2cbfa64ff7f0af7c"
+      },
+      "hepta/hia_program_shape_native.py": {
+        "bytes": 2897,
+        "git_blob_sha1": "5b777ac1e23d90c808d2d22c7d413b3b64bf0c0f",
+        "mode": 384,
+        "sha256": "ff7cfd459bf122ea0a41e87139a8aa8d66631bf6d080196522b12cb34d8681f7"
+      },
+      "hepta/hia_safe_core_elf.py": {
+        "bytes": 29742,
+        "git_blob_sha1": "94bd1925842aa4501c8ee1c3f5f444fdba320c6a",
+        "mode": 384,
+        "sha256": "0152d38cdda722dac9adcdec0663a13b541e966fd836e3e72faf0cc8ed0b75a1"
+      },
+      "hepta/hia_safe_core_elf_inventory_native.py": {
+        "bytes": 36080,
+        "git_blob_sha1": "90d439acdf829d2d9f073a68d0a9a3e7afe57efb",
+        "mode": 384,
+        "sha256": "97f3234134459bd92165ad43ca181d3328e469c85cbfd3fc19a358142cdd239a"
+      },
+      "hepta/hia_safe_core_x64.py": {
+        "bytes": 43479,
+        "git_blob_sha1": "d826621913c8c9bba7f2ed09daeee4e51ba6bd85",
+        "mode": 384,
+        "sha256": "d907e2c72e4bf358c76275477c78517b836795a9ef6f1ed633c9689ecde0682e"
+      },
+      "hepta/hia_safe_core_x64_decode_native.py": {
+        "bytes": 42791,
+        "git_blob_sha1": "35bdf4fd56669fa976bf7e5447d3f4b651daa35c",
+        "mode": 384,
+        "sha256": "e8145f36624e92c6a7caae82db7cc0032007ead2cf981cc7b4edca634540076a"
+      },
+      "hepta/hia_schema.py": {
+        "bytes": 6731,
+        "git_blob_sha1": "a8e23949c5db502fd77564915b95d19d0714bc8c",
+        "mode": 384,
+        "sha256": "ffdc1cdaf89b9e14c7a4f82450f761e59b61b66cd0506f3d21f605b98a5e5d4f"
+      },
+      "hepta/hia_sha256_native.py": {
+        "bytes": 2689,
+        "git_blob_sha1": "c5d1d90d156903e85c2a321d21a77728dec03c62",
+        "mode": 384,
+        "sha256": "bf3d473c834e4e464006f0f9be0024e60f80b4785b52f130e70acaa256096132"
+      },
+      "hepta/hia_sha256_stream_native.py": {
+        "bytes": 3097,
+        "git_blob_sha1": "49683f5115d817f15da19153abe9cce53bbe1a4d",
+        "mode": 384,
+        "sha256": "ec054c45d73191444a27d748de87ab6d5af5fdc3383c2c7c93b0457f8bb727a6"
+      },
+      "hepta/hia_verified_input_identity.py": {
+        "bytes": 8592,
+        "git_blob_sha1": "a9ab84f207079eb67437468d7675bbcd2452543d",
+        "mode": 384,
+        "sha256": "2392ce66eb731d6e028c36d805a6cae4e16a5ec7f822fe5b4a7bb7a474fb7734"
+      },
+      "hepta/hia_worker_bundle.py": {
+        "bytes": 9204,
+        "git_blob_sha1": "0708b6c6fa4ce0d24ec63ad7791fe43dea2df124",
+        "mode": 384,
+        "sha256": "9cd75b900a94921aab637c9e4622cd423754d510fedda719b33c51be11750aff"
+      },
+      "hepta/hia_worker_scheduling_bundle.py": {
+        "bytes": 21678,
+        "git_blob_sha1": "ca92ee4c4ad1b44d4a4170340c3c037f53170e40",
+        "mode": 384,
+        "sha256": "a577fade050f0b29a2405e0a54c062081a0a6e709d944431b0e31064b79a1019"
+      },
+      "hepta/native_tool_identity.py": {
+        "bytes": 3742,
+        "git_blob_sha1": "fd34a12008e783ee486819547b6fec6caf35bb75",
+        "mode": 384,
+        "sha256": "0a67117d44d32154c0743a7111fd96170891386d0bd0164ae2955cc793846810"
+      },
+      "hepta/object_structure.py": {
+        "bytes": 6342,
+        "git_blob_sha1": "1b807f653e546eda9f81e8a0842a10b0c5c8821f",
+        "mode": 384,
+        "sha256": "eb0d5eb3b016d5699646753dc07fdd51895eec4c1e169422eac476166fd3c662"
+      },
+      "hepta/object_symbols.py": {
+        "bytes": 14839,
+        "git_blob_sha1": "cdd427e89afc312926c3217782a9f2ce9eb9b58d",
+        "mode": 384,
+        "sha256": "f06746178591b9d50de295247e0e6ab54e19ca3236d5dcbb9e1dbf502014e328"
+      },
+      "tools/build_hia_darwin_aarch64_reference.py": {
+        "bytes": 27492,
+        "git_blob_sha1": "af4ccddf98f919c3b0b330ae5eb8d6e29d0e70f8",
+        "mode": 384,
+        "sha256": "84c4a1bc501a04bc6783f50ad4e612d49eb5dce28881a74625cc1246271ca735"
+      },
+      "tools/emit_hia_darwin_aarch64_reference.py": {
+        "bytes": 10059,
+        "git_blob_sha1": "5aca09e511fa6b8041b1530844102ea956119c31",
+        "mode": 384,
+        "sha256": "2903959261648e106c913c77315e6a60b22d3e76a249bb9c3409987a4461c47c"
+      },
+      "tools/hia_aarch64_direct_linux_fixtures.py": {
+        "bytes": 16493,
+        "git_blob_sha1": "39d5f9fce7086d972d480386575e1df9aa2c3ea7",
+        "mode": 384,
+        "sha256": "a04aed2b62cfaa8a4e423914369457967b2842b27e309c01f4ba70f229b74f78"
+      },
+      "tools/hia_android_aarch64_current.py": {
+        "bytes": 18584,
+        "git_blob_sha1": "2d42875348b4ebce1c4786f0baf82ba4373f030a",
+        "mode": 384,
+        "sha256": "1b19e5495981cf4fa3496bfb07e87728c5f3a64051c512fcb13da32622ffddb1"
+      },
+      "tools/hia_android_workspace_input.py": {
+        "bytes": 7652,
+        "git_blob_sha1": "31a81c4bb718d0707e2051c3908f03b7ae34c485",
+        "mode": 384,
+        "sha256": "8530b1e9e0cb6b9bc9ff90f9dac20827b7e878189fc554bb6409bbf6ca3828a5"
+      }
+    },
+    "schema": "hia-audit-portable-finite.v1",
+    "source_commit": "a4bc3058714120355fa18611cf9f041c92edc416",
+    "source_rechecked": true,
+    "status": "PASS_LINUX_NATIVE_ANDROID_TOOLCHAIN_MISSING"
+  },
+  "schema": "hia-audit-public-result-projection.v1"
+}
