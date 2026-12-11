@@ -20,7 +20,8 @@ cold inputs. All 20 sidecar support/evidence files and the six new observer
 support files occur exactly once in both the manifest and construction source
 inventory; they are not added to the native authority.
 
-The ten newly integrated NDU/Prepare/sidecar observer, control and evidence files are
+The twelve newly integrated NDU/Prepare/sidecar and current-resource observer,
+control and evidence files are
 also registered in both support domains. Executable Git inputs retain their
 declared 0755 modes in a separate current capture; the original package's
 0644-only source capture is unchanged. Current custody retains digests and all
@@ -54,6 +55,35 @@ result only after checking every complete current source, all nine file fields,
 every parent identity, and the loaded relationship namespaces. The new caller
 data is derived from actual resources and the complete manifest. It does not
 claim that an earlier extender's formerly current caller record was executed.
+
+The original resource observer retains its fixed 246-resource domain and all
+original source bytes. A separate current observer covers the actual 199
+resources: the same 108 runtime resources and 91 custody resources. The
+current domain removes 56 retired custody inputs and adds seven complete
+public/typed declarations and the two final proof/register declarations. It
+forwards the actual path resolver,
+source reads, identity producer and serializer. Its 214 actual path resolutions
+must match every declared production lookup, including the 15 typed inputs
+that occur twice. The selected complete function has a checked inverse to the
+original observer; it does not claim to have run the old 246-resource gate.
+Only the existing source bridge test selects this current observer, in an
+explicit scope that restores the original callable on success and exception.
+Original test method bodies and the installed observer remain unchanged.
+The observation record is sealed after the single complete execution. A
+detached returned copy cannot change it, and later record or module namespace
+changes are rejected even when an exception leaves the selected scope.
+
+The resource class's original one-compiler assertion also has a separate
+current-resource comparison scope. Both actual compiler inputs are physically
+bound and remain in the live production contract. Only that assertion's
+private compiler tuple and derived resource tuple select the single compiler;
+all other roles retain the actual current declarations. The complete contract
+comparison has an exact inverse and forward replay, and the complete selected
+function has an inverse to the unchanged original helper. This current data
+is not presented as the old 36,917-byte solver endpoint. The old solver helper,
+its endpoint pins and its rejection of the newer physical contract remain
+unchanged. Neither this source comparison nor the 199-resource observer grants
+native or installed-product qualification.
 
 ## Author and check
 

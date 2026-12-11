@@ -34,7 +34,7 @@ TEST = 'tests/test_hia_native_final_component_package.py'
 DOCUMENT = 'docs/HIA_NATIVE_FINAL_COMPONENT_PACKAGE.md'
 PROFILE = 'tests/fixtures/hia_native_final_component_package_v1.json'
 HISTORY = 'tests/fixtures/hia_native_final_component_package_history_v1.json.gz'
-PROFILE_PIN = {'bytes': 1849, 'sha256': 'dd6057e1126e41c41a00e580b963b45e5ea3d2bbef6167d23094b691cf263ff7'}
+PROFILE_PIN = {'bytes': 1849, 'sha256': 'bf4da3f081a71581c844f204f6c6de95513ec0bb8ed725fd3193219b46ee5283'}
 SCHEMA = 'hepta.hia.native-final-component-package-source-selection.v1'
 STATUS = 'SOURCE_HISTORY_ONLY_REQUIRES_FRESH_NATIVE_PRODUCTION'
 FINAL_BASE = '4683e562c075475934c3b5f108e0a1cbb65a7e5e'
@@ -54,6 +54,8 @@ INTEGRATED_SUPPORT = (
     'tools/generate_hia_prepare_compiler_admission.py',
     'tools/hia_current_prepare_compiler_binding.py',
     'tools/qualify_hia_prepare_compiler_admission.py',
+    'tests/hia_native_final_resource_binding_scope.py',
+    'tests/test_hia_native_final_resource_bindings.py',
 )
 SIDECAR_SUPPORT = (
     'docs/HIA_SIDECAR_CALLBACK_NATIVE_20261210.json',

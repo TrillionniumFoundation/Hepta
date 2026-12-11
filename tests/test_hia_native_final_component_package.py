@@ -75,7 +75,12 @@ class NativeFinalComponentPackageTests(unittest.TestCase):
             new = (b'from tools.hia_native_final_component_package import current_sdist_support\n'
                    b'SDIST_SUPPORT_FILES = current_sdist_support(SDIST_SUPPORT_FILES, additional_sdist_support())')
             self.assertEqual(before.count(old), 1)
-            self.assertEqual(after, before.replace(old, new, 1))
+            old_setup = b'AgentInstalledResourceSourceTests.setUp = retained_resource_role_setup(globals())'
+            new_setup = (
+                b'from tests.hia_native_final_resource_binding_scope import current_source_binding_setup\n'
+                b'AgentInstalledResourceSourceTests.setUp = current_source_binding_setup(globals(), retained_resource_role_setup)')
+            self.assertEqual(before.count(old_setup), 1)
+            self.assertEqual(after, before.replace(old, new, 1).replace(old_setup, new_setup, 1))
             assembly = 'tools/hia_cli_assembly_source_history.py'
             declaration = lambda raw: next(line for line in raw.splitlines()
                                           if line.startswith(b'NATIVE_CAPTURE_PIN = '))
@@ -96,7 +101,7 @@ class NativeFinalComponentPackageTests(unittest.TestCase):
         self.assertEqual(value['current']['cold_source_count'], 1877)
         self.assertEqual(value['current']['sidecar_complete_predecessors'], 5)
         self.assertEqual(value['current']['sidecar_support_count'], 20)
-        self.assertEqual(value['current']['integrated_component_support_count'], 10)
+        self.assertEqual(value['current']['integrated_component_support_count'], 12)
         self.assertEqual(value['current']['additional_audit_support_count'], 6)
         self.assertEqual(value['current']['complete_historical_domains'], {
             'final': {'complete_relations': 17, 'absent_historical_sources': 0},

@@ -4754,6 +4754,8 @@ SOURCE_FILES = (
     'tools/generate_hia_prepare_compiler_admission.py',
     'tools/hia_current_prepare_compiler_binding.py',
     'tools/qualify_hia_prepare_compiler_admission.py',
+    'tests/hia_native_final_resource_binding_scope.py',
+    'tests/test_hia_native_final_resource_bindings.py',
 )
 
 
