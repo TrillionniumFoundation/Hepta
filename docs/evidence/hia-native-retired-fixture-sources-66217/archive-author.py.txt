@@ -1,0 +1,32 @@
+from pathlib import Path
+from hashlib import sha256,sha1
+import base64,gzip,json,os,subprocess
+root=Path('/workspace/scratch/aafc30a1b256/Hepta-final-workflow-history-66217')
+name='docs/HIA_CORE_NATIVE_RETIREMENT.json';raw=(root/name).read_bytes()
+assert (len(raw),sha256(raw).hexdigest())==(152793,'e9a4b0dec3b52dab75a1780718ee37b74d97ddd1fa9336b013a2fa30bb964935')
+profile=json.loads(raw);rows=profile['deleted_native_sources'];assert len(rows)==58
+canonical=lambda v:(json.dumps(v,indent=2,sort_keys=True,allow_nan=False)+'\n').encode()
+env=dict(os.environ,GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+commits=[]
+for commit in (profile['base_commit'],profile['candidate_parent']):
+ inventory=json.loads((root.parent/('hia_retired_native_tree_'+commit[:7]+'.json')).read_bytes())
+ assert inventory['all_retirement_blobs_match'] and set(inventory['entries'])=={r['path'] for r in rows}
+ for r in rows:assert inventory['entries'][r['path']]=={'mode':'100644','kind':'blob','git_blob':r['git_blob']}
+ tree=subprocess.check_output(['git','rev-parse',commit+'^{tree}'],cwd=root,env=env,text=True,timeout=5).strip()
+ commits.append({'commit':commit,'tree':tree})
+process=subprocess.run(['git','cat-file','--batch'],cwd=root,env=env,input=''.join(r['git_blob']+'\n' for r in rows).encode(),capture_output=True,timeout=5,check=True)
+assert not process.stderr
+cursor=0;files=[]
+for row in rows:
+ end=process.stdout.index(b'\n',cursor);blob,kind,size=process.stdout[cursor:end].decode().split();size=int(size)
+ assert blob==row['git_blob'] and kind=='blob' and size==row['bytes']
+ cursor=end+1;body=process.stdout[cursor:cursor+size];cursor+=size
+ assert process.stdout[cursor:cursor+1]==b'\n';cursor+=1
+ assert sha256(body).hexdigest()==row['sha256'] and sha1(b'blob '+str(len(body)).encode()+b'\0'+body).hexdigest()==blob
+ files.append(dict(row,git_mode='100644',content_base64=base64.b64encode(body).decode()))
+assert cursor==len(process.stdout)
+payload=canonical({'schema':'hepta.hia.retired-native-source-payload.v1','files':files})
+compressed=gzip.compress(payload,compresslevel=9,mtime=0)
+envelope={'schema':'hepta.hia.retired-native-source-fixture.v1','retirement_document':{'path':name,'bytes':len(raw),'sha256':sha256(raw).hexdigest()},'source_commits':commits,'source_count':58,'source_bytes':sum(r['bytes'] for r in rows),'payload':{'encoding':'base64-gzip-canonical-json','bytes':len(payload),'sha256':sha256(payload).hexdigest(),'compressed_bytes':len(compressed),'compressed_sha256':sha256(compressed).hexdigest(),'data':base64.b64encode(compressed).decode()},'current_native_sources_restored':False,'current_physical_capture_rewritten':False,'historical_qualification_transferred':False,'native_execution_claimed':False,'whole_cold_qualified':False,'whole_native_delivery_qualified':False}
+out=root/'tests/fixtures/hia_native_retired_sources_v1.json';out.write_bytes(canonical(envelope))
+print(json.dumps({'file':str(out),'bytes':out.stat().st_size,'sha256':sha256(out.read_bytes()).hexdigest(),'payload_bytes':len(payload),'compressed_bytes':len(compressed),'sources':58,'source_bytes':envelope['source_bytes'],'commits':commits},indent=2))
