@@ -63,6 +63,29 @@ class CurrentPrepareProductBindingTests(unittest.TestCase):
             binding.CurrentPrepareProductInputs(ROOT,
                 lambda name: old if name == products.METADATA else (ROOT / name).read_bytes())
 
+    def test_final_physical_replays_bind_all_current_sources_without_normalization(self):
+        physical = binding.physical_evidence
+        record = physical.checked_record()
+        captures = {name.removeprefix(physical.RECORDED_SOURCE): row
+                    for name, row in record["input_captures"].items()
+                    if name.startswith(physical.RECORDED_SOURCE)}
+        self.assertEqual(len(captures), 162)
+        self.assertEqual(len(record["native_calls"]), 104)
+        for name, row in captures.items():
+            self.assertEqual(products.pin((ROOT / name).read_bytes()),
+                             {"bytes": row["bytes"], "sha256": row["sha256"]})
+        for stage in ("generation_prepare", "generation_sidecar"):
+            rows = record["strict_replays"][stage]
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0], rows[1])
+
+    def test_final_physical_evidence_cannot_be_changed(self):
+        physical = binding.physical_evidence
+        raw = (ROOT / physical.REPORT).read_bytes()
+        altered = raw[:-1] + bytes([raw[-1] ^ 1])
+        with self.assertRaisesRegex(ValueError, "complete physical compressed evidence"):
+            physical.checked_record(lambda name: altered if name == physical.REPORT else (ROOT / name).read_bytes())
+
     def test_actual_current_reader_preserves_all_33_buffers_and_37_relations(self):
         from tools import hia_native_final_proof_consumer_prepare as outer
         reader = binding.make_reader(outer, base=outer.CurrentSidecarReader)(ROOT)
@@ -83,6 +106,8 @@ class CurrentPrepareProductBindingTests(unittest.TestCase):
         self.assertEqual(record["complete_unique_paths"], 33)
         self.assertEqual(record["complete_source_edges"], 6)
         self.assertTrue(record["composed_generation_library_binding_verified"])
+        self.assertEqual(record["complete_physical_graph_construction"]["native_calls"], 104)
+        self.assertEqual(record["complete_physical_graph_construction"]["complete_actual_source_captures"], 162)
         self.assertFalse(record["whole_cold_qualified"])
         self.assertFalse(record["whole_native_delivery_qualified"])
         reader.verify()
