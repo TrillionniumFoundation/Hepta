@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py", line 404, in <module>
+    main()
+    ~~~~^^
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py", line 391, in main
+    result = build_defaults(source, output, reuse_cold_for_false=args.reuse_cold_for_false)
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py", line 317, in build_defaults
+    name = backend.build_wheel(str(wheels))
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/hia_wheel_backend.py", line 184, in build_wheel
+    wheel = build(work / 'release', compiler, report)
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py", line 300, in observed_build
+    value = original_build(*args, **kwargs)
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py", line 880, in build
+    receipt, sources, captured, observer = _invoke_distribution(output, cold_directory=cold_directory)
+                                           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py", line 766, in _invoke_distribution
+    stdout = _native_call(control, "native-owner", command, timeout, observer)
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py", line 282, in _native_call
+    _require(child.returncode == 0 and stderr_raw == b"",
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+             "native product construction failed: " + label)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py", line 43, in _require
+    raise ValueError(message)
+ValueError: native product construction failed: native-owner

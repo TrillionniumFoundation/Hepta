@@ -1,0 +1,64 @@
+{
+  "source_commit": "32475b7568ed9fb270b6217c0452709f30091aaf",
+  "source_tree": "09c208d46cd4347f9606ef375fb92418d32f2f3a",
+  "passed": false,
+  "source_clean_before": true,
+  "source_clean_terminal": true,
+  "original_entry": true,
+  "external_compiler_or_cold_supplied": false,
+  "original_cold_budget_modified": false,
+  "output": "/home/qq/hepta-audit-44de-20261210/native-default-32475b-v2",
+  "processes": [
+    {
+      "label": "package-author-after-explicit-git-materialization",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/generate_hia_native_package_development_successor.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.3151370850391686
+    },
+    {
+      "label": "phase-author",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_phase_catalog_successor.py"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.06453686486929655
+    },
+    {
+      "label": "current-contract",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-I",
+        "-B",
+        "tools/qualify_hia_native_package_test_domains.py",
+        "--mode",
+        "current-contract"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 0.8202883540652692
+    },
+    {
+      "label": "complete-original-default-distribution",
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/validation-venv-32475b/bin/python",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/qualify_hia_native_default_distribution.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/native-default-32475b-v2",
+        "--build-default",
+        "--reuse-cold-for-false"
+      ],
+      "returncode": 1,
+      "elapsed_seconds": 884.2301086857915
+    }
+  ]
+}
