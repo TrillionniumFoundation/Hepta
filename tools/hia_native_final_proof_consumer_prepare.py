@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
 import sys
-from types import CodeType, FunctionType, SimpleNamespace
+from types import CodeType, FunctionType, ModuleType, SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
@@ -400,46 +401,447 @@ def depot_historical_buffers(capture):
     return selected, {name: selected.previous_files[name] for name in DEPOT_PATHS}
 
 
+
+from tools import hia_borrowed_u64_release_binding as NDU_BINDING
+from tools import hia_ndu_binding_successor as NDU_STRICT
+from tools import hia_ndu_constructor_successor as NDU_CONSTRUCTOR
+
+NDU_BINDING_SOURCE = "tools/hia_borrowed_u64_release_binding.py"
+NDU_BINDING_PIN = (12997, "a96414490ef19dcc15b0586b4625318475faa4c2f0d032b3b2ad69bbc49bd369")
+NDU_PATHS = tuple(sorted((NDU_CONSTRUCTOR.RANK, NDU_CONSTRUCTOR.GRAPH,
+                         NDU_CONSTRUCTOR.PACKAGE_POLICY, *NDU_CONSTRUCTOR.HOST_SOURCES)))
+NDU_CURRENT_PATHS = tuple(sorted((*DEPOT_CURRENT_PATHS, *NDU_PATHS)))
+NDU_SOURCES = tuple(dict.fromkeys((*DEPOT_SOURCES, *NDU_PATHS,
+    NDU_BINDING_SOURCE, NDU_BINDING.PROFILE_PATH, NDU_STRICT.SELF,
+    NDU_STRICT.PROFILE, NDU_CONSTRUCTOR.SELF, NDU_CONSTRUCTOR.PROFILE,
+    NDU_CONSTRUCTOR.CONSTRUCTION, NDU_CONSTRUCTOR.OBSERVER)))
+PROOF_SOURCES = NDU_SOURCES
+NDU_RANK_READ = (
+    "            from tools.hia_ndu_binding_successor import retained_contract\n"
+    "            raw_source = retained_contract(raw_source, read=lambda path: (root / path).read_bytes())\n"
+)
+NDU_SELECTED_RANK_READ = "            raw_source = _current_ndu_rank(raw_source)\n"
+
+def _checked_ndu_module(module, read):
+    """Bind actual source and every defined function without changing a module."""
+    require(type(module) is ModuleType and sys.modules.get(module.__name__) is module,
+            "current NDU module identity differs")
+    path = Path(module.__file__).resolve(strict=True)
+    name = path.relative_to(ROOT).as_posix()
+    raw = read(name)
+    require(path == ROOT / name, "current NDU module belongs to another checkout")
+    if hasattr(module, "EXECUTED_SOURCE"):
+        require(module.EXECUTED_SOURCE == raw, "executing NDU source differs: " + name)
+    if module is NDU_BINDING:
+        require(pin(raw) == NDU_BINDING_PIN, "complete original u64 loader differs")
+    parsed = ast.parse(raw)
+    compiled = compile(raw, str(path), "exec", dont_inherit=True, optimize=sys.flags.optimize)
+    codes = {item.co_name: item for item in compiled.co_consts if type(item) is CodeType}
+    for node in parsed.body:
+        if isinstance(node, ast.FunctionDef):
+            actual = vars(module).get(node.name)
+            require(type(actual) is FunctionType and actual.__globals__ is vars(module)
+                    and LOADED._code_shape(actual.__code__) == LOADED._code_shape(codes[node.name]),
+                    "complete NDU function differs: " + name + ":" + node.name)
+        elif isinstance(node, ast.ClassDef):
+            current_class = vars(module).get(node.name)
+            require(type(current_class) is type, "complete NDU class differs: " + node.name)
+            methods = {item.co_name: item for item in codes[node.name].co_consts
+                       if type(item) is CodeType}
+            for method in node.body:
+                if isinstance(method, ast.FunctionDef):
+                    actual = vars(current_class).get(method.name)
+                    if isinstance(actual, (staticmethod, classmethod)):
+                        actual = actual.__func__
+                    require(type(actual) is FunctionType and actual.__globals__ is vars(module)
+                            and LOADED._code_shape(actual.__code__) ==
+                                LOADED._code_shape(methods[method.name]),
+                            "complete NDU method differs: " + node.name + ":" + method.name)
+    return raw
+
+
+class CurrentNduInputs:
+    """Current descriptors and seven separately labelled whole preimages."""
+    def __init__(self, root=ROOT, read=None, *, physical=None):
+        self.root = Path(root).absolute()
+        require(self.root == ROOT and self.root == self.root.resolve(strict=True),
+                "current NDU inputs require their actual executing checkout")
+        self.physical = Capture(self.root) if physical is None else physical
+        require(type(self.physical) is Capture and self.physical.root == self.root,
+                "current NDU physical capture owner differs")
+        self.take = (lambda name: (self.root / name).read_bytes()) if read is None else read
+        self.captures = {}
+        self.loader_checks = 0
+        self.modules = (sys.modules[__name__], NDU_BINDING, NDU_STRICT,
+                        NDU_CONSTRUCTOR, NDU_BINDING.toolchain)
+        for module in self.modules:
+            _checked_ndu_module(module, self.read)
+        self.namespaces = [(module, HISTORY._namespace(module)) for module in self.modules]
+        self.previous, self.constructor_profile = NDU_CONSTRUCTOR.predecessors(self.read)
+        require(set(self.previous) == set(NDU_PATHS) and len(self.previous) == 7,
+                "complete current constructor predecessor domain differs")
+        self.current = {name: self.read(name) for name in NDU_PATHS}
+        self._current, self._previous = dict(self.current), dict(self.previous)
+        self._constructor_profile = NDU_CONSTRUCTOR.canonical(self.constructor_profile)
+        require(NDU_CONSTRUCTOR.pin(self.previous[NDU_CONSTRUCTOR.RANK]) == NDU_STRICT.CURRENT_RANK,
+                "constructor does not recover the complete strict contract")
+        self.pre_strict_rank = NDU_STRICT.retained_contract(
+            self.previous[NDU_CONSTRUCTOR.RANK], read=self.historical_read)
+        require(NDU_STRICT.pin(self.pre_strict_rank) == NDU_STRICT.PREVIOUS_RANK,
+                "strict relation does not recover its complete original contract")
+        profile_raw = self.read(NDU_BINDING.PROFILE_PATH)
+        require(sha256(profile_raw).hexdigest() == NDU_BINDING.PROFILE_SHA256,
+                "complete retained u64 profile differs")
+        self.profile_data = json.loads(profile_raw)
+        names = {self.profile_data["construction_evidence"]["path"]}
+        for field in ("retained_authors", "current_sources", "retained_profiles"):
+            names.update(self.profile_data[field])
+        for name in sorted(names):
+            self.read(name)
+        self.verify()
+
+    def read(self, name):
+        actual = self.physical.read(name)
+        require(self.take(name) == actual, "NDU callback differs from actual physical bytes: " + name)
+        require(name not in self.captures or self.captures[name] == actual,
+                "current NDU physical bytes changed: " + name)
+        self.captures[name] = actual
+        return actual
+
+    def historical_read(self, name):
+        actual = self.read(name)
+        return self.previous.get(name, actual)
+
+    def verify(self):
+        require(self.current == self._current and self.previous == self._previous
+                and NDU_CONSTRUCTOR.canonical(self.constructor_profile) == self._constructor_profile,
+                "complete NDU historical selection changed")
+        require(self.profile_data == json.loads(self.captures[NDU_BINDING.PROFILE_PATH]),
+                "complete retained loader profile data changed")
+        for module, namespace in self.namespaces:
+            require(sys.modules.get(module.__name__) is module, "current NDU module was replaced")
+            HISTORY._verify_namespace(module, namespace)
+        for name, raw in tuple(self.captures.items()):
+            require(self.take(name) == raw, "terminal NDU callback differs: " + name)
+        self.physical.verify()
+
+    def retained_rank(self, physical_raw):
+        require(physical_raw == self.read(NDU_CONSTRUCTOR.RANK),
+                "loader did not read the actual complete current rank contract")
+        selected = self.previous[NDU_CONSTRUCTOR.RANK]
+        require(NDU_STRICT.pin(selected) == NDU_STRICT.CURRENT_RANK,
+                "complete strict constructor predecessor differs")
+        result = NDU_STRICT.retained_contract(selected, read=self.historical_read)
+        require(result == self.pre_strict_rank, "complete original rank comparison changed")
+        return result
+
+
+    def load_profile(self, root=ROOT):
+        require(Path(root).absolute() == self.root, "NDU loader selected another root")
+        self.verify()
+        raw = self.read(NDU_BINDING_SOURCE)
+        require(pin(raw) == NDU_BINDING_PIN, "complete retained loader source differs")
+        original = ModuleType("tools._hia_original_ndu_release_profile")
+        original.__file__, original.__package__ = str(self.root / NDU_BINDING_SOURCE), "tools"
+        exec(compile(raw, original.__file__, "exec"), vars(original))
+        require(original.load_profile.__code__ == NDU_BINDING.load_profile.__code__,
+                "original complete loader body differs from its physical source")
+        text = raw.decode("utf-8")
+        require(text.count(NDU_RANK_READ) == 1 and NDU_SELECTED_RANK_READ not in text,
+                "complete original rank-read inventory differs")
+        chosen = text.replace(NDU_RANK_READ, NDU_SELECTED_RANK_READ)
+        require(chosen.count(NDU_SELECTED_RANK_READ) == 1 and
+                chosen.replace(NDU_SELECTED_RANK_READ, NDU_RANK_READ).encode("utf-8") == raw,
+                "complete original loader source inverse differs")
+        selected = ModuleType("tools._hia_current_ndu_release_profile")
+        selected.__file__, selected.__package__ = original.__file__, "tools"
+        selected._current_ndu_rank = self.retained_rank
+        exec(compile(chosen, selected.__file__, "exec"), vars(selected))
+        try:
+            result = selected.load_profile(self.root)
+            require(result == self.profile_data, "current selection changed the original profile")
+            self.loader_checks += 1
+            return result
+        finally:
+            self.verify()
+
+    def record(self):
+        self.verify()
+        return {
+            "schema": "hepta.hia.current-ndu-release-selection.v1",
+            "actual_rank": NDU_CONSTRUCTOR.pin(self.current[NDU_CONSTRUCTOR.RANK]),
+            "strict_predecessor": NDU_STRICT.pin(self.previous[NDU_CONSTRUCTOR.RANK]),
+            "pre_strict_comparison": NDU_STRICT.pin(self.pre_strict_rank),
+            "historical_predecessors": {name: NDU_CONSTRUCTOR.pin(self.previous[name]) for name in NDU_PATHS},
+            "physical_inputs": {name: dict(NDU_CONSTRUCTOR.pin(raw),
+                identity=list(self.physical.rows[name][1])) for name, raw in sorted(self.captures.items())},
+            "retained_loader_checks": self.loader_checks,
+            "complete_constructor_and_strict_inverse_forward_verified": True,
+            "physical_capture_rewritten": False, "historical_source_published": False,
+            "historical_qualification_transferred": False, "native_execution_claimed": False,
+            "whole_cold_qualified": False, "whole_native_delivery_qualified": False,
+        }
+
+
+def _profile_call_program(original, old, new, count):
+    """Select exact complete calls and prove the whole original AST inverse."""
+    before, after = ast.parse(old, mode="eval").body, ast.parse(new, mode="eval").body
+    dump = lambda value: ast.dump(value, include_attributes=False)
+    require(not any(dump(node) == dump(after) for node in ast.walk(original)),
+            "current NDU profile call was already selected")
+    class Replace(ast.NodeTransformer):
+        def __init__(self, source, target):
+            self.source, self.target, self.hits = source, target, 0
+        def visit_Call(self, node):
+            if dump(node) == dump(self.source):
+                self.hits += 1
+                return ast.copy_location(deepcopy(self.target), node)
+            return self.generic_visit(node)
+    forward = Replace(before, after)
+    chosen = forward.visit(deepcopy(original))
+    reverse = Replace(after, before)
+    restored = reverse.visit(deepcopy(chosen))
+    require(forward.hits == reverse.hits == count and dump(restored) == dump(original),
+            "complete original NDU profile-call AST inverse differs")
+    return chosen
+
+
+def _ndu_function(function, namespace):
+    chosen = FunctionType(function.__code__, namespace, function.__name__,
+                          function.__defaults__, function.__closure__)
+    chosen.__kwdefaults__ = function.__kwdefaults__
+    chosen.__annotations__ = function.__annotations__.copy()
+    require(LOADED._code_shape(chosen.__code__) == LOADED._code_shape(function.__code__),
+            "complete current NDU private function changed")
+    return chosen
+
+
+def _ndu_namespace(function):
+    before = function.__globals__
+    namespace = dict(before)
+    for name, value in before.items():
+        if type(value) is FunctionType and value.__globals__ is before:
+            namespace[name] = _ndu_function(value, namespace)
+    return namespace
+
+
+def _current_ndu_binding_view(base):
+    """Preserve complete bridge functions around both original loader calls."""
+    selected = CurrentNduInputs(ROOT)
+    namespace = _ndu_namespace(base.prepare)
+    original_selected, original_prepare = namespace["_selected"], namespace["prepare"]
+
+    def selected_function(raw, name):
+        original = base.selected_function(raw, name)
+        if name != "prepare":
+            return original
+        return _profile_call_program(original, "retained.load_profile(root)",
+                                     "_current_ndu_profile(root)", 2)
+
+    def select(root, name):
+        selected_root, capture, profile, function, runtime_verify = original_selected(root, name)
+        require(selected_root == selected.root, "current binding selected another source")
+        current = _ndu_function(function,
+            dict(function.__globals__, _current_ndu_profile=selected.load_profile))
+        def verify():
+            runtime_verify()
+            selected.verify()
+        verify()
+        return selected_root, capture, profile, current, verify
+
+    def prepare(root=ROOT, *, write=False):
+        before_checks = selected.loader_checks
+        try:
+            result = original_prepare(root, write=write)
+            require(result["retained_preparation"]["retained_graphs_replayed"] == 14
+                    and selected.loader_checks - before_checks == 2,
+                    "current NDU selection omitted an original binding or terminal loader check")
+            return dict(result, native_final_ndu_binding_selection=selected.record())
+        finally:
+            selected.verify()
+
+    namespace.update(selected_function=selected_function, _selected=select, prepare=prepare)
+    return SimpleNamespace(**namespace)
+
+
+def checked_ndu_preimages(current, old, read=None):
+    require(type(current) is dict and type(old) is dict
+            and set(current) == set(old) == set(NDU_CURRENT_PATHS)
+            and len(NDU_CURRENT_PATHS) == 26 and set(NDU_PATHS).isdisjoint(DEPOT_CURRENT_PATHS),
+            "copied fixture requires nineteen original and seven constructor preimages")
+    checked_depot_preimages({name: current[name] for name in DEPOT_CURRENT_PATHS},
+                            {name: old[name] for name in DEPOT_CURRENT_PATHS}, read)
+    selected = CurrentNduInputs(ROOT, read)
+    try:
+        require({name: current[name] for name in NDU_PATHS} == selected.current
+                and {name: old[name] for name in NDU_PATHS} == selected.previous,
+                "complete constructor fixture differs from actual current inputs")
+    finally:
+        selected.verify()
+    return True
+
+
+class CurrentNduReader(DepotReader):
+    """Keep all original nineteen rows and separately bind seven NDU rows."""
+    def __init__(self, root=ROOT, read=None):
+        self.ndu_inputs = None
+        super().__init__(root, read)
+        self.ndu_inputs = CurrentNduInputs(root, self.take, physical=self.physical)
+        self.current_files.update(self.ndu_inputs.current)
+        self.previous_files.update(self.ndu_inputs.previous)
+        checked_ndu_preimages(self.current_files, self.previous_files, self.physical.read)
+        self.verify()
+
+    def verify(self):
+        super().verify()
+        if self.ndu_inputs is not None:
+            self.ndu_inputs.verify()
+
+    def ndu_record(self):
+        self.verify()
+        return self.ndu_inputs.record()
+
+
+def _ndu_namespaces():
+    rows = _depot_namespaces()
+    for module in (sys.modules[__name__], NDU_BINDING, NDU_STRICT, NDU_CONSTRUCTOR,
+                   NDU_BINDING.toolchain):
+        _checked_ndu_module(module, lambda name: (ROOT / name).read_bytes())
+        rows.append((module, HISTORY._namespace(module)))
+    return rows
+
+
+def _current_ndu_factory(base):
+    namespace = _ndu_namespace(base.binding_view)
+    original_binding = base.binding_view
+    def binding_view(selected_bridge=None):
+        selected_bridge = namespace["bridge_view"]() if selected_bridge is None else selected_bridge
+        return _current_ndu_binding_view(original_binding(selected_bridge))
+    namespace["binding_view"] = binding_view
+    return SimpleNamespace(**namespace)
+
+
+def _ndu_view():
+    checked_previous()
+    namespace = dict(globals(), DepotReader=CurrentNduReader, DEPOT_SOURCES=NDU_SOURCES,
+                     checked_depot_preimages=checked_ndu_preimages,
+                     _depot_namespaces=_ndu_namespaces)
+    factory = _ndu_function(_depot_view, namespace)
+    return _current_ndu_factory(factory())
+
+
+def proof_generated(read=None, *, include_selection=False):
+    """Run the complete sealed proof author with the explicit current profile."""
+    selected = CurrentNduInputs(ROOT, read)
+    from tools import hia_native_final_source_profile as tables_author
+    for name in tables_author.SOURCES:
+        selected.read(name)
+    table_source = selected.read(tables_author.SELF)
+    require(pin(table_source) == (16473, "d3c5d9fdc5e8c5da995384590fa14a6d96ed0cf2c42c52523d9743f9d2cca196")
+            and table_source == tables_author.EXECUTED_SOURCE,
+            "complete final stage-table author differs")
+    compiled = compile(table_source, str(tables_author.__file__), "exec",
+                       dont_inherit=True, optimize=sys.flags.optimize)
+    codes = {item.co_name: item for item in compiled.co_consts if type(item) is CodeType}
+    for name in ("checked_previous", "checked_document", "_group", "_replace_group",
+                 "stage_tables", "inverse_stage_table", "compose_stage_table"):
+        function = vars(tables_author).get(name)
+        require(type(function) is FunctionType and function.__globals__ is vars(tables_author)
+                and LOADED._code_shape(function.__code__) == LOADED._code_shape(codes[name]),
+                "complete stage-table function differs: " + name)
+    table_namespace = HISTORY._namespace(tables_author)
+    tables = tables_author.stage_tables()
+    physical_table = selected.read(PROOF.SOURCE_TABLE)
+    require(physical_table == tables["combined_36_proof_register"]
+            and tables_author.inverse_stage_table(physical_table) == tables["retained_37"]
+            and tables_author.compose_stage_table(tables["retained_37"]) == physical_table,
+            "complete current stage-table inverse and forward replay differ")
+
+    def historical_read(name):
+        actual = selected.read(name)
+        if name == PROOF.SOURCE_TABLE:
+            require(actual == physical_table, "actual current stage table changed")
+            return tables["proof_37"]
+        return actual
+
+    raw, _ = previous.previous._checked_module(PROOF, selected.read)
+    functions = [node for node in ast.parse(raw).body
+                 if isinstance(node, ast.FunctionDef) and node.name == "generated"]
+    require(len(functions) == 1, "complete original proof author inventory differs")
+    program = _profile_call_program(ast.Module(body=functions, type_ignores=[]),
+        "u64.load_profile(ROOT)", "_current_ndu_profile(ROOT)", 1)
+    namespace = dict(vars(PROOF), _current_ndu_profile=selected.load_profile)
+    exec(compile(ast.fix_missing_locations(program), "<current-ndu-complete-proof-author>", "exec"),
+         namespace)
+    try:
+        result = namespace["generated"](historical_read)
+        require(result[PROOF.SOURCE_TABLE] == tables["proof_37"],
+                "complete original proof author did not reproduce its own table")
+        original_table = PROOF.source_table_predecessor(result[PROOF.SOURCE_TABLE])
+        require(original_table == tables["retained_37"],
+                "complete original proof table inverse differs")
+        result[PROOF.SOURCE_TABLE] = tables_author.compose_stage_table(original_table)
+        require(set(result) == {PROOF.RECIPE, PROOF.SOURCE_TABLE}
+                and all(raw == selected.read(name) for name, raw in result.items())
+                and selected.loader_checks == 1,
+                "complete current proof author did not reproduce actual source")
+        record = dict(selected.record(), proof_table_selection={
+            "actual_current": PROOF.pin(physical_table),
+            "historical_proof": PROOF.pin(tables["proof_37"]),
+            "historical_original": PROOF.pin(original_table),
+            "returned_current": PROOF.pin(result[PROOF.SOURCE_TABLE]),
+            "complete_inverse_and_forward_verified": True})
+        return (result, record) if include_selection else result
+    finally:
+        HISTORY._verify_namespace(tables_author, table_namespace)
+        selected.verify()
+
+
+
 def bridge_view():
-    return _depot_view().bridge_view()
+    return _ndu_view().bridge_view()
 
 
 def binding_view(selected_bridge=None):
-    return _depot_view().binding_view(selected_bridge)
+    return _ndu_view().binding_view(selected_bridge)
 
 
 def native_bridge_view():
-    return _depot_view().native_bridge_view()
+    return _ndu_view().native_bridge_view()
 
 
 def common_native_view():
-    return _depot_view().common_native_view()
+    return _ndu_view().common_native_view()
 
 
 def bridge_derivation_view():
-    return _depot_view().bridge_derivation_view()
+    return _ndu_view().bridge_derivation_view()
 
 
 def prepare(root=ROOT, *, write=False):
-    selected = DepotReader(root)
+    selected = CurrentNduReader(root)
     try:
-        result = _depot_view().prepare(root, write=write)
+        result = _ndu_view().prepare(root, write=write)
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
-                    native_final_generation_depot_selection=selected.depot_record())
+                    native_final_generation_depot_selection=selected.depot_record(),
+                    native_final_ndu_source_selection=selected.ndu_record())
     finally:
         selected.verify()
 
 
 def run_borrowed(root=ROOT, *, suite="borrowed"):
-    selected = DepotReader(root)
+    selected = CurrentNduReader(root)
     try:
-        result = _depot_view().run_borrowed(root, suite=suite)
-        require(result["copied_fixture_custody"]["changed_paths"] == list(DEPOT_CURRENT_PATHS),
-                "complete borrowed fixture differs from nineteen registered paths")
+        result = _ndu_view().run_borrowed(root, suite=suite)
+        require(result["copied_fixture_custody"]["changed_paths"] == list(NDU_CURRENT_PATHS)
+                and [name for name in result["copied_fixture_custody"]["changed_paths"]
+                     if name not in NDU_PATHS] == list(DEPOT_CURRENT_PATHS),
+                "complete borrowed fixture differs from nineteen original and seven constructor paths")
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
-                    native_final_generation_depot_selection=selected.depot_record())
+                    native_final_generation_depot_selection=selected.depot_record(),
+                    native_final_ndu_source_selection=selected.ndu_record())
     finally:
         selected.verify()
 
