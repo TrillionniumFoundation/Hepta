@@ -153,6 +153,22 @@ class DiscoveryBootstrapTests(unittest.TestCase):
             ordinal = RESOURCE_ROLES.index(('resources', name)) + 5
             self.assertEqual(json.loads(fields[ordinal]), self.service.resources[name])
 
+    def test_context_consumer_accepts_current_discovery_metadata(self):
+        count, metadata = self.invoke(self.frame(b'HIADBT01', MANIFEST_SLOT + 1))
+        self.assertNotEqual(count, BAD)
+        checked = assemble_program(
+            (ROOT / 'examples/hia_bootstrap/worker_artifact_authority.hepta').read_bytes())
+        raw = b'HIARFM01' + metadata
+        owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(512)),
+                  _Owner(-3, bytearray(8)))
+        machine = _Machine(checked, 10000000, 16 << 20, None, 128)
+        size = machine.invoke(checked.as_dict()['functions'][0], [
+            _View(owners[0], False), _View(owners[1], True), _View(owners[2], True)])[0]
+        expected = wire(self.service.manifest)
+        self.assertEqual(size, len(expected))
+        self.assertEqual(bytes(owners[1].data[:size]), expected)
+        self.assertEqual(bytes(owners[0].data), raw)
+
     def test_receipt_digest_substitution_and_unissued_references_are_refused(self):
         slot = len(PROFILE_NAMES) + RESOURCES.index('tool_catalog')
         rows = list(self.receipts)
@@ -168,6 +184,15 @@ class DiscoveryBootstrapTests(unittest.TestCase):
 
 
 class DiscoveryDocumentPackTests(unittest.TestCase):
+    def test_artifact_authority_source_matches_current_generator(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tools.generate_hia_artifact_publication import document
+        from tools.generate_hia_worker_artifact_authority import SOURCE, source_program
+        # Discovery resources change the shared header width. Check the exact
+        # consumed source so an updated authoring policy cannot hide stale HIA.
+        expected = render_assembly(document(source_program(), 'worker_artifact_authority'))
+        self.assertEqual((ROOT / SOURCE).read_bytes(), expected.encode('utf-8'))
+
     def test_worker_and_service_document_owners_admit_the_same_exact_inventory(self):
         from tools.generate_hia_discovery_bootstrap_plan import BOOTSTRAP_FILES
         from tools.generate_hia_worker_install_bind import policy_source

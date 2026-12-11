@@ -1,0 +1,89 @@
+diff --git a/tools/generate_hia_composite_constructor.py b/tools/generate_hia_composite_constructor.py
+index 8c87606a2..71bb2045c 100644
+--- a/tools/generate_hia_composite_constructor.py
++++ b/tools/generate_hia_composite_constructor.py
+@@ -890,6 +890,14 @@ def document(kernel):
+         'module': 'composite_constructor_' + kernel, 'functions': functions})
+ 
+ 
++def diagnostic_module_source():
++    """Render diagnostic data with its loaded-source registration."""
++    return ('"""Generated constructor diagnostic ABI; rejection decisions belong to HIA."""\n'
++            + 'ERRORS = ' + pformat(ERRORS, width=100) + '\n\n\n'
++            + 'from .hia_loaded_source import register_loaded_module as _register_loaded_source\n'
++            + '_register_loaded_source(__name__)\n')
++
++
+ if __name__ == '__main__':
+     root = Path(__file__).resolve().parents[1]
+     for kernel in ('owner', 'render'):
+@@ -897,5 +905,4 @@ if __name__ == '__main__':
+         target.write_text(render_assembly(document(kernel)))
+         print(target.name, target.stat().st_size)
+     (root / 'hepta/hia_composite_constructor_errors.py').write_text(
+-        '"""Generated constructor diagnostic ABI; rejection decisions belong to HIA."""\n'
+-        + 'ERRORS = ' + pformat(ERRORS, width=100) + '\n')
++        diagnostic_module_source())
+diff --git a/tools/generate_hia_composite_functions.py b/tools/generate_hia_composite_functions.py
+index fbf009539..9e510d269 100644
+--- a/tools/generate_hia_composite_functions.py
++++ b/tools/generate_hia_composite_functions.py
+@@ -868,14 +868,22 @@ def document(kernel):
+         'module': 'composite_function_' + kernel, 'functions': functions})
+ 
+ 
++def diagnostic_module_source():
++    """Render diagnostic data with its loaded-source registration."""
++    from tools.generate_hia_composite_function_admission import ERRORS as ADMISSION_ERRORS
++    from tools.generate_hia_composite_function_lowering import ERRORS as LOWER_ERRORS
++    from tools.generate_hia_composite_function_terms import ERRORS as TERM_ERRORS
++    errors = dict(sorted({**ADMISSION_ERRORS, **LOWER_ERRORS, **TERM_ERRORS}.items()))
++    return ('"""Generated diagnostic ABI data; all rejection decisions are HIA-owned."""\n'
++            + 'ERRORS = ' + pformat(errors, width=100) + '\n\n\n'
++            + 'from .hia_loaded_source import register_loaded_module as _register_loaded_source\n'
++            + '_register_loaded_source(__name__)\n')
++
++
+ if __name__ == '__main__':
+     for kernel in ('admit', 'records', 'advanced', 'terms', 'render'):
+         target = Path(__file__).resolve().parents[1] / ('examples/hia_bootstrap/composite_function_' + kernel + '.hepta')
+         target.write_text(render_assembly(document(kernel)))
+         print(target.name, target.stat().st_size)
+-    from tools.generate_hia_composite_function_admission import ERRORS as ADMISSION_ERRORS
+-    from tools.generate_hia_composite_function_lowering import ERRORS as LOWER_ERRORS
+-    from tools.generate_hia_composite_function_terms import ERRORS as TERM_ERRORS
+     target = Path(__file__).resolve().parents[1] / 'hepta/hia_composite_functions_errors.py'
+-    target.write_text('"""Generated diagnostic ABI data; all rejection decisions are HIA-owned."""\n'
+-        + 'ERRORS = ' + pformat(dict(sorted({**ADMISSION_ERRORS, **LOWER_ERRORS, **TERM_ERRORS}.items())), width=100) + '\n')
++    target.write_text(diagnostic_module_source())
+diff --git a/tests/test_hia_composite_diagnostic_sources.py b/tests/test_hia_composite_diagnostic_sources.py
+new file mode 100644
+index 000000000..b221fdae7
+--- /dev/null
++++ b/tests/test_hia_composite_diagnostic_sources.py
+@@ -0,0 +1,25 @@
++"""Diagnostic generators preserve complete checked-in module source."""
++from pathlib import Path
++import unittest
++
++from tools import generate_hia_composite_constructor as constructor
++from tools import generate_hia_composite_functions as functions
++
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class CompositeDiagnosticSourceTests(unittest.TestCase):
++    def test_constructor_diagnostics_reproduce_complete_module(self):
++        expected = ROOT / 'hepta/hia_composite_constructor_errors.py'
++        self.assertEqual(constructor.diagnostic_module_source().encode('utf-8'),
++                         expected.read_bytes())
++
++    def test_function_diagnostics_reproduce_complete_module(self):
++        expected = ROOT / 'hepta/hia_composite_functions_errors.py'
++        self.assertEqual(functions.diagnostic_module_source().encode('utf-8'),
++                         expected.read_bytes())
++
++
++if __name__ == '__main__':
++    unittest.main()

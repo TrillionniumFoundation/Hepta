@@ -868,14 +868,22 @@ def document(kernel):
         'module': 'composite_function_' + kernel, 'functions': functions})
 
 
+def diagnostic_module_source():
+    """Render diagnostic data with its loaded-source registration."""
+    from tools.generate_hia_composite_function_admission import ERRORS as ADMISSION_ERRORS
+    from tools.generate_hia_composite_function_lowering import ERRORS as LOWER_ERRORS
+    from tools.generate_hia_composite_function_terms import ERRORS as TERM_ERRORS
+    errors = dict(sorted({**ADMISSION_ERRORS, **LOWER_ERRORS, **TERM_ERRORS}.items()))
+    return ('"""Generated diagnostic ABI data; all rejection decisions are HIA-owned."""\n'
+            + 'ERRORS = ' + pformat(errors, width=100) + '\n\n\n'
+            + 'from .hia_loaded_source import register_loaded_module as _register_loaded_source\n'
+            + '_register_loaded_source(__name__)\n')
+
+
 if __name__ == '__main__':
     for kernel in ('admit', 'records', 'advanced', 'terms', 'render'):
         target = Path(__file__).resolve().parents[1] / ('examples/hia_bootstrap/composite_function_' + kernel + '.hepta')
         target.write_text(render_assembly(document(kernel)))
         print(target.name, target.stat().st_size)
-    from tools.generate_hia_composite_function_admission import ERRORS as ADMISSION_ERRORS
-    from tools.generate_hia_composite_function_lowering import ERRORS as LOWER_ERRORS
-    from tools.generate_hia_composite_function_terms import ERRORS as TERM_ERRORS
     target = Path(__file__).resolve().parents[1] / 'hepta/hia_composite_functions_errors.py'
-    target.write_text('"""Generated diagnostic ABI data; all rejection decisions are HIA-owned."""\n'
-        + 'ERRORS = ' + pformat(dict(sorted({**ADMISSION_ERRORS, **LOWER_ERRORS, **TERM_ERRORS}.items())), width=100) + '\n')
+    target.write_text(diagnostic_module_source())

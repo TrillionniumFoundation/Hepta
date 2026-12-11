@@ -636,7 +636,7 @@ fn f11(v0:readbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:readbuf,v1:mutbuf)
   v2:usize = buffer.len(v0)
   v3:u64 = int.cast(v2) {"mode":"wrap"}
-  v4:u64 = const() {"value":224}
+  v4:u64 = const() {"value":240}
   v5:u64 = const() {"value":184}
   v6:u64 = int.add.wrap(v4,v5)
   v7:bool = compare.lt(v3,v6)
@@ -701,7 +701,7 @@ block b13(v71:readbuf,v72:mutbuf)
   ret(v79)
 block b14(v75:readbuf,v76:mutbuf,v77:u64,v78:u64)
   v80:u64 = const() {"value":8}
-  v81:u64 = const() {"value":224}
+  v81:u64 = const() {"value":240}
   v82:u64 = int.add.wrap(v80,v81)
   v83:u64 = int.add.wrap(v82,v77)
   v84:u64 = int.add.wrap(v83,v78)

@@ -1,0 +1,31 @@
+setUpClass (tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests) ... ERROR
+test_artifact_authority_source_matches_current_generator (tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests.test_artifact_authority_source_matches_current_generator) ... ok
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/tests/test_hia_discovery_bootstrap.py", line 74, in setUpClass
+    cls.service = HIAAgentService(Path(cls.temporary.name) / 'state')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_service.py", line 4363, in _service_bootstrap_dispatch___init__
+    return callee(arguments.pop('self'), arguments.pop('state_root'), **arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_service.py", line 425, in __init__
+    self.identities = installation_manifest()
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/hepta/hia_agent_contract.py", line 437, in installation_manifest
+    entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/aafc30a1b256/Hepta-errors-generator-804/examples/hia_bootstrap/release_stage_worker_compat.hiastd'
+
+----------------------------------------------------------------------
+Ran 1 test in 1.384s
+
+FAILED (errors=1)

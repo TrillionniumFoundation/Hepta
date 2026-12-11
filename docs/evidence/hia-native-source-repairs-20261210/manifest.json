@@ -1,0 +1,133 @@
+{
+  "all_blockers_closed": false,
+  "base_head": "804a7b3e9596085d98e78e2fea4a2865d0267175",
+  "base_tree": "747c356ab009a7af94f4436071036b020dd9e2d9",
+  "created_at_utc": "2026-12-11T01:39:37.020970+00:00",
+  "files": [
+    {
+      "bytes": 6918,
+      "path": "README.md",
+      "sha256": "03e6054d1a410d94dfda52a3d3600c5ef60a4885f467a9125547f2610a149774"
+    },
+    {
+      "bytes": 5037,
+      "path": "archive-members.json",
+      "sha256": "3327e125244d6bc801ed7f0371db025a4ca1ab1bc846afc4a66339f5468e2558"
+    },
+    {
+      "bytes": 1252,
+      "path": "combined-assessment.json",
+      "sha256": "3dad20ad9894cefcb7c3cbfb5beccb6527c51605909497c2a06626b51534d75e"
+    },
+    {
+      "bytes": 2960,
+      "path": "combined-context-tests.json",
+      "sha256": "f6b1d2dbad671bd6f092fa0249ffed2483660d3daf08dc8a16ee182215dcb53a"
+    },
+    {
+      "bytes": 2351,
+      "path": "combined-context-tests.log",
+      "sha256": "30de891e987b83956909e0a63143e552a661e781bbdd832695d62f769c88da66"
+    },
+    {
+      "bytes": 2461,
+      "path": "combined-source-pins.json",
+      "sha256": "fd053ca55198aa7785b1bbf929336ca67c1d6ba049ce13313c20d5a665d397dc"
+    },
+    {
+      "bytes": 3522,
+      "path": "context-repair.patch",
+      "sha256": "b63870c08a7001a3d1504887cec0c66f361024810e9490f63e3e53e139bab9c7"
+    },
+    {
+      "bytes": 345,
+      "path": "context-stack-check.json",
+      "sha256": "18ca82590ac2290f1038482349ed1887c0a2ae5de8b0c4851b871ef04e7f07b7"
+    },
+    {
+      "bytes": 8704,
+      "path": "first-failures.json",
+      "sha256": "4cee3ce19a227a77ddf8cf0a973587707fee60d5f1e6b315a0c7a0f021ca0410"
+    },
+    {
+      "bytes": 2212,
+      "path": "generator-regeneration.json",
+      "sha256": "7fa27d7b460394e48a1e7609193443216660282ca0a9275b096dc8cd160873e9"
+    },
+    {
+      "bytes": 4618,
+      "path": "generator-repair.patch",
+      "sha256": "9e2a0240cec60cdce8701d05fe3c50f30370ad42ace9b7b38cd73d08400b19af"
+    },
+    {
+      "bytes": 2645,
+      "path": "generator-source-pins.json",
+      "sha256": "94aa8c3831f9c057718c9187ec0111b776b39a7d0abe1dfd107efd6865a0b5ed"
+    },
+    {
+      "bytes": 1157,
+      "path": "generator-tests.json",
+      "sha256": "4b099a387a95abc8c7b3ab8db75bc130ee84186dfbb788c240190554f8f3ac1b"
+    },
+    {
+      "bytes": 1558,
+      "path": "generator-tests.log",
+      "sha256": "00c7e45fc6825bdf733862a8f164c998f1fcdb9e0c673c0c44d54603d5b1c4ce"
+    },
+    {
+      "bytes": 130380,
+      "path": "original-ci-logs.tar.xz",
+      "sha256": "214082e56cb677fcf82b33eb05d01fcb797ad8d34070babe40c867448e8ee67a"
+    },
+    {
+      "bytes": 10903,
+      "path": "source-closure-difference.json",
+      "sha256": "daee55fa1f705f3bd164ad20210b5bd5d887f7d92a0c67a41b9999d69738dded"
+    }
+  ],
+  "native_execution_performed_for_this_review": false,
+  "native_qualification_claimed": false,
+  "repository": "TrillionniumFoundation/Hepta",
+  "schema": "hepta.audit.lightweight-stacked-candidate.v1",
+  "validation_scopes": {
+    "804_plus_generator_and_context_patches": {
+      "base_head": "804a7b3e9596085d98e78e2fea4a2865d0267175",
+      "blocked_test_methods": [
+        "tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_context_consumer_accepts_current_discovery_metadata",
+        "tests.test_hia_discovery_bootstrap.DiscoveryBootstrapTests.test_manifest_and_worker_metadata_publish_both_retained_resources"
+      ],
+      "class_setup_errors": 1,
+      "clean_apply_check": true,
+      "combined_context_status": "HOLD_RETIRED_RESOURCE_INITIALIZATION",
+      "context_consumer_execution_reached": false,
+      "context_patch_applied": true,
+      "context_patch_base_head": "1021fec22af909a20d45a5305176b4bbbbb671ee",
+      "executed_test_methods": 1,
+      "generator_source_consistency_passed": true,
+      "missing_source": "examples/hia_bootstrap/release_stage_worker_compat.hiastd",
+      "missing_source_is_one_of_58_retired_paths": true,
+      "native_execution_performed": false,
+      "native_qualification_claimed": false,
+      "passed_test_methods": [
+        "tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests.test_artifact_authority_source_matches_current_generator"
+      ],
+      "previous_eight_generator_tests_rerun": false,
+      "schema": "hepta.audit.combined-context-assessment.v1",
+      "selected_test_count": 3,
+      "source_or_pin_guards_modified": false
+    },
+    "804_plus_generator_patch": {
+      "errors": 0,
+      "failures": 0,
+      "rerun_after_context_stack": false,
+      "skipped": 0,
+      "tests_passed": 8,
+      "unchanged_generated_outputs": 9
+    },
+    "original_804_ci": {
+      "attempt": 1,
+      "failed_run_count": 6,
+      "rerun": false
+    }
+  }
+}
