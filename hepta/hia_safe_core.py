@@ -20,6 +20,7 @@ import time
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact
+from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_x64 import Executor
 
 
@@ -28,6 +29,7 @@ PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v1"
 ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1"
 PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
+LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -87,6 +89,7 @@ UNPROVED_OBLIGATIONS = [
 ]
 CHECKER_SOURCE_FILES = (
     "hia_safe_core.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
+    "hia_safe_core_leaf_elf.py",
     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
 )
 
@@ -190,6 +193,40 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for name in blocks:
         visit(name)
     return fn, blocks
+
+
+def _leaf_core_profile(fn, blocks):
+    """Independent admission; the leaf producer/plan module is not imported."""
+    require(len(fn["params"]) == 1 and fn["params"][0]["type"] == "u8" and
+            fn["returns"] == ["u8"] and fn["effects"] == [] and len(blocks) == 1,
+            "leaf proof requires one pure u8 parameter/result and one block")
+    block = blocks[fn["entry"]]
+    require(block["params"] == fn["params"] and block["term"]["op"] == "ret" and
+            len(block["term"]["values"]) == 1,
+            "leaf proof requires a straight-line scalar return")
+    operations = {"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
+                  "bit.and", "bit.or", "bit.xor", "bit.not"}
+    require(all(op["op"] in operations and len(op["out"]) == 1 and
+                op["out"][0]["type"] == "u8" for op in block["ops"]),
+            "operation or type lies outside the pure u8 leaf proof")
+
+
+def _leaf_machine_profile(machine, binding):
+    """Check every instruction, including unused work; no calls/stack/memory."""
+    rows = list(machine.code.items())
+    require(len(rows) >= 3 and rows[-1][1].op == "ret" and
+            rows[-2][1].op == "immediate_alu" and rows[-2][1].args == ("and", 0, 255),
+            "leaf machine must normalize full RAX once immediately before RET")
+    destinations, sources = {0, 1, 2, 8, 9}, {0, 1, 2, 7, 8, 9}
+    for pc, instruction in rows[:-2]:
+        op, args = instruction.op, instruction.args
+        require(op in {"mov", "imm", "add", "sub", "imul", "and", "or", "xor", "not"},
+                "leaf machine contains an unreviewed call, memory, stack or control operation")
+        require(args[0] in destinations, "leaf machine writes outside its caller-clobbered registers")
+        if op == "imm":
+            require(binding["text"][pc] in (0x48, 0x49), "leaf immediate moves must use the 64-bit form")
+        elif op != "not":
+            require(args[1] in sources, "leaf machine reads outside its explicit scalar registers")
 
 
 class _Theory:
@@ -355,7 +392,7 @@ def validate_safe_core_image(document, image, final_bytes, *, timeout_ms=15000, 
 
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
-                                profile_version=1):
+                                profile_version=1, artifact_layout=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
@@ -366,13 +403,21 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
+    require(artifact_layout is None or type(artifact_layout) is str and artifact_layout == LEAF_LAYOUT,
+            "unknown supplied-artifact layout")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
     fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                          profile_version=profile_version)
+    leaf = artifact_layout == LEAF_LAYOUT
+    if leaf:
+        require(profile_version == 1 and foreign_buffer_exports == (),
+                "leaf layout has its own v1 scalar-only proof profile")
+        _leaf_core_profile(fn, blocks)
+        artifact_profile = LEAF_ARTIFACT_PROFILE
     identity = _checker_source_identity()
     checker_identity = identity
-    binding = bind_final_artifact(object_bytes, final_bytes, fn["name"])
+    binding = (bind_scalar_leaf_artifact if leaf else bind_final_artifact)(object_bytes, final_bytes, fn["name"])
     try:
         z = importlib.import_module("z3")
     except ImportError as exc:
@@ -387,6 +432,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
     machine = Executor(t, binding, t.words, t.loan)
+    if leaf:
+        _leaf_machine_profile(machine, binding)
     observed = machine.run()
     # The abstract stack is keyed by exact offsets.  Foreign data is a separate
     # array only under this explicit disjointness premise; numeric ABI guards
@@ -418,6 +465,17 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
+        if leaf:
+            subject["artifact_layout"] = LEAF_LAYOUT
+        claims = dict(CLAIMS) if complete else {}
+        if leaf and complete:
+            claims.update(no_explicit_stack_or_caller_memory_access=True,
+                          no_calls_imports_or_relocations=True, entire_function_is_straight_line=True)
+        assumptions = list(ASSUMPTIONS)
+        if leaf:
+            assumptions = [ASSUMPTIONS[0],
+                "The conforming loader maps the checked single-function, zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+                ASSUMPTIONS[3], ASSUMPTIONS[5]]
         checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
                    "source_identity": checker_identity, "solver": solver_identity,
                    "producer_reemission_used": False}
@@ -434,8 +492,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 "model_counts": {"decoded_instructions": len(machine.code), "symbolic_machine_steps": machine.steps,
                                  "machine_terminal_paths": len(observed), "core_terminal_paths": len(reference),
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
-                "obligations": list(reports), "claims": dict(CLAIMS) if complete else {},
-                "assumptions": list(ASSUMPTIONS), "limits": dict(LIMITS),
+                "obligations": list(reports), "claims": claims,
+                "assumptions": assumptions, "limits": dict(LIMITS),
                 "elapsed_seconds": time.monotonic() - t.started}
 
     def check_deadline():
