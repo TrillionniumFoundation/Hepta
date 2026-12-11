@@ -56,6 +56,11 @@ def historical_fixture(destination):
     commit = git("rev-parse", HISTORICAL_COMMIT + "^{commit}").decode().strip()
     if commit != HISTORICAL_COMMIT or git("show", commit + ":" + TEST_SOURCE) != original_source():
         raise ValueError("complete historical NDU test source provenance differs")
+    # The original custody author checks actual HEAD, index and Git objects.
+    # Keep that contract by creating ordinary Git metadata for this exact
+    # historical tree before independently extracting every archived byte.
+    subprocess.run(["git", "clone", "--shared", "--no-checkout", str(ROOT), str(destination)],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
     process = subprocess.Popen(["git", "-c", "core.fsmonitor=false", "archive", "--format=tar", commit],
                                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     names = []
@@ -88,11 +93,20 @@ def historical_fixture(destination):
     expected = git("ls-tree", "-r", "--name-only", commit).decode().splitlines()
     if sorted(names) != sorted(expected) or (destination / TEST_SOURCE).read_bytes() != original_source():
         raise ValueError("complete historical fixture inventory differs")
+    subprocess.run(["git", "-C", str(destination), "reset", "--mixed", commit],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    actual = subprocess.check_output(["git", "-C", str(destination), "rev-parse", "HEAD"],
+                                     timeout=30).decode().strip()
+    if actual != commit:
+        raise ValueError("historical Git checkout does not select the complete original commit")
     # Both files are prerequisites authored by the original checkout. They are
     # never substituted into the actual current tree or its physical captures.
-    subprocess.run([sys.executable, "-B", "-m", "tools.generate_hia_core_host_custody"],
-                   cwd=destination, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                   timeout=120)
+    custody = subprocess.run([sys.executable, "-B", "-m", "tools.generate_hia_core_host_custody"],
+                             cwd=destination, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             timeout=120)
+    if custody.returncode != 0:
+        raise ValueError("original historical host-custody author failed: " +
+                         (custody.stdout + custody.stderr).decode(errors="replace"))
     return len(names)
 
 
