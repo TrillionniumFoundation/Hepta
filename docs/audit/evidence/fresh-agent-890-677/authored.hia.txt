@@ -1,0 +1,9 @@
+hia-asm.v1 hepta.hia.program.v8 audit_transform
+fn hia_audit_transform(x:u8) -> (u8) effects() entry(entry)
+block entry(x:u8)
+  c90:u8 = const() {"value":90}
+  mixed:u8 = bit.xor(x,c90)
+  c17:u8 = const() {"value":17}
+  answer:u8 = int.add.wrap(mixed,c17)
+  ret(answer)
+end

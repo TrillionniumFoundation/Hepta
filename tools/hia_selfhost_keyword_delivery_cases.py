@@ -1,12 +1,20 @@
 """Component-aware ELF and syscall CLI observations for the keyword bundle."""
 from __future__ import annotations
+import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import struct
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+if __package__ in {None,""}:
+    sys.path.insert(0,str(ROOT))
 from tools import qualify_hia_selfhost as native
 from tools.qualify_hia_selfhost_cli import execute,inspect_executable,padded_source
-from tools.build_hia_selfhost_keyword_bundle import frame,pack_components,inspect_bundle
+from tools.build_hia_selfhost_keyword_bundle import frame,pack_components,inspect_bundle,current_sources
 from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
 from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
 
@@ -193,3 +201,112 @@ def qualify_delivery(directory,compilers,sources,modified_sources,reference,chec
                        "elf":elf,"cli":cli})
     checks["component_aware_elf_and_cli_family_inventory"]=len(result)==2
     return result
+
+
+REQUEST_SCHEMA="hepta.hia.keyword-delivery-phase-request.v1"
+REPORT_SCHEMA="hepta.hia.keyword-delivery-phase.v1"
+
+
+def _validate_phase_pins(pins):
+    if type(pins) is not dict:
+        raise ValueError("delivery phase pins must be an object")
+    for name,identity in pins.items():
+        if (type(name) is not str or type(identity) is not dict
+                or set(identity)!={"path","sha256"}
+                or type(identity["path"]) is not str
+                or not Path(identity["path"]).is_absolute()
+                or type(identity["sha256"]) is not str
+                or len(identity["sha256"])!=64
+                or any(c not in "0123456789abcdef" for c in identity["sha256"])):
+            raise ValueError("delivery phase input pin is not canonical")
+
+
+def qualification_phase(request_path):
+    """Run all existing ELF or CLI observations in one fresh oracle process."""
+    request=json.loads(Path(request_path).read_text())
+    if (type(request) is not dict
+            or set(request)!={"schema","family","compiler_label","directory","inputs",
+                              "source_manifest_sha256","component_images"}
+            or request["schema"]!=REQUEST_SCHEMA or request["family"] not in {"elf","cli"}
+            or request["compiler_label"] not in {"original","modified"}
+            or type(request["directory"]) is not str
+            or not Path(request["directory"]).is_absolute()
+            or not Path(request["directory"]).is_dir()):
+        raise ValueError("unknown component delivery phase request")
+    family,label=request["family"],request["compiler_label"]
+    required={"native_observer","compiler","source_initializer","source_semantic",
+              "source_packer","modified_semantic_source","sample","sample_image"}
+    if family=="cli":
+        required.add("reference")
+        if label=="original":
+            required.update(f"upgrade_M{generation}_{component}"
+                            for generation in (1,2,3) for component in SOURCE_PATHS)
+    _validate_phase_pins(request["inputs"])
+    _validate_phase_pins(request["component_images"])
+    if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
+        raise ValueError("component delivery phase input inventory differs")
+    native.validate_contract()
+    before=current_sources()
+    if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
+        raise ValueError("component delivery source identity differs")
+    data=native._read_phase_inputs(request["inputs"])
+    component_data=native._read_phase_inputs(request["component_images"])
+    current={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    modified=native.mutate_compiler(current["semantic"])
+    selected=current["semantic"] if label=="original" else modified
+    if (data["source_initializer"]!=current["initializer"]
+            or data["source_packer"]!=current["packer"]
+            or data["source_semantic"]!=selected
+            or data["modified_semantic_source"]!=modified
+            or data["sample"]!=native.SAMPLE.read_bytes()):
+        raise ValueError("component delivery sources differ from the selected source generation")
+    inspect_bundle(data["compiler"],component_data["initializer"],component_data["semantic"])
+    directory=Path(request["directory"])
+    (directory/(label+"-bytesum.image.bin")).write_bytes(data["sample_image"])
+    if family=="cli" and label=="original":
+        for generation in (1,2,3):
+            for component in SOURCE_PATHS:
+                (directory/f"M{generation}-{component}.image.bin").write_bytes(
+                    data[f"upgrade_M{generation}_{component}"])
+    native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
+    compiler=Path(request["inputs"]["compiler"]["path"])
+    images={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
+    sources={key:data["source_"+key] for key in SOURCE_PATHS}
+    modified_sources={**sources,"semantic":data["modified_semantic_source"]}
+    checks={}
+    started=time.monotonic_ns()
+    if family=="elf":
+        observations=qualify_elf(directory,label,compiler,images,sources,checks)
+    else:
+        reference=json.loads(data["reference"])
+        observations=qualify_cli(directory,label,compiler,images,sources,modified_sources,reference,checks)
+    after_inputs=native._read_phase_inputs(request["inputs"])
+    after_components=native._read_phase_inputs(request["component_images"])
+    if current_sources()!=before or after_inputs!=data or after_components!=component_data:
+        raise ValueError("component delivery phase source or image custody changed")
+    if not checks or any(type(value) is not bool for value in checks.values()):
+        raise ValueError("component delivery checks must be nonempty booleans")
+    return {"schema":REPORT_SCHEMA,"family":family,"compiler_label":label,
+        "source_manifest_sha256":request["source_manifest_sha256"],
+        "input_sha256":{key:value["sha256"] for key,value in request["inputs"].items()},
+        "component_image_sha256":{key:value["sha256"] for key,value in request["component_images"].items()},
+        "checks":checks,"observations":observations,"status":"PASS" if all(checks.values()) else "FAIL",
+        "elapsed_ns":time.monotonic_ns()-started,"worker_pid":os.getpid(),
+        "python":{"isolated":bool(sys.flags.isolated),"no_site":bool(sys.flags.no_site),
+                  "dont_write_bytecode":bool(sys.flags.dont_write_bytecode)},
+        "fresh_host_oracle_process":True,"successor_process_reuse":False}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase-request",type=Path,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    args=parser.parse_args()
+    result=qualification_phase(args.phase_request)
+    args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+    print(json.dumps({"status":result["status"],"checks":len(result["checks"])}))
+    raise SystemExit(0 if result["status"]=="PASS" else 1)
+
+
+if __name__=="__main__":
+    main()

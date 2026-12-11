@@ -27,6 +27,7 @@ SOURCE_FILES = (
     'tools/hia_selfhost_keyword_cases.py',
     'tools/hia_selfhost_keyword_delivery.py',
     'tools/hia_selfhost_keyword_delivery_cases.py',
+    'tools/hia_selfhost_keyword_names.py',
     'tests/test_hia_selfhost_keyword_modules.py',
     'tests/test_hia_selfhost_keyword_delivery.py',
     'docs/HIA_AGENT_SELFHOST_SHARED_V1.md',

@@ -126,10 +126,28 @@ tail sentinel compared with the original compiler.
 New and original native lookup results are compared. Scanner controls compare
 machine output and first-error state with the matching predecessor.
 
-The original 17 families without monolithic own-source assumptions run unchanged
-against both bundles. ELF/CLI qualification explicitly distinguishes semantic
-components from complete bundles: linked and syscall executable bundles really
-compile all three sources, then freshly produced HIA packers recompose them.
+Sixteen original families without monolithic own-source assumptions run unchanged
+against both bundles. Names qualification retains every original ordinary case,
+refusal, non-first-entry and equal-hash control. Before B1 it independently admits
+alpha-renamed and module-renamed sources for each of the three components.
+Actual R1/R2 bundles compile all three renamed sources and use their newly
+produced HIA packers to recompose complete initialized compilers. Alpha E1/E2
+also executes the syscall compiler on all three sources before native repacking.
+Each component is compared with its own expected image, separately from the
+complete bundle. The classic monolithic names helper remains unchanged.
+
+ELF/CLI qualification likewise distinguishes semantic components from complete
+bundles: linked and syscall executable bundles really compile all three sources,
+then freshly produced HIA packers recompose them.
+
+All 19 families run as fresh oracle processes in the same two-worker queue.
+The existing bounded archive lane has one worker and at most two completed
+unsealed stages; it makes no native calls. Every oracle and archive future,
+including errors, is observed before the report can complete. ELF and CLI
+receive separately pinned component sources/images and run their full existing
+controls in this queue. The entire operation still uses the original 180+3
+process-owner budget; there is no additional delivery deadline.
+
 Unrelated programs, exact limits, read/write failures, initialized workspace
 lifetime and modified-source causality remain gates.
 
