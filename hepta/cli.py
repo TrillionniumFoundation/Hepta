@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
+from .hia_core_api import BUILD_TARGETS, BUILD_TARGET_HELP
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 def agent_capabilities():
@@ -20,7 +21,11 @@ def agent_capabilities():
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
         "build": {"backend": "native", "kind": "object",
-                  "target": "x86_64-unknown-linux-gnu", "fallback": False,
+                  "target": BUILD_TARGETS[0], "fallback": False,
+                  "target_choices": list(BUILD_TARGETS),
+                  "native_cli_emission_targets": [BUILD_TARGETS[0]],
+                  "hosted_arm_object_targets": list(BUILD_TARGETS[1:]),
+                  "arm_objects_require_no_native_helpers": True,
                   "available_backends": ["native", "selfhost"],
                   "selfhost": {"input": "bounded primitive Core v8 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
@@ -73,7 +78,8 @@ def _reference_hia_main(argv=None):
         if action=="build":
             command.add_argument("--backend", choices=["native", "selfhost"], default="native")
             command.add_argument("--kind", choices=["object"], default="object")
-            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=BUILD_TARGETS, default=BUILD_TARGETS[0],
+                                 help=BUILD_TARGET_HELP)
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
@@ -177,14 +183,11 @@ def _reference_hia_main(argv=None):
             output_json(inspect_program(program))
             return 0
         if args.hia_action == 'build':
-            if args.backend == 'selfhost':
-                from .hia_program_selfhost import build_program_selfhost
-                result = build_program_selfhost(program, args.output,
-                    manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
-                    kind=args.kind, target=args.target)
-            else:
-                from .hia_program_native import build_program_machine
-                result = build_program_machine(program, args.output, kind='object', linker='cc')
+            from .hia_core_api import build_core
+            result = build_core(program, args.output, backend=args.backend,
+                kind=args.kind, target=args.target,
+                linker='cc' if args.backend == 'native' and args.target == BUILD_TARGETS[0] else None,
+                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':

@@ -7,9 +7,13 @@ This component adds one explicit public Core API to the current source tree:
 - In-memory object: `hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object`.
 - New-path publication: `hepta.hia_arm64_scalar.build_macos_arm64_scalar_object`.
 
-The implementation is hosted Python. The default CLI, installed MCP producer,
-x86 backend, operator selections, release pins and selfhost compiler are
-unchanged. This API is not a claim of native execution, selfhosting, semantic
+The implementation is hosted Python. The explicit ordinary interface is
+`hia build source.core.json --backend native --target arm64-apple-macos13 -o program.o`,
+or `hepta.hia_core_api.build_core(program, output, target="arm64-apple-macos13")`.
+It accepts only object output, without linker or extra build options. Native
+CLI/helper selections are refused; the dispatcher does not bypass a selected
+owner. The default x86 target, installed MCP producer and selfhost compiler
+retain their existing scope. This API is not a claim of native execution, selfhosting, semantic
 refinement, Android/iOS support or a common installation release.
 
 ## Closed input and output contract
