@@ -8,7 +8,7 @@ As of **2026-12-11, America/New_York**. See the [current full architecture audit
 
 | Scope | Exact source | Meaning |
 | --- | --- | --- |
-| Current Hepta candidate | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold, CLI and full official push CI pass; original PR CI pending |
+| Qualified and merged Hepta source | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold, CLI, full exact push and original PR Core/formal/NDU pass; merged by #1269 as 3a418e4cd05aab4fd255be9631b013bb2244eb31 with the same tree |
 | Retained backend/device/Agent subject | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Original source for observations below; not relabeled as a whole-tree 1775 rerun |
 | Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh joint/helper gates passed; full Runtime gate pending |
 | Retained Runtime observation | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | Actual successful common/audited MCP/SSH pair with 890, and fixed binary for the fresh-context Agent trial |
@@ -48,7 +48,7 @@ Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds wi
 
 ## Current b927 / 1775 joint observation
 
-Both original actual MCP/SSH integration lanes passed: **common 10/10, audited 18/18**, with new source-bound cold runs of 97.782 and 141.409 seconds within the unchanged 180+3 limit. Before/after source snapshots match the exact pair. The object control still executes all 256 u8 inputs; the shared scenario retains final-byte proofs but does not execute its function or enable evaluation/adoption. Original helper tests passed **49 tests in both feature modes**. Complete Rust exact/prospective CI remains pending.
+Both original actual MCP/SSH integration lanes passed: **common 10/10, audited 18/18**, with new source-bound cold runs of 97.782 and 141.409 seconds within the unchanged 180+3 limit. Before/after source snapshots match the exact pair. The object control still executes all 256 u8 inputs; the shared scenario retains final-byte proofs but does not execute its function or enable evaluation/adoption. Original helper tests passed **49 tests in both feature modes**. Complete exact-source Rust CI passed; the prospective-merge workflow remains in progress.
 
 [Original source-bound joint evidence](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json).
 
@@ -92,9 +92,13 @@ The supplied-byte verifier proves stated properties in its declared finite Core/
 
 [PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) publishes the separate keyword initializer/semantic/packer design at `c39158c1c50959d364aba2b7dc41b9ac8b8f6035`, tree `78304618db4c5a196317a383796377d0becc4914`. The semantic component uses 125 functions / 1,457 blocks / 7,749 instructions: 387 fewer instructions and 13 fewer blocks, with unchanged per-image limits. The 128-function ceiling remains. Default classic cold, Core-JSON manifest and Agent/MCP producer are unchanged.
 
-Independent source review found and corrected two ABI issues before the freeze: larger valid workspace rejection and changed first-error ordering for multiple invalid lengths. Frozen-source classic cold passed 11/11 outer and 5,049/5,049 inner checks in 78.14 seconds with all 3,127 tracked files unchanged. **The first full module qualification failed:** ten of 5,125 inner checks concern names-family alpha/module source image identities. The failure and complete cleanup are preserved. The old helper hard-codes the monolithic selfhost source, including its previously passing ELF reconstruction. The candidate is not yet qualified or merged; component-aware reconstruction must retain every original relevant positive and negative control.
+Independent source review found and corrected two ABI issues before the freeze: larger valid workspace rejection and changed first-error ordering for multiple invalid lengths. Frozen-source classic cold passed 11/11 outer and 5,049/5,049 inner checks in 78.14 seconds with all 3,127 tracked files unchanged. **The first full module qualification failed:** ten of 5,125 inner checks concern names-family alpha/module source image identities. The failure and complete cleanup are preserved. The old helper hard-codes the monolithic selfhost source, including its previously passing ELF reconstruction. A separate original CI attempt reached its unchanged 180-second deadline with complete cleanup. The candidate is not yet qualified or merged; component-aware reconstruction must retain every original relevant positive and negative control. Its successor is also restoring the original bounded archive lane and shared two-worker family schedule, including actual ELF/CLI delivery.
 
 The [full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md) records source identities, actual capacity, table/ownership assumptions and the original failure hashes.
+
+## Shared execution lifecycle implementation
+
+An independent candidate is now being implemented from qualified Hepta main. Its proposed operator selector is `selfhost-scalar-shared-execution-v1`; the existing build/proof-only delivery and default refusal remain unchanged. Evaluation, adoption and future lease invocation must share one captured Core/object/final/proof subject, fresh child-owned verification, sealed/live RX byte binding and complete-RAX observations. The original deadlines, durable request owner, budget, slot CAS and journal remain authoritative. The paired Runtime provider must accept exactly the same explicit profile. This work is not yet qualified. See the [source-based design and acceptance plan](audit/evidence/selfhost-scalar-execution-plan-1775/PROPOSAL.md).
 
 ## Remaining product acceptance
 

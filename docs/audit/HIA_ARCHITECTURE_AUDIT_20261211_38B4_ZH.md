@@ -12,7 +12,7 @@ HIA 已有独立的语法、类型、控制流、资源及效果语义，也有�
 
 ## 精确版本、已完成合入及共同候选
 
-当前共同 Hepta 候选为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold、原生 CLI 检查及完整官方 push CI；原 PR CI 仍在进行。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
+已合入的共同 Hepta 源码为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold、原生 CLI、完整官方 push 及 PR Core、formal、NDU 检查，并由 #1269 合入 main，合并提交 `3a418e4cd05aab4fd255be9631b013bb2244eb31`。根审查者独立核对合并树与实际 PR 检查树完全一致。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
 
 配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 当前为 `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`、tree `74b69169476bc46bcfff00640363e1a89c72c734`，两条联合门禁固定 Hepta 1775。它以 6774115f 与已经合入的安装清单文档 5953493 为父提交；对 677 仅修改两个 workflow pin 和该文档，Rust、依赖、catalog、provider、harness 及生成契约字节不变。677 先前修复实际 router 描述并正常重生 REA mapping，229 个 OPEN 状态没有改变。677/890 的真实联合成功仍保留在其原版本；新 b927/1775 必须取得自己的完整与联合资格。
 
@@ -237,7 +237,7 @@ QEMU 运行是有价值的 ISA/ABI 证据，不等于物理手机验收。Clang 
 
 ## 本轮后续整合记录
 
-本节与同目录 JSON 持续按精确提交和实际结果更新，保留一份最终报告。性能、平台和文档修复的最终合入状态将在资格检查结束后写入。
+本节与同目录 JSON 持续按精确提交和实际结果更新，保留一份最终报告。通过资格的整合和文档修复按真实合并提交记录；独立后继保留各自资格状态。
 
 ### 已合入叶函数基础（本轮）
 
@@ -296,12 +296,12 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 - runtime catalog 使用条件 schema 的 `else`，旧 Rust validator 不支持，导致 catalog 初始化失败。新增正确的 if/then/else 选择与两分支递归词汇检查；缺少 if 时不施加 then/else。保留未知关键词拒绝及原 object 默认，独立复核未发现该范围的阻断。
 - runtime `01735f0e` 的完整本机 all-features suite 为 2735 成功 / 1 失败，另有 46 平台跳过；原 helper CI 的 49 项为 48 成功 / 1 失败。实际 Rust router 的 hia_emit 描述仍为 object-only，与新 catalog 不一致。两条真实 MCP/SSH 联合门禁也在该 catalog 检查处停止，尚未进入 worker 场景。修复 `934682cb` 只同步这一注册说明，保留原断言和完整失败。早先 47 项专项未包含 router 集成检查，不能称整套通过。
-- Hepta #1268 的旧 cold CI 保留 `QUALIFICATION_TIMEOUT`：原 180+3 秒，returncode -9，6/11，清理完成；未放宽额度。最终 890 的 GitHub 对应 cold 步骤与本机全新 cold 均成功，整个最终 native CI 仍须单独完成。
+- Hepta #1268 的旧 cold CI 保留 `QUALIFICATION_TIMEOUT`：原 180+3 秒，returncode -9，6/11，清理完成；未放宽额度。最终 890 的 GitHub 对应 cold 步骤与本机全新 cold 均成功，890 的后续原 CLI 失败继续保留，1775 通过完整修复门禁后合入。
 - #1264 曾因 sdist 漏发 shared guide 失败，已补入 MANIFEST.in 并保留原安装资源检查；#1261 的来源分类修复如上。修复没有删除原断言或用合成数据替换实际执行。
 
 ### 最终整合状态
 
-此节待原始完整 CI 与实际联合结果终态后更新。所有旧失败和原 source pins 保留。生产配置未改；整个 worker 全 HIA 自举、shared evaluate/adopt/rollback、完整 A64 selfhost/ISA 证明、GPU/NPU、通用性能领先和 NDU 净收益仍未由本轮有限结果证明。
+Hepta 的共同源码已通过完整原始 CI，并由 #1269 合入 `3a418e4c…`，合并树与测试树相同。Runtime b927 的共同/审计/helper 及精确提交完整 Rust 检查已成功；合并预览的完整流程仍在执行。容量模块 c391 保留本地 names 失败与官方 180 秒超时，后继正在修复。shared 执行闭环已另开实施，尚未取得资格。所有旧失败和原 source pins 保留。生产配置未改；整个 worker 全 HIA 自举、完整 A64 selfhost/ISA 证明、GPU/NPU、通用性能领先和 NDU 净收益仍未由本轮有限结果证明。
 
 ### 容量模块候选 c391：已发布，匹配资格进行中
 
@@ -315,11 +315,14 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 新的 build/qualification 入口要求匹配当前 source manifest 的完整 cold 报告；分别固定三个组件及 bundle 的来源和字节。flat、ELF object、Linux syscall executable 三种包装使用同一组合，ET_EXEC 的完整固定前缀和实际组件体逐代绑定。结构校验只证明初始化协议与范围，**不能认证任意被篡改的合法结构表**；完整入口依赖固定 initializer 与私有、无外部并发修改的工作区。裸 semantic 映像不是完整编译器。
 
-原 17 个不含单体 own-source 假设的资格族保持不变，ELF/CLI 由真实 bundle 重编三个组件并重新打包。资格必须取得 B1/B2/B3、修改后三代的因果性、原错误/容量/输入输出约束及 180+3 秒的进程所有权限制。**目前仍是独立候选：默认 classic cold、Core JSON manifest、Agent/MCP producer 均未切换，完整模块资格与官方 CI 不能记为已经通过。**
+c391 原尝试保留 17 个旧测试族，另适配 ELF/CLI；实际失败随后揭示 names 也包含单体 own-source 假设。后继必须保留 16 个可直接复用的族，并对 names、ELF、CLI 做完整组件感知适配，仍覆盖原 19 族。资格必须取得 B1/B2/B3、修改后三代的因果性、原错误/容量/输入输出约束及 180+3 秒的进程所有权限制。**目前仍是独立候选：默认 classic cold、Core JSON manifest、Agent/MCP producer 均未切换，完整模块资格与官方 CI 不能记为已经通过。**
 
 冻结 c391 的原 cold 已通过：11/11 外层、5049/5049 内部，78.141595 秒，3127 个受控文件前后完全相同，报告 SHA256 `aa3b86fcada386d53117d66a00f43d116275895d804de1db1ee86c60e68b031d`。随后第一次完整模块资格真实失败，原始 180+3 秒限制未改且清理完整；5125 项内部检查中 10 项失败，分别是 names 测试族原始/修改组的 alpha/module R1/R2 八项，以及两个族状态。内部报告 SHA256 `4e99f736edeb6491b4a65eced04840e115ba292c3e3a0f2b79c22298aa1c0ae8`，外层报告 `75b0b2e3115fd9d23be6df483c8138d60616d997fc42b033b7ccf4d501cfde9d`。根因已定位：旧 names helper 硬读单体 selfhost.hepta，phase 没有使用传入的 semantic source，所以 R1/R2 重建旧单体却与新 bundle 比较；此前通过的 alpha ELF 路径也只覆盖旧单体。必须补上组件感知的真实改名与重组链，不能仅替换期待哈希。原失败完整保留。
 
 [冻结候选设计与公开入口](https://github.com/TrillionniumFoundation/Hepta/blob/c39158c1c50959d364aba2b7dc41b9ac8b8f6035/docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md)。原始只读 [方案](evidence/selfhost-capacity-89028d51/PROPOSAL.md)、[预算](evidence/selfhost-capacity-89028d51/proposal.json) 和 [125 函数调用清单](evidence/selfhost-capacity-89028d51/function-index.json) 保留为实施前证据。
+
+
+官方 c391 PR Core 48878522660 还出现独立的 180 秒超时，source 21 个步骤成功，native 在新模块资格步骤失败并完整清理。专用 artifact `16571706058`（44,570,687 字节，SHA256 `22feb240adefdf5629b53d082e16c54f1ea8ab22e50ab4619d9bd03225f351c0`）保留 28 个已结束的 family 进程报告；截止时 multi 两组仍执行，剩余族及后续 ELF/CLI 未完成。六代实际编译回执合计约 9.3 秒，不能把全部超时归因于自举发射。源码和原始时序显示新候选同步封存占用测试槽位、ELF/CLI 又在队列后串行执行；旧主线已有一个归档线程、最多两个待封存阶段以及两名测试 worker 的有界方案。后继优先恢复该调度与完整归档约束，原 180+3 秒和测试库存保持。过程退出不等于该族通过；names 的原失败仍独立保留。详见 [官方超时及阶段证据](evidence/selfhost-capacity-c391/ORIGINAL_CI_TIMEOUT.json)。
 
 ### 已合入的安装清单说明修复
 
@@ -327,7 +330,7 @@ CPU 固定但没有独占，频率及其他任务未控制；间接调用开销�
 
 ### 配套 677 / 890 的真实联合观察
 
-runtime `6774115f` 对 Hepta `89028d51` 的 [common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502257)、[audited](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502129) 及 [49 项两配置 helper](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502264) 均通过。原 object 实际 MCP/公开 CLI 字节相同并经独立 C consumer 执行 256 个输入；新 shared 场景保留独立最终字节证明、查询和实际 object/final 捕获，但没有调用其 shared 函数。该联合成功不能替代 Hepta 完整 CLI 作业，后者发现的平台 route 缺陷正在独立后继候选修复。完整 Rust CI 仍单独跟踪。
+runtime `6774115f` 对 Hepta `89028d51` 的 [common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502257)、[audited](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502129) 及 [49 项两配置 helper](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48862502264) 均通过。原 object 实际 MCP/公开 CLI 字节相同并经独立 C consumer 执行 256 个输入；新 shared 场景保留独立最终字节证明、查询和实际 object/final 捕获，但没有调用其 shared 函数。该联合成功不能替代 Hepta 完整 CLI 作业，后者发现的平台 route 缺陷后来由 1775 的完整原门禁重新验证并合入。677 的完整 Rust 运行后来被取消；它的历史联合成功不替代新 b927 的完整资格。
 
 ### 原生 CLI 修复候选 1775 的匹配资格
 
@@ -335,7 +338,7 @@ runtime `6774115f` 对 Hepta `89028d51` 的 [common](https://github.com/Trillion
 
 1775 同步了实际 HIA 控制与格式源码、明确平台分派，并传递 kind/target。原 20 项 CLI 测试全保留，加入 3 项实际对象架构、冲突目标和 selected-native 拒绝检查。匹配源码 cold 为 11/11、嵌套 5049/5049，80.755 秒，保留原 180+3 秒；原 CLI gate 为 23 项、0 skip、8.879 秒。3114 个文件执行前后不变。source authority 仍为 968 个成员，只有 8 项 hash 改变，另有正常重生的契约文件；后端、selfhost 编译器、Core API 和 Agent 服务代码未改。
 
-这组本地 CLI 使用 CPython 3.14.4；官方完整 CI 使用自身 3.14.10 环境，仍须单独完成。实际发射的 ELF/Mach-O machine 字段已检查，但不是新的 ARM 真机调用。所有 hosted ARM 后端在 selected native manifest 环境下继续拒绝。公开证据：[1775 摘要](evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json)、[8 项来源差量](evidence/cli-platform-sync-1775befa/PUBLIC_SOURCE_AUTHORITY_DIFF.json)、[本地环境](evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json)、[CLI 原始日志](evidence/cli-platform-sync-1775befa/cli-native-tests.public.log)。
+这组本地 CLI 使用 CPython 3.14.4；官方完整 CI 已在自身 3.14.10 环境通过 push 及原 PR 门禁，见末节真实合入记录。实际发射的 ELF/Mach-O machine 字段已检查，但不是新的 ARM 真机调用。所有 hosted ARM 后端在 selected native manifest 环境下继续拒绝。公开证据：[1775 摘要](evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json)、[8 项来源差量](evidence/cli-platform-sync-1775befa/PUBLIC_SOURCE_AUTHORITY_DIFF.json)、[本地环境](evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json)、[CLI 原始日志](evidence/cli-platform-sync-1775befa/cli-native-tests.public.log)。
 
 ### 独立新上下文 Agent：一次实际闭环
 
@@ -356,3 +359,19 @@ Agent 自己未执行函数。根代理随后另行读取这三个确切产物�
 原 object 对照仍经真实 MCP/CLI 字节比较和 256 个输入执行；新 shared 场景的 33 次工具调用保留实际对象/最终映像、五个原始 SMT 查询及拒绝 evaluate/adopt 的边界。该 shared 场景没有调用生成函数，与另一份 677/890 新 Agent 的实际消费者观察分开。原 helper 在两种 feature 模式均为 49 项成功。公开原始材料索引见 [runtime 配对资格](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json)。
 
 b927 完整 Rust exact/prospective 作业 [48870000397](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000397) 此时仍在运行。旧 677 完整作业 48862502240 已取消，没有取得整套全绿资格。1775 的较早 exact push 已在官方 CPython 3.14.10 通过原 CLI step42；其完整后续和正式 PR 作业继续单独跟踪。
+
+
+### Hepta 主候选的完整资格与真实合入
+
+#1269 已合入 main，合并提交 `3a418e4cd05aab4fd255be9631b013bb2244eb31`、tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。原 PR Core run 48867908078 的 source 20/20 步骤、native 72/72 步骤全部成功；formal 48867907936、NDU 48867907994 及两个 exact push Core 记录均成功。实际 PR checkout `2f8dab797577e980680954c3d36754f639705b4d` 的树、1775 head 的树与最终 main 合并树一致。原生日志 493434 字节，SHA256 `00ccb07a5d3f62128eb39dfa573309d04efa027a1cbb50d97c177ff9af992c21`，46 组 unittest 汇总没有跳过或错误；这仍是有限程序和执行路径的工程资格，不能提升成整个语言健全性证明。
+
+原始 890 CLI 失败没有删除；其修复由完整原始门禁重新验证。容量 #1274 是另一个候选，其 c391 模块资格失败及后续修复不计入本次成功。[完整官方检查摘要](evidence/cli-platform-sync-1775befa/PUBLIC_OFFICIAL_PR_CI.json)。
+
+
+### 正在实施：窄 selfhost shared 的 Agent 执行闭环
+
+基于已合入 Hepta 3a418e4c 和冻结 runtime b927，已从完整只读方案转入独立候选实施。建议的管理员选择为 `selfhost-scalar-shared-execution-v1`；当前公开 `selfhost-scalar-shared-v1` 的构建/证明含义与默认拒绝执行继续保留。这是尚未取得资格的新实现，不是已合入能力。
+
+源码审查发现 Hepta service、runner、后续 lease 和 Rust provider 都需要协调修改。baseline 与 candidate 必须分别保存完整 Core/object/final/proof subject；原受限 child 内重新验证、密封并绑定整段实际 RX 字节、观察完整 RAX，再做运行后的映像核对。evaluate、adopt 和未来 invoke_lease 必须走同一条执行路线，沿用原预算、CAS、generation/epoch、旧 lease、rollback 和 journal 事务。证明及装载成本计入原剩余额度；mutation owner 仍由 tool + request_key 定义，不能用新 profile 产生第二份执行机会。Rust 当前也明确拒绝 shared 的执行成功结果，单改 Hepta 会导致外层协议与已发生效果不一致。
+
+完整实施前资料：[设计与逐文件改动面](evidence/selfhost-scalar-execution-plan-1775/PROPOSAL.md)、[结构化源码索引](evidence/selfhost-scalar-execution-plan-1775/proposal.json)。后继需取得同源 Hepta/runtime 的真实 MCP 评测、采用、租约、回退及错误/恢复控制；B09 的独立消费者观察不能代替这些生命周期资格。
