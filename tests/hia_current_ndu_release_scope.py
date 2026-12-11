@@ -123,6 +123,7 @@ class CurrentNduProductionScopeTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, observation)
             self.assertIn("Ran 10 tests", observation)
             self.assertTrue(observation.rstrip().endswith("OK"), observation)
+            print(observation, end="" if observation.endswith("\n") else "\n", flush=True)
             print("\n" + json.dumps({
                 "scope": "HISTORICAL_PHYSICAL_SOURCE_ONLY", "commit": HISTORICAL_COMMIT,
                 "complete_tracked_files": count, "original_methods": 10,
@@ -131,7 +132,7 @@ class CurrentNduProductionScopeTests(unittest.TestCase):
 
     def test_actual_current_reader_keeps_the_complete_component_domain(self):
         from tools import hia_native_final_proof_consumer_prepare as current
-        from tools import hia_current_prepare_compiler_binding as admission
+        from tools import hia_current_prepare_product_binding as admission
         selected = current.component_reader(ROOT)
         expected = set(current.SIDECAR_CURRENT_PATHS) | set(admission.NATIVE_PATHS)
         self.assertEqual(set(current.COMPONENT_CURRENT_PATHS), expected)
@@ -146,6 +147,8 @@ class CurrentNduProductionScopeTests(unittest.TestCase):
             self.assertEqual(selected.read(name), selected.previous_files[name])
         self.assertEqual(len(selected.ndu_record()["historical_predecessors"]), 7)
         self.assertEqual(selected.prepare_compiler_record()["complete_unique_paths"], 33)
+        self.assertEqual(selected.prepare_compiler_record()["complete_relation_edges"], 37)
+        self.assertEqual(selected.prepare_compiler_record()["complete_source_edges"], 6)
         selected.verify()
 
     def test_actual_current_prepare_runs_all_fourteen_graphs_and_original_loader_checks(self):
@@ -158,6 +161,11 @@ class CurrentNduProductionScopeTests(unittest.TestCase):
         self.assertEqual(result["native_final_ndu_binding_selection"]["retained_loader_checks"], 2)
         self.assertEqual(len(result["native_final_ndu_source_selection"]["historical_predecessors"]), 7)
         self.assertEqual(result["native_final_prepare_compiler_selection"]["complete_unique_paths"], 33)
+        self.assertEqual(result["native_final_prepare_compiler_selection"]["complete_relation_edges"], 37)
+        actual = result["native_final_prepare_compiler_selection"]["complete_physical_graph_construction"]
+        self.assertEqual(actual["native_calls"], 104)
+        self.assertEqual(actual["complete_actual_source_captures"], 162)
+        self.assertIs(actual["actual_current_metadata_and_graphs_bound"], True)
         self.assertIn("native_final_sidecar_source_selection", result)
         self.assertIs(result["physical_capture_rewritten"], False)
         captured.verify()

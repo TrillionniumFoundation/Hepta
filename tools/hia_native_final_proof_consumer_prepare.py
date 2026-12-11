@@ -1063,33 +1063,69 @@ def _sidecar_view():
 
 
 from tools import hia_current_prepare_compiler_binding as PREPARE_COMPILER
+from tools import hia_current_prepare_product_binding as PREPARE_PRODUCTS
 
-COMPONENT_CURRENT_PATHS = tuple(sorted(set(SIDECAR_CURRENT_PATHS) | set(PREPARE_COMPILER.NATIVE_PATHS)))
-COMPONENT_SOURCES = tuple(dict.fromkeys((*SIDECAR_SOURCES, *PREPARE_COMPILER.SOURCES)))
+COMPILER_ADMISSION_CURRENT_PATHS = tuple(sorted(set(SIDECAR_CURRENT_PATHS) | set(PREPARE_COMPILER.NATIVE_PATHS)))
+COMPILER_ADMISSION_SOURCES = tuple(dict.fromkeys((*SIDECAR_SOURCES, *PREPARE_COMPILER.SOURCES)))
+COMPONENT_CURRENT_PATHS = tuple(sorted(set(SIDECAR_CURRENT_PATHS) | set(PREPARE_PRODUCTS.NATIVE_PATHS)))
+COMPONENT_SOURCES = tuple(dict.fromkeys((*SIDECAR_SOURCES, *PREPARE_PRODUCTS.SOURCES)))
 PROOF_SOURCES = COMPONENT_SOURCES
 
 
-def component_reader(root=ROOT, read=None):
+def compiler_admission_reader(root=ROOT, read=None):
+    """Explicit earlier 35-relation domain; its original guards stay strict."""
     reader = PREPARE_COMPILER.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
     return reader(root, read)
 
 
-def checked_component_preimages(current, old, read=None):
-    require(len(COMPONENT_CURRENT_PATHS) == 33 and len(SIDECAR_CURRENT_PATHS) == 31,
-            "complete current component path union differs")
+def checked_compiler_admission_preimages(current, old, read=None):
+    require(len(COMPILER_ADMISSION_CURRENT_PATHS) == 33 and len(SIDECAR_CURRENT_PATHS) == 31,
+            "complete earlier compiler-admission component path union differs")
     return PREPARE_COMPILER.checked_preimages(current, old, read,
         base_paths=SIDECAR_CURRENT_PATHS, base_check=checked_sidecar_preimages)
 
 
-def _component_namespaces():
+def _compiler_admission_namespaces():
     rows = _sidecar_namespaces()
     _checked_ndu_module(PREPARE_COMPILER, lambda name: (ROOT / name).read_bytes())
     rows.append((PREPARE_COMPILER, HISTORY._namespace(PREPARE_COMPILER)))
     return rows
 
 
-def _component_view():
+def compiler_admission_view():
+    """Retain the earlier complete selection as an explicit physical scope."""
     reader = PREPARE_COMPILER.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
+    namespace = _ndu_namespace(_sidecar_view)
+    namespace.update(CurrentSidecarReader=reader, SIDECAR_SOURCES=COMPILER_ADMISSION_SOURCES,
+                     checked_sidecar_preimages=checked_compiler_admission_preimages,
+                     _sidecar_namespaces=_compiler_admission_namespaces)
+    return namespace["_sidecar_view"]()
+
+
+def component_reader(root=ROOT, read=None):
+    """Select all 37 current relations, including actual native product custody."""
+    reader = PREPARE_PRODUCTS.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
+    return reader(root, read)
+
+
+def checked_component_preimages(current, old, read=None):
+    require(len(COMPONENT_CURRENT_PATHS) == 33 and len(SIDECAR_CURRENT_PATHS) == 31
+            and len(PREPARE_PRODUCTS.NATIVE_PATHS) == 6,
+            "complete current production component path union differs")
+    return PREPARE_PRODUCTS.checked_preimages(current, old, read,
+        base_paths=SIDECAR_CURRENT_PATHS, base_check=checked_sidecar_preimages)
+
+
+def _component_namespaces():
+    rows = _compiler_admission_namespaces()
+    for module in (PREPARE_PRODUCTS, PREPARE_PRODUCTS.products, PREPARE_PRODUCTS.physical_evidence):
+        _checked_ndu_module(module, lambda name: (ROOT / name).read_bytes())
+        rows.append((module, HISTORY._namespace(module)))
+    return rows
+
+
+def _component_view():
+    reader = PREPARE_PRODUCTS.make_reader(sys.modules[__name__], base=CurrentSidecarReader)
     namespace = _ndu_namespace(_sidecar_view)
     namespace.update(CurrentSidecarReader=reader, SIDECAR_SOURCES=COMPONENT_SOURCES,
                      checked_sidecar_preimages=checked_component_preimages,
