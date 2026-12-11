@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
+    'docs/HIA_AGENT_SELFHOST_SHARED_V1.md',
+    'tests/test_hia_agent_selfhost_shared.py',
     'docs/HIA_SELFHOST_SCALAR_SHARED_V1.md',
     'tests/test_hia_selfhost_scalar_shared.py',
     'tools/qualify_hia_selfhost_scalar_shared.py',
