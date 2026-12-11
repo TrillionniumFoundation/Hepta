@@ -30,6 +30,8 @@ ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x8
 PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
+LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
+LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -211,7 +213,7 @@ def _leaf_core_profile(fn, blocks):
             "operation or type lies outside the pure u8 leaf proof")
 
 
-def _leaf_machine_profile(machine, binding):
+def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
     """Check every instruction, including unused work; no calls/stack/memory."""
     rows = list(machine.code.items())
     require(len(rows) >= 3 and rows[-1][1].op == "ret" and
@@ -220,6 +222,15 @@ def _leaf_machine_profile(machine, binding):
     destinations, sources = {0, 1, 2, 8, 9}, {0, 1, 2, 7, 8, 9}
     for pc, instruction in rows[:-2]:
         op, args = instruction.op, instruction.args
+        if op == "immediate_alu":
+            require(scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+                    "body immediate ALU requires its explicit scalar instruction policy")
+            require(type(args) is tuple and len(args) == 3 and type(args[0]) is str and
+                    args[0] in {"add", "sub", "and", "or", "xor"} and
+                    type(args[1]) is int and args[1] in destinations and
+                    type(args[2]) is int and 0 <= args[2] <= 255,
+                    "leaf body immediate has an unreviewed action, destination or literal")
+            continue
         require(op in {"mov", "imm", "add", "sub", "imul", "and", "or", "xor", "not"},
                 "leaf machine contains an unreviewed call, memory, stack or control operation")
         require(args[0] in destinations, "leaf machine writes outside its caller-clobbered registers")
@@ -392,7 +403,7 @@ def validate_safe_core_image(document, image, final_bytes, *, timeout_ms=15000, 
 
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
-                                profile_version=1, artifact_layout=None):
+                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
@@ -405,6 +416,11 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
     require(artifact_layout is None or type(artifact_layout) is str and artifact_layout == LEAF_LAYOUT,
             "unknown supplied-artifact layout")
+    require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
+            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            "unknown scalar instruction policy")
+    require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
+            "a scalar instruction policy requires the explicit leaf layout")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
     fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
@@ -414,7 +430,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         require(profile_version == 1 and foreign_buffer_exports == (),
                 "leaf layout has its own v1 scalar-only proof profile")
         _leaf_core_profile(fn, blocks)
-        artifact_profile = LEAF_ARTIFACT_PROFILE
+        artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
+                            else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
     binding = (bind_scalar_leaf_artifact if leaf else bind_final_artifact)(object_bytes, final_bytes, fn["name"])
@@ -433,7 +450,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     reference = t.reference(fn, blocks, extent)
     machine = Executor(t, binding, t.words, t.loan)
     if leaf:
-        _leaf_machine_profile(machine, binding)
+        _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
     # The abstract stack is keyed by exact offsets.  Foreign data is a separate
     # array only under this explicit disjointness premise; numeric ABI guards
@@ -467,6 +484,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
         if leaf:
             subject["artifact_layout"] = LEAF_LAYOUT
+        if scalar_instruction_profile is not None:
+            subject["scalar_instruction_profile"] = scalar_instruction_profile
         claims = dict(CLAIMS) if complete else {}
         if leaf and complete:
             claims.update(no_explicit_stack_or_caller_memory_access=True,

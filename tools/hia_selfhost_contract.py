@@ -17,7 +17,9 @@ PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 SOURCE_FILES = (
     '.github/workflows/hia-formal.yml',
     'docs/HIA_SCALAR_LEAF_V1.md',
+    'docs/HIA_SCALAR_LEAF_IMMEDIATES_V2.md',
     'tests/test_hia_scalar_leaf.py',
+    'tests/test_hia_scalar_leaf_immediates.py',
     'tools/check_hia_caller_inventory.py',
     'tests/test_hia_caller_inventory.py',
     'tests/test_hia_agent_selfhost_producer.py',
