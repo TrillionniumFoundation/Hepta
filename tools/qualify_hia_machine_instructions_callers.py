@@ -1,4 +1,4 @@
-"""Exercise all 41 HIA instruction controls and unchanged original 51 callers."""
+"""Exercise all 41 HIA instruction controls and unchanged original 52 callers."""
 from __future__ import annotations
 import argparse
 from collections import Counter
@@ -42,7 +42,7 @@ def main():
         'scope':'MATCHING_SOURCE_COLD_SELECTED_CALLERS' if args.cold_report else 'EXPLICIT_DEVELOPMENT_ONLY',
         'source_before':before,'groups':[],'retained_owner_entries':[],
         'default_or_whole_stack_claimed':False,'python':sys.version,
-        'guarded_original_caller_denominator':51,'component_denominator':12,
+        'guarded_original_caller_denominator':52,'component_denominator':12,
         'all_original_methods_unchanged':True}
     started=time.monotonic()
     instruction_entries,state_entries,encoding_entries,per_test=Counter(),Counter(),Counter(),Counter()
@@ -121,7 +121,7 @@ def main():
         with patch.object(NativeMachineInstructions,'run',tracked_run),patch.object(NativeMachineState,'run',tracked_state),patch.object(NativeMachineEncoding,'encode',tracked_encode):
             for label,modules,expected_count,guard in (
                 ('component',COMPONENT_MODULES,12,False),
-                ('original-callers',ORIGINAL_MODULES,51,True)):
+                ('original-callers',ORIGINAL_MODULES,52,True)):
                 active_group[0]=label
                 loader=unittest.TestLoader()
                 suite=loader.loadTestsFromNames(modules)

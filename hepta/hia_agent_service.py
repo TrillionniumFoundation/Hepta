@@ -705,23 +705,49 @@ class HIAAgentService:
 
     def _behavior_equivalence(self, original, revised, timeout_ms):
         """A conservative proof decision, separate from workload testing."""
+        # The caller has already debited request admission from the frozen
+        # context. Preparation, observations and the fallback share this one
+        # deadline; none may start another full copy of that remaining budget.
+        deadline = time.monotonic_ns() + min(10000, timeout_ms) * 1_000_000
+
+        def expired():
+            return time.monotonic_ns() >= deadline
+
+        def exhausted(**evidence):
+            return "unknown", "Verification cannot exceed the frozen context deadline", {
+                "method": "context_budget_exhausted", "reason": "context wall budget exhausted",
+                "deadline_met": False, **evidence}
+
         from .hia_optimization import PURE, DEFAULT_POLICY, verify_optimization
         from .hia_program import WIDTHS, integer_range
-        if timeout_ms <= 0:
-            return "unknown", "Verification cannot exceed the frozen context deadline", {
-                "method": "context_budget_exhausted", "reason": "context wall budget exhausted"}
+        if expired():
+            return exhausted()
         if original.canonical_bytes == revised.canonical_bytes:
-            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", {
+            evidence = {
                 "method": "canonical_core_identity", "base_sha256": original.sha256,
                 "candidate_sha256": revised.sha256, "all_inputs": True}
-        left, right = original.as_dict(), revised.as_dict()
+            if expired():
+                return exhausted()
+            return "proved", "Reflexivity for the exact admitted canonical Core bytes, including resources and traps", evidence
+        left = original.as_dict()
+        if expired():
+            return exhausted()
+        right = revised.as_dict()
+        if expired():
+            return exhausted()
         signatures = _signatures(original)
+        if expired():
+            return exhausted()
         finite = signatures == _signatures(revised) and bool(signatures)
+        if expired():
+            return exhausted()
         # Only pure scalar functions without calls, allocation or ownership can
         # use finite value enumeration as complete semantic evidence. The
         # structural resource/effect checker is used for wider programs.
         for document in (left, right):
             for fn in document["functions"]:
+                if expired():
+                    return exhausted()
                 if len(fn["blocks"]) > 128 or sum(len(b["ops"]) for b in fn["blocks"]) > 4096:
                     finite = False
                 if set(fn["effects"]) - {"trap"} or any(op["op"] not in PURE for b in fn["blocks"] for op in b["ops"]):
@@ -730,6 +756,8 @@ class HIAAgentService:
                 visiting, done = set(), set()
 
                 def acyclic(name):
+                    if expired():
+                        return False
                     if name in visiting:
                         return False
                     if name in done:
@@ -745,12 +773,21 @@ class HIAAgentService:
                     return True
                 if not acyclic(fn["entry"]):
                     finite = False
+                if expired():
+                    return exhausted()
         interface = lambda d: {fn["name"]: {k: fn[k] for k in ("params", "returns", "effects")} for fn in d["functions"]}
-        if interface(left) != interface(right):
+        left_interface = interface(left)
+        if expired():
+            return exhausted()
+        if left_interface != interface(right):
             finite = False
+        if expired():
+            return exhausted()
         domains, total = {}, 0
         if finite:
             for name, signature in signatures.items():
+                if expired():
+                    return exhausted()
                 bits = sum(1 if typ == "bool" else WIDTHS.get(typ, 1000000) for typ in signature["params"])
                 if bits > 12 or total + (1 << bits) > 4096:
                     finite = False
@@ -758,18 +795,27 @@ class HIAAgentService:
                 domains[name] = [[False, True] if typ == "bool" else range(integer_range(typ)[0], integer_range(typ)[1] + 1)
                                  for typ in signature["params"]]
                 total += 1 << bits
+        if expired():
+            return exhausted()
         if finite:
             transcript = sha256()
             checked = 0
-            deadline = time.monotonic_ns() + min(10000, timeout_ms) * 1_000_000
+
+            def finite_exhausted():
+                return exhausted(method="finite_domain", checked=checked,
+                                 required=total, complete=False)
+
             for name, input_domains in domains.items():
                 for arguments in itertools.product(*input_domains):
-                    if time.monotonic_ns() > deadline:
-                        return "unknown", "Pure acyclic scalar finite domain; exhaustive enumeration deadline expired", {
-                            "method": "finite_domain", "checked": checked, "required": total, "complete": False}
+                    if expired():
+                        return finite_exhausted()
                     case = {"function": name, "arguments": list(arguments)}
                     before = _vm_observation(original, case, steps=10000)
+                    if expired():
+                        return finite_exhausted()
                     after = _vm_observation(revised, case, steps=10000)
+                    if expired():
+                        return finite_exhausted()
                     if "budget_exceeded" in {before["status"], after["status"]}:
                         return "unknown", "Pure acyclic scalar finite domain; reference budget prevented completeness", {
                             "method": "finite_domain", "checked": checked, "required": total, "complete": False}
@@ -777,21 +823,32 @@ class HIAAgentService:
                         "first_trap": row.get("trap_code"), "resources": row["ledger"]["resources"]}
                     first, second = observables(before), observables(after)
                     transcript.update(wire({"case": case, "before": first, "after": second}))
+                    if expired():
+                        return finite_exhausted()
                     checked += 1
                     if first != second:
-                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", {
+                        evidence = {
                             "method": "finite_domain", "counterexample": case, "before": first, "after": second,
                             "checked": checked, "required": total, "complete": False}
-            if time.monotonic_ns() > deadline:
-                return "unknown", "Exhaustive scalar enumeration finished after its frozen verification deadline", {
-                    "method": "finite_domain", "checked": checked, "required": total,
-                    "complete": False, "deadline_met": False}
-            return "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", {
+                        if expired():
+                            return finite_exhausted()
+                        return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", evidence
+            evidence = {
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
                 "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
-        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": min(5000, timeout_ms)})
+            if expired():
+                return finite_exhausted()
+            return "proved", "Exhaustive complete pure acyclic scalar domain (at most 12 total input bits), including first trap and resource ledger", evidence
+        remaining_ms = min(5000, max(0, (deadline - time.monotonic_ns()) // 1_000_000))
+        if remaining_ms <= 0:
+            return exhausted()
+        report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": remaining_ms})
         status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
+        if expired():
+            # Retain the checker's exact report and digest instead of changing
+            # its conclusion to disguise a late result as timely evidence.
+            return exhausted(checker_report=report)
         return status, "Existing compositional v1-v7 scalar/effect/trap verifier with identical CFG/interface/ordered effects", report
 
     def _subject(self, args, program):
@@ -878,7 +935,14 @@ class HIAAgentService:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
             scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                 profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            if evidence.get("method") == SAFE_CORE_METHOD and status == "proved" and self._remaining_ms(context) <= 0:
+            if claim == "behavior_equivalence" and status in {"proved", "refuted"} and self._remaining_ms(context) <= 0:
+                status = "unknown"
+                domain = "The frozen context deadline expired before equivalence publication"
+                evidence = {"method": "context_budget_exhausted", "deadline_met": False,
+                    "reason": domain, "checker_evidence": evidence}
+                scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
+                    profile=args["validation_profile"], installation=self.identities, evidence=evidence)
+            elif evidence.get("method") == SAFE_CORE_METHOD and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")

@@ -376,19 +376,293 @@ class CandidateAndVerificationTests(AgentToolCase):
         original = session.import_program(add_program(redundant_additions=128))
         candidate = session.import_program(add_program(optimized=True))
         deadline = datetime.fromisoformat(frozen["sampled_at"]).timestamp() + 3.0
-        remaining = deadline - time.time() - 0.100
-        self.assertGreater(remaining, 0)
-        time.sleep(remaining)
-        started = time.monotonic()
-        response = self.client.call("hia_verify", session.arguments(candidate=candidate,
+        context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
+            (session.context["id"],)).fetchone()
+        context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000
+        wall_reads, entered_verification, searches = [], [], []
+        real_time_ns = time.time_ns
+        subject = self.service._subject
+        equivalence = self.service._behavior_equivalence
+
+        def observe_wall_time():
+            observed = real_time_ns()
+            wall_reads.append(observed)
+            return observed
+
+        def wait_after_subject(*arguments):
+            result = subject(*arguments)
+            entered_verification.append(True)
+            # Keep the original deadline, but let actual admission and Core
+            # checks finish before spending the remaining fixture time.
+            remaining = deadline - time.time() - 0.100
+            self.assertGreater(remaining, 0, "fixture preparation exhausted the original context budget")
+            time.sleep(remaining)
+            return result
+
+        def observe_equivalence(base, revised, timeout_ms):
+            self.assertTrue(wall_reads)
+            remaining_ms = max(0, (context_deadline_ns - wall_reads[-1]) // 1_000_000)
+            self.assertEqual(timeout_ms, remaining_ms)
+            self.assertGreater(timeout_ms, 0)
+            result = equivalence(base, revised, timeout_ms)
+            searches.append(result)
+            return result
+
+        arguments = session.arguments(candidate=candidate,
             base_program=original, validation_profile=session.profiles["validation"],
-            subject={"kind": "core"}, claims=["behavior_equivalence"]), expected_status=None)
-        self.assertLess(time.monotonic() - started, 0.75)
-        if response["status"] == "completed":
-            self.assertEqual(response["result"]["checks"][0]["status"], "unknown")
-        else:
-            self.assertEqual(response["status"], "rejected")
-            self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+            subject={"kind": "core"}, claims=["behavior_equivalence"])
+        with patch("hepta.hia_agent_service.time.time_ns", side_effect=observe_wall_time), \
+             patch.object(self.service, "_subject", side_effect=wait_after_subject), \
+             patch.object(self.service, "_behavior_equivalence", side_effect=observe_equivalence):
+            response = self.client.call("hia_verify", arguments)
+        # Preserve the old absolute bound: 0.75s from deadline minus 0.100s.
+        self.assertLess(time.time(), deadline + 0.650)
+        self.assertEqual(entered_verification, [True])
+        self.assertEqual(len(searches), 1)
+        self.assertEqual(searches[0][0], "unknown")
+        self.assertEqual(response["status"], "completed")
+        self.assertEqual(response["result"]["checks"][0]["status"], "unknown")
+
+    def test_expired_equivalence_publication_retains_exact_checker_evidence(self):
+        from hepta.hia_agent_service import proof_result
+        for changed in (False, True):
+            with self.subTest(changed=changed):
+                self.session.freeze(exhaustive_u8_workload())
+                original = self.session.import_program(add_program(optimized=True))
+                candidate = (self.session.import_program(add_program(optimized=True, increment=8))
+                             if changed else original)
+                context = self.service._context(self.session.context)
+                row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
+                    (self.session.context["id"],)).fetchone()
+                deadline_ns = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
+                real_time_ns, completed = time.time_ns, []
+
+                def clock_after_check():
+                    return deadline_ns if completed else real_time_ns()
+
+                def observe_proof(**arguments):
+                    result = proof_result(**arguments)
+                    if arguments["status"] in {"proved", "refuted"}:
+                        completed.append(deepcopy(arguments["evidence"]))
+                    return result
+
+                with patch("hepta.hia_agent_service.time.time_ns", side_effect=clock_after_check), \
+                     patch("hepta.hia_agent_service.proof_result", side_effect=observe_proof):
+                    result = self.session.verify(candidate, base=original, claims=["behavior_equivalence"])
+                check = result["checks"][0]
+                self.assertEqual(check["status"], "unknown")
+                self.assertEqual(check["checker"]["method"], "context_budget_exhausted")
+                self.assertEqual(len(completed), 1)
+                evidence = self.session.read_json(check["evidence_artifact"])
+                self.assertFalse(evidence["deadline_met"])
+                self.assertEqual(evidence["checker_evidence"], completed[0])
+                self.assertEqual(completed[0]["method"], "finite_domain" if changed else "canonical_core_identity")
+
+
+class EquivalenceBudgetTests(unittest.TestCase):
+    """Real Core and VM observations with a controlled monotonic clock."""
+
+    def setUp(self):
+        from hepta.hia_program import verify_program
+        self.original = verify_program(add_program())
+        self.revised = verify_program(add_program(optimized=True))
+        self.now_ns = 1_000_000_000
+        clock = patch("hepta.hia_agent_service.time.monotonic_ns", side_effect=lambda: self.now_ns)
+        clock.start()
+        self.addCleanup(clock.stop)
+
+    def equivalence(self, timeout_ms=100, *, original=None, revised=None):
+        # This decision needs only already-admitted Core, not a worker store.
+        return HIAAgentService._behavior_equivalence(None, original or self.original,
+            revised or self.revised, timeout_ms)
+
+    def test_each_materialization_spends_the_original_deadline(self):
+        from hepta.hia_program import VerifiedProgram
+        materialize = VerifiedProgram.as_dict
+        for expired_call in (1, 2):
+            with self.subTest(expired_call=expired_call):
+                calls = []
+
+                def observe(program):
+                    result = materialize(program)
+                    calls.append(program)
+                    if len(calls) == expired_call:
+                        self.now_ns += 100_000_000
+                    return result
+
+                with patch.object(VerifiedProgram, "as_dict", new=observe), \
+                     patch("hepta.hia_agent_service._vm_observation") as vm, \
+                     patch("hepta.hia_optimization.verify_optimization") as fallback:
+                    status, _, evidence = self.equivalence()
+                self.assertEqual(status, "unknown")
+                self.assertFalse(evidence["deadline_met"])
+                self.assertEqual(len(calls), expired_call)
+                vm.assert_not_called()
+                fallback.assert_not_called()
+
+    def test_zero_budget_and_ten_second_cap_do_not_restart_at_enumeration(self):
+        from hepta.hia_program import VerifiedProgram
+        materialize = VerifiedProgram.as_dict
+
+        def spend_cap(program):
+            result = materialize(program)
+            self.now_ns += 10_000_000_000
+            return result
+
+        with patch.object(VerifiedProgram, "as_dict", new=spend_cap), \
+             patch("hepta.hia_agent_service._vm_observation") as vm, \
+             patch("hepta.hia_optimization.verify_optimization") as fallback:
+            for timeout_ms in (0, 20000):
+                with self.subTest(timeout_ms=timeout_ms):
+                    status, _, evidence = self.equivalence(timeout_ms)
+                    self.assertEqual(status, "unknown")
+                    self.assertFalse(evidence["deadline_met"])
+            vm.assert_not_called()
+            fallback.assert_not_called()
+
+    def test_first_vm_expiry_prevents_starting_the_second_vm(self):
+        from hepta.hia_agent_service import _vm_observation
+        observations = []
+
+        def observe(*arguments, **options):
+            result = _vm_observation(*arguments, **options)
+            observations.append(result)
+            self.now_ns += 100_000_000
+            return result
+
+        with patch("hepta.hia_agent_service._vm_observation", side_effect=observe):
+            status, _, evidence = self.equivalence()
+        self.assertEqual(status, "unknown")
+        self.assertEqual(len(observations), 1)
+        self.assertEqual(observations[0]["status"], "returned")
+        self.assertEqual(evidence["checked"], 0)
+        self.assertFalse(evidence["complete"])
+
+    def test_late_second_vm_cannot_publish_an_actual_counterexample(self):
+        from hepta.hia_agent_service import _vm_observation
+        from hepta.hia_program import verify_program
+        revised = verify_program(add_program(optimized=True, increment=8))
+        observations = []
+
+        def observe(*arguments, **options):
+            result = _vm_observation(*arguments, **options)
+            observations.append(result)
+            if len(observations) == 2:
+                self.now_ns += 100_000_000
+            return result
+
+        with patch("hepta.hia_agent_service._vm_observation", side_effect=observe):
+            status, _, evidence = self.equivalence(revised=revised)
+        self.assertEqual(len(observations), 2)
+        self.assertNotEqual(observations[0]["values"], observations[1]["values"])
+        self.assertEqual(status, "unknown")
+        self.assertEqual(evidence["checked"], 0)
+        self.assertNotIn("counterexample", evidence)
+
+    def test_observation_encoding_cannot_restart_a_late_refutation(self):
+        from hepta.hia_agent_service import wire
+        from hepta.hia_program import verify_program
+        revised = verify_program(add_program(optimized=True, increment=8))
+
+        def spend_encoding(value):
+            result = wire(value)
+            self.now_ns += 100_000_000
+            return result
+
+        with patch("hepta.hia_agent_service.wire", side_effect=spend_encoding) as encode:
+            status, _, evidence = self.equivalence(revised=revised)
+        self.assertEqual(encode.call_count, 1)
+        self.assertEqual(status, "unknown")
+        self.assertEqual(evidence["checked"], 0)
+        self.assertNotIn("counterexample", evidence)
+
+    def test_final_identity_hashing_cannot_publish_late_complete_enumeration(self):
+        from hepta.hia_agent_service import _vm_observation
+        from hepta.hia_program import VerifiedProgram
+        identity = VerifiedProgram.sha256.fget
+        observations = []
+
+        def observe(*arguments, **options):
+            result = _vm_observation(*arguments, **options)
+            observations.append(result)
+            return result
+
+        def spend_identity(program):
+            result = identity(program)
+            # VM ledgers also hash their Core. Spend the final budget only
+            # after both real observations for all 256 inputs have returned.
+            if len(observations) == 512:
+                self.now_ns += 100_000_000
+            return result
+
+        with patch.object(VerifiedProgram, "sha256", new=property(spend_identity)), \
+             patch("hepta.hia_agent_service._vm_observation", side_effect=observe):
+            status, _, evidence = self.equivalence()
+        self.assertEqual(len(observations), 512)
+        self.assertEqual(status, "unknown")
+        self.assertEqual(evidence["checked"], 256)
+        self.assertEqual(evidence["required"], 256)
+        self.assertFalse(evidence["complete"])
+        self.assertFalse(evidence["deadline_met"])
+
+    def test_fallback_receives_only_remaining_whole_milliseconds_and_its_cap(self):
+        from hepta.hia_program import VerifiedProgram, verify_program
+        original = verify_program(add_program(typ="u32"))
+        revised = verify_program(add_program(optimized=True, typ="u32"))
+        materialize = VerifiedProgram.as_dict
+        for timeout_ms, preparation_ns, expected_ms in ((100, 25_000_000, 75),
+                (20000, 25_000_000, 5000), (100, 99_500_000, 0)):
+            with self.subTest(timeout_ms=timeout_ms, preparation_ns=preparation_ns):
+                calls = []
+
+                def spend_preparation(program):
+                    result = materialize(program)
+                    if not calls:
+                        self.now_ns += preparation_ns
+                    calls.append(program)
+                    return result
+
+                report = {"status": "unknown", "reason": "observer makes no equivalence claim"}
+                with patch.object(VerifiedProgram, "as_dict", new=spend_preparation), \
+                     patch("hepta.hia_optimization.verify_optimization", return_value=report) as fallback:
+                    status, _, evidence = self.equivalence(timeout_ms, original=original, revised=revised)
+                self.assertEqual(status, "unknown")
+                if expected_ms:
+                    fallback.assert_called_once()
+                    self.assertEqual(fallback.call_args.args[2]["timeout_ms"], expected_ms)
+                    self.assertIs(evidence, report)
+                else:
+                    fallback.assert_not_called()
+                    self.assertFalse(evidence["deadline_met"])
+
+    def test_late_fallback_report_is_retained_without_rewriting_its_digest(self):
+        from hepta.hia_program import verify_program
+        original = verify_program(add_program(typ="u32"))
+        revised = verify_program(add_program(optimized=True, typ="u32"))
+        report = {"status": "unknown", "reason": "observer makes no equivalence claim"}
+        report["verification_sha256"] = sha256(json_bytes(report)).hexdigest()
+        retained = deepcopy(report)
+
+        def spend_fallback(*arguments):
+            self.now_ns += 100_000_000
+            return report
+
+        with patch("hepta.hia_optimization.verify_optimization", side_effect=spend_fallback):
+            status, _, evidence = self.equivalence(original=original, revised=revised)
+        self.assertEqual(status, "unknown")
+        self.assertFalse(evidence["deadline_met"])
+        self.assertIs(evidence["checker_report"], report)
+        self.assertEqual(report, retained)
+
+    def test_timely_real_finite_checks_still_prove_and_refute(self):
+        from hepta.hia_program import verify_program
+        for increment, expected in ((7, "proved"), (8, "refuted")):
+            with self.subTest(increment=increment):
+                revised = verify_program(add_program(optimized=True, increment=increment))
+                status, _, evidence = self.equivalence(revised=revised)
+                self.assertEqual(status, expected)
+                self.assertEqual(evidence["method"], "finite_domain")
+                self.assertEqual(evidence["checked"], 256 if expected == "proved" else 1)
 
 
 class MachinePlanTests(AgentToolCase):
