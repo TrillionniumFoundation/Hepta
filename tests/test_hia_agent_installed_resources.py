@@ -8,7 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
 # Source-distribution test inputs are not installed Agent resources and must
 # never expand the worker's production source identity or _data payload.
-SDIST_SUPPORT_FILES=('tests/fixtures/hia_compiler_rename_reference.json.gz',)
+SDIST_SUPPORT_FILES=('tests/fixtures/hia_compiler_rename_reference.json.gz',
+                     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md')
 BUNDLED_SOURCE_BINDINGS={
     'cli_control':('hepta.hia_cli_native','control'),
     'cli_format':('hepta.hia_cli_native','format'),
