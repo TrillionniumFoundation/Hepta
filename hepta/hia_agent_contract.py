@@ -24,6 +24,7 @@ DISCOVERY_FILES = (
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
+    "HIA_AGENT_ARM64_OBJECT_V1.md",
 )
 
 
@@ -216,7 +217,12 @@ def installation_manifest():
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
     from .hia_compiler_producer import selected_compiler_producer
+    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
     producer = selected_compiler_producer()
+    hosted = selected_hosted_scalar_producer()
+    if hosted is not None:
+        hosted.check_selection()
+        producer = hosted
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

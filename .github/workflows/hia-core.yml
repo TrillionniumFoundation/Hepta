@@ -16,6 +16,13 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted ARM64 Agent object profiles without target execution
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
+      - name: Regenerate Agent catalog and schema fixtures
+        run: |
+          set -eu
+          python -B tools/generate_hia_agent_native_contract.py
+          git diff --exit-code
       - name: Regenerate actual HIA sources
         run: |
           set -eu
