@@ -8,6 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14.10'
+      - name: Install independent schema comparison dependency
+        run: python -m pip install jsonschema==4.26.0
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -46,6 +48,8 @@ jobs:
               'tests.test_hia_capability_renaming_native.CapabilityRenamingSourceTests',
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
+              'tests.test_hia_optimization_source_inventory',
+              'tests.test_hia_agent_schema_literals',
               'tests.test_hia_integrated_workflow',
               'tests.test_hia_safe_core_snapshot',
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',

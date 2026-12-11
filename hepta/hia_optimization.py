@@ -17,6 +17,7 @@ from pathlib import Path
 import tempfile
 import time
 
+from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import SCALARS, WIDTHS, HIAProgramRejected, verify_program
 
 
@@ -34,6 +35,10 @@ PURE = frozenset({"const", "select", "int.cast", "int.neg.checked", "bit.not",
 DEFAULT_POLICY = {"schema": POLICY_SCHEMA, "target": "x86_64-unknown-linux-gnu",
                   "timeout_ms": 5000, "max_scalar_operations": 4096,
                   "max_obligations": 1024, "preconditions": []}
+CHECKER_SOURCE_FILES = tuple(sorted({
+    *CORE_ADMISSION_SOURCE_FILES, "hia_optimization.py", "hia_program_runtime.py",
+    "hia_bounded_memory.py", "hia_program_llvm.py",
+}))
 
 
 class OptimizationRejected(ValueError):
@@ -49,10 +54,14 @@ def _digest(value):
 
 
 def checker_identity():
+    """Bind admission's reviewed source closure and this checker's helpers.
+
+    The LLVM module supplies the solver-library artifact reader here; hashing
+    it does not invoke an emitter. The inventory does not attest loaded code
+    or establish soundness of the checker or its external solver.
+    """
     digest = sha256()
-    for name in ("hia_optimization.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_schema.py",
-                 "hia_program_composite.py", "hia_json_preflight.py",
-                 "hia_program_runtime.py", "hia_bounded_memory.py"):
+    for name in CHECKER_SOURCE_FILES:
         digest.update(name.encode() + b"\0" + Path(__file__).with_name(name).read_bytes() + b"\0")
     return digest.hexdigest()
 
