@@ -1,0 +1,87 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/native/frontend/linux-x86_64/bin/hia-native-distribution",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls",
+        "--bootstrap",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/native/bootstrap/linux-x86_64/bin",
+        "--frontend",
+        "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/native/frontend/linux-x86_64/bin",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/native-default-32475b-v2/omitted/work-0/release",
+        "--cold",
+        "/home/qq/hepta-audit-44de-20261210/native-default-32475b-v2/omitted/work-0/cold.native-cold/cold"
+      ],
+      "cleanup_confirmed": true,
+      "cleanup_elapsed_ns": 19030,
+      "cleanup_wall_limit_seconds": 3,
+      "elapsed_ns": 697389504785,
+      "label": "native-owner",
+      "leader_terminal": true,
+      "native_descendants_only": false,
+      "native_started": true,
+      "pid": 2504212,
+      "returncode": 74,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": false,
+      "timeout_seconds": 8751,
+      "trace_preflight": {
+        "argv": [
+          "/usr/bin/strace",
+          "-D",
+          "-f",
+          "--seccomp-bpf",
+          "-qq",
+          "-e",
+          "trace=execve,execveat",
+          "-o",
+          "/home/qq/hepta-audit-44de-20261210/native-default-32475b-v2/omitted/work-0/release.observer/native-owner.trace-preflight.exec.trace",
+          "--",
+          "/usr/bin/true"
+        ],
+        "cleanup_wall_limit_seconds": 3,
+        "elapsed_ns": 3396110,
+        "leader_terminal": true,
+        "native_qualification_claimed": false,
+        "passed": true,
+        "pid": 2504206,
+        "returncode": 0,
+        "scope": "trace_capability_only",
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "terminal": true,
+        "trace": {
+          "bytes": 84,
+          "sha256": "b33e03565ea0b0e46f0add77ce3a1a56b66069bb0ebfb7ff5e98b956f921a2cb"
+        },
+        "wall_limit_seconds": 5
+      }
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 766, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 282, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             \"native product construction failed: \" + label)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+  "frontend_manifest": {
+    "bytes": 8223,
+    "path": "/home/qq/hepta-audit-44de-20261210/integration-32475b-controls/native/frontend/linux-x86_64/manifest.json",
+    "sha256": "1018bb1432295f41dd9aa425875efc5c963f9a36ad85c5072b06db98d2ed010b"
+  },
+  "passed": false,
+  "qualification_granted_by_bridge": false,
+  "schema": "hepta.hia.native-distribution-pep-observer.v1",
+  "source_head": "32475b7568ed9fb270b6217c0452709f30091aaf"
+}
