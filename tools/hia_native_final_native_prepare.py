@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if __package__ in (None,''):sys.path.insert(0,str(ROOT))
 from tools import hia_public_typed_native_prepare as previous
 from tools import hia_native_final_source_profile as selected
-from tools import hia_native_final_policy_prepare as release
+from tools import hia_native_final_proof_consumer_prepare as release
 from tools import hia_native_final_worker_sources as worker_sources
 SELF='tools/hia_native_final_native_prepare.py'
 EXECUTED_SOURCE=Path(__file__).read_bytes()

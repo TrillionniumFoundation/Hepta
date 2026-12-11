@@ -132,14 +132,16 @@ def historical_buffers(kind, capture):
     archive = {}
     verifier = lambda: None
     if kind != "workflow":
-        from tools import hia_native_final_policy_prepare as policy
+        from tools import hia_native_final_proof_consumer_prepare as policy
         from tools import hia_public_typed_source_history as worker
         from tools import hia_current_native_source_profile as old_profile
         from tools import hia_common_operator_successor as metadata
         from tests import hia_native_final_service_capture_scope as authority_history
-        selected = policy.PolicyReader(capture.root, capture.read)
+        selected, consumer_buffers = policy.historical_buffers(capture)
         verifier = selected.verify
-        buffers.update(selected.previous_files)
+        # Preserve the original eighteen-row historical domain independently.
+        buffers.update({name: selected.previous_files[name]
+                        for name in policy.previous.CURRENT_PATHS})
         archive = retired.load(capture.read)
         for name in tuple(workflows.previous.CURRENT):
             buffers[name] = workflows.previous.workflow_predecessor(name, buffers[name])
@@ -157,7 +159,7 @@ def historical_buffers(kind, capture):
         from tools import hia_background_bridge_generation_derivation as bridge
         def historical_data(name):
             physical_or_archive = archive[name] if name in archive else capture.read(name)
-            return buffers.get(name, physical_or_archive)
+            return consumer_buffers.get(name, buffers.get(name, physical_or_archive))
         # Enumerate and bind the unchanged bridge reader's complete dependencies,
         # including its source-only assembly author and evidence files. This is
         # a named data read, not the current physical capture callback or rows.
@@ -171,6 +173,31 @@ def historical_buffers(kind, capture):
     capture.verify()
     verifier()
     return buffers, archive, verifier
+
+
+
+def current_historical_buffers(kind, capture):
+    """Add the three complete consumer preimages to the original named domain."""
+    buffers, archive, original_verify = historical_buffers(kind, capture)
+    if kind == "workflow":
+        return buffers, archive, original_verify
+    from tools import hia_native_final_proof_consumer_prepare as consumer
+    selected, additional = consumer.historical_buffers(capture)
+    require(set(additional) == set(consumer.ADDITIONAL_PATHS)
+            and not set(additional).intersection(buffers),
+            "complete consumer historical domain overlaps original policy rows")
+    expected = 19 if kind == "generation-predecessor" else 18
+    require(len(buffers) == expected and len(additional) == 3,
+            "complete original and current consumer fixture domains differ")
+    result = dict(buffers, **additional)
+    require(len(result) == expected + 3,
+            "complete current consumer fixture omitted a whole preimage")
+    def verify():
+        original_verify()
+        selected.verify()
+        capture.verify()
+    verify()
+    return result, archive, verify
 
 
 class Fixture:
@@ -187,7 +214,7 @@ class Fixture:
         authority = self.physical.read(current.current.AUTHORITY)
         self.native_paths = tuple(current.selected_authority_paths(authority, current.PROFILE))
         require(len(self.native_paths) == 1878, "complete actual native source domain differs")
-        self.buffers, self.archive, self.verify_relations = historical_buffers(kind, self.physical)
+        self.buffers, self.archive, self.verify_relations = current_historical_buffers(kind, self.physical)
         self.support = support_names(self.source)
         names = set(original.fixture_names(self.physical)) | set(self.native_paths) | set(self.support)
         if kind != "workflow":
