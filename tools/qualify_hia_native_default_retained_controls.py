@@ -24,6 +24,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 from tests import hia_current_caller_input_profile as custody
 from tools import hia_audit_package_successor as engine
+from tools import hia_native_default_observer_dependency_successor as dependency_successor
 
 SELF = "tools/qualify_hia_native_default_retained_controls.py"
 PROFILE = "tests/fixtures/hia_native_default_retained_controls_v1.json"
@@ -83,12 +84,15 @@ def load_profile(capture):
             "native-default retained authority changed its exact historical scope")
     require(capture.read(SELF) == EXECUTED_SOURCE and Path(__file__).read_bytes() == EXECUTED_SOURCE,
             "native-default retained observer differs from its executing source")
+    comparison = dependency_successor.comparison(capture, value, EXECUTED_SOURCE)
     for name, expected in value["observer_dependencies"].items():
-        require(pin(capture.read(name)) == expected, "retained observer dependency differs: " + name)
+        require(pin(comparison.source(name, capture.read(name))) == expected,
+                "retained observer dependency differs: " + name)
     for module, name in ((custody, "tests/hia_current_caller_input_profile.py"),
                          (engine, "tools/hia_audit_package_successor.py")):
         require(Path(module.__file__).read_bytes() == capture.read(name),
                 "retained observer imported another dependency")
+    comparison.verify()
     return value
 
 
@@ -142,6 +146,7 @@ def inputs(capture):
     retained = {name: predecessor(raw, profile["source_relations"][name]) for name, raw in physical.items()}
     validate_scope(physical, retained, profile)
     capture.verify()
+    dependency_successor.verify(capture)
     return profile, retained
 
 
@@ -225,6 +230,7 @@ def qualify(source, output):
         observed = json.loads((output / "historical-results.json").read_bytes())
         historical.verify()
         capture.verify()
+        dependency_successor.verify(capture)
         repeated_profile, repeated = inputs(capture)
         require(repeated == retained and repeated_profile == profile,
                 "current native-default relation changed during historical execution")
@@ -233,6 +239,7 @@ def qualify(source, output):
         "sources": {name: {"physical": pin(capture.rows[name][0]), "historical": pin(raw),
                             "historical_git_blob": blob(raw)} for name, raw in retained.items()},
         "existing_current_controls_preserved": 11, "current_sealed_owner_functions_preserved": 2,
+        "dependency_comparison": dependency_successor.review(capture),
         "physical_capture_rewritten": False, "native_execution_claimed": False,
         "current_product_qualification_granted": False,
         "passed": result.returncode == 0 and complete_results(observed, profile["selected_test_ids"])}
