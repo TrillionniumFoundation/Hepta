@@ -35,7 +35,7 @@ Hepta 此树有 2,933 个受控文件、181 个 .hepta 文件。189 个 hepta/ �
 
 实际链路是 HIA/Core → 语义与资源检查 → canonical lowering 或显式机器计划 → x86-64 编码 → ELF 对象 → 必要时链接和装载。
 
-关键源码：[hia_program_native.py](../../hepta/hia_program_native.py)、[hia_machine_x64.py](../../hepta/hia_machine_x64.py)、[hia_machine_elf.py](../../hepta/hia_machine_elf.py)、[hia_machine_plan.py](../../hepta/hia_machine_plan.py)。语言入口见 [HIA_AGENT_ASSEMBLY.md](../HIA_AGENT_ASSEMBLY.md) 与 [HIA_PROGRAM.md](../HIA_PROGRAM.md)。
+关键源码：[hia_program_native.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_program_native.py)、[hia_machine_x64.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_machine_x64.py)、[hia_machine_elf.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_machine_elf.py)、[hia_machine_plan.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_machine_plan.py)。语言入口见 [HIA_AGENT_ASSEMBLY.md](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/docs/HIA_AGENT_ASSEMBLY.md) 与 [HIA_PROGRAM.md](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/docs/HIA_PROGRAM.md)。
 
 对象路径无需先翻译为 C、Rust 或 LLVM IR，能由自有编码器直接产生机器字节。shared 输出可以另用 GNU ld/链接驱动；直接后端不等于没有链接器。链接后的布局、重定位和实际装载映像仍需验证。
 
@@ -43,7 +43,7 @@ SSA、块参数、借用、所有权和效果是高于硬件指令的抽象。�
 
 ## 2. 自举与整套闭环
 
-[hia_program_selfhost.py](../../hepta/hia_program_selfhost.py) 会运行固定身份的 HIA 编译器并使用实际 ELF 输出。仓库已有 selfhost、Core JSON frontend、机器编码、机器状态、Core lowering/emitter、对象构造等 HIA 源码与构建资源。
+[hia_program_selfhost.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_program_selfhost.py) 会运行固定身份的 HIA 编译器并使用实际 ELF 输出。仓库已有 selfhost、Core JSON frontend、机器编码、机器状态、Core lowering/emitter、对象构造等 HIA 源码与构建资源。
 
 本轮在 ROG 对命名分支 hia-native-final-integration 的精确提交 3a14d407e174ac7e337b8325e851679f673673b4 重跑：
 
@@ -67,6 +67,22 @@ cold v2 报告内部 wall_elapsed_ns 为 94,282,728,869；外部时间包含命�
 
 selfhost 契约仍有明确规模界限：128 函数、1,536 总块、8,192 指令、256 块/函数、16 参数和 1 MiB 资源区。扩大范围应推进模块化及独立编译，不能仅增加上限或删掉失败门禁。
 
+### 整套闭环的具体剩余职责
+
+1775 的正式契约 profile 为 `selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec`。契约本身明确 `compiler_correctness_formally_proved:false`、`whole_HIA_language_self_hosted:false`，且支持声明不是执行证据。不能把另外 v95 分支的能力直接写进这一主线。
+
+| 执行链 | 已有 HIA 负责的部分 | 仍保留的宿主职责 |
+| --- | --- | --- |
+| Core / composite 检查与 lowering | 多个来源绑定的类型、函数、构造器、任务和模块内核，可显式选择 | 输入快照、对象物化、部分公共验证入口、缓存、分配、安装及默认选择 |
+| Agent journal / budget / slot | 请求身份、冲突/重放/unknown 决策、成本算术、阶段确认与状态转换 | 实际 SQLite 语句和持久化、连接/文件身份、进程执行与确认终止 |
+| 资源释放与退役 | 单次 effect/observation claim、身份核对与至多一次 release 决策 | 真正 loader/foreign handle/syscall、跨代转移、时间戳/锁；此 retirement owner 的 durable recovery 和 installed-release GC 仍为 false |
+| 程序发射和调用 | 真实 HIA 编译器输出有限对象，显式 shared 可独立验证后发布 | 公开 admission/协议、链接及装载环境、文件 custody；shared evaluate/adopt 仍未开放 |
+| 最终字节证明 | 具体 Core 到最终字节的五项有限义务 | Python Core/x86/ELF/checker、Z3 与 OS/硬件假设；不是 HIA 编译器自身的完整机器证明 |
+
+因此下一步应按这些实际职责逐项替换，并在原调用者和失败/恢复条件下验收，不能先删除 Python/Rust 文件再宣布闭环。完整、逐字段的声明清单见 [1775 负责范围与宿主边界](HIA_DECLARED_CLOSURE_BOUNDARIES_1775_38B4.json)；这里的分类是审计整理，不是把声明当作运行资格。
+
+另须区分 runtime 的两种清单：真正的 HIA family contract 是 11 个工具；REA 6.8.0 compatibility ledger 属于另一套上游接口映射。报告提到其 229 个 OPEN 仅用于说明此次正常重生没有改写原状态，**不是 HIA 自举还剩 229 项的完成率统计**。
+
 ## 3. Agent 接入与 contextual 优化
 
 runtime 已有 11 个工具：hia_describe、hia_artifact、hia_read、hia_context、hia_inspect、hia_candidate、hia_verify、hia_emit、hia_evaluate、hia_adopt、hia_rollback。
@@ -86,7 +102,7 @@ runtime 已有 11 个工具：hia_describe、hia_artifact、hia_read、hia_conte
 | 整个 worker 自举 | false |
 | 重生成相同对象即独立正确性证明 | 否 |
 
-实现见 [hia_compiler_producer.py](../../hepta/hia_compiler_producer.py)。实际联合门禁使用同源 cold B3、MCP/SSH 发射、公开 CLI 对象逐字节比较，再由单独标识的 C consumer 链接并执行全部 256 个 u8 identity 输入。consumer 链接不能计入“对象产生无需链接器”的阶段。
+实现见 [hia_compiler_producer.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_compiler_producer.py)。实际联合门禁使用同源 cold B3、MCP/SSH 发射、公开 CLI 对象逐字节比较，再由单独标识的 C consumer 链接并执行全部 256 个 u8 identity 输入。consumer 链接不能计入“对象产生无需链接器”的阶段。
 
 共同候选新增管理员显式选择的 `selfhost-scalar-shared-v1`：primitive v8、一个 u8 参数及结果、一个直线块、至多 64 操作、无导入及借用。实际 HIA 编译器产生 object，GNU ld 产生 shared，独立检查器读取实际 object/final 字节完成五项有限义务后才发布。后续 `hia_verify(lowering_refinement)` 对同一产物重新求解并保留新查询。该选择未开放 evaluate/adopt，构建回执明确 `native_execution_observed:false`；独立 consumer 执行证据另行记录。它既不是宽标量 shared，也不是 leaf producer。
 
@@ -118,7 +134,7 @@ flowchart TD
 
 ## 4. NDU 优化宏观行为
 
-[hia_agent_macro_discovery.py](../../hepta/hia_agent_macro_discovery.py) 与 [HIA_AGENT_MACRO_POLICY.md](../HIA_AGENT_MACRO_POLICY.md) 表明当前 NDU 是显式调用者侧建议：mcp_tool_registered、implicit_compiler_optimization、learned_macro_dynamics 和 recursive_utility_evaluated 均为 false。缺少 native bridge 时返回 BLOCKED，不以普通规划器冒充 NDU。
+[hia_agent_macro_discovery.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_agent_macro_discovery.py) 与 [HIA_AGENT_MACRO_POLICY.md](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/docs/HIA_AGENT_MACRO_POLICY.md) 表明当前 NDU 是显式调用者侧建议：mcp_tool_registered、implicit_compiler_optimization、learned_macro_dynamics 和 recursive_utility_evaluated 均为 false。缺少 native bridge 时返回 BLOCKED，不以普通规划器冒充 NDU。
 
 可建议的动作包含发现、提案、验证、发射、测量、采用、使用、回退和停止。实际工具仍拥有证明、预算、权限及状态检查。一次成功建议不等于代码性能或业务收益改善。
 
@@ -130,11 +146,11 @@ T_total = T_model + T_search + T_verify + T_emit + T_measure + T_adopt + N × T_
 
 预期调用次数与实际调用次数分开记录。比较 fixed、greedy、普通规划器与 NDU 时，应保持同一 Agent、同样初始预算、同任务、完整候选信息与全部失败成本，并验证实际下游使用。普通精确 argmin 选择相同且更便宜时，应保留这个结果。通过删减普通对照或把未知成本写成零不能证明 NDU 有益。
 
-历史 [NDU strong control](../HIA_NDU_STRONG_CONTROL_20261107.md) 已采用枚举全部已披露有限计划的普通对照，并保留 incumbent 在成本相等时获胜。旧 16 个 NDU 决策都与该规则一致，但每个状态只有一个候选。后来的真实 provider campaign 中，Fixed/Greedy/Ordinary/NDU 分别只交付 2/7/6/7 个正确任务（各计划 8 个）；所有组均未完整交付。尽管原始耗时不同，`economic_benefit_established` 仍为 false，结论为 HOLD。这些是历史证据，不是当前共同源码的新测量。
+历史 [NDU strong control](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/docs/HIA_NDU_STRONG_CONTROL_20261107.md) 已采用枚举全部已披露有限计划的普通对照，并保留 incumbent 在成本相等时获胜。旧 16 个 NDU 决策都与该规则一致，但每个状态只有一个候选。后来的真实 provider campaign 中，Fixed/Greedy/Ordinary/NDU 分别只交付 2/7/6/7 个正确任务（各计划 8 个）；所有组均未完整交付。尽管原始耗时不同，`economic_benefit_established` 仍为 false，结论为 HOLD。这些是历史证据，不是当前共同源码的新测量。
 
 ## 5. Verifier、安全性及 Rust 比较
 
-当前 [hia_safe_core.py](../../hepta/hia_safe_core.py) 的独立模型检查最终链接机器字节，覆盖全部允许输入的 return/abort、调用者内存效果、内存界限与 SysV 寄存器/栈保存。检查的是具体最终产物，不只是源代码哈希。
+当前 [hia_safe_core.py](https://github.com/TrillionniumFoundation/Hepta/blob/1775befa43cdb540e5083e4201cb906ad9ad28e8/hepta/hia_safe_core.py) 的独立模型检查最终链接机器字节，覆盖全部允许输入的 return/abort、调用者内存效果、内存界限与 SysV 寄存器/栈保存。检查的是具体最终产物，不只是源代码哈希。
 
 主线范围是无符号、无环、单 borrowed range 的小 profile：1 函数、≤16 块、≤64 操作、6 ABI 参数字、1 借用区间，以及明确的栈、机器路径和文本界限。v2 添加 u16 等有限范围，不能推广为所有 HIA 程序。
 
@@ -322,3 +338,11 @@ Agent 自己未执行函数。根代理随后另行读取这三个确切产物�
 试验保留了一个不完整分页 JSON 的本地解析错误，以及至少 4 次 transport read 错误；后者精确总数未知，不能伪装为零或精确统计。只重读原任务字节范围，没有重启业务身份。模型 token、费用与完整外部成本未知。这里的新上下文不是模型先验知识/权重或完整工具能力隔离的证明；单个纯 u8 程序也不能证明所有 Agent 都能学会整门语言。
 
 公开材料：[完整试验说明与复核入口](evidence/fresh-agent-890-677/README.md)、[结构化结果](evidence/fresh-agent-890-677/PUBLIC_TRIAL.json)、[实际消费者结果](evidence/fresh-agent-890-677/consumer/summary.json)、[全部调用观察](evidence/fresh-agent-890-677/consumer/observations.jsonl)。这关闭 B09 的一个有限实证用例；一般学习基准、shared evaluate/adopt、NDU 收益及生产切换仍各自开放。
+
+### b927 / 1775 的新配对联合资格
+
+新冻结配对已取得自己的 [common 48870000355](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000355)、[audited 48870000515](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000515) 与 [helper 48870000448](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000448) 成功。两组 cold 分别约 97.782 和 141.409 秒，均为 11/11，保留原 180+3 秒。共同/审计 checks 分别 10/10、18/18；源码前后明确等于 b927/tree74b691 与 1775/treebbbeb7，cleanup 错误为空。
+
+原 object 对照仍经真实 MCP/CLI 字节比较和 256 个输入执行；新 shared 场景的 33 次工具调用保留实际对象/最终映像、五个原始 SMT 查询及拒绝 evaluate/adopt 的边界。该 shared 场景没有调用生成函数，与另一份 677/890 新 Agent 的实际消费者观察分开。原 helper 在两种 feature 模式均为 49 项成功。公开原始材料索引见 [runtime 配对资格](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json)。
+
+b927 完整 Rust exact/prospective 作业 [48870000397](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000397) 此时仍在运行。旧 677 完整作业 48862502240 已取消，没有取得整套全绿资格。1775 的较早 exact push 已在官方 CPython 3.14.10 通过原 CLI step42；其完整后续和正式 PR 作业继续单独跟踪。

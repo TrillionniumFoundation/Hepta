@@ -1625,6 +1625,15 @@
           "start": 1016592
         }
       ]
+    },
+    "independent_review": {
+      "generator_sha256": "528ee78ed84528fa220d02db2bb59bc25e3f3847e506c710ca334b3cde72b69b",
+      "scope": "read-only source review before freeze; not a qualification",
+      "keyword_comparison": "length bucket plus all four u64 words; original 32-byte policy",
+      "workspace_initialization": "range checks precede clearing; initializer precedes semantic; old entry clear regions stop before the table",
+      "finding": "adapter initially rejected workspace lengths greater than 1 MiB although old ABI requires at least 1 MiB; correction and actual sentinel regression requested",
+      "table_precondition": "structural guard is not arbitrary-table authentication; pinned initializer and private unchanged workspace establish semantic precondition",
+      "default_agent_producer_switch_claimed": false
     }
   },
   "final_ci_blocker": {
@@ -1646,7 +1655,14 @@
     "full_rust_ci_status": "pending",
     "whole_hepta_cli_ci_status": "failed_under_repair",
     "fresh_model_learning": false,
-    "shared_function_executed_by_joint": false
+    "shared_function_executed_by_joint": false,
+    "full_runtime_final": {
+      "run": 48862502240,
+      "status": "cancelled",
+      "updated_at": "2026-12-11T20:33:27Z",
+      "full_qualification_claimed": false,
+      "cancellation_attribution": "replacement after the PR update is consistent with workflow concurrency and timestamps; API does not identify the cancellation actor"
+    }
   },
   "fresh_agent_trial": {
     "schema": "hia.audit.fresh-agent-trial.v1",
@@ -1862,6 +1878,61 @@
     "source_authority_members": 968,
     "source_authority_changed": 8,
     "backend_and_agent_implementation_boundaries_unchanged": true,
-    "evidence": "docs/audit/evidence/cli-platform-sync-1775befa"
+    "evidence": "docs/audit/evidence/cli-platform-sync-1775befa",
+    "official_cli_step": {
+      "head": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+      "run": 48867660018,
+      "job": 150275269379,
+      "step": 42,
+      "conclusion": "success",
+      "started_at": "2026-12-11T20:45:48Z",
+      "completed_at": "2026-12-11T20:45:58Z",
+      "python_profile": "3.14.10",
+      "complete_workflow_still_pending": true
+    }
+  },
+  "declared_closure_boundaries": {
+    "path": "docs/audit/HIA_DECLARED_CLOSURE_BOUNDARIES_1775_38B4.json",
+    "source": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+    "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec",
+    "source_authority_members": 968,
+    "areas": 41,
+    "interpretation": "Overlapping declaration inventory, not qualification or completion percentages",
+    "rea_open_count_is_hia_blocker_count": false
+  },
+  "joint_b927_1775": {
+    "status": "PASS_BOUNDED_JOINT_FULL_RUNTIME_PENDING",
+    "sources": {
+      "hepta": {
+        "commit": "1775befa43cdb540e5083e4201cb906ad9ad28e8",
+        "tree": "bbbeb7a46971a24c865aeb847f33d11d6dce9456"
+      },
+      "runtime": {
+        "commit": "b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f",
+        "tree": "74b69169476bc46bcfff00640363e1a89c72c734"
+      }
+    },
+    "common_run": 48870000355,
+    "audited_run": 48870000515,
+    "common_checks": 10,
+    "audited_checks": 18,
+    "common_cold_seconds": 97.781980709,
+    "audited_cold_seconds": 141.409267634,
+    "cold_qualification_seconds": 180,
+    "cold_cleanup_seconds": 3,
+    "source_before_after_unchanged": true,
+    "cleanup_errors": [],
+    "object_control_native_inputs": 256,
+    "shared_calls": 33,
+    "shared_obligations": 5,
+    "shared_generated_program_executed": false,
+    "shared_evaluation_or_adoption_qualified": false,
+    "helper_run": 48870000448,
+    "helper_original_tests": 49,
+    "helper_feature_modes": 2,
+    "full_runtime_run": 48870000397,
+    "full_runtime_status": "in_progress",
+    "public_evidence_commit": "e1020f804aae1dabd903df4cc73b01c59b40895d",
+    "public_evidence_path": "docs/audit/2026-12-11-hia-b927-1775/qualification.json"
   }
 }

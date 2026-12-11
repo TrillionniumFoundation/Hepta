@@ -10,7 +10,7 @@ As of **2026-12-11, America/New_York**. See the [current full architecture audit
 | --- | --- | --- |
 | Current Hepta candidate | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold and CLI pass, full official CI pending |
 | Retained backend/device/Agent subject | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Original source for observations below; not relabeled as a whole-tree 1775 rerun |
-| Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh full/joint gates pending |
+| Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh joint/helper gates passed; full Runtime gate pending |
 | Retained Runtime observation | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | Actual successful common/audited MCP/SSH pair with 890, and fixed binary for the fresh-context Agent trial |
 | Matched performance experiment | `c9f3ca809e96df6832f797cce9139e970fd787dc` | Tiny scalar ABI comparison, not a new measurement on the common candidate |
 | Separately inspected native branch | `3a14d407e174ac7e337b8325e851679f673673b4` | Fresh bounded v95 cold success; historical full installation/source/native failures are not erased |
@@ -42,9 +42,15 @@ The selfhost source still uses **125/128 functions, 1,470/1,536 blocks and 8,136
 
 The original 890 full native CLI gate found unsynchronized help/choices and actual backend/target routing. The successor corrects HIA control/format, dispatch and kind/target forwarding while preserving selected-native refusals for hosted ARM producers. It retains every original CLI test and adds actual object/architecture and conflict controls.
 
-Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds within 180+3**. Original CLI gate: **23 tests, zero skips, 8.879 seconds** on CPython 3.14.4. Complete official CI uses its own 3.14.10 profile and remains required. The authority still has 968 members, with eight updated hashes plus normal contract regeneration; backend, selfhost compiler, Core API and Agent service implementation bytes are unchanged. No old hardware observation is relabeled as a new 1775 run.
+Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds within 180+3**. Original CLI gate: **23 tests, zero skips, 8.879 seconds** on CPython 3.14.4. The exact-source push passed the original CLI step under official CPython 3.14.10; complete push/PR workflows remain required. The authority still has 968 members, with eight updated hashes plus normal contract regeneration; backend, selfhost compiler, Core API and Agent service implementation bytes are unchanged. No old hardware observation is relabeled as a new 1775 run.
 
 [Exact-source CLI evidence](audit/evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json) and [environment scope](audit/evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json).
+
+## Current b927 / 1775 joint observation
+
+Both original actual MCP/SSH integration lanes passed: **common 10/10, audited 18/18**, with new source-bound cold runs of 97.782 and 141.409 seconds within the unchanged 180+3 limit. Before/after source snapshots match the exact pair. The object control still executes all 256 u8 inputs; the shared scenario retains final-byte proofs but does not execute its function or enable evaluation/adoption. Original helper tests passed **49 tests in both feature modes**. Complete Rust exact/prospective CI remains pending.
+
+[Original source-bound joint evidence](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json).
 
 ## Retained 890 backend and platform observations
 
