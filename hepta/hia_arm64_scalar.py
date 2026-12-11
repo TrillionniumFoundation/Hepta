@@ -197,15 +197,8 @@ def _checked_scalar(program):
     return checked, function, block
 
 
-def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
-                                   foreign_buffer_exports=()):
-    """Reverify current Core and directly return a finite macOS Mach-O object."""
-    if type(target) is not str or target != TARGET:
-        _reject("only explicit macOS 13 arm64 scalar object target is supported")
-    if machine_plan is not None or foreign_buffer_exports != ():
-        _reject("machine plans and foreign-buffer public exports are unsupported")
-    before = _source_snapshot()
-    checked, function, block = _checked_scalar(program)
+def _lower_checked_scalar_a64(function, block):
+    """Shared fixed A64 lowering after the caller rechecks the closed Core."""
     values = list(block["params"]) + [op["out"][0] for op in block["ops"]]
     slots = {value["name"]: 8 * (index + 1) for index, value in enumerate(values)}
     frame = (len(values) * 8 + 15) & -16
@@ -236,6 +229,19 @@ def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
     code.word(0xa8c17bfd)  # LDP x29,x30,[sp],#16
     code.word(0xd65f03c0)  # RET
     text = bytes(code.data)
+    return text, frame
+
+
+def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
+                                   foreign_buffer_exports=()):
+    """Reverify current Core and directly return a finite macOS Mach-O object."""
+    if type(target) is not str or target != TARGET:
+        _reject("only explicit macOS 13 arm64 scalar object target is supported")
+    if machine_plan is not None or foreign_buffer_exports != ():
+        _reject("machine plans and foreign-buffer public exports are unsupported")
+    before = _source_snapshot()
+    checked, function, block = _checked_scalar(program)
+    text, frame = _lower_checked_scalar_a64(function, block)
     symbol = function["name"]
     obj = write_macho_object(text, [
         {"name": symbol, "offset": 0, "size": len(text), "global": True}

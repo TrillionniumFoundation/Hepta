@@ -14,6 +14,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Hosted Android arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Regenerate actual HIA sources
         run: |
           set -eu
