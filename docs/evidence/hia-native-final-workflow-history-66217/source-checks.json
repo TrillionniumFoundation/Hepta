@@ -1,0 +1,95 @@
+{
+  "base_commit": "66217b4d163341a0f90a2d26f0735dd4a3325a39",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_hia_native_final_workflow_history",
+    "-v"
+  ],
+  "component_sources": [
+    {
+      "bytes": 10313,
+      "path": "tools/hia_native_final_workflow_history.py",
+      "sha256": "320fbaece9649e9342449b747ea6c6b73f92954710efacee1897e8d939e7dba9"
+    },
+    {
+      "bytes": 34062,
+      "path": "tests/fixtures/hia_native_final_workflow_history_v1.json",
+      "sha256": "8a82bb9c1afab7dc39fc28600fdcfbc97948486370e4a766f5481f7352bf83e5"
+    },
+    {
+      "bytes": 4446,
+      "path": "tests/test_hia_native_final_workflow_history.py",
+      "sha256": "7849cb3301f0b1381ea365266ad878e9133c9a7083850056718c011173888602"
+    }
+  ],
+  "full_ci": "NOT_RUN",
+  "git_diff_check_exit": 0,
+  "independent_public_git_blob_checks": 9,
+  "method": "Ordinary source-only tests; no native execution, no original regression payload",
+  "native_execution_claimed": false,
+  "observed_exit": 0,
+  "old_service_capture_scope_adapted": false,
+  "preserved_base_files": [
+    {
+      "bytes": 38204,
+      "path": ".github/workflows/hia-native-source-derivation.yml",
+      "sha256": "9fe00c708a438a8caa369bdd92d333d35917a2837fd80b628db3b8834547eec7"
+    },
+    {
+      "bytes": 15728,
+      "path": ".github/workflows/hia-release-input-custody.yml",
+      "sha256": "1c11c2376d520bf24cb74d98c016bdad36ee267b451bad3f554d221d08736848"
+    },
+    {
+      "bytes": 2892,
+      "path": "tools/hia_service_source_history.py",
+      "sha256": "8d128973203aeb2cbbeb9821ed92824b2f7db4f97f6bb21ceb3eeae0891bcd32"
+    },
+    {
+      "bytes": 14169,
+      "path": "tests/fixtures/hia_service_source_profile_v1.json",
+      "sha256": "12dd3b54546e3d456a739d96dd74084fd6f5f221ab3a96550f85f9d894e3bfe2"
+    },
+    {
+      "bytes": 5844,
+      "path": "tools/hia_audit_package_successor.py",
+      "sha256": "cd19dc5736b603b41093559480c995b0a362b1ead1f5882f37b9e431572cec10"
+    },
+    {
+      "bytes": 14924,
+      "path": "tests/fixtures/hia_current_source_derivation_v1.json",
+      "sha256": "87d2d376ace6be0f43781364e364356025bade91a2b34ddbe55e9c068b743677"
+    },
+    {
+      "bytes": 9668,
+      "path": "tests/fixtures/hia_generation_source_derivation_v1.json",
+      "sha256": "71262f25731980b1687f976bcbd2df6d883d8c28e9cf8f4d5fc05b212a835144"
+    },
+    {
+      "bytes": 112859,
+      "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "sha256": "f9ee94c7937c40ef68aacac70bcebd9a799ea920e22d99f90fced558f2d380ec"
+    },
+    {
+      "bytes": 378932,
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "sha256": "d20acb805a6fe528c1d24ade9783ba075a0721a5eaca3933b78471bc7124eece"
+    }
+  ],
+  "process_and_network_guard_during_project_import_and_each_test": true,
+  "test_cases": [
+    "test_both_complete_workflows_reach_the_unchanged_service_reader",
+    "test_every_intermediate_public_git_blob_is_recovered_in_order",
+    "test_existing_current_and_generation_relations_keep_both_full_endpoints",
+    "test_full_observation_keeps_source_and_qualification_boundaries"
+  ],
+  "tests_passed": 4,
+  "tests_run": 4,
+  "unittest_duration_seconds": 0.189,
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "workflow_entrypoint_changed": false
+}

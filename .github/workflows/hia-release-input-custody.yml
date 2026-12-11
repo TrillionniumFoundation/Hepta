@@ -4,6 +4,37 @@ on:
   push:
     paths:
       - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/hia_native_final_workflow_history.py'
+      - 'tools/hia_native_final_workflow_selection.py'
+      - 'tools/hia_native_integrated_workflow_selection.py'
+      - 'tools/qualify_hia_native_final_retained_controls.py'
+      - 'tests/test_hia_native_integrated_workflow_selection.py'
+      - 'tests/test_hia_native_final_retained_controls.py'
+      - 'tests/hia_native_final_current_profile_fixture.py'
+      - 'tests/test_hia_native_final_retained_current_profile.py'
+      - 'tools/hia_native_retired_fixture_sources.py'
+      - 'tests/fixtures/hia_native_retired_sources_v1.json'
+      - 'tools/hia_current_phase_catalog_successor.py'
+      - 'tools/generate_hia_current_phase_catalog_successor.py'
+      - 'tests/test_hia_current_phase_catalog_successor.py'
+      - 'tests/fixtures/hia_current_phase_catalog_successor*'
+      - 'tests/fixtures/hia_current_phase_catalog_reader_90b0.py.txt'
+      - 'docs/HIA_CURRENT_PHASE_CATALOG_CONSUMER.md'
+      - 'tools/hia_borrowed_u64_operator_profile.py'
+      - 'tests/fixtures/hia_native_final_workflow_history_v1.json'
+      - 'tests/hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_service_source_capture.py'
+      - 'tests/test_hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_workflow_selection.py'
+      - 'tools/hia_native_final_source_profile.py'
+      - 'tools/hia_native_final_native_prepare.py'
+      - 'tools/hia_native_final_policy_prepare.py'
+      - 'tools/hia_native_final_source_derivation.py'
+      - 'tools/hia_native_final_source_history.py'
+      - 'tools/author_hia_native_final_distribution_frontend.py'
+      - 'tools/export_hia_native_final_bootstrap.py'
+      - 'docs/HIA_NATIVE_SOURCE_COMPOSITION.json'
+      - 'docs/HIA_CORE_NATIVE_RETIREMENT.json'
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
@@ -77,6 +108,37 @@ on:
   pull_request:
     paths:
       - '.github/workflows/hia-release-input-custody.yml'
+      - 'tools/hia_native_final_workflow_history.py'
+      - 'tools/hia_native_final_workflow_selection.py'
+      - 'tools/hia_native_integrated_workflow_selection.py'
+      - 'tools/qualify_hia_native_final_retained_controls.py'
+      - 'tests/test_hia_native_integrated_workflow_selection.py'
+      - 'tests/test_hia_native_final_retained_controls.py'
+      - 'tests/hia_native_final_current_profile_fixture.py'
+      - 'tests/test_hia_native_final_retained_current_profile.py'
+      - 'tools/hia_native_retired_fixture_sources.py'
+      - 'tests/fixtures/hia_native_retired_sources_v1.json'
+      - 'tools/hia_current_phase_catalog_successor.py'
+      - 'tools/generate_hia_current_phase_catalog_successor.py'
+      - 'tests/test_hia_current_phase_catalog_successor.py'
+      - 'tests/fixtures/hia_current_phase_catalog_successor*'
+      - 'tests/fixtures/hia_current_phase_catalog_reader_90b0.py.txt'
+      - 'docs/HIA_CURRENT_PHASE_CATALOG_CONSUMER.md'
+      - 'tools/hia_borrowed_u64_operator_profile.py'
+      - 'tests/fixtures/hia_native_final_workflow_history_v1.json'
+      - 'tests/hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_service_source_capture.py'
+      - 'tests/test_hia_native_final_service_capture_scope.py'
+      - 'tests/test_hia_native_final_workflow_selection.py'
+      - 'tools/hia_native_final_source_profile.py'
+      - 'tools/hia_native_final_native_prepare.py'
+      - 'tools/hia_native_final_policy_prepare.py'
+      - 'tools/hia_native_final_source_derivation.py'
+      - 'tools/hia_native_final_source_history.py'
+      - 'tools/author_hia_native_final_distribution_frontend.py'
+      - 'tools/export_hia_native_final_bootstrap.py'
+      - 'docs/HIA_NATIVE_SOURCE_COMPOSITION.json'
+      - 'docs/HIA_CORE_NATIVE_RETIREMENT.json'
       - 'tools/capture_hia_native_source_manifest.py'
       - 'tools/capture_hia_front_word_c2_source_manifest.py'
       - 'tools/hia_front_word_c2_profile.py'
@@ -159,7 +221,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-      HIA_SOURCE_AUTHORITY_PROFILE: 'inline-read-guarded-word-c2-service-1911'
+      HIA_SOURCE_AUTHORITY_PROFILE: 'native-proof-retirement-register-source-v1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,7 +237,9 @@ jobs:
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_source_snapshot_authority \
-            tests.test_hia_service_source_capture \
+            tests.test_hia_native_final_service_source_capture \
+            tests.test_hia_native_final_service_capture_scope \
+            tests.test_hia_native_integrated_workflow_selection \
             tests.test_hia_release_native_inputs \
             tests.test_hia_release_install.NativePackerAdmissionRegressionTests \
             tests.test_hia_native_sdist_modes \
@@ -184,6 +248,7 @@ jobs:
             tests.test_hia_core_release_cold_domains \
             tests.test_hia_public_builder_cold_domains \
             tests.test_hia_exec_release_cold_inputs \
+            tests.test_hia_cold_catalog_consumers tests.test_hia_current_phase_catalog_successor \
             tests.test_hia_exec_release.ExecReleaseSourceTests \
             tests.test_hia_native_builder_source_binding \
             tests.test_hia_standalone_builder_source_binding \
@@ -199,6 +264,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -I -B tools/qualify_hia_native_final_retained_controls.py workflow \
+            --source "$GITHUB_WORKSPACE" --output "$RUNNER_TEMP/hia-final-workflow-predecessor-controls"
           python -B - <<'PY'
           from hashlib import sha256
           import json, os, subprocess
@@ -214,6 +281,9 @@ jobs:
           from tools.capture_hia_front_word_c2_service_source_manifest import (
               PROFILE as SERVICE_AUTHORITY_PROFILE,
               selected_authority_paths as selected_service_authority_paths)
+          from tools.hia_native_final_source_derivation import (
+              PROFILE as FINAL_AUTHORITY_PROFILE,
+              selected_authority_paths as selected_final_authority_paths)
           root = Path(os.environ['GITHUB_WORKSPACE']).resolve()
           expected = os.environ['HIA_EXPECTED_HEAD']
           def git(path, *args):
@@ -225,7 +295,10 @@ jobs:
           authority_profile = os.environ['HIA_SOURCE_AUTHORITY_PROFILE']
           authority_path = root / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
           authority_raw = authority_path.read_bytes()
-          if authority_profile == SERVICE_AUTHORITY_PROFILE:
+          if authority_profile == FINAL_AUTHORITY_PROFILE:
+              authority_paths = selected_final_authority_paths(authority_raw, authority_profile)
+              assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
+          elif authority_profile == SERVICE_AUTHORITY_PROFILE:
               authority_paths = selected_service_authority_paths(authority_raw, authority_profile)
               assert source_domain(contract) == 'native' and set(sources) == set(authority_paths)
           elif authority_profile == CURRENT_AUTHORITY_PROFILE:

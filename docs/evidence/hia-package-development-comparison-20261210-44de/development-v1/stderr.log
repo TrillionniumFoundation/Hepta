@@ -1,0 +1,30 @@
+test_all_twenty_eight_have_disjoint_real_git_custody (tests.test_hia_native_package_development_successor.CurrentDevelopmentPackageCustodyTests.test_all_twenty_eight_have_disjoint_real_git_custody) ... ok
+test_each_new_source_remains_outside_native_builder_authority (tests.test_hia_native_package_development_successor.CurrentDevelopmentPackageCustodyTests.test_each_new_source_remains_outside_native_builder_authority) ... ok
+test_each_new_source_requires_exact_manifest_and_package_membership (tests.test_hia_native_package_development_successor.CurrentDevelopmentPackageCustodyTests.test_each_new_source_requires_exact_manifest_and_package_membership) ... ok
+setUpClass (tests.test_hia_native_package_development_successor.PackageDevelopmentComparisonTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_native_package_development_successor.PackageDevelopmentComparisonTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tests/test_hia_native_package_development_successor.py", line 19, in setUpClass
+    cls.comparison = successor.Comparison()
+                     ~~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/hia_native_package_development_successor.py", line 208, in __init__
+    require(len(old_development) == 22 and len(new_development) == 28
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and new_development == old_development | set(ADDITIONS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+            and bodies(self.previous[SOURCE]) == bodies(self.physical[SOURCE]),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'package comparison changed more than six constant development declarations')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hepta-audit-44de/Hepta-retained-integration/tools/hia_native_package_source_history.py", line 33, in require
+    raise ValueError(message)
+ValueError: package comparison changed more than six constant development declarations
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.462s
+
+FAILED (errors=1)

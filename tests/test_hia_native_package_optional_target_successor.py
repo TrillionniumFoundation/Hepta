@@ -170,5 +170,10 @@ class AppleOptionalTargetRetainedViewTests(unittest.TestCase):
             self.assertEqual(calls, [True])
 
 
+def load_tests(loader, suite, pattern):
+    from tools.hia_native_package_development_successor import retained_optional_suite
+    return retained_optional_suite(suite, globals())
+
+
 if __name__ == "__main__":
     unittest.main()

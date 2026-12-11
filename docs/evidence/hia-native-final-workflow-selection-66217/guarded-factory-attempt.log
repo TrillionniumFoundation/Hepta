@@ -1,0 +1,43 @@
+Observed tool chunks: 9c346d and c37c4a. Relevant original failure transcript follows.
+Command: python3 -B -m unittest tests.test_hia_native_final_workflow_selection -v
+
+FAIL: test_selected_preparer_accepts_the_exact_declared_profiles
+Traceback (most recent call last):
+  tests/test_hia_native_final_workflow_selection.py, line 110, in test_selected_preparer_accepts_the_exact_declared_profiles
+    program = prepare.select_main(Path(original.__file__).read_bytes())
+  tools/hia_native_final_native_prepare.py, line 81, in select_main
+    original=service.retained_function(previous,'select_main',PREVIOUS_PIN,scope())(raw)
+  <service-profile-retained-select_main>, line 92, in select_main
+  tools/hia_native_final_release_prepare.py, line 243, in select_main
+    return command_successor(base.select_main(raw))
+  tools/hia_common_operator_native_prepare.py, line 74, in select_main
+    original = previous.select_main(raw)
+  tools/hia_typed_current_native_prepare.py, line 37, in select_main
+    original = bridge.select_main(raw)
+  tools/hia_background_bridge_native_prepare.py, line 38, in select_main
+    original_profile = bridge.load_profile(ROOT)
+  <whole-policy-bridge-view>, line 4, in load_profile
+  tools/hia_native_final_policy_prepare.py, line 382, in __init__
+    store_old=store_predecessors(store_current,self.root)
+  tools/hia_native_final_policy_prepare.py, line 346, in store_predecessors
+    result=namespace['all_predecessors'](current,root)
+  <whole-store-predecessor-batch>, line 3, in all_predecessors
+  tools/hia_service_store_release_binding.py, line 78, in context
+    record=profile(root);old=originals(root);sources=admission.generated(root)
+  tools/generate_hia_service_store_admission.py, line 340, in generated
+    carrier,obj=assembled_text(adapter)
+  tools/generate_hia_service_store_admission.py, line 243, in assembled_text
+    obj=assemble(Path(directory),ADAPTER,source)
+  tools/build_hia_sqlite_pager.py, line 57, in assemble
+    subprocess.run(command, input=b'', stdout=subprocess.DEVNULL, stderr=errors,
+  unittest.mock._execute_mock_call
+    raise effect
+AssertionError: source-only workflow checks must not launch processes or use networks
+
+Ran 5 tests in 1.692s
+FAILED (failures=1)
+
+This transcript normalizes checkout prefixes and omits the mock forwarding frames;
+no original application frame or failure reason above is changed. The original
+factory call is not claimed to pass. The final test method reads only authenticated
+argument declaration data and separately passed in 0.298 seconds.

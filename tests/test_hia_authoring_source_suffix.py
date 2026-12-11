@@ -16,7 +16,7 @@ from unittest.mock import patch
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from tools import hia_native_package_custody as custody
 from tools.hia_native_package_source_history import pin, rewrite
-from tools import hia_native_package_optional_target_successor as target_successor
+from tools import hia_native_package_development_successor as target_successor
 from tests import test_hia_native_package_custody as original_controls
 
 ROOT = Path(__file__).resolve().parents[1]
