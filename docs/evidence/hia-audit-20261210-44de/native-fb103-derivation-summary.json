@@ -1,0 +1,1114 @@
+{
+  "bootstrap_publication_count": 9,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/hia_native_final_source_derivation.py",
+        "capture-inputs",
+        "--authority-profile",
+        "native-proof-retirement-register-source-v1",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--expected-head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--expected-tree",
+        "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/source-input"
+      ],
+      "elapsed_ns": 1121313311,
+      "label": "source-input",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2312541,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 11089,
+        "path": "tools/hia_native_final_source_derivation.py",
+        "sha256": "3f95ada547bc5c26119c5a68739c176b6724f80f51f24cab0de7d79178f72304"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990587548585118,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 301,
+        "sha256": "a7d2fb3aca57530d9258ee62e8ff0c5d543b5001c040a0ffcaaf52afbdd13eda"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/hia_native_cold_preseed.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preseed",
+        "--root-receipt",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/original-roots/original-roots.json"
+      ],
+      "elapsed_ns": 5588997878,
+      "label": "preseed",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2312613,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 17142,
+        "path": "tools/hia_native_cold_preseed.py",
+        "sha256": "60b2c24d6a7592f38cfde3d2c4dd08acfaecd9255401344706ab3c1118e83bdb"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990588671742374,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3526,
+        "sha256": "6595334a8eccc5fda9c7fbfe45ba8dd166920cbf91cee8526c55dc4fc963f88a"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/hia_native_final_native_prepare.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--base",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--preseed",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preseed",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preparation",
+        "--frontend-vm-profile",
+        "inline-read-guarded-word-c2-service-borrowed-u64-v1",
+        "--native-source-profile",
+        "native-proof-retirement-register-source-v1",
+        "--generation-composite-profile",
+        "generation-borrowed-composites-v1",
+        "--background-bridge-profile",
+        "background-full-u64-error-length-v1",
+        "--common-operator-profile",
+        "native-proof-retirement-register-common-operator-source-v1"
+      ],
+      "elapsed_ns": 205418041579,
+      "label": "preparation",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2312936,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 6852,
+        "path": "tools/hia_native_final_native_prepare.py",
+        "sha256": "a50b51fad3f0329958e67673d800e12616315a3af4f2f0c97167b9802790e5ef"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990594262802705,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 798,
+        "sha256": "a2ac68c896266b9fcd916d39c30c1712f04720089462bed186aa791964213ed4"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/hia_native_final_source_derivation.py",
+        "capture-products",
+        "--authority-profile",
+        "native-proof-retirement-register-source-v1",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--expected-head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--preparation",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preparation",
+        "--source-input",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/source-input",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preparation-products"
+      ],
+      "elapsed_ns": 20339850051,
+      "label": "preparation-products",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2319201,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 11089,
+        "path": "tools/hia_native_final_source_derivation.py",
+        "sha256": "3f95ada547bc5c26119c5a68739c176b6724f80f51f24cab0de7d79178f72304"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990838873372085,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 5354,
+        "sha256": "e0817cb52eecd117d230a26e2e412624aad71b3eaa0354e07c5807874c0de796"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/author_hia_native_final_distribution_frontend.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--expected-head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--expected-tree",
+        "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/authoring"
+      ],
+      "elapsed_ns": 2934942580,
+      "label": "authoring",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2319974,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 3510,
+        "path": "tools/author_hia_native_final_distribution_frontend.py",
+        "sha256": "333e81f1d267fc08fb94470afd1119ba643d740feccd4a820247bb5ec67b3556"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990859222229932,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 106,
+        "sha256": "707d4b46f34c1e2c52a7c3829f8c8d3ea0493bdc4f92c68b8facee8f34fd1c86"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/hia_native_cold_construct.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--preparation",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preparation",
+        "--preseed",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preseed",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/build"
+      ],
+      "elapsed_ns": 55856575584,
+      "label": "construction",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2320058,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 14050,
+        "path": "tools/hia_native_cold_construct.py",
+        "sha256": "0735eb4d046ca512b03a53981b0c62c142aa8e5bf243e7900a8b6819c2c9f0af"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990862165542812,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 155,
+        "sha256": "980e9d7e1840259da16bdc6c9f6a3079306b1e261d1975d241a54e6d56940024"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/export_hia_native_final_bootstrap.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--expected-head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--expected-tree",
+        "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f",
+        "--source-profile",
+        "inline-read-guarded-word-c2-service-borrowed-u64-v1",
+        "--preseed",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preseed",
+        "--preseed-sha256",
+        "8de4b82d24448fad23d26cfeb1f128effd905fe6ac34fd167851b4a0bffada7c",
+        "--preparation",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/preparation",
+        "--preparation-sha256",
+        "75a56765fcbdacf7ddc2be73297c3e7bc69f62be7da753659bb80e70a7053532",
+        "--build",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/build",
+        "--build-sha256",
+        "390de0a229762f2d89dcabd5e9081cc137a63fa7816007286fb0a4a268d4971b",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/bootstrap"
+      ],
+      "elapsed_ns": 2684975301,
+      "label": "bootstrap-export",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2323813,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 1889,
+        "path": "tools/export_hia_native_final_bootstrap.py",
+        "sha256": "4a889398192baec00a4bd6ee5b3a9c9d5b544c84ef0687e87df469fc0f7ecabb"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3990957944163083,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 507,
+        "sha256": "0c88b846819fedda11533f8f1ffe664f31094943d7791103d90a44c0960269c5"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/construct_hia_native_distribution_frontend.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--expected-head",
+        "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+        "--expected-tree",
+        "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f",
+        "--bootstrap",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/bootstrap/bin",
+        "--bootstrap-manifest",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/bootstrap/manifest.json",
+        "--bootstrap-manifest-sha256",
+        "62c8d6a55138b6e65f8fc9b618b3857b210524e94dae4a83b30829de36d4839c",
+        "--initial-root-receipt",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/original-roots/original-roots.json",
+        "--initial-root-receipt-sha256",
+        "f1987ad2c6a7c3d961fa39df31e82c8f3a022410ee711a03ad7094ac623ca666",
+        "--authoring-report",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/authoring/report.json",
+        "--authoring-report-sha256",
+        "3d2733616d4efe55c84c260d317f4325947c60caba37a4159073e041bbb707a7",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/frontend"
+      ],
+      "elapsed_ns": 10896220546,
+      "label": "frontend",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2329393,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 27837,
+        "path": "tools/construct_hia_native_distribution_frontend.py",
+        "sha256": "c67560677cd7e64b0838d3b27d6cdac80bf3438b96e78f700e57d09f9281ebaa"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3991002420114679,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6243,
+        "sha256": "ea9a2b418697398269c901790e9626fe5c80fc69249647b6c189bd5247ef1fd5"
+      },
+      "terminal": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103/tools/project_hia_native_delivery.py",
+        "--source",
+        "/home/qq/hepta-audit-44de-20261210/source-fb103",
+        "--derivation",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103",
+        "--delivery",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/delivery",
+        "--delivery-manifest",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103/delivery-manifest.json",
+        "--delivery-manifest-sha256",
+        "a3f551e3bb92e4bda31f9c0c3f9bd364d7bfc028a6267480f679ac4834cd44d8",
+        "--output",
+        "/home/qq/hepta-audit-44de-20261210/derive-fb103-portable"
+      ],
+      "elapsed_ns": 181102706,
+      "label": "portable-projection",
+      "native_budget_override": false,
+      "outer_development_observer_seconds": 1800,
+      "pid": 2331299,
+      "process_group_terminal": true,
+      "program": {
+        "bytes": 21683,
+        "path": "tools/project_hia_native_delivery.py",
+        "sha256": "9412e3d5ffce8c3bb4589a6302cfc9ca75bc1f48679a652c9d5392765cdd2859"
+      },
+      "returncode": 0,
+      "started_monotonic_ns": 3991013371884471,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3505,
+        "sha256": "49f052ba7d0b83c0167ed1c1960178b926726722f619a1b0e7c09db65d738001"
+      },
+      "terminal": true
+    }
+  ],
+  "committed_preparation": {
+    "changed_development_artifacts": [],
+    "changed_sources": [],
+    "complete_original_preparation_reader_passed": true,
+    "host_contract_fields_synthesized": false,
+    "native_contract": {
+      "bytes": 371742,
+      "sha256": "996012f5734fab2d0ab9816aab7afe24eda6c6122ae618fd34b71ba1da8c0051"
+    },
+    "native_producer_input": {
+      "bytes": 315556,
+      "contract_input_is_actual_preparation_predecessor": true,
+      "inventory_bytes": 172899,
+      "metadata_bytes": 142625,
+      "sha256": "ea14b02bbe1bb13d36da349f6e571c6733464f39a193992f7356b04fdc0093d9",
+      "source_count": 1878
+    },
+    "owner_calls": [
+      {
+        "complete": true,
+        "label": "release-source-dependencies",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "c286c0461a1eb01397ff25764c421e2015a1117aa94915b605a5b951c94a0a7c"
+        },
+        "request": {
+          "bytes": 2034,
+          "sha256": "01d7123b312e1218f4129af5c36b51a66fffc9d457cc50ca6cdeb68e9fdd8046"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 168148,
+          "sha256": "19622a83a55700de9707bac714aca9ff6b4d21571356ec1b3caae49155f2c6dc"
+        }
+      },
+      {
+        "complete": true,
+        "label": "release-stage-recipes",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "24cac7b48701fb2ba42aa1d2dc34ec8823aab8ee58c4196e89b79179e8e0347e"
+        },
+        "request": {
+          "bytes": 2000,
+          "sha256": "b994584a5abe3c00275ecacb8f00acf7c8e0a702edfdd8d6dc7479ffa83a2b28"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 405,
+          "sha256": "0bbe7cd9065c7e599bbba27ba1ef4158f44856418aa6bc4378b43ab3b5acf96b"
+        }
+      },
+      {
+        "complete": true,
+        "label": "u64-release-bindings",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "15120f13aebe29bacbe187cf510864f491b2cba52495226e185ce3b0d3fc920f"
+        },
+        "request": {
+          "bytes": 2061,
+          "sha256": "3cd42913c85ae978a30244369bf2debfce82711f00dd00684bc3a69a62c1eec0"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 5954,
+          "sha256": "6ee9d79d9987a6eea905d5b3fbc962f3d5c5bde011110ed0ea496d43765985c8"
+        }
+      },
+      {
+        "complete": true,
+        "label": "worker-native-authority",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "d12caa0ba5394ecf929a74fbbdcfa959d25093c46513c4ceeba7676e1c63a5d6"
+        },
+        "request": {
+          "bytes": 2116,
+          "sha256": "9ff51e67727f3ca7115173da02be62d3317c580c8038e55934183d9ae71d73a6"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 4455,
+          "sha256": "0d8f6ab1d05d2988ffd97f3cae305d68cc191ec8a0dedd54f51a14b8e5574e8b"
+        }
+      },
+      {
+        "complete": true,
+        "label": "source-qualification-phases",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "dcee4ab01fae2e4c25f8d552e29fe3cdc0a6dba1da7b0960524e26c4bd684e94"
+        },
+        "request": {
+          "bytes": 2087,
+          "sha256": "c731738eb1f1aa49f6d068cff6231b653b8dcb887fe5aa5bb0645922dddae135"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 658,
+          "sha256": "61da13baf1eb3dcc148500fbfbe3c32da9c9557aa35c03372bb290f6df81602b"
+        }
+      },
+      {
+        "complete": true,
+        "label": "native-contract-producer",
+        "owner": {
+          "bytes": 1490,
+          "sha256": "47b60687ab1c5ed26f31675485a12fa34de60744d7df092dc515bdc353a0af8b"
+        },
+        "request": {
+          "bytes": 2937,
+          "sha256": "2139531b0e4e0ed6910d275c7a13b3de8b868dd2880217d9d2397befeb73ca92"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 371742,
+          "sha256": "996012f5734fab2d0ab9816aab7afe24eda6c6122ae618fd34b71ba1da8c0051"
+        }
+      },
+      {
+        "complete": true,
+        "label": "worker-native-authority-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "92f16ea0ebf96e0210c6e4a5a0198a85ad8fd108b2305c4b0a9ff75e0b73f547"
+        },
+        "request": {
+          "bytes": 2145,
+          "sha256": "a0e79ef2b1af8d18004538fa079e0f137d855cee88cae8c27bec8ba7afea0ad8"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 4453,
+          "sha256": "693d8d425298015b63edc8bc95dce4852ade407ec8183bd3352e0dde835d986a"
+        }
+      },
+      {
+        "complete": true,
+        "label": "source_release_cold_admit-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "db711dae02f36b656f8226e69b4cd0e404d758c0c9f231ea604ee244cf0ff2ea"
+        },
+        "request": {
+          "bytes": 2235,
+          "sha256": "08d53b574baf90276c3dbe426466dfeed9f22ee2001c57ec6237cfa021ece44b"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 648,
+          "sha256": "21c42ac8882f2dc49b8a8d2eb34871fd8b2c2b943dcfbdd6bab1d771230cea38"
+        }
+      },
+      {
+        "complete": true,
+        "label": "cold_report_admit-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "6a112dfb1c8a76d37179ee81b54116b084aaf08c1d21c8909f4b764a4457e127"
+        },
+        "request": {
+          "bytes": 2195,
+          "sha256": "c339349c725e399e00e344261b553fc2a3d4106c079829eedbfc498e22ef28da"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 648,
+          "sha256": "21c42ac8882f2dc49b8a8d2eb34871fd8b2c2b943dcfbdd6bab1d771230cea38"
+        }
+      },
+      {
+        "complete": true,
+        "label": "release-stage-recipes-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "abb834f965bb2898a5870a7ed8fca495113ef4142b1bf969448676c48ec38357"
+        },
+        "request": {
+          "bytes": 2027,
+          "sha256": "66dc6ab63e2ab07ff166f6248ddb52d5a7ca23b8bbc5023d64f708c9c63cd83a"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 405,
+          "sha256": "0bbe7cd9065c7e599bbba27ba1ef4158f44856418aa6bc4378b43ab3b5acf96b"
+        }
+      },
+      {
+        "complete": true,
+        "label": "source-qualification-phases-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "698d4ffc34fed8bebab942e552a26b11bab079cb53fd1fa560f582466bcd91cc"
+        },
+        "request": {
+          "bytes": 2112,
+          "sha256": "b4041271542d87542971e41be21e4f1eaecbc3276ed509ad5ab70ee77dc1d76b"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 658,
+          "sha256": "979c911b95e2b69520528a512f1a10d1e41cd2a43d38789fe0458bdabc3c45fe"
+        }
+      },
+      {
+        "complete": true,
+        "label": "release-contract-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "1e6113b71b8ef5a629f103dbcb42cfced4139185889c286671e91f9438ed37af"
+        },
+        "request": {
+          "bytes": 2004,
+          "sha256": "b4ac519bd0824b18b34bfc4b9b2ef1658197663d0bd169f483f17403f9789ee3"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 179,
+          "sha256": "018c19999cdd91516fe3af67d6424f0d9e63e4bba5936b66551a799231d90445"
+        }
+      },
+      {
+        "complete": true,
+        "label": "u64-release-bindings-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "e8b5d013a1e02388493fbc2065d4230fb3b076a5560604032d92587e714742f1"
+        },
+        "request": {
+          "bytes": 2068,
+          "sha256": "1f95b77ed6b11f976d166e870527950202439e2b768ba35e16a1882ff0a2a09f"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 5954,
+          "sha256": "6ee9d79d9987a6eea905d5b3fbc962f3d5c5bde011110ed0ea496d43765985c8"
+        }
+      },
+      {
+        "complete": true,
+        "label": "u64-c2-construction-check",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "dfc0228fb83d3098532cbbb5eeab1e3255fd0e760a73bdbc5d5b74ab49cdf5dc"
+        },
+        "request": {
+          "bytes": 2067,
+          "sha256": "c0c51fd5ed250be5c7554b6b4185ec8b2ab828a58cdedb2bf93317c4c2ecb7f4"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 189,
+          "sha256": "276375f1042aba6ab5fbca0921be551592a0e742896071432dd5e281a862abaf"
+        }
+      },
+      {
+        "complete": true,
+        "label": "u64-data-binding-controls",
+        "owner": {
+          "bytes": 1491,
+          "sha256": "6699cd5fd8aedc07162d8cfd0c398ed354f29a696bc0fcf0e9986233b205eda2"
+        },
+        "request": {
+          "bytes": 2027,
+          "sha256": "55a209d109dfadeeac13790cd3fadf4dbc4392d4a87c785d466dbc0163ac0838"
+        },
+        "stderr": {
+          "bytes": 1592,
+          "sha256": "254e2d64bbc4a4faea5ed65dda312689707e85d0e6b934d203c8d1f44e70fd5b"
+        },
+        "stdout": {
+          "bytes": 6632,
+          "sha256": "08c2f962e821f319c5e36e13aa0778156bfd7b68ce2364f2d0522fa8567b08c7"
+        }
+      }
+    ],
+    "passed": true,
+    "physical_capture_rows_rewritten": false,
+    "prepared_source_inputs": {},
+    "scope": "fresh native output equal to the exact committed source",
+    "source_count": 1878,
+    "source_manifest": {
+      "bytes": 187939,
+      "sha256": "8ff9aff4cd226bcf62434bc34f8872a8e2d0008ecd55480c20cb1c9e7347b8f8"
+    },
+    "source_requires_reviewed_commit": false,
+    "whole_cold_qualified": false,
+    "whole_native_delivery_qualified": false
+  },
+  "complete_original_committed_preparation_reader_passed": true,
+  "complete_original_nine_stage_entry": true,
+  "delivery": {
+    "archive": {
+      "bytes": 4782080,
+      "sha256": "f5837d4c950e09d7d1fb37d8f423b98efee4481c8bcbc28c358c41eb2f576fd1"
+    },
+    "files": {
+      "native/bootstrap/linux-x86_64/bin/hia-cold-build": {
+        "bytes": 387791,
+        "git_blob": "d8c083fd03eeda087fa20e4ee9f893cbf795bda5",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "67d5bf9129446c7379b4f189538e2e29a301f145170d51f508ddd7f8b20a57d6"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-cold-process-owner": {
+        "bytes": 171178,
+        "git_blob": "07d5c2961e0a632056555a67c871adb161a9bb9f",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver": {
+        "bytes": 334723,
+        "git_blob": "4aa142ff27ad22c205aa3be6420543fe767972cd",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "fdc5fc15f0f46e91553973fa5c55fc72e2f35630639a7674d894b404996b3b97"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-independent-subprocess": {
+        "bytes": 155730,
+        "git_blob": "c6628c3cb45c245c02cfe3d529142cfed7f2c71b",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-assembly": {
+        "bytes": 2253647,
+        "git_blob": "d158dc426261df61635677f0a862cd93c7cf0fc6",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-backend": {
+        "bytes": 150975,
+        "git_blob": "c48a3608c635c4e4054f6495df3e954cc4024844",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack": {
+        "bytes": 14373,
+        "git_blob": "f6a53305dc9ff5e92cd183f23d06155104973ee8",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-projector": {
+        "bytes": 418284,
+        "git_blob": "bb7477ab9733433b89bcb825346544abdb82e0a0",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+      },
+      "native/bootstrap/linux-x86_64/manifest.json": {
+        "bytes": 8570,
+        "git_blob": "079dc2cefc1955ae46fd4fd70ebe6fb50ed5b7d0",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "62c8d6a55138b6e65f8fc9b618b3857b210524e94dae4a83b30829de36d4839c"
+      },
+      "native/frontend/linux-x86_64/bin/hia-native-distribution": {
+        "bytes": 703337,
+        "git_blob": "a4208ad938a9a39d34f3b0c2ca1d9a6847236329",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "00de16e66e831955b1b049844fef7f11d580df6750de0c871cd394e7768a11a2"
+      },
+      "native/frontend/linux-x86_64/bin/hia-subprocess-wheel": {
+        "bytes": 155730,
+        "git_blob": "735e197862483215275a19a4d7b3ac9cda802e7d",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "6698c7cd154894bbdb0e640e0c2aa63d2491cd3e3c002ebd00a0538abfb4cf38"
+      },
+      "native/frontend/linux-x86_64/manifest.json": {
+        "bytes": 7090,
+        "git_blob": "a7393de5569847f5dcf29ce871910166a31950a9",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "b290303d34ffa9ea3c467aa217d9a2f021910ac9aef0f18a73c7887d85375887"
+      },
+      "native/frontend/linux-x86_64/sources.hiasxm": {
+        "bytes": 1422,
+        "git_blob": "02209ca2966b1e71d68d8ed6f9a88c36bd5af821",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "0bc4426d2d5eec3f8c93d7684df7ee42333fe0252c53688a966e162b20915d5f"
+      }
+    },
+    "manifest": {
+      "bytes": 5200,
+      "sha256": "a3f551e3bb92e4bda31f9c0c3f9bd364d7bfc028a6267480f679ac4834cd44d8"
+    }
+  },
+  "elapsed_ns": 426995958408,
+  "explicit_caller_product_pins": true,
+  "frontend_publication_count": 4,
+  "full_source_bytes_preserved": true,
+  "historical_qualification_reused": false,
+  "installed_worker_qualified": false,
+  "native_budget_override": false,
+  "native_contract": {
+    "bytes": 371742,
+    "sha256": "996012f5734fab2d0ab9816aab7afe24eda6c6122ae618fd34b71ba1da8c0051"
+  },
+  "native_contract_before": {
+    "bytes": 371742,
+    "sha256": "996012f5734fab2d0ab9816aab7afe24eda6c6122ae618fd34b71ba1da8c0051"
+  },
+  "native_final_source_selection": {
+    "actual_preparation_outputs_checked_separately": true,
+    "authority": {
+      "bytes": 112859,
+      "sha256": "f9ee94c7937c40ef68aacac70bcebd9a799ea920e22d99f90fced558f2d380ec"
+    },
+    "cold_catalog": {
+      "bytes": 112837,
+      "sha256": "c127eab28922f36cb43ba2d4d53231d5c438362ca7b11bc9d3e10c1164cc9a5f"
+    },
+    "complete_source_relations": {
+      "docs/HIA_WORKER_MANIFEST_DEFAULT_RECORDS.json": {
+        "after": {
+          "bytes": 322420,
+          "sha256": "b371a8726df15a334c2f51a9b2e0672c6737d9be0ef4c43bdc43d191abfd58af"
+        },
+        "before": {
+          "bytes": 330186,
+          "sha256": "40070f1001303f1217cfb0555d8588dd3d5c55b96070af4d1edfdfe172367db0"
+        }
+      },
+      "examples/hia_bootstrap/cold_report_admit.hepta": {
+        "after": {
+          "bytes": 366534,
+          "sha256": "def748bdbbc8b3f0458f147391a6f55cbbdeff4cad7e7fa41eb1b2873246f6d0"
+        },
+        "before": {
+          "bytes": 366535,
+          "sha256": "e755c523a5aa3c096431aaf128fa907960411317d6d51b7c08ea54261182ce68"
+        },
+        "complete_gate_alias_equal": true
+      },
+      "examples/hia_bootstrap/source_release_cold_admit.hepta": {
+        "after": {
+          "bytes": 366534,
+          "sha256": "def748bdbbc8b3f0458f147391a6f55cbbdeff4cad7e7fa41eb1b2873246f6d0"
+        },
+        "before": {
+          "bytes": 366535,
+          "sha256": "e755c523a5aa3c096431aaf128fa907960411317d6d51b7c08ea54261182ce68"
+        },
+        "complete_gate_alias_equal": true
+      },
+      "examples/hia_bootstrap/source_worker_manifest_default.hepta": {
+        "after": {
+          "bytes": 120141,
+          "sha256": "ea5d940abcdd12021627ef3eed73bd828783c8194a6ebefebd87d5f3d9e7a1bb"
+        },
+        "before": {
+          "bytes": 120142,
+          "sha256": "95f96ac68b692e368ac32628892d5b5244575bed76ac17d467fa4c89833662b7"
+        }
+      },
+      "examples/hia_bootstrap/worker_manifest_default_tables.hiastd": {
+        "after": {
+          "bytes": 387773,
+          "sha256": "e6a614f243fd893ee80fca5c26455666d6fe5e83aed6b06f1ff0a7811a1f7f6c"
+        },
+        "before": {
+          "bytes": 397213,
+          "sha256": "2b3235102de5aa923eba15ceca1e3c1e6df6646c363452e248802ca29808cd09"
+        }
+      },
+      "tools/generate_hia_release_owner.py": {
+        "after": {
+          "bytes": 112301,
+          "sha256": "6b944b4f053383e859811e4a8e1f36f699bdf3eb79c5934a27b65e709394e3c8"
+        },
+        "before": {
+          "bytes": 112318,
+          "sha256": "7900d549d4476578b1d322fb0d0c53a062ae329b8d5b93b77652995adb10904d"
+        }
+      }
+    },
+    "historical_physical_capture_rewritten": false,
+    "historical_qualification_transferred": false,
+    "history": {
+      "bytes": 64835,
+      "path": "tests/fixtures/hia_native_final_source_history_v1.json",
+      "sha256": "a37be094551dfd6e76857eb5095179f1ff191f797bfbc2fc800e9260dfe9dedf"
+    },
+    "profile": "native-proof-retirement-register-source-v1",
+    "relations_read_from_complete_committed_git_blobs": true,
+    "source_count": 1878,
+    "support_sources": [
+      "tools/hia_native_final_source_profile.py",
+      "tools/hia_native_final_native_prepare.py",
+      "tools/hia_native_final_source_derivation.py",
+      "tools/hia_native_final_source_history.py",
+      "tools/generate_hia_native_final_source_history.py",
+      "tests/fixtures/hia_native_final_source_history_v1.json",
+      "tools/derive_hia_native_final_publication.py",
+      "tools/export_hia_native_final_bootstrap.py",
+      "tools/author_hia_native_final_distribution_frontend.py",
+      "tests/test_hia_native_final_publication.py",
+      "docs/HIA_NATIVE_SOURCE_COMPOSITION.json",
+      "tools/generate_hia_native_final_source_composition.py",
+      "tools/hia_native_retirement_source_profile.py",
+      "docs/HIA_CORE_NATIVE_RETIREMENT.json",
+      "tools/hia_native_final_release_prepare.py",
+      "tests/test_hia_native_final_release_prepare.py"
+    ]
+  },
+  "native_manifest": {
+    "bytes": 187939,
+    "sha256": "8ff9aff4cd226bcf62434bc34f8872a8e2d0008ecd55480c20cb1c9e7347b8f8"
+  },
+  "native_manifest_before": {
+    "bytes": 187939,
+    "sha256": "8ff9aff4cd226bcf62434bc34f8872a8e2d0008ecd55480c20cb1c9e7347b8f8"
+  },
+  "native_root_count": 7,
+  "native_source_count": 1878,
+  "original_construction_outer_seconds": 360,
+  "original_native_budget_seconds": 180,
+  "original_native_cleanup_seconds": 3,
+  "original_root_receipt": {
+    "bytes": 1947,
+    "path": "/home/qq/hepta-audit-44de-20261210/derive-fb103/original-roots/original-roots.json",
+    "sha256": "f1987ad2c6a7c3d961fa39df31e82c8f3a022410ee711a03ad7094ac623ca666"
+  },
+  "original_root_source": {
+    "commit": "5622dafbcfa10ad0c6f99214994ee7dcf71523e0",
+    "repository": "TrillionniumFoundation/Hepta",
+    "tree": "3987d656b5baf0138abe2ad8500f798a72bd45f5"
+  },
+  "output": "/home/qq/hepta-audit-44de-20261210/derive-fb103",
+  "passed": true,
+  "phase": "B-committed-native-products",
+  "portable_projection_report": {
+    "bytes": 29718,
+    "sha256": "7ea62ffdc9f71157b4c80c5887402cdea35d137d66c363410b0e6a8c8869e110"
+  },
+  "portable_publication": {
+    "archive": {
+      "bytes": 4782080,
+      "sha256": "79d2fd817b5230cf1c1067882a55e2cd698c064ee4ca0589e45cf09f98176bd9"
+    },
+    "files": {
+      "native/bootstrap/linux-x86_64/bin/hia-cold-build": {
+        "bytes": 387791,
+        "git_blob": "d8c083fd03eeda087fa20e4ee9f893cbf795bda5",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "67d5bf9129446c7379b4f189538e2e29a301f145170d51f508ddd7f8b20a57d6"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-cold-process-owner": {
+        "bytes": 171178,
+        "git_blob": "07d5c2961e0a632056555a67c871adb161a9bb9f",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver": {
+        "bytes": 334723,
+        "git_blob": "4aa142ff27ad22c205aa3be6420543fe767972cd",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "fdc5fc15f0f46e91553973fa5c55fc72e2f35630639a7674d894b404996b3b97"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-independent-subprocess": {
+        "bytes": 155730,
+        "git_blob": "c6628c3cb45c245c02cfe3d529142cfed7f2c71b",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-assembly": {
+        "bytes": 2253647,
+        "git_blob": "d158dc426261df61635677f0a862cd93c7cf0fc6",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-backend": {
+        "bytes": 150975,
+        "git_blob": "c48a3608c635c4e4054f6495df3e954cc4024844",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack": {
+        "bytes": 14373,
+        "git_blob": "f6a53305dc9ff5e92cd183f23d06155104973ee8",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"
+      },
+      "native/bootstrap/linux-x86_64/bin/hia-seed-projector": {
+        "bytes": 418284,
+        "git_blob": "bb7477ab9733433b89bcb825346544abdb82e0a0",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+      },
+      "native/bootstrap/linux-x86_64/manifest.json": {
+        "bytes": 12872,
+        "git_blob": "cb90ed22f9a38ac168012830e3801fb2db1a27be",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "6f35c622b2e9eceb649ceeb1da4575d2e58971aefdaf2f2049b3513dabcb43ee"
+      },
+      "native/frontend/linux-x86_64/bin/hia-native-distribution": {
+        "bytes": 703337,
+        "git_blob": "a4208ad938a9a39d34f3b0c2ca1d9a6847236329",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "00de16e66e831955b1b049844fef7f11d580df6750de0c871cd394e7768a11a2"
+      },
+      "native/frontend/linux-x86_64/bin/hia-subprocess-wheel": {
+        "bytes": 155730,
+        "git_blob": "735e197862483215275a19a4d7b3ac9cda802e7d",
+        "git_mode": "100755",
+        "mode": 320,
+        "sha256": "6698c7cd154894bbdb0e640e0c2aa63d2491cd3e3c002ebd00a0538abfb4cf38"
+      },
+      "native/frontend/linux-x86_64/manifest.json": {
+        "bytes": 8223,
+        "git_blob": "54da186cd84b40257d03830484ab35078a70ad52",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "1018bb1432295f41dd9aa425875efc5c963f9a36ad85c5072b06db98d2ed010b"
+      },
+      "native/frontend/linux-x86_64/sources.hiasxm": {
+        "bytes": 1422,
+        "git_blob": "02209ca2966b1e71d68d8ed6f9a88c36bd5af821",
+        "git_mode": "100644",
+        "mode": 256,
+        "sha256": "0bc4426d2d5eec3f8c93d7684df7ee42333fe0252c53688a966e162b20915d5f"
+      }
+    },
+    "path": "/home/qq/hepta-audit-44de-20261210/derive-fb103-portable"
+  },
+  "preseed_complete_original_reader_passed": true,
+  "remote_references_changed": false,
+  "retirement_qualified": false,
+  "root_git_source": "/home/qq/hepta-audit-44de-20261210/source-589b7",
+  "schema": "hepta.hia.native-final-publication-observation.v1",
+  "source": "/home/qq/hepta-audit-44de-20261210/source-fb103",
+  "source_after": {
+    "head": "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+    "tracked_status": "",
+    "tree": "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f"
+  },
+  "source_before": {
+    "head": "fb103650cfcb1a131266e952bd45a3c9b9e51729",
+    "tracked_status": "",
+    "tree": "8ec808726fd1f6bcbdf145ae2b6db5cc0d19f19f"
+  },
+  "source_publication_performed": false,
+  "source_requires_reviewed_commit": false,
+  "started_monotonic_ns": 3990587205905057,
+  "status": "thirteen-current-products-derived",
+  "target_or_successor_compiler_used_for_compilation": false,
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "complete_observation_file": {
+    "bytes": 1531660,
+    "sha256": "4fa56a03fd9b7d22b2c38fb854956ce4c6687c3b1d75522404e9c911adfce052",
+    "excluded_fields": [
+      "capture",
+      "source_inputs"
+    ],
+    "summary_is_not_complete_observation": true
+  }
+}
