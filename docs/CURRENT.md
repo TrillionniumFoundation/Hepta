@@ -1,5 +1,12 @@
 # HIA: current implementation and acceptance
 
+## 最新共同版本观察（2026-12-11 22:11 UTC）
+
+Hepta 1775 原完整资格已通过并合入 3a418e4；审计与证据的53个文档路径随后由 #1266 合入 3e96c3f，不改 compiler/sourceauthority。配套 runtime b927 原完整 run48870000397 的 exact 与 prospective 全部成功，common/audited/helper/hygiene 也全部成功，已由 #449 合入 7f0d5f16，tree74b691 与两条原检查完全相同。每条 Rust 原测试计数为2736 passed/46 skipped与2691 passed/34 skipped。
+
+[完整 runtime 原始 CI 证据](https://github.com/TrillionniumFoundation/hepta-runtime/blob/2d84698b51b5204a5db6e778e50c47d5f832e64c/docs/audit/2026-12-11-hia-b927-1775/full-ci.json)。shared delivery 仍拒绝 evaluate/adopt；新的执行配置与容量模块 successor 正在独立实现，尚未资格化。下方较早阶段保留其原始观察时点，不覆盖这里的最终结果。
+
+
 As of **2026-12-11, America/New_York**. See the [current full architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md), its [structured evidence and blocker ledger](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4.json), and the immutable [December 10 index](https://github.com/TrillionniumFoundation/Hepta/blob/89028d51093ad1f2aa4010bda62d7ae2c4285cb6/docs/CURRENT.md) for the earlier source-specific observations.
 
 **HIA has an independent typed Core, direct machine-code generation, and a real bounded self-hosting compiler. The common candidate now has source-matched backend and finite Linux/Mac/Android hardware observations. Whole-language and whole-worker self-hosting, universal safety, general Rust/C++ performance superiority, and a complete release for every device remain unestablished.**

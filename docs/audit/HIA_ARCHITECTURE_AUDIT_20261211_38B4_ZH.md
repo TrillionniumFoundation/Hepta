@@ -14,7 +14,11 @@ HIA 已有独立的语法、类型、控制流、资源及效果语义，也有�
 
 已合入的共同 Hepta 源码为 [1775befa43cdb540e5083e4201cb906ad9ad28e8](https://github.com/TrillionniumFoundation/Hepta/pull/1269)，tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456`。它继承 89028d51 的 leaf/immediate、HIA selfhost scalar shared、MCP 选择、Linux A64 与 Mac/Android 标量路径，并修复真实原生 CLI 后端/目标分派。1775 已通过自己的匹配源码 cold、原生 CLI、完整官方 push 及 PR Core、formal、NDU 检查，并由 #1269 合入 main，合并提交 `3a418e4cd05aab4fd255be9631b013bb2244eb31`。根审查者独立核对合并树与实际 PR 检查树完全一致。此前后端、三端和新 Agent 试验实际运行于冻结的 89028d51/tree `305d8545846ddbabdd9d759a038f41f1becb44ff`，其 3114 个受控文件在每组执行前后保持不变。这些观察保留原始源码身份，不能改标为 1775 全树重跑。精确清单包含 181 个 .hepta 文件和 201 个 hepta/ 生产 Python 模块；整个仓库的 1214 个 .py 也包括测试和工具。166 个 .hepta 位于 examples，但目录名称不决定其是否参与实际生产构建。以上均不是迁移完成率。
 
-配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 当前为 `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`、tree `74b69169476bc46bcfff00640363e1a89c72c734`，两条联合门禁固定 Hepta 1775。它以 6774115f 与已经合入的安装清单文档 5953493 为父提交；对 677 仅修改两个 workflow pin 和该文档，Rust、依赖、catalog、provider、harness 及生成契约字节不变。677 先前修复实际 router 描述并正常重生 REA mapping，229 个 OPEN 状态没有改变。677/890 的真实联合成功仍保留在其原版本；新 b927/1775 必须取得自己的完整与联合资格。
+配套 [runtime #449](https://github.com/TrillionniumFoundation/hepta-runtime/pull/449) 的合格源码为 `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`、tree `74b69169476bc46bcfff00640363e1a89c72c734`，两条联合门禁固定 Hepta 1775。原完整 CI [48870000397](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000397) 已于 2026-12-11 22:00:24 UTC 完成 success，精确提交与实际预合并提交的全部 30/26 步成功。每条均运行 all-feature 2736 passed / 46 skipped、no-default 2691 passed / 34 skipped，以及原 release 构建、真实 JavaScript MCP 取消/恢复和背压检查；已有 skip 如实保留。common、audited、helper、hygiene 也全部成功。#449 已合入 main 为 `7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d`，根审查者核对其 tree 与 b927 和实际预合并 `802c5cc82f84cbdeeeaf1f4a7bfe2e7545363a73` 完全相同。[完整检查、原始日志 hash 与 artifact 记录](https://github.com/TrillionniumFoundation/hepta-runtime/blob/2d84698b51b5204a5db6e778e50c47d5f832e64c/docs/audit/2026-12-11-hia-b927-1775/full-ci.json)。
+
+审计文档与保留证据由 [Hepta #1266](https://github.com/TrillionniumFoundation/Hepta/pull/1266) 合入 `3e96c3fd3fcce24c4a090012788d77ec8d42d34f`、tree `461e409b75200ff5fca28c94da662a0be1b6c497`；相对合格 main 3a418 仅有 53 个 docs/audit 与 docs/CURRENT 路径变化，无 compiler/sourceauthority、生产代码、workflow 或构建清单变更。该文档提交没有被冒称为旧 3114 文件全仓执行的源码身份。
+
+677/890 的历史联合成功仍属于旧源码；677 原完整 run 48862502240 后被取消，不算完整成功。b927/1775 已取得自己的联合及完整资格。229 个 REA OPEN 属于另一套上游兼容清单，没有被改写为 HIA 已闭合。
 
 **以下是已经合入的第一阶段历史；共同候选的完整 CI 与最终合入状态见末节。本机专项、模拟器及旧版本成功不替代共同版本资格。**
 
@@ -367,6 +371,14 @@ b927 完整 Rust exact/prospective 作业 [48870000397](https://github.com/Trill
 
 原始 890 CLI 失败没有删除；其修复由完整原始门禁重新验证。容量 #1274 是另一个候选，其 c391 模块资格失败及后续修复不计入本次成功。[完整官方检查摘要](evidence/cli-platform-sync-1775befa/PUBLIC_OFFICIAL_PR_CI.json)。
 
+
+### 配套 Runtime 的完整资格与合入
+
+b927 的原完整 run [48870000397](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48870000397) 最终成功。精确 job 150283760611 和实际预合并 job 150283759370 的源码树均为 `74b69169476bc46bcfff00640363e1a89c72c734`。原始资源限制与测试断言未放宽，根审查者独立核对最终 run/jobs、全部步骤结论、六项 workflow 结果及 Git 对象，合入后再次核对远端树。
+
+完整日志、身份行、原始测试计数和五套产物的 digest 已保留在[公共 full-ci 快照](https://github.com/TrillionniumFoundation/hepta-runtime/blob/2d84698b51b5204a5db6e778e50c47d5f832e64c/docs/audit/2026-12-11-hia-b927-1775/full-ci.json)。两条 release 背压记录的 image SHA256 同为 `ce4fbd45382636dd14f2dc2fe3c7e63dc15d488cd4f27d33a8a6633fbd813dd5`，源树 clean、执行前后不变。该 release 文件没有与较早 joint/debug image 混为同一个文件。
+
+此次合入的 shared delivery profile 仍明确拒绝 evaluate/adopt。新增执行闭环另有源码、身份、原调用者和失败恢复验收，不能由这次成功代替。
 
 ### 正在实施：窄 selfhost shared 的 Agent 执行闭环
 
