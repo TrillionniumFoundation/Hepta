@@ -27,6 +27,7 @@ from tools.qualify_hia_selfhost_cli import execute
 REQUEST_SCHEMA="hepta.hia.keyword-names-phase-request.v1"
 REPORT_SCHEMA="hepta.hia.keyword-names-phase.v1"
 REFERENCE_SCHEMA="hepta.hia.keyword-names-reference.v1"
+ORACLE_SCHEMA="hepta.hia.keyword-names-independent-oracle.v1"
 
 
 def digest(raw):
@@ -37,11 +38,26 @@ def ordinary_reference(reference):
     return {key:reference[key] for key in ("cases","refusals","equal_hash_control")}
 
 
+def _construct_component_alpha(source,function_mapping):
+    """Author syntax only; the caller admits canonical and final Core afresh."""
+    from tools.hia_selfhost_names import (
+        _construct_fixture,_rename_function_document,
+        _rename_value_document,_rename_block_document)
+    def edit(document):
+        _rename_function_document(document,function_mapping)
+        _rename_value_document(document,None)
+        _rename_block_document(document,None)
+    return _construct_fixture(source,edit)
+
+
 def prepare_reference(original_sources,modified_sources,reference,reference_path):
     """Admit every name-only component fixture before any B1 native build."""
+    return _prepare_reference(original_sources,modified_sources,reference,
+                              Path(reference_path).read_bytes())
+
+
+def _prepare_reference(original_sources,modified_sources,reference,reference_raw):
     from hepta.hia_agent_assembly import assemble_program
-    from tools.hia_selfhost_names import renamed_compiler
-    reference_raw=Path(reference_path).read_bytes()
     if json.loads(reference_raw)!=reference:
         raise ValueError("ordinary names reference differs from its pinned bytes")
     started=time.monotonic_ns()
@@ -53,7 +69,7 @@ def prepare_reference(original_sources,modified_sources,reference,reference_path
             checked=assemble_program(canonical)
             mapping={fn["name"]:"kw_"+component+"_fn_"+str(index)
                      for index,fn in enumerate(checked.as_dict()["functions"])}
-            alpha=renamed_compiler(canonical,mapping)
+            alpha=_construct_component_alpha(canonical,mapping)
             module=profile_source(canonical,"Keyword_"+label+"_"+component)
             fixtures={}
             for kind,raw in (("alpha",alpha),("module",module)):
@@ -68,6 +84,77 @@ def prepare_reference(original_sources,modified_sources,reference,reference_path
             "ordinary_reference_sha256":digest(reference_raw),
             "components":components,"started_ns":started,"completed_ns":time.monotonic_ns(),
             "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
+
+
+def independent_ordinary_reference():
+    """Retain every ordinary names VM check; compiler references are components."""
+    from hepta.hia_agent_assembly import assemble_program
+    from hepta.hia_program import HIAProgramRejected
+    from hepta.hia_program_runtime import _Machine, _Owner, _View
+    from tools import hia_selfhost_names as names
+    rows=[]
+    for row in [*names.cases(),*names.value_cases(),*names.block_cases(),*names.entry_order_cases()]:
+        checked=assemble_program(row["source"].encode())
+        machine=_Machine(checked,1_000_000,16<<20,None,256)
+        roots=[_Owner(-1,bytearray.fromhex(row["source_hex"])),
+               _Owner(-2,bytearray.fromhex(row["initial_hex"])),_Owner(-3,bytearray())]
+        entry=checked.as_dict()["functions"][0]
+        values=machine.invoke(entry,[_View(roots[0],False),_View(roots[1],True),_View(roots[2],True)])
+        result=machine.report(entry["name"],"returned",values=values)
+        if (values!=[row["expected_result"]] or roots[1].data.hex()!=row["expected_hex"]
+                or roots[0].data.hex()!=row["source_hex"]
+                or result["resources"]["live_owners"] or result["resources"]["live_local_loans"]):
+            raise AssertionError({"case":row["id"],"reference":result,"output_hex":roots[1].data.hex()})
+        rows.append({**row,"core_sha256":checked.sha256,"reference":result})
+    rejected=[]
+    for row in [*names.refusals(),*names.value_refusals(),*names.block_refusals(),*names.entry_order_refusals()]:
+        try:
+            assemble_program(row["source"].encode())
+        except HIAProgramRejected as error:
+            if row["general_core_expected"]!="rejected":
+                raise AssertionError("valid profile exclusion became a Core error: "+row["id"]) from error
+            rejected.append({**row,"reference":{"status":"rejected","code":error.code}})
+        else:
+            if row["general_core_expected"]!="accepted":
+                raise AssertionError("invalid name was accepted by Core: "+row["id"])
+            rejected.append({**row,"reference":{"status":"accepted_general_core"}})
+    return {"before_B0":True,"cases":rows,"refusals":rejected,
+            "equal_hash_control":{"names":["aaB","aba"],"hash":names.name_hash("aaB")},
+            "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
+
+
+def independent_reference():
+    """One fresh oracle admits all ordinary cases and all component fixtures."""
+    reference=independent_ordinary_reference()
+    raw=(json.dumps(reference,sort_keys=True,indent=2)+"\n").encode()
+    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    modified={**sources,"semantic":native.mutate_compiler(sources["semantic"])}
+    component_reference=_prepare_reference(sources,modified,reference,raw)
+    return {"schema":ORACLE_SCHEMA,"before_B1":True,
+            "ordinary_reference":reference,"component_reference":component_reference}
+
+
+def materialize_reference(reference,ordinary_path,component_path):
+    """Bind serialized oracle data; no verification object crosses processes."""
+    if (set(reference)!={"schema","before_B1","ordinary_reference","component_reference"}
+            or reference["schema"]!=ORACLE_SCHEMA or reference["before_B1"] is not True):
+        raise ValueError("unknown component names oracle payload")
+    ordinary=reference["ordinary_reference"]
+    component=reference["component_reference"]
+    ordinary_raw=(json.dumps(ordinary,sort_keys=True,indent=2)+"\n").encode()
+    if (component.get("schema")!=REFERENCE_SCHEMA or component.get("before_B1") is not True
+            or component.get("ordinary")!=ordinary_reference(ordinary)
+            or component.get("ordinary_reference_sha256")!=digest(ordinary_raw)
+            or set(component.get("components",{}))!={"original","modified"}):
+        raise ValueError("component names oracle payload binding differs")
+    for path in (ordinary_path,component_path):
+        if Path(path).exists() or Path(path).is_symlink():
+            raise ValueError("component names oracle requires new reference paths")
+    with Path(ordinary_path).open("xb") as stream:
+        stream.write(ordinary_raw)
+    with Path(component_path).open("x") as stream:
+        stream.write(json.dumps(component,sort_keys=True,indent=2)+"\n")
+    return component
 
 
 def qualify(directory,compiler,components,checks,reference,component_reference,label):

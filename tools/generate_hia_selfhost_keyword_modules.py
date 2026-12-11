@@ -143,13 +143,12 @@ def keyword(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:
     count = get(w, bucket + 8)
     i = 0
     while i < count:
-        equal = choose(get(w, at) == size, 1, 0)
-        equal = equal & choose(get(w, at + 16) == a, 1, 0)
-        equal = equal & choose(get(w, at + 24) == b, 1, 0)
-        equal = equal & choose(get(w, at + 32) == c, 1, 0)
-        equal = equal & choose(get(w, at + 40) == d, 1, 0)
-        if equal == 1:
-            return get(w, at + 8)
+        if get(w, at) == size:
+            if get(w, at + 16) == a:
+                if get(w, at + 24) == b:
+                    if get(w, at + 32) == c:
+                        if get(w, at + 40) == d:
+                            return get(w, at + 8)
         at = at + {RECORD_BYTES}
         i = i + 1
     return 0

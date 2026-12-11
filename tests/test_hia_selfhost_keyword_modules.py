@@ -114,5 +114,74 @@ class KeywordModuleSourceTests(unittest.TestCase):
         self.assertEqual(inventory[b"fn\0"],0)
 
 
+class KeywordReferenceProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_selfhost_keyword_names as names
+        cls.oracle=names.independent_reference()
+
+    def test_complete_ordinary_vm_oracle_matches_retained_inventory(self):
+        from tools import hia_selfhost_keyword_names as names
+        from tools.hia_selfhost_references import digest
+        ordinary=names.ordinary_reference(self.oracle["ordinary_reference"])
+        self.assertEqual(len(ordinary["cases"]),106)
+        self.assertEqual(len(ordinary["refusals"]),40)
+        # Canonical data digest independently retained from the 7a65 oracle.
+        self.assertEqual(digest(ordinary),
+            "7d74d38585bb0d5596bea1f9b9ad3c7dfb7c0672617dba6b9278d47766ead2fd")
+
+    def test_profiles_bind_schema_identity_and_payload_without_changing_classic(self):
+        from tools import hia_selfhost_references as refs
+        payload={"bounded":[1,2,3]}
+        classic={"schema":refs.SCHEMA,"family":"names","before_B0":True,
+                 "source_manifest_sha256":"source","reference":payload,
+                 "reference_sha256":refs.digest(payload),"worker_pid":123}
+        self.assertEqual(refs.validate_envelope(classic,"names","source"),payload)
+        component={**classic,"schema":refs.KEYWORD_SCHEMA,"profile":refs.KEYWORD_MODULES}
+        self.assertEqual(refs.validate_envelope(component,"names","source",refs.KEYWORD_MODULES),payload)
+        for report,profile in ((classic,refs.KEYWORD_MODULES),(component,refs.CLASSIC),
+                               ({**component,"profile":refs.CLASSIC},refs.KEYWORD_MODULES),
+                               ({**component,"reference_sha256":"changed"},refs.KEYWORD_MODULES)):
+            with self.subTest(profile=profile,report=report):
+                with self.assertRaises(ValueError):
+                    refs.validate_envelope(report,"names","source",profile)
+        with self.assertRaises(ValueError):
+            refs.produce("names",profile="tools.unlisted_reference")
+
+    def test_syntax_authoring_matches_original_alpha_bytes_on_admitted_fixture(self):
+        from tools import hia_selfhost_keyword_names as names
+        from tools.hia_selfhost_names import renamed_compiler
+        source=(candidate.ROOT/"examples/hia_bootstrap/bytesum.hepta").read_bytes()
+        checked=assemble_program(source)
+        mapping={fn["name"]:"fixture_fn_"+str(i)
+                 for i,fn in enumerate(checked.as_dict()["functions"])}
+        old=renamed_compiler(source,mapping)
+        new=names._construct_component_alpha(source,mapping)
+        self.assertEqual(new,old)
+        self.assertEqual(assemble_program(new).sha256,assemble_program(old).sha256)
+
+    def test_materialization_binds_both_reference_files_before_native_generation(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from tools import hia_selfhost_keyword_names as names
+        with TemporaryDirectory() as temporary:
+            ordinary=Path(temporary)/"ordinary.json";component=Path(temporary)/"component.json"
+            result=names.materialize_reference(self.oracle,ordinary,component)
+            self.assertEqual(json.loads(ordinary.read_bytes()),self.oracle["ordinary_reference"])
+            self.assertEqual(json.loads(component.read_bytes()),self.oracle["component_reference"])
+            self.assertEqual(result["ordinary_reference_sha256"],names.digest(ordinary.read_bytes()))
+            self.assertEqual(set(result["components"]),{"original","modified"})
+            self.assertEqual(sum(len(c["fixtures"]) for group in result["components"].values()
+                                 for c in group.values()),12)
+        altered=deepcopy(self.oracle)
+        altered["component_reference"]["ordinary_reference_sha256"]="changed"
+        with TemporaryDirectory() as temporary:
+            ordinary=Path(temporary)/"ordinary.json";component=Path(temporary)/"component.json"
+            with self.assertRaises(ValueError):
+                names.materialize_reference(altered,ordinary,component)
+            self.assertFalse(ordinary.exists())
+            self.assertFalse(component.exists())
+
+
 if __name__=="__main__":
     unittest.main()

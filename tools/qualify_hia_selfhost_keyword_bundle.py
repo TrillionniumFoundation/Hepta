@@ -109,9 +109,11 @@ def run_family(directory,family,label,compiler,manifest,component_pins,archives=
     with stem.with_suffix(".stdout.log").open("wb") as out,stem.with_suffix(".stderr.log").open("wb") as err:
         with subprocess.Popen(command,cwd=phase,stdin=subprocess.DEVNULL,stdout=out,stderr=err) as process:
             rc=process.wait(); pid=process.pid
+    completed=time.monotonic_ns()
     receipt={"schema":"hepta.hia.keyword-module-family-process.v1","family":family,
              "compiler_label":label,"command":command,"returncode":rc,"worker_pid":pid,
-             "wall_elapsed_ns":time.monotonic_ns()-started,"bundle":pin(compiler),
+             "started_monotonic_ns":started,"completed_monotonic_ns":completed,
+             "wall_elapsed_ns":completed-started,"bundle":pin(compiler),
              "separately_pinned_components":component_pins,"source_manifest_sha256":identity,
              "report_sha256":digest(report_path.read_bytes()) if report_path.exists() else None}
     receipt_path=stem.with_suffix(".process.json")
@@ -208,12 +210,15 @@ def worker(request_path):
     modified_sources={**sources,"semantic":legacy.mutate_compiler(sources["semantic"])}
     (directory/"modified-selfhost.hepta").write_bytes(modified_sources["semantic"])
     started=time.monotonic_ns()
-    references,reference_receipts=build_references(directory,before,legacy.PHASE_REFERENCE_FILES,2)
-    from tools.hia_selfhost_keyword_names import prepare_reference as prepare_names_reference
-    names_reference=prepare_names_reference(sources,modified_sources,references["names"],
-        directory/legacy.PHASE_REFERENCE_FILES["names"])
+    reference_files={**legacy.PHASE_REFERENCE_FILES,
+                     "names":"independent-keyword-names-oracle-reference.json"}
+    references,reference_receipts=build_references(
+        directory,before,reference_files,2,profile="keyword-modules-v1")
+    from tools.hia_selfhost_keyword_names import materialize_reference
     names_reference_path=directory/"independent-keyword-names-reference.json"
-    names_reference_path.write_text(json.dumps(names_reference,sort_keys=True,indent=2)+"\n")
+    names_reference=materialize_reference(
+        references["names"],directory/legacy.PHASE_REFERENCE_FILES["names"],
+        names_reference_path)
     independent_observer=observer_reference()
     (directory/"independent-native-observer-reference.json").write_text(
         json.dumps(independent_observer,sort_keys=True,indent=2)+"\n")
@@ -289,6 +294,7 @@ def worker(request_path):
         "original_generations":original_generations,"modified_generations":modified_generations,
         "modified_semantic_source_sha256":digest(modified_sources["semantic"]),
         "independent_references_before_first_component_generation":True,
+        "independent_reference_profile":"keyword-modules-v1",
         "independent_reference_receipts":reference_receipts,"native_observer":observer_build,
         "component_names_reference":pin(names_reference_path),
         "family_profiles":{"unchanged":16,"component_aware_names":1,"component_aware_elf_cli":2},

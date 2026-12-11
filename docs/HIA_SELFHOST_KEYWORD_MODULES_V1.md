@@ -28,8 +28,10 @@ compiler substitutes for these images.
 
 All 98 token IDs, 300 through 397, remain. Records contain exact length, token
 ID and four complete little-endian words with keyword bytes and zero padding.
-Lookup preserves the 32-byte policy and compares length and every word. It
-does not use hash equality, prefixes or source-hash dispatch.
+Lookup preserves the 32-byte policy. An accepted token must match the exact
+length and all four complete words. An unequal length or earlier word stops
+checking that record. It does not accept hash equality, prefixes or source-hash
+dispatch.
 
 Only f0 (initialization checks), f30 (one additional workspace argument) and
 f33 (generic lookup) change. f34/match and its callers remain. The scanner,
@@ -67,9 +69,9 @@ There are 26688 unused bytes afterward.
 Tests check the complete ordered region inventory, including function/block
 records, arguments, call graph, loan queue and scratch.
 
-The semantic source has **125 functions / 1457 blocks / 7749 instructions**,
-versus 125 / 1470 / 8136. The actual saving is **387 instructions and 13 blocks**,
-leaving 3 / 79 / 443. Maximum SSA is 846. The initializer is 8 / 13 / 1639
+The semantic source has **125 functions / 1461 blocks / 7737 instructions**,
+versus 125 / 1470 / 8136. The actual saving is **399 instructions and 9 blocks**,
+leaving 3 / 75 / 455. Maximum SSA is 846. The initializer is 8 / 13 / 1639
 (maximum SSA 319), and the three-format packer is 10 / 49 / 760 (maximum SSA 363).
 
 The old 584 keyword instructions are not the net saving: lookup and guards
@@ -139,6 +141,24 @@ complete bundle. The classic monolithic names helper remains unchanged.
 ELF/CLI qualification likewise distinguishes semantic components from complete
 bundles: linked and syscall executable bundles really compile all three sources,
 then freshly produced HIA packers recompose them.
+
+Independent reference preparation uses the closed keyword-modules-v1 profile
+of tools/hia_selfhost_references.py. Its single fresh names worker verifies all
+106 ordinary cases and 40 refusals through the original Core/VM boundaries and
+admits canonical, alpha-renamed and module-renamed source for each original and
+modified component. These 18 component admissions run inside the existing
+two-worker reference queue, before B1, rather than in a later serial phase.
+The other 16 reference builders and the complete inventory remain.
+
+Only the unused monolithic compiler alpha reference is replaced in this
+explicit profile; the classic default still prepares its original own-source
+references. Component alpha syntax is authored without an intermediate
+admission, then its complete final source is independently admitted as before.
+No VerifiedProgram cache crosses calls or processes. The host binds and
+serializes the fresh ordinary/component payloads into their two phase inputs;
+source identity, profile/schema, payload hashes and fresh worker PID remain
+checked. Each native family receipt now retains its process start and
+completion monotonic timestamps separately from archive completion.
 
 All 19 families run as fresh oracle processes in the same two-worker queue.
 The existing bounded archive lane has one worker and at most two completed
