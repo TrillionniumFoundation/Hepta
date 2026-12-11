@@ -63,6 +63,43 @@ def consume(status, subject, evidence):
             and binding.get("delivery_profile") == SELFHOST_SCALAR_SHARED_DELIVERY
             and binding.get("artifact_layout") == SELFHOST_SCALAR_LAYOUT,
             "selfhost scalar proof belongs to different retained build inputs")
+    validation = evidence.get("validation")
+    if validation is not None:
+        require(type(validation) is dict and binding.get("output_kind") == "shared"
+                and binding.get("foreign_buffer_exports") == []
+                and type(binding.get("entry_symbols")) is list and len(binding["entry_symbols"]) == 1,
+                "selfhost scalar proof exceeds its shared single-entry scope")
+    entry = None if validation is None else binding["entry_symbols"][0]
+    raw_subject = None if validation is None else {"core_sha256": subject["candidate_core_sha256"], "input_sha256": binding.get("input_sha256"),
+        "object_sha256": binding["object_sha256"], "final_image_sha256": binding["final_image_sha256"],
+        "entry_symbol": entry, "foreign_buffer_exports": [], "artifact_layout": SELFHOST_SCALAR_LAYOUT}
+    return _consume_raw_validation(status, raw_subject, evidence)
+
+
+def consume_execution_validation(validation, raw_subject, *, deadline_met):
+    """Check the fresh child result's complete scope, without granting load authority.
+
+    The execution owner must call the semantic checker on the supplied bytes in
+    that same child before this consumer. Retained data never skips that call.
+    """
+    from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
+    require(type(validation) is dict and type(raw_subject) is dict
+            and set(raw_subject) == {"core_sha256", "input_sha256", "object_sha256",
+                "final_image_sha256", "entry_symbol", "foreign_buffer_exports", "artifact_layout"}
+            and raw_subject["foreign_buffer_exports"] == []
+            and raw_subject["artifact_layout"] == SELFHOST_SCALAR_LAYOUT,
+            "execution validation requires the closed selfhost scalar subject")
+    return _consume_raw_validation("proved", raw_subject, {
+        "source_identity": validation.get("source_identity"),
+        "checker_sha256": digest(validation.get("source_identity")),
+        "solver": validation.get("solver"), "validation": validation, "deadline_met": deadline_met})
+
+
+def _consume_raw_validation(status, raw_subject, evidence):
+    from .hia_safe_core import (SELFHOST_SCALAR_ARTIFACT_PROFILE, ARTIFACT_PROPERTY,
+        ARTIFACT_OBLIGATIONS, SCHEMA, LIMITS, UNPROVED_OBLIGATIONS,
+        _checker_source_identity, _solver_identity)
+    from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
     identity = _checker_source_identity()
     require(evidence.get("source_identity") == identity and evidence.get("checker_sha256") == digest(identity),
             "independent scalar checker source closure differs")
@@ -72,14 +109,7 @@ def consume(status, subject, evidence):
                 and evidence.get("solver") is None,
                 "absent validation cannot establish a selfhost scalar proof")
         return METHOD
-    require(type(validation) is dict and binding.get("output_kind") == "shared"
-            and binding.get("foreign_buffer_exports") == []
-            and type(binding.get("entry_symbols")) is list and len(binding["entry_symbols"]) == 1,
-            "selfhost scalar proof exceeds its shared single-entry scope")
-    entry = binding["entry_symbols"][0]
-    raw_subject = {"core_sha256": subject["candidate_core_sha256"], "input_sha256": binding.get("input_sha256"),
-        "object_sha256": binding["object_sha256"], "final_image_sha256": binding["final_image_sha256"],
-        "entry_symbol": entry, "foreign_buffer_exports": [], "artifact_layout": SELFHOST_SCALAR_LAYOUT}
+    entry = raw_subject["entry_symbol"]
     try:
         actual_solver = _solver_identity(importlib.import_module("z3"))
     except Exception:

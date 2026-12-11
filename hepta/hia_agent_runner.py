@@ -32,7 +32,7 @@ _CTYPES = {"i8": ctypes.c_int8, "u8": ctypes.c_uint8, "i16": ctypes.c_int16,
     "usize": ctypes.c_uint64, "bool": ctypes.c_uint8}
 
 
-def _child_setup(parent_pid, memory_bytes, cpu_seconds):
+def _child_setup(parent_pid, memory_bytes, cpu_seconds, *, observe_own_memory=False):
     # Runs after exec, never in a fork preexec hook: consumer threads cannot
     # deadlock on a lock inherited from another thread. Checking PPID after
     # prctl also closes parent death before this fixed runner's initialization.
@@ -42,17 +42,28 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds):
     resource.setrlimit(resource.RLIMIT_AS, (memory_bytes, memory_bytes))
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # Capture only our own read-only memory observation descriptor before
+    # nondumpable procfs permissions become root-owned. No dump protection is
+    # relaxed, and ordinary native/reference modes do not retain this handle.
+    memory_fd = (os.open("/proc/self/mem", os.O_RDONLY | os.O_CLOEXEC)
+                 if observe_own_memory else None)
     # RLIMIT_CORE=0 alone does not suppress a piped Linux core_pattern handler.
     # Real UD2 traps must be observed within the existing deadline, without a
     # crash collector retaining native input/output mappings after termination.
-    if libc.prctl(4, 0, 0, 0, 0) != 0 or libc.prctl(3, 0, 0, 0, 0) != 0:
-        os._exit(125)
-    resource.setrlimit(resource.RLIMIT_FSIZE, (8 * 1024 * 1024, 8 * 1024 * 1024))
+    try:
+        if libc.prctl(4, 0, 0, 0, 0) != 0 or libc.prctl(3, 0, 0, 0, 0) != 0:
+            os._exit(125)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (8 * 1024 * 1024, 8 * 1024 * 1024))
+    except BaseException:
+        if memory_fd is not None:
+            os.close(memory_fd)
+        raise
+    return memory_fd
 
 
 def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions=1,
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
-                     foreign_buffer_exports=(), capture_buffers=False):
+                     foreign_buffer_exports=(), capture_buffers=False, _execution_inputs=None):
     if sys.platform != "linux" or not 64 * 1024 * 1024 <= memory_bytes <= 4 * 1024 * 1024 * 1024:
         reject("E_HIA_EXECUTION_PROFILE", "native execution requires Linux and 64 MiB..4 GiB address-space budget")
     if timeout_ms <= 0:
@@ -60,8 +71,15 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 "started": False, "wall_ns": "0", "returncode": None, "report": None}
     started = time.monotonic_ns()
     deadline = started + timeout_ms * 1_000_000
-    if _mode == "native":
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE, ExecutionResultRejected
+    if _mode in {"native", SELFHOST_MODE}:
         validate_cases(signatures, cases)
+    if (_mode == SELFHOST_MODE) != (_execution_inputs is not None):
+        reject("E_HIA_EXECUTION_PROFILE", "the selected selfhost mode requires its exact immutable execution inputs")
+    if _execution_inputs is not None:
+        from .hia_agent_selfhost_execution import admit_inputs
+        _execution_inputs = json.loads(wire(_execution_inputs))
+        execution_program, execution_object = admit_inputs(_execution_inputs, artifact_bytes, signatures)
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
@@ -89,6 +107,11 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                    "warmup": warmup, "repetitions": repetitions, "mode": _mode,
                    "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports],
                    "snapshot_files": snapshot_files}
+        execution_queries = []
+        if _execution_inputs is not None:
+            request.update(execution_inputs=_execution_inputs,
+                execution_query_directory=str(Path(directory) / "execution-queries"),
+                execution_deadline_ns=str(deadline))
         payload = wire(request)
         if time.monotonic_ns() >= deadline:
             # Serialization and snapshot preparation consume the same budget
@@ -98,7 +121,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                     "returncode": None, "report": None}
         parent_pid = os.getpid()
         proc = subprocess.Popen([sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
-            str(parent_pid), str(memory_bytes), str(max(1, math.ceil(timeout_ms / 1000)))],
+            str(parent_pid), str(memory_bytes), str(max(1, math.ceil(timeout_ms / 1000))),
+            *([SELFHOST_MODE] if _execution_inputs is not None else [])],
             cwd=Path(__file__).resolve().parent.parent, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
@@ -153,6 +177,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 if capture_buffers:
                     captured.append({**observation, "data": data})
             snapshots.append({"case": index, "buffers": observed})
+        if _execution_inputs is not None:
+            from .hia_safe_core import ARTIFACT_OBLIGATIONS
+            for index, (name, _expected) in enumerate(ARTIFACT_OBLIGATIONS):
+                path = Path(request["execution_query_directory"]) / f"{index:02d}-{name}.smt2"
+                if path.exists():
+                    data = stable_read(path, 16 * 1024 * 1024)
+                    execution_queries.append({"name": path.name, "sha256": sha256(data).hexdigest(), "data": data})
     report = None
     if len(stdout) > 2 * 1024 * 1024 or len(stderr) > 65536:
         status = "invalid_report"
@@ -173,17 +204,28 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                     or type(report.get("complete")) is not bool
                     or _mode == "native" and report.get("complete") is not True):
                 raise ValueError("native report identity differs")
-            if _mode == "native":
+            if _mode in {"native", SELFHOST_MODE} and report.get("complete"):
                 rows = report.get("observations")
                 if type(rows) is not list or len(rows) != len(cases):
                     raise ValueError("native observation count differs")
                 for row, snapshot in zip(rows, snapshots):
                     if snapshot["buffers"] and row.get("buffers") != snapshot["buffers"]:
                         raise ValueError("native external byte report differs from owned post-exit snapshot")
-        except (ValueError, UnicodeError):
+            admitted = True
+            if _execution_inputs is not None:
+                if report.get("worker_pid") != proc.pid:
+                    raise ValueError("execution report belongs to a different owned child")
+                from .hia_agent_selfhost_execution import check_report
+                admitted = check_report(report, _execution_inputs, execution_object, artifact_bytes,
+                    execution_program, cases, execution_queries, deadline_met=time.monotonic_ns() < deadline)
+        except ExecutionResultRejected:
+            status = "abi_rejected"
+        except (ValueError, UnicodeError, KeyError, TypeError, OverflowError):
             status, report = "invalid_report", None
         else:
-            status = "returned"
+            status = "returned" if admitted else "unproved"
+    if _execution_inputs is not None and time.monotonic_ns() >= deadline:
+        status = "budget_exceeded"
     result = {"status": status, "termination_confirmed": True, "started": True,
             "wall_ns": str(time.monotonic_ns() - started), "returncode": proc.returncode,
             "stdout_sha256": sha256(stdout).hexdigest(), "stderr_sha256": sha256(stderr).hexdigest(),
@@ -192,6 +234,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         result["buffer_snapshots"] = snapshots
     if capture_buffers:
         result["captured_buffers"] = captured
+    if _execution_inputs is not None:
+        result["_execution_queries"] = execution_queries
     return result
 
 
@@ -240,13 +284,27 @@ def _sealed_native_functions(data, signatures):
 
 
 def main():
-    if len(sys.argv) != 4:
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
+    selected = len(sys.argv) == 5 and sys.argv[4] == SELFHOST_MODE
+    if len(sys.argv) != 4 and not selected:
         return 2
-    _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
+    memory_fd = _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]),
+                             observe_own_memory=selected)
+    try:
+        return _run_request(memory_fd)
+    finally:
+        if memory_fd is not None:
+            os.close(memory_fd)
+
+
+def _run_request(memory_fd=None):
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
     raw = sys.stdin.buffer.read(8 * 1024 * 1024 + 1)
     if len(raw) > 8 * 1024 * 1024:
         return 2
     request = json.loads(raw)
+    if (request.get("mode") == SELFHOST_MODE) != (memory_fd is not None):
+        return 2
     artifact = request["artifact"]
     data = stable_read(artifact, 64 * 1024 * 1024)
     if sha256(data).hexdigest() != request["artifact_sha256"]:
@@ -270,6 +328,12 @@ def main():
             "planned_cases": len(request["cases"]), "completed_cases": len(observations),
             "warmup": request["warmup"], "repetitions": request["repetitions"],
             "observations": observations, "native_code_executed": False}
+        sys.stdout.buffer.write(wire(result) + b"\n")
+        return 0
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
+    if request.get("mode") == SELFHOST_MODE:
+        from .hia_agent_selfhost_execution import execute
+        result = execute(request, data, memory_fd=memory_fd)
         sys.stdout.buffer.write(wire(result) + b"\n")
         return 0
     if request.get("mode") != "native":

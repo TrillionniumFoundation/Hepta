@@ -31,13 +31,15 @@ def main(argv=None):
     parser.add_argument("--selfhost-compiler-manifest")
     parser.add_argument("--selfhost-compiler-sha256")
     parser.add_argument("--selfhost-delivery-profile")
+    parser.add_argument("--selfhost-execution-profile")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
     try:
         with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
-                                      delivery_profile=args.selfhost_delivery_profile)):
+                                      delivery_profile=args.selfhost_delivery_profile,
+                                      execution_profile=args.selfhost_execution_profile)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.

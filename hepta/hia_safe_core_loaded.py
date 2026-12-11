@@ -58,7 +58,8 @@ def _executable_ranges(start, size, file_offset, mapping):
     return ranges
 
 
-def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry, *, artifact_layout=None):
+def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry, *, artifact_layout=None,
+                                   memory_fd=None):
     """Observe supplied object/final ELF, sealed file, entry and actual RX bytes.
 
     Run the independent Safe Core semantic checker before loading any candidate.
@@ -66,7 +67,11 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     must name the same exact object/final bytes as that fresh checker result.
     This function does not load the image or call the entry itself. Like the
     checker, it assumes a conforming sequential host and the selected profile's
-    external contracts; it cannot constrain later host changes. The new leaf
+    external contracts; it cannot constrain later host changes. A nondumpable
+    child may retain an earlier opened read-only descriptor for its own memory;
+    the descriptor must match the current process procfs inode and stays owned
+    by that child. No arbitrary process or writable memory handle is admitted.
+    The new leaf
     layout must be explicitly selected and has no imported-call contract.
     """
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
@@ -108,7 +113,22 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
         ranges = _executable_ranges(start, segment["filesz"], segment["offset"], mapping)
         # Reading /proc/self/mem returns an error/short read for unavailable
         # memory instead of dereferencing an unverified pointer in Python.
-        memory = os.open("/proc/self/mem", os.O_RDONLY | os.O_CLOEXEC)
+        if memory_fd is None:
+            memory = os.open("/proc/self/mem", os.O_RDONLY | os.O_CLOEXEC)
+        else:
+            import fcntl
+            require(type(memory_fd) is int and memory_fd >= 0,
+                    "an owned current-process memory descriptor is required")
+            # Own the exact descriptor before inspecting its access mode or
+            # target; a caller's numeric fd may otherwise be closed and reused.
+            memory = os.dup(memory_fd)
+            flags = fcntl.fcntl(memory, fcntl.F_GETFL)
+            current, owned_memory = os.stat("/proc/self/mem"), os.fstat(memory)
+            require(flags & os.O_ACCMODE == os.O_RDONLY and not flags & os.O_PATH
+                    and fcntl.fcntl(memory, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
+                    and fcntl.fcntl(memory_fd, fcntl.F_GETFD) & fcntl.FD_CLOEXEC
+                    and (owned_memory.st_dev, owned_memory.st_ino) == (current.st_dev, current.st_ino),
+                    "memory descriptor is not the current process read-only procfs inode")
         loaded = os.pread(memory, segment["filesz"], start)
         source = final_bytes[segment["offset"]:segment["offset"] + segment["filesz"]]
         require(len(loaded) == segment["filesz"] and loaded == source,

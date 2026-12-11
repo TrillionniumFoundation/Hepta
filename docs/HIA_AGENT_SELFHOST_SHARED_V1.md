@@ -121,3 +121,131 @@ The earlier default direct profile and canonical object profile keep their
 original gates and receipt shapes. The new source and any runtime adapter
 must qualify separately; earlier object-only joint CI and standalone scalar
 measurements do not establish this new source pair.
+
+
+## Separate execution selection: selfhost-scalar-shared-execution-v1
+
+A second, independent administrator option enables evaluation and future
+lease calls for the same bounded pure-u8 delivery subset:
+
+```text
+--selfhost-execution-profile selfhost-scalar-shared-execution-v1
+```
+
+This option requires both compiler pins and
+`--selfhost-delivery-profile selfhost-scalar-shared-v1`.
+It is never a tool argument or an environment override. The producer
+description adds `execution_profile`, so the backend identity, discovered
+profiles, context and actual emitted artifacts bind the selection.
+Omitting this option preserves the delivery-only refusal described above.
+No additional instruction, type, foreign-buffer or platform scope is admitted.
+
+Check the actual backend profile before using this route:
+`execution_profile` must name the execution selection, and
+`evaluate_supported` and `adopt_supported` must both be true. The completed
+`hia_evaluate` and `hia_adopt` results carry the exact
+`selfhost_execution_profile` value. The field is absent when this selection
+is absent; `null` is not an alternate default.
+
+### Immutable subjects and every actual load
+
+Emission retains an immutable execution subject containing the complete
+original native build inputs, Core identity, producer and installation,
+object reference and bytes digest, final image digest and public signature.
+Each native artifact's metadata points to its own subject through the full
+issued `id`/`sha256`/`uri` reference and a checked artifact kind. Baseline,
+candidate and retained lease are checked independently. Equal final bytes do
+not let one artifact's metadata or build history stand in for another.
+
+A load uses a new child under the existing process-group owner, parent-death
+signal, wall/CPU/address-space limits and disabled core dumps. The following
+operations consume that child's original native and context deadline:
+
+1. Re-admit the exact retained primitive Core, actual object and final image.
+2. Run all five fresh supplied-byte proof obligations in that same child.
+   Retained build or verification receipts never skip this computation.
+3. Seal the captured final bytes, load only the checked zero-import image,
+   and bind the actual entry and complete RX segment to those exact bytes.
+4. Observe complete 64-bit RAX values, including four explicit argument
+   high-word patterns per workload case. The ordinary logical input and
+   result remain `u8`. The parent independently rejects noncanonical probe
+   words, high result bits, inconsistent probes or a mismatch indication.
+5. Recheck the complete live RX bytes and mapping after the calls, then close
+   the loader and descriptors. Confirm termination before retaining the
+   bounded original proof queries and returning an observation.
+
+The nondumpable child opens a read-only, close-on-exec descriptor for its own
+memory before disabling dumpability. This descriptor is created by the fixed
+child, never supplied through a request or inherited from the parent. The
+binder takes its own duplicate and checks read-only access, close-on-exec
+custody and the current process's procfs inode/device before reading.
+Wrong, closed, writable or non-current memory descriptors fail closed; there
+is no privileged or alternate read path. Disabling core dumps remains in force.
+
+The five SMT queries and proof result are retained for each completed load.
+The store can deduplicate equal query bytes; a query reference alone does not
+show that a new proof occurred. Execution observations additionally bind the
+subject, exact worker/checker source, distinct child PID, original deadline
+and before/after loaded-image observations. The four finite ABI probes are
+observations; the broader all-input statement remains the checker's modeled
+claim under its declared assumptions.
+
+### Evaluation, adoption and lease lifecycle
+
+Use actual issued references throughout this sequence:
+
+1. Import the baseline under a setup context. Freeze a comparison context
+   with that baseline, a complete immutable workload, objective and cost
+   policy. Import the candidate under the comparison context.
+2. Verify baseline admission and the candidate's required claims, including
+   exact baseline-to-candidate equivalence when requested. Emit both shared
+   artifacts, then request independent refinement for the exact candidate
+   Core/object/final subject.
+3. Call `hia_evaluate` with both artifacts, the candidate's real build receipt
+   and qualifying verification receipts. Both sides take the fresh load path.
+   An incomplete proof, unknown termination, budget failure, ABI mismatch or
+   observed behavior mismatch cannot become an accepted evaluation.
+4. Call `hia_adopt` only when the frozen correctness/performance acceptance
+   and exact expected generation/epoch are met. Adoption validates both
+   immutable subjects and retained completed execution evidence. It executes
+   no program. It does not grant a reusable proof permit for later loads.
+5. An authorized consumer uses
+   `HIAAgentService.acquire_slot -> invoke_lease -> release_slot` with the
+   same operator selection, source installation and state root. Every
+   `invoke_lease` repeats the fresh child proof and live-image binding.
+   A held lease retains its generation across rollback; rollback affects
+   future acquisitions and preserves the existing generation/epoch rules.
+
+The runtime's mutation owner remains the existing tool plus request key.
+Changing a profile cannot create another owner for an uncertain operation.
+The original request and budget stay fenced after lost or unknown outcomes;
+observing the original identity never silently starts another native call.
+Default and selected native budget, slot and journal owners retain their
+existing policies.
+
+### Costs and acceptance scope
+
+The call-latency sample reports only measured ctypes calls. Fresh proof,
+process startup, loading, complete-byte observations, ABI probes, query
+retention and cleanup remain in the observed wall-cost and native-budget
+accounting. A future lease call uses its existing per-invocation native cap;
+it does not reset the earlier search ledger or establish the total cost of
+all future use.
+
+Unknown model tokens, model time or discovery costs remain `null` and
+incomplete. The frozen `expected_invocations` remains unchanged in the
+cost ledger. The implementation does not establish a complete optimization
+economy: `require_net_benefit=true` retains the original
+`E_HIA_COST_INCOMPLETE` adoption refusal. A finite lifecycle exercise may
+explicitly freeze `require_net_benefit=false` and its original performance
+acceptance, including an explicitly chosen `allow_unchanged` policy. Such an
+exercise establishes the observed control path under those conditions, not
+NDU success, a performance improvement, production profitability or zero
+search/model cost.
+
+Actual loaded-byte observation narrows the former loader-observation gap.
+It does not prove the Python checker, solver, operating system, loader,
+hardware, later concurrency or side channels sound, and it does not create
+a whole-language or absolute-safety theorem. The worker and an actual
+runtime adapter still require qualification at their exact source and
+configuration identities.
