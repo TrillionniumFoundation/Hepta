@@ -1,4 +1,4 @@
-"""Execute complete original CLI controls in explicit physical source domains.
+"""Execute original CLI/source-map controls in explicit physical source domains.
 
 All fourteen actual inputs stay captured. Existing whole-source inverses supply
 historical support for unchanged original methods; every original ID must run.
@@ -49,6 +49,9 @@ ORIGINALS = {
     'tests.test_hia_native_package_cli_history': (
         'PackageCliSourceHistoryTests', 10, SUPPORT_DOMAIN, 14115,
         '4371024091d8cf09cb13c8083563a643bcdba17731cde93f83f9fab05246ce20'),
+    'tests.test_hia_native_package_source_history': (
+        'PackageSourceHistoryTests', 8, SUPPORT_DOMAIN, 11149,
+        '5c94c5952f402353eb785265a3ea1164545cd21c21b512186a49ec90c9beacde'),
 }
 SELECTORS = tuple(ORIGINALS)
 QUALIFICATION = {'physical_capture_rewritten': False,
@@ -357,20 +360,27 @@ class OriginalCliSourceDomainSuite(unittest.TestSuite):
 
 
 def select_original_cli_controls():
-    """Keep all 31 original IDs in order across two explicit source domains."""
+    """Keep all 39 original IDs in order across two explicit source domains."""
     from tools.run_hia_unittest_gate import load_declared_suite
     result = unittest.TestSuite()
     for modules in (SELECTORS[:2], SELECTORS[2:3], SELECTORS[3:]):
         suite, _ = load_declared_suite(modules)
         result.addTest(OriginalCliSourceDomainSuite(suite, modules))
-    require(result.countTestCases() == 31, 'complete original CLI domain count changed')
+    require(result.countTestCases() == 39, 'complete original CLI/source-map domain count changed')
     return result
 
 
 def wrap_original_cli_history(suite):
-    """Keep the original 77-ID package plan while naming its ten CLI inputs."""
-    module = 'tests.test_hia_native_package_cli_history'
-    expected = original_plan(module, (ROOT / (module.replace('.', '/') + '.py')).read_bytes())
+    """Keep all 77 IDs and name both complete CLI/source-map input domains.
+
+    The source-map control intentionally invokes its inner historical suite
+    directly, so it needs the same historical support as the CLI controls.
+    Every method in both original classes runs from its unchanged physical file.
+    """
+    modules = ('tests.test_hia_native_package_source_history',
+               'tests.test_hia_native_package_cli_history')
+    expected = {original_plan(module, (ROOT / (module.replace('.', '/') + '.py')).read_bytes()): module
+                for module in modules}
     before = tuple(test.id() for test in cases(suite))
     selected = []
 
@@ -378,14 +388,15 @@ def wrap_original_cli_history(suite):
         for index, item in enumerate(group):
             if isinstance(item, unittest.TestSuite):
                 ids = tuple(test.id() for test in cases(item))
-                if ids == expected:
-                    wrapped = OriginalCliSourceDomainSuite(item, (module,))
+                if ids in expected:
+                    wrapped = OriginalCliSourceDomainSuite(item, (expected[ids],))
                     group._tests[index] = wrapped
                     selected.append(wrapped)
                 else:
                     visit(item)
 
     visit(suite)
-    require(len(selected) == 1 and tuple(test.id() for test in cases(suite)) == before,
+    require(tuple(item.modules[0] for item in selected) == modules
+            and tuple(test.id() for test in cases(suite)) == before,
             'CLI test domain changed the complete original package plan')
-    return selected[0]
+    return tuple(selected)

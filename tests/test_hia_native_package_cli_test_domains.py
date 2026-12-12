@@ -1,4 +1,4 @@
-"""Current CLI custody and all 31 unchanged original source-domain controls."""
+"""Current custody and all 39 unchanged CLI/source-map domain controls."""
 import unittest
 
 from tools import hia_native_package_cli_test_domains as domains
@@ -15,12 +15,24 @@ class CliSourceDomainControls(unittest.TestCase):
             name, (domains.ROOT / (name.replace('.', '/') + '.py')).read_bytes()))
         self.assertEqual(identities, expected)
         self.assertEqual(len(identities), len(set(identities)))
-        self.assertEqual(len(identities), 31)
-        self.assertEqual([group.countTestCases() for group in selected], [15, 6, 10])
+        self.assertEqual(len(identities), 39)
+        self.assertEqual([group.countTestCases() for group in selected], [15, 6, 18])
         first = next(iter(selected))
         with self.assertRaises(ValueError):
             domains.OriginalCliSourceDomainSuite(
                 unittest.TestSuite(tuple(domains.cases(first))[:-1]), domains.SELECTORS[:2])
+
+    def test_complete_package_plan_keeps_all_77_ids_and_both_original_history_classes(self):
+        from tools.qualify_hia_native_package_test_domains import ORIGINAL_SELECTORS
+        from tools.run_hia_unittest_gate import load_declared_suite
+        suite, before = load_declared_suite(ORIGINAL_SELECTORS)
+        wrapped = domains.wrap_original_cli_history(suite)
+        self.assertEqual(tuple(case.id() for case in domains.cases(suite)), before)
+        self.assertEqual(suite.countTestCases(), 77)
+        self.assertEqual([item.countTestCases() for item in wrapped], [8, 10])
+        self.assertEqual([item.modules for item in wrapped], [
+            ('tests.test_hia_native_package_source_history',),
+            ('tests.test_hia_native_package_cli_history',)])
 
     def test_current_guard_binds_all_fourteen_actual_inputs_and_nine_current_owners(self):
         profile = reader.load_profile(domains.ROOT)
