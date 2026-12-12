@@ -26,7 +26,7 @@
   "tools": [
     {
       "name": "hia_describe",
-      "description": "Discover exact HIA language and backend contracts before authoring code. Read the manifest and issued version resources with hia_read pagination. Primitive language, selected native capability and qualified target support are separate. For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, examples and current Worker capability artifacts; metadata grants no execution authority.",
+      "description": "Discover the exact HIA language and direct-backend contracts before authoring code. Read the compact manifest first, then request definitions/examples by section and cursor. Language support and qualified native target support are separate. Returned digests identify retained contracts; they are not execution permissions.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2173,7 +2173,7 @@
     },
     {
       "name": "hia_candidate",
-      "description": "Create an isolated candidate from a retained source artifact or exact-base Core patch. Success admits the resulting Core; it does not prove equivalence, execute the admitted program or adopt it. Reuse a request key only with identical arguments. typed-workspace-json.v3 retains its six-helper/complete-nominal Worker contract. typed-workspace-json.v6 requires a separately pinned whole native program and the same Worker nominal authority. Read its issued version index and complete artifacts first. Diagnostics bind exact workspace/Core bytes; later patches inherit no proof.",
+      "description": "Create an isolated candidate by importing source or applying an exact-base structured Core patch from a retained artifact. Existing HIA patch schemas define permitted edits and interface policy. Recheck the whole resulting Core. Success means admission only; it does not prove equivalence, execute native code, or adopt the candidate. Reuse a request key only with identical arguments.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2216,9 +2216,7 @@
                     "type": "string",
                     "enum": [
                       "hia-asm.v1",
-                      "core-json",
-                      "typed-workspace-json.v3",
-                      "typed-workspace-json.v6"
+                      "core-json"
                     ]
                   },
                   "source": {
@@ -4459,7 +4457,8 @@
                                 "checked_explicit_machine_choices",
                                 "canonical_lowering_unsupported",
                                 "complete_native_rederivation",
-                                "independent_safe_core_machine_validation"
+                                "independent_safe_core_machine_validation",
+                                "independent_selfhost_scalar_shared_validation"
                               ]
                             },
                             "installation": {
@@ -4593,6 +4592,7 @@
                                 "canonical_lowering_unsupported",
                                 "complete_native_rederivation",
                                 "independent_safe_core_machine_validation",
+                                "independent_selfhost_scalar_shared_validation",
                                 "checked_supplied_machine_bytes",
                                 "supplied_machine_outside_profile",
                                 "supplied_machine_deadline",
@@ -5045,7 +5045,7 @@
     },
     {
       "name": "hia_emit",
-      "description": "Emit machine code with HIA direct code generation only. Use the published canonical lowering or an explicit, supported and checked Agent machine plan. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic.",
+      "description": "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. Callers cannot choose an executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5407,7 +5407,11 @@
                 "additionalProperties": false
               },
               "codegen_backend": {
-                "const": "hia-direct"
+                "type": "string",
+                "enum": [
+                  "hia-direct",
+                  "hia-selfhost"
+                ]
               },
               "llvm_codegen_used": {
                 "const": false
@@ -5423,6 +5427,9 @@
               },
               "adopted": {
                 "const": false
+              },
+              "selfhost_delivery_profile": {
+                "const": "selfhost-scalar-shared-v1"
               }
             },
             "required": [
@@ -5438,7 +5445,56 @@
               "native_execution_observed",
               "adopted"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    }
+                  }
+                },
+                "then": {
+                  "if": {
+                    "required": [
+                      "selfhost_delivery_profile"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "linker_used": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "linker_used": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "selfhost_delivery_profile"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    },
+                    "linker_used": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            ]
           },
           "operation": {
             "type": "object",
@@ -5661,7 +5717,7 @@
     },
     {
       "name": "hia_evaluate",
-      "description": "Evaluate one immutable baseline/candidate pair under the retained workload, target, correctness and budget contract. Return the existing host/job identity for long work. Retain failed and slower attempts and all model/tool/build/measurement costs. Observe an unknown operation under its original identity; do not relaunch it with a new key. A measurement report never automatically adopts a candidate.",
+      "description": "Evaluate one immutable baseline/candidate pair under the retained workload, target, correctness and budget contract. Return the existing host/job identity for long work. Retain failed and slower attempts and all model/tool/build/measurement costs. Observe an unknown operation under its original identity; do not relaunch it with a new key. A measurement report never automatically adopts a candidate. The separately selected selfhost-scalar-shared-execution-v1 repeats independent supplied-byte proof before each sealed-image load and observes complete RAX plus the full live RX bytes before and after calls within the original child/native budgets. Unselected selfhost shared delivery continues to refuse evaluation.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -5961,6 +6017,9 @@
               },
               "adopted": {
                 "const": false
+              },
+              "selfhost_execution_profile": {
+                "const": "selfhost-scalar-shared-execution-v1"
               }
             },
             "required": [
@@ -6198,7 +6257,7 @@
     },
     {
       "name": "hia_adopt",
-      "description": "Conditionally adopt the Agent-selected retained candidate for future calls. The server checks its own evidence, declared acceptance criteria, current execution authorization and exact expected generation/epoch. A digest or client assertion is not authority. In-flight leases remain valid until retirement. Use the original request identity for recovery; a stale current version requires a fresh decision, not unconditional retry.",
+      "description": "Conditionally adopt the Agent-selected retained candidate for future calls. The server checks its own evidence, declared acceptance criteria, current execution authorization and exact expected generation/epoch. A digest or client assertion is not authority. In-flight leases remain valid until retirement. Use the original request identity for recovery; a stale current version requires a fresh decision, not unconditional retry. The separate selfhost-scalar-shared-execution-v1 selection requires both immutable execution subjects and their completed evaluation evidence; adoption itself executes no program, and every future lease load repeats fresh proof and live-byte binding.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -6454,6 +6513,9 @@
               },
               "future_calls_only": {
                 "const": true
+              },
+              "selfhost_execution_profile": {
+                "const": "selfhost-scalar-shared-execution-v1"
               }
             },
             "required": [

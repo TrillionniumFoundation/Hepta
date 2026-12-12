@@ -91,6 +91,7 @@ ORIGINAL_IDS = [
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
     "tests.test_hia_agent_native_machine_choices.ExplicitMachineChoicesTests.test_separate_checks_and_assumptions_remain_in_verification_receipt",
+    "tests.test_hia_agent_native_machine_choices.LeafRegisterDiscoveryTests.test_discovered_v4_plan_emits_a_checked_scalar_leaf",
     "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_explicit_layout_changes_bytes_preserves_observations_and_core_anchor",
     "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_one_plan_receipt_cannot_authorize_different_layout",
     "tests.test_hia_agent_native_machine_choices.ScalarRegisterChoicesTests.test_plan_with_duplicate_missing_unknown_blocks_and_machine_bytes_is_refused",
@@ -239,7 +240,7 @@ def main():
         'public_control_mode_count': 27, 'abi_control_mode_count': 28,
         'private_fixture_modes': ['_native_globals'],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is core_lowering_000; bundle_image_index is unit_index+1; complete bundle index0 is core_lowering_pool.',
-        'component_denominator': len(COMPONENT_IDS), 'original_machine_denominator': 51,
+        'component_denominator': len(COMPONENT_IDS), 'original_machine_denominator': 52,
         'original_core_denominator': 55, 'original_methods_modified': True,
         'original_method_identities_preserved': True,
         'original_method_updates': [{
@@ -374,7 +375,7 @@ def main():
         with patch.object(NativeCoreLowering, 'invoke', invoke), patch.object(LoweringSession, 'step', step):
             for label, modules, count, expected_ids, guard_reference in (
                 ('component', COMPONENT_MODULES, 13, COMPONENT_IDS, False),
-                ('original-machine', ORIGINAL_MODULES, 51, ORIGINAL_IDS, True),
+                ('original-machine', ORIGINAL_MODULES, 52, ORIGINAL_IDS, True),
                 ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
                 if label not in expected_groups:
                     continue

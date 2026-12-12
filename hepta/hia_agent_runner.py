@@ -67,7 +67,7 @@ def _reference_batch_receipt(artifact_hash, cases, observations, warmup, repetit
     return report
 
 
-def _child_setup(parent_pid, memory_bytes, cpu_seconds):
+def _child_setup(parent_pid, memory_bytes, cpu_seconds, *, observe_own_memory=False):
     # Runs after exec, never in a fork preexec hook: consumer threads cannot
     # deadlock on a lock inherited from another thread. Checking PPID after
     # prctl also closes parent death before this fixed runner's initialization.
@@ -77,12 +77,23 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds):
     resource.setrlimit(resource.RLIMIT_AS, (memory_bytes, memory_bytes))
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # Capture only our own read-only memory observation descriptor before
+    # nondumpable procfs permissions become root-owned. No dump protection is
+    # relaxed, and ordinary native/reference modes do not retain this handle.
+    memory_fd = (os.open("/proc/self/mem", os.O_RDONLY | os.O_CLOEXEC)
+                 if observe_own_memory else None)
     # RLIMIT_CORE=0 alone does not suppress a piped Linux core_pattern handler.
     # Real UD2 traps must be observed within the existing deadline, without a
     # crash collector retaining native input/output mappings after termination.
-    if libc.prctl(4, 0, 0, 0, 0) != 0 or libc.prctl(3, 0, 0, 0, 0) != 0:
-        os._exit(125)
-    resource.setrlimit(resource.RLIMIT_FSIZE, (8 * 1024 * 1024, 8 * 1024 * 1024))
+    try:
+        if libc.prctl(4, 0, 0, 0, 0) != 0 or libc.prctl(3, 0, 0, 0, 0) != 0:
+            os._exit(125)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (8 * 1024 * 1024, 8 * 1024 * 1024))
+    except BaseException:
+        if memory_fd is not None:
+            os.close(memory_fd)
+        raise
+    return memory_fd
 
 
 def _cancel_runner(proc, *, has_reference_child):
@@ -242,13 +253,16 @@ def _reference_direct_call_request(protocol, function, arguments, *, parent, mem
     return payload + struct.pack(f'<{len(words) + len(loans)}Q', *words, *loans) + function
 
 
-def _run_owned_process(command, payload, *, cwd, timeout, deadline=None, has_reference_child=False, **options):
+def _run_owned_process(command, payload, *, cwd, timeout, deadline=None, has_reference_child=False,
+                       _child_identity=None, **options):
     if deadline is None:
         deadline = time.monotonic_ns() + math.ceil(timeout * 1_000_000_000)
     proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, start_new_session=True, **options)
     timed_out = False
     try:
+        if _child_identity is not None:
+            _child_identity["pid"] = proc.pid
         remaining = (deadline - time.monotonic_ns()) / 1_000_000_000
         if remaining <= 0:
             # Startup consumes the original allowance; reap this child without
@@ -575,7 +589,7 @@ def _reference_runner_terminal(returncode, timed_out, stdout_size, stderr_size, 
 def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions=1,
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
                      foreign_buffer_exports=(), capture_buffers=False, _evaluate_planner=None,
-                     _evaluate_terminal=False):
+                     _evaluate_terminal=False, _execution_inputs=None):
     if sys.platform != "linux" or not 64 * 1024 * 1024 <= memory_bytes <= 4 * 1024 * 1024 * 1024:
         reject("E_HIA_EXECUTION_PROFILE", "native execution requires Linux and 64 MiB..4 GiB address-space budget")
     if timeout_ms <= 0:
@@ -591,8 +605,15 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
 
             raise EvaluationUnknown('installed HIA Evaluate terminal authority is missing')
         classify = identity.runner_terminal
-    if _mode == "native" and _evaluate_planner is None:
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE, ExecutionResultRejected
+    if (_mode == "native" and _evaluate_planner is None) or _mode == SELFHOST_MODE:
         validate_cases(signatures, cases)
+    if (_mode == SELFHOST_MODE) != (_execution_inputs is not None):
+        reject("E_HIA_EXECUTION_PROFILE", "the selected selfhost mode requires its exact immutable execution inputs")
+    if _execution_inputs is not None:
+        from .hia_agent_selfhost_execution import admit_inputs
+        _execution_inputs = json.loads(wire(_execution_inputs))
+        execution_program, execution_object = admit_inputs(_execution_inputs, artifact_bytes, signatures)
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
@@ -683,6 +704,12 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             fd = custody.enter_context(sealed_reference_bytes(executable_bytes))
             request[name] = {"fd": fd, "sha256": digest}
             process_options["pass_fds"] += (fd,)
+        execution_queries, child_identity = [], {}
+        if _execution_inputs is not None:
+            request.update(execution_inputs=_execution_inputs,
+                execution_query_directory=str(Path(directory) / "execution-queries"),
+                execution_deadline_ns=str(deadline))
+            process_options["_child_identity"] = child_identity
         runner_root = Path(__file__).resolve().parent.parent
         prepared = time.monotonic_ns()
         if prepared >= deadline:
@@ -707,7 +734,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                         "returncode": None, "report": None}
             cpu_seconds = max(1, math.ceil(timeout_ms / 1000))
             command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_runner",
-                       str(os.getpid()), str(memory_bytes), str(cpu_seconds)]
+                       str(os.getpid()), str(memory_bytes), str(cpu_seconds),
+                       *([SELFHOST_MODE] if _execution_inputs is not None else [])]
             returncode, stdout, stderr, timed_out = _run_owned_process(command, payload, cwd=runner_root,
                 timeout=max(0, (deadline - time.monotonic_ns()) / 1_000_000_000), deadline=deadline,
                 has_reference_child=has_reference_child, **process_options)
@@ -727,6 +755,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 if capture_buffers:
                     captured.append({**observation, "data": data})
             snapshots.append({"case": index, "buffers": observed})
+        if _execution_inputs is not None:
+            from .hia_safe_core import ARTIFACT_OBLIGATIONS
+            for index, (name, _expected) in enumerate(ARTIFACT_OBLIGATIONS):
+                path = Path(request["execution_query_directory"]) / f"{index:02d}-{name}.smt2"
+                if path.exists():
+                    data = stable_read(path, 16 * 1024 * 1024)
+                    execution_queries.append({"name": path.name, "sha256": sha256(data).hexdigest(), "data": data})
     # Parent-owned snapshots are part of the same invocation allowance.
     timed_out = timed_out or time.monotonic_ns() >= deadline
     status = classify(returncode, timed_out, len(stdout), len(stderr), _REPORT_LIMIT)
@@ -746,7 +781,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                     or type(report.get("complete")) is not bool
                     or _mode == "native" and report.get("complete") is not True):
                 raise ValueError("native report identity differs")
-            if _mode == "native":
+            if _mode in {"native", SELFHOST_MODE} and report.get("complete"):
                 rows = report.get("observations")
                 if type(rows) is not list or len(rows) != len(cases):
                     raise ValueError("native observation count differs")
@@ -763,16 +798,27 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                 if (report.get(name + '_sha256') != executable[1]
                         or type(calls) is not int or not 0 <= calls <= len(cases)):
                     raise ValueError("standalone reference report identity differs")
-        except (ValueError, UnicodeError):
+            admitted = True
+            if _execution_inputs is not None:
+                if report.get("worker_pid") != child_identity.get("pid"):
+                    raise ValueError("execution report belongs to a different owned child")
+                from .hia_agent_selfhost_execution import check_report
+                admitted = check_report(report, _execution_inputs, execution_object, artifact_bytes,
+                    execution_program, cases, execution_queries, deadline_met=time.monotonic_ns() < deadline)
+        except ExecutionResultRejected:
+            status = "abi_rejected"
+        except (ValueError, UnicodeError, KeyError, TypeError, OverflowError):
             status, report = "invalid_report", None
         else:
-            status = "returned"
+            status = "returned" if admitted else "unproved"
     stdout_digest, stderr_digest = sha256(stdout).hexdigest(), sha256(stderr).hexdigest()
     finished = time.monotonic_ns()
     # Decoding, checking and hashing the result cannot publish a late success.
     # Invalid-report precedence and separately bounded cleanup remain unchanged.
     if status == "returned" and finished >= deadline:
         status, report = "budget_exceeded", None
+    if _execution_inputs is not None and finished >= deadline:
+        status = "budget_exceeded"
     result = {"status": status, "termination_confirmed": True, "started": returncode is not None,
             "wall_ns": str(finished - started), "returncode": returncode,
             "stdout_sha256": stdout_digest, "stderr_sha256": stderr_digest,
@@ -783,6 +829,8 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         result["buffer_snapshots"] = snapshots
     if capture_buffers:
         result["captured_buffers"] = captured
+    if _execution_inputs is not None:
+        result["_execution_queries"] = execution_queries
     return result
 
 
@@ -834,13 +882,27 @@ def _sealed_native_functions(data, signatures):
 
 
 def main():
-    if len(sys.argv) != 4:
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
+    selected = len(sys.argv) == 5 and sys.argv[4] == SELFHOST_MODE
+    if len(sys.argv) != 4 and not selected:
         return 2
-    _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
+    memory_fd = _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]),
+                             observe_own_memory=selected)
+    try:
+        return _run_request(memory_fd)
+    finally:
+        if memory_fd is not None:
+            os.close(memory_fd)
+
+
+def _run_request(memory_fd=None):
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
     raw = sys.stdin.buffer.read(8 * 1024 * 1024 + 1)
     if len(raw) > 8 * 1024 * 1024:
         return 2
     request = json.loads(raw)
+    if (request.get("mode") == SELFHOST_MODE) != (memory_fd is not None):
+        return 2
     artifact = request["artifact"]
     extent = request.get("artifact_bytes")
     limit = 64 * 1024 * 1024
@@ -878,6 +940,12 @@ def main():
             (standalone.digest, standalone.calls) if standalone is not None else None,
             (owned.digest, owned.calls) if owned is not None else None)
         return _write_child_report(result, sys.stdout.buffer)
+    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
+    if request.get("mode") == SELFHOST_MODE:
+        from .hia_agent_selfhost_execution import execute
+        result = execute(request, data, memory_fd=memory_fd)
+        sys.stdout.buffer.write(wire(result) + b"\n")
+        return 0
     if request.get("mode") != "native":
         return 2
     validate_cases(request["signatures"], request["cases"])

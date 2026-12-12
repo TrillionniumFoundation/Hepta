@@ -1,0 +1,28 @@
+{
+  "supported_findings": [
+    "Independent typed abstract-assembly syntax, Core schemas and verification exist.",
+    "Direct x86-64 instruction and ELF construction are implemented without LLVM or a host assembler for object emission.",
+    "The bounded selfhost compiler parses, verifies and emits its own source and propagates a changed source into a changed fixed point.",
+    "The existing pinned selfhost build route is now exposed through public build_core in exact candidate 7b6a04b."
+  ],
+  "not_established": [
+    "Whole-language or whole-product selfhosting",
+    "Complete elimination of hosted Python owners",
+    "Formal correctness of the complete assembler/backend",
+    "Absolute safety or security sandboxing of generated native execution",
+    "General superiority to optimized Rust or C++",
+    "Cross-platform native backend and complete Android delivery",
+    "Deployment or runtime activation of either tested revision"
+  ],
+  "trusted_boundaries": [
+    "Python seed assembler/verifier/backend and GNU ld/libc loader for B0",
+    "stdlib-only successor loader, kernel and x86-64 hardware",
+    "Hosted Core verification, manifest/source custody, process ownership and publication around public API",
+    "Independent Python/C qualification oracles are not successor generation code"
+  ],
+  "observed_failed_product_gates_in_these_campaigns": [],
+  "failed_input_and_refusal_controls": "Preserved unchanged in raw logs and nested reports; successful handling of refusal controls is not a missing test.",
+  "historical_failures_elsewhere": "Not relabeled or superseded by these passes; this package makes no acceptance claim for native Worker lifecycle, formal inventory or other branches.",
+  "capacity": "Only 3 functions, 66 blocks and 56 instructions remain in the bounded selfhost source profile.",
+  "api_test_cold_scope": "41 API tests used explicit baseline development B3. A subsequent independent cold run qualified the exact candidate source. These are distinct observations."
+}

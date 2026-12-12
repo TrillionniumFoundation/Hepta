@@ -45,6 +45,79 @@ def _test_executable(code):
 
 
 class SelfhostBuildSourceTests(unittest.TestCase):
+    def test_unsupported_hosts_refuse_before_input_output_or_child_effects(self):
+        from hepta.hia_core_api import build_core
+        hosts = [patch.object(native.sys, "platform", "win32"),
+                 patch.object(native.sys, "platform", "darwin"),
+                 patch.object(native.platform, "machine", return_value="aarch64"),
+                 patch.object(native.os, "memfd_create", None),
+                 patch.object(native.sys, "byteorder", "big"),
+                 patch.object(native.ctypes, "sizeof", return_value=4),
+                 patch.dict(sys.modules, {"fcntl": None})]
+        with (patch.object(native, "_path", side_effect=AssertionError("output inspected")),
+              patch.object(native, "_read", side_effect=AssertionError("manifest read")),
+              patch("hepta.hia_program.verify_program", side_effect=AssertionError("input read")),
+              patch("subprocess.Popen", side_effect=AssertionError("unexpected child"))):
+            for index, host in enumerate(hosts):
+                with self.subTest(host=index), host:
+                    with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                        build_core(None, "/missing/output", backend="selfhost",
+                                   manifest="/missing/manifest", manifest_sha256="0" * 64)
+                    self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_TARGET")
+
+    def test_backend_import_and_public_refusal_without_fcntl(self):
+        # A fresh process matters: an already imported backend hid the original
+        # unconditional fcntl dependency from ordinary platform mocks.
+        script = """
+import sys
+sys.modules['fcntl'] = None
+from hepta import hia_program_selfhost as native
+from hepta.hia_core_api import build_core
+try:
+    build_core(None, '/missing/output', backend='selfhost',
+               manifest='/missing/manifest', manifest_sha256='0' * 64)
+except native.SelfhostBuildRejected as error:
+    assert error.code == 'E_HIA_SELFHOST_TARGET', str(error)
+else:
+    raise AssertionError('unsupported host accepted')
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+
+    def test_core_api_requires_paired_explicit_pins_before_reading_input(self):
+        from hepta.hia_core_api import build_core
+        variants = [
+            {"backend": "selfhost"},
+            {"backend": "selfhost", "manifest": "missing"},
+            {"backend": "selfhost", "manifest_sha256": "0" * 64},
+            {"backend": "native", "manifest": "missing"},
+            {"backend": "native", "manifest_sha256": "0" * 64},
+            {"backend": "llvm"},
+        ]
+        with (patch("hepta.hia_core_api.verify_core", side_effect=AssertionError("input read")),
+              patch("hepta.hia_program.verify_program", side_effect=AssertionError("input read")),
+              patch("subprocess.Popen", side_effect=AssertionError("unexpected child"))):
+            for options in variants:
+                with self.subTest(options=options), self.assertRaises(ValueError):
+                    build_core(None, "/missing/output", **options)
+
+    def test_core_api_preserves_selfhost_profile_and_budget_refusals(self):
+        from hepta.hia_core_api import build_core
+        choices = [dict(kind="shared"), dict(target="aarch64-unknown-linux-gnu"),
+                   dict(machine_plan={}), dict(foreign_buffer_exports=(("calculate", 8),)),
+                   dict(timeout_seconds=True), dict(timeout_seconds=float("nan")),
+                   dict(timeout_seconds=0), dict(timeout_seconds=float("inf"))]
+        with patch("subprocess.Popen", side_effect=AssertionError("unexpected child")):
+            for options in choices:
+                with self.subTest(options=options), self.assertRaises(native.SelfhostBuildRejected):
+                    build_core(None, "/missing/output", backend="selfhost",
+                               manifest="/missing/manifest", manifest_sha256="0" * 64,
+                               **options)
+            with self.assertRaisesRegex(ValueError, "external linker"):
+                build_core(None, "/missing/output", backend="selfhost", linker="ld",
+                           manifest="/missing/manifest", manifest_sha256="0" * 64)
+
     def test_cli_rejects_unpaired_and_meaningless_selection_before_input_read(self):
         from hepta.cli import hia_main
         variants = [
@@ -192,6 +265,41 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         return native.build_program_selfhost(self.program if value is None else value,
             self.root / "result.o" if output is None else output,
             manifest=self.manifest, manifest_sha256=self.pin, **kwargs)
+
+    def test_public_core_api_emits_the_actual_native_object_without_host_codegen(self):
+        from hepta.hia_core_api import build_core
+        self.build(output=self.root / "direct.o")
+        output = self.root / "public.o"
+        with (patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("Python emitter")),
+              patch("hepta.hia_machine_elf.write_elf_object", side_effect=AssertionError("Python ELF")),
+              patch("subprocess.run", side_effect=AssertionError("external tool"))):
+            receipt = build_core(self.program, output, backend="selfhost",
+                                 manifest=self.manifest, manifest_sha256=self.pin)
+        # This is the same real object exercised through an independent C
+        # caller and Core-VM boundary values in the native-build control below.
+        self.assertEqual(output.read_bytes(), (self.root / "direct.o").read_bytes())
+        self.assertEqual(receipt["profile"], native.PROFILE)
+        self.assertEqual(receipt["exports"], ["calculate", "caller"])
+        self.assertEqual(receipt["capture"]["returncode"], 0)
+        self.assertTrue(receipt["capture"]["leader_reaped"])
+        for claim in ("python_emitter_used", "external_linker_used", "fallback_used",
+                      "whole_native_delivery_qualified"):
+            self.assertFalse(receipt["claims"][claim])
+
+    def test_public_core_api_propagates_native_refusal_without_fallback_or_output(self):
+        from hepta.hia_core_api import build_core
+        value = copy.deepcopy(self.program)
+        value["functions"][0]["blocks"][0]["ops"].insert(0,
+            {"op": "call", "args": ["x"], "out": [{"name": "recursive", "type": "u32"}],
+             "attrs": {"function": "calculate"}})
+        output = self.root / "refused.o"
+        with patch("hepta.hia_program_native.build_program_machine", side_effect=AssertionError("fallback")):
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                build_core(value, output, backend="selfhost", manifest=self.manifest,
+                           manifest_sha256=self.pin)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_COMPILE")
+        self.assertEqual(caught.exception.capture["returncode"], 2)
+        self.assertFalse(output.exists())
 
     def test_actual_native_build_with_python_emitter_forbidden_and_typed_execution(self):
         with (patch("hepta.hia_program_native._Emitter.render", side_effect=AssertionError("Python emitter")),
@@ -820,17 +928,27 @@ class RefuseCodegen(importlib.abc.MetaPathFinder):
             'hepta.hia_program_native','hepta.hia_machine_x64','hepta.hia_machine_elf'}:
             raise AssertionError('host codegen or authoring import: '+name)
 sys.meta_path.insert(0,RefuseCodegen())
-from hepta.cli import hia_main
-raise SystemExit(hia_main(json.loads(sys.argv[2])))
+request=json.loads(sys.argv[2])
+if request['api']:
+    from pathlib import Path
+    from hepta.hia_core_api import build_core
+    result=build_core(json.loads(Path(request['source']).read_bytes()),request['output'],
+        backend='selfhost',manifest=request['manifest'],manifest_sha256=request['pin'])
+    print(json.dumps(result,sort_keys=True))
+else:
+    from hepta.cli import hia_main
+    raise SystemExit(hia_main(request['arguments']))
 '''
         environment = {key: value for key, value in os.environ.items()
                        if not key.startswith("HEPTA_") and key != "PYTHONPATH"}
         environment["PATH"] = ""
-        def invoke(root, output):
+        def invoke(root, output, *, api=False):
             args = ["build", str(source), "--backend", "selfhost", "--selfhost-manifest",
                     str(self.manifest), "--selfhost-manifest-sha256", self.pin, "-o", str(output)]
+            request = {"api": api, "arguments": args, "source": str(source),
+                       "output": str(output), "manifest": str(self.manifest), "pin": self.pin}
             return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", child,
-                                   str(root), json.dumps(args)], cwd=self.root,
+                                   str(root), json.dumps(request)], cwd=self.root,
                                   env=environment, capture_output=True, text=True, timeout=30)
         current = invoke(ROOT, self.root / "cli.o")
         self.assertEqual(current.returncode, 0, (current.stdout, current.stderr))
@@ -861,6 +979,10 @@ raise SystemExit(hia_main(json.loads(sys.argv[2])))
         observed = invoke(installed, self.root / "installed.o")
         self.assertEqual(observed.returncode, 0, (observed.stdout, observed.stderr))
         self.assertEqual((self.root / "installed.o").read_bytes(), (self.root / "cli.o").read_bytes())
+        public = invoke(installed, self.root / "installed-api.o", api=True)
+        self.assertEqual(public.returncode, 0, (public.stdout, public.stderr))
+        self.assertEqual(json.loads(public.stdout)["profile"], native.PROFILE)
+        self.assertEqual((self.root / "installed-api.o").read_bytes(), (self.root / "cli.o").read_bytes())
         (installed / "hepta/_data" / native.SOURCE_FILES[2]).write_bytes(b"changed installed packer")
         refused = invoke(installed, self.root / "changed-installed.o")
         self.assertEqual(refused.returncode, 2, (refused.stdout, refused.stderr))

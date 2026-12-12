@@ -21,6 +21,14 @@ jobs:
           python-version: '3.14.10'
       - name: Install the frozen caller inventory dependency
         run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Frozen caller inventory controls without native execution
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Hosted macOS arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Hosted Android arm64 scalar object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted Linux AArch64 direct object and explicit platform source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Regenerate actual HIA sources
         run: |
           set -eu
@@ -76,6 +84,9 @@ jobs:
       - name: Additional main single-build deadline compatibility
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_main_deadline_profile
+      - name: Component dispatch preserves the original whole verification deadline
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_component_deadline
       - name: Current CLI custody package source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: >-
@@ -376,6 +387,8 @@ jobs:
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
               'tests.test_hia_qualification_status',
+              'tests.test_hia_optimization_source_inventory',
+              'tests.test_hia_agent_schema_literals',
               'tests.test_hia_integrated_workflow',
               'tests.test_hia_safe_core_snapshot',
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
@@ -1087,6 +1100,8 @@ jobs:
           sudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace
           printf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"
       - run: python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Check frozen caller inventories before native qualification
+        run: python -B tools/check_hia_caller_inventory.py --report "$RUNNER_TEMP/hia-caller-inventory.json"
       - name: Complete agent tool discovery and independent native proof requests
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery
       - name: Original build and execution deadlines
@@ -2899,6 +2914,13 @@ jobs:
             HEPTA_HIA_AGENT_IDENTITY_MANIFEST="$native_store/agent-identity-manifest.json" \
             python -B -m unittest tests.test_hia_direct_call -v
       - run: python -B tests/test_hia_selfhost_language_coverage.py --output "$RUNNER_TEMP/hia-language.json"
+      - name: Explicit current-v2 selfhost execution, ownership and retained v1 refusals
+        env:
+          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_agent_selfhost_execution_current_v2_suite
+          tests.test_hia_selfhost_current_scalar
       - name: Native applications and actual Core memory controls
         run: |
           set -euo pipefail
@@ -2928,6 +2950,8 @@ jobs:
               'tests.test_hia_cold_owner_scan',
               'tests.test_hia_agent_native_transport_wire',
               'tests.test_hia_agent_native_transport_pagination',
+              'tests.test_hia_agent_selfhost_producer',
+              'tests.test_hia_agent_selfhost_shared',
               'tests.test_hia_elf_linker',
               'tests.test_hia_agent_identity_native',
               'tests.test_hia_scalar_reference_native',
@@ -3766,6 +3790,7 @@ jobs:
             ${{ runner.temp }}/execution-observation-callers/
             ${{ runner.temp }}/execution-observation-fixture/
             ${{ runner.temp }}/hia-candidate-budget/
+            ${{ runner.temp }}/hia-caller-inventory.json
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cli-source-input/
             ${{ runner.temp }}/hia-cli-source-compiler-binding/

@@ -791,7 +791,7 @@ def _metadata():
         "L_SELFHOST_BACKEND": "selfhost compiler options require --backend selfhost",
         "L_SELFHOST_OBJECT": "--backend selfhost requires --kind object",
         "L_TARGET_ISA_SHARED": "--target-isa requires --backend auto --kind shared",
-        "L_AARCH64_SELFHOST": "--target aarch64-unknown-linux-gnu requires --backend selfhost",
+        "L_AARCH64_SELFHOST": "--target aarch64-unknown-linux-gnu requires --backend selfhost or aarch64-direct",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",

@@ -107,6 +107,8 @@ class CoreWorkflowContractTests(unittest.TestCase):
         required.add('tests.test_hia_cold_owner_scan')
         required.add('tests.test_hia_agent_native_transport_wire')
         required.add('tests.test_hia_agent_native_transport_pagination')
+        required.add('tests.test_hia_agent_selfhost_producer')
+        required.add('tests.test_hia_agent_selfhost_shared')
         self.assertEqual(set(names), required)
         self.assertEqual(len(names), len(required))
 

@@ -60,3 +60,16 @@ nor the contract JSON. The four source authority controls and thirty original
 release-contract and source-capture controls all passed. Matching-source cold
 execution, rebuilt entry/frontend, whole native delivery, installation and
 Worker qualification remain outside this observation.
+
+## Main integration source contract
+
+`main-current-source-contract.json.gz` records a separate complete native run
+after merging main's CLI, Agent runner/service and current-B3 SafeCore support.
+The same 1,879 source names now capture 344,925,326 initial bytes. Actual HIA
+SHA performed 5,725 operations, and native production emitted the 371,858-byte
+contract with SHA-256
+`31d459ef6e26272c96332b65628b74f097f21bc786d57c0c8c5f077e38ac5bfd`.
+Actual self recapture and second native production are byte-identical; the
+unchanged release validator passes. This run took 43.554 seconds. Its separate
+source captures retain the same explicit development scope and false cold and
+whole-delivery qualification flags.

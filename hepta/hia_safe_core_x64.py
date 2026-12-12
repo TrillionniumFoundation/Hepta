@@ -28,7 +28,8 @@ class Instruction:
 
 
 def decode(data, *, allow_variable_shifts=False, allow_unsigned_multiply=False,
-           allow_unsigned_divide=False, allow_signed=False):
+           allow_unsigned_divide=False, allow_signed=False, selfhost_scalar_forms=False,
+           selfhost_capability_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(allow_variable_shifts) is bool, "variable-shift admission must be explicit boolean")
     require(type(allow_unsigned_multiply) is bool, "unsigned-multiply admission must be explicit boolean")
@@ -36,16 +37,29 @@ def decode(data, *, allow_variable_shifts=False, allow_unsigned_multiply=False,
     require(type(allow_signed) is bool, "signed-integer admission must be explicit boolean")
     from .hia_safe_core_x64_decode_native import selected_safe_core_x64_decode
 
+    require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
+    require(type(selfhost_capability_forms) is bool
+            and not (selfhost_scalar_forms and selfhost_capability_forms),
+            "one explicit selfhost instruction profile is required")
     selected = selected_safe_core_x64_decode()
+    require(not (selfhost_scalar_forms or selfhost_capability_forms) or selected is None,
+            "selfhost scalar forms require an explicit native decoder profile; selected native decoder cannot fall back to hosted semantics")
     profile = dict(allow_variable_shifts=allow_variable_shifts,
                    allow_unsigned_multiply=allow_unsigned_multiply,
                    allow_unsigned_divide=allow_unsigned_divide, allow_signed=allow_signed)
-    return (_reference_decode(data, **profile) if selected is None else selected.decode(data, **profile))
+    return (_reference_decode(data, selfhost_scalar_forms=selfhost_scalar_forms,
+                              selfhost_capability_forms=selfhost_capability_forms, **profile)
+            if selected is None else selected.decode(data, **profile))
 
 
 def _reference_decode(data, *, allow_variable_shifts=False, allow_unsigned_multiply=False,
-                      allow_unsigned_divide=False, allow_signed=False):
+                      allow_unsigned_divide=False, allow_signed=False, selfhost_scalar_forms=False,
+                      selfhost_capability_forms=False):
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
+    require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
+    require(type(selfhost_capability_forms) is bool
+            and not (selfhost_scalar_forms and selfhost_capability_forms),
+            "one explicit selfhost instruction profile is required")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -70,11 +84,14 @@ def _reference_decode(data, *, allow_variable_shifts=False, allow_unsigned_multi
             value = take(1)[0]
             mode, group, low = value >> 6, (value >> 3) & 7, value & 7
             reg, rm = group + high_r, low + high_b
-            require(mode in (2, 3), "only register or explicit base/disp32 addressing is admitted")
-            if mode == 2:
+            require(mode in ((1, 2, 3) if selfhost_capability_forms else (2, 3)),
+                    "only register or explicitly selected base/displacement addressing is admitted"
+                    if selfhost_capability_forms else
+                    "only register or explicit base/disp32 addressing is admitted")
+            if mode in (1, 2):
                 if low == 4:
                     require(take(1) == b"\x24", "unknown SIB addressing")
-                disp = struct.unpack("<i", take(4))[0]
+                disp = int.from_bytes(take(1 if mode == 1 else 4), "little", signed=True)
                 return mode, reg, rm, disp, group
             return mode, reg, rm, None, group
 
@@ -95,6 +112,10 @@ def _reference_decode(data, *, allow_variable_shifts=False, allow_unsigned_multi
             require(rex is None, "unreviewed direct branch prefix")
             displacement = struct.unpack("<i", take(4))[0]
             op, args = ("call" if opcode == 0xe8 else "jmp"), (pc + displacement,)
+        elif selfhost_capability_forms and opcode in (0x73, 0x74):
+            require(rex is None, "unreviewed short capability-guard branch prefix")
+            displacement = int.from_bytes(take(1), "little", signed=True)
+            op, args = "jcc", (opcode & 15, pc + displacement)
         elif opcode == 0x0f:
             extension = take(1)[0]
             if 0x80 <= extension <= 0x8f:
@@ -127,6 +148,27 @@ def _reference_decode(data, *, allow_variable_shifts=False, allow_unsigned_multi
                 op, args = "ud2", ()
             else:
                 raise SafeCoreMachineRejected("unsupported 0F opcode")
+        elif ((selfhost_scalar_forms or selfhost_capability_forms) and rex == 0x48 and opcode == 0x8b
+              and data[pc:pc + 2] == b"\x04\x24"):
+            # The selfhost scalar body probes its newly allocated stack frame.
+            # Admit only MOV RAX,[RSP], without changing the ordinary ModRM
+            # profile. The existing memory model retains arbitrary initial
+            # bytes and still proves this read lies within the active stack.
+            take(2)
+            op, args = "load", (0, 4, 0)
+        elif (selfhost_scalar_forms or selfhost_capability_forms) and rex == 0x48 and opcode == 0x25:
+            # AND RAX,sign-extended imm32 has the same modeled ALU semantics
+            # as the admitted register ModRM spelling. Only this exact REX.W
+            # accumulator form is added to the explicit selfhost profile.
+            immediate = int.from_bytes(take(4), "little", signed=True)
+            op, args = "immediate_alu", ("and", 0, immediate)
+        elif selfhost_capability_forms and rex is None and opcode == 0xf7:
+            # Only TEST EDX,511 is part of the current capability guard. Its
+            # zero-extended mask makes the existing 64-bit TEST formula exact:
+            # all upper result bits, SF, CF and OF are zero; RDX is unchanged.
+            require(take(1) == b"\xc2" and take(4) == b"\xff\x01\x00\x00",
+                    "unreviewed current capability guard TEST encoding")
+            op, args = "immediate_alu", ("test", 2, 511)
         elif opcode in (0x89, 0x8b, 0x8d, 0x88):
             mode, reg, rm, disp, group = modrm()
             if opcode == 0x88:
@@ -139,7 +181,8 @@ def _reference_decode(data, *, allow_variable_shifts=False, allow_unsigned_multi
                 elif opcode == 0x89:
                     op, args = "store", (rm, disp, reg)
                 else:
-                    require(mode == 2, "unreviewed move/LEA register form")
+                    require(mode in ((1, 2) if selfhost_capability_forms else (2,)),
+                            "unreviewed move/LEA register form")
                     op, args = ("load" if opcode == 0x8b else "lea"), (reg, rm, disp)
         elif opcode in (0x01, 0x29, 0x21, 0x09, 0x31, 0x39, 0x85):
             mode, reg, rm, disp, group = modrm()
@@ -268,18 +311,25 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, allow_variable_shifts=False,
                  allow_unsigned_multiply=False, allow_unsigned_divide=False, allow_signed=False,
-                 native_model=None):
+                 native_model=None, selfhost_scalar_forms=False, selfhost_capability_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         from .hia_safe_core_x64_decode_native import selected_safe_core_x64_decode
 
+        require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
+        require(type(selfhost_capability_forms) is bool
+                and not (selfhost_scalar_forms and selfhost_capability_forms),
+                "one explicit selfhost instruction profile is required")
         self.signed_profile = allow_signed
         self.native_model = selected_safe_core_x64_decode() if native_model is None else native_model
         profile = dict(allow_variable_shifts=allow_variable_shifts,
                        allow_unsigned_multiply=allow_unsigned_multiply,
                        allow_unsigned_divide=allow_unsigned_divide, allow_signed=allow_signed)
+        require(not (selfhost_scalar_forms or selfhost_capability_forms) or self.native_model is None,
+                "selfhost scalar forms require an explicit native decoder profile; selected native decoder cannot fall back to hosted semantics")
         self.calls, self.entry = binding["calls"], binding["entry"]
         if self.native_model is None:
-            self.code = _reference_decode(binding["text"], **profile)
+            self.code = _reference_decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
+                                          selfhost_capability_forms=selfhost_capability_forms, **profile)
             _reference_validate_calls(self.code, self.calls)
         else:
             self.code = self.native_model.decode(binding["text"], self.calls, **profile)

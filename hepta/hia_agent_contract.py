@@ -28,6 +28,7 @@ DISCOVERY_FILES = (
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_TYPED_WORKSPACE_V3.md", "HIA_AGENT_TYPED_WORKSPACE_V3_EXAMPLES.json",
     "HIA_AGENT_TYPED_WORKSPACE_V6.md", "HIA_AGENT_TYPED_WORKSPACE_V6_EXAMPLES.json",
+    "HIA_AGENT_SELFHOST_SHARED_V1.md",
 )
 
 
@@ -385,8 +386,12 @@ def installation_manifest():
     from .hia_native_helpers import native_helpers_identity
     from .hia_solver_environment import solver_installation_fingerprint
     entries["dependencies/z3-solver"] = solver_installation_fingerprint()
-    return {"worker_sha256": digest(wire(entries)),
-            "backend_sha256": _implementation_hash(),
+    from .hia_compiler_producer import selected_compiler_producer
+    producer = selected_compiler_producer()
+    worker_sha256 = digest(wire(entries))
+    return {"worker_sha256": worker_sha256,
+            "backend_sha256": (_implementation_hash() if producer is None else
+                               producer.backend_identity(worker_sha256)),
             "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"],
             **native_helpers_identity()}
 

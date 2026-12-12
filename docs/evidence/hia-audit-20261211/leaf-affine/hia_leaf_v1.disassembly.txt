@@ -1,0 +1,19 @@
+
+$EVIDENCE_DIR/hia_leaf_v1.so:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000001000 <affine>:
+    1000:	49 89 f8             	mov    %rdi,%r8
+    1003:	49 b9 03 00 00 00 00 	movabs $0x3,%r9
+    100a:	00 00 00 
+    100d:	4c 89 c2             	mov    %r8,%rdx
+    1010:	49 0f af d1          	imul   %r9,%rdx
+    1014:	49 b8 01 00 00 00 00 	movabs $0x1,%r8
+    101b:	00 00 00 
+    101e:	49 89 d1             	mov    %rdx,%r9
+    1021:	4d 01 c1             	add    %r8,%r9
+    1024:	4c 89 c8             	mov    %r9,%rax
+    1027:	48 81 e0 ff 00 00 00 	and    $0xff,%rax
+    102e:	c3                   	ret

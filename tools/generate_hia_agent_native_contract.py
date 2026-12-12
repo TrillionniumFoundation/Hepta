@@ -225,7 +225,8 @@ PROOF_CHECKER_FIELDS = {
     'method': enum('core_admission', 'canonical_core_identity', 'finite_domain',
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
-                   'complete_native_rederivation', 'independent_safe_core_machine_validation'),
+                   'complete_native_rederivation', 'independent_safe_core_machine_validation',
+                   'independent_selfhost_scalar_shared_validation'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
     'auxiliary_checker_sha256': nullable(SHA),
@@ -286,8 +287,16 @@ PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
             'plan': ARTIFACT, 'verification_receipt': ARTIFACT})
 
 tool('hia_emit',
-     'Emit machine code with HIA direct code generation only. Use the published canonical '
-     'lowering or an explicit, supported and checked Agent machine plan. No implicit optimizer, '
+     'Emit machine code using the operator-selected HIA producer. The direct producer accepts '
+     'canonical lowering or an explicit supported checked Agent machine plan. The selfhost '
+     'producer defaults to explicit primitive v8 scalar canonical object output with its '
+     'server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: '
+     'one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import '
+     'shared linkage and fresh independent supplied-byte proof before publication. That profile '
+     'alone does not enable evaluation or adoption. A separate operator-selected '
+      'selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and '
+      'complete live-image binding on every load. Callers cannot choose an executable, compiler pin '
+     'or delivery/execution profile. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -298,16 +307,31 @@ tool('hia_emit',
                 verification_receipts=array(ARTIFACT, 16))),
      obj({'candidate': ARTIFACT, 'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT,
           'backend_profile': PROFILE, 'target_profile': PROFILE,
-          'codegen_backend': {'const': 'hia-direct'}, 'llvm_codegen_used': {'const': False},
+          'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
-          'native_execution_observed': {'const': False}, 'adopted': {'const': False}}))
+          'native_execution_observed': {'const': False}, 'adopted': {'const': False},
+          'selfhost_delivery_profile': {'const': 'selfhost-scalar-shared-v1'}},
+         required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile', 'target_profile',
+                   'codegen_backend', 'llvm_codegen_used', 'external_assembler_used', 'linker_used',
+                   'native_execution_observed', 'adopted'],
+         allOf=[{'if': {'properties': {'codegen_backend': {'const': 'hia-selfhost'}}},
+                 'then': {'if': {'required': ['selfhost_delivery_profile']},
+                          'then': {'properties': {'linker_used': {'const': True}}},
+                          'else': {'properties': {'linker_used': {'const': False}}}}},
+                {'if': {'required': ['selfhost_delivery_profile']},
+                 'then': {'properties': {'codegen_backend': {'const': 'hia-selfhost'},
+                                         'linker_used': {'const': True}}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
      'correctness and budget contract. Return the existing host/job identity for long work. '
      'Retain failed and slower attempts and all model/tool/build/measurement costs. Observe an '
      'unknown operation under its original identity; do not relaunch it with a new key. '
-     'A measurement report never automatically adopts a candidate.',
+     'A measurement report never automatically adopts a candidate. The separately selected '
+      'selfhost-scalar-shared-execution-v1 repeats independent supplied-byte proof before each '
+      'sealed-image load and observes complete RAX plus the full live RX bytes before and after '
+      'calls within the original child/native budgets. Unselected selfhost shared delivery '
+      'continues to refuse evaluation.',
      obj(common(request_key=IDENT, baseline_artifact=ARTIFACT, candidate_artifact=ARTIFACT,
                 build_receipt=ARTIFACT, verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'baseline_artifact': ARTIFACT, 'candidate_artifact': ARTIFACT,
@@ -317,20 +341,30 @@ tool('hia_evaluate',
           'outcome': enum('improved', 'unchanged', 'regressed', 'incorrect',
                           'budget_exceeded', 'cancelled', 'inconclusive'),
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
-          'adopted': {'const': False}}))
+          'adopted': {'const': False},
+          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+         required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
+                   'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
+                   'full_cost_ledger', 'adopted']))
 
 tool('hia_adopt',
      'Conditionally adopt the Agent-selected retained candidate for future calls. The server '
      'checks its own evidence, declared acceptance criteria, current execution authorization '
      'and exact expected generation/epoch. A digest or client assertion is not authority. '
      'In-flight leases remain valid until retirement. Use the original request identity for '
-     'recovery; a stale current version requires a fresh decision, not unconditional retry.',
+     'recovery; a stale current version requires a fresh decision, not unconditional retry. '
+      'The separate selfhost-scalar-shared-execution-v1 selection requires both immutable '
+      'execution subjects and their completed evaluation evidence; adoption itself executes '
+      'no program, and every future lease load repeats fresh proof and live-byte binding.',
      obj(common(request_key=IDENT, target_slot=IDENT, expected_current=CURRENT,
                 candidate_artifact=ARTIFACT, evaluation_receipt=ARTIFACT,
                 verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
-          'future_calls_only': {'const': True}}))
+          'future_calls_only': {'const': True},
+          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+         required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
+                   'future_calls_only']))
 
 tool('hia_rollback',
      'Conditionally restore a retained compatible generation for future calls after checking '
@@ -496,6 +530,20 @@ completed = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fix
                  'external_assembler_used': False, 'linker_used': False,
                  'native_execution_observed': False, 'adopted': False}}
 validate_case('hia_emit', 'outputSchema', completed, True, 'emit.completed_receipt_shape')
+selected_selfhost = copy.deepcopy(completed)
+selected_selfhost['result']['codegen_backend'] = 'hia-selfhost'
+selected_selfhost['result']['linker_used'] = False
+validate_case('hia_emit', 'outputSchema', selected_selfhost, True, 'emit.selfhost_object_receipt')
+selected_selfhost['result']['linker_used'] = True
+validate_case('hia_emit', 'outputSchema', selected_selfhost, False, 'emit.selfhost_reject_linker_claim')
+selected_shared = copy.deepcopy(selected_selfhost)
+selected_shared['result']['selfhost_delivery_profile'] = 'selfhost-scalar-shared-v1'
+validate_case('hia_emit', 'outputSchema', selected_shared, True, 'emit.explicit_selfhost_shared_receipt')
+for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
+                   ('selfhost_delivery_profile', 'unqualified-shared')):
+    bad = copy.deepcopy(selected_shared)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.shared_reject_' + key)
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True
@@ -536,6 +584,11 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+shared_scope = copy.deepcopy(scoped_response)
+shared_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_shared_validation'
+validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost_shared_method_shape')
+shared_scope['result']['checks'][0]['checker']['method'] = 'unqualified_shared_method'
+validate_case('hia_verify', 'outputSchema', shared_scope, False, 'verify.reject_unknown_shared_method')
 bad = copy.deepcopy(scoped_response)
 del bad['result']['checks'][0]['checker']['native_selection_sha256']
 validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_selection_required')

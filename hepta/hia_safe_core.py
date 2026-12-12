@@ -24,6 +24,9 @@ import time
 
 from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact
+from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
+from .hia_safe_core_selfhost_elf import (SELFHOST_SCALAR_LAYOUT, SELFHOST_CURRENT_SCALAR_LAYOUT,
+    bind_selfhost_scalar_artifact, bind_current_selfhost_scalar_artifact)
 from .hia_safe_core_x64 import Executor
 from .hia_verified_image import VerifiedImageRejected, read_bounded_elf_image
 
@@ -41,6 +44,11 @@ PROFILE_V5 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v5"
 ARTIFACT_PROFILE_V5 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v5"
 PROFILE_V6 = "hia.safe-core.integer-acyclic-single-borrow.x86_64.v6"
 ARTIFACT_PROFILE_V6 = "hia.safe-core.integer-acyclic-single-borrow.supplied-elf.x86_64.v6"
+LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
+LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
+LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
+SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
+SELFHOST_CURRENT_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.capability-guard.supplied-elf.x86_64.v2"
 ARTIFACT_PROPERTY = "all-input Core-to-final-image return/abort/caller-bytes refinement, memory bounds and SysV preservation"
 ARTIFACT_OBLIGATIONS = (
     ("caller_contract_nonvacuous", "sat"),
@@ -108,6 +116,7 @@ CHECKER_SOURCE_FILES = (
     "hia_program.py", "hia_opcodes.py", "hia_capability_flow.py", "hia_schema.py",
     "hia_json_preflight.py", "elf_shared_abi.py", "hia_solver_identity.py",
     "hia_solver_environment.py", "hia_loaded_source.py",
+    "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py",
 ) + INPUT_SOURCE_FILES
 
 
@@ -596,6 +605,49 @@ def _reference_core_graph(blocks):
         done.add(name)
     for name in blocks:
         visit(name)
+
+
+def _leaf_core_profile(fn, blocks):
+    """Independent admission; the leaf producer/plan module is not imported."""
+    require(len(fn["params"]) == 1 and fn["params"][0]["type"] == "u8" and
+            fn["returns"] == ["u8"] and fn["effects"] == [] and len(blocks) == 1,
+            "leaf proof requires one pure u8 parameter/result and one block")
+    block = blocks[fn["entry"]]
+    require(block["params"] == fn["params"] and block["term"]["op"] == "ret" and
+            len(block["term"]["values"]) == 1,
+            "leaf proof requires a straight-line scalar return")
+    operations = {"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
+                  "bit.and", "bit.or", "bit.xor", "bit.not"}
+    require(all(op["op"] in operations and len(op["out"]) == 1 and
+                op["out"][0]["type"] == "u8" for op in block["ops"]),
+            "operation or type lies outside the pure u8 leaf proof")
+
+
+def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
+    """Check every instruction, including unused work; no calls/stack/memory."""
+    rows = list(machine.code.items())
+    require(len(rows) >= 3 and rows[-1][1].op == "ret" and
+            rows[-2][1].op == "immediate_alu" and rows[-2][1].args == ("and", 0, 255),
+            "leaf machine must normalize full RAX once immediately before RET")
+    destinations, sources = {0, 1, 2, 8, 9}, {0, 1, 2, 7, 8, 9}
+    for pc, instruction in rows[:-2]:
+        op, args = instruction.op, instruction.args
+        if op == "immediate_alu":
+            require(scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+                    "body immediate ALU requires its explicit scalar instruction policy")
+            require(type(args) is tuple and len(args) == 3 and type(args[0]) is str and
+                    args[0] in {"add", "sub", "and", "or", "xor"} and
+                    type(args[1]) is int and args[1] in destinations and
+                    type(args[2]) is int and 0 <= args[2] <= 255,
+                    "leaf body immediate has an unreviewed action, destination or literal")
+            continue
+        require(op in {"mov", "imm", "add", "sub", "imul", "and", "or", "xor", "not"},
+                "leaf machine contains an unreviewed call, memory, stack or control operation")
+        require(args[0] in destinations, "leaf machine writes outside its caller-clobbered registers")
+        if op == "imm":
+            require(binding["text"][pc] in (0x48, 0x49), "leaf immediate moves must use the 64-bit form")
+        elif op != "not":
+            require(args[1] in sources, "leaf machine reads outside its explicit scalar registers")
 
 
 class _Theory:
@@ -1209,7 +1261,7 @@ def _try_native_scalar_artifact(checked, fn, blocks, binding, profile, profile_v
 @bind_input_execution
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
-                                profile_version=1):
+                                profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
@@ -1220,22 +1272,52 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
     require(type(timeout_ms) is int and 100 <= timeout_ms <= 60000, "timeout must be 100..60000 milliseconds")
+    require(artifact_layout is None or type(artifact_layout) is str and
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SELFHOST_CURRENT_SCALAR_LAYOUT},
+            "unknown supplied-artifact layout")
+    require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
+            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            "unknown scalar instruction policy")
+    require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
+            "a scalar instruction policy requires the explicit leaf layout")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
     fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                          profile_version=profile_version)
+    leaf = artifact_layout == LEAF_LAYOUT
+    current_selfhost = artifact_layout == SELFHOST_CURRENT_SCALAR_LAYOUT
+    selfhost_scalar = artifact_layout in {SELFHOST_SCALAR_LAYOUT, SELFHOST_CURRENT_SCALAR_LAYOUT}
+    if leaf or selfhost_scalar:
+        require(profile_version == 1 and foreign_buffer_exports == (),
+                "zero-import scalar layouts have their own v1 scalar-only proof profiles")
+        _leaf_core_profile(fn, blocks)
+        if selfhost_scalar:
+            require(checked.as_dict()["schema"] == "hepta.hia.program.v8",
+                    "selfhost scalar proof requires explicit primitive Core v8")
+            artifact_profile = (SELFHOST_CURRENT_SCALAR_ARTIFACT_PROFILE if current_selfhost
+                                else SELFHOST_SCALAR_ARTIFACT_PROFILE)
+        else:
+            artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
+                                else LEAF_ARTIFACT_PROFILE)
     pair = _selected_machine_proof(observe=True)
     decoder, cnf = pair
     identity = _checker_source_identity(pair)
-    native_scalar = decoder is not None and cnf is not None and not foreign_buffer_exports
-    projector = _core_proof_wire(cnf) if native_scalar else None
-    binder = getattr(cnf, '_default_elf_binder', None) if native_scalar else None
-    binding = bind_final_artifact(object_bytes, final_bytes, fn["name"],
-                                  native_wire=native_scalar, projector=projector, binder=binder)
+    if leaf or selfhost_scalar:
+        require(decoder is None and cnf is None,
+                "closed scalar layouts require an explicit native decoder/proof profile; selected native owners cannot fall back to hosted semantics")
+        binder = (bind_current_selfhost_scalar_artifact if current_selfhost else
+                  bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact)
+        binding = binder(object_bytes, final_bytes, fn["name"])
+    else:
+        native_scalar = decoder is not None and cnf is not None and not foreign_buffer_exports
+        projector = _core_proof_wire(cnf) if native_scalar else None
+        binder = getattr(cnf, '_default_elf_binder', None) if native_scalar else None
+        binding = bind_final_artifact(object_bytes, final_bytes, fn["name"],
+                                      native_wire=native_scalar, projector=projector, binder=binder)
     loan_shape = None
     if foreign_buffer_exports:
         loan_shape = _native_borrowed_shape(fn, blocks, foreign_buffer_exports[0][1])
-    if decoder is not None and cnf is not None and (not foreign_buffer_exports or loan_shape is not None):
+    if not (leaf or selfhost_scalar) and decoder is not None and cnf is not None and (not foreign_buffer_exports or loan_shape is not None):
         from .hia_safe_core_x64_decode_native import BORROWED_PAIR_OPERATIONS, BORROWED_PAIR_REVERSE_SUB
 
         loan_kind, loan_index = (None, None) if loan_shape is None else loan_shape
@@ -1269,7 +1351,11 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                        allow_variable_shifts=profile_version >= 3,
                        allow_unsigned_multiply=profile_version >= 4,
                        allow_unsigned_divide=profile_version >= 5,
-                       allow_signed=profile_version >= 6, native_model=decoder)
+                       allow_signed=profile_version >= 6, native_model=decoder,
+                       selfhost_scalar_forms=selfhost_scalar and not current_selfhost,
+                       selfhost_capability_forms=current_selfhost)
+    if leaf:
+        _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
     # The abstract stack is keyed by exact offsets.  Foreign data is a separate
     # array only under this explicit disjointness premise; numeric ABI guards
@@ -1309,9 +1395,28 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         counts = {"decoded_instructions": len(machine.code), "symbolic_machine_steps": machine.steps,
                   "machine_terminal_paths": len(observed), "core_terminal_paths": len(reference),
                   "maximum_observed_stack_bytes": -machine.minimum_stack_offset}
-        return _artifact_report(checked, fn, binding, artifact_profile, foreign_buffer_exports,
-                                identity, solver_identity, ASSUMPTIONS, counts, reports, t.started,
-                                status, complete=complete)
+        report_assumptions = ASSUMPTIONS
+        if leaf or selfhost_scalar:
+            report_assumptions = [ASSUMPTIONS[0],
+                "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+                ASSUMPTIONS[3], ASSUMPTIONS[5]]
+        result = _artifact_report(checked, fn, binding, artifact_profile, foreign_buffer_exports,
+                                  identity, solver_identity, report_assumptions, counts, reports, t.started,
+                                  status, complete=complete)
+        if leaf or selfhost_scalar:
+            result["subject"]["artifact_layout"] = artifact_layout
+        if scalar_instruction_profile is not None:
+            result["subject"]["scalar_instruction_profile"] = scalar_instruction_profile
+        if leaf and complete:
+            result["claims"].update(no_explicit_stack_or_caller_memory_access=True,
+                                    no_calls_imports_or_relocations=True,
+                                    entire_function_is_straight_line=True)
+        if selfhost_scalar and complete:
+            result["claims"].update(zero_imports_and_relocations=True,
+                one_internal_call_with_exact_body_wrapper_partition=True,
+                stack_accesses_checked_in_independent_model=True,
+                full_rax_result_normalized_for_arbitrary_argument_high_bits=True)
+        return result
 
     def check_deadline():
         try:

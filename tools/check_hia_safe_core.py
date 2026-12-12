@@ -105,6 +105,12 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
     except Exception as exc:
         report.update(status="rejected", error={"type": type(exc).__name__, "message": str(exc),
                                                 "counterexample": getattr(exc, "counterexample", None)})
+        # The checker retains exact subject/checker identities and completed
+        # obligations when a later obligation is refuted or its deadline expires.
+        # Preserve that diagnostic record without turning a failed attempt into
+        # approval; the outer ok/status remain false/rejected.
+        if isinstance(exc, SafeCoreRejected) and exc.validation is not None:
+            report["validation"] = exc.validation
     finally:
         report.update(completed_utc=datetime.now(timezone.utc).isoformat(),
                       elapsed_seconds=time.monotonic() - started)

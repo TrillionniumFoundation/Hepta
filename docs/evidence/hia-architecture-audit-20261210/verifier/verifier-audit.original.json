@@ -1,0 +1,185 @@
+{
+  "schema": "hepta.audit.verifier-execution.v1",
+  "source_head": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+  "source_worktree": "/tmp/hepta-verifier-source-aafc30a1",
+  "runtime": {
+    "python": "3.12.16",
+    "lean": "4.19.0",
+    "z3_solver": "4.15.4.0",
+    "jsonschema": "4.26.0"
+  },
+  "product_files_changed": [],
+  "structural_gate": {
+    "tests": 47,
+    "passed": 47,
+    "skipped": 0,
+    "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_program tests.test_hia_program_composite tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests",
+    "log_location": "original tool execution output"
+  },
+  "final_main_gate": {
+    "tests": 143,
+    "passed": 143,
+    "skipped": 0,
+    "log": "/tmp/hepta-verifier-gate-final.log"
+  },
+  "agent_boundary_gate": {
+    "tests": 24,
+    "passed": 24,
+    "skipped": 0,
+    "log": "/tmp/hepta-verifier-agent-boundary.log"
+  },
+  "preserved_failures": [
+    {
+      "log": "/tmp/hepta-verifier-gate.log",
+      "reason": "fresh-consumer subprocess intentionally resets PYTHONPATH; target-installed Z3 absent",
+      "tests": 143,
+      "failures": 1
+    },
+    {
+      "log": "/tmp/hepta-verifier-gate-venv.log",
+      "reason": "isolated venv lacked the existing hia-core workflow jsonschema==4.26.0 dependency; Agent proof module import failed",
+      "tests": 120,
+      "errors": 1
+    }
+  ],
+  "formal_inventory_report": "/tmp/hepta-formal-inventory-aafc30a1/report.json",
+  "formal_theorems_replayed": 114,
+  "formal_source_profile": "seven retained Lean models; exact source head and before/after inventory",
+  "selected_formal_result": {
+    "ok": true,
+    "status": "passed",
+    "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+    "negative_controls": 2,
+    "native_cases": 0
+  },
+  "register_safety_result": {
+    "ok": true,
+    "theorems": 14,
+    "negative_controls": 3,
+    "vm_cases": 272
+  },
+  "initialization_prefix_result": {
+    "status": "passed",
+    "theorems": 16,
+    "negative_controls": 3,
+    "wall_ns": 5926795897
+  },
+  "asserted_limits": {
+    "whole_language_soundness_proved": false,
+    "python_checker_soundness_proved": false,
+    "full_isa_refinement_proved": false,
+    "runtime_ffi_concurrency_hardware_proved": false,
+    "absolute_safety_claim": false
+  },
+  "logs": [
+    {
+      "path": "/tmp/hepta-verifier-gate.log",
+      "sha256": "d5007aee21404a5e0d8028a44c71e85749e00ad0285b4806bb5d2f3012b0d468",
+      "bytes": 27323,
+      "unittest_summary": [
+        "143",
+        "36.604"
+      ],
+      "last_lines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 143 tests in 36.604s",
+        "",
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-verifier-gate-venv.log",
+      "sha256": "66164f8e11ff6ba9504898d119655d0b9152d640de0deca58b3eb445cdf8e1db",
+      "bytes": 22792,
+      "unittest_summary": [
+        "120",
+        "18.281"
+      ],
+      "last_lines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 120 tests in 18.281s",
+        "",
+        "FAILED (errors=1)"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-verifier-gate-final.log",
+      "sha256": "c0954776d7c31d1db34dbb3a6c1aeae5f879c97b00c42581dc5fb906b05f30dc",
+      "bytes": 26531,
+      "unittest_summary": [
+        "143",
+        "32.340"
+      ],
+      "last_lines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 143 tests in 32.340s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-verifier-agent-boundary.log",
+      "sha256": "ad642c4feea9cfc7539c719d53e7e0c7517f7b37c41fb3ab2964af37b9c33d97",
+      "bytes": 5260,
+      "unittest_summary": [
+        "24",
+        "18.498"
+      ],
+      "last_lines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 24 tests in 18.498s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-lean-install.log",
+      "sha256": "e582090b5492198ece66e4023d970654d20826fdfe03c8839a94eec8c72d0572",
+      "bytes": 331,
+      "unittest_summary": null,
+      "last_lines": [
+        "{\"archive_sha256\": \"6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe\", \"executable\": \"/tmp/hepta-lean-checker-aafc30a1/lean-4.19.0-linux/bin/lean\", \"installed_files\": 809, \"lean_binary_sha256\": \"92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023\", \"schema\": \"hepta.hia.proof-checker-installation.v1\"}"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-formal-replay.log",
+      "sha256": "45c1a1ff86ffe228f8b90cf37b3950c1a4139699e65e3021207ab32a75f5199a",
+      "bytes": 122,
+      "unittest_summary": null,
+      "last_lines": [
+        "{\"schema\": \"hepta.hia.formal-inventory.v1\", \"ok\": true, \"status\": \"kernel_checked_abstract_models\", \"theorem_count\": 114}"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-selected-formal.log",
+      "sha256": "63ca3246f939d5cda033840313d92dad033fd67a33a8d81c3a2c1423b23049fd",
+      "bytes": 159,
+      "unittest_summary": null,
+      "last_lines": [
+        "{\"ok\": true, \"status\": \"passed\", \"core_sha256\": \"dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340\", \"negative_controls\": 2, \"native_cases\": 0}"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-register-safety.log",
+      "sha256": "0f75a7cbf93ed099c58903301a8d611c2a39f95ca784671e49ddf63c96d68940",
+      "bytes": 70,
+      "unittest_summary": null,
+      "last_lines": [
+        "{\"ok\": true, \"theorems\": 14, \"negative_controls\": 3, \"vm_cases\": 272}"
+      ]
+    },
+    {
+      "path": "/tmp/hepta-initialization-prefix.log",
+      "sha256": "7c0e71e49f8782abbec9d4621fe9e30368b33ed219f0dcea987599fa17d361f5",
+      "bytes": 84,
+      "unittest_summary": null,
+      "last_lines": [
+        "{\"status\": \"passed\", \"theorems\": 16, \"negative_controls\": 3, \"wall_ns\": 5926795897}"
+      ]
+    }
+  ]
+}

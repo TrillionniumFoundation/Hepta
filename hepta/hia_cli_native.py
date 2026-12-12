@@ -355,7 +355,7 @@ class CliSession:
                 raise RuntimeError("invalid native CLI command envelope")
             if code == 1:
                 operation, sequence, catching, a, b, c, d = command[1:8]
-                if not 1 <= operation <= 43 or sequence == 0 or catching not in (0, 1):
+                if not 1 <= operation <= 45 or sequence == 0 or catching not in (0, 1):
                     raise RuntimeError("invalid native CLI effect instruction")
                 self.command = (operation, sequence, catching, a, b, c, d)
                 self.pending = True
@@ -404,7 +404,9 @@ class CliSession:
             result = self.common["inspect_program"](value(a))
         elif operation == 11:
             from .hia_program_native import build_program_machine
-            result = build_program_machine(value(a), field(b, c), kind=field(b, 5), linker="cc")
+            arguments = value(b)
+            result = build_program_machine(value(a), arguments.output,
+                kind=arguments.kind, linker="cc", target=arguments.target)
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
@@ -416,6 +418,17 @@ class CliSession:
             from .hia_verified_kernel import build_verified_kernel
             result = build_verified_kernel(value(a), field(b, 3), strategy="auto",
                                            simd_isa=field(b, 19))
+        elif operation == 44:
+            self.cli._require_hosted_aarch64_cli_selection()
+            from .hia_program_aarch64_direct import build_program_aarch64_direct
+            arguments = value(b)
+            result = build_program_aarch64_direct(value(a), arguments.output,
+                kind=arguments.kind, target=arguments.target)
+        elif operation == 45:
+            from .hia_core_api import build_core
+            arguments = value(b)
+            result = build_core(value(a), arguments.output, backend=arguments.backend,
+                kind=arguments.kind, target=arguments.target)
         elif operation == 12:
             result = self.common["decode_json"](value(a))
         elif operation == 13:

@@ -10,6 +10,19 @@ import tempfile
 from . import __version__
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
+HIA_BUILD_BACKENDS = ("auto", "native", "selfhost", "aarch64-direct",
+                      "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
+HIA_BUILD_TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
+                     "arm64-apple-macos13", "aarch64-linux-android")
+
+def _require_hosted_aarch64_cli_selection():
+    """Retain the explicit hosted CLI profile's native-selector boundary."""
+    selected = sorted(key for key, value in os.environ.items()
+                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    if selected:
+        from .hia_program_aarch64_direct import _reject
+        _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
+
 def agent_capabilities():
     """Describe the Core-only hosted entry, not whole native closure."""
     return {
@@ -21,9 +34,9 @@ def agent_capabilities():
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
         "build": {"backend": "auto", "kind": "object",
                   "target": "x86_64-unknown-linux-gnu", "fallback": False,
-                  "available_backends": ["auto", "native", "selfhost"],
+                  "available_backends": list(HIA_BUILD_BACKENDS),
                   "available_kinds": ["object", "shared"],
-                  "auto_object": "ordinary direct native object; no final-image validation claim",
+                  "auto_object": "selfhost native object from bounded raw Core input; no direct-emitter fallback",
                   "auto_shared": {"selection": "admitted scalar, SIMD or checked Safe Core",
                                   "final_image_validation_required": True,
                                   "default_target_isa": "native",
@@ -31,6 +44,15 @@ def agent_capabilities():
                                   "simd_abi": "direct synchronous borrowed pointer/length with u64 result",
                                   "outside_profile": "reject before publication"},
                   "native_shared": "ordinary linked native ABI; no final-image validation claim",
+                  "aarch64_direct": {"target": "aarch64-unknown-linux-gnu",
+                                     "kind": "object", "self_hosted": False,
+                                     "native_execution_qualified": False},
+                  "hosted_arm64_scalar": {"targets": ["arm64-apple-macos13", "aarch64-linux-android"],
+                                          "input": "primitive v8; one block/function; u8/u32/u64 wrapping scalars",
+                                          "max_parameters": 6, "max_operations": 64,
+                                          "kind": "object", "self_hosted": False,
+                                          "native_execution_qualified": False,
+                                          "mcp_producer_available": False},
                   "selfhost": {"input": "bounded primitive Core v8/v9 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
@@ -86,9 +108,9 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=["auto", "native", "selfhost"], default="auto")
+            command.add_argument("--backend", choices=HIA_BUILD_BACKENDS, default="auto")
             command.add_argument("--kind", choices=["object", "shared"], default="object")
-            command.add_argument("--target", choices=["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"], default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=HIA_BUILD_TARGETS, default="x86_64-unknown-linux-gnu")
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
             command.add_argument("--target-isa", choices=["native", "sse2", "avx2", "avx512"],
@@ -117,8 +139,8 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 args.target_isa = "native"
         elif args.target_isa is not None:
             parser.error("--target-isa requires --backend auto --kind shared")
-        if args.target == "aarch64-unknown-linux-gnu" and args.backend != "selfhost":
-            parser.error("--target aarch64-unknown-linux-gnu requires --backend selfhost")
+        if args.target == "aarch64-unknown-linux-gnu" and args.backend not in {"selfhost", "aarch64-direct"}:
+            parser.error("--target aarch64-unknown-linux-gnu requires --backend selfhost or aarch64-direct")
     try:
         if args.hia_action=="capabilities":
             from .hia_cli_discovery_selection import selected_json
@@ -221,9 +243,19 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 from .hia_verified_kernel import build_verified_kernel
                 result = build_verified_kernel(program, args.output, strategy='auto',
                                                simd_isa=args.target_isa)
+            elif args.backend == 'aarch64-direct':
+                _require_hosted_aarch64_cli_selection()
+                from .hia_program_aarch64_direct import build_program_aarch64_direct
+                result = build_program_aarch64_direct(program, args.output,
+                    kind=args.kind, target=args.target)
+            elif args.backend in {'macos-arm64-scalar-object-hosted', 'android-arm64-scalar-object-hosted'}:
+                from .hia_core_api import build_core
+                result = build_core(program, args.output, backend=args.backend,
+                    kind=args.kind, target=args.target)
             else:
                 from .hia_program_native import build_program_machine
-                result = build_program_machine(program, args.output, kind=args.kind, linker='cc')
+                result = build_program_machine(program, args.output, kind=args.kind,
+                    linker='cc', target=args.target)
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':

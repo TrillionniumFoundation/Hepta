@@ -35,6 +35,10 @@ WORKER_OPTIONS = (
     ("expected-native-store-sha256", "store"),
     ("expected-native-artifact-sha256", "store"),
     ("expected-native-capture-sha256", "store"),
+    ("selfhost-compiler-manifest", "store"),
+    ("selfhost-compiler-sha256", "store"),
+    ("selfhost-delivery-profile", "store"),
+    ("selfhost-execution-profile", "store"),
 )
 
 
@@ -167,7 +171,13 @@ def _start(parser, args, binding):
     args.pinned_native_candidate_import = getattr(binding, 'native_candidate_import', None)
     if args.pinned_native_store is not None and args.native_store_release is not None:
         raise ValueError('native Store must be selected only once')
-    return _run(parser, args)
+    from .hia_compiler_producer import compiler_producer_scope
+    with compiler_producer_scope(
+        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+        delivery_profile=args.selfhost_delivery_profile,
+        execution_profile=args.selfhost_execution_profile,
+    ):
+        return _run(parser, args)
 
 
 def _run(parser, args):

@@ -41,7 +41,8 @@ def build_leaf(output, compiler, *, cold_report, source_path, schema, inputs, la
     captured = {name: (ROOT / name).read_bytes() for name in inputs}
     custody = None if cold is None else cold.capture_custody(captured, root=ROOT)
     output.mkdir(mode=0o700)
-    image, receipt = compile_stage(output, label, compiler, captured[source_path])
+    image, receipt = compile_stage(output, label, compiler, captured[source_path],
+                                   output_extension=".compiled.bin")
     image_raw = image.read_bytes()
     complete_path = output / (label + ".output.bin")
     complete_raw = complete_path.read_bytes()

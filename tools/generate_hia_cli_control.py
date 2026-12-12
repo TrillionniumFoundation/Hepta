@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
+from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
@@ -33,8 +34,11 @@ TOKENS = (
     ("--target-isa", 19),
 )
 SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 10))
-CHOICES = {2: SCHEMAS, 4: ("auto", "native", "selfhost"), 5: ("object", "shared"),
-           6: ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"), 19: ("native", "sse2", "avx2", "avx512")}
+CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object", "shared"),
+           6: HIA_BUILD_TARGETS, 19: ("native", "sse2", "avx2", "avx512")}
+BACKEND_CODES = {"auto": 0, "native": 0, "selfhost": 1, "aarch64-direct": 3,
+                 "macos-arm64-scalar-object-hosted": 4, "android-arm64-scalar-object-hosted": 5}
+# Code 2 remains the derived auto/shared route; transport command 43 is stable.
 DEFAULTS = {2: SCHEMAS[-1], 4: "auto", 5: "object",
             6: "x86_64-unknown-linux-gnu"}
 LITERALS = tuple(dict.fromkeys(
@@ -123,7 +127,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, 152, copy_at)
     parse_root(s, w)
     if get(w, 8) == 0:
-        backend = field_equal(s, w, 4, SELFHOST_LITERAL)
+        backend = backend_value(s, w)
         if get(w, 16) == 9:
             if backend == 1:
                 if (get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1) != (get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1):
@@ -149,7 +153,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                             put(w, 24, 0)
                             refusal(w, 11, 0, 0, 0, 0)
         if get(w, 8) == 0 and get(w, 16) == 9:
-            if field_equal(s, w, 6, AARCH64_LITERAL) == 1 and field_equal(s, w, 4, SELFHOST_LITERAL) == 0:
+            if field_equal(s, w, 6, AARCH64_LITERAL) == 1 and backend != 1 and backend != 3:
                 put(w, 24, 0)
                 refusal(w, 12, 0, 0, 0, 0)
         if get(w, 8) == 0:
@@ -608,6 +612,14 @@ def _tables():
     lines = ["def action_value(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:"]
     for index, text in enumerate(ACTIONS, 1):
         lines += [f"    if literal_equal(s, w, begin, size, {LITERAL_IDS[text]}):", f"        return {index}"]
+    pieces.append("\n".join(lines + ["    return 0", ""]))
+    lines = ["def backend_value(s:readbuf, w:mutbuf) -> u64:"]
+    if set(BACKEND_CODES) != set(HIA_BUILD_BACKENDS):
+        raise ValueError("CLI backend transport mapping is incomplete")
+    for value in HIA_BUILD_BACKENDS:
+        code = BACKEND_CODES[value]
+        if code != 0:
+            lines += [f"    if field_equal(s, w, 4, {LITERAL_IDS[value]}) != 0:", f"        return {code}"]
     pieces.append("\n".join(lines + ["    return 0", ""]))
     lines = ["def choice_ok(s:readbuf, w:mutbuf, field:u64, begin:u64, size:u64) -> u64:"]
     for field, values in CHOICES.items():
