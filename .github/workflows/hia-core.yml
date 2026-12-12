@@ -16,6 +16,10 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
+      - name: Hosted macOS and Android unsigned scalar XOR v2 object source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar_xor_v2
+      - name: Hosted scalar XOR v2 qualification inventory source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar_xor_v2_qualification
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Regenerate actual HIA sources

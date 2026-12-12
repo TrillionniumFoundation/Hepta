@@ -27,9 +27,11 @@ from .object_symbols import inspect_object_symbols
 
 TARGET = "arm64-apple-macos13"
 PROFILE = "hepta.hia.program.macos-arm64-scalar-object-hosted.v1"
+XOR_V2_PROFILE = "hepta.hia.program.macos-arm64-scalar-xor-object-hosted.v2"
 CORE_SCHEMA = "hepta.hia.program.v8"
 WIDTHS = {"u8": 8, "u32": 32, "u64": 64}
 OPCODES = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap"})
+XOR_V2_OPCODES = OPCODES | frozenset({"bit.xor"})
 MAX_PARAMS = 6
 MAX_OPERATIONS = 64
 MAX_OBJECT_BYTES = 65536
@@ -64,6 +66,19 @@ def macos_arm64_scalar_object_profile():
         "whole_native_delivery_qualified": False,
         "source_identity_scope": "hosted-python-file-snapshot.v1",
     }
+
+
+def macos_arm64_scalar_xor_v2_object_profile():
+    """Explicit XOR extension; v1 discovery and execution flags stay separate."""
+    profile = macos_arm64_scalar_object_profile()
+    profile.update(profile=XOR_V2_PROFILE, opcodes=sorted(XOR_V2_OPCODES))
+    return profile
+
+
+def _opcodes_for_profile(profile):
+    if type(profile) is not str or profile not in (PROFILE, XOR_V2_PROFILE):
+        _reject("unknown explicit unsigned scalar profile")
+    return OPCODES if profile == PROFILE else XOR_V2_OPCODES
 
 
 def _require_hosted_selection():
@@ -164,7 +179,8 @@ class _ScalarA64:
         self.word(0xf9000000 | (16 << 5) | self.register(register))
 
 
-def _checked_scalar(program):
+def _checked_scalar_profile(program, profile):
+    opcodes = _opcodes_for_profile(profile)
     if not isinstance(program, VerifiedProgram) or program.structured_bytes is not None:
         _reject("immutable explicit primitive VerifiedProgram is required")
     checked = verify_program(program)
@@ -191,10 +207,21 @@ def _checked_scalar(program):
             or len(block["ops"]) > MAX_OPERATIONS):
         _reject("bounded straight-line block with one scalar return is required")
     for operation in block["ops"]:
-        if (operation["op"] not in OPCODES or len(operation["out"]) != 1
+        if (operation["op"] not in opcodes or len(operation["out"]) != 1
                 or operation["out"][0]["type"] not in WIDTHS):
-            _reject("operation is outside const and unsigned wrapping arithmetic")
+            _reject("operation is outside const and unsigned wrapping arithmetic"
+                    if profile == PROFILE else
+                    "operation is outside const, unsigned wrapping arithmetic and XOR")
     return checked, function, block
+
+
+def _checked_scalar(program):
+    """Original closed v1 admission, including rejection of bit.xor."""
+    return _checked_scalar_profile(program, PROFILE)
+
+
+def _checked_scalar_xor_v2(program):
+    return _checked_scalar_profile(program, XOR_V2_PROFILE)
 
 
 def _lower_checked_scalar_a64(function, block):
@@ -219,7 +246,7 @@ def _lower_checked_scalar_a64(function, block):
             code.load(9, slots[operation["args"][0]])
             code.load(10, slots[operation["args"][1]])
             opcode = {"int.add.wrap": 0xab000000, "int.sub.wrap": 0xeb000000,
-                      "int.mul.wrap": 0x9b007c00}[operation["op"]]
+                      "int.mul.wrap": 0x9b007c00, "bit.xor": 0xca000000}[operation["op"]]
             code.word(opcode | (10 << 16) | (9 << 5) | 9)
         code.normalize(9, result["type"])
         code.store(slots[result["name"]], 9)
@@ -232,15 +259,15 @@ def _lower_checked_scalar_a64(function, block):
     return text, frame
 
 
-def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
-                                   foreign_buffer_exports=()):
+def _emit_macos_arm64_scalar_object(program, profile, *, target=TARGET, machine_plan=None,
+                                    foreign_buffer_exports=()):
     """Reverify current Core and directly return a finite macOS Mach-O object."""
     if type(target) is not str or target != TARGET:
         _reject("only explicit macOS 13 arm64 scalar object target is supported")
     if machine_plan is not None or foreign_buffer_exports != ():
         _reject("machine plans and foreign-buffer public exports are unsupported")
     before = _source_snapshot()
-    checked, function, block = _checked_scalar(program)
+    checked, function, block = _checked_scalar_profile(program, profile)
     text, frame = _lower_checked_scalar_a64(function, block)
     symbol = function["name"]
     obj = write_macho_object(text, [
@@ -254,13 +281,30 @@ def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
     if _source_snapshot() != before:
         _reject("hosted source snapshot changed during emission")
     return MacOSArm64ScalarObject(obj, text, checked.sha256, checked.input_sha256,
-                                 before, (symbol,), frame)
+                                 before, (symbol,), frame, profile=profile)
 
 
-def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
+def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
+                                   foreign_buffer_exports=()):
+    """Original v1 API; XOR remains outside its admitted operation set."""
+    return _emit_macos_arm64_scalar_object(
+        program, PROFILE, target=target, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def emit_macos_arm64_scalar_xor_v2_object(program, *, target=TARGET, machine_plan=None,
+                                          foreign_buffer_exports=()):
+    """Explicit v2 API for the same unsigned scalar ABI plus bit.xor."""
+    return _emit_macos_arm64_scalar_object(
+        program, XOR_V2_PROFILE, target=target, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def _build_macos_arm64_scalar_object(document, output, profile, *, target=TARGET):
     """Public hosted API: checked Core to a newly published macOS scalar object."""
     _require_hosted_selection()
-    image = emit_macos_arm64_scalar_object(verify_program(document), target=target)
+    _opcodes_for_profile(profile)
+    image = _emit_macos_arm64_scalar_object(verify_program(document), profile, target=target)
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink():
         _reject("object output must be a new path")
@@ -287,9 +331,13 @@ def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
                 withdraw_own_link(stage, destination)
             raise
     return {
-        "schema": "hepta.hia.macos-arm64-scalar-object-build.v1",
-        "ok": True, "status": "hosted_direct_macos_arm64_scalar_object_published",
-        **macos_arm64_scalar_object_profile(),
+        "schema": ("hepta.hia.macos-arm64-scalar-object-build.v1" if profile == PROFILE else
+                   "hepta.hia.macos-arm64-scalar-xor-object-build.v2"),
+        "ok": True,
+        "status": ("hosted_direct_macos_arm64_scalar_object_published" if profile == PROFILE else
+                   "hosted_direct_macos_arm64_scalar_xor_v2_object_published"),
+        **(macos_arm64_scalar_object_profile() if profile == PROFILE else
+           macos_arm64_scalar_xor_v2_object_profile()),
         "output": str(destination), "artifact_sha256": image.sha256,
         "artifact_bytes": len(image.object_bytes), "text_sha256": sha256(image.text_bytes).hexdigest(),
         "text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
@@ -298,3 +346,13 @@ def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
         "frame_bytes": image.frame_bytes, "publication_receipt": receipt,
         "loaded_python_correspondence_proved": False,
     }
+
+
+def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
+    """Publish only the original v1 finite scalar object profile."""
+    return _build_macos_arm64_scalar_object(document, output, PROFILE, target=target)
+
+
+def build_macos_arm64_scalar_xor_v2_object(document, output, *, target=TARGET):
+    """Publish an explicitly identified v2 scalar-XOR object; no execution authority."""
+    return _build_macos_arm64_scalar_object(document, output, XOR_V2_PROFILE, target=target)

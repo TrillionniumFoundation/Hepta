@@ -800,6 +800,18 @@ SOURCE_FILES = (
     'tools/hia_aarch64_main_fixtures.py',
     'tools/qualify_hia_aarch64_main.py',
     'docs/HIA_DIRECT_AARCH64_MAIN.md',
+    'docs/HIA_PORTABLE_SCALAR_XOR_V2.md',
+    'tests/test_hia_arm64_scalar_xor_v2.py',
+    'tests/test_hia_arm64_scalar_xor_v2_qualification.py',
+    'tools/hia_arm64_scalar_xor_v2_fixtures.py',
+    'tools/qualify_hia_macos_arm64_scalar_xor_v2.py',
+    'tools/qualify_hia_android_arm64_scalar_xor_v2.py',
+    'tools/macos_arm64_scalar_xor_v2_observer.c',
+    'tools/android_arm64_scalar_xor_v2_observer.c',
+    'examples/hia_portable_scalar_xor_v2/fresh_agent.core.json',
+    'examples/hia_portable_scalar_xor_v2/provenance.json',
+    'examples/hia_portable_scalar_xor_v2/android_v1_objects.json',
+    'examples/hia_portable_scalar_xor_v2/macos_v1_objects.json',
 )
 
 

@@ -15,8 +15,8 @@ import tempfile
 
 from .artifact_publication import publish_verified, verify_published, withdraw_own_link
 from .hia_arm64_scalar import (
-    CORE_SCHEMA, WIDTHS, OPCODES, MAX_PARAMS, MAX_OPERATIONS, MAX_OBJECT_BYTES,
-    MacOSArm64ScalarRejected, _checked_scalar, _lower_checked_scalar_a64,
+    CORE_SCHEMA, WIDTHS, OPCODES, XOR_V2_OPCODES, MAX_PARAMS, MAX_OPERATIONS, MAX_OBJECT_BYTES,
+    MacOSArm64ScalarRejected, _checked_scalar, _checked_scalar_xor_v2, _lower_checked_scalar_a64,
     _require_hosted_selection, _source_snapshot,
 )
 from .hia_machine_aarch64_elf import write_elf_object
@@ -25,6 +25,7 @@ from .object_symbols import inspect_object_symbols
 
 TARGET = "aarch64-linux-android"
 PROFILE = "hepta.hia.program.android-arm64-scalar-object-hosted.v1"
+XOR_V2_PROFILE = "hepta.hia.program.android-arm64-scalar-xor-object-hosted.v2"
 EM_AARCH64 = 183
 
 
@@ -67,6 +68,13 @@ def android_arm64_scalar_object_profile():
     }
 
 
+def android_arm64_scalar_xor_v2_object_profile():
+    """Explicit XOR extension; it does not change the original v1 route."""
+    profile = android_arm64_scalar_object_profile()
+    profile.update(profile=XOR_V2_PROFILE, opcodes=sorted(XOR_V2_OPCODES))
+    return profile
+
+
 @dataclass(frozen=True)
 class AndroidArm64ScalarObject:
     object_bytes: bytes
@@ -84,15 +92,18 @@ class AndroidArm64ScalarObject:
         return sha256(self.object_bytes).hexdigest()
 
 
-def emit_android_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
-                                     foreign_buffer_exports=()):
+def _emit_android_arm64_scalar_object(program, profile, *, target=TARGET, machine_plan=None,
+                                      foreign_buffer_exports=()):
     """Reverify current Core and directly return one finite Android ELF object."""
+    if type(profile) is not str or profile not in (PROFILE, XOR_V2_PROFILE):
+        _reject("unknown explicit unsigned scalar profile")
     if type(target) is not str or target != TARGET:
         _reject("only explicit Android arm64 scalar object target is supported")
     if machine_plan is not None or foreign_buffer_exports != ():
         _reject("machine plans and foreign-buffer public exports are unsupported")
     before = _shared(_source_snapshot)
-    checked, function, block = _shared(_checked_scalar, program)
+    checker = _checked_scalar if profile == PROFILE else _checked_scalar_xor_v2
+    checked, function, block = _shared(checker, program)
     text, frame = _shared(_lower_checked_scalar_a64, function, block)
     symbol = function["name"]
     obj = write_elf_object(text, [
@@ -106,13 +117,29 @@ def emit_android_arm64_scalar_object(program, *, target=TARGET, machine_plan=Non
     if _shared(_source_snapshot) != before:
         _reject("hosted source snapshot changed during emission")
     return AndroidArm64ScalarObject(obj, text, checked.sha256, checked.input_sha256,
-                                   before, (symbol,), frame)
+                                   before, (symbol,), frame, profile=profile)
 
 
-def build_android_arm64_scalar_object(document, output, *, target=TARGET):
+def emit_android_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
+                                     foreign_buffer_exports=()):
+    """Original v1 API; XOR remains outside its admitted operation set."""
+    return _emit_android_arm64_scalar_object(
+        program, PROFILE, target=target, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def emit_android_arm64_scalar_xor_v2_object(program, *, target=TARGET, machine_plan=None,
+                                            foreign_buffer_exports=()):
+    """Explicit v2 API for the same unsigned scalar ABI plus bit.xor."""
+    return _emit_android_arm64_scalar_object(
+        program, XOR_V2_PROFILE, target=target, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def _build_android_arm64_scalar_object(document, output, profile, *, target=TARGET):
     """Public hosted API: checked Core to a newly published Android scalar object."""
     _shared(_require_hosted_selection)
-    image = emit_android_arm64_scalar_object(verify_program(document), target=target)
+    image = _emit_android_arm64_scalar_object(verify_program(document), profile, target=target)
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink():
         _reject("object output must be a new path")
@@ -139,9 +166,13 @@ def build_android_arm64_scalar_object(document, output, *, target=TARGET):
                 withdraw_own_link(stage, destination)
             raise
     return {
-        "schema": "hepta.hia.android-arm64-scalar-object-build.v1",
-        "ok": True, "status": "hosted_direct_android_arm64_scalar_object_published",
-        **android_arm64_scalar_object_profile(),
+        "schema": ("hepta.hia.android-arm64-scalar-object-build.v1" if profile == PROFILE else
+                   "hepta.hia.android-arm64-scalar-xor-object-build.v2"),
+        "ok": True,
+        "status": ("hosted_direct_android_arm64_scalar_object_published" if profile == PROFILE else
+                   "hosted_direct_android_arm64_scalar_xor_v2_object_published"),
+        **(android_arm64_scalar_object_profile() if profile == PROFILE else
+           android_arm64_scalar_xor_v2_object_profile()),
         "output": str(destination), "artifact_sha256": image.sha256,
         "artifact_bytes": len(image.object_bytes), "text_sha256": sha256(image.text_bytes).hexdigest(),
         "text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
@@ -150,3 +181,13 @@ def build_android_arm64_scalar_object(document, output, *, target=TARGET):
         "frame_bytes": image.frame_bytes, "publication_receipt": receipt,
         "loaded_python_correspondence_proved": False,
     }
+
+
+def build_android_arm64_scalar_object(document, output, *, target=TARGET):
+    """Publish only the original v1 finite scalar object profile."""
+    return _build_android_arm64_scalar_object(document, output, PROFILE, target=target)
+
+
+def build_android_arm64_scalar_xor_v2_object(document, output, *, target=TARGET):
+    """Publish an explicitly identified v2 scalar-XOR object; no execution authority."""
+    return _build_android_arm64_scalar_object(document, output, XOR_V2_PROFILE, target=target)
