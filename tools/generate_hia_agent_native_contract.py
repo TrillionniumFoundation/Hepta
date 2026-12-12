@@ -253,7 +253,9 @@ HOSTED_ANDROID = 'hepta.hia.program.android-arm64-scalar-object-hosted.v1'
 ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
 ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
 ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
-ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER)}
+ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
 ARM_PROOF_FIELDS = {
     'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
     'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -298,7 +300,11 @@ tool('hia_verify',
      'mean an owner was invoked or machine code was proved. With the separately selected '
      'v2 Core/ARM composition, Core-only verification retains a completed HIA admission '
      'observation for the exact canonical input and three owner identities; durable replay '
-     'returns that original observation without claiming a new entry. ARM encoding/equivalence and '
+     'returns that original observation without claiming a new entry. Explicit v3 adds pinned '
+     'HIA JSON and Core-to-packet owners. The two raw Core artifact intake callers keep the original depth-128 gate, '
+     'then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and '
+     'six identities bind that observation; raw intake invokes no packet, lowering or container entry. '
+     'Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and '
      'execution/adoption remain unavailable.',
      obj(common(request_key=IDENT, candidate=ARTIFACT, base_program=nullable(ARTIFACT),
                 validation_profile=PROFILE, subject=VERIFY_SUBJECT,
@@ -364,7 +370,12 @@ tool('hia_emit',
      'the existing HIA Core admission image with the same compiler. Its versioned receipt '
      'retains the actual successful canonical Core admission observation and all three owners; '
      'hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 '
-     'selection still refuses Core admission/helper composition. No ARM target code is executed. '
+     'selection still refuses Core admission/helper composition. Explicit v3 also selects the '
+     'existing HIA JSON decoder, canonicalizer and Core-to-HIALOW01 packet owner with the same compiler. '
+     'Only service raw artifact intake claims its JSON entries; public dict/Program builder inputs retain '
+     'their hosted history. After Core admission, emission invokes packet, lowerer and container once each. '
+     'The versioned receipt binds all six owners and a separate original raw-intake observation. '
+     'Completed replay does not reissue those three owners. No ARM target code is executed. '
      'Callers cannot choose a target, executable, compiler pin '
      'or delivery/execution profile. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
@@ -656,7 +667,12 @@ for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
     composed_proof = copy.deepcopy(selected_owner_proof)
     composed_proof['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     validate_case('hia_emit', 'outputSchema', composed_proof, True, 'emit.core_native_owner_proof_' + fmt)
-    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'),
+    for response, label in ((composed_owner, 'core'), (composed_proof, 'proof')):
+        json_owner = copy.deepcopy(response)
+        json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', json_owner, True,
+                      'emit.json_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
                        ('codegen_backend', 'hia-direct'), ('linker_used', True),
                        ('native_execution_observed', True)):
         bad = copy.deepcopy(composed_owner)
@@ -766,13 +782,24 @@ for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android'
         composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
         validate_case('hia_verify', 'outputSchema', composed, True,
                       'verify.core_native_owner_' + label + '_' + fmt)
+    for label, response in (('core', owner_core), ('proof', owner_proof),
+                            ('core_with_proof', owner_core_with_proof)):
+        json_owner = copy.deepcopy(response)
+        json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', json_owner, True,
+                      'verify.json_core_native_owner_' + label + '_' + fmt)
+    json_owner = copy.deepcopy(owner_proof)
+    json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+    del json_owner['result']['hosted_scalar_object_proof_profile']
+    validate_case('hia_verify', 'outputSchema', json_owner, False,
+                  'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_proof)
     composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     del composed['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_core)
-    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_reject_unknown_version')
     for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):

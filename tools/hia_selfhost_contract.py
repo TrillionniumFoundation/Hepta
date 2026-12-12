@@ -210,6 +210,8 @@ SOURCE_FILES = (
     'tests/test_hia_arm64_scalar_lowering_native.py',
     'tests/test_hia_core_arm64_composition.py',
     'tests/test_hia_core_arm64_composition_native.py',
+    'tests/test_hia_core_json_arm64_composition.py',
+    'tests/test_hia_core_json_arm64_composition_native.py',
     'tools/build_hia_arm64_scalar_lowering.py',
     'docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md',
     'examples/hia_bootstrap/arm64_scalar_packet.hepta',

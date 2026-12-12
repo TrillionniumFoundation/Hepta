@@ -177,6 +177,19 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertIn('            ${{ runner.temp }}/core-arm64-composition-fixture/',
                       step('Preserve actual cold failure and stage evidence'))
 
+    def test_core_json_arm64_composition_ci_requires_matching_cold_and_complete_execution(self):
+        name = 'Native raw Core JSON and six-owner ARM64 composition controls'
+        self._assert_complete_native_ci(name, 'PYCOREJSONARM64')
+        self.assertIn("loadTestsFromName('tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests')", script(name))
+        self.assertIn('          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-json-arm64-composition-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests'",
+                      script('Core source and independent reference controls'))
+        self.assertIn('            ${{ runner.temp }}/core-json-arm64-composition-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):
         name = 'Native execution budgets and both request-journal lifecycles'
         self._assert_complete_native_ci(name, 'PYBUDGET')

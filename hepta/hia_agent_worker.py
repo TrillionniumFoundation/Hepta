@@ -34,18 +34,25 @@ def main(argv=None):
     parser.add_argument("--selfhost-execution-profile")
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
+        JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
         hosted_scalar_producer_scope,
     )
     parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
     parser.add_argument("--hosted-scalar-object-proof-profile", choices=(PROOF_PROFILE,))
     parser.add_argument("--hosted-scalar-object-owner-profile",
-                        choices=(NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE))
+                        choices=(NATIVE_OWNER_PROFILE, *CORE_NATIVE_OWNER_PROFILES))
     parser.add_argument("--hosted-scalar-object-lowering-manifest")
     parser.add_argument("--hosted-scalar-object-lowering-manifest-sha256")
     parser.add_argument("--hosted-scalar-object-container-manifest")
     parser.add_argument("--hosted-scalar-object-container-manifest-sha256")
     parser.add_argument("--hosted-scalar-object-core-admission-manifest")
     parser.add_argument("--hosted-scalar-object-core-admission-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-json-decode-manifest")
+    parser.add_argument("--hosted-scalar-object-json-decode-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-json-canonical-manifest")
+    parser.add_argument("--hosted-scalar-object-json-canonical-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-packet-manifest")
+    parser.add_argument("--hosted-scalar-object-packet-manifest-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
@@ -55,7 +62,18 @@ def main(argv=None):
             args.hosted_scalar_object_container_manifest, args.hosted_scalar_object_container_manifest_sha256)
         core_fields = (args.hosted_scalar_object_core_admission_manifest,
                        args.hosted_scalar_object_core_admission_manifest_sha256)
-        if args.hosted_scalar_object_owner_profile == CORE_NATIVE_OWNER_PROFILE:
+        json_fields = (args.hosted_scalar_object_json_decode_manifest,
+                       args.hosted_scalar_object_json_decode_manifest_sha256,
+                       args.hosted_scalar_object_json_canonical_manifest,
+                       args.hosted_scalar_object_json_canonical_manifest_sha256)
+        packet_fields = (args.hosted_scalar_object_packet_manifest,
+                         args.hosted_scalar_object_packet_manifest_sha256)
+        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if not all(type(value) is str and value for value in json_fields + packet_fields):
+                raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
+        elif any(value is not None for value in json_fields + packet_fields):
+            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3 profile")
+        if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in core_fields):
                 raise ValueError("native Core ARM64 v2 requires both Core admission manifest fields")
         elif any(value is not None for value in core_fields):
@@ -75,8 +93,10 @@ def main(argv=None):
         with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 arm64_object_owner=(owner_fields
                     if args.hosted_scalar_object_owner_profile == NATIVE_OWNER_PROFILE else None),
-                core_arm64_object_owner=(owner_fields + core_fields
-                    if args.hosted_scalar_object_owner_profile == CORE_NATIVE_OWNER_PROFILE else None)),
+                core_arm64_object_owner=(owner_fields + core_fields + (
+                        json_fields + packet_fields
+                        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
+                    if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None)),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                                       delivery_profile=args.selfhost_delivery_profile,
                                       execution_profile=args.selfhost_execution_profile),
@@ -88,7 +108,13 @@ def main(argv=None):
                   container_manifest=args.hosted_scalar_object_container_manifest,
                   container_manifest_sha256=args.hosted_scalar_object_container_manifest_sha256,
                   core_admission_manifest=args.hosted_scalar_object_core_admission_manifest,
-                  core_admission_manifest_sha256=args.hosted_scalar_object_core_admission_manifest_sha256)):
+                  core_admission_manifest_sha256=args.hosted_scalar_object_core_admission_manifest_sha256,
+                  json_decode_manifest=args.hosted_scalar_object_json_decode_manifest,
+                  json_decode_manifest_sha256=args.hosted_scalar_object_json_decode_manifest_sha256,
+                  json_canonical_manifest=args.hosted_scalar_object_json_canonical_manifest,
+                  json_canonical_manifest_sha256=args.hosted_scalar_object_json_canonical_manifest_sha256,
+                  packet_manifest=args.hosted_scalar_object_packet_manifest,
+                  packet_manifest_sha256=args.hosted_scalar_object_packet_manifest_sha256)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.

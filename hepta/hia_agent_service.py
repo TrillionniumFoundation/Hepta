@@ -31,7 +31,28 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
 from .hia_compiler_producer import SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION
-from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+from .hia_hosted_scalar_producer import (
+    selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
+)
+
+
+def _admit_raw_core_artifact(raw, ref, caller):
+    """Preserve the two original caller gates; retain bytes through Core decode."""
+    from .hia_native_helpers import (
+        core_json_arm64_composition_selected, raw_core_artifact_intake_scope,
+    )
+    if not core_json_arm64_composition_selected():
+        return verify_program(decode_json(raw)), None
+    with raw_core_artifact_intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
+        # Keep the editing/API 128-depth gate first. Do not retry a failed
+        # native parse through the hosted parser to obtain a different message.
+        with intake.phase("edit_decode"):
+            decode_json(raw)
+        with intake.phase("core_verify"):
+            checked = verify_program(raw)
+        observation = intake.finish(
+            checked.canonical_bytes, primitive_document=checked.structured_bytes is None)
+    return checked, observation
 
 
 def _now():
@@ -349,6 +370,25 @@ class HIAAgentService:
                     core_admission="actual selected HIA primitive Core admission followed by the finite hosted ARM64 target-domain check",
                     core_admission_observation="successful entry for this exact canonical Core and all three current owners; durable replay returns the original observation",
                     core_admission_is_machine_refinement=False)
+            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+                bodies["backend"].update(
+                    hosted_admission_and_publication=False,
+                    native_core_admission=True,
+                    native_raw_core_json_intake=True,
+                    native_scalar_packet_from_canonical_core=True,
+                    hosted_envelopes_dict_snapshots_ffi_target_checks_and_publication=True)
+                bodies["lowering"].update(
+                    rules="explicit raw-artifact JSON decode/canonicalize and primitive Core admission, then native packet construction from the same canonical Core, whole-function lowering and container; hosted Agent envelopes, public dict snapshots, target-domain checks, FFI buffers and publication",
+                    raw_core_intake_callers=["agent_program", "agent_candidate_import"],
+                    raw_core_intake_limits={"bytes": 8388608, "nodes": 262144,
+                                            "edit_depth": 128, "core_depth": 64},
+                    owner_selection_implies_admission_execution=False,
+                    raw_intake_does_not_inherit_public_dict_history=True)
+                bodies["validation"].update(
+                    core_admission="actual raw-artifact intake and selected HIA primitive Core admission, followed by the finite hosted ARM64 target-domain check",
+                    core_admission_observation="fresh canonical Core entry; separate original raw intake binds decoder/canonicalizer/Core completion to all six owners",
+                    retained_raw_intake_is_not_parser_refinement_proof=True,
+                    core_admission_is_machine_refinement=False)
             if self._hosted_scalar_proof():
                 from .hia_arm64_object_proof import METHOD, PROFILE, SERVICE_PROFILE, DOMAIN
                 bodies["validation"].update(
@@ -427,7 +467,18 @@ class HIAAgentService:
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
         if self.hosted_scalar is not None:
-            if self.hosted_scalar.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+                cold_start += [
+                    "read native_arm64_owner_guide and retain all six selected native identities and their common compiler SHA256",
+                    "raw Core artifacts enter the editing depth-128 decoder gate and the Core depth-64 decode/canonicalize/detach/admission chain; retain the exact input reference and original completion observation",
+                    "public dict/Program inputs, Agent envelopes, assembly and patch orchestration retain hosted responsibilities; six mapped images alone imply no entry",
+                    "emit canonical objects through native packet construction after Core admission, whole-function lowering and container; keep the original raw intake and actual builder receipt",
+                    "replay validates retained original observations against their raw/canonical bytes and the current selection; it does not reissue byte production or independent proof",
+                    ("verify lowering_refinement only through the separately selected supplied-object proof profile"
+                     if self._hosted_scalar_proof() else
+                     "ARM machine refinement is unavailable without the separate proof profile"),
+                    "no ARM target execution, evaluation, adoption or rollback is provided"]
+            elif self.hosted_scalar.owner_profile == CORE_NATIVE_OWNER_PROFILE:
                 cold_start += [
                     "read native_arm64_owner_guide and retain all three selected native owner identities and their common compiler SHA256",
                     "Core admission invokes the selected HIA Core owner for exact canonical input; it does not invoke lower_packet or wrap and does not prove machine code",
@@ -700,9 +751,29 @@ class HIAAgentService:
     def _profile(self, ref, name):
         return self.store.check_profile(ref, self.profiles[name])
 
-    def _program(self, ref):
+    def _program(self, ref, *, with_intake=False):
         data, _ = self.store.get(ref)
-        return verify_program(decode_json(data))
+        program, observation = _admit_raw_core_artifact(data, ref, "agent_program")
+        return (program, observation, data) if with_intake else program
+
+    def _check_raw_intake(self, observation, raw, program, ref):
+        if self.hosted_scalar is not None:
+            self.hosted_scalar.check_raw_core_intake(observation, raw, program, ref)
+        elif observation is not None:
+            reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
+
+    def _raw_intake_fields(self, observation, raw, program, ref):
+        if self.hosted_scalar is None or self.hosted_scalar.owner_profile != JSON_CORE_NATIVE_OWNER_PROFILE:
+            if observation is not None:
+                reject("E_HIA_RECEIPT_BINDING", "raw Core intake belongs to an unselected producer")
+            return {}
+        self._check_raw_intake(observation, raw, program, ref)
+        return {"raw_core_intake_observation": observation}
+
+    def _raw_intake_budget(self, context):
+        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            self._budget(context)
+
 
     def _context(self, ref):
         keys(ref, ("id", "sha256"), label="context reference")
@@ -949,9 +1020,14 @@ class HIAAgentService:
         from .hia_agent_assembly import assemble_program
         from .hia_program_tools import apply_program_patch
         change, base, native_payloads = args["change"], None, None
+        raw_intake = None
         if change["kind"] == "import":
             data, _ = self.store.get(change["source"])
-            program = assemble_program(data) if change["format"] == "hia-asm.v1" else verify_program(decode_json(data))
+            if change["format"] == "hia-asm.v1":
+                program = assemble_program(data)
+            else:
+                program, raw_intake = _admit_raw_core_artifact(
+                    data, change["source"], "agent_candidate_import")
             diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
                            "input_sha256": program.input_sha256, "core_sha256": program.sha256}
         else:
@@ -972,6 +1048,12 @@ class HIAAgentService:
             if native_payloads is not None:
                 reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 cannot consume a selected native patch owner")
             self.hosted_scalar.admit(program)
+        if raw_intake is not None:
+            diagnostics.update(self._raw_intake_fields(
+                raw_intake, data, program, change["source"]))
+        # Assembly and patch paths do not inherit a base artifact's raw intake.
+        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            self._raw_intake_budget(self._context(args["context"]))
         candidate = self.store.put(native_payloads[0] if native_payloads is not None else program.canonical_bytes,
                                    "core", {"context": args["context"]})
         diagnostic_artifact = (self.store.put(native_payloads[1], "candidate-diagnostics") if native_payloads is not None
@@ -1161,7 +1243,7 @@ class HIAAgentService:
         context = self._context(args["context"])
         arm64_budget = self._arm64_verification_budget(context)
         self._profile(args["validation_profile"], "validation")
-        program = self._program(args["candidate"])
+        program, raw_intake, original_raw = self._program(args["candidate"], with_intake=True)
         original = None if args["base_program"] is None else self._program(args["base_program"])
         if self.hosted_scalar is not None:
             self.hosted_scalar.admit(program)
@@ -1230,6 +1312,10 @@ class HIAAgentService:
                     "native_build": rebuilt, "no_llvm_or_external_assembler": True}
             else:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
+            if claim == "core_admission":
+                evidence.update(self._raw_intake_fields(
+                    raw_intake, original_raw, program, args["candidate"]))
+            self._raw_intake_budget(context)
             try:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
@@ -1263,6 +1349,7 @@ class HIAAgentService:
             checks.append({**scoped,
                 "assumptions_artifact": self.store.json(assumptions_document(scoped), "verification-assumptions"),
                 "evidence_artifact": self.store.json({**evidence, "proof_binding": scoped}, "verification-evidence")})
+        self._raw_intake_budget(context)
         receipt = self.store.json({"schema": "hepta.hia.agent.verification.v1", "context": args["context"],
             "candidate": args["candidate"], "candidate_core_sha256": program.sha256,
             "base_program": args["base_program"], "base_core_sha256": None if original is None else original.sha256,
@@ -1291,7 +1378,7 @@ class HIAAgentService:
         self._profile(record["validation_profile"], "validation")
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
-        program = self._program(record["candidate"])
+        program, _current_intake, original_raw = self._program(record["candidate"], with_intake=True)
         if program.sha256 != record["candidate_core_sha256"]:
             reject("E_HIA_RECEIPT_BINDING", "verification Core identity changed", "verification")
         original = None if record["base_program"] is None else self._program(record["base_program"])
@@ -1310,6 +1397,8 @@ class HIAAgentService:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             if check["claim"] == "core_admission" and self.hosted_scalar is not None:
                 self.hosted_scalar.check_core_admission_evidence(evidence, program)
+                self._check_raw_intake(evidence.get("raw_core_intake_observation"),
+                                       original_raw, program, record["candidate"])
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
@@ -1327,6 +1416,7 @@ class HIAAgentService:
             arm64_budget.check()
             if self._remaining_ms(context_record) <= 0:
                 reject("E_HIA_BUDGET", "frozen context deadline expired during retained ARM proof consumption", "verification")
+        self._raw_intake_budget(context_record)
         return record
 
     def _replay_verification(self, response, arguments):
@@ -1481,7 +1571,7 @@ class HIAAgentService:
     def _hia_emit(self, args):
         self._profile(args["backend_profile"], "backend")
         context = self._context(args["context"])
-        program = self._program(args["candidate"])
+        program, raw_intake, original_raw = self._program(args["candidate"], with_intake=True)
         for ref in args["verification_receipts"]:
             self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
@@ -1512,6 +1602,9 @@ class HIAAgentService:
             "machine_plan": plan, "installation": self.identities, "signatures": _signatures(program, exports),
             "foreign_buffer_exports": [list(pair) for pair in exports],
             "object_artifact": native_build["object_artifact"], "object_sha256": native_build["object_sha256"]}
+        metadata.update(self._raw_intake_fields(
+            raw_intake, original_raw, program, args["candidate"]))
+        self._raw_intake_budget(context)
         if self.producer is not None:
             metadata["producer"] = native_build["producer"]
         if self.hosted_scalar is not None:
@@ -1627,6 +1720,9 @@ class HIAAgentService:
             inventory = self.hosted_scalar.check_receipt(built.get("producer_receipt"), program, object_bytes)
             if built.get("object_inventory") != inventory:
                 reject("E_HIA_RECEIPT_BINDING", "hosted ARM64 retained object inventory differs")
+            original_raw, _ = self.store.get(record["candidate"])
+            self._check_raw_intake(record.get("raw_core_intake_observation"),
+                                   original_raw, program, record["candidate"])
             expected_metadata.update(schema=self.hosted_scalar.object_schema, producer=producer)
         if (object_metadata != expected_metadata or sha256(object_bytes).hexdigest() != record["object_sha256"]
                 or record["object_artifact"]["sha256"] != record["object_sha256"]
@@ -1926,10 +2022,20 @@ class HIAAgentService:
                 lowering_identity=actual["lowering_identity"],
                 container_identity=actual["container_identity"],
                 compiler_sha256=actual["compiler_sha256"])
-            if self.hosted_scalar.owner_profile == "hepta.hia.program.arm64-scalar-hia-lowering-object.v2":
+            if self.hosted_scalar.owner_profile in (
+                    "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
+                    JSON_CORE_NATIVE_OWNER_PROFILE):
                 binding.update(
                     core_admission_identity=actual["core_admission_identity"],
                     original_core_admission_observation=actual["core_admission_observation"])
+            if self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+                binding.update(
+                    json_decode_identity=actual["json_decode_identity"],
+                    json_canonical_identity=actual["json_canonical_identity"],
+                    packet_identity=actual["packet_identity"],
+                    original_packet_sha256=actual["packet_sha256"],
+                    original_packet_bytes=actual["packet_bytes"],
+                    original_raw_core_intake_observation=built["raw_core_intake_observation"])
         return binding, core_bytes, object_bytes
 
     def _arm64_verification_budget(self, context):
