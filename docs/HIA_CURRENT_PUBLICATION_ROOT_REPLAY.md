@@ -69,11 +69,13 @@ claim complete cold qualification, complete dependency-recipe execution,
 installation, Worker/MCP acceptance, source rebuild, production activation or
 whole HIA self-hosting. A serialized report grants no permission to execute.
 
-The original normal 33-path prepare consumer has a separate source-integration
-issue: its historical component construction snapshot predates the current
-`hepta/hia_program.py` change. This new replay does not alter that historical
-snapshot or silently normalize the changed Python source. Full ordinary
-preparation and release acceptance still need their own current-source records.
+The original 33-path component consumer retains its historical source checks;
+its construction snapshot predates the current `hepta/hia_program.py` change.
+The separate ordinary composition in `HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md`
+selects a new physical source generation, all four root inverses and the three
+complete publication policy generations. This replay does not alter any old
+snapshot or silently normalize changed Python source. Full ordinary preparation
+and release acceptance still need their own current-source executions.
 
 The unit controls in `tests/test_hia_current_publication_root_replay_binding.py` cover
 four-source inverses, exact metadata observation changes, complete comparison

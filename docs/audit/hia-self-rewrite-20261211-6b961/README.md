@@ -51,3 +51,27 @@ The native ordinary release on `5e29f485` reached the final nominal object link 
 The shared report source now groups fixed literal appends through four small HIA helpers. Expanding those calls recovers every complete original function; the helpers keep each byte store and its ordering, including partial writes before bounds traps. The original 16-parameter, source, image and linker limits remain unchanged. Native compiler output shrank from 542,621 to 486,758 bytes. All 33 actual native component comparisons passed, as did five source controls. The report also regenerates its stale embedded adapter fingerprint from the actual adapter bytes. The expanded comparison reference uses that same current fingerprint.
 
 `native-release-link-budget.json` records the failed release, native component observations and actual native contract-producer output. These are component results. A fresh complete cold replay and ordinary release remain required before marking this repair as a complete release qualification.
+
+## Fresh cold replay after the link-input repair
+
+Public commit `0ce63b2289828019a2f79bdc41562a1fde273fa1`, tree
+`b53aebbb52788247e176f720232b6a1f8e42ec6d`, passed a new complete native cold
+campaign. All 60 phases, 479,890 retained nodes, 14 checks and 19 qualification
+families for both compilers passed, with all 1,878 captured source entries.
+B1/B2/B3 again match `cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03`.
+The nested work took 87.362 seconds under the original 180-second limit; cleanup
+took 0.016 seconds under its original 3-second limit. The complete launch took
+187.114 seconds, including bootstrap construction.
+
+The subsequent complete distribution attempt failed after 648.244 seconds.
+Bootstrap and post-bootstrap completed; ordinary release returned 65 and the
+outer native owner returned 74. Neither timed out, and cleanup was confirmed.
+The last observed child calls returned zero, so this is a later internal
+validation failure, separately retained from the previous link-input refusal.
+Its cause is still being diagnosed. Installation, wheel, Worker, MCP, adoption
+and retirement remain unqualified by this attempt.
+
+The [current qualification and failure record](native-cold-r6-qualified.json)
+and [complete native report](native-cold-r6-report.json.gz) retain these separate
+outcomes. This record does not qualify later source commits or queued GitHub
+workflows.

@@ -28,6 +28,19 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_shared_report_literal_calls
           tests.test_hia_register_build_public_cli.BuildDescriptorSourceTests
+      - name: Current publication root complete source relations
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_current_publication_root_binding
+          tests.test_hia_current_publication_policy_binding
+          tests.test_hia_current_prepare_source_generation
+          tests.test_hia_current_prepare_support_source
+      - name: Current publication root ordinary entry controls
+        if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_current_publication_root_ordinary
       - name: Prepare original complete host identity inputs for compiler controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B -m tools.generate_hia_core_host_custody

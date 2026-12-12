@@ -1133,52 +1133,97 @@ def _component_view():
     return namespace["_sidecar_view"]()
 
 
+
+from tools import hia_current_publication_root_binding as PUBLICATION_ROOT
+from tools import hia_current_prepare_source_generation_binding as PREPARE_GENERATION
+from tools import hia_current_publication_policy_binding as PUBLICATION_POLICY
+
+PUBLICATION_ROOT_CURRENT_PATHS = tuple(sorted(set(COMPONENT_CURRENT_PATHS) | set(PUBLICATION_ROOT.NATIVE_PATHS)))
+PUBLICATION_ROOT_SOURCES = tuple(dict.fromkeys((*SIDECAR_SOURCES, *PREPARE_GENERATION.SOURCES,
+                                               *PUBLICATION_ROOT.SOURCES)))
+PUBLICATION_POLICY_CURRENT_PATHS = tuple(sorted(set(PUBLICATION_ROOT_CURRENT_PATHS)
+                                                 | set(PUBLICATION_POLICY.NATIVE_PATHS)))
+PUBLICATION_POLICY_SOURCES = tuple(dict.fromkeys((*PUBLICATION_ROOT_SOURCES,
+                                                 *PUBLICATION_POLICY.SOURCES)))
+PROOF_SOURCES = PUBLICATION_POLICY_SOURCES
+
+
+def publication_root_reader(root=ROOT, read=None):
+    """Select the complete current 34-path, 41-relation publication scope."""
+    return PUBLICATION_ROOT.make_reader(sys.modules[__name__])(root, read)
+
+
+def checked_publication_root_preimages(current, old, read=None):
+    return PUBLICATION_ROOT.checked_preimages(current, old, read)
+
+
+def _publication_root_view():
+    return PUBLICATION_ROOT.view(sys.modules[__name__])
+
+
+def publication_policy_reader(root=ROOT, read=None):
+    """Select all 37 physical paths and 50 complete source relations."""
+    return PUBLICATION_POLICY.make_reader(sys.modules[__name__])(root, read)
+
+
+def checked_publication_policy_preimages(current, old, read=None):
+    return PUBLICATION_POLICY.checked_preimages(current, old, read)
+
+
+def _publication_policy_view():
+    return PUBLICATION_POLICY.view(sys.modules[__name__])
+
+
 def bridge_view():
-    return _component_view().bridge_view()
+    return _publication_policy_view().bridge_view()
 
 
 def binding_view(selected_bridge=None):
-    return _component_view().binding_view(selected_bridge)
+    return _publication_policy_view().binding_view(selected_bridge)
 
 
 def native_bridge_view():
-    return _component_view().native_bridge_view()
+    return _publication_policy_view().native_bridge_view()
 
 
 def common_native_view():
-    return _component_view().common_native_view()
+    return _publication_policy_view().common_native_view()
 
 
 def bridge_derivation_view():
-    return _component_view().bridge_derivation_view()
+    return _publication_policy_view().bridge_derivation_view()
 
 
 def prepare(root=ROOT, *, write=False):
-    selected = component_reader(root)
+    selected = publication_policy_reader(root)
     try:
-        result = _component_view().prepare(root, write=write)
+        result = _publication_policy_view().prepare(root, write=write)
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
                     native_final_generation_depot_selection=selected.depot_record(),
                     native_final_ndu_source_selection=selected.ndu_record(),
                     native_final_sidecar_source_selection=selected.sidecar_record(),
-                    native_final_prepare_compiler_selection=selected.prepare_compiler_record())
+                    native_final_prepare_compiler_selection=selected.prepare_compiler_record(),
+                    native_final_publication_root_selection=selected.publication_root_record(),
+                    native_final_publication_policy_selection=selected.publication_policy_record())
     finally:
         selected.verify()
 
 
 def run_borrowed(root=ROOT, *, suite="borrowed"):
-    selected = component_reader(root)
+    selected = publication_policy_reader(root)
     try:
-        result = _component_view().run_borrowed(root, suite=suite)
-        require(result["copied_fixture_custody"]["changed_paths"] == list(COMPONENT_CURRENT_PATHS),
-                "complete borrowed fixture differs from the current thirty-three-path union")
+        result = _publication_policy_view().run_borrowed(root, suite=suite)
+        require(result["copied_fixture_custody"]["changed_paths"] == list(PUBLICATION_POLICY_CURRENT_PATHS),
+                "complete borrowed fixture differs from the current thirty-seven-path union")
         return dict(result, native_final_policy_selection=selected.record(),
                     native_final_proof_consumer_selection=selected.consumer_record(),
                     native_final_generation_depot_selection=selected.depot_record(),
                     native_final_ndu_source_selection=selected.ndu_record(),
                     native_final_sidecar_source_selection=selected.sidecar_record(),
-                    native_final_prepare_compiler_selection=selected.prepare_compiler_record())
+                    native_final_prepare_compiler_selection=selected.prepare_compiler_record(),
+                    native_final_publication_root_selection=selected.publication_root_record(),
+                    native_final_publication_policy_selection=selected.publication_policy_record())
     finally:
         selected.verify()
 
