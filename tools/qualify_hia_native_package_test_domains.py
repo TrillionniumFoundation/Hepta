@@ -221,6 +221,8 @@ def select_original_controls(historical_root):
                 after.append(group._tests[index].id())
 
     visit(suite)
+    from tools.hia_native_package_cli_test_domains import wrap_original_cli_history
+    suite.cli_source_domain = wrap_original_cli_history(suite)
     require(replaced == [TARGET] and tuple(after) == before and suite.countTestCases() == 77,
             'package domain selection changed original methods, IDs, ordering or count')
     selected.verify()
@@ -264,7 +266,8 @@ def main():
         require(run_suite(suite), 'complete original package controls failed')
         captured.verify()
         record.update(original_test_count=77, original_tests_complete=True,
-                      historical_control=retained.observation)
+                      historical_control=retained.observation,
+                      cli_source_domain=suite.cli_source_domain.observation)
     if args.mode in ('combined', 'current-contract'):
         record['current_contract'] = current_contract_gate()
     print(json.dumps(record, sort_keys=True))

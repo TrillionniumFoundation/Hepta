@@ -62,7 +62,10 @@ def checked_source(root):
             and legacy._EXECUTED_PATH == root / legacy.SELF,
             'executing original CLI comparison source changed')
     selected, _, engine = additional._load(capture)
-    old = additional.original_source(legacy.SELF, actual, selected, engine)
+    # The retained public comparison tests use the complete original source
+    # domain. A current reader must replay its registered additional successor.
+    old = (actual if pin(actual) == LEGACY_PIN else
+           additional.original_source(legacy.SELF, actual, selected, engine))
     require(pin(old) == LEGACY_PIN,
             'complete original CLI comparison source changed')
     new = capture.take(comparison.SELF)
