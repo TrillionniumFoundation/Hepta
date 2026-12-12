@@ -86,6 +86,9 @@ def _value_observation(observation):
     return value
 
 class HIAAgentService:
+    def _hosted_scalar_proof(self):
+        return self.hosted_scalar is not None and self.hosted_scalar.proof_profile is not None
+
     def _selfhost_shared(self):
         return (self.producer is not None
                 and self.producer.delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY)
@@ -94,8 +97,17 @@ class HIAAgentService:
         if self.hosted_scalar is None:
             return {}
         producer = self.hosted_scalar.description()
-        return {"hosted_scalar_object_profile": producer["profile"],
-                "target_triple": producer["target"], "object_format": producer["format"]}
+        result = {"hosted_scalar_object_profile": producer["profile"],
+                  "target_triple": producer["target"], "object_format": producer["format"]}
+        if self._hosted_scalar_proof():
+            result["hosted_scalar_object_proof_profile"] = self.hosted_scalar.proof_profile
+        return result
+
+    def _hosted_proof_fields(self):
+        if not self._hosted_scalar_proof():
+            return {}
+        return {name: value for name, value in self._hosted_scalar_fields().items()
+                if name != "hosted_scalar_object_profile"}
 
     def _reject_hosted_execution(self):
         if self.hosted_scalar is not None:
@@ -275,6 +287,20 @@ class HIAAgentService:
                 "unsupported_claim_policy": "reject the entire request without a proof result",
                 "sample_tests_are_proofs": False, "proof_result_schema": PROOF_SCHEMA,
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False}
+            if self._hosted_scalar_proof():
+                from .hia_arm64_object_proof import METHOD, PROFILE, SERVICE_PROFILE, DOMAIN
+                bodies["validation"].update(
+                    hosted_scalar_object_proof_profile=PROFILE,
+                    supported_claims=["core_admission", "lowering_refinement"],
+                    supported_subjects=["core", "native_artifact"],
+                    independent_native_refinement={"available": True, "method": METHOD,
+                        "profile": SERVICE_PROFILE, "artifact_profile": PROFILE,
+                        "target": producer["target"], "object_format": producer["format"],
+                        "scope": DOMAIN, "claims_per_native_request": ["lowering_refinement"],
+                        "maximum_owned_cli_timeout_ms": 15000,
+                        "recommended_context_timeout_ms": 60000,
+                        "raw_owner_and_queries_retained": True, "producer_reemission_used": False,
+                        "target_execution_observed": False, "execution_authority_granted": False})
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -311,6 +337,9 @@ class HIAAgentService:
         if self.hosted_scalar is not None:
             self.resources["hosted_arm64_object_guide"] = self.store.put(
                 _agent_resource_path("docs/HIA_AGENT_ARM64_OBJECT_V1.md").read_bytes(), "discovery")
+        if self._hosted_scalar_proof():
+            self.resources["hosted_arm64_object_proof_guide"] = self.store.put(
+                _agent_resource_path("docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md").read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
         examples = self._examples("hepta.hia.program.v8" if self.producer is not None or
@@ -429,6 +458,16 @@ class HIAAgentService:
                     "subject": {"kind": "core"}, "claims": ["core_admission"]},
                 "bindings": dict(bindings),
                 "scope": "Admission of the finite Core only. ARM encoding, equivalence and machine refinement requests are refused."}}
+            if self._hosted_scalar_proof():
+                examples["core_admission"]["scope"] = "Admission of the exact finite Core; no native claim."
+                examples["supplied_arm64_object"] = {
+                    "arguments": {**common, "request_key": "replace-example-arm64-object-proof-request-key",
+                        "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
+                            "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                        "claims": ["lowering_refinement"]},
+                    "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                        "/subject/build_receipt": "hia_emit.result.build_receipt for the same candidate/context/target"},
+                    "scope": "Explicit opt-in only: independent supplied scalar object model through an owned installed CLI. Encoding, behavior, final/loaded bytes and execution remain unsupported."}
         elif self.producer is not None and not self._selfhost_shared():
             examples["emitted_native"]["arguments"]["claims"] = ["encoding_check"]
             examples["emitted_native"]["scope"] = "Rerun the same operator-pinned selfhost producer and compare the complete object. Independent shared-image refinement is unsupported by this object-only profile."
@@ -637,6 +676,8 @@ class HIAAgentService:
         }[section]
         if self.hosted_scalar is not None and section in {"backend", "examples", "plans"}:
             resources.append(self.resources["hosted_arm64_object_guide"])
+        if self._hosted_scalar_proof() and section in {"backend", "examples"}:
+            resources.append(self.resources["hosted_arm64_object_proof_guide"])
         return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
             "language_catalogs": [profile], "backend_profiles": [self.profiles["backend"]],
             "artifact_profiles": [self.profiles["artifact"]], "resources": resources, "next_cursor": None}
@@ -1018,10 +1059,16 @@ class HIAAgentService:
         return None
 
     def _hia_verify(self, args):
-        if self.hosted_scalar is not None and (args["subject"]["kind"] != "core" or
-                any(claim != "core_admission" for claim in args["claims"])):
-            reject("E_HIA_HOSTED_SCALAR_PROFILE", "ARM encoding, equivalence and machine refinement are unsupported; only a Core admission subject is available", "verification")
+        if self.hosted_scalar is not None:
+            core = args["subject"]["kind"] == "core" and args["claims"] == ["core_admission"]
+            native = (self._hosted_scalar_proof() and args["subject"]["kind"] == "native_artifact"
+                      and args["claims"] == ["lowering_refinement"] and args["base_program"] is None)
+            if not core and not native:
+                if not self._hosted_scalar_proof():
+                    reject("E_HIA_HOSTED_SCALAR_PROFILE", "ARM encoding, equivalence and machine refinement are unsupported; only a Core admission subject is available", "verification")
+                reject("E_HIA_HOSTED_SCALAR_PROFILE", "selected ARM profile permits Core admission and, only when explicitly enabled, one supplied-object lowering_refinement claim; encoding and equivalence remain unsupported", "verification")
         context = self._context(args["context"])
+        arm64_budget = self._arm64_verification_budget(context)
         self._profile(args["validation_profile"], "validation")
         program = self._program(args["candidate"])
         original = None if args["base_program"] is None else self._program(args["base_program"])
@@ -1047,7 +1094,8 @@ class HIAAgentService:
                 status, domain, evidence = self._behavior_equivalence(original, program, self._remaining_ms(context))
             elif claim == "lowering_refinement":
                 if args["subject"]["kind"] == "native_artifact":
-                    status, domain, evidence = self._independent_native_refinement(args, program, context)
+                    status, domain, evidence = self._independent_native_refinement(args, program, context,
+                        **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
                 elif plan is None:
                     status, domain, evidence = "unsupported", "Whole Core-to-x86 refinement of canonical lowering is not proved by this profile", {
                         "reason": "native qualification and deterministic reemission are not a universal semantic refinement proof"}
@@ -1085,21 +1133,36 @@ class HIAAgentService:
                     "native_build": rebuilt, "no_llvm_or_external_assembler": True}
             else:
                 reject("E_HIA_CLAIM", "unimplemented verification claim", "verification")
-            scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
-                profile=args["validation_profile"], installation=self.identities, evidence=evidence)
+            try:
+                scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
+                    profile=args["validation_profile"], installation=self.identities, evidence=evidence,
+                    arm64_budget=arm64_budget)
+            except (ValueError, OSError) as error:
+                if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
+                    # A late/rejected consumer still exposes its original raw
+                    # attempt and query references, never an approval result.
+                    error.details_artifact = self.store.json({
+                        "schema": "hepta.hia.agent.arm64-object-proof-diagnostic.v1",
+                        "approved": False, "subject": scoped_subject, "evidence": evidence,
+                        "error": {"type": type(error).__name__, "message": str(error)}},
+                        "verification-diagnostic")
+                raise
             if claim == "behavior_equivalence" and status in {"proved", "refuted"} and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 domain = "The frozen context deadline expired before equivalence publication"
                 evidence = {"method": "context_budget_exhausted", "deadline_met": False,
                     "reason": domain, "checker_evidence": evidence}
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
-                    profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
+                    profile=args["validation_profile"], installation=self.identities, evidence=evidence,
+                    arm64_budget=arm64_budget)
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD,
+                    "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
-                    profile=args["validation_profile"], installation=self.identities, evidence=evidence)
+                    profile=args["validation_profile"], installation=self.identities, evidence=evidence,
+                    arm64_budget=arm64_budget)
             checks.append({**scoped,
                 "assumptions_artifact": self.store.json(assumptions_document(scoped), "verification-assumptions"),
                 "evidence_artifact": self.store.json({**evidence, "proof_binding": scoped}, "verification-evidence")})
@@ -1107,16 +1170,29 @@ class HIAAgentService:
             "candidate": args["candidate"], "candidate_core_sha256": program.sha256,
             "base_program": args["base_program"], "base_core_sha256": None if original is None else original.sha256,
             "validation_profile": args["validation_profile"], "subject": args["subject"],
-            "checks": checks, "installation": self.identities}, "verification-receipt")
+            "checks": checks, "installation": self.identities,
+            **self._hosted_proof_fields()}, "verification-receipt")
+        if arm64_budget is not None:
+            if self._remaining_ms(context) <= 0 or time.monotonic() >= arm64_budget.deadline:
+                reject("E_HIA_BUDGET", "frozen context deadline expired before ARM verification publication",
+                       "verification", details_artifact=receipt)
         return {"candidate": args["candidate"], "subject": args["subject"],
-                "verification_receipt": receipt, "checks": checks, "adopted": False}
+                "verification_receipt": receipt, "checks": checks, "adopted": False,
+                **self._hosted_proof_fields()}
 
     def _verification(self, ref, context, candidate=None):
         record, _ = self.store.get_json(ref, kind="verification-receipt")
         if (record["context"] != context or record["installation"] != self.identities
                 or candidate is not None and record["candidate"] != candidate):
             reject("E_HIA_RECEIPT_BINDING", "verification receipt belongs to a different context, candidate or implementation", "verification")
+        expected_fields = self._hosted_proof_fields()
+        for name in ("hosted_scalar_object_proof_profile", "target_triple", "object_format"):
+            if ((name in record) != (name in expected_fields)
+                    or name in expected_fields and record[name] != expected_fields[name]):
+                reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
         self._profile(record["validation_profile"], "validation")
+        context_record = self._context(context)
+        arm64_budget = self._arm64_verification_budget(context_record)
         program = self._program(record["candidate"])
         if program.sha256 != record["candidate_core_sha256"]:
             reject("E_HIA_RECEIPT_BINDING", "verification Core identity changed", "verification")
@@ -1124,7 +1200,6 @@ class HIAAgentService:
         if record["base_core_sha256"] != (None if original is None else original.sha256):
             reject("E_HIA_RECEIPT_BINDING", "verification base Core identity changed", "verification")
         self._subject(record, program)
-        context_record = self._context(context)
         subject = proof_subject(record, context_record["target_profile"])
         checks_schema = self.tools["hia_verify"]["outputSchema"]["properties"]["result"]["properties"]["checks"]
         try:
@@ -1136,15 +1211,22 @@ class HIAAgentService:
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD}:
-                self._check_native_refinement_evidence(evidence, record["subject"], context, program)
+            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD,
+                                         "arm64-scalar-supplied-object-smt-v1"}:
+                self._check_native_refinement_evidence(evidence, record["subject"], context, program,
+                    **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
-                subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
+                subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
+                arm64_budget=arm64_budget)
             actual = {key: value for key, value in check.items()
                       if key not in {"assumptions_artifact", "evidence_artifact"}}
             if (actual != expected or evidence.get("proof_binding") != expected
                     or assumptions != assumptions_document(expected)):
                 reject("E_HIA_PROOF_SCOPE", "proof scope or retained checker conclusion differs; rerun verification with a fresh request key", "verification")
+        if arm64_budget is not None:
+            arm64_budget.check()
+            if self._remaining_ms(context_record) <= 0:
+                reject("E_HIA_BUDGET", "frozen context deadline expired during retained ARM proof consumption", "verification")
         return record
 
     def _replay_verification(self, response, arguments):
@@ -1163,6 +1245,13 @@ class HIAAgentService:
                 or retained["validation_profile"] != arguments["validation_profile"]
                 or [check["claim"] for check in retained["checks"]] != arguments["claims"]):
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
+        expected_fields = self._hosted_proof_fields()
+        for name in ("hosted_scalar_object_proof_profile", "target_triple", "object_format"):
+            if ((name in result) != (name in expected_fields)
+                    or name in expected_fields and result[name] != expected_fields[name]):
+                reject("E_HIA_PROOF_SCOPE", "cached ARM proof selection or target differs", "verification")
+        if self._hosted_scalar_proof() and self._remaining_ms(self._context(arguments["context"])) <= 0:
+            reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if timeout_ms <= 0:
@@ -1499,7 +1588,9 @@ class HIAAgentService:
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
         return binding
 
-    def _independent_native_refinement(self, args, program, context):
+    def _independent_native_refinement(self, args, program, context, *, arm64_budget=None):
+        if self.hosted_scalar is not None:
+            return self._arm64_object_refinement(args, program, context, budget=arm64_budget)
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
@@ -1580,7 +1671,14 @@ class HIAAgentService:
             status, reason = "unknown", "the frozen context deadline expired before proof publication"
         return finish(status, reason)
 
-    def _check_native_refinement_evidence(self, evidence, subject, context, program):
+    def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None):
+        if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
+            if not self._hosted_scalar_proof():
+                reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
+            from .hia_arm64_object_proof import check_retained
+            binding, _, object_bytes = self._arm64_object_proof_inputs(subject, context, program)
+            check_retained(self.store, evidence, binding, object_bytes, budget=arm64_budget)
+            return
         if subject.get("kind") != "native_artifact":
             reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")
         built, final_bytes, object_bytes, retained = self._build_inputs(
@@ -1600,6 +1698,43 @@ class HIAAgentService:
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
         self._check_machine_queries(evidence.get("queries"), validation)
+
+    def _arm64_object_proof_inputs(self, subject, context, program):
+        built, native_bytes, object_bytes, retained = self._build_inputs(
+            subject["build_receipt"], context, subject["native_artifact"])
+        candidate = built["candidate"]
+        core_bytes, _ = self.store.get(candidate)
+        producer = self.hosted_scalar.description()
+        if retained.sha256 != program.sha256 or native_bytes != object_bytes:
+            reject("E_HIA_RECEIPT_BINDING", "ARM supplied object differs from the requested candidate", "verification")
+        binding = {"candidate": candidate, "candidate_core_sha256": program.sha256,
+            "input_sha256": sha256(core_bytes).hexdigest(), "build_input_sha256": retained.input_sha256,
+            "native_artifact": subject["native_artifact"], "build_receipt": subject["build_receipt"],
+            "object_artifact": built["object_artifact"], "object_sha256": sha256(object_bytes).hexdigest(),
+            "output_kind": "object", "foreign_buffer_exports": [],
+            "entry_symbol": program.as_dict()["functions"][0]["name"],
+            "target": producer["target"], "object_format": producer["format"],
+            "hosted_scalar_object_profile": producer["profile"],
+            "hosted_scalar_object_proof_profile": self.hosted_scalar.proof_profile}
+        return binding, core_bytes, object_bytes
+
+    def _arm64_verification_budget(self, context):
+        if not self._hosted_scalar_proof():
+            return None
+        from .hia_arm64_object_validation import Budget
+        remaining = self._remaining_ms(context)
+        if remaining < 100:
+            reject("E_HIA_BUDGET", "no original ARM proof consumption deadline remains", "verification")
+        return Budget(min(remaining, 60000))
+
+    def _arm64_object_refinement(self, args, program, context, *, budget):
+        if not self._hosted_scalar_proof():
+            reject("E_HIA_HOSTED_SCALAR_PROFILE", "ARM supplied-object proof requires explicit administrator selection", "verification")
+        from .hia_arm64_object_proof import run
+        binding, core_bytes, object_bytes = self._arm64_object_proof_inputs(args["subject"], args["context"], program)
+        if binding["candidate"] != args["candidate"]:
+            reject("E_HIA_RECEIPT_BINDING", "ARM proof candidate reference differs from its emitted build", "verification")
+        return run(self.store, core_bytes, object_bytes, binding, timeout_ms=self._remaining_ms(context), budget=budget)
 
     def _check_machine_queries(self, queries, validation):
         if type(queries) is not list:

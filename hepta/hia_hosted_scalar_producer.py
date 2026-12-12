@@ -28,6 +28,7 @@ from .hia_android_arm64_scalar import (
 from .object_symbols import inspect_object_symbols
 
 PROFILES = (MACOS_PROFILE, ANDROID_PROFILE)
+PROOF_PROFILE = "hepta.hia.arm64-scalar-supplied-object-semantics.v1"
 IDENTITY_SCHEMA = "hepta.hia.agent.hosted-scalar-object-producer.v1"
 BUILD_SCHEMA = "hepta.hia.agent.hosted-scalar-object-build.v1"
 RECEIPT_SCHEMA = "hepta.hia.agent.build.hosted-scalar-object.v1"
@@ -48,10 +49,13 @@ def _wire(value):
 @dataclass(frozen=True)
 class HostedScalarObjectProducer:
     profile: str
+    proof_profile: str | None = None
 
     def __post_init__(self):
         if type(self.profile) is not str or self.profile not in PROFILES:
             raise ValueError("unknown administrator-selected hosted scalar object profile")
+        if self.proof_profile is not None and (type(self.proof_profile) is not str or self.proof_profile != PROOF_PROFILE):
+            raise ValueError("unknown administrator-selected hosted scalar object proof profile")
         self.check_selection()
 
     def check_selection(self):
@@ -65,7 +69,7 @@ class HostedScalarObjectProducer:
         self.check_selection()
         profile = (macos_arm64_scalar_object_profile() if self.profile == MACOS_PROFILE
                    else android_arm64_scalar_object_profile())
-        return {**profile, "schema": IDENTITY_SCHEMA, "kind": "hosted-scalar-object",
+        result = {**profile, "schema": IDENTITY_SCHEMA, "kind": "hosted-scalar-object",
                 "mcp_producer_available": True, "administrator_selected": True,
                 "codegen_backend": "hia-direct", "output_kind": "object",
                 "lowering_selection": "canonical", "verification_claims": ["core_admission"],
@@ -73,6 +77,13 @@ class HostedScalarObjectProducer:
                 "lowering_refinement_supported": False, "evaluate_supported": False,
                 "adopt_supported": False, "rollback_supported": False,
                 "worker_host": "Linux; object target is not executed by this adapter"}
+        if self.proof_profile is not None:
+            result.update(hosted_scalar_object_proof_profile=self.proof_profile,
+                          verification_claims=["core_admission", "lowering_refinement"],
+                          lowering_refinement_supported=True,
+                          lowering_refinement_subject="exact retained supplied scalar object only",
+                          proof_requires_fresh_owned_cli_terminal=True)
+        return result
 
     def backend_identity(self, worker_source_sha256):
         return sha256(_wire({"producer": self.description(),
@@ -147,11 +158,13 @@ def selected_hosted_scalar_producer():
 
 
 @contextmanager
-def hosted_scalar_producer_scope(profile=None):
+def hosted_scalar_producer_scope(profile=None, *, proof_profile=None):
     """A worker option, never a target or executable supplied by a tool caller."""
     if _ACTIVE.get() is not None:
         raise ValueError("a hosted scalar object producer is already selected")
-    producer = None if profile is None else HostedScalarObjectProducer(profile)
+    if profile is None and proof_profile is not None:
+        raise ValueError("hosted scalar proof selection requires an explicit hosted object producer")
+    producer = None if profile is None else HostedScalarObjectProducer(profile, proof_profile)
     token = _ACTIVE.set(producer)
     try:
         yield producer

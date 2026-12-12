@@ -17,6 +17,9 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+if ROOT.name == "_data" and ROOT.parent.name == "hepta":
+    # Explicit wheel resource layout: <installation>/hepta/_data/tools/.
+    ROOT = ROOT.parent.parent
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
@@ -43,12 +46,19 @@ def _owner_identity(budget):
             "validation_owner_helpers": capture_regular(Path(validator_module.__file__).resolve(), 1024 * 1024, budget)}
 
 
+def _import_locations():
+    return {name: str(Path(sys.modules[name].__file__).resolve()) for name in (
+        "hepta", "hepta.clang_capture", "hepta.hia_arm64_object_validation",
+        "hepta.hia_arm64_object_format", "hepta.hia_arm64_object_machine")}
+
+
 def _worker(request):
     destination = Path(request["output"])
     budget = Budget(request["timeout_ms"], deadline=request["deadline"])
     record = {"schema": "hepta.hia.arm64-scalar-object-worker.v1", "ok": False,
               "status": "unknown", "inputs": {}, "started_utc": _now(),
               "outer_owner_terminal_required": True, "native_execution_observed": False}
+    record["import_locations"] = _import_locations()
     try:
         snapshots = {}
         for kind, name, limit in (("source", "source.core.hepta", MAX_CORE_BYTES),
@@ -115,6 +125,7 @@ def check(source, object_path, output, *, target, timeout_ms=15000, expected_sha
               "child_deadline_enforcement": "owned_process_lifecycle",
               "process": {"started": False, "leader_reaped": False, "cleanup_confirmed": False,
                           "detached_descendant_containment": False}}
+    record["import_locations"] = _import_locations()
     result_path = destination / "attempt.json"
     _save(result_path, record)
     try:
