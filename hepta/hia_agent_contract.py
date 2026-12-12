@@ -38,6 +38,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/arm64_encoding.hepta',
     'examples/hia_bootstrap/arm64_object_container.hepta',
     'examples/hia_bootstrap/arm64_scalar_lowering.hepta',
+    'examples/hia_bootstrap/arm64_scalar_packet.hepta',
     'examples/hia_bootstrap/machine_state.hepta',
     'examples/hia_bootstrap/machine_instructions.hepta',
     'examples/hia_bootstrap/worker_report.hepta',
