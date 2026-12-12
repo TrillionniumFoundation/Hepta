@@ -212,7 +212,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)
                         result = {'status':'returned','result_u64':returned,'abi_status':returned>>32,
                             'return_encoding':'zero-extended-u32','core_u32':returned & 0xffffffff,
-                            'source_sha256':digest(source),'image_sha256':digest(image_bytes),
+                            'source_sha256':request['source_sha256'],'image_sha256':request['image_sha256'],
                             'output_sha256':digest(output),'source_unchanged':actual_source==source,
                             'output_unchanged':output==initial,
                             'workspace_header':{str(at):int.from_bytes(workspace[at:at+8],'little')
@@ -233,11 +233,11 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
             output=capture
             output_path.write_bytes(output)
             result['shared_output_observation']={
-                'available':True,'initial_sha256':digest(initial),'observed_sha256':digest(output),
+                'available':True,'initial_sha256':request['output_initial_sha256'],'observed_sha256':digest(output),
                 'observed_bytes':len(output),'unchanged':output==initial,
                 'capture_origin':'parent-owned size-sealed memfd, mapped by actual native child'}
-        result.update(case=label,input_sha256=digest(source),input_bytes=len(source),
-            artifact_sha256=digest(image_bytes),format='flat-x86-64',runner_sha256=digest(executable),
+        result.update(case=label,input_sha256=request['source_sha256'],input_bytes=len(source),
+            artifact_sha256=request['image_sha256'],format='flat-x86-64',runner_sha256=request['observer_sha256'],
             wall_elapsed_ns=time.monotonic_ns()-began,transport=request['transport'],
             fresh_native_exec=True,successor_process_reuse=False)
         if observer.read_bytes()!=executable or image.read_bytes()!=image_bytes or input_path.read_bytes()!=source:
