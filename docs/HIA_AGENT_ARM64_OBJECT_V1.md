@@ -183,3 +183,140 @@ profile. Consuming the emitted object requires a separately authorized native
 toolchain and execution procedure. Existing finite platform qualification does
 not prove this entire interface, all ARM64 instructions, FP/SIMD, a complete ABI,
 Android app delivery, arbitrary devices, or general memory and execution safety.
+
+
+## Explicit raw Core JSON intake composition (v3)
+
+The separate administrator owner profile
+`hepta.hia.program.arm64-scalar-hia-lowering-object.v3`
+extends the v2 Core/ARM composition with the existing HIA JSON decoder,
+canonicalizer, and native Core-to-HIALOW01 packet owner. It requires thirteen
+operator fields: the owner profile, the lowerer/container/Core manifest path
+and SHA pairs, and these six additional options:
+
+```text
+--hosted-scalar-object-json-decode-manifest
+--hosted-scalar-object-json-decode-manifest-sha256
+--hosted-scalar-object-json-canonical-manifest
+--hosted-scalar-object-json-canonical-manifest-sha256
+--hosted-scalar-object-packet-manifest
+--hosted-scalar-object-packet-manifest-sha256
+```
+
+All six manifests are admitted and their compiler SHA256 values compared
+before any image is mapped. Each fixed role uses its original registered
+loader, exact source/image/manifest identity and custody checks. The options
+are operator configuration, absent from all eleven tool input schemas.
+V1 and v2 reject the JSON and packet fields; omitted options retain their
+original behavior. Callers cannot substitute an arbitrary seventh owner.
+
+### Two raw artifact callers
+
+Only `HIAAgentService._program` and the Core-JSON import branch of
+`HIAAgentService._hia_candidate` open a raw intake scope after the
+artifact store captures the exact issued bytes. The original editing gate
+runs first; Core is then verified from those retained raw bytes rather than
+from the editing gate's materialized dict.
+
+| Stage | Native owner | Original limits |
+|---|---|---|
+| Editing/API strict decode | JSON decoder | 8 MiB, 262144 nodes, depth 128 |
+| Submitted Core strict decode | JSON decoder | 8 MiB, 262144 nodes, depth 64 |
+| Canonical UTF-8 serialization | JSON canonicalizer | Same Core node/depth limits, bounded output |
+| Canonical detached value bridge | JSON decoder | Same Core limits |
+| Primitive semantic admission | Core admission | Existing complete primitive Core contract |
+
+A successful primitive intake records three decoder calls, one canonicalizer
+call and one Core call, the raw artifact reference and SHA/length, canonical
+SHA/length, stage order, both limits, the actual Core entry observation and
+all six selected identities. Packet, lowerer and container entry counts are
+zero in this phase. Host value materialization still bridges the HIA decoder
+arena to Python. Mapping six images alone does not produce any of these
+observations.
+
+A failed scope invalidates the current admission, retains no completed intake
+and never retries the hosted JSON parser to obtain a preferred diagnostic.
+Public error categories and gate order are preserved; selected-native
+diagnostic text is not promised to be byte-identical to default hosted parsing.
+
+This scope does not cover Agent request envelopes, workload/objective JSON,
+public dict/list snapshots, assembly parsing, composite normalization, patch
+orchestration, FFI buffer allocation, target-domain checks, SQLite, filesystem
+publication or operating-system operations. An assembly/patch result does not
+inherit a prior artifact's raw intake. In particular, the public v3 builder may
+accept a dict or Program that already has a hosted history: it binds all six
+selected owners but emits no fictitious raw-intake observation.
+
+### Native packet and object production
+
+After primitive Core admission, the packet owner reads the exact same
+canonical Core bytes and constructs the complete HIALOW01 original-name
+packet. It is invoked once per emission. The hosted adapter neither serializes
+SSA records nor supplies slot indices or instruction commands. The original
+finite packet limits remain 8 MiB input, 262144 parser nodes, depth 64, at most
+six parameters and 64 operations, names up to 128 bytes, and a 30432-byte packet.
+
+The whole-function lowerer consumes that packet once, resolving SSA names,
+slots, frame and complete instruction bytes. The container owner then wraps
+the text once for the fixed selected target. The receipt retains the packet
+owner identity, input Core SHA/length and output packet SHA/length alongside
+the actual object, text and original admission observation. Packet creation
+does not itself prove semantic admission, machine-code refinement or target
+execution. Host FFI allocation, target checks, object inspection and publication
+remain explicit host responsibilities.
+
+### Receipts, replay and proof
+
+The Agent's v3 producer/build/object receipt schemas identify this composition.
+An import diagnostic binds its original source artifact; verification and
+emission observations bind the actual candidate artifact used in those calls.
+These are separate observations even when canonical bytes are equal.
+
+Retained evidence is checked against its own original raw/canonical bytes,
+reference and complete current owner selection. Replay retains the historical
+scope/ordinal; any fresh Core revalidation is separate. Packet receipt checks
+validate the retained identity, input and finite output-length contract without
+regenerating the packet. The packet SHA is the original producer's observation:
+the service retrieves it from the complete immutable build receipt by its
+issued namespace reference, exact kind and full-content digest. The low-level
+receipt checker checks its hexadecimal shape, input/owner binding and finite
+length; it does not retain or independently rehash packet bytes. A standalone
+receipt dict is not independent packet evidence. Actual-entry test traces also
+do not establish packet refinement or whole-lowerer correctness.
+
+The request journal's existing backend identity binding, owner/key and conflict
+behavior remain unchanged. Packet, lowerer,
+container and the independent proof owner are not relaunched for a completed
+same-key replay.
+
+The separately selected supplied-object proof still consumes the retained
+object and has exactly its original five obligations, original deadline,
+retention and terminal requirements. Its artifact binding additionally carries
+the original raw intake, six identities and packet SHA/length. These bindings
+are not an independent proof of the JSON parser, packet generator or entire
+compiler. Encoding checks, behavior equivalence, ARM target execution,
+evaluation, adoption and rollback remain unavailable through this object-only
+profile.
+
+### Qualification boundaries
+
+Source controls use explicit synthetic metadata and do not count as native
+entries. The new matching-cold native class uses all six actual images from one
+compiler and retains the two caller observations, public-dict boundary,
+ordinary MCP and one-request worker results, original same-key replay and
+supplied-object proof evidence. Entry observations bind the packet's actual
+canonical input and returned packet to the lowerer's actual input, while
+controls prohibit the hosted packet serializer. An explicitly injected packet
+adapter refusal is recorded as a refusal control, not a native packet result.
+
+A separate isolated sdist/wheel installation runs the public API, ordinary MCP
+and installed one-request worker outside the checkout, refusing imports from
+authoring tools/tests. Its two public API objects and two ordinary MCP objects
+require four actual packet, four lowerer and four container entries; Core-only
+requests and replay do not add any of these entries.
+
+These are test definitions until their exact final source, official generated
+catalog/journal/contract, installed resources and matching-cold results are
+qualified. No earlier v1/v2, P1 or standalone packet qualification is transferred
+to this six-owner v3 composition. The earlier five-owner draft was unexecuted
+and supplies no qualification.

@@ -335,25 +335,36 @@ class _CoreAdmissionCheckpoint:
 
 
 class _CoreArm64ObjectOwnerBinding:
-    """The v2 composition registers exactly three existing HIA images."""
+    """Closed v2 three-owner or explicit v3 six-owner composition."""
 
     PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
+    JSON_PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
 
     def __init__(self, selection):
         global _CORE_ARM64_BUILD
-        if (type(selection) is not tuple or len(selection) != 7
+        json_profile = (type(selection) is tuple and bool(selection)
+                        and selection[0] == self.JSON_PROFILE)
+        if json_profile:
+            if (len(selection) != 13
+                    or any(type(value) is not str or not value for value in selection)
+                    or any(not _digest(selection[index]) for index in (2, 4, 6, 8, 10, 12))):
+                raise ValueError("native Core JSON ARM64 composition requires all thirteen fields")
+        elif (type(selection) is not tuple or len(selection) != 7
                 or any(type(value) is not str or not value for value in selection)
                 or selection[0] != self.PROFILE
                 or any(not _digest(selection[index]) for index in (2, 4, 6))):
             raise ValueError("native Core ARM64 composition requires its exact seven-field selection")
+        self.profile = selection[0]
+        expected_owners = 6 if json_profile else 3
         if (_SCOPE_OWNER != (os.getpid(), threading.get_ident()) or _ACTIVE is not None
                 or _ARM64_OBJECT_BINDING is not None or _manifest_environment()):
             raise ValueError("native Core ARM64 composition requires its exclusive original worker scope")
         from . import hia_core_admission_native as admission
         from . import hia_arm64_scalar_lowering_native as lowering
         from . import hia_arm64_object_container_native as container
-        paths = tuple(_path(selection[index]) for index in (5, 1, 3))
-        if len({path.resolve() for path in paths}) != 3:
+        paths = tuple(_path(selection[index])
+                      for index in ((5, 1, 3, 7, 9, 11) if json_profile else (5, 1, 3)))
+        if len({path.resolve() for path in paths}) != expected_owners:
             raise ValueError("duplicate native Core ARM64 owner manifest")
         roles = (
             (admission, admission.CoreAdmissionSelection, admission.NativeCoreAdmission,
@@ -363,6 +374,21 @@ class _CoreArm64ObjectOwnerBinding:
             (container, container.Arm64ObjectContainerSelection, container.NativeArm64ObjectContainer,
              paths[2], selection[4], 'container', 'container_identity'),
         )
+        if json_profile:
+            from . import hia_json_decode_native as decoder
+            from . import hia_json_canonical_native as canonicalizer
+            from . import hia_arm64_scalar_packet_native as packet
+            from .hia_core_json_intake_native import (
+                CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+            )
+            roles += (
+                (decoder, CoreJsonDecoderSelection, decoder.NativeJsonDecoder,
+                 paths[3], selection[8], 'decoder', 'json_decode_identity'),
+                (canonicalizer, CoreJsonCanonicalSelection, canonicalizer.NativeJsonCanonicalizer,
+                 paths[4], selection[10], 'canonicalizer', 'json_canonical_identity'),
+                (packet, packet.Arm64ScalarPacketSelection, packet.NativeArm64ScalarPacket,
+                 paths[5], selection[12], 'packet', 'packet_identity'),
+            )
         self.owner = (os.getpid(), threading.get_ident())
         self.selection = selection
         self.selections = []
@@ -383,7 +409,9 @@ class _CoreArm64ObjectOwnerBinding:
             compiler_shas.add(record["compiler_sha256"])
             self._manifest_snapshots.append(captured)
         if len(compiler_shas) != 1:
-            raise ValueError("all three native Core ARM64 owners require the same compiler SHA256")
+            raise ValueError("all six native Core ARM64 owners require the same compiler SHA256"
+                             if json_profile else
+                             "all three native Core ARM64 owners require the same compiler SHA256")
         self.compiler_sha256 = compiler_shas.pop()
         for module, select, factory, path, pin, attribute, role in roles:
             key = (str(path.resolve(strict=True)), str(module.SOURCE.resolve(strict=True)),
@@ -405,12 +433,15 @@ class _CoreArm64ObjectOwnerBinding:
                 raise ValueError("native Core ARM64 mapped owner identity differs")
             self.selections.append((role, selected))
             self.images[key] = image
-        if len(self.images) != 3:
-            raise ValueError("all three native Core ARM64 owners are required")
+        if len(self.images) != expected_owners:
+            raise ValueError("all six native Core ARM64 owners are required" if json_profile
+                             else "all three native Core ARM64 owners are required")
         from uuid import uuid4
         self._observation_scope = uuid4().hex
         self._admission_sequence = 0
         self._last_admission = None
+        self._json_intake_sequence = 0
+        self._json_intake = None
         self.check()
 
     def check(self):
@@ -460,7 +491,20 @@ class _CoreArm64ObjectOwnerBinding:
         }
         self._last_admission = json.dumps(receipt, sort_keys=True, separators=(",", ":"),
                                          ensure_ascii=False, allow_nan=False).encode("utf-8")
+        if self._json_intake is not None:
+            self._json_intake.note_admission(raw, receipt)
         return _decode(self._last_admission)
+
+    def json_image(self, role):
+        self.check()
+        if self.profile != self.JSON_PROFILE or role not in ("json_decode", "json_canonical"):
+            raise ValueError("a fixed JSON owner requires the explicit six-owner composition")
+        expected_role, attribute = (("json_decode_identity", "decoder") if role == "json_decode"
+                                    else ("json_canonical_identity", "canonicalizer"))
+        selected = [item for name, item in self.selections if name == expected_role]
+        if len(selected) != 1:
+            raise ValueError("the current JSON owner is not uniquely registered")
+        return getattr(selected[0], attribute)
 
     def observation(self, raw, checkpoint):
         self.check()
@@ -478,6 +522,58 @@ class _CoreArm64ObjectOwnerBinding:
                 or receipt["owner_binding"] != self.identity()):
             raise ValueError("Core admission observation differs from this input or current owners")
         return receipt
+
+
+def core_json_arm64_composition_selected():
+    if (_CORE_ARM64_BINDING is None
+            or _CORE_ARM64_BINDING.profile != _CoreArm64ObjectOwnerBinding.JSON_PROFILE):
+        return False
+    _check_scope_owner()
+    _CORE_ARM64_BINDING.check()
+    return True
+
+
+def current_core_json_intake():
+    # No new route for RPC envelopes, public dict/Program or old selections.
+    if not core_json_arm64_composition_selected():
+        return None
+    intake = _CORE_ARM64_BINDING._json_intake
+    if intake is not None:
+        intake.check()
+    return intake
+
+
+@contextmanager
+def raw_core_artifact_intake_scope(raw, *, artifact_ref, caller):
+    if not core_json_arm64_composition_selected():
+        raise ValueError("raw Core intake requires its explicit six-owner composition")
+    binding = _CORE_ARM64_BINDING
+    if binding._json_intake is not None:
+        raise ValueError("raw Core artifact intake cannot be nested")
+    binding._last_admission = None
+    binding._json_intake_sequence += 1
+    if binding._json_intake_sequence > 0xffffffffffffffff:
+        raise ValueError("raw Core intake observation sequence exhausted")
+    from .hia_core_json_intake_native import RawCoreArtifactIntake
+    intake = RawCoreArtifactIntake(binding, raw, artifact_ref, caller,
+                                   binding._json_intake_sequence)
+    binding._json_intake = intake
+    try:
+        yield intake
+        if not intake.finished or intake.failed:
+            raise ValueError("raw Core intake has no completed original outcome")
+        binding.check()
+    except BaseException:
+        intake.abort()
+        raise
+    finally:
+        intake.closed = True
+        binding._json_intake = None
+
+
+def require_no_raw_core_intake():
+    if current_core_json_intake() is not None:
+        raise ValueError("object production cannot occur inside raw Core intake")
 
 
 def core_arm64_composition_selected():
