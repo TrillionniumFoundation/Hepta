@@ -32,3 +32,31 @@ they are not falsely described as checked into this source tree.
 
 Execution job: 1a268a19bd7-10ced-c599, exit 0, not timed out.
 Observer: tools/build_hia_current_constructor_consumers.py.
+
+## Native contract for the explicitly added metadata source
+
+The `current-constructor-metadata-1879-v1` source authority adds exactly the
+current constructor metadata file and retains every original source member.
+The original serializer reproduced all five predecessor authority/recipe
+files byte for byte before producing the new tables. Four additional controls
+verify the exact addition, original-domain refusal, physical file capture and
+terminal drift refusal.
+
+`source-authority-1879-native-contract.json.gz` retains the complete actual
+native production report. It captures 1,879 files (1,448 HIA sources), totaling
+344,887,093 initial bytes, and records 5,725 actual native SHA stream operations.
+Native manifest conversion and native contract production emitted the complete
+371,858-byte contract with SHA-256
+`6e7e690159779cb21415b08ed10577aa5ab17e9635544792b620061904e9cb0d`.
+The producer stdout was written unchanged. Actual self recapture and a second
+native production returned exactly the same bytes; complete source readback
+and the original release validator passed. The run took 43.196 seconds.
+
+`source-authority-native-input-build.json.gz` records the actual B3 construction
+of the HIA SHA stream and manifest converter. This is an explicitly selected
+development predecessor observation. Python performed orchestration and
+independent digest comparison, but authored neither the native input digests
+nor the contract JSON. The four source authority controls and thirty original
+release-contract and source-capture controls all passed. Matching-source cold
+execution, rebuilt entry/frontend, whole native delivery, installation and
+Worker qualification remain outside this observation.
