@@ -230,6 +230,14 @@ jobs:
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_selfhost_execution
+      - name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates
+        env:
+          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_scalar_leaf_native
+          tests.test_hia_scalar_leaf_frame_native
+          tests.test_hia_agent_native_scalar_leaf
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'

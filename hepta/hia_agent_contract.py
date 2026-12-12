@@ -24,6 +24,7 @@ DISCOVERY_FILES = (
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
+    "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
 )
 
 
@@ -92,6 +93,9 @@ SOURCE_BUILD_FILES = (
 # Additional Core JSON compiler build data, not source-builder repack roles or
 # loadable native-image adapters. Shared compiler/frontend inputs stay above.
 COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)
+
+# Independent library producer source; no runtime adapter or MCP activation.
+SCALAR_LEAF_BUILD_FILES = ('examples/hia_bootstrap/scalar_leaf_native.hepta',)
 
 # Complete multi-image backend source and typed ABI resources.
 BACKEND_BUILD_FILES = (
@@ -211,7 +215,7 @@ def installation_manifest():
     for filename in DISCOVERY_FILES:
         path = _agent_resource_path("docs/" + filename)
         entries["docs/" + filename] = sha256(path.read_bytes()).hexdigest()
-    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES):
+    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *SCALAR_LEAF_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES):
         entries[native_source] = sha256(_agent_resource_path(native_source).read_bytes()).hexdigest()
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
@@ -497,3 +501,14 @@ LEAF_REGISTER_PLAN_SCHEMA = obj({
 })
 PLAN_SCHEMA = {"oneOf": [BLOCK_PLAN_SCHEMA, MACHINE_PLAN_SCHEMA, VALUE_REGISTER_PLAN_SCHEMA,
                          LEAF_REGISTER_PLAN_SCHEMA]}
+
+
+# Separate from the ordinary v1-v4 layout plans. Only the explicit native leaf
+# delivery profile admits this whole-function, wrapperless, pure-u8 plan.
+SCALAR_LEAF_PLAN_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.scalar-leaf-plan.v1"},
+    "profile": {"const": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"},
+    "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
+        "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+})

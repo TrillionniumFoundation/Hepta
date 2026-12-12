@@ -21,7 +21,7 @@ import time
 import uuid
 
 from .hia_agent_contract import (VERSION, ROOT, COST_POLICY_SCHEMA, OBJECTIVE_SCHEMA,
-    PLAN_SCHEMA, WORKLOAD_SCHEMA, catalog, installation_manifest, validate)
+    PLAN_SCHEMA, SCALAR_LEAF_PLAN_SCHEMA, WORKLOAD_SCHEMA, catalog, installation_manifest, validate)
 from .hia_agent_store import (AgentRejected, AgentStore, capture_path, digest, keys,
     reject, uint64, wire, decode_data, _agent_resource_path)
 from .hia_program import verify_program
@@ -30,7 +30,9 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
-from .hia_compiler_producer import SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION
+from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
+    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
+from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
 
 
 def _now():
@@ -86,9 +88,28 @@ class HIAAgentService:
         return (self.producer is not None
                 and self.producer.delivery_profile == SELFHOST_SCALAR_SHARED_DELIVERY)
 
+    def _selfhost_leaf(self):
+        return (self.producer is not None
+                and self.producer.delivery_profile == SELFHOST_SCALAR_LEAF_DELIVERY)
+
+    def _scalar_delivery(self):
+        return self._selfhost_shared() or self._selfhost_leaf()
+
     def _selfhost_execution(self):
-        return (self._selfhost_shared()
+        return ((self._selfhost_shared()
                 and self.producer.execution_profile == SELFHOST_SCALAR_SHARED_EXECUTION)
+                or (self._selfhost_leaf()
+                and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION))
+
+    def _execution_profile(self):
+        return self.producer.execution_profile if self._selfhost_execution() else None
+
+    def _execution_owner(self):
+        if self._selfhost_leaf():
+            from . import hia_agent_leaf_execution
+            return hia_agent_leaf_execution
+        from . import hia_agent_selfhost_execution
+        return hia_agent_selfhost_execution
 
     def __init__(self, state_root, *, artifact_roots=()):
         from .hia_compiler_producer import selected_compiler_producer
@@ -233,6 +254,9 @@ class HIAAgentService:
                         execution_abi="complete u64 RAX; one logical u8 argument/result; no external buffers",
                         future_calls="each lease invocation repeats proof/load binding within its own existing native call cap")
                     bodies["validation"]["independent_native_refinement"]["evaluation_or_adoption_enabled"] = True
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import profile_bodies
+            profile_bodies(self, bodies)
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -249,7 +273,8 @@ class HIAAgentService:
             "workload_schema": self.store.json(WORKLOAD_SCHEMA, "discovery"),
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
             "cost_policy_schema": self.store.json(COST_POLICY_SCHEMA, "discovery"),
-            "plan_schema": self.store.json(PLAN_SCHEMA, "discovery"),
+            "plan_schema": self.store.json(
+                SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
@@ -263,9 +288,11 @@ class HIAAgentService:
                                ("self_hosting_core_guide", "HIA_SELF_HOSTING_CORE.md"),
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
-        if self._selfhost_shared():
+        if self._scalar_delivery():
+            guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
+                     else "docs/HIA_AGENT_SELFHOST_SHARED_V1.md")
             self.resources["selfhost_shared_guide"] = self.store.put(
-                _agent_resource_path("docs/HIA_AGENT_SELFHOST_SHARED_V1.md").read_bytes(), "discovery")
+                _agent_resource_path(guide).read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
         self.resources["examples"] = self.store.json(self._examples(
@@ -284,7 +311,16 @@ class HIAAgentService:
             "read assembly_grammar/core_language and an exact opcode catalog",
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
-        if self.producer is None:
+        if self._selfhost_leaf():
+            cold_start += [
+                "read selfhost_shared_guide and the separate scalar-leaf plan_schema",
+                "retain one explicit v1 register plan for each exact primitive-v8 pure-u8 Core",
+                "emit each shared image with codegen.kind=explicit_scalar_leaf and its issued plan artifact",
+                "verify exact emitted native refinement; native HIA plan admission is separate from final-byte proof",
+                ("evaluate/adopt only with qualifying evidence; each future lease repeats proof/load/RAX checks"
+                 if self._selfhost_execution() else "delivery alone does not enable evaluate/adopt/lease execution"),
+                "retain missing model/discovery costs as null; strict net-benefit policy still requires complete costs"]
+        elif self.producer is None:
             cold_start += ["emit using canonical lowering or a checked explicit machine plan",
                 "verify actual encoding and, when admitted, independent native refinement",
                 "evaluate baseline and candidate on the entire frozen workload",
@@ -376,12 +412,12 @@ class HIAAgentService:
                     "/subject/build_receipt": "hia_emit.result.build_receipt from that same candidate/context build"},
                 "scope": "Encoding rederivation and independent native refinement are distinct checks; the latter requires the discovered shared-only Safe Core profile."},
         }
-        if self.producer is not None and not self._selfhost_shared():
+        if self.producer is not None and not self._scalar_delivery():
             examples["emitted_native"]["arguments"]["claims"] = ["encoding_check"]
             examples["emitted_native"]["scope"] = "Rerun the same operator-pinned selfhost producer and compare the complete object. Independent shared-image refinement is unsupported by this object-only profile."
         elif self._selfhost_execution():
             examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. The separately selected execution profile requires fresh same-child proof and live-byte binding on every load; this verification example alone grants no execution authority."
-        elif self._selfhost_shared():
+        elif self._scalar_delivery():
             examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. Evaluation and adoption remain unavailable."
         for name, example in examples.items():
             validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
@@ -998,7 +1034,7 @@ class HIAAgentService:
                     "reason": domain, "checker_evidence": evidence}
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
                                 reason="the frozen context deadline expired before proof publication")
@@ -1040,7 +1076,7 @@ class HIAAgentService:
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD}:
+            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program)
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence)
@@ -1069,6 +1105,10 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import compile_leaf
+            return compile_leaf(self, program, kind, machine_plan, timeout_ms,
+                                foreign_buffer_exports=foreign_buffer_exports)
         if timeout_ms <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before emission", "codegen")
         if self.producer is not None:
@@ -1171,13 +1211,18 @@ class HIAAgentService:
         for ref in args["verification_receipts"]:
             self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
-        if self.producer is not None:
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import admit_emit
+            plan = admit_emit(self, args, program)
+        elif codegen["kind"] == "explicit_scalar_leaf":
+            reject("E_HIA_SELFHOST_PROFILE", "explicit scalar leaf plans require the administrator's leaf profile", "codegen")
+        elif self.producer is not None:
             selected_kind = "shared" if self._selfhost_shared() else "object"
             if codegen["kind"] != "canonical" or args["output_kind"] != selected_kind:
                 reject("E_HIA_SELFHOST_PROFILE", "selfhost output differs from the selected canonical delivery profile", "codegen")
         if codegen["kind"] == "canonical":
             self._profile(codegen["lowering_profile"], "lowering")
-        else:
+        elif codegen["kind"] != "explicit_scalar_leaf":
             self._profile(codegen["plan_profile"], "plan")
             plan, _ = self.store.get_json(codegen["plan"])
             validate(plan, PLAN_SCHEMA, "machine_plan")
@@ -1189,7 +1234,7 @@ class HIAAgentService:
         exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
         data, native_build = self._compile(program, args["output_kind"], plan, self._remaining_ms(context),
                                           **({"foreign_buffer_exports": exports} if exports else {}))
-        if self._selfhost_shared() and self._remaining_ms(context) <= 0:
+        if self._scalar_delivery() and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before artifact publication", "codegen")
         metadata = {"context": args["context"], "candidate": args["candidate"],
             "core_sha256": program.sha256, "output_kind": args["output_kind"], "codegen": codegen,
@@ -1198,31 +1243,31 @@ class HIAAgentService:
             "object_artifact": native_build["object_artifact"], "object_sha256": native_build["object_sha256"]}
         if self.producer is not None:
             metadata["producer"] = native_build["producer"]
-        if self._selfhost_shared():
-            metadata["delivery_profile"] = SELFHOST_SCALAR_SHARED_DELIVERY
+        if self._scalar_delivery():
+            metadata["delivery_profile"] = self.producer.delivery_profile
         if self._selfhost_execution():
-            from .hia_agent_selfhost_execution import SUBJECT_SCHEMA
-            metadata["execution_profile"] = SELFHOST_SCALAR_SHARED_EXECUTION
+            SUBJECT_SCHEMA = self._execution_owner().SUBJECT_SCHEMA
+            metadata["execution_profile"] = self._execution_profile()
             subject = {"schema": SUBJECT_SCHEMA, **metadata, "input_sha256": program.input_sha256,
                 "final_image_sha256": sha256(data).hexdigest(), "native_build": native_build}
             metadata["execution_subject"] = self.store.json(subject, "selfhost-execution-subject")
         artifact = self.store.put(data, "native", metadata)
         receipt = self.store.json({"schema": ("hepta.hia.agent.build.v1" if self.producer is None
-                                             else "hepta.hia.agent.build.v3" if self._selfhost_shared()
+                                             else "hepta.hia.agent.build.v3" if self._scalar_delivery()
                                              else "hepta.hia.agent.build.v2"), **metadata,
             "native_artifact": artifact, "native_build": native_build,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "verification_receipts": args["verification_receipts"]}, "build-receipt")
-        if self._selfhost_shared():
+        if self._scalar_delivery():
             self._build_inputs(receipt, args["context"], artifact)
-        if self._selfhost_shared() and self._remaining_ms(context) <= 0:
+        if self._scalar_delivery() and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before result publication", "codegen")
         return {"candidate": args["candidate"], "native_artifact": artifact, "build_receipt": receipt,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "codegen_backend": "hia-direct" if self.producer is None else "hia-selfhost",
             "llvm_codegen_used": False, "external_assembler_used": False,
             "linker_used": args["output_kind"] == "shared", "native_execution_observed": False, "adopted": False,
-            **({"selfhost_delivery_profile": SELFHOST_SCALAR_SHARED_DELIVERY} if self._selfhost_shared() else {})}
+            **({"selfhost_delivery_profile": self.producer.delivery_profile} if self._scalar_delivery() else {})}
 
     def _native(self, ref, context=None):
         data, metadata = self.store.get(ref, kind="native")
@@ -1250,9 +1295,15 @@ class HIAAgentService:
         object_bytes = self._validate_native_build(record, data, metadata, program)
         if self._selfhost_shared():
             self._check_selfhost_shared_build(ref, record, program, object_bytes, data)
+        elif self._selfhost_leaf():
+            from .hia_agent_leaf_service import check_shared_build
+            check_shared_build(self, ref, record, program, object_bytes, data)
         return record, data, object_bytes, program
 
     def _validate_native_build(self, record, data, metadata, program):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import validate_build
+            return validate_build(self, record, data, metadata, program)
         """Validate exact immutable build inputs, without inventing a receipt."""
         if any(record.get(name) != value for name, value in metadata.items()):
             reject("E_HIA_RECEIPT_BINDING", "build record differs from retained native metadata")
@@ -1296,6 +1347,9 @@ class HIAAgentService:
         return object_bytes
 
     def _execution_inputs(self, artifact, context=None):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import execution_inputs
+            return execution_inputs(self, artifact, context)
         """Recover either side's exact subject from its immutable native metadata."""
         from .hia_agent_selfhost_execution import (SUBJECT_SCHEMA, SUBJECT_KEYS, INPUT_SCHEMA,
                                                    admit_inputs, source_identity)
@@ -1326,6 +1380,9 @@ class HIAAgentService:
         return inputs
 
     def _run_selfhost_execution(self, data, signatures, cases, *, execution_inputs, **options):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import run_execution
+            return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
         from .hia_agent_runner import run_native_batch
         from .hia_agent_selfhost_execution import MODE
         started = time.monotonic_ns()
@@ -1342,6 +1399,9 @@ class HIAAgentService:
         return outcome
 
     def _check_execution_evaluation(self, evaluation, context):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import check_execution_evaluation
+            return check_execution_evaluation(self, evaluation, context)
         """Consume retained execution evidence; future loads always prove afresh."""
         from .hia_agent_selfhost_execution import check_report
         measurements, _ = self.store.get_json(evaluation["measurements"], kind="measurements")
@@ -1450,9 +1510,17 @@ class HIAAgentService:
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
+        elif built.get("delivery_profile") == SELFHOST_SCALAR_LEAF_DELIVERY:
+            from .hia_safe_core_leaf_elf import LEAF_LAYOUT
+            binding.update(delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY,
+                           artifact_layout=LEAF_LAYOUT,
+                           machine_plan_sha256=built["native_build"].get("machine_plan_sha256"))
         return binding
 
     def _independent_native_refinement(self, args, program, context):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import independent_refinement
+            return independent_refinement(self, args, program, context)
         from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
@@ -1534,6 +1602,9 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program):
+        if self._selfhost_leaf():
+            from .hia_agent_leaf_service import check_native_refinement_evidence
+            return check_native_refinement_evidence(self, evidence, subject, context, program)
         if subject.get("kind") != "native_artifact":
             reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")
         built, final_bytes, object_bytes, retained = self._build_inputs(
@@ -1629,7 +1700,7 @@ class HIAAgentService:
             "scope": "observed request prefix; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"}
 
     def _hia_evaluate(self, args):
-        if self._selfhost_shared() and not self._selfhost_execution():
+        if self._scalar_delivery() and not self._selfhost_execution():
             reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable evaluation", "execution")
         from .hia_agent_runner import run_native_batch, run_reference_batch
         from .hia_agent_buffers import validate_cases
@@ -1640,7 +1711,7 @@ class HIAAgentService:
         built = self._build_receipt(args["build_receipt"], args["context"], args["candidate_artifact"])
         execution_inputs = ({label: self._execution_inputs(args[label + "_artifact"], args["context"])
                              for label in ("baseline", "candidate")} if self._selfhost_execution() else {})
-        execution_fields = ({"selfhost_execution_profile": SELFHOST_SCALAR_SHARED_EXECUTION,
+        execution_fields = ({"selfhost_execution_profile": self._execution_profile(),
             "execution_subjects": {label: value["subject_ref"] for label, value in execution_inputs.items()}}
             if execution_inputs else {})
         if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
@@ -1810,7 +1881,7 @@ class HIAAgentService:
             "evaluation_receipt": receipt, "report_complete": True, "planned_workload_complete": complete,
             "termination_confirmed": True, "outcome": outcome, "measurements": measurements,
             "full_cost_ledger": ledger, "adopted": False,
-            **({"selfhost_execution_profile": SELFHOST_SCALAR_SHARED_EXECUTION} if execution_inputs else {})}
+            **({"selfhost_execution_profile": self._execution_profile()} if execution_inputs else {})}
 
     def _slot_snapshot(self, slot):
         if self._slot_ledger is not None:
@@ -1851,7 +1922,7 @@ class HIAAgentService:
         return snapshot
 
     def _hia_adopt(self, args):
-        if self._selfhost_shared() and not self._selfhost_execution():
+        if self._scalar_delivery() and not self._selfhost_execution():
             reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable adoption", "adoption")
         context = self._context(args["context"])
         evaluation, _ = self.store.get_json(args["evaluation_receipt"], kind="evaluation-receipt")
@@ -1888,11 +1959,11 @@ class HIAAgentService:
             "evaluation_receipt": args["evaluation_receipt"], "verification_receipts": args["verification_receipts"],
             "future_calls_only": True, "in_flight_versions_retained": True,
             "consumer_api": "acquire_slot -> invoke_lease -> release_slot",
-            **({"selfhost_execution_profile": SELFHOST_SCALAR_SHARED_EXECUTION,
+            **({"selfhost_execution_profile": self._execution_profile(),
                 "execution_subjects": evaluation["execution_subjects"]} if self._selfhost_execution() else {})}, "adoption-receipt")
         return {"target_slot": args["target_slot"], "previous": snapshot["current"], "current": current,
                 "active_artifact": args["candidate_artifact"], "adoption_receipt": receipt, "future_calls_only": True,
-                **({"selfhost_execution_profile": SELFHOST_SCALAR_SHARED_EXECUTION} if self._selfhost_execution() else {})}
+                **({"selfhost_execution_profile": self._execution_profile()} if self._selfhost_execution() else {})}
 
     def _reference_adoption_evaluation(self, evaluation, objective):
         if (not evaluation["report_complete"] or not evaluation["planned_workload_complete"]
@@ -2004,7 +2075,7 @@ class HIAAgentService:
     def invoke_lease(self, lease, function, arguments):
         from .hia_agent_runner import run_native_batch
         from .hia_agent_buffers import validate_arguments
-        if self._selfhost_shared() and not self._selfhost_execution():
+        if self._scalar_delivery() and not self._selfhost_execution():
             reject("E_HIA_EXECUTION_PROFILE", "this selfhost shared delivery profile does not enable lease execution", "execution")
         lease = self._lease(lease)
         data, metadata, _program = self._native(lease["artifact"])
@@ -2033,7 +2104,7 @@ class HIAAgentService:
                 "function": function, "argument": captured["argument"], "termination_confirmed": True})})
         external = {"buffers": buffers} if signature.get("abi") else {}
         if self._selfhost_execution():
-            external.update(selfhost_execution_profile=SELFHOST_SCALAR_SHARED_EXECUTION,
+            external.update(selfhost_execution_profile=self._execution_profile(),
                 execution_receipt=self.store.json({"schema": "hepta.hia.agent.lease-execution.v1",
                     "lease": lease, "function": function, "arguments": arguments, "outcome": result,
                     "budget_scope": "one future invocation; proof, load, ABI probes and call share the existing native call cap"},
