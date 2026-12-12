@@ -1,0 +1,68 @@
+{
+  "schema": "hepta.audit.3650-discovery-source-followup.v1",
+  "source_commit": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5",
+  "source_tree": "057201caa7d49a582a714b1c32b3d31b0a6c4784",
+  "parent": "0aaaec24339c107a0319d8a26d692bd4eb921e26",
+  "pr": 1289,
+  "commands": [
+    "capabilities",
+    "verify",
+    "compile",
+    "render-assembly",
+    "assemble",
+    "check-assembly"
+  ],
+  "changed_paths": [
+    "docs/HIA_AGENT_ASSEMBLY.md",
+    "docs/HIA_PROGRAM.md",
+    "tools/hia_selfhost_contract.py",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  ],
+  "production_compiler_semantics_changed": false,
+  "source_files": 3201,
+  "source_bytes": 83402416,
+  "source_manifest_sha256": "e98e7f426d92fe5114543cf59e3ce5c2e1b9bd97c181f162c0f159503c7e1e18",
+  "source_contract_sha256": "9a1c5de81da2810c9d49330139ebf327f14b9abfce8e8216ddb14a163e817a9f",
+  "first_attempt": {
+    "status": "FAIL_AGGREGATE",
+    "inner_tests": 3,
+    "inner_passed": 3,
+    "inner_skipped": 0,
+    "failed_postcondition": "live Git index byte stability",
+    "source_before_after_equal": true,
+    "original_index_writer_established": false,
+    "original_failure_retained": true
+  },
+  "second_attempt": {
+    "job_id": "1a2694a1fff-10ced-d571",
+    "status": "PASS",
+    "source_tests": 3,
+    "skips": 0,
+    "unittest_seconds": 5.529,
+    "whole_seconds": 5.91651163,
+    "qualification_seconds": 120,
+    "cleanup_seconds": 3,
+    "actual_candidate_HEAD": "unborn private branch; source authority is full manifest and tree",
+    "live_HEAD_index_source_before_after_stable": true,
+    "audit_queries_use_private_copied_index": true,
+    "live_index_rolled_back": false,
+    "original_checks_removed": false,
+    "summary": {
+      "bytes": 2160,
+      "sha256": "b03f135a4a5a1c1ecbcb71c6bda3e68508d92f22c77c1093fce4a8c70cce3589"
+    },
+    "owner": {
+      "bytes": 2718,
+      "sha256": "0cb4fc0dfb7dc33a305eaaa3e27afc13ac464fbc00bbe5f1677b69197d4f8349"
+    }
+  },
+  "new_cold": 0,
+  "new_native": 0,
+  "new_solver": 0,
+  "publication_readback": {
+    "commit_ref_tree_and_four_full_files_checked": true,
+    "receipt_bytes": 5158,
+    "receipt_sha256": "d9cb8e1f80d086505db3a9545b397cb6d0e772508bd6e6f1bef376a3302d5317"
+  },
+  "public_projection_omits_private_paths_and_raw_processes": true
+}

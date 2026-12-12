@@ -1,6 +1,8 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
+后续状态快照：2026-12-12 09:15:56 UTC；新增独立对象证明与原 CI 结果见第 10.6、11.3 节。较早快照保留为当时观察。
+
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
 ## 1. 直接回答
@@ -276,6 +278,16 @@ Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control �
 
 同一源码随后完成唯一 matching-source 后继控制：7 项 Source 与 7 项 Native 共 **14/14、0 skip**，unittest **5.017 s**、whole **5.840311115 s**，原 command150/whole180/cleanup3 与内部限制均不变。两份 HIA owner 使用同一次 matching cold 的 B3 构建，实际产生 22 个 fixture 对象，并通过真实 sdist→wheel→隔离安装后的两个目标对象使用。完整两份原摘要按其字节 SHA 读回后，16 项来源、预算、计数、同编译器和范围交叉核对全部通过；这次读回没有重新执行 native 或 solver。该资格没有 ARM 目标执行、机器码 refinement 证明或全后端闭环声明，也没有改变 46ee/a7 的 Runtime 配对。[原公开投影](evidence/0aaaec2-scalar-lowering-qualification.json)保持提交时 `draft_for_review` 字段和原始字节，根代理对原件的复核状态单独记录。该源码自己的原 hosted Core 四项 job 在保留的07:32 UTC观测仍queued；private PASS不改写为完整官方CI通过。
 
+### 10.6 对 22 个保留 ARM 对象的独立证明
+
+后续独立验收读取 0aaa 对应的 **22 份实际保留对象**，没有重新调用 producer 发码，也没有执行 ARM 目标指令。Mac Mach-O 与 Android ELF 各 11 个对象，分别通过一项原始目标门；每个对象有五条义务，共 **110 条查询执行记录、28 份不同 SHA256 的查询内容**。两目标各自保持 180 秒资格与 3 秒清理边界，每次公开证明 CLI 仍限制 15,000 毫秒，原持有进程均完整退出且清理确认。两目标实际 worker wall 分别为 4.313569986 秒和 4.278955532 秒；这不是目标程序性能测量。
+
+五条义务检查：调用前提可满足、栈访问处于已初始化私有 frame、整数保存状态和 SP 保持、直线执行恢复 LR 后返回、完整 x0 等于 Core 结果的零扩展。这是明确位向量模型与前提下的输入性质，cases 文件只保留输入来源，未当作目标执行结果。它们没有证明整个 lowerer、所有程序、完整 ISA/ABI、浮点/SIMD、最终链接图像、装载图像或设备执行。CPython、独立解码/语义模型、Z3、OS 和硬件仍属于相应信任边界。
+
+原 cec9 摘要绑定完整双 owner 选择与计数，没有绑定整个原始 Core/cases/object 表或原 manifest 的完整字节摘要。此次证明绑定本次捕获、与保留 producer receipt 和原 owner 选择一致的字节；**不能补写为自 cec9 起连续原始文件保管已获证明**。首次 metadata 准备对系统 Python 误用私有文件 owner 约束而失败，发生在对象捕获和 solver 运行之前；原失败保留。修正为固定 root-owned 系统解释器增加独立严格读取，私有对象与源码约束没有放宽。
+
+[公开说明](evidence/0aaaec2-retained-arm64-proof/README.md)、[逐对象结果](evidence/0aaaec2-retained-arm64-proof/summary.json)、[包清单](evidence/0aaaec2-retained-arm64-proof/manifest.json)和[原始 Core、对象及 SMT2 复核包](evidence/0aaaec2-retained-arm64-proof/Hepta_HIA_0aaa_Retained_ARM64_Object_Proof_Public_20261212.tar.gz)一并提供。压缩包 39,217 字节，SHA256 **17774f7636cbf1255dfec3e6ba8a1a91620f7fb1b30a4b47cd8fc36a65e425a7**；75 个成员包含 11 Core、11 cases、22 对象、28 去重查询及 summary/manifest/README。公开包省略私有原进程与完整报告；公开摘要不授予执行或生产激活权限。
+
 ## 11. 本轮资格、原始失败与外部状态
 
 ### 11.1 a7 的实际本地结果
@@ -317,6 +329,20 @@ Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control �
 文档中的源特定观察不构成生产选择或新执行授权。本轮没有声称激活生产服务，也没有声称单次调用已实际连续执行 40 小时。
 
 
+### 11.3 后续复核与原 CI 观察
+
+截至 **2026-12-12 09:15:56 UTC**，主干观察仍为 Hepta 4eb5d124、Runtime 7f0d5f16。候选发布与主干合并分别记录。
+
+| 后继 | 已取得的结果 | 尚未完成的结果 |
+|---|---|---|
+| 0aaa / PR #1287 | 原 push/PR 两个 source job 均 SUCCESS；第 10.6 节两个独立供给对象证明门均 PASS | 原 native jobs 150525336929、150525492825 分别在第 46、59 步运行；整套官方 CI 尚未通过 |
+| 3650 / [PR #1289](https://github.com/TrillionniumFoundation/Hepta/pull/1289) | 已发布六命令 discovery 修正；第二次独立 source owner 原 3 项全通过、0 skip，源码与原 Git 元数据前后稳定 | 原 source aggregate FAIL 保留；没有沿用 0aaa 的 cold/native 资格 |
+| c220 / PR #1288 | 原 push/PR source 均 SUCCESS；私有 classic/module PASS 保留；PR native 的 module 步骤已成功 | **原 push native 在 module 原时限失败**；PR native 仍在第 33 步，不能覆盖 push 失败 |
+
+3650 attempt 01 内层三项通过，外层 index 原字节稳定检查失败。后继审计方法对自己的 Git 查询使用独立复制的 index，继续检查 live HEAD/index/source，没有回滚原 index 或删门。attempt 02 原进程 **1a2694a1fff-10ced-d571** 完整成功：原 3 项 / 0 skip，unittest 5.529 秒、whole 5.916511630 秒，120+3 秒限制不变。首次 index 写入者仍未由原证据确定。[3650c850](https://github.com/TrillionniumFoundation/Hepta/commit/3650c8506b03ffc8e8775a337a8af22fe9fc5db5) 的 tree 为 057201caa7d49a582a714b1c32b3d31b0a6c4784；四路径含两份资源、契约源清单及官方派生契约，没有生产编译器功能变更。[独立记录](evidence/3650c85-discovery-source-followup.json)
+
+c220 原 push run **48941780404** / native job **150528258033** 的完整日志已读取并哈希核对。经典 cold 完成 11/11；随后 module 原时限未完成，报告 `owned_process_completed_before_original_deadline=false`、`nested_checks=null`，源码/前驱保管与清理检查为真。包装器只接收按原时限完成的嵌套报告，所以 null 不能解释为语义检查已经失败。日志步骤边界约 180.397 秒，不是 CPU 归因。原 artifact **16608175468** 已取得下载引用，但本快照尚未独立解析 ZIP 成员；下一步读取原 phase 和归档记录，不重跑旧资格或提高时限。[原失败公开记录](evidence/c220037-hosted-module-original-failure.json)
+
 ## 12. 尚未关闭的 blocker 与工作顺序
 
 ### 12.1 当前最紧迫的闭环
@@ -326,7 +352,7 @@ Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control �
 | P0 后继配对 | 当前原失败对应后继验收已完成；下一次 producer 变更需独立绑定 | a7/c3原失败仍保留；c6d原source/native/formal/NDU已通过；46ee/a7三HIA与三broad已全部通过 | 对新的lowerer或discovery资源后继明确冻结source/catalog/pins，再取得需要的当前配对资格；不沿用旧配对标签 |
 | 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
 | P1 | 后端剩余 hosted 所有者 | ARM 编码/封装及有限单函数 SSA/slot/frame 已有显式 HIA owner；Core 准入、封送、文件持有/发布及默认入口仍有 hosted 职责 | 逐个原调用路径移交，独立语义/字节 oracle 与真实安装回归保持 |
-| P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；b999原官方超时保留，独立c220 classic/module私有门已通过、原hosted仍queued | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
+| P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；b999原官方超时保留；c220私有classic/module通过，但原hosted push module再次超时，PR仍在继续 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
 | P1 | 作者工具闭环 | 部分规范性 HIA 源仍由 Python 生成 | 明确规范源；迁移必要作者工具；干净环境复现后才能退休旧工具 |
 | P1 | 普通入口的整套原生服务 | 组件原生化并未消除所有外部存储/协议/系统职责 | 普通 CLI/MCP 的原行为、并发、持久化、崩溃恢复与升级/回滚 |
 | P2 | 跨平台完整发布 | 有限内核证据，不是整套 App/服务 | 对每个实际 OS/CPU/ABI 完成构建、加载、系统接口、安装与恢复 |
@@ -334,9 +360,9 @@ Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control �
 | P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
 | P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
 
-下一条 ordinary MCP 接入已定位到实际代码：`hepta/hia_hosted_scalar_producer.py` 目前仍调用原 Python emitter；0aaa 的独立入口是 `hepta/hia_arm64_scalar_native_lowering.py`。原 Runtime `src/mcp/hia_provider.rs` 只接受两个旧 target profile，未知配置键拒绝，也没有 lowerer/container manifest 与 SHA 字段；不能仅在 Hepta 新增 profile 或偷偷借原 helper/selfhost 字段。最小切片需同步 Hepta worker/producer/receipt 与 Runtime 配置/官方生成 schema，使管理员选中的两份 owner、同 compiler、实际对象和可选五义务证明全链绑定；保留11工具、原caller参数、缺省身份和ARM执行/adopt拒绝。最终新配对的真实pin仅在 `.github/workflows/hia-audited-candidate-integration.yml` 与 `.github/workflows/hia-common-native-integration.yml` 的 `HEPTA_SOURCE_SHA` 更新，并在 `docs/HIA_AGENT_NATIVE_MCP.md` 记明来源；单纯repin不会启用该lowerer。具体新字段和新配对尚未实施，不能把只读设计算成闭环完成。
+普通 MCP 的显式 HIA ARM owner 接入已进入实现。Hepta worker/producer/receipt、控制及文档形成 13 路径冻结候选 tree **74a096bc3eb68fbb29f1669475032090a14eed3a**（parent 3650；实际候选 HEAD 为独立 unborn，尚未发布）。原 metadata job **1a26981d780-10ced-da6c** 完整成功：六个 Python 文件与安装 child 的 AST、两轮四条官方生成命令、Core-only 与 contract check 通过，第二轮字节幂等。新 catalog 为 **249,450 B / SHA256 ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116**；11 个 caller inputSchema 不变，现有 HIA 文件仅 agent_journal 的四个目录指纹常数改变。管理员须完整提供 owner profile、lowering manifest/SHA、container manifest/SHA 五字段；实际双 owner builder 与原 receipt 全链绑定，Core 校验标记只描述配置。Runtime 提供者、router 控制和真实 Rust/SSH 四场联调也已有配套草稿；独立静态复核修正了一处字段层级错误。**截至快照只有 metadata/静态复核，没有新源码 source/native/cold/Rust/联合资格或新发布配对。** 两份 workflow 的真实 Hepta pin、安装来源与当前配对验收仍须独立取得；不能继承 46ee/a7 或 0aaa 的结果。
 
-实际 discovery 资源仍有三命令的旧描述，后继修正候选 tree **057201caa7d49a582a714b1c32b3d31b0a6c4784** 已做官方contract两轮幂等，但首个完整source owner **FAIL**：内层原3项测试全部通过、0skip/5.643s，后置Git index原字节稳定检查失败；源码前后相同、清理完成。根因仍在只读定位，没有新提交或整体PASS；保留失败，不降低index/source稳定门。
+六命令 discovery 修正已作为独立 3650 后继发布。第 11.3 节区分原 aggregate FAIL、修正审计方法后的 3/3 source PASS 与发布身份。资源准确性切片已完成，整套普通入口原生化仍开放。
 
 REA 的 229 OPEN 是原迁移资格账本的状态，不是宣称新 Rust 改动产生 229 个编译错误。整个 Runtime 的全量迁移与 HIA 自己的编译器/Core 自举是不同层次；保留外部 Rust MCP 桥接本身不否定后者，只有整套纯 HIA 产品目标才需要关闭这个更宽的账本。[精确账本](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/rea-native/compatibility/REA_6_8_0_LEDGER.json)
 
@@ -358,7 +384,7 @@ REA 的 229 OPEN 是原迁移资格账本的状态，不是宣称新 Rust 改动
 
 这些进程区间存在并发重叠，239.0839 s 不能当成整个 campaign 的耗时或 CPU 时间。**未完成不等于从未启动**；不能仅从 pending 字段推出后六个阶段没有启动。现有记录尚未确立 CPU 归因，也没有证实某个具体优化可以关闭原时间限制。图像大小有增加，有限匹配比率也不支持稳定加速结论；另一台机器的快结果和 a7 的 cold 均不能覆盖 b999 的原失败。
 
-独立后继 [c22003762a181108dee9278aad86741fc70e0f9c / PR #1288](https://github.com/TrillionniumFoundation/Hepta/pull/1288)，tree **06fe6de6ce1e8b475ea9ba3b3c61226b81769e9b**，已取得单独的原私有资格终态：经典 **11/5049 检查、38 phases PASS，74.433491593 s**；module **5 outer / 5163 nested、38 phases、2 workers PASS，inner/nested wall 为 75.399137330 s**，不是 CLI 总 wall。两者均保留原 **180+3 s** 限制与984成员来源闭包，外层实际HEAD=b999/index06fe的区别也保留。负责verifier核对了完整原collector stdout，并独立取得12449字节原收集文件的size、SHA256与version；没有把stdout重新序列化后的字节称为原文件全字节读取。截至所记观察，根代理直接读原文件因运输错误仍待完成。module原report **115902 B / SHA256 fe6efb31ba51470e27a0c7d42119801d9d9038b68fae492a2943c9072fa67405**，收集摘要 **12449 B / SHA256 e0f6aa6319748ffd225fab84777ef9c6840ecdf53c20712911a86246a57e99fb**。这些新私有结果不让b999原hosted超时消失，也不能直接推出性能收益或一般模块ABI成立；07:42 UTC的原Core/formal四个workflow仍queued，NDU仅研究检查SUCCESS。
+独立后继 [c22003762a181108dee9278aad86741fc70e0f9c / PR #1288](https://github.com/TrillionniumFoundation/Hepta/pull/1288)，tree **06fe6de6ce1e8b475ea9ba3b3c61226b81769e9b**，已取得单独的原私有资格终态：经典 **11/5049 检查、38 phases PASS，74.433491593 s**；module **5 outer / 5163 nested、38 phases、2 workers PASS，inner/nested wall 为 75.399137330 s**，不是 CLI 总 wall。两者均保留原 **180+3 s** 限制与984成员来源闭包，外层实际HEAD=b999/index06fe的区别也保留。负责verifier核对了完整原collector stdout，并独立取得12449字节原收集文件的size、SHA256与version；没有把stdout重新序列化后的字节称为原文件全字节读取。此前运输错误后，根代理已完整读取并按原 SHA 核对这份 12,449 字节原收集文件；该次只读复核没有新增资格。module原report **115902 B / SHA256 fe6efb31ba51470e27a0c7d42119801d9d9038b68fae492a2943c9072fa67405**，收集摘要 **12449 B / SHA256 e0f6aa6319748ffd225fab84777ef9c6840ecdf53c20712911a86246a57e99fb**。这些新私有结果不让 b999 原 hosted 超时消失，也不能推出性能收益或一般模块 ABI 成立。07:42 UTC queued 是历史快照；第 11.3 节记录 c220 自己的原 push module 已失败，PR 对应步骤已通过而整 job 仍运行。[原私有资格投影](evidence/c220037-observer-copy-private-qualification.json)与原 hosted 失败分别保留。
 
 下一步应沿原时间线区分开场准备、并发进程和证据收尾，补足具体瓶颈归因，再验证精确修改是否在同一预算内完成原义务。模块接口、独立链接及跨模块语义约束仍需单独验收。直接提高 128 函数或 8192 操作常数不足以完成模块架构，也不能自动关闭时间边界。
 
