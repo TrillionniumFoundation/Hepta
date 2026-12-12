@@ -32,13 +32,28 @@ def main(argv=None):
     parser.add_argument("--selfhost-compiler-sha256")
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
-    from .hia_hosted_scalar_producer import PROFILES, PROOF_PROFILE, hosted_scalar_producer_scope
+    from .hia_hosted_scalar_producer import (
+        PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, hosted_scalar_producer_scope,
+    )
     parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
     parser.add_argument("--hosted-scalar-object-proof-profile", choices=(PROOF_PROFILE,))
+    parser.add_argument("--hosted-scalar-object-owner-profile", choices=(NATIVE_OWNER_PROFILE,))
+    parser.add_argument("--hosted-scalar-object-lowering-manifest")
+    parser.add_argument("--hosted-scalar-object-lowering-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-container-manifest")
+    parser.add_argument("--hosted-scalar-object-container-manifest-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
     try:
+        owner_fields = (args.hosted_scalar_object_owner_profile,
+            args.hosted_scalar_object_lowering_manifest, args.hosted_scalar_object_lowering_manifest_sha256,
+            args.hosted_scalar_object_container_manifest, args.hosted_scalar_object_container_manifest_sha256)
+        if any(value is not None for value in owner_fields):
+            if not all(type(value) is str and value for value in owner_fields):
+                raise ValueError("native ARM64 owner selection requires all five operator fields")
+            if args.hosted_scalar_object_profile is None:
+                raise ValueError("native ARM64 owner selection requires an explicit ARM object producer")
         if args.hosted_scalar_object_proof_profile is not None and args.hosted_scalar_object_profile is None:
             raise ValueError("hosted scalar object proof requires an explicit hosted scalar object producer")
         if args.hosted_scalar_object_profile is not None and any(value is not None for value in (
@@ -46,12 +61,18 @@ def main(argv=None):
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                 args.selfhost_delivery_profile, args.selfhost_execution_profile)):
             raise ValueError("hosted scalar object selection is exclusive with native helpers and selfhost selections")
-        with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256),
+        with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                arm64_object_owner=owner_fields if args.hosted_scalar_object_owner_profile is not None else None),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                                       delivery_profile=args.selfhost_delivery_profile,
                                       execution_profile=args.selfhost_execution_profile),
               hosted_scalar_producer_scope(args.hosted_scalar_object_profile,
-                                           proof_profile=args.hosted_scalar_object_proof_profile)):
+                  proof_profile=args.hosted_scalar_object_proof_profile,
+                  owner_profile=args.hosted_scalar_object_owner_profile,
+                  lowering_manifest=args.hosted_scalar_object_lowering_manifest,
+                  lowering_manifest_sha256=args.hosted_scalar_object_lowering_manifest_sha256,
+                  container_manifest=args.hosted_scalar_object_container_manifest,
+                  container_manifest_sha256=args.hosted_scalar_object_container_manifest_sha256)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.

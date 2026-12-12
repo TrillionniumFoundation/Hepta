@@ -8,7 +8,7 @@ during the candidate observations.
 from __future__ import annotations
 
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from copy import deepcopy
 import ctypes
 from hashlib import sha256
@@ -616,6 +616,387 @@ class Arm64ScalarLoweringNativeTests(unittest.TestCase):
         self.write_record('publication-control.json', {'scope': self.scope, 'receipt': receipt,
             'existing_bytes_preserved': existing.read_bytes().hex(), 'target_native_calls': 0})
 
+    @contextmanager
+    def selected_mcp(self, label, target, *, proof_enabled=False):
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_hosted_scalar_producer import (
+            ANDROID_PROFILE, MACOS_PROFILE, NATIVE_OWNER_PROFILE, PROOF_PROFILE,
+            hosted_scalar_producer_scope,
+        )
+        from tools.hia_agent_native_qualification import Session, ToolClient
+        from hepta.hia_native_helpers import native_helpers_scope
+        profile = MACOS_PROFILE if target == TARGETS[0] else ANDROID_PROFILE
+        visits = getattr(self, "_mcp_observation_visits", {})
+        visits[label] = visits.get(label, 0) + 1
+        self._mcp_observation_visits = visits
+        visit = visits[label]
+        options = self.options(target)
+        del options["target"]
+        owner_fields = (NATIVE_OWNER_PROFILE, str(self.lowering_manifest), self.lowering_pin,
+                        str(self.container_manifest), self.container_pin)
+        with native_helpers_scope(arm64_object_owner=owner_fields), hosted_scalar_producer_scope(
+                profile, owner_profile=NATIVE_OWNER_PROFILE,
+                proof_profile=PROOF_PROFILE if proof_enabled else None, **options):
+            service = HIAAgentService(self.folder / label)
+            client = ToolClient(service.call)
+            try:
+                session = Session(client, prefix=label)
+                yield service, session
+            finally:
+                self.write_record(label + "-calls-" + str(visit) + ".json", client.records)
+                service.close()
+
+    def prepare_mcp(self, session):
+        example = session.read_json(session.manifest["resources"]["examples"])
+        session.freeze(example["workload"], objective=example["objective"],
+                       budget={"max_total_wall_ms": 60000})
+        program = session.import_program(example["core"])
+        admitted = session.verify(program)
+        self.assertEqual([row["claim"] for row in admitted["checks"]], ["core_admission"])
+        self.assertEqual([row["status"] for row in admitted["checks"]], ["proved"])
+        self.assertFalse(admitted["checks"][0]["global_safety_proved"])
+        self.assertFalse(admitted["checks"][0]["execution_authority_granted"])
+        return program, admitted
+
+    def test_ordinary_mcp_uses_actual_two_owners_and_replays_without_reemission(self):
+        from hepta.hia_hosted_scalar_producer import (
+            NATIVE_OWNER_PROFILE, NATIVE_IDENTITY_SCHEMA, NATIVE_BUILD_SCHEMA,
+            NATIVE_RECEIPT_SCHEMA, NATIVE_OBJECT_SCHEMA,
+        )
+        lower_call = lowering.NativeArm64ScalarLowering.lower_packet
+        wrap_call = container.NativeArm64ObjectContainer.wrap
+        calls = Counter()
+        def actual_lower(owner, packet):
+            self.assertIsInstance(owner._entry, ctypes._CFuncPtr)
+            calls["lowering"] += 1
+            return lower_call(owner, packet)
+        def actual_wrap(owner, target, symbol, text):
+            self.assertIsInstance(owner._entry, ctypes._CFuncPtr)
+            calls["container"] += 1
+            return wrap_call(owner, target, symbol, text)
+        observations = []
+        with forbid_retained(), \
+             patch.object(lowering.NativeArm64ScalarLowering, "lower_packet", actual_lower), \
+             patch.object(container.NativeArm64ObjectContainer, "wrap", actual_wrap):
+            for index, target in enumerate(TARGETS):
+                label = "mcp-native-owner-" + str(index)
+                before = calls.copy()
+                with self.selected_mcp(label, target) as (service, session):
+                    program, admitted = self.prepare_mcp(session)
+                    self.assertEqual(calls, before, "Core admission must not invoke either native byte owner")
+                    self.assertEqual(admitted["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                    self.assertEqual(admitted["target_triple"], target)
+                    self.assertEqual(admitted["object_format"], "MACHO64" if index == 0 else "ELF64")
+                    self.assertNotIn("hosted_scalar_object_proof_profile", admitted)
+                    backend = session.read_json(session.manifest["profile_manifests"]["backend"])
+                    producer = backend["producer"]
+                    self.assertEqual(producer["schema"], NATIVE_IDENTITY_SCHEMA)
+                    self.assertEqual(producer["kind"], "native-arm64-object")
+                    self.assertEqual(producer["lowering_identity"], dict(self.lowering_selection.identity))
+                    self.assertEqual(producer["container_identity"], dict(self.container_selection.identity))
+                    command = [sys.executable, "-B", "-m", "hepta.hia_agent_worker",
+                        "--installation-manifest", "--hosted-scalar-object-profile", producer["profile"],
+                        "--hosted-scalar-object-owner-profile", NATIVE_OWNER_PROFILE,
+                        "--hosted-scalar-object-lowering-manifest", str(self.lowering_manifest),
+                        "--hosted-scalar-object-lowering-manifest-sha256", self.lowering_pin,
+                        "--hosted-scalar-object-container-manifest", str(self.container_manifest),
+                        "--hosted-scalar-object-container-manifest-sha256", self.container_pin]
+                    queried = subprocess.run(command, cwd=Path(__file__).resolve().parents[1],
+                                             capture_output=True, timeout=20)
+                    (self.folder / (label + "-worker.stdout")).write_bytes(queried.stdout)
+                    (self.folder / (label + "-worker.stderr")).write_bytes(queried.stderr)
+                    self.write_record(label + "-worker.json", {"argv": command,
+                        "returncode": queried.returncode, "timeout_seconds": 20,
+                        "stdout_sha256": sha256(queried.stdout).hexdigest(),
+                        "stderr_sha256": sha256(queried.stderr).hexdigest()})
+                    self.assertEqual(queried.returncode, 0, queried.stderr)
+                    self.assertEqual(json.loads(queried.stdout), service.identities)
+                    arguments = session.arguments(candidate=program, backend_profile=session.backend,
+                        output_kind="object", codegen={"kind": "canonical", "lowering_profile": session.profiles["lowering"]},
+                        verification_receipts=[admitted["verification_receipt"]])
+                    response = session.client.call("hia_emit", arguments)
+                    result = response["result"]
+                    self.assertEqual(calls, before + Counter(lowering=1, container=1))
+                    self.assertEqual(result["codegen_backend"], "hia-native-arm64")
+                    self.assertEqual(result["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                    self.assertEqual(result["target_triple"], target)
+                    self.assertFalse(result["linker_used"])
+                    self.assertFalse(result["native_execution_observed"])
+                    data = session.read(result["native_artifact"])
+                    record = session.read_json(result["build_receipt"])
+                    self.assertEqual(record["schema"], NATIVE_RECEIPT_SCHEMA)
+                    build = record["native_build"]
+                    self.assertEqual(build["schema"], NATIVE_BUILD_SCHEMA)
+                    self.assertEqual(build["producer"], producer)
+                    raw = build["producer_receipt"]
+                    self.assertEqual(raw["schema"], "hepta.hia.arm64-scalar-native-lowering-object-build.v1")
+                    self.assertEqual(raw["profile"], NATIVE_OWNER_PROFILE)
+                    self.assertEqual(raw["artifact_sha256"], sha256(data).hexdigest())
+                    self.assertEqual(raw["lowering_identity"], dict(self.lowering_selection.identity))
+                    self.assertEqual(raw["container_identity"], dict(self.container_selection.identity))
+                    self.assertEqual(raw["compiler_sha256"], dict(self.lowering_selection.identity)["compiler_sha256"])
+                    self.assertFalse(raw["mcp_producer_available"], "standalone receipt scope must remain original")
+                    _, object_metadata = service.store.get(record["object_artifact"], kind="build-object")
+                    self.assertEqual(object_metadata["schema"], NATIVE_OBJECT_SCHEMA)
+                    current = service._build_inputs(result["build_receipt"], session.context, result["native_artifact"])
+                    self.assertEqual(current[1], data)
+                    self.assertEqual(current[2], data)
+                    self.assertEqual(session.client.call("hia_emit", arguments), response)
+                    self.assertEqual(calls, before + Counter(lowering=1, container=1))
+                    observations.append({"target": target, "response": response, "build_receipt": record,
+                        "candidate": program, "core_sha256": raw["core_sha256"],
+                        "object_sha256": sha256(data).hexdigest()})
+                with self.selected_mcp(label, target) as (service, _):
+                    self.assertEqual(service.call("hia_emit", arguments), response)
+                    self.assertEqual(calls, before + Counter(lowering=1, container=1))
+        from hepta.hia_native_helpers import native_helpers_scope, native_helpers_identity
+        from hepta.hia_agent_identity_native import installed_agent_identity
+        with self.selected_mcp("mcp-native-owner-scope-refusals", TARGETS[1]):
+            self.assertEqual(native_helpers_identity(), {})
+            with patch("hepta.hia_json_preflight_native._load_manifest",
+                       side_effect=AssertionError("unregistered helper reached the general loader")):
+                with self.assertRaisesRegex(ValueError, "outside the pinned"):
+                    installed_agent_identity(str(self.lowering_manifest))
+        with native_helpers_scope():
+            with self.assertRaisesRegex(ValueError, "outside the pinned"):
+                lowering.installed_arm64_scalar_lowering(str(self.lowering_manifest))
+        self.assertEqual(calls, Counter(lowering=2, container=2))
+        self.write_record("mcp-native-owner-objects.json", {"scope": self.scope,
+            "observations": observations, "actual_native_byte_owner_calls": dict(calls),
+            "core_admission_invoked_owner": False, "replay_invoked_owner": False,
+            "target_native_calls": 0})
+
+    def test_actual_one_request_worker_admits_emits_and_replays_both_owner_targets(self):
+        from hepta.hia_agent_store import wire
+        from hepta.hia_hosted_scalar_producer import (
+            NATIVE_OWNER_PROFILE, MACOS_PROFILE, ANDROID_PROFILE,
+            NATIVE_RECEIPT_SCHEMA, NATIVE_BUILD_SCHEMA,
+        )
+        from tools.hia_agent_native_qualification import Session, ToolClient
+        observations = []
+        for index, target in enumerate(TARGETS):
+            label = "actual-native-owner-worker-" + str(index)
+            folder = self.folder / label
+            folder.mkdir()
+            state = folder / "state"
+            flags = ["--hosted-scalar-object-profile",
+                     MACOS_PROFILE if target == TARGETS[0] else ANDROID_PROFILE,
+                     "--hosted-scalar-object-owner-profile", NATIVE_OWNER_PROFILE,
+                     "--hosted-scalar-object-lowering-manifest", str(self.lowering_manifest),
+                     "--hosted-scalar-object-lowering-manifest-sha256", self.lowering_pin,
+                     "--hosted-scalar-object-container-manifest", str(self.container_manifest),
+                     "--hosted-scalar-object-container-manifest-sha256", self.container_pin]
+            commands = []
+
+            def worker(request=None):
+                arguments = ["--installation-manifest"] if request is None else [
+                    "--state-root", str(state), "--request-json-stdin",
+                    "--expected-worker-sha256", identities["worker_sha256"],
+                    "--expected-backend-sha256", identities["backend_sha256"],
+                    "--expected-catalog-sha256", identities["catalog_sha256"]]
+                command = [sys.executable, "-B", "-m", "hepta.hia_agent_worker", *arguments, *flags]
+                result = subprocess.run(command, input=b"" if request is None else wire(request),
+                    cwd=Path(__file__).resolve().parents[1], capture_output=True, timeout=20)
+                visit = len(commands)
+                (folder / (str(visit) + ".stdout")).write_bytes(result.stdout)
+                (folder / (str(visit) + ".stderr")).write_bytes(result.stderr)
+                if request is not None:
+                    (folder / (str(visit) + ".request.json")).write_bytes(wire(request))
+                commands.append({"argv": command, "returncode": result.returncode,
+                    "timeout_seconds": 20, "request_sha256": None if request is None else request["request_sha256"],
+                    "stdout_sha256": sha256(result.stdout).hexdigest(),
+                    "stderr_sha256": sha256(result.stderr).hexdigest()})
+                (folder / "commands.json").write_text(json.dumps(commands, indent=2, sort_keys=True) + "\n")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout)
+
+            identities = worker()
+            self.assertEqual(set(identities), {"worker_sha256", "backend_sha256", "catalog_sha256"})
+            profile_sha = sha256(wire({"schema": "hepta.test.native-arm64-worker-profile.v1",
+                "target": target, "operator_flags": flags, "installation": identities})).hexdigest()
+
+            def call(tool, arguments):
+                request = {"schema": "hia-agent-worker-request-v1", "tool": tool,
+                    "arguments": arguments, "profile_sha256": profile_sha,
+                    "catalog_sha256": identities["catalog_sha256"]}
+                request["request_sha256"] = sha256(wire(request)).hexdigest()
+                report = worker(request)
+                self.assertEqual(report["schema"], "hia-agent-worker-report-v1")
+                self.assertIs(report["complete"], True)
+                for field in ("tool", "request_sha256", "profile_sha256", "catalog_sha256"):
+                    self.assertEqual(report[field], request[field])
+                for field in ("worker_sha256", "backend_sha256", "catalog_sha256"):
+                    self.assertEqual(report[field], identities[field])
+                self.assertNotIn("native_helpers_sha256", report)
+                return report["response"]
+
+            client = ToolClient(call)
+            try:
+                session = Session(client, prefix=label)
+                program, admitted = self.prepare_mcp(session)
+                self.assertEqual(admitted["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                self.assertEqual(admitted["target_triple"], target)
+                self.assertNotIn("hosted_scalar_object_proof_profile", admitted)
+                document = session.read_json(program)
+                expected = hosted_object(verify_program(document), target)
+                arguments = session.arguments(candidate=program, backend_profile=session.backend,
+                    output_kind="object",
+                    codegen={"kind": "canonical", "lowering_profile": session.profiles["lowering"]},
+                    verification_receipts=[admitted["verification_receipt"]])
+                first = client.call("hia_emit", arguments)
+                emitted = first["result"]
+                data = session.read(emitted["native_artifact"])
+                record = session.read_json(emitted["build_receipt"])
+                self.assertEqual(data, expected.object_bytes)
+                self.assertEqual(emitted["codegen_backend"], "hia-native-arm64")
+                self.assertEqual(emitted["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                self.assertEqual(emitted["target_triple"], target)
+                self.assertEqual(emitted["object_format"], "MACHO64" if index == 0 else "ELF64")
+                self.assertFalse(emitted["linker_used"])
+                self.assertFalse(emitted["native_execution_observed"])
+                self.assertEqual(record["schema"], NATIVE_RECEIPT_SCHEMA)
+                self.assertEqual(record["native_build"]["schema"], NATIVE_BUILD_SCHEMA)
+                raw = record["native_build"]["producer_receipt"]
+                self.assertEqual(raw["schema"], "hepta.hia.arm64-scalar-native-lowering-object-build.v1")
+                self.assertEqual(raw["artifact_sha256"], sha256(data).hexdigest())
+                self.assertEqual(raw["core_sha256"], verify_program(document).sha256)
+                self.assertEqual(raw["text_sha256"], sha256(expected.text_bytes).hexdigest())
+                self.assertEqual(raw["lowering_identity"], dict(self.lowering_selection.identity))
+                self.assertEqual(raw["container_identity"], dict(self.container_selection.identity))
+                self.assertEqual(raw["compiler_sha256"], dict(self.lowering_selection.identity)["compiler_sha256"])
+                self.assertTrue(raw["native_owners_share_compiler_sha256"])
+                self.assertFalse(raw["fallback_used"])
+                # Each call starts the ordinary one-request worker anew. Reusing
+                # exactly this key/body must observe the persisted result.
+                self.assertEqual(client.call("hia_emit", arguments), first)
+                self.assertEqual(session.read(emitted["native_artifact"]), data)
+                (folder / "actual-object.o").write_bytes(data)
+                (folder / "actual-core.json").write_bytes(wire(document))
+                observations.append({"target": target, "installation": identities,
+                    "profile_sha256": profile_sha, "response": first, "build_receipt": record,
+                    "object_sha256": sha256(data).hexdigest(),
+                    "fresh_worker_commands": len(commands), "same_key_replay_equal": True})
+            finally:
+                (folder / "tool-calls.json").write_text(json.dumps(client.records, indent=2, sort_keys=True) + "\n")
+        self.write_record("actual-one-request-worker-native-owners.json", {
+            "scope": self.scope, "observations": observations,
+            "actual_worker_processes": True, "mocked_worker_success": False,
+            "target_native_calls": 0, "machine_proof_claimed": False})
+
+    def test_ordinary_mcp_failures_and_actual_receipts_never_fall_back(self):
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_agent_store import AgentRejected
+        from hepta.hia_hosted_scalar_producer import ANDROID_PROFILE, hosted_scalar_producer_scope
+        label = "mcp-native-owner-refusal"
+        with forbid_retained(), self.selected_mcp(label, TARGETS[1]) as (service, session):
+            program, admitted = self.prepare_mcp(session)
+            arguments = session.arguments(candidate=program, backend_profile=session.backend,
+                output_kind="object", codegen={"kind": "canonical", "lowering_profile": session.profiles["lowering"]},
+                verification_receipts=[admitted["verification_receipt"]])
+            response = session.client.call("hia_emit", arguments)
+            result = response["result"]
+            record, data, _, checked = service._build_inputs(
+                result["build_receipt"], session.context, result["native_artifact"])
+            raw = record["native_build"]["producer_receipt"]
+            variants = []
+            for field, value in (("schema", "hepta.hia.android-arm64-scalar-object-build.v1"),
+                                 ("text_sha256", "0" * 64), ("source_snapshot_sha256", "0" * 64),
+                                 ("compiler_sha256", "0" * 64), ("native_owners_share_compiler_sha256", False)):
+                changed = deepcopy(raw)
+                changed[field] = value
+                variants.append((field, changed))
+            for field in ("lowering_identity", "container_identity"):
+                changed = deepcopy(raw)
+                changed[field]["manifest_sha256"] = "0" * 64
+                variants.append((field, changed))
+            for field, changed in variants:
+                with self.subTest(receipt_field=field), self.assertRaises(AgentRejected):
+                    service.hosted_scalar.check_receipt(changed, checked, data)
+            failed_arguments = deepcopy(arguments)
+            failed_arguments["request_key"] += "-owner-failure"
+            with patch.object(lowering.NativeArm64ScalarLowering, "lower_packet",
+                              side_effect=ValueError("selected native lowerer refused")) as failed_owner, \
+                 patch.object(container.NativeArm64ObjectContainer, "wrap",
+                              side_effect=AssertionError("container invoked after failed lowerer")) as unused_container:
+                failed = session.client.call("hia_emit", failed_arguments, expected_status="rejected")
+            self.assertEqual(failed_owner.call_count, 1)
+            unused_container.assert_not_called()
+            self.assertNotIn("result", failed)
+            for claim in ("encoding_check", "behavior_equivalence", "lowering_refinement"):
+                rejected = session.client.call("hia_verify", session.arguments(
+                    candidate=program, base_program=program if claim == "behavior_equivalence" else None,
+                    validation_profile=session.profiles["validation"],
+                    subject={"kind": "native_artifact", "backend_profile": session.backend,
+                             "native_artifact": result["native_artifact"], "build_receipt": result["build_receipt"]},
+                    claims=[claim]), expected_status="rejected")
+                self.assertEqual(rejected["error"]["code"], "E_HIA_HOSTED_SCALAR_PROFILE")
+        with hosted_scalar_producer_scope(ANDROID_PROFILE):
+            service = HIAAgentService(self.folder / label)
+            try:
+                conflict = service.call("hia_emit", arguments)
+                self.assertEqual(conflict["status"], "rejected")
+                self.assertEqual(conflict["error"]["code"], "E_HIA_REQUEST_CONFLICT")
+            finally:
+                service.close()
+        self.write_record("mcp-native-owner-refusals.json", {
+            "scope": self.scope, "receipt_refusals": [field for field, _ in variants],
+            "actual_owner_failure": failed, "old_producer_replay": conflict,
+            "fallback_used": False, "target_native_calls": 0})
+
+    def test_ordinary_mcp_actual_object_proof_binds_both_owners_and_original_queries(self):
+        from hepta import hia_arm64_object_proof as proof
+        from hepta.hia_hosted_scalar_producer import HostedScalarObjectProducer, NATIVE_OWNER_PROFILE
+        observations = []
+        for index, target in enumerate(TARGETS):
+            label = "mcp-native-owner-proof-" + str(index)
+            with forbid_retained(), self.selected_mcp(label, target, proof_enabled=True) as (service, session):
+                program, admitted = self.prepare_mcp(session)
+                emitted = session.emit(program, receipts=[admitted["verification_receipt"]], kind="object")
+                arguments = session.arguments(candidate=program, base_program=None,
+                    validation_profile=session.profiles["validation"], claims=["lowering_refinement"],
+                    subject={"kind": "native_artifact", "backend_profile": session.backend,
+                             "native_artifact": emitted["native_artifact"], "build_receipt": emitted["build_receipt"]})
+                with patch.object(HostedScalarObjectProducer, "build",
+                                  side_effect=AssertionError("proof reemitted the object")):
+                    response = session.client.call("hia_verify", arguments)
+                self.write_record(label + "-response.json", response)
+                check = response["result"]["checks"][0]
+                evidence, _ = service.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+                self.write_record(label + "-evidence.json", evidence)
+                self.assertEqual(check["status"], "proved", evidence)
+                self.assertEqual(check["checker"]["method"], proof.METHOD)
+                self.assertEqual(check["checker"]["name"], proof.CHECKER)
+                self.assertEqual(check["checker"]["solver"]["version"], "4.15.4")
+                self.assertEqual(response["result"]["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                self.assertEqual(response["result"]["target_triple"], target)
+                self.assertFalse(check["global_safety_proved"])
+                self.assertFalse(check["execution_authority_granted"])
+                binding = evidence["artifact_binding"]
+                self.assertEqual(binding["hosted_scalar_object_owner_profile"], NATIVE_OWNER_PROFILE)
+                self.assertEqual(binding["lowering_identity"], dict(self.lowering_selection.identity))
+                self.assertEqual(binding["container_identity"], dict(self.container_selection.identity))
+                self.assertEqual(binding["compiler_sha256"], dict(self.lowering_selection.identity)["compiler_sha256"])
+                self.assertTrue(evidence["owner"]["terminal_accepted"])
+                self.assertTrue(evidence["owner"]["leader_reaped"])
+                self.assertTrue(evidence["retention_complete"])
+                self.assertFalse(evidence["owner"]["workspace_retained"])
+                self.assertLessEqual(evidence["owner"]["internal_timeout_ms"], 15000)
+                self.assertEqual([(row["name"], row["result"]) for row in evidence["validation"]["obligations"]],
+                                 list(proof.OBLIGATIONS))
+                self.assertEqual(len(evidence["queries"]), 5)
+                for row, query in zip(evidence["validation"]["obligations"], evidence["queries"]):
+                    raw = session.read(query["artifact"])
+                    self.assertEqual(sha256(raw).hexdigest(), row["smt2_sha256"])
+                    self.assertEqual(len(raw), row["bytes"])
+                service._verification(response["result"]["verification_receipt"], session.context, program)
+                with patch.object(proof, "run", side_effect=AssertionError("replay relaunched proof owner")):
+                    self.assertEqual(service.call("hia_verify", arguments), response)
+                observations.append({"target": target, "response": response, "evidence": evidence})
+        self.write_record("mcp-native-owner-proof.json", {"scope": self.scope,
+            "observations": observations, "fresh_owned_proofs": 2, "original_queries": 10,
+            "proof_reemitted_object": False, "replay_reran_owner": False,
+            "target_native_calls": 0})
+
     def test_actual_sdist_wheel_install_uses_both_owners_without_authoring_fallback(self):
         from hepta import hia_agent_contract as contract
         from tools.qualify_hia_macos_arm64_scalar import fixtures
@@ -687,9 +1068,13 @@ class Arm64ScalarLoweringNativeTests(unittest.TestCase):
                  '--no-index', '--target', str(installed), str(wheel)], 'install')
         document = fixtures()[0]['document']
         expected = {target: hosted_object(verify_program(document), target).sha256 for target in TARGETS}
+        from hepta.hia_agent_service import HIAAgentService
+        mcp_document = HIAAgentService._examples("hepta.hia.program.v8")["core"]
+        mcp_expected = {target: hosted_object(verify_program(mcp_document), target).sha256 for target in TARGETS}
         inputs = case / 'inputs.json'
-        inputs.write_text(json.dumps({'document': document, 'expected': expected}, sort_keys=True))
-        child = r'''import ctypes,importlib.abc,json,os,sys
+        inputs.write_text(json.dumps({'document': document, 'expected': expected,
+                                      'mcp_expected': mcp_expected}, sort_keys=True))
+        child = r'''import base64,ctypes,importlib.abc,json,os,sys
 from hashlib import sha256
 from pathlib import Path
 installed=Path(sys.argv[1])
@@ -746,6 +1131,109 @@ for i,(target,expected) in enumerate(inputs['expected'].items()):
     assert result['lowering_identity']['compiler_sha256']==result['container_identity']['compiler_sha256']
     assert not result['target_execution_established'] and not result['whole_backend_self_hosted']
     rows.append(result)
+from hepta import hia_agent_service as agent_service
+from hepta import hia_hosted_scalar_producer as agent_producer
+from hepta.hia_agent_contract import validate
+from hepta.hia_native_helpers import native_helpers_scope
+for module in (agent_service,agent_producer):
+    location=Path(module.__file__).resolve()
+    assert installed in location.parents
+    locations[module.__name__]=str(location)
+mcp_rows=[]
+for i,(target,expected) in enumerate(inputs['mcp_expected'].items()):
+    profile=(agent_producer.MACOS_PROFILE if target=='arm64-apple-macos13'
+             else agent_producer.ANDROID_PROFILE)
+    owner_fields=(agent_producer.NATIVE_OWNER_PROFILE,sys.argv[2],sys.argv[3],sys.argv[4],sys.argv[5])
+    with native_helpers_scope(arm64_object_owner=owner_fields), agent_producer.hosted_scalar_producer_scope(
+            profile,owner_profile=agent_producer.NATIVE_OWNER_PROFILE,
+            lowering_manifest=sys.argv[2],lowering_manifest_sha256=sys.argv[3],
+            container_manifest=sys.argv[4],container_manifest_sha256=sys.argv[5]):
+        service=agent_service.HIAAgentService(Path(sys.argv[7])/('installed-mcp-'+str(i)))
+        try:
+            calls=[]
+            sequence=0
+            def call(tool,arguments):
+                response=service.call(tool,arguments)
+                validate(response,service.tools[tool]['outputSchema'])
+                calls.append({'tool':tool,'arguments':arguments,'response':response})
+                assert response['status']=='completed',response
+                return response['result']
+            description=call('hia_describe',{'section':'manifest'})
+            catalog=description['catalog_sha256']
+            def read(artifact):
+                result=bytearray()
+                cursor=None
+                while True:
+                    args={'catalog_sha256':catalog,'artifact':artifact,'max_bytes':65536}
+                    if cursor is not None: args['cursor']=cursor
+                    page=call('hia_read',args)
+                    assert page['artifact']==artifact
+                    result.extend(page['content'].encode('utf-8') if page['encoding']=='utf8'
+                                  else base64.b64decode(page['content'],validate=True))
+                    cursor=page['next_cursor']
+                    if cursor is None: break
+                assert sha256(result).hexdigest()==artifact['sha256']
+                return bytes(result)
+            manifest=json.loads(read(description['manifest']))
+            profiles=manifest['profiles']
+            actual_catalog=read(manifest['resources']['tool_catalog'])
+            assert sha256(actual_catalog).hexdigest()==catalog
+            assert len(json.loads(actual_catalog)['tools'])==11
+            example=json.loads(read(manifest['resources']['examples']))
+            def arguments(**fields):
+                global sequence
+                sequence+=1
+                return {'catalog_sha256':catalog,'request_key':'installed-native-owner/'+str(sequence),**fields}
+            def artifact(value):
+                return call('hia_artifact',arguments(artifact_profile=profiles['artifact'],
+                    source={'kind':'utf8','text':json.dumps(value)}))['artifact']
+            context=call('hia_context',arguments(
+                compiler_profile=profiles['compiler'],target_profile=profiles['target'],
+                baseline_program=None,workload=artifact(example['workload']),
+                objective=artifact(example['objective']),budget={
+                    'max_candidates':2,'max_model_tokens':0,'max_total_wall_ms':30000,
+                    'max_native_wall_ms':1000,'max_memory_bytes':'67108864',
+                    'cost_policy':artifact(example['cost_policy'])}))['context']
+            program=call('hia_candidate',arguments(context=context,change={
+                'kind':'import','format':'core-json','source':artifact(example['core'])}))['candidate']
+            admitted=call('hia_verify',arguments(context=context,candidate=program,base_program=None,
+                validation_profile=profiles['validation'],subject={'kind':'core'},claims=['core_admission']))
+            assert admitted['hosted_scalar_object_owner_profile']==agent_producer.NATIVE_OWNER_PROFILE
+            assert admitted['target_triple']==target
+            assert 'hosted_scalar_object_proof_profile' not in admitted
+            emit_args=arguments(context=context,candidate=program,backend_profile=profiles['backend'],
+                output_kind='object',codegen={'kind':'canonical','lowering_profile':profiles['lowering']},
+                verification_receipts=[admitted['verification_receipt']])
+            emitted=call('hia_emit',emit_args)
+            data=read(emitted['native_artifact'])
+            record=json.loads(read(emitted['build_receipt']))
+            assert emitted['codegen_backend']=='hia-native-arm64'
+            assert emitted['hosted_scalar_object_owner_profile']==agent_producer.NATIVE_OWNER_PROFILE
+            assert emitted['target_triple']==target
+            assert emitted['object_format']==('MACHO64' if target=='arm64-apple-macos13' else 'ELF64')
+            assert not emitted['native_execution_observed'] and not emitted['linker_used']
+            assert sha256(data).hexdigest()==expected
+            assert record['schema']==agent_producer.NATIVE_RECEIPT_SCHEMA
+            raw=record['native_build']['producer_receipt']
+            assert raw['schema']=='hepta.hia.arm64-scalar-native-lowering-object-build.v1'
+            assert raw['lowering_identity']['manifest_sha256']==sys.argv[3]
+            assert raw['container_identity']['manifest_sha256']==sys.argv[5]
+            assert raw['compiler_sha256']==raw['lowering_identity']['compiler_sha256']==raw['container_identity']['compiler_sha256']
+            def no_reemission(*args,**kwargs):
+                raise AssertionError('installed replay reemitted the native object')
+            selected=service.hosted_scalar
+            original_build=type(selected).build
+            type(selected).build=no_reemission
+            try:
+                assert call('hia_emit',emit_args)==emitted
+            finally:
+                type(selected).build=original_build
+            (Path(sys.argv[7])/('installed-mcp-'+str(i)+'.o')).write_bytes(data)
+            (Path(sys.argv[7])/('installed-mcp-'+str(i)+'-calls.json')).write_text(json.dumps(calls,sort_keys=True))
+            mcp_rows.append({'target':target,'result':emitted,'build_receipt':record,
+                             'object_sha256':sha256(data).hexdigest()})
+        finally:
+            service.close()
 custody=[]
 for module,loader,manifest,native in [
     (lowering,lowering.installed_arm64_scalar_lowering,sys.argv[2],lowering_native),
@@ -775,7 +1263,7 @@ for module,loader,manifest,native in [
     custody.append({'module':module.__name__,'source_sha256':sha256(original).hexdigest(),
                     'image_sha256':native.image_sha256,'source_drift_and_missing_rejected':True})
 print(json.dumps({'status':'INSTALLED_NATIVE_ARM64_SCALAR_LOWERING_PASS','objects':rows,
-    'custody':custody,'module_locations':locations,'isolated':sys.flags.isolated,
+    'mcp_objects':mcp_rows,'custody':custody,'module_locations':locations,'isolated':sys.flags.isolated,
     'no_site':sys.flags.no_site,'path':os.environ.get('PATH'),
     'authoring_tools_forbidden':True,'retained_byte_owners_forbidden':True,
     'target_native_calls':0},sort_keys=True))
@@ -792,6 +1280,10 @@ print(json.dumps({'status':'INSTALLED_NATIVE_ARM64_SCALAR_LOWERING_PASS','object
         observation = json.loads(result.stdout)
         self.assertEqual(observation['status'], 'INSTALLED_NATIVE_ARM64_SCALAR_LOWERING_PASS')
         self.assertEqual(len(observation['objects']), 2)
+        self.assertEqual(len(observation['mcp_objects']), 2)
+        self.assertEqual({row['target'] for row in observation['mcp_objects']}, set(TARGETS))
+        self.assertTrue(all(row['result']['codegen_backend'] == 'hia-native-arm64'
+                            for row in observation['mcp_objects']))
         self.assertEqual(observation['isolated'], 1)
         self.assertEqual(observation['no_site'], 1)
         self.assertEqual(observation['path'], '')

@@ -65,6 +65,8 @@ _ACTIVE = None
 _SCOPE_LOCK = threading.Lock()
 _SCOPE_OWNER = None
 _SCHEDULER_BUILD = None
+_ARM64_OBJECT_BINDING = None
+_ARM64_OBJECT_BUILD = None
 
 
 def _digest(value):
@@ -261,9 +263,72 @@ class NativeHelpersBinding:
         self.check_files()
 
 
+class _Arm64ObjectOwnerBinding:
+    """Two fixed operator-selected byte owners, not an ambient helper bundle."""
+
+    def __init__(self, selection):
+        global _ARM64_OBJECT_BUILD
+        if (type(selection) is not tuple or len(selection) != 5
+                or any(type(value) is not str or not value for value in selection)
+                or selection[0] != 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
+                or not _digest(selection[2]) or not _digest(selection[4])):
+            raise ValueError("native ARM64 worker owner requires its exact five-field selection")
+        if _SCOPE_OWNER != (os.getpid(), threading.get_ident()) or _ACTIVE is not None:
+            raise ValueError("native ARM64 owner requires its exclusive original worker scope")
+        paths = (_path(selection[1]), _path(selection[3]))
+        if paths[0].resolve() == paths[1].resolve():
+            raise ValueError("duplicate native ARM64 owner manifest")
+        from . import hia_arm64_scalar_lowering_native as lowering
+        from . import hia_arm64_object_container_native as container
+        roles = (
+            (lowering, lowering.Arm64ScalarLoweringSelection, lowering.NativeArm64ScalarLowering,
+             paths[0], selection[2], 'lowering'),
+            (container, container.Arm64ObjectContainerSelection, container.NativeArm64ObjectContainer,
+             paths[1], selection[4], 'container'),
+        )
+        self.owner = (os.getpid(), threading.get_ident())
+        self.selections = []
+        self.images = {}
+        for module, select, factory, path, pin, attribute in roles:
+            key = (str(path.resolve(strict=True)), str(module.SOURCE.resolve(strict=True)),
+                   module.SCHEMA, factory)
+            if key in self.images or _ARM64_OBJECT_BUILD is not None:
+                raise ValueError("duplicate or nested native ARM64 owner construction")
+            # Only this fixed Selection may cross the existing loader once.
+            # Its unchanged admission checks manifest, source, image and custody.
+            _ARM64_OBJECT_BUILD = (key, pin)
+            try:
+                selected = select(str(path), pin)
+                if _ARM64_OBJECT_BUILD is not None:
+                    raise ValueError("native ARM64 owner did not use its registered loader")
+            finally:
+                _ARM64_OBJECT_BUILD = None
+            image = getattr(selected, attribute)
+            identity = dict(selected.identity)
+            if (type(image) is not factory or image.image_sha256 != identity['image_sha256']
+                    or image.admitted_source_sha256 != identity['source_sha256']):
+                raise ValueError("native ARM64 mapped owner identity differs")
+            self.selections.append(selected)
+            self.images[key] = image
+        if len(self.images) != 2:
+            raise ValueError("both native ARM64 owners are required")
+        self.check()
+
+    def check(self):
+        if self.owner != (os.getpid(), threading.get_ident()) or _SCOPE_OWNER != self.owner:
+            raise ValueError("native ARM64 owner belongs to its original process and thread")
+        if _ACTIVE is not None or _selectors():
+            raise ValueError("native ARM64 owner cannot mix helper or ambient selections")
+        for selected in self.selections:
+            selected.check()
+        if (dict(self.selections[0].identity)['compiler_sha256']
+                != dict(self.selections[1].identity)['compiler_sha256']):
+            raise ValueError("native ARM64 owners require the same compiler SHA256")
+
+
 @contextmanager
-def native_helpers_scope(path=None, expected_sha256=None):
-    global _ACTIVE, _SCOPE_OWNER
+def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=None):
+    global _ACTIVE, _SCOPE_OWNER, _ARM64_OBJECT_BINDING, _ARM64_OBJECT_BUILD
     # The worker handles one request in one process. Hold the scope even when
     # no bundle is selected, so another request cannot change its routing.
     if not _SCOPE_LOCK.acquire(blocking=False):
@@ -274,8 +339,16 @@ def native_helpers_scope(path=None, expected_sha256=None):
     try:
         if (path is None) != (expected_sha256 is None):
             raise ValueError("native helper manifest and expected SHA256 must be supplied together")
-        if _ACTIVE is not None or _selectors():
+        if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
+                or _ARM64_OBJECT_BUILD is not None or _selectors()):
             raise ValueError("worker native helper selection must come only from its explicit pinned bundle")
+        if arm64_object_owner is not None:
+            if path is not None or expected_sha256 is not None:
+                raise ValueError("native ARM64 owners cannot mix with a native helper bundle")
+            _ARM64_OBJECT_BINDING = _Arm64ObjectOwnerBinding(arm64_object_owner)
+            yield None
+            _ARM64_OBJECT_BINDING.check()
+            return
         if path is None:
             yield None
             return
@@ -308,12 +381,16 @@ def native_helpers_scope(path=None, expected_sha256=None):
             else:
                 os.environ[key] = previous[key]
         _ACTIVE = None
+        _ARM64_OBJECT_BINDING = None
+        _ARM64_OBJECT_BUILD = None
         _SCOPE_OWNER = None
         _SCOPE_LOCK.release()
 
 
 def native_helpers_identity():
     _check_scope_owner()
+    if _ARM64_OBJECT_BINDING is not None:
+        _ARM64_OBJECT_BINDING.check()
     if _ACTIVE is None:
         if _SCOPE_OWNER is not None and _selectors():
             raise ValueError("native helper selection changed in an unselected worker scope")
@@ -323,9 +400,27 @@ def native_helpers_identity():
 
 
 def pinned_image(manifest_path, source, schema, factory):
+    global _ARM64_OBJECT_BUILD
     _check_scope_owner()
     if _ACTIVE is None:
         if _SCOPE_OWNER is not None:
+            if _ARM64_OBJECT_BUILD is not None or _ARM64_OBJECT_BINDING is not None:
+                key = (str(Path(manifest_path).resolve(strict=True)),
+                       str(source.resolve(strict=True)), schema, factory)
+                if _ARM64_OBJECT_BUILD is not None:
+                    expected_key, pin = _ARM64_OBJECT_BUILD
+                    if key != expected_key:
+                        raise ValueError("native helper executable is outside the pinned worker bundle")
+                    captured = _read(Path(key[0]), MAX_MANIFEST_BYTES)
+                    if sha256(captured.raw).hexdigest() != pin:
+                        raise ValueError("native ARM64 construction manifest identity differs")
+                    _ARM64_OBJECT_BUILD = None
+                    return None
+                _ARM64_OBJECT_BINDING.check()
+                try:
+                    return _ARM64_OBJECT_BINDING.images[key]
+                except KeyError as exc:
+                    raise ValueError("native helper executable is outside the pinned worker bundle") from exc
             raise ValueError("native helper executable is outside the pinned worker bundle")
         return None
     _ACTIVE.check_owner()
