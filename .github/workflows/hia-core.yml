@@ -11,7 +11,11 @@ jobs:
           python-version: '3.14.10'
       - run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
       - name: Current constructor consumers and strict retained domains
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_current_constructor_consumers tests.test_hia_current_constructor_source_authority
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_current_constructor_consumers
+          tests.test_hia_current_constructor_source_authority
+          tests.test_hia_current_source_entry
   source:
     runs-on: ubuntu-latest
     steps:
