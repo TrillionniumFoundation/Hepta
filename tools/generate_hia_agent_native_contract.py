@@ -277,6 +277,8 @@ tool('hia_verify',
 CANONICAL = obj({'kind': {'const': 'canonical'}, 'lowering_profile': PROFILE})
 PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
             'plan': ARTIFACT, 'verification_receipt': ARTIFACT})
+SCALAR_LEAF = obj({'kind': {'const': 'explicit_scalar_leaf'},
+                   'plan_profile': PROFILE, 'plan': ARTIFACT})
 
 tool('hia_emit',
      'Emit machine code using the operator-selected HIA producer. The direct producer accepts '
@@ -288,21 +290,25 @@ tool('hia_emit',
      'alone does not enable evaluation or adoption. A separate operator-selected '
       'selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and '
       'complete live-image binding on every load. Callers cannot choose an executable, compiler pin '
-     'or delivery/execution profile. No implicit optimizer, '
+     'or delivery/execution profile. The separately selected selfhost-scalar-leaf-v1 accepts only '
+     'explicit_scalar_leaf with a complete v1 register-plan artifact; its HIA generator owns '
+     'frame admission, encoding and object bytes. Fresh LEAF_LAYOUT final-byte proof is mandatory. '
+     'selfhost-scalar-leaf-execution-v1 separately enables fresh proof/load execution for that layout. '
+     'No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
      'and binds it to the final native bytes for independent consumers. Unsupported targets/plans '
      'return a diagnostic.',
      obj(common(request_key=IDENT, candidate=ARTIFACT, backend_profile=PROFILE,
-                output_kind=enum('object', 'shared'), codegen={'oneOf': [CANONICAL, PLAN]},
+                output_kind=enum('object', 'shared'), codegen={'oneOf': [CANONICAL, PLAN, SCALAR_LEAF]},
                 verification_receipts=array(ARTIFACT, 16))),
      obj({'candidate': ARTIFACT, 'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT,
           'backend_profile': PROFILE, 'target_profile': PROFILE,
           'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False},
-          'selfhost_delivery_profile': {'const': 'selfhost-scalar-shared-v1'}},
+          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1')},
          required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile', 'target_profile',
                    'codegen_backend', 'llvm_codegen_used', 'external_assembler_used', 'linker_used',
                    'native_execution_observed', 'adopted'],
@@ -334,7 +340,7 @@ tool('hia_evaluate',
                           'budget_exceeded', 'cancelled', 'inconclusive'),
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
           'adopted': {'const': False},
-          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
          required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
                    'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
                    'full_cost_ledger', 'adopted']))
@@ -354,7 +360,7 @@ tool('hia_adopt',
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
           'future_calls_only': {'const': True},
-          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
          required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
                    'future_calls_only']))
 
@@ -531,6 +537,9 @@ validate_case('hia_emit', 'outputSchema', selected_selfhost, False, 'emit.selfho
 selected_shared = copy.deepcopy(selected_selfhost)
 selected_shared['result']['selfhost_delivery_profile'] = 'selfhost-scalar-shared-v1'
 validate_case('hia_emit', 'outputSchema', selected_shared, True, 'emit.explicit_selfhost_shared_receipt')
+selected_leaf = copy.deepcopy(selected_shared)
+selected_leaf['result']['selfhost_delivery_profile'] = 'selfhost-scalar-leaf-v1'
+validate_case('hia_emit', 'outputSchema', selected_leaf, True, 'emit.explicit_selfhost_leaf_receipt')
 for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
                    ('selfhost_delivery_profile', 'unqualified-shared')):
     bad = copy.deepcopy(selected_shared)

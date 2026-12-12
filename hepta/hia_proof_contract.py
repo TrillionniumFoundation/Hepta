@@ -13,6 +13,9 @@ from .hia_agent_store import digest, reject
 from .hia_selfhost_shared_proof import (METHOD as SELFHOST_SHARED_METHOD,
     SERVICE_PROFILE as SELFHOST_SHARED_SERVICE_PROFILE, DOMAIN as SELFHOST_SHARED_DOMAIN,
     CHECKER as SELFHOST_SHARED_CHECKER, PROPERTY as SELFHOST_SHARED_PROPERTY)
+from .hia_selfhost_leaf_proof import (METHOD as SELFHOST_LEAF_METHOD,
+    SERVICE_PROFILE as SELFHOST_LEAF_SERVICE_PROFILE, DOMAIN as SELFHOST_LEAF_DOMAIN,
+    CHECKER as SELFHOST_LEAF_CHECKER, PROPERTY as SELFHOST_LEAF_PROPERTY)
 
 
 PROOF_SCHEMA = "hepta.hia.agent.proof-result.v1"
@@ -44,6 +47,7 @@ _CHECKERS = {
     "complete_native_rederivation": "hepta.hia_agent_service.HIAAgentService._compile",
     SAFE_CORE_METHOD: "hepta.hia_safe_core.validate_safe_core_artifact",
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_CHECKER,
+    SELFHOST_LEAF_METHOD: SELFHOST_LEAF_CHECKER,
 }
 _PROPERTIES = {
     "core_admission": "The installed whole-program verifier accepts these exact canonical Core bytes; this is an admission predicate, not a language soundness theorem.",
@@ -56,6 +60,7 @@ _PROPERTIES = {
     "complete_native_rederivation": "The retained native bytes and object identity equal complete reemission and linkage by the same installed implementation with the checked symbol and ABI inventory.",
     SAFE_CORE_METHOD: "For every input to the exact retained final ELF in the single-function unsigned scalar acyclic Safe Core profile, the independent Core/x86/ELF models establish return/abort refinement, modeled memory bounds, SysV saved-register/stack preservation and model termination, under the stated caller, loader and solver assumptions; no borrowed/foreign entry is admitted.",
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_PROPERTY,
+    SELFHOST_LEAF_METHOD: SELFHOST_LEAF_PROPERTY,
 }
 
 
@@ -240,6 +245,9 @@ def _method(claim, status, subject, evidence):
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
         if subject["kind"] == "native_artifact":
+            if evidence.get("method") == SELFHOST_LEAF_METHOD:
+                from .hia_selfhost_leaf_proof import consume
+                return consume(status, subject, evidence)
             if evidence.get("method") == SELFHOST_SHARED_METHOD:
                 from .hia_selfhost_shared_proof import consume
                 return consume(status, subject, evidence)
@@ -322,7 +330,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
         _require(domain == SELFHOST_SHARED_DOMAIN, "selfhost scalar proof domain differs")
         assumptions.extend(_item("selfhost_scalar_assumption_" + str(index), statement)
                            for index, statement in enumerate(scalar_assumptions()))
-        assumptions.append(_item("agent_selfhost_scalar_projection", "This explicit delivery profile admits only one pure primitive-v8 u8 parameter/result, one straight-line Core block and the checked zero-import body/wrapper ELF. Evaluation and adoption are unavailable."))
+        assumptions.append(_item("agent_selfhost_scalar_projection", "This explicit delivery profile admits only one pure primitive-v8 u8 parameter/result, one straight-line Core block and the checked zero-import body/wrapper ELF. This proof alone grants no execution or adoption authority; the separately selected execution profile still requires fresh same-child proof and loaded-byte binding."))
         obligations = [item for item in obligations
                        if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
         obligations.extend([
@@ -330,10 +338,23 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
             _item("caller_ffi_loader_validity", "The model checks full RAX, saved state and stack accesses. Real caller stack liveness, FFI/loader behavior and actual loaded bytes require separate observations."),
             _item("resources_outside_machine_model", "The caller supplies a live 16 KiB stack. Real exhaustion, process resources, wall time, concurrency and side channels remain outside the model."),
         ])
+    if method == SELFHOST_LEAF_METHOD:
+        from .hia_selfhost_leaf_proof import assumptions as leaf_assumptions
+        _require(domain == SELFHOST_LEAF_DOMAIN, "selfhost scalar leaf proof domain differs")
+        assumptions.extend(_item("selfhost_leaf_assumption_" + str(index), statement)
+                           for index, statement in enumerate(leaf_assumptions()))
+        assumptions.append(_item("agent_selfhost_leaf_projection", "One explicit primitive-v8 pure-u8 function, one straight-line block and exact retained wrapperless LEAF_LAYOUT bytes. This receipt grants no execution or adoption authority."))
+        obligations = [item for item in obligations
+                       if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
+        obligations.extend([
+            _item("complete_hardware_isa_refinement", "The independent Python Core/x86/ELF models and pinned Z3 remain trusted; no complete-ISA/checker refinement theorem is supplied."),
+            _item("caller_ffi_loader_validity", "The model checks full RAX, preserved state and no explicit stack or caller-memory accesses. Actual caller/FFI/loader correspondence and loaded bytes require separate observations."),
+            _item("resources_outside_machine_model", "Caller stack liveness, resource exhaustion, wall time, concurrency and side channels remain outside the model."),
+        ])
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -352,7 +373,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -386,5 +407,10 @@ def proof_contract_description():
             "profile": SELFHOST_SHARED_SERVICE_PROFILE, "domain": SELFHOST_SHARED_DOMAIN,
             "retained_object_required": True, "producer_reemission_used": False,
             "whole_language_refinement": False, "execution_or_adoption_enabled": False},
+        "independent_selfhost_scalar_leaf_refinement": {
+            "method": SELFHOST_LEAF_METHOD, "profile": SELFHOST_LEAF_SERVICE_PROFILE,
+            "domain": SELFHOST_LEAF_DOMAIN, "retained_object_required": True,
+            "producer_reemission_used": False, "whole_language_refinement": False,
+            "proof_grants_execution_or_adoption": False},
         "receipt_consumption": "Recheck exact subject/profile/checker, retained evidence conclusion and assumptions before satisfying any required claim.",
     }

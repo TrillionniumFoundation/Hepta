@@ -24,6 +24,7 @@ DISCOVERY_FILES = (
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
+    "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
 )
 
 
@@ -500,3 +501,14 @@ LEAF_REGISTER_PLAN_SCHEMA = obj({
 })
 PLAN_SCHEMA = {"oneOf": [BLOCK_PLAN_SCHEMA, MACHINE_PLAN_SCHEMA, VALUE_REGISTER_PLAN_SCHEMA,
                          LEAF_REGISTER_PLAN_SCHEMA]}
+
+
+# Separate from the ordinary v1-v4 layout plans. Only the explicit native leaf
+# delivery profile admits this whole-function, wrapperless, pure-u8 plan.
+SCALAR_LEAF_PLAN_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.scalar-leaf-plan.v1"},
+    "profile": {"const": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"},
+    "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
+        "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+})
