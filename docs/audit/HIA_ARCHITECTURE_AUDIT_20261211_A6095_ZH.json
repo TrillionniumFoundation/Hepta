@@ -2,8 +2,8 @@
   "schema": "hepta.hia.architecture-audit.v2",
   "audit_date": "2026-12-11",
   "timezone": "America/New_York",
-  "snapshot_utc": "2026-12-12T04:24:00Z",
-  "status": "AUDITED_PAIR_HOLD_REMAINS_OPEN",
+  "snapshot_utc": "2026-12-12T05:58:35.262Z",
+  "status": "ORIGINAL_FAILURES_PRESERVED_C6_MATCHING_COLD_CLI_AND_46EE_COMMON_PASS_OTHER_HOSTED_PENDING",
   "hepta": {
     "commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
     "full_source_manifest_sha256": "5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352",
@@ -13,7 +13,237 @@
     "tracked_files": 3195,
     "tree": "2d904fd4dfbccc3442c0aeeeb150f291dd03f042",
     "pr": 1285,
-    "main_observed": "4eb5d1242f49745f5bceb2134e2db5f189952478"
+    "main_observed": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+    "role": "Original architecture and a7 qualification subject; the successor below has distinct qualification.",
+    "successor": {
+      "commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+      "tree": "091c5aa3a13fd750f8796743bd210524ee4c8cd1",
+      "parent": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+      "tracked_files": 3195,
+      "tracked_bytes": 83289642,
+      "manifest_sha256": "97e0453d140c27ef14801980985bc06d3b63edd6b28a0210424f34c1eabc027a",
+      "changes": [
+        "README.md",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "tests/test_hia_cli_native.py"
+      ],
+      "production_files_changed": false,
+      "catalog_bytes_unchanged": true,
+      "README_correction_applied": true,
+      "qualification_scope": "ORIGINAL_DEVELOPMENT_PLUS_DISTINCT_MATCHING_SOURCE_COLD_AND_CLI",
+      "qualification_status": "PASS",
+      "whole_new_source_cold_qualified": true,
+      "original_a7_cold_not_transferred": true,
+      "original_hosted_ci": {
+        "observed_utc": "2026-12-12T05:20:53.357Z",
+        "status": "QUEUED_NOT_QUALIFIED",
+        "push": {
+          "run": 48934945442,
+          "jobs": [
+            {
+              "id": 150505896892,
+              "name": "source",
+              "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+              "status": "queued",
+              "conclusion": null,
+              "runner_id": 0
+            },
+            {
+              "id": 150505897230,
+              "name": "native",
+              "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+              "status": "queued",
+              "conclusion": null,
+              "runner_id": 0
+            }
+          ]
+        },
+        "pull_request": {
+          "run": 48934949206,
+          "jobs": [
+            {
+              "id": 150505909601,
+              "name": "native",
+              "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+              "status": "queued",
+              "conclusion": null,
+              "runner_id": 0
+            },
+            {
+              "id": 150505909816,
+              "name": "source",
+              "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+              "status": "queued",
+              "conclusion": null,
+              "runner_id": 0
+            }
+          ]
+        },
+        "scheduling_cause": "UNKNOWN"
+      },
+      "public_evidence": "docs/audit/evidence/c6d8ea6-cli-refusal-summary.json",
+      "original_development_qualification": {
+        "scope": "EXPLICIT_DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD",
+        "status": "PASS",
+        "tests": 24,
+        "native_methods": 21,
+        "source_methods": 3,
+        "skipped": 0,
+        "seconds": 8.504890987183899,
+        "git_head_during_gate": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+        "index_tree_during_gate": "091c5aa3a13fd750f8796743bd210524ee4c8cd1",
+        "whole_new_source_cold_qualified": false
+      },
+      "matching_source_qualification": {
+        "status": "PASS",
+        "scope": "DISTINCT_MATCHING_SOURCE_COLD_AND_ORIGINAL_CLI_MODULE",
+        "source": {
+          "commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "tree": "091c5aa3a13fd750f8796743bd210524ee4c8cd1",
+          "tracked_files": 3195,
+          "tracked_bytes": 83289642,
+          "manifest_sha256": "97e0453d140c27ef14801980985bc06d3b63edd6b28a0210424f34c1eabc027a",
+          "observed_HEAD_before": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "observed_HEAD_after": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "index_matches_published_tree": true,
+          "source_stable": true
+        },
+        "cold": {
+          "original_terminal": {
+            "job_id": "1a268bc9c73-10ced-c861",
+            "state": "succeeded",
+            "exit_code": 0,
+            "timed_out": false,
+            "automatic_retry": false,
+            "output_complete": true,
+            "output_durable": true,
+            "terminal_publication_confirmed": true
+          },
+          "outer_checks": 11,
+          "nested_checks": 5049,
+          "phases_completed": 38,
+          "all_phase_returncodes_zero": true,
+          "source_members": 998,
+          "whole_cli_seconds": 75.92424334,
+          "nested_elapsed_seconds": 75.358271518,
+          "owned_request_to_exit_seconds": 75.690185062,
+          "qualification_seconds": 180,
+          "cleanup_seconds": 3,
+          "exit_observed_before_deadline": true,
+          "owner_cleanup_complete": true,
+          "leader_reaped": true,
+          "observed_echild": true,
+          "compiler_sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "report_sha256": "68ff173cae0aa0c08440fa3ac1261964b9af6381f991f0cbf0cfe2495f608b77",
+          "nested_report_sha256": "431198e41303000b3707d1f452e8a62bcb68032293f4ed886e3a15d018a1c28e",
+          "owner_receipt_sha256": "327c7f51721a82ba6c82e80c1de10c68ad392b5da863091bad2157cd3e04d621"
+        },
+        "cli": {
+          "original_terminal": {
+            "job_id": "1a268c4f8d1-10ced-c930",
+            "state": "succeeded",
+            "exit_code": 0,
+            "timed_out": false,
+            "automatic_retry": false,
+            "output_complete": true,
+            "output_durable": true,
+            "terminal_publication_confirmed": true
+          },
+          "scope": "MATCHING_SOURCE_COLD_BUILD",
+          "tests": 24,
+          "native_methods": 21,
+          "source_methods": 3,
+          "skipped": 0,
+          "expected_failures": 0,
+          "all_observed_results_ok": true,
+          "unittest_seconds": 8.867,
+          "whole_seconds": 9.563234833069146,
+          "command_limit_seconds": 150,
+          "whole_limit_seconds": 180,
+          "cleanup_seconds": 3,
+          "original_package_and_compiler_limits_unchanged": true,
+          "cleanup_confirmed": true,
+          "leader_reaped": true,
+          "detached_descendant_containment": false,
+          "source_stable": true,
+          "tools_stable": true,
+          "method_stable": true,
+          "matching_cold_report_sha256": "68ff173cae0aa0c08440fa3ac1261964b9af6381f991f0cbf0cfe2495f608b77",
+          "compiler_sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "refusal_cases": {
+            "backend_target_mismatch": 3,
+            "selected_native_helper": 3
+          },
+          "whole_cli_native": false,
+          "whole_native_delivery_qualified": false,
+          "production_activated": false,
+          "arm64_target_execution_requested": false,
+          "new_solver_queries_requested": false
+        },
+        "installed": {
+          "status": "PASS_INSTALLED_NATIVE_CLI_CONTROL",
+          "scope": "MATCHING_SOURCE_COLD_BUILD",
+          "packaging_uses_declared_resources_only": true,
+          "original_sources_preserved": true,
+          "installed_execution_status": "PASS_INSTALLED_NATIVE_CLI_CONTROL",
+          "console_entry_point": "hepta.cli:hia_main",
+          "isolated_without_site": true,
+          "empty_PATH": true,
+          "forbidden_entries": {
+            "retained_cli": [],
+            "retained_parser": [],
+            "tools": []
+          },
+          "sources_and_bundle_restored": true,
+          "wheel": {
+            "bytes": 4704656,
+            "sha256": "9c929c287c25aacecab52331609754131c9bb0232775b62109745ae327ff3f53"
+          },
+          "bundle_sha256": "6e2da25a3f04e0a5c92f8cd23c3450db7e3a48d51795d5cfbbe17e7f5a1a9467",
+          "whole_native_delivery_qualified": false
+        },
+        "evidence": {
+          "compact_original_index": {
+            "bytes": 3732,
+            "sha256": "51952e6da3c0a2acb3180b54302091a30799147e39e180b5b77616dd9583c557"
+          },
+          "cold_original_summary": {
+            "bytes": 4732,
+            "sha256": "9add716ffd3453f52b4d3816391e0ecaa12e83f79b84cce6928571845e97772a"
+          },
+          "cli_original_summary": {
+            "bytes": 16089,
+            "sha256": "3cd1f4106c905018b575c1b58a8eba606b2c3034c97138202294e7f9baabee89"
+          },
+          "cli_original_process_protocol": {
+            "bytes": 31767,
+            "sha256": "3941d08398e4b4609ce0e5c9743412e05e53475e0b414de42e12aacbe8ad309f"
+          },
+          "cli_original_stderr": {
+            "bytes": 4283,
+            "sha256": "b8d77cdf76bb087b9a59b8e521611163c49643dc34a143efc1a036d9d68208d8"
+          },
+          "cli_original_installed_report": {
+            "bytes": 14668,
+            "sha256": "f415ebe02c349bb76a21f824b22759f70567d837b7ef43570eb9c9dc5c29c9c7"
+          },
+          "method_sha256": "c4a21ddbc035a613494b8c345c521287f5082d4a7a384441fd41a54b0f96b988",
+          "binding_sha256": "98a7528271d89a6ec088f50f34aa8d633e19c0a9fc89ff2c71aa52b5fd6b216c",
+          "build_receipt": {
+            "bytes": 122079,
+            "sha256": "79f31ea8e216c2495b0b32727a6b4468e3fd448c5b33218872804870d7c32b9e"
+          },
+          "observations": {
+            "bytes": 1059339,
+            "sha256": "8f0a58316d64ce8268cf70aa63396fe55b8e921de7782dc69b3a3676f25b81ff"
+          }
+        },
+        "historical_development_result_preserved": true,
+        "earlier_a7_cold_not_relabelled": true,
+        "full_hosted_ci_not_claimed": true,
+        "runtime_pair_not_requalified": true
+      }
+    }
   },
   "runtime": {
     "commit": "c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876",
@@ -255,7 +485,14 @@
     "common": {
       "status": "SUCCESS",
       "run": 48925914504,
-      "job": 150476238089
+      "job": 150476238089,
+      "checks_passed": 10,
+      "report_status": "PASS",
+      "artifact": {
+        "id": 16597745037,
+        "bytes": 68770748,
+        "sha256": "cbbad86b467cb94f7b675379816eded8bd49db8c668ee95b88ab710aaf242599"
+      }
     },
     "audited": {
       "status": "FAIL_HOLD",
@@ -275,8 +512,318 @@
         "reason": "Installed query returns subprocess.CompletedProcess, but new harness accesses raw_stderr",
         "new_execution_mcp_requests_started": false,
         "not_a_hepta_production_refusal": true,
-        "successor_fix_in_progress": true
+        "successor_fix_in_progress": false,
+        "successor_fix_published": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+      },
+      "prior_checks_passed": 21,
+      "installation_query_executed": true,
+      "later_scenes_not_signed_off": true
+    },
+    "successor": {
+      "commit": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+      "tree": "590467540e01a5463ecd5e3f0514a9b2b744114f",
+      "parent": "c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876",
+      "source_control_counts": [
+        11,
+        65,
+        29
+      ],
+      "changes": [
+        "Read CompletedProcess stdout/stderr with exact byte streams",
+        "Four new standard-library result controls"
+      ],
+      "rust_changes": false,
+      "hepta_pin_unchanged": true,
+      "source_frozen_map_sha256": "48f2c222ff3e2919b45998b25b33af7d22fae27fc201b32aaa612cc27ee8dd94",
+      "original_hosted_ci_status": "COMMON_SUCCESS_AUDITED_HIA_RUST_AND_THREE_BROAD_JOBS_IN_PROGRESS",
+      "original_runs": {
+        "audited": 48932744663,
+        "common": 48932744556,
+        "hia_rust": 48932744560,
+        "broad_pr": 48932744595,
+        "broad_push": 48932739562
+      },
+      "independent_review_sha256": "555e6ab9628cff464b89a7e57116c00689e15c73b2fc89cd784db364e0464c67",
+      "observed_utc": "2026-12-12T05:52:59.704Z",
+      "hepta_pin": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+      "not_paired_to_c6d": true,
+      "runner_queue_cause": "UNKNOWN",
+      "original_jobs": [
+        {
+          "run": 48932744663,
+          "job": 150498734350,
+          "name": "Audited candidate cold, language, MCP and native lease integration",
+          "status": "in_progress",
+          "conclusion": null,
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": 1000029262,
+          "runner_name": "GitHub Actions 1000029262",
+          "step_count": 17,
+          "active_step": {
+            "n": 10,
+            "name": "Original source-only cold replay with unchanged 180-second budget",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          "last_completed_step": {
+            "n": 9,
+            "name": "Build the exact Runtime candidate",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932744560,
+          "job": 150498733712,
+          "name": "Exact-source HIA provider and catalog controls",
+          "status": "in_progress",
+          "conclusion": null,
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": 1000029296,
+          "runner_name": "GitHub Actions 1000029296",
+          "step_count": 10,
+          "active_step": {
+            "n": 6,
+            "name": "HIA provider and schema controls with all features",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          "last_completed_step": {
+            "n": 5,
+            "name": "Check original source formatting",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932744556,
+          "job": 150498733835,
+          "name": "Fixed candidate cold, language, MCP and native lease integration",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": true,
+          "runner_id": 1000029166,
+          "runner_name": "GitHub Actions 1000029166",
+          "step_count": 18,
+          "active_step": null,
+          "last_completed_step": {
+            "n": 29,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932744595,
+          "job": 150498814491,
+          "name": "Rust exact-head validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": 1000029249,
+          "runner_name": "GitHub Actions 1000029249",
+          "step_count": 29,
+          "active_step": {
+            "n": 10,
+            "name": "Clippy without remote filesystem",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          "last_completed_step": {
+            "n": 9,
+            "name": "Clippy",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932744595,
+          "job": 150498814659,
+          "name": "Rust prospective-merge validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": 1000029264,
+          "runner_name": "GitHub Actions 1000029264",
+          "step_count": 25,
+          "active_step": {
+            "n": 9,
+            "name": "Clippy",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          "last_completed_step": {
+            "n": 8,
+            "name": "Check all targets without remote filesystem",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932739562,
+          "job": 150498794955,
+          "name": "Rust exact-head validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": 1000029278,
+          "runner_name": "GitHub Actions 1000029278",
+          "step_count": 29,
+          "active_step": {
+            "n": 8,
+            "name": "Check all targets without remote filesystem",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          "last_completed_step": {
+            "n": 7,
+            "name": "Check all targets",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        },
+        {
+          "run": 48932739562,
+          "job": 150498796248,
+          "name": "Rust prospective-merge validation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "head_sha": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+          "actual_checkout_observed": false,
+          "runner_id": null,
+          "runner_name": null,
+          "step_count": 0,
+          "active_step": null,
+          "last_completed_step": null
+        }
+      ],
+      "retained_command_static_review": {
+        "six_direct_call_sites": 6,
+        "remaining_interface_misuse_confirmed": false,
+        "source_sha256": "f56a415eb97f6ae5bc181f1f39b928d9be655bb501a7758a273c792577fb08b4",
+        "review_sha256": "f64b06afa68f451e5dcd1e80f4c50efc3aae6fe698a16eb486413b7768838dd4",
+        "new_tests": 0,
+        "new_native": 0,
+        "new_compilation": 0
+      },
+      "original_ci_api_receipt": {
+        "bytes": 94476,
+        "sha256": "29a48ed9b8eac8e6b9eef60a5bf74482fc6b3a2aeac81b4176335620e03b40a8"
+      },
+      "common": {
+        "status": "SUCCESS",
+        "run": 48932744556,
+        "job": 150498733835,
+        "completed_at": "2026-12-12T05:50:07Z",
+        "observed_utc": "2026-12-12T05:52:59.704Z",
+        "actual_runtime_checkout_from_complete_log": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+        "actual_hepta_checkout_from_complete_log": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+        "cold_checks": {
+          "passed": 11,
+          "total": 11
+        },
+        "language_checks": {
+          "passed": 1242,
+          "total": 1242
+        },
+        "common_checks": {
+          "actual_identity_image_accept_and_reject": true,
+          "actual_request_profile_and_helper_bound_report_retained": true,
+          "actual_tools_list_and_frozen_family_contract_match": true,
+          "common_catalog_and_native_installation": true,
+          "eleven_tool_scripted_loop": true,
+          "fixed_candidate_source_preserved": true,
+          "native_lease_survives_rollback_and_release_refuses": true,
+          "old_operation_observed_through_native_owner": true,
+          "restart_exact_replay_without_new_job": true,
+          "wrong_pin_unknown_keeps_original_job_across_restart": true
+        },
+        "common_checks_passed": 10,
+        "original_log": {
+          "bytes": 130544,
+          "sha256": "02084bef844bdde4274f6f836c13d4d5c371e4ba4bd09ef186a2fd3f7d7d23f4"
+        },
+        "artifact": {
+          "id": 16601019885,
+          "name": "hia-common-native-499bae398ed6739fb0fd8d80b361353311854ea4-1",
+          "bytes": 68743371,
+          "api_digest": "sha256:16bfb09a0880dc55915c83e8530823361e65c8bef50687055d835b7cb7ef17a7",
+          "full_archive_readback_complete_at_document_snapshot": false
+        },
+        "not_audited_execution_qualification": true,
+        "not_c6d_pair_qualification": true
       }
+    },
+    "role": "Original c3 qualification subject; no qualification is relabeled to its successor.",
+    "official_hia_rust": {
+      "status": "SUCCESS",
+      "run": 48925914588,
+      "job": 150476239021,
+      "actual_checkout": "c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876",
+      "all_features": {
+        "passed": 75,
+        "failed": 0,
+        "ignored": 0
+      },
+      "no_default_features": {
+        "passed": 75,
+        "failed": 0,
+        "ignored": 0
+      },
+      "both_actual_router_regressions_passed": true,
+      "original_log": {
+        "bytes": 99311,
+        "sha256": "c89a84341fb7dad15961d63de3794121315235a25fafe2fc3adde3af250b0030"
+      },
+      "distinct_from_private_rust": true,
+      "not_audited_integration": true
+    },
+    "broad": {
+      "status": "CANCELLED_NOT_PASS",
+      "observed_after_successor_publication": true,
+      "manual_cancel_or_rerun_issued": false,
+      "jobs": [
+        {
+          "run": 48925914492,
+          "job": 150476238426,
+          "role": "PR exact",
+          "actual_checkout": "c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876",
+          "conclusion": "cancelled",
+          "complete_test_summary": false,
+          "log_bytes": 146218,
+          "log_sha256": "4e256bebc347421355848ce8de001a7f6734b9373fcb70e99cb2f244d5ffe921"
+        },
+        {
+          "run": 48925914492,
+          "job": 150476242174,
+          "role": "PR prospective",
+          "actual_checkout": "cdd1067a1008fcfbdaf435be0b7ab6a72528e02f",
+          "conclusion": "cancelled",
+          "complete_test_summary": false,
+          "log_bytes": 145351,
+          "log_sha256": "b5c172eecc1ced92c85aee35cfddd1d7e6df1eb9b9b81b89e1a4354dc390c959"
+        },
+        {
+          "run": 48925861460,
+          "job": 150476058925,
+          "role": "push exact",
+          "actual_checkout": "c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876",
+          "conclusion": "cancelled",
+          "all_features_nextest": {
+            "passed": 2762,
+            "skipped": 46
+          },
+          "no_default_complete_summary": false,
+          "log_bytes": 794818,
+          "log_sha256": "8199d6d89aa8709b1211c42d0a8d8240e849c1fc221584a542139c21c73f7850"
+        }
+      ]
     }
   },
   "official_hepta": {
@@ -297,18 +844,65 @@
     "native": [
       {
         "job": 150464694306,
-        "status": "IN_PROGRESS",
-        "active_step": 43
+        "run": 48922442801,
+        "status": "FAILURE",
+        "failed_step": 45,
+        "cli_tests": 24,
+        "cli_failures": 1,
+        "seconds": 18.846,
+        "original_log": {
+          "bytes": 276635,
+          "sha256": "42254261da42c8f4a4d7c457baa0c89b4f2eab9f288a757fdd67e948475fe04c",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/48922442801/job/150464694306"
+        },
+        "artifact": {
+          "id": 16597487921,
+          "bytes": 629772578,
+          "sha256": "54b27995e5276d8f9b58369270350635d0b66c5875936fb666bfaae3d00dfc95",
+          "identity_from_original_upload_log": true,
+          "archive_downloaded_by_this_review": false
+        }
       },
       {
         "job": 150464700940,
-        "status": "IN_PROGRESS",
-        "active_step": 33
+        "run": 48922444906,
+        "status": "FAILURE",
+        "failed_step": 45,
+        "cli_tests": 24,
+        "cli_failures": 1,
+        "seconds": 18.772,
+        "original_log": {
+          "bytes": 277513,
+          "sha256": "8874e42a53d94566bb6ccac36c665b05a02b69440399c81dfacdcc880f72e651",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/48922444906/job/150464700940"
+        },
+        "artifact": {
+          "id": 16598241188,
+          "bytes": 629764082,
+          "sha256": "9fa76b7978c56470989b0cec343d873c364356c922566c0c6c77ce1a16892f7d",
+          "identity_from_original_upload_log": true,
+          "archive_downloaded_by_this_review": false
+        }
       }
     ],
     "formal": "SUCCESS",
     "ndu": "SUCCESS",
-    "dynamic": "SUCCESS"
+    "dynamic": "SUCCESS",
+    "native_terminal_evidence": {
+      "path": "docs/audit/evidence/a7a68d6-hosted-native-terminal.json",
+      "bytes": 21262,
+      "sha256": "7127eb76fbb6fbb1288254f341766f78e5de7fb1131887ea1ead894e680df989"
+    },
+    "pr_checkout": {
+      "commit": "0aea1da8c5a6067204d58c41f8fa8b845947bd08",
+      "parents": [
+        "4eb5d1242f49745f5bceb2134e2db5f189952478",
+        "a7a68d6f06dac75012c8d49970a3984231c27a42"
+      ],
+      "tree": "2d904fd4dfbccc3442c0aeeeb150f291dd03f042",
+      "tree_equal_to_a7": true,
+      "commit_identity_distinct": true
+    }
   },
   "local_hepta": {
     "source53": "PASS",
@@ -369,7 +963,33 @@
       "sha256": "307f430f13b6849cf6c018dc96df19942dd94def25a93c19621da4d91b1a50b8",
       "counts_are_not_migration_percentages": true
     },
-    "independent_report_review_sha256": "5b48cfa00bac30f02278aaa69980e6133b36000f464eccb8beed892f91fcc717"
+    "independent_report_review_sha256": "5b48cfa00bac30f02278aaa69980e6133b36000f464eccb8beed892f91fcc717",
+    "native_terminal": {
+      "path": "docs/audit/evidence/a7a68d6-hosted-native-terminal.json",
+      "bytes": 21262,
+      "sha256": "7127eb76fbb6fbb1288254f341766f78e5de7fb1131887ea1ead894e680df989"
+    },
+    "cli_successor": {
+      "path": "docs/audit/evidence/c6d8ea6-cli-refusal-summary.json",
+      "bytes": 16821,
+      "sha256": "249cc4c80b2b39d6cab2134172e72e133a856448f8a7201dbd43c3aed41f652b"
+    },
+    "capacity_timing": {
+      "path": "docs/audit/evidence/b99917c-capacity-timing-summary.json",
+      "bytes": 8991,
+      "sha256": "ba4bdb4772b2a0fa2680d81467388d880daa7887bc8c0c098a062b968f737133"
+    },
+    "independent_report_review_scope": "The retained review SHA identifies the earlier baseline report. This documentation successor awaits its own root review.",
+    "a7_original_archive_custody": {
+      "bytes": 159502642,
+      "sha256": "cfaf8035f66eb6fc332a66f36d91317d0c672579a821a38d9df86f2dfcba4294",
+      "outer_members": 6477,
+      "nested_members": 1336,
+      "new_qualification": 0,
+      "deleted_temporary_fixture_images_reconstructed": false,
+      "two_hosted_native_archives_downloaded_by_review": false,
+      "public_17737_byte_qualification_and_inventory_unchanged": true
+    }
   },
   "claims": {
     "independent_language": true,
@@ -427,7 +1047,24 @@
     "local_reported_5163_is_separate": true,
     "original_job_log_sha256": "0d6a383b5b2e0f1b58b2ebb933d993927fc96db1eb502ea3c4988e8a451cbe8d",
     "root_cause_not_established": true,
-    "old_names_issue_addressed": true
+    "old_names_issue_addressed": true,
+    "original_artifact": 16585667936,
+    "phase_timing": {
+      "completed": 32,
+      "expected": 38,
+      "not_completed": 6,
+      "first_family_start_seconds": 55.226724543,
+      "last_completed_process_done_seconds": 175.36897023,
+      "sum_completed_process_wall_seconds": 239.083879624,
+      "overlapping_process_intervals": true,
+      "sum_is_not_campaign_elapsed_or_CPU_time": true,
+      "pending_does_not_imply_never_started": true,
+      "CPU_attribution_established": false,
+      "specific_optimization_established": false,
+      "qualification_reexecuted": false,
+      "source_projection_sha256": "7e66061748115a792d61b84d795aa0b523417847a83f103bb62cd0a74fcb09e9",
+      "public_evidence": "docs/audit/evidence/b99917c-capacity-timing-summary.json"
+    }
   },
   "scope": {
     "external_rust_mcp_bridge_negates_language_independence": false,
@@ -437,12 +1074,47 @@
     "rea_status": "NOT_REVERIFIED"
   },
   "documentation": {
-    "five_paths_outside_source_authority": true,
     "actual_rule": "797 explicit SOURCE_FILES union hepta/**/*.py; 997 current distinct files",
     "rule_review_sha256": "3e37f46856e817ecee16530e610bab7509b148f00550a9aa5fd43a9b0b8acb74",
     "README_in_source_authority": true,
-    "README_minimal_patch_prepared_not_applied": true,
-    "new_documentation_commit_is_not_new_source_qualification": true
+    "new_documentation_commit_is_not_new_source_qualification": true,
+    "eight_paths_outside_source_authority": true,
+    "README_correction_applied_in_commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+    "docs_base_commit": "9fad40ed1c2cde64a426fe1ac6f3a773770cab30",
+    "docs_base_tree": "db5d15e2d81259f9c32eb2182615365be4c7965e",
+    "new_documentation_tests": 0,
+    "eight_paths": [
+      "docs/CURRENT.md",
+      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
+      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json",
+      "docs/audit/evidence/a7a68d6-qualification-summary.json",
+      "docs/audit/evidence/a7a68d6-language-inventory.json",
+      "docs/audit/evidence/a7a68d6-hosted-native-terminal.json",
+      "docs/audit/evidence/c6d8ea6-cli-refusal-summary.json",
+      "docs/audit/evidence/b99917c-capacity-timing-summary.json"
+    ],
+    "source_authority_check": {
+      "base_source_commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+      "distinct_authority_files": 997,
+      "checked_paths": 8,
+      "overlap": [],
+      "current_c6_contract_changes_only_existing_file_digests": true
+    },
+    "followup_readonly_evidence_scope": {
+      "c6_matching_original_files_read": [
+        "compact summary",
+        "cold original summary",
+        "CLI original summary",
+        "CLI original process protocol",
+        "complete 24-method stderr",
+        "complete installed-control report"
+      ],
+      "runtime_original_ci_asof": "2026-12-12T05:52:59.704Z",
+      "full_runtime_log_not_available_while_running": true,
+      "documentation_new_qualifications": 0,
+      "full_runtime_common_original_log_read": true,
+      "complete_job_step_api_retained_in_hashed_original_receipt": true
+    }
   },
   "operational": {
     "temporary_github_403_at": "2026-12-12T03:51:58Z",
@@ -454,7 +1126,7 @@
   "blockers": [
     {
       "priority": "P0",
-      "subject": "Exact successor pair full CI and actual audited execution",
+      "subject": "Complete remaining original 46ee/a7 audited/HIA Rust/broad lanes and c6d full CI, then freeze and qualify any successor pair",
       "status": "OPEN"
     },
     {
