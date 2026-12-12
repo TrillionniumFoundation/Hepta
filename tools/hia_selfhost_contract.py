@@ -208,6 +208,8 @@ SOURCE_FILES = (
     'docs/HIA_ARM64_NATIVE_SCALAR_LOWERING.md',
     'examples/hia_bootstrap/arm64_scalar_lowering.hepta',
     'tests/test_hia_arm64_scalar_lowering_native.py',
+    'tests/test_hia_core_arm64_composition.py',
+    'tests/test_hia_core_arm64_composition_native.py',
     'tools/build_hia_arm64_scalar_lowering.py',
     'docs/HIA_MACHINE_STATE_NATIVE.md',
     'examples/hia_bootstrap/machine_state.hepta',

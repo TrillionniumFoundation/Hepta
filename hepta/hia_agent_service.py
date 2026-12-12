@@ -336,6 +336,19 @@ class HIAAgentService:
                 bodies["validation"].update(
                     hosted_scalar_object_owner_profile=self.hosted_scalar.owner_profile,
                     selected_owner_is_machine_proof=False)
+            from .hia_hosted_scalar_producer import CORE_NATIVE_OWNER_PROFILE
+            if self.hosted_scalar.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+                bodies["backend"].update(
+                    hosted_admission_and_publication=False,
+                    native_core_admission=True,
+                    hosted_decoding_marshalling_target_checks_and_publication=True)
+                bodies["lowering"].update(
+                    rules="selected HIA Core admission, whole-function scalar lowerer and object container; hosted decoding, target-domain checks, marshalling and publication",
+                    owner_selection_implies_admission_execution=False)
+                bodies["validation"].update(
+                    core_admission="actual selected HIA primitive Core admission followed by the finite hosted ARM64 target-domain check",
+                    core_admission_observation="successful entry for this exact canonical Core and all three current owners; durable replay returns the original observation",
+                    core_admission_is_machine_refinement=False)
             if self._hosted_scalar_proof():
                 from .hia_arm64_object_proof import METHOD, PROFILE, SERVICE_PROFILE, DOMAIN
                 bodies["validation"].update(
@@ -414,7 +427,17 @@ class HIAAgentService:
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
         if self.hosted_scalar is not None:
-            if self.hosted_scalar.owner_profile is not None:
+            if self.hosted_scalar.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+                cold_start += [
+                    "read native_arm64_owner_guide and retain all three selected native owner identities and their common compiler SHA256",
+                    "Core admission invokes the selected HIA Core owner for exact canonical input; it does not invoke lower_packet or wrap and does not prove machine code",
+                    "emit a canonical object through the selected HIA Core, whole-function lowering and container owners; keep the actual input-bound Core observation and public builder receipt",
+                    "durable replay preserves the original receipt and Core observation; retained Core may be revalidated, but byte owners and proof are not reissued",
+                    ("verify lowering_refinement on the retained object through the separately selected ARM proof profile"
+                     if self._hosted_scalar_proof() else
+                     "ARM machine refinement is unavailable without the separate administrator proof profile"),
+                    "the worker does not execute ARM target bytes; evaluation, adoption and rollback are unavailable"]
+            elif self.hosted_scalar.owner_profile is not None:
                 cold_start += ["read native_arm64_owner_guide and retain both selected native owner identities",
                     "Core-admission results identify the selected owner but do not invoke it or prove machine code",
                     "emit a canonical object through the two selected HIA owners; keep the actual public builder receipt",
@@ -1156,6 +1179,12 @@ class HIAAgentService:
                 status, domain, evidence = "proved", "Exact canonical Core accepted by the installed whole-program checker; no behavioral or native claim", {
                     "checker": "hepta.hia_program.verify_program", "core_sha256": program.sha256,
                     "input_sha256": program.input_sha256, "canonical_bytes": str(len(program.canonical_bytes))}
+                if self.hosted_scalar is not None:
+                    observation = self.hosted_scalar.core_admission_evidence(program)
+                    if observation is not None:
+                        evidence.update(core_admission_owner="HIA",
+                            core_admission_observation=observation,
+                            observation_semantics="completed native admission during this verification; durable replay retains this original observation")
             elif claim == "behavior_equivalence":
                 if original is None:
                     reject("E_HIA_SUBJECT", "behavior equivalence requires a base program", "verification")
@@ -1279,6 +1308,8 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+            if check["claim"] == "core_admission" and self.hosted_scalar is not None:
+                self.hosted_scalar.check_core_admission_evidence(evidence, program)
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
@@ -1895,6 +1926,10 @@ class HIAAgentService:
                 lowering_identity=actual["lowering_identity"],
                 container_identity=actual["container_identity"],
                 compiler_sha256=actual["compiler_sha256"])
+            if self.hosted_scalar.owner_profile == "hepta.hia.program.arm64-scalar-hia-lowering-object.v2":
+                binding.update(
+                    core_admission_identity=actual["core_admission_identity"],
+                    original_core_admission_observation=actual["core_admission_observation"])
         return binding, core_bytes, object_bytes
 
     def _arm64_verification_budget(self, context):

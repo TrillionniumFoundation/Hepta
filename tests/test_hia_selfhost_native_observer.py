@@ -181,5 +181,335 @@ class NativeObserverTests(unittest.TestCase):
             with self.assertRaises(ValueError):frame(*values)
 
 
+class NativeObserverFrameSourceTests(unittest.TestCase):
+    """Wire and prelaunch controls; no native image is executed here."""
+
+    def test_wire_bytes_and_parameter_boundaries_are_unchanged(self):
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        class ByteSubclass(bytes):
+            pass
+
+        cases = (
+            (b"I", b"", 0, 0, 0, None),
+            (b"\0I\xff", b"\xffS\0", 17, 1024, 90, 3),
+            (ByteSubclass(b"I"), ByteSubclass(b"S"), observer.LIMIT,
+             observer.LIMIT, 255, 2147483647),
+            (b"I" * (4 * observer.LIMIT), b"S" * observer.LIMIT,
+             observer.LIMIT, observer.LIMIT, 255, None),
+        )
+        for values in cases:
+            image, source, capacity, workspace_size, fill, descriptor = values
+            with self.subTest(image_bytes=len(image), source_bytes=len(source), descriptor=descriptor):
+                with patch.object(observer.struct, "pack", side_effect=AssertionError("validation serialized a wire")):
+                    self.assertIsNone(observer._validate_frame_parameters(*values))
+                fields = (len(image), len(source), capacity, workspace_size, fill,
+                          (1 << 64) - 1 if descriptor is None else descriptor)
+                expected = b"HIAOBS02" + b"".join(value.to_bytes(8, "little") for value in fields)
+                expected += image + source
+                self.assertEqual(observer.frame(*values), expected)
+
+    def test_parameter_rejections_keep_the_original_type_and_range_contract(self):
+        from tools import hia_selfhost_native_observer as observer
+
+        good = (b"I", b"S", 1, 1, 90, None)
+        invalid = (
+            (0, b""), (0, bytearray(b"I")), (0, "I"),
+            (0, b"I" * (4 * observer.LIMIT + 1)),
+            (1, bytearray(b"S")), (1, "S"), (1, b"S" * (observer.LIMIT + 1)),
+            (2, True), (2, -1), (2, observer.LIMIT + 1), (2, 1.0),
+            (3, True), (3, -1), (3, observer.LIMIT + 1), (3, 1.0),
+            (4, True), (4, -1), (4, 256), (4, 1.0),
+            (5, True), (5, 0), (5, 2), (5, 2147483648), (5, 3.0),
+        )
+        message = "native observer frame exceeds the unchanged byte ABI limits"
+        for index, value in invalid:
+            values = list(good)
+            values[index] = value
+            with self.subTest(field=index, value_type=type(value).__name__):
+                for function in (observer._validate_frame_parameters, observer.frame):
+                    with self.assertRaisesRegex(ValueError, "^" + message + "$"):
+                        function(*values)
+
+        class SourceMustNotBeInspected(bytes):
+            def __len__(self):
+                raise AssertionError("source inspected after the earlier image rejection")
+        with self.assertRaisesRegex(ValueError, "^" + message + "$"):
+            observer._validate_frame_parameters(b"", SourceMustNotBeInspected(b"S"), 1, 1, 90)
+
+    def test_invalid_request_or_preimage_precedes_capture_and_child(self):
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        with tempfile.TemporaryDirectory(prefix="hia-observer-frame-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+            image.write_bytes(b"I")
+            executable.write_bytes(b"O")
+            cases = (
+                (b"S", True, 1, 90, b"bad-preimage", "native observer frame"),
+                (bytearray(b"S"), 1, 1, 90, b"bad-preimage", "native observer frame"),
+                (b"S", 1, -1, 90, b"bad-preimage", "native observer frame"),
+                (b"S", 1, 1, 90, b"bad-preimage", "output preimage"),
+            )
+            for source, capacity, workspace_size, fill, initial, message in cases:
+                with self.subTest(message=message, source_type=type(source).__name__):
+                    with patch.object(observer, "shared_output") as capture, \
+                         patch.object(observer, "execute") as child, \
+                         patch.object(observer, "frame", wraps=observer.frame) as serializer:
+                        with self.assertRaisesRegex(ValueError, message):
+                            observer.invoke(root, "refused", executable, image, source,
+                                capacity=capacity, workspace_size=workspace_size, workspace_fill=fill,
+                                output_initial=initial, observe_trap_writes=True)
+                        capture.assert_not_called()
+                        child.assert_not_called()
+                        serializer.assert_not_called()
+            self.assertEqual(sorted(path.name for path in root.iterdir()), ["image.bin", "observer.bin"])
+
+    def test_invoke_serializes_once_with_the_capture_descriptor_and_revalidates(self):
+        from contextlib import contextmanager
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        class StopAfterWire(Exception):
+            pass
+
+        events, retained_wire = [], []
+        original_validate, original_frame = observer._validate_frame_parameters, observer.frame
+
+        def validate(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
+            events.append(("validate", output_fd))
+            return original_validate(image, source, capacity, workspace_size, workspace_fill, output_fd)
+
+        @contextmanager
+        def capture(initial, enabled):
+            self.assertEqual((initial, enabled), (b"Z", True))
+            events.append(("capture", 23))
+            try:
+                yield 23
+            finally:
+                events.append(("capture_closed", 23))
+
+        def serialize(*values):
+            events.append(("serialize", values[-1]))
+            retained_wire.append(original_frame(*values))
+            # Stop before request publication or any child call, never fabricate a native result.
+            raise StopAfterWire
+
+        with tempfile.TemporaryDirectory(prefix="hia-observer-frame-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+            image.write_bytes(b"I")
+            executable.write_bytes(b"O")
+            with patch.object(observer, "_validate_frame_parameters", side_effect=validate), \
+                 patch.object(observer, "shared_output", side_effect=capture), \
+                 patch.object(observer, "frame", side_effect=serialize) as serializer, \
+                 patch.object(observer, "execute") as child, \
+                 patch.object(observer, "read_capture") as read_capture:
+                with self.assertRaises(StopAfterWire):
+                    observer.invoke(root, "not-executed", executable, image, b"S",
+                        capacity=1, workspace_size=1, workspace_fill=90, output_initial=b"Z")
+                self.assertEqual(serializer.call_count, 1)
+                child.assert_not_called()
+                read_capture.assert_not_called()
+            self.assertEqual(sorted(path.name for path in root.iterdir()), ["image.bin", "observer.bin"])
+        self.assertEqual(events, [
+            ("validate", None), ("capture", 23), ("serialize", 23),
+            ("validate", 23), ("capture_closed", 23)])
+        expected = b"HIAOBS02" + b"".join(value.to_bytes(8, "little") for value in (1, 1, 1, 1, 90, 23))
+        self.assertEqual(retained_wire, [expected + b"IS"])
+
+
+    def test_invoke_reuses_immutable_request_digests_for_returned_response(self):
+        import hashlib
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        # Ordinary protocol fixture; no subprocess or machine image is executed.
+        image_raw, observer_raw, source = b"fixture-image", b"fixture-observer", b"fixture-source"
+        expected_output, workspace = b"\x17\x05\x19\x02", b"\x5a" * 16
+        fields = (len(image_raw), len(source), len(expected_output), len(workspace), 90, (1 << 64) - 1)
+        expected_wire = b"HIAOBS02" + b"".join(value.to_bytes(8, "little") for value in fields)
+        expected_wire += image_raw + source
+        response = b"HIAOBR02" + struct.pack("<2Q", 31, 37) + source + expected_output + workspace
+        original_digest = observer.digest
+        with tempfile.TemporaryDirectory(prefix="hia-observer-digest-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+            image.write_bytes(image_raw)
+            executable.write_bytes(observer_raw)
+
+            def transport(executable_bytes, request, *, cwd, output_fd=None):
+                self.assertEqual(executable_bytes, observer_raw)
+                self.assertEqual(request, expected_wire)
+                self.assertEqual(Path(cwd), root)
+                self.assertIsNone(output_fd)
+                return subprocess.CompletedProcess(["ordinary-protocol-fixture"], 0, response, b"")
+
+            with patch.object(observer, "execute", side_effect=transport) as child, \
+                 patch.object(observer, "digest", wraps=original_digest) as digests:
+                result, output = observer.invoke(root, "returned", executable, image, source,
+                    capacity=len(expected_output), workspace_size=len(workspace), workspace_fill=90)
+            child.assert_called_once()
+            request = json.loads((root / "returned.request.json").read_text())
+            self.assertEqual(output, expected_output)
+            self.assertEqual(result["status"], "returned")
+            self.assertEqual((result["abi_status"], result["core_u32"]), (0, 31))
+            self.assertTrue(result["source_unchanged"])
+            self.assertFalse(result["output_unchanged"])
+            for data, request_key, result_keys in (
+                (image_raw, "image_sha256", ("image_sha256", "artifact_sha256")),
+                (source, "source_sha256", ("source_sha256", "input_sha256")),
+                (observer_raw, "observer_sha256", ("runner_sha256",)),
+            ):
+                expected = hashlib.sha256(data).hexdigest()
+                self.assertEqual(request[request_key], expected)
+                for key in result_keys:
+                    self.assertEqual(result[key], expected)
+                self.assertEqual(sum(call.args[0] == data for call in digests.call_args_list), 1)
+            self.assertEqual(request["frame_sha256"], hashlib.sha256(expected_wire).hexdigest())
+            self.assertEqual(result["output_sha256"], hashlib.sha256(expected_output).hexdigest())
+            self.assertEqual((root / "returned.output.bin").read_bytes(), expected_output)
+            self.assertEqual(json.loads((root / "returned.stdout.log").read_text()), result)
+            self.assertEqual(json.loads((root / "returned.receipt.json").read_text()), result)
+
+    def test_invoke_reuses_request_digests_for_failed_and_retained_output(self):
+        from contextlib import contextmanager
+        import hashlib
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        # Portable capture fixture only. NativeObserverTests retain the separate
+        # real memfd, trap, foreign-call and cleanup controls.
+        image_raw, observer_raw, source = b"failed-image", b"failed-observer", b"failed-source"
+        initial, captured = b"ABCD", b"wxyz"
+        original_digest = observer.digest
+        for label, returncode, response, stderr, expected_status in (
+            ("child-failure", 1, b"retained failure prefix", b"fixture stderr", "child_failed"),
+            ("protocol-failure", 0, b"wrong protocol", b"", "protocol_failed"),
+        ):
+            with self.subTest(status=expected_status), \
+                 tempfile.TemporaryDirectory(prefix="hia-observer-digest-source-") as directory:
+                root = Path(directory)
+                image, executable = root / "image.bin", root / "observer.bin"
+                image.write_bytes(image_raw)
+                executable.write_bytes(observer_raw)
+                capture_events = []
+
+                @contextmanager
+                def capture(preimage, enabled):
+                    self.assertEqual((preimage, enabled), (initial, True))
+                    capture_events.append("entered")
+                    try:
+                        yield 23
+                    finally:
+                        capture_events.append("closed")
+
+                completed = subprocess.CompletedProcess(["ordinary-protocol-fixture"], returncode, response, stderr)
+                with patch.object(observer, "shared_output", side_effect=capture), \
+                     patch.object(observer, "read_capture", return_value=captured) as read_capture, \
+                     patch.object(observer, "execute", return_value=completed) as child, \
+                     patch.object(observer, "digest", wraps=original_digest) as digests:
+                    result, output = observer.invoke(root, label, executable, image, source,
+                        capacity=len(initial), workspace_size=0, workspace_fill=0,
+                        output_initial=initial, observe_trap_writes=True)
+                child.assert_called_once()
+                self.assertEqual(child.call_args.kwargs["output_fd"], 23)
+                self.assertEqual(int.from_bytes(child.call_args.args[1][48:56], "little"), 23)
+                read_capture.assert_called_once_with(23, len(initial))
+                self.assertEqual(capture_events, ["entered", "closed"])
+                self.assertEqual(result["status"], expected_status)
+                self.assertEqual(output, captured)
+                request = json.loads((root / (label + ".request.json")).read_text())
+                for data, request_key, result_key in (
+                    (image_raw, "image_sha256", "artifact_sha256"),
+                    (source, "source_sha256", "input_sha256"),
+                    (observer_raw, "observer_sha256", "runner_sha256"),
+                ):
+                    expected = hashlib.sha256(data).hexdigest()
+                    self.assertEqual(request[request_key], expected)
+                    self.assertEqual(result[result_key], expected)
+                    self.assertEqual(sum(call.args[0] == data for call in digests.call_args_list), 1)
+                self.assertEqual(sum(call.args[0] == initial for call in digests.call_args_list), 1)
+                observation = result["shared_output_observation"]
+                self.assertEqual(observation["initial_sha256"], hashlib.sha256(initial).hexdigest())
+                self.assertEqual(observation["observed_sha256"], hashlib.sha256(captured).hexdigest())
+                self.assertEqual(observation["observed_bytes"], len(captured))
+                self.assertFalse(observation["unchanged"])
+                self.assertEqual((root / (label + ".output.bin")).read_bytes(), captured)
+                self.assertEqual((root / (label + ".failure-stdout.raw")).read_bytes(), response)
+                self.assertEqual((root / (label + ".stderr.log")).read_bytes(), stderr)
+                self.assertEqual(json.loads((root / (label + ".receipt.json")).read_text()), result)
+
+    def test_digest_reuse_is_per_invocation_and_late_custody_still_checked(self):
+        import hashlib
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        current = {}
+        with tempfile.TemporaryDirectory(prefix="hia-observer-digest-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+
+            def transport(executable_bytes, request, *, cwd, output_fd=None):
+                self.assertEqual(executable_bytes, current["observer"])
+                fields = (len(current["image"]), len(current["source"]), 3, 0, 0, (1 << 64) - 1)
+                expected = b"HIAOBS02" + b"".join(value.to_bytes(8, "little") for value in fields)
+                self.assertEqual(request, expected + current["image"] + current["source"])
+                self.assertIsNone(output_fd)
+                if current.get("tamper"):
+                    targets = {
+                        "image": image, "observer": executable,
+                        "source": root / (current["label"] + ".input.bin"),
+                    }
+                    targets[current["tamper"]].write_bytes(b"late fixture file change")
+                response = b"HIAOBR02" + struct.pack("<2Q", 0, 1) + current["source"] + b"OUT"
+                return subprocess.CompletedProcess(["ordinary-protocol-fixture"], 0, response, b"")
+
+            previous_identities = None
+            for version in (0, 1):
+                current = {name: (name + "-version-" + str(version)).encode()
+                           for name in ("image", "observer", "source")}
+                label = "version-" + str(version)
+                image.write_bytes(current["image"])
+                executable.write_bytes(current["observer"])
+                with patch.object(observer, "execute", side_effect=transport) as child:
+                    result, output = observer.invoke(root, label, executable, image, current["source"],
+                        capacity=3, workspace_size=0, workspace_fill=0)
+                child.assert_called_once()
+                self.assertEqual(output, b"OUT")
+                actual = (result["artifact_sha256"], result["runner_sha256"], result["input_sha256"])
+                expected = tuple(hashlib.sha256(current[name]).hexdigest()
+                                 for name in ("image", "observer", "source"))
+                self.assertEqual(actual, expected)
+                if previous_identities is not None:
+                    self.assertTrue(all(left != right for left, right in zip(previous_identities, actual)))
+                previous_identities = actual
+                self.assertEqual(json.loads((root / (label + ".receipt.json")).read_text()), result)
+
+            # Fresh late ordinary-file observations; no native execution or
+            # configuration-selection change is exercised by these fixtures.
+            for target in ("observer", "image", "source"):
+                with self.subTest(late_file=target):
+                    current = {name: ("fresh-" + name).encode() for name in ("image", "observer", "source")}
+                    current.update(tamper=target, label="late-" + target)
+                    image.write_bytes(current["image"])
+                    executable.write_bytes(current["observer"])
+                    with patch.object(observer, "execute", side_effect=transport) as child:
+                        with self.assertRaisesRegex(AssertionError, "^native observer or immutable inputs changed$"):
+                            observer.invoke(root, current["label"], executable, image, current["source"],
+                                capacity=3, workspace_size=0, workspace_fill=0)
+                    child.assert_called_once()
+                    self.assertFalse((root / (current["label"] + ".receipt.json")).exists())
+                    self.assertTrue((root / (current["label"] + ".request.json")).is_file())
+
+
 if __name__=='__main__':
     unittest.main()

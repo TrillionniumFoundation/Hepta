@@ -38,6 +38,11 @@ NATIVE_IDENTITY_SCHEMA = "hepta.hia.agent.native-arm64-object-producer.v1"
 NATIVE_BUILD_SCHEMA = "hepta.hia.agent.native-arm64-object-build.v1"
 NATIVE_RECEIPT_SCHEMA = "hepta.hia.agent.build.native-arm64-object.v1"
 NATIVE_OBJECT_SCHEMA = "hepta.hia.agent.build-object.native-arm64.v1"
+CORE_NATIVE_OWNER_PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v2"
+CORE_NATIVE_IDENTITY_SCHEMA = "hepta.hia.agent.native-arm64-object-producer.v2"
+CORE_NATIVE_BUILD_SCHEMA = "hepta.hia.agent.native-arm64-object-build.v2"
+CORE_NATIVE_RECEIPT_SCHEMA = "hepta.hia.agent.build.native-arm64-object.v2"
+CORE_NATIVE_OBJECT_SCHEMA = "hepta.hia.agent.build-object.native-arm64.v2"
 _ACTIVE = ContextVar("hia_operator_hosted_scalar_object_producer", default=None)
 
 
@@ -60,6 +65,9 @@ class HostedScalarObjectProducer:
     lowering_manifest_sha256: str | None = None
     container_manifest: str | None = None
     container_manifest_sha256: str | None = None
+    core_admission_manifest: str | None = None
+    core_admission_manifest_sha256: str | None = None
+    _core_admission_selection: object = field(default=None, init=False, repr=False, compare=False)
     _lowering_selection: object = field(default=None, init=False, repr=False, compare=False)
     _container_selection: object = field(default=None, init=False, repr=False, compare=False)
 
@@ -68,11 +76,17 @@ class HostedScalarObjectProducer:
             raise ValueError("unknown administrator-selected hosted scalar object profile")
         if self.proof_profile is not None and (type(self.proof_profile) is not str or self.proof_profile != PROOF_PROFILE):
             raise ValueError("unknown administrator-selected hosted scalar object proof profile")
+        core_fields = (self.core_admission_manifest, self.core_admission_manifest_sha256)
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            if not all(type(value) is str and value for value in core_fields):
+                raise ValueError("native Core ARM64 v2 requires both Core admission manifest fields")
+        elif any(value is not None for value in core_fields):
+            raise ValueError("Core admission manifest fields require the explicit native Core ARM64 v2 profile")
         fields = (self.owner_profile, self.lowering_manifest, self.lowering_manifest_sha256,
                   self.container_manifest, self.container_manifest_sha256)
         if any(value is not None for value in fields):
             if (not all(type(value) is str and value for value in fields)
-                    or self.owner_profile != NATIVE_OWNER_PROFILE):
+                    or self.owner_profile not in (NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE)):
                 raise ValueError("the native ARM64 owner requires its exact profile and all four manifest fields")
         self.check_selection()
         if self.owner_profile is not None:
@@ -86,6 +100,11 @@ class HostedScalarObjectProducer:
                 _reject("the selected ARM64 lowering and container owners require the same compiler SHA256")
             object.__setattr__(self, "_lowering_selection", lowering)
             object.__setattr__(self, "_container_selection", container)
+            if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+                from .hia_core_admission_native import CoreAdmissionSelection
+                admission = CoreAdmissionSelection(
+                    self.core_admission_manifest, self.core_admission_manifest_sha256)
+                object.__setattr__(self, "_core_admission_selection", admission)
             self.check_selection()
 
     @property
@@ -94,15 +113,26 @@ class HostedScalarObjectProducer:
 
     @property
     def build_schema(self):
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            return CORE_NATIVE_BUILD_SCHEMA
         return NATIVE_BUILD_SCHEMA if self.owner_profile is not None else BUILD_SCHEMA
 
     @property
     def receipt_schema(self):
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            return CORE_NATIVE_RECEIPT_SCHEMA
         return NATIVE_RECEIPT_SCHEMA if self.owner_profile is not None else RECEIPT_SCHEMA
 
     @property
     def object_schema(self):
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            return CORE_NATIVE_OBJECT_SCHEMA
         return NATIVE_OBJECT_SCHEMA if self.owner_profile is not None else OBJECT_SCHEMA
+
+    def _core_selection(self):
+        return (self.owner_profile, self.lowering_manifest, self.lowering_manifest_sha256,
+                self.container_manifest, self.container_manifest_sha256,
+                self.core_admission_manifest, self.core_admission_manifest_sha256)
 
     def owner_binding(self):
         if self.owner_profile is None:
@@ -115,14 +145,29 @@ class HostedScalarObjectProducer:
         container = dict(self._container_selection.identity)
         if lowering["compiler_sha256"] != container["compiler_sha256"]:
             _reject("the selected ARM64 lowering and container compiler identities differ")
-        return {"hosted_scalar_object_owner_profile": self.owner_profile,
-                "lowering_identity": lowering, "container_identity": container,
-                "compiler_sha256": lowering["compiler_sha256"]}
+        result = {"hosted_scalar_object_owner_profile": self.owner_profile,
+                  "lowering_identity": lowering, "container_identity": container,
+                  "compiler_sha256": lowering["compiler_sha256"]}
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            from .hia_native_helpers import require_core_arm64_composition
+            if self._core_admission_selection is None:
+                _reject("the selected native Core admission owner has not been admitted")
+            self._core_admission_selection.check()
+            result["core_admission_identity"] = dict(self._core_admission_selection.identity)
+            expected = require_core_arm64_composition(self._core_selection())
+            if ({key: value for key, value in result.items()
+                 if key != "hosted_scalar_object_owner_profile"} != expected):
+                _reject("native Core ARM64 owners differ from their exact worker composition")
+        return result
 
     def check_selection(self):
         from .hia_compiler_producer import selected_compiler_producer
         from .hia_native_helpers import native_helpers_identity
-        _require_hosted_selection()
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            from .hia_native_helpers import require_core_arm64_composition
+            require_core_arm64_composition(self._core_selection())
+        else:
+            _require_hosted_selection()
         if selected_compiler_producer() is not None or native_helpers_identity():
             _reject("hosted scalar objects cannot replace a selected native helper or selfhost compiler")
         if self._lowering_selection is not None or self._container_selection is not None:
@@ -141,14 +186,22 @@ class HostedScalarObjectProducer:
                 "adopt_supported": False, "rollback_supported": False,
                 "worker_host": "Linux; object target is not executed by this adapter"}
         if self.owner_profile is not None:
-            from .hia_arm64_scalar_native_lowering import arm64_scalar_native_lowering_profile
-            native = arm64_scalar_native_lowering_profile(result["target"])
+            if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+                from .hia_arm64_scalar_core_native import arm64_scalar_core_native_profile
+                native = arm64_scalar_core_native_profile(result["target"])
+            else:
+                from .hia_arm64_scalar_native_lowering import arm64_scalar_native_lowering_profile
+                native = arm64_scalar_native_lowering_profile(result["target"])
             result.update(native)
-            result.update(schema=NATIVE_IDENTITY_SCHEMA, kind="native-arm64-object",
+            result.update(schema=(CORE_NATIVE_IDENTITY_SCHEMA
+                                   if self.owner_profile == CORE_NATIVE_OWNER_PROFILE
+                                   else NATIVE_IDENTITY_SCHEMA), kind="native-arm64-object",
                           profile=self.profile, mcp_producer_available=True,
                           administrator_selected=True, codegen_backend=self.codegen_backend,
                           lowering_selection="canonical",
-                          source_identity_scope="installed-worker-source-and-two-native-owner-selections.v1",
+                          source_identity_scope=("installed-worker-source-and-three-native-owner-selections.v2"
+                            if self.owner_profile == CORE_NATIVE_OWNER_PROFILE else
+                            "installed-worker-source-and-two-native-owner-selections.v1"),
                           worker_host="Linux x86-64; selected HIA owners run on the host, not the ARM target",
                           **self.owner_binding())
         if self.proof_profile is not None:
@@ -165,7 +218,40 @@ class HostedScalarObjectProducer:
 
     def admit(self, program):
         self.check_selection()
+        if self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            from .hia_arm64_scalar_core_native import admit_scalar_with_native_core
+            return admit_scalar_with_native_core(program)[0]
         return _checked_scalar(program)[0]
+
+    def core_admission_evidence(self, program):
+        """A fresh completed semantic entry, separate from selection and replay."""
+        self.check_selection()
+        if self.owner_profile != CORE_NATIVE_OWNER_PROFILE:
+            return None
+        from .hia_arm64_scalar_core_native import admit_scalar_with_native_core
+        checked, _function, _block, observation = admit_scalar_with_native_core(program)
+        if checked.canonical_bytes != program.canonical_bytes:
+            _reject("native Core admission differs from the requested canonical program")
+        return observation
+
+    def check_core_admission_evidence(self, evidence, program):
+        """Consume an original observation without calling its entry again."""
+        if self.owner_profile != CORE_NATIVE_OWNER_PROFILE:
+            return
+        self.check_selection()
+        if (type(evidence) is not dict
+                or evidence.get("checker") != "hepta.hia_program.verify_program"
+                or evidence.get("core_sha256") != program.sha256
+                or evidence.get("input_sha256") != program.input_sha256
+                or evidence.get("canonical_bytes") != str(len(program.canonical_bytes))
+                or evidence.get("core_admission_owner") != "HIA"):
+            _reject("retained native Core admission evidence differs from its exact input")
+        from .hia_arm64_scalar_core_native import validate_retained_core_admission
+        owners = self.owner_binding()
+        validate_retained_core_admission(
+            evidence.get("core_admission_observation"), program.canonical_bytes,
+            {key: value for key, value in owners.items()
+             if key != "hosted_scalar_object_owner_profile"})
 
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
               foreign_buffer_exports=()):
@@ -181,6 +267,16 @@ class HostedScalarObjectProducer:
                            (build_android_arm64_scalar_object, ANDROID_TARGET))
         if self.owner_profile is None:
             receipt = builder(checked.as_dict(), output, target=target)
+        elif self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
+            from .hia_arm64_scalar_core_native import build_arm64_scalar_object_with_native_core
+            receipt = build_arm64_scalar_object_with_native_core(
+                checked.as_dict(), output, target=target,
+                lowering_manifest=self.lowering_manifest,
+                lowering_manifest_sha256=self.lowering_manifest_sha256,
+                container_manifest=self.container_manifest,
+                container_manifest_sha256=self.container_manifest_sha256,
+                core_admission_manifest=self.core_admission_manifest,
+                core_admission_manifest_sha256=self.core_admission_manifest_sha256)
         else:
             from .hia_arm64_scalar_native_lowering import build_arm64_scalar_object_with_native_lowering
             receipt = build_arm64_scalar_object_with_native_lowering(
@@ -238,11 +334,19 @@ class HostedScalarObjectProducer:
         return {"format": fmt, "machine": machine, "defined": exports, "undefined": []}
 
     def _check_native_receipt(self, receipt, checked, data):
-        """Read actual two-owner bytes and identities; never regenerate them."""
+        """Read actual selected-owner bytes and identities; never regenerate them."""
         from .hia_arm64_scalar_native_lowering import arm64_scalar_native_lowering_profile
         from .hia_arm64_object_format import bind_arm64_scalar_object
         target = MACOS_TARGET if self.profile == MACOS_PROFILE else ANDROID_TARGET
-        profile = arm64_scalar_native_lowering_profile(target)
+        composed = self.owner_profile == CORE_NATIVE_OWNER_PROFILE
+        if composed:
+            from .hia_arm64_scalar_core_native import (
+                arm64_scalar_core_native_profile, validate_retained_core_admission,
+                _source_snapshot as composition_source_snapshot,
+            )
+            profile = arm64_scalar_core_native_profile(target)
+        else:
+            profile = arm64_scalar_native_lowering_profile(target)
         owners = self.owner_binding()
         exports = sorted(checked.scalar_entrypoints)
         if type(data) is not bytes or not 0 < len(data) <= profile["max_object_bytes"]:
@@ -250,18 +354,29 @@ class HostedScalarObjectProducer:
         parsed = bind_arm64_scalar_object(data, exports[0], target)
         inventory = inspect_object_symbols(data, profile["format"], profile["machine"])
         expected = {**profile,
-            "schema": "hepta.hia.arm64-scalar-native-lowering-object-build.v1",
-            "status": "native_lowered_arm64_scalar_object_published",
+            "schema": ("hepta.hia.arm64-scalar-native-lowering-object-build.v2" if composed
+                       else "hepta.hia.arm64-scalar-native-lowering-object-build.v1"),
+            "status": ("native_core_lowered_arm64_scalar_object_published" if composed
+                       else "native_lowered_arm64_scalar_object_published"),
             "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
             "artifact_sha256": sha256(data).hexdigest(), "artifact_bytes": len(data),
             "text_sha256": sha256(parsed.text).hexdigest(), "text_bytes": len(parsed.text),
-            "source_snapshot_sha256": _source_snapshot(), "exports": exports,
+            "source_snapshot_sha256": (composition_source_snapshot() if composed else _source_snapshot()),
+            "exports": exports,
             "lowering_identity": owners["lowering_identity"],
             "container_identity": owners["container_identity"],
             "compiler_sha256": owners["compiler_sha256"],
             "native_owners_share_compiler_sha256": True,
             "ok": True, "source_files_stable": True,
             "publication_receipt": {"sha256": sha256(data).hexdigest(), "bytes": len(data)}}
+        if composed:
+            expected["core_admission_identity"] = owners["core_admission_identity"]
+            if type(receipt) is not dict:
+                _reject("native Core ARM64 receipt must be an exact build observation")
+            validate_retained_core_admission(
+                receipt.get("core_admission_observation"), checked.canonical_bytes,
+                {key: value for key, value in owners.items()
+                 if key != "hosted_scalar_object_owner_profile"})
         if (type(receipt) is not dict
                 or any(receipt.get(key) != value for key, value in expected.items())
                 or any(type(value) is bool and receipt.get(key) is not value
@@ -269,7 +384,7 @@ class HostedScalarObjectProducer:
                 or inventory["defined"] != frozenset(exports) or inventory["undefined"]
                 or type(receipt.get("frame_bytes")) is not int
                 or not 16 <= receipt["frame_bytes"] <= 560 or receipt["frame_bytes"] % 16):
-            _reject("native ARM64 receipt differs from its two selected owners, Core or actual object bytes")
+            _reject("native ARM64 receipt differs from its selected owners, Core or actual object bytes")
         return {"format": profile["format"], "machine": profile["machine"],
                 "defined": exports, "undefined": []}
 
@@ -281,19 +396,22 @@ def selected_hosted_scalar_producer():
 @contextmanager
 def hosted_scalar_producer_scope(profile=None, *, proof_profile=None, owner_profile=None,
         lowering_manifest=None, lowering_manifest_sha256=None,
-        container_manifest=None, container_manifest_sha256=None):
+        container_manifest=None, container_manifest_sha256=None,
+        core_admission_manifest=None, core_admission_manifest_sha256=None):
     """A worker option, never a target or executable supplied by a tool caller."""
     if _ACTIVE.get() is not None:
         raise ValueError("a hosted scalar object producer is already selected")
     selected = (owner_profile, lowering_manifest, lowering_manifest_sha256,
-                container_manifest, container_manifest_sha256)
+                container_manifest, container_manifest_sha256,
+                core_admission_manifest, core_admission_manifest_sha256)
     if profile is None and proof_profile is not None:
         raise ValueError("hosted scalar proof selection requires an explicit hosted object producer")
     if profile is None and any(value is not None for value in selected):
         raise ValueError("native ARM64 owner selection requires an explicit ARM object producer")
     producer = None if profile is None else HostedScalarObjectProducer(
         profile, proof_profile, owner_profile, lowering_manifest, lowering_manifest_sha256,
-        container_manifest, container_manifest_sha256)
+        container_manifest, container_manifest_sha256,
+        core_admission_manifest, core_admission_manifest_sha256)
     token = _ACTIVE.set(producer)
     try:
         yield producer
