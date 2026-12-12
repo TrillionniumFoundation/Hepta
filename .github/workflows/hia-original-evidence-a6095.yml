@@ -1,0 +1,49 @@
+name: Read exact original 048 CI artifact bytes
+on:
+  push:
+    branches:
+      - audit/keyword-original-evidence-a6095
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hia-keyword-original-evidence-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read_original:
+    if: github.repository == 'TrillionniumFoundation/Hepta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout only this read-only controller
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select pinned parser runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Recover only fixed original artifact members
+        timeout-minutes: 4
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          INPUT_SHA: a44ec3bd9b0e6e92ec8324a2ad2d4a19e05f9e071f386cd6ed60ef1cfa81bac4
+        run: python -I -B controller/audit-controller/read_original_ci_artifact.py controller/audit-controller/original-readback-input.json "$INPUT_SHA"
+      - name: Preserve small originals and read-only provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-original-readback-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-keyword-original-readback-${{ github.run_id }}-${{ github.run_attempt }}/api/
+            ${{ runner.temp }}/hepta-keyword-original-readback-${{ github.run_id }}-${{ github.run_attempt }}/originals/
+            ${{ runner.temp }}/hepta-keyword-original-readback-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
+            ${{ runner.temp }}/hepta-keyword-original-readback-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
+            ${{ runner.temp }}/hepta-keyword-original-readback-${{ github.run_id }}-${{ github.run_attempt }}/readback-result.json
