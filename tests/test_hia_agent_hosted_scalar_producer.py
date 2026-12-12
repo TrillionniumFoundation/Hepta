@@ -3,9 +3,10 @@
 These source controls emit and inspect real objects. They do not execute ARM
 instructions, run an SMT solver, qualify a device, or invent a native receipt.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr
 from copy import deepcopy
 from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ from hepta.hia_agent_contract import installation_manifest, validate
 from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_store import AgentRejected, wire
 from hepta.hia_hosted_scalar_producer import (
-    ANDROID_PROFILE, MACOS_PROFILE, PROFILES, HostedScalarObjectProducer,
+    ANDROID_PROFILE, MACOS_PROFILE, PROFILES, NATIVE_OWNER_PROFILE, HostedScalarObjectProducer,
     hosted_scalar_producer_scope,
 )
 from hepta.hia_program import verify_program
@@ -264,7 +265,8 @@ class HostedScalarProducerTests(unittest.TestCase):
             candidate = session.import_program(example["core"])
             check = session.verify(candidate)
             result = session.emit(candidate, receipts=[check["verification_receipt"]], kind="object")
-            for name in ("hosted_scalar_object_profile", "target_triple", "object_format"):
+            for name in ("hosted_scalar_object_profile", "hosted_scalar_object_owner_profile",
+                         "target_triple", "object_format"):
                 self.assertNotIn(name, result)
             self.assertEqual(result["codegen_backend"], "hia-direct")
             self.assertFalse(result["linker_used"])
@@ -297,6 +299,114 @@ class HostedScalarProducerTests(unittest.TestCase):
                 changed[key] = value
                 with self.subTest(key=key), self.assertRaises(AgentRejected):
                     service.hosted_scalar.check_receipt(changed, program, data)
+
+    def test_native_owner_operator_fields_are_complete_before_any_selection_load(self):
+        from hepta import hia_agent_worker as worker
+        from hepta import hia_arm64_scalar_lowering_native as lowerer
+        from hepta import hia_arm64_object_container_native as container
+        fields = {
+            "owner_profile": NATIVE_OWNER_PROFILE,
+            "lowering_manifest": "/operator-only/lowerer.json",
+            "lowering_manifest_sha256": "a" * 64,
+            "container_manifest": "/operator-only/container.json",
+            "container_manifest_sha256": "b" * 64,
+        }
+        flags = {key: "--hosted-scalar-object-" + key.replace("_", "-") for key in fields}
+        with patch.object(lowerer, "Arm64ScalarLoweringSelection",
+                          side_effect=AssertionError("incomplete selection loaded lowerer")) as load_lowerer, \
+             patch.object(container, "Arm64ObjectContainerSelection",
+                          side_effect=AssertionError("incomplete selection loaded container")) as load_container:
+            for name in fields:
+                partial = dict(fields, **{name: None})
+                with self.subTest(missing=name), self.assertRaises(ValueError):
+                    with hosted_scalar_producer_scope(MACOS_PROFILE, **partial):
+                        self.fail("partial owner selection entered")
+                argv = ["--installation-manifest", "--hosted-scalar-object-profile", MACOS_PROFILE]
+                for key, value in fields.items():
+                    if key != name:
+                        argv.extend((flags[key], value))
+                error = io.StringIO()
+                with redirect_stderr(error):
+                    self.assertEqual(worker.main(argv), 2)
+                self.assertIn("all five operator fields", error.getvalue())
+            for name, value in (("owner_profile", "unqualified-owner"),
+                                ("lowering_manifest", False),
+                                ("container_manifest_sha256", "")):
+                with self.subTest(invalid=name), self.assertRaises(ValueError):
+                    with hosted_scalar_producer_scope(MACOS_PROFILE, **dict(fields, **{name: value})):
+                        self.fail("invalid owner selection entered")
+            with self.assertRaises(ValueError):
+                with hosted_scalar_producer_scope(**fields):
+                    self.fail("owner selected without an ARM object target")
+            complete = ["--installation-manifest", "--hosted-scalar-object-profile", MACOS_PROFILE]
+            for key, value in fields.items():
+                complete.extend((flags[key], value))
+            for option in ("--native-helpers-manifest", "--expected-native-helpers-sha256",
+                           "--selfhost-compiler-manifest", "--selfhost-compiler-sha256",
+                           "--selfhost-delivery-profile", "--selfhost-execution-profile"):
+                error = io.StringIO()
+                with self.subTest(conflict=option), redirect_stderr(error):
+                    self.assertEqual(worker.main([*complete, option, "unopened"]), 2)
+                self.assertIn("exclusive", error.getvalue())
+            environment_key = "HEPTA_HIA_WORKER_REPORT_MANIFEST"
+            with patch.dict(os.environ, {environment_key: "operator-owned-selection"}):
+                with self.assertRaises(ValueError):
+                    with hosted_scalar_producer_scope(MACOS_PROFILE, **fields):
+                        self.fail("ambient helper was cleared")
+                self.assertEqual(os.environ[environment_key], "operator-owned-selection")
+            load_lowerer.assert_not_called()
+            load_container.assert_not_called()
+
+    def test_native_owner_result_shapes_do_not_imply_proof_or_new_caller_options(self):
+        # Schema fixtures only: no native owner success is simulated or asserted.
+        with self.selected(MACOS_PROFILE) as (service, session):
+            candidate, receipt = self.prepare(session)
+            original = session.client.call("hia_emit", self.emit_arguments(session, candidate, receipt))
+            native = deepcopy(original)
+            native["result"].update(codegen_backend="hia-native-arm64",
+                                    hosted_scalar_object_owner_profile=NATIVE_OWNER_PROFILE)
+            schema = service.tools["hia_emit"]["outputSchema"]
+            Draft202012Validator(schema).validate(native)
+            validate(native, schema)
+            for key, value in (("codegen_backend", "hia-direct"), ("codegen_backend", "hia-selfhost"),
+                               ("hosted_scalar_object_owner_profile", None),
+                               ("hosted_scalar_object_owner_profile", "unqualified-owner"),
+                               ("target_triple", "aarch64-linux-android"), ("linker_used", True)):
+                changed = deepcopy(native)
+                changed["result"][key] = value
+                with self.subTest(emit_field=key, value=value):
+                    self.assertFalse(Draft202012Validator(schema).is_valid(changed))
+                    with self.assertRaises(ValueError):
+                        validate(changed, schema)
+            for key in ("hosted_scalar_object_owner_profile", "hosted_scalar_object_profile",
+                        "target_triple", "object_format"):
+                changed = deepcopy(native)
+                del changed["result"][key]
+                self.assertFalse(Draft202012Validator(schema).is_valid(changed))
+                with self.assertRaises(ValueError):
+                    validate(changed, schema)
+            admitted = session.client.call("hia_verify", session.arguments(
+                candidate=candidate, base_program=None, validation_profile=session.profiles["validation"],
+                subject={"kind": "core"}, claims=["core_admission"]))
+            owner_core = deepcopy(admitted)
+            owner_core["result"].update(hosted_scalar_object_owner_profile=NATIVE_OWNER_PROFILE,
+                                        target_triple="arm64-apple-macos13", object_format="MACHO64")
+            verify_schema = service.tools["hia_verify"]["outputSchema"]
+            Draft202012Validator(verify_schema).validate(owner_core)
+            validate(owner_core, verify_schema)
+            self.assertNotIn("hosted_scalar_object_proof_profile", owner_core["result"])
+            for key in ("hosted_scalar_object_owner_profile", "target_triple", "object_format"):
+                changed = deepcopy(owner_core)
+                del changed["result"][key]
+                self.assertFalse(Draft202012Validator(verify_schema).is_valid(changed))
+                with self.assertRaises(ValueError):
+                    validate(changed, verify_schema)
+            for name in ("owner_profile", "lowering_manifest", "lowering_manifest_sha256",
+                         "container_manifest", "container_manifest_sha256"):
+                arguments = self.emit_arguments(session, candidate, receipt)
+                arguments["hosted_scalar_object_" + name] = "caller-must-not-select"
+                self.assertEqual(self.refuse(service, "hia_emit", arguments)["error"]["code"], "E_HIA_SCHEMA")
+            self.assertEqual(len(service.tools), 11)
 
     def test_bootstrap_from_public_discovery_without_a_client_catalog_checkout(self):
         from tests.test_hia_agent_tool_discovery import DiscoveredClient

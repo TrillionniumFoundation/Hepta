@@ -33,9 +33,63 @@ Create a context using these discovered profiles. Import a supported Core
 candidate and request `core_admission` on the Core subject. Emit only
 `output_kind: "object"` with canonical lowering. The result includes exactly
 the selected `hosted_scalar_object_profile`, `target_triple`, and
-`object_format`, with `codegen_backend: "hia-direct"`, no linker, and no
-observed target execution. Those three selection fields are absent from the
-default producer's result.
+`object_format`, with no linker or observed target execution. The original
+hosted producer reports `codegen_backend: "hia-direct"`. The separate native
+owner option below reports `"hia-native-arm64"`. ARM selection fields are
+absent from the default x86-64 producer's result.
+
+## Explicit HIA lowerer and container owners
+
+An administrator can additionally select the existing finite HIA whole-function
+lowerer and HIA object container. This requires one of the two ARM object
+profiles above and all five worker options below. Supply all five or omit all
+five; absent values are omitted rather than serialized as null.
+
+| Worker option | Required value |
+| --- | --- |
+| `--hosted-scalar-object-owner-profile` | `hepta.hia.program.arm64-scalar-hia-lowering-object.v1` |
+| `--hosted-scalar-object-lowering-manifest` | Absolute local lowerer manifest path |
+| `--hosted-scalar-object-lowering-manifest-sha256` | SHA256 of the complete lowerer manifest bytes |
+| `--hosted-scalar-object-container-manifest` | Absolute local container manifest path |
+| `--hosted-scalar-object-container-manifest-sha256` | SHA256 of the complete container manifest bytes |
+
+Use the same options for installation queries and every worker request. The
+existing native selections check manifest, source and image custody. Both
+manifests must identify the same compiler SHA256 before either component
+produces bytes. A selection or invocation failure rejects the request; it
+does not select the Python emitter. Native-helper, selfhost, shared-delivery
+and execution selections remain mutually exclusive.
+
+The lowerer resolves the original SSA names, allocates slots and frames,
+traverses the function and writes all A64 instructions. The second HIA image
+writes the complete finite ELF64 or Mach-O64 container. The adapter calls the
+existing public dual-owner builder and keeps its actual receipt. Core admission,
+packet marshalling, the Agent service and publication remain hosted Python.
+The native owner images execute on Linux x86-64; the emitted ARM object is
+not executed. This selection does not establish a whole compiler selfhost,
+an ARM-hosted compiler, or a new target-execution profile.
+
+Selected-owner `hia_emit` and `hia_verify` results include the exact
+`hosted_scalar_object_owner_profile`, `target_triple` and `object_format`.
+An emit result also has `codegen_backend: "hia-native-arm64"`. A Core-admission
+result's marker records the administrator's selection only: it does not mean
+either owner ran or machine code was proved. The independent supplied-object
+proof still requires the separate `--hosted-scalar-object-proof-profile`
+option. Without that option, only Core admission is available.
+
+The new agent build, retained-object and producer schemas identify this native
+owner route separately from the original hosted route. Their records retain
+both complete owner identities, the shared compiler SHA256, actual Core/text/
+object hashes and the original
+`hepta.hia.arm64-scalar-native-lowering-object-build.v1` receipt. Independent
+object proof binds those exact retained bytes and both identities. Completed
+replay checks the same selection and receipt and does not rerun either owner.
+The eleven tool names and their caller arguments do not change.
+
+Read `HIA_ARM64_NATIVE_SCALAR_LOWERING.md` for the fixed packet, bounds,
+native loader assumptions and official matching-source build commands.
+Its standalone profile retains its standalone scope; MCP availability belongs
+to this explicit Agent adapter.
 
 ## Evidence and limits
 

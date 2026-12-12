@@ -193,6 +193,38 @@ class WorkerHelperSourceTests(unittest.TestCase):
         with native_helpers_scope():
             self.assertEqual(native_helpers_identity(), {})
 
+    def test_arm64_owner_partial_unknown_duplicate_and_mixed_selection_refuse_before_mapping(self):
+        from hepta import hia_arm64_scalar_lowering_native as lowering
+        from hepta import hia_arm64_object_container_native as container
+        marker = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
+        valid = (marker, '/unread-lowering.json', '0' * 64,
+                 '/unread-container.json', '1' * 64)
+        cases = [
+            valid[:4], list(valid), ('unknown-owner', *valid[1:]),
+            (marker, '', *valid[2:]), (marker, None, *valid[2:]),
+            (marker, valid[1], '0' * 63, *valid[3:]),
+            (*valid[:3], valid[3], 'A' * 64),
+            (marker, 'relative.json', *valid[2:]),
+            (*valid[:3], valid[1], valid[4]),
+        ]
+        before = dict(os.environ)
+        with patch.object(lowering.Arm64ScalarLoweringSelection, '__init__',
+                          side_effect=AssertionError('lowerer mapping entered')), \
+             patch.object(container.Arm64ObjectContainerSelection, '__init__',
+                          side_effect=AssertionError('container mapping entered')):
+            for selection in cases:
+                with self.subTest(selection=selection), self.assertRaises(ValueError):
+                    with native_helpers_scope(arm64_object_owner=selection):
+                        self.fail('invalid explicit owner selection admitted')
+                self.assertEqual(native_helpers_identity(), {})
+                self.assertEqual(dict(os.environ), before)
+            with self.assertRaisesRegex(ValueError, 'cannot mix'):
+                with native_helpers_scope('/unread-bundle.json', '2' * 64,
+                                          arm64_object_owner=valid):
+                    self.fail('mixed helper and producer custody admitted')
+        with native_helpers_scope():
+            self.assertEqual(native_helpers_identity(), {})
+
     def test_fork_cannot_reuse_parent_scope_or_release_its_owner(self):
         with native_helpers_scope():
             child = os.fork()

@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "946d9b5fb2fbcd6768c6de1810ce03e879d70717bdef1e8640e37e908c9ff140",
+  "catalog_sha256": "ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "091a2c72ed6cdf75b497325be49d1ccbd7014a226dbeeea5d5bbe3db07575a55",
+  "generator_sha256": "ef52abddd96303f7ab8d690e307e69db0a1d56bb30f816d7414ee038e0c33ca5",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 140,
+  "check_count": 188,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -315,6 +315,71 @@
       "expected": "accept"
     },
     {
+      "case": "emit.native_owner_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_require_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_hosted_scalar_object_owner_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_hosted_scalar_object_owner_profile_unqualified-owner",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_codegen_backend_hia-direct",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_codegen_backend_hia-selfhost",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_linker_used_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_native_execution_observed_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_MACHO64_reject_selfhost_delivery_profile_selfhost-scalar-shared-v1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "emit.hosted_proof_MACHO64",
       "passed": true,
       "expected": "accept"
@@ -383,6 +448,71 @@
       "case": "emit.hosted_ELF64",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "emit.native_owner_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.native_owner_ELF64_require_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_hosted_scalar_object_owner_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_hosted_scalar_object_owner_profile_unqualified-owner",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_codegen_backend_hia-direct",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_codegen_backend_hia-selfhost",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_linker_used_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_native_execution_observed_True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.native_owner_ELF64_reject_selfhost_delivery_profile_selfhost-scalar-shared-v1",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "emit.hosted_proof_ELF64",
@@ -500,6 +630,61 @@
       "expected": "accept"
     },
     {
+      "case": "verify.native_owner_core_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_core_with_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_require_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_reject_hosted_scalar_object_owner_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_reject_hosted_scalar_object_owner_profile_unqualified-owner",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_reject_target_triple_aarch64-linux-android",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_MACHO64_reject_object_format_ELF64",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_MACHO64_cannot_imply_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "verify.arm_MACHO64_require_hosted_scalar_object_proof_profile",
       "passed": true,
       "expected": "reject"
@@ -548,6 +733,61 @@
       "case": "verify.arm_native_ELF64",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_core_with_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_require_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_reject_hosted_scalar_object_owner_profile_None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_reject_hosted_scalar_object_owner_profile_unqualified-owner",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_reject_target_triple_arm64-apple-macos13",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_core_ELF64_reject_object_format_MACHO64",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.native_owner_ELF64_cannot_imply_proof",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.arm_ELF64_require_hosted_scalar_object_proof_profile",

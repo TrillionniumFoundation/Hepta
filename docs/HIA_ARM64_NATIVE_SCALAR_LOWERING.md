@@ -147,6 +147,29 @@ executable, ambient native helper, machine plan or foreign-buffer public
 export is admitted. Symlink ancestors are rejected before directory
 creation, and custody is rechecked through publication.
 
+## Separate Agent adapter selection
+
+The standalone API does not automatically activate an Agent producer. The
+ordinary eleven-tool worker has a separate administrator option documented in
+`HIA_AGENT_ARM64_OBJECT_V1.md`. Select an existing Mac or Android object profile
+plus all five native-owner fields: the exact owner profile and both complete
+manifest path/SHA256 pairs. Installation queries and requests use the same
+selection, and both owners must identify the same compiler bytes.
+
+That adapter calls this API; it does not reimplement name resolution, lowering
+or object encoding. Its actual emit result reports `hia-native-arm64` and
+retains both owner identities and the public builder receipt. The service still
+admits Core, marshals original fields and publishes artifacts in Python.
+Selection or invocation failures do not fall back to the hosted byte producer.
+
+A selected-owner marker on a Core-admission result is selection metadata, not
+evidence that either HIA component ran. Machine-code refinement remains a
+separate administrator-selected supplied-object proof, with the original
+independent checker, five obligations and bounded owner. ARM evaluation,
+adoption, rollback and target execution remain unavailable. The public
+standalone profile's `mcp_producer_available: false` still describes that
+standalone API; the selected Agent adapter separately reports its availability.
+
 ## Qualification boundaries
 
 The source controls parse and render the canonical HIA, compare independent
