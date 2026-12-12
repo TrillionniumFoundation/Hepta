@@ -65,6 +65,8 @@ class SelfhostProducer:
         return description
 
     def backend_identity(self, worker_source_sha256):
+        # description() includes explicit delivery/execution selections and
+        # omits their defaults. The journal binds this exact selected identity.
         return sha256(_wire({"producer": self.description(),
                              "worker_source_sha256": worker_source_sha256})).hexdigest()
 

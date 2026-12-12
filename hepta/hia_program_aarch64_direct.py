@@ -601,6 +601,15 @@ class _Emitter:
         return text, write_elf_object(text, self.symbols, relocations)
 
 
+def _reject_native_helper_selections():
+    """Reject unselected native owners before invoking Core admission."""
+    import os
+    selected = sorted(key for key, value in os.environ.items()
+                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
+    if selected:
+        _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
+
+
 def _declared_source_identity():
     """Identify the current main source closure, not loaded-memory attestation.
 
@@ -608,13 +617,9 @@ def _declared_source_identity():
     Selected Core helpers retain their own admission contracts. These source
     hashes neither prove their semantics nor replace native executable identity.
     """
-    import os
     from pathlib import Path
     from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
-    selected = sorted(key for key, value in os.environ.items()
-                      if key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") and value)
-    if selected:
-        _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
+    _reject_native_helper_selections()
     files = sorted(set((*CORE_ADMISSION_SOURCE_FILES,
         "hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
         "hia_program_aarch64_direct.py", "hia_native_aarch64_byte_abi.py",
@@ -765,6 +770,7 @@ def build_program_aarch64_direct(document, output, *, kind="object", target=TARG
     if target != TARGET or kind != "object":
         _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
                 "E_HIA_PROGRAM_TARGET")
+    _reject_native_helper_selections()
     from .hia_program import verify_program
     program = verify_program(document)
     image = emit_program_aarch64_direct(program, target=target,

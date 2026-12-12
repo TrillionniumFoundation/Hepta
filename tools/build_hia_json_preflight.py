@@ -64,6 +64,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
     from tools.hia_selfhost_contract import PROFILE
     candidates = {'machine-plan': ('machine_plan', 'machine-plan'),
                   'machine-encoding': ('machine_encoding', 'machine-encoding'),
+                  'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
+                  'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),

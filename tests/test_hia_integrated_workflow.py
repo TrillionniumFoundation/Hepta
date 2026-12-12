@@ -100,8 +100,53 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertEqual(len(names), len(required))
 
     def test_journal_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
-        self._assert_complete_native_ci(
-            'Native request journal decisions and actual SQL crash controls', 'PYJOURNAL')
+        name = 'Native request journal decisions and actual SQL crash controls'
+        self._assert_complete_native_ci(name, 'PYJOURNAL')
+        code = script(name).split("<<'PYJOURNAL'\n", 1)[1].rsplit('\nPYJOURNAL', 1)[0]
+        tree = ast.parse(code)
+        calls = [node for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                 and node.func.attr == 'loadTestsFromName']
+        calls.sort(key=lambda node: node.lineno)
+        self.assertEqual([ast.literal_eval(node.args[0]) for node in calls], [
+            'tests.test_hia_agent_journal_native',
+            'tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingNativeTests',
+        ])
+        additions = [node for node in ast.walk(tree)
+                     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                     and isinstance(node.func.value, ast.Name)
+                     and node.func.value.id == 'suite' and node.func.attr == 'addTests']
+        self.assertEqual(len(additions), 1)
+        self.assertEqual(additions[0].args, [calls[1]])
+        self.assertEqual(additions[0].keywords, [])
+
+    def test_arm64_encoding_ci_retains_source_cold_selection_and_zero_anomalies(self):
+        name = 'Native HIA A64 encoding and explicit object identity controls'
+        self._assert_complete_native_ci(name, 'PYA64ENCODING')
+        self.assertIn("loadTestsFromName('tests.test_hia_arm64_encoding_native')", script(name))
+        self.assertIn('          HEPTA_HIA_ARM64_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_ARM64_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-encoding-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests'",
+                      script('Core source and independent reference controls'))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('arm64_encoding'), 1)
+
+    def test_arm64_object_container_ci_keeps_exact_cold_and_complete_execution(self):
+        name = 'Native HIA A64 object containers and actual installed two-owner controls'
+        self._assert_complete_native_ci(name, 'PYA64OBJECT')
+        self.assertIn("loadTestsFromName('tests.test_hia_arm64_object_container_native')", script(name))
+        self.assertIn('          HEPTA_HIA_ARM64_OBJECT_CONTAINER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_ARM64_OBJECT_CONTAINER_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-object-container-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_arm64_object_container_native.Arm64ObjectContainerSourceTests'",
+                      script('Core source and independent reference controls'))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('arm64_object_container'), 1)
+        self.assertIn('            ${{ runner.temp }}/arm64-object-container-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
 
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):
         name = 'Native execution budgets and both request-journal lifecycles'
@@ -124,6 +169,10 @@ class CoreWorkflowContractTests(unittest.TestCase):
     def _assert_complete_native_ci(self, name, marker):
         source = script(name)
         code = source.split("<<'" + marker + "'\n", 1)[1].rsplit('\n' + marker, 1)[0]
+        load_count = sum(isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                         and node.func.attr in ('loadTestsFromName', 'loadTestsFromNames')
+                         for node in ast.walk(ast.parse(code)))
+        self.assertGreater(load_count, 0)
         clean = dict(testsRun=2, errors=[], failures=[], skipped=[],
                      expectedFailures=[], unexpectedSuccesses=[])
         cases = [('complete', 2, clean, True, 0),
@@ -135,14 +184,21 @@ class CoreWorkflowContractTests(unittest.TestCase):
                                    'expectedFailures', 'unexpectedSuccesses'))
         for name, expected_count, fields, success, expected_status in cases:
             with self.subTest(name=name):
+                load_counts = [expected_count // load_count + (index < expected_count % load_count)
+                               for index in range(load_count)]
                 fixture = ('import sys,types\n'
                            'result=types.SimpleNamespace(**' + repr(fields) +
                            ',wasSuccessful=lambda: ' + repr(success) + ')\n'
-                           'suite=types.SimpleNamespace(countTestCases=lambda: ' + repr(expected_count) + ')\n'
+                           'class Suite:\n'
+                           ' def __init__(self,count):self.count=count\n'
+                           ' def countTestCases(self):return self.count\n'
+                           ' def addTests(self,other):self.count+=other.countTestCases()\n'
+                           'load_counts=iter(' + repr(load_counts) + ')\n'
+                           'load=lambda names:Suite(next(load_counts))\n'
                            'sys.modules["unittest"]=types.SimpleNamespace('
                            'TextTestRunner=lambda **kwargs:types.SimpleNamespace(run=lambda suite:result),'
-                           'defaultTestLoader=types.SimpleNamespace(loadTestsFromName=lambda name:suite,'
-                           'loadTestsFromNames=lambda names:suite))\n')
+                           'defaultTestLoader=types.SimpleNamespace(loadTestsFromName=load,'
+                           'loadTestsFromNames=load))\n')
                 child = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', fixture + code],
                                        capture_output=True, timeout=10)
                 self.assertEqual(child.returncode, expected_status, child.stdout + child.stderr)
