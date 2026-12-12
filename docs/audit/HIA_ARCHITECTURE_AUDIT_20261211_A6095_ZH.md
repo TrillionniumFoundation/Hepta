@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12 09:51:55 UTC；独立对象证明见第 10.6 节，原 CI 与新 worker 接入结果见第 11.3—11.4 节。较早快照保留为当时观察。
+后续状态快照：2026-12-12 10:41:02 UTC；独立对象证明见第 10.6 节，普通 MCP 修复及新原 CI 终态见第 11.5 节。较早快照保留为当时观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -359,13 +359,38 @@ c220 原 push run **48941780404** / native job **150528258033** 的完整日志�
 
 Runtime 原 metadata dd89 因 donor 缺少精确 tree 失败；de45 已恢复原 46ee/590467、核对 5362 文件、完成 Rust 1.95 格式化和官方元数据生成，再因缺少 rg 整体失败。72 个测试定义的 AST 计数不是测试执行。后继拟仅用标准库扫描相同范围与表达式完成元数据收尾，保留原失败；此快照没有新 Runtime Rust 或联合资格。
 
+
+### 11.5 普通 MCP 的 HIA ARM 所有者修复已发布
+
+截至 **2026-12-12 10:41:02 UTC**（CI 最近读取于 10:28:34 UTC），[5e52a3f / PR #1290](https://github.com/TrillionniumFoundation/Hepta/pull/1290) 已发布。完整 tree **3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d** 与实际受测源码相同，parent 为 3650，15 个变更文件均从精确基线还原并核对最终字节。实际私有 HEAD 为 unborn；cold 以 source_manifest/source_export 为来源权威，后来创建的 commit 不改写当时的身份。[完整资格投影](evidence/5e52a3f-native-arm64-ordinary-mcp-qualification.json)
+
+修复将 HIA ARM64 整函数 lowering 和 HIA 对象封装两个固定组件接入原 worker scope，保留原进程/线程锁、固定 source/schema/factory、完整 manifest/source/image pins、同 compiler 检查和环境恢复。五字段仅供 operator 选择，11 个 caller inputSchema 保持。Core-only 可建立固定 RX 映射，不调用 lower_packet/wrap；Core 接纳、封送和文件持有仍有 hosted 职责。
+
+| 新源码资格 | 原始结果 | 原边界 |
+|---|---|---|
+| Source/domain/VM | **39/39，0 skip**；12.693 s | 120 + 3 s |
+| Fresh matching cold | **11 outer / 5049 nested，38 phases PASS**；official wall 71.083835537 s | 180 + 3 s |
+| Matching Native | **11/11，0 skip**；unittest 16.653 s；owned lifecycle 17.4640132268 s | 180 + 3 s；命令 150 s |
+
+Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、1004 成员 cold closure、raw HEAD/index、原 method/tool 和 cold 输入稳定。原 owner 确认按时退出、回收及 ECHILD，但完整历史后代清单仍未建立。
+
+两个 target 的真实一请求 worker 各启动 **17 个独立请求进程**，完成 installation、Core 接纳、emit、对象/receipt 读取及同 key replay。另一个进程内控制观察到 lower_packet=2、wrap=2，Core-only 和 replay 附加调用为零。跨进程重放的证据是原响应与保留产物一致，不能冒充跨进程入口计数。实际 sdist→wheel→隔离安装生成了两个普通 MCP 对象。
+
+两次独立 supplied-object owner 各执行原五项义务，保留 **10 条执行记录、5 种 query 内容**，各为一项 SAT 与四项 UNSAT。原 checker 时限、Python/Core/ARM 模型与 Z3 假设不变，proof owner 不声称 detached-descendant containment。没有新增 ARM 目标执行、完整语言/ABI/ISA 精化、最终/加载图像证明或 adopt 权限。
+
+第 11.4 节原 tree 74a096 的 Native10 **整体 FAIL** 保留。后继 metadata 的首次失败也保留；独立收尾只修正审计基线和新仓库的已声明对象库布局。根代理按原 SHA 核对 19 份完整文件、5 个原进程终态、118,780 B cold outer 和 141,986 B proof，并读完整 worker/installed 原件；没有声称重读全部 33.6 MB nested report。只读复核新增资格为零。
+
+**Runtime 新配对尚未通过。** 中间 tree 71a19b9 经两处实际 5e52 pin 和配对文档更新后，已冻结最终 tree **0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb**：12 个变更文件，完整 5362 文件 / 163,461,261 B。原两次 metadata 失败保留，后继收尾及官方 family/REA 两轮生成成功且幂等。根代理逐 hunk 复核 142,805 B 原 patch 和 3,756 B 最终 pin diff，12 个最终文件全部匹配；REA 仍为 229 OPEN、0 qualified。Source、Rust 和真实 stdio/SSH 联调仍待执行，不能继承旧 46ee/a7 的资格。
+
+原 CI 的更新：0aaa push native **150525336929** 于 10:09:04 UTC 成功，其原 push/PR source/native 现均成功。3650 原 PR 的 source **150560121335** 与 native **150560121030** 因语言清单未同步而失败；两者实际 checkout 34ca5f7 的 tree 已独立核对为 057201。原生成日志给出的清单 SHA **948370b0647e9c9a790a708c889437690066ff60840f9aec31d6d3f168aa01f5** 等于 5e52 已提交的清单。修正已发布，**5e52 原 CI 仍排队**，旧失败没有重跑或改记。
+
 ## 12. 尚未关闭的 blocker 与工作顺序
 
 ### 12.1 当前最紧迫的闭环
 
 | 优先级 | Blocker | 当前状态 | 必须取得的验收 |
 |---|---|---|---|
-| P0 后继配对 | 当前原失败对应后继验收已完成；下一次 producer 变更需独立绑定 | a7/c3原失败仍保留；c6d原source/native/formal/NDU已通过；46ee/a7三HIA与三broad已全部通过 | 对新的lowerer或discovery资源后继明确冻结source/catalog/pins，再取得需要的当前配对资格；不沿用旧配对标签 |
+| P0 后继配对 | 5e52 普通 MCP 原生 ARM owner 的 Runtime 配对 | Hepta 已发布并通过 Source39/cold11+5049/Native11；Runtime 最终源码及两处 5e52 pin 已冻结 | 完成 Source/Rust/stdio/SSH 原义务，不沿用旧 46ee/a7 资格 |
 | 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
 | P1 | 后端剩余 hosted 所有者 | ARM 编码/封装及有限单函数 SSA/slot/frame 已有显式 HIA owner；Core 准入、封送、文件持有/发布及默认入口仍有 hosted 职责 | 逐个原调用路径移交，独立语义/字节 oracle 与真实安装回归保持 |
 | P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；b999原官方超时保留；c220私有classic/module和原PR整job通过，原push module超时仍保留 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
@@ -376,7 +401,7 @@ Runtime 原 metadata dd89 因 donor 缺少精确 tree 失败；de45 已恢复原
 | P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
 | P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
 
-普通 MCP 的显式 HIA ARM owner 接入已取得原候选 Source31 与 matching cold 11/5049/38 成功，但 Native10 整体失败（9/10 通过）；真实 worker scope 缺少两组件登记，修复及真实两 target 的请求/生成/重放回归已审查，需独立新源码验证。原候选 tree 74a096bc3eb68fbb29f1669475032090a14eed3a、parent 3650、实际 HEAD 为 unborn；新 catalog 249,450 B / SHA256 ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116，11 个 caller inputSchema 不变。Runtime 配套实现已完成格式与生成，仍待元数据收尾、真实发布 Hepta pin 及新配对资格。第 11.4 节保留原失败和验收依赖，没有把旧 46ee/a7、0aaa 或旧候选 cold 的结果转移给新配对。
+普通 MCP 的显式 HIA ARM owner 已在 5e52 / tree 3a85 发布，并独立通过 Source39、fresh matching cold 11/5049/38 及 Native11。原 tree 74a096 的失败和后继 metadata 失败均保留。Runtime 最终源码和两处实际 5e52 pin 已冻结，下一门是 Source、Rust 与真实联合资格。Core 后续切片要求独立版本的组合协议，把已有 HIA Core admission 与两字节所有者接到原 caller，保持 v1 拒绝语义及原权限边界。
 
 六命令 discovery 修正已作为独立 3650 后继发布。第 11.3 节区分原 aggregate FAIL、修正审计方法后的 3/3 source PASS 与发布身份。资源准确性切片已完成，整套普通入口原生化仍开放。
 
