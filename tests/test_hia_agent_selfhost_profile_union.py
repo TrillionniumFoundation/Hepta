@@ -43,6 +43,7 @@ class AgentSelfhostProfileUnionTests(unittest.TestCase):
                 with self.subTest(selected=expected_method, evidence=method):
                     service = HIAAgentService.__new__(HIAAgentService)
                     service.producer = producer
+                    service.object_target = None
                     service._build_inputs = Mock(return_value=({}, b'final', b'object', program))
                     service._native_refinement_binding = Mock(return_value={})
                     with self.assertRaises(AgentRejected) as caught:
@@ -61,6 +62,7 @@ class AgentSelfhostProfileUnionTests(unittest.TestCase):
         ]:
             service = HIAAgentService.__new__(HIAAgentService)
             service.producer = producer
+            service.object_target = None
             for operation in ('_hia_evaluate', '_hia_adopt', '_hia_rollback'):
                 with self.subTest(profile=producer.delivery_profile, operation=operation):
                     with self.assertRaises(AgentRejected) as caught:

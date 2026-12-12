@@ -239,6 +239,8 @@ def control_initial(w:mutbuf) -> u64:
                 return control_ask(w, 43, 24, value, get(w, C_NS), 0, 0)
             if backend == 3 or backend == 4:
                 return control_ask(w, 44, 24, value, get(w, C_NS), 0, 0)
+            if backend == 5 or backend == 6:
+                return control_ask(w, 44, 24, value, get(w, C_NS), 0, 0)
             return 199
         if action == 10:
             return control_ask(w, 3, 30, get(w, C_NS), 7, 8388608, 0)

@@ -341,5 +341,158 @@ class Arm64ScalarXorV2SourceTests(unittest.TestCase):
         self.assertLess(workflow.index(old_android), workflow.index(v2))
 
 
+    def test_common_api_v2_emits_exact_objects_without_external_tools(self):
+        from hepta.hia_core_api import build_core
+        expected = {
+            "macos": (534, "cb47300e5fef74fa084494a406399e12c206ca250d17d2a7203d67aa384fbe4c"),
+            "android": (872, "997937db914723c40e1d5bde39fdd40cc6889b27ace659fb681c0af2e0d727ad"),
+        }
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected external tool")), \
+                patch.object(mac, "build_macos_arm64_scalar_object",
+                             side_effect=AssertionError("v1 selected for v2")), \
+                patch.object(android, "build_android_arm64_scalar_object",
+                             side_effect=AssertionError("v1 selected for v2")):
+            for name, module, *_ in BACKENDS:
+                output = self.root / (name + "-common-v2.o")
+                receipt = build_core(fresh_document(), output,
+                    backend=name + "-arm64-scalar-xor-object-hosted-v2", target=module.TARGET)
+                with self.subTest(target=name):
+                    self.assertEqual((len(output.read_bytes()), sha256(output.read_bytes()).hexdigest()),
+                                     expected[name])
+                    self.assertEqual(receipt["profile"], module.XOR_V2_PROFILE)
+                    self.assertEqual(receipt["target"], module.TARGET)
+                    self.assertEqual(receipt["artifact_sha256"], expected[name][1])
+                    self.assertFalse(receipt["self_hosted"])
+                    self.assertFalse(receipt["native_execution_established"])
+                    self.assertFalse(receipt["backend_refinement_proved"])
+
+    def test_common_api_preserves_v1_scope_and_complete_object_bytes(self):
+        from hepta.hia_core_api import build_core
+        plain = verify_program(scalar_document())
+        for name, module, emit_v1, emit_v2, build_v1, build_v2, describe_v1, describe_v2, rejected, fmt, machine in BACKENDS:
+            selected = name + "-arm64-scalar-object-hosted"
+            output = self.root / (name + "-common-v1.o")
+            receipt = build_core(plain, output, backend=selected, target=module.TARGET)
+            self.assertEqual(output.read_bytes(), emit_v1(plain).object_bytes)
+            self.assertEqual(receipt["profile"], module.PROFILE)
+            refused = self.root / (name + "-common-v1-xor.o")
+            with self.assertRaises(rejected):
+                build_core(fresh_document(), refused, backend=selected, target=module.TARGET)
+            self.assertFalse(refused.exists())
+
+    def test_common_api_v2_refuses_incompatible_options_without_publication(self):
+        from hepta.hia_core_api import build_core
+        variants = (
+            {"kind": "shared"}, {"kind": None}, {"linker": "ld"},
+            {"manifest": ""}, {"manifest_sha256": "0" * 64},
+            {"machine_plan": {}}, {"foreign_buffer_exports": ("hia_audit_transform",)},
+            {"target": "x86_64-unknown-linux-gnu"}, {"target": None},
+        )
+        for name, module, *_ in BACKENDS:
+            for index, options in enumerate(variants):
+                output = self.root / (name + "-common-refused-" + str(index) + ".o")
+                kwargs = {"backend": name + "-arm64-scalar-xor-object-hosted-v2",
+                          "target": module.TARGET, **options}
+                with self.subTest(target=name, options=options), self.assertRaises((ValueError, TypeError)):
+                    build_core(fresh_document(), output, **kwargs)
+                self.assertFalse(output.exists())
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused/selected.json"}):
+            for name, module, *_ in BACKENDS:
+                output = self.root / (name + "-common-helper-refused.o")
+                with self.assertRaises(ValueError):
+                    build_core(fresh_document(), output,
+                        backend=name + "-arm64-scalar-xor-object-hosted-v2", target=module.TARGET)
+                self.assertFalse(output.exists())
+
+    def _invoke_hosted_cli(self, *arguments):
+        import sys
+        from tests.test_hia_agent_entry import CHILD
+        environment = {key: value for key, value in os.environ.items()
+                       if not key.startswith("HEPTA_") and key != "PYTHONPATH"}
+        environment.update(PATH="", PYTHONDONTWRITEBYTECODE="1")
+        return subprocess.run([sys.executable, "-B", "-c", CHILD,
+                               json.dumps(list(map(str, arguments)))],
+                              cwd=FIXTURES.parents[1], env=environment,
+                              capture_output=True, text=True, timeout=30)
+
+    def test_hosted_cli_discovers_v2_without_changing_the_default(self):
+        result = self._invoke_hosted_cli("capabilities")
+        self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+        caps = json.loads(result.stdout)
+        self.assertEqual((caps["build"]["backend"], caps["build"]["target"], caps["build"]["kind"]),
+                         ("native", "x86_64-unknown-linux-gnu", "object"))
+        available = caps["build"]["available_backends"]
+        for name in ("macos", "android"):
+            self.assertIn(name + "-arm64-scalar-object-hosted", available)
+            self.assertIn(name + "-arm64-scalar-xor-object-hosted-v2", available)
+        profile = caps["build"]["hosted_arm64_scalar_xor_v2"]
+        self.assertEqual(set(profile["opcodes"]),
+                         {"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap", "bit.xor"})
+        self.assertEqual((profile["max_parameters"], profile["max_operations"]), (6, 64))
+        for field in ("self_hosted", "native_execution_qualified", "backend_refinement_proved"):
+            self.assertIs(profile[field], False)
+        self.assertIs(caps["native_only_delivery_qualified"], False)
+
+    def test_hosted_cli_v2_builds_exact_objects_with_no_foreign_backend(self):
+        for name, module, emit_v1, emit_v2, build_v1, build_v2, describe_v1, describe_v2, rejected, fmt, machine in BACKENDS:
+            output = self.root / (name + "-cli-v2.o")
+            result = self._invoke_hosted_cli("build", FIXTURES / "fresh_agent.core.hepta",
+                "--backend", name + "-arm64-scalar-xor-object-hosted-v2",
+                "--target", module.TARGET, "--output", output)
+            with self.subTest(target=name):
+                self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+                receipt = json.loads(result.stdout)
+                self.assertIs(receipt["ok"], True)
+                self.assertEqual(receipt["profile"], module.XOR_V2_PROFILE)
+                self.assertEqual(receipt["target"], module.TARGET)
+                self.assertEqual(output.read_bytes(), emit_v2(verify_program(fresh_document())).object_bytes)
+                self.assertEqual(receipt["artifact_sha256"], sha256(output.read_bytes()).hexdigest())
+                self.assertIs(receipt["native_execution_established"], False)
+
+    def test_hosted_cli_v2_keeps_v1_target_kind_and_helper_refusals(self):
+        source = FIXTURES / "fresh_agent.core.hepta"
+        for name, module, *_ in BACKENDS:
+            v2 = name + "-arm64-scalar-xor-object-hosted-v2"
+            variants = (
+                ("--backend", name + "-arm64-scalar-object-hosted", "--target", module.TARGET),
+                ("--backend", v2),
+                ("--backend", v2, "--target", "x86_64-unknown-linux-gnu"),
+                ("--backend", v2, "--target", module.TARGET, "--kind", "shared"),
+                ("--backend", v2, "--target", module.TARGET, "--selfhost-manifest", "/unused"),
+            )
+            for index, options in enumerate(variants):
+                output = self.root / (name + "-cli-refused-" + str(index) + ".o")
+                result = self._invoke_hosted_cli("build", source, *options, "--output", output)
+                with self.subTest(target=name, options=options):
+                    self.assertEqual(result.returncode, 2, (result.stdout, result.stderr))
+                    self.assertFalse(output.exists())
+
+
+    def test_route_discovery_resolves_actual_v2_entries_and_detaches_values(self):
+        import importlib
+        from hepta.hia_routes import route_inventory
+        original = route_inventory()
+        rows = {row["backend"]: row for row in original["backends"]}
+        for name, module, emit_v1, emit_v2, build_v1, build_v2, describe_v1, describe_v2, rejected, fmt, machine in BACKENDS:
+            selected = name + "-arm64-scalar-xor-object-hosted-v2"
+            row = rows[selected]
+            module_name, member = row["entry"].rsplit(".", 1)
+            self.assertIs(getattr(importlib.import_module(module_name), member), build_v2)
+            self.assertEqual((row["profile"], row["target"], row["format"]),
+                             (module.XOR_V2_PROFILE, module.TARGET, fmt))
+            self.assertEqual((row["kinds"], row["max_parameters"], row["max_operations"]),
+                             (["object"], 6, 64))
+            self.assertEqual(row["agent_worker_selector"], selected)
+            for field in ("self_hosted", "backend_refinement_proved", "native_execution_established",
+                          "whole_native_delivery_qualified", "llvm_ir_used", "assembler_used",
+                          "external_linker_used", "fallback_used"):
+                self.assertIs(row[field], False)
+            self.assertEqual(rows[name + "-arm64-scalar-object-hosted"]["profile"], module.PROFILE)
+            row["kinds"].clear()
+        refreshed = {row["backend"]: row for row in route_inventory()["backends"]}
+        for name in ("macos", "android"):
+            self.assertEqual(refreshed[name + "-arm64-scalar-xor-object-hosted-v2"]["kinds"], ["object"])
+
+
 if __name__ == "__main__":
     unittest.main()
