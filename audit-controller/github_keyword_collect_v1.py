@@ -65,6 +65,14 @@ def main():
     output=Path(config["output"]);candidate=Path(config["candidate"])
     declared=sorted(config["authoring_paths"]+config["derived_paths"])
     require(len(declared)==20 and len(set(declared))==20,"exact20 publication paths required")
+    unchanged_derived=["docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"]
+    changed_paths=[name for name in declared if name not in unchanged_derived]
+    require(len(changed_paths)==19 and set(unchanged_derived)<=set(config["derived_paths"]),
+      "exact19 actual changes and one unchanged generated inventory required")
+    base_raw,_=regular(task/"frozen-inputs/base-source-manifest.json")
+    require(len(base_raw)==config["base_manifest_bytes"]
+      and sha(base_raw)==config["base_manifest_sha256"],"original parent map changed")
+    base_source=json.loads(base_raw)
     metadata_step_outcome=sys.argv[3]
     require(metadata_step_outcome in ("success","failure","cancelled","skipped"),
       "actual original GitHub metadata step outcome required")
@@ -99,8 +107,25 @@ def main():
         require(freeze["published_base_commit"]==projection["published_parent"]==BASE
           and freeze["published_base_tree"]==projection["parent_tree"]==TREE
           and projection["candidate_tree"]==freeze["tree"]
-          and projection["changed_paths"]==freeze["changed_paths"]==declared
-          and set(projection["files"])==set(declared),"publication scope differs")
+          and projection["changed_paths"]==freeze["changed_paths"]==changed_paths
+          and projection["publication_paths"]==freeze["publication_paths"]==declared
+          and projection["unchanged_official_generated_paths"]==freeze["unchanged_official_generated_paths"]==unchanged_derived
+          and set(projection["files"])==set(declared),"publication/diff scope differs")
+        require(all(source[name]==base_source[name] for name in unchanged_derived),
+          "the sole unchanged generated inventory differs from the exact parent")
+        deferred_raw,_=regular(output/"deferred-source-qualification.json")
+        deferred=json.loads(deferred_raw)
+        require(freeze["deferred_source_qualification"]=={
+            "path":str(output/"deferred-source-qualification.json"),
+            "bytes":len(deferred_raw),"sha256":sha(deferred_raw)}
+          and summary["deferred_qualification"]==[deferred]
+          and deferred["status"]=="DEFERRED_TO_ORIGINAL_SOURCE_CI"
+          and deferred["metadata_executed"] is False and deferred["source_ci_result"]=="PENDING"
+          and deferred["command"]==["python","-B","tools/check_hia_core_only.py"]
+          and deferred["workflow"]==".github/workflows/hia-core.yml" and deferred["job"]=="source"
+          and deferred["workflow_source"]==source[".github/workflows/hia-core.yml"]
+          and deferred["implementation_source"]==source["tools/check_hia_core_only.py"],
+          "source qualification deferral must be explicit and bound, never reported as PASS")
         require(len(source_raw)==freeze["source_manifest"]["bytes"]
           and sha(source_raw)==freeze["source_manifest"]["sha256"]
           and len(source)==freeze["source_count"]==3229
@@ -177,6 +202,7 @@ def main():
       "file_count":len(members),"raw_bytes":total,"publication_file_count":batch["publication_file_count"],
       "receipt_bytes":len(receipt_raw),"receipt_sha256":sha(receipt_raw),
       "receipt_git_blob":blob(receipt_raw),"members":members})
+    remaining()
     return 0 if metadata_pass else 1
 if __name__=="__main__":
     code=1

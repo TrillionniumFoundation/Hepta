@@ -473,7 +473,23 @@ def main():
         "existing_generator_count": len(old_generators), "existing_hia_count": len(old_hia),
         "paths": {path: round_maps[1][path] for path in sorted(unchanged_paths)},
         "unchanged": True, "old_generators_reexecuted": False}))
-    run([sys.executable, "-B", "tools/check_hia_core_only.py"], cwd=ROOT)
+    # This command verifies/assembles every .hepta file: it is a full source
+    # qualification, retained in the original unconditional product CI job.
+    source_job = workflow.split("\n  native:", 1)[0]
+    require("\n  source:\n" in source_job and source_job.count(
+        "      - run: python -B tools/check_hia_core_only.py\n") == 1
+        and round_maps[1]["tools/check_hia_core_only.py"] == expected["tools/check_hia_core_only.py"],
+        "deferred original source CI gate or its implementation changed")
+    deferred_source = {
+        "schema": "hepta.audit.deferred-source-qualification.v1",
+        "status": "DEFERRED_TO_ORIGINAL_SOURCE_CI",
+        "command": ["python", "-B", "tools/check_hia_core_only.py"],
+        "workflow": ".github/workflows/hia-core.yml", "job": "source",
+        "workflow_source": round_maps[1][".github/workflows/hia-core.yml"],
+        "implementation_source": round_maps[1]["tools/check_hia_core_only.py"],
+        "metadata_executed": False, "source_ci_result": "PENDING",
+        "reason": "Full .hepta semantic verification belongs to the unchanged product source CI, not generation metadata."}
+    create(OUT / "deferred-source-qualification.json", wire(deferred_source))
     run([sys.executable, "-B", "tools/generate_hia_selfhost_contract.py", "--check"], cwd=ROOT)
     capacity_raw = run([sys.executable, "-B", "-m", "tools.generate_hia_selfhost_keyword_modules",
                        "--check", "--report", str(OUT / "keyword-component-capacity.json")], cwd=ROOT)
@@ -539,8 +555,14 @@ print(json.dumps({'rows':rows,'import_locations':locations,'tests_executed':0},s
     patch = git("diff", "--cached", "--full-index", "--binary", CONFIG["base_tree"], index=audit_index)
     actual_changed = git("diff", "--cached", "--name-only", "-z", CONFIG["base_tree"], index=audit_index).split(b"\0")
     actual_changed = sorted(item.decode() for item in actual_changed if item)
-    require(set(actual_changed) == allowed and len(actual_changed) == 20,
-            "candidate must contain exactly 15 authored and 5 officially generated paths")
+    publication_paths = sorted(allowed)
+    unchanged_derived = ["docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"]
+    require(len(publication_paths) == 20
+            and set(unchanged_derived) <= set(CONFIG["derived_paths"])
+            and set(actual_changed) == allowed - set(unchanged_derived)
+            and len(actual_changed) == 19
+            and all(after[path] == expected[path] for path in unchanged_derived),
+            "expected 20 publication members, 19 actual changes and one exact unchanged derived inventory")
     original_catalog = regular(donor / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json")[0]
     current_catalog = regular(ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json")[0]
     require(current_catalog == original_catalog, "ordinary MCP catalog changed")
@@ -604,6 +626,8 @@ print(json.dumps({'explicit_paths':sorted(explicit),'expanded_paths':sorted(expa
         "source_bytes": sum(row["size"] for row in after.values()),
         "source_manifest": artifact(OUT / "full-source-manifest.json"),
         "patch": artifact(OUT / "candidate.patch"), "changed_paths": actual_changed,
+        "publication_paths": publication_paths, "unchanged_official_generated_paths": unchanged_derived,
+        "deferred_source_qualification": artifact(OUT / "deferred-source-qualification.json"),
         "published_base_commit": CONFIG["base_commit"], "published_base_tree": CONFIG["base_tree"],
         "actual_commit_materialized": False, "source_export_required": True,
         "preserved_parent_source_tree": CONFIG["copy_tree"],
@@ -621,9 +645,10 @@ print(json.dumps({'explicit_paths':sorted(explicit),'expanded_paths':sorted(expa
     projection = {"schema": "hepta.audit.keyword-github-publication-projection.v1",
         "scope": "METADATA_ONLY_NOT_QUALIFICATION", "published_parent": CONFIG["base_commit"],
         "parent_tree": CONFIG["base_tree"], "candidate_tree": tree,
-        "changed_paths": actual_changed, "files": {
+        "changed_paths": actual_changed, "publication_paths": publication_paths,
+        "unchanged_official_generated_paths": unchanged_derived, "files": {
             name: {**after[name], "artifact_relative_path": "Hepta-metadata-attempt01/" + name}
-            for name in actual_changed},
+            for name in publication_paths},
         "source_manifest": artifact(OUT / "full-source-manifest.json"),
         "patch": artifact(OUT / "candidate.patch"),
         "execution_environment": CONFIG["execution_environment"],
@@ -637,7 +662,8 @@ print(json.dumps({'explicit_paths':sorted(explicit),'expanded_paths':sorted(expa
     return {"status": "PASS", "scope": "METADATA_ONLY_NOT_QUALIFICATION",
             "candidate": frozen, "actual_loader": loaded["rows"],
             "generation_rounds": 2, "generation_commands": 2 * len(generation),
-            "final_checker_commands": 3, "authority_inspector_commands": 1, "loader_commands": 1,
+            "final_checker_commands": 2, "authority_inspector_commands": 1, "loader_commands": 1,
+            "deferred_qualification": [deferred_source],
             "idempotent": True, "core_import_closure_exact": True,
             "tests_executed": 0, "compiler_executions": 0,
             "native_qualification": False, "cold_qualification": False, "solver_qualification": False}
