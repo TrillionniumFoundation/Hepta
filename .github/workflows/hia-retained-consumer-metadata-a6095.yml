@@ -1,0 +1,85 @@
+name: Retained ARM64 consumer source materialization
+on:
+  push:
+    branches:
+      - audit/retained-consumer-bd2-metadata-a6095
+permissions:
+  contents: read
+concurrency:
+  group: retained-consumer-metadata-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  metadata:
+    if: github.repository == 'TrillionniumFoundation/Hepta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the exact isolated controller and its ordinary parent
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select the actual existing product Python pin
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Checkout the fixed consumer parent independently
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab
+          path: source-bd2
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Materialize only the six reviewed author paths and actual hosted binding
+        id: prepare
+        timeout-minutes: 2
+        run: |
+          timeout --signal=TERM --kill-after=3s 90s \
+            python -I -B controller/audit-controller/retained_consumer_hosted_prepare_v1.py
+      - name: Run only the frozen official contract generation method
+        id: generate
+        timeout-minutes: 2
+        env:
+          RETAINED_TASK: ${{ steps.prepare.outputs.task }}
+          RETAINED_BINDING: ${{ steps.prepare.outputs.generation_binding }}
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=3s 90s \
+            python -I -B "$RETAINED_TASK/materials/prepare_retained_consumer_contract_v1.py" \
+            --binding "$RETAINED_BINDING" \
+            > "$RETAINED_TASK/evidence/generation-entry.stdout" \
+            2> "$RETAINED_TASK/evidence/generation-entry.stderr"
+          original_exit=$?
+          printf '%s\n' "$original_exit" > "$RETAINED_TASK/evidence/generation-entry.exit-code"
+          cat "$RETAINED_TASK/evidence/generation-entry.stdout"
+          cat "$RETAINED_TASK/evidence/generation-entry.stderr" >&2
+          exit "$original_exit"
+      - name: Preserve original outcomes and exact seven publication paths
+        id: collect
+        if: always()
+        timeout-minutes: 2
+        env:
+          PREPARED_SHA: ${{ steps.prepare.outputs.prepared_sha256 }}
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          GENERATION_OUTCOME: ${{ steps.generate.outcome }}
+        run: |
+          timeout --signal=TERM --kill-after=3s 90s \
+            python -I -B controller/audit-controller/retained_consumer_hosted_collect_v1.py \
+            "$PREPARED_SHA" "$PREPARE_OUTCOME" "$GENERATION_OUTCOME"
+      - name: Retain metadata originals and exact candidate source bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-retained-consumer-metadata-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-retained-consumer-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+            ${{ runner.temp }}/hepta-retained-consumer-${{ github.run_id }}-${{ github.run_attempt }}/materials/
+            ${{ runner.temp }}/hepta-retained-consumer-${{ github.run_id }}-${{ github.run_attempt }}/publication/
