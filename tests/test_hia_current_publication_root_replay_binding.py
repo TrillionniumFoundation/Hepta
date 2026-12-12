@@ -100,6 +100,21 @@ class CurrentPublicationRootReplayBindingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete current physical observation"):
             self.inputs.check_observation("generation_root", self.inputs.historical_root["strict_replays"][0])
 
+    def test_complete_ordered_native_call_controls_cannot_be_shortened_or_substituted(self):
+        calls = [dict(row, elapsed_seconds=1.0) for row in self.inputs.native_call_controls]
+        self.assertTrue(self.inputs.check_native_calls(calls))
+        with self.assertRaisesRegex(ValueError, "all 368 complete ordered native calls"):
+            self.inputs.check_native_calls(calls[:-1])
+        altered = deepcopy(calls)
+        altered[0]["image"], altered[1]["image"] = altered[1]["image"], altered[0]["image"]
+        altered[0]["stdin"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "native image, arguments or I/O differ"):
+            self.inputs.check_native_calls(altered)
+        altered = deepcopy(calls)
+        altered[0], altered[1] = altered[1], altered[0]
+        with self.assertRaisesRegex(ValueError, "native image, arguments or I/O differ"):
+            self.inputs.check_native_calls(altered)
+
     def test_fake_actual_source_callback_is_rejected(self):
         name = binding.release.previous.GRAPH
         old = self.inputs.previous[name]

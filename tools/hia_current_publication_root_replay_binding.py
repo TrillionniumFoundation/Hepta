@@ -103,6 +103,7 @@ class RootInputs:
         self._current, self._previous = dict(self.current), dict(self.previous)
         self.expected = self._expected_observations()
         self._expected_bytes = canonical(self.expected)
+        self._call_bytes = canonical(self.native_call_controls)
         self.verify()
 
     def read(self, name):
@@ -139,6 +140,25 @@ class RootInputs:
                 "historical component control identity or scope differs")
         self.component_control = {"compressed": COMPONENT_REPORT_PIN, "expanded": pin(raw),
                                   "source": deepcopy(record["source_before"])}
+        require(len(record["native_calls"]) == 104
+                and len(self.historical_root["native_calls"]) == 264,
+                "complete historical native-call control domains differ")
+        controls = deepcopy(record["native_calls"] + self.historical_root["native_calls"])
+        labels = {stage + ":physical-strict-" + str(run) + ":":
+                    "current-release-" + stage + "-" + str(run) + ":"
+                  for stage in STAGES[:2] for run in (1, 2)}
+        labels.update({"physical-root-strict-" + str(run) + ":":
+                       "current-release-generation_root-" + str(run) + ":" for run in (1, 2)})
+        for ordinal, call in enumerate(controls):
+            call["ordinal"] = ordinal
+            call.pop("elapsed_seconds")
+            old_label = call["label"]
+            prefixes = [prefix for prefix in labels if old_label.startswith(prefix)]
+            require(len(prefixes) == 1 or (not prefixes and old_label.startswith("dependency:")),
+                    "unregistered complete historical native-call label")
+            if prefixes:
+                call["label"] = labels[prefixes[0]] + old_label.removeprefix(prefixes[0])
+        self.native_call_controls = controls
         result = {}
         for stage in STAGES[:2]:
             rows = record["strict_replays"][stage]
@@ -180,6 +200,7 @@ class RootInputs:
     def verify(self):
         require(self.current == self._current and self.previous == self._previous
                 and canonical(self.expected) == self._expected_bytes
+                and canonical(self.native_call_controls) == self._call_bytes
                 and set(self.physical_stamps) == set(self.captures),
                 "current-root relation or expected observation changed")
         for name, raw in tuple(self.captures.items()):
@@ -192,6 +213,18 @@ class RootInputs:
         self.verify()
         require(stage in self.expected and row == self.expected[stage],
                 "complete current physical observation differs: " + stage)
+        return True
+
+    def check_native_calls(self, calls):
+        """Require every ordered native image, argument and complete I/O pin."""
+        self.verify()
+        require(type(calls) is list and len(calls) == len(self.native_call_controls) == 368
+                and all(type(call) is dict and "elapsed_seconds" in call for call in calls),
+                "all 368 complete ordered native calls are required")
+        observed = [{key: value for key, value in call.items() if key != "elapsed_seconds"}
+                    for call in calls]
+        require(observed == self.native_call_controls,
+                "complete ordered current native image, arguments or I/O differ")
         return True
 
     def record(self):
@@ -248,7 +281,7 @@ def consume_replay(report, *, expected_source, product_bytes, read=None):
             and 0 < report["elapsed_seconds"] < 1830,
             "original complete current construction budget differs")
     calls = report.get("native_calls")
-    require(type(calls) is list and calls, "actual native call observations are required")
+    inputs.check_native_calls(calls)
     for ordinal, call in enumerate(calls):
         require(call["ordinal"] == ordinal and call["returncode"] == 0 and call["stderr"] == pin(b"")
                 and call["sealed_memfd"] is True and call["environment"] == {"PATH": ""}

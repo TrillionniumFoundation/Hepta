@@ -58,6 +58,11 @@ older three-source report cannot be consumed as a current physical replay.
 The successful result is persisted only after that consumption and terminal
 source readback complete.
 
+All 368 ordered native calls must match the complete retained image, argument,
+input and output controls. Only the explicit replay labels and ordinal positions
+are composed across the two retained records; elapsed time is observed anew.
+Missing, reordered, additional or substituted calls are rejected.
+
 This entry provides component construction evidence. Dependency products loaded
 by the original registry retain its documented lazy graph scope. It does not
 claim complete cold qualification, complete dependency-recipe execution,

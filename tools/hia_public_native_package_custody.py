@@ -56,7 +56,13 @@ def checked_source(root):
     capture = cli_history._Capture(root)
     require(capture.take(SELF) == _EXECUTED_SOURCE,
             'executing public custody selector changed')
-    old = capture.take(legacy.SELF)
+    from tools import hia_native_package_cli_additional_successor as additional
+    actual = capture.take(legacy.SELF)
+    require(actual == legacy._EXECUTED_SOURCE
+            and legacy._EXECUTED_PATH == root / legacy.SELF,
+            'executing original CLI comparison source changed')
+    selected, _, engine = additional._load(capture)
+    old = additional.original_source(legacy.SELF, actual, selected, engine)
     require(pin(old) == LEGACY_PIN,
             'complete original CLI comparison source changed')
     new = capture.take(comparison.SELF)

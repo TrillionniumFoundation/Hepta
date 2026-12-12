@@ -3,6 +3,8 @@ import ast
 from pathlib import Path
 import re
 import unittest
+import json
+from unittest.mock import patch
 
 from tools import qualify_hia_native_package_test_domains as domains
 from tools.run_hia_unittest_gate import load_declared_suite
@@ -53,6 +55,39 @@ class PackageTestDomainControls(unittest.TestCase):
             self.assertEqual(observed['input_domain'], 'ACTUAL_CURRENT_PACKAGE_CHECKOUT')
             for name in domains.QUALIFICATION:
                 self.assertIs(observed[name], False)
+
+
+class OriginalComparisonSourceHistoryTests(unittest.TestCase):
+    def test_actual_comparison_source_keeps_its_existing_complete_predecessor_relation(self):
+        from tools import hia_native_package_cli_additional_successor as additional
+        from tools import hia_native_package_cli_input_successor as legacy
+        from tools import hia_native_package_source_history as history
+        from tools import hia_public_native_package_cli_comparison as comparison
+        from tools import hia_public_native_package_custody as custody
+
+        capture = custody.checked_source(custody.ROOT)
+        current = capture.take(legacy.SELF)
+        self.assertEqual(current, legacy._EXECUTED_SOURCE)
+        self.assertNotEqual(custody.pin(current), custody.LEGACY_PIN)
+        selected, _, engine = additional._load(capture)
+        previous = additional.original_source(legacy.SELF, current, selected, engine)
+        self.assertEqual(custody.pin(previous), custody.LEGACY_PIN)
+        relation = json.loads(capture.take(custody.COMPARISON_RELATION))
+        self.assertEqual(history.original_source(capture.take(comparison.SELF), relation), previous)
+        self.assertEqual(engine.project(previous, selected['source_relations'][legacy.SELF],
+                                        reverse=False), current)
+        self.assertEqual(capture.files[custody.ROOT / legacy.SELF][0], current)
+        for name in additional.EXTRA_SUPPORT:
+            self.assertIn(custody.ROOT / name, capture.files)
+        capture.verify()
+
+    def test_changed_executing_legacy_namespace_is_not_an_accepted_predecessor(self):
+        from tools import hia_native_package_cli_input_successor as legacy
+        from tools import hia_public_native_package_custody as custody
+
+        with patch.object(legacy, '_EXECUTED_SOURCE', legacy._EXECUTED_SOURCE + b'\n'):
+            with self.assertRaisesRegex(ValueError, 'executing original CLI comparison source changed'):
+                custody.checked_source(custody.ROOT)
 
 
 if __name__ == '__main__':
