@@ -1,0 +1,2398 @@
+diff --git a/.github/workflows/hia-audited-candidate-integration.yml b/.github/workflows/hia-audited-candidate-integration.yml
+--- a/.github/workflows/hia-audited-candidate-integration.yml
++++ b/.github/workflows/hia-audited-candidate-integration.yml
+@@ -40,7 +40,7 @@
+ env:
+   # Freeze this feature pair; historical results retain their original source pins.
+   # The exact producer must still pass all existing Runtime admission checks.
++  HEPTA_SOURCE_SHA: '04874475c36ef4548f99bbb9c6948d3bc3e7c0a5'
+-  HEPTA_SOURCE_SHA: '53e90949dc85aa9677ee1631d12d63c6fbf5ef2c'
+   CARGO_INCREMENTAL: '0'
+   CARGO_PROFILE_DEV_DEBUG: '0'
+   CARGO_PROFILE_TEST_DEBUG: '0'
+@@ -162,6 +162,7 @@
+             --hosted-arm64-object-proofs \
+             --hosted-arm64-native-owners \
+             --hosted-arm64-native-core-owners \
++            --hosted-arm64-native-json-core-owners \
+             --allow-disposable-sshd 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/integration.log"
+ 
+       - name: Preserve original stage outcomes
+diff --git a/.github/workflows/hia-common-native-integration.yml b/.github/workflows/hia-common-native-integration.yml
+--- a/.github/workflows/hia-common-native-integration.yml
++++ b/.github/workflows/hia-common-native-integration.yml
+@@ -18,7 +18,7 @@
+ 
+ env:
+   # The proof selection producer must match the admitted Runtime binding.
++  HEPTA_SOURCE_SHA: '04874475c36ef4548f99bbb9c6948d3bc3e7c0a5'
+-  HEPTA_SOURCE_SHA: '53e90949dc85aa9677ee1631d12d63c6fbf5ef2c'
+   CARGO_INCREMENTAL: '0'
+   CARGO_PROFILE_DEV_DEBUG: '0'
+   CARGO_PROFILE_TEST_DEBUG: '0'
+diff --git a/docs/HIA_AGENT_NATIVE_MCP.md b/docs/HIA_AGENT_NATIVE_MCP.md
+--- a/docs/HIA_AGENT_NATIVE_MCP.md
++++ b/docs/HIA_AGENT_NATIVE_MCP.md
+@@ -550,7 +550,7 @@
+ 
+ The v2 selection composes the existing HIA primitive Core admission image with the whole-function scalar lowerer and object container. It remains an explicit administrator choice. The v1 route and the unselected hosted route retain their original selection rules.
+ 
++The preceding v2 source pair binds Hepta `53e90949dc85aa9677ee1631d12d63c6fbf5ef2c`, source tree `bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d`. Its source checks, Rust feature-mode tests and installed MCP/SSH records retain their exact original Runtime and Hepta identities. Those records do not qualify a later v3 pair.
+-This v2 candidate binds the published Hepta producer `53e90949dc85aa9677ee1631d12d63c6fbf5ef2c` and its source tree `bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d`. Its Runtime source checks, Rust feature-mode tests and actual installed MCP/SSH results require this new pair's own qualification. A published producer or successful authoring does not establish those results. Earlier v1 results remain attached to their original source identities.
+ 
+ | Owner selection | Required administrator fields |
+ | --- | --- |
+@@ -572,6 +572,40 @@
+ 
+ The joint harness keeps all existing hosted and v1 scenarios, then adds four v2 scenes: both targets with Core admission alone and both targets with the independent proof selection. It checks pre-request worker inventories, original Core evidence, a second fresh Core worker, exact receipt readback, actual installed object production, and two additional owned proofs with five original queries each. The original two hosted and two v1 proofs remain in the full campaign. A separate 60-second setup cap applies to building the additional Core component; the original component images are reused with complete before/after identity checks. Worker, proof, query, cleanup and workflow caps remain unchanged. Failure is retained as HOLD without replacement requests.
+ 
++## Explicit raw Core JSON and packet owners (v3)
++
++This v3 source candidate starts from published Runtime `93269cf7e158d4dd51125c3cee5929af6e3d32d7`, tree `8f8f47c9442139993cadd224dd5cd00bb90cecc7`, and preserves its explicit SSH trust configuration and the corrected guide lookup. Both catalog-consuming workflows select published Hepta `04874475c36ef4548f99bbb9c6948d3bc3e7c0a5`, tree `146b81935adce50218282855464ccdf1cb8f92ec`. The Runtime catalog copies the official Hepta bytes exactly: SHA256 `1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a`. Runtime family/source projections and this pair's source, Rust and real-worker qualification remain **pending** until the materialized candidate is frozen and tested. The harness obtains each selected worker/backend identity from that exact installed worker, checks its source/catalog/producer binding and uses it in the administrator configuration; no previous pair's installation hash is substituted. Original 692be/53e and 93269/53e records remain separate.
++
++The closed administrator profile `hepta.hia.program.arm64-scalar-hia-lowering-object.v3` requires thirteen owner-selection fields: `hosted_scalar_object_owner_profile` plus six manifest/digest pairs. Existing lowerer, container and Core admission pairs remain. The three new pairs are:
++
++- `hosted_scalar_object_json_decode_manifest` and `hosted_scalar_object_json_decode_manifest_sha256`.
++- `hosted_scalar_object_json_canonical_manifest` and `hosted_scalar_object_json_canonical_manifest_sha256`.
++- `hosted_scalar_object_packet_manifest` and `hosted_scalar_object_packet_manifest_sha256`.
++
++An existing hosted ARM64 target is also required. Runtime validates complete selection, lowercase SHA256 values and the existing remote installation path policy, then sends identical fixed selections to query and mutation workers. Hepta must validate all six source/image/manifest identities and common compiler before mapping; Runtime itself does not inspect remote images or prove their semantics. All thirteen fields remain absent from the eleven caller schemas.
++
++All six added fields must be present for v3 and absent for default/v1/v2. The original five-field v1 and seven-field v2 configurations stay closed. Omitted fields, including JSON null decoded as an absent option, add no serialization or argv entries. This preserves old identity at fixed installation/catalog pins; a new official catalog is a new installation identity. Helper bundles, selfhost selections, unknown versions and incomplete combinations remain refused.
++
++The two raw-Core-artifact service callers retain the depth-128 outer check and depth-64 Core bound. Intake uses three decoder entries, one canonicalizer and one Core admission entry, with raw/canonical bytes and all six identities retained; packet/lowerer/container entries are zero. Emission admits the current canonical Core and passes those same bytes through one packet entry, one lowerer and one container. Public dict/Program inputs retain hosted snapshot history. Agent envelopes, transport, storage and publication remain hosted.
++
++Public emit/verify metadata reports the selected version, target and format. Actual entry observations remain typed artifacts, not consequences of a marker. The packet SHA is the original producer observation bound by the complete issued build receipt and artifact digest. Retained-result validation does not recover or rehash packet bytes and is not independent packet refinement proof.
++
++Mutation ownership remains tool plus request key. Changing a manifest, digest or version changes request/profile/process identities, not the original owner. Mismatched terminal records are refused. Same-key replay observes the original job and receipt without new intake, packet, lowerer, container or proof entries. Unknown/late/incomplete results remain non-success. The original command limits and 512 KiB worker bound are unchanged.
++
++Core admission grants no machine-proof or execution authority. The separate supplied-object profile still permits only supported native-artifact lowering_refinement with the original five obligations and bounded owner terminal. ARM encoding/equivalence/evaluate/adopt/rollback retain their previous boundaries. This adapter runs no ARM target code.
++
++Six new provider controls and two contract controls cover complete/partial selection, all pins and fixed argv, unchanged mutation owners, schema-valid wrong versions and original Core/proof/execution boundaries. These ordinary transport fixtures are not native/solver results. All old controls and eleven routes remain.
++
++Before qualification, regenerate the Runtime HIA family/source projections from the exact copied catalog and freeze the complete source. Capture actual installed worker/backend pins for every selected profile and preserve their original query responses. Existing v1/v2 scenes do not qualify v3; the new pair needs its own source gate, original Rust gates and real-worker qualification.
++
++The separate `--hosted-arm64-native-json-core-owners` harness flag requires the unchanged v2 flag, which in turn retains v1 and the original hosted Core-only/proof scenes. The draft adds four real Rust stdio-to-SSH scenarios: both targets, each with Core-only and explicitly selected proof delivery. It extends that run's three existing components with only the decoder, canonicalizer and packet images. This additional setup has a separately declared 60-second boundary; it does not enlarge the existing setup, compiler, context, worker or proof limits. All six manifest/image/source identities and public-builder compile receipts must match the same current cold B3.
++
++Each new scenario records a real candidate import from its issued raw artifact, its original diagnostic, then fresh Core verification and object emission. Raw intake observations bind the two actual callers, the depth-128 edit gate and depth-64 Core stages, canonical output and completed counts (decode three, canonicalize one, Core one, zero packet/lowerer/container). These local stage counts do not claim a whole-request native-entry total. A public dict/Program input cannot inherit a raw-artifact history. Actual emission retains its packet/lowerer/container producer receipt. The packet digest remains an original producer observation protected by the complete issued build receipt; no packet is regenerated or independently proved by this capture oracle.
++
++Same-key import, Core verification, emission and proof replay must return the original response with the same durable worker inventory. Fresh Core verification instead retains a distinct original worker and observation, without rewriting the previous success. The two explicitly selected target proof scenarios each issue one fresh supplied-object proof with the original five queries, 15,000 ms and 16 MiB limits. Unknown, late, failed or incomplete originals are preserved and never replaced by a new request. The remaining new scenarios explicitly refuse an unselected proof. No ARM object is linked, loaded, executed or activated.
++
++The eight added Python controls use declared non-executable metadata fixtures and ordinary protocol objects. Their definitions do not establish that a compiler, HIA image, solver or live worker ran. The original 82 controls remain byte-for-byte in the draft; 90 is a definition count pending an actual loader/source gate. The preceding 692be v2 harness also contained a statically confirmed guide-key mismatch: the service registers `native_arm64_owner_guide`, while that harness read `native_core_arm64_owner_guide`. Its one-line correction is retained as a separate reviewed delta, not relabeled as an observed execution failure. The v3 scene uses the real registered key.
++
+ ## Discovery and use
+ 
+ Call `hia_describe` with `{"section":"manifest"}`. Read its returned resources
+@@ -668,15 +702,18 @@
+ identity image only from the successful cold B3 compiler. Its cold qualification
+ and cleanup budgets remain 180 and 3 seconds.
+ 
++Both catalog-consuming workflows in this six-owner successor pin
++Hepta `04874475c36ef4548f99bbb9c6948d3bc3e7c0a5`, source tree
++`146b81935adce50218282855464ccdf1cb8f92ec`. The audited workflow retains
++all seven earlier opt-in flags and adds only
++`--hosted-arm64-native-json-core-owners`. The explicit thirteen-field v3
++selection composes JSON decoding, JSON canonicalization, primitive Core
++admission, scalar packet representation, whole-function ARM64 lowering and
++object-container components. The v1 and v2 routes, existing target selection
++and separate proof selection retain their original rules. The exact official
++catalog SHA256 is
++`1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a`.
++This source pair requires its own original Rust and actual MCP/SSH
+-Both catalog-consuming workflows in this Core/ARM v2 successor pin
+-Hepta `53e90949dc85aa9677ee1631d12d63c6fbf5ef2c`, source tree
+-`bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d`. The explicit seven-field v2
+-selection composes HIA primitive Core admission, whole-function ARM64 lowering
+-and object-container components. The five-field v1 route, existing target
+-selection and separate proof selection remain available under their original
+-rules. The exact official catalog SHA256 is
+-`b4145a959eff56aee36b7c3e03101c4bb98214e2273cbd92ab4e9bace9d03c4a`.
+-This new source pair requires its own original Rust and actual MCP/SSH
+ qualification; a published pin or source-only controls do not establish it.
+ 
+ The preceding provenance-repair pair was Runtime
+diff --git a/src/mcp/hia_contract_tests.rs b/src/mcp/hia_contract_tests.rs
+--- a/src/mcp/hia_contract_tests.rs
++++ b/src/mcp/hia_contract_tests.rs
+@@ -432,3 +432,116 @@
+ 	let malformed = json!({"if":false, "else":{"unreviewedKeyword":true}});
+ 	assert!(validate_vocabulary(&malformed, &mut BTreeMap::new()).is_err());
+ }
++
++#[test]
++fn versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas() {
++	let catalog: Value = serde_json::from_slice(CATALOG_BYTES).unwrap();
++	let tools = catalog["tools"].as_array().unwrap();
++	assert_eq!(tools.len(), 11);
++	let admin_fields = [
++		"hosted_scalar_object_owner_profile",
++		"hosted_scalar_object_lowering_manifest",
++		"hosted_scalar_object_lowering_manifest_sha256",
++		"hosted_scalar_object_container_manifest",
++		"hosted_scalar_object_container_manifest_sha256",
++		"hosted_scalar_object_core_admission_manifest",
++		"hosted_scalar_object_core_admission_manifest_sha256",
++		"hosted_scalar_object_json_decode_manifest",
++		"hosted_scalar_object_json_decode_manifest_sha256",
++		"hosted_scalar_object_json_canonical_manifest",
++		"hosted_scalar_object_json_canonical_manifest_sha256",
++		"hosted_scalar_object_packet_manifest",
++		"hosted_scalar_object_packet_manifest_sha256",
++	];
++	assert_eq!(admin_fields.len(), 13);
++	for tool in tools {
++		let input = &tool["inputSchema"];
++		assert_eq!(input["additionalProperties"], false);
++		for field in admin_fields {
++			assert!(input["properties"].get(field).is_none(), "{}: {field}", tool["name"]);
++		}
++		let result = &tool["outputSchema"]["properties"]["result"]["properties"];
++		if matches!(tool["name"].as_str(), Some("hia_emit" | "hia_verify")) {
++			assert_eq!(result["hosted_scalar_object_owner_profile"]["enum"], json!([
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v3",
++			]));
++		} else {
++			assert!(result.get("hosted_scalar_object_owner_profile").is_none());
++		}
++	}
++	// These are ordinary schema fixtures, not entries into any HIA image.
++	for (hosted, triple, format) in [
++		("hepta.hia.program.macos-arm64-scalar-object-hosted.v1", "arm64-apple-macos13", "MACHO64"),
++		("hepta.hia.program.android-arm64-scalar-object-hosted.v1", "aarch64-linux-android", "ELF64"),
++	] {
++		for version in [1, 2, 3] {
++			let response = json!({
++				"contract_version":CONTRACT_VERSION, "request_id":"versioned-object", "status":"completed",
++				"result":{
++					"candidate":reference(), "native_artifact":reference(), "build_receipt":reference(),
++					"backend_profile":profile(), "target_profile":profile(),
++					"codegen_backend":"hia-native-arm64", "llvm_codegen_used":false,
++					"external_assembler_used":false, "linker_used":false,
++					"native_execution_observed":false, "adopted":false,
++					"hosted_scalar_object_profile":hosted, "target_triple":triple, "object_format":format,
++					"hosted_scalar_object_owner_profile":format!("hepta.hia.program.arm64-scalar-hia-lowering-object.v{version}")
++				}
++			});
++			validate_output("hia_emit", &response).unwrap();
++			for (field, value) in [
++				("hosted_scalar_object_owner_profile", json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4")),
++				("object_format", json!(if format == "ELF64" { "MACHO64" } else { "ELF64" })),
++				("linker_used", json!(true)),
++				("native_execution_observed", json!(true)),
++				("adopted", json!(true)),
++				("packet_sha256", json!("a".repeat(64))),
++			] {
++				let mut changed = response.clone();
++				changed["result"][field] = value;
++				assert!(validate_output("hia_emit", &changed).is_err(), "{field}");
++			}
++			let mut missing_owner = response.clone();
++			missing_owner["result"].as_object_mut().unwrap().remove("hosted_scalar_object_owner_profile");
++			assert!(validate_output("hia_emit", &missing_owner).is_err());
++		}
++	}
++}
++
++#[test]
++fn six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims() {
++	for (triple, format) in [("arm64-apple-macos13", "MACHO64"), ("aarch64-linux-android", "ELF64")] {
++		let mut response = scoped_verification_response();
++		response["result"]["hosted_scalar_object_owner_profile"] =
++			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v3");
++		response["result"]["target_triple"] = json!(triple);
++		response["result"]["object_format"] = json!(format);
++		validate_output("hia_verify", &response).unwrap();
++		for status in ["proved", "refuted", "unknown", "unsupported", "not_run"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0]["status"] = json!(status);
++			validate_output("hia_verify", &changed).unwrap();
++			assert_eq!(changed["result"]["checks"][0]["status"], status);
++		}
++		for claim in ["lowering_refinement", "encoding_check", "behavior_equivalence"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0]["claim"] = json!(claim);
++			changed["result"]["checks"][0]["property"]["id"] = json!(claim);
++			assert!(validate_output("hia_verify", &changed).is_err(), "{claim}");
++		}
++		for field in ["global_safety_proved", "execution_authority_granted"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0][field] = json!(true);
++			assert!(validate_output("hia_verify", &changed).is_err());
++		}
++		for field in ["raw_intake_observed", "packet_sha256", "owner_entry_count"] {
++			let mut changed = response.clone();
++			changed["result"][field] = json!(true);
++			assert!(validate_output("hia_verify", &changed).is_err());
++		}
++		let mut missing_evidence = response.clone();
++		missing_evidence["result"]["checks"][0].as_object_mut().unwrap().remove("evidence_artifact");
++		assert!(validate_output("hia_verify", &missing_evidence).is_err());
++	}
++}
+diff --git a/src/mcp/hia_provider.rs b/src/mcp/hia_provider.rs
+--- a/src/mcp/hia_provider.rs
++++ b/src/mcp/hia_provider.rs
+@@ -69,13 +69,16 @@
+ 	}
+ }
+ 
++/// Versioned HIA component owners, selected only by the operator.
++/// The v3 raw-intake path is distinct from already hosted dict/Program snapshots.
+-/// Explicit HIA whole-function lowering and container owners, selected only by the operator.
+ #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+ pub enum HostedScalarObjectOwnerProfile {
+ 	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v1")]
+ 	NativeLoweringV1,
+ 	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v2")]
+ 	NativeCoreLoweringV2,
++	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v3")]
++	NativeJsonCorePacketLoweringV3,
+ }
+ 
+ impl HostedScalarObjectOwnerProfile {
+@@ -83,6 +86,9 @@
+ 		match self {
+ 			Self::NativeLoweringV1 => "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+ 			Self::NativeCoreLoweringV2 => "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++			Self::NativeJsonCorePacketLoweringV3 => {
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
++			}
+ 		}
+ 	}
+ }
+@@ -151,11 +157,26 @@
+ 	pub hosted_scalar_object_container_manifest: Option<String>,
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_container_manifest_sha256: Option<String>,
++	/// Core owner selected by v2/v3; absent for v1 and defaults.
+-	/// Third owner selected only by the explicit v2 composition; absent for v1 and defaults.
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_core_admission_manifest: Option<String>,
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_core_admission_manifest_sha256: Option<String>,
++	/// v3 selects all three additional pairs; absence preserves default/v1/v2 bytes.
++	/// Raw artifact intake uses JSON owners; emission uses the admitted canonical
++	/// Core with the packet owner. A selected identity is not an entry observation.
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_decode_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_decode_manifest_sha256: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_canonical_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_canonical_manifest_sha256: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_packet_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_packet_manifest_sha256: Option<String>,
+ 	/// Explicit object semantics checker; omitted profiles remain Core-only.
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_proof_profile: Option<HostedScalarObjectProofProfile>,
+@@ -280,8 +301,24 @@
+ 		profile
+ 			.hosted_scalar_object_core_admission_manifest_sha256
+ 			.as_deref(),
++		profile.hosted_scalar_object_json_decode_manifest.as_deref(),
++		profile
++			.hosted_scalar_object_json_decode_manifest_sha256
++			.as_deref(),
++		profile
++			.hosted_scalar_object_json_canonical_manifest
++			.as_deref(),
++		profile
++			.hosted_scalar_object_json_canonical_manifest_sha256
++			.as_deref(),
++		profile.hosted_scalar_object_packet_manifest.as_deref(),
++		profile
++			.hosted_scalar_object_packet_manifest_sha256
++			.as_deref(),
+ 	) {
++		(None, None, None, None, None, None, None, None, None, None, None, None, None) => {
++			Vec::new()
++		}
+-		(None, None, None, None, None, None, None) => Vec::new(),
+ 		(
+ 			Some(HostedScalarObjectOwnerProfile::NativeLoweringV1),
+ 			Some(lowering),
+@@ -290,6 +327,12 @@
+ 			Some(container_sha),
+ 			None,
+ 			None,
++			None,
++			None,
++			None,
++			None,
++			None,
++			None,
+ 		) => vec![(lowering, lowering_sha), (container, container_sha)],
+ 		(
+ 			Some(HostedScalarObjectOwnerProfile::NativeCoreLoweringV2),
+@@ -299,11 +342,39 @@
+ 			Some(container_sha),
+ 			Some(core),
+ 			Some(core_sha),
++			None,
++			None,
++			None,
++			None,
++			None,
++			None,
+ 		) => vec![
+ 			(lowering, lowering_sha),
+ 			(container, container_sha),
+ 			(core, core_sha),
+ 		],
++		(
++			Some(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3),
++			Some(lowering),
++			Some(lowering_sha),
++			Some(container),
++			Some(container_sha),
++			Some(core),
++			Some(core_sha),
++			Some(decode),
++			Some(decode_sha),
++			Some(canonical),
++			Some(canonical_sha),
++			Some(packet),
++			Some(packet_sha),
++		) => vec![
++			(lowering, lowering_sha),
++			(container, container_sha),
++			(core, core_sha),
++			(decode, decode_sha),
++			(canonical, canonical_sha),
++			(packet, packet_sha),
++		],
+ 		_ => bail!(
+ 			"HIA native ARM owners require their complete version-specific manifest selection"
+ 		),
+@@ -622,6 +693,32 @@
+ 			digest.clone(),
+ 		]);
+ 	}
++	for (flag, manifest, digest) in [
++		(
++			"hosted-scalar-object-json-decode-manifest",
++			&profile.hosted_scalar_object_json_decode_manifest,
++			&profile.hosted_scalar_object_json_decode_manifest_sha256,
++		),
++		(
++			"hosted-scalar-object-json-canonical-manifest",
++			&profile.hosted_scalar_object_json_canonical_manifest,
++			&profile.hosted_scalar_object_json_canonical_manifest_sha256,
++		),
++		(
++			"hosted-scalar-object-packet-manifest",
++			&profile.hosted_scalar_object_packet_manifest,
++			&profile.hosted_scalar_object_packet_manifest_sha256,
++		),
++	] {
++		if let (Some(manifest), Some(digest)) = (manifest, digest) {
++			args.extend([
++				format!("--{flag}"),
++				manifest.clone(),
++				format!("--{flag}-sha256"),
++				digest.clone(),
++			]);
++		}
++	}
+ 	args.push("--request-json-stdin".into());
+ 	let mut stdin = String::from_utf8(canonical(&serde_json::to_value(&worker)?)?)?;
+ 	stdin.push('\n');
+diff --git a/src/mcp/hia_provider_tests.rs b/src/mcp/hia_provider_tests.rs
+--- a/src/mcp/hia_provider_tests.rs
++++ b/src/mcp/hia_provider_tests.rs
+@@ -2691,7 +2691,7 @@
+ 		for value in [
+ 			json!(""),
+ 			json!("hia-native-arm64"),
++			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4"),
+-			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v3"),
+ 			json!(true),
+ 			json!(1),
+ 			json!({}),
+@@ -3618,3 +3618,432 @@
+ 		assert!(validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).is_err());
+ 	}
+ }
++
++const NATIVE_JSON_PACKET_ARM_OWNER_FIELDS: [&str; 6] = [
++	"hosted_scalar_object_json_decode_manifest",
++	"hosted_scalar_object_json_decode_manifest_sha256",
++	"hosted_scalar_object_json_canonical_manifest",
++	"hosted_scalar_object_json_canonical_manifest_sha256",
++	"hosted_scalar_object_packet_manifest",
++	"hosted_scalar_object_packet_manifest_sha256",
++];
++
++fn native_json_packet_arm_owner_config(
++	target: HostedScalarObjectProfile,
++	proof: bool,
++) -> RuntimeConfig {
++	let mut selected = native_core_arm_owner_config(target, proof);
++	let profile = selected.hia_worker.as_mut().unwrap();
++	profile.hosted_scalar_object_owner_profile =
++		Some(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3);
++	profile.hosted_scalar_object_json_decode_manifest =
++		Some("/srv/hia-install/json-decode.json".into());
++	profile.hosted_scalar_object_json_decode_manifest_sha256 = Some("4".repeat(64));
++	profile.hosted_scalar_object_json_canonical_manifest =
++		Some("/srv/hia-install/json-canonical.json".into());
++	profile.hosted_scalar_object_json_canonical_manifest_sha256 = Some("5".repeat(64));
++	profile.hosted_scalar_object_packet_manifest =
++		Some("/srv/hia-install/arm64-packet.json".into());
++	profile.hosted_scalar_object_packet_manifest_sha256 = Some("6".repeat(64));
++	selected
++}
++
++// Transport fixtures only. Neither these reports nor a selected v3 marker
++// establish a raw-intake entry, packet bytes, a proof run, or target execution.
++fn native_json_packet_arm_owner_verification_report(
++	target: HostedScalarObjectProfile,
++	proof: bool,
++	native: bool,
++) -> (PreparedRequest, Value) {
++	let (template, original) = native_core_arm_owner_verification_report(target, proof, native);
++	let request = prepare_request(
++		&native_json_packet_arm_owner_config(target, proof),
++		"hia_verify",
++		template.worker.arguments.clone(),
++		Path::new("/controller"),
++	)
++	.unwrap();
++	let mut report = rejected_report(&request);
++	report["response"] = original["response"].clone();
++	report["response"]["result"]["hosted_scalar_object_owner_profile"] =
++		json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++	(request, report)
++}
++
++#[test]
++fn native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific() {
++	let all_fields: Vec<_> = NATIVE_ARM_OWNER_FIELDS
++		.into_iter()
++		.chain(NATIVE_CORE_ARM_OWNER_FIELDS)
++		.chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		.collect();
++	assert_eq!(all_fields.len(), 13);
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		let selected = native_json_packet_arm_owner_config(target, false);
++		selected.validate().unwrap();
++		let original = serde_json::to_value(&selected).unwrap();
++		// Exhaust the new three pairs while keeping the original seven fields.
++		for mask in 0_u8..64 {
++			let mut changed = original.clone();
++			for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++				if mask & (1 << index) == 0 {
++					changed["hia_worker"].as_object_mut().unwrap().remove(*field);
++				}
++			}
++			let parsed: RuntimeConfig = serde_json::from_value(changed).unwrap();
++			assert_eq!(parsed.validate().is_ok(), mask == 63, "v3 extra mask {mask}");
++		}
++		for field in &all_fields {
++			for explicit_null in [false, true] {
++				let mut changed = original.clone();
++				if explicit_null {
++					changed["hia_worker"][*field] = Value::Null;
++				} else {
++					changed["hia_worker"].as_object_mut().unwrap().remove(*field);
++				}
++				assert!(serde_json::from_value::<RuntimeConfig>(changed)
++					.unwrap().validate().is_err(), "missing v3 {field}");
++			}
++		}
++		let mut removed = original.clone();
++		for field in &all_fields {
++			removed["hia_worker"].as_object_mut().unwrap().remove(*field);
++		}
++		assert_eq!(removed, serde_json::to_value(hosted_scalar_config(target)).map(|mut v| {
++			// v1/v2/v3 test helpers use the same separately supplied backend fixture pin.
++			v["hia_worker"]["backend_sha256"] = json!("8".repeat(64));
++			v
++		}).unwrap());
++		serde_json::from_value::<RuntimeConfig>(removed).unwrap().validate().unwrap();
++		for legacy in [
++			config(),
++			hosted_scalar_config(target),
++			native_arm_owner_config(target, false),
++			native_core_arm_owner_config(target, false),
++		] {
++			let legacy = serde_json::to_value(legacy).unwrap();
++			for mask in 1_u8..64 {
++				let mut changed = legacy.clone();
++				for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++					if mask & (1 << index) != 0 {
++						changed["hia_worker"][*field] = original["hia_worker"][*field].clone();
++					}
++				}
++				assert!(serde_json::from_value::<RuntimeConfig>(changed)
++					.unwrap().validate().is_err(), "old selection with v3 mask {mask}");
++			}
++		}
++		let mut without_target = selected.clone();
++		without_target.hia_worker.as_mut().unwrap().hosted_scalar_object_profile = None;
++		assert!(without_target.validate().is_err());
++		for legacy in [
++			native_config(), selfhost_config(), selfhost_shared_config(), selfhost_execution_config(),
++		] {
++			let mut changed = serde_json::to_value(legacy).unwrap();
++			changed["hia_worker"]["hosted_scalar_object_profile"] =
++				original["hia_worker"]["hosted_scalar_object_profile"].clone();
++			for field in &all_fields {
++				changed["hia_worker"][*field] = original["hia_worker"][*field].clone();
++			}
++			assert!(serde_json::from_value::<RuntimeConfig>(changed)
++				.unwrap().validate().is_err());
++		}
++		for invalid in [
++			json!(""), json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4"),
++			json!("hia-native-arm64"), json!(true), json!(1), json!({}),
++		] {
++			let mut changed = original.clone();
++			changed["hia_worker"]["hosted_scalar_object_owner_profile"] = invalid;
++			assert!(serde_json::from_value::<RuntimeConfig>(changed).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission() {
++	let original = serde_json::to_value(native_json_packet_arm_owner_config(
++		HostedScalarObjectProfile::AndroidArm64ScalarV1, false,
++	)).unwrap();
++	for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++		let invalid_strings: Vec<String> = if index % 2 == 0 {
++			[
++				"", "relative/owner.json", "/outside/owner.json",
++				"/srv/hia-state/owner.json", "/srv/blocked/owner.json",
++				"/srv/install/../owner.json",
++			].into_iter().map(str::to_owned).collect()
++		} else {
++			vec!["".into(), "a".repeat(63), "A".repeat(64), "g".repeat(64)]
++		};
++		for value in invalid_strings {
++			let mut changed = original.clone();
++			changed["hosts"]["worker"]["protected_path_prefixes"] = json!(["/srv/blocked"]);
++			changed["hia_worker"][*field] = json!(value);
++			assert!(serde_json::from_value::<RuntimeConfig>(changed)
++				.unwrap().validate().is_err(), "{field}");
++		}
++		for value in [json!(true), json!(1), json!({}), json!([])] {
++			let mut changed = original.clone();
++			changed["hia_worker"][*field] = value;
++			assert!(serde_json::from_value::<RuntimeConfig>(changed).is_err(), "{field}");
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv() {
++	let prepare = |selected: &RuntimeConfig, tool: &str, arguments: Value| {
++		prepare_request(selected, tool, arguments, Path::new("/controller")).unwrap()
++	};
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		for legacy in [
++			config(), hosted_scalar_config(target),
++			native_arm_owner_config(target, false),
++			native_core_arm_owner_config(target, false),
++		] {
++			let serialized = serde_json::to_value(legacy.hia_worker.as_ref().unwrap()).unwrap();
++			let request = prepare(&legacy, "hia_artifact", artifact_request("same raw Core"));
++			let mut explicit_nulls = serde_json::to_value(&legacy).unwrap();
++			for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++				assert!(serialized.get(field).is_none(), "{field}");
++				explicit_nulls["hia_worker"][field] = Value::Null;
++			}
++			let explicit_nulls: RuntimeConfig = serde_json::from_value(explicit_nulls).unwrap();
++			let same = prepare(&explicit_nulls, "hia_artifact", artifact_request("same raw Core"));
++			assert_eq!(request.params.args, same.params.args);
++			assert_eq!(request.params.stdin, same.params.stdin);
++			assert_eq!(request.params.idempotency_key, same.params.idempotency_key);
++			assert_eq!(request.worker.profile_sha256, sha256(&canonical(&serialized).unwrap()));
++			for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++				let flag = format!("--{}", field.replace('_', "-"));
++				assert!(!request.params.args.contains(&flag), "{flag}");
++			}
++		}
++		let selected = native_json_packet_arm_owner_config(target, false);
++		let request = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let again = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let query = prepare(&selected, "hia_describe", json!({"section":"manifest"}));
++		let serialized = serde_json::to_value(&request.profile).unwrap();
++		let mut expected = serde_json::to_value(
++			native_core_arm_owner_config(target, false).hia_worker.unwrap(),
++		).unwrap();
++		expected["hosted_scalar_object_owner_profile"] =
++			json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++		for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++			assert!(expected.get(field).is_none());
++			expected[field] = serialized[field].clone();
++		}
++		assert_eq!(serialized, expected);
++		assert_eq!(request.params.args, again.params.args);
++		assert_eq!(request.params.stdin, again.params.stdin);
++		assert_eq!(request.worker.profile_sha256, query.worker.profile_sha256);
++		assert_eq!(request.params.args.last().unwrap(), "--request-json-stdin");
++		for field in NATIVE_ARM_OWNER_FIELDS.into_iter()
++			.chain(NATIVE_CORE_ARM_OWNER_FIELDS).chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		{
++			let flag = format!("--{}", field.replace('_', "-"));
++			for prepared in [&request, &query] {
++				let positions: Vec<_> = prepared.params.args.iter().enumerate()
++					.filter_map(|(index, arg)| (arg == &flag).then_some(index)).collect();
++				assert_eq!(positions.len(), 1, "{flag}");
++				assert_eq!(prepared.params.args[positions[0] + 1], serialized[field].as_str().unwrap());
++			}
++			for (tool, arguments) in [
++				("hia_artifact", artifact_request("same raw Core")),
++				("hia_describe", json!({"section":"manifest"})),
++			] {
++				let mut caller = arguments;
++				caller[field] = serialized[field].clone();
++				assert!(prepare_request(&selected, tool, caller, Path::new("/controller")).is_err());
++			}
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner() {
++	let prepare = |selected: &RuntimeConfig, tool: &str, arguments: Value| {
++		prepare_request(selected, tool, arguments, Path::new("/controller")).unwrap()
++	};
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		let selected = native_json_packet_arm_owner_config(target, false);
++		let request = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let query = prepare(&selected, "hia_describe", json!({"section":"manifest"}));
++		let originals = [
++			native_arm_owner_config(target, false), native_core_arm_owner_config(target, false),
++		];
++		let mut alternatives: Vec<RuntimeConfig> = originals.into_iter().collect();
++		for field in NATIVE_ARM_OWNER_FIELDS.into_iter().skip(1)
++			.chain(NATIVE_CORE_ARM_OWNER_FIELDS).chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		{
++			let mut changed = serde_json::to_value(&selected).unwrap();
++			changed["hia_worker"][field] = if field.ends_with("_sha256") {
++				json!("7".repeat(64))
++			} else {
++				json!(format!("/srv/hia-install/next-{field}.json"))
++			};
++			alternatives.push(serde_json::from_value(changed).unwrap());
++		}
++		assert_eq!(alternatives.len(), 14);
++		for changed in alternatives {
++			let mutation = prepare(&changed, "hia_artifact", artifact_request("same raw Core"));
++			let readonly = prepare(&changed, "hia_describe", json!({"section":"manifest"}));
++			assert_eq!(mutation.params.idempotency_key, request.params.idempotency_key);
++			assert_eq!(mutation.worker.arguments, request.worker.arguments);
++			assert_ne!(readonly.params.idempotency_key, query.params.idempotency_key);
++			for (before, after) in [(&request, &mutation), (&query, &readonly)] {
++				assert_ne!(before.worker.profile_sha256, after.worker.profile_sha256);
++				assert_ne!(before.worker.request_sha256, after.worker.request_sha256);
++				assert_ne!(
++					super::super::runtime::jobs::request_digest(&before.params).unwrap(),
++					super::super::runtime::jobs::request_digest(&after.params).unwrap()
++				);
++				assert_eq!(before.params.host, after.params.host);
++				assert_eq!(before.params.executable, after.params.executable);
++				assert_eq!(before.params.cwd, after.params.cwd);
++				assert_eq!(before.params.env, after.params.env);
++				assert_eq!(before.params.timeout_seconds, after.params.timeout_seconds);
++				assert_eq!(before.params.memory_max_bytes, after.params.memory_max_bytes);
++				assert_eq!(before.params.cpu_quota_percent, after.params.cpu_quota_percent);
++				assert_eq!(before.params.nice, after.params.nice);
++			}
++			// Bound terminal fixtures cannot be transferred to a changed profile.
++			let report = rejected_report(&request);
++			assert!(validate_report(&mutation, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions() {
++	let canonical = json!({"kind":"canonical",
++		"lowering_profile":{"id":"lowering", "sha256":"e".repeat(64)}});
++	let versions = [
++		HostedScalarObjectOwnerProfile::NativeLoweringV1,
++		HostedScalarObjectOwnerProfile::NativeCoreLoweringV2,
++		HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3,
++	];
++	for (target, _, triple, format) in HOSTED_SCALAR_CASES {
++		for proof in [false, true] {
++			for selected in [
++				native_arm_owner_config(target, proof),
++				native_core_arm_owner_config(target, proof),
++				native_json_packet_arm_owner_config(target, proof),
++			] {
++				let (request, report) = emission_report(&selected, "object", canonical.clone());
++				validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++				assert_eq!(report["response"]["result"]["target_triple"], triple);
++				assert_eq!(report["response"]["result"]["object_format"], format);
++				assert_eq!(report["response"]["result"]["codegen_backend"], "hia-native-arm64");
++				for other in versions {
++					if Some(other) == request.profile.hosted_scalar_object_owner_profile {
++						continue;
++					}
++					let mut changed = report.clone();
++					changed["response"]["result"]["hosted_scalar_object_owner_profile"] =
++						json!(other.as_str());
++					hia_contract::validate_output("hia_emit", &changed["response"]).unwrap();
++					assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++				}
++			}
++		}
++		for (proof, native) in [(false, false), (true, false), (true, true)] {
++			for (request, report) in [
++				native_arm_owner_verification_report(target, proof, native),
++				native_core_arm_owner_verification_report(target, proof, native),
++				native_json_packet_arm_owner_verification_report(target, proof, native),
++			] {
++				validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++				for other in versions {
++					if Some(other) == request.profile.hosted_scalar_object_owner_profile {
++						continue;
++					}
++					let mut changed = report.clone();
++					changed["response"]["result"]["hosted_scalar_object_owner_profile"] =
++						json!(other.as_str());
++					hia_contract::validate_output("hia_verify", &changed["response"]).unwrap();
++					assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++				}
++			}
++		}
++		for base in [hosted_scalar_config(target), hosted_scalar_proof_config(target)] {
++			let (request, mut report) = emission_report(&base, "object", canonical.clone());
++			report["response"]["result"]["hosted_scalar_object_owner_profile"] =
++				json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++			report["response"]["result"]["codegen_backend"] = json!("hia-native-arm64");
++			hia_contract::validate_output("hia_emit", &report["response"]).unwrap();
++			assert!(validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries() {
++	let canonical = json!({"kind":"canonical",
++		"lowering_profile":{"id":"lowering", "sha256":"e".repeat(64)}});
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		for proof in [false, true] {
++			let selected = native_json_packet_arm_owner_config(target, proof);
++			let (core_request, core) =
++				native_json_packet_arm_owner_verification_report(target, proof, false);
++			validate_report(&core_request, &serde_json::to_vec(&core).unwrap(), 0).unwrap();
++			let core_check = &core["response"]["result"]["checks"][0];
++			assert_eq!(core_check["checker"]["method"], "core_admission");
++			assert_eq!(core_check["execution_authority_granted"], false);
++			assert_eq!(core_check["global_safety_proved"], false);
++			// Raw bytes and entry observations are typed retained artifacts, not
++			// invented public result fields or consequences of selecting v3.
++			for field in [
++				"original_raw_intake_observation", "raw_intake_observed",
++				"packet_sha256", "core_admission_identity", "original_core_admission_observation",
++			] {
++				let mut invented = core.clone();
++				invented["response"]["result"][field] = json!(true);
++				assert!(hia_contract::validate_output("hia_verify", &invented["response"]).is_err());
++			}
++			let (emission, report) = emission_report(&selected, "object", canonical.clone());
++			validate_report(&emission, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++			for (field, value) in [
++				("linker_used", json!(true)), ("native_execution_observed", json!(true)),
++				("adopted", json!(true)), ("codegen_backend", json!("hia-direct")),
++			] {
++				let mut changed = report.clone();
++				changed["response"]["result"][field] = value;
++				assert!(validate_report(&emission, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++			}
++			let (shared, shared_report) = emission_report(&selected, "shared", canonical.clone());
++			assert!(validate_report(&shared, &serde_json::to_vec(&shared_report).unwrap(), 0).is_err());
++			let profile = selected.hia_worker.unwrap();
++			for tool in ["hia_evaluate", "hia_adopt", "hia_rollback"] {
++				assert!(validate_result_bindings(
++					tool, &json!({}), &json!({"status":"completed", "result":{}}), &profile,
++				).is_err());
++				for status in ["rejected", "unknown"] {
++					validate_result_bindings(tool, &json!({}), &json!({"status":status}), &profile)
++						.unwrap();
++				}
++			}
++		}
++		let (unselected, report) = native_json_packet_arm_owner_verification_report(target, false, true);
++		assert!(validate_report(&unselected, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		let (request, report) = native_json_packet_arm_owner_verification_report(target, true, true);
++		validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++		for claim in ["core_admission", "encoding_check", "behavior_equivalence"] {
++			let mut arguments = request.worker.arguments.clone();
++			arguments["claims"] = json!([claim]);
++			let mut response = report["response"].clone();
++			response["result"]["checks"][0]["claim"] = json!(claim);
++			response["result"]["checks"][0]["property"]["id"] = json!(claim);
++			assert!(validate_result_bindings(
++				"hia_verify", &arguments, &response, &request.profile,
++			).is_err());
++		}
++		let mut unknown = report.clone();
++		unknown["response"]["result"]["checks"][0]["status"] = json!("unknown");
++		unknown["response"]["result"]["checks"][0]["checker"]["solver"] = Value::Null;
++		unknown["response"]["result"]["checks"][0]["checker"]["auxiliary_checker_sha256"] = Value::Null;
++		let kept = validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).unwrap();
++		assert_eq!(kept["result"]["checks"][0]["status"], "unknown");
++		unknown["response"]["result"]["checks"][0]["status"] = json!("proved");
++		assert!(validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).is_err());
++	}
++}
+diff --git a/src/mcp/hia_tool_catalog.json b/src/mcp/hia_tool_catalog.json
+--- a/src/mcp/hia_tool_catalog.json
++++ b/src/mcp/hia_tool_catalog.json
+@@ -2668,7 +2668,7 @@
+     },
+     {
+       "name": "hia_verify",
++      "description": "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. Explicit v3 adds pinned HIA JSON and Core-to-packet owners. The two raw Core artifact intake callers keep the original depth-128 gate, then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and six identities bind that observation; raw intake invokes no packet, lowering or container entry. Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and execution/adoption remain unavailable.",
+-      "description": "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. ARM encoding/equivalence and execution/adoption remain unavailable.",
+       "inputSchema": {
+         "$schema": "https://json-schema.org/draft/2020-12/schema",
+         "type": "object",
+@@ -4695,7 +4695,8 @@
+                 "type": "string",
+                 "enum": [
+                   "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
++                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+-                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v2"
+                 ]
+               }
+             },
+@@ -5266,7 +5267,7 @@
+     },
+     {
+       "name": "hia_emit",
++      "description": "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. Explicit v3 also selects the existing HIA JSON decoder, canonicalizer and Core-to-HIALOW01 packet owner with the same compiler. Only service raw artifact intake claims its JSON entries; public dict/Program builder inputs retain their hosted history. After Core admission, emission invokes packet, lowerer and container once each. The versioned receipt binds all six owners and a separate original raw-intake observation. Completed replay does not reissue those three owners. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic.",
+-      "description": "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic.",
+       "inputSchema": {
+         "$schema": "https://json-schema.org/draft/2020-12/schema",
+         "type": "object",
+@@ -5667,7 +5668,8 @@
+                 "type": "string",
+                 "enum": [
+                   "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
++                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+-                  "hepta.hia.program.arm64-scalar-hia-lowering-object.v2"
+                 ]
+               },
+               "target_triple": {
+diff --git a/src/mcp/server.rs b/src/mcp/server.rs
+--- a/src/mcp/server.rs
++++ b/src/mcp/server.rs
+@@ -659,7 +659,7 @@
+ 		input_schema = hia_contract::input_schema("hia_verify"),
+ 		output_schema = hia_contract::output_schema("hia_verify"),
+ 		annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true, open_world_hint = false),
++		description = "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. Explicit v3 adds pinned HIA JSON and Core-to-packet owners. The two raw Core artifact intake callers keep the original depth-128 gate, then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and six identities bind that observation; raw intake invokes no packet, lowering or container entry. Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and execution/adoption remain unavailable."
+-		description = "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. ARM encoding/equivalence and execution/adoption remain unavailable."
+ 	)]
+ 	async fn hia_verify(
+ 		&self,
+@@ -674,7 +674,7 @@
+ 		input_schema = hia_contract::input_schema("hia_emit"),
+ 		output_schema = hia_contract::output_schema("hia_emit"),
+ 		annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true, open_world_hint = true),
++		description = "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. Explicit v3 also selects the existing HIA JSON decoder, canonicalizer and Core-to-HIALOW01 packet owner with the same compiler. Only service raw artifact intake claims its JSON entries; public dict/Program builder inputs retain their hosted history. After Core admission, emission invokes packet, lowerer and container once each. The versioned receipt binds all six owners and a separate original raw-intake observation. Completed replay does not reissue those three owners. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic."
+-		description = "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic."
+ 	)]
+ 	async fn hia_emit(
+ 		&self,
+diff --git a/src/mcp/server_tests.rs b/src/mcp/server_tests.rs
+--- a/src/mcp/server_tests.rs
++++ b/src/mcp/server_tests.rs
+@@ -1515,6 +1515,12 @@
+ 		"hosted_scalar_object_container_manifest_sha256",
+ 		"hosted_scalar_object_core_admission_manifest",
+ 		"hosted_scalar_object_core_admission_manifest_sha256",
++		"hosted_scalar_object_json_decode_manifest",
++		"hosted_scalar_object_json_decode_manifest_sha256",
++		"hosted_scalar_object_json_canonical_manifest",
++		"hosted_scalar_object_json_canonical_manifest_sha256",
++		"hosted_scalar_object_packet_manifest",
++		"hosted_scalar_object_packet_manifest_sha256",
+ 	];
+ 	for tool in &registered {
+ 		assert_eq!(tool["inputSchema"]["additionalProperties"], false);
+@@ -1532,7 +1538,8 @@
+ 				outputs["hosted_scalar_object_owner_profile"]["enum"],
+ 				serde_json::json!([
+ 					"hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
++					"hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++					"hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+-					"hepta.hia.program.arm64-scalar-hia-lowering-object.v2"
+ 				])
+ 			);
+ 			assert!(outputs.get("target_triple").is_some());
+diff --git a/tests/hia_native_helper_mcp_integration.py b/tests/hia_native_helper_mcp_integration.py
+--- a/tests/hia_native_helper_mcp_integration.py
++++ b/tests/hia_native_helper_mcp_integration.py
+@@ -1155,15 +1155,18 @@
+ def validate_hosted_arm64_proof_capture(emission, build, result, receipt, evidence, records,
+         core_bytes, object_bytes, *, selection, pins, context, installed, installed_inventory,
+         checker_sources, assumptions, solver_identity, object_binding, native_owner=None,
++        native_core_owner=None, canonical_core_bytes=None, native_json_core_owner=None):
+-        native_core_owner=None, canonical_core_bytes=None):
+     """Bind an original owned proof and raw queries; never invoke a checker or solver."""
+     fields = {"hosted_scalar_object_proof_profile": HOSTED_ARM64_OBJECT_PROOF_PROFILE,
+               "target_triple": selection["target"], "object_format": selection["format"]}
++    require(sum(value is not None for value in
++                (native_owner, native_core_owner, native_json_core_owner)) <= 1,
++            "supplied-object proof cannot select multiple owner versions")
++    selected_owner = (native_json_core_owner if native_json_core_owner is not None else
++                      native_core_owner if native_core_owner is not None else native_owner)
++    owner_profile = (NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE if native_json_core_owner is not None
++                     else NATIVE_CORE_ARM64_OBJECT_OWNER_PROFILE if native_core_owner is not None
++                     else NATIVE_ARM64_OBJECT_OWNER_PROFILE)
+-    require(native_owner is None or native_core_owner is None,
+-            "supplied-object proof cannot select both owner versions")
+-    selected_owner = native_owner if native_core_owner is None else native_core_owner
+-    owner_profile = (NATIVE_ARM64_OBJECT_OWNER_PROFILE if native_core_owner is None
+-                     else NATIVE_CORE_ARM64_OBJECT_OWNER_PROFILE)
+     if selected_owner is None:
+         require(all("hosted_scalar_object_owner_profile" not in container
+                     for container in (emission, result, receipt)),
+@@ -1224,6 +1227,34 @@
+             raw.get("core_admission_observation"), canonical_core_bytes, native_core_owner)
+         binding.update(core_admission_identity=native_core_owner["core_admission_identity"],
+             original_core_admission_observation=raw["core_admission_observation"])
++    if native_json_core_owner is not None:
++        raw = build["native_build"]["producer_receipt"]
++        require(build.get("schema") == "hepta.hia.agent.build.native-arm64-object.v3"
++                and raw.get("schema") == "hepta.hia.arm64-scalar-native-lowering-object-build.v3"
++                and type(canonical_core_bytes) is bytes
++                and sha256(canonical_core_bytes).hexdigest() == build["core_sha256"]
++                and all(raw.get(role) == native_json_core_owner[role]
++                        for role in JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES),
++                "six-owner proof lacks its actual versioned builder, canonical input or selected identities")
++        validate_native_json_core_arm64_admission_observation(
++            raw.get("core_admission_observation"), canonical_core_bytes, native_json_core_owner)
++        validate_native_json_core_intake_observation(
++            build.get("raw_core_intake_observation"), core_bytes, canonical_core_bytes,
++            emission["candidate"], native_json_core_owner, caller="agent_program")
++        require(raw.get("packet_input_core_sha256") == build["core_sha256"]
++                and type(raw.get("packet_input_bytes")) is int
++                and raw["packet_input_bytes"] == len(canonical_core_bytes)
++                and type(raw.get("packet_sha256")) is str
++                and re.fullmatch("[0-9a-f]{64}", raw["packet_sha256"]) is not None
++                and type(raw.get("packet_bytes")) is int and 0 < raw["packet_bytes"] <= 30432,
++                "six-owner proof lost the original producer's canonical-input packet observation")
++        binding.update(core_admission_identity=native_json_core_owner["core_admission_identity"],
++            original_core_admission_observation=raw["core_admission_observation"],
++            json_decode_identity=native_json_core_owner["json_decode_identity"],
++            json_canonical_identity=native_json_core_owner["json_canonical_identity"],
++            packet_identity=native_json_core_owner["packet_identity"],
++            original_packet_sha256=raw["packet_sha256"], original_packet_bytes=raw["packet_bytes"],
++            original_raw_core_intake_observation=build["raw_core_intake_observation"])
+     require(evidence.get("method") == HOSTED_ARM64_OBJECT_PROOF_METHOD
+             and evidence.get("profile") == HOSTED_ARM64_OBJECT_PROOF_PROFILE
+             and evidence.get("service_profile") == "hia.agent.arm64.scalar-supplied-object.v1"
+@@ -2580,6 +2611,527 @@
+                 "native owner bytes are not an AArch64 ELF64 relocatable object")
+ 
+ 
++NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
++JSON_CORE_NATIVE_ARM64_COMPONENTS = (
++    {"role": "json_decode", "module": "tools.build_hia_json_decode",
++     "schema": "hepta.hia.json-decode-native.v1", "build_schema": "hepta.hia.json-decode-build.v1",
++     "source": "examples/hia_bootstrap/json_decode.hepta"},
++    {"role": "json_canonical", "module": "tools.build_hia_json_canonical",
++     "schema": "hepta.hia.json-canonical-native.v1", "build_schema": "hepta.hia.json-canonical-build.v1",
++     "source": "examples/hia_bootstrap/json_canonical.hepta"},
++    {"role": "packet", "module": "tools.build_hia_arm64_scalar_packet",
++     "schema": "hepta.hia.arm64-scalar-packet-native.v1",
++     "build_schema": "hepta.hia.arm64-scalar-packet-build.v1",
++     "source": "examples/hia_bootstrap/arm64_scalar_packet.hepta"},
++)
++JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES = (
++    "core_admission_identity", "lowering_identity", "container_identity",
++    "json_decode_identity", "json_canonical_identity", "packet_identity",
++)
++
++
++def inspect_native_json_core_arm64_owner_components(directory, *, core_directory, base_directory, compiler_sha256,
++                                          cold_report_sha256, cold_profile, source_manifest, source_inputs):
++    """Read all six exact public-builder receipts; never map, invoke or rebuild an image."""
++    base = inspect_native_core_arm64_owner_components(core_directory, base_directory=base_directory,
++        compiler_sha256=compiler_sha256,
++        cold_report_sha256=cold_report_sha256, cold_profile=cold_profile,
++        source_manifest=source_manifest, source_inputs=source_inputs)
++    identities = {key: value for key, value in base.items() if key != "files"}
++    inventory = dict(base["files"])
++    for component in JSON_CORE_NATIVE_ARM64_COMPONENTS:
++        role = component["role"]
++        root = directory / role
++        manifest_path = root / "manifest.json"
++        require(not root.is_symlink() and root.is_dir()
++                and not manifest_path.is_symlink() and manifest_path.is_file(),
++                "native ARM owner lacks an ordinary explicit manifest")
++        manifest_raw = manifest_path.read_bytes()
++        require(0 < len(manifest_raw) <= 16384, "native ARM manifest exceeds its original limit")
++        manifest = json.loads(manifest_raw)
++        require(type(manifest) is dict and set(manifest) == {
++                    "schema", "source_sha256", "image_path", "image_sha256", "compiler_sha256"}
++                and manifest["schema"] == component["schema"]
++                and manifest["source_sha256"] == source_manifest[component["source"]]
++                and manifest["compiler_sha256"] == compiler_sha256
++                and type(manifest["image_path"]) is str
++                and Path(manifest["image_path"]).name == manifest["image_path"]
++                and manifest["image_path"] not in {"", ".", ".."},
++                "native ARM manifest changed its source, compiler or relative image selection")
++        image_path = root / manifest["image_path"]
++        require(not image_path.is_symlink() and image_path.is_file()
++                and image_path.resolve() == image_path,
++                "native ARM owner image is not an ordinary file in its private component directory")
++        image_raw = image_path.read_bytes()
++        require(bool(image_raw) and digest(image_path) == manifest["image_sha256"],
++                "native ARM selected image differs from its original manifest")
++        build_path = root / "build.json"
++        require(not build_path.is_symlink() and build_path.is_file(),
++                "native ARM public builder omitted its original receipt")
++        build_raw = build_path.read_bytes()
++        build = json.loads(build_raw)
++        require(type(build) is dict and build.get("schema") == component["build_schema"]
++                and build.get("status") == "NATIVE_CANDIDATE_BUILT"
++                and build.get("manifest") == manifest
++                and build.get("cold_report_sha256") == cold_report_sha256
++                and build.get("profile") == cold_profile
++                and build.get("source_manifest") == source_manifest
++                and type(build.get("native_compile_receipt")) is dict
++                and build["native_compile_receipt"]
++                and build.get("production_activated") is False
++                and build.get("all_input_equivalence_proved") is False
++                and build.get("whole_stack_rewritten_in_hia") is False,
++                "native ARM component was not built by the public matching-source cold builder")
++        compile_receipt = build["native_compile_receipt"]
++        require(compile_receipt.get("status") == "returned"
++                and type(compile_receipt.get("abi_status")) is int and compile_receipt["abi_status"] == 0
++                and type(compile_receipt.get("core_u32")) is int and compile_receipt["core_u32"] == len(image_raw)
++                and compile_receipt.get("source_unchanged") is True
++                and compile_receipt.get("forbidden_compiler_modules_loaded") == []
++                and compile_receipt.get("input_sha256") == source_inputs[role]["sha256"] == manifest["source_sha256"]
++                and type(compile_receipt.get("input_bytes")) is int
++                and compile_receipt["input_bytes"] == source_inputs[role]["bytes"]
++                and compile_receipt.get("artifact_sha256") == compiler_sha256
++                and compile_receipt.get("format") == "flat-x86-64"
++                and compile_receipt.get("produced_image") == str(image_path)
++                and type(compile_receipt.get("produced_bytes")) is int
++                and compile_receipt["produced_bytes"] == len(image_raw)
++                and compile_receipt.get("produced_sha256") == manifest["image_sha256"],
++                "original native component compile receipt differs from its supplied source, compiler or actual image")
++        identities[role + "_identity"] = {
++            "schema": component["schema"], "host": "linux-x86_64-lp64",
++            "manifest_path": str(manifest_path), "manifest_sha256": sha256(manifest_raw).hexdigest(),
++            "source_sha256": manifest["source_sha256"], "image_path": str(image_path),
++            "image_sha256": manifest["image_sha256"], "compiler_sha256": compiler_sha256}
++        for label, path, raw in (("manifest", manifest_path, manifest_raw),
++                                 ("image", image_path, image_raw), ("build", build_path, build_raw)):
++            inventory[role + "/" + label] = {
++                "path": str(path), "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
++    require(set(identities) == {*JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256"}
++            and all(identities[role]["compiler_sha256"] == compiler_sha256
++                    for role in JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES),
++            "the six actual native Core/packet/ARM owners selected different compiler bytes")
++    return {**identities, "compiler_sha256": compiler_sha256, "files": inventory}
++
++
++def prepare_native_json_core_arm64_owner_components(hepta, output, compiler, cold_report, environment, *,
++                                                     core_directory, base_directory, core_preparation):
++    """Build three additional host components once; keep the earlier three original images.
++
++    This new setup has its own declared 60-second boundary, including capture
++    cleanup. It does not enlarge any older setup, compiler, worker or proof cap.
++    """
++    started = time.monotonic()
++    deadline = started + 60
++    directory = output / "hosted-arm64-native-json-core-owners"
++    directory.mkdir(mode=0o700)
++    compiler_sha256 = digest(compiler)
++    cold_bytes = cold_report.read_bytes()
++    qualification = json.loads(cold_bytes)
++    source_manifest = qualification["source_manifest"]
++    require(core_preparation["owner_profile"] == NATIVE_CORE_ARM64_OBJECT_OWNER_PROFILE
++            and core_preparation["compiler_sha256"] == compiler_sha256
++            and core_preparation["cold_report_sha256"] == sha256(cold_bytes).hexdigest()
++            and core_preparation["cold_profile"] == qualification["profile"]
++            and core_preparation["source_manifest"] == source_manifest,
++            "six-owner preparation must extend the current cold and original three components")
++    core_before = inspect_native_core_arm64_owner_components(core_directory, base_directory=base_directory,
++        compiler_sha256=compiler_sha256, cold_report_sha256=sha256(cold_bytes).hexdigest(),
++        cold_profile=qualification["profile"], source_manifest=source_manifest,
++        source_inputs=core_preparation["source_inputs"])
++    require(all(core_before[key] == core_preparation[key] for key in core_before),
++            "the three original components changed before six-owner setup")
++    source_inputs = copy.deepcopy(core_preparation["source_inputs"])
++    for component in JSON_CORE_NATIVE_ARM64_COMPONENTS:
++        source = hepta / component["source"]
++        source_inputs[component["role"]] = {"bytes": source.stat().st_size, "sha256": digest(source)}
++        require(source_inputs[component["role"]]["sha256"] == source_manifest[component["source"]],
++                "additional component source differs from the current matching-cold closure")
++    code = (
++        "import json,sys; from pathlib import Path; "
++        "sys.path.insert(0,sys.argv[1]); "
++        "from tools.build_hia_json_decode import build as decode; "
++        "from tools.build_hia_json_canonical import build as canonical; "
++        "from tools.build_hia_arm64_scalar_packet import build as packet; "
++        "root,compiler,cold=map(Path,sys.argv[2:]); "
++        "a=decode(root/'json_decode',compiler,cold); "
++        "b=canonical(root/'json_canonical',compiler,cold); "
++        "c=packet(root/'packet',compiler,cold); "
++        "print(json.dumps({'json_decode_manifest':str(a),'json_canonical_manifest':str(b),"
++        "'packet_manifest':str(c)},sort_keys=True))"
++    )
++    completed = retained_selfhost_command(
++        [sys.executable, "-B", "-I", "-c", code, str(hepta), str(directory),
++         str(compiler), str(cold_report)],
++        directory=directory, label="matching-cold-json-packet-components", environment=environment,
++        timeout=deadline - time.monotonic() - 3, working_directory=hepta)
++    require(type(completed.stdout) is bytes and type(completed.stderr) is bytes
++            and completed.returncode == 0 and completed.stderr == b"",
++            "original six-owner component setup did not complete; it is not retried")
++    require(json.loads(completed.stdout) == {component["role"] + "_manifest":
++                str(directory / component["role"] / "manifest.json")
++                for component in JSON_CORE_NATIVE_ARM64_COMPONENTS},
++            "additional public builders returned a different explicit selection")
++    require(digest(compiler) == compiler_sha256 and cold_report.read_bytes() == cold_bytes,
++            "the current compiler or complete cold input changed during additional setup")
++    inspected = inspect_native_json_core_arm64_owner_components(
++        directory, core_directory=core_directory, base_directory=base_directory,
++        compiler_sha256=compiler_sha256, cold_report_sha256=sha256(cold_bytes).hexdigest(),
++        cold_profile=qualification["profile"], source_manifest=source_manifest, source_inputs=source_inputs)
++    require(all(inspected[key] == core_before[key] for key in
++                ("core_admission_identity", "lowering_identity", "container_identity", "compiler_sha256"))
++            and all(inspected["files"][key] == value for key, value in core_before["files"].items())
++            and time.monotonic() < deadline,
++            "additional setup changed an earlier image or exhausted its declared 60-second cap")
++    result = {"schema": "hepta.runtime.arm64-native-owner-preparation.v3", "status": "PASS",
++        "owner_profile": NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE, **inspected,
++        "core_directory": str(core_directory), "base_directory": str(base_directory),
++        "cold_report_sha256": sha256(cold_bytes).hexdigest(), "cold_profile": qualification["profile"],
++        "source_manifest": source_manifest, "source_inputs": source_inputs,
++        "wall_budget_seconds": 60, "elapsed_seconds": time.monotonic() - started,
++        "additional_host_components_built": ["json_decode", "json_canonical", "packet"],
++        "original_core_lowering_container_rebuilt": False,
++        "arm_target_execution_performed": False, "proof_solver_executed": False,
++        "production_activated": False}
++    write_json(directory / "preparation.json", result)
++    return directory, result
++
++
++def native_json_core_arm64_owner_operator_fields(preparation):
++    fields = native_core_arm64_owner_operator_fields(preparation)
++    fields["hosted_scalar_object_owner_profile"] = NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++    for role in ("json_decode", "json_canonical", "packet"):
++        identity = preparation[role + "_identity"]
++        fields["hosted_scalar_object_" + role + "_manifest"] = identity["manifest_path"]
++        fields["hosted_scalar_object_" + role + "_manifest_sha256"] = identity["manifest_sha256"]
++    require(len(fields) == 13, "six-owner configuration lost its closed administrator inventory")
++    return fields
++
++
++def native_json_core_arm64_owner_worker_argv(preparation):
++    return [item for key, value in native_json_core_arm64_owner_operator_fields(preparation).items()
++            for item in ("--" + key.replace("_", "-"), value)]
++
++
++def validate_native_json_core_arm64_admission_observation(observation, canonical_core_bytes, preparation):
++    """Consume an original entry observation; this function never invokes a Core owner."""
++    fields = {"schema", "observation_scope", "invocation", "canonical_core_sha256",
++        "canonical_bytes", "native_entry_completed", "return_status", "owner_binding"}
++    owners = {key: preparation[key] for key in (*JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256")}
++    require(type(observation) is dict and set(observation) == fields
++            and observation["schema"] == "hepta.hia.core-admission-observation.v1"
++            and type(observation["observation_scope"]) is str
++            and re.fullmatch("[0-9a-f]{32}", observation["observation_scope"]) is not None
++            and type(observation["invocation"]) is int and 1 <= observation["invocation"] < 1 << 64
++            and type(canonical_core_bytes) is bytes
++            and observation["canonical_core_sha256"] == sha256(canonical_core_bytes).hexdigest()
++            and type(observation["canonical_bytes"]) is int
++            and observation["canonical_bytes"] == len(canonical_core_bytes)
++            and observation["native_entry_completed"] is True
++            and type(observation["return_status"]) is int and observation["return_status"] == 0
++            and observation["owner_binding"] == owners
++            and all(owners[role]["compiler_sha256"] == owners["compiler_sha256"]
++                    for role in JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES),
++            "native Core admission does not bind a completed original entry, exact canonical bytes and all six owners")
++    return {"observation_scope": observation["observation_scope"], "invocation": observation["invocation"],
++        "canonical_core_sha256": observation["canonical_core_sha256"],
++        "canonical_bytes": observation["canonical_bytes"], "capture_invoked_owner": False}
++
++
++def validate_native_json_core_intake_observation(observation, raw_bytes, canonical_core_bytes,
++                                                artifact_reference, preparation, *, caller):
++    """Read an issued raw-intake observation; no parser, owner or solver is invoked."""
++    fields = {"schema", "owner_profile", "observation_scope", "invocation", "caller_kind",
++        "original_artifact_reference", "raw_input_sha256", "raw_input_bytes",
++        "canonical_core_sha256", "canonical_bytes", "stages", "completed_owner_calls_by_role",
++        "core_admission_observation", "owner_binding"}
++    owners = {key: preparation[key] for key in (*JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256")}
++    require(type(observation) is dict and set(observation) == fields
++            and observation["schema"] == "hepta.hia.core-json-intake-observation.v1"
++            and observation["owner_profile"] == NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++            and caller in {"agent_program", "agent_candidate_import"}
++            and observation["caller_kind"] == caller
++            and type(raw_bytes) is bytes and 0 < len(raw_bytes) <= 8388608
++            and type(canonical_core_bytes) is bytes and 0 < len(canonical_core_bytes) <= 8388608
++            and type(artifact_reference) is dict and set(artifact_reference) == {"id", "sha256", "uri"}
++            and artifact_reference["sha256"] == sha256(raw_bytes).hexdigest()
++            and observation["original_artifact_reference"] == artifact_reference
++            and observation["raw_input_sha256"] == sha256(raw_bytes).hexdigest()
++            and type(observation["raw_input_bytes"]) is int and observation["raw_input_bytes"] == len(raw_bytes)
++            and observation["canonical_core_sha256"] == sha256(canonical_core_bytes).hexdigest()
++            and type(observation["canonical_bytes"]) is int
++            and observation["canonical_bytes"] == len(canonical_core_bytes)
++            and type(observation["observation_scope"]) is str
++            and re.fullmatch("[0-9a-f]{32}", observation["observation_scope"]) is not None
++            and type(observation["invocation"]) is int and 1 <= observation["invocation"] < 1 << 64
++            and observation["owner_binding"] == owners,
++            "raw Core intake lost its original artifact bytes, caller, canonical output or six-owner selection")
++    counts = {"json_decode_identity": 3, "json_canonical_identity": 1, "core_admission_identity": 1,
++              "packet_identity": 0, "lowering_identity": 0, "container_identity": 0}
++    require(type(observation["completed_owner_calls_by_role"]) is dict
++            and observation["completed_owner_calls_by_role"] == counts
++            and all(type(value) is int for value in observation["completed_owner_calls_by_role"].values()),
++            "raw intake did not record its exact decode/canonical/Core completions and zero byte owners")
++    stages = observation["stages"]
++    require(type(stages) is list and len(stages) == 5,
++            "raw intake omitted an original stage or supplied an extra completion")
++    names = ("edit_decode", "core_submitted_decode", "core_canonicalize",
++             "core_detached_decode", "primitive_core_admission")
++    roles = ("json_decode_identity", "json_decode_identity", "json_canonical_identity",
++             "json_decode_identity", "core_admission_identity")
++    for index, (row, name, role) in enumerate(zip(stages, names, roles, strict=True)):
++        actual = raw_bytes if index < 3 else canonical_core_bytes
++        expected = {"stage": name, "owner_role": role, "input_sha256": sha256(actual).hexdigest(),
++            "input_bytes": len(actual), "max_nodes": 262144 if index < 4 else None,
++            "max_depth": (128 if index == 0 else 64) if index < 4 else None,
++            "api_completed": True,
++            "output_sha256": sha256(canonical_core_bytes).hexdigest() if index == 2 else None,
++            "output_bytes": len(canonical_core_bytes) if index == 2 else None}
++        require(type(row) is dict and row == expected and row.get("api_completed") is True
++                and type(row["input_bytes"]) is int
++                and (index >= 4 or type(row["max_nodes"]) is type(row["max_depth"]) is int)
++                and (index != 2 or type(row["output_bytes"]) is int),
++                "raw intake changed its original byte chain, 128/64 depth limits or native completion order")
++    core = validate_native_json_core_arm64_admission_observation(
++        observation["core_admission_observation"], canonical_core_bytes, preparation)
++    require(core["observation_scope"] == observation["observation_scope"],
++            "raw intake embedded a Core entry from another composition scope")
++    return {"caller_kind": caller, "observation_scope": observation["observation_scope"],
++        "invocation": observation["invocation"], "raw_input_sha256": sha256(raw_bytes).hexdigest(),
++        "canonical_core_sha256": sha256(canonical_core_bytes).hexdigest(),
++        "completed_owner_calls_by_role": copy.deepcopy(counts), "stages": 5,
++        "capture_invoked_owner": False, "parser_refinement_proved": False}
++
++
++def validate_native_json_core_import_capture(original_call, diagnostics, raw_bytes, canonical_core_bytes,
++                                             preparation, *, candidate, context):
++    """Bind the real candidate-import response and its original raw artifact."""
++    arguments = original_call.get("arguments", {})
++    response = original_call.get("response", {})
++    change = arguments.get("change", {})
++    result = response.get("result", {})
++    require(original_call.get("tool") == "hia_candidate" and response.get("status") == "completed"
++            and arguments.get("context") == context
++            and change.get("kind") == "import" and change.get("format") == "core-json"
++            and result.get("candidate") == candidate and result.get("base_program") is None
++            and result.get("core_admitted") is True
++            and type(candidate) is dict and candidate.get("sha256") == sha256(canonical_core_bytes).hexdigest()
++            and diagnostics.get("schema") == "hepta.hia.agent.candidate-diagnostics.v1"
++            and diagnostics.get("whole_program_checked") is True
++            and diagnostics.get("core_sha256") == sha256(canonical_core_bytes).hexdigest()
++            and diagnostics.get("input_sha256") == sha256(raw_bytes).hexdigest(),
++            "actual raw candidate import lost its original request, issued candidate or diagnostics")
++    return validate_native_json_core_intake_observation(
++        diagnostics.get("raw_core_intake_observation"), raw_bytes, canonical_core_bytes,
++        change.get("source"), preparation, caller="agent_candidate_import")
++
++
++def validate_native_json_core_arm64_admission_capture(result, receipt, evidence, *, selection, pins,
++        context, candidate, validation_profile, core_sha256, input_sha256, canonical_core_bytes,
++        preparation, raw_core_bytes, proof_profile=None):
++    """Verify Core-only evidence separately from object production or supplied-byte proof."""
++    require(proof_profile in {None, HOSTED_ARM64_OBJECT_PROOF_PROFILE},
++            "Core admission received an unknown independent proof selection")
++    marker = {"hosted_scalar_object_owner_profile": NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE,
++        "target_triple": selection["target"], "object_format": selection["format"]}
++    if proof_profile is not None:
++        marker["hosted_scalar_object_proof_profile"] = proof_profile
++    require(all(value.get(key) == expected for value in (result, receipt) for key, expected in marker.items())
++            and (proof_profile is not None or all("hosted_scalar_object_proof_profile" not in value
++                                                  for value in (result, receipt)))
++            and result.get("candidate") == receipt.get("candidate") == candidate
++            and result.get("subject") == receipt.get("subject") == {"kind": "core"}
++            and result.get("adopted") is False
++            and receipt.get("schema") == "hepta.hia.agent.verification.v1"
++            and receipt.get("context") == context and receipt.get("installation") == pins
++            and receipt.get("candidate_core_sha256") == core_sha256 == sha256(canonical_core_bytes).hexdigest()
++            and receipt.get("base_program") is None and receipt.get("base_core_sha256") is None
++            and receipt.get("validation_profile") == validation_profile
++            and type(result.get("checks")) is list and len(result["checks"]) == 1
++            and encoded(receipt.get("checks")) == encoded(result["checks"]),
++            "Core composition evidence lost its exact version, target, subject or request binding")
++    check = result["checks"][0]
++    require(check.get("claim") == "core_admission" and check.get("status") == "proved"
++            and check.get("property", {}).get("id") == "core_admission"
++            and check.get("profile") == check.get("validator") == validation_profile
++            and check.get("checker", {}).get("method") == "core_admission"
++            and check["checker"].get("installation") == pins
++            and check.get("subject", {}).get("kind") == "core"
++            and check["subject"].get("candidate") == candidate
++            and check["subject"].get("candidate_core_sha256") == core_sha256
++            and check["subject"].get("context") == context
++            and check.get("global_safety_proved") is False
++            and check.get("execution_authority_granted") is False
++            and evidence.get("checker") == "hepta.hia_program.verify_program"
++            and evidence.get("core_sha256") == core_sha256 and evidence.get("input_sha256") == input_sha256
++            and evidence.get("canonical_bytes") == str(len(canonical_core_bytes))
++            and evidence.get("core_admission_owner") == "HIA"
++            and evidence.get("proof_binding") == {key: value for key, value in check.items()
++                    if key not in {"evidence_artifact", "assumptions_artifact"}},
++            "Core admission evidence broadened its scope or lost its current native observation")
++    admitted = validate_native_json_core_arm64_admission_observation(
++        evidence.get("core_admission_observation"), canonical_core_bytes, preparation)
++    intake = validate_native_json_core_intake_observation(
++        evidence.get("raw_core_intake_observation"), raw_core_bytes, canonical_core_bytes,
++        candidate, preparation, caller="agent_program")
++    return {**admitted, "raw_intake": intake,
++        "whole_request_native_entry_count_claimed": False}
++
++
++def validate_native_json_core_arm64_owner_object_capture(build, receipt, data, *, selection, pins, producer,
++        core_sha256, input_sha256, source_snapshot_sha256, inventory, context, verification_receipt,
++        preparation, text_bytes, canonical_core_bytes, raw_core_bytes, proof_profile=None):
++    """Read actual six-owner receipts and target bytes without re-emitting or executing them."""
++    require(selection in HOSTED_ARM64_OBJECTS and type(data) is bytes and 0 < len(data) <= 4096
++            and type(text_bytes) is bytes and 0 < len(text_bytes) <= 2464 and len(text_bytes) % 4 == 0,
++            "native ARM object or parsed text exceeds the closed finite target limits")
++    fields = {"hosted_scalar_object_profile": selection["profile"],
++        "hosted_scalar_object_owner_profile": NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE,
++        "target_triple": selection["target"], "object_format": selection["format"]}
++    require(proof_profile in {None, HOSTED_ARM64_OBJECT_PROOF_PROFILE},
++            "native ARM owner does not grant an implicit proof selection")
++    if proof_profile is not None:
++        fields["hosted_scalar_object_proof_profile"] = proof_profile
++    native = receipt.get("native_build", {})
++    raw = native.get("producer_receipt", {})
++    require(all(container.get("hosted_scalar_object_proof_profile") == proof_profile
++                for container in (build, receipt, native, producer))
++            and (proof_profile is not None or all("hosted_scalar_object_proof_profile" not in container
++                for container in (build, receipt, native, producer))),
++            "native ARM emission changed the independent proof selection or added it to Core-only delivery")
++    require(build.get("codegen_backend") == "hia-native-arm64"
++            and all(build.get(key) is False for key in ("llvm_codegen_used",
++                "external_assembler_used", "linker_used", "native_execution_observed", "adopted")),
++            "native ARM emission changed its target non-execution scope")
++    require(producer.get("schema") == "hepta.hia.agent.native-arm64-object-producer.v3"
++            and producer.get("kind") == "native-arm64-object"
++            and producer.get("profile") == selection["profile"]
++            and producer.get("target") == selection["target"]
++            and producer.get("format") == selection["format"]
++            and producer.get("hosted_scalar_object_owner_profile") == NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++            and producer.get("codegen_backend") == "hia-native-arm64"
++            and producer.get("source_identity_scope") == "installed-worker-source-and-six-native-owner-selections.v3"
++            and producer.get("verification_claims") == (["core_admission"] if proof_profile is None
++                else ["core_admission", "lowering_refinement"])
++            and producer.get("lowering_refinement_supported") is (proof_profile is not None)
++            and all(producer.get(key) is False for key in ("encoding_check_supported",
++                "behavior_equivalence_supported", "evaluate_supported", "adopt_supported", "rollback_supported"))
++            and sha256(encoded({"producer": producer,
++                "worker_source_sha256": pins["worker_sha256"]})).hexdigest() == pins["backend_sha256"],
++            "native ARM discovery changed its selected identities, target, source binding or proof scope")
++    if proof_profile is not None:
++        require(producer.get("lowering_refinement_subject") == "exact retained supplied scalar object only"
++                and producer.get("proof_requires_fresh_owned_cli_terminal") is True,
++                "native ARM proof selection lost its original supplied-object and fresh-owner boundary")
++    for key in (*JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256"):
++        require(producer.get(key) == raw.get(key) == preparation[key],
++                "native ARM public builder and selected installation name different " + key)
++    require(type(canonical_core_bytes) is bytes
++            and sha256(canonical_core_bytes).hexdigest() == core_sha256,
++            "Core admission canonical bytes differ from the emitted program identity")
++    validate_native_json_core_arm64_admission_observation(
++        raw.get("core_admission_observation"), canonical_core_bytes, preparation)
++    artifact_sha = sha256(data).hexdigest()
++    require(all(container.get(key) == value for container in (build, receipt, native)
++                for key, value in fields.items())
++            and receipt.get("schema") == "hepta.hia.agent.build.native-arm64-object.v3"
++            and receipt.get("producer") == native.get("producer") == producer
++            and receipt.get("installation") == pins and receipt.get("context") == context
++            and receipt.get("verification_receipts") == [verification_receipt]
++            and receipt.get("native_artifact") == build["native_artifact"]
++            and receipt.get("candidate") == build["candidate"]
++            and receipt.get("backend_profile") == build["backend_profile"]
++            and receipt.get("target_profile") == build["target_profile"]
++            and receipt.get("output_kind") == "object"
++            and receipt.get("codegen", {}).get("kind") == "canonical"
++            and receipt.get("machine_plan") is None and receipt.get("foreign_buffer_exports") == []
++            and native.get("schema") == "hepta.hia.agent.native-arm64-object-build.v3"
++            and native.get("kind") == "object" and native.get("machine_plan_sha256") is None
++            and native.get("commands") == [] and native.get("foreign_buffer_exports") == []
++            and native.get("target_execution_observed") is False
++            and native.get("implementation_sha256") == pins["backend_sha256"]
++            and receipt.get("core_sha256") == native.get("core_sha256") == raw.get("core_sha256") == core_sha256
++            and native.get("input_sha256") == raw.get("input_sha256") == input_sha256
++            and receipt.get("object_artifact") == native.get("object_artifact")
++            and receipt["object_artifact"]["sha256"] == receipt.get("object_sha256")
++                == native.get("object_sha256") == native.get("artifact_sha256")
++                == raw.get("artifact_sha256") == build["native_artifact"]["sha256"] == artifact_sha,
++            "native ARM agent receipt changed its selected producer, admitted Core or actual retained object")
++    require(raw.get("schema") == "hepta.hia.arm64-scalar-native-lowering-object-build.v3"
++            and raw.get("status") == "native_core_json_selected_arm64_scalar_object_published"
++            and raw.get("profile") == NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++            and raw.get("target") == selection["target"] and raw.get("format") == selection["format"]
++            and raw.get("host") == "linux-x86_64-lp64" and raw.get("kind") == "object"
++            and raw.get("source_snapshot_sha256") == source_snapshot_sha256
++            and type(raw.get("artifact_bytes")) is int and raw["artifact_bytes"] == len(data)
++            and type(raw.get("text_bytes")) is int and raw["text_bytes"] == len(text_bytes)
++            and raw.get("text_sha256") == sha256(text_bytes).hexdigest()
++            and raw.get("publication_receipt") == {"sha256": artifact_sha, "bytes": len(data)}
++            and raw.get("exports") == ["identity"] and raw.get("ok") is True
++            and raw.get("source_files_stable") is True
++            and raw.get("native_owners_share_compiler_sha256") is True
++            and type(raw.get("frame_bytes")) is int and 16 <= raw["frame_bytes"] <= 560
++            and raw["frame_bytes"] % 16 == 0
++            and all(raw.get(key) == "HIA" for key in ("instruction_encoding_owner", "object_container_owner",
++                "ssa_name_resolution_owner", "stack_slot_owner", "frame_layout_owner", "instruction_traversal_owner"))
++            and raw.get("core_admission_owner") == "HIA"
++            and raw.get("core_packet_marshalling_owner") == "HIA"
++            and raw.get("scalar_packet_owner") == "HIA-original-fields-from-admitted-canonical-Core"
++            and raw.get("host_ffi_buffer_marshalling") is True
++            and raw.get("core_json_decoding_owner") == "HIA-only-in-raw-artifact-scope"
++            and raw.get("core_canonicalization_owner") == "HIA-only-in-raw-artifact-scope"
++            and raw.get("core_detached_snapshot_owner") == "HIA-decode-with-host-value-materialization-in-raw-scope"
++            and raw.get("core_target_domain_owner") == "hosted-python"
++            and raw.get("public_dict_snapshot_owner") == "hosted-python"
++            and raw.get("raw_core_intake_selection") == "explicit-service-artifact-scope"
++            and raw.get("public_object_api_implies_raw_intake") is False
++            and raw.get("owner_selection_implies_execution_or_proof") is False
++            and raw.get("core_admission_selection") == "explicit-pinned-worker-composition"
++            and type(raw.get("native_owner_count")) is int and raw["native_owner_count"] == 6
++            and raw.get("selection_implies_admission_execution") is False
++            and raw.get("core_admission_is_machine_refinement") is False
++            and raw.get("native_host_image_mapping") == "anonymous-immutable-RX"
++            and all(raw.get(key) is False for key in ("llvm_ir_used", "external_assembler_used",
++                "external_linker_used", "fallback_used", "native_host_image_sealed",
++                "whole_backend_self_hosted", "arm_hosted_compiler", "backend_refinement_proved",
++                "target_execution_established", "whole_native_delivery_qualified",
++                "loaded_python_correspondence_proved")),
++            "native ARM public receipt broadened ownership, target execution or proof claims")
++    require(inventory.get("defined") == frozenset({"identity"}) and inventory.get("undefined") == frozenset()
++            and native.get("object_inventory") == {"format": selection["format"],
++                "machine": selection["machine"], "defined": ["identity"], "undefined": []},
++            "actual native ARM object imports or exports differ from the admitted scalar example")
++    if selection["format"] == "MACHO64":
++        require(len(data) >= 32 and struct.unpack_from("<I", data)[0] == 0xfeedfacf
++                and struct.unpack_from("<I", data, 4)[0] == selection["machine"]
++                and struct.unpack_from("<I", data, 12)[0] == 1,
++                "native owner bytes are not an ARM64 Mach-O relocatable object")
++    else:
++        require(len(data) >= 64 and data[:7] == b"\x7fELF\x02\x01\x01"
++                and struct.unpack_from("<HH", data, 16) == (1, selection["machine"]),
++                "native owner bytes are not an AArch64 ELF64 relocatable object")
++
++
++    intake = validate_native_json_core_intake_observation(
++        receipt.get("raw_core_intake_observation"), raw_core_bytes, canonical_core_bytes,
++        build["candidate"], preparation, caller="agent_program")
++    require(raw.get("packet_input_core_sha256") == core_sha256
++            and type(raw.get("packet_input_bytes")) is int
++            and raw["packet_input_bytes"] == len(canonical_core_bytes)
++            and type(raw.get("packet_sha256")) is str
++            and re.fullmatch("[0-9a-f]{64}", raw["packet_sha256"]) is not None
++            and type(raw.get("packet_bytes")) is int and 0 < raw["packet_bytes"] <= 30432,
++            "original packet observation lost its admitted canonical input or bounded output identity")
++    # Packet bytes are not a separately retained artifact in this API. The
++    # complete issued build receipt preserves the original producer's digest.
++    # Do not regenerate a packet to turn that history into independent proof.
++    return {"raw_intake": intake, "packet_input_core_sha256": raw["packet_input_core_sha256"],
++        "original_packet_sha256": raw["packet_sha256"], "original_packet_bytes": raw["packet_bytes"],
++        "packet_digest_source": "original producer observation in the issued complete build receipt",
++        "packet_bytes_independently_recovered": False, "packet_refinement_proved": False,
++        "capture_reemitted_object": False, "capture_invoked_owner": False}
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--runtime", type=Path, required=True)
+@@ -2605,6 +3157,8 @@
+                         help="Also qualify explicit HIA scalar lowering/container owners and optional supplied-object proofs")
+     parser.add_argument("--hosted-arm64-native-core-owners", action="store_true",
+                         help="Also qualify explicit v2 HIA Core admission plus the two retained ARM byte owners")
++    parser.add_argument("--hosted-arm64-native-json-core-owners", action="store_true",
++                        help="Also qualify explicit v3 raw JSON/Core/packet plus the three retained native ARM owners")
+     args = parser.parse_args(argv)
+     require(not args.selfhost_scalar_shared or args.selfhost_object_producer,
+             "shared qualification requires the original matching-compiler object scenario")
+@@ -2616,6 +3170,8 @@
+             "native ARM owner qualification retains all original hosted Core-only and installed proof scenarios")
+     require(not args.hosted_arm64_native_core_owners or args.hosted_arm64_native_owners,
+             "Core composition qualification retains the original v1 two-owner and hosted scenarios")
++    require(not args.hosted_arm64_native_json_core_owners or args.hosted_arm64_native_core_owners,
++            "six-owner qualification retains every original v2, v1 and hosted ARM scenario")
+     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True,
+             "joint qualification requires Python -I -B")
+     require(args.allow_disposable_sshd and os.environ.get("GITHUB_ACTIONS") == "true"
+@@ -4479,6 +5035,414 @@
+                     "installed package changed after the new native ARM owner scenes")
+             write_json(output / "hosted-arm64-proof-install/package.json", package)
+ 
++        if args.hosted_arm64_native_json_core_owners:
++            close_transport()
++            check_import_sources()
++            json_core_owner_directory, json_core_owner_preparation = prepare_native_json_core_arm64_owner_components(
++                hepta, output, compiler, args.cold_report.resolve(), env,
++                core_directory=core_owner_directory, base_directory=owner_directory,
++                core_preparation=core_owner_preparation)
++            report["native_json_core_arm64_owner_preparation"] = json_core_owner_preparation
++            report["checks"]["native_json_core_arm64_six_actual_matching_cold_components"] = True
++            owner_scenes = []
++            report["native_json_core_arm64_owner_objects"] = owner_scenes
++            operator_fields = native_json_core_arm64_owner_operator_fields(json_core_owner_preparation)
++            for proof_profile in (None, HOSTED_ARM64_OBJECT_PROOF_PROFILE):
++                for selection in HOSTED_ARM64_OBJECTS:
++                    close_transport()
++                    check_import_sources()
++                    require(hosted_arm64_installed_inventory(installed_root) == package["installed_before"],
++                            "installed source changed before native ARM owner selection")
++                    owner_before = inspect_native_json_core_arm64_owner_components(json_core_owner_directory,
++                        core_directory=core_owner_directory, base_directory=owner_directory,
++                        compiler_sha256=json_core_owner_preparation["compiler_sha256"],
++                        cold_report_sha256=json_core_owner_preparation["cold_report_sha256"],
++                        cold_profile=json_core_owner_preparation["cold_profile"],
++                        source_manifest=json_core_owner_preparation["source_manifest"],
++                        source_inputs=json_core_owner_preparation["source_inputs"])
++                    require(all(owner_before[key] == json_core_owner_preparation[key] for key in owner_before),
++                            "native ARM component inputs changed before the actual route")
++                    label = "native-json-core-arm64-owner-" + ("core-" if proof_profile is None else "proof-") + selection["label"]
++                    directory = output / label
++                    directory.mkdir(mode=0o700)
++                    scene = {"selection": selection, "owner_profile": NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE,
++                        "proof_profile": proof_profile, "status": "STARTED",
++                        "scope": {"output_kind": "object", "codegen": "canonical",
++                            "host_components": "explicit Linux x86-64 HIA raw JSON decode/canonicalize, Core, packet, lowering and container",
++                            "target_native_calls": 0, "target_hardware_observed": False,
++                            "target_linked_or_loaded": False, "global_safety_proved": False,
++                            "execution_authority_granted": False, "activation_attempted": False}}
++                    owner_scenes.append(scene)
++                    save()
++                    installation_argv = [sys.executable, "-B", "-E", "-s", "-m",
++                        "hepta.hia_agent_worker", "--installation-manifest",
++                        "--hosted-scalar-object-profile", selection["profile"],
++                        *native_json_core_arm64_owner_worker_argv(json_core_owner_preparation)]
++                    if proof_profile is not None:
++                        installation_argv += ["--hosted-scalar-object-proof-profile", proof_profile]
++                    installation = retained_selfhost_command(installation_argv,
++                        directory=directory, label="installation", environment=env, timeout=30,
++                        working_directory=installed_root)
++                    require(type(installation.stdout) is bytes and type(installation.stderr) is bytes
++                            and installation.returncode == 0 and installation.stderr == b"",
++                            "installed worker refused its exact six-owner ARM selection")
++                    owner_pins = json.loads(installation.stdout)
++                    require(set(owner_pins) == {"worker_sha256", "backend_sha256", "catalog_sha256"}
++                            and owner_pins["worker_sha256"] == pins["worker_sha256"]
++                            and owner_pins["catalog_sha256"] == pins["catalog_sha256"]
++                            and owner_pins["backend_sha256"] not in observed_hosted_backends,
++                            "selected native ARM owner lost its distinct complete installation identity")
++                    observed_hosted_backends.add(owner_pins["backend_sha256"])
++                    owner_config = copy.deepcopy(config)
++                    owner_config["state_dir"] = str(private / (label + "-controller-state"))
++                    owner_config["hosts"]["loopback"]["remote_state_dir"] = str(private / (label + "-owner-state"))
++                    owner_config["hia_worker"].pop("native_helpers_manifest")
++                    owner_config["hia_worker"].pop("native_helpers_sha256")
++                    owner_config["hia_worker"].update(owner_pins, **operator_fields,
++                        working_directory=str(installed_root),
++                        state_root=str(private / (label + "-worker-state")),
++                        hosted_scalar_object_profile=selection["profile"])
++                    if proof_profile is not None:
++                        owner_config["hia_worker"]["hosted_scalar_object_proof_profile"] = proof_profile
++                    owner_config_path = output / (label + "-runtime-config.json")
++                    write_json(owner_config_path, owner_config)
++                    transport = open_transport(owner_config_path)
++                    listing = transport.list_tools()
++                    verify_native(listing)
++                    owner_client = ToolClient(checked_call, catalog_path=catalog_path,
++                        journal=lambda event: record(journal, event))
++                    hosted_clients.append(owner_client)
++                    scene.update(installation=owner_pins, tools_list=listing, calls=owner_client.records)
++                    owner_session = Session(owner_client, prefix=campaign["request_prefix"] + "-" + label)
++                    require(owner_session.manifest["installation"] == owner_pins,
++                            "native ARM discovery changed the administrator-selected installation")
++                    backend = owner_session.read_json(owner_session.manifest["profile_manifests"]["backend"])
++                    target = owner_session.read_json(owner_session.manifest["profile_manifests"]["target"])
++                    lowering = owner_session.read_json(owner_session.manifest["profile_manifests"]["lowering"])
++                    validation = owner_session.read_json(owner_session.manifest["profile_manifests"]["validation"])
++                    refinement = validation.get("independent_native_refinement", {})
++                    require(backend["profile"] == selection["profile"]
++                            and backend["target"] == target["triple"] == selection["target"]
++                            and backend["object_format"] == selection["format"]
++                            and backend["hosted_scalar_object_owner_profile"] == NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++                            and backend["host_native_owners"] is True
++                            and backend["native_owner_host"] == "linux-x86_64-lp64"
++                            and lowering["owner_selection_implies_execution_or_proof"] is False
++                            and backend["output_kinds"] == ["object"] and backend["codegen_kinds"] == ["canonical"]
++                            and backend["core_schemas"] == ["hepta.hia.program.v8"]
++                            and backend["runtime_imports"] == []
++                            and all(backend[key] is False for key in ("machine_plans", "evaluate_supported",
++                                "adopt_supported", "rollback_supported", "object_emission_external_tool"))
++                            and target["target_hardware_observed"] is False
++                            and validation["hosted_scalar_object_owner_profile"] == NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++                            and validation["selected_owner_is_machine_proof"] is False,
++                            "native ARM discovery broadened target authority or confused owner selection with proof")
++                    require(backend["hosted_admission_and_publication"] is False
++                            and backend["native_core_admission"] is True
++                            and backend["native_raw_core_json_intake"] is True
++                            and backend["native_scalar_packet_from_canonical_core"] is True
++                            and backend["hosted_envelopes_dict_snapshots_ffi_target_checks_and_publication"] is True
++                            and lowering["raw_core_intake_callers"] == ["agent_program", "agent_candidate_import"]
++                            and lowering["raw_core_intake_limits"] == {"bytes": 8388608, "nodes": 262144,
++                                "edit_depth": 128, "core_depth": 64}
++                            and lowering["raw_intake_does_not_inherit_public_dict_history"] is True
++                            and validation["retained_raw_intake_is_not_parser_refinement_proof"] is True
++                            and lowering["owner_selection_implies_admission_execution"] is False
++                            and validation["core_admission_is_machine_refinement"] is False
++                            and backend["producer"]["core_admission_owner"] == "HIA"
++                            and backend["producer"]["native_owner_count"] == 6
++                            and backend["producer"]["selection_implies_admission_execution"] is False,
++                            "Core composition discovery confused selection with an actual admission or machine proof")
++                    expected_claims = ["core_admission"] if proof_profile is None else ["core_admission", "lowering_refinement"]
++                    expected_subjects = ["core"] if proof_profile is None else ["core", "native_artifact"]
++                    require(validation["supported_claims"] == expected_claims
++                            and validation["supported_subjects"] == expected_subjects
++                            and refinement.get("available") is (proof_profile is not None),
++                            "native ARM owner changed the independently selected proof profile")
++                    if proof_profile is None:
++                        require("hosted_scalar_object_proof_profile" not in validation
++                                and "hosted_scalar_object_proof_profile" not in backend["producer"],
++                                "Core-only native owner introduced an unselected proof marker")
++                    else:
++                        require(validation["hosted_scalar_object_proof_profile"] == proof_profile
++                                and refinement.get("method") == HOSTED_ARM64_OBJECT_PROOF_METHOD
++                                and refinement.get("artifact_profile") == proof_profile
++                                and refinement.get("target") == selection["target"]
++                                and refinement.get("object_format") == selection["format"]
++                                and refinement.get("claims_per_native_request") == ["lowering_refinement"]
++                                and refinement.get("maximum_owned_cli_timeout_ms") == 15000
++                                and refinement.get("raw_owner_and_queries_retained") is True
++                                and all(refinement.get(key) is False for key in ("producer_reemission_used",
++                                    "target_execution_observed", "execution_authority_granted")),
++                                "native ARM proof discovery changed the original finite owned-CLI contract")
++                    owner_guide = owner_session.read(owner_session.manifest["resources"]["native_arm64_owner_guide"])
++                    require(bool(owner_guide), "selected native ARM owner guide is missing")
++                    example = owner_session.read_json(owner_session.manifest["resources"]["examples"])
++                    selfhost_identity_expected(example["core"])
++                    require(example["objective"]["required_claims"] == ["core_admission"],
++                            "native ARM example requests an unsupported target execution objective")
++                    frozen = owner_session.freeze(example["workload"], objective=example["objective"],
++                        budget={"max_total_wall_ms": 60000})
++                    candidate = owner_session.import_program(example["core"])
++                    import_call = copy.deepcopy(owner_client.records[-1])
++                    import_jobs_before = job_ids(transport, journal)
++                    import_replay = owner_client.call("hia_candidate", import_call["arguments"])
++                    import_jobs_after = job_ids(transport, journal)
++                    require(import_replay == import_call["response"] and import_jobs_before == import_jobs_after,
++                            "same-key raw import changed the original diagnostic or launched another worker")
++                    import_worker = retain_selected_worker_report(transport, owner_config, import_call,
++                        owner_pins, output, journal, directory_name=label + "-import-worker")
++                    original_import_bytes = owner_session.read(import_call["arguments"]["change"]["source"])
++                    import_diagnostics = owner_session.read_json(import_call["response"]["result"]["diagnostics"])
++                    candidate_raw_bytes = owner_session.read(candidate)
++                    program = verify_program(example["core"])
++                    canonical_core_bytes = program.canonical_bytes
++                    require(candidate_raw_bytes == canonical_core_bytes,
++                            "actual imported candidate differs from the retained canonical example")
++                    import_capture = validate_native_json_core_import_capture(
++                        import_call, import_diagnostics, original_import_bytes, canonical_core_bytes,
++                        json_core_owner_preparation, candidate=candidate, context=frozen["context"])
++                    scene.update(original_import_call=import_call, import_worker=import_worker,
++                        original_import_diagnostics=import_diagnostics, raw_import_capture=import_capture,
++                        raw_import_replay=import_replay, import_replay_owner_inventory_before=import_jobs_before,
++                        import_replay_owner_inventory_after=import_jobs_after,
++                        original_import_sha256=sha256(original_import_bytes).hexdigest(),
++                        candidate_raw_sha256=sha256(candidate_raw_bytes).hexdigest(),
++                        raw_intake_scope="only the current issued raw artifact and native stage completions",
++                        public_dict_input_has_inherited_raw_history=False)
++                    (directory / "original-import.core").write_bytes(original_import_bytes)
++                    write_json(directory / "raw-import-diagnostics.json", import_diagnostics)
++                    save()
++                    core_stage_start = len(owner_client.records)
++                    core_request_inventory_before = job_ids(transport, journal)
++                    admitted = owner_session.verify(candidate)
++                    admission_call = copy.deepcopy(owner_client.records[-1])
++                    core_request_inventory_after = job_ids(transport, journal)
++                    marker_fields = {"hosted_scalar_object_owner_profile": NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE,
++                        "target_triple": selection["target"], "object_format": selection["format"]}
++                    if proof_profile is not None:
++                        marker_fields["hosted_scalar_object_proof_profile"] = proof_profile
++                    require(all(admitted.get(key) == value for key, value in marker_fields.items())
++                            and (proof_profile is not None or "hosted_scalar_object_proof_profile" not in admitted)
++                            and len(admitted["checks"]) == 1
++                            and admitted["checks"][0]["claim"] == "core_admission"
++                            and admitted["checks"][0]["status"] == "proved",
++                            "Core admission changed its selected owner marker or claimed machine refinement")
++                    program = verify_program(example["core"])
++                    canonical_core_bytes = program.canonical_bytes
++                    admission_receipt = owner_session.read_json(admitted["verification_receipt"])
++                    admission_evidence = owner_session.read_json(admitted["checks"][0]["evidence_artifact"])
++                    admission_capture = validate_native_json_core_arm64_admission_capture(
++                        admitted, admission_receipt, admission_evidence, selection=selection, pins=owner_pins,
++                        context=frozen["context"], candidate=candidate,
++                        validation_profile=owner_session.profiles["validation"],
++                        core_sha256=program.sha256, input_sha256=program.input_sha256,
++                        canonical_core_bytes=canonical_core_bytes, preparation=json_core_owner_preparation,
++                        raw_core_bytes=candidate_raw_bytes, proof_profile=proof_profile)
++                    core_jobs_before = job_ids(transport, journal)
++                    admission_replay = owner_client.call("hia_verify", admission_call["arguments"])
++                    core_jobs_after = job_ids(transport, journal)
++                    require(admission_replay == admission_call["response"] and core_jobs_before == core_jobs_after,
++                            "same Runtime Core request changed its original observation or owner inventory")
++                    admission_worker = retain_selected_worker_report(transport, owner_config, admission_call,
++                        owner_pins, output, journal, directory_name=label + "-core-worker")
++                    fresh_core_request_inventory_before = job_ids(transport, journal)
++                    fresh_admitted = owner_session.verify(candidate)
++                    fresh_admission_call = copy.deepcopy(owner_client.records[-1])
++                    fresh_core_request_inventory_after = job_ids(transport, journal)
++                    require(fresh_admission_call["arguments"]["request_key"]
++                            != admission_call["arguments"]["request_key"],
++                            "fresh Core admission reused the original request key")
++                    fresh_admission_receipt = owner_session.read_json(fresh_admitted["verification_receipt"])
++                    fresh_admission_evidence = owner_session.read_json(fresh_admitted["checks"][0]["evidence_artifact"])
++                    fresh_admission_capture = validate_native_json_core_arm64_admission_capture(
++                        fresh_admitted, fresh_admission_receipt, fresh_admission_evidence,
++                        selection=selection, pins=owner_pins, context=frozen["context"], candidate=candidate,
++                        validation_profile=owner_session.profiles["validation"],
++                        core_sha256=program.sha256, input_sha256=program.input_sha256,
++                        canonical_core_bytes=canonical_core_bytes, preparation=json_core_owner_preparation,
++                        raw_core_bytes=candidate_raw_bytes, proof_profile=proof_profile)
++                    fresh_admission_worker = retain_selected_worker_report(
++                        transport, owner_config, fresh_admission_call, owner_pins, output, journal,
++                        directory_name=label + "-fresh-core-worker")
++                    require(set(core_request_inventory_after) - set(core_request_inventory_before)
++                            == {admission_worker["owner"]["id"]}
++                            and set(fresh_core_request_inventory_after) - set(fresh_core_request_inventory_before)
++                            == {fresh_admission_worker["owner"]["id"]},
++                            "Core request boundaries do not identify exactly one new original Runtime worker each")
++                    require(fresh_admission_capture["observation_scope"] != admission_capture["observation_scope"]
++                            and fresh_admission_worker["owner"]["id"] != admission_worker["owner"]["id"]
++                            and owner_session.read_json(admitted["verification_receipt"]) == admission_receipt
++                            and owner_session.read_json(admitted["checks"][0]["evidence_artifact"]) == admission_evidence,
++                            "fresh Core verification relabeled or replaced an earlier successful observation")
++                    core_stage_calls = copy.deepcopy(owner_client.records[core_stage_start:])
++                    require(all(row["tool"] not in {"hia_emit", "hia_evaluate", "hia_adopt", "hia_rollback"}
++                                and (row["tool"] != "hia_verify" or
++                                    row["arguments"]["subject"] == {"kind": "core"}
++                                    and row["arguments"]["claims"] == ["core_admission"])
++                                for row in core_stage_calls),
++                            "Core-only stage requested object generation, machine proof or execution")
++                    scene.update(
++                        core_request_inventory_before=core_request_inventory_before,
++                        core_request_inventory_after=core_request_inventory_after,
++                        fresh_core_request_inventory_before=fresh_core_request_inventory_before,
++                        fresh_core_request_inventory_after=fresh_core_request_inventory_after,
++                        core_admission_receipt=admission_receipt,
++                        core_admission_evidence=admission_evidence, core_admission_capture=admission_capture,
++                        core_admission_worker=admission_worker, core_admission_replay=admission_replay,
++                        core_replay_owner_inventory_before=core_jobs_before,
++                        core_replay_owner_inventory_after=core_jobs_after,
++                        fresh_core_admission=fresh_admitted, fresh_core_admission_receipt=fresh_admission_receipt,
++                        fresh_core_admission_evidence=fresh_admission_evidence,
++                        fresh_core_admission_capture=fresh_admission_capture,
++                        fresh_core_admission_worker=fresh_admission_worker,
++                        core_stage_calls=core_stage_calls,
++                        replay_scope="same Runtime owner reuses its terminal; independent worker/service replay may revalidate Core and retains the original admission observation",
++                        total_native_entry_count_claimed=False)
++                    write_json(directory / "core-admission-receipt.json", admission_receipt)
++                    write_json(directory / "core-admission-evidence.json", admission_evidence)
++                    write_json(directory / "fresh-core-admission-receipt.json", fresh_admission_receipt)
++                    write_json(directory / "fresh-core-admission-evidence.json", fresh_admission_evidence)
++                    (directory / "canonical.core").write_bytes(canonical_core_bytes)
++                    save()
++                    emitted = owner_session.emit(candidate, receipts=[admitted["verification_receipt"]], kind="object")
++                    emission_call = copy.deepcopy(owner_client.records[-1])
++                    emission_jobs_before = job_ids(transport, journal)
++                    emission_replay = owner_client.call("hia_emit", emission_call["arguments"])
++                    emission_jobs_after = job_ids(transport, journal)
++                    require(emission_replay == emission_call["response"]
++                            and emission_jobs_before == emission_jobs_after,
++                            "completed native ARM emit replay changed artifacts or launched another worker")
++                    emission_worker = retain_selected_worker_report(transport, owner_config, emission_call,
++                        owner_pins, output, journal, directory_name=label + "-emission-worker")
++                    build_receipt = owner_session.read_json(emitted["build_receipt"])
++                    data = owner_session.read(emitted["native_artifact"])
++                    core_bytes = owner_session.read(candidate)
++                    require(owner_session.read(build_receipt["object_artifact"]) == data,
++                            "native ARM actual MCP object differs from its retained build artifact")
++                    bound_object = bind_arm64_scalar_object(data, "identity", selection["target"])
++                    program = verify_program(example["core"])
++                    inventory = inspect_object_symbols(data, selection["format"], selection["machine"])
++                    object_capture = validate_native_json_core_arm64_owner_object_capture(emitted, build_receipt, data,
++                        selection=selection, pins=owner_pins, producer=backend["producer"],
++                        core_sha256=program.sha256, input_sha256=program.input_sha256,
++                        source_snapshot_sha256=_source_snapshot(), inventory=inventory,
++                        context=frozen["context"], verification_receipt=admitted["verification_receipt"],
++                        preparation=json_core_owner_preparation, text_bytes=bound_object.text,
++                        canonical_core_bytes=canonical_core_bytes, raw_core_bytes=candidate_raw_bytes,
++                        proof_profile=proof_profile)
++                    raw_admission = build_receipt["native_build"]["producer_receipt"]["core_admission_observation"]
++                    require(raw_admission["observation_scope"] not in {
++                                admission_capture["observation_scope"], fresh_admission_capture["observation_scope"]}
++                            and emission_worker["owner"]["id"] not in {
++                                admission_worker["owner"]["id"], fresh_admission_worker["owner"]["id"]},
++                            "fresh object builder reused a different worker's old admission observation")
++                    subject = {"kind": "native_artifact", "backend_profile": owner_session.backend,
++                        "native_artifact": emitted["native_artifact"], "build_receipt": emitted["build_receipt"]}
++                    denied = owner_client.call("hia_verify", owner_session.arguments(candidate=candidate,
++                        base_program=None, validation_profile=owner_session.profiles["validation"],
++                        subject=subject, claims=["encoding_check"]), expected_status="rejected")
++                    validate_hosted_arm64_proof_rejection(denied)
++                    scene.update(discovery=owner_session.discovery, backend=backend, target=target,
++                        validation_profile=validation, example=example, context=frozen, candidate=candidate,
++                        core_admission=admitted, emission=emitted, emission_replay=emission_replay,
++                        emission_replay_owner_inventory_before=emission_jobs_before,
++                        emission_replay_owner_inventory_after=emission_jobs_after,
++                        emission_worker=emission_worker, build_receipt=build_receipt,
++                        object_capture=object_capture,
++                        packet_digest_scope="original producer observation protected by the complete issued build receipt",
++                        independent_packet_bytes_or_refinement_proof=False,
++                        unsupported_encoding_response=denied, object_sha256=sha256(data).hexdigest(),
++                        object_bytes=len(data), object_text_sha256=sha256(bound_object.text).hexdigest(),
++                        actual_inventory={"defined": sorted(inventory["defined"]),
++                            "undefined": sorted(inventory["undefined"])})
++                    (directory / "object.o").write_bytes(data)
++                    (directory / "object.text").write_bytes(bound_object.text)
++                    (directory / "candidate.core").write_bytes(core_bytes)
++                    write_json(directory / "build-receipt.json", build_receipt)
++                    save()
++                    arguments = owner_session.arguments(candidate=candidate, base_program=None,
++                        validation_profile=owner_session.profiles["validation"], subject=subject,
++                        claims=["lowering_refinement"])
++                    if proof_profile is None:
++                        refused = owner_client.call("hia_verify", arguments, expected_status="rejected")
++                        validate_hosted_arm64_proof_rejection(refused)
++                        scene["unsupported_unselected_refinement_response"] = refused
++                    else:
++                        response = owner_client.call("hia_verify", arguments, expected_status=None)
++                        proof_call = copy.deepcopy(owner_client.records[-1])
++                        scene["fresh_refinement_response"] = response
++                        save()
++                        if response.get("status") != "completed":
++                            diagnostic_ref = response.get("error", {}).get("details_artifact")
++                            if isinstance(diagnostic_ref, dict):
++                                diagnostic = owner_session.read_json(diagnostic_ref)
++                                write_json(directory / "original-failure-diagnostic.json", diagnostic)
++                                if isinstance(diagnostic.get("evidence", {}).get("raw_artifacts"), list):
++                                    retain_hosted_arm64_raw_proof(owner_session, diagnostic["evidence"], directory)
++                            require(False, "original native-owner ARM proof did not complete; no replacement key is issued")
++                        proved = response["result"]
++                        checks = proved.get("checks")
++                        require(type(checks) is list and len(checks) == 1,
++                                "native-owner ARM proof returned a different finite obligation claim count")
++                        if checks[0].get("status") != "proved":
++                            incomplete = owner_session.read_json(checks[0]["evidence_artifact"])
++                            write_json(directory / "original-incomplete-evidence.json", incomplete)
++                            if incomplete.get("raw_artifacts"):
++                                retain_hosted_arm64_raw_proof(owner_session, incomplete, directory)
++                            require(False, "original native-owner ARM model did not prove refinement; it is not retried")
++                        jobs_before = job_ids(transport, journal)
++                        replay = owner_client.call("hia_verify", arguments)
++                        jobs_after = job_ids(transport, journal)
++                        require(replay == response and jobs_before == jobs_after,
++                                "completed native-owner ARM proof replay changed evidence or launched another owner")
++                        proof_worker = retain_selected_worker_report(transport, owner_config, proof_call,
++                            owner_pins, output, journal, directory_name=label + "-proof-worker")
++                        verification_receipt = owner_session.read_json(proved["verification_receipt"])
++                        proof_evidence = owner_session.read_json(checks[0]["evidence_artifact"])
++                        raw = retain_hosted_arm64_raw_proof(owner_session, proof_evidence, directory)
++                        captured = validate_hosted_arm64_proof_capture(emitted, build_receipt, proved,
++                            verification_receipt, proof_evidence, raw, core_bytes, data, selection=selection,
++                            pins=owner_pins, context=frozen["context"], installed=installed_root,
++                            installed_inventory=package["installed_before"], checker_sources=CHECKER_SOURCE_FILES,
++                            assumptions=ASSUMPTIONS, solver_identity=solver_before,
++                            object_binding=bound_object.binding, native_json_core_owner=json_core_owner_preparation,
++                            canonical_core_bytes=canonical_core_bytes)
++                        write_json(directory / "verification-receipt.json", verification_receipt)
++                        write_json(directory / "verification-evidence.json", proof_evidence)
++                        scene.update(proof=proved, replay=replay,
++                            replay_owner_inventory_before=jobs_before, replay_owner_inventory_after=jobs_after,
++                            proof_worker=proof_worker, capture=captured,
++                            raw_evidence_directory=str((directory / "raw").relative_to(output)))
++                    check_import_sources()
++                    owner_after = inspect_native_json_core_arm64_owner_components(json_core_owner_directory,
++                        core_directory=core_owner_directory, base_directory=owner_directory,
++                        compiler_sha256=json_core_owner_preparation["compiler_sha256"],
++                        cold_report_sha256=json_core_owner_preparation["cold_report_sha256"],
++                        cold_profile=json_core_owner_preparation["cold_profile"],
++                        source_manifest=json_core_owner_preparation["source_manifest"],
++                        source_inputs=json_core_owner_preparation["source_inputs"])
++                    require(owner_after == owner_before
++                            and hosted_arm64_installed_inventory(installed_root) == package["installed_before"],
++                            "selected native ARM inputs or complete installed package changed during the actual route")
++                    scene.update(status="PASS", owner_inputs_before=owner_before, owner_inputs_after=owner_after)
++                    report["checks"][label + "_actual_installed_MCP_SSH_six_owner_object"] = True
++                    report["checks"][label + "_selected_identity_original_receipt_and_replay"] = True
++                    report["checks"][label + "_actual_current_Core_entry_and_original_replay"] = True
++                    report["checks"][label + "_raw_import_and_program_two_original_caller_chains"] = True
++                    report["checks"][label + "_raw_intake_has_zero_packet_lowering_container_entries"] = True
++                    report["checks"][label + "_packet_receipt_bound_without_independent_packet_proof"] = True
++                    report["checks"][label + "_fresh_Core_worker_does_not_relabel_prior_observation"] = True
++                    report["checks"][label + ("_Core_only_refinement_refused" if proof_profile is None
++                        else "_fresh_owned_supplied_object_proof_and_raw_queries")] = True
++                    save()
++            require(_solver_identity(z3, Budget()) == solver_before,
++                    "solver implementation changed across the new native-owner supplied-object scenes")
++            package["native_json_core_owner_campaign_installed_after"] = hosted_arm64_installed_inventory(installed_root)
++            require(package["native_json_core_owner_campaign_installed_after"] == package["installed_before"],
++                    "installed package changed after the new native ARM owner scenes")
++            write_json(output / "hosted-arm64-proof-install/package.json", package)
++
+         report["sources_after"] = {
+             "runtime": source_identity(runtime_source, args.expected_runtime_source),
+             "hepta": source_identity(hepta, args.expected_hepta_source)}
+diff --git a/tests/test_hia_native_helper_mcp_integration.py b/tests/test_hia_native_helper_mcp_integration.py
+--- a/tests/test_hia_native_helper_mcp_integration.py
++++ b/tests/test_hia_native_helper_mcp_integration.py
+@@ -2332,5 +2332,433 @@
+                 with self.assertRaises(RuntimeError):
+                     self.validate()
+ 
++
++
++def synthetic_json_core_arm64_preparation():
++    """Wire metadata only; these identities never designate executable images."""
++    result = synthetic_core_arm64_preparation()
++    for index, role in enumerate(("json_decode", "json_canonical", "packet"), 5):
++        result[role + "_identity"] = {"manifest_sha256": str(index) * 64, "compiler_sha256": "c" * 64}
++    return result
++
++
++def synthetic_json_core_admission(canonical, preparation):
++    result = synthetic_core_arm64_observation(canonical, preparation)
++    result["owner_binding"] = {key: copy.deepcopy(preparation[key]) for key in
++        (*integration.JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256")}
++    return result
++
++
++def synthetic_json_core_intake(raw, canonical, reference, preparation, caller="agent_program"):
++    """A declared fixture of retained fields, never a claim of parser execution."""
++    names = ("edit_decode", "core_submitted_decode", "core_canonicalize",
++             "core_detached_decode", "primitive_core_admission")
++    roles = ("json_decode_identity", "json_decode_identity", "json_canonical_identity",
++             "json_decode_identity", "core_admission_identity")
++    stages = []
++    for index, (name, role) in enumerate(zip(names, roles)):
++        value = raw if index < 3 else canonical
++        stages.append({"stage": name, "owner_role": role, "input_sha256": sha256(value).hexdigest(),
++            "input_bytes": len(value), "max_nodes": 262144 if index < 4 else None,
++            "max_depth": (128 if index == 0 else 64) if index < 4 else None, "api_completed": True,
++            "output_sha256": sha256(canonical).hexdigest() if index == 2 else None,
++            "output_bytes": len(canonical) if index == 2 else None})
++    return {"schema": "hepta.hia.core-json-intake-observation.v1",
++        "owner_profile": integration.NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE,
++        "observation_scope": "1" * 32, "invocation": 9, "caller_kind": caller,
++        "original_artifact_reference": copy.deepcopy(reference),
++        "raw_input_sha256": sha256(raw).hexdigest(), "raw_input_bytes": len(raw),
++        "canonical_core_sha256": sha256(canonical).hexdigest(), "canonical_bytes": len(canonical),
++        "stages": stages, "completed_owner_calls_by_role": {"json_decode_identity": 3,
++            "json_canonical_identity": 1, "core_admission_identity": 1,
++            "packet_identity": 0, "lowering_identity": 0, "container_identity": 0},
++        "core_admission_observation": synthetic_json_core_admission(canonical, preparation),
++        "owner_binding": {key: copy.deepcopy(preparation[key]) for key in
++            (*integration.JSON_CORE_NATIVE_ARM64_IDENTITY_ROLES, "compiler_sha256")}}
++
++
++class NativeJsonCoreARM64ComponentControls(unittest.TestCase):
++    """Six non-executable fixture files cover custody; no compiler is invoked."""
++
++    def setUp(self):
++        NativeCoreARM64OwnerComponentControls.setUp(self)
++        self.json_directory = self.directory / "json-core-owner"
++        self.json_directory.mkdir()
++        for component in integration.JSON_CORE_NATIVE_ARM64_COMPONENTS:
++            role = component["role"]
++            source_bytes = ("synthetic six-owner source " + role).encode()
++            self.sources[component["source"]] = sha256(source_bytes).hexdigest()
++            self.source_inputs[role] = {"sha256": self.sources[component["source"]], "bytes": len(source_bytes)}
++            root = self.json_directory / role
++            root.mkdir()
++            image = root / "image.bin"
++            image.write_bytes(("NONEXECUTABLE six-owner fixture " + role).encode())
++            manifest = {"schema": component["schema"], "source_sha256": self.sources[component["source"]],
++                "image_path": image.name, "image_sha256": integration.digest(image),
++                "compiler_sha256": self.compiler_sha256}
++            written(root / "manifest.json", manifest)
++            written(root / "build.json", {"schema": component["build_schema"],
++                "status": "NATIVE_CANDIDATE_BUILT", "profile": self.cold_profile,
++                "source_manifest": self.sources, "manifest": manifest, "cold_report_sha256": self.cold_sha256,
++                "native_compile_receipt": {"synthetic_nonexecuted_fixture": True,
++                    "status": "returned", "abi_status": 0, "core_u32": image.stat().st_size,
++                    "source_unchanged": True, "forbidden_compiler_modules_loaded": [],
++                    "input_sha256": manifest["source_sha256"], "input_bytes": len(source_bytes),
++                    "artifact_sha256": self.compiler_sha256, "format": "flat-x86-64",
++                    "produced_image": str(image), "produced_bytes": image.stat().st_size,
++                    "produced_sha256": manifest["image_sha256"]},
++                "production_activated": False, "all_input_equivalence_proved": False,
++                "whole_stack_rewritten_in_hia": False})
++        for path in self.directory.rglob("build.json"):
++            value = json.loads(path.read_bytes())
++            value["source_manifest"] = copy.deepcopy(self.sources)
++            written(path, value)
++        self.originals = {path: path.read_bytes() for path in self.directory.rglob("*") if path.is_file()}
++
++    def inspect(self):
++        return integration.inspect_native_json_core_arm64_owner_components(self.json_directory,
++            core_directory=self.core_directory, base_directory=self.directory,
++            compiler_sha256=self.compiler_sha256, cold_report_sha256=self.cold_sha256,
++            cold_profile=self.cold_profile, source_manifest=self.sources, source_inputs=self.source_inputs)
++
++    def test_six_original_components_bind_thirteen_fixed_fields_without_execution(self):
++        with mock.patch.object(integration, "retained_selfhost_command",
++                side_effect=AssertionError("metadata must not compile")), \
++                mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no entry")):
++            result = self.inspect()
++        self.assertEqual(len(result["files"]), 18)
++        fields = integration.native_json_core_arm64_owner_operator_fields(result)
++        self.assertEqual(len(fields), 13)
++        self.assertEqual(fields["hosted_scalar_object_owner_profile"],
++                         integration.NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE)
++        self.assertEqual(len(integration.native_core_arm64_owner_operator_fields(result)), 7)
++        self.assertEqual(len(integration.native_arm64_owner_operator_fields(result)), 5)
++        argv = integration.native_json_core_arm64_owner_worker_argv(result)
++        self.assertEqual(argv[::2], ["--" + key.replace("_", "-") for key in fields])
++        self.assertEqual(argv[1::2], list(fields.values()))
++        self.assertEqual(len(argv), 26)
++
++    def test_each_added_component_retains_real_source_image_build_and_compile_binding(self):
++        mutations = [
++            ("manifest.json", lambda row: row.update(compiler_sha256="0" * 64)),
++            ("manifest.json", lambda row: row.update(source_sha256="0" * 64)),
++            ("manifest.json", lambda row: row.update(image_path="../image.bin")),
++            ("build.json", lambda row: row.update(cold_report_sha256="0" * 64)),
++            ("build.json", lambda row: row.update(source_manifest={})),
++            ("build.json", lambda row: row["native_compile_receipt"].update(input_bytes=0)),
++            ("build.json", lambda row: row["native_compile_receipt"].update(produced_sha256="0" * 64)),
++            ("build.json", lambda row: row["native_compile_receipt"].update(produced_image="different")),
++        ]
++        for component in integration.JSON_CORE_NATIVE_ARM64_COMPONENTS:
++            root = self.json_directory / component["role"]
++            for name, mutate in mutations:
++                with self.subTest(role=component["role"], file=name):
++                    path = root / name
++                    value = json.loads(self.originals[path])
++                    mutate(value)
++                    written(path, value)
++                    try:
++                        with self.assertRaises(RuntimeError):
++                            self.inspect()
++                    finally:
++                        path.write_bytes(self.originals[path])
++            image = root / "image.bin"
++            image.write_bytes(self.originals[image] + b"changed")
++            try:
++                with self.assertRaises(RuntimeError):
++                    self.inspect()
++            finally:
++                image.write_bytes(self.originals[image])
++        self.inspect()
++
++
++class NativeJsonCoreARM64IntakeControls(unittest.TestCase):
++    """Synthetic raw/canonical observations do not stand in for live MCP calls."""
++
++    def setUp(self):
++        self.raw = b' { "fixture" : "raw bytes only" } '
++        self.canonical = b'{"fixture":"raw bytes only"}'
++        self.reference = {"id": "fixture-raw", "sha256": sha256(self.raw).hexdigest(),
++                          "uri": "fixture://raw-nonexecuted"}
++        self.preparation = synthetic_json_core_arm64_preparation()
++        self.observation = synthetic_json_core_intake(
++            self.raw, self.canonical, self.reference, self.preparation)
++
++    def validate(self):
++        return integration.validate_native_json_core_intake_observation(
++            self.observation, self.raw, self.canonical, self.reference, self.preparation, caller="agent_program")
++
++    def test_both_raw_callers_bind_actual_bytes_and_zero_packet_lowering_container(self):
++        for caller in ("agent_program", "agent_candidate_import"):
++            observation = synthetic_json_core_intake(
++                self.raw, self.canonical, self.reference, self.preparation, caller)
++            before = copy.deepcopy(observation)
++            with mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no parser")):
++                result = integration.validate_native_json_core_intake_observation(
++                    observation, self.raw, self.canonical, self.reference, self.preparation, caller=caller)
++            self.assertEqual(observation, before)
++            self.assertFalse(result["capture_invoked_owner"])
++            self.assertFalse(result["parser_refinement_proved"])
++            self.assertEqual(result["completed_owner_calls_by_role"],
++                {"json_decode_identity": 3, "json_canonical_identity": 1, "core_admission_identity": 1,
++                 "packet_identity": 0, "lowering_identity": 0, "container_identity": 0})
++        candidate = {"id": "fixture-candidate", "uri": "fixture://canonical",
++                     "sha256": sha256(self.canonical).hexdigest()}
++        call = {"tool": "hia_candidate",
++            "arguments": {"context": {"fixture": "context"}, "change":
++                {"kind": "import", "format": "core-json", "source": self.reference}},
++            "response": {"status": "completed",
++                "result": {"candidate": candidate, "base_program": None, "core_admitted": True}}}
++        diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
++            "core_sha256": sha256(self.canonical).hexdigest(), "input_sha256": sha256(self.raw).hexdigest(),
++            "raw_core_intake_observation": synthetic_json_core_intake(
++                self.raw, self.canonical, self.reference, self.preparation, "agent_candidate_import")}
++        integration.validate_native_json_core_import_capture(call, diagnostics, self.raw, self.canonical,
++            self.preparation, candidate=candidate, context={"fixture": "context"})
++        call["arguments"]["change"]["format"] = "hia-asm.v1"
++        with self.assertRaises(RuntimeError):
++            integration.validate_native_json_core_import_capture(call, diagnostics, self.raw, self.canonical,
++                self.preparation, candidate=candidate, context={"fixture": "context"})
++
++    def test_raw_chain_rejects_stale_bytes_wrong_budgets_stages_versions_and_old_success(self):
++        mutations = [
++            lambda: self.observation.update(owner_profile=integration.NATIVE_CORE_ARM64_OBJECT_OWNER_PROFILE),
++            lambda: self.observation.update(raw_input_sha256="0" * 64),
++            lambda: self.observation.update(canonical_core_sha256="0" * 64),
++            lambda: self.observation.update(caller_kind="public-dict"),
++            lambda: self.observation.update(invocation=True),
++            lambda: self.observation["stages"][0].update(max_depth=64),
++            lambda: self.observation["stages"][1].update(max_depth=128),
++            lambda: self.observation["stages"][2].update(output_sha256="0" * 64),
++            lambda: self.observation["stages"][3].update(input_sha256=sha256(self.raw).hexdigest()),
++            lambda: self.observation["stages"][4].update(api_completed=False),
++            lambda: self.observation["stages"].reverse(),
++            lambda: self.observation["completed_owner_calls_by_role"].update(packet_identity=1),
++            lambda: self.observation["completed_owner_calls_by_role"].update(lowering_identity=True),
++            lambda: self.observation["owner_binding"].pop("json_decode_identity"),
++            lambda: self.observation["core_admission_observation"].update(native_entry_completed=False),
++            lambda: self.observation["core_admission_observation"].update(observation_scope="2" * 32),
++        ]
++        for index, mutate in enumerate(mutations):
++            self.setUp()
++            with self.subTest(mutation=index):
++                mutate()
++                original = copy.deepcopy(self.observation)
++                with self.assertRaises(RuntimeError):
++                    self.validate()
++                self.assertEqual(self.observation, original)
++        self.setUp()
++        with self.assertRaises(RuntimeError):
++            integration.validate_native_json_core_intake_observation(
++                self.observation, {"already": "hosted-dict"}, self.canonical,
++                self.reference, self.preparation, caller="agent_program")
++
++
++
++class NativeJsonCoreARM64AdmissionCaptureControls(unittest.TestCase):
++    """Six-owner Core evidence fixtures never authorize object generation or proof."""
++
++    def fixture(self, selection, proof=None):
++        NativeCoreARM64AdmissionCaptureControls.fixture(self, selection, proof)
++        self.preparation = synthetic_json_core_arm64_preparation()
++        self.raw = self.canonical
++        self.input_sha = sha256(self.raw).hexdigest()
++        self.candidate = {"id": "fixture-Core", "uri": "fixture://Core", "sha256": self.input_sha}
++        marker = integration.NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++        for value in (self.result, self.receipt):
++            value.update(hosted_scalar_object_owner_profile=marker, candidate=self.candidate)
++        self.check["subject"]["candidate"] = self.candidate
++        self.evidence.update(input_sha256=self.input_sha,
++            core_admission_observation=synthetic_json_core_admission(self.canonical, self.preparation),
++            raw_core_intake_observation=synthetic_json_core_intake(
++                self.raw, self.canonical, self.candidate, self.preparation),
++            proof_binding={key: copy.deepcopy(value) for key, value in self.check.items()
++                if key not in {"evidence_artifact", "assumptions_artifact"}})
++
++    def validate(self):
++        return integration.validate_native_json_core_arm64_admission_capture(
++            self.result, self.receipt, self.evidence, selection=self.selection, pins=self.pins,
++            context=self.context, candidate=self.candidate, validation_profile=self.profile,
++            core_sha256=self.core_sha, input_sha256=self.input_sha, canonical_core_bytes=self.canonical,
++            preparation=self.preparation, raw_core_bytes=self.raw, proof_profile=self.proof)
++
++    def test_core_only_six_owner_capture_preserves_raw_chain_and_rejects_machine_claims(self):
++        for selection in integration.HOSTED_ARM64_OBJECTS:
++            for proof in (None, integration.HOSTED_ARM64_OBJECT_PROOF_PROFILE):
++                self.fixture(selection, proof)
++                with mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no native entry")):
++                    result = self.validate()
++                self.assertFalse(result["whole_request_native_entry_count_claimed"])
++                self.assertEqual(result["raw_intake"]["completed_owner_calls_by_role"]["packet_identity"], 0)
++        mutations = [
++            lambda: self.result.update(hosted_scalar_object_owner_profile=integration.NATIVE_CORE_ARM64_OBJECT_OWNER_PROFILE),
++            lambda: self.evidence.pop("raw_core_intake_observation"),
++            lambda: self.evidence["raw_core_intake_observation"]["completed_owner_calls_by_role"].update(packet_identity=1),
++            lambda: self.check.update(claim="lowering_refinement"),
++            lambda: self.check.update(execution_authority_granted=True),
++            lambda: self.evidence["core_admission_observation"]["owner_binding"].pop("packet_identity"),
++        ]
++        for index, mutate in enumerate(mutations):
++            self.fixture(integration.HOSTED_ARM64_OBJECTS[0])
++            with self.subTest(mutation=index):
++                mutate()
++                with self.assertRaises(RuntimeError):
++                    self.validate()
++
++
++class NativeJsonCoreARM64ObjectCaptureControls(unittest.TestCase):
++    """Synthetic headers exercise provenance; no packet, object or target is produced."""
++
++    def fixture(self, selection, proof=None):
++        NativeCoreARM64ObjectCaptureControls.fixture(self, selection, proof)
++        extra = synthetic_json_core_arm64_preparation()
++        for role in ("json_decode_identity", "json_canonical_identity", "packet_identity"):
++            self.preparation[role] = extra[role]
++        marker = integration.NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++        candidate = {"id": "fixture-core", "uri": "fixture://core", "sha256": self.core_sha}
++        for value in (self.build, self.receipt, self.receipt["native_build"]):
++            value["hosted_scalar_object_owner_profile"] = marker
++        self.build["candidate"] = candidate
++        self.receipt.update(schema="hepta.hia.agent.build.native-arm64-object.v3", candidate=candidate,
++            raw_core_intake_observation=synthetic_json_core_intake(
++                self.canonical, self.canonical, candidate, self.preparation))
++        self.receipt["native_build"]["schema"] = "hepta.hia.agent.native-arm64-object-build.v3"
++        self.producer.update(schema="hepta.hia.agent.native-arm64-object-producer.v3",
++            hosted_scalar_object_owner_profile=marker,
++            source_identity_scope="installed-worker-source-and-six-native-owner-selections.v3",
++            **copy.deepcopy(self.preparation))
++        raw = self.receipt["native_build"]["producer_receipt"]
++        raw.update(schema="hepta.hia.arm64-scalar-native-lowering-object-build.v3",
++            status="native_core_json_selected_arm64_scalar_object_published", profile=marker,
++            core_packet_marshalling_owner="HIA",
++            scalar_packet_owner="HIA-original-fields-from-admitted-canonical-Core",
++            host_ffi_buffer_marshalling=True, core_json_decoding_owner="HIA-only-in-raw-artifact-scope",
++            core_canonicalization_owner="HIA-only-in-raw-artifact-scope",
++            core_detached_snapshot_owner="HIA-decode-with-host-value-materialization-in-raw-scope",
++            core_target_domain_owner="hosted-python", public_dict_snapshot_owner="hosted-python",
++            raw_core_intake_selection="explicit-service-artifact-scope",
++            public_object_api_implies_raw_intake=False, owner_selection_implies_execution_or_proof=False,
++            native_owner_count=6, **copy.deepcopy(self.preparation))
++        raw.update(core_admission_observation=synthetic_json_core_admission(self.canonical, self.preparation),
++            packet_input_core_sha256=self.core_sha, packet_input_bytes=len(self.canonical),
++            packet_sha256="9" * 64, packet_bytes=192 + 432)
++        self.pins["backend_sha256"] = sha256(integration.encoded({"producer": self.producer,
++            "worker_source_sha256": self.pins["worker_sha256"]})).hexdigest()
++        self.receipt["native_build"]["implementation_sha256"] = self.pins["backend_sha256"]
++
++    def validate(self):
++        return integration.validate_native_json_core_arm64_owner_object_capture(
++            self.build, self.receipt, self.data, selection=self.selection, pins=self.pins,
++            producer=self.producer, core_sha256=self.core_sha, input_sha256="5" * 64,
++            source_snapshot_sha256="3" * 64, inventory=self.inventory, context={"fixture": "context"},
++            verification_receipt={"fixture": "core-admission"}, preparation=self.preparation,
++            text_bytes=self.text, canonical_core_bytes=self.canonical, raw_core_bytes=self.canonical,
++            proof_profile=self.proof)
++
++    def test_object_captures_original_packet_digest_without_claiming_packet_reconstruction(self):
++        for selection in integration.HOSTED_ARM64_OBJECTS:
++            for proof in (None, integration.HOSTED_ARM64_OBJECT_PROOF_PROFILE):
++                self.fixture(selection, proof)
++                with mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no producer")):
++                    result = self.validate()
++                self.assertFalse(result["packet_bytes_independently_recovered"])
++                self.assertFalse(result["packet_refinement_proved"])
++                self.assertEqual(result["original_packet_sha256"], "9" * 64)
++        for field, value in [
++                ("packet_input_core_sha256", "0" * 64), ("packet_input_bytes", True),
++                ("packet_sha256", "missing-original-digest"), ("packet_bytes", 30433),
++                ("core_packet_marshalling_owner", "hosted-python"),
++                ("public_object_api_implies_raw_intake", True), ("native_owner_count", 3)]:
++            self.fixture(integration.HOSTED_ARM64_OBJECTS[1])
++            with self.subTest(field=field):
++                self.receipt["native_build"]["producer_receipt"][field] = value
++                with self.assertRaises(RuntimeError):
++                    self.validate()
++        self.fixture(integration.HOSTED_ARM64_OBJECTS[0])
++        self.receipt["raw_core_intake_observation"]["owner_binding"].pop("json_canonical_identity")
++        with self.assertRaises(RuntimeError):
++            self.validate()
++
++
++
++class NativeJsonCoreARM64ProofCaptureControls(unittest.TestCase):
++    """Five-query transport fixtures are not live solver or MCP qualification."""
++
++    def setUp(self):
++        NativeCoreARM64ProofCaptureControls.setUp(self)
++        self.json_core_owner = copy.deepcopy(self.core_owner)
++        extra = synthetic_json_core_arm64_preparation()
++        for role in ("json_decode_identity", "json_canonical_identity", "packet_identity"):
++            self.json_core_owner[role] = extra[role]
++        marker = integration.NATIVE_JSON_CORE_ARM64_OBJECT_OWNER_PROFILE
++        candidate = {"id": "fixture-proof-core", "uri": "fixture://proof-core",
++                     "sha256": sha256(self.core).hexdigest()}
++        for value in (self.emission, self.result, self.receipt):
++            value.update(hosted_scalar_object_owner_profile=marker, candidate=candidate)
++        self.check["subject"]["candidate"] = candidate
++        self.build.update(schema="hepta.hia.agent.build.native-arm64-object.v3",
++            raw_core_intake_observation=synthetic_json_core_intake(
++                self.core, self.canonical, candidate, self.json_core_owner))
++        raw = self.build["native_build"]["producer_receipt"]
++        raw.update(schema="hepta.hia.arm64-scalar-native-lowering-object-build.v3",
++            **copy.deepcopy(self.json_core_owner))
++        raw.update(core_admission_observation=synthetic_json_core_admission(
++                self.canonical, self.json_core_owner),
++            packet_input_core_sha256=sha256(self.canonical).hexdigest(),
++            packet_input_bytes=len(self.canonical), packet_sha256="8" * 64, packet_bytes=624)
++        self.evidence["artifact_binding"].update(
++            candidate=candidate, hosted_scalar_object_owner_profile=marker,
++            **copy.deepcopy(self.json_core_owner))
++        self.evidence["artifact_binding"].update(
++            original_core_admission_observation=copy.deepcopy(raw["core_admission_observation"]),
++            original_packet_sha256=raw["packet_sha256"], original_packet_bytes=raw["packet_bytes"],
++            original_raw_core_intake_observation=copy.deepcopy(self.build["raw_core_intake_observation"]))
++        self.evidence["proof_binding"] = copy.deepcopy(self.check)
++
++    def validate(self):
++        return integration.validate_hosted_arm64_proof_capture(
++            self.emission, self.build, self.result, self.receipt, self.evidence, self.records,
++            self.core, self.data, selection=self.selection, pins=self.pins, context=self.context,
++            installed=self.installed, installed_inventory=self.files, checker_sources=self.checker_sources,
++            assumptions=self.assumptions, solver_identity=self.solver, object_binding=self.object_binding,
++            native_json_core_owner=self.json_core_owner, canonical_core_bytes=self.canonical)
++
++    def test_six_owner_proof_retains_original_queries_raw_input_packet_history_and_finality(self):
++        with mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no solver")):
++            result = self.validate()
++        self.assertEqual(result["queries"], 5)
++        self.assertFalse(result["solver_reexecuted"])
++        self.assertEqual(result["generated_target_calls"], 0)
++        mutations = [
++            lambda: self.evidence["artifact_binding"].pop("packet_identity"),
++            lambda: self.evidence["artifact_binding"].update(original_packet_sha256="0" * 64),
++            lambda: self.evidence["artifact_binding"]["original_raw_core_intake_observation"].update(invocation=8),
++            lambda: self.build["raw_core_intake_observation"].update(raw_input_sha256="0" * 64),
++            lambda: self.build["native_build"]["producer_receipt"].update(packet_input_bytes=True),
++            lambda: self.evidence["owner"].update(terminal_accepted=False),
++            lambda: self.evidence["queries"][0].update(sha256="0" * 64),
++        ]
++        for index, mutate in enumerate(mutations):
++            self.setUp()
++            with self.subTest(mutation=index):
++                mutate()
++                with self.assertRaises(RuntimeError):
++                    self.validate()
++
++
++class NativeJsonCoreARM64SceneSelectionControls(unittest.TestCase):
++    def test_six_owner_flag_cannot_skip_old_target_or_owner_scenarios(self):
++        arguments = ["--runtime", "/fixture/runtime", "--runtime-source", "/fixture/runtime-source",
++            "--hepta", "/fixture/hepta", "--expected-runtime-source", "1" * 40,
++            "--expected-hepta-source", "2" * 40, "--cold-report", "/fixture/cold.json",
++            "--output", "/fixture/output", "--hosted-arm64-native-json-core-owners"]
++        with mock.patch.object(integration.subprocess, "run", side_effect=AssertionError("no native")):
++            with self.assertRaisesRegex(RuntimeError, "retains every original v2"):
++                integration.main(arguments)
++        source = Path(integration.__file__).read_text()
++        self.assertNotIn('["resources"]["native_core_arm64_owner_guide"]', source)
++        self.assertIn('["resources"]["native_arm64_owner_guide"]', source)
++
++
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.audit.six-owner-publication-and-acceptance.v1",
+  "schema": "hepta.audit.six-owner-followup-index.v2",
   "snapshot_utc": "2026-12-12T16:25:25Z",
   "source": {
     "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
@@ -534,16 +534,456 @@
   "qualification": {
     "metadata": "PASS",
     "source": "PASS_95_OF_95",
-    "matching_cold": "PENDING",
-    "native20": "PENDING",
-    "native_json7": "PENDING",
-    "native_packet6": "PENDING",
-    "runtime_paired_callers": "PENDING"
+    "matching_cold": "PASS_11_5049_38",
+    "native20": "ORIGINAL20_PASS_OWNER_RAW_BYTES_PENDING",
+    "native_json7": "PASS_7_OF_7",
+    "native_packet6": "PASS_6_OF_6",
+    "runtime_paired_callers": "PENDING_NEW_SIX_OWNER_RUNTIME_PAIR"
   },
   "limits": [
     "Same current source required for all later gates; no inheritance from53e or15d7.",
     "Publication and original schema checks do not execute native owners or a solver.",
     "Source closure has1016 listed members plus its contract:1017 files.",
     "Full803406-byte source map direct root read remains pending; complete published tree and all20 changed blobs were independently checked."
+  ],
+  "followup_snapshot_utc": "2026-12-12T17:55:36Z",
+  "actual_matching_cold": {
+    "schema": "hepta.audit.root-048-matching-cold-review.v1",
+    "source_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "source_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "summary": {
+      "git_blob": "4bb298ddb5bd57601a315cd9c2d38146a9890e46",
+      "bytes": 6270,
+      "sha256": "55b7d4d3aa26ac62d35275295f2cee7fd42db43573866ec11c20136336bc55b2",
+      "full_read": true
+    },
+    "status": "passed",
+    "original_job": "1a26b1b5ac2-10ced-f7df",
+    "outer_checks": 11,
+    "nested_checks": 5049,
+    "phases": 38,
+    "source_closure": 1017,
+    "source_and_raw_git_unchanged": true,
+    "official_seconds": 77.318765321,
+    "cli_seconds": 77.60980955325067,
+    "whole_observer_seconds": 80.44237254140899,
+    "budgets": {
+      "qualification": 180,
+      "cleanup": 3
+    },
+    "fixedpoint": [
+      "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+      "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+      "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+    ],
+    "modified_fixedpoint": [
+      "3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32",
+      "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f",
+      "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f"
+    ],
+    "original_owner": {
+      "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 24703025,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 4119128403113491
+      },
+      "cleanup_seconds": 3,
+      "direct_and_adopted_children": [
+        {
+          "pgid": 3444391,
+          "pid": 3444392,
+          "ppid": 3444391,
+          "sid": 3444391,
+          "start_ticks": 411905213
+        }
+      ],
+      "event_overflow": false,
+      "events": [
+        {
+          "kind": "qualification_started",
+          "monotonic_ns": 4119052135124543,
+          "pid": 3444392
+        },
+        {
+          "kind": "owned_child_observed",
+          "monotonic_ns": 4119052135191452,
+          "pgid": 3444391,
+          "pid": 3444392,
+          "ppid": 3444391,
+          "sid": 3444391,
+          "start_ticks": 411905213
+        },
+        {
+          "kind": "qualification_exit_observed",
+          "monotonic_ns": 4119128403107981,
+          "pid": 3444392,
+          "si_code": 1,
+          "si_status": 0
+        },
+        {
+          "kind": "owned_child_reaped",
+          "monotonic_ns": 4119128416475076,
+          "pid": 3444392,
+          "returncode": 0,
+          "start_ticks": 411905213
+        }
+      ],
+      "exit_observed_before_deadline": true,
+      "historical_descendant_inventory_complete": false,
+      "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "interrupted_signals": [],
+      "parent_pid": 3444389,
+      "platform": "linux",
+      "qualification_pid": 3444392,
+      "qualification_seconds": 180,
+      "qualification_started": true,
+      "receipt_sha256": "e28a45d00b27803e19bc46e59840d499754c2a8bccae54778159c20d9b5db84a",
+      "request_sha256": "c1247a9b2b84eddaeb58e6d324517ac276a7c9daf103b7186e9fa87f96e2c7a9",
+      "returncode": 0,
+      "schema": "hepta.hia.selfhost-process-owner.v1",
+      "status": "OWNED_PROCESS_COMPLETED",
+      "subreaper_enabled": true,
+      "supervisor_pid": 3444391,
+      "supervisor_returncode": 0,
+      "timed_out": false
+    },
+    "read_boundary": {
+      "cold_outer_120319_full_root_read": false,
+      "nested_33644394_full_root_read": false,
+      "full_binary_bytes_root_read": false,
+      "source803406_full_root_read": false,
+      "remote_source_tree_and20_changed_blobs_full_read": true
+    },
+    "native20_binding_exact_current_cold": true,
+    "no_inherited_or_new_target_execution_claim": true,
+    "DDC_proof": false
+  },
+  "actual_cold_originals": {
+    "schema": "hepta.audit.root-six-owner-cold-original-process-review.v1",
+    "blob": "65f44ac33c0ddcaebb14b65de82bdcb82a10f62d",
+    "bytes": 18617,
+    "sha256": "52ca9cd0a6352f80edefe0e5976645b3caa5102571d52f5e3e9b9743fedcbf5f",
+    "original_job": "1a26b1b5ac2-10ced-f7df",
+    "terminal": {
+      "at_unix_ms": 1797093367162,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 0,
+      "job_id": "1a26b1b5ac2-10ced-f7df",
+      "launch_nonce": "99b58f18f06c6bec53148a1acf07fd11",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 218,
+          "stored": 218
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "succeeded",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "request_and_binding_exact_hashes": true,
+    "full_outer_observer_stream_hex_verified": true,
+    "summary_exact_already_reviewed": true,
+    "failed_status_observation_retained": true,
+    "official_cli_stream_read": false,
+    "full_outer_and_nested_read": false,
+    "new_qualification_runs": 0
+  },
+  "actual_native20": {
+    "schema": "hepta.audit.root-six-owner-native20-original-small-chain-review.v1",
+    "status": "ORIGINAL20_PASS_OWNER_RAW_FILE_READ_PENDING",
+    "blob": "58232462687e7d64f319885fbcf3fd8e3051cf78",
+    "bytes": 32320,
+    "sha256": "4a6eb2b133e4298a31b7b16e994974c0faf1444a59dae97641d4836b49b4bc2e",
+    "job": "1a26b22d1fd-10ced-f87a",
+    "source_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "source_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "summary_bytes": 10223,
+    "summary_sha256": "d22d20059b8eded8a48b3820856e601056d367abd4362d3a2826c885d8c947b7",
+    "owned_sha256": "319713e953de97243e3155de86708a24c6b611e418566c5a26ba1efe69eaca52",
+    "owned_raw_read": false,
+    "original_authority": {
+      "at_unix_ms": 1797093825850,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 0,
+      "job_id": "1a26b22d1fd-10ced-f87a",
+      "launch_nonce": "9750da2c3da6f22315ad3a8a862b9188",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 727,
+          "stored": 727
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "succeeded",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "full_stdout_bytes": 727,
+    "full_stderr_bytes": 0,
+    "hex_text_EOF_verified": true,
+    "exact_ordered_test_ids": [
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_actual_one_request_worker_admits_emits_and_replays_both_owner_targets",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_actual_sdist_wheel_install_uses_both_owners_without_authoring_fallback",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_actual_whole_function_image_and_complete_refusal_boundary",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_eleven_programs_make_twenty_two_objects_with_one_hia_lowering_call_each",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_lowerer_manifest_source_image_and_warm_selection_remain_bound",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_manifest_source_image_drift_and_cross_compiler_pairs_are_refused",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_maximum_names_slots_and_text_match_both_independent_objects",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_new_path_publication_keeps_existing_bytes_and_binds_both_owners",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_ordinary_mcp_actual_object_proof_binds_both_owners_and_original_queries",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_ordinary_mcp_failures_and_actual_receipts_never_fall_back",
+      "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests.test_ordinary_mcp_uses_actual_two_owners_and_replays_without_reemission",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_core_refusal_and_different_input_cannot_reuse_success",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_one_request_worker_uses_all_three_owners_and_original_replay",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_scope_keeps_thread_reentry_scheduler_and_other_image_refusals",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_sdist_wheel_install_runs_composed_api_and_ordinary_mcp",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_supplied_object_proof_binds_three_owners_and_original_admission",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_actual_three_owners_publish_six_objects_and_keep_v1_refusal",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_current_owner_files_and_three_compiler_pairing_are_rechecked",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_ordinary_mcp_current_core_and_durable_replay_keep_original_observations",
+      "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests.test_v1_history_cannot_replay_as_a_v2_admission_or_object"
+    ],
+    "all_anomaly_arrays_empty": true,
+    "source_raw_git_cold_stable": true,
+    "workload_seconds": 48.93956811306998,
+    "whole_seconds": 49.10188711900264,
+    "qualification_seconds": 180,
+    "command_seconds": 150,
+    "cleanup_seconds": 3,
+    "original_limits_preserved": true,
+    "owner_complete_claim_origin": "Original727-byte launcher stdout attests OWNED_PROCESS_COMPLETED; owner bytes still unread after explicit MCP timeout",
+    "historical_descendant_inventory_complete": null,
+    "target_ARM_execution": false,
+    "whole_backend_selfhost": false,
+    "remaining": [
+      "owned-result.json",
+      "launcher-summary.json physical file (exact h stdout original already read)",
+      "native-test-result.json",
+      "native-controls.stdout",
+      "native-controls.stderr",
+      "full source and fixture observations"
+    ]
+  },
+  "actual_native7": {
+    "schema": "hepta.audit.root-six-owner-native7-small-original-review.v1",
+    "status": "PASS_WITH_UNREAD_LARGE_OBSERVATIONS_EXPLICIT",
+    "blob": "3c76824cec8695f2d51750d849fc2bc4dc2e73ed",
+    "bytes": 34831,
+    "sha256": "c3cff23a1a5a39c28541334cc565c5188ee45dad2c5f6e44b6aa0f2e459d86f4",
+    "source_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "source_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "job": "1a26b31fb8a-10ced-f9b7",
+    "original_terminal": {
+      "at_unix_ms": 1797094810083,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 0,
+      "job_id": "1a26b31fb8a-10ced-f9b7",
+      "launch_nonce": "08a1aa1c685fdc574d3421ee437bb61b",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 720,
+          "stored": 720
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "succeeded",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "summary_sha256": "db26259e2b3ebfbf4d41ed3d645c5c8ce8348ab17c39810ea80b34f6625f15d0",
+    "owned_sha256": "fb4e90b764869aa42ec9624cd9394fbbd08962068c7c59be24e38ab955ee2c27",
+    "stdout_bytes": 720,
+    "stdout_sha256": "1ba64b3412c7cae63c550be4b553648efc18193331216db4a12c84321c991ad9",
+    "stderr_bytes": 0,
+    "test_ids": [
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_actual_one_request_worker_uses_all_six_owners_and_original_replay",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_actual_raw_refusals_preserve_first_gate_and_erase_old_success",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_actual_sdist_wheel_install_runs_composed_api_and_ordinary_mcp",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_actual_supplied_object_proof_binds_six_owners_and_original_admission",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_ordinary_mcp_import_verify_emit_and_replay_bind_raw_intake",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_public_dict_builder_does_not_claim_raw_json_history",
+      "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests.test_raw_two_callers_use_native_json_and_original_depth_limits"
+    ],
+    "unique_test_ids": 7,
+    "all_exact_selectors": true,
+    "zero_anomalies": true,
+    "whole_seconds": 40.98417806066573,
+    "qualification_seconds": 180,
+    "command_seconds": 150,
+    "cleanup_seconds": 3,
+    "source_raw_git_cold_stable": true,
+    "complete_cleanup_observed_echild": true,
+    "historical_descendant_inventory_complete": false,
+    "installed_original_entry_counts": {
+      "container": 4,
+      "lowering": 4,
+      "packet": 4
+    },
+    "large_original_files_unread": [
+      "native-controls.stdout",
+      "native-controls.stderr",
+      "native-test-result.json",
+      "full source-before/source-after snapshots",
+      "8 full retained observation JSONs and all raw proof/package artifacts"
+    ],
+    "target_hardware_execution": false,
+    "whole_backend_selfhost": false,
+    "packet_digest_scope": "Original producer observation and retained actual-entry trace; no independent packet reconstruction/refinement proof."
+  },
+  "actual_native6": {
+    "schema": "hepta.audit.root-six-owner-native6-original-small-chain-review.v1",
+    "status": "PASS_WITH_LARGE_ORIGINAL_FIXTURES_UNREAD",
+    "blob": "a292bc2127c2f5b6cf11653a284705bfad07f1b1",
+    "bytes": 27161,
+    "sha256": "a45ec595f4effcfb65f666f39f3bde4eed3d10cfd475902a12b451d6ad47a468",
+    "job": "1a26b468909-10ced-fa7b",
+    "source_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "source_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "summary_bytes": 8872,
+    "summary_sha256": "f1d7a4a0ed65653e972a72cf86c4d7a8f6bc3d4061f6fc28df3c126db310fca3",
+    "owned_sha256": "0b144e9153080ad28db4956dcba567dbf1bb914b31566e83e48c77da2e981c5a",
+    "owned_raw_read": true,
+    "original_authority": {
+      "at_unix_ms": 1797096118612,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 0,
+      "job_id": "1a26b468909-10ced-fa7b",
+      "launch_nonce": "8e4163ae3c07afef9512f4cb1ed74e5e",
+      "log_bytes": {
+        "stderr": {
+          "seen": 0,
+          "stored": 0
+        },
+        "stdout": {
+          "seen": 720,
+          "stored": 720
+        }
+      },
+      "log_errors": {
+        "stderr": null,
+        "stdout": null
+      },
+      "log_synced": {
+        "stderr": true,
+        "stdout": true
+      },
+      "log_truncated": {
+        "stderr": false,
+        "stdout": false
+      },
+      "output_complete": true,
+      "output_durable": true,
+      "state": "succeeded",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "full_stdout_bytes": 720,
+    "full_stderr_bytes": 0,
+    "hex_text_EOF_verified": true,
+    "exact_ordered_test_ids": [
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_all_eleven_original_programs_feed_both_original_native_object_owners",
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_json_decoding_uint64_words_and_decoded_identifier_bytes_remain_exact",
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_output_bound_and_manifest_drift_are_refused_without_claiming_a_packet",
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_parameters_operation_counts_maximum_names_and_optional_null_loan_match",
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_refused_representation_cannot_reuse_a_previous_success",
+      "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests.test_serializer_does_not_substitute_for_Core_or_independent_lowerer_admission"
+    ],
+    "all_anomaly_arrays_empty": true,
+    "source_raw_git_cold_stable": true,
+    "workload_seconds": 2.5087554096244276,
+    "whole_seconds": 2.6710529820993543,
+    "qualification_seconds": 180,
+    "command_seconds": 150,
+    "cleanup_seconds": 3,
+    "original_limits_preserved": true,
+    "owner_complete_claim_origin": "Full2011-byte original owner report plus launcher stdout",
+    "historical_descendant_inventory_complete": false,
+    "target_ARM_execution": false,
+    "whole_backend_selfhost": false,
+    "remaining": [
+      "workload stdout/stderr and native-test-result.json",
+      "55 retained original fixture files and component receipts",
+      "full before/after source and metadata snapshots"
+    ]
+  },
+  "publication_review_scope": "Historical source-publication review retained; subsequent actual results below provide later qualification state.",
+  "evidence_files": [
+    "cold-originals.json",
+    "native20-originals.json",
+    "native7-originals.json",
+    "native6-originals.json",
+    "original-source-formal-ci.json",
+    "original-ndu-ci.json"
   ]
 }

@@ -4,52 +4,53 @@ HIA has an independent typed abstract-assembly language, direct machine-code pat
 
 [Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Structured evidence and blockers](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
 
-Snapshot: **2026-12-12 16:25:25 UTC**. Original observations retain their exact source and time. Documentation publication creates no source qualification, main merge or production activation.
+Snapshot: **2026-12-12T17:55:36Z**. Original observations retain their exact source and time. Documentation creates no new source qualification, main merge or production activation.
 
-## Published source and actual acceptance
+## Published source and actual results
 
-| Slice | Source | Actual result and current limit |
+| Slice | Source | Current acceptance |
 | --- | --- | --- |
-| Six native roles: JSON decode, canonicalization, Core admission, scalar packet, ARM lowering and object container | [0487447 / PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295), tree146b, parent15d7 | Official two-round metadata and **Source95 PASS**. Matching cold, Native20/7/6 and paired Runtime scenarios are pending. |
-| Runtime paired with53e | [692be73 / PR457](https://github.com/TrillionniumFoundation/hepta-runtime/pull/457), treea153 | Source128 PASS; **87 HIA-filtered Rust tests passed in each feature mode**; fresh binary built. Original aggregate f580 remains FAIL at its stdio method. Separate corrected legacy stdio f72c **PASS**. SSH and four installed-worker scenes remain pending. |
-| HIA scalar-packet component | [15d7a30 / PR1294](https://github.com/TrillionniumFoundation/Hepta/pull/1294), tree0ae40, parent53e | Source25, matching cold02 (11/5049/38) and Native6 PASS. Eleven packets and twenty-two objects retained; no ARM target or solver run in Native6. |
-| Core + ARM lowering + container composition | [53e9094 / PR1293](https://github.com/TrillionniumFoundation/Hepta/pull/1293), treebf2838, parentaf936 | Source79, matching cold11/5049/38, Native20, observer11, helper26 and scheduling10 PASS. Includes ordinary API/MCP, real workers, independent sdist/wheel installation and two fresh supplied-object proofs. It remains the latest complete three-owner campaign. |
-| Earlier Core source closure and observer reuse | [af936 / PR1292](https://github.com/TrillionniumFoundation/Hepta/pull/1292), [537 / PR1291](https://github.com/TrillionniumFoundation/Hepta/pull/1291) | Each retains its own original results. The separate keyword family is still being integrated into048. |
+| Six HIA roles: JSON decode, canonicalization, Core admission, packet, ARM lowering and container | [0487447 / PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295), tree146b | Source95, matching cold11/5049/38 and original Native20/7/6 PASS. New six-owner Runtime pairing is pending. |
+| Request-owned execution SSH trust | [93269cf / PR458](https://github.com/TrillionniumFoundation/hepta-runtime/pull/458), tree8f8 | Original common and audited hosted integration PASS with frozen53e. New explicit trust live route, full caller review and final fresh Rust/stdio outcomes remain pending. |
+| Previous Runtime source | [692be73 / PR457](https://github.com/TrillionniumFoundation/hepta-runtime/pull/457) | Original87 HIA Rust tests passed in each mode; f580 aggregate remains FAIL at its method protocol assertion. Corrected separate f72c legacy stdio PASS. |
+| Earlier packet and three-owner sources | [15d7 / PR1294](https://github.com/TrillionniumFoundation/Hepta/pull/1294), [53e / PR1293](https://github.com/TrillionniumFoundation/Hepta/pull/1293) | Their original campaigns remain separate. 53e is the fixed producer in the new93269 hosted results. |
 
-[Six-owner evidence](audit/evidence/048744-six-owner/index.json) · [Runtime evidence](audit/evidence/runtime-692be/index.json) · [Packet evidence](audit/evidence/15d7-scalar-packet/index.json) · [Three-owner evidence](audit/evidence/bf2838-core-arm64-composition/index.json)
+[Six-owner evidence](audit/evidence/048744-six-owner/index.json) · [Runtime93269 evidence](audit/evidence/runtime-93269/index.json) · [Previous Runtime evidence](audit/evidence/runtime-692be/index.json)
 
-### Six-owner publication
+## Six-owner scope
 
-048 has3214 files /83,994,755 bytes and20 changed paths. Root strictly reconstructed all90 patch hunks, read all20 full remote blobs and checked the complete nontruncated tree. All11 caller input schemas remain identical. Its contract lists1016 source members; including the contract gives a1017-file cold closure. The full803406-byte private source map direct read is still pending; the complete remote tree is independently verified.
+048 contains3,214 files /83,994,755 bytes and20 changed paths; all changed remote blobs and the complete tree were verified. All11 caller input schemas remain identical. Its cold closure has1,017 files including the contract.
 
-Metadata02 ran162 commands including146 official generations over two byte-idempotent rounds;23 selectors were loaded, not executed. Source95 then passed all95 exact ordered IDs with zero anomalies in21.211338460 workload seconds, retaining its120+3 limit and exact source/Git identity. Cold/native/solver acceptance for048 is not inferred.
+Original cold completed in77.318765321 s official phase /80.442372541 s whole under180+3. Native20/7/6 passed their exact IDs with zero anomalies, in49.101887119 /40.984178061 /2.671052982 s. Source, raw Git metadata and cold inputs stayed stable.
 
-Raw intake records decoder3/canonicalizer1/Core1 and zero packet/lowerer/container calls. Emission passes the same admitted canonical bytes through the HIA packet and native lowerer/container. Public dict/Program inputs retain hosted snapshots. Packet hashes remain original producer observations, not independently re-read packet bytes or a refinement proof.
+Native7 includes real installation, ordinary MCP/worker use and finite supplied-object proofs; installed packet/lowerer/container entry counts are4 each. Native6 separately retains11 packets and22 objects. No new ARM target hardware was executed. Packet hashes remain producer observations, not independent packet refinement proofs.
 
-### Runtime Rust and actual stdio
+Root read complete small Native7/6 chains and owner reports. Native20's summary, stdout and successful authority are read; its separate owner bytes remain pending after a transport timeout. Large observations, archives and the complete private source map are not described as independently read in full.
 
-The exact5362-file Runtime clone recovered through a create-only alternates repair. Original f580 completed in1798.276688359 seconds within2640+3, with fmt,87/87 tests in each feature mode and a fresh57,270,256-byte public binary passing. The entire original task still has FAILED/exit1 because its private legacy-initialize assertion required2026.
+Original exact048 Formal and NDU succeeded. PR Source succeeded on prospective mergec42e57fd; its tree was independently checked equal to146b. The broad original Native job was still running at observation. [Source/Formal originals](audit/evidence/048744-six-owner/original-source-formal-ci.json) · [NDU originals](audit/evidence/048744-six-owner/original-ndu-ci.json)
 
-The locked rmcp3.9.0 source restricts legacy initialize to versions with that lifecycle, up to2025-11-25. The2026 revision uses another path. The method was corrected without changing product code, wrapper, dependency or declared version. Separate f72c completed in1.790380299 seconds with the same binary, original180+3, complete EOF/exit0 and unchanged source/Git/tools/binary custody. It returned124 actual tools including11 matching HIA tools and typed-family metadata. Zero new Cargo, SSH calls or worker requests occurred.
+## Runtime pairing and remaining boundaries
 
-Root read all original Rust result files and the narrow stdio small originals. The760769-byte raw tools-list output full read remains pending at this snapshot; the2089013-byte pretty projection is separately retained. This qualifies legacy handshake/tools-list, not2026 lifecycle, SSH or the entire Runtime release. [Original failed aggregate](audit/evidence/runtime-692be/f580-rust-and-first-stdio-originals.json) · [Method diagnosis](audit/evidence/runtime-692be/legacy-stdio-v4-method-and-sdk.json) · [Successful successor](audit/evidence/runtime-692be/legacy-stdio-v4-originals.json)
+93269 adds paired administrator trust-file/SHA configuration. Linux controllers verify an asynchronous descriptor and retain a sealed snapshot with the original direct SSH child. Omission preserves existing configuration identity. Its7 formatted files and5,365-file /163,602,238-byte tree were fully checked.
 
-## Concrete work in progress
+Original [common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49000920113) and [audited](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49000920119) runs succeeded on exact93269 plus53e. Audited includes all7 extensions and4 Core-only/proof three-owner scenes. Its71 true flags are not71 independent tests. Full job logs are retained; ZIP contents have not been independently read.
 
-1. Complete matching048 cold and original native/install/proof gates. Ancestor qualification is not inherited.
-2. Materialize the async SSH successor, run its12 controls in both modes, build its own new binary and qualify real private SSH/four installed-worker scenes. Its original metadata v3 job f752 **PASS** in3.900877473 seconds: exact5365-file tree8f8f47,34 commands allzero, two equal official generations, syntax/format checks and12 unexecuted definitions. rg was unavailable; the declared stdlib fallback scanned the same complete tracked inventory (5219 text/146 binary). Actual formatted patch and complete reference semantic review remain pending.
-3. Complete the9-file Runtime six-owner draft: current catalog is included, but worker/backend/workflow pins, official family/REA generation, formatting, source/Rust/live qualification remain pending. Authored Source90/Rust95 predictions are not executed counts.
-4. Generate and qualify the15-file keyword integration rebased to048 under original limits. Complete the new7-file typed scalar separate-module draft's tests/resources/CI; it has real undefined symbols/PLT32 and an existing HIA linker but has not been generated or executed.
-5. Continue canonical authoring, persistent state and recovery, complete device OS/ABI/application releases, independent proof checking and implementation correspondence, representative performance and real Agent/NDU net-benefit measurements.
+The original harness used default SSH trust. The new explicit file/SHA option still needs one bounded actual MCP process-start/terminal route. The redundant private four-scene plan was cancelled before execution after the original audited success; its startup-cleanup bug and static correction remain recorded.
 
-[SSH source checkpoint](audit/evidence/runtime-successors/ssh-async-source-checkpoint.json) · [Runtime six-owner draft](audit/evidence/runtime-successors/six-owner-full-manifest.json) · [Keyword rebase](audit/evidence/module-successors/keyword-048-rebase-manifest.json) · [Typed-module partial draft](audit/evidence/module-successors/typed-scalar-production-manifest.json)
+Private Rust/stdiofa3b now has its original successful authority and1251-byte PASS stdout under2640+3, one Cargo job and6GiB. The79462-byte detailed summary and new binary/group records remain unread after a transport timeout. Original broad exact-HEAD and prospective-merge jobs passed check/Clippy and were running nextest. Root checked49 complete Rust references in12 exact files from the inventory prefix; full remaining caller review is pending. [Original audited evidence](audit/evidence/runtime-93269/original-audited-ci.json) · [Original new terminal](audit/evidence/runtime-93269/fa3b-original-terminal-small-chain.json)
 
-## Preserved limits and history
+## Work proceeding
 
-The original tree4ea Native20 failure, quota/EDQUOT cold failures, unknown launches and their fences remain original records. Ordinary ext4 capacity probes and later actual execution recovered progress without changing mounts, quotas or HOME; probes do not reserve future capacity. Reordering the same12 six-owner alternates stores removed the observed nesting warnings without changing source or donor identities.
+1. Complete keyword v3 actual metadata, Source16, classic cold, Native4 and full module matrix; publish the exact generated successor.
+2. Rebase complete13-file typed scalar module v5 onto that actual keyword commit. No AST, generation or test pass is claimed for the draft.
+3. Finish Runtime six-owner source on93269 with actual048 installation pins and official family/REA generation, then qualify that pair independently.
+4. Finish the original Rust terminal, full caller review and single explicit SSH trust route.
+5. Continue canonical authoring, persistence/recovery, general ABI/device releases, independent proof checking and representative performance with complete Agent/NDU costs.
 
-Historical5e52 Mac and razr runs cover11 programs/868 inputs per device. The22 original object subjects match the15d7 retained subjects by recorded byte size and SHA; no new target or solver run was created by that join, and direct byte comparison remains pending. Mac RX was observed; Android RX was not. These finite integer kernels do not qualify full FP/SIMD, JNI/Bionic applications, GPU/NPU, phone-hosted compilation or a complete product release. [Device evidence](audit/evidence/5e52-retained-arm-device/README.md)
+[Keyword method](audit/evidence/module-successors/keyword-v3-manifest.json) · [Typed v5](audit/evidence/module-successors/typed-scalar-v5-manifest.json)
 
-Private results do not rewrite hosted CI. The original selected CI snapshots retain their observation times; no new048 hosted result is claimed here. Whole Runtime migration remains229 OPEN /0 qualified /NOT_REVERIFIED, a migration ledger rather than229 compilation errors. File counts are inventories, not migration percentages.
+Original unknown launches, quota failures, transport errors and predecessor failures remain preserved. Historical Mac/razr evidence covers11 programs and868 inputs per device; it is not full FP/SIMD, JNI/Bionic applications, GPU/NPU or phone-hosted compilation. [Device evidence](audit/evidence/5e52-retained-arm-device/README.md)
 
-[Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/e541d97e932bd10f9d457ae9dcb96372b719773c/docs/CURRENT.md)
+Formal results cover explicit abstract models and finite machine-byte obligations, not whole implementation refinement or absolute safety. New NDU CI is a finite mechanism smoke, not established real-agent net benefit. Whole Runtime migration remains229 OPEN /0 qualified /NOT_REVERIFIED.
+
+[Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/76dde33a71cbdcc6bb472340aff9c23a2428dead/docs/CURRENT.md)

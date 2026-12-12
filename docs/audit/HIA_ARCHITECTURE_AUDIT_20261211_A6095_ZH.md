@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12 16:25:25 UTC；六组件048源码发布、Source95与Runtime两模式/旧版stdio实际结果见第11.10节。第11.9节及以前保留各自独立快照。各原CI观察保留来源、时间与确切配对，较早快照不改写。
+后续状态快照：2026-12-12T17:55:36Z；六角色048同源cold/native、93269原始跨仓验收与模块接续见第11.11节。较早各节保留原时间、源码与原始失败。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -678,3 +678,69 @@ a7 的原统一归档另经完整保管核验：**159,502,642 字节**，SHA256 
 README 少列 check-assembly 的一行补正已经与 CLI 测试及官方 source contract 一起应用在 [c6d8ea6 后继](https://github.com/TrillionniumFoundation/Hepta/commit/c6d8ea6d0a6406a43aaa4227992510ee8f3374d3)，不再是未应用补丁。README 属于 source authority；本独立文档提交仍只改 authority 之外的 CURRENT 和审计路径，不能改变原 a7 的被测源码。六命令的专门文档与静态声明保持原语义。
 
 此报告的“下一步”是实际剩余验收依赖，不是已经完成的承诺。代码提交、文档更新、测试通过、合并主干和生产激活是不同事实，应分别报告。
+
+## 11.11 六角色同源资格、93269原始跨仓验收与模块接续
+
+本节快照：**2026-12-12T17:55:36Z**。第11.10节及以前保留各自的原时间与源身份。
+
+### 六角色后端的新实际结果
+
+Hepta **04874475 / tree146b819** 的Source95之后，matching cold与三组既定原生测试均取得原始成功结果：
+
+| 门 | 原作业 | 实际结果 | 整门耗时 |
+|---|---|---|---|
+| Cold | f7df | 11外层／5049嵌套／38阶段 | 80.442372541秒；官方阶段77.318765321秒 |
+| Native20 | f87a | 20个原ID全序一致，零异常 | 49.101887119秒 |
+| Native7 | f9b7 | 7个原ID，零异常 | 40.984178061秒 |
+| Native6 | fa7b | 6个原ID，零异常 | 2.671052982秒 |
+
+各门保持原180+3秒边界，native命令保留150秒和各自inner limits。原3214文件／83,994,755字节、raw HEAD/index及冷启动输入均稳定；1017文件闭包、B1=B2=B3与修改源码固定点均按原协议检验，没有继承祖先资格。[Cold原件](evidence/048744-six-owner/cold-originals.json)、[Native20](evidence/048744-six-owner/native20-originals.json)、[Native7](evidence/048744-six-owner/native7-originals.json)、[Native6](evidence/048744-six-owner/native6-originals.json)
+
+Native7包含真实sdist/wheel安装、普通MCP、单请求worker和有限供给对象证明；安装路径记录packet、lowering、container各4次入口。Native6单独保留11个packet和22个对象，未执行ARM目标、安装或solver。packet hash仍是producer观察及原始调用记录，不是独立packet精化证明。
+
+Root已完整读回Cold小原件、Native7/6摘要、owner与原stdout并互绑。Native20的10223B摘要、727B stdout和权威终态已读；其单独owner原字节在运输timeout后仍待读，不能把stdout中的hash与完成声明写成独立读过文件。大的观察、查询、包与完整源码快照也未声称全量下载。计算成功与证据阅读深度分别记录。
+
+原GitHub **Formal**在exact048上成功：114项抽象模型定理检查、既定112／20／12测试组和3个加载字节案例通过。原PR **Source**成功，主Core测试组607项；其实际checkout为prospective merge **c42e57fd**，Root读取该提交并确认tree与048的146b819完全相同，仍保留commit区别。原广泛Native工作流在观察点仍运行。[原Source／Formal日志及身份](evidence/048744-six-owner/original-source-formal-ci.json)
+
+NDU原工作流也在048成功，覆盖有限反馈、反转、退化与native workload机制。它仍是未校准的机制检查，不能覆盖历史64个有限选择器案例均较慢的结果，也没有新增真实Agent净收益结论。[NDU原证据](evidence/048744-six-owner/original-ndu-ci.json)
+
+这些结果接通六项有限执行职责。host值物化、文件与持久化、一般ABI、作者工具及更广Core/后端职责仍需逐项迁移。此轮没有新增Mac或手机实机执行。
+
+### Runtime新源码与原始真实SSH联调
+
+**93269cf7 / tree8f8f47** 已发布于[PR458](https://github.com/TrillionniumFoundation/hepta-runtime/pull/458)。七路径改动让管理员成对指定known-hosts文件与SHA；Linux控制端经同一异步descriptor校验，创建封存、读回检查的memfd快照，并由原SSH请求持有至child回收。准备过程使用调用方原绝对期限，省略选项保持既有配置身份。
+
+Root严格重放实际格式化37741B patch，完整核对七个远端blob及5365文件／163,602,238字节的tree。原metadata通过与真正运行分别记录。[发布核对](evidence/runtime-93269/source-publication-review.json)、[实际patch](evidence/runtime-93269/formatted-source.patch)
+
+原GitHub两条工作流都在 **Runtime93269 + Hepta53e** 配对上成功：
+
+| 工作流 | 原run／job | 实际覆盖 |
+|---|---|---|
+| Common | 49000920113／150717243737 | 82项source controls、fresh build、原cold、语言与真实stdio/SSH生命周期 |
+| Audited | 49000920119／150717243693 | 原扩展selfhost、共享执行、ARM对象、二／三角色全部场景；最终71个检查标记均为true |
+
+Audited原命令带全部七个扩展选项；三角色两个目标、Core-only/proof共四场，检查真实安装worker、当前Core接纳、不同请求的原owner、同key旧结果回放及两个fresh供给对象证明。71是报告标记数，不是71个独立测试。两条完整job日志与artifact元数据已保留；约68.9MB／89.6MB ZIP的内部字节尚未由Root独立全读。[Common](evidence/runtime-93269/original-common-ci.json)、[Audited](evidence/runtime-93269/original-audited-ci.json)
+
+这两条原脚本使用默认SSH配置，**未选新known-hosts文件选项**。它们关闭默认SSH兼容与原四场组合缺口，不单独关闭新选项的真实OpenSSH验收，也不属于048六角色跨仓资格。新选项只再验一条有界MCP实链：启动本任务/usr/bin/true，读取同一owner终态与清理，不重复cold、四场或证明。
+
+原完整私有四场方法在执行前发现启动失败清理缺陷：构造后调用start仍处于同一次赋值，start异常会使外层拿不到对象。最小v2先保留对象，并登记失败keygen已产生私钥的实际inode供核对后清理；原四场body、产品及900+3不变。随后因原Audited成功，该完整计划在stage/AST/执行前取消，未执行方法没有被记成PASS。[原缺陷](evidence/runtime-93269/private-four-scene-v1-review.json)、[v2静态修正](evidence/runtime-93269/private-four-scene-v2-review.json)
+
+新原Rust/stdio作业fa3b已用新树启动，保留2640+3秒、单Cargo作业、6GiB；预期每模式87项HIA和12项新trust控制。原权威终态现为success/exit0，1251B原stdout报告PASS且与hex/EOF互绑；79462B详细摘要首次读取运输timeout，组别、构建和stdio明细仍待读，不凭聚合结果冒称已全文核查。原广泛exact-HEAD与prospective-merge Rust任务已通过check/Clippy，nextest仍运行。f580失败及f72c成功保持各自692be身份。[原资源与冻结输入](evidence/runtime-93269/fa2f-probe-fa3b-inputs.json)、[fa3b原终态小链](evidence/runtime-93269/fa3b-original-terminal-small-chain.json)
+
+原543599B完整caller inventory后缀仍待读；Root已核对65536B前缀中49个完整Rust引用及12个远端整文件，不补造末尾不完整记录。health有独立只读SSH路径，本改动不宣称统一全部SSH/SFTP/观察通道。[已读范围](evidence/runtime-93269/caller-prefix-review.json)
+
+### 模块实现与下一步
+
+关键词模块已重基到048，保留15个作者文件与需实际生成的5个文件。最终方法v3完成Root与独立审阅，修复cold/module观察器在timeout清理后丢失最后累计输出的问题，未放宽成功条件或原期限。create-only staging已开始；运输timeout沿原upload ID、offset与bytes恢复，metadata和资格尚未通过。[方法清单](evidence/module-successors/keyword-v3-manifest.json)、[Root复核](evidence/module-successors/keyword-v3-root-review.json)、[独立复核](evidence/module-successors/keyword-v3-independent-review.json)
+
+带类型模块已补为完整13文件v5：显式类型slot符号、真实undefined函数与PLT32重定位，使用既有HIA ELF链接器。控制定义包括聚合129函数、完整64位结果及16个不同高位参数的顺序检查。它仍无AST、生成、测试或native执行；当前父树是048，最终必须接实际keyword提交，不能把JavaScript算出的期望值当作HIA实测。[v5 manifest](evidence/module-successors/typed-scalar-v5-manifest.json)、[v5 patch](evidence/module-successors/typed-scalar-v5.patch)、[空selector窄审](evidence/module-successors/typed-empty-selector-review.json)
+
+后续按实际依赖接续：
+
+1. 完成keyword实际metadata、Source16、classic cold、Native4与完整module矩阵，发布真实生成树。
+2. typed v5接该真实父提交，重新生成并执行原Source/cold/Native门；保持纯标量子集边界。
+3. Runtime六角色源码接93269，读取真实048安装query的worker/backend身份，再做官方family/REA生成与新配对资格，不填推测pin。
+4. 收当前93269原Rust终态、完成全caller审查及单一显式trust实链。
+5. 继续作者工具闭环、持久化与恢复、一般模块/ABI、设备系统接口、独立证明检查与代表性性能/Agent成本实验。
+
+“绝对安全”或“全部程序都比Rust/C++快”不能通过测试打勾成立。可验收目标应固定性质、规格、可信基、目标与工作负载，并保留失败、成本和未覆盖范围。本节没有main合并、生产激活或已运行40小时的声明。

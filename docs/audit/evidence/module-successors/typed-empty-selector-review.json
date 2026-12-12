@@ -1,0 +1,47 @@
+{
+  "schema": "hepta.audit.typed-scalar-module-empty-selector-static-closure.v1",
+  "status": "STATIC_FINDING_CLOSED_IN_UNEXECUTED_DRAFT",
+  "previous_review_blob": "803ded6beb9d79c65caf766be6bb78e89c6b778d",
+  "source_basis": {
+    "manifest_blob": "00935d657428daeb416b12c0c797c867a91da3c5",
+    "delta_blob": "a7f3e6f6c94909e5745509ed2acb46ab5014d22d"
+  },
+  "reviewed_files": [
+    {
+      "path": "hepta/hia_scalar_modules.py",
+      "bytes": 13016,
+      "sha256": "77480f7c74e79da077731aef40ac7229d69c2ad788771de92523336cd6c589d6",
+      "git_blob": "18269c8b0b5ad673713bbfcd7172172582054d0b"
+    },
+    {
+      "path": "tests/test_hia_scalar_modules_native.py",
+      "bytes": 33092,
+      "sha256": "3b200eb5372f761bee1f0a8b0d656199ef4a18a9f6e846d6663896648fdcc953",
+      "git_blob": "88d22eaa11607848bc92e065d629134d8058ad45"
+    }
+  ],
+  "strict_reconstruction": "Original reviewed production body plus exact two-hunk delta; new test body from complete added-file hunk; all two file bytes/SHA256/Git blob equal current author manifest.",
+  "finding": "The original guard tested values and therefore did not reject a declared empty manifest selector.",
+  "resolution": {
+    "production_guard_line": 157,
+    "policy": "Presence of any HEPTA_HIA_*_MANIFEST key refuses before destination handling or ModuleImageSelection; the value is not used as a truth test.",
+    "control_line": 203,
+    "control": "test_ambient_selector_presence_refuses_before_selection_even_when_empty",
+    "assertions": [
+      "Both empty and nonempty selector values request the same explicit ambient-selection refusal.",
+      "The actual production module's ModuleImageSelection call point is patched to raise if reached.",
+      "The requested output remains absent."
+    ]
+  },
+  "scope": "Narrow logical/source closure only. The test text was inspected, not executed; this is not a qualification or a rereview of all other 13-file changes.",
+  "other_delta_not_reclassified": "The same production delta bounds source length by LIMIT; no runtime/performance result is inferred.",
+  "executions": {
+    "h": 0,
+    "ast": 0,
+    "generator": 0,
+    "source_tests": 0,
+    "native": 0,
+    "solver": 0,
+    "qualification": 0
+  }
+}
