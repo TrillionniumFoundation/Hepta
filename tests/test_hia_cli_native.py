@@ -355,6 +355,58 @@ class CliNativeTests(unittest.TestCase):
                                   "target_execution_qualified": False,
                                   "whole_native_delivery_qualified": False})
 
+    def test_hia_continuation_emits_xor_v2_objects_through_the_common_builder(self):
+        from tests.test_hia_arm64_scalar_xor_v2 import FIXTURES, FRESH_SHA256
+        source = FIXTURES / "fresh_agent.core.hepta"
+        self.assertEqual(sha256(source.read_bytes()).hexdigest(), FRESH_SHA256)
+        folder = self.folder / "platform-xor-v2-objects"
+        folder.mkdir(mode=0o700)
+        cases = (
+            ("macos", "arm64-apple-macos13", 534,
+             "cb47300e5fef74fa084494a406399e12c206ca250d17d2a7203d67aa384fbe4c"),
+            ("android", "aarch64-linux-android", 872,
+             "997937db914723c40e1d5bde39fdd40cc6889b27ace659fb681c0af2e0d727ad"),
+        )
+        real_effect = CliSession._effect
+        rows = []
+        for name, target, object_bytes, object_sha256 in cases:
+            backend = name + "-arm64-scalar-xor-object-hosted-v2"
+            output = folder / (name + ".o")
+            argv = ["build", str(source), "-o", str(output),
+                    "--backend", backend, "--target", target]
+            entered = []
+            def effect(session, operation, *args):
+                entered.append(operation)
+                return real_effect(session, operation, *args)
+            with self.subTest(backend=backend), \
+                    patch.dict(os.environ, environment({"PATH": ""}), clear=True):
+                expected = entry_outcome(argv)
+                self.assertEqual(expected[0], ("return", 0), expected)
+                reference_bytes = output.read_bytes()
+                self.assertEqual((len(reference_bytes), sha256(reference_bytes).hexdigest()),
+                                 (object_bytes, object_sha256))
+                output.unlink()
+                with patch.object(CliSession, "_effect", effect):
+                    actual = entry_outcome(argv, owner=self.owner)
+                self.assertEqual(actual, expected)
+                data = output.read_bytes()
+                self.assertEqual(data, reference_bytes)
+                self.assertEqual(set(entered) & {11, 42, 43, 44}, {44})
+                report = json.loads(actual[1])
+                self.assertEqual(report["profile"],
+                                 "hepta.hia.program." + name + "-arm64-scalar-xor-object-hosted.v2")
+                self.assertEqual(report["target"], target)
+                self.assertEqual(report["artifact_sha256"], object_sha256)
+                self.assertIs(report["native_execution_established"], False)
+                self.assertIs(report["backend_refinement_proved"], False)
+            rows.append({"backend": backend, "target": target,
+                         "artifact_bytes": object_bytes, "artifact_sha256": object_sha256,
+                         "actual_native_effects": entered})
+        self.observations.append({"test": self.id(), "objects": rows,
+                                  "native_helper_selector_present": False,
+                                  "target_execution_qualified": False,
+                                  "whole_native_delivery_qualified": False})
+
     def test_platform_target_conflicts_and_native_helper_refusals_do_not_publish(self):
         from tools.qualify_hia_macos_arm64_scalar import fixtures
         folder = self.folder / "platform-refusals"

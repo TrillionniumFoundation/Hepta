@@ -11,7 +11,9 @@ from . import __version__
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 HIA_BUILD_BACKENDS = ("native", "selfhost", "aarch64-direct",
-                      "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
+                      "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+                      "macos-arm64-scalar-xor-object-hosted-v2",
+                      "android-arm64-scalar-xor-object-hosted-v2")
 HIA_BUILD_TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
                      "arm64-apple-macos13", "aarch64-linux-android")
 
@@ -36,6 +38,14 @@ def agent_capabilities():
                                           "kind": "object", "self_hosted": False,
                                           "native_execution_qualified": False,
                                           "mcp_producer_available": False},
+                  "hosted_arm64_scalar_xor_v2": {
+                      "targets": ["arm64-apple-macos13", "aarch64-linux-android"],
+                      "input": "primitive v8; one block/function; u8/u32/u64 wrapping scalars",
+                      "opcodes": ["const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap", "bit.xor"],
+                      "max_parameters": 6, "max_operations": 64,
+                      "kind": "object", "self_hosted": False,
+                      "native_execution_qualified": False,
+                      "backend_refinement_proved": False},
                   "selfhost": {"input": "bounded primitive Core v8 with scalar exports",
                                "selection": "explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
@@ -200,7 +210,9 @@ def _reference_hia_main(argv=None):
                 from .hia_program_aarch64_direct import build_program_aarch64_direct
                 result = build_program_aarch64_direct(program, args.output,
                     kind=args.kind, target=args.target)
-            elif args.backend in {'macos-arm64-scalar-object-hosted', 'android-arm64-scalar-object-hosted'}:
+            elif args.backend in {'macos-arm64-scalar-object-hosted', 'android-arm64-scalar-object-hosted',
+                                  'macos-arm64-scalar-xor-object-hosted-v2',
+                                  'android-arm64-scalar-xor-object-hosted-v2'}:
                 from .hia_core_api import build_core
                 result = build_core(program, args.output, backend=args.backend,
                     kind=args.kind, target=args.target)

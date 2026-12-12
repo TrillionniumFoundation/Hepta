@@ -14,7 +14,33 @@ The functions live in `hepta.hia_arm64_scalar` and
 `hepta.hia.program.macos-arm64-scalar-xor-object-hosted.v2` and
 `hepta.hia.program.android-arm64-scalar-xor-object-hosted.v2`.
 The returned immutable object and publication receipt carry that v2 identity.
-The CLI, common builder routes, and Agent catalog retain their existing entries.
+The common `hepta.hia_core_api.build_core` API and the hosted `hia build`
+entry expose the two explicit selectors
+`macos-arm64-scalar-xor-object-hosted-v2` and
+`android-arm64-scalar-xor-object-hosted-v2`. The original v1 names keep their
+original admission and object bytes. The default backend/target are unchanged;
+the CLI requires the matching explicit `--target`.
+
+For example, the same checked-in Core source can be emitted through the
+hosted command entry:
+
+```sh
+hia build examples/hia_portable_scalar_xor_v2/fresh_agent.core.hepta \
+  --backend macos-arm64-scalar-xor-object-hosted-v2 \
+  --target arm64-apple-macos13 --output /absolute/new-mac.o
+hia build examples/hia_portable_scalar_xor_v2/fresh_agent.core.hepta \
+  --backend android-arm64-scalar-xor-object-hosted-v2 \
+  --target aarch64-linux-android --output /absolute/new-android.o
+```
+
+Both common routes admit object output without an external linker. Unsupported
+plans, foreign buffers, conflicting compiler manifests and mismatched targets
+remain rejected. They use the existing v2 producers and do not add linking,
+target execution or native CLI selfhosting. The detached route inventory resolves the actual v2 builder functions.
+The hosted capability response lists
+the new selectors with their bounded domain and unproved refinement status.
+The Agent catalog remains unchanged; the separately selected Agent worker route
+is described in [HIA_AGENT_HOSTED_OBJECT_TARGETS.md](HIA_AGENT_HOSTED_OBJECT_TARGETS.md).
 
 ## Exact domain
 
