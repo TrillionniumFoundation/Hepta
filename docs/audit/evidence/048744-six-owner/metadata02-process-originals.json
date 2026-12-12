@@ -1,0 +1,136 @@
+{
+  "schema": "hepta.audit.six-owner-metadata-attempt02-original-processes.v1",
+  "f53b_previous_unknown_preserved": true,
+  "prior_bundle": "a94f4e7e8893035b435f02b5fbe8da49c62e49a2",
+  "predeclared_protocol_blob": "d15a01d473de2a1f1b1f6b46d2d4a5b93b8c8c6d",
+  "request": {
+    "host": "ai395",
+    "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py",
+      "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json",
+      "614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d"
+    ],
+    "cwd": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3",
+    "env": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "idempotency_key": "a6095-six-owner-v3-metadata-attempt02",
+    "timeout_seconds": 210,
+    "memory_max_bytes": 2147483648
+  },
+  "raw_packets": {
+    "input-write-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Broken pipe (os error 32)"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "input-write-reconcile-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'metadata-input-attempt02.json'"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "input-write-after-absence-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"mode\":384,\"sha256\":\"614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d\",\"size\":714029,\"version\":\"66306:54400485:714029:1797088931800569958:1797088931801744888\",\"written\":714029}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "protocol-write-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"mode\":384,\"sha256\":\"3879fdb128191ca577bde0f61134cb563365b651e1b4ce3321920c5a52f41422\",\"size\":4852,\"version\":\"66306:54402309:4852:1797088958192379311:1797088958192465664\",\"written\":4852}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "launch-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\",\n      \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json\",\n      \"614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d\"\n    ],\n    \"created_unix_ms\": 1797088965275,\n    \"cwd\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3\",\n    \"env_keys\": [\n      \"PYTHONDONTWRITEBYTECODE\"\n    ],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26ad9729b-10ced-f5ab\",\n    \"idempotency_key\": \"a6095-six-owner-v3-metadata-attempt02\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26ad9729b-10ced-f5ab\",\n    \"request_digest\": \"36dadba7c6ee1ee0afd948f276e250b46f84dcc1a5c1b7c39b0941ff25bbc402\",\n    \"request_fingerprint\": 3952713136614547168,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26ad9729b-10ced-f5ab\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26ad9729b-10ced-f5ab\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "status01-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "status02-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "status03-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"at_unix_ms\": 1797089080157,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26ad9729b-10ced-f5ab\",\n  \"launch_nonce\": \"3938e8cc8e37dc5e12cdfadf08cfa757\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 3191,\n      \"stored\": 3191\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "output-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a26ad9729b-10ced-f5ab\",\n  \"stderr\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"7b22636c65616e75705f7365636f6e6473223a20332c2022636f6c645f7175616c696669636174696f6e223a2066616c73652c2022686973746f726963616c5f64657363656e64616e745f696e76656e746f72795f636f6d706c657465223a2066616c73652c2022696e7075745f736861323536223a202236313461323663383164316435383838313961613934653839653834353962663836383231316463393533316633393038333134383539663934663232643364222c20226d6574686f645f6166746572223a207b222f6465762f73686d2f68657074612d61363039352d61726d36342d7363616c61722d7061636b65742d76312f48657074612d6d657461646174612d617474656d707430332f746f6f6c732f6869615f73656c66686f73745f70726f636573735f6f776e65722e7079223a207b226279746573223a2031373630312c202270617468223a20222f6465762f73686d2f68657074612d61363039352d61726d36342d7363616c61722d7061636b65742d76312f48657074612d6d657461646174612d617474656d707430332f746f6f6c732f6869615f73656c66686f73745f70726f636573735f6f776e65722e7079222c2022736861323536223a202233363934363038326233333435663435656532623238663166383130613232393336643138326135383663643034303431353464666230316233626435336132227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6c61756e636865725f76312e7079223a207b226279746573223a20343539382c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6c61756e636865725f76312e7079222c2022736861323536223a202261653438373138363635373234363963646234333131623765373637333739346534353764653230653263373964633436376238393132323966653065663435227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6d657461646174612d696e7075742d617474656d707430322e6a736f6e223a207b226279746573223a203731343032392c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6d657461646174612d696e7075742d617474656d707430322e6a736f6e222c2022736861323536223a202236313461323663383164316435383838313961613934653839653834353962663836383231316463393533316633393038333134383539663934663232643364227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f707265706172655f76322e7079223a207b226279746573223a2033333433302c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f707265706172655f76322e7079222c2022736861323536223a202264383735356236383636656639396362313935373732313139666662626563663663323538626439336435613964646332663533666135633935353663393730227d7d2c20226d6574686f645f6265666f7265223a207b222f6465762f73686d2f68657074612d61363039352d61726d36342d7363616c61722d7061636b65742d76312f48657074612d6d657461646174612d617474656d707430332f746f6f6c732f6869615f73656c66686f73745f70726f636573735f6f776e65722e7079223a207b226279746573223a2031373630312c202270617468223a20222f6465762f73686d2f68657074612d61363039352d61726d36342d7363616c61722d7061636b65742d76312f48657074612d6d657461646174612d617474656d707430332f746f6f6c732f6869615f73656c66686f73745f70726f636573735f6f776e65722e7079222c2022736861323536223a202233363934363038326233333435663435656532623238663166383130613232393336643138326135383663643034303431353464666230316233626435336132227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6c61756e636865725f76312e7079223a207b226279746573223a20343539382c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6c61756e636865725f76312e7079222c2022736861323536223a202261653438373138363635373234363963646234333131623765373637333739346534353764653230653263373964633436376238393132323966653065663435227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6d657461646174612d696e7075742d617474656d707430322e6a736f6e223a207b226279746573223a203731343032392c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f6d657461646174612d696e7075742d617474656d707430322e6a736f6e222c2022736861323536223a202236313461323663383164316435383838313961613934653839653834353962663836383231316463393533316633393038333134383539663934663232643364227d2c20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f707265706172655f76322e7079223a207b226279746573223a2033333433302c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f6d6574686f64732f707265706172655f76322e7079222c2022736861323536223a202264383735356236383636656639396362313935373732313139666662626563663663323538626439336435613964646332663533666135633935353663393730227d7d2c20226d6574686f64735f756e6368616e676564223a20747275652c20226e61746976655f7175616c696669636174696f6e223a2066616c73652c20226f776e6564223a207b226279746573223a20323031312c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f65766964656e63652f6d657461646174612d617474656d707430322f6f776e65642d726573756c742e6a736f6e222c2022736861323536223a202266376662643032386461653435613262386439306533613234663539373730623966363233623161343230333934313039383138666638613633376536623936227d2c20227175616c696669636174696f6e5f7365636f6e6473223a203138302c2022736368656d61223a202268657074612e61756469742e636f72652d6a736f6e2d61726d36342d7369782d6f776e65722e6d657461646174612d6f776e65642d726573756c742e7631222c202273636f7065223a20224d455441444154415f4f4e4c595f4e4f545f5155414c494649434154494f4e222c20227365636f6e6473223a203131332e36393530323934313139333035392c2022736f6c7665725f7175616c696669636174696f6e223a2066616c73652c2022737461747573223a202250415353222c202273756d6d617279223a207b226279746573223a203138313134362c202270617468223a20222f686f6d652f71712f68657074612d61363039352d636f72652d6a736f6e2d61726d36342d7369782d6f776e65722d76332f65766964656e63652f6d657461646174612d617474656d707430322f73756d6d6172792e6a736f6e222c2022736861323536223a202264653763326534623630306161396161333932326365616337643033356238353863383365653932336462303237616430313361383032363162336433663834227d2c2022756e6974746573745f657865637574696f6e73223a20307d0a\",\n    \"eof\": true,\n    \"next_offset\": 3191,\n    \"offset\": 0,\n    \"size\": 3191,\n    \"text\": \"{\\\"cleanup_seconds\\\": 3, \\\"cold_qualification\\\": false, \\\"historical_descendant_inventory_complete\\\": false, \\\"input_sha256\\\": \\\"614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d\\\", \\\"method_after\\\": {\\\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03/tools/hia_selfhost_process_owner.py\\\": {\\\"bytes\\\": 17601, \\\"path\\\": \\\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03/tools/hia_selfhost_process_owner.py\\\", \\\"sha256\\\": \\\"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\\\": {\\\"bytes\\\": 4598, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\\\", \\\"sha256\\\": \\\"ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json\\\": {\\\"bytes\\\": 714029, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json\\\", \\\"sha256\\\": \\\"614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py\\\": {\\\"bytes\\\": 33430, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py\\\", \\\"sha256\\\": \\\"d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970\\\"}}, \\\"method_before\\\": {\\\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03/tools/hia_selfhost_process_owner.py\\\": {\\\"bytes\\\": 17601, \\\"path\\\": \\\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03/tools/hia_selfhost_process_owner.py\\\", \\\"sha256\\\": \\\"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\\\": {\\\"bytes\\\": 4598, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\\\", \\\"sha256\\\": \\\"ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json\\\": {\\\"bytes\\\": 714029, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-attempt02.json\\\", \\\"sha256\\\": \\\"614a26c81d1d588819aa94e89e8459bf868211dc9531f3908314859f94f22d3d\\\"}, \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py\\\": {\\\"bytes\\\": 33430, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py\\\", \\\"sha256\\\": \\\"d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970\\\"}}, \\\"methods_unchanged\\\": true, \\\"native_qualification\\\": false, \\\"owned\\\": {\\\"bytes\\\": 2011, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/evidence/metadata-attempt02/owned-result.json\\\", \\\"sha256\\\": \\\"f7fbd028dae45a2b8d90e3a24f59770b9f623b1a420394109818ff8a637e6b96\\\"}, \\\"qualification_seconds\\\": 180, \\\"schema\\\": \\\"hepta.audit.core-json-arm64-six-owner.metadata-owned-result.v1\\\", \\\"scope\\\": \\\"METADATA_ONLY_NOT_QUALIFICATION\\\", \\\"seconds\\\": 113.69502941193059, \\\"solver_qualification\\\": false, \\\"status\\\": \\\"PASS\\\", \\\"summary\\\": {\\\"bytes\\\": 181146, \\\"path\\\": \\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/evidence/metadata-attempt02/summary.json\\\", \\\"sha256\\\": \\\"de7c2e4b600aa9aa3922ceac7d035b858c83ee923db027ad013a80261b3d3f84\\\"}, \\\"unittest_executions\\\": 0}\\n\"\n  }\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    }
+  },
+  "new_gate_results": {
+    "metadata": "PASS",
+    "source": "NOT_STARTED",
+    "cold": "NOT_STARTED",
+    "native": "NOT_STARTED"
+  },
+  "source_readback": {
+    "summary": "8fed607f94ef84550a4fdf95f0f03acd951b5d93",
+    "freeze": "2263667efa1426b768a93a12b7ae19036f547c7b",
+    "owned": "c9d07a8c579f2e5178d15ee8f95a438f6b31caaf",
+    "authority": "a2374c7d36a8dcda25361d1983187add41bfeffc"
+  }
+}

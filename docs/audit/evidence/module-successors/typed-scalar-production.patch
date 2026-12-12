@@ -1,0 +1,1340 @@
+diff --git a/docs/HIA_TYPED_SCALAR_MODULES_V1.md b/docs/HIA_TYPED_SCALAR_MODULES_V1.md
+new file mode 100644
+index 0000000..61d6f51
+--- /dev/null
++++ b/docs/HIA_TYPED_SCALAR_MODULES_V1.md
+@@ -0,0 +1,90 @@
++# Typed HIA scalar module objects v1
++
++UNQUALIFIED IMPLEMENTATION DRAFT: no AST, generation, compilation, link or
++execution yet. Parent is the eventual six-owner successor. The separate
++keyword-module integration still has only two fixed relocations.
++
++## Supported slice
++
++Profile: hia.scalar-module-slots.v1-linux-x86_64. Actual primitive Core v8,
++pure effects(), one block, one unsigned/bool scalar result, up to 16 parameters.
++Types: u64=1, usize=2, u32=3, u8=4, bool=5, u16=10. Operations: const,
++int.add.wrap, int.sub.wrap, int.mul.wrap, bit.and/or/xor and direct call.
++Bool supports constants, parameters, call and return. Resources/capabilities/
++borrows/return_loans/effects/branches/multiple results/signed types/other ops
++and all recursion are refused. HIA graph also refuses import cycles.
++
++Unchanged per-object caps: 128 function records INCLUDING imports, 2048 SSA,
++8192 instructions, 1536 blocks, 12000 fixups and 1 MiB input/output/workspace.
++Graph's 1024-function and linker's 64-object capacities do not widen these.
++
++## Native packet and safety preconditions
++
++Original three-buffer byte ABI, full-width observed return. Valid stable
++pairwise-disjoint buffers and no external mutation during the call are required.
++The bridge allocates fresh buffers; this is trusted code custody, not a raw
++pointer sandbox. HIA does discovery/semantics/size before the output-writing
++pass. Refusal may change private workspace but leaves all output unchanged.
++
++Eight little-endian u64 header words:
++magic=ASCII HIAMODC1, version1, module_name_length, import_count0..127,
++export_count0..128, nonzero assembly_length, zero, zero.
++Then module bytes, all imports, all exports, exact HIA assembly.
++Names are 1..128 complete ASCII identifiers. Full u64 values and bounds are
++checked before narrowing; total frame<=1MiB.
++
++Each import:21 u64 words(alias length,target module length,target function
++length,parameter count,return type,16 parameter type slots), then the three
++name byte strings. Unused parameter slots MUST be zero. Imports have no body.
++Each export:two u64 lengths then local alias and logical external function name.
++Native code resolves actual local definitions; re-exported imports and
++duplicates refuse. Public scalar exports must be in this export set.
++
++Private state is [1021888,1027264): fixed metadata,128 import offsets,
++128x32-byte export records. Existing region layouts and1MiB bound do not change.
++
++## HIA-owned final type match
++
++Internal ABI: RDI→16-byte argument slots; RSI→result area. Real HIA calls emit
++E8 plus an undefined symbol/PLT32 relocation with addend-4. Actual callees are
++separately emitted HIA functions, never C/host calls or dummy bodies.
++
++Internal names:
++.hia_slots_v1_effect0.mLLLL<module>fLLLL<function>pNN<TT...>rTT
++LLLL=four lowercase hex length digits, NN=two hex parameter-count digits,
++TT=two hex type-code digits, parameters in order and final return code.
++Lengths make the namespace unambiguous. Dot prefix cannot be a public Core
++identifier. ABI/effect0 are fixed prefix; native HIA derives export suffixes
++from actual parsed signatures and checks caller operands against declarations.
++The SAME native naming code emits imports. Existing HIA ELF linker performs
++complete-byte matching; different signatures/ABI remain unresolved.
++Public SysV scalar wrappers keep their original names and a separate ABI.
++
++Composing API consumes only its just-produced, pinned module objects, not
++arbitrary ELF bytes presented as verified bodies. Existing generic linker
++ability to consume other ELF inputs does not grant typed-module authority.
++
++## Retained host boundary and admission
++
++Existing native graph owns name/privacy/dependency policy. Existing whole-Core
++admission checks real supplied definitions before mechanical per-module source
++framing. Partial module text is NOT independently relabeled VerifiedProgram.
++No fabricated import body enters verification. Python retains JSON/Core
++admission, framing and file publication, not final type-interface matching,
++instruction bytes, relocations or linking.
++
++Three fixed selections(graph/object/linker) retain complete manifest/source/image
++custody. Same compiler SHA is checked before any semantic/byte entry. Official
++builder still requires matching-source cold. Ambient native helper selection
++refuses; no ordinary MCP/default route is added. Build returns an UNEXECUTED
++ELF with retained packets/objects/source identities.
++
++## Required fresh qualification
++
++Strict source/VM/generated identity/capacity controls; real HIA→HIA caller and
++callee with undefined-symbol/RELA evidence and actual linked execution; changed
++callee while caller object remains identical; native signature/ABI mismatch
++refusal; private/unknown/cyclic/unsupported imports; full-width packet/output
++atomicity; three-owner/compiler-before-entry and drift controls. Retain original
++graph/linker ranges and matching-source cold within existing budgets. Current
++keyword/packet/six-owner results do not qualify this new component.
+diff --git a/hepta/hia_scalar_module_object_native.py b/hepta/hia_scalar_module_object_native.py
+new file mode 100644
+index 0000000..a7c2bde
+--- /dev/null
++++ b/hepta/hia_scalar_module_object_native.py
+@@ -0,0 +1,131 @@
++"""Explicit Linux x86-64 typed scalar module and existing HIA linker images.
++
++Trusted native images; this is not an executable sandbox. Selection maps code.
++Only emit_module/link call a native byte entry. No Agent/MCP selection is added.
++"""
++from __future__ import annotations
++import ctypes
++from hashlib import sha256
++import re
++import struct
++from .hia_json_preflight_native import (
++    MAX_IMAGE_BYTES, NativeHiaJsonImage, _installed_json_image, _source_resource_path,
++)
++from .hia_native_helpers import _decode, _path, _read
++from .hia_core_module_graph_native import (
++    NativeCoreModuleGraph, SOURCE as GRAPH_SOURCE, SCHEMA as GRAPH_SCHEMA,
++)
++
++SOURCE = _source_resource_path('examples/hia_bootstrap/scalar_module_object.hepta')
++SCHEMA = 'hepta.hia.scalar-module-object-native.v1'
++PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
++LINK_SOURCE = _source_resource_path('examples/hia_bootstrap/elf_static_linker.hepta')
++LINK_SCHEMA = 'hepta.hia.elf-linker-native.v1'
++MAGIC = int.from_bytes(b'HIAMODC1', 'little')
++LIMIT = 1 << 20
++LINK_LIMIT = 8 << 20
++LINK_WORKSPACE = 16 << 20
++
++class NativeScalarModuleObject(NativeHiaJsonImage):
++    def emit_module(self, packet: bytes) -> bytes:
++        if type(packet) is not bytes or not 64 <= len(packet) <= LIMIT:
++            raise ValueError('typed scalar module packet exceeds the unchanged 1 MiB limit')
++        source = ctypes.create_string_buffer(packet, len(packet))
++        output = ctypes.create_string_buffer(b'\xa5' * LIMIT, LIMIT)
++        workspace = ctypes.create_string_buffer(LIMIT)
++        result = self._entry(source, len(packet), output, LIMIT, workspace, LIMIT)
++        if source.raw != packet:
++            raise RuntimeError('native module producer changed input bytes')
++        if result in (0xffffffff, 0xfffffffe):
++            if output.raw != b'\xa5' * LIMIT:
++                raise RuntimeError('native module refusal modified output')
++            if result == 0xfffffffe:
++                raise OverflowError('native module object exceeds unchanged capacity')
++            raise ValueError('outside pure scalar one-block typed module profile')
++        if not 64 <= result <= LIMIT:
++            raise RuntimeError('native module producer returned an invalid full-width length')
++        obj = output.raw[:result]
++        if (obj[:7] != b'\x7fELF\x02\x01\x01'
++                or struct.unpack_from('<HH', obj, 16) != (1, 62)
++                or output.raw[result:] != b'\xa5' * (LIMIT - result)):
++            raise RuntimeError('native module producer output shape differs')
++        return obj
++
++class NativeModuleElfLinker(NativeHiaJsonImage):
++    def link(self, objects: tuple[bytes, ...], entry: bytes) -> bytes:
++        if (type(objects) is not tuple or not 1 <= len(objects) <= 64
++                or any(type(obj) is not bytes or not 64 <= len(obj) <= LIMIT for obj in objects)
++                or type(entry) is not bytes or not 1 <= len(entry) <= 128):
++            raise ValueError('outside finite module linker input profile')
++        packet = (struct.pack('<4Q', int.from_bytes(b'HIALNK01', 'little'),
++                              len(objects), len(entry), 0)
++                  + entry + b''.join(struct.pack('<Q', len(obj)) + obj for obj in objects))
++        if len(packet) > LINK_LIMIT:
++            raise OverflowError('module linker frame exceeds its existing 8 MiB limit')
++        source = ctypes.create_string_buffer(packet, len(packet))
++        output = ctypes.create_string_buffer(b'\xa5' * LINK_LIMIT, LINK_LIMIT)
++        workspace = ctypes.create_string_buffer(LINK_WORKSPACE)
++        result = self._entry(source, len(packet), output, LINK_LIMIT, workspace, LINK_WORKSPACE)
++        if source.raw != packet:
++            raise RuntimeError('native linker changed object frame')
++        if result in (0xffffffff, 0xfffffffe):
++            if output.raw != b'\xa5' * LINK_LIMIT:
++                raise RuntimeError('native linker refusal modified output')
++            if result == 0xfffffffe:
++                raise OverflowError('native module link exceeds existing linker capacity')
++            raise ValueError('native HIA linker refused module symbols or relocations')
++        if not 64 <= result <= LINK_LIMIT:
++            raise RuntimeError('native linker returned an invalid full-width length')
++        result_bytes = output.raw[:result]
++        if (result_bytes[:7] != b'\x7fELF\x02\x01\x01'
++                or struct.unpack_from('<HH', result_bytes, 16) != (2, 62)
++                or output.raw[result:] != b'\xa5' * (LINK_LIMIT - result)):
++            raise RuntimeError('native linker output shape differs')
++        return result_bytes
++
++class ModuleImageSelection:
++    """Three fixed image roles with complete manifest/source/image custody."""
++    def __init__(self, role: str, manifest_path, expected_sha256: str):
++        roles = {
++            'graph': (GRAPH_SOURCE, GRAPH_SCHEMA, NativeCoreModuleGraph),
++            'object': (SOURCE, SCHEMA, NativeScalarModuleObject),
++            'linker': (LINK_SOURCE, LINK_SCHEMA, NativeModuleElfLinker),
++        }
++        if type(role) is not str or role not in roles:
++            raise ValueError('unknown typed module image role')
++        if type(expected_sha256) is not str or re.fullmatch('[0-9a-f]{64}', expected_sha256) is None:
++            raise ValueError('an exact selected manifest SHA256 is required')
++        source_path, schema, factory = roles[role]
++        manifest = _read(_path(manifest_path), 16384)
++        if sha256(manifest.raw).hexdigest() != expected_sha256:
++            raise ValueError('module image manifest identity mismatch')
++        value = _decode(manifest.raw)
++        if (type(value) is not dict or set(value) != {
++                'schema', 'source_sha256', 'image_path', 'image_sha256', 'compiler_sha256'}
++                or value['schema'] != schema
++                or any(type(value[k]) is not str or re.fullmatch('[0-9a-f]{64}', value[k]) is None
++                       for k in ('source_sha256', 'image_sha256', 'compiler_sha256'))):
++            raise ValueError('invalid typed module image manifest')
++        source = _read(source_path, 1 << 20)
++        image = _read(_path(value['image_path'], manifest.path.parent), MAX_IMAGE_BYTES)
++        if (sha256(source.raw).hexdigest() != value['source_sha256']
++                or sha256(image.raw).hexdigest() != value['image_sha256']):
++            raise ValueError('typed module source/image identity mismatch')
++        self._snapshots = ((manifest, 16384), (source, 1 << 20), (image, MAX_IMAGE_BYTES))
++        self.identity = tuple(sorted({
++            'role': role, 'schema': schema, 'host': 'linux-x86_64-lp64',
++            'manifest_path': str(manifest.path), 'manifest_sha256': expected_sha256,
++            'source_sha256': value['source_sha256'], 'image_path': str(image.path),
++            'image_sha256': value['image_sha256'], 'compiler_sha256': value['compiler_sha256'],
++        }.items()))
++        self.native = _installed_json_image(str(manifest.path), source_path, schema, factory)
++        if (type(self.native) is not factory
++                or self.native.image_sha256 != value['image_sha256']
++                or self.native.admitted_source_sha256 != value['source_sha256']):
++            raise ValueError('loaded typed module image identity mismatch')
++        self.check()
++
++    def check(self):
++        for original, maximum in self._snapshots:
++            if _read(original.path, maximum) != original:
++                raise ValueError('selected typed module file changed')
+diff --git a/hepta/hia_scalar_modules.py b/hepta/hia_scalar_modules.py
+new file mode 100644
+index 0000000..c993784
+--- /dev/null
++++ b/hepta/hia_scalar_modules.py
+@@ -0,0 +1,241 @@
++"""Finite source-tree HIA module objects and existing HIA ELF linker.
++
++HIA owns name/dependency resolution, each actual module's scalar type checking,
++instruction bytes, signature-coded internal names, ELF objects and linking.
++Python retains JSON/Core admission, mechanical framing and file publication.
++No fabricated import definitions, host call stubs, ordinary MCP or execution API.
++"""
++from __future__ import annotations
++import copy
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import struct
++
++from .hia_agent_assembly import _render_assembly_document
++from .hia_core_module_graph_native import link_workspace
++from .hia_program_tools import bounded_json_wire, decode_json
++from .hia_scalar_module_object_native import (
++    LIMIT, MAGIC, PROFILE, ModuleImageSelection,
++)
++
++TYPE_CODES = {'u64': 1, 'usize': 2, 'u32': 3, 'u8': 4, 'bool': 5, 'u16': 10}
++OPS = frozenset(('const', 'int.add.wrap', 'int.sub.wrap', 'int.mul.wrap',
++                 'bit.and', 'bit.or', 'bit.xor', 'call'))
++
++
++def _name_bytes(value):
++    if type(value) is not str:
++        raise ValueError('module identities must be strings')
++    try:
++        raw = value.encode('ascii')
++    except UnicodeError as exc:
++        raise ValueError('module identities must be ASCII') from exc
++    if not 1 <= len(raw) <= 128:
++        raise ValueError('module identities exceed the existing name bound')
++    return raw
++
++
++def module_packet(module, imports, exports, source):
++    """Marshal complete declarations; native HIA checks every field and body."""
++    module_raw = _name_bytes(module)
++    if (type(imports) is not list or len(imports) > 127
++            or type(exports) is not list or len(exports) > 128
++            or type(source) is not bytes or not source):
++        raise ValueError('outside finite typed module framing')
++    data = bytearray(struct.pack('<8Q', MAGIC, 1, len(module_raw),
++                                 len(imports), len(exports), len(source), 0, 0))
++    data.extend(module_raw)
++    for item in imports:
++        if type(item) is not dict or set(item) != {'alias', 'module', 'symbol', 'params', 'returns'}:
++            raise ValueError('invalid exact typed import fields')
++        alias, target, symbol = (_name_bytes(item[k]) for k in ('alias', 'module', 'symbol'))
++        params, returns = item['params'], item['returns']
++        if (type(params) is not list or len(params) > 16 or type(returns) is not list
++                or len(returns) != 1 or any(type(t) is not str or t not in TYPE_CODES for t in params + returns)):
++            raise ValueError('only a complete finite scalar import signature is supported')
++        codes = [TYPE_CODES[t] for t in params]
++        data.extend(struct.pack('<21Q', len(alias), len(target), len(symbol),
++                                len(codes), TYPE_CODES[returns[0]], *codes, *([0] * (16 - len(codes)))))
++        data.extend(alias + target + symbol)
++    for item in exports:
++        if type(item) is not dict or set(item) != {'local', 'symbol'}:
++            raise ValueError('invalid exact typed export fields')
++        local, symbol = _name_bytes(item['local']), _name_bytes(item['symbol'])
++        data.extend(struct.pack('<2Q', len(local), len(symbol)))
++        data.extend(local + symbol)
++    data.extend(source)
++    if len(data) > LIMIT:
++        raise OverflowError('module frame exceeds unchanged 1 MiB source capacity')
++    return bytes(data)
++
++
++def _finite_source(checked):
++    document = checked.as_dict()
++    if document['schema'] != 'hepta.hia.program.v8':
++        raise ValueError('typed module v1 requires actual primitive Core v8')
++    for fn in document['functions']:
++        if (fn['effects'] != [] or 'return_loans' in fn or len(fn['params']) > 16
++                or len(fn['returns']) != 1 or fn['returns'][0] not in TYPE_CODES
++                or any(p['type'] not in TYPE_CODES for p in fn['params'])
++                or len(fn['blocks']) != 1):
++            raise ValueError('typed module v1 requires pure one-block scalar functions')
++        block = fn['blocks'][0]
++        if block['term']['op'] != 'ret' or any(op['op'] not in OPS for op in block['ops']):
++            raise ValueError('unsupported typed module instruction or control flow')
++        for op in block['ops']:
++            if (len(op['out']) != 1 or op['out'][0]['type'] not in TYPE_CODES
++                    or (op['op'] == 'call' and op['attrs']['function'] == fn['name'])):
++                raise ValueError('typed module v1 rejects resources, multiple results and recursion')
++    return document
++
++
++def _frames(raw, checked, graph_receipt):
++    """Copy already resolved definitions; never perform fallback name policy."""
++    original = decode_json(raw)
++    linked = _finite_source(checked)
++    rows = graph_receipt['function_names']
++    functions = linked['functions']
++    if len(rows) != len(functions) or len(original['modules']) > 64:
++        raise ValueError('outside existing linker object capacity')
++    # The unique linked names were chosen by the native graph's result through
++    # its original materializer. These lookups only copy that admitted mapping.
++    by_linked = {fn['name']: i for i, fn in enumerate(functions)}
++    if len(by_linked) != len(functions):
++        raise ValueError('resolved function identity differs')
++    for row, fn in zip(rows, functions, strict=True):
++        if row['linked_name'] != fn['name']:
++            raise ValueError('native graph receipt and actual Core differ')
++    result = []
++    entry_index = graph_receipt['entry_module_index']
++    for mi, module in enumerate(original['modules']):
++        indexes = [i for i, row in enumerate(rows) if row['module_index'] == mi]
++        if not indexes:
++            raise ValueError('typed module requires a real local body')
++        selected = [copy.deepcopy(functions[i]) for i in indexes]
++        imports, targets = [], set()
++        for fn in selected:
++            for operation in fn['blocks'][0]['ops']:
++                if operation['op'] != 'call':
++                    continue
++                target = by_linked[operation['attrs']['function']]
++                if rows[target]['module_index'] == mi or target in targets:
++                    continue
++                targets.add(target)
++                target_fn, target_row = functions[target], rows[target]
++                imports.append({
++                    'alias': target_fn['name'],
++                    'module': original['modules'][target_row['module_index']]['core']['module'],
++                    'symbol': target_row['source_name'],
++                    'params': [p['type'] for p in target_fn['params']],
++                    'returns': list(target_fn['returns']),
++                })
++        if len(indexes) + len(imports) > 128:
++            raise ValueError('module definitions plus typed imports exceed 128 records')
++        original_to_linked = {rows[i]['source_name']: rows[i]['linked_name'] for i in indexes}
++        exports = [{'local': original_to_linked[name], 'symbol': name}
++                   for name in module['exports']]
++        source_document = {'schema': linked['schema'], 'module': module['core']['module'],
++                           'functions': selected}
++        if mi == entry_index:
++            source_document['exports'] = list(graph_receipt['public_export_names'])
++        # This renderer explicitly grants no VerifiedProgram. The exact real
++        # whole workspace was admitted above; imports remain declarations and
++        # are reparsed/checked by the native module compiler, never stub bodies.
++        source = _render_assembly_document(source_document).encode()
++        packet = module_packet(module['core']['module'], imports, exports, source)
++        result.append({'module_index': mi, 'module': module['core']['module'],
++                       'imports': imports, 'exports': exports, 'source': source, 'packet': packet})
++    return linked, result
++
++
++def build_scalar_workspace(document, destination, *, entry,
++                           graph_manifest, graph_manifest_sha256,
++                           object_manifest, object_manifest_sha256,
++                           linker_manifest, linker_manifest_sha256):
++    if any(value for key, value in os.environ.items()
++           if key.startswith('HEPTA_HIA_') and key.endswith('_MANIFEST')):
++        raise ValueError('typed scalar module profile cannot mix ambient native helper selections')
++    output = Path(destination)
++    if (not output.is_absolute() or output.exists() or output.is_symlink()
++            or output.parent.resolve(strict=True) != output.parent):
++        raise ValueError('a new absolute output under an existing non-symlink parent is required')
++    from tools.build_hia_json_preflight import current_sources
++    source_snapshot = current_sources()
++    selections = (
++        ModuleImageSelection('graph', graph_manifest, graph_manifest_sha256),
++        ModuleImageSelection('object', object_manifest, object_manifest_sha256),
++        ModuleImageSelection('linker', linker_manifest, linker_manifest_sha256),
++    )
++    identities = tuple(dict(s.identity) for s in selections)
++    if len({value['compiler_sha256'] for value in identities}) != 1:
++        raise ValueError('all three native module roles require the same compiler SHA256')
++    raw = bounded_json_wire(document, 8 << 20) if type(document) is not bytes else document
++    if len(raw) > 8 << 20:
++        raise ValueError('workspace exceeds original 8 MiB input')
++    for selected in selections:
++        selected.check()
++    checked, graph_receipt = link_workspace(raw, native=selections[0].native)
++    linked, frames = _frames(raw, checked, graph_receipt)
++    entry_bytes = _name_bytes(entry)
++    public = graph_receipt['public_export_names']
++    entry_fn = next((fn for fn in linked['functions'] if fn['name'] == entry), None)
++    if entry not in public or entry_fn is None or entry_fn['params']:
++        raise ValueError('existing native linker entry must be an explicit zero-argument scalar export')
++    objects = []
++    for row in frames:
++        for selected in selections:
++            selected.check()
++        objects.append(selections[1].native.emit_module(row['packet']))
++    for selected in selections:
++        selected.check()
++    executable = selections[2].native.link(tuple(objects), entry_bytes)
++    if current_sources() != source_snapshot:
++        raise ValueError('typed module build source authority changed')
++    for selected in selections:
++        selected.check()
++    if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
++        raise ValueError('typed module publication path changed')
++    output.mkdir(mode=0o700)
++    with (output / 'workspace.json').open('xb') as stream:
++        stream.write(raw)
++    with (output / 'linked-core.json').open('xb') as stream:
++        stream.write(checked.canonical_bytes)
++    retained = []
++    for row, obj in zip(frames, objects, strict=True):
++        base = 'module-' + str(row['module_index'])
++        for suffix, value in (('.hepta', row['source']), ('.packet.bin', row['packet']), ('.o', obj)):
++            with (output / (base + suffix)).open('xb') as stream:
++                stream.write(value)
++        retained.append({k: v for k, v in row.items() if k not in ('source', 'packet')} | {
++            'source_sha256': sha256(row['source']).hexdigest(),
++            'packet_sha256': sha256(row['packet']).hexdigest(),
++            'object_path': base + '.o', 'object_bytes': len(obj), 'object_sha256': sha256(obj).hexdigest(),
++        })
++    executable_path = output / 'linked.elf'
++    with executable_path.open('xb') as stream:
++        stream.write(executable)
++    # Producing an executable object does not authorize running it.
++    record = {
++        'schema': 'hepta.hia.typed-scalar-module-build.v1', 'profile': PROFILE,
++        'status': 'NATIVE_MODULE_OBJECTS_LINKED_UNEXECUTED',
++        'workspace_sha256': sha256(raw).hexdigest(), 'core_sha256': checked.sha256,
++        'native_graph_receipt': graph_receipt, 'native_images': identities,
++        'compiler_sha256': identities[0]['compiler_sha256'], 'source_manifest': source_snapshot,
++        'modules': retained, 'entry': entry, 'executable_sha256': sha256(executable).hexdigest(),
++        'native_entries': {'graph': 1, 'module_object': len(objects), 'linker': 1},
++        'type_interface_match_owner': 'HIA-signature-coded-symbols-and-HIA-linker',
++        'host_JSON_Core_admission_framing_filesystem_custody': True,
++        'fake_import_bodies': False, 'host_instruction_or_relocation_emission': False,
++        'target_executed': False, 'all_input_refinement_proved': False,
++        'general_module_ABI': False, 'default_MCP_or_compiler_activated': False,
++    }
++    for selected in selections:
++        selected.check()
++    if current_sources() != source_snapshot:
++        raise ValueError('source authority changed during publication')
++    with (output / 'build.json').open('x') as stream:
++        json.dump(record, stream, indent=2, sort_keys=True)
++        stream.write('\n')
++    return executable_path
+diff --git a/tools/build_hia_json_preflight.py b/tools/build_hia_json_preflight.py
+index c747eca..776cd3a 100644
+--- a/tools/build_hia_json_preflight.py
++++ b/tools/build_hia_json_preflight.py
+@@ -68,6 +68,7 @@
+                   'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
+                   'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
+                   'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
++                  'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
+                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
+                   'agent-journal': ('agent_journal', 'agent-journal'),
+                   'execution-budget': ('execution_budget', 'execution-budget'),
+diff --git a/tools/build_hia_scalar_module_object.py b/tools/build_hia_scalar_module_object.py
+new file mode 100644
+index 0000000..935d65e
+--- /dev/null
++++ b/tools/build_hia_scalar_module_object.py
+@@ -0,0 +1,19 @@
++"""Build the finite typed module object HIA component; no activation."""
++from __future__ import annotations
++import argparse
++from pathlib import Path
++from tools.build_hia_json_preflight import build as build_application
++
++def build(output: Path, compiler: Path, cold_report: Path) -> Path:
++    return build_application(output, compiler, cold_report, candidate='scalar-module-object')
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--compiler', type=Path, required=True)
++    parser.add_argument('--cold-report', type=Path, required=True)
++    parser.add_argument('--output', type=Path, required=True)
++    args = parser.parse_args()
++    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/compile_hia_scalar_modules.py b/tools/compile_hia_scalar_modules.py
+new file mode 100644
+index 0000000..76fb601
+--- /dev/null
++++ b/tools/compile_hia_scalar_modules.py
+@@ -0,0 +1,25 @@
++"""Explicit finite typed module-object production; no target execution."""
++from __future__ import annotations
++import argparse
++from pathlib import Path
++from hepta.hia_scalar_modules import build_scalar_workspace
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--source', type=Path, required=True)
++    parser.add_argument('--output', type=Path, required=True)
++    parser.add_argument('--entry', required=True)
++    for role in ('graph', 'object', 'linker'):
++        parser.add_argument('--' + role + '-manifest', type=Path, required=True)
++        parser.add_argument('--' + role + '-manifest-sha256', required=True)
++    args = parser.parse_args()
++    with args.source.open('rb') as stream:
++        raw = stream.read((8 << 20) + 1)
++    options = {role + '_manifest': getattr(args, role + '_manifest')
++               for role in ('graph', 'object', 'linker')}
++    options.update({role + '_manifest_sha256': getattr(args, role + '_manifest_sha256')
++                    for role in ('graph', 'object', 'linker')})
++    print(build_scalar_workspace(raw, args.output, entry=args.entry, **options))
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/generate_hia_scalar_module_object.py b/tools/generate_hia_scalar_module_object.py
+new file mode 100644
+index 0000000..319b027
+--- /dev/null
++++ b/tools/generate_hia_scalar_module_object.py
+@@ -0,0 +1,786 @@
++"""Author a finite typed HIA-to-HIA module object producer.
++
++Only source authoring happens here. The generated HIA parses declarations and
++real function bodies, checks types, emits x86-64 text/undefined symbols/RELA and
++writes the complete ELF object. Existing compiler limits and default grammar
++remain unchanged. No import body or host call substitutes for an external call.
++"""
++from __future__ import annotations
++import ast
++from pathlib import Path
++from hepta.hia_agent_assembly import render_assembly
++from tools import generate_hia_selfhost as base
++
++PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
++MAGIC = int.from_bytes(b'HIAMODC1', 'little')
++MBASE = 1021888
++IMPORTS = MBASE + 256
++EXPORTS = MBASE + 1280
++SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/scalar_module_object.hepta'
++REUSED = (
++    'next_token', 'keyword', 'is_word', 'decimal', 'match', 'identifier',
++    'same_identifier', 'lookup_identifier', 'read_function_name', 'read_value_name',
++    'reserved_function', 'parse_params', 'define', 'variable', 'fail', 'put', 'get',
++    'state_put32', 'state_get32', 'adjacent', 'separated', 'scalar_literal',
++    'integer_type', 'integer_width', 'signed_type', 'scalar_type', 'frame', 'load_var', 'store_var',
++    'copy_argument', 'function_start', 'mem', 'normalize', 'emit', 'emit4', 'emit8',
++    'emit_bytes', 'write4', 'align8', 'elf_begin', 'elf_section', 'export_wrapper',
++    'read_exports', 'validate_exports', 'export_loader_hook', 'account_nodes',
++    'check_calls',
++)
++
++SOURCE = r'''
++
++def compile(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    if length(w) < 1048576:
++        return 4294967294
++    if length(s) > 1048576:
++        return 4294967295
++    if length(o) > 1048576:
++        return 4294967294
++    fill_range(w, 0, 1048576, 0)
++    if module_frame(s, w) == 0:
++        return 4294967295
++    round = 0
++    phase = 0
++    while round < 4:
++        phase = 0
++        if round > 1:
++            phase = round - 1
++        fill_range(w, 0, 2048, 0)
++        put(w, 48, phase)
++        put(w, 248, 4)
++        put(w, 432, 0)
++        if round == 0:
++            put(w, 432, 1)
++        put(w, 64, get(w, MBASE + 16))
++        put(w, 1024, get(w, MBASE + 48))
++        put(w, MBASE + 56, 0)
++        put(w, 0, get(w, MBASE + 32))
++        next_token(s, w)
++        expect(s, w, @hia-asm.v1@)
++        expect(s, w, @hepta.hia.program.v8@)
++        if get(w, 32) != 0:
++            fail(w, 67)
++        identifier(s, w)
++        if module_equal(s, get(w, 456), get(w, 464), 64, get(w, MBASE + 8)) == 0:
++            fail(w, 67)
++        next_token(s, w)
++        expect(s, w, 10)
++        read_exports(s, w)
++        put(w, 232, 1)
++        put(w, 640, 1)
++        elf_begin(o, w)
++        put(w, 240, get(w, 56))
++        while get(w, 8) == @fn@ and get(w, 40) == 0:
++            module_function(s, o, w)
++        expect(s, w, 0)
++        if get(w, 64) <= get(w, MBASE + 16):
++            fail(w, 1)
++        if get(w, 40) != 0:
++            return 4294967295
++        if round == 0:
++            put(w, MBASE + 48, get(w, 64))
++        else:
++            if get(w, 64) != get(w, MBASE + 48):
++                return 4294967295
++        if round == 1:
++            check_calls(w)
++        if round > 0:
++            validate_exports(s, w)
++            module_exports(s, w)
++        if get(w, 40) != 0:
++            return 4294967295
++        if phase > 0:
++            module_finish(s, o, w)
++        if phase == 1 and get(w, 56) > length(o):
++            return 4294967294
++        round = round + 1
++    fix_all(o, w)
++    if get(w, 40) != 0:
++        return 4294967295
++    return get(w, 56)
++
++def module_uint(s:readbuf, at:u64) -> u64:
++    value = 0
++    i = 0
++    while i < 8:
++        value = value | (byte(s, at + i) << (i * 8))
++        i = i + 1
++    return value
++
++def module_type(t:u64) -> u64:
++    if (t >= 1 and t <= 5) or t == 10:
++        return 1
++    return 0
++
++def module_equal(s:readbuf, a:u64, an:u64, b:u64, bn:u64) -> u64:
++    if an != bn:
++        return 0
++    i = 0
++    while i < an:
++        if byte(s, a + i) != byte(s, b + i):
++            return 0
++        i = i + 1
++    return 1
++
++def module_name(s:readbuf, w:mutbuf, at:u64, size:u64) -> u64:
++    if size == 0 or size > 128 or at > length(s) or size > length(s) - at:
++        return 0
++    i = 0
++    h = 5381
++    c = 0
++    good = 0
++    while i < size:
++        c = byte(s, at + i)
++        good = 0
++        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95:
++            good = 1
++        if i != 0 and c >= 48 and c <= 57:
++            good = 1
++        if good == 0:
++            return 0
++        h = ((h * 33) ^ c) & 4294967295
++        i = i + 1
++    if size >= 6:
++        if match(s, at, 6, 6, 104871984914271, 0, 0, 0) == 1:
++            return 0
++    if reserved_function(s, at, size) == 1:
++        return 0
++    put(w, 456, at)
++    put(w, 464, size)
++    put(w, 472, h)
++    return 1
++
++def module_frame(s:readbuf, w:mutbuf) -> u64:
++    if length(s) < 64:
++        return 0
++    if module_uint(s, 0) != MAGIC or module_uint(s, 8) != 1:
++        return 0
++    nm = module_uint(s, 16)
++    ni = module_uint(s, 24)
++    ne = module_uint(s, 32)
++    ns = module_uint(s, 40)
++    if module_uint(s, 48) != 0 or module_uint(s, 56) != 0:
++        return 0
++    if ni > 127 or ne > 128 or ns == 0:
++        return 0
++    if module_name(s, w, 64, nm) == 0:
++        return 0
++    put(w, MBASE + 8, nm)
++    put(w, MBASE + 16, ni)
++    put(w, MBASE + 24, ne)
++    pos = 64 + nm
++    i = 0
++    j = 0
++    na = 0
++    nt = 0
++    nf = 0
++    count = 0
++    result = 0
++    fb = 0
++    value = 0
++    while i < ni:
++        if pos > length(s) or 168 > length(s) - pos:
++            return 0
++        put(w, IMPORTS + i * 8, pos)
++        na = module_uint(s, pos)
++        nt = module_uint(s, pos + 8)
++        nf = module_uint(s, pos + 16)
++        count = module_uint(s, pos + 24)
++        result = module_uint(s, pos + 32)
++        if count > 16 or module_type(result) == 0:
++            return 0
++        fb = FBASE + i * FSTRIDE
++        put(w, fb + 24, count)
++        put(w, fb + 32, result)
++        put(w, fb + 184, 1)
++        j = 0
++        while j < 16:
++            value = module_uint(s, pos + 40 + j * 8)
++            if j < count:
++                if module_type(value) == 0:
++                    return 0
++                put(w, fb + 48 + j * 8, value)
++            else:
++                if value != 0:
++                    return 0
++            j = j + 1
++        pos = pos + 168
++        if module_name(s, w, pos, na) == 0:
++            return 0
++        if lookup_identifier(s, w, FBASE + 240, FSTRIDE, i) != i:
++            return 0
++        put(w, fb + 240, pos)
++        put(w, fb + 248, na)
++        put(w, fb + 256, get(w, 472))
++        pos = pos + na
++        if module_name(s, w, pos, nt) == 0:
++            return 0
++        if module_equal(s, pos, nt, 64, nm) == 1:
++            return 0
++        pos = pos + nt
++        if module_name(s, w, pos, nf) == 0:
++            return 0
++        pos = pos + nf
++        i = i + 1
++    i = 0
++    while i < ne:
++        if pos > length(s) or 16 > length(s) - pos:
++            return 0
++        na = module_uint(s, pos)
++        nf = module_uint(s, pos + 8)
++        put(w, EXPORTS + i * 32, pos)
++        pos = pos + 16
++        if module_name(s, w, pos, na) == 0:
++            return 0
++        pos = pos + na
++        if module_name(s, w, pos, nf) == 0:
++            return 0
++        j = 0
++        while j < i:
++            if module_equal(s, pos, nf, get(w, EXPORTS + j * 32 + 16), get(w, EXPORTS + j * 32 + 24)) == 1:
++                return 0
++            j = j + 1
++        put(w, EXPORTS + i * 32 + 16, pos)
++        put(w, EXPORTS + i * 32 + 24, nf)
++        pos = pos + nf
++        i = i + 1
++    if pos > length(s) or ns != length(s) - pos:
++        return 0
++    put(w, MBASE + 32, pos)
++    put(w, MBASE + 40, ns)
++    return 1
++
++def expect(s:readbuf, w:mutbuf, kind:u64) -> u64:
++    if kind == 256 or kind == 260:
++        return read_value_name(s, w, kind)
++    value = get(w, 16)
++    if get(w, 8) != kind:
++        fail(w, 45)
++    if get(w, 40) == 0:
++        next_token(s, w)
++    return value
++
++def read_type(s:readbuf, w:mutbuf) -> u64:
++    token = get(w, 8)
++    next_token(s, w)
++    t = token - @u64@ + 1
++    if token < @u64@ or token > @unit@ or module_type(t) == 0:
++        return fail(w, 41)
++    return t
++
++def module_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
++    expect(s, w, @fn@)
++    separated(w)
++    f = read_function_name(s, w, 1)
++    adjacent(w)
++    if f != get(w, 64) or f >= 128:
++        return fail(w, 2)
++    put(w, 72, f)
++    put(w, 64, f + 1)
++    fb = FBASE + f * FSTRIDE
++    if get(w, 432) == 1:
++        put(w, fb + 8, get(w, 80))
++        put(w, fb + 16, 1)
++        put(w, fb + 40, 0)
++        put(w, fb + 184, 1)
++        put(w, fb + 264, 0)
++    fill_range(w, 955152, 49152, 0)
++    fill_range(w, VBASE, 32768, 0)
++    put(w, 480, 0)
++    put(w, 88, get(w, 80))
++    put(w, 96, 0)
++    count = parse_params(s, w, 1)
++    account_nodes(w, 12 + count * 6)
++    expect(s, w, 45)
++    adjacent(w)
++    expect(s, w, 62)
++    expect(s, w, 40)
++    rt = read_type(s, w)
++    expect(s, w, 41)
++    if get(w, 432) == 1:
++        put(w, fb + 24, count)
++        put(w, fb + 32, rt)
++        put(w, fb + 176, 0)
++    else:
++        if count != get(w, fb + 24) or rt != get(w, fb + 32):
++            fail(w, 24)
++    separated(w)
++    expect(s, w, @effects@)
++    adjacent(w)
++    expect(s, w, 40)
++    expect(s, w, 41)
++    separated(w)
++    expect(s, w, @entry@)
++    adjacent(w)
++    expect(s, w, 40)
++    adjacent(w)
++    if get(w, 32) != 0:
++        fail(w, 48)
++    identifier(s, w)
++    put(w, MBASE + 72, get(w, 456))
++    put(w, MBASE + 80, get(w, 464))
++    put(w, MBASE + 88, get(w, 472))
++    next_token(s, w)
++    adjacent(w)
++    expect(s, w, 41)
++    expect(s, w, 10)
++    expect(s, w, @block@)
++    separated(w)
++    if get(w, 32) != 0:
++        fail(w, 48)
++    identifier(s, w)
++    if same_identifier(s, w, MBASE + 72) != 1:
++        fail(w, 9)
++    next_token(s, w)
++    adjacent(w)
++    n = parse_params(s, w, 0)
++    if n != count:
++        fail(w, 9)
++    expect(s, w, 10)
++    function_start(o, w)
++    while get(w, 8) != @ret@ and get(w, 40) == 0:
++        module_instruction(s, o, w)
++    expect(s, w, @ret@)
++    adjacent(w)
++    expect(s, w, 40)
++    v = expect(s, w, 256)
++    if variable(w, v) != rt:
++        fail(w, 24)
++    expect(s, w, 41)
++    expect(s, w, 10)
++    expect(s, w, @end@)
++    expect(s, w, 10)
++    load_var(o, w, 0, v, 0)
++    normalize(o, w, rt)
++    mem(o, w, 139, 6, 5, 18446744073709551608)
++    mem(o, w, 137, 0, 6, 0)
++    emit(o, w, 201)
++    emit(o, w, 195)
++    put(w, 80, get(w, 80) + 1)
++    if get(w, 80) > 1536:
++        fail(w, 3)
++    return 0
++
++def module_arguments(s:readbuf, w:mutbuf) -> u64:
++    expect(s, w, 40)
++    n = 0
++    v = 0
++    while get(w, 8) != 41 and get(w, 40) == 0:
++        if n >= 16:
++            return fail(w, 7)
++        v = expect(s, w, 256)
++        variable(w, v)
++        put(w, ARGS + n * 8, v)
++        n = n + 1
++        if get(w, 8) != 41:
++            expect(s, w, 44)
++            if get(w, 8) == 41:
++                fail(w, 10)
++    expect(s, w, 41)
++    return n
++
++def module_instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
++    if get(w, 112) >= MAX_INSTRUCTIONS:
++        return fail(w, 54)
++    put(w, 112, get(w, 112) + 1)
++    v = expect(s, w, 256)
++    expect(s, w, 58)
++    t = read_type(s, w)
++    expect(s, w, 61)
++    op = get(w, 8)
++    if op != @const@ and op != @call@ and op != @int.add.wrap@ and op != @int.sub.wrap@ and op != @int.mul.wrap@ and op != @bit.and@ and op != @bit.or@ and op != @bit.xor@:
++        return fail(w, 36)
++    next_token(s, w)
++    adjacent(w)
++    n = module_arguments(s, w)
++    account_nodes(w, 9 + n)
++    x = 0
++    i = 0
++    av = 0
++    at = 0
++    if op == @const@:
++        separated(w)
++        expect(s, w, 123)
++        expect(s, w, @value@)
++        expect(s, w, 58)
++        x = scalar_literal(s, w, t)
++        expect(s, w, 125)
++        if n != 0:
++            fail(w, 22)
++        emit(o, w, 72)
++        emit(o, w, 184)
++        emit8(o, w, x)
++    else:
++        if op == @call@:
++            separated(w)
++            expect(s, w, 123)
++            expect(s, w, @function@)
++            expect(s, w, 58)
++            x = read_function_name(s, w, 0)
++            expect(s, w, 125)
++            if get(w, 432) == 0:
++                if x >= get(w, 1024) or x == get(w, 72):
++                    return fail(w, 23)
++                fb = FBASE + x * FSTRIDE
++                if n != get(w, fb + 24) or t != get(w, fb + 32):
++                    return fail(w, 24)
++                if get(w, 48) == 0:
++                    store(w, CBASE + get(w, 72) * 128 + x, 1)
++                while i < n:
++                    av = get(w, ARGS + i * 8)
++                    at = variable(w, av)
++                    if at != get(w, fb + 48 + i * 8):
++                        return fail(w, 25)
++                    copy_argument(o, w, av, i, at)
++                    i = i + 1
++                mem(o, w, 141, 7, 5, 0 - frame(w))
++                mem(o, w, 141, 6, 5, 0 - frame(w) + 512)
++                emit(o, w, 232)
++                relocation(o, w, 1, x)
++                mem(o, w, 139, 0, 5, 0 - frame(w) + 512)
++                normalize(o, w, t)
++        else:
++            if n != 2:
++                return fail(w, 32)
++            a = get(w, ARGS)
++            b = get(w, ARGS + 8)
++            if variable(w, a) != t or variable(w, b) != t or t == 5:
++                return fail(w, 34)
++            module_operation(o, w, op, a, b, t)
++    define(w, v, t)
++    if get(w, 40) != 0:
++        return 0
++    store_var(o, w, v, 0)
++    expect(s, w, 10)
++    return 0
++
++def module_operation(o:mutbuf, w:mutbuf, op:u64, a:u64, b:u64, t:u64) -> u64:
++    load_var(o, w, 0, a, 0)
++    load_var(o, w, 1, b, 0)
++    emit(o, w, 72)
++    if op == @int.add.wrap@:
++        emit(o, w, 1)
++        emit(o, w, 200)
++    if op == @int.sub.wrap@:
++        emit(o, w, 41)
++        emit(o, w, 200)
++    if op == @int.mul.wrap@:
++        emit(o, w, 15)
++        emit(o, w, 175)
++        emit(o, w, 193)
++    if op == @bit.and@:
++        emit(o, w, 33)
++        emit(o, w, 200)
++    if op == @bit.or@:
++        emit(o, w, 9)
++        emit(o, w, 200)
++    if op == @bit.xor@:
++        emit(o, w, 49)
++        emit(o, w, 200)
++    normalize(o, w, t)
++    return 0
++
++def relocation(o:mutbuf, w:mutbuf, kind:u64, target:u64) -> u64:
++    n = get(w, 224)
++    if n >= MAX_RELOCATIONS:
++        return fail(w, 44)
++    if kind == 1 and target < get(w, MBASE + 16):
++        put(w, MBASE + 56, get(w, MBASE + 56) + 1)
++    if get(w, 48) == 2:
++        put(w, FIXBASE + n * 24, get(w, 56))
++        put(w, FIXBASE + n * 24 + 8, kind)
++        put(w, FIXBASE + n * 24 + 16, target)
++    put(w, 224, n + 1)
++    emit4(o, w, 0)
++    return 0
++
++def fix_all(o:mutbuf, w:mutbuf) -> u64:
++    i = 0
++    at = 0
++    target = 0
++    while i < get(w, 224):
++        at = get(w, FIXBASE + i * 24)
++        target = get(w, FIXBASE + i * 24 + 16)
++        if get(w, FIXBASE + i * 24 + 8) != 1:
++            return fail(w, 44)
++        if target >= get(w, MBASE + 16):
++            if target >= get(w, 64):
++                return fail(w, 44)
++            write4(o, at, get(w, FBASE + target * FSTRIDE) - at - 4)
++        i = i + 1
++    return 0
++
++def module_exports(s:readbuf, w:mutbuf) -> u64:
++    i = 0
++    j = 0
++    f = 0
++    record = 0
++    n = get(w, MBASE + 24)
++    while i < n:
++        record = get(w, EXPORTS + i * 32)
++        if module_name(s, w, record + 16, module_uint(s, record)) == 0:
++            return fail(w, 68)
++        f = lookup_identifier(s, w, FBASE + 240, FSTRIDE, get(w, 64))
++        if f < get(w, MBASE + 16) or f == get(w, 64):
++            return fail(w, 68)
++        j = 0
++        while j < i:
++            if get(w, EXPORTS + j * 32 + 8) == f:
++                return fail(w, 68)
++            j = j + 1
++        put(w, EXPORTS + i * 32 + 8, f)
++        i = i + 1
++    i = 0
++    while i < get(w, 648):
++        f = get(w, 1010448 + i * 48 + 24)
++        j = 0
++        while j < n and get(w, EXPORTS + j * 32 + 8) != f:
++            j = j + 1
++        if j == n:
++            return fail(w, 68)
++        i = i + 1
++    return 0
++
++def module_hex(o:mutbuf, w:mutbuf, value:u64, digits:u64) -> u64:
++    n = digits
++    shift = 0
++    c = 0
++    while n > 0:
++        n = n - 1
++        shift = n * 4
++        c = (value >> shift) & 15
++        if c < 10:
++            c = c + 48
++        else:
++            c = c + 87
++        emit(o, w, c)
++    return 0
++
++def module_namespace_size(nm:u64, nf:u64, count:u64) -> u64:
++    return NAMESPACE_PREFIX_SIZE + 16 + nm + nf + count * 2
++
++def module_namespace(s:readbuf, o:mutbuf, w:mutbuf, ma:u64, nm:u64, fa:u64, nf:u64, fb:u64) -> u64:
++    NAMESPACE_PREFIX_EMIT
++    emit(o, w, 109)
++    module_hex(o, w, nm, 4)
++    i = 0
++    while i < nm:
++        emit(o, w, byte(s, ma + i))
++        i = i + 1
++    emit(o, w, 102)
++    module_hex(o, w, nf, 4)
++    i = 0
++    while i < nf:
++        emit(o, w, byte(s, fa + i))
++        i = i + 1
++    emit(o, w, 112)
++    count = get(w, fb + 24)
++    module_hex(o, w, count, 2)
++    i = 0
++    while i < count:
++        module_hex(o, w, get(w, fb + 48 + i * 8), 2)
++        i = i + 1
++    emit(o, w, 114)
++    module_hex(o, w, get(w, fb + 32), 2)
++    emit(o, w, 0)
++    return 0
++
++def module_symbol(o:mutbuf, w:mutbuf, name:u64, section:u64, value:u64, size:u64, hidden:u64) -> u64:
++    emit8(o, w, name | (18 << 32) | (hidden << 40) | (section << 48))
++    emit8(o, w, value)
++    emit8(o, w, size)
++    return 0
++
++def module_finish(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
++    ni = get(w, MBASE + 16)
++    ne = get(w, MBASE + 24)
++    np = get(w, 648)
++    put(w, MBASE + 64, get(w, 56))
++    i = 0
++    j = 0
++    while i < np:
++        export_wrapper(o, w, 1010448 + i * 48)
++        i = i + 1
++    text = get(w, 56) - 64
++    align8(o, w)
++    symbols = get(w, 56)
++    emit8(o, w, 0)
++    emit8(o, w, 0)
++    emit8(o, w, 0)
++    emit8(o, w, 281487861612544)
++    emit8(o, w, 0)
++    emit8(o, w, 0)
++    string_size = 1
++    f = 0
++    fb = 0
++    end = 0
++    record = 0
++    nm = 0
++    nf = 0
++    ma = 0
++    fa = 0
++    i = 0
++    while i < ne:
++        record = EXPORTS + i * 32
++        f = get(w, record + 8)
++        fb = FBASE + f * FSTRIDE
++        end = get(w, MBASE + 64)
++        if f + 1 < get(w, 64):
++            end = get(w, FBASE + (f + 1) * FSTRIDE)
++        module_symbol(o, w, string_size, 1, get(w, fb) - 64, end - get(w, fb), 2)
++        string_size = string_size + module_namespace_size(get(w, MBASE + 8), get(w, record + 24), get(w, fb + 24)) + 1
++        i = i + 1
++    i = 0
++    while i < np:
++        record = 1010448 + i * 48
++        module_symbol(o, w, string_size, 1, get(w, record + 32) - 64, get(w, record + 40), 0)
++        string_size = string_size + get(w, record + 8) + 1
++        i = i + 1
++    i = 0
++    while i < ni:
++        record = get(w, IMPORTS + i * 8)
++        module_symbol(o, w, string_size, 0, 0, 0, 2)
++        string_size = string_size + module_namespace_size(module_uint(s, record + 8), module_uint(s, record + 16), get(w, FBASE + i * FSTRIDE + 24)) + 1
++        i = i + 1
++    strings = get(w, 56)
++    emit(o, w, 0)
++    i = 0
++    while i < ne:
++        record = EXPORTS + i * 32
++        fb = FBASE + get(w, record + 8) * FSTRIDE
++        module_namespace(s, o, w, 64, get(w, MBASE + 8), get(w, record + 16), get(w, record + 24), fb)
++        i = i + 1
++    i = 0
++    while i < np:
++        record = 1010448 + i * 48
++        j = 0
++        while j < get(w, record + 8):
++            emit(o, w, byte(s, get(w, record) + j))
++            j = j + 1
++        emit(o, w, 0)
++        i = i + 1
++    i = 0
++    while i < ni:
++        record = get(w, IMPORTS + i * 8)
++        nm = module_uint(s, record + 8)
++        nf = module_uint(s, record + 16)
++        ma = record + 168 + module_uint(s, record)
++        fa = ma + nm
++        module_namespace(s, o, w, ma, nm, fa, nf, FBASE + i * FSTRIDE)
++        i = i + 1
++    names = get(w, 56)
++    SECTION_NAMES_EMIT
++    align8(o, w)
++    relocs = get(w, 56)
++    i = 0
++    target = 0
++    if get(w, 48) == 1:
++        while i < get(w, MBASE + 56):
++            emit8(o, w, 0)
++            emit8(o, w, 0)
++            emit8(o, w, 0)
++            i = i + 1
++    else:
++        while i < get(w, 224):
++            record = FIXBASE + i * 24
++            target = get(w, record + 16)
++            if get(w, record + 8) == 1 and target < ni:
++                emit8(o, w, get(w, record) - 64)
++                emit8(o, w, ((2 + ne + np + target) << 32) | 4)
++                emit8(o, w, 18446744073709551612)
++            i = i + 1
++    headers = get(w, 56)
++    if get(w, 48) == 2:
++        put(o, 40, headers)
++        write4(o, 60, 262151)
++    elf_section(o, w, 0, 0, 0, 0, 0, 0, 0)
++    elf_section(o, w, 4294967297, 6, 64, text, 0, 16, 0)
++    elf_section(o, w, 8589934599, 0, symbols, (2 + ne + np + ni) * 24, 8589934595, 8, 24)
++    elf_section(o, w, 12884901903, 0, strings, string_size, 0, 1, 0)
++    elf_section(o, w, 12884901911, 0, names, 60, 0, 1, 0)
++    elf_section(o, w, 4294967329, 0, names + 60, 0, 0, 1, 0)
++    elf_section(o, w, 17179869233, 0, relocs, get(w, MBASE + 56) * 24, 4294967298, 8, 24)
++    return 0
++
++'''
++
++NAMESPACE_PREFIX = b'.hia_slots_v1_effect0.'
++SECTION_NAMES = b'\0.text\0.symtab\0.strtab\0.shstrtab\0.note.GNU-stack\0.rela.text\0'
++assert len(SECTION_NAMES) == 60
++assert EXPORTS + 128 * 32 <= 1048576
++
++def _emissions(raw):
++    return '\n    '.join(
++        f'emit_bytes(o, w, {int.from_bytes(raw[i:i+8], "little")}, {len(raw[i:i+8])})'
++        for i in range(0, len(raw), 8))
++
++def source_program():
++    original = base.source_program()
++    original_nodes = ast.parse(original).body
++    definitions = {n.name: n for n in original_nodes}
++    if len(definitions) != len(original_nodes) or not all(isinstance(n, ast.FunctionDef) for n in original_nodes):
++        raise ValueError('original authoring definitions changed')
++    fragments = []
++    for name in REUSED:
++        node = definitions.get(name)
++        if node is None:
++            raise ValueError('missing retained native implementation: ' + name)
++        fragments.append(ast.get_source_segment(original, node) + '\n')
++    own = SOURCE.replace('NAMESPACE_PREFIX_SIZE', str(len(NAMESPACE_PREFIX)))
++    own = own.replace('NAMESPACE_PREFIX_EMIT', _emissions(NAMESPACE_PREFIX))
++    own = own.replace('SECTION_NAMES_EMIT', _emissions(SECTION_NAMES))
++    for key in ('MBASE', 'IMPORTS', 'EXPORTS', 'MAGIC'):
++        own = own.replace(key, str(globals()[key]))
++    for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
++                'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS'):
++        own = own.replace(key, str(getattr(base, key)))
++    for key, value in base.W.items():
++        own = own.replace('@' + key + '@', str(value))
++    text = own + '\n' + '\n'.join(fragments)
++    nodes = ast.parse(text).body
++    names = [n.name for n in nodes]
++    if len(names) != len(set(names)) or names[0] != 'compile':
++        raise ValueError('duplicate or incorrect native module entry')
++    # No external stub declarations or source rewrites enter the compiler's
++    # own Core. These are all actual native functions; native import records
++    # are input data checked by the module compiler at runtime.
++    return text
++
++def document():
++    nodes = ast.parse(source_program()).body
++    names = base._source_function_names(nodes)
++    signatures = {n.name: ([a.annotation.id for a in n.args.args], n.returns.id) for n in nodes}
++    total = base.total_scalar_functions(nodes)
++    functions = []
++    for node in nodes:
++        builder = base.Builder(node, names, signatures, total)
++        builder.statements(node.body)
++        functions.append({'name': names[node.name],
++            'params': [builder.param(x) for x in builder.params],
++            'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
++            'entry': 'b0', 'blocks': builder.blocks})
++    result = base.compact_authoring_cfg({'schema': 'hepta.hia.program.v8',
++        'module': 'selfhost', 'functions': functions})
++    blocks = [b for f in result['functions'] for b in f['blocks']]
++    if (len(result['functions']) > 128 or len(blocks) > 1536
++            or any(len(f['blocks']) > 256 for f in result['functions'])
++            or sum(len(b['ops']) for b in blocks) > base.MAX_INSTRUCTIONS):
++        raise ValueError('native module producer exceeds unchanged compiler capacities')
++    return result
++
++def main():
++    import sys
++    if sys.argv[1:] not in ([], ['--check']):
++        raise SystemExit('usage: python -m tools.generate_hia_scalar_module_object [--check]')
++    source = render_assembly(document())
++    if sys.argv[1:]:
++        if not SOURCE_PATH.is_file() or SOURCE_PATH.read_bytes() != source.encode():
++            raise SystemExit('generated scalar module object source is stale')
++    else:
++        SOURCE_PATH.write_text(source)
++    print(SOURCE_PATH)
++
++if __name__ == '__main__':
++    main()

@@ -1,0 +1,51 @@
+{
+  "schema": "hepta.audit.independent-runtime692be-stdio-method-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "source_commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+  "producer_commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+  "bundle": "2cc63de38e06744c4cc3de20d807e7215ac2fd42",
+  "method": {
+    "name": "runtime-p1-private-stdio-v4.py",
+    "bytes": 22586,
+    "sha256": "577ac24c4be189c5febc17c1bf0e0ff4aa11f77517384904c75f533dc8922bd3",
+    "git_blob": "4f9e16fd37fedb82bdcef5bb4c2944c3c11fa5a4"
+  },
+  "patch": {
+    "bytes": 7248,
+    "sha256": "d2f157e8cd6943b9a419472ab2cd9e99c30530e5cf69a88c18c808e3b038224f"
+  },
+  "strict_inverse_and_forward_application": true,
+  "original_method_sha256": "d2025807ab667e72c881ffe3942efe9f795149f40f21dd657fc006188c40eed6",
+  "conclusion": "No confirmed static blocker in this narrow method successor.",
+  "findings": [
+    {
+      "id": "STDIO-NEGOTIATION",
+      "status": "RESOLVED_IN_METHOD_ONLY",
+      "detail": "The actual 692be get_info declares 2026-07-28, while the retained locked rmcp3.9.0 handler/service sources explicitly negotiate initialize only among has_initialize revisions. The fixed request and exact accepted 2025-11-25 are consistent with those retained source excerpts; no server change or arbitrary version acceptance is introduced."
+    },
+    {
+      "id": "STDIO-CUSTODY",
+      "status": "PRESERVED_AND_STRENGTHENED",
+      "detail": "The independent attempt02 reuses the exact original 57270256-byte/d974b161bc6a5ec546811fd56f94b1c37ce8d07f6c602dcb07cc573160ea716d binary. Before/after requires its uid/mode0700/nlink1/device/inode/size/mtime/ctime plus complete Runtime5362 source/tree/HEAD/index/tools and Hepta3204 source metadata. The first aggregate FAIL remains a separate record."
+    },
+    {
+      "id": "STDIO-SCOPE",
+      "status": "UNCHANGED",
+      "detail": "Only real public initialize and tools/list for the default53e installation; no SSH worker request, owner selection, supplied-object proof or ARM execution. Original180+3, query30s and8MiB raw-wire bound remain. Two Rust modes and fresh build are not repeated."
+    }
+  ],
+  "limits": [
+    "This is static read/strict patch reconstruction only, not a new stdio result.",
+    "The recorded SDK archive/member equality is retained evidence from the original diagnostic; this review did not independently redownload its archive.",
+    "Process-group capture and before/after snapshots are not a historical whole-descendant inventory guarantee."
+  ],
+  "executions": {
+    "h": 0,
+    "AST": 0,
+    "Cargo": 0,
+    "solver": 0,
+    "live_stdio": 0,
+    "native": 0
+  },
+  "source_modified": false
+}
