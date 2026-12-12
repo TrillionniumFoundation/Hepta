@@ -2,8 +2,8 @@
   "schema": "hepta.hia.architecture-audit.v2",
   "audit_date": "2026-12-11",
   "timezone": "America/New_York",
-  "snapshot_utc": "2026-12-12T13:26:43Z",
-  "status": "PUBLISHED_THREE_OWNER_PRIVATE_ACCEPTANCE_NEXT_INPUT_OWNERS_PENDING",
+  "snapshot_utc": "2026-12-12T14:27:05Z",
+  "status": "RUNTIME_692BE_SOURCE128_AND_PACKET_15D7_SOURCE25_PUBLISHED_NATIVE_JOINT_RESOURCE_BLOCKED",
   "hepta": {
     "commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
     "full_source_manifest_sha256": "5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352",
@@ -2599,17 +2599,23 @@
     "README_in_source_authority": true,
     "new_documentation_commit_is_not_new_source_qualification": true,
     "README_correction_applied_in_commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-    "docs_base_commit": "fa1d70b99e5710e017e27679392b311eef3c9260",
-    "docs_base_tree": "72cedecd10af4359309c57ea4deff58cf7c09d0f",
+    "docs_base_commit": "8b0afa2c09dd59aaed472be0317f2f1890970607",
+    "docs_base_tree": "330c56a550fc2af6dc83c659989ba0d6e7ee28af",
     "new_documentation_tests": 0,
-    "source_authority_check": {
-      "base_source_commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
-      "generated_contract_files": 1006,
-      "cold_closure_including_contract": 1007,
-      "checked_changed_paths": 37,
-      "overlap": [],
-      "scope": "Exact published 53e source_identity.files plus contract; documentation-only update"
-    },
+    "source_authority_check": [
+      {
+        "source_commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+        "source_closure_files": 1007,
+        "checked_changed_paths": 35,
+        "overlap": []
+      },
+      {
+        "source_commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+        "source_closure_files": 1013,
+        "checked_changed_paths": 35,
+        "overlap": []
+      }
+    ],
     "followup_readonly_evidence_scope": {
       "c6_matching_original_files_read": [
         "compact summary",
@@ -2636,6 +2642,52 @@
       "original_full_logs_not_available_while_running_was_historical": true
     },
     "documentation_paths": [
+      "docs/audit/evidence/runtime-692be/publication-original.json",
+      "docs/audit/evidence/runtime-692be/source128-originals.json",
+      "docs/audit/evidence/runtime-692be/frozen-source-manifest.json",
+      "docs/audit/evidence/runtime-692be/frozen-source.patch",
+      "docs/audit/evidence/runtime-692be/root-publication-review.json",
+      "docs/audit/evidence/runtime-692be/rust-preflight-EDQUOT-originals.json",
+      "docs/audit/evidence/runtime-692be/rust-stdio-method-draft.json",
+      "docs/audit/evidence/runtime-692be/rust-stdio-independent-review.json",
+      "docs/audit/evidence/runtime-692be/root-private-method-review.json",
+      "docs/audit/evidence/15d7-scalar-packet/metadata01-failure-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/metadata02-failure-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/metadata03-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/source25-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/cold01-quota-failure-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/resource01-unknown-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/resource02-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/cold01-scene-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/own-uid-quota-originals.json",
+      "docs/audit/evidence/15d7-scalar-packet/matching-cold-method.json",
+      "docs/audit/evidence/15d7-scalar-packet/native6-method-draft.json",
+      "docs/audit/evidence/15d7-scalar-packet/root-publication-review.json",
+      "docs/audit/evidence/15d7-scalar-packet/frozen-source.patch",
+      "docs/audit/evidence/15d7-scalar-packet/frozen-authored-files.json",
+      "docs/audit/evidence/next-native-input-slices/six-owner-checkpoint-manifest.json",
+      "docs/audit/evidence/next-native-input-slices/six-owner-root-static-review.json",
+      "docs/audit/evidence/next-native-input-slices/six-owner-checkpoint.patch",
+      "docs/audit/evidence/next-native-input-slices/six-owner-parent-rebase.patch",
+      "docs/audit/evidence/next-native-input-slices/six-owner-prior-checkpoint-manifest.json",
+      "docs/audit/evidence/next-native-input-slices/six-owner-prior-root-static-review.json",
+      "docs/audit/evidence/runtime-692be/index.json",
+      "docs/audit/evidence/15d7-scalar-packet/index.json",
+      "docs/audit/evidence/original-ci-snapshot-20261212T142705.json",
+      "docs/CURRENT.md",
+      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
+      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json"
+    ],
+    "documentation_paths_outside_source_authority": true,
+    "original_eight_path_authority_check": {
+      "base_source_commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
+      "distinct_authority_files": 997,
+      "checked_paths": 8,
+      "overlap": [],
+      "current_c6_contract_changes_only_existing_file_digests": true
+    },
+    "latest_doc_review_status": "CONTENT_AND_SOURCE_BOUNDARIES_CHECKED_PENDING_PUBLICATION_READBACK",
+    "previous_documentation_paths": [
       "docs/audit/evidence/bf2838-core-arm64-composition/metadata-originals.json",
       "docs/audit/evidence/bf2838-core-arm64-composition/source79-originals.json",
       "docs/audit/evidence/bf2838-core-arm64-composition/cold02-originals.json",
@@ -2673,56 +2725,6 @@
       "docs/CURRENT.md",
       "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
       "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json"
-    ],
-    "documentation_paths_outside_source_authority": true,
-    "original_eight_path_authority_check": {
-      "base_source_commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
-      "distinct_authority_files": 997,
-      "checked_paths": 8,
-      "overlap": [],
-      "current_c6_contract_changes_only_existing_file_digests": true
-    },
-    "latest_doc_review_status": "CONTENT_AND_SOURCE_BOUNDARIES_REVIEWED_BEFORE_PUBLICATION",
-    "previous_documentation_paths": [
-      "docs/audit/evidence/5e52-retained-arm-device/subjects-5e52-v1.zip",
-      "docs/audit/evidence/5e52-retained-arm-device/mac-observer.macho",
-      "docs/audit/evidence/5e52-retained-arm-device/android-observer.elf",
-      "docs/audit/evidence/5e52-retained-arm-device/mac-native.stdout",
-      "docs/audit/evidence/5e52-retained-arm-device/android-native.stdout",
-      "docs/audit/evidence/5e52-retained-arm-device/mac-summary.json",
-      "docs/audit/evidence/5e52-retained-arm-device/android-summary.json",
-      "docs/audit/evidence/5e52-retained-arm-device/mac-tools.json",
-      "docs/audit/evidence/5e52-retained-arm-device/android-tools.json",
-      "docs/audit/evidence/5e52-retained-arm-device/mac-original-protocol.json",
-      "docs/audit/evidence/5e52-retained-arm-device/android-original-protocol.json",
-      "docs/audit/evidence/5e52-retained-arm-device/export-retained-v2.py",
-      "docs/audit/evidence/5e52-retained-arm-device/consume-retained-v3.py",
-      "docs/audit/evidence/5e52-retained-arm-device/review-original-stdout.js",
-      "docs/audit/evidence/5e52-retained-arm-device/root-original-stdout-review.json",
-      "docs/audit/evidence/5e52-retained-arm-device/join-proof-device-subjects.js",
-      "docs/audit/evidence/5e52-retained-arm-device/proof-device-subject-join.json",
-      "docs/audit/evidence/5e52-retained-arm-device/source-export-binding.json",
-      "docs/audit/evidence/5e52-retained-arm-device/verify-evidence.cjs",
-      "docs/audit/evidence/5e52-retained-arm-device/README.md",
-      "docs/audit/evidence/5e52-retained-arm-device/independent-subject-join-review.json",
-      "docs/audit/evidence/af936-core-source-inventory-publication.json",
-      "docs/audit/evidence/af936-formal-original-bundle.json",
-      "docs/audit/evidence/af936-source39-original-bundle.json",
-      "docs/audit/evidence/af936-cold-native-original-bundle.json",
-      "docs/audit/evidence/537aba-observer-original-campaign.json",
-      "docs/audit/evidence/original-ci-snapshot-20261212T1142.json",
-      "docs/audit/evidence/af936-hosted-ownership-next-slice.md",
-      "docs/audit/evidence/af936-hosted-ownership-next-slice.json",
-      "docs/audit/evidence/af936-hosted-ownership-basis.json",
-      "docs/audit/evidence/p1-core-arm-composition-metadata-freeze.json",
-      "docs/audit/evidence/p1-core-arm-composition-loader-only.json",
-      "docs/audit/evidence/p1-core-arm-composition-metadata-summary.json",
-      "docs/CURRENT.md",
-      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
-      "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json",
-      "docs/audit/evidence/5e52-retained-arm-device/index.json",
-      "docs/audit/evidence/runtime-9ba5-source.json",
-      "docs/audit/evidence/runtime-9ba5-publication.json"
     ],
     "previous_independent_precision_review": {
       "bytes": 6656,
@@ -2767,8 +2769,8 @@
       ]
     },
     "publication_conditions": {
-      "all_seven_new_authored_blob_bytes_read_back": true,
-      "all37_changed_paths_outside_53e_source_authority": true,
+      "new_authored_and_cross_repository_blob_full_readbacks_required": true,
+      "all35_changed_paths_outside_both_source_authorities": true,
       "compare_published_ref_and_tree_after_update": true,
       "qualification_executions": 0
     }
@@ -2861,9 +2863,16 @@
   },
   "blockers": [
     {
+      "priority": "P0_EXECUTION_RESOURCE",
+      "subject": "Actual own-UID capacity for frozen qualifications",
+      "status": "RECOVERY_IN_PROGRESS",
+      "original_failures_preserved": true,
+      "quota_or_gate_limits_changed": false
+    },
+    {
       "priority": "P0_NEXT_CHANGED_PAIR",
       "subject": "Qualify the changed Runtime/Hepta pair with exact new pins and repaired prospective PR CI selection",
-      "status": "PUBLISHED_E898_AF936_SOURCE_PASS_53E_RUNTIME_PAIR_IN_PROGRESS",
+      "status": "PUBLISHED_692BE_53E_SOURCE128_PASS_RUST_STDIO_SSH_RESOURCE_BLOCKED",
       "closed_original_acceptance": {
         "runtime_three_hia_lanes": true,
         "runtime_three_broad_jobs": true,
@@ -2983,13 +2992,13 @@
       "current_required_pair": {
         "producer": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
         "runtime_published_base": "e8983d4ce1a803e6eeb1777963f58fc8c3523fa8",
-        "new_runtime_commit": null
+        "new_runtime_commit": "692be734bc5cf6623912a972e10bcdf8758d9c98"
       }
     },
     {
       "priority": "P1",
       "subject": "Remaining backend/Core hosted owners",
-      "status": "FINITE_THREE_OWNER_PRIVATE_ACCEPTANCE_CLOSED_RAW_JSON_PACKET_AND_WHOLE_BACKEND_OPEN",
+      "status": "THREE_OWNER_PRIVATE_ACCEPTANCE_CLOSED_PACKET_SOURCE_ONLY_SIX_OWNER_AND_WHOLE_BACKEND_OPEN",
       "closed_finite_slice": {
         "commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
         "tree": "bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d",
@@ -3024,15 +3033,21 @@
         "whole_backend_selfhost": false
       },
       "next_unqualified": [
-        "five-owner raw Core JSON composition",
-        "HIA scalar packet and actual caller composition",
+        "packet matching cold and Native6",
+        "six-owner raw JSON + packet exact final source and caller acceptance",
+        "Runtime six-owner explicit configuration and paired integration",
         "canonical authoring, persistence, recovery and general backend"
       ]
     },
     {
       "priority": "P1",
-      "subject": "Capacity original deadline and general modules",
-      "status": "OPEN"
+      "subject": "General module ABI/linking and fixed Core function capacity",
+      "status": "OPEN_GENERAL_MODULES_AND_FUNCTION_CAPACITY",
+      "closed_narrow_slice": {
+        "observer_fix": "537aba2",
+        "own_classic_and_keyword_module_acceptance": true,
+        "original_historical_failures_preserved": true
+      }
     },
     {
       "priority": "P1",
@@ -3081,8 +3096,9 @@
     }
   ],
   "previous_snapshot": {
-    "commit": "fa1d70b99e5710e017e27679392b311eef3c9260",
-    "snapshot_utc": "2026-12-12T12:06:02Z"
+    "commit": "8b0afa2c09dd59aaed472be0317f2f1890970607",
+    "snapshot_utc": "2026-12-12T13:26:43Z",
+    "url": "https://github.com/TrillionniumFoundation/Hepta/blob/8b0afa2c09dd59aaed472be0317f2f1890970607/docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json"
   },
   "native_arm64_mcp_draft": {
     "assessment": "ORIGINAL_SOURCE31_AND_COLD_PASS_NATIVE10_FAIL_WORKER_CUSTODY_REPAIR_REVIEWED",
@@ -4470,29 +4486,65 @@
     }
   },
   "latest_original_ci_snapshot": {
-    "path": "evidence/original-ci-snapshot-20261212T132643.json",
-    "observed": "2026-12-12T13:26:43Z",
-    "summary": {
-      "Hepta53e_runs": 5,
-      "Hepta53e_queued_jobs": 7,
-      "RuntimeE898_runs": 4,
-      "RuntimeE898_queued_jobs": 5,
-      "RuntimeE898_push_prospective_skipped": 1
+    "snapshot_utc": "2026-12-12T14:27:05Z",
+    "path": "docs/audit/evidence/original-ci-snapshot-20261212T142705.json",
+    "scope": "Original run endpoints and refs; no fresh job query or inferred job pass",
+    "Hepta53e": {
+      "runs": 5,
+      "all_status": "queued",
+      "all_conclusion": null
     },
-    "triggered_reruns": 0
+    "Runtime692be": {
+      "runs": 6,
+      "all_status": "queued",
+      "all_conclusion": null
+    },
+    "Packet15d7": {
+      "runs": 5,
+      "all_status": "queued",
+      "all_conclusion": null
+    },
+    "main": {
+      "Hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+      "Runtime": "7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d"
+    },
+    "new_workflow_retries": 0
   },
   "next_raw_json_slice": {
-    "status": "COMPLETE_SIXTEEN_FILE_AUTHORING_STATIC_REVIEWS_NOT_EXECUTED",
+    "status": "SIX_OWNER_REBASED_AUTHORED_CHECKPOINT_UNEXECUTED",
+    "parent": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "parent_tree": "0ae40c693cd170462719785935d5a48683bdcb64",
     "authored_files": 16,
-    "manifest": "7fbff02fc60489a0553bbcacc0b772a1a02e1b9c",
-    "root_review": "3504dcb3955ead8fd20f3ea9393b4a1510aeb7f1",
-    "native_independent_review": "613d874acd72ceff65b10aebe1c6c02bbb94132a",
-    "actual_published_before_match": true,
+    "owners": 6,
+    "operator_fields": 13,
+    "manifest": "b5247282714d99426185a62476eedac464cad715",
+    "full_patch": "82020a3d612436756cc35373287da6b2d769dbfa",
+    "parent_rebase_delta": "4ee91e2de76cdc96947fbc37e4babe172501c2b4",
+    "root_review": "f5cdb63895a5a6b9c013d62ae7be84bd44b5adef",
+    "root_all16_reconstructed": true,
+    "root_all16_actual_before_tree_bound": true,
+    "full_hunks": 65,
+    "transition_paths": 4,
+    "transition_hunks": 6,
+    "original_five_owner_state": "PRESERVED_SUPERSEDED_UNEXECUTED",
     "source_test_definitions": 8,
     "native_test_definitions": 7,
     "AST": 0,
     "generation": 0,
-    "native_execution": 0
+    "Source": 0,
+    "cold": 0,
+    "native_execution": 0,
+    "solver_queries": 0,
+    "raw_intake": {
+      "decoder": 3,
+      "canonicalizer": 1,
+      "Core": 1,
+      "packet": 0,
+      "lowering": 0,
+      "container": 0
+    },
+    "packet_receipt": "Historical producer observation bound by immutable typed whole receipt, not independent packet rehash or refinement proof.",
+    "qualification_transfer": false
   },
   "current_qualified_source": {
     "commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
@@ -4528,44 +4580,164 @@
     "whole_backend_selfhost": false
   },
   "runtime_three_owner_draft": {
-    "status": "AUTHORED_FINAL_PRODUCER_PIN_AND_QUALIFICATION_IN_PROGRESS",
-    "published_base": "e8983d4ce1a803e6eeb1777963f58fc8c3523fa8",
-    "published_producer": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
-    "authored_files": 9,
-    "full_draft_patch": "db4ce2a1cb2d3f9e5a29452610d3bc557cda5134",
-    "full_draft_manifest": "6c6460a86e7c8719cec58539febdc58c37d954f9",
-    "new_actual_stdio_scenarios_defined": 4,
-    "forecast_filtered_rust_tests_per_mode": 87,
-    "forecast_integration_source_methods": 82,
-    "new_pair_qualified": false
+    "status": "HISTORICAL_DRAFT_SUPERSEDED_BY_692BE",
+    "previous_snapshot_commit": "8b0afa2c09dd59aaed472be0317f2f1890970607",
+    "qualification_transfer": false
   },
   "native_scalar_packet_draft": {
-    "authored_files": 10,
-    "final_manifest_blob": "69d04670ba5bf34bdd026f85fde3dc5ac881e4a8",
-    "final_patch_blob": "43666673e672c2a8b433161d6fac99267515278e",
-    "final_payload_blob": "0f19ff9cdce18d214070fca5ec380a83a740dfeb",
-    "native_control_definitions": 6,
-    "actual_AST": 0,
-    "actual_generations": 0,
-    "actual_tests": 0,
-    "actual_native_entries": 0,
+    "status": "HISTORICAL_DRAFT_SUPERSEDED_BY_15D7",
+    "previous_snapshot_commit": "8b0afa2c09dd59aaed472be0317f2f1890970607"
+  },
+  "runtime_three_owner_published": {
+    "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+    "tree": "a15347fe61082b323ce29025f48242c1f875f390",
+    "parent": "e8983d4ce1a803e6eeb1777963f58fc8c3523fa8",
+    "pr": 457,
+    "draft": true,
+    "producer": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+    "catalog_sha256": "b4145a959eff56aee36b7c3e03101c4bb98214e2273cbd92ab4e9bace9d03c4a",
+    "source_files": 5362,
+    "source_bytes": 163570733,
+    "changed_paths": 12,
+    "Source": {
+      "status": "PASS",
+      "tests": 128,
+      "groups": {
+        "catalog": 11,
+        "integration_controls": 82,
+        "REA": 29,
+        "CI_contract": 6
+      },
+      "zero_anomalies": true,
+      "whole_seconds": 1.6851807748898864
+    },
+    "root_changed_files_reconstructed": 12,
+    "root_full_remote_tree_read": true,
+    "root_review_blob": "023cfb7382b0912e9cae4b657c3a46d781081066",
+    "Rust": {
+      "run": false,
+      "expected_per_mode": 87,
+      "modes": 2
+    },
+    "stdio_SSH": {
+      "run": false,
+      "joint_scenarios_defined": 4
+    },
+    "private_method": {
+      "status": "STATIC_REVIEWED_UNEXECUTED_RESOURCE_BLOCKED",
+      "blob": "ca0d8a438eb57e37690b82025ac9688e2500f98c",
+      "independent_review": "42db93c2bae1e2cc2f88dfac3cc2762ad19dbc51",
+      "total_seconds": 2640,
+      "jobs": 1,
+      "stdio_seconds_inside_total": 180,
+      "stdio_scope": "initialize and tools/list with actual same-source default pins; no tools/call or SSH"
+    },
+    "preparation_failure": {
+      "job": "1a26a92fe79-10ced-f276",
+      "reason": "EDQUOT on 2 GiB actual allocation",
+      "clone": 0,
+      "cargo": 0,
+      "tests": 0,
+      "SSH": 0,
+      "blob": "af32a24ed2a31e577b01bc3552753e84c20fb44b"
+    },
+    "REA": {
+      "open": 229,
+      "qualified": 0,
+      "status": "NOT_REVERIFIED"
+    }
+  },
+  "native_scalar_packet_published": {
+    "commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "tree": "0ae40c693cd170462719785935d5a48683bdcb64",
+    "parent": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+    "branch": "feat/hia-arm64-scalar-packet-a6095",
+    "base_branch": "feat/hia-core-arm64-composition-a6095",
+    "pr": 1294,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1294",
+    "draft": true,
+    "merged": false,
+    "source_files": 3210,
+    "source_bytes": 83840382,
+    "changed_files": 12,
+    "source_tests_passed": 25,
+    "cold_first_attempt": {
+      "job_id": "1a26a985fdf-10ced-f2de",
+      "outer_exit": 1,
+      "infrastructure_error": "EDQUOT",
+      "formal_status": "UNKNOWN",
+      "evidence_blob": "3191708ac8d99b9eca7563bbabad366f1420d9c0"
+    },
+    "native6_run": false,
+    "root_full_after_blob_readbacks": 12,
+    "root_full_tree_entries": 3527,
+    "root_exact_compare": true,
+    "metadata_final": "PASS",
+    "metadata_failure_originals": [
+      "5a85997e4f9bebbdc3ebca69b8147890da867960",
+      "6056eaa2e8ff2df0b87792b654a69ea7d482cd15"
+    ],
+    "metadata_final_originals": "a688deb97f9a3964485840144edb72c72e8e6916",
+    "Source25_originals": "2051603e8a69ca4291dd2f01b2241175f1c84942",
+    "native_method": "6205ff3774243ea189ddcb4040adec3ce6071378",
+    "root_review": "672eb435c99bbfef04dc4bb9f3645f0faaff4a2e",
+    "contract_entries": 1012,
+    "cold_closure": 1013,
+    "Core_import_closure": 32,
+    "HIA": {
+      "bytes": 150840,
+      "sha256": "7a8c296a6f7c9cc359fe7c8cedad0955a2c94ced80acbb097e5c871b33000e23",
+      "functions": 37,
+      "blocks": 595,
+      "operations": 2426
+    },
+    "source_limits_unchanged": true,
+    "caller_schemas_unchanged": true,
     "ordinary_MCP_selected": false,
-    "limits": {
-      "bytes": 8388608,
-      "nodes": 262144,
-      "depth": 64
-    },
-    "node_negative_fixture": {
-      "array_elements": 262145,
-      "total_nodes_including_root": 262146,
-      "bytes": 524291
-    },
-    "static_CI_corrections": {
-      "complete_native_step": true,
-      "original_artifact_upload_includes_fixture": true,
-      "official_generator_loop_includes_new_generator": true,
-      "actual_workflow_execution": 0
-    },
+    "target_execution": 0,
+    "solver_queries": 0,
+    "installed_qualification": false,
     "authoring_tool_still_Python": true
+  },
+  "execution_resource_failure": {
+    "status": "RECOVERY_IN_PROGRESS_AT_SNAPSHOT",
+    "packet_cold_formal_outcome": "UNKNOWN",
+    "packet_outer_exit": 1,
+    "packet_complete_original_stderr_bytes": 920,
+    "packet_final_source_after_observation": "NOT_AVAILABLE_AFTER_QUOTA",
+    "failed_cold_scene": {
+      "files": 8196,
+      "bytes": 612913790,
+      "blob": "d14210d86aec0689b10c006a3e505e112aa59bc2"
+    },
+    "own_uid_quota": {
+      "uid": 1000,
+      "dev_shm": {
+        "hard_bytes": 52695429120,
+        "remaining_bytes": 0
+      },
+      "tmp": {
+        "hard_bytes": 52695433216,
+        "remaining_bytes": 1216512
+      },
+      "blob": "ca8a401ce6eae02b4dfef22f611488d3dcc2cc72",
+      "read_only": true,
+      "root_complete_original_outputs_and_authoritative_terminals_verified": true,
+      "observation_is_not_future_capacity_guarantee": true
+    },
+    "prior_probe": {
+      "actual_bytes": 540167548,
+      "passed": true,
+      "removed": true,
+      "later_cold_capacity_guaranteed": false
+    },
+    "prior_unknown_probe": {
+      "job": "1a26a94d7df-10ced-f294",
+      "formal_authority": false,
+      "status": "UNKNOWN",
+      "later_inactive_unit_does_not_reconstruct_history": true
+    },
+    "recovery_scope": "Only explicitly owned, preserved, reproducible and inactive task caches; no quota/mount changes or unrelated cleanup.",
+    "reclaimed_bytes_confirmed_in_this_snapshot": 0
   }
 }

@@ -1,0 +1,100 @@
+diff --git a/.github/workflows/hia-core.yml b/.github/workflows/hia-core.yml
+index c4194410e1b58eeeb3315e660336a79c83d3c78a..b060c0ebe0528bf97282b71fcec67c9b1e5fe2c4 100644
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -34,7 +34,7 @@
+       - name: Regenerate actual HIA sources
+         run: |
+           set -eu
+-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
++          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+             python -B -m "tools.generate_hia_$component"
+           done
+           git diff --exit-code
+@@ -494,6 +494,21 @@
+         env:
+           HEPTA_HIA_ARM64_SCALAR_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+           HEPTA_HIA_ARM64_SCALAR_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-lowering-fixture
++      - name: Native HIA scalar packet ownership and exact original object controls
++        run: |
++          python -B - <<'PYA64PACKET'
++          import unittest
++          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_scalar_packet_native')
++          expected = suite.countTestCases()
++          result = unittest.TextTestRunner(verbosity=2).run(suite)
++          complete = result.testsRun == expected and expected > 0
++          clean = not (result.errors or result.failures or result.skipped or
++                       result.expectedFailures or result.unexpectedSuccesses)
++          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
++          PYA64PACKET
++        env:
++          HEPTA_HIA_ARM64_SCALAR_PACKET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
++          HEPTA_HIA_ARM64_SCALAR_PACKET_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-packet-fixture
+       - name: Native Core and ARM64 owner composition controls
+         run: |
+           python -B - <<'PYCOREARM64'
+@@ -911,6 +926,7 @@
+             ${{ runner.temp }}/arm64-encoding-fixture/
+             ${{ runner.temp }}/arm64-object-container-fixture/
+             ${{ runner.temp }}/arm64-scalar-lowering-fixture/
++            ${{ runner.temp }}/arm64-scalar-packet-fixture/
+             ${{ runner.temp }}/core-arm64-composition-fixture/
+             ${{ runner.temp }}/core-json-arm64-composition-fixture/
+             ${{ runner.temp }}/machine-instructions-callers/
+diff --git a/docs/HIA_AGENT_ARM64_OBJECT_V1.md b/docs/HIA_AGENT_ARM64_OBJECT_V1.md
+index f0fbe2b7da115571980dd946ef6a8d4e78820db6..6f8d91899f0e3af843d6830ed9c66045556361ba 100644
+--- a/docs/HIA_AGENT_ARM64_OBJECT_V1.md
++++ b/docs/HIA_AGENT_ARM64_OBJECT_V1.md
+@@ -276,8 +276,16 @@
+ reference and complete current owner selection. Replay retains the historical
+ scope/ordinal; any fresh Core revalidation is separate. Packet receipt checks
+ validate the retained identity, input and finite output-length contract without
+-regenerating the packet. The request journal's existing backend identity
+-binding, owner/key and conflict behavior remain unchanged. Packet, lowerer,
++regenerating the packet. The packet SHA is the original producer's observation:
++the service retrieves it from the complete immutable build receipt by its
++issued namespace reference, exact kind and full-content digest. The low-level
++receipt checker checks its hexadecimal shape, input/owner binding and finite
++length; it does not retain or independently rehash packet bytes. A standalone
++receipt dict is not independent packet evidence. Actual-entry test traces also
++do not establish packet refinement or whole-lowerer correctness.
++
++The request journal's existing backend identity binding, owner/key and conflict
++behavior remain unchanged. Packet, lowerer,
+ container and the independent proof owner are not relaunched for a completed
+ same-key replay.
+ 
+diff --git a/hepta/hia_hosted_scalar_producer.py b/hepta/hia_hosted_scalar_producer.py
+index 05cfad728fb7503a8ed20f6ca1021d0ca1eae692..031d5dc59858f26c9990544fdba3e9f7ca3717ef 100644
+--- a/hepta/hia_hosted_scalar_producer.py
++++ b/hepta/hia_hosted_scalar_producer.py
+@@ -476,8 +476,11 @@
+                             packet_identity=owners["packet_identity"],
+                             packet_input_core_sha256=checked.sha256,
+                             packet_input_bytes=len(checked.canonical_bytes))
+-            # Validate retained packet provenance without rerunning its owner or
+-            # reconstructing a HIALOW01 packet on the hosted path.
++            # The packet digest is an original producer observation, bound at
++            # the service boundary by the complete typed build-receipt reference.
++            # Here only its shape, Core/owner binding and finite length are checked;
++            # this does not independently recover, rehash or prove packet bytes.
++            # Replay must not rerun the packet owner or hosted serializer.
+             function = checked.as_dict()["functions"][0]
+             records = len(function["params"]) + len(function["blocks"][0]["ops"])
+             if (type(receipt) is not dict
+diff --git a/tools/hia_selfhost_contract.py b/tools/hia_selfhost_contract.py
+index dffb16e1fae67df1c8e7e5dd6aaf11b7791c2b2a..17a937c336ff350b78842bde3881b90468bf4642 100644
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -213,6 +213,11 @@
+     'tests/test_hia_core_json_arm64_composition.py',
+     'tests/test_hia_core_json_arm64_composition_native.py',
+     'tools/build_hia_arm64_scalar_lowering.py',
++    'docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md',
++    'examples/hia_bootstrap/arm64_scalar_packet.hepta',
++    'tests/test_hia_arm64_scalar_packet_native.py',
++    'tools/build_hia_arm64_scalar_packet.py',
++    'tools/generate_hia_arm64_scalar_packet.py',
+     'docs/HIA_MACHINE_STATE_NATIVE.md',
+     'examples/hia_bootstrap/machine_state.hepta',
+     'tests/test_hia_machine_state_native.py',

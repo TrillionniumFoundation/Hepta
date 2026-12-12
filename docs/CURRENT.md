@@ -4,12 +4,14 @@ HIA has an independent typed abstract-assembly language, direct machine-code pat
 
 [Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Structured evidence and blockers](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
 
-Snapshot: **2026-12-12 13:26:43 UTC**. Historical observations retain their original source, time and pair. Documentation publication creates no new source qualification, main merge or production activation.
+Snapshot: **2026-12-12 14:27:05 UTC**. Historical observations retain their original source, time and pair. Documentation publication creates no new source qualification, main merge or production activation.
 
 ## Published work
 
 | Slice | Source | Actual acceptance and boundary |
 | --- | --- | --- |
+| Runtime paired with 53e | [692be73 / PR457](https://github.com/TrillionniumFoundation/hepta-runtime/pull/457), tree a15347, parent e898 | Source128 passed: catalog11, integration-controls82, REA29 and CI-contract6. The new Rust 87 per feature mode, live stdio/SSH and four joint scenarios remain unexecuted. |
+| HIA scalar-packet source | [15d7a30 / PR1294](https://github.com/TrillionniumFoundation/Hepta/pull/1294), tree 0ae40, parent 53e | Source25 passed. First matching cold was invoked and hit filesystem EDQUOT; formal outcome remains unknown. Native6 has not run; existing v1/v2 MCP profiles do not select it. |
 | Core + ARM64 lowering + object container | [53e9094 / PR1293](https://github.com/TrillionniumFoundation/Hepta/pull/1293), tree bf2838, parent af936 | Source79, matching cold 11/5049/38, Native20, observer11, helper26 and scheduling10 passed under their original limits. The five unittest groups contain 146 distinct actual test IDs and zero anomalies. This is the finite three-owner composition; hosted input/marshalling/storage responsibilities remain. |
 | Core-admission source inventory | [af936a9 / PR1292](https://github.com/TrillionniumFoundation/Hepta/pull/1292), tree 874ee | Exact 32-file Core import closure. Its own Formal112, Source39, cold 11/5049/38 and Native11 passed. No transfer of those qualifications to later sources. |
 | Runtime af936 pairing and PR trigger fix | [e8983d4 / PR456](https://github.com/TrillionniumFoundation/hepta-runtime/pull/456), tree 66e01, parent 9ba | Source 11/72/29 plus 6 CI-contract controls passed. Two exact producer pins and feat/** PR selection fixed. No Rust product source changed. New joint/hosted acceptance is pending. |
@@ -18,7 +20,7 @@ Snapshot: **2026-12-12 13:26:43 UTC**. Historical observations retain their orig
 
 [Three-owner complete evidence](audit/evidence/bf2838-core-arm64-composition/index.json) · [Runtime e898 publication](audit/evidence/runtime-e898-publication-original.json) · [Earlier Runtime original CI logs and summary](audit/evidence/runtime-9ba-original-ci-success.json)
 
-The current source has 3,204 files / 83,644,443 bytes, a 1007-member cold closure including its contract and 22 changed paths. Its cold official wall was 69.872009511 s within 180 + 3 s. Current B1=B2=B3 and modified M1≠M2=M3≠B were checked again. Those durations are acceptance observations, not performance benchmarks.
+The latest fully qualified three-component source, 53e, has 3,204 files / 83,644,443 bytes, a 1007-member cold closure including its contract and 22 changed paths. Its cold official wall was 69.872009511 s within 180 + 3 s. Current B1=B2=B3 and modified M1≠M2=M3≠B were checked again. Those durations are acceptance observations, not performance benchmarks.
 
 Actual Native20 records include the public API, both ordinary MCP targets, real one-request workers, independent sdist/wheel installation, and two fresh supplied-object proofs with ten original query records. Replay can revalidate Core while retaining the original observation; it does not reissue lowerer/container bytes. Installed execution and the separate proof controls are not an installed-proof qualification.
 
@@ -38,14 +40,29 @@ An exact-subject join matches the retained Core/cases/object/text to the histori
 
 The finite integer corpus does not qualify full ARM/FP/SIMD, JNI/Bionic applications, phone-hosted compilation, GPU/NPU or complete device releases.
 
+
+## Latest packet and six-component source
+
+The packet source has 3,210 files / 83,840,382 bytes and twelve changed paths. Root reconstructed all changes, fetched all twelve full remote blobs and checked the complete nontruncated published tree. Its HIA program contains 37 functions, 595 blocks and 2,426 operations within unchanged compiler limits. Generation and Source25 do not establish native execution. [Packet evidence and original failures](audit/evidence/15d7-scalar-packet/index.json) · [Runtime 692be evidence](audit/evidence/runtime-692be/index.json).
+
+The sixteen-file six-component v3 checkpoint is now rebased on actual 15d7/0ae40. Thirteen fixed administrator fields bind Core admission, decoder, canonicalizer, packet, lowerer and container to one compiler. Raw intake records decoder3/canonicalizer1/Core1 and zero packet/lowerer/container calls; emission passes the same admitted canonical Core to the actual HIA packet entry and its returned bytes to the lowerer. Public dict/Program inputs retain hosted snapshots and do not acquire invented raw-intake history.
+
+Replay retains original typed build receipts without regenerating packet/lowerer/container output. The packet digest is an original producer observation preserved by the complete receipt identity; it is not independently rehashed packet bytes or a refinement proof. [Rebased checkpoint](audit/evidence/next-native-input-slices/six-owner-checkpoint-manifest.json) · [Independent root review](audit/evidence/next-native-input-slices/six-owner-root-static-review.json).
+
+The first packet cold attempt has an authoritative outer exit1 and complete EDQUOT stderr, but zero-byte final reports and an incomplete saved source-after check. Its formal result remains unknown. A prior 540,167,548-byte allocation succeeded only at that instant; the failed cold retained 612,913,790 bytes, exceeding the completed-output baseline used to plan capacity. Another resource probe without an authoritative terminal stays historically unknown.
+
+Normal own-UID quota queries found /dev/shm at its 52,695,429,120-byte hard limit and only 1,216,512 bytes remaining under the /tmp hard limit, despite roughly 13 GB statvfs availability. Runtime's first 2 GiB preflight failed before clone, Cargo, tests or SSH. Recovery targets only preserved, reproducible and unused task caches. [Quota originals](audit/evidence/15d7-scalar-packet/own-uid-quota-originals.json) · [Cold failure scene](audit/evidence/15d7-scalar-packet/cold01-scene-originals.json).
+
+At this snapshot, original run endpoints for 53e (5), 692be (6) and 15d7 (5) all remained queued. No job success is inferred from a run status. [Original CI and refs](audit/evidence/original-ci-snapshot-20261212T142705.json).
+
 ## Work now in progress
 
-1. Bind the Runtime three-owner implementation to the actual published 53e9094 producer, then run its new source, Rust and actual stdio/SSH obligations. The complete nine-file draft adds both targets' Core-only and separately selected proof scenarios.
-2. Generate and qualify the 16-file five-owner raw JSON draft. It routes only the two service raw-artifact callers through the existing HIA decoder/canonicalizer and retains original limits and observations. Production/Source8/Native7 have static reviews, not execution qualification.
-3. Generate and qualify the 10-file native scalar-packet draft. Six real native control definitions include same-invocation Core/packet/text/22-object retention. CI includes the new generator, complete native gate and original artifact preservation. Its HIA source, actual capacity and native execution are still pending.
-4. Complete canonical authoring, persistent authority, normal CLI/MCP responsibilities, publication/recovery and general module ABI/linking before retiring their current owners.
-5. Qualify complete target OS/CPU/ABI/system paths, extend implementation/proof correspondence, and measure real Agent/NDU gains with equal budgets and full costs.
+1. Recover measured capacity while retaining originals; qualify exact 692be/53e Rust and real stdio/SSH obligations. The reviewed private stdio method covers actual initialize/tools-list with real default pins, not tools/call or the joint four scenes.
+2. Finish packet matching-cold and Native6 acceptance, and generate/freeze/qualify the six-component source under unchanged bounds. No ancestor source or native qualification transfers.
+3. Extend Runtime's explicit configuration to the eventual six-component profile and test its actual paired callers.
+4. Complete canonical authoring, persistent authority, recovery and general module ABI/linking before retiring existing implementations.
+5. Qualify complete target OS/CPU/ABI/application paths, independent proof checking and implementation correspondence, and real Agent/NDU gains with equal budgets and full costs.
 
-[Input-owner draft boundaries and independent static reviews](audit/evidence/next-native-input-slices/index.json). Neither draft is counted as a completed ownership migration. Whole Runtime migration remains 229 OPEN/0 qualified/NOT_REVERIFIED; that is a migration ledger, not 229 Rust compilation errors.
+The original unexecuted five-component draft is preserved. The newer six-component checkpoint has no AST/generation/Source/cold/Native qualification yet. Whole Runtime migration remains 229 OPEN / 0 qualified / NOT_REVERIFIED; this is a migration ledger, not 229 Rust compilation errors.
 
-File counts are inventories, not migration percentages. [Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/fa1d70b99e5710e017e27679392b311eef3c9260/docs/CURRENT.md).
+File counts are inventories, not migration percentages. [Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/8b0afa2c09dd59aaed472be0317f2f1890970607/docs/CURRENT.md).

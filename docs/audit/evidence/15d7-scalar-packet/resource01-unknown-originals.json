@@ -1,0 +1,110 @@
+{
+  "schema": "hepta.audit.packet-resource-preflight-originals.v1",
+  "scope": "resource metadata only; cold not launched",
+  "original_outcome": "unknown; no confirmed terminal receipt",
+  "request": {
+    "host": "ai395",
+    "executable": "/usr/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-"
+    ],
+    "stdin": "import hashlib,json,os,stat,sys,time,traceback\nfrom pathlib import Path\nos.umask(0o077)\ntask=Path(\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1\")\nout=task/\"evidence/cold-resource-preflight-v1\"\nout.mkdir(mode=0o700)\nold=Path(\"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/matching-cold-attempt02\")\nresult={\"schema\":\"hepta.audit.packet-cold-resource-preflight.v1\",\"status\":\"started\",\"baseline\":str(old),\"qualification_executed\":False}\nprobe=out/\"own-allocation-probe.bin\"\nstarted=time.monotonic()\ntry:\n    info=old.lstat()\n    if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid():raise ValueError(\"owned original cold output unavailable\")\n    count=0;total=0;allocated=0;largest=[]\n    for directory,dirs,files in os.walk(old,followlinks=False):\n        for name in dirs:\n            if Path(directory,name).is_symlink():raise ValueError(\"unexpected symlink directory\")\n        for name in files:\n            path=Path(directory,name);s=path.lstat()\n            if not stat.S_ISREG(s.st_mode) or s.st_uid!=os.geteuid():raise ValueError(\"unexpected original output type/owner\")\n            count+=1;total+=s.st_size;allocated+=s.st_blocks*512\n            if count>50000:raise ValueError(\"bounded inventory file count exceeded\")\n            largest.append((s.st_size,str(path.relative_to(old))))\n    fs=os.statvfs(task)\n    mem={}\n    for line in Path(\"/proc/meminfo\").read_text().splitlines():\n        k,v=line.split(\":\",1)\n        if k in (\"MemAvailable\",\"MemTotal\",\"Shmem\"):mem[k]=int(v.split()[0])*1024\n    wanted=max(512*1024*1024,total+256*1024*1024)\n    result.update(baseline_files=count,baseline_bytes=total,baseline_allocated=allocated,largest=sorted(largest,reverse=True)[:8],statvfs_available=fs.f_bavail*fs.f_frsize,requested_probe_bytes=wanted,memory=mem,mount_noexec=bool(fs.f_flag&os.ST_NOEXEC))\n    if result[\"mount_noexec\"]:raise ValueError(\"output mount has noexec\")\n    if fs.f_bavail*fs.f_frsize<wanted or mem[\"MemAvailable\"]<wanted+1024*1024*1024:raise ValueError(\"insufficient actual resource margin\")\n    fd=os.open(probe,os.O_CREAT|os.O_EXCL|os.O_RDWR,0o600)\n    try:\n        os.posix_fallocate(fd,0,wanted)\n        os.pwrite(fd,b\"packet-cold-capacity-probe\",0)\n        os.fsync(fd)\n        s=os.fstat(fd)\n        result[\"allocation\"]={\"size\":s.st_size,\"allocated\":s.st_blocks*512,\"uid\":s.st_uid,\"mode\":stat.S_IMODE(s.st_mode)}\n        if s.st_size!=wanted or s.st_blocks*512<wanted:raise ValueError(\"allocation did not reserve requested storage\")\n    finally:os.close(fd)\n    result[\"status\"]=\"passed\"\nexcept BaseException as error:\n    result.update(status=\"failed\",error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc())\nfinally:\n    if probe.exists():probe.unlink()\n    result[\"own_probe_removed\"]=not probe.exists()\n    result[\"seconds\"]=time.monotonic()-started\n    raw=(json.dumps(result,indent=2,sort_keys=True)+\"\\n\").encode()\n    (out/\"summary.json\").write_bytes(raw)\n    print(json.dumps({\"path\":str(out/\"summary.json\"),\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\"summary\":result},sort_keys=True),flush=True)\nsys.exit(0 if result[\"status\"]==\"passed\" else 1)\n",
+    "cwd": "/dev/shm/hepta-a6095-arm64-scalar-packet-v1",
+    "timeout_seconds": 60,
+    "memory_max_bytes": 134217728,
+    "nice": 10,
+    "idempotency_key": "a6095-packet-cold-resource-preflight-v1-20261212"
+  },
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-\"\n    ],\n    \"created_unix_ms\": 1797084469215,\n    \"cwd\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3.14\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a94d7df-10ced-f294\",\n    \"idempotency_key\": \"a6095-packet-cold-resource-preflight-v1-20261212\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a94d7df-10ced-f294\",\n    \"request_digest\": \"80dde3d5b583d1ce100d3a459ed05cfed39621fa634e79afa1ab4095bda6f5e9\",\n    \"request_fingerprint\": 9285828513720685006,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a94d7df-10ced-f294\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a94d7df-10ced-f294\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "original_wait": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"job_id\": \"1a26a94d7df-10ced-f294\",\n  \"outcome\": \"unknown\",\n  \"reason\": \"supervisor disappeared without a confirmed terminal receipt\",\n  \"state\": \"finalizing\",\n  \"status_authoritative\": false,\n  \"terminal_publication_confirmed\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "status02": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"job_id\": \"1a26a94d7df-10ced-f294\",\n  \"outcome\": \"unknown\",\n  \"reason\": \"supervisor disappeared without a confirmed terminal receipt\",\n  \"state\": \"finalizing\",\n  \"status_authoritative\": false,\n  \"terminal_publication_confirmed\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "summary_read_failure": {
+    "content": [
+      {
+        "type": "text",
+        "text": "multi-file read could not complete; verify configured read roots, regular single-link files, strict UTF-8 and byte budgets"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "readonly_diagnostic": {
+    "request": {
+      "host": "ai395",
+      "executable": "/usr/bin/python3.14",
+      "args": [
+        "-I",
+        "-B",
+        "-"
+      ],
+      "stdin": "import json,os,stat,subprocess,time\nfrom pathlib import Path\nout={}\nunit=\"hepta-runtime-job-1a26a94d7df-10ced-f294\"\nfor scope in ([\"--user\"],[]):\n    command=[\"/usr/bin/systemctl\",*scope,\"show\",unit,\"--no-pager\",\"-p\",\"ActiveState\",\"-p\",\"SubState\",\"-p\",\"Result\",\"-p\",\"MainPID\",\"-p\",\"ExecMainCode\",\"-p\",\"ExecMainStatus\",\"-p\",\"MemoryCurrent\",\"-p\",\"MemoryPeak\",\"-p\",\"MemoryMax\",\"-p\",\"ControlGroup\"]\n    r=subprocess.run(command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)\n    out[\"user\" if scope else \"system\"]={\"returncode\":r.returncode,\"stdout\":r.stdout.decode(),\"stderr\":r.stderr.decode()}\nroot=Path(\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/evidence/cold-resource-preflight-v1\")\nfor name in (\"summary.json\",\"own-allocation-probe.bin\"):\n    p=root/name\n    try:\n        s=p.lstat()\n        out[name]={\"exists\":True,\"size\":s.st_size,\"allocated\":s.st_blocks*512,\"uid\":s.st_uid,\"nlink\":s.st_nlink,\"mode\":oct(stat.S_IMODE(s.st_mode)),\"inode\":s.st_ino,\"device\":s.st_dev,\"mtime_ns\":s.st_mtime_ns}\n    except FileNotFoundError:out[name]={\"exists\":False}\nout[\"qualification_executed\"]=False\nprint(json.dumps(out,sort_keys=True),flush=True)\n",
+      "cwd": "/dev/shm/hepta-a6095-arm64-scalar-packet-v1",
+      "timeout_seconds": 40,
+      "memory_max_bytes": 134217728,
+      "nice": 10,
+      "idempotency_key": "a6095-packet-f294-readonly-resource-diagnostic-v1"
+    },
+    "launch": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-\"\n    ],\n    \"created_unix_ms\": 1797084569719,\n    \"cwd\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3.14\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a966077-10ced-f2b8\",\n    \"idempotency_key\": \"a6095-packet-f294-readonly-resource-diagnostic-v1\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a966077-10ced-f2b8\",\n    \"request_digest\": \"e124d856ec994d3f2a02c9f58c665cc76629ad03465bb02a575710a268f5da14\",\n    \"request_fingerprint\": 16223329625543626047,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a966077-10ced-f2b8\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a966077-10ced-f2b8\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "terminal": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"at_unix_ms\": 1797084570702,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26a966077-10ced-f2b8\",\n  \"launch_nonce\": \"86c5b5b66c313ee64ce8df8f4992912a\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 721,\n      \"stored\": 721\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "raw_read": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a26a966077-10ced-f2b8\",\n  \"stderr\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"7b226f776e2d616c6c6f636174696f6e2d70726f62652e62696e223a207b22616c6c6f6361746564223a20302c2022646576696365223a2032382c2022657869737473223a20747275652c2022696e6f6465223a20333538303439382c20226d6f6465223a2022306f363030222c20226d74696d655f6e73223a20313739373038343437303135343636363732322c20226e6c696e6b223a20312c202273697a65223a20302c2022756964223a20313030307d2c20227175616c696669636174696f6e5f6578656375746564223a2066616c73652c202273756d6d6172792e6a736f6e223a207b22657869737473223a2066616c73657d2c202273797374656d223a207b2272657475726e636f6465223a20302c2022737464657272223a2022222c20227374646f7574223a202241637469766553746174653d696e6163746976655c6e53756253746174653d646561645c6e4d61696e5049443d305c6e526573756c743d737563636573735c6e457865634d61696e436f64653d305c6e457865634d61696e5374617475733d305c6e436f6e74726f6c47726f75703d5c6e4d656d6f727943757272656e743d5b6e6f74207365745d5c6e4d656d6f72795065616b3d5b6e6f74207365745d5c6e4d656d6f72794d61783d696e66696e6974795c6e227d2c202275736572223a207b2272657475726e636f6465223a20302c2022737464657272223a2022222c20227374646f7574223a202241637469766553746174653d696e6163746976655c6e53756253746174653d646561645c6e4d61696e5049443d305c6e526573756c743d737563636573735c6e457865634d61696e436f64653d305c6e457865634d61696e5374617475733d305c6e436f6e74726f6c47726f75703d5c6e4d656d6f727943757272656e743d5b6e6f74207365745d5c6e4d656d6f72795065616b3d5b6e6f74207365745d5c6e4d656d6f72794d61783d696e66696e6974795c6e227d7d0a\",\n    \"eof\": true,\n    \"next_offset\": 721,\n    \"offset\": 0,\n    \"size\": 721,\n    \"text\": \"{\\\"own-allocation-probe.bin\\\": {\\\"allocated\\\": 0, \\\"device\\\": 28, \\\"exists\\\": true, \\\"inode\\\": 3580498, \\\"mode\\\": \\\"0o600\\\", \\\"mtime_ns\\\": 1797084470154666722, \\\"nlink\\\": 1, \\\"size\\\": 0, \\\"uid\\\": 1000}, \\\"qualification_executed\\\": false, \\\"summary.json\\\": {\\\"exists\\\": false}, \\\"system\\\": {\\\"returncode\\\": 0, \\\"stderr\\\": \\\"\\\", \\\"stdout\\\": \\\"ActiveState=inactive\\\\nSubState=dead\\\\nMainPID=0\\\\nResult=success\\\\nExecMainCode=0\\\\nExecMainStatus=0\\\\nControlGroup=\\\\nMemoryCurrent=[not set]\\\\nMemoryPeak=[not set]\\\\nMemoryMax=infinity\\\\n\\\"}, \\\"user\\\": {\\\"returncode\\\": 0, \\\"stderr\\\": \\\"\\\", \\\"stdout\\\": \\\"ActiveState=inactive\\\\nSubState=dead\\\\nMainPID=0\\\\nResult=success\\\\nExecMainCode=0\\\\nExecMainStatus=0\\\\nControlGroup=\\\\nMemoryCurrent=[not set]\\\\nMemoryPeak=[not set]\\\\nMemoryMax=infinity\\\\n\\\"}}\\n\"\n  }\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    }
+  },
+  "interpretation": "Current unit inactive/MainPID0 and own probe0B; do not infer historical OOM, failure or success. Original128MiB memory cap may conflict with tmpfs allocation; cause not established."
+}
