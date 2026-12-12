@@ -29,7 +29,7 @@ FRESH_SHA256 = "5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00
 
 
 def fresh_document(typ="u8"):
-    document = json.loads((FIXTURES / "fresh_agent.core.json").read_bytes())
+    document = json.loads((FIXTURES / "fresh_agent.core.hepta").read_bytes())
     if typ != "u8":
         function = document["functions"][0]
         function["returns"] = [typ]
@@ -67,7 +67,7 @@ class Arm64ScalarXorV2SourceTests(unittest.TestCase):
         self.root = Path(temporary.name).resolve()
 
     def test_fresh_agent_original_bytes_and_all_256_core_inputs(self):
-        raw = (FIXTURES / "fresh_agent.core.json").read_bytes()
+        raw = (FIXTURES / "fresh_agent.core.hepta").read_bytes()
         self.assertEqual(len(raw), 637)
         self.assertEqual(sha256(raw).hexdigest(), FRESH_SHA256)
         provenance = json.loads((FIXTURES / "provenance.json").read_bytes())

@@ -13,7 +13,7 @@ from tools.qualify_hia_macos_arm64_scalar import (
 
 ROOT = Path(__file__).resolve().parents[1]
 FRESH_NAME = "hia_audit_transform"
-FRESH_CORE_PATH = "examples/hia_portable_scalar_xor_v2/fresh_agent.core.json"
+FRESH_CORE_PATH = "examples/hia_portable_scalar_xor_v2/fresh_agent.core.hepta"
 FRESH_CORE_SHA256 = "5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00"
 LEGACY_FIXTURE_MAP_SHA256 = "7daf9dff3dfe8728d45de51a3f2c89cf018c959606ebf46096a909ea25071e16"
 LEGACY_PROGRAMS, LEGACY_CASES = 11, 868

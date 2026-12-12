@@ -41,7 +41,7 @@ independent-review digest are in
 A source change naturally changes the hosted source snapshot; compatibility here
 means the v1 admission set and object/text bytes, not an unchanged receipt.
 
-`fresh_agent.core.json` preserves the exact 637-byte public fresh-Agent program,
+`fresh_agent.core.hepta` preserves the exact 637-byte public fresh-Agent program,
 exporting `hia_audit_transform` with `((x XOR 90) + 17) modulo 256`.
 Its original file SHA256 is
 `5d2a4740f61d881aa90e4cbbaea25cecb60281242da9ef50ab22c33cc91cab00`.

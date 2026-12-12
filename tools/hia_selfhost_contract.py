@@ -808,7 +808,7 @@ SOURCE_FILES = (
     'tools/qualify_hia_android_arm64_scalar_xor_v2.py',
     'tools/macos_arm64_scalar_xor_v2_observer.c',
     'tools/android_arm64_scalar_xor_v2_observer.c',
-    'examples/hia_portable_scalar_xor_v2/fresh_agent.core.json',
+    'examples/hia_portable_scalar_xor_v2/fresh_agent.core.hepta',
     'examples/hia_portable_scalar_xor_v2/provenance.json',
     'examples/hia_portable_scalar_xor_v2/android_v1_objects.json',
     'examples/hia_portable_scalar_xor_v2/macos_v1_objects.json',
