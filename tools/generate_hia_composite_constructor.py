@@ -9,7 +9,7 @@ import ast
 from pathlib import Path
 from pprint import pformat
 
-from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_agent_assembly import render_assembly, _parse_assembly_document
 from tools.generate_hia_core_json_frontend import packed
 from tools.generate_hia_composite_functions import COMMON, RENDER, CONSTANTS as GENERIC
 from tools.generate_hia_composite_function_admission import BODY as ADMISSION
@@ -886,8 +886,17 @@ def document(kernel):
         functions.append({'name': names[node.name], 'params': [builder.param(p) for p in builder.params],
             'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
             'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8',
+    result = compact_authoring_cfg({'schema': 'hepta.hia.program.v8',
         'module': 'composite_constructor_' + kernel, 'functions': functions})
+    if kernel == 'owner':
+        from tools.generate_hia_nominal_request_admission import owner_transform as admit_header
+        from tools.generate_hia_nominal_command_dispatch import owner_transform as dispatch_command
+        # Rebuild the complete current owner from its authored base. Both
+        # transforms check their full predecessor bytes before adding the
+        # existing HIA entry policies; neither reads an output or a fixture.
+        source = render_assembly(result).encode('ascii')
+        result = _parse_assembly_document(dispatch_command(admit_header(source)))
+    return result
 
 
 def diagnostic_module_source():
@@ -898,11 +907,19 @@ def diagnostic_module_source():
             + '_register_loaded_source(__name__)\n')
 
 
-if __name__ == '__main__':
-    root = Path(__file__).resolve().parents[1]
+def write_sources(root):
+    root = Path(root)
+    targets = []
     for kernel in ('owner', 'render'):
         target = root / ('examples/hia_bootstrap/composite_constructor_' + kernel + '.hepta')
         target.write_text(render_assembly(document(kernel)))
+        targets.append(target)
+    target = root / 'hepta/hia_composite_constructor_errors.py'
+    target.write_text(diagnostic_module_source())
+    return (*targets, target)
+
+
+if __name__ == '__main__':
+    root = Path(__file__).resolve().parents[1]
+    for target in write_sources(root)[:2]:
         print(target.name, target.stat().st_size)
-    (root / 'hepta/hia_composite_constructor_errors.py').write_text(
-        diagnostic_module_source())

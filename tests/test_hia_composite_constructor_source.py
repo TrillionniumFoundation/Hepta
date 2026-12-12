@@ -6,14 +6,37 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_composite_constructor_native import SOURCES, NativeCompositeConstructor
 from hepta.hia_program_composite import _Elaborator
-from tools.generate_hia_composite_constructor import document
+from tools.generate_hia_composite_constructor import document, write_sources
 
 
 class ConstructorSourceTests(unittest.TestCase):
+    def test_empty_destination_and_repeated_generation_keep_current_nominal_policies(self):
+        from tools import generate_hia_nominal_request_admission as admission
+        from tools import generate_hia_nominal_command_dispatch as command
+        root = Path(__file__).resolve().parents[1]
+        paths = ('examples/hia_bootstrap/composite_constructor_owner.hepta',
+                 'examples/hia_bootstrap/composite_constructor_render.hepta',
+                 'hepta/hia_composite_constructor_errors.py')
+        expected = {name: (root / name).read_bytes() for name in paths}
+        with tempfile.TemporaryDirectory(prefix='hia-constructor-regeneration-') as temporary:
+            destination = Path(temporary)
+            (destination / 'examples/hia_bootstrap').mkdir(parents=True)
+            (destination / 'hepta').mkdir()
+            # Production regeneration must author the current source without
+            # copying a checked-in product or opening predecessor fixtures.
+            with patch.object(admission, 'fixture', side_effect=AssertionError('fixture read')):
+                with patch.object(command, 'fixture', side_effect=AssertionError('fixture read')):
+                    for generation in (1, 2):
+                        written = write_sources(destination)
+                        with self.subTest(generation=generation):
+                            self.assertEqual(tuple(str(path.relative_to(destination)) for path in written), paths)
+                            self.assertEqual({name: (destination / name).read_bytes() for name in paths}, expected)
+
     def test_both_complete_sources_reproduce_below_original_limits(self):
         for kernel, path in SOURCES.items():
             data = document(kernel)
