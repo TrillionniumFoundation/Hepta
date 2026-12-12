@@ -62,7 +62,8 @@ a sandbox. OS descriptor, memory mapping, allocator, kernel and hardware
 conditions remain external requirements.
 
 The native `hia-native` stdio application currently implements `capabilities`,
-`verify` and `compile`. Build-time `flat`, `elf` and `exec` profile selection is
+`verify`, `compile`, `render-assembly`, `assemble` and `check-assembly`.
+Build-time `flat`, `elf` and `exec` profile selection is
 explicit. Native runtime needs neither Python nor an external compiler for those
 commands. Its input/node/depth/output and process limits remain enforced. It is
 not the complete hosted Agent service or a general module/build system.
