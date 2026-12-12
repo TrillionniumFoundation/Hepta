@@ -24,6 +24,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_object_targets
       - name: Independent A64 scalar text model source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_text_validation
+      - name: Independent A64 relocatable object model source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Regenerate actual HIA sources

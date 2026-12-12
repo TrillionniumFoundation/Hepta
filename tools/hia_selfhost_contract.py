@@ -16,6 +16,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tests/fixtures/hia_arm64_object_validation/e81_objects.json',
+    'docs/HIA_ARM64_OBJECT_VALIDATION.md',
+    'tests/test_hia_arm64_object_validation.py',
     'docs/HIA_ARM64_TEXT_VALIDATION.md',
     'tests/test_hia_arm64_text_validation.py',
     'docs/HIA_AGENT_HOSTED_OBJECT_TARGETS.md',
