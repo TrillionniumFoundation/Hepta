@@ -16,6 +16,21 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md',
+    'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_core.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_table.hepta',
+    'tests/test_hia_selfhost_keyword_child_snapshot.py',
+    'tests/test_hia_selfhost_keyword_delivery.py',
+    'tests/test_hia_selfhost_keyword_modules.py',
+    'tools/build_hia_selfhost_keyword_bundle.py',
+    'tools/generate_hia_selfhost_keyword_modules.py',
+    'tools/hia_selfhost_keyword_cases.py',
+    'tools/hia_selfhost_keyword_child.py',
+    'tools/hia_selfhost_keyword_delivery.py',
+    'tools/hia_selfhost_keyword_delivery_cases.py',
+    'tools/hia_selfhost_keyword_names.py',
+    'tools/qualify_hia_selfhost_keyword_bundle.py',
     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
     'tests/test_hia_agent_arm64_object_proof.py',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
