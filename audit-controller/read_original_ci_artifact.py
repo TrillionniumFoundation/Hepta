@@ -1,4 +1,4 @@
-"""Read only one exact existing Actions artifact; never execute its source or producers."""
+"""Retain one exact original nested report; no source, producer, or qualification is run."""
 from __future__ import annotations
 import base64,hashlib,json,os,re,stat,sys,time,traceback,urllib.error,urllib.parse,urllib.request,zipfile
 from pathlib import Path,PurePosixPath
@@ -9,8 +9,11 @@ DEADLINE=START+180.0
 OUT=None
 HTTP=[]
 ORIGINALS=[]
-RESULT={"schema":"hepta.audit.original-ci-artifact-readback.v1","status":"INCOMPLETE",
-  "scope":"READ_ONLY_ORIGINAL_ARTIFACT_TRANSPORT","qualification_status_recomputed":False,
+INLINE_FRAMED_BYTES=0
+NESTED_MEMBER="hia-cold.cold/qualification.json"
+HISTORICAL_UPLOAD_ROOT="/home/runner/work/_temp"
+RESULT={"schema":"hepta.audit.original-ci-artifact-nested-material.v1","status":"INCOMPLETE",
+  "scope":"READ_ONLY_SINGLE_ORIGINAL_NESTED_MATERIAL","qualification_status_recomputed":False,
   "new_tests":0,"new_native":0,"new_cold":0,"new_solver":0}
 os.umask(0o077)
 def require(ok,message):
@@ -36,6 +39,31 @@ def regular(path,limit):
     require(identity(s)==identity(a)==identity(b)==identity(f) and len(raw)==s.st_size,
       "reader input changed")
     return raw
+def verify_retained_copy(path,expected_bytes,expected_sha256,expected_git_blob):
+    """Re-read the owned raw copy in bounded chunks without parsing or normalizing it."""
+    path=Path(path);before=path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_uid==os.geteuid()
+      and not before.st_mode&0o022 and before.st_size==expected_bytes
+      and expected_bytes<=67108864,"owned bounded retained original required")
+    digest=hashlib.sha256()
+    git=hashlib.sha1(b"blob "+str(expected_bytes).encode()+b"\0")
+    count=0
+    identity=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),"rb") as stream:
+        opened=os.fstat(stream.fileno())
+        while True:
+            remaining();data=stream.read(min(65536,expected_bytes+1-count))
+            if not data:break
+            count+=len(data);require(count<=expected_bytes,"retained original grew during readback")
+            digest.update(data);git.update(data)
+        closed=os.fstat(stream.fileno())
+    after=path.lstat()
+    require(identity(before)==identity(opened)==identity(closed)==identity(after)
+      and count==expected_bytes and digest.hexdigest()==expected_sha256
+      and git.hexdigest()==expected_git_blob,"retained original size/digest/custody changed")
+    remaining()
+    return {"complete_raw_copy_readback":True,"bytes":count,"sha256":digest.hexdigest(),
+      "git_blob":git.hexdigest(),"historical_continuous_custody_claimed":False}
 def safe(name):
     require(type(name) is str and name and "\0" not in name and "\\" not in name,
       "invalid exact member name")
@@ -124,13 +152,13 @@ def main():
     input_path=Path(sys.argv[1]);input_raw=regular(input_path,1048576)
     require(sha(input_raw)==sys.argv[2],"reviewed original-artifact input differs")
     config=json.loads(input_raw)
-    require(config["schema"]=="hepta.audit.original-ci-artifact-readback-input.v1"
+    require(config["schema"]=="hepta.audit.original-ci-artifact-nested-material-input.v1"
       and config["binding_finalized"] is True and config["repository"]==REPOSITORY,
       "actual original run/artifact/source identity must be finalized before any request")
     require(os.environ.get("GITHUB_ACTIONS")=="true"
       and os.environ.get("GITHUB_REPOSITORY")==REPOSITORY
       and os.environ.get("GITHUB_EVENT_NAME")=="push"
-      and os.environ.get("GITHUB_REF")=="refs/heads/audit/keyword-original-evidence-a6095",
+      and os.environ.get("GITHUB_REF")=="refs/heads/audit/048-original-nested-material-a6095",
       "separate reviewed read-only controller branch required")
     require(sys.version_info[:3]==(3,14,10),"official Python3.14.10 pin required")
     require(not any(k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST") for k in os.environ),
@@ -146,17 +174,22 @@ def main():
     require(type(selections) is list and 1<=len(selections)<=256
       and len({safe(r["member"]) for r in selections})==len(selections),
       "unique explicitly reviewed member set required")
+    require(len(selections)==1 and selections[0]["member"]==NESTED_MEMBER
+      and selections[0]["mode"]=="artifact_only" and selections[0]["required"] is True
+      and selections[0]["max_bytes"]==67108864
+      and config["historical_upload_root"]==HISTORICAL_UPLOAD_ROOT,
+      "only the fixed original nested report may be retained, with no path rewriting")
     for row in selections:
-        require(row["mode"] in ("raw","hash_only") and type(row["required"]) is bool
+        require(row["mode"] in ("raw","hash_only","artifact_only") and type(row["required"]) is bool
           and type(row["max_bytes"]) is int and 0<=row["max_bytes"]<=67108864,
-          "bounded raw/hash-only original member request required")
+          "bounded original member request required")
         require(row.get("expected_sha256") is None or re.fullmatch("[0-9a-f]{64}",row["expected_sha256"]),
           "invalid original expected member SHA")
     run=os.environ["GITHUB_RUN_ID"];attempt=os.environ["GITHUB_RUN_ATTEMPT"]
     require(run.isdecimal() and attempt.isdecimal(),"actual reader run identity required")
     root=Path(os.environ["RUNNER_TEMP"])
     require(root.is_absolute() and root.resolve()==root,"ordinary private reader temp required")
-    OUT=root/("hepta-keyword-original-readback-"+run+"-"+attempt)
+    OUT=root/("hepta-048-original-nested-material-"+run+"-"+attempt)
     require(not OUT.exists(),"reader run output must be new")
     OUT.mkdir(mode=0o700)
     create(OUT/"input-original.json",input_raw)
@@ -209,7 +242,7 @@ def main():
       authorization_scope="contents:read and actions:read; no repository/source/CI mutation")
     archive=download(config,token)
     require(archive.stat().st_size==config["zip_bytes"],"original ZIP changed")
-    rows=[];raw_total=0;raw_files=ORIGINALS
+    rows=[];raw_total=0;artifact_total=0;raw_files=ORIGINALS
     RESULT["members"]=rows
     with zipfile.ZipFile(archive,"r") as bundle:
         entries=bundle.infolist()
@@ -231,11 +264,17 @@ def main():
               "selected original member type/size is outside the reviewed scope")
             raw_total+=info.file_size if wanted["mode"]=="raw" else 0
             require(raw_total<=16777216,"selected original inline bytes exceed16MiB")
-            output=OUT/"originals"/("%04d.bin"%index)
-            output.parent.mkdir(mode=0o700,exist_ok=True)
+            artifact_only=wanted["mode"]=="artifact_only"
+            if artifact_only:
+                artifact_total+=info.file_size
+                require(artifact_total<=67108864,"single retained nested member exceeds64MiB")
+            output=(OUT/"retained-original-root"/name if artifact_only
+                    else OUT/"originals"/("%04d.bin"%index))
+            output.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            partial=output.with_name(output.name+".partial") if artifact_only else output
             digest=hashlib.sha256()
             git=hashlib.sha1(b"blob "+str(info.file_size).encode()+b"\0")
-            count=0;destination=output.open("xb") if wanted["mode"]=="raw" else None
+            count=0;destination=partial.open("xb") if wanted["mode"] in ("raw","artifact_only") else None
             try:
                 with bundle.open(info,"r") as original:
                     while True:
@@ -254,18 +293,34 @@ def main():
               "crc_checked_for_this_member":True,
               "expected_sha256_was_previously_bound":wanted.get("expected_sha256") is not None,
               "bytes_returned":wanted["mode"]=="raw"}
-            if destination is not None:
+            if artifact_only:
+                require(not output.exists(),"retained original final path must be new")
+                partial.rename(output)
+                row.update(reader_copy=str(output.relative_to(OUT)),
+                  original_upload_root=HISTORICAL_UPLOAD_ROOT,
+                  original_archive_member_path=HISTORICAL_UPLOAD_ROOT+"/"+name,
+                  preserved_complete_raw_copy=True,inline_bytes_returned=False,
+                  original_json_parsed=False,original_bytes_rewritten=False,
+                  original_absolute_location_materialized=False,
+                  retained_copy_readback=verify_retained_copy(output,count,digest.hexdigest(),git.hexdigest()))
+            elif destination is not None:
                 row["reader_copy"]=str(output.relative_to(OUT));raw_files.append((output,row))
             rows.append(row)
     missing=[r["member"] for r in rows if r["required"] and not r["present"]]
     RESULT.update(status="COMPLETE" if not missing else "INCOMPLETE",members=rows,
       missing_required=missing,archive_member_count=len(entries),selected_raw_bytes=raw_total,
       complete_original_zip_identity_verified=True,whole_archive_CRC_claimed=False,
-      bytes_of_hash_only_members_returned=False,
+      bytes_of_hash_only_members_returned=False,artifact_only_raw_bytes=artifact_total,
+      selected_raw_inline_limit_bytes=16777216,artifact_only_raw_limit_bytes=67108864,
+      original_absolute_locations_materialized=False,original_receipt_paths_rewritten=False,
+      producer_bindings_resolved=False,artifact_upload_outcome_observed=False,
       original_qualification_outcomes_are_not_reclassified=True)
     return raw_files,not missing
 def frame_original(path,row,kind):
+    global INLINE_FRAMED_BYTES
     raw=regular(path,16777216)
+    INLINE_FRAMED_BYTES+=len(raw)
+    require(INLINE_FRAMED_BYTES<=16777216,"all inline original bytes exceed16MiB")
     require(len(raw)==row["bytes"] and sha(raw)==row["sha256"] and blob(raw)==row["git_blob"],
       "original reader copy changed before framing")
     header={"kind":kind,"reader_path":str(path.relative_to(OUT)),**row}
@@ -288,7 +343,7 @@ if __name__=="__main__":
           original_qualification_status_recomputed=False,source_or_CI_mutations=0,
           original_ZIP_retained_only_at_its_authoritative_artifact_id=True)
         if OUT is not None:
-            # API originals and completed selected members only. No source is imported or run.
+            # Only small API originals are framed. The nested member is retained through the artifact, never inline.
             try:
                 for path,row in ORIGINALS:frame_original(path,row,"selected-original-member")
                 for path in sorted((OUT/"api").glob("*")):
@@ -301,7 +356,7 @@ if __name__=="__main__":
                   framing_error=str(error),framing_traceback=traceback.format_exc())
         framed=time.monotonic()
         RESULT.update(seconds=framed-START,elapsed_includes_all_original_byte_framing=True,
-          transport_deadline_met=framed<DEADLINE)
+          transport_deadline_met=framed<DEADLINE,inline_original_bytes=INLINE_FRAMED_BYTES)
         if not RESULT["transport_deadline_met"]:
             success=False
             RESULT.update(status="INCOMPLETE",deadline_exhausted=True)
