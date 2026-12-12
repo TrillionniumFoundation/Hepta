@@ -1,0 +1,343 @@
+# HIA 全仓架构审计与实施结果
+
+审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
+源码结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**。这份文档与公开证据是独立的文档提交；不会把文档提交当成已运行原资格的源码身份。
+
+## 1. 直接回答
+
+**HIA 已具备独立语言、直接机器码后端及有限范围编译器自举的实质能力。整套后端、Core、服务、Runtime、生成工具和所有设备的产品闭环尚未完成；“绝对安全”和“任何程序都快于 Rust/C++”也没有可成立的证据。**
+
+| 问题 | 审计判断 | 当前边界 |
+|---|---|---|
+| 是不是独立的智能化汇编语言 | 是，可以准确称为“面向 agent 的、带类型和显式控制流的抽象汇编语言” | 抽象操作仍需确定性的降级、寄存器与 ABI 处理，不等同于逐条物理 ISA 文本 |
+| 能否直接产生机器码 | 能，已有自己实现的 x86-64 编码与 ELF 路径，以及有限 ARM64 指令和对象路径 | 不能把某条原生路径推广为所有命令、后端和平台 |
+| 是否已完全自行实现整个后端/Core | 未完成。存在真实的自举编译器、HIA 原生 Core 组件和原生入口 | 普通服务、部分验证/调度适配、存储、Python 作者工具和 Rust Runtime 仍有所有权 |
+| 新 agent 是否需要 MCP/tools | 已有 11 项 HIA 工具；需要继续完善能力发现、示例、限制和结构化诊断 | 机器码后端是实现层，agent 接口应是有版本、可验证的源代码与构建契约 |
+| 优化能否由上下文中的 agent 完成 | 可让 agent 负责算法、数据布局、候选与机器计划选择 | 确定性汇编、验证、ABI、对象格式、加载与测量仍不可省略 |
+| NDU 能否宏观优化 | 可以作为策略层的方向；已有机制不足以证明真实任务的净收益 | 现有有限选择器实验不能替代模型调用、搜索成本和真实代码优化实验 |
+| verifier 是否能保证绝对安全 | 不能作无条件保证；可证明明确模型与假设下的性质 | 已有证明不覆盖完整语言、实现、系统与硬件 |
+| 是否比 Rust 更安全 | 某个受限子集、某项功能正确性可以比仅使用 Rust 类型检查更强 | 不能因此宣布整门语言或所有部署更安全 |
+| 汇编器能否普遍超过 Rust/C++ | 没有证据；同一 ISA 上可产生相同机器码，也存在相同最优解 | 当前部分小内核胜出、部分落后，不能推出全局优势 |
+| 一份代码能否兼容所有局域网设备 | 有限计算内核的同源跨 Linux x64、Mac ARM64、Android ARM64 执行已有证据 | 不是一份通用二进制，也不是完整 App、NPU/GPU 或全系统接口兼容 |
+
+本审计把全仓文件清单、核心执行与所有权路径、两仓契约、现有证明与实测证据结合起来判断。它没有将“所有 tracked 文件存在于冻结清单”说成“每个实现都已获得形式化证明”。新改动和原始失败均保留在明确提交、PR 和证据摘要中。[本轮公开资格](evidence/a7a68d6-qualification-summary.json)、[文件分布](evidence/a7a68d6-language-inventory.json)。
+
+## 2. 审计对象、主干与证据身份
+
+| 对象 | 本轮精确身份 | 说明 |
+|---|---|---|
+| Hepta 候选 | a7a68d6f06dac75012c8d49970a3984231c27a42 | tree 2d904fd4dfbccc3442c0aeeeb150f291dd03f042；[PR #1285](https://github.com/TrillionniumFoundation/Hepta/pull/1285) |
+| Runtime 候选 | c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876 | tree 528943261d71cbe84bac530aa867e4d2949ac4e0；[PR #454](https://github.com/TrillionniumFoundation/hepta-runtime/pull/454) |
+| Hepta main 观察值 | 4eb5d1242f49745f5bceb2134e2db5f189952478 | 候选已推送不等于已合并主干 |
+| Runtime main 观察值 | 7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d | 必须与候选和旧资格分别记录 |
+| Hepta 完整源码 | 3195 文件，83,287,753 字节 | 清单 SHA256 5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352 |
+| Runtime 完整源码 | 5362 文件，163,353,218 字节 | 清单 SHA256 8cfb16e89fa3264d3f3ab2bdd9d2eb47fc981ac10a5a970055c72f833b1b171e |
+| 配对能力目录 | 244,672 字节 | SHA256 946d9b5fb2fbcd6768c6de1810ce03e879d70717bdef1e8640e37e908c9ff140；Runtime 两条 HIA 联调工作流均固定 a7 提交 |
+
+a7 的后缀清单有 183 个 .hepta 文件、20,982,363 字节；全部 .py 有 1237 个、16,719,465 字节，其中 hepta/ 下有 211 个 Python 文件。另有 C 68 个、C++ 6 个、Rust 49 个、Lean 8 个。**这些是文件分布，不是“重写完成百分比”**：测试、参考实现、作者工具、运行时与生成产物的职责不同；部分位于 examples/ 的 HIA 文件实际参与生产构建，也不能仅凭目录名称降格为演示。[清单](evidence/a7a68d6-language-inventory.json)
+
+
+## 3. HIA 的独立性与“汇编”的准确含义
+
+判断语言是否独立，关键不是编译器本身最初由哪种语言实现，而是它是否拥有独立的语法与语义、验证规则、目标表示和代码生成路径。现有 HIA 使用 hia-asm.v1 形式、显式类型、SSA 值、基本块、控制流、整数语义、内存与借用约束。诸如 int.add.wrap 这样的操作有明确的位宽和溢出语义；控制流和数据依赖不会靠自然语言临时猜测。
+
+在已实现的直接后端中，HIA 程序可以通过自己的机械翻译路径生成机器指令与目标文件，不需要先生成 C/Rust，再依靠 GCC、rustc 或 LLVM 完成该条代码生成路径。由 Python 编排构建、由 Rust 提供 MCP 服务，不能据此断言目标程序是 Python 解释执行；同样，有一个 HIA 原生 helper 也不能据此宣布整个系统已脱离 Python/Rust。[原生构建契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_PROGRAM_SELFHOST_BUILD.md)、[原生 stdio 入口](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_AGENT_STDIO_NATIVE.md)
+
+HIA 比传统逐条 ISA 汇编更抽象，因此“汇编器”内部仍需要决定如何把抽象值和控制流表示成物理寄存器、栈、指令序列与调用约定。可以限制它只做公开、确定、可验证的机械转换，把高层优化交给 agent；但不能通过改名消除这部分实现责任。跨平台也依赖这层抽象，而不是把同一份 x86 指令交给 ARM 运行。
+
+“智能化”目前最坚实的含义是：语言与契约适合 agent 发现、生成、检查、评估和迭代。它不意味着汇编器内部已经有一个学会全局优化的模型，也不意味着任何模型第一次接触时必然能正确使用所有能力。
+
+## 4. 自举已经做到哪里，整套闭环还缺什么
+
+### 4.1 真实成立的部分
+
+本轮 a7 从固定输入执行 fresh cold，原 180 秒资格与 3 秒清理边界保持，结果为 **11/11 外层检查、5049/5049 内层检查、38/38 阶段完成**。CLI 总耗时 74.640135792 秒。三代编译器 B1、B2、B3 的实际字节相同：
+
+- 图像大小：673,413 字节。
+- B1 = B2 = B3 SHA256：9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e。
+- 修改源码实验：M1 与 M2 不同，M2 = M3，且不同于原 B 系列。
+- M1：3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32。
+- M2/M3：b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f。
+
+这比“让原二进制拷贝自己”更强：修改源码后确实收敛到另一份稳定产物。它证明该固定源码闭包和受支持能力的可重复自举，不自动证明 seed 的全部正确性或整个项目的功能闭包。[资格原摘要](evidence/a7a68d6-qualification-summary.json)
+
+现有 Linux x86-64 原生 stdio 入口有 **六项**命令：capabilities、verify、compile、render-assembly、assemble、check-assembly。该固定入口的运行可以不依赖 Python、Rust、LLVM、libc、动态加载器或另一个可执行文件；构建驱动和普通产品入口仍须分别分析。[六命令契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_AGENT_STDIO_NATIVE.md)
+
+仓库还已有 HIA 原生的 Core 与服务内部组件，并非只剩一个玩具标量编译器。例如预算、日志请求绑定、slot 决策、调度、名义类型相关构件已存在真实 HIA 执行路径及调用者测试。现有两图像原生 CLI 的控制路径与 15 项动作也应计入已实现能力；其外部语义函数、JSON、文件策略与持久化适配仍不能一起算作 HIA 自持有。[组合原生集成](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_COMPOSITE_NATIVE_INTEGRATION.md)、[Core 支持矩阵](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_SELFHOST_CORE_SUPPORT.json)
+
+### 4.2 整套闭环需要逐层验收
+
+| 层次 | 当前判断 | 关闭标准 |
+|---|---|---|
+| 用户 HIA 程序直接机器码 | 有真实路径 | 每个公开 profile 的源语义、生成和执行契约均可追踪 |
+| 编译器有限源码自举 | 已有固定点与修改源码固定点 | 扩容、模块边界和新能力也通过原始 cold 资格 |
+| HIA 实现后端局部功能 | x64 路径及 ARM 编码/对象功能已有进展 | 解析到 ABI、指令、对象与装载的剩余实际所有者均迁移或明确保留 |
+| Core 与服务组件原生化 | 多个实际组件已实现 | 原调用者行为、错误顺序、并发、持久化和恢复语义全部保持 |
+| 普通产品命令与 MCP 服务 | 仍有 Python/Rust 实际职责 | 用户正常入口无需绕到特殊演示路径即可满足同等契约 |
+| 作者工具闭环 | 仍有 Python 生成器维护规范性 HIA 源 | 要么 HIA 成为规范性源，要么生成器本身也具备相应原生闭环 |
+| 构建、安装、升级、恢复 | 部分独立路径有验证 | 干净环境、真实打包、升级失败与回滚均有原始证据 |
+
+特别要区分**运行时所有权**和**作者工具所有权**。一段由 Python 生成器生成、随后确实以 HIA 机器码执行的程序，运行时可以已经属于 HIA；如果每次维护仍必须依赖那个生成器，就不能同时声称作者工具闭环已完成。删除旧代码之前必须先完成原入口的行为替代，而不能靠删目录提高 HIA 文件占比。
+
+B1=B2=B3 也不消除“编译器信任链”问题。多样化编译或独立语义检验处理的是另一类保证，应与固定点分开。DDC 是可参考的独立验证方法，而不是给现有固定点追加一个未经执行的结论。[DDC 原始研究与说明](https://dwheeler.com/trusting-trust/)
+
+
+## 5. Agent 接入、上下文优化与 Runtime
+
+### 5.1 入口已经存在，下一步是把契约做完整
+
+现有 HIA 工具目录包含 11 项有版本的工具与有限资源。Runtime 负责把这些能力以固定接口接给 agent。MCP 的工具列表、输入 schema、工具结果和能力发现适合传递一门新语言的用法；它们不会自动赋予模型正确语义，因此仍需要可运行的小例子、明确的 profile/target 支持矩阵、容量限制及结构化错误。[Runtime HIA MCP 契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)、[MCP 官方工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+
+建议 agent 看到并操作的是：源程序与类型约束、当前目标与可用 profile、构建/证明/评估请求、不可变产物身份及明确的失败信息。机器码后端负责生成与证明的实现，不应让模型通过猜测未声明的加载参数来使用能力。
+
+这次 Runtime 新增显式选择 selfhost-scalar-shared-execution-v1：必须同时具备匹配的 compiler/source pins 和 shared-delivery 选择，禁止与 ARM 选择混用；调用者参数不能悄悄更改服务端后端。默认配置省略该字段，已有工具名、持久 key 所有者与默认行为保持。请求、后端选择和执行证明的主体必须绑定在一起。[提供者实现](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/src/mcp/hia_provider.rs)
+
+本轮联调脚本新增的是一条实际 stdio/SSH 执行生命周期：对任务私有的纯 u8 函数构建候选，经实际服务 evaluate/adopt，再验证租约、回滚、释放、旧 CAS 拒绝和重启后的同 key 回放。独立预期不能由被测后端自己的输出提供；已审脚本保留 256 输入的独立算术结果、完整 RAX 和高位参数控制、真实加载字节与原始查询。**脚本已审查与 source controls 通过，不等于实际联合运行已经通过**；最终运行状态见第 11 节。
+
+外部 MCP 客户端或桥接层由 Rust/Python 实现，并不妨碍 HIA 成为独立语言，也不必然妨碍 HIA 编译器自举。只有把验收范围扩大为“整个 Runtime 产品都由 HIA 实现”时，这些外部所有者才一并成为迁移对象；不能把两种目标混在一起。
+
+### 5.2 新上下文中的 agent 已有一次实际观察
+
+保留的历史实验固定于 Hepta 89028d51093ad1f2aa4010bda62d7ae2c4285cb6 和 Runtime 6774115f7563ec69d32bd4ee0d83eb5119c2ddf0。新会话 agent 只获得数学任务 ((x XOR 90) + 17) modulo 256、固定入口与 30 分钟/60 次工具预算，通过真实工具与资源完成一个候选，实际使用 53 次调用、743 秒。独立消费者另外检查了 256 个 Core 期望、5 项 fresh SMT 义务及 1024 次完整 RAX 原生执行，执行前后 sealed/live 字节一致。[原始试验说明](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/audit/evidence/fresh-agent-890-677/README.md)
+
+它支持“模型可以在上下文中通过工具学会一个有限 HIA 任务”。它不证明模型训练中从未见过 HIA，也不证明对任意程序、错误修复、多目标或长程工程均可靠。模型 token 与费用未知，必须记为未知；这份旧提交实验不能标成 a7/c3 新实验。
+
+### 5.3 推荐的优化分工
+
+Agent 负责算法、数据结构、数据布局、分块、显式机器计划和候选选择；后端负责确定性翻译和目标约束；独立验证与测量决定候选是否可接受。这能把优化意图放在可读源码/计划里，但不能消除代码生成、寄存器分配、调用约定、对象/链接或加载器的责任。
+
+下面是后续验收应覆盖的结构，不能将图中的每一条边都当作当前已完成能力。
+
+```mermaid
+flowchart TD
+    A["Agent 与 NDU 策略"] --> S["HIA 源码和显式候选"]
+    S --> C["确定性检查与汇编"]
+    C --> P{"语义、机器码和 ABI 义务"}
+    P -->|拒绝| A
+    P -->|通过| E["私有环境实际测量"]
+    E --> G{"成本和发布契约"}
+    G -->|拒绝| A
+    G -->|通过| R["版本发布与可回滚租约"]
+    R --> A
+```
+
+编译器优化并非天然“不可验证的黑盒”。可以选择很小的机械后端以降低信任复杂度，也可以对某些优化建立验证或逐次翻译检查。CompCert 给出的保证恰好说明：被验证的编译变换与明确的保证边界可以并存。[CompCert 正确性保证](https://compcert.org/man/manual001.html)
+
+## 6. NDU 的可行作用与尚未证明的收益
+
+NDU 更适合决定“下一步做什么”：选择值得投入的内核、对失败候选分类、安排证明与测量顺序、分配搜索预算、选择数据布局或目标方案、停止收益不足的搜索。这些决策可通过减少无效编译/证明、找到更好算法而改善总代价，属于宏观优化。
+
+现有保留实验有 64 个匹配的有限选择器案例，模型调用为 0。完整选择调用耗时中位数为：普通路径 0.0507015 毫秒，NDU 路径 11.865674 毫秒；NDU 在这 64 个案例中均更慢。这说明这组实现的额外策略成本没有产生该任务的净速度收益；它不能支持“已经学会全局代码优化”，也不能推翻未来在昂贵搜索任务上的可能作用。当前这个 profile 对每个可行候选使用同一个保守标量成本，普通路径和 NDU 最终选中了同一候选；这组 NDU 没有增加决策信息。该结果是历史有限选择器观察，不是 a7/c3 新运行。[原公开结果与成本边界](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_NDU_SCALAR_CONTROL_RESULTS_20261108.md)
+
+应分别报告至少三种量：
+
+- 目标程序运行时间、内存、能耗或延迟分布。
+- 候选生成、模型调用、构建、证明、测量和发布的成本。
+- 在预期调用次数与设备分布下，优化能否收回成本。
+
+时间口径可以写成：N ×（原程序耗时 − 新程序耗时）− 搜索/构建/证明/发布的时间成本。金额、token、能量应另列，不能把美元、token 与纳秒直接相加。若某项成本未知，应保留未知。本轮 c3 场景允许产物大小不变，是执行闭环验收，不会因此制造“性能优化”或“净收益为正”的结论。
+
+下一次 NDU 验收需要真实 agent 多步任务、同等预算的普通策略、多个任务与目标、失败和超时成本、预先约定的停止条件，以及独立的运行时测量。只优化测试分数、取消昂贵的必要证明、增加预算后冒充原预算成功，都不能关闭这个 blocker。
+
+
+## 7. 形式化验证、安全性与编译器信任边界
+
+### 7.1 应该承诺“明确性质的证明”，不能承诺无条件绝对安全
+
+形式化证明需要明确程序、性质、语义模型和假设。对一段有限纯函数，可以证明所有输入上的函数结果；对某个借用规则，可以证明该模型内的内存约束；对固定机器码，可以证明其抽象执行与 Core 等价。它们不是同一项证明，不能用一个 UNSAT 结果代替整个系统的安全结论。
+
+本仓库的有限 Core、供给对象字节、最终图像与部分 ABI 义务有实际价值，sealed/live 可执行字节前后检查也缩小了“证明的是 A，运行的却是 B”的差距。但仍有几条必须独立闭合：
+
+| 保证层 | 要回答的问题 | 不能替代它的证据 |
+|---|---|---|
+| 程序规格 | 源程序是否表达了用户真正想要的行为 | 编译器成功或机器码与错误源码等价 |
+| Core 语义与约束 | 类型、借用、控制流和效果约束是否成立 | 仅看几个测试样例 |
+| 代码生成与对象格式 | 每条实际转换是否保留规定语义 | 抽象模型存在若干定理 |
+| 最终链接与 ABI | 重定位、调用方约定、寄存器与栈是否满足契约 | 仅验证未链接对象中的部分字节 |
+| 装载与执行身份 | 实际被调用的内存是否仍是已检查字节 | 构建时文件 hash |
+| 服务与持久状态 | 请求、预算、租约、并发、回滚与恢复是否一致 | 单个纯函数的等价证明 |
+| 系统环境 | OS、硬件、外部库与设备假设是否成立 | 语言层定理 |
+
+已有 Lean 抽象模型中的定理，不能不经实现对应证明就推广到完整 Python/HIA 编译器、全部 Core 操作、完整 ISA/ABI 或服务状态机。SMT 查询 hash、查询文本与 UNSAT 回执有助于复核；它们本身并不是由一个独立小型 checker 验证过的证明证书。
+
+下一步应缩小并明确可信计算基：规范语义、前端和降级器、解码器、证明生成与 solver、对象/链接/加载器、OS 与硬件分别列出；能通过独立 checker、逐次翻译验证或实现精化证明移出的部分才移出。原生 helper 的匿名 RX 装载器仍是受信任的执行机制，不能称为 OS 隔离沙箱。
+
+
+当前已有一条明确的 ARM 供给对象证明路径，不应把它遗漏为“只有对象生成”：管理员可以显式选择 hepta.hia.arm64-scalar-supplied-object-semantics.v1，再请求 lowering_refinement。独立 checker 读取既定 Core 与实际 ELF/Mach-O 对象，覆盖可满足的调用前提、已初始化私有栈访问、整数保存状态与栈指针、恢复 LR 后正常返回、完整零扩展 x0 结果五项有限模型义务。默认仍是 Core-only；encoding 重新推导、behavioral equivalence、evaluate/adopt/rollback 在这条 ARM profile 中仍不可用。它不重新调用 producer 来代替供给字节验证，也不构成目标设备执行、全部 ISA/ABI 或整套产品的证明。[精确 Runtime 契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)、[Hepta 供给对象 checker](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/hepta/hia_arm64_object_validation.py)
+
+### 7.2 与 Rust 的比较需要同一口径
+
+普通 Rust 的类型和借用检查主要处理一组语言层安全约束，不能自动证明任意业务逻辑、数值算法或分布式协议正确。对于“全部 u8 输入必须满足某一数学关系”这类性质，受限 HIA 的显式功能证明可以比仅编译普通 Rust 得到更强保证。
+
+但 Rust 也能结合 Verus 等验证工具；其证明同样有可信计算基和环境假设。公平比较应是相同程序、相同性质、相同外部调用和相同目标 ABI。HIA 使用有限纯函数 profile，不能与允许任意 FFI 和 unsafe 的完整 Rust 产品直接做整门语言排名。[Rust 官方未定义行为说明](https://doc.rust-lang.org/reference/behavior-considered-undefined.html)、[Verus 的可信计算基](https://verus-lang.github.io/verus/guide/tcb.html)
+
+“原生汇编性能与强静态保证兼得”对具体性质是可能的：若证明在构建时完成，程序不一定需要为那项保证在每次运行时付费。但不能保证所有检查都可静态消除，也不能免费获得任意系统的终止性、并发正确性、侧信道隔离或外部环境正确性。
+
+### 7.3 降低黑盒风险的实际办法
+
+公开的确定性后端、可追踪机器计划、独立反汇编/语义模型、精确源到图像绑定、可重现构建、修改源码后的固定点、必要时多样化编译，这些措施分别消除不同风险。agent 本身可以保持不可信：它提出候选，受信任的小检查路径决定是否接受。
+
+不过，让 agent 在上下文中完成优化，只是改变“谁提出优化方案”。如果验证器、规格或生成器有错，模型没有自动补上保证。CompCert 与 Verus 的官方说明也明确各自保证范围及信任假设，应以同样严格的口径描述 HIA。[CompCert](https://compcert.org/man/manual001.html)、[Verus](https://verus-lang.github.io/verus/guide/tcb.html)
+
+
+## 8. 性能：已看到哪些优势，不能推出什么
+
+### 8.1 当前汇编器没有已证明的普遍全局优化优势
+
+跨函数内联、常量传播、循环变换、向量化、寄存器分配、布局和链接期优化是不同层次的工作。传统 C++/Rust 工具链已经能做跨模块优化；LLVM 的 LTO 明确包含链接阶段的跨模块分析与优化。HIA 的独立机器码生成并不会自动获得更好的全局解。[LLVM LTO 文档](https://llvm.org/docs/LinkTimeOptimization.html)
+
+对固定 ISA 和程序，HIA 与 C++/Rust 可以产生完全相同的机器码，因此不存在“语言身份本身保证每个程序更快”的逻辑。agent 可能利用任务特定知识选择更好的算法或布局，这是值得做的方向；结论应落到具体工作负载、预算、目标和实测分布。
+
+### 8.2 保留的三内核实测是混合结果
+
+已审保留实验包含 5 个方案、3 个小内核、31 轮，共 **465 条计时记录**。下表是每次调用中位数，单位 ns；各臂按原协议分别冻结，改进臂与既有 baseline 臂不应被统称为同一源码提交，完整逐臂身份以原包 MANIFEST 为准。它属于原记录的源代码与工具链，**不是 a7/c3 的重新测量**。
+
+| 小内核 | HIA leaf v2 | HIA leaf v1 | HIA canonical | C++ | Rust |
+|---|---:|---:|---:|---:|---:|
+| affine | 1.247646 | 1.517889 | 4.823960 | 1.248942 | 1.230754 |
+| quad | 1.492222 | 1.864026 | 4.705871 | 1.583920 | 1.577922 |
+| bitmix | 1.788499 | 1.961163 | 4.850295 | 1.655096 | 1.981658 |
+
+配对比率比“分别取中位数后相除”更适合利用同轮控制。leaf v2 / 对照的保留区间如下；小于 1 表示 leaf v2 在该口径更快。
+
+| 内核 | 对 C++ 的配对比率及 95% 区间 | 对 Rust 的配对比率及 95% 区间 |
+|---|---|---|
+| affine | 1.040226 [0.995461, 1.059275] | 1.049308 [1.023338, 1.069440] |
+| quad | 0.945813 [0.920519, 0.991405] | 0.945291 [0.923460, 0.976140] |
+| bitmix | 1.070743 [1.030320, 1.095770] | 0.897412 [0.884600, 0.930279] |
+
+因此，quad 对两个控制有优势；bitmix 对 Rust 有优势、对 C++ 落后；affine 对 C++ 区间跨 1、对 Rust 落后。canonical 在这组内核中明显更慢。配对比率与上一表中位数的比值不同不是数据冲突，二者统计量不同。
+
+这些是微小标量内核和特定调用 ABI；共享 CPU、频率与共租资源未完全控制，区间是逐项区间，模型/搜索/构建/证明/发布成本未计入 runtime-only 时间。leaf 方案的结果也不能自动借给当前 selfhost canonical 或默认 MCP 路径。对应的[保留三内核记录](https://chatgpt.com/library?file_id=libfile_fde3_f-1d99e4eceae08191b749793fb54b43d9_8da960a3c0b48191a74898256d846263&account_id=personal)尚无本仓库中的公开原件路径。这里明确标为私有保留观察；不能用较旧的公开单内核实验代替它。
+
+下一轮性能工作应先扩大实际内核和数据规模，固定可重复控制，分别考察循环、内存带宽、调用、SIMD、并发和真实应用瓶颈；同时把优化成本与预期调用次数一起报告。只追求几个 ns 级例子而不解决当前完整产品路径的开销，无法支持用户提出的整套性能目标。
+
+
+## 9. 跨平台与局域网设备
+
+“一套代码”需要区分三个目标：同一份平台无关源程序可为不同目标生成产物；同一套应用可通过不同系统适配层运行；同一份二进制可直接在所有设备执行。HIA 对第一个目标已有有限实证；第二个目标需要继续补系统接口；第三个目标不适用于 x86-64/ARM64 及 Linux/macOS/Android 之间的本机机器码。
+
+| 目标 | 已有能力与观察 | 未闭合部分 |
+|---|---|---|
+| Linux x86-64 电脑 | 自有指令/ELF 路径、有限自举、原生入口与实际纯函数执行 | 完整产品服务和作者工具闭环 |
+| Mac ARM64 | 受限无符号标量 Mach-O；历史真实机器调用、整数 ABI 与加载字节观察 | 一般 Core、全部系统接口、原生 ARM 编译器和完整发布 |
+| Android ARM64 手机 | 受限标量 ELF；历史 freestanding 产物通过实际手机执行 | Bionic/JNI、App 生命周期、系统权限、GPU/NPU、手机端完整编译工具链 |
+| 更宽 Linux AArch64 | hosted Core v1–v8 对象路径，覆盖更多 CFG、调用、字节和借用；有 34 组 Clang 编码对照及 467 个 QEMU 正例 | 这些模拟/编码观察不能替代所有真实 ARM 设备；不等于 HIA 自举 A64 后端 |
+| Windows、iOS、其他 ABI | 不能仅因 CPU 为 x64/ARM64 就推定支持 | PE/COFF、系统 ABI、安装/签名/沙箱和发布验收等 |
+
+较早公开的 890 源码三平台实验有 11 个程序、22 个冻结 fixture、每个平台 868 次调用，共 2604 次。另有固定于 a662e1d5572904ffc9cc2861351a81300c2e35cf（tree 6a6d25bce5e81493d991bae0416bdd1c8075da76）的已审保留六端点实验：AI395、ROG、台式机、Pocket4 的 Linux x64，加上 Mac ARM64 和 razr Android ARM64，每端点同为 868 次，共 **5208 次**。[追加三台 Linux 原档与六端点汇总](https://chatgpt.com/library?file_id=libfile_fde3_f-2f66f8af2db481919e51958faebbc273_8da960a3c0b48191a74898256d846263&account_id=personal)与原 a662 三平台档共同支持这一六端点观察；不能把追加包说成单独包含全部六端原件。对应新原件尚无本仓库公开路径，属于私有保留观察。两轮是不同源码身份与原始证据；不能相加后说成 a7 的设备验收。本轮 a7 的编码器和对象封装资格没有新增 ARM 设备执行。[较早公开的 890 平台摘要](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/audit/evidence/final-89028d51/PLATFORM_SUMMARY.json)
+
+历史 Mac 观察包括整数寄存器/栈、对象到链接产物到实际加载字节及 RX 映射。历史 Android 观察包括整数 ABI 和加载字节，但映射权限没有独立观察；不能把 Mac 的 RX 观察复制过去。手机实验使用 XT2551-3、Android 16/API 36 的具体环境；它不是 Bionic/JNI App 接入、不同 page-size 设备或 NPU 推理验证。Android 的 ABI 和平台约定是独立要求。[Android NDK ABI 官方说明](https://developer.android.com/ndk/guides/abis)
+
+更宽 Linux AArch64 路径和 Mac/Android 窄标量路径必须分别列出：前者的能力不能自动借给后者，Mac/Android 硬件证据也不能替前者证明完整 Core。现有目标约束和 scratch/保留寄存器、栈对齐及容量检查有意义，但每函数栈容量和探测不等于整个调用图的栈界限或终止性证明。
+
+新 ARM HIA 组件运行于 Linux x64，属于跨目标产物生成。把现有编译器前端搬到 ARM 上运行，也不会自动改变其内置 x64 代码生成：需要将目标后端拆分并为 ARM 生成链建立独立的宿主/目标矩阵。
+
+建议长期采用共享语义 Core、分别声明的 target/ABI、目标特定对象与系统适配、同一组跨平台契约测试。对你局域网内的设备，验收应按“设备的实际 OS + CPU + ABI + 运行入口”登记；机器名本身不能决定兼容性。
+
+## 10. 本轮实际实施的改动
+
+### 10.1 合并实际主干语义并修复原调用路径
+
+Hepta 集成候选先基于实际 main 整合已有原生执行、ARM 证明与后端分支，解决真实冲突，并保留主干新增的执行/日志约束。显式 backend/target 的闭集合验证在输入处理前发生；默认省略字段与显式无效值分开。请求日志绑定增加所选择执行后端的身份，不改变默认请求所有者。缺失的安装资源已补入原始对象验证 fixture 集，原调用者仍接受相同约束。
+
+父提交 9d59 的原完整源码 CI 暴露了测试 harness 的 addTests 支持缺失；两条原 CI 各自 566 项、各 1 失败，均保留。a7 修正该 harness 并保留对不完整、失败、跳过等结果的拒绝控制。另一个新断言的缩进错误也保留原始失败后修正，没有把测试删掉或降低分母。
+
+### 10.2 新增 HIA 原生 ARM 对象封装所有者
+
+a7 在已有 HIA 指令编码器旁加入 HIA 对象封装程序，让 Android ELF64 和 macOS 13 Mach-O 的 header、section、symbol、string 与 padding 字节由 HIA 生成，并要求两份原生图像来自同一个 B3 编译器身份。[对象封装契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_ARM64_NATIVE_OBJECT_CONTAINER.md)
+
+范围刻意明确：primitive v8、一个函数/一个基本块、最多 6 个 u8/u32/u64 参数、最多 64 个 const 和 wrapping add/sub/mul 操作，无导入、重定位、效果或调用。实际原生资格覆盖 22 个对象、边界控制和真实 sdist → wheel → 隔离安装后的使用。
+
+Core 准入、SSA/slot 遍历、封送、文件持有和发布仍有 hosted 责任；没有将新路径设为默认 CLI/MCP，也没有扩大更宽 Linux A64 路径。完整对象字节由 HIA 产生是实质进展，仍不等于整个后端都由 HIA 持有。本轮没有把这六项封装测试称为新的 ARM 目标执行或机器码 refinement 证明。
+
+### 10.3 Runtime 增加真实执行配置及联调
+
+Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control 分组实际通过 11/11、61/61、29/29；显式执行 profile 的 closed enum、配置互斥、工具目录、请求绑定、响应身份和实际路由均有对应控制。
+
+新联调路径保留原 worker/transport/scene 限制，不把持久服务 key、预算或 slot 所有者换成测试替身。原六项非执行证据控制只检查数据拒绝条件，不冒充真实 native 结果。完整 Rust 与真实 hosted stdio/SSH 结果须以其独立运行终态为准。随后私有两种 Rust 模式已各通过 75 项；官方 common 通过，但新增 audited execution 场景前的 harness 返回类型错误保留为原失败，正在进行后继修复。[Runtime 实现与契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)
+
+
+## 11. 本轮资格、原始失败与外部状态
+
+### 11.1 a7 的实际本地结果
+
+| 资格 | 结果 | 实际耗时与身份 |
+|---|---|---|
+| Fresh cold | 11/11 outer、5049/5049 nested、38/38 phases PASS | 原 CLI 74.640135792 s；180 s + 3 s cleanup |
+| Workflow controls | 16/16 PASS | 2.0647 s；与下面部分内容重叠 |
+| Source/Core VM controls | 53/53 PASS | 4.9409 s；先前 2 项失败的尝试保留 |
+| HIA ARM 编码器 native | 6/6 PASS，attempt 02 | unittest 3.905 s；whole 4.595936712 s |
+| HIA ARM 对象封装 native | 6/6 PASS | unittest 3.877 s；whole 4.661678397 s |
+| 显式 selfhost execution | 10/10 PASS | unittest 58.369 s；whole 59.103540036 s |
+
+各分母互相独立，嵌套检查、phase、source 和 native 不相加成一个“总通过分数”。三组 native 资格使用同一份实际 a7 cold 和同一 B3，完整源码、HEAD、index 和方法前后稳定。编码器与封装的新聚合预算为 command 150/whole 180/cleanup 3 秒，执行模块为 300/330/3；原内部 package、compiler、context 和 refutation 限制未改变。不能把较宽聚合预算说成“原超时重跑后通过”。
+
+编码器首次尝试在 setUpClass 失败，实际运行 **0 个测试方法**：任务私有源文件 mode 0664 被现有普通文件读取约束拒绝。后续先核对全部 3195 个 tracked regular files 的内容、Git mode、owner 与单链接属性，仅清除 group/world write 位，3182 个文件改变文件系统写权限，源码字节、Git 执行位与 owner 均未改变。guard 没有被放宽；原失败及 fixture 保留。独立 attempt 02 才得到 6/6 PASS。公开摘要同时记录两次，不把第一次重命名为成功。[本轮完整公开摘要](evidence/a7a68d6-qualification-summary.json)
+
+### 11.2 官方 CI 与 Runtime 配对状态
+
+<!-- CI_SNAPSHOT_START -->
+截至 2026-12-12 04:24 UTC 的观察：
+
+- a7 两条原 Core 源码 job 均为 SUCCESS。完整原日志分别为 push job 150464693955：576 tests / 540.845 s / OK；PR job 150464700762：576 tests / 863.287 s / OK。
+- a7 两条 Core native job 仍在执行；04:21 的原 API 分别推进至第 43、33 步，没有已报告失败，不能宣布整个 workflow 成功。formal、NDU 与 dynamic 检查已观察成功。
+- Runtime c3 的 source/control 11/61/29 已通过。独立私有 Rust 原资格已在 1783.310 秒内通过，原总时限 2640 秒、jobs=1；all-features 与 no-default-features 各 75/75、0 失败、0 忽略，两项真实 router 回归均成功。5362 个源码文件、HEAD/tree 和工具身份前后稳定。该结果不替代实际 hosted 联调。
+- c3+a7 的原 common run 48925914504/job 150476238089 已获得 SUCCESS，包含原 cold、language 和真实 stdio MCP/SSH/native consumer。
+- audited run 48925914533/job 150476238328 在第 12 步 **FAIL/HOLD**。原 artifact 16597353168 为 70,288,495 字节，SHA256 ce947d2ebbd312ee925c430fa08e9f9785d15d70b403bbd3cff49562089ad71a。原报告显示：新增 harness 在安装身份查询后，误对 subprocess.CompletedProcess 访问 raw_stderr，引发 AttributeError；新 execution MCP 请求尚未开始。此前 21 项检查通过不能代替这个尚未运行完成的场景。原 c3 失败保留，最小后继修复正在进行；没有放宽 proof、预算、slot/key 或回滚要求。
+- 03:51:58 UTC 曾出现 GitHub API rate limit 403；约 04:00 UTC 已恢复读取。工具会话重置后，远端资格继续使用原任务身份，没有重新启动。
+<!-- CI_SNAPSHOT_END -->
+
+以前的 Runtime 84b83a352c0ec92070a2f5594007909313318a18 / PR #453 已通过自己的完整原 CI，包含两个 HIA 69 项模式、common/audited 联调及 broad CI；其绑定的是旧 Hepta 7fed 源码。它保留为那个配对的成功，不能代替 c3/a7 的新结果。
+
+文档中的源特定观察不构成生产选择或新执行授权。本轮没有声称激活生产服务，也没有声称单次调用已实际连续执行 40 小时。
+
+
+## 12. 尚未关闭的 blocker 与工作顺序
+
+### 12.1 当前最紧迫的闭环
+
+| 优先级 | Blocker | 当前状态 | 必须取得的验收 |
+|---|---|---|---|
+| P0 | a7/c3 共同资格与后继修复 | a7 本地和源码 CI、c3 私有 Rust/common 通过；原 audited 因 harness 字段错误失败 | 同一配对的原完整 CI、真实 MCP/SSH caller、原失败与资源边界均可复核 |
+| 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
+| P1 | 后端剩余 hosted 所有者 | ARM 编码与封装已进入 HIA，Core 准入/遍历/封送等仍存在 | 逐个原调用路径移交，独立语义/字节 oracle 与真实安装回归保持 |
+| P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；独立 b999 模块候选保留官方超时 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
+| P1 | 作者工具闭环 | 部分规范性 HIA 源仍由 Python 生成 | 明确规范源；迁移必要作者工具；干净环境复现后才能退休旧工具 |
+| P1 | 普通入口的整套原生服务 | 组件原生化并未消除所有外部存储/协议/系统职责 | 普通 CLI/MCP 的原行为、并发、持久化、崩溃恢复与升级/回滚 |
+| P2 | 跨平台完整发布 | 有限内核证据，不是整套 App/服务 | 对每个实际 OS/CPU/ABI 完成构建、加载、系统接口、安装与恢复 |
+| P2 | 证明与实现的一致性 | 有限模型、对象和最终图像义务 | 独立证书检查或实现精化，明确 TCB 和加载/调用者假设 |
+| P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
+| P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
+
+REA 的 229 OPEN 是原迁移资格账本的状态，不是宣称新 Rust 改动产生 229 个编译错误。整个 Runtime 的全量迁移与 HIA 自己的编译器/Core 自举是不同层次；保留外部 Rust MCP 桥接本身不否定后者，只有整套纯 HIA 产品目标才需要关闭这个更宽的账本。[精确账本](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/rea-native/compatibility/REA_6_8_0_LEDGER.json)
+
+### 12.2 容量候选应按当前事实处理
+
+经典 selfhost 语义图像已有 125/128 个函数、1470/1536 个 block、8136/8192 个操作，操作余量只有 56；继续给单图像无计划加功能会使真正的自举闭环更难维护。
+
+独立 [PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) 已推进到 b99917c0358956ce653837136d72f3f4c64d4242。旧 c391 的 names identity 问题已被后继修正，不能再把已解决问题当成当前 blocker。b999 的语义组件为 125 个函数、1461 个 block、7737 个操作，操作余量提高到 455，但函数只余 3 个；这并未解决一般模块化。
+
+其本地报告记录经典 cold 和 5163 项模块内层检查通过；原官方 run 48901569016/native job 150393656636 的模块矩阵仍在 **180 秒边界超时失败**。这个失败必须保留，不能用另一台机器的快结果覆盖。图像大小也有增加，已有有限匹配比率不支持稳定加速结论。
+
+下一步先根据原阶段证据定位重复计算和实际瓶颈，保持义务与预算不变，再设计可复用的模块接口、独立链接及跨模块语义约束。把 128 函数或 8192 操作常数直接提高并不足以完成模块架构，也不能自动关闭时间边界。
+
+### 12.3 如何判断“所有 blocker 已闭合”
+
+每一项都应有明确的“原入口 → 新所有者 → 可复现构建 → 独立检查 → 真实 caller → 安装/恢复”链，而不是只看源文件扩展名、某个 helper 能运行或 PR 数量。
+
+“无条件绝对安全”和“所有程序必然超过 Rust/C++”不能作为通过更多测试即可关闭的普通工程项。需要以明确的程序子集、性质、可信假设和性能工作负载作可检验目标；本审计不会把这些有界目标自动说成原无限定要求已经满足。
+
+后续持续工作按上表依赖推进；没有用每小时两项续研任务代替实际实施。仓库整理与旧代码退休应发生在对应原调用者和恢复路径完成之后，避免先删除仍有实际职责的 owner。
+
+## 13. 证据阅读与更新规则
+
+本轮 [a7 资格摘要](evidence/a7a68d6-qualification-summary.json) 为 17,737 字节，SHA256 为 eee74253017f15440f68509a1974fd97de0d9346050591ad20d9f32124cf4f30；它是从 32 份原始证据只读生成的公开投影，明确省略私有路径、完整原始清单与部分原件字节。原文件的待审状态字段保持原样，root 的复核结论另记在发布清单，避免静默改写原摘要身份。
+
+本轮 [文件分布](evidence/a7a68d6-language-inventory.json) 从冻结源码清单派生，其意义是文件清点。完整代码、具体目标/profile 与执行主体以精确 commit 链接为准。旧设备、旧 Agent、旧性能结果保留各自时间与源身份；没有对应公开原件的私有观察已明确标注，不作为本轮发布资格。
+
+部分测试的临时 fixture 已按原方法清理，公开摘要没有声称那些已删除字节仍在原件包中。原始 FAIL、timeout、未确认 launch、观测不可用和 PASS 分别记录。只修正测试夹具错误或私有环境条件的后续尝试保留原失败，不通过合并计数、遗漏失利结果或换一份源码继承资格。
+
+README 少列 check-assembly 的最小补丁已准备。由于 README 属于 selfhost source authority，这一行文案也要与下一次必要源码合同更新一起处理；当前文档提交只更新不属于该 authority 的 CURRENT 和审计文件，不改被测 a7 源码。完整六命令的专门文档与静态声明已经一致。
+
+此报告的“下一步”是实际剩余验收依赖，不是已经完成的承诺。代码提交、文档更新、测试通过、合并主干和生产激活是不同事实，应分别报告。
