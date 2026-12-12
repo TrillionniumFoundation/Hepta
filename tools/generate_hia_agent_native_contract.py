@@ -285,8 +285,10 @@ tool('hia_emit',
      'server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: '
      'one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import '
      'shared linkage and fresh independent supplied-byte proof before publication. That profile '
-     'does not enable evaluation or adoption. Callers cannot choose an executable, compiler pin '
-     'or delivery profile. No implicit optimizer, '
+     'alone does not enable evaluation or adoption. A separate operator-selected '
+      'selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and '
+      'complete live-image binding on every load. Callers cannot choose an executable, compiler pin '
+     'or delivery/execution profile. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -317,7 +319,11 @@ tool('hia_evaluate',
      'correctness and budget contract. Return the existing host/job identity for long work. '
      'Retain failed and slower attempts and all model/tool/build/measurement costs. Observe an '
      'unknown operation under its original identity; do not relaunch it with a new key. '
-     'A measurement report never automatically adopts a candidate.',
+     'A measurement report never automatically adopts a candidate. The separately selected '
+      'selfhost-scalar-shared-execution-v1 repeats independent supplied-byte proof before each '
+      'sealed-image load and observes complete RAX plus the full live RX bytes before and after '
+      'calls within the original child/native budgets. Unselected selfhost shared delivery '
+      'continues to refuse evaluation.',
      obj(common(request_key=IDENT, baseline_artifact=ARTIFACT, candidate_artifact=ARTIFACT,
                 build_receipt=ARTIFACT, verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'baseline_artifact': ARTIFACT, 'candidate_artifact': ARTIFACT,
@@ -327,20 +333,30 @@ tool('hia_evaluate',
           'outcome': enum('improved', 'unchanged', 'regressed', 'incorrect',
                           'budget_exceeded', 'cancelled', 'inconclusive'),
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
-          'adopted': {'const': False}}))
+          'adopted': {'const': False},
+          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+         required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
+                   'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
+                   'full_cost_ledger', 'adopted']))
 
 tool('hia_adopt',
      'Conditionally adopt the Agent-selected retained candidate for future calls. The server '
      'checks its own evidence, declared acceptance criteria, current execution authorization '
      'and exact expected generation/epoch. A digest or client assertion is not authority. '
      'In-flight leases remain valid until retirement. Use the original request identity for '
-     'recovery; a stale current version requires a fresh decision, not unconditional retry.',
+     'recovery; a stale current version requires a fresh decision, not unconditional retry. '
+      'The separate selfhost-scalar-shared-execution-v1 selection requires both immutable '
+      'execution subjects and their completed evaluation evidence; adoption itself executes '
+      'no program, and every future lease load repeats fresh proof and live-byte binding.',
      obj(common(request_key=IDENT, target_slot=IDENT, expected_current=CURRENT,
                 candidate_artifact=ARTIFACT, evaluation_receipt=ARTIFACT,
                 verification_receipts=array(ARTIFACT, 16, 1))),
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
-          'future_calls_only': {'const': True}}))
+          'future_calls_only': {'const': True},
+          'selfhost_execution_profile': {'const': 'selfhost-scalar-shared-execution-v1'}},
+         required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
+                   'future_calls_only']))
 
 tool('hia_rollback',
      'Conditionally restore a retained compatible generation for future calls after checking '

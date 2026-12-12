@@ -18,6 +18,7 @@ from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_pro
 _ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
 SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
+SELFHOST_SCALAR_SHARED_EXECUTION = "selfhost-scalar-shared-execution-v1"
 
 
 def _wire(value):
@@ -29,11 +30,17 @@ class SelfhostProducer:
     kind = "selfhost"
     codegen_backend = "hia-selfhost"
 
-    def __init__(self, manifest, manifest_sha256, *, delivery_profile=None):
+    def __init__(self, manifest, manifest_sha256, *, delivery_profile=None, execution_profile=None):
         if delivery_profile is not None and (type(delivery_profile) is not str or
                 delivery_profile != SELFHOST_SCALAR_SHARED_DELIVERY):
             raise ValueError("unknown operator-selected selfhost delivery profile")
+        if execution_profile is not None and (type(execution_profile) is not str or
+                execution_profile != SELFHOST_SCALAR_SHARED_EXECUTION):
+            raise ValueError("unknown operator-selected selfhost execution profile")
+        if execution_profile is not None and delivery_profile != SELFHOST_SCALAR_SHARED_DELIVERY:
+            raise ValueError("selfhost execution profile requires the explicit shared delivery profile")
         self.delivery_profile = delivery_profile
+        self.execution_profile = execution_profile
         self.manifest = Path(manifest).absolute()
         self.selection = _Selection(self.manifest, manifest_sha256)
 
@@ -53,6 +60,8 @@ class SelfhostProducer:
                 "whole_worker_self_hosted": False}
         if self.delivery_profile is not None:
             description["delivery_profile"] = self.delivery_profile
+        if self.execution_profile is not None:
+            description["execution_profile"] = self.execution_profile
         return description
 
     def backend_identity(self, worker_source_sha256):
@@ -121,16 +130,19 @@ def selected_compiler_producer():
 
 
 @contextmanager
-def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_profile=None):
+def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_profile=None, execution_profile=None):
     """An explicit worker scope; no environment or tool-argument selection."""
     if (manifest is None) != (manifest_sha256 is None):
         raise ValueError("selfhost compiler manifest and SHA256 must be selected together")
     if delivery_profile is not None and manifest is None:
         raise ValueError("selfhost delivery profile requires both compiler manifest and SHA256")
+    if execution_profile is not None and manifest is None:
+        raise ValueError("selfhost execution profile requires both compiler manifest and SHA256")
     if _ACTIVE.get() is not None:
         raise ValueError("a compiler producer is already selected in this worker scope")
     producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256,
-                                                            delivery_profile=delivery_profile)
+                                                            delivery_profile=delivery_profile,
+                                                            execution_profile=execution_profile)
     token = _ACTIVE.set(producer)
     try:
         yield producer
