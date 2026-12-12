@@ -155,6 +155,7 @@ jobs:
               'tests.test_hia_machine_encoding_native.MachineEncodingSourceTests',
               'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests',
               'tests.test_hia_arm64_object_container_native.Arm64ObjectContainerSourceTests',
+              'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests',
               'tests.test_hia_machine_state_native.MachineStateSourceTests',
               'tests.test_hia_machine_instructions_native.MachineInstructionsSourceTests',
               'tests.test_hia_worker_report_native.WorkerReportSourceTests',
@@ -474,6 +475,21 @@ jobs:
         env:
           HEPTA_HIA_ARM64_OBJECT_CONTAINER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_ARM64_OBJECT_CONTAINER_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-object-container-fixture
+      - name: Native HIA whole-function A64 lowering and installed container controls
+        run: |
+          python -B - <<'PYA64LOWERING'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_scalar_lowering_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYA64LOWERING
+        env:
+          HEPTA_HIA_ARM64_SCALAR_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ARM64_SCALAR_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-lowering-fixture
       - name: Native machine state and actual source-bound installed controls
         run: |
           python -B - <<'PYMACHINE'
@@ -860,6 +876,7 @@ jobs:
             ${{ runner.temp }}/machine-encoding-fixture/
             ${{ runner.temp }}/arm64-encoding-fixture/
             ${{ runner.temp }}/arm64-object-container-fixture/
+            ${{ runner.temp }}/arm64-scalar-lowering-fixture/
             ${{ runner.temp }}/machine-instructions-callers/
             ${{ runner.temp }}/machine-instructions-fixture/
             ${{ runner.temp }}/machine-object-callers/
