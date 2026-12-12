@@ -67,6 +67,8 @@ _SCOPE_OWNER = None
 _SCHEDULER_BUILD = None
 _ARM64_OBJECT_BINDING = None
 _ARM64_OBJECT_BUILD = None
+_CORE_ARM64_BINDING = None
+_CORE_ARM64_BUILD = None
 
 
 def _digest(value):
@@ -326,9 +328,204 @@ class _Arm64ObjectOwnerBinding:
             raise ValueError("native ARM64 owners require the same compiler SHA256")
 
 
+@dataclass(frozen=True)
+class _CoreAdmissionCheckpoint:
+    binding: object
+    sequence: int
+
+
+class _CoreArm64ObjectOwnerBinding:
+    """The v2 composition registers exactly three existing HIA images."""
+
+    PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
+
+    def __init__(self, selection):
+        global _CORE_ARM64_BUILD
+        if (type(selection) is not tuple or len(selection) != 7
+                or any(type(value) is not str or not value for value in selection)
+                or selection[0] != self.PROFILE
+                or any(not _digest(selection[index]) for index in (2, 4, 6))):
+            raise ValueError("native Core ARM64 composition requires its exact seven-field selection")
+        if (_SCOPE_OWNER != (os.getpid(), threading.get_ident()) or _ACTIVE is not None
+                or _ARM64_OBJECT_BINDING is not None or _manifest_environment()):
+            raise ValueError("native Core ARM64 composition requires its exclusive original worker scope")
+        from . import hia_core_admission_native as admission
+        from . import hia_arm64_scalar_lowering_native as lowering
+        from . import hia_arm64_object_container_native as container
+        paths = tuple(_path(selection[index]) for index in (5, 1, 3))
+        if len({path.resolve() for path in paths}) != 3:
+            raise ValueError("duplicate native Core ARM64 owner manifest")
+        roles = (
+            (admission, admission.CoreAdmissionSelection, admission.NativeCoreAdmission,
+             paths[0], selection[6], 'admission', 'core_admission_identity'),
+            (lowering, lowering.Arm64ScalarLoweringSelection, lowering.NativeArm64ScalarLowering,
+             paths[1], selection[2], 'lowering', 'lowering_identity'),
+            (container, container.Arm64ObjectContainerSelection, container.NativeArm64ObjectContainer,
+             paths[2], selection[4], 'container', 'container_identity'),
+        )
+        self.owner = (os.getpid(), threading.get_ident())
+        self.selection = selection
+        self.selections = []
+        self.images = {}
+        self._manifest_snapshots = []
+        compiler_shas = set()
+        # Admit the complete compiler pairing before constructing any image.
+        for module, _select, _factory, path, pin, _attribute, _role in roles:
+            captured = _read(path, MAX_MANIFEST_BYTES)
+            record = _decode(captured.raw)
+            if (sha256(captured.raw).hexdigest() != pin or type(record) is not dict
+                    or set(record) != {"schema", "source_sha256", "image_path",
+                                       "image_sha256", "compiler_sha256"}
+                    or record["schema"] != module.SCHEMA
+                    or any(not _digest(record[name])
+                           for name in ("source_sha256", "image_sha256", "compiler_sha256"))):
+                raise ValueError("native Core ARM64 owner manifest identity differs")
+            compiler_shas.add(record["compiler_sha256"])
+            self._manifest_snapshots.append(captured)
+        if len(compiler_shas) != 1:
+            raise ValueError("all three native Core ARM64 owners require the same compiler SHA256")
+        self.compiler_sha256 = compiler_shas.pop()
+        for module, select, factory, path, pin, attribute, role in roles:
+            key = (str(path.resolve(strict=True)), str(module.SOURCE.resolve(strict=True)),
+                   module.SCHEMA, factory)
+            if key in self.images or _CORE_ARM64_BUILD is not None:
+                raise ValueError("duplicate or nested native Core ARM64 owner construction")
+            _CORE_ARM64_BUILD = (key, pin)
+            try:
+                selected = select(str(path), pin)
+                if _CORE_ARM64_BUILD is not None:
+                    raise ValueError("native Core ARM64 owner did not use its registered loader")
+            finally:
+                _CORE_ARM64_BUILD = None
+            image = getattr(selected, attribute)
+            identity = dict(selected.identity)
+            if (type(image) is not factory or image.image_sha256 != identity["image_sha256"]
+                    or image.admitted_source_sha256 != identity["source_sha256"]
+                    or identity["compiler_sha256"] != self.compiler_sha256):
+                raise ValueError("native Core ARM64 mapped owner identity differs")
+            self.selections.append((role, selected))
+            self.images[key] = image
+        if len(self.images) != 3:
+            raise ValueError("all three native Core ARM64 owners are required")
+        from uuid import uuid4
+        self._observation_scope = uuid4().hex
+        self._admission_sequence = 0
+        self._last_admission = None
+        self.check()
+
+    def check(self):
+        if self.owner != (os.getpid(), threading.get_ident()) or _SCOPE_OWNER != self.owner:
+            raise ValueError("native Core ARM64 composition belongs to its original process and thread")
+        if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
+                or _manifest_environment()):
+            raise ValueError("native Core ARM64 composition cannot mix helper or ambient selections")
+        for before in self._manifest_snapshots:
+            if _read(before.path, MAX_MANIFEST_BYTES) != before:
+                raise ValueError("native Core ARM64 composition manifest changed")
+        for _role, selected in self.selections:
+            selected.check()
+            if dict(selected.identity)["compiler_sha256"] != self.compiler_sha256:
+                raise ValueError("native Core ARM64 compiler pairing changed")
+
+    def identity(self):
+        self.check()
+        return {**{role: dict(selected.identity) for role, selected in self.selections},
+                "compiler_sha256": self.compiler_sha256}
+
+    def checkpoint(self):
+        self.check()
+        return _CoreAdmissionCheckpoint(self, self._admission_sequence)
+
+    def admit_core(self, raw):
+        # Invalidate any earlier observation before checking or invoking this
+        # input. A failed entry can never leave the previous success current.
+        self._last_admission = None
+        self._admission_sequence += 1
+        self.check()
+        if type(raw) is not bytes:
+            raise TypeError("exact canonical Core bytes are required")
+        if self._admission_sequence > 0xffffffffffffffff:
+            raise ValueError("native Core admission observation sequence exhausted")
+        selected = self.selections[0][1]
+        selected.admission.admit(raw)
+        self.check()
+        receipt = {
+            "schema": "hepta.hia.core-admission-observation.v1",
+            "observation_scope": self._observation_scope,
+            "invocation": self._admission_sequence,
+            "canonical_core_sha256": sha256(raw).hexdigest(),
+            "canonical_bytes": len(raw),
+            "native_entry_completed": True, "return_status": 0,
+            "owner_binding": self.identity(),
+        }
+        self._last_admission = json.dumps(receipt, sort_keys=True, separators=(",", ":"),
+                                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return _decode(self._last_admission)
+
+    def observation(self, raw, checkpoint):
+        self.check()
+        if (type(checkpoint) is not _CoreAdmissionCheckpoint
+                or checkpoint.binding is not self
+                or self._last_admission is None
+                or self._admission_sequence != checkpoint.sequence + 1
+                or type(raw) is not bytes):
+            raise ValueError("a successful current Core admission entry is required")
+        receipt = _decode(self._last_admission)
+        if (receipt["observation_scope"] != self._observation_scope
+                or receipt["invocation"] != self._admission_sequence
+                or receipt["canonical_core_sha256"] != sha256(raw).hexdigest()
+                or receipt["canonical_bytes"] != len(raw)
+                or receipt["owner_binding"] != self.identity()):
+            raise ValueError("Core admission observation differs from this input or current owners")
+        return receipt
+
+
+def core_arm64_composition_selected():
+    # An inactive v2 path must not impose new thread/process policy on v1.
+    if _CORE_ARM64_BINDING is None and _CORE_ARM64_BUILD is None:
+        return False
+    _check_scope_owner()
+    if _CORE_ARM64_BINDING is not None:
+        _CORE_ARM64_BINDING.check()
+    return True
+
+
+def require_core_arm64_composition(selection=None):
+    _check_scope_owner()
+    if _CORE_ARM64_BINDING is None:
+        raise ValueError("the explicit native Core ARM64 composition is not selected")
+    _CORE_ARM64_BINDING.check()
+    if selection is not None and selection != _CORE_ARM64_BINDING.selection:
+        raise ValueError("native Core ARM64 producer differs from its worker composition")
+    return _CORE_ARM64_BINDING.identity()
+
+
+def begin_core_arm64_admission():
+    require_core_arm64_composition()
+    return _CORE_ARM64_BINDING.checkpoint()
+
+
+def selected_core_arm64_admission(raw):
+    # Preserve the original unselected and environment-selected routes exactly.
+    if _CORE_ARM64_BINDING is None:
+        if _CORE_ARM64_BUILD is not None:
+            _check_scope_owner()
+            raise ValueError("native Core admission cannot run during owner construction")
+        return None
+    _check_scope_owner()
+    return _CORE_ARM64_BINDING.admit_core(raw)
+
+
+def core_arm64_admission_observation(raw, checkpoint):
+    require_core_arm64_composition()
+    return _CORE_ARM64_BINDING.observation(raw, checkpoint)
+
+
 @contextmanager
-def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=None):
+def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=None,
+                         core_arm64_object_owner=None):
     global _ACTIVE, _SCOPE_OWNER, _ARM64_OBJECT_BINDING, _ARM64_OBJECT_BUILD
+    global _CORE_ARM64_BINDING, _CORE_ARM64_BUILD
     # The worker handles one request in one process. Hold the scope even when
     # no bundle is selected, so another request cannot change its routing.
     if not _SCOPE_LOCK.acquire(blocking=False):
@@ -340,8 +537,17 @@ def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=
         if (path is None) != (expected_sha256 is None):
             raise ValueError("native helper manifest and expected SHA256 must be supplied together")
         if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
-                or _ARM64_OBJECT_BUILD is not None or _selectors()):
+                or _ARM64_OBJECT_BUILD is not None or _CORE_ARM64_BINDING is not None
+                or _CORE_ARM64_BUILD is not None or _selectors()):
             raise ValueError("worker native helper selection must come only from its explicit pinned bundle")
+        if core_arm64_object_owner is not None:
+            if (arm64_object_owner is not None or path is not None
+                    or expected_sha256 is not None):
+                raise ValueError("native Core ARM64 composition cannot mix other owner selections")
+            _CORE_ARM64_BINDING = _CoreArm64ObjectOwnerBinding(core_arm64_object_owner)
+            yield None
+            _CORE_ARM64_BINDING.check()
+            return
         if arm64_object_owner is not None:
             if path is not None or expected_sha256 is not None:
                 raise ValueError("native ARM64 owners cannot mix with a native helper bundle")
@@ -383,12 +589,16 @@ def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=
         _ACTIVE = None
         _ARM64_OBJECT_BINDING = None
         _ARM64_OBJECT_BUILD = None
+        _CORE_ARM64_BINDING = None
+        _CORE_ARM64_BUILD = None
         _SCOPE_OWNER = None
         _SCOPE_LOCK.release()
 
 
 def native_helpers_identity():
     _check_scope_owner()
+    if _CORE_ARM64_BINDING is not None:
+        _CORE_ARM64_BINDING.check()
     if _ARM64_OBJECT_BINDING is not None:
         _ARM64_OBJECT_BINDING.check()
     if _ACTIVE is None:
@@ -400,10 +610,27 @@ def native_helpers_identity():
 
 
 def pinned_image(manifest_path, source, schema, factory):
-    global _ARM64_OBJECT_BUILD
+    global _ARM64_OBJECT_BUILD, _CORE_ARM64_BUILD
     _check_scope_owner()
     if _ACTIVE is None:
         if _SCOPE_OWNER is not None:
+            if _CORE_ARM64_BUILD is not None or _CORE_ARM64_BINDING is not None:
+                key = (str(Path(manifest_path).resolve(strict=True)),
+                       str(source.resolve(strict=True)), schema, factory)
+                if _CORE_ARM64_BUILD is not None:
+                    expected_key, pin = _CORE_ARM64_BUILD
+                    if key != expected_key:
+                        raise ValueError("native helper executable is outside the pinned worker bundle")
+                    captured = _read(Path(key[0]), MAX_MANIFEST_BYTES)
+                    if sha256(captured.raw).hexdigest() != pin:
+                        raise ValueError("native Core ARM64 construction manifest identity differs")
+                    _CORE_ARM64_BUILD = None
+                    return None
+                _CORE_ARM64_BINDING.check()
+                try:
+                    return _CORE_ARM64_BINDING.images[key]
+                except KeyError as exc:
+                    raise ValueError("native helper executable is outside the pinned worker bundle") from exc
             if _ARM64_OBJECT_BUILD is not None or _ARM64_OBJECT_BINDING is not None:
                 key = (str(Path(manifest_path).resolve(strict=True)),
                        str(source.resolve(strict=True)), schema, factory)

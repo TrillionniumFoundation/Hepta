@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116",
+  "catalog_sha256": "b4145a959eff56aee36b7c3e03101c4bb98214e2273cbd92ab4e9bace9d03c4a",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "ef52abddd96303f7ab8d690e307e69db0a1d56bb30f816d7414ee038e0c33ca5",
+  "generator_sha256": "941d08d72965d166d0ff736889b80fae1a640dd2473ce8c7122c8d0a63f3a1f4",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 188,
+  "check_count": 210,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -325,6 +325,36 @@
       "expected": "accept"
     },
     {
+      "case": "emit.core_native_owner_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.core_native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.core_native_owner_MACHO64_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_MACHO64_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_MACHO64_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_MACHO64_reject_native_execution_observed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "emit.native_owner_MACHO64_require_hosted_scalar_object_owner_profile",
       "passed": true,
       "expected": "reject"
@@ -458,6 +488,36 @@
       "case": "emit.native_owner_proof_ELF64",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "emit.core_native_owner_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.core_native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.core_native_owner_ELF64_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_ELF64_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_ELF64_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.core_native_owner_ELF64_reject_native_execution_observed",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "emit.native_owner_ELF64_require_hosted_scalar_object_owner_profile",
@@ -645,6 +705,31 @@
       "expected": "accept"
     },
     {
+      "case": "verify.core_native_owner_core_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_core_with_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_MACHO64_cannot_imply_machine_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.core_native_owner_MACHO64_reject_unknown_version",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "verify.native_owner_core_MACHO64_require_hosted_scalar_object_owner_profile",
       "passed": true,
       "expected": "reject"
@@ -748,6 +833,31 @@
       "case": "verify.native_owner_core_with_proof_ELF64",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_core_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_core_with_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.core_native_owner_ELF64_cannot_imply_machine_proof",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.core_native_owner_ELF64_reject_unknown_version",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.native_owner_core_ELF64_require_hosted_scalar_object_owner_profile",

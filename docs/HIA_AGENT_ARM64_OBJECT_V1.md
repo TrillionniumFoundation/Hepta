@@ -91,6 +91,72 @@ native loader assumptions and official matching-source build commands.
 Its standalone profile retains its standalone scope; MCP availability belongs
 to this explicit Agent adapter.
 
+## Explicit v2 composition with native HIA Core admission
+
+The v1 option above retains hosted Core admission. A separate owner version,
+`hepta.hia.program.arm64-scalar-hia-lowering-object.v2`,
+composes the existing HIA Core admission image with the same HIA lowerer and
+container. It keeps one of the two target profiles above and the existing four
+lowerer/container path and SHA256 fields. It additionally requires both:
+
+| Worker option | Required value |
+| --- | --- |
+| `--hosted-scalar-object-core-admission-manifest` | Absolute local Core admission manifest path |
+| `--hosted-scalar-object-core-admission-manifest-sha256` | SHA256 of the complete Core admission manifest bytes |
+
+All seven owner fields are required for v2. The v1 profile rejects either Core
+field; no selection omits all seven. These are operator options, not new tool
+arguments. Installation queries and requests must select the same version and
+all three identities. Partial selections, duplicate role paths, other helper
+bundles, selfhost delivery/execution selections, and ambient native helper
+selectors are rejected. Failure does not select a Python fallback.
+
+The worker admits all three manifest pins and their identical compiler SHA256
+before mapping any selected image or entering a semantic or byte owner. Only
+the fixed Core-admission, scalar-lowering and object-container factories are
+registered in that request's process/thread scope. They do not become a
+general helper bundle or authorize scheduling, an extra image or a caller
+supplied factory. The v1 public hosted and dual-owner APIs explicitly refuse
+an active v2 composition.
+
+Strict JSON decoding, detached input snapshots, finite ARM target-domain
+checks, original-field packet marshalling, source custody and publication
+remain hosted. The unchanged HIA Core image performs primitive Core
+admission. The unchanged HIA lowerer and container own the same bytes as in
+v1. This does not port the whole Agent service or turn the Linux x86-64 host
+into an ARM-hosted compiler.
+
+Mapping three images and selecting a profile do not mean their entries ran.
+A completed v2 Core-admission claim retains an observation of an actual
+successful Core entry for that exact canonical input, with all three current
+owner identities and their common compiler. The observation has a private
+request-scope nonce and invocation ordinal. A failed entry invalidates earlier
+success; another input, changed identity or a stale checkpoint cannot supply
+a current observation. Core-only verification can call this semantic entry;
+it does not call the lowerer's `lower_packet` or container's `wrap`.
+
+The v2 producer, build and retained-object schemas are separate from v1. The
+actual public builder receipt is
+`hepta.hia.arm64-scalar-native-lowering-object-build.v2`.
+It preserves the original Core-admission observation, all three identities,
+and the actual Core/text/object digests. The result still uses
+`codegen_backend: "hia-native-arm64"`.
+The selected-owner marker alone remains selection metadata.
+
+Durable replay validates the original selection, installed source and retained
+bytes and returns the original response and observation without relabeling
+them as a current invocation. The existing retained-build checks may perform
+fresh native Core revalidation; that is distinct from the historical
+observation. Replay does not rerun either byte owner or a completed independent
+object proof. A request key bound under v1 cannot become a v2 result.
+
+Optional supplied-object proof retains the existing explicit proof profile,
+checker, five obligations, owned CLI and original deadlines. Its subject
+binds the exact object and Core, all three owners and the original admission
+observation. Native Core admission does not replace that machine-code proof.
+Evaluation, adoption, rollback, target execution, extra targets and the
+eleven caller input schemas remain unchanged.
+
 ## Evidence and limits
 
 The retained build receipt binds the Core, context, selected producer, installed

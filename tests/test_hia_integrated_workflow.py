@@ -65,6 +65,9 @@ class CoreWorkflowContractTests(unittest.TestCase):
 
     def test_actual_source_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         self._assert_complete_native_ci('Core source and independent reference controls', 'PY')
+        self.assertIn(
+            '        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests',
+            step('Native observer immutable request source controls'))
 
     def test_worker_request_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         self._assert_complete_native_ci(
@@ -159,6 +162,19 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertIn("'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests'",
                       script('Core source and independent reference controls'))
         self.assertIn('            ${{ runner.temp }}/arm64-scalar-lowering-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+
+    def test_core_arm64_composition_ci_requires_matching_cold_and_complete_execution(self):
+        name = 'Native Core and ARM64 owner composition controls'
+        self._assert_complete_native_ci(name, 'PYCOREARM64')
+        self.assertIn("loadTestsFromName('tests.test_hia_core_arm64_composition_native')", script(name))
+        self.assertIn('          HEPTA_HIA_CORE_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_CORE_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-arm64-composition-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests'",
+                      script('Core source and independent reference controls'))
+        self.assertIn('            ${{ runner.temp }}/core-arm64-composition-fixture/',
                       step('Preserve actual cold failure and stage evidence'))
 
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):

@@ -155,17 +155,8 @@ def _destination(output):
     return destination
 
 
-def build_arm64_scalar_object_with_native_lowering(
-        document, output, *, target, lowering_manifest, lowering_manifest_sha256,
-        container_manifest, container_manifest_sha256):
-    """Admit Core, use matching explicit owners and publish only to a new path."""
-    arm64_scalar_native_lowering_profile(target)
-    _shared(_require_hosted_selection)
-    destination = _destination(output)
-    image, selections = _emit(verify_program(document), target=target,
-        lowering_manifest=lowering_manifest, lowering_manifest_sha256=lowering_manifest_sha256,
-        container_manifest=container_manifest, container_manifest_sha256=container_manifest_sha256,
-        machine_plan=None, foreign_buffer_exports=())
+def _publish_native_scalar_object(image, selections, destination, source_snapshot):
+    """Shared mechanical publication; the versioned caller owns admission."""
     _destination(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     _destination(destination)
@@ -173,7 +164,7 @@ def build_arm64_scalar_object_with_native_lowering(
     def stable():
         for selected in selections:
             selected.check()
-        if _shared(_source_snapshot) != image.source_snapshot_sha256:
+        if _shared(source_snapshot) != image.source_snapshot_sha256:
             _reject("hosted source changed before or during object publication")
 
     with tempfile.TemporaryDirectory(prefix=".hia-native-a64-object-", dir=destination.parent) as temporary:
@@ -193,6 +184,21 @@ def build_arm64_scalar_object_with_native_lowering(
             if published:
                 withdraw_own_link(stage, destination)
             raise
+    return receipt
+
+
+def build_arm64_scalar_object_with_native_lowering(
+        document, output, *, target, lowering_manifest, lowering_manifest_sha256,
+        container_manifest, container_manifest_sha256):
+    """Admit Core, use matching explicit owners and publish only to a new path."""
+    arm64_scalar_native_lowering_profile(target)
+    _shared(_require_hosted_selection)
+    destination = _destination(output)
+    image, selections = _emit(verify_program(document), target=target,
+        lowering_manifest=lowering_manifest, lowering_manifest_sha256=lowering_manifest_sha256,
+        container_manifest=container_manifest, container_manifest_sha256=container_manifest_sha256,
+        machine_plan=None, foreign_buffer_exports=())
+    receipt = _publish_native_scalar_object(image, selections, destination, _source_snapshot)
     return {
         "schema": "hepta.hia.arm64-scalar-native-lowering-object-build.v1",
         "ok": True, "status": "native_lowered_arm64_scalar_object_published",

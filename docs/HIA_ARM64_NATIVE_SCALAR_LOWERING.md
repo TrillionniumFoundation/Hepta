@@ -170,6 +170,64 @@ adoption, rollback and target execution remain unavailable. The public
 standalone profile's `mcp_producer_available: false` still describes that
 standalone API; the selected Agent adapter separately reports its availability.
 
+## Separate v2 Core-admission composition
+
+The v1 API and its hosted Core-admission boundary above remain unchanged.
+`hepta.hia_arm64_scalar_core_native` is a separate explicit v2 API.
+It reuses the existing HIA Core admission component,
+`examples/hia_bootstrap/core_admission.hepta`, the unchanged whole-function
+lowerer packet and the unchanged HIA object container. It does not contain a
+second instruction encoder, SSA traversal, object writer or Core policy.
+
+Build the third image from the same complete-source cold report and identical
+compiler bytes:
+
+```sh
+python -B tools/build_hia_core_admission.py \
+  --compiler /absolute/current/B3.image.bin \
+  --cold-report /absolute/current/hia-cold.json \
+  --output /absolute/private/core-admission
+```
+
+The explicit worker composition uses
+`hepta.hia.program.arm64-scalar-hia-lowering-object.v2` and all seven
+operator fields documented in `HIA_AGENT_ARM64_OBJECT_V1.md`.
+The standalone v2 emit/build functions require that exact active composition;
+they do not interpret an ambient environment selector. The v1 emit/build
+functions reject the v2 scope. All three manifest, source and image identities
+are rechecked through the original loader and before publication. All three
+compiler hashes must agree before any semantic or byte entry.
+
+Within v2, strict JSON decoding, canonical snapshots and the finite ARM profile
+filter remain hosted. The existing HIA Core admission entry checks the exact
+primitive Core. HIA then resolves names, lowers the complete function and wraps
+the object. New-path publication and its custody checks are the same mechanical
+implementation used by v1.
+
+A current Core observation requires one successful entry after its opaque
+checkpoint, exact canonical bytes and all three current identities. It is
+invalid after an intervening entry, a refusal or identity drift. The returned
+public build receipt retains that original observation. Replaying a request
+may revalidate Core under the current selection but returns the historical
+receipt unchanged; it does not identify the historical observation as a new
+entry or rerun byte production. Core admission is not independent machine
+refinement, target execution or whole-worker selfhost.
+
+The dedicated controls are
+`tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests`
+and
+`tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests`.
+Actual native controls require
+`HEPTA_HIA_CORE_ARM64_COMPOSITION_COLD_REPORT` from the same complete source
+and may retain evidence under
+`HEPTA_HIA_CORE_ARM64_COMPOSITION_FIXTURE_EVIDENCE`.
+They include actual one-request workers, fresh admission observations,
+byte-owner/proof replay distinctions, version isolation and a real
+sdist/wheel/isolated installed consumer. The existing v1, worker helper,
+request/journal/budget/caller-view and scheduling controls remain required.
+These definitions do not qualify an untested revision or inherit a parent's
+native, cold or supplied-object proof results.
+
 ## Qualification boundaries
 
 The source controls parse and render the canonical HIA, compare independent
