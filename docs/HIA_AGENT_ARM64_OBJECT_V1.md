@@ -48,6 +48,11 @@ under another selected producer is a conflict.
 
 Only Core admission is available as a verification claim. ARM encoding checks,
 behavior equivalence, and machine-code refinement are explicitly refused.
+This is the default without a separate proof selection. Administrators can
+explicitly select the independent supplied-object proof option documented in
+`HIA_AGENT_ARM64_OBJECT_PROOF_V1.md`; its distinct backend/validation identity
+permits a single finite `lowering_refinement` request after object emission.
+The producer option alone and its original qualifications do not enable it.
 Neither object inventory nor source-file hashes prove instruction semantics or
 the correspondence of CPython's loaded modules. The low-level public API receipt
 retains its own API scope; the selected Agent adapter separately describes MCP

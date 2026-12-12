@@ -18,6 +18,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
+      - name: Explicit ARM64 object proof selection and non-solving custody controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
       - name: Regenerate Agent catalog and schema fixtures
         run: |
           set -eu

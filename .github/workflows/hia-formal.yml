@@ -57,6 +57,14 @@ jobs:
           set -eu
           mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
           python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation
+      - name: Explicit Agent ARM64 proof through the actual bounded public CLI
+        env:
+          HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof
+        run: |
+          set -eu
+          python -m pip install jsonschema==4.26.0
+          mkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -79,3 +87,4 @@ jobs:
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
             ${{ runner.temp }}/hia-arm64-object-validation/
+            ${{ runner.temp }}/hia-arm64-agent-object-proof/
