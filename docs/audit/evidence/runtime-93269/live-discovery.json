@@ -1,0 +1,146 @@
+{
+  "schema": "hepta.audit.online-hia-discovery-readonly-observation.v1",
+  "status": "TWO_ORIGINAL_READ_RESPONSES_RECEIVED",
+  "scope": "One bounded online manifest read and one strict allowlist effective-configuration projection; neither is source-version qualification or full tools/list.",
+  "original_calls": [
+    {
+      "request": {
+        "key": "describe",
+        "tool": "mcp__codex_apps__h_hia_describe",
+        "arguments": {
+          "section": "manifest",
+          "max_bytes": 16384
+        },
+        "started": "2026-12-12T21:12:57.696Z",
+        "dispatch_count": 1
+      },
+      "received_at": "2026-12-12T21:13:14.780Z",
+      "isError": false,
+      "original_text_content": {
+        "bytes": 1016,
+        "sha256": "a812948bccd9cd7b1ef523e9868b67bc629c1d9dcf6f3ec2514301460b4b0bc7",
+        "git_blob": "21a699267c2049192414f4bf8bd1d20b90de02a1"
+      },
+      "byte_scope": "Exact UTF-8 bytes of the single text content block returned by this tool call; not asserted to be the raw HTTP or JSON-RPC wire envelope.",
+      "full_git_readback_equal": true,
+      "application_status": "completed",
+      "server_request_id": "r-00011b70b9b1a7762a6de54a24ed2ad3f8c27df5e8a6faef52efbf4c0ee9d2f7",
+      "retry_count": 0
+    },
+    {
+      "request": {
+        "key": "effective",
+        "tool": "mcp__codex_apps__h_effective_config",
+        "arguments": {},
+        "started": "2026-12-12T21:12:57.696Z",
+        "dispatch_count": 1
+      },
+      "received_at": "2026-12-12T21:13:04.817Z",
+      "isError": false,
+      "original_text_content": {
+        "bytes": 4575,
+        "sha256": "4b30864d01151c786a03ab6dc6def99bc70f00889c6aaed08ab9dbbbbab63063",
+        "git_blob": "08293c74094deb01a3ba990b25987c2a49337c45"
+      },
+      "byte_scope": "Exact UTF-8 bytes of the single text content block returned by this tool call; not asserted to be the raw HTTP or JSON-RPC wire envelope.",
+      "full_git_readback_equal": true,
+      "application_status": null,
+      "server_request_id": null,
+      "retry_count": 0
+    }
+  ],
+  "describe": {
+    "contract_version": "hepta.hia.agent-native.v1",
+    "status": "completed",
+    "request_id": "r-00011b70b9b1a7762a6de54a24ed2ad3f8c27df5e8a6faef52efbf4c0ee9d2f7",
+    "manifest": {
+      "id": "a-7f9b7e5f5bb041c2aa4977e6cdc4b8db",
+      "sha256": "d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c",
+      "uri": "hia://artifacts/55e2e5105fec409f842905c2cbf9272e"
+    },
+    "language_catalogs": [
+      {
+        "id": "hepta.hia.program.v8",
+        "sha256": "1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32"
+      }
+    ],
+    "backend_profiles": [
+      {
+        "id": "hia-backend-v1",
+        "sha256": "8014880ee9d746896b56ca255831d2722a47cc2a93364eb5a5ef70e4bad6c8ee"
+      }
+    ],
+    "artifact_profiles": [
+      {
+        "id": "hia-artifact-v1",
+        "sha256": "446331ac5e87a161a49a3df0330aabf3d38273b481c4637ebc15ff28635c1d1a"
+      }
+    ],
+    "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+    "next_cursor": null,
+    "resource_count": 1,
+    "returned_manifest_resource_body_read": false,
+    "language_definition_body_read": false,
+    "backend_definition_body_read": false,
+    "target_support_not_inferred_from_profile_id": true
+  },
+  "effective_config": {
+    "schema": "hepta-effective-config-v1",
+    "scope": "loaded_runtime_policy_capabilities",
+    "semantics": "Configured flags and counts only; target reachability, path availability, specific argument authorization and existing sudo authorization are not verified.",
+    "redaction": "capabilities_and_counts_only",
+    "policy_mutation_supported": false,
+    "target_probe_performed": false,
+    "configured_host_alias_count": 7,
+    "limits": {
+      "concurrent_execution": "unbounded_by_runtime",
+      "maximum_summary_host_entries": 256,
+      "maximum_summary_response_bytes": 262144
+    },
+    "closed_allowlist_review": {
+      "status": "CLOSED_ALLOWLIST_CAPABILITIES_AND_COUNTS_ONLY",
+      "host_aliases_only": true,
+      "no_destinations_paths_credentials_environment_or_raw_policy": true,
+      "raw_configuration_publication_allowed_by_this_projection": true,
+      "secret_material_found": false
+    },
+    "raw_policy_or_credentials_returned": false
+  },
+  "practical_entrypoint": {
+    "completed_call": {
+      "tool": "hia_describe",
+      "arguments": {
+        "section": "manifest",
+        "max_bytes": 16384
+      }
+    },
+    "tool_registry_describes_followups": [
+      "language",
+      "backend",
+      "examples",
+      "diagnostics",
+      "plans"
+    ],
+    "followups_executed": 0,
+    "interpretation": "The online manifest supplies exact language/backend/artifact profile identities and a manifest resource reference. A new agent can start from this manifest and then request the advertised detailed sections; those detail bodies were not read by this observation. Effective configuration supplies only allowed capability flags and counts and explicitly does not verify target reachability, path availability, per-argument authorization or sudo authorization.",
+    "no_commit_version_claim": "Returned digests are retained contract identities. No current Git commit, deployed source tree, compiled binary identity or target qualification is inferred."
+  },
+  "preserved_original_texts": {
+    "describe": "{\"contract_version\":\"hepta.hia.agent-native.v1\",\"request_id\":\"r-00011b70b9b1a7762a6de54a24ed2ad3f8c27df5e8a6faef52efbf4c0ee9d2f7\",\"result\":{\"artifact_profiles\":[{\"id\":\"hia-artifact-v1\",\"sha256\":\"446331ac5e87a161a49a3df0330aabf3d38273b481c4637ebc15ff28635c1d1a\"}],\"backend_profiles\":[{\"id\":\"hia-backend-v1\",\"sha256\":\"8014880ee9d746896b56ca255831d2722a47cc2a93364eb5a5ef70e4bad6c8ee\"}],\"catalog_sha256\":\"61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8\",\"language_catalogs\":[{\"id\":\"hepta.hia.program.v8\",\"sha256\":\"1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32\"}],\"manifest\":{\"id\":\"a-7f9b7e5f5bb041c2aa4977e6cdc4b8db\",\"sha256\":\"d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c\",\"uri\":\"hia://artifacts/55e2e5105fec409f842905c2cbf9272e\"},\"next_cursor\":null,\"resources\":[{\"id\":\"a-7f9b7e5f5bb041c2aa4977e6cdc4b8db\",\"sha256\":\"d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c\",\"uri\":\"hia://artifacts/55e2e5105fec409f842905c2cbf9272e\"}]},\"status\":\"completed\"}",
+    "effective_config_projection": "{\n  \"schema\": \"hepta-effective-config-v1\",\n  \"scope\": \"loaded_runtime_policy_capabilities\",\n  \"semantics\": \"Configured flags and counts only; target reachability, path availability, specific argument authorization and existing sudo authorization are not verified.\",\n  \"redaction\": \"capabilities_and_counts_only\",\n  \"policy_mutation_supported\": false,\n  \"target_probe_performed\": false,\n  \"controller\": {\n    \"workspace_root_count\": 1,\n    \"file_workspace_roots_configured\": true\n  },\n  \"hosts\": [\n    {\n      \"alias\": \"ai395\",\n      \"platform\": \"linux\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"desktop\",\n      \"platform\": \"linux\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"mac\",\n      \"platform\": \"macos\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"main\",\n      \"platform\": \"macos\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"pocket4\",\n      \"platform\": \"linux\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"rog\",\n      \"platform\": \"linux\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": false\n    },\n    {\n      \"alias\": \"x230\",\n      \"platform\": \"linux\",\n      \"execution_mode\": \"operator\",\n      \"permissions\": {\n        \"allow_execute\": true,\n        \"allow_pty\": true,\n        \"allow_write\": true,\n        \"allow_job_network\": true,\n        \"allow_detached_fallback\": true\n      },\n      \"file_api\": {\n        \"read_root_count\": 1,\n        \"write_root_count\": 1,\n        \"read_paths_configured\": true,\n        \"write_paths_authorized_and_configured\": true\n      },\n      \"named_privileged_action_count\": 0,\n      \"checkpoint_pin_configured\": true\n    }\n  ],\n  \"limits\": {\n    \"concurrent_execution\": \"unbounded_by_runtime\",\n    \"maximum_summary_host_entries\": 256,\n    \"maximum_summary_response_bytes\": 262144\n  }\n}"
+  },
+  "activity": {
+    "hia_describe_calls": 1,
+    "effective_config_calls": 1,
+    "retries": 0,
+    "host_process_start": 0,
+    "ssh_probe": 0,
+    "candidate_create": 0,
+    "adopt": 0,
+    "new_CI": 0,
+    "unknown_job_replay": 0,
+    "source_or_configuration_mutations": 0,
+    "new_qualification": 0,
+    "sensitive_destinations_private_paths_credentials_environment_or_raw_policy_published": false
+  }
+}
