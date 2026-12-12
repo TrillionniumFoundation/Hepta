@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12 14:27:05 UTC；Runtime精确配对、packet源码发布与六组件整合见第11.8节。各原CI观察保留来源、时间与确切配对，较早快照不改写。
+后续状态快照：2026-12-12 15:14:39 UTC；packet实际资格、普通磁盘恢复与六组件/Runtime剩余验收见第11.9节。第11.8节保留此前独立快照。各原CI观察保留来源、时间与确切配对，较早快照不改写。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -533,16 +533,47 @@ packet SHA属于原producer观察，普通服务由带正确kind和完整内容h
 
 在本节快照，原run endpoints显示53e的5个run、692be的6个run、15d7的5个run均queued、conclusion=null、attempt1。本次没有据run状态补造job通过，也没有重跑或取消原CI。两仓main仍分别为4eb5d1242f49745f5bceb2134e2db5f189952478、7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d；本轮新工作为候选/草稿发布，未合并main。[原CI与ref快照](evidence/original-ci-snapshot-20261212T142705.json)。
 
+### 11.9 原生 packet 实际通过，Runtime 与六组件继续验收（2026-12-12 15:14:39 UTC）
+
+这一轮新增的是准确 **15d7 / 0ae40** 源码上的实际 packet 资格，不改变已经发布的源码，也不把上一轮磁盘失败改成成功。三组件完整调用链的最近合格来源仍是 **53e / bf2838**；两者的资格范围分别记录。
+
+| 门 | 实际结果 | 证据范围 |
+|---|---|---|
+| Source25 | 25/25、零异常，保持原结果 | 原源码控制 |
+| matching cold02 | **11 outer / 5049 nested / 38 phases PASS**；正式 wall **70.889518875 s** | 原 180+3 秒；1013 成员闭包；原 source/HEAD/index 前后相同 |
+| Native6 | **6/6、零异常**；workload **1.8045603199861944 s**，整个拥有者流程 **1.9696454959921539 s** | 实际 11 packet、11 lowerer、22 container 调用；55 份保留产物 |
+| 新设备执行 / solver / 普通 MCP / 安装包 | 本门没有新增这些资格 | 不能用 packet 测试代替完整产品验证 |
+
+Source25 与 Native6 是两个不同门，共 31 个实际 unittest ID；不与 53e 的146项混成一份“新整仓验收”。cold 的 B1=B2=B3 为 `9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e`；修改输入后保持 M1≠M2=M3≠B。耗时是预算内完成观察，不是与 Rust/C++ 的性能比较。
+
+根代理完整读取 cold 的6份摘要/phase/owner/command/diagnostic 原件及 Native6 的14份原件，核对字节、SHA和全部6个实际测试名，独立匹配11行矩阵与55份保留产物的身份。截至本快照，根代理尚未下载 **119,835 B** 的整个 cold outer report 或 **33,622,472 B** 的 nested report；没有把摘要读取描述成这两份大原件的全文检查。进程拥有者记录 leader 已回收、ECHILD 成立，但历史 descendant 清单完整性字段为 false，保留这一边界。[完整 packet 索引](evidence/15d7-scalar-packet/index.json)、[原 cold02](evidence/15d7-scalar-packet/cold02-originals.json)、[原 Native6](evidence/15d7-scalar-packet/native6-originals.json)、[根复核](evidence/root-review-20261212T151439.json)。
+
+**普通磁盘恢复已实际奏效。** 原 /dev/shm 与 /tmp 用户配额结果不变；本任务自己的 /home/qq 普通 ext4 目录完成真实 **3 GiB 分配、首尾写读、同 inode 清除，以及可执行副本运行**。随后 packet 的两个新门在该普通文件系统实际成功。没有改 quota、mount、HOME 或删除其他缓存；配额查询 ESRCH 不等于“无限配额”，一次分配成功也不是未来容量预留。[容量原件](evidence/runtime-692be/ext4-capacity-originals.json)、[packet准备原件](evidence/15d7-scalar-packet/ordinary-disk-preparation-originals.json)。
+
+**Runtime 尚未因这些结果自动合格。** 692be/53e 的普通磁盘准备在工具身份、版本和5362文件 donor 来源核对之后，遇到新 shared clone 缺少 `.git/objects/info/alternates` 的具体失败。只读诊断确认 donor 的准确 tree 对象存在、新clone看不到该对象，且没有环境 Git 覆盖。已写并逐行复核最小收尾方法：只在原空新clone create-only 写入 donor 明示的有界 alternates 链，核原 commit/tree，再 checkout 和 locked offline metadata；前后 source、donor、链、工具及原失败均检查。原 f4ed 保持 FAIL，未修改 published 692be。此时版本命令已实际执行，但新 Rust 编译/测试、stdio、SSH仍为0。[原失败与诊断](evidence/runtime-692be/clone-preparation-failure-originals.json)、[收尾方法](evidence/runtime-692be/clone-recovery-method.json)、[原 Rust/stdio v3 方法](evidence/runtime-692be/rust-stdio-method-v3.json)。
+
+**六组件的代码和运行状态分别记账。** 16文件源改动、metadata v2 driver/input及全部后续原预算已冻结；普通文件系统仅改变运行位置，源改动不变。唯一 metadata 启动 f53b 返回 launch_unknown，后续原身份检查没有提供可用资格终态。官方同身份管理 fence 成功，明确 historical outcome unknown、current process quiescence false、business effects reverted false；只读有界目录只看到 staging 和3份冻结材料，不能由“未见输出”推出历史没有运行。旧原请求不再重放，Source/cold/native 无任何新 PASS。[完整原 API](evidence/next-native-input-slices/six-owner-metadata01-unknown-originals.json)、[准确方法](evidence/next-native-input-slices/six-owner-metadata-v2-method.json)、[冻结输入](evidence/next-native-input-slices/six-owner-metadata-v2-input.json)、[固定后续计划](evidence/next-native-input-slices/six-owner-qualification-plan-v2.json)。
+
+Runtime 六组件 provider/router 的6文件补丁已在准确692be逐文件重建核对。13个管理员字段约束 decoder、canonicalizer、Core、packet、lowerer、container；保留旧v1/v2、11个caller schema和原控制，新增测试仍待运行。两段工具描述与Hepta官方generator的字符串逐段匹配，但最终catalog、family/source身份和双端pins仍须官方生成，不能手填后宣布配对完成。独立SSH改动在另6文件引入显式管理员 known-hosts 路径及digest绑定，保持默认省略与旧行为；静态复核已读原OwnedChild持有关系，新增9项控制、全调用者检索、fmt/compile、实际私有SSH联调均待执行。[provider补丁](evidence/runtime-692be/six-owner-provider.patch)、[生成依赖](evidence/runtime-692be/six-owner-generation-requirements.json)、[SSH checkpoint](evidence/runtime-692be/ssh-trust-checkpoint.json)。
+
+另查到旧v2联合harness使用不存在的 `native_core_arm64_owner_guide`，而准确53e发布的是 `native_arm64_owner_guide`。单行修复已独立冻结，根代理严格应用并核对完整前后字节以及实际producer资源注册。它是静态发现，当前692be仍原样；没有声称已经执行并观察到该失败。[一行修复](evidence/runtime-692be/native-owner-guide-key-fix.patch)、[原来源与清单](evidence/runtime-692be/native-owner-guide-key-fix-manifest.json)。
+
+**设备对应关系进一步明确，但没有新设备跑分。** 这次15d7实际生成的22对象，与原5e52 Mac/razr retained subjects 在target、size/SHA256、canonical Core、packet及text身份上全部吻合。根代理读取新矩阵、旧export以及两设备原summary并独立重算22组、每组12项记录对应。历史pretty JSON与新canonical JSON原始字节并不相同；规范化语义对应不能伪装成原文件相同。新增ARM执行/solver均为0，直接二进制逐字节比较方法已冻结但尚未执行；旧source资格、完整ABI、安装或连续保管证明均不因此转移。[精确记录对应](evidence/15d7-scalar-packet/device-subject-sha-join.json)。
+
+分支复查也明确：537上的keyword-module family没有并入53e/15d7，后两者仅含相同的两份通用observer文件。先前已通过的独立module切片继续保留，但完整组合仍需要实际集成与资格，不能把独立分支状态算在当前产品上。[分支边界核对](evidence/15d7-scalar-packet/module-branch-boundary.json)。
+
+14:49:02 UTC只读检查的原packet Core PR run与Runtime helper PR run及各自job仍queued、runner ID 0、无steps；没有重跑、取消或放宽workflow。本轮新通过的是私有准确源码门，不能代替未运行的hosted CI。[这两组原记录](evidence/original-ci-selected-20261212T144902.json)。
+
 ## 12. 尚未关闭的 blocker 与工作顺序
 
 ### 12.1 当前最紧迫的闭环
 
 | 优先级 | Blocker | 当前状态 | 必须取得的验收 |
 |---|---|---|---|
-| P0 执行资源 | 实际用户配额 | 两个已用私有文件系统用户配额耗尽；原失败已保全，正在核对本任务可重建缓存 | 精确自有回收、实际容量与源码/工具复核，不放宽原资格预算 |
+| P0 执行恢复 | Runtime准确新副本与远端启动核对 | 普通ext4真实3 GiB探测及packet运行已成功；Runtime缺失alternates待收尾，六组件原metadata启动历史unknown并已fence | 原身份管理、create-only恢复及准确源码/工具检查；保留原失败和预算 |
 | P0 后继配对 | 普通MCP原生ARM owner的Runtime配对 | 692be/53e已发布，Source128通过；新Rust、stdio/SSH及四场景未执行 | 新配对两个Rust模式与实际联合运行；后继六组件配置另行绑定，不沿用祖先资格 |
 | 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
-| P1 | 后端剩余hosted所有者 | 53e三组件完整私有验收已通过；15d7原生packet Source25通过、cold正式结果未知、Native6待执行；六组件已在真实父树整合但未生成/验收 | 当前组合全部原门及真实安装/恢复；随后逐个输入/封送/持久化caller移交 |
+| P1 | 后端剩余hosted所有者 | 53e三组件完整私有验收已通过；15d7原生packet Source25、cold02 11/5049/38与Native6通过；六组件已整合，尚无已确认正式资格 | 当前组合全部原门及真实安装/恢复；随后逐个输入/封送/持久化caller移交 |
 | P1 | 自举容量与模块化 | 经典图像逼近固定容量；537observer修正已通过自身classic/module原门；一般模块ABI/链接与函数上限仍开放 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
 | P1 | 作者工具闭环 | 部分规范性 HIA 源仍由 Python 生成 | 明确规范源；迁移必要作者工具；干净环境复现后才能退休旧工具 |
 | P1 | 普通入口的整套原生服务 | 组件原生化并未消除所有外部存储/协议/系统职责 | 普通 CLI/MCP 的原行为、并发、持久化、崩溃恢复与升级/回滚 |
@@ -551,7 +582,7 @@ packet SHA属于原producer观察，普通服务由带正确kind和完整内容h
 | P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
 | P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
 
-当前实施顺序是恢复可用任务资源并完成692be/53e新配对资格，同时在准确15d7父提交上完成六组件官方生成和同源资格。随后补齐新六组件的Runtime显式配置与实际调用者联调，再推进规范作者工具、持久化与恢复职责。原失败与后继独立结果均保留。Mac/razr的standalone对象实测已完成，但不替代P1新源码、Runtime新组合或全设备产品资格。
+当前实施顺序是在已实际可用的普通任务磁盘上完成692be/53e的Git元数据收尾、新Rust和stdio资格，并处理明确的SSH后继与guide键修复；同时在准确15d7父提交上恢复六组件官方生成和同源资格。随后补齐新六组件的Runtime显式配置与实际调用者联调，再推进规范作者工具、持久化与恢复职责。原失败与后继独立结果均保留。Mac/razr的standalone对象实测已完成，但不替代P1新源码、Runtime新组合或全设备产品资格。
 
 六命令 discovery 修正已作为独立 3650 后继发布。第 11.3 节区分原 aggregate FAIL、修正审计方法后的 3/3 source PASS 与发布身份。资源准确性切片已完成，整套普通入口原生化仍开放。
 

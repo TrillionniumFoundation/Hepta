@@ -1,0 +1,61 @@
+{
+  "schema": "hepta.audit.runtime-core-owner-guide-key-fix.v1",
+  "status": "STATIC_IMPLEMENTATION_NO_EXECUTION",
+  "base": {
+    "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+    "tree": "a15347fe61082b323ce29025f48242c1f875f390",
+    "repository": "TrillionniumFoundation/hepta-runtime"
+  },
+  "change": {
+    "path": "tests/hia_native_helper_mcp_integration.py",
+    "before": {
+      "bytes": 322398,
+      "sha256": "ca0f1310923f928e5542ace76f32db5f4af0f7f5a15112f9bb0e93a4bc484d80",
+      "git_blob": "e50b78c91804c0b91a3edabccc9051d9fd382b2a"
+    },
+    "after": {
+      "bytes": 322393,
+      "sha256": "4927e864256be6d87062aac83891f46e9a7f7b1cf76405a07ffc4f1a53436c27",
+      "git_blob": "f2f1cb6c15bcabf341757494603fa0faf22da3ed"
+    },
+    "patch": {
+      "bytes": 1142,
+      "sha256": "0193c544c021d6c8da487dcba15a6cde1da3340ba7fc7f18d07f0cb4f383e7d4",
+      "git_blob": "13b3079a9caf06a370d21d78b3756c8937179e1b"
+    },
+    "semantic_scope": "One resource lookup in the original v2 scene, retaining its request, assertions, source captures and original budgets."
+  },
+  "producer_basis": {
+    "commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "parent": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+    "path": "hepta/hia_agent_service.py",
+    "identity": {
+      "bytes": 174552,
+      "sha256": "8844e73931ad0dfe9490413f989a0a2c55d20f5e4d36110d547c55221f15b3f0",
+      "git_blob": "650e1db58f217b6ded3feafffb54fab95a314cdc"
+    },
+    "matching_lines": [
+      {
+        "line": 406,
+        "text": "            self.resources[\"native_arm64_owner_guide\"] = self.store.put("
+      },
+      {
+        "line": 432,
+        "text": "                    \"read native_arm64_owner_guide and retain all three selected native owner identities and their common compiler SHA256\","
+      },
+      {
+        "line": 441,
+        "text": "                cold_start += [\"read native_arm64_owner_guide and retain both selected native owner identities\","
+      }
+    ],
+    "absent_alias": "native_core_arm64_owner_guide"
+  },
+  "qualification": {
+    "ast": false,
+    "source": false,
+    "Rust": false,
+    "liveMCP": false,
+    "original692be_modified": false
+  },
+  "interpretation": "Confirmed static caller/resource mismatch, not an observed execution failure. New v3 draft will inherit this explicit fix; actual 692be source and qualification remain unchanged."
+}

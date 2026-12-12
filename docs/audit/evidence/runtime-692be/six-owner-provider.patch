@@ -1,0 +1,825 @@
+diff --git a/src/mcp/hia_provider.rs b/src/mcp/hia_provider.rs
+index 3468f2cc5aada39c5ce881fb2f2c48522f32eefe..81dd43bb92a480e90f938e881912441c18b2f08b 100644
+--- a/src/mcp/hia_provider.rs
++++ b/src/mcp/hia_provider.rs
+@@ -69,13 +69,16 @@
+ 	}
+ }
+ 
+-/// Explicit HIA whole-function lowering and container owners, selected only by the operator.
++/// Versioned HIA component owners, selected only by the operator.
++/// The v3 raw-intake path is distinct from already hosted dict/Program snapshots.
+ #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+ pub enum HostedScalarObjectOwnerProfile {
+ 	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v1")]
+ 	NativeLoweringV1,
+ 	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v2")]
+ 	NativeCoreLoweringV2,
++	#[serde(rename = "hepta.hia.program.arm64-scalar-hia-lowering-object.v3")]
++	NativeJsonCorePacketLoweringV3,
+ }
+ 
+ impl HostedScalarObjectOwnerProfile {
+@@ -83,6 +86,9 @@
+ 		match self {
+ 			Self::NativeLoweringV1 => "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+ 			Self::NativeCoreLoweringV2 => "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++			Self::NativeJsonCorePacketLoweringV3 => {
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
++			}
+ 		}
+ 	}
+ }
+@@ -151,11 +157,26 @@
+ 	pub hosted_scalar_object_container_manifest: Option<String>,
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_container_manifest_sha256: Option<String>,
+-	/// Third owner selected only by the explicit v2 composition; absent for v1 and defaults.
++	/// Core owner selected by v2/v3; absent for v1 and defaults.
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_core_admission_manifest: Option<String>,
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_core_admission_manifest_sha256: Option<String>,
++	/// v3 selects all three additional pairs; absence preserves default/v1/v2 bytes.
++	/// Raw artifact intake uses JSON owners; emission uses the admitted canonical
++	/// Core with the packet owner. A selected identity is not an entry observation.
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_decode_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_decode_manifest_sha256: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_canonical_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_json_canonical_manifest_sha256: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_packet_manifest: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub hosted_scalar_object_packet_manifest_sha256: Option<String>,
+ 	/// Explicit object semantics checker; omitted profiles remain Core-only.
+ 	#[serde(default, skip_serializing_if = "Option::is_none")]
+ 	pub hosted_scalar_object_proof_profile: Option<HostedScalarObjectProofProfile>,
+@@ -280,8 +301,24 @@
+ 		profile
+ 			.hosted_scalar_object_core_admission_manifest_sha256
+ 			.as_deref(),
++		profile.hosted_scalar_object_json_decode_manifest.as_deref(),
++		profile
++			.hosted_scalar_object_json_decode_manifest_sha256
++			.as_deref(),
++		profile
++			.hosted_scalar_object_json_canonical_manifest
++			.as_deref(),
++		profile
++			.hosted_scalar_object_json_canonical_manifest_sha256
++			.as_deref(),
++		profile.hosted_scalar_object_packet_manifest.as_deref(),
++		profile
++			.hosted_scalar_object_packet_manifest_sha256
++			.as_deref(),
+ 	) {
+-		(None, None, None, None, None, None, None) => Vec::new(),
++		(None, None, None, None, None, None, None, None, None, None, None, None, None) => {
++			Vec::new()
++		}
+ 		(
+ 			Some(HostedScalarObjectOwnerProfile::NativeLoweringV1),
+ 			Some(lowering),
+@@ -290,6 +327,12 @@
+ 			Some(container_sha),
+ 			None,
+ 			None,
++			None,
++			None,
++			None,
++			None,
++			None,
++			None,
+ 		) => vec![(lowering, lowering_sha), (container, container_sha)],
+ 		(
+ 			Some(HostedScalarObjectOwnerProfile::NativeCoreLoweringV2),
+@@ -299,11 +342,39 @@
+ 			Some(container_sha),
+ 			Some(core),
+ 			Some(core_sha),
++			None,
++			None,
++			None,
++			None,
++			None,
++			None,
+ 		) => vec![
+ 			(lowering, lowering_sha),
+ 			(container, container_sha),
+ 			(core, core_sha),
+ 		],
++		(
++			Some(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3),
++			Some(lowering),
++			Some(lowering_sha),
++			Some(container),
++			Some(container_sha),
++			Some(core),
++			Some(core_sha),
++			Some(decode),
++			Some(decode_sha),
++			Some(canonical),
++			Some(canonical_sha),
++			Some(packet),
++			Some(packet_sha),
++		) => vec![
++			(lowering, lowering_sha),
++			(container, container_sha),
++			(core, core_sha),
++			(decode, decode_sha),
++			(canonical, canonical_sha),
++			(packet, packet_sha),
++		],
+ 		_ => bail!(
+ 			"HIA native ARM owners require their complete version-specific manifest selection"
+ 		),
+@@ -622,6 +693,32 @@
+ 			digest.clone(),
+ 		]);
+ 	}
++	for (flag, manifest, digest) in [
++		(
++			"hosted-scalar-object-json-decode-manifest",
++			&profile.hosted_scalar_object_json_decode_manifest,
++			&profile.hosted_scalar_object_json_decode_manifest_sha256,
++		),
++		(
++			"hosted-scalar-object-json-canonical-manifest",
++			&profile.hosted_scalar_object_json_canonical_manifest,
++			&profile.hosted_scalar_object_json_canonical_manifest_sha256,
++		),
++		(
++			"hosted-scalar-object-packet-manifest",
++			&profile.hosted_scalar_object_packet_manifest,
++			&profile.hosted_scalar_object_packet_manifest_sha256,
++		),
++	] {
++		if let (Some(manifest), Some(digest)) = (manifest, digest) {
++			args.extend([
++				format!("--{flag}"),
++				manifest.clone(),
++				format!("--{flag}-sha256"),
++				digest.clone(),
++			]);
++		}
++	}
+ 	args.push("--request-json-stdin".into());
+ 	let mut stdin = String::from_utf8(canonical(&serde_json::to_value(&worker)?)?)?;
+ 	stdin.push('\n');
+diff --git a/src/mcp/hia_provider_tests.rs b/src/mcp/hia_provider_tests.rs
+index d109401fbcdcb588b909a997f248945797bc465a..3c1c4e3e9183470634f9103f2f11c056eeaa3671 100644
+--- a/src/mcp/hia_provider_tests.rs
++++ b/src/mcp/hia_provider_tests.rs
+@@ -2691,7 +2691,7 @@
+ 		for value in [
+ 			json!(""),
+ 			json!("hia-native-arm64"),
+-			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v3"),
++			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4"),
+ 			json!(true),
+ 			json!(1),
+ 			json!({}),
+@@ -3618,3 +3618,432 @@
+ 		assert!(validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).is_err());
+ 	}
+ }
++
++const NATIVE_JSON_PACKET_ARM_OWNER_FIELDS: [&str; 6] = [
++	"hosted_scalar_object_json_decode_manifest",
++	"hosted_scalar_object_json_decode_manifest_sha256",
++	"hosted_scalar_object_json_canonical_manifest",
++	"hosted_scalar_object_json_canonical_manifest_sha256",
++	"hosted_scalar_object_packet_manifest",
++	"hosted_scalar_object_packet_manifest_sha256",
++];
++
++fn native_json_packet_arm_owner_config(
++	target: HostedScalarObjectProfile,
++	proof: bool,
++) -> RuntimeConfig {
++	let mut selected = native_core_arm_owner_config(target, proof);
++	let profile = selected.hia_worker.as_mut().unwrap();
++	profile.hosted_scalar_object_owner_profile =
++		Some(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3);
++	profile.hosted_scalar_object_json_decode_manifest =
++		Some("/srv/hia-install/json-decode.json".into());
++	profile.hosted_scalar_object_json_decode_manifest_sha256 = Some("4".repeat(64));
++	profile.hosted_scalar_object_json_canonical_manifest =
++		Some("/srv/hia-install/json-canonical.json".into());
++	profile.hosted_scalar_object_json_canonical_manifest_sha256 = Some("5".repeat(64));
++	profile.hosted_scalar_object_packet_manifest =
++		Some("/srv/hia-install/arm64-packet.json".into());
++	profile.hosted_scalar_object_packet_manifest_sha256 = Some("6".repeat(64));
++	selected
++}
++
++// Transport fixtures only. Neither these reports nor a selected v3 marker
++// establish a raw-intake entry, packet bytes, a proof run, or target execution.
++fn native_json_packet_arm_owner_verification_report(
++	target: HostedScalarObjectProfile,
++	proof: bool,
++	native: bool,
++) -> (PreparedRequest, Value) {
++	let (template, original) = native_core_arm_owner_verification_report(target, proof, native);
++	let request = prepare_request(
++		&native_json_packet_arm_owner_config(target, proof),
++		"hia_verify",
++		template.worker.arguments.clone(),
++		Path::new("/controller"),
++	)
++	.unwrap();
++	let mut report = rejected_report(&request);
++	report["response"] = original["response"].clone();
++	report["response"]["result"]["hosted_scalar_object_owner_profile"] =
++		json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++	(request, report)
++}
++
++#[test]
++fn native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific() {
++	let all_fields: Vec<_> = NATIVE_ARM_OWNER_FIELDS
++		.into_iter()
++		.chain(NATIVE_CORE_ARM_OWNER_FIELDS)
++		.chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		.collect();
++	assert_eq!(all_fields.len(), 13);
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		let selected = native_json_packet_arm_owner_config(target, false);
++		selected.validate().unwrap();
++		let original = serde_json::to_value(&selected).unwrap();
++		// Exhaust the new three pairs while keeping the original seven fields.
++		for mask in 0_u8..64 {
++			let mut changed = original.clone();
++			for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++				if mask & (1 << index) == 0 {
++					changed["hia_worker"].as_object_mut().unwrap().remove(*field);
++				}
++			}
++			let parsed: RuntimeConfig = serde_json::from_value(changed).unwrap();
++			assert_eq!(parsed.validate().is_ok(), mask == 63, "v3 extra mask {mask}");
++		}
++		for field in &all_fields {
++			for explicit_null in [false, true] {
++				let mut changed = original.clone();
++				if explicit_null {
++					changed["hia_worker"][*field] = Value::Null;
++				} else {
++					changed["hia_worker"].as_object_mut().unwrap().remove(*field);
++				}
++				assert!(serde_json::from_value::<RuntimeConfig>(changed)
++					.unwrap().validate().is_err(), "missing v3 {field}");
++			}
++		}
++		let mut removed = original.clone();
++		for field in &all_fields {
++			removed["hia_worker"].as_object_mut().unwrap().remove(*field);
++		}
++		assert_eq!(removed, serde_json::to_value(hosted_scalar_config(target)).map(|mut v| {
++			// v1/v2/v3 test helpers use the same separately supplied backend fixture pin.
++			v["hia_worker"]["backend_sha256"] = json!("8".repeat(64));
++			v
++		}).unwrap());
++		serde_json::from_value::<RuntimeConfig>(removed).unwrap().validate().unwrap();
++		for legacy in [
++			config(),
++			hosted_scalar_config(target),
++			native_arm_owner_config(target, false),
++			native_core_arm_owner_config(target, false),
++		] {
++			let legacy = serde_json::to_value(legacy).unwrap();
++			for mask in 1_u8..64 {
++				let mut changed = legacy.clone();
++				for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++					if mask & (1 << index) != 0 {
++						changed["hia_worker"][*field] = original["hia_worker"][*field].clone();
++					}
++				}
++				assert!(serde_json::from_value::<RuntimeConfig>(changed)
++					.unwrap().validate().is_err(), "old selection with v3 mask {mask}");
++			}
++		}
++		let mut without_target = selected.clone();
++		without_target.hia_worker.as_mut().unwrap().hosted_scalar_object_profile = None;
++		assert!(without_target.validate().is_err());
++		for legacy in [
++			native_config(), selfhost_config(), selfhost_shared_config(), selfhost_execution_config(),
++		] {
++			let mut changed = serde_json::to_value(legacy).unwrap();
++			changed["hia_worker"]["hosted_scalar_object_profile"] =
++				original["hia_worker"]["hosted_scalar_object_profile"].clone();
++			for field in &all_fields {
++				changed["hia_worker"][*field] = original["hia_worker"][*field].clone();
++			}
++			assert!(serde_json::from_value::<RuntimeConfig>(changed)
++				.unwrap().validate().is_err());
++		}
++		for invalid in [
++			json!(""), json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4"),
++			json!("hia-native-arm64"), json!(true), json!(1), json!({}),
++		] {
++			let mut changed = original.clone();
++			changed["hia_worker"]["hosted_scalar_object_owner_profile"] = invalid;
++			assert!(serde_json::from_value::<RuntimeConfig>(changed).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission() {
++	let original = serde_json::to_value(native_json_packet_arm_owner_config(
++		HostedScalarObjectProfile::AndroidArm64ScalarV1, false,
++	)).unwrap();
++	for (index, field) in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS.iter().enumerate() {
++		let invalid_strings: Vec<String> = if index % 2 == 0 {
++			[
++				"", "relative/owner.json", "/outside/owner.json",
++				"/srv/hia-state/owner.json", "/srv/blocked/owner.json",
++				"/srv/install/../owner.json",
++			].into_iter().map(str::to_owned).collect()
++		} else {
++			vec!["".into(), "a".repeat(63), "A".repeat(64), "g".repeat(64)]
++		};
++		for value in invalid_strings {
++			let mut changed = original.clone();
++			changed["hosts"]["worker"]["protected_path_prefixes"] = json!(["/srv/blocked"]);
++			changed["hia_worker"][*field] = json!(value);
++			assert!(serde_json::from_value::<RuntimeConfig>(changed)
++				.unwrap().validate().is_err(), "{field}");
++		}
++		for value in [json!(true), json!(1), json!({}), json!([])] {
++			let mut changed = original.clone();
++			changed["hia_worker"][*field] = value;
++			assert!(serde_json::from_value::<RuntimeConfig>(changed).is_err(), "{field}");
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv() {
++	let prepare = |selected: &RuntimeConfig, tool: &str, arguments: Value| {
++		prepare_request(selected, tool, arguments, Path::new("/controller")).unwrap()
++	};
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		for legacy in [
++			config(), hosted_scalar_config(target),
++			native_arm_owner_config(target, false),
++			native_core_arm_owner_config(target, false),
++		] {
++			let serialized = serde_json::to_value(legacy.hia_worker.as_ref().unwrap()).unwrap();
++			let request = prepare(&legacy, "hia_artifact", artifact_request("same raw Core"));
++			let mut explicit_nulls = serde_json::to_value(&legacy).unwrap();
++			for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++				assert!(serialized.get(field).is_none(), "{field}");
++				explicit_nulls["hia_worker"][field] = Value::Null;
++			}
++			let explicit_nulls: RuntimeConfig = serde_json::from_value(explicit_nulls).unwrap();
++			let same = prepare(&explicit_nulls, "hia_artifact", artifact_request("same raw Core"));
++			assert_eq!(request.params.args, same.params.args);
++			assert_eq!(request.params.stdin, same.params.stdin);
++			assert_eq!(request.params.idempotency_key, same.params.idempotency_key);
++			assert_eq!(request.worker.profile_sha256, sha256(&canonical(&serialized).unwrap()));
++			for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++				let flag = format!("--{}", field.replace('_', "-"));
++				assert!(!request.params.args.contains(&flag), "{flag}");
++			}
++		}
++		let selected = native_json_packet_arm_owner_config(target, false);
++		let request = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let again = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let query = prepare(&selected, "hia_describe", json!({"section":"manifest"}));
++		let serialized = serde_json::to_value(&request.profile).unwrap();
++		let mut expected = serde_json::to_value(
++			native_core_arm_owner_config(target, false).hia_worker.unwrap(),
++		).unwrap();
++		expected["hosted_scalar_object_owner_profile"] =
++			json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++		for field in NATIVE_JSON_PACKET_ARM_OWNER_FIELDS {
++			assert!(expected.get(field).is_none());
++			expected[field] = serialized[field].clone();
++		}
++		assert_eq!(serialized, expected);
++		assert_eq!(request.params.args, again.params.args);
++		assert_eq!(request.params.stdin, again.params.stdin);
++		assert_eq!(request.worker.profile_sha256, query.worker.profile_sha256);
++		assert_eq!(request.params.args.last().unwrap(), "--request-json-stdin");
++		for field in NATIVE_ARM_OWNER_FIELDS.into_iter()
++			.chain(NATIVE_CORE_ARM_OWNER_FIELDS).chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		{
++			let flag = format!("--{}", field.replace('_', "-"));
++			for prepared in [&request, &query] {
++				let positions: Vec<_> = prepared.params.args.iter().enumerate()
++					.filter_map(|(index, arg)| (arg == &flag).then_some(index)).collect();
++				assert_eq!(positions.len(), 1, "{flag}");
++				assert_eq!(prepared.params.args[positions[0] + 1], serialized[field].as_str().unwrap());
++			}
++			for (tool, arguments) in [
++				("hia_artifact", artifact_request("same raw Core")),
++				("hia_describe", json!({"section":"manifest"})),
++			] {
++				let mut caller = arguments;
++				caller[field] = serialized[field].clone();
++				assert!(prepare_request(&selected, tool, caller, Path::new("/controller")).is_err());
++			}
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner() {
++	let prepare = |selected: &RuntimeConfig, tool: &str, arguments: Value| {
++		prepare_request(selected, tool, arguments, Path::new("/controller")).unwrap()
++	};
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		let selected = native_json_packet_arm_owner_config(target, false);
++		let request = prepare(&selected, "hia_artifact", artifact_request("same raw Core"));
++		let query = prepare(&selected, "hia_describe", json!({"section":"manifest"}));
++		let originals = [
++			native_arm_owner_config(target, false), native_core_arm_owner_config(target, false),
++		];
++		let mut alternatives: Vec<RuntimeConfig> = originals.into_iter().collect();
++		for field in NATIVE_ARM_OWNER_FIELDS.into_iter().skip(1)
++			.chain(NATIVE_CORE_ARM_OWNER_FIELDS).chain(NATIVE_JSON_PACKET_ARM_OWNER_FIELDS)
++		{
++			let mut changed = serde_json::to_value(&selected).unwrap();
++			changed["hia_worker"][field] = if field.ends_with("_sha256") {
++				json!("7".repeat(64))
++			} else {
++				json!(format!("/srv/hia-install/next-{field}.json"))
++			};
++			alternatives.push(serde_json::from_value(changed).unwrap());
++		}
++		assert_eq!(alternatives.len(), 14);
++		for changed in alternatives {
++			let mutation = prepare(&changed, "hia_artifact", artifact_request("same raw Core"));
++			let readonly = prepare(&changed, "hia_describe", json!({"section":"manifest"}));
++			assert_eq!(mutation.params.idempotency_key, request.params.idempotency_key);
++			assert_eq!(mutation.worker.arguments, request.worker.arguments);
++			assert_ne!(readonly.params.idempotency_key, query.params.idempotency_key);
++			for (before, after) in [(&request, &mutation), (&query, &readonly)] {
++				assert_ne!(before.worker.profile_sha256, after.worker.profile_sha256);
++				assert_ne!(before.worker.request_sha256, after.worker.request_sha256);
++				assert_ne!(
++					super::super::runtime::jobs::request_digest(&before.params).unwrap(),
++					super::super::runtime::jobs::request_digest(&after.params).unwrap()
++				);
++				assert_eq!(before.params.host, after.params.host);
++				assert_eq!(before.params.executable, after.params.executable);
++				assert_eq!(before.params.cwd, after.params.cwd);
++				assert_eq!(before.params.env, after.params.env);
++				assert_eq!(before.params.timeout_seconds, after.params.timeout_seconds);
++				assert_eq!(before.params.memory_max_bytes, after.params.memory_max_bytes);
++				assert_eq!(before.params.cpu_quota_percent, after.params.cpu_quota_percent);
++				assert_eq!(before.params.nice, after.params.nice);
++			}
++			// Bound terminal fixtures cannot be transferred to a changed profile.
++			let report = rejected_report(&request);
++			assert!(validate_report(&mutation, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions() {
++	let canonical = json!({"kind":"canonical",
++		"lowering_profile":{"id":"lowering", "sha256":"e".repeat(64)}});
++	let versions = [
++		HostedScalarObjectOwnerProfile::NativeLoweringV1,
++		HostedScalarObjectOwnerProfile::NativeCoreLoweringV2,
++		HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3,
++	];
++	for (target, _, triple, format) in HOSTED_SCALAR_CASES {
++		for proof in [false, true] {
++			for selected in [
++				native_arm_owner_config(target, proof),
++				native_core_arm_owner_config(target, proof),
++				native_json_packet_arm_owner_config(target, proof),
++			] {
++				let (request, report) = emission_report(&selected, "object", canonical.clone());
++				validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++				assert_eq!(report["response"]["result"]["target_triple"], triple);
++				assert_eq!(report["response"]["result"]["object_format"], format);
++				assert_eq!(report["response"]["result"]["codegen_backend"], "hia-native-arm64");
++				for other in versions {
++					if Some(other) == request.profile.hosted_scalar_object_owner_profile {
++						continue;
++					}
++					let mut changed = report.clone();
++					changed["response"]["result"]["hosted_scalar_object_owner_profile"] =
++						json!(other.as_str());
++					hia_contract::validate_output("hia_emit", &changed["response"]).unwrap();
++					assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++				}
++			}
++		}
++		for (proof, native) in [(false, false), (true, false), (true, true)] {
++			for (request, report) in [
++				native_arm_owner_verification_report(target, proof, native),
++				native_core_arm_owner_verification_report(target, proof, native),
++				native_json_packet_arm_owner_verification_report(target, proof, native),
++			] {
++				validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++				for other in versions {
++					if Some(other) == request.profile.hosted_scalar_object_owner_profile {
++						continue;
++					}
++					let mut changed = report.clone();
++					changed["response"]["result"]["hosted_scalar_object_owner_profile"] =
++						json!(other.as_str());
++					hia_contract::validate_output("hia_verify", &changed["response"]).unwrap();
++					assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++				}
++			}
++		}
++		for base in [hosted_scalar_config(target), hosted_scalar_proof_config(target)] {
++			let (request, mut report) = emission_report(&base, "object", canonical.clone());
++			report["response"]["result"]["hosted_scalar_object_owner_profile"] =
++				json!(HostedScalarObjectOwnerProfile::NativeJsonCorePacketLoweringV3.as_str());
++			report["response"]["result"]["codegen_backend"] = json!("hia-native-arm64");
++			hia_contract::validate_output("hia_emit", &report["response"]).unwrap();
++			assert!(validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		}
++	}
++}
++
++#[test]
++fn native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries() {
++	let canonical = json!({"kind":"canonical",
++		"lowering_profile":{"id":"lowering", "sha256":"e".repeat(64)}});
++	for (target, _, _, _) in HOSTED_SCALAR_CASES {
++		for proof in [false, true] {
++			let selected = native_json_packet_arm_owner_config(target, proof);
++			let (core_request, core) =
++				native_json_packet_arm_owner_verification_report(target, proof, false);
++			validate_report(&core_request, &serde_json::to_vec(&core).unwrap(), 0).unwrap();
++			let core_check = &core["response"]["result"]["checks"][0];
++			assert_eq!(core_check["checker"]["method"], "core_admission");
++			assert_eq!(core_check["execution_authority_granted"], false);
++			assert_eq!(core_check["global_safety_proved"], false);
++			// Raw bytes and entry observations are typed retained artifacts, not
++			// invented public result fields or consequences of selecting v3.
++			for field in [
++				"original_raw_intake_observation", "raw_intake_observed",
++				"packet_sha256", "core_admission_identity", "original_core_admission_observation",
++			] {
++				let mut invented = core.clone();
++				invented["response"]["result"][field] = json!(true);
++				assert!(hia_contract::validate_output("hia_verify", &invented["response"]).is_err());
++			}
++			let (emission, report) = emission_report(&selected, "object", canonical.clone());
++			validate_report(&emission, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++			for (field, value) in [
++				("linker_used", json!(true)), ("native_execution_observed", json!(true)),
++				("adopted", json!(true)), ("codegen_backend", json!("hia-direct")),
++			] {
++				let mut changed = report.clone();
++				changed["response"]["result"][field] = value;
++				assert!(validate_report(&emission, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++			}
++			let (shared, shared_report) = emission_report(&selected, "shared", canonical.clone());
++			assert!(validate_report(&shared, &serde_json::to_vec(&shared_report).unwrap(), 0).is_err());
++			let profile = selected.hia_worker.unwrap();
++			for tool in ["hia_evaluate", "hia_adopt", "hia_rollback"] {
++				assert!(validate_result_bindings(
++					tool, &json!({}), &json!({"status":"completed", "result":{}}), &profile,
++				).is_err());
++				for status in ["rejected", "unknown"] {
++					validate_result_bindings(tool, &json!({}), &json!({"status":status}), &profile)
++						.unwrap();
++				}
++			}
++		}
++		let (unselected, report) = native_json_packet_arm_owner_verification_report(target, false, true);
++		assert!(validate_report(&unselected, &serde_json::to_vec(&report).unwrap(), 0).is_err());
++		let (request, report) = native_json_packet_arm_owner_verification_report(target, true, true);
++		validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++		for claim in ["core_admission", "encoding_check", "behavior_equivalence"] {
++			let mut arguments = request.worker.arguments.clone();
++			arguments["claims"] = json!([claim]);
++			let mut response = report["response"].clone();
++			response["result"]["checks"][0]["claim"] = json!(claim);
++			response["result"]["checks"][0]["property"]["id"] = json!(claim);
++			assert!(validate_result_bindings(
++				"hia_verify", &arguments, &response, &request.profile,
++			).is_err());
++		}
++		let mut unknown = report.clone();
++		unknown["response"]["result"]["checks"][0]["status"] = json!("unknown");
++		unknown["response"]["result"]["checks"][0]["checker"]["solver"] = Value::Null;
++		unknown["response"]["result"]["checks"][0]["checker"]["auxiliary_checker_sha256"] = Value::Null;
++		let kept = validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).unwrap();
++		assert_eq!(kept["result"]["checks"][0]["status"], "unknown");
++		unknown["response"]["result"]["checks"][0]["status"] = json!("proved");
++		assert!(validate_report(&request, &serde_json::to_vec(&unknown).unwrap(), 0).is_err());
++	}
++}
+diff --git a/src/mcp/server.rs b/src/mcp/server.rs
+index 2cecc7b1f5514801bc4d1b53f9082cd2b8263ee0..cfd05394f316599affb9d92cdcdc52843a229df8 100644
+--- a/src/mcp/server.rs
++++ b/src/mcp/server.rs
+@@ -659,7 +659,7 @@
+ 		input_schema = hia_contract::input_schema("hia_verify"),
+ 		output_schema = hia_contract::output_schema("hia_verify"),
+ 		annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true, open_world_hint = false),
+-		description = "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. ARM encoding/equivalence and execution/adoption remain unavailable."
++		description = "Check explicit claims using a discovered validation profile. Results distinguish Core admission, behavioral equivalence and Core-to-machine refinement. Every check carries its exact subject, property, profile, assumptions, checker identity and unproved obligations. Proved is conditional on that scope, never global safety or execution authority. An unsupported proof is not a failed program, and a passing finite test is not a universal proof. The subject explicitly binds canonical lowering, an Agent plan, or emitted native bytes to the exact Core and context target. Plan receipts cannot be reused for another plan. Native lowering_refinement independently checks retained object/final ELF bytes only within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it the result is unsupported. It never regenerates the proof inputs. Obtain required receipts before emission/adoption; do not substitute model assertions. The finite hosted ARM64 object producers remain Core-admission-only by default. A separately selected administrator proof profile permits one native_artifact lowering_refinement claim for an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result metadata for both Core admission and object proof; that selection marker does not itself mean an owner was invoked or machine code was proved. With the separately selected v2 Core/ARM composition, Core-only verification retains a completed HIA admission observation for the exact canonical input and three owner identities; durable replay returns that original observation without claiming a new entry. Explicit v3 adds pinned HIA JSON and Core-to-packet owners. The two raw Core artifact intake callers keep the original depth-128 gate, then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and six identities bind that observation; raw intake invokes no packet, lowering or container entry. Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and execution/adoption remain unavailable."
+ 	)]
+ 	async fn hia_verify(
+ 		&self,
+@@ -674,7 +674,7 @@
+ 		input_schema = hia_contract::input_schema("hia_emit"),
+ 		output_schema = hia_contract::output_schema("hia_emit"),
+ 		annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true, open_world_hint = true),
+-		description = "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic."
++		description = "Emit machine code using the operator-selected HIA producer. The direct producer accepts canonical lowering or an explicit supported checked Agent machine plan. The selfhost producer defaults to explicit primitive v8 scalar canonical object output with its server-pinned compiler. An administrator may instead select selfhost-scalar-shared-v1: one pure primitive-v8 u8 argument/result and one straight-line block, with zero-import shared linkage and fresh independent supplied-byte proof before publication. That profile alone does not enable evaluation or adoption. A separate operator-selected selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and complete live-image binding on every load. An administrator may separately select a finite hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those profiles provide Core admission by default. A separately selected administrator ARM supplied-object proof profile enables scoped lowering_refinement through hia_verify after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. An additional administrator-only owner selection can use the existing HIA whole-function scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and one matching compiler identity. Its result is hia-native-arm64 and retains both complete owner identities and the actual public-builder receipt. Selection or execution failure does not fall back to Python emission. A separately selected v2 composition also pins the existing HIA Core admission image with the same compiler. Its versioned receipt retains the actual successful canonical Core admission observation and all three owners; hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 selection still refuses Core admission/helper composition. Explicit v3 also selects the existing HIA JSON decoder, canonicalizer and Core-to-HIALOW01 packet owner with the same compiler. Only service raw artifact intake claims its JSON entries; public dict/Program builder inputs retain their hosted history. After Core admission, emission invokes packet, lowerer and container once each. The versioned receipt binds all six owners and a separate original raw-intake observation. Completed replay does not reissue those three owners. No ARM target code is executed. Callers cannot choose a target, executable, compiler pin or delivery/execution profile. No implicit optimizer, LLVM codegen or external assembler fallback is permitted. Shared output may use a separately identified linker. Reverify actual Core/plan bytes; build success does not claim execution or whole-language refinement. The build receipt retains the actual emitted object artifact and binds it to the final native bytes for independent consumers. Unsupported targets/plans return a diagnostic."
+ 	)]
+ 	async fn hia_emit(
+ 		&self,
+diff --git a/src/mcp/server_tests.rs b/src/mcp/server_tests.rs
+index f82f98698ff9dc238459c37a15cbe7b115751c44..2a2efe2b763b46858aca4bc3f19fa25caf138387 100644
+--- a/src/mcp/server_tests.rs
++++ b/src/mcp/server_tests.rs
+@@ -1515,6 +1515,12 @@
+ 		"hosted_scalar_object_container_manifest_sha256",
+ 		"hosted_scalar_object_core_admission_manifest",
+ 		"hosted_scalar_object_core_admission_manifest_sha256",
++		"hosted_scalar_object_json_decode_manifest",
++		"hosted_scalar_object_json_decode_manifest_sha256",
++		"hosted_scalar_object_json_canonical_manifest",
++		"hosted_scalar_object_json_canonical_manifest_sha256",
++		"hosted_scalar_object_packet_manifest",
++		"hosted_scalar_object_packet_manifest_sha256",
+ 	];
+ 	for tool in &registered {
+ 		assert_eq!(tool["inputSchema"]["additionalProperties"], false);
+@@ -1532,7 +1538,8 @@
+ 				outputs["hosted_scalar_object_owner_profile"]["enum"],
+ 				serde_json::json!([
+ 					"hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+-					"hepta.hia.program.arm64-scalar-hia-lowering-object.v2"
++					"hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++					"hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+ 				])
+ 			);
+ 			assert!(outputs.get("target_triple").is_some());
+diff --git a/src/mcp/hia_contract_tests.rs b/src/mcp/hia_contract_tests.rs
+index 105d6675c6fec4bf377650554cab67470d11671e..26233bdc6ba873512f0f6b2bb7b5637ee042f0ce 100644
+--- a/src/mcp/hia_contract_tests.rs
++++ b/src/mcp/hia_contract_tests.rs
+@@ -432,3 +432,116 @@
+ 	let malformed = json!({"if":false, "else":{"unreviewedKeyword":true}});
+ 	assert!(validate_vocabulary(&malformed, &mut BTreeMap::new()).is_err());
+ }
++
++#[test]
++fn versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas() {
++	let catalog: Value = serde_json::from_slice(CATALOG_BYTES).unwrap();
++	let tools = catalog["tools"].as_array().unwrap();
++	assert_eq!(tools.len(), 11);
++	let admin_fields = [
++		"hosted_scalar_object_owner_profile",
++		"hosted_scalar_object_lowering_manifest",
++		"hosted_scalar_object_lowering_manifest_sha256",
++		"hosted_scalar_object_container_manifest",
++		"hosted_scalar_object_container_manifest_sha256",
++		"hosted_scalar_object_core_admission_manifest",
++		"hosted_scalar_object_core_admission_manifest_sha256",
++		"hosted_scalar_object_json_decode_manifest",
++		"hosted_scalar_object_json_decode_manifest_sha256",
++		"hosted_scalar_object_json_canonical_manifest",
++		"hosted_scalar_object_json_canonical_manifest_sha256",
++		"hosted_scalar_object_packet_manifest",
++		"hosted_scalar_object_packet_manifest_sha256",
++	];
++	assert_eq!(admin_fields.len(), 13);
++	for tool in tools {
++		let input = &tool["inputSchema"];
++		assert_eq!(input["additionalProperties"], false);
++		for field in admin_fields {
++			assert!(input["properties"].get(field).is_none(), "{}: {field}", tool["name"]);
++		}
++		let result = &tool["outputSchema"]["properties"]["result"]["properties"];
++		if matches!(tool["name"].as_str(), Some("hia_emit" | "hia_verify")) {
++			assert_eq!(result["hosted_scalar_object_owner_profile"]["enum"], json!([
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
++				"hepta.hia.program.arm64-scalar-hia-lowering-object.v3",
++			]));
++		} else {
++			assert!(result.get("hosted_scalar_object_owner_profile").is_none());
++		}
++	}
++	// These are ordinary schema fixtures, not entries into any HIA image.
++	for (hosted, triple, format) in [
++		("hepta.hia.program.macos-arm64-scalar-object-hosted.v1", "arm64-apple-macos13", "MACHO64"),
++		("hepta.hia.program.android-arm64-scalar-object-hosted.v1", "aarch64-linux-android", "ELF64"),
++	] {
++		for version in [1, 2, 3] {
++			let response = json!({
++				"contract_version":CONTRACT_VERSION, "request_id":"versioned-object", "status":"completed",
++				"result":{
++					"candidate":reference(), "native_artifact":reference(), "build_receipt":reference(),
++					"backend_profile":profile(), "target_profile":profile(),
++					"codegen_backend":"hia-native-arm64", "llvm_codegen_used":false,
++					"external_assembler_used":false, "linker_used":false,
++					"native_execution_observed":false, "adopted":false,
++					"hosted_scalar_object_profile":hosted, "target_triple":triple, "object_format":format,
++					"hosted_scalar_object_owner_profile":format!("hepta.hia.program.arm64-scalar-hia-lowering-object.v{version}")
++				}
++			});
++			validate_output("hia_emit", &response).unwrap();
++			for (field, value) in [
++				("hosted_scalar_object_owner_profile", json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v4")),
++				("object_format", json!(if format == "ELF64" { "MACHO64" } else { "ELF64" })),
++				("linker_used", json!(true)),
++				("native_execution_observed", json!(true)),
++				("adopted", json!(true)),
++				("packet_sha256", json!("a".repeat(64))),
++			] {
++				let mut changed = response.clone();
++				changed["result"][field] = value;
++				assert!(validate_output("hia_emit", &changed).is_err(), "{field}");
++			}
++			let mut missing_owner = response.clone();
++			missing_owner["result"].as_object_mut().unwrap().remove("hosted_scalar_object_owner_profile");
++			assert!(validate_output("hia_emit", &missing_owner).is_err());
++		}
++	}
++}
++
++#[test]
++fn six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims() {
++	for (triple, format) in [("arm64-apple-macos13", "MACHO64"), ("aarch64-linux-android", "ELF64")] {
++		let mut response = scoped_verification_response();
++		response["result"]["hosted_scalar_object_owner_profile"] =
++			json!("hepta.hia.program.arm64-scalar-hia-lowering-object.v3");
++		response["result"]["target_triple"] = json!(triple);
++		response["result"]["object_format"] = json!(format);
++		validate_output("hia_verify", &response).unwrap();
++		for status in ["proved", "refuted", "unknown", "unsupported", "not_run"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0]["status"] = json!(status);
++			validate_output("hia_verify", &changed).unwrap();
++			assert_eq!(changed["result"]["checks"][0]["status"], status);
++		}
++		for claim in ["lowering_refinement", "encoding_check", "behavior_equivalence"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0]["claim"] = json!(claim);
++			changed["result"]["checks"][0]["property"]["id"] = json!(claim);
++			assert!(validate_output("hia_verify", &changed).is_err(), "{claim}");
++		}
++		for field in ["global_safety_proved", "execution_authority_granted"] {
++			let mut changed = response.clone();
++			changed["result"]["checks"][0][field] = json!(true);
++			assert!(validate_output("hia_verify", &changed).is_err());
++		}
++		for field in ["raw_intake_observed", "packet_sha256", "owner_entry_count"] {
++			let mut changed = response.clone();
++			changed["result"][field] = json!(true);
++			assert!(validate_output("hia_verify", &changed).is_err());
++		}
++		let mut missing_evidence = response.clone();
++		missing_evidence["result"]["checks"][0].as_object_mut().unwrap().remove("evidence_artifact");
++		assert!(validate_output("hia_verify", &missing_evidence).is_err());
++	}
++}
+diff --git a/docs/HIA_AGENT_NATIVE_MCP.md b/docs/HIA_AGENT_NATIVE_MCP.md
+index 87e9b0048a05a0025f0c3134184a8280efd3c000..28791537f2454bce8559f525858646b5c77f693b 100644
+--- a/docs/HIA_AGENT_NATIVE_MCP.md
++++ b/docs/HIA_AGENT_NATIVE_MCP.md
+@@ -572,6 +572,32 @@
+ 
+ The joint harness keeps all existing hosted and v1 scenarios, then adds four v2 scenes: both targets with Core admission alone and both targets with the independent proof selection. It checks pre-request worker inventories, original Core evidence, a second fresh Core worker, exact receipt readback, actual installed object production, and two additional owned proofs with five original queries each. The original two hosted and two v1 proofs remain in the full campaign. A separate 60-second setup cap applies to building the additional Core component; the original component images are reused with complete before/after identity checks. Worker, proof, query, cleanup and workflow caps remain unchanged. Failure is retained as HOLD without replacement requests.
+ 
++## Explicit raw Core JSON and packet owners (v3 draft)
++
++This adapter draft starts from Runtime `692be734bc5cf6623912a972e10bcdf8758d9c98`. The matching six-owner Hepta commit, official catalog, installed worker/backend pins and paired qualification are **pending**. The original 692be/53e records remain separate; no new compilation or live result is claimed.
++
++The closed administrator profile `hepta.hia.program.arm64-scalar-hia-lowering-object.v3` requires thirteen owner-selection fields: `hosted_scalar_object_owner_profile` plus six manifest/digest pairs. Existing lowerer, container and Core admission pairs remain. The three new pairs are:
++
++- `hosted_scalar_object_json_decode_manifest` and `hosted_scalar_object_json_decode_manifest_sha256`.
++- `hosted_scalar_object_json_canonical_manifest` and `hosted_scalar_object_json_canonical_manifest_sha256`.
++- `hosted_scalar_object_packet_manifest` and `hosted_scalar_object_packet_manifest_sha256`.
++
++An existing hosted ARM64 target is also required. Runtime validates complete selection, lowercase SHA256 values and the existing remote installation path policy, then sends identical fixed selections to query and mutation workers. Hepta must validate all six source/image/manifest identities and common compiler before mapping; Runtime itself does not inspect remote images or prove their semantics. All thirteen fields remain absent from the eleven caller schemas.
++
++All six added fields must be present for v3 and absent for default/v1/v2. The original five-field v1 and seven-field v2 configurations stay closed. Omitted fields, including JSON null decoded as an absent option, add no serialization or argv entries. This preserves old identity at fixed installation/catalog pins; a new official catalog is a new installation identity. Helper bundles, selfhost selections, unknown versions and incomplete combinations remain refused.
++
++The two raw-Core-artifact service callers retain the depth-128 outer check and depth-64 Core bound. Intake uses three decoder entries, one canonicalizer and one Core admission entry, with raw/canonical bytes and all six identities retained; packet/lowerer/container entries are zero. Emission admits the current canonical Core and passes those same bytes through one packet entry, one lowerer and one container. Public dict/Program inputs retain hosted snapshot history. Agent envelopes, transport, storage and publication remain hosted.
++
++Public emit/verify metadata reports the selected version, target and format. Actual entry observations remain typed artifacts, not consequences of a marker. The packet SHA is the original producer observation bound by the complete issued build receipt and artifact digest. Retained-result validation does not recover or rehash packet bytes and is not independent packet refinement proof.
++
++Mutation ownership remains tool plus request key. Changing a manifest, digest or version changes request/profile/process identities, not the original owner. Mismatched terminal records are refused. Same-key replay observes the original job and receipt without new intake, packet, lowerer, container or proof entries. Unknown/late/incomplete results remain non-success. The original command limits and 512 KiB worker bound are unchanged.
++
++Core admission grants no machine-proof or execution authority. The separate supplied-object profile still permits only supported native-artifact lowering_refinement with the original five obligations and bounded owner terminal. ARM encoding/equivalence/evaluate/adopt/rollback retain their previous boundaries. This adapter runs no ARM target code.
++
++Six new provider controls and two contract controls cover complete/partial selection, all pins and fixed argv, unchanged mutation owners, schema-valid wrong versions and original Core/proof/execution boundaries. These ordinary transport fixtures are not native/solver results. All old controls and eleven routes remain.
++
++Before qualification, copy the final officially generated Hepta catalog, regenerate the Runtime HIA family/source projections, and bind actual published producer/installation pins. This draft does not hand-author final catalog bytes or invent pins. The real-worker harness requires a separate v3 update with actual six-owner provenance, raw/public input distinctions and entry/replay counts. Existing v1/v2 scenes do not qualify v3; source freeze, original Rust gates and real-worker qualification remain pending.
++
+ ## Discovery and use
+ 
+ Call `hia_describe` with `{"section":"manifest"}`. Read its returned resources

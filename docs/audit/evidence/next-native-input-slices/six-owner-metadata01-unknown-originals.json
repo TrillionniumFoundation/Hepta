@@ -1,0 +1,211 @@
+{
+  "schema": "hepta.audit.six-owner-metadata-original-management-record.v2",
+  "status": "RETIRED_UNOBSERVED",
+  "job_id": "1a26acdfa3c-10ced-f53b",
+  "method_sha256": "d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970",
+  "input_sha256": "09786ae00cb950c121f6e5fc87729b37eb86fa7855b27c993c47fa9e9a758ccf",
+  "future_original_launch_fenced": true,
+  "historical_execution_outcome": "unknown",
+  "current_process_quiescence_verified": false,
+  "business_effects_reverted": false,
+  "qualification_result": "UNKNOWN_NO_QUALIFICATION_PASS_CLAIMED",
+  "path_observation_scope": "One bounded depth-3 listing after management fence lists only the staging receipt and three frozen method/input files. This does not establish historical non-execution.",
+  "source_materialization_status": "NOT_OBSERVED_IN_CURRENT_BOUNDED_LISTING",
+  "raw_packets": {
+    "core-json-six-v3-staging-request-v1": {
+      "host": "ai395",
+      "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+      "args": [
+        "-I",
+        "-B",
+        "-c",
+        "import json,os,stat,time\nfrom pathlib import Path\nfrom hashlib import sha256\nroot=Path(\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3\")\nfor part in (Path(\"/home\"),Path(\"/home/qq\")):\n st=part.lstat()\n if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode): raise RuntimeError(\"ordinary parent directory required\")\nif root.exists() or root.is_symlink(): raise RuntimeError(\"create-only task path already exists\")\nos.umask(0o077)\nroot.mkdir(mode=0o700)\nfor name in (\"methods\",\"evidence\"):\n (root/name).mkdir(mode=0o700)\nrow={\"schema\":\"hepta.audit.six-owner-metadata-staging.v1\",\"status\":\"PASS\",\"created_paths\":[str(root),str(root/\"methods\"),str(root/\"evidence\")],\"uid\":os.geteuid(),\"scope\":\"ONLY_CREATE_TASK_DIRECTORIES_NO_SOURCE_NO_QUALIFICATION\",\"native\":False,\"solver\":False}\nfor p in (root,root/\"methods\",root/\"evidence\"):\n st=p.lstat()\n if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.geteuid() or stat.S_IMODE(st.st_mode)!=0o700: raise RuntimeError(\"task ownership/mode mismatch\")\nraw=(json.dumps(row,sort_keys=True,indent=2)+\"\\n\").encode()\npath=root/\"evidence\"/\"staging-directories.json\"\nwith path.open(\"xb\") as out: out.write(raw)\nprint(json.dumps({\"status\":\"PASS\",\"receipt\":str(path),\"bytes\":len(raw),\"sha256\":sha256(raw).hexdigest()},sort_keys=True))\n"
+      ],
+      "cwd": "/home/qq",
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "idempotency_key": "a6095-six-owner-v3-staging-directories-v1",
+      "timeout_seconds": 20,
+      "memory_max_bytes": 268435456
+    },
+    "core-json-six-v3-staging-start-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-c\",\n      \"import json,os,stat,time\\nfrom pathlib import Path\\nfrom hashlib import sha256\\nroot=Path(\\\"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3\\\")\\nfor part in (Path(\\\"/home\\\"),Path(\\\"/home/qq\\\")):\\n st=part.lstat()\\n if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode): raise RuntimeError(\\\"ordinary parent directory required\\\")\\nif root.exists() or root.is_symlink(): raise RuntimeError(\\\"create-only task path already exists\\\")\\nos.umask(0o077)\\nroot.mkdir(mode=0o700)\\nfor name in (\\\"methods\\\",\\\"evidence\\\"):\\n (root/name).mkdir(mode=0o700)\\nrow={\\\"schema\\\":\\\"hepta.audit.six-owner-metadata-staging.v1\\\",\\\"status\\\":\\\"PASS\\\",\\\"created_paths\\\":[str(root),str(root/\\\"methods\\\"),str(root/\\\"evidence\\\")],\\\"uid\\\":os.geteuid(),\\\"scope\\\":\\\"ONLY_CREATE_TASK_DIRECTORIES_NO_SOURCE_NO_QUALIFICATION\\\",\\\"native\\\":False,\\\"solver\\\":False}\\nfor p in (root,root/\\\"methods\\\",root/\\\"evidence\\\"):\\n st=p.lstat()\\n if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.geteuid() or stat.S_IMODE(st.st_mode)!=0o700: raise RuntimeError(\\\"task ownership/mode mismatch\\\")\\nraw=(json.dumps(row,sort_keys=True,indent=2)+\\\"\\\\n\\\").encode()\\npath=root/\\\"evidence\\\"/\\\"staging-directories.json\\\"\\nwith path.open(\\\"xb\\\") as out: out.write(raw)\\nprint(json.dumps({\\\"status\\\":\\\"PASS\\\",\\\"receipt\\\":str(path),\\\"bytes\\\":len(raw),\\\"sha256\\\":sha256(raw).hexdigest()},sort_keys=True))\\n\"\n    ],\n    \"created_unix_ms\": 1797087935032,\n    \"cwd\": \"/home/qq\",\n    \"env_keys\": [\n      \"PYTHONDONTWRITEBYTECODE\"\n    ],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26ac9ba38-10ced-f51a\",\n    \"idempotency_key\": \"a6095-six-owner-v3-staging-directories-v1\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26ac9ba38-10ced-f51a\",\n    \"request_digest\": \"33013dda7294c893e2ace11b473f6ad32eb9dd87d1e77085cbd00d7f18b31680\",\n    \"request_fingerprint\": 3675286779345553555,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26ac9ba38-10ced-f51a\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26ac9ba38-10ced-f51a\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-staging-status-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"at_unix_ms\": 1797087936051,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26ac9ba38-10ced-f51a\",\n  \"launch_nonce\": \"a4e05e5717d0df9ebadaa89ec240aaa5\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 209,\n      \"stored\": 209\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-staging-output-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "core-json-six-v3-staged-driver-write-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "core-json-six-v3-staged-driver-reconcile-info-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'prepare_v2.py'"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "core-json-six-v3-staged-driver-write-after-absence-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"mode\":384,\"sha256\":\"d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970\",\"size\":33430,\"version\":\"66306:54398804:33430:1797088082948582055:1797088082949580613\",\"written\":33430}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-staged-launcher-write-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"mode\":384,\"sha256\":\"ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45\",\"size\":4598,\"version\":\"66306:54398812:4598:1797088130493204076:1797088130493677994\",\"written\":4598}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-staged-input-write-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"mode\":384,\"sha256\":\"09786ae00cb950c121f6e5fc87729b37eb86fa7855b27c993c47fa9e9a758ccf\",\"size\":714010,\"version\":\"66306:54398832:714010:1797088176251251297:1797088176251464844\",\"written\":714010}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-metadata-launch-request-v2": {
+      "host": "ai395",
+      "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+      "args": [
+        "-I",
+        "-B",
+        "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py",
+        "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-v2.json",
+        "09786ae00cb950c121f6e5fc87729b37eb86fa7855b27c993c47fa9e9a758ccf"
+      ],
+      "cwd": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3",
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "idempotency_key": "a6095-six-owner-v3-metadata-attempt01",
+      "timeout_seconds": 210,
+      "memory_max_bytes": 2147483648
+    },
+    "core-json-six-v3-metadata-transport-budget-v2": {
+      "h_supervision_seconds": 210,
+      "owned_qualification_seconds": 180,
+      "owned_cleanup_seconds": 3,
+      "transport_not_qualification_extension": true
+    },
+    "core-json-six-v3-metadata-launch-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\",\n      \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/metadata-input-v2.json\",\n      \"09786ae00cb950c121f6e5fc87729b37eb86fa7855b27c993c47fa9e9a758ccf\"\n    ],\n    \"created_unix_ms\": 1797088213564,\n    \"cwd\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3\",\n    \"env_keys\": [\n      \"PYTHONDONTWRITEBYTECODE\"\n    ],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26acdfa3c-10ced-f53b\",\n    \"idempotency_key\": \"a6095-six-owner-v3-metadata-attempt01\",\n    \"launch_error\": \"Remote launch outcome unavailable\",\n    \"launch_state\": \"launch_unknown\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26acdfa3c-10ced-f53b\",\n    \"request_digest\": \"146036fc6fed6b948470b716d366e9fb101df16da1e25984ba5d2666016f9e15\",\n    \"request_fingerprint\": 1468233936360270740,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26acdfa3c-10ced-f53b\"\n  },\n  \"launch\": {\n    \"automatic_retry\": false,\n    \"job_id\": \"1a26acdfa3c-10ced-f53b\",\n    \"outcome\": \"unknown\",\n    \"reconcile_via\": \"process_status\",\n    \"state\": \"launch_unknown\",\n    \"status_authoritative\": false\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-metadata-status01-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "core-json-six-v3-metadata-status02-v2": {
+      "content": [
+        {
+          "type": "text",
+          "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 358, in <module>\n    _bound_job = private_job_directory(_original_query[\"job_dir\"])\n  File \"<string>\", line 25, in private_job_directory\nFileNotFoundError: [Errno 2] No such file or directory: '1a26acdfa3c-10ced-f53b'"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "core-json-six-v3-metadata-retire-request-v1": {
+      "host": "ai395",
+      "job_id": "1a26acdfa3c-10ced-f53b",
+      "expected_request_digest": "146036fc6fed6b948470b716d366e9fb101df16da1e25984ba5d2666016f9e15",
+      "acknowledge_historical_unknown": true
+    },
+    "core-json-six-v3-metadata-retire-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"audit_recorded\": true,\n  \"business_effects_reverted\": false,\n  \"created_unix_ms\": 1797088420275,\n  \"current_process_quiescence_verified\": false,\n  \"directory_identity\": {\n    \"device\": 66306,\n    \"inode\": 115489033,\n    \"uid\": 1000\n  },\n  \"fence_bytes\": 820,\n  \"fence_sha256\": \"5035f76c509c63a62d8739d55ae4e40af77c5a9c2b5ce716bc5bc39f25841709\",\n  \"future_original_launch_fenced\": true,\n  \"historical_execution_outcome\": \"unknown\",\n  \"job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26acdfa3c-10ced-f53b\",\n  \"job_id\": \"1a26acdfa3c-10ced-f53b\",\n  \"launch_lock_identity\": {\n    \"device\": 66306,\n    \"inode\": 115489034,\n    \"uid\": 1000\n  },\n  \"old_start_helper_sha256\": \"b4a01e3fb1f7f24b174948d804dab7857e339900d36f29436e1023750166c2ec\",\n  \"original_request_must_not_be_replayed\": true,\n  \"request_digest\": \"146036fc6fed6b948470b716d366e9fb101df16da1e25984ba5d2666016f9e15\",\n  \"retirement_observed_unix_ms\": 1797088420277,\n  \"retirement_publication_confirmed\": true,\n  \"reused_retirement\": false,\n  \"schema\": \"hepta.process-retire-unobserved-result.v1\",\n  \"state\": \"retired_unobserved\",\n  \"unit\": \"hepta-runtime-job-1a26acdfa3c-10ced-f53b\"\n}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "core-json-six-v3-metadata-retired-path-observation-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "evidence/staging-directories.json\t416B\nmethods/launcher_v1.py\t4KB\nmethods/metadata-input-v2.json\t697KB\nmethods/prepare_v2.py\t32KB"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    }
+  },
+  "existing_donor_mutations_requested": 0,
+  "new_candidate_materialization_requested": true,
+  "new_candidate_materialization_historical_outcome": "unknown",
+  "prior_wrapper_preserved": {
+    "path": "metadata-attempt01-original-process-v1.json",
+    "sha256": "71f032bb2f3babb32882f0585821c6d764d6c54af8d61a9a26196257bf3e5ca3",
+    "correction": "The old source_mutations_requested_by_assistant:0 label was ambiguous: no donor edit was requested, but the metadata request does request new private candidate materialization. All original tool packets remain identical."
+  }
+}
