@@ -1,0 +1,115 @@
+{
+  "schema": "hepta.audit.original-regression-evidence-transfer.v1",
+  "source_tree": "bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d",
+  "regression_group": "observer11",
+  "job_id": "1a26a5be2b7-10ced-efc4",
+  "request": {
+    "host": "ai395",
+    "idempotency_key": "hia-a6095-core-arm64-repair01-observer11-attempt01",
+    "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_launcher_v1.py",
+      "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/observer11_binding_v1.json",
+      "e5298d3090e01a809c21bcd2002077a30b20ef6e860c96fac5ca08cf2aff08e4"
+    ],
+    "cwd": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta",
+    "timeout_seconds": 195,
+    "memory_max_bytes": 2147483648,
+    "nice": 10
+  },
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_launcher_v1.py\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/observer11_binding_v1.json\",\n      \"e5298d3090e01a809c21bcd2002077a30b20ef6e860c96fac5ca08cf2aff08e4\"\n    ],\n    \"created_unix_ms\": 1797080736439,\n    \"cwd\": \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta\",\n    \"env_keys\": [],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a5be2b7-10ced-efc4\",\n    \"idempotency_key\": \"hia-a6095-core-arm64-repair01-observer11-attempt01\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a5be2b7-10ced-efc4\",\n    \"request_digest\": \"9c9fe9a29ccea01f2da68b09cf2edcfae11dd8975e0491a4a2d265bffec3af6f\",\n    \"request_fingerprint\": 11285996075838513183,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a5be2b7-10ced-efc4\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a5be2b7-10ced-efc4\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797080740841,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26a5be2b7-10ced-efc4\",\n  \"launch_nonce\": \"e9122f791a7e3b4c6838065a6a70dde2\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 724,\n      \"stored\": 724\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "files": [
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/qualification-summary.json",
+      "bytes": 3653,
+      "sha256": "d80508e2fb4deee14c748e09aca66582be16f826b9230ff38018749e3d145f53",
+      "version": "28:3556800:3653:1797080740678473743:1797080740678473743",
+      "text": "{\n  \"binding_sha256\": \"e5298d3090e01a809c21bcd2002077a30b20ef6e860c96fac5ca08cf2aff08e4\",\n  \"cleanup_seconds\": 3,\n  \"cold_compiler_sha256\": \"9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e\",\n  \"cold_inputs_unchanged\": true,\n  \"cold_predecessor_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"cold_used_by_tests\": false,\n  \"command\": {\n    \"command\": [\n      \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n      \"-I\",\n      \"-B\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_child_v1.py\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/observer11_binding_v1.json\",\n      \"e5298d3090e01a809c21bcd2002077a30b20ef6e860c96fac5ca08cf2aff08e4\"\n    ],\n    \"command_deadline_ns\": 4106649846688023,\n    \"command_seconds\": 150,\n    \"leader_reaped\": true,\n    \"pid\": 2676720,\n    \"returncode\": 0,\n    \"seconds\": 2.92757373,\n    \"stderr_sha256\": \"b7241b6911bc7f3635678a65423c031173cdeb8ddb39522778b43d0895d714f9\",\n    \"stdout_sha256\": \"d6016f44516d781f0148fffa3196e3de40b92049bd5a5dcb24223a78e6c93c50\",\n    \"timed_out\": false,\n    \"whole_phase_deadline_ns\": 4106679443128273\n  },\n  \"errors\": [],\n  \"expected_failures\": [],\n  \"expected_tests\": 11,\n  \"failures\": [],\n  \"native_test_result_sha256\": \"f223b4c4431fd90633294b44c8854e8a5fcca8b6f8e6b2db8296a73815749be2\",\n  \"original_test_inner_limits_unchanged\": true,\n  \"published_base\": \"af936a9bdc8000d23e060f89df86020266150925\",\n  \"qualification_seconds\": 180,\n  \"raw_head_index_and_semantic_tree_unchanged\": true,\n  \"regression_group\": \"observer11\",\n  \"schema\": \"hepta.audit.core-arm64-composition-original-regression-controls.v1\",\n  \"scope\": \"Original observer builds its own same-source B0/B1 and independent reference; this is not a reuse of matching B3\",\n  \"seconds\": 3.4626071779057384,\n  \"skipped\": [],\n  \"solver_qualification_performed\": false,\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"source_unchanged\": true,\n  \"status\": \"passed\",\n  \"target_arm_native_execution\": false,\n  \"test_command_seconds\": 150,\n  \"test_ids\": [\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_actual_hia_emission_matches_independent_VM_every_ELF_byte\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_bad_frames_lengths_overflow_and_arguments_fail_without_output\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_custom_preimages_and_real_post_trap_writes_match_independent_legacy_capture\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_exact_full_foreign_return_source_output_and_workspace_observations\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_native_trap_remains_real_SIGILL_and_retained_shared_capture_path\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_prelaunch_storage_failure_does_not_leak_shared_output_descriptor\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_real_HIA_compiler_bytes_output_and_error_counters_equal_legacy\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_shared_extent_seals_allow_real_writes_but_not_growth_or_shrink\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_source_mutation_is_actually_observed_not_assumed\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_unexpected_native_stdout_is_refused_and_exact_failure_bytes_retained\"\n  ],\n  \"tests_run\": 11,\n  \"unexpected_successes\": []\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/owned-result.json",
+      "bytes": 2011,
+      "sha256": "e8d408e4f982a7a40b14e58b37c356d31d957c85e10844f5ca1c6da0a6436b52",
+      "version": "28:3556802:2011:1797080740775641118:1797080740775641118",
+      "text": "{\n  \"child_enumeration\": \"bounded proc PPID scan; final kernel waitid ECHILD required\",\n  \"cleanup\": {\n    \"attempted\": true,\n    \"complete\": true,\n    \"deadline_exceeded\": false,\n    \"elapsed_ns\": 26036488,\n    \"errors\": [],\n    \"leader_reaped\": true,\n    \"observed_echild\": true,\n    \"remaining_direct_children\": [],\n    \"started_ns\": 4106502993634682\n  },\n  \"cleanup_seconds\": 3,\n  \"direct_and_adopted_children\": [\n    {\n      \"pgid\": 2676714,\n      \"pid\": 2676715,\n      \"ppid\": 2676714,\n      \"sid\": 2676714,\n      \"start_ticks\": 410649948\n    }\n  ],\n  \"event_overflow\": false,\n  \"events\": [\n    {\n      \"kind\": \"qualification_started\",\n      \"monotonic_ns\": 4106499482550536,\n      \"pid\": 2676715\n    },\n    {\n      \"kind\": \"owned_child_observed\",\n      \"monotonic_ns\": 4106499482583675,\n      \"pgid\": 2676714,\n      \"pid\": 2676715,\n      \"ppid\": 2676714,\n      \"sid\": 2676714,\n      \"start_ticks\": 410649948\n    },\n    {\n      \"kind\": \"qualification_exit_observed\",\n      \"monotonic_ns\": 4106502993631312,\n      \"pid\": 2676715,\n      \"si_code\": 1,\n      \"si_status\": 0\n    },\n    {\n      \"kind\": \"owned_child_reaped\",\n      \"monotonic_ns\": 4106503006728825,\n      \"pid\": 2676715,\n      \"returncode\": 0,\n      \"start_ticks\": 410649948\n    }\n  ],\n  \"exit_observed_before_deadline\": true,\n  \"historical_descendant_inventory_complete\": false,\n  \"implementation_sha256\": \"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\n  \"interrupted_signals\": [],\n  \"parent_pid\": 2676708,\n  \"platform\": \"linux\",\n  \"qualification_pid\": 2676715,\n  \"qualification_seconds\": 180,\n  \"qualification_started\": true,\n  \"receipt_sha256\": \"80cfea0b91f5ad3fc65032315af1f47180d2d6039d49a0a5b1be6a667b3bcd75\",\n  \"request_sha256\": \"8e34b572cc50b88426f591a813b2bd13f2c8dd27d3bf55919fbac96324ce8c91\",\n  \"returncode\": 0,\n  \"schema\": \"hepta.hia.selfhost-process-owner.v1\",\n  \"status\": \"OWNED_PROCESS_COMPLETED\",\n  \"subreaper_enabled\": true,\n  \"supervisor_pid\": 2676714,\n  \"supervisor_returncode\": 0,\n  \"timed_out\": false\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/launcher-summary.json",
+      "bytes": 754,
+      "sha256": "998d06fae4a9296f957d22df6daa3e17f761a4bedd9a6edbfce9d9263f61e3d3",
+      "version": "28:3556803:754:1797080740775818854:1797080740775818854",
+      "text": "{\n  \"cleanup_seconds\": 3,\n  \"cold_report_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"native_qualification_performed\": true,\n  \"owned_result_sha256\": \"e8d408e4f982a7a40b14e58b37c356d31d957c85e10844f5ca1c6da0a6436b52\",\n  \"owner_returncode\": 0,\n  \"owner_status\": \"OWNED_PROCESS_COMPLETED\",\n  \"qualification_seconds\": 180,\n  \"schema\": \"hepta.audit.core-arm64-composition-native-owned-result.v1\",\n  \"source_manifest_sha256\": \"d397bd359ccb4d8bb91b25d779bba93bcca3c785d7db426b1e6bc8e812444c17\",\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"status\": \"passed\",\n  \"summary_sha256\": \"d80508e2fb4deee14c748e09aca66582be16f826b9230ff38018749e3d145f53\",\n  \"test_count\": 11,\n  \"wall_seconds\": 3.6367164766415954\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/native-controls.stderr",
+      "bytes": 2366,
+      "sha256": "b7241b6911bc7f3635678a65423c031173cdeb8ddb39522778b43d0895d714f9",
+      "version": "28:3556786:2366:1797080740470257006:1797080740470257006",
+      "text": "test_actual_hia_emission_matches_independent_VM_every_ELF_byte (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_actual_hia_emission_matches_independent_VM_every_ELF_byte) ... ok\ntest_bad_frames_lengths_overflow_and_arguments_fail_without_output (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_bad_frames_lengths_overflow_and_arguments_fail_without_output) ... ok\ntest_custom_preimages_and_real_post_trap_writes_match_independent_legacy_capture (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_custom_preimages_and_real_post_trap_writes_match_independent_legacy_capture) ... ok\ntest_exact_full_foreign_return_source_output_and_workspace_observations (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_exact_full_foreign_return_source_output_and_workspace_observations) ... ok\ntest_kernel_limits_and_non_dumpable_are_real_not_receipt_constants (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants) ... ok\ntest_native_trap_remains_real_SIGILL_and_retained_shared_capture_path (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_native_trap_remains_real_SIGILL_and_retained_shared_capture_path) ... ok\ntest_prelaunch_storage_failure_does_not_leak_shared_output_descriptor (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_prelaunch_storage_failure_does_not_leak_shared_output_descriptor) ... ok\ntest_real_HIA_compiler_bytes_output_and_error_counters_equal_legacy (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_real_HIA_compiler_bytes_output_and_error_counters_equal_legacy) ... ok\ntest_shared_extent_seals_allow_real_writes_but_not_growth_or_shrink (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_shared_extent_seals_allow_real_writes_but_not_growth_or_shrink) ... ok\ntest_source_mutation_is_actually_observed_not_assumed (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_source_mutation_is_actually_observed_not_assumed) ... ok\ntest_unexpected_native_stdout_is_refused_and_exact_failure_bytes_retained (tests.test_hia_selfhost_native_observer.NativeObserverTests.test_unexpected_native_stdout_is_refused_and_exact_failure_bytes_retained) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 2.876s\n\nOK\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/native-controls.stdout",
+      "bytes": 126,
+      "sha256": "d6016f44516d781f0148fffa3196e3de40b92049bd5a5dcb24223a78e6c93c50",
+      "version": "28:3556785:126:1797080740470232136:1797080740470232136",
+      "text": "{\"error\": null, \"error_type\": null, \"expected_tests\": 11, \"seconds\": 2.8870717277750373, \"status\": \"passed\", \"tests_run\": 11}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/native-test-result.json",
+      "bytes": 2192,
+      "sha256": "f223b4c4431fd90633294b44c8854e8a5fcca8b6f8e6b2db8296a73815749be2",
+      "version": "28:3556784:2192:1797080740452888431:1797080740452888431",
+      "text": "{\n  \"cold_report_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"cold_used_by_tests\": false,\n  \"errors\": [],\n  \"expected_failures\": [],\n  \"expected_tests\": 11,\n  \"failures\": [],\n  \"regression_group\": \"observer11\",\n  \"schema\": \"hepta.audit.core-arm64-composition-original-regression-test-result.v1\",\n  \"scope\": \"Original observer builds its own same-source B0/B1 and independent reference; this is not a reuse of matching B3\",\n  \"seconds\": 2.8870717277750373,\n  \"skipped\": [],\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"status\": \"passed\",\n  \"target_arm_native_execution\": false,\n  \"test_ids\": [\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_actual_hia_emission_matches_independent_VM_every_ELF_byte\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_bad_frames_lengths_overflow_and_arguments_fail_without_output\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_custom_preimages_and_real_post_trap_writes_match_independent_legacy_capture\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_exact_full_foreign_return_source_output_and_workspace_observations\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_native_trap_remains_real_SIGILL_and_retained_shared_capture_path\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_prelaunch_storage_failure_does_not_leak_shared_output_descriptor\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_real_HIA_compiler_bytes_output_and_error_counters_equal_legacy\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_shared_extent_seals_allow_real_writes_but_not_growth_or_shrink\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_source_mutation_is_actually_observed_not_assumed\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_unexpected_native_stdout_is_refused_and_exact_failure_bytes_retained\"\n  ],\n  \"tests_run\": 11,\n  \"unexpected_successes\": []\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/selected-native-test-ids.json",
+      "bytes": 1524,
+      "sha256": "7ff7aee5d682642d019ac5613449b0cf6eb4262f65939257efc4cf8e50a69741",
+      "version": "28:3556337:1524:1797080737577001599:1797080737577001599",
+      "text": "{\n  \"count\": 11,\n  \"ids\": [\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_actual_hia_emission_matches_independent_VM_every_ELF_byte\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_bad_frames_lengths_overflow_and_arguments_fail_without_output\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_custom_preimages_and_real_post_trap_writes_match_independent_legacy_capture\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_exact_full_foreign_return_source_output_and_workspace_observations\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_native_trap_remains_real_SIGILL_and_retained_shared_capture_path\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_prelaunch_storage_failure_does_not_leak_shared_output_descriptor\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_real_HIA_compiler_bytes_output_and_error_counters_equal_legacy\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_shared_extent_seals_allow_real_writes_but_not_growth_or_shrink\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_source_mutation_is_actually_observed_not_assumed\",\n    \"tests.test_hia_selfhost_native_observer.NativeObserverTests.test_unexpected_native_stdout_is_refused_and_exact_failure_bytes_retained\"\n  ]\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/native-command.json",
+      "bytes": 769,
+      "sha256": "c6b372cfe56c53a056e9ba3f73b63b3fcd6bad4b2bc674026ac239162c2c32ba",
+      "version": "28:3556787:769:1797080740470362074:1797080740470362074",
+      "text": "{\n  \"command\": [\n    \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"-I\",\n    \"-B\",\n    \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_child_v1.py\",\n    \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/observer11_binding_v1.json\",\n    \"e5298d3090e01a809c21bcd2002077a30b20ef6e860c96fac5ca08cf2aff08e4\"\n  ],\n  \"command_deadline_ns\": 4106649846688023,\n  \"command_seconds\": 150,\n  \"leader_reaped\": true,\n  \"pid\": 2676720,\n  \"returncode\": 0,\n  \"seconds\": 2.92757373,\n  \"stderr_sha256\": \"b7241b6911bc7f3635678a65423c031173cdeb8ddb39522778b43d0895d714f9\",\n  \"stdout_sha256\": \"d6016f44516d781f0148fffa3196e3de40b92049bd5a5dcb24223a78e6c93c50\",\n  \"timed_out\": false,\n  \"whole_phase_deadline_ns\": 4106679443128273\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/workload.stdout",
+      "bytes": 151,
+      "sha256": "b951cd21f732a9ee573b9da2e9a0738423776d10ea54f937b40087992920a84d",
+      "version": "28:3556320:151:1797080740678473743:1797080740678473743",
+      "text": "{\"error\": null, \"error_type\": null, \"expected_tests\": 11, \"postcheck_error\": null, \"seconds\": 3.4626071779057384, \"status\": \"passed\", \"tests_run\": 11}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/observer11-attempt01/workload.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version": "28:3556321:0:1797080737138448513:1797080737138448513",
+      "text": ""
+    }
+  ],
+  "qualification_reexecuted_for_transfer": false
+}

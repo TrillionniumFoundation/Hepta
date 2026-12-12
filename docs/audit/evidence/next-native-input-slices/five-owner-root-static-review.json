@@ -1,0 +1,152 @@
+{
+  "schema": "hepta.audit.root-five-owner-authored-review.v1",
+  "status": "STATIC_REVIEW_COMPLETE_FOR_PRODUCTION_AND_SOURCE_CONTROLS_NOT_QUALIFIED",
+  "patch": {
+    "git_blob": "2626c01b82cb899895a4965a900fe4d3b50358d4",
+    "bytes": 176954,
+    "sha256": "0146c9827e5463266b7b334e6f72a29af4b9e8f06cf34515ecfd34f127068774"
+  },
+  "manifest": {
+    "git_blob": "7fbff02fc60489a0553bbcacc0b772a1a02e1b9c",
+    "bytes": 14601,
+    "sha256": "1bc85881ddd81ce84d876ca403f2d73c8b980d809396170e4b5b445e6759898f"
+  },
+  "all_after_payload_files_full_hash_verified": 16,
+  "strict_before_to_after_reconstructions": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "hunks": 3,
+      "after_sha256": "9e30597def4b93908d12c19623238708f7ad334c49755011ee6b233df16f5212"
+    },
+    {
+      "path": "docs/HIA_AGENT_ARM64_OBJECT_V1.md",
+      "hunks": 1,
+      "after_sha256": "749bdc8e61665eadbbc9a895cdd4e9c541b1afd0e821e7818e1b71b43bbc82b0"
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "hunks": 6,
+      "after_sha256": "5d1a5da852303cfe661ffd3ad71fcb4d1cc21765165f86e462b56bc2e9c25e17"
+    },
+    {
+      "path": "hepta/hia_core_json_intake_native.py",
+      "hunks": 1,
+      "after_sha256": "0d4b5bacf0eb95d80a6c1d85460822d2c8e6a550a09f55c5241c66f47693d9c7"
+    },
+    {
+      "path": "hepta/hia_arm64_scalar_core_json_native.py",
+      "hunks": 1,
+      "after_sha256": "b1333514f5f0f06dcb256588e124afc3b6c1ef2db520c55f346414cb7bec4ef0"
+    },
+    {
+      "path": "hepta/hia_json_decode.py",
+      "hunks": 2,
+      "after_sha256": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e"
+    },
+    {
+      "path": "hepta/hia_json_canonical_native.py",
+      "hunks": 1,
+      "after_sha256": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d"
+    },
+    {
+      "path": "hepta/hia_core_admission_sources.py",
+      "hunks": 1,
+      "after_sha256": "722812852406520c43f9e839e4725f7db85b8f4de0d324ffe0a954cee24dbec1"
+    },
+    {
+      "path": "hepta/hia_hosted_scalar_producer.py",
+      "hunks": 19,
+      "after_sha256": "957ca7f991ee46fffe367703139f28b845c8637baa92fffb60eae276ade60abf"
+    },
+    {
+      "path": "hepta/hia_agent_worker.py",
+      "hunks": 4,
+      "after_sha256": "cc588cf31e23002987db9340fd35bd93809d058abd1083092ff748735bf05c12"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "hunks": 16,
+      "after_sha256": "9b208f4454745d67203798a1a8c4961e56668fc38f94c2ca82814b24280d215f"
+    },
+    {
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "hunks": 5,
+      "after_sha256": "74f838c9b42fdb52b96b0c03f173618843f9e946b376faa17f0efe27441d2a65"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "hunks": 1,
+      "after_sha256": "2cbab2fed8e16f49e290c0e7a2a06d83764008471b0faeddfabcfde634a0569f"
+    },
+    {
+      "path": "tests/test_hia_core_json_arm64_composition.py",
+      "hunks": 1,
+      "after_sha256": "b7c39ffa24f4bbf46502e552f391a8308f9460d9b636a286be39ea6d8e36bdb6"
+    },
+    {
+      "path": "tests/test_hia_core_json_arm64_composition_native.py",
+      "hunks": 1,
+      "after_sha256": "62668d1a6c87549f8df8b3e1d6212cb9e3ed412d7b7b8b499a4d78b40b670a07"
+    },
+    {
+      "path": "tests/test_hia_integrated_workflow.py",
+      "hunks": 1,
+      "after_sha256": "cc8e90252825b45f0790241a844154ebfa45c7aaa0dcfbee8cedcaf3c6426b56"
+    }
+  ],
+  "source_basis": {
+    "published_ancestor": "af936a9bdc8000d23e060f89df86020266150925",
+    "repaired_candidate_tree": "bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d",
+    "published_candidate_parent": null
+  },
+  "read_scope": [
+    "all 16 full after payload bytes hashed and every unified hunk applied to exact before content",
+    "complete new raw intake implementation and public five-owner builder",
+    "all production changes in native helper scope, decoder/canonicalizer dispatch, two raw artifact callers, producer, worker and catalog generator",
+    "all eight source control definitions and CI/source-inventory changes",
+    "selected unchanged scope/ownership/budget methods needed for the changed call chain"
+  ],
+  "findings": [
+    {
+      "status": "NO_CONFIRMED_STATIC_BLOCKER",
+      "area": "selection",
+      "detail": "Explicit v3 requires eleven fields; v1/v2 exclude JSON fields. Five manifest identities share one compiler before mapping and stay in the original exclusive worker scope."
+    },
+    {
+      "status": "NO_CONFIRMED_STATIC_BLOCKER",
+      "area": "raw intake",
+      "detail": "Only the two exact service raw-artifact callers activate the fixed 128-depth edit then 64-depth Core chain; 8MiB/262144-node limits remain. Input failure clears prior admission, active-scope reentry is refused, and completion is distinct from mapping."
+    },
+    {
+      "status": "NO_CONFIRMED_STATIC_BLOCKER",
+      "area": "retained observations",
+      "detail": "Original raw and canonical hashes, stage sequence, typed completion counts, all five owner bindings and embedded primitive admission are checked. Fresh caller work and retained replay remain distinct. Public dict/Program builders do not invent raw JSON history."
+    },
+    {
+      "status": "NO_CONFIRMED_STATIC_BLOCKER",
+      "area": "budget and schema",
+      "detail": "Additional v3 post-work checks call the original context wall-budget checker without increasing limits or consuming extra candidate attempts. Caller input schemas remain planned unchanged; output version selection and diagnostics are explicit."
+    },
+    {
+      "status": "UNEXECUTED",
+      "area": "native controls",
+      "detail": "Seven native definitions require separate full review and real same-source execution, including actual worker, sdist/wheel, supplied-object proof and replay."
+    }
+  ],
+  "required": [
+    "actual published repaired P1 parent",
+    "official catalog/components/language inventory/contract generation twice",
+    "AST/import closure and full tree freeze",
+    "source controls plus original regressions",
+    "matching cold at original 180+3",
+    "complete native/installed controls at original internal budgets",
+    "separate Runtime v3 configuration/catalog/pin qualification"
+  ],
+  "executed_ast_checks": 0,
+  "executed_generator_commands": 0,
+  "executed_tests": 0,
+  "executed_hia_entries": 0,
+  "whole_backend_self_hosted": false,
+  "absolute_safety_proven": false,
+  "public_ref_updated": false
+}

@@ -1,0 +1,98 @@
+diff --git a/hepta/hia_agent_service.py b/hepta/hia_agent_service.py
+index 023ee9d..650e1db 100644
+--- a/hepta/hia_agent_service.py
++++ b/hepta/hia_agent_service.py
+@@ -427,7 +427,17 @@
+             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
+             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
+         if self.hosted_scalar is not None:
+-            if self.hosted_scalar.owner_profile is not None:
++            if self.hosted_scalar.owner_profile == CORE_NATIVE_OWNER_PROFILE:
++                cold_start += [
++                    "read native_arm64_owner_guide and retain all three selected native owner identities and their common compiler SHA256",
++                    "Core admission invokes the selected HIA Core owner for exact canonical input; it does not invoke lower_packet or wrap and does not prove machine code",
++                    "emit a canonical object through the selected HIA Core, whole-function lowering and container owners; keep the actual input-bound Core observation and public builder receipt",
++                    "durable replay preserves the original receipt and Core observation; retained Core may be revalidated, but byte owners and proof are not reissued",
++                    ("verify lowering_refinement on the retained object through the separately selected ARM proof profile"
++                     if self._hosted_scalar_proof() else
++                     "ARM machine refinement is unavailable without the separate administrator proof profile"),
++                    "the worker does not execute ARM target bytes; evaluation, adoption and rollback are unavailable"]
++            elif self.hosted_scalar.owner_profile is not None:
+                 cold_start += ["read native_arm64_owner_guide and retain both selected native owner identities",
+                     "Core-admission results identify the selected owner but do not invoke it or prove machine code",
+                     "emit a canonical object through the two selected HIA owners; keep the actual public builder receipt",
+diff --git a/tests/test_hia_core_arm64_composition_native.py b/tests/test_hia_core_arm64_composition_native.py
+index ba44363..dcb0ef4 100644
+--- a/tests/test_hia_core_arm64_composition_native.py
++++ b/tests/test_hia_core_arm64_composition_native.py
+@@ -328,7 +328,11 @@
+         for role_index, role in enumerate(("lowering", "container", "core")):
+             original = (self.lowering_manifest, self.container_manifest, self.core_manifest)[role_index]
+             copied = self.folder / ("drift-" + role + ".json")
+-            copied.write_bytes(original.read_bytes())
++            record = json.loads(original.read_bytes())
++            # Relocation changes the base of a relative image_path. Preserve the
++            # actual original image while giving the copied manifest its own pin.
++            record["image_path"] = str((original.parent / record["image_path"]).resolve(strict=True))
++            copied.write_bytes(wire(record))
+             copied.chmod(0o600)
+             fields = list(self.owner_fields)
+             fields[1 + role_index * 2] = str(copied)
+@@ -377,6 +381,16 @@
+             for index, target in enumerate(TARGETS):
+                 label = "composed-mcp-" + str(index)
+                 with self.selected_mcp(label, target) as (service, session):
++                    guide = session.manifest["cold_start"]
++                    self.assertIn(
++                        "read native_arm64_owner_guide and retain all three selected native owner identities and their common compiler SHA256",
++                        guide)
++                    self.assertIn(
++                        "Core admission invokes the selected HIA Core owner for exact canonical input; it does not invoke lower_packet or wrap and does not prove machine code",
++                        guide)
++                    self.assertNotIn(
++                        "Core-admission results identify the selected owner but do not invoke it or prove machine code",
++                        guide)
+                     before = calls.copy()
+                     program, admitted = self.prepare_mcp(session)
+                     self.assertGreater(calls["core"], before["core"])
+@@ -653,6 +667,9 @@
+     def test_v1_history_cannot_replay_as_a_v2_admission_or_object(self):
+         target, label = TARGETS[1], "version-isolation-state"
+         with self.selected_mcp(label, target, version=1) as (service, session):
++            self.assertIn(
++                "Core-admission results identify the selected owner but do not invoke it or prove machine code",
++                session.manifest["cold_start"])
+             program, admitted = self.prepare_mcp(session)
+             arguments = session.arguments(candidate=program, backend_profile=session.backend,
+                 output_kind="object", codegen={"kind": "canonical",
+@@ -661,12 +678,19 @@
+             original = session.client.call("hia_emit", arguments)
+             old_binding = service.identities
+             old_bytes = session.read(original["result"]["build_receipt"])
+-        with self.observe_entries() as (calls, _), self.selected_mcp(label, target) as (service, _):
++        with self.observe_entries() as (calls, admissions), self.selected_mcp(label, target) as (service, _):
+             self.assertNotEqual(service.identities["backend_sha256"], old_binding["backend_sha256"])
++            # Service discovery admits its own example before this request.
++            # The old request key must cause no additional semantic or byte entry.
++            initialization_calls = calls.copy()
++            initialization_admissions = list(admissions)
++            self.assertEqual(initialization_calls["lowering"], 0)
++            self.assertEqual(initialization_calls["container"], 0)
+             refused = service.call("hia_emit", arguments)
+             self.assertEqual(refused["status"], "rejected")
+             self.assertEqual(refused["error"]["code"], "E_HIA_REQUEST_CONFLICT")
+-            self.assertEqual(calls, {})
++            self.assertEqual(calls, initialization_calls)
++            self.assertEqual(admissions, initialization_admissions)
+             current_bytes, _ = service.store.get(original["result"]["build_receipt"])
+             self.assertEqual(current_bytes, old_bytes)
+         with self.selected_mcp(label, target, version=1) as (service, _):
+@@ -674,6 +698,8 @@
+         self.write_record("actual-version-isolation.json", {
+             "scope": self.scope, "original_v1_response": original, "v2_refusal": refused,
+             "original_receipt_sha256": sha256(old_bytes).hexdigest(),
++            "v2_service_initialization_entry_counts": dict(initialization_calls),
++            "v2_service_initialization_admissions": initialization_admissions,
+             "v2_invoked_entry_for_old_key": False, "original_history_unchanged": True})
+ 
+     def test_actual_sdist_wheel_install_runs_composed_api_and_ordinary_mcp(self):

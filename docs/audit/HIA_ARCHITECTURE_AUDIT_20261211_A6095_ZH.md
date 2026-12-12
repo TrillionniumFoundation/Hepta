@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12 12:06:02 UTC；来源修复、Mac/razr实测与P1冻结见第11.6节。原CI最近观察截至11:41:45 UTC；较早快照保留当时观察。
+后续状态快照：2026-12-12 13:26:43 UTC；三组件完整验收、Runtime后继与下一批实现见第11.7节。各原CI观察保留来源、时间与确切配对，较早快照不改写。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -425,15 +425,62 @@ Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、
 原CI最近一次观察区间为 **11:40:05–11:41:45 UTC**：5e52两source成功，最后aggregate各585（不是job全部分组总数）；formal保留已知清单失败，NDU成功，native当时仍运行。537 push source成功，23项keyword/source与555最后aggregate分开计数；另六checks当时queued。Runtime9ba provider当时在step7，另四job queued，push prospective明确skipped。run endpoint的queued与实际completed job/check不一致也保留。[CI快照](evidence/original-ci-snapshot-20261212T1142.json)。af936新原CI已登记；没有将queued/running或旧分支通过记成新资格。
 
 
+### 11.7 三组件实际验收完成、Runtime后继与下一批实现（2026-12-12 13:26:43 UTC）
+
+本节记录前一快照之后的独立结果。三组件源码为 **53e90949dc85aa9677ee1631d12d63c6fbf5ef2c**，tree **bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d**，parent **af936a9bdc8000d23e060f89df86020266150925**；[源码PR #1293](https://github.com/TrillionniumFoundation/Hepta/pull/1293)。全部 **3204个文件、83,644,443字节**经过前后完整清单比较，修改范围仍为parent之后的22个路径。原生Core、整函数ARM64 lowering和对象容器由同一个当前B3编译器绑定。
+
+#### 11.7.1 当前修正源码的原义务
+
+| 原验收组 | 实际结果 | 原记录耗时与边界 |
+|---|---|---|
+| Source79 | 79/79，零异常 | workload16.621000906s；原120+3s |
+| matching-source cold，attempt02 | 11/11 outer、5049/5049 nested、38 phases | official wall69.872009511s；原180+3s |
+| Native20，原11加新9 | 20/20，零异常 | workload38.131452416s；原180+3s，子测试150s |
+| 原observer11 | 11/11，零异常 | workload3.462607178s；构建自己的同源B0/B1，没有冒称复用cold B3 |
+| 原helper/request/journal/budget/caller-view26 | 26/26，零异常 | workload24.377094293s；原180+3s与原子限制 |
+| 原scheduling10 | 10/10，零异常 | workload24.567849974s；真实安装及worker路径保留 |
+
+“零异常”包括零错误、失败、跳过、预期失败和意外成功。五组unittest共 **146个不同的实际test ID**；cold内部检查另记，没有把测试数和检查数混成完成比例。源码、原始HEAD/index、方法和cold输入在各组执行前后均一致。完成组保留原终态与清理记录；cold观察到leader reaped、ECHILD、24.387502ms cleanup，同时其历史descendant清单完整字段仍为false，不能写成完整历史进程证明。
+
+B1=B2=B3的SHA256仍为 **9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e**，M1≠M2=M3≠B；六图像各673413字节。源码闭包为1006项authority加契约本身，共1007项；实际Core导入闭包仍为32项。相同编译器字节没有被用来继承旧源资格：当前整树重新运行了原义务。
+
+Native20的实际记录包含六个公开API对象、两目标普通MCP、真实单请求worker、sdist→wheel→独立安装，以及两个各5query的供给对象证明。公开API实际计数Core12/lowerer6/container6；服务Core60/lowerer2/container2；安装后Core44/lowerer4/container4。重放可重新核验Core，不能说“完全零native调用”；其原byte生成没有重发，原观察没有换成当前新观察。安装测试与独立proof测试分别成立，不把它们合称安装后proof资格。
+
+[完整记录索引](evidence/bf2838-core-arm64-composition/index.json)包含各阶段原件、完整终态和root只读核验。root完整读取119144字节cold outer、十份实际Native20观察以及所有小原件；33MB左右的nested report未在root再次完整下载，保留其原摘要和SHA，未为搬运证据重跑资格。这里的耗时不是速度基准。
+
+#### 11.7.2 失败与修复的准确关系
+
+前一tree4ea的matching cold曾通过，但首轮Native20是 **18 OK /1 ERROR /1 FAIL**。两个问题分别是复制后的测试manifest仍使用失去原目录含义的相对image_path，以及在服务初始化前开始累计Core调用次数。修复保留全部20方法，绑定原图像绝对路径，并在初始化后取计数基线；旧版本request-key冲突仍须在新增调用或观察之前拒绝。另将v2 discovery文字准确表述为三个组件。这是独立修正源码上的重新验收，原FAIL没有被改成PASS。[原失败](evidence/bf2838-core-arm64-composition/failed-native20-4ea-originals.json)、[最小修复](evidence/bf2838-core-arm64-composition/fixture-repair.patch)。
+
+修正treebf的cold attempt01又遇到 **OSError 122 / Disk quota exceeded**。正式replay已被调用，但原summary、owner report和cold report为零字节；分类保持 **基础设施失败，formal outcome unknown**。不能称为语义失败、未启动，也不能从后来成功推断这次结果。[原故障](evidence/bf2838-core-arm64-composition/cold01-quota-failure-originals.json)、[原现场](evidence/bf2838-core-arm64-composition/cold01-quota-scene.json)。
+
+恢复仅清理三份已逐字核对、另行保全的自有重复index缓存，共1,214,076字节；源码、live/frozen index和原失败证据保留。一个未确认启动的只读诊断任务保留历史unknown，通过正式接口完成future launch fence，没有换key重放。新只读探测确认整树一致；随后在新的私有/dev/shm目录实际分配并释放2GiB、核对挂载可执行属性并运行原系统true字节。这些探测本身不算HIA资格。attempt02仅改变输出与临时目录，observer、源码和180+3边界不变，随后取得新PASS。[恢复原件](evidence/bf2838-core-arm64-composition/quota-recovery-originals.json)、[缓存与fence原件](evidence/bf2838-core-arm64-composition/quota-cache-fence-originals.json)、[新方法绑定](evidence/bf2838-core-arm64-composition/cold02-method.json)。
+
+#### 11.7.3 Runtime：已发布修复与不同配对的CI
+
+Runtime **e8983d4ce1a803e6eeb1777963f58fc8c3523fa8**，tree **66e01030f91979b34683b751c5021c9a0b129877**，parent9ba，已发布为[PR #456](https://github.com/TrillionniumFoundation/hepta-runtime/pull/456)。五文件后继把两条HIA集成工作流固定到af936，补齐feat/** PR触发条件，并强化原有CI契约测试；没有修改Rust产品代码。实际Source为catalog11、integration72、REA29、CI-contract6，另有mapper和parity命令；这些是Source验收，不是新Rust编译或stdio/SSH资格。[发布原记录](evidence/runtime-e898-publication-original.json)、[Source原件](evidence/runtime-e898-source-originals.json)。
+
+旧 **9ba/5e52** 配对的两个原CI此后成功：Rust原job两种feature模式各通过 **82项HIA过滤测试**；common原job包含11项cold、1242项language与10项integration检查。完整原log已经读取并保全，两个artifact ZIP只有metadata、未下载。不能把82+82称为全Rust套件，也不能用于e898/af936或当前三组件配对。[原CI摘要](evidence/runtime-9ba-original-ci-success.json)、[Rust完整原log](evidence/runtime-9ba-original-rust.log)、[common完整原log](evidence/runtime-9ba-original-common.log)。
+
+原hosted状态在13:26:43 UTC核对了run与job两个接口：53e的5个run、7个job仍queued；e898的4个run、5个待执行job仍queued，runner ID均为0。e898 push的prospective-merge job按原event明确skipped。[原CI快照](evidence/original-ci-snapshot-20261212T132643.json)。未启动、排队与跳过均不算通过。新的Runtime三组件增量已写出9个文件，保留旧v1场景，并增加两目标各Core-only/独立proof选择四场景；必须在真实published P1 pin及当前源码上执行新Source、Rust和实际stdio/SSH，不能用候选tree充当已发布commit。
+
+#### 11.7.4 并行写出的下一批实现
+
+**五组件raw Core JSON调用链**已有16文件完整草稿：只在两个真实raw-artifact caller中启用HIA decoder/canonicalizer，保留原8MiB、262144节点、editing深度128与Core深度64；将三次decode、一次canonicalize和一次primitive admission的原始输入、输出与五组件身份分别绑定。公开dict/Program builder、Agent envelope、host值物化、目标域检查和持久化仍有hosted职责。root严格重构16文件并审完生产变更与8项Source定义；另一代理全文审完7项Native定义，均未确认静态阻塞。**尚未执行AST、官方生成、冷启动或Native7，不计作已关闭。**
+
+**HIA原生scalar packet**已有10文件草稿，将原Core字节直接变成保留原name字段的HIALOW01表示，随后仍由独立Core和原lowerer检查语义、变量与槽位。六项native控制草稿包含原11程序、22对象的同次字节保留、u64/名称边界、无效输入、节点/深度/字节限制、旧成功失效与小输出缓冲边界。独立静态复核确认custody写入；CI草稿已补完整native gate、原artifact上传路径及官方generator loop。新generator仍使用现有Python作者工具，生成、容量、安装和实际执行全部待完成；此片尚未接入普通MCP配置，不能据此宣布完整后端已用HIA闭环。[下一批边界与静态复核](evidence/next-native-input-slices/index.json)。
+
+以上推进没有改变“有限三组件集成通过”与“全后端/Core/Runtime产品完成”的区分，也没有产生新的ARM设备执行、无条件安全、全局性能优势或40小时已运行时长结论。
+
 ## 12. 尚未关闭的 blocker 与工作顺序
 
 ### 12.1 当前最紧迫的闭环
 
 | 优先级 | Blocker | 当前状态 | 必须取得的验收 |
 |---|---|---|---|
-| P0 后继配对 | 普通MCP原生ARM owner的Runtime配对 | Hepta5e52和来源修复af936独立通过；Runtime9ba/5e52发布并通过Source11/72/29，af936 pin后继实施中 | 新配对Rust/stdio/SSH原义务；修正feat/**触发范围，不沿用旧46ee/a7资格 |
+| P0 后继配对 | 普通MCP原生ARM owner的Runtime配对 | Runtime e898/af936已发布并通过Source11/72/29/6；旧9ba/5e52原Rust与common CI另有PASS；当前三组件Runtime增量已写出，真实新pin与联调待完成 | 新配对Rust/stdio/SSH原义务；修正feat/**触发范围，不沿用旧46ee/a7资格 |
 | 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
-| P1 | 后端剩余hosted所有者 | ARM字节所有者已实际接入；Core三owner组合tree4ea115已冻结但未运行验收；raw JSON caller下一片已定位 | 当前组合全部原门及真实安装/恢复；随后逐个输入/封送/持久化caller移交 |
+| P1 | 后端剩余hosted所有者 | 修正三组件treebf2838的Source79/cold/Native20/observer11/helper26/scheduling10全部通过；五组件raw JSON与HIA packet完整草稿待独立生成、编译及调用者验收 | 当前组合全部原门及真实安装/恢复；随后逐个输入/封送/持久化caller移交 |
 | P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；b999原官方超时保留；c220私有classic/module和原PR整job通过，原push module超时仍保留 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
 | P1 | 作者工具闭环 | 部分规范性 HIA 源仍由 Python 生成 | 明确规范源；迁移必要作者工具；干净环境复现后才能退休旧工具 |
 | P1 | 普通入口的整套原生服务 | 组件原生化并未消除所有外部存储/协议/系统职责 | 普通 CLI/MCP 的原行为、并发、持久化、崩溃恢复与升级/回滚 |
@@ -442,7 +489,7 @@ Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、
 | P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
 | P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
 
-当前实施顺序是完成Runtime新pin与CI触发修复及新配对资格，完成P1三owner组合的原门和全部相关回归，再接入已有HIA raw JSON decoder/canonicalizer的两个真实caller。原失败与后继独立结果均保留。Mac/razr的standalone对象实测已完成，但不替代P1新源码、Runtime新组合或全设备产品资格。
+当前实施顺序是让Runtime绑定实际发布的三组件提交并完成新配对资格；随后在准确新父提交上生成并验收五组件raw JSON与HIA packet切片，完成实际调用者组合，再推进规范作者工具、持久化与恢复职责。原失败与后继独立结果均保留。Mac/razr的standalone对象实测已完成，但不替代P1新源码、Runtime新组合或全设备产品资格。
 
 六命令 discovery 修正已作为独立 3650 后继发布。第 11.3 节区分原 aggregate FAIL、修正审计方法后的 3/3 source PASS 与发布身份。资源准确性切片已完成，整套普通入口原生化仍开放。
 

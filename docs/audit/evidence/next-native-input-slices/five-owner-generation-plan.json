@@ -1,0 +1,579 @@
+{
+  "schema": "hepta.audit.core-json-arm64-v3-generation-and-qualification-plan.v1",
+  "status": "PREPARED_COMMAND_PLAN_NOT_EXECUTED_NO_LAUNCH_AUTHORIZATION",
+  "checkpoint": {
+    "manifest_blob": "7fbff02fc60489a0553bbcacc0b772a1a02e1b9c",
+    "patch_blob": "2626c01b82cb899895a4965a900fe4d3b50358d4"
+  },
+  "prerequisites": {
+    "actual_published_repaired_p1_commit": null,
+    "actual_published_repaired_p1_tree": null,
+    "require_exact_full_source_manifest": true,
+    "compare_each_authored_before_blob_and_sha256": true,
+    "preserve_repaired_parent_native_test_blob": "dcb0ef4d5ac1064c2b2d88b98df8171fac82c76f",
+    "preserve_frozen_parent_worktrees": true,
+    "new_isolated_private_checkout": true,
+    "final_runtime_v3_pair_not_yet_implemented": true,
+    "private_host_python": "use the previously qualified actual 3.14.4 interpreter only after fresh version/binary SHA readback; do not call it hosted 3.14.10",
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "z3-solver": "4.15.4.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3"
+    },
+    "no_dependency_installation_implied": true
+  },
+  "official_generation": {
+    "source_workflow_after_blob": "e7fb5e1b855139ff93fd892cddc993a6438e278b",
+    "component_order": [
+      "core_workspace_pipeline",
+      "core_workspace_facts",
+      "core_workspace_facts_cli",
+      "core_workspace_materialize",
+      "core_workspace_cli",
+      "capability_renaming",
+      "core_module_graph",
+      "core_workspace_json",
+      "core_workspace_json_cli",
+      "agent_identity",
+      "agent_slice",
+      "elf_linker",
+      "native_filter",
+      "core_json_cli",
+      "agent_stdio",
+      "agent_snapshot",
+      "agent_snapshot_json",
+      "agent_snapshot_json_cli",
+      "sha256_stream",
+      "native_observer",
+      "sha256",
+      "json_preflight",
+      "json_decode",
+      "json_canonical",
+      "core_json_frontend",
+      "selfhost",
+      "agent_binary64",
+      "agent_data_json",
+      "instruction_policy",
+      "program_shape",
+      "function_shape",
+      "artifact_publication",
+      "core_admission_cli",
+      "core_admission",
+      "agent_binary64_format",
+      "core_patch",
+      "core_patch_cli",
+      "core_patch_result_cli",
+      "composite_types",
+      "task_helpers",
+      "composite_functions",
+      "composite_constructor",
+      "composite_outer",
+      "worker_request",
+      "release_install",
+      "release_selection",
+      "retirement_state",
+      "agent_journal",
+      "execution_budget",
+      "candidate_budget",
+      "source_build",
+      "nominal_json",
+      "slot_ledger",
+      "cli_control",
+      "cli_format",
+      "json_wire",
+      "worker_report",
+      "machine_encoding",
+      "arm64_encoding",
+      "arm64_object_container",
+      "machine_state",
+      "machine_instructions",
+      "machine_plan",
+      "core_lowering",
+      "core_emitter",
+      "byte_wrapper",
+      "machine_object",
+      "execution_observation",
+      "continuation"
+    ],
+    "component_count_from_actual_workflow": 69,
+    "one_round_python_argv": [
+      [
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_pipeline"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_facts"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_facts_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_materialize"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_capability_renaming"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_module_graph"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_json_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_identity"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_slice"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_elf_linker"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_native_filter"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_json_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_stdio"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_snapshot"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_snapshot_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_snapshot_json_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_sha256_stream"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_native_observer"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_sha256"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_preflight"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_decode"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_canonical"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_json_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_selfhost"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_binary64"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_data_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_instruction_policy"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_program_shape"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_function_shape"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_artifact_publication"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_admission_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_admission"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_binary64_format"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_patch"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_patch_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_patch_result_cli"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_composite_types"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_task_helpers"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_composite_functions"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_composite_constructor"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_composite_outer"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_request"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_release_install"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_release_selection"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_retirement_state"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_journal"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_execution_budget"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_candidate_budget"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_source_build"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_nominal_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_slot_ledger"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_cli_control"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_cli_format"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_wire"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_report"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_machine_encoding"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_arm64_encoding"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_arm64_object_container"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_machine_state"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_machine_instructions"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_machine_plan"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_lowering"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_emitter"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_byte_wrapper"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_machine_object"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_execution_observation"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_continuation"
+      ],
+      [
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "rounds": 2,
+    "final_python_checks": [
+      [
+        "-B",
+        "tools/check_hia_core_only.py"
+      ],
+      [
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ]
+    ],
+    "number_of_declared_python_commands": 146,
+    "execution_count": 0,
+    "ordering_reason": "Generate catalog first; run every component in the current workflow order (including catalog-consuming agent_journal). Regenerate actual language inventory before final source contract. Repeat complete round and compare every tracked source/resource byte, then check Core-only and contract.",
+    "identity_rules": [
+      "Use exact before pins from manifest; four new paths must be absent in the actual parent.",
+      "Never copy an old parent/generated contract as the new authority.",
+      "Read all new and tracked source files with regular/owner/mode custody; final hash count must be measured, not predicted from this checkpoint.",
+      "Preserve round-one and round-two manifests and stdout/stderr/exit; second-round full source map must be identical.",
+      "Observe Git metadata with an isolated copied index as in the already reviewed preparation framework; no incidental live-index refresh.",
+      "Diff checking must use the actual published parent tree, not an unborn repository or a guessed HEAD.",
+      "Refuse generation failures and preserve partial files/first stderr. No silent hand edits of catalog, schema fixtures, agent_journal, language inventory or contract."
+    ],
+    "original_aggregate_supervision": "Rebind the reviewed P1 metadata/generation controller to the actual new source; do not invent a larger budget or declare this data-only command list an executed owned process.",
+    "expected_generated_path_categories": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs schema-check fixtures emitted by the official generator",
+      "examples/hia_bootstrap/agent_journal.hepta and any other actually changed official generated component",
+      "actual language inventory emitted by its original command",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "generated_file_count_or_final_authority_count_claimed": false
+  },
+  "source_gates": {
+    "first_new_selector": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests",
+    "new_definition_count": 8,
+    "import_inventory_selector": "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests",
+    "import_inventory_native_or_solver_required": false,
+    "original_p1_source_selector": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests",
+    "workflow_selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+    "selfhost_source_selector": "tests.test_hia_selfhost_contract.SelfhostContractTests",
+    "forbidden_module_widening": "Do not load the whole tests.test_hia_selfhost_contract module, which includes cold classes.",
+    "zero_anomaly_gate": "python -B tools/run_hia_unittest_gate.py <exact selectors>",
+    "retain_original_workflow_source_modules": true,
+    "closure_statement": "The literal Core inventory adds only hia_core_json_intake_native.py to the existing 32 paths; the resulting 33-item literal is a proposal until the exact AST closure test passes.",
+    "aggregate": "Reuse original source-controller limit for the exact selected source set; if sets differ, bind and declare them before launch. No execution or timing claim here.",
+    "tests_executed": 0
+  },
+  "strict_cold": {
+    "tool": "tools/replay_hia_selfhost_cold.py",
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "required_checks": "All original 11 outer checks, 5049 nested checks and 38 phases; original exported authority and exact source binding.",
+    "source_only_export_if_original_route_permits": true,
+    "no_old_cold_borrowing": true,
+    "no_automatic_retry_or_timeout_extension": true,
+    "method_binding_pending_actual_source_freeze": true
+  },
+  "native": {
+    "new_selector": "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests",
+    "new_definition_count": 7,
+    "cold_env": "HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT",
+    "evidence_env": "HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_FIXTURE_EVIDENCE",
+    "original_p1_selector": "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests",
+    "original_p1_and_helper_scope_regressions_retained": true,
+    "fixed_builders": [
+      "tools.build_hia_core_admission",
+      "tools.build_hia_arm64_scalar_lowering",
+      "tools.build_hia_arm64_object_container",
+      "tools.build_hia_json_decode",
+      "tools.build_hia_json_canonical"
+    ],
+    "same_original_current_B3_required_for_all_five": true,
+    "internal_caps_unchanged": {
+      "ordinary_one_request_worker_seconds": 20,
+      "package_and_installed_child_seconds": 120,
+      "supplied_object_proof_ms": 15000,
+      "retained_query_text_max_bytes": 16777216
+    },
+    "independent_proofs_defined": 2,
+    "query_records_defined": 10,
+    "whole_gate_owner": "Use existing strict owned controller; bind an explicit finite aggregate before launch without changing any inner cap. This checkpoint does not assert such a run occurred.",
+    "actual_target_execution": false,
+    "evidence_required": [
+      "actual five build.json compile_stage receipts",
+      "five manifest/source/image/compiler identities",
+      "same raw input reference and bytes",
+      "three decoder + one canonical + one primitive admission observations for each successful primitive intake",
+      "ordinary MCP/worker commands and complete original streams",
+      "sdist/wheel bytes and installed import locations outside checkout",
+      "original five proof queries per target, CLI/child/terminal/hash binding",
+      "retained replay without lowerer/container/proof reissue",
+      "full source/metadata before-after and owner terminal/cleanup"
+    ],
+    "strict_all_defined_tests_no_skip_expected_failure_or_unexpected_success": true
+  },
+  "existing_limits_and_claims": {
+    "outer_edit": {
+      "bytes": 8388608,
+      "nodes": 262144,
+      "depth": 128
+    },
+    "core": {
+      "bytes": 8388608,
+      "nodes": 262144,
+      "depth": 64
+    },
+    "failure_native_diagnostic_no_host_fallback": true,
+    "request_owner_key_unchanged": true,
+    "historical_intake_not_relabelled_as_fresh": true,
+    "mapping_is_not_entry": true,
+    "raw_profile_does_not_cover_hosted_dict_history": true,
+    "no_qualifications_transferred_from_p1": true,
+    "parser_refinement": false,
+    "universal_compiler_correctness": false,
+    "whole_backend_selfhost": false,
+    "performance_advantage": false
+  }
+}
