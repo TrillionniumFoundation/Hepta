@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12T17:55:36Z；六角色048同源cold/native、93269原始跨仓验收与模块接续见第11.11节。较早各节保留原时间、源码与原始失败。
+后续状态快照：2026-12-12T18:49:41Z；048原始广泛Native CI、93269双lane完整CI与私有摘要恢复、模块及设备接续见第11.12节。较早各节保留原时间、源码与原始失败。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -744,3 +744,63 @@ Audited原命令带全部七个扩展选项；三角色两个目标、Core-only/
 5. 继续作者工具闭环、持久化与恢复、一般模块/ABI、设备系统接口、独立证明检查与代表性性能/Agent成本实验。
 
 “绝对安全”或“全部程序都比Rust/C++快”不能通过测试打勾成立。可验收目标应固定性质、规格、可信基、目标与工作负载，并保留失败、成本和未覆盖范围。本节没有main合并、生产激活或已运行40小时的声明。
+
+## 11.12 原始广泛 CI 完成、私有摘要全文恢复与剩余实施路径
+
+本节快照：**2026-12-12T18:49:41Z**。以前各节保留各自观察时刻；本节更新当前验收状态，不改写旧失败、未知请求或已经限定的证明范围。
+
+### Hepta 六角色实现的原始 Native CI 已完成
+
+**04874475 / tree146b819** 对应的原始工作流 **48994784763**，Source 与 Native 两个 job 均成功。Native job **150697321123** 的 **79个步骤全部成功**；完整原日志531,549字节，SHA256为 `81463b912a8a65ffa13a6890de5009535be7cfc402b428da360f6d276b190be7`。日志实际checkout仍是PR合并预览 **c42e57fd**，其完整tree已独立核实等于048的146b819；没有把合并提交改称精确头提交。[原Native CI及Root核对](evidence/048744-six-owner/original-native-ci.json)
+
+原日志含53组unittest输出，均为OK；这些组可能重叠，不累加为独立测试总数。六角色JSON/Core/ARM64组实际运行7项，耗时69.977秒。该结果补足此前仍运行的广泛Native门，与既有Source95、matching cold和Native20/7/6分别保留。它仍不是新Mac/Android实机资格，也不覆盖未发布的keyword或typed模块。
+
+原artifact元数据记录874,179,361字节ZIP及SHA；Root没有下载并逐项审阅这个ZIP。此前Native20单独owner文件、大的私有源码快照等待读范围也没有因CI成功被抹去。
+
+### Runtime 两条原始广泛 CI 与私有 Rust/stdio 都有实际成功结果
+
+**Runtime93269cf / tree8f8f47** 的原始工作流 **49000920130** 已全部完成：
+
+| 原作业 | 实际checkout | 结果 | 完整原日志 |
+|---|---|---|---|
+| exact-head /150717243681 | 93269cf7 | 30个步骤全部成功 | 1,330,567字节 |
+| prospective-merge /150717243990 | 6e068419 | 26个步骤全部成功 | 1,312,933字节 |
+
+Root另读Git原始commit对象：6e068419的父提交为692be和93269，完整tree等于93269的8f8f47。两份日志均完整取得、计算SHA、保存并全文读回；源码身份、所有测试结果行及关键Release段已核对，不把逐项保存日志描述为对每一行通用构建输出都做过语义审查。[原CI证据](evidence/runtime-93269/original-broad-ci.json)、[精确头日志](evidence/runtime-93269/original-exact-head-ci.log)、[合并预览日志](evidence/runtime-93269/original-prospective-merge-ci.log)
+
+每一条lane的实际nextest结果相同：
+
+| 配置 | 运行且通过 | 跳过 | 其中HIA / trust |
+|---|---:|---:|---:|
+| all-features | 2,786 | 46 | 87 /12 |
+| no-default-features | 2,741 | 34 | 87 /12 |
+
+两种配置、两条lane不相加为独立用例数；跳过项仍明确保留。两条lane均完成Release构建、真实JavaScript MCP取消后同owner恢复、stderr阻塞下的回复检查。Release二进制SHA均为 `86054ecc6345d2fe0766e4a5204704e5b8e8f1907f78351dbc6a5e67ef4a1fc6`。精确头lane还通过原有REA parser、Linux syscall-denial与独立ZIP结构检查。它们不使229 OPEN /0 qualified /NOT_REVERIFIED的广泛迁移清单自动关闭。
+
+原私有Rust/stdio作业 **fa3b** 的79,462字节摘要现已完整恢复。Root从两个原生SDK结果分别解码原0–65,535与65,536–79,461字节，核对相同文件version、连续offset、EOF及各段和全文件SHA，确认与保存的Git原字节一致；纳秒整数按原十进制值保留。全过程没有重跑资格，也没有重发那个状态未知的只读诊断进程。[完整原摘要](evidence/runtime-93269/fa3b-complete-summary.json)、[原前缀](evidence/runtime-93269/fa3b-prefix-originals.json)、[原尾页与恢复](evidence/runtime-93269/fa3b-tail-originals.json)、[Root核对](evidence/runtime-93269/fa3b-complete-root-review.json)
+
+摘要记录整个私有门1,843.1938266023062秒，保留2640+3秒、单Cargo作业和6GiB。四组实际记录为每模式HIA87、trust12，failed/ignored均0；Root逐组核对实际完整测试名集合，与同源码原始GitHub日志一致。21条命令均按原预期退出；源码、raw Git/index、工具、controller和17个旧产物前后身份稳定。
+
+实际新私有debug二进制为57,471,616字节，SHA `7cefff9a200cc194bd39933a094d25b160099b721cc2951ed83552f2b9b0eba1`。原记录如实区分build输出nlink2与新私有artifact的0700/nlink1，并记录逐字节相同、未复用旧二进制。它与GitHub Release镜像是不同构建，不互相替代。原摘要记录公开legacy stdio目录124项；原2,876字节publication文件及23,753字节stdio详细摘要仍待单独读回，不能把摘要引用写成这些原件已读。
+
+fa3b没有发起SSH或worker请求，原最终状态仍为 **HOLD_PENDING_COMPLETE_CALLER_REVIEW_AND_ACTUAL_SSH**。目前完整543,599字节caller清单后缀和一次显式known-hosts选择的真实MCP→SSH→终态链仍在推进。已审阅的窄方法保持180+3秒，只执行本任务的 `/usr/bin/true`，不重复已有四场或冷启动；实际绑定仍须完整caller、新binary publication和当前工具身份。[实际trust方法](evidence/runtime-93269/selected-trust-live-method.json)、[独立审阅](evidence/runtime-93269/selected-trust-independent-review.json)、[Root审阅](evidence/runtime-93269/selected-trust-root-review.json)
+
+### 新候选的实际状态与运输阻塞
+
+新Runtime六角色接入的11个作者文件已严格重放于93269；官方生成后预期13路径。metadata v1在执行前发现带引号workflow SHA的regex问题，v1r1已做单hunk修正，并获Root与独立审阅。Source136方法和预测每模式95项HIA＋12项trust的Rust绑定模板也已读完；95个函数名已在精确作者稿或不变父源码中逐项匹配。**实际metadata、格式化生成树、048安装worker/backend pin和新配对执行仍未完成**，方法审阅不能计成运行通过。[metadata修正](evidence/runtime-successors/six-owner-metadata-v1r1.json)、[Root审阅](evidence/runtime-successors/six-owner-metadata-root-review.json)、[Source方法](evidence/runtime-successors/six-owner-source136-method.json)、[Rust模板](evidence/runtime-successors/six-owner-rust-stdio-template.json)
+
+keyword的两次分块upload均已通过官方abort结束，未commit输出。后续固定公开Git blob的HTTPS下载原请求返回transport timeout且没有job id，执行历史仍UNKNOWN；只读file_info得到FileNotFound，原process_list则因1MiB原响应预算失败。它们是读取结果，均不构成下载进程终态。原下载没有重发，stage和metadata仍为0。当前准备独立GitHub metadata-only执行入口：固定048和同一payload，使用官方Python3.14.10，保留原180+3秒、官方生成两轮和20路径冻结；此入口尚未触发，不能提前记为恢复成功。[原读取失败与未知状态](evidence/module-successors/keyword-original-recovery-read-failures.json)
+
+typed v5已完成keyword作者稿上的临时并集合并及九个metadata/binder/gate方法的静态审阅；实际keyword父提交仍为空。独立审阅发现的三个audit-Git timeout输出留存缺陷已用严格三hunk v2修正，原成功标准和期限不变。3237源文件、1040闭包及Source32/Native6仍是待实际生成/收集核对的预测，不是新的运行结果。[方法Root复核](evidence/module-successors/typed-v5-methods-root-review.json)、[独立复核](evidence/module-successors/typed-v5-methods-independent-review.json)、[修正后的门](evidence/module-successors/typed-v5-corrected-gates.json)
+
+### 跨平台新缺口与实施顺序
+
+Root直接读了048的现有Mac与Android qualifier：它们仍调用宿主ARM发射器。另一个底层事实是 `NativeHiaJsonImage` 明确要求Linux/x86-64/LP64；public dict/Program builder即使映射JSON组件，也明确不宣称执行了原始JSON intake入口。这些边界决定了新实机验收必须改为：
+
+1. 在Linux/x86-64上，用真实raw-artifact worker经过六组件链，产生11个程序、两个目标共22个新对象；保留原import/emit请求、typed回执、六manifest和原owner终态。
+2. Mac及手机只消费这些固定对象，并核对对象text与源/回执身份，保持原每设备868输入的独立oracle和原设备边界。
+3. 分别报告producer与device consumer源码身份；没有新对象或原件时拒绝执行，不能替换为旧22对象或hosted发射器。
+
+正在编写严格reader和两个官方qualifier的retained分支；本快照没有新的Mac/Android运行。[精确源码与缺口核对](evidence/048744-six-owner/platform-original-route-review.json)
+
+当前推进依赖为keyword实际metadata→发布真实生成父树→原Source/cold/Native/module门→typed实际重基；另一条为Runtime六角色实际metadata与048身份→新配对验证；设备链与显式SSH trust继续独立推进。已有独立语言、机器码和有限自举结论成立，但整套后端/Core、作者工具、持久化/恢复、一般ABI、设备系统接口、独立证明检查和真实Agent/NDU净收益仍各有明确验收工作。

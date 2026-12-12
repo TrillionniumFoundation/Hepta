@@ -1,0 +1,96 @@
+{
+  "schema": "runtime.audit.selected-ssh-trust-independent-lifecycle-review.v1",
+  "state": "NO_CONFIRMED_STATIC_BLOCKER_WITHIN_REVIEWED_LIFECYCLE_SCOPE",
+  "reviewer": "verifier_platform_audit",
+  "basis": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "bundle_git_blob": "8c7d9dc1e68e718864c13c84fb4ae254318083fc",
+    "bundle": {
+      "bytes": 142875,
+      "sha256": "fe65a34d4f8c6ef2cd97229f8796127ff178ff8ef311218929de1d0faaafc6fa"
+    },
+    "method": {
+      "bytes": 39092,
+      "sha256": "05575a0a2e24cae46a29d911bbc458033c2f3205780a8d373fbdc075e51e468f",
+      "git_blob": "e0e3d072038178846657b321c4530355023c6939",
+      "location": "review bundle field method",
+      "lines": 557
+    },
+    "binding": {
+      "bytes": 5809,
+      "sha256": "85283a079f3d9dadd50585c7f6d28294d04c5d39614ebb0ced50ebe33278dd32",
+      "git_blob": "9ed93eec4486151c562056e93a1895b908daf33e"
+    },
+    "intended_source": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "intended_tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7"
+  },
+  "scope": {
+    "reviewed": "Entire 39092-byte current narrow driver and 5809-byte pending binding. Task-private SSH lifecycle, partial-start and private-key cleanup, single actual public MCP job ownership, deadline/reservations and terminal acceptance.",
+    "not_reviewed_or_executed": "Cancelled four-scene supervisor was not given a full independent pass. No AST, host calls, source writes, daemon, agent, SSH, MCP, Cargo, solver, producer or target execution by this review.",
+    "source_tool_binary_binding_review_owner": "root",
+    "actual_new_option_qualification": "PENDING_ACTUAL_SELECTED_TRUST_RUN"
+  },
+  "observations": [
+    {
+      "id": "SST-LIFE-01",
+      "lines": "75-169, 430-443",
+      "conclusion": "SSH and PublicMCP objects are assigned to outer cleanup handles before start. Their reports are attached before fallible startup. A partial start remains reachable from finally."
+    },
+    {
+      "id": "SST-LIFE-02",
+      "lines": "88-119, 189-208",
+      "conclusion": "Each new private key path is initially absent under the owned 0700 private directory. A keygen finally block registers actual regular owned single-link inode/device identity even when generation fails. Close removes only matching registered private-key inodes; a remaining unconfirmed attempted path is a cleanup HOLD."
+    },
+    {
+      "id": "SST-LIFE-03",
+      "lines": "120-168, 181-207",
+      "conclusion": "A new loopback-only sshd and foreground isolated agent use task-private configuration, keys, authorized_keys, socket and known_hosts. Public key authentication is required, root/password/forwarding paths are disabled, and global SSH/known_hosts files are not written by this setup. Log-close errors are accumulated without bypassing private-key cleanup."
+    },
+    {
+      "id": "SST-LIFE-04",
+      "lines": "19-46, 170-208, 276-306, 488-511",
+      "conclusion": "Setup subcommands and local MCP/SSH processes have explicit retained handles. Failure paths use their own process groups; waits are bounded by min(DEADLINE+3, now+3). Local cleanup exceptions cannot skip the subsequent outer SSH cleanup call. Cleanup errors prevent final PASS."
+    },
+    {
+      "id": "SST-LIFE-05",
+      "lines": "236-275, 363-371, 444-481, 489-505",
+      "conclusion": "Exactly one process_start call exists for /usr/bin/true with the fixed original key, args and private cwd. The method binds returned job ID/host/executable/args/key, observes that same owner, reads its empty EOF streams, requires a one-job final inventory and rechecks the same successful complete/durable/publication-confirmed terminal. Failure cleanup only observes/cancels original inventory jobs; it contains no replacement start."
+    },
+    {
+      "id": "SST-LIFE-06",
+      "lines": "317-318, 335-336, 429, 236-245, 489-542",
+      "conclusion": "One supplied absolute deadline is constrained to at most 180 seconds from entry. Ordinary commands/RPCs use remaining time and a 30-second final-identity reserve; the one payload timeout remains 10 seconds. Cleanup calls consume the same deadline and at most its additional 3 seconds, rather than adding repeated qualification budgets. Source/method/tool/binary/config/trust final checks and a deadline check precede PASS."
+    },
+    {
+      "id": "SST-LIFE-07",
+      "lines": "377-427",
+      "conclusion": "Pending complete caller review, original fa3b success/result, fresh artifact/publication and true executable identity are real launch prerequisites. The currently published binding is intentionally incomplete and cannot be treated as execution-ready."
+    },
+    {
+      "id": "SST-LIFE-08",
+      "lines": "530-556",
+      "conclusion": "Final success also requires local stdio EOF/zero exit, local cleanup confirmation, the same original job terminal, one start and an actual sshd Accepted publickey observation. The summary digest is emitted with the controller's original stdout and must be bound to that controller's actual terminal."
+    }
+  ],
+  "confirmed_blockers": [],
+  "limitations_and_required_interpretation": [
+    "This is a static lifecycle review, not evidence that the selected known-host option has run successfully.",
+    "The method uses explicit local process-group signaling/wait/poll plus the public process owner's terminal. It does not itself run a subreaper/ECHILD proof of all historical descendants, so do not label it such.",
+    "Parent file I/O and finalization checks are cooperative. Retain the original outer 183-second transport/process terminal, exit, complete streams and emitted summary SHA; a detached summary marked PASS is not sufficient finality under a hard interruption or I/O failure.",
+    "After an unobserved original start, a later empty local inventory is only a current observation and does not prove historical nonexecution. The original failure/uncertainty must remain and must not trigger another start.",
+    "The existing hosted four-scene result and cancelled private four-scene method do not establish the new selected-trust option. This narrow method makes no HIA, package, cold, ARM, lowering, proof or whole-backend qualification claim.",
+    "This review does not accept unresolved binding placeholders or substitute old binary/source/tool identities. Actual launch request and original terminal remain to be reviewed when available."
+  ],
+  "counts": {
+    "AST": 0,
+    "h": 0,
+    "source_edits": 0,
+    "tests": 0,
+    "SSH": 0,
+    "MCP": 0,
+    "Cargo": 0,
+    "native": 0,
+    "solver": 0
+  },
+  "continues_on_revision": true
+}

@@ -546,7 +546,7 @@
     "Source closure has1016 listed members plus its contract:1017 files.",
     "Full803406-byte source map direct root read remains pending; complete published tree and all20 changed blobs were independently checked."
   ],
-  "followup_snapshot_utc": "2026-12-12T17:55:36Z",
+  "followup_snapshot_utc": "2026-12-12T18:49:41Z",
   "actual_matching_cold": {
     "schema": "hepta.audit.root-048-matching-cold-review.v1",
     "source_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
@@ -984,6 +984,111 @@
     "native7-originals.json",
     "native6-originals.json",
     "original-source-formal-ci.json",
-    "original-ndu-ci.json"
-  ]
+    "original-ndu-ci.json",
+    "original-native-ci.json",
+    "platform-original-route-review.json"
+  ],
+  "actual_original_native_ci": {
+    "status": "ORIGINAL_SUCCESS",
+    "run": 48994784763,
+    "job": 150697321123,
+    "head": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "actual_checkout": "c42e57fd7a5bdeb059dfd63e3b3bc71dc8c0d7b2",
+    "actual_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "tree_equals_head": true,
+    "steps_success": 79,
+    "steps_total": 79,
+    "original_log": {
+      "bytes": 531549,
+      "sha256": "81463b912a8a65ffa13a6890de5009535be7cfc402b428da360f6d276b190be7",
+      "full_read": true,
+      "first_line": "﻿2026-12-12T16:58:02.0297590Z Current runner version: '2.338.2'",
+      "last_nonempty_line": "2026-12-12T18:17:20.2761259Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    "unittest_groups": 53,
+    "distinct_test_sum_not_inferred": true,
+    "artifact_zip_read": false,
+    "evidence": "evidence/048744-six-owner/original-native-ci.json",
+    "new_device_qualification": false
+  },
+  "platform_route_gap": {
+    "schema": "hepta.audit.root-six-owner-target-qualification-gap.v1",
+    "state": "EXACT_048_EXISTING_QUALIFIERS_USE_HOSTED_PRODUCERS_NEW_RAW_WORKER_RETAINED_OBJECT_PATH_REQUIRED",
+    "source": {
+      "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "tree": "146b81935adce50218282855464ccdf1cb8f92ec"
+    },
+    "original_sources": [
+      {
+        "path": "hepta/hia_json_preflight_native.py",
+        "blob": "585946dad868dea2c2977a66ba5d0e714e924238",
+        "bytes": 9406,
+        "sha256": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea",
+        "finding": "NativeHiaJsonImage constructor explicitly requires Linux x86_64 LP64; do not execute its images on Mac/Android.",
+        "reviewed_lines": [
+          74,
+          91
+        ]
+      },
+      {
+        "path": "hepta/hia_arm64_scalar_core_json_native.py",
+        "blob": "69582a82f1d0a4d2c8370ac1a8b34bec12f5652a",
+        "bytes": 13186,
+        "sha256": "621f0f90c958ad7890516fdecf688af10658e4e0ed9d70dae9a8509e669d2bb9",
+        "finding": "Public dict/Program path maps selected JSON owners but explicitly does not claim raw-intake entrypoint history; require actual raw-artifact worker records.",
+        "reviewed_lines": [
+          [
+            92,
+            139
+          ],
+          [
+            181,
+            207
+          ]
+        ]
+      },
+      {
+        "path": "tools/qualify_hia_macos_arm64_scalar.py",
+        "blob": "952efca4642d7db4c26ad2dda8a9e11e2b3883f4",
+        "bytes": 23156,
+        "sha256": "44035426b0179efa0c859db61a56534dfb6ad7500b9f1ff995adbe42e6090810",
+        "finding": "Existing actual macOS branch imports hosted build/emit and rejects ambient native selectors; it does not qualify six-owner production.",
+        "reviewed_lines": [
+          320,
+          359
+        ]
+      },
+      {
+        "path": "tools/qualify_hia_android_arm64_scalar.py",
+        "blob": "dc72653e3c856628febd938a22fea04d2d472cd3",
+        "bytes": 28288,
+        "sha256": "a965570b12710b2abc0354db1419eb6976047a3a00fd4c3d0b7d02e31d0699e5",
+        "finding": "Existing Android qualifier imports hosted build/emit; original device binding and controls remain useful but do not establish six-owner production.",
+        "reviewed_lines": [
+          302,
+          366
+        ]
+      }
+    ],
+    "implementation_in_progress": {
+      "authoring": "Strict retained-object reader plus explicit existing qualifier branches and eight Source metadata controls, independent producer/consumer source identities",
+      "actual_parent": null,
+      "actual_generated_objects": 0,
+      "AST": 0,
+      "source_tests": 0,
+      "mac_runs": 0,
+      "android_runs": 0
+    },
+    "acceptance": {
+      "fresh_raw_worker_objects": 22,
+      "fixtures_per_device": 11,
+      "oracle_inputs_per_device": 868,
+      "original_import_and_emit_requests": true,
+      "typed_receipts": true,
+      "all_six_component_manifests": true,
+      "actual_target_owner_terminal_and_streams": true,
+      "old_objects_may_substitute": false,
+      "full_phone_app_gpu_npu_claim": false
+    }
+  }
 }

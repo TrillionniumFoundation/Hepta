@@ -1,0 +1,87 @@
+{
+  "schema": "hepta.audit.keyword-https-original-start-and-readonly-reconciliation.v1",
+  "scope": "Transport only, not qualification",
+  "abort_original_blob": "efceedd390aba898a0c141dbc7ba7d938fd0e436",
+  "review_blob": "ecb3b0579b4ac851208c3dd21533cc7b587e824a",
+  "original_process_request": {
+    "host": "ai395",
+    "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "\"\"\"Transport only: one public HTTPS blob, exact hash, create-new destination.\"\"\"\nimport base64,hashlib,json,os,stat,time,urllib.request\nfrom pathlib import Path\nPARENT=Path(\"/home/qq/hepta-a6095-keyword-method-input-v1\")\nDEST=PARENT/\"incoming-payload-https-v1.json\"\nGIT=\"2808dc329a9d1cfe33c655318f22c79008eeb8cf\"\nURL=\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/\"+GIT\nSHA=\"09015d66b8cd7494408446a451cb584625ae120848b76f5d7d358e663b2bcc02\"\nSIZE=543371\nMAX_HTTP=1048576\nSTART=time.monotonic()\nDEADLINE=START+45\nos.umask(0o077)\ndef require(ok,message):\n    if not ok:raise ValueError(message)\ndef timely():\n    require(time.monotonic()<DEADLINE,\"transport deadline exceeded\")\ndef identity(data):\n    require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA\n      and hashlib.sha1(b\"blob \"+str(len(data)).encode()+b\"\\0\"+data).hexdigest()==GIT,\n      \"exact frozen payload identity differs\")\ndef checked_existing():\n    before=DEST.lstat()\n    require(stat.S_ISREG(before.st_mode) and before.st_nlink==1\n      and before.st_uid==os.geteuid() and not before.st_mode&0o022\n      and before.st_size==SIZE,\"existing destination is not the exact owned ordinary payload\")\n    with DEST.open(\"rb\") as stream:\n        opened=os.fstat(stream.fileno())\n        require((opened.st_dev,opened.st_ino)==(before.st_dev,before.st_ino),\"destination replaced\")\n        data=stream.read(SIZE+1)\n        after=os.fstat(stream.fileno())\n    final=DEST.lstat()\n    stable=lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_uid,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)\n    require(stable(before)==stable(after)==stable(final),\"destination changed while read\")\n    identity(data)\n    return final\nparent=PARENT.lstat()\nrequire(stat.S_ISDIR(parent.st_mode) and parent.st_uid==os.geteuid()\n  and not parent.st_mode&0o022 and PARENT.resolve()==PARENT,\"ordinary owned existing task parent required\")\ntry:DEST.lstat()\nexcept FileNotFoundError:existed=False\nelse:existed=True\nif existed:\n    result=checked_existing()\nelse:\n    class NoRedirect(urllib.request.HTTPRedirectHandler):\n        def redirect_request(self,req,fp,code,msg,headers,newurl):\n            raise ValueError(\"redirect refused; only the fixed HTTPS endpoint is allowed\")\n    opener=urllib.request.build_opener(NoRedirect())\n    request=urllib.request.Request(URL,headers={\n      \"Accept\":\"application/vnd.github+json\",\"User-Agent\":\"Hepta-exact-payload-transport/1\"},method=\"GET\")\n    timely()\n    with opener.open(request,timeout=min(10,max(0.001,DEADLINE-time.monotonic()))) as response:\n        require(response.status==200 and response.geturl()==URL,\"unexpected fixed-endpoint response\")\n        length=response.headers.get(\"Content-Length\")\n        require(length is None or int(length)<=MAX_HTTP,\"HTTP body exceeds bounded transport cap\")\n        parts=[];count=0\n        while True:\n            timely()\n            part=response.read(min(65536,MAX_HTTP+1-count))\n            if not part:break\n            parts.append(part);count+=len(part)\n            require(count<=MAX_HTTP,\"HTTP body exceeds bounded transport cap\")\n        timely()\n    envelope=json.loads(b\"\".join(parts))\n    require(type(envelope) is dict and envelope.get(\"sha\")==GIT\n      and envelope.get(\"size\")==SIZE and envelope.get(\"encoding\")==\"base64\"\n      and type(envelope.get(\"content\")) is str,\"unexpected public Git blob envelope\")\n    encoded=b\"\".join(envelope[\"content\"].encode(\"ascii\").split())\n    data=base64.b64decode(encoded,validate=True)\n    identity(data);timely()\n    now=PARENT.lstat()\n    require((now.st_dev,now.st_ino)==(parent.st_dev,parent.st_ino)\n      and PARENT.resolve()==PARENT,\"task parent changed before publication\")\n    fd=os.open(DEST,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)\n    try:\n        view=memoryview(data)\n        while view:\n            timely();written=os.write(fd,view)\n            require(written>0,\"short destination write\");view=view[written:]\n        os.fsync(fd)\n    finally:os.close(fd)\n    result=checked_existing()\ntimely()\nprint(json.dumps({\"schema\":\"hepta.audit.exact-keyword-payload-https-recovery.v1\",\n \"status\":\"EXISTING_VERIFIED\" if existed else \"CREATED_AND_VERIFIED\",\n \"path\":str(DEST),\"bytes\":SIZE,\"sha256\":SHA,\"git_blob\":GIT,\n \"uid\":result.st_uid,\"nlink\":result.st_nlink,\"mode\":stat.S_IMODE(result.st_mode),\n \"elapsed_seconds\":time.monotonic()-START,\"internal_total_seconds\":45,\n \"http_requests\":0 if existed else 1,\"retries\":0,\n \"source_stage_metadata_qualification_started\":False},sort_keys=True))\n"
+    ],
+    "cwd": "/home/qq",
+    "timeout_seconds": 60,
+    "memory_max_bytes": 134217728,
+    "idempotency_key": "a6095-keyword-exact-payload-https-recovery-v1-09015d66b8cd"
+  },
+  "original_process_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/h.process_start`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+      }
+    ],
+    "isError": true
+  },
+  "actual_process_job_id": null,
+  "actual_process_launch_state": "UNKNOWN_NO_RETURNED_JOB_ID",
+  "actual_process_outcome": "UNKNOWN",
+  "original_list_request": {
+    "idempotency_key": "a6095-keyword-https-original-process-list-v1-2c362546",
+    "operation": {
+      "tool": "process_list",
+      "arguments": {
+        "host": "ai395"
+      }
+    }
+  },
+  "original_list_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/h.operation_start`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+      }
+    ],
+    "isError": true
+  },
+  "same_key_reconcile_request": {
+    "idempotency_key": "a6095-keyword-https-original-process-list-v1-2c362546",
+    "operation": {
+      "tool": "process_list",
+      "arguments": {
+        "host": "ai395"
+      }
+    }
+  },
+  "same_key_reconcile_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"admission_is_not_dispatch_completion\":true,\"async_state\":\"queued\",\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"execution_resume_after_restart\":false,\"idempotency_binding_retained\":true,\"operation_id\":\"f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9\",\"ownership_scope\":\"authenticated_private_operator_credential\",\"reused\":false,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"process_list\"}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "actual_list_operation_id": "f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9",
+  "list_status01_request": {
+    "operation_id": "f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9"
+  },
+  "list_status01_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"async_state\":\"running\",\"audit_metadata_available\":true,\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"cancellation_does_not_prove_remote_effect_stopped\":true,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"early_return_async_start_supported\":true,\"execution_resume_after_restart\":false,\"operation_id\":\"f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9\",\"original_payload_is_not_transport_delivery_proof\":true,\"owned_future_active\":true,\"ownership_scope\":\"authenticated_private_operator_credential\",\"payload_available\":false,\"remote_termination_confirmed\":false,\"result_state\":\"unavailable\",\"retention_max_original_bytes\":1048576,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"process_list\"}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "downloads_restarted": 0,
+  "stage_started": false,
+  "metadata_started": false,
+  "qualification_started": false
+}

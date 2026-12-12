@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.runtime93269-acceptance-followup.v1",
-  "snapshot_utc": "2026-12-12T17:55:36Z",
+  "snapshot_utc": "2026-12-12T18:49:41Z",
   "source_commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
   "source_tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
   "source_files": 5365,
@@ -267,7 +267,7 @@
   },
   "new_private_rust_stdio": {
     "job": "1a26b3f4d63-10ced-fa3b",
-    "status": "AGGREGATE_AUTHORITY_AND_ORIGINAL_STDOUT_PASS_GROUP_DETAILS_PENDING",
+    "status": "ORIGINAL_COMPLETE_SUMMARY_READ_FOUR_SELECTED_GROUPS_PASS",
     "qualification_seconds": 2640,
     "cleanup_seconds": 3,
     "cargo_jobs": 1,
@@ -276,7 +276,7 @@
       "hia": 87,
       "execution_ssh_trust": 12
     },
-    "passing_results_assigned": "Aggregate PASS only; individual group details unread",
+    "passing_results_assigned": "All four original selected group records fully read and independently matched to exact-source GitHub test names",
     "original_small_chain": {
       "schema": "hepta.audit.root-runtime-fa3b-original-small-chain.v1",
       "source": {
@@ -337,7 +337,76 @@
       "status": "AGGREGATE_AUTHORITY_AND_ORIGINAL_STDOUT_PASS_GROUP_DETAILS_PENDING",
       "caller_review_pending": true,
       "explicit_selected_trust_live_pending": true
-    }
+    },
+    "summary": {
+      "blob": "ce3d534c8938dfbe8ee9fa9c555d5e26586b391b",
+      "bytes": 79462,
+      "sha256": "610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b",
+      "full_get_readback": true,
+      "lossless_integer_parse": true,
+      "status": "PASS",
+      "elapsed_seconds": 1843.1938266023062
+    },
+    "actual_per_mode": {
+      "hia": {
+        "passed": 87,
+        "failed": 0,
+        "ignored": 0
+      },
+      "execution_ssh_trust": {
+        "passed": 12,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    "root_original_byte_reassembly": {
+      "schema": "hepta.audit.root-runtime-fa3b-original-read-reassembly.v1",
+      "status": "FULL_ORIGINAL_BYTES_REASSEMBLED_FROM_TWO_VERSION_BOUND_NATIVE_SDK_RESULTS",
+      "prefix_bundle": "bca3e82aa99bad60aa4f7f42dbf34935a65bd7b5",
+      "tail_recovery_bundle": "468e26b8222d13af8ac5e5184a8faf1a7baa2c7e",
+      "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/summary.json",
+      "version": "66306:64887110:79462:1797097485108601696:1797097485108601696",
+      "parts": [
+        {
+          "offset": 0,
+          "bytes": 65536,
+          "sha256": "1cd2bb5c38f5ec5b0f6c73c29b20130208fb3ecf7d04a6f94c117e545cfdf735",
+          "eof": false
+        },
+        {
+          "offset": 65536,
+          "bytes": 13926,
+          "sha256": "1f34848a5344b6e2e8b9fdccf6235f500bac8369796bd7b8c99343f5d579637a",
+          "eof": true
+        }
+      ],
+      "complete_bytes": 79462,
+      "sha256": "610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b",
+      "exact_git_blob_bytes_equal": true,
+      "original_sdk_hashes_verified": [
+        "d89e5ffa2b2ebe0579ab9e2bbe35cf1640c63989bd96c8488c89fc4552da08ba",
+        "7cca368e0af8a781bc5d64af9b889130064eb3c459d11bb8b32e6c83972fbc2b"
+      ],
+      "readonly_process_original_unknown_not_replayed": true,
+      "new_qualification_runs": 0
+    },
+    "fresh_private_binary": {
+      "bytes": 57471616,
+      "invocation": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/artifacts/hepta-runtime",
+      "resolved": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/artifacts/hepta-runtime",
+      "sha256": "7cefff9a200cc194bd39933a094d25b160099b721cc2951ed83552f2b9b0eba1"
+    },
+    "whole_original_commands": 21,
+    "whole_seconds": 1843.1938266023062,
+    "source_and_tools_and_17_prior_artifacts_unchanged": true,
+    "binary_publication_original_read": false,
+    "stdio_detail_original_read": false,
+    "stdio_tool_count_from_summary": 124,
+    "ssh_calls": 0,
+    "worker_request_calls": 0,
+    "final_integration_acceptance": "HOLD_PENDING_COMPLETE_CALLER_REVIEW_AND_ACTUAL_SSH",
+    "full_summary_evidence": "evidence/runtime-93269/fa3b-complete-summary.json",
+    "root_review_evidence": "evidence/runtime-93269/fa3b-complete-root-review.json"
   },
   "caller_reference_review": {
     "scope": "Complete Rust records present in the original65536-byte prefix only; incomplete next record and all suffix unread",
@@ -436,7 +505,20 @@
       "Only complete records from first65536 bytes of original543599-byte inventory were parsed; suffix and incomplete next record remain unread. Final complete caller review stays pending."
     ]
   },
-  "explicit_selected_trust_real_OpenSSH": "PENDING_NARROW_SAME_SOURCE_ROUTE",
+  "explicit_selected_trust_real_OpenSSH": {
+    "state": "STATIC_METHOD_ROOT_AND_INDEPENDENT_ACCEPTED_ACTUAL_BINDING_AND_RUN_PENDING",
+    "method": "evidence/runtime-93269/selected-trust-live-method.json",
+    "root_review": "evidence/runtime-93269/selected-trust-root-review.json",
+    "independent_review": "evidence/runtime-93269/selected-trust-independent-review.json",
+    "selected_binary_sha256": "7cefff9a200cc194bd39933a094d25b160099b721cc2951ed83552f2b9b0eba1",
+    "remaining_inputs": [
+      "Complete caller inventory and review",
+      "Original new-build-publication and stdio detail files",
+      "Current /usr/bin/true and tool/source identity",
+      "No-placeholder final binding"
+    ],
+    "actual_SSH_runs": 0
+  },
   "private_four_scene_v1": {
     "schema": "hepta.audit.root-private-ssh-method-static-review.v1",
     "source_pair": {
@@ -530,24 +612,75 @@
   "broad_jobs": [
     {
       "job": 150717243681,
-      "name": "Rust exact-head validation",
-      "status": "in_progress",
-      "conclusion": null,
-      "active": [
-        "Test in isolated processes"
-      ]
+      "name": "exact_head",
+      "status": "completed",
+      "conclusion": "success",
+      "active": []
     },
     {
       "job": 150717243990,
-      "name": "Rust prospective-merge validation",
-      "status": "in_progress",
-      "conclusion": null,
-      "active": [
-        "Test in isolated processes"
-      ]
+      "name": "prospective_merge",
+      "status": "completed",
+      "conclusion": "success",
+      "active": []
     }
   ],
   "old_f580_failure_and_f72c_success_preserved": true,
+  "broad_jobs_observed_utc": "2026-12-12T18:49:41Z",
+  "broad_original": {
+    "status": "ORIGINAL_BOTH_LANES_SUCCESS",
+    "run": 49000920130,
+    "source_head": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+    "jobs": [
+      {
+        "id": 150717243681,
+        "checkout": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+        "kind": "exact_head",
+        "steps": 30,
+        "conclusion": "success",
+        "log_bytes": 1330567,
+        "log_sha256": "f8f283ad2545b8fd7cd65661de9a3a91f7566d4b5ad821a07be70eab6e8f8e9f"
+      },
+      {
+        "id": 150717243990,
+        "checkout": "6e068419bae2a238921cb3f88d86429ade7a9873",
+        "kind": "prospective_merge",
+        "tree_equals_head": true,
+        "steps": 26,
+        "conclusion": "success",
+        "log_bytes": 1312933,
+        "log_sha256": "ef8bfa3698710b9bb3bf118ccc12462cb55efc9cbaabf1f1558d3c062ce970a4"
+      }
+    ],
+    "per_lane_modes": [
+      {
+        "mode": "all_features",
+        "run": 2786,
+        "passed": 2786,
+        "skipped": 46,
+        "hia_passed": 87,
+        "trust_passed": 12
+      },
+      {
+        "mode": "no_default_features",
+        "run": 2741,
+        "passed": 2741,
+        "skipped": 34,
+        "hia_passed": 87,
+        "trust_passed": 12
+      }
+    ],
+    "no_unique_sum_across_modes_or_lanes": true,
+    "release_binary_sha256": "86054ecc6345d2fe0766e4a5204704e5b8e8f1907f78351dbc6a5e67ef4a1fc6",
+    "release_cancellation_recovery_and_backpressure_pass": true,
+    "exact_head_release_rea_parser_syscall_and_static_zip_pass": true,
+    "evidence": "evidence/runtime-93269/original-broad-ci.json",
+    "full_original_logs_get_verified": true,
+    "artifact_zip_bytes_read": false,
+    "new_six_owner_candidate_covered": false,
+    "live_selected_trust_covered": false
+  },
   "evidence_files": [
     "source-publication-review.json",
     "formatted-source.patch",
@@ -558,7 +691,17 @@
     "fa3b-original-terminal-small-chain.json",
     "caller-prefix-review.json",
     "private-four-scene-v1-review.json",
-    "private-four-scene-v2-review.json"
-  ],
-  "broad_jobs_observed_utc": "2026-12-12T17:41:26Z"
+    "private-four-scene-v2-review.json",
+    "original-broad-ci.json",
+    "original-exact-head-ci.log",
+    "original-prospective-merge-ci.log",
+    "fa3b-complete-summary.json",
+    "fa3b-prefix-originals.json",
+    "fa3b-tail-originals.json",
+    "fa3b-complete-root-review.json",
+    "fa3b-readonly-diagnostic-unknown.json",
+    "selected-trust-live-method.json",
+    "selected-trust-independent-review.json",
+    "selected-trust-root-review.json"
+  ]
 }
