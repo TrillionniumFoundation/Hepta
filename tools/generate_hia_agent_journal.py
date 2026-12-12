@@ -352,8 +352,25 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return 4294967293
     tool = field(w, 0, 1)
     arguments = field(w, 0, 2)
-    if tool == 18446744073709551615 or arguments == 18446744073709551615 or get(w, 96) != 2:
+    if tool == 18446744073709551615 or arguments == 18446744073709551615:
         return 4294967293
+    backend = field(w, 0, 8)
+    if backend == 18446744073709551615:
+        if get(w, 96) != 2:
+            return 4294967293
+    else:
+        if get(w, 96) != 3:
+            return 4294967293
+        record = 64 + backend * 56
+        if get(w, record) != 4 or get(w, record + 32) != 64:
+            return 4294967293
+        start = get(w, record + 24)
+        index = 0
+        while index < 64:
+            value = byte(w, start + index)
+            if value < 48 or (value > 57 and value < 97) or value > 102:
+                return 4294967293
+            index = index + 1
     put(w, 56, 0)
     count = serialize(s, o, w, 0)
     status = digest_into(o, w, count, p + 64)
@@ -693,7 +710,8 @@ def source_program():
     return '\n'.join((
         ENTRY.replace('MAGIC_VALUE', str(MAGIC)), catalog_program(),
         matcher('tool_code', TOOLS),
-        matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error')),
+        matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error',
+                               'selfhost_execution_backend')),
         matcher('value_code', ('completed', 'rejected')),
         literal('key_prefix', b'{"key":'), literal('key_tool', b',"tool":'),
         literal('cost_prefix', b'{"error":'), literal('null_literal', b'null'),

@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+  "catalog_sha256": "946d9b5fb2fbcd6768c6de1810ce03e879d70717bdef1e8640e37e908c9ff140",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "857923fb857eb68fe504fe8c5061c583611b0c9c7bc10c2173a9da3a01c9b2fd",
+  "generator_sha256": "091a2c72ed6cdf75b497325be49d1ccbd7014a226dbeeea5d5bbe3db07575a55",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 92,
+  "check_count": 140,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -310,6 +310,146 @@
       "expected": "reject"
     },
     {
+      "case": "emit.hosted_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.hosted_proof_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.hosted_proof_MACHO64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_MACHO64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_MACHO64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_MACHO64_reject_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_MACHO64_reject_selfhost_delivery_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.hosted_proof_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.hosted_proof_ELF64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_ELF64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_ELF64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_proof_ELF64_reject_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_require_hosted_scalar_object_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.hosted_ELF64_reject_selfhost_delivery_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
       "case": "emit.reject_llvm_codegen_used",
       "passed": true,
       "expected": "reject"
@@ -348,6 +488,106 @@
       "case": "verify.complete_proof_scope",
       "passed": true,
       "expected": "accept"
+    },
+    {
+      "case": "verify.arm_core_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.arm_native_MACHO64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.arm_MACHO64_require_hosted_scalar_object_proof_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_reject_hosted_scalar_object_proof_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_reject_x86_method",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_MACHO64_require_opt_in",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_core_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.arm_native_ELF64",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.arm_ELF64_require_hosted_scalar_object_proof_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_reject_hosted_scalar_object_proof_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_reject_x86_method",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.arm_ELF64_require_opt_in",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "verify.selfhost_shared_method_shape",

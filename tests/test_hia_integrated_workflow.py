@@ -103,6 +103,19 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self._assert_complete_native_ci(
             'Native request journal decisions and actual SQL crash controls', 'PYJOURNAL')
 
+    def test_arm64_encoding_ci_retains_source_cold_selection_and_zero_anomalies(self):
+        name = 'Native HIA A64 encoding and explicit object identity controls'
+        self._assert_complete_native_ci(name, 'PYA64ENCODING')
+        self.assertIn("loadTestsFromName('tests.test_hia_arm64_encoding_native')", script(name))
+        self.assertIn('          HEPTA_HIA_ARM64_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_ARM64_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-encoding-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests'",
+                      script('Core source and independent reference controls'))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('arm64_encoding'), 1)
+
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):
         name = 'Native execution budgets and both request-journal lifecycles'
         self._assert_complete_native_ci(name, 'PYBUDGET')

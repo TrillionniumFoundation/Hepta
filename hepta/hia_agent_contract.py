@@ -24,12 +24,16 @@ DISCOVERY_FILES = (
     "HIA_SAFE_CORE_MACHINE_VALIDATION.md",
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
+    "HIA_AGENT_ARM64_OBJECT_V1.md",
+    "HIA_AGENT_ARM64_OBJECT_PROOF_V1.md",
+    "HIA_ARM64_NATIVE_ENCODING.md",
 )
 
 
 NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/machine_plan.hepta',
     'examples/hia_bootstrap/machine_encoding.hepta',
+    'examples/hia_bootstrap/arm64_encoding.hepta',
     'examples/hia_bootstrap/machine_state.hepta',
     'examples/hia_bootstrap/machine_instructions.hepta',
     'examples/hia_bootstrap/worker_report.hepta',
@@ -191,6 +195,10 @@ PUBLICATION_BUILD_FILES = (
     'tools/generate_hia_artifact_publication.py',
 )
 
+# Explicit executable Python validation resource, source-bound like the worker.
+# An installed worker must not rely on a development checkout/tools directory.
+OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
+
 
 def catalog():
     data = CATALOG_PATH.read_bytes()
@@ -211,12 +219,17 @@ def installation_manifest():
     for filename in DISCOVERY_FILES:
         path = _agent_resource_path("docs/" + filename)
         entries["docs/" + filename] = sha256(path.read_bytes()).hexdigest()
-    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES):
+    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES, *OBJECT_VALIDATION_FILES):
         entries[native_source] = sha256(_agent_resource_path(native_source).read_bytes()).hexdigest()
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
     from .hia_compiler_producer import selected_compiler_producer
+    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
     producer = selected_compiler_producer()
+    hosted = selected_hosted_scalar_producer()
+    if hosted is not None:
+        hosted.check_selection()
+        producer = hosted
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

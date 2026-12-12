@@ -63,7 +63,10 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         builder = getattr(importlib.import_module(module), name)
         self.assertEqual((row["target"], row["profile"], row["producer"]), (TARGET, PROFILE, "hosted-python"))
         self.assertFalse(row["self_hosted"])
-        self.assertFalse(row["mcp_producer_available"])
+        self.assertTrue(row["mcp_producer_available"])
+        self.assertEqual(row["mcp_selection"], "administrator --hosted-scalar-object-profile")
+        self.assertFalse(row["mcp_default_selected"])
+        self.assertFalse(row["mcp_evaluate_adopt_supported"])
         self.assertEqual(entries["direct-machine"]["entry"], "hepta.hia_program_native.build_program_machine")
         for typ in ("u8", "u32", "u64"):
             with self.subTest(typ=typ), patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected host tool")):
