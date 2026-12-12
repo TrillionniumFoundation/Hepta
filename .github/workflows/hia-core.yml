@@ -19,7 +19,7 @@ jobs:
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Separate keyword-module source and workspace controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests tests.test_hia_selfhost_keyword_child_snapshot
       - name: Regenerate actual HIA sources
         run: |
           set -eu
