@@ -6,6 +6,40 @@ This change installs the exact 371,742 bytes recovered from that actual native s
 
 The constructor author now reapplies the existing strict nominal request admission and command dispatch transforms to its freshly authored complete owner. Both transforms still validate their complete predecessor bytes. Empty-directory and repeated regeneration reproduce all three retained output files without reading predecessor fixtures or copying an existing generated owner.
 
-The repair passed 34 contract, input-capture and constructor source tests on CPython 3.12.16, with zero failures, errors or skips. A fresh complete native cold run and all downstream release, installation, Worker, MCP and adoption gates remain required.
+The repair passed 34 contract, input-capture and constructor source tests on CPython 3.12.16, with zero failures, errors or skips. The subsequent complete native cold result is recorded below. Downstream release, installation, Worker, MCP and adoption gates retain their separate required scopes.
 
 The machine-readable [repair record](native-contract-repair.json) identifies the original artifact, exact journal member and record, product hashes and changed paths. Original failure: [workflow run 48811819742](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48811819742), [native job 150076901757](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48811819742/job/150076901757).
+
+## Complete native cold replay
+
+Public commit `5e29f485d79fe4bcdd05f0f19fe9d9191556af27`, tree
+`27c04ecc9a34e9de484a7cd212d499f7bea3c7ab`, completed the original native
+cold campaign on ROG with `NATIVE_COLD_SELFHOST_REPLAY_PASS`. Its 60 phases
+retain all 479,890 executed nodes, sealed archives and confirmed cleanup.
+All 14 report checks and all 19 qualification families, for both the original
+and modified compilers, passed. The captured source inventory has 1,878 entries.
+
+The actual B1, B2 and B3 compiler flats have the same SHA-256:
+`cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03`.
+The complete launch, including bootstrap construction, took 189.271 seconds.
+The nested cold work took 86.101 seconds and cleanup took 0.026 seconds,
+within the unchanged 180-second work and 3-second cleanup limits. The
+Python observer was CPython 3.14.4; this is a physical native run, not a claim
+that the hosted CI jobs have passed.
+
+The [qualification record](native-cold-qualified.json) binds the actual public
+source, command, process-owner receipt, generation hashes and previous failed
+attempts. The [complete original report](native-cold-report.json.gz) is a
+lossless gzip copy of the native-produced JSON. Its uncompressed SHA-256 is
+`31bb4f725f7ccfa19f0a4a39b58aac65fdf41c1560e8afcfbdde9559877a8194`.
+
+The earlier AI MAX run at `2576b74d3d6538af6f03f2e6d2398cb393c4c300`
+timed out inside the original 180-second cold owner after 30 phase journals.
+The first ROG output path was rejected because of the existing `/tmp/.git`
+ancestor; the successful attempt used a new private directory under the
+account's home. Neither refusal was converted into a pass or addressed by
+relaxing a budget, disabling tracing or changing the output-path guard.
+
+This result qualifies the named complete cold campaign. It does not claim
+installed Worker or MCP behavior, activation, retirement of old running
+references, whole native delivery, or qualification of a later Git commit.

@@ -1,0 +1,182 @@
+{
+  "all_phase_nodes_retained": true,
+  "all_phases_sealed_and_cleaned": true,
+  "architecture": "linux-x86_64",
+  "checks": {
+    "all_19_families_both_compilers": true,
+    "all_independent_references_before_B0": true,
+    "export_manifest_matches_qualification": true,
+    "fresh_home_and_tmp": true,
+    "lossless_phase_archives_verified": true,
+    "native_hia_toolchain_only": true,
+    "nested_full_qualification_pass": true,
+    "nested_process_exit_zero": true,
+    "no_ancestor_git_identity": true,
+    "no_bytecode_cache_created": true,
+    "no_inherited_target_or_successor_images": true,
+    "origin_hashes_preserved": true,
+    "owned_process_tree_cleanup_confirmed": true,
+    "source_export_hashes_preserved": true
+  },
+  "cleanup_wall_limit_seconds": 3,
+  "cold_report": {
+    "compressed_bytes": 98209,
+    "compressed_sha256": "3cddb0601ede7add4d6d0dd8237618f4f6cb49d2d369e769bdc9bf94c652ba97",
+    "path": "native-cold-report.json.gz",
+    "uncompressed_bytes": 259212,
+    "uncompressed_sha256": "31bb4f725f7ccfa19f0a4a39b58aac65fdf41c1560e8afcfbdde9559877a8194"
+  },
+  "command": [
+    "python3",
+    "-B",
+    "tools/replay_hia_native_cold.py",
+    "--output",
+    "/home/qian-qi/hia-self-rewrite-6b961/qualification-r3/hia-cold.json"
+  ],
+  "durable_job_id": "1a2684ce4d1-10ced-bbe1",
+  "earlier_attempts": [
+    {
+      "completed_phase_journals": 30,
+      "host": "ai395",
+      "id": "r1",
+      "nested_leader_returncode": 124,
+      "nested_timed_out": true,
+      "owner_exit": 74,
+      "process_owner_receipt_sha256": "352a70276d6d4674f2a12f93bef94599ddb5d16681a4fd079c1928beffa709c3",
+      "result": "failed",
+      "source_head": "2576b74d3d6538af6f03f2e6d2398cb393c4c300",
+      "stage": "cold qualification",
+      "work_limit_seconds": 180
+    },
+    {
+      "host": "rog",
+      "id": "r2",
+      "next_attempt_change": "new private output under /home/qian-qi; source and gates unchanged",
+      "owner_exit": 65,
+      "reason": "output path under existing /tmp/.git ancestor; original path rejection preserved",
+      "result": "rejected before qualification",
+      "source_head": "5e29f485d79fe4bcdd05f0f19fe9d9191556af27"
+    }
+  ],
+  "generation_sha256": [
+    "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+    "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+    "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+  ],
+  "host": "rog",
+  "installed_worker_mcp_or_adoption_qualification_claimed": false,
+  "later_git_head_qualification_claimed": false,
+  "modified_generation_sha256": [
+    "89625c9a2f2157c24a6b9ce22321242b35cb21ecad0717dd8e539dd467e3f736",
+    "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55",
+    "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+  ],
+  "observed_at_utc": "2026-12-12T03:33:11.952423+00:00",
+  "outer_elapsed_seconds": 189.27145075798035,
+  "phase_count": 60,
+  "phase_node_count": 479890,
+  "process_owner": {
+    "cleanup_elapsed_ns": 26456602,
+    "cleanup_ns": 3000000000,
+    "exit_observed_before_deadline": true,
+    "leader_reaped": true,
+    "leader_returncode": 0,
+    "receipt_base64": "SElBQ09SMDEAAAAAAAAAADqUIQAAAAAACowhAAAAAACiJ7cmJwkCAKIvjQ9RCQIAtAAAAAAAAAAAXtCyAAAAAEKUIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAHsb8yOwkCAAcPkOU7CQIAAAAAAAAAAAABAAAAAAAAACFjUzQ7CQIAAAAAAAAAAAAAEAAAAAAAAABAAAAAAAAAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEKUIQAAAAAA5llqAwAAAAAKjCEAAAAAAAqMIQAAAAAAOpQhAAAAAAACAAAAAAAAAAEAAAAAAAAA0l6qZicJAgBClCEAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAM2jvzI7CQIAQpQhAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAABZuL8yOwkCAEKUIQAAAAAA5llqAwAAAAAKjCEAAAAAAAUAAAAAAAAAWbi/MjsJAgBClCEAAAAAAOZZagMAAAAAAAAAAAAAAAA=",
+    "receipt_bytes": 464,
+    "receipt_sha256": "b68126d1fac09182d86347527265d180c456ef655e57e5bdd9b512af12e43f8c",
+    "status": 0,
+    "timed_out": false,
+    "work_elapsed_ns": 86101231973,
+    "work_seconds": 180
+  },
+  "python_observer": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "qualification_families": {
+    "bulk": {
+      "modified": true,
+      "original": true
+    },
+    "capacity": {
+      "modified": true,
+      "original": true
+    },
+    "cfg": {
+      "modified": true,
+      "original": true
+    },
+    "chain": {
+      "modified": true,
+      "original": true
+    },
+    "cli": {
+      "modified": true,
+      "original": true
+    },
+    "effects": {
+      "modified": true,
+      "original": true
+    },
+    "elf": {
+      "modified": true,
+      "original": true
+    },
+    "explicit-traps": {
+      "modified": true,
+      "original": true
+    },
+    "exports": {
+      "modified": true,
+      "original": true
+    },
+    "keyword": {
+      "modified": true,
+      "original": true
+    },
+    "loan": {
+      "modified": true,
+      "original": true
+    },
+    "multi": {
+      "modified": true,
+      "original": true
+    },
+    "names": {
+      "modified": true,
+      "original": true
+    },
+    "owned": {
+      "modified": true,
+      "original": true
+    },
+    "resource": {
+      "modified": true,
+      "original": true
+    },
+    "scalar-casts": {
+      "modified": true,
+      "original": true
+    },
+    "select": {
+      "modified": true,
+      "original": true
+    },
+    "signed": {
+      "modified": true,
+      "original": true
+    },
+    "tail": {
+      "modified": true,
+      "original": true
+    }
+  },
+  "qualification_wall_limit_seconds": 180,
+  "returncode": 0,
+  "schema": "hepta.hia.self-rewrite-native-cold-audit.v1",
+  "scope": "actual complete native cold replay at the named public Git source",
+  "source_count": 1878,
+  "source_head": "5e29f485d79fe4bcdd05f0f19fe9d9191556af27",
+  "source_tree": "27c04ecc9a34e9de484a7cd212d499f7bea3c7ab",
+  "status": "NATIVE_COLD_SELFHOST_REPLAY_PASS",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "2345ccda4162310f5015d332114036669701a92b514f6b26d9ef0ed9d1290999",
+  "whole_native_delivery_qualification_claimed": false
+}
