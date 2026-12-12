@@ -16,6 +16,8 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_AGENT_HOSTED_OBJECT_TARGETS.md',
+    'tests/test_hia_agent_object_targets.py',
     'docs/HIA_AGENT_SELFHOST_SHARED_V1.md',
     'docs/HIA_SELFHOST_PROFILE_UNION.md',
     'tests/test_hia_agent_selfhost_shared_narrow.py',

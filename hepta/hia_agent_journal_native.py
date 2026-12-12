@@ -371,6 +371,13 @@ def call_with_native_journal(service, tool, arguments, manifest):
                     native_step(session.reserved, acknowledgement=True)
                 elif row.action == CACHE:
                     replay, cached = native_step(session.cached, previous['response'])
+                    try:
+                        service._check_object_target_replay(tool, arguments, cached)
+                    except domain_errors as error:
+                        # This is an observation refusal, not a new terminal
+                        # effect. Preserve the completed row and the existing
+                        # CACHE finish(None) acknowledgement.
+                        return service._error(request_id, error)
                     if replay.action == VERIFY_REPLAY:
                         service._replay_verification(cached, arguments)
                     return cached

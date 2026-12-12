@@ -280,6 +280,39 @@ def _method(claim, status, subject, evidence):
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
         if subject["kind"] == "native_artifact":
+            from .hia_agent_object_target import selected_hosted_object_target
+            selected = selected_hosted_object_target()
+            if selected is not None:
+                # This closed selected-target branch can only describe the
+                # absence of a checker; it never grants proof or execution.
+                _require(status == "unsupported"
+                         and evidence.get("method") == "canonical_lowering_unsupported"
+                         and evidence.get("outcome") == "unsupported"
+                         and evidence.get("hosted_object_target") == selected.name
+                         and evidence.get("profile") == selected.profile
+                         and evidence.get("target") == selected.target
+                         and evidence.get("context") == subject["context"]
+                         and evidence.get("target_profile") == subject["target_profile"]
+                         and evidence.get("backend_profile") == subject["backend_profile"],
+                         "hosted ARM unsupported result differs from its exact selected subject")
+                binding = evidence.get("artifact_binding")
+                _require(type(binding) is dict
+                         and binding.get("candidate_core_sha256") == core
+                         and binding.get("native_artifact") == subject["native_artifact"]
+                         and binding.get("build_receipt") == subject["build_receipt"]
+                         and binding.get("final_image_sha256") == subject["native_artifact"]["sha256"]
+                         and binding.get("object_sha256") == subject["native_artifact"]["sha256"]
+                         and type(binding.get("object_artifact")) is dict
+                         and binding["object_artifact"].get("sha256") == binding.get("object_sha256")
+                         and binding.get("output_kind") == "object"
+                         and binding.get("foreign_buffer_exports") == [],
+                         "hosted ARM unsupported evidence differs from retained Core/object/build inputs")
+                _require(type(evidence.get("reason")) is str and bool(evidence["reason"])
+                         and "solver" in evidence and evidence["solver"] is None
+                         and "validation" in evidence and evidence["validation"] is None
+                         and type(evidence.get("queries")) is list and evidence["queries"] == [],
+                         "hosted ARM unsupported result cannot carry solver or validation authority")
+                return "canonical_lowering_unsupported"
             if evidence.get("method") == SELFHOST_SHARED_METHOD:
                 from .hia_selfhost_shared_proof import consume
                 return consume(status, subject, evidence)

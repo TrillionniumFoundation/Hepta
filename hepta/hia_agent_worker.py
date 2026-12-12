@@ -33,14 +33,22 @@ def main(argv=None):
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-linker")
     parser.add_argument("--selfhost-linker-sha256")
+    from .hia_agent_object_target import TARGET_NAMES, hosted_object_target_scope
+    parser.add_argument("--hosted-object-target", choices=TARGET_NAMES)
     args = parser.parse_args(argv)
+    if args.hosted_object_target is not None and any(value is not None for value in (
+            args.native_helpers_manifest, args.expected_native_helpers_sha256,
+            args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+            args.selfhost_delivery_profile, args.selfhost_linker, args.selfhost_linker_sha256)):
+        parser.error("hosted object targets cannot be combined with selfhost or native-helper selections")
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
     try:
         with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                   delivery_profile=args.selfhost_delivery_profile, linker=args.selfhost_linker,
-                  linker_sha256=args.selfhost_linker_sha256)):
+                  linker_sha256=args.selfhost_linker_sha256),
+              hosted_object_target_scope(args.hosted_object_target)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.
