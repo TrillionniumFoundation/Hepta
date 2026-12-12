@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12 10:41:02 UTC；独立对象证明见第 10.6 节，普通 MCP 修复及新原 CI 终态见第 11.5 节。较早快照保留为当时观察。
+后续状态快照：2026-12-12 12:06:02 UTC；来源修复、Mac/razr实测与P1冻结见第11.6节。原CI最近观察截至11:41:45 UTC；较早快照保留当时观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -384,15 +384,56 @@ Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、
 
 原 CI 的更新：0aaa push native **150525336929** 于 10:09:04 UTC 成功，其原 push/PR source/native 现均成功。3650 原 PR 的 source **150560121335** 与 native **150560121030** 因语言清单未同步而失败；两者实际 checkout 34ca5f7 的 tree 已独立核对为 057201。原生成日志给出的清单 SHA **948370b0647e9c9a790a708c889437690066ff60840f9aec31d6d3f168aa01f5** 等于 5e52 已提交的清单。修正已发布，**5e52 原 CI 仍排队**，旧失败没有重跑或改记。
 
+### 11.6 来源修复、Mac/razr 实测与三 owner 组合冻结（2026-12-12 12:06:02 UTC）
+
+本节记录新结果。第 11.5 节关于 Runtime、5e52 CI 的较早待办仍代表其原观察时间；当前状态以本节及原证据时间为准。后继通过不覆盖原失败。
+
+**Core 来源清单修复已发布。** [af936a9 / PR #1292](https://github.com/TrillionniumFoundation/Hepta/pull/1292)，tree `874ee8516435b253c809d836eb5f34bcddf62f88`，parent 5e52，仅修改显式来源清单与相应官方 contract。真实 transitive import closure 是 32 项，旧显式表是 29 项；补齐 scalar lowering、object container、encoding 三个 native bridge 文件。原 5e52 两条 formal CI 的清单失败保留。
+
+| af936 精确源码的独立原资格 | 结果 | 原边界 |
+| --- | --- | --- |
+| Formal | 112/112，0 skip，8.464 s | 原 formal15分钟；新私有 owner180+3 s |
+| Source | 39/39，0 skip，13.548 s | 120+3 s |
+| Matching cold | 11 outer /5049 nested /38 phases | 180+3 s；official wall72.042766473 s |
+| Native | 11/11，0 skip，17.820 s | 180+3 s，命令150；package120/worker20/proof15/context60 不变 |
+
+实际源码3201文件/83,486,569 B。现场 raw HEAD=5e52、donor index=3a85 与私有观察 index=874ee 分开记录。B1=B2=B3、M1≠M2=M3≠B 均成立。root复核四个原终态/完整原流与小型原件，没有声称重新下载33,677,016 B nested report。早期准备失败保留。[发布与资格索引](evidence/af936-core-source-inventory-publication.json)。
+
+**Runtime9ba 已发布并通过 Source。** [9ba5bb5 / PR #455](https://github.com/TrillionniumFoundation/hepta-runtime/pull/455)，tree `0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb`，实际 pin5e52；11 catalog、72 integration-controls、29 REA controls 分别通过且0 skip。这不是新 Rust 或 stdio/SSH 资格。窄五文件后继正在把两处 pin更新为af936，并给 broad CI 补 `feat/**` PR base 匹配；现有CI-contract六方法须独立验证。旧 `feature/**` 不匹配 `feat/**`，未触发的 prospective-merge 不能记成功。[Source原件](evidence/runtime-9ba5-source.json)、[发布记录](evidence/runtime-9ba5-publication.json)。
+
+**Observer 的重复 digest 工作已修正。** [537aba2 / PR #1291](https://github.com/TrillionniumFoundation/Hepta/pull/1291)，tree `72b31ae744a2ea3760f0617a770a8de5f90dc35a`，沿c220支线仅改observer、其控制及两个contract来源叶子。独立Source10、NativeObserver11、classic11/5049/38、module5/5163/38均通过，cold仍为180+3 s；classic official wall70.470706651 s，module nested wall76.896961879 s。旧c220 push module timeout FAIL不变。修正观察器工作量不代表生成代码变快，也不完成一般模块ABI。[原campaign](evidence/537aba-observer-original-campaign.json)。
+
+**Mac 与 razr 已实际执行5e52保留对象。** 两端各11程序/868输入，完整结果与整数ABI观察通过；全部函数实际加载指令在执行前后与原text一致。Mac实际RX映射已观察；Android未观察RX，不能替它作此声明。手机私有测试文件/目录已确认清理。
+
+| 新原运行 | Mac | razr / Android |
+| --- | --- | --- |
+| 原job | 1a26a0a5a9b-10ced-e7eb | 1a26a110b4a-10ced-e8ae |
+| 完整原终态 | succeeded/exit0/full/durable | succeeded/exit0/full/durable |
+| 程序/输入 | 11/868 | 11/868 |
+| 原child stdout字节 | 269626 | 268315 |
+| 最终可执行文件字节 | 85320 | 133952 |
+| 新HIA producer/owner进入次数 | 0 | 0 |
+
+这是 **standalone retained22对象**，不等于两个普通MCP安装输出的设备验收。consumer没有重新发码；exporter核验完整3201文件、原对象/Core/cases、owner/compiler及支持源码前后身份。root完整读取ZIP、两份原stdout和最终可执行文件，另用BigInt独立重算868期望值，并检查完整x0、x18、x19–x29、SP恢复/16字节对齐、前后完整text。功能验收的wall不是性能benchmark。[完整设备证据和复核方法](evidence/5e52-retained-arm-device/README.md)。
+
+只读比对进一步确认22对象与旧0aaa的raw Core、cases、canonical Core、whole object、text完全一致，可以将**同一对象/Core的旧模型证明记录**对应到**新设备观察**。旧110条query执行记录只有28种SMT2内容；此次join新query=0、新目标执行=0。两种源码/方法/假设独立，不继承source资格，也未证明整lowerer、完整ABI或历史连续保管。[逐对象join](evidence/5e52-retained-arm-device/proof-device-subject-join.json)。
+
+**P1完成metadata冻结，尚无运行资格。** tree `4ea115c8839c7462bde1f555a2d98922353c6e8f` 基于af936，3204文件/83,641,389 B；22实际差异为18作者文件与catalog/schema/journal/contract四派生文件。两轮官方生成幂等、Core相对import闭包精确32、原六边界保持。首次metadata用错文件入口失败；改用官方 `python -m tools.generate_hia_*` 后新attempt在20.7048 s完成，保留180+3 s。实际loader仅计数Source79、旧Native11+新Native9、observerNative11、helper26+scheduling10；**loader不是执行**。正式Source/cold/Native及原request/journal/budget/caller-view回归仍待完成。P1移交native Core admission并组合HIA lowerer/container；Python对象桥接、部分输入/封送/存储仍有职责。
+
+下一缺口也已定位：af936的 `AgentService._program`、`_hia_candidate` 先 `decode_json(data)` 再verify，未走已有raw Core canonical hook。仓库已有HIA decoder/canonicalizer，可在P1独立验收后以显式新profile接入。外层edit depth128、Core depth64，两级8 MiB/262144 nodes及原错误顺序/replay必须保持。agent_snapshot仅buffer descriptor；HIALOW01 packet renderer、SQLite authority与publication生命周期应分别核算。[实际caller审阅](evidence/af936-hosted-ownership-next-slice.md)。
+
+原CI最近一次观察区间为 **11:40:05–11:41:45 UTC**：5e52两source成功，最后aggregate各585（不是job全部分组总数）；formal保留已知清单失败，NDU成功，native当时仍运行。537 push source成功，23项keyword/source与555最后aggregate分开计数；另六checks当时queued。Runtime9ba provider当时在step7，另四job queued，push prospective明确skipped。run endpoint的queued与实际completed job/check不一致也保留。[CI快照](evidence/original-ci-snapshot-20261212T1142.json)。af936新原CI已登记；没有将queued/running或旧分支通过记成新资格。
+
+
 ## 12. 尚未关闭的 blocker 与工作顺序
 
 ### 12.1 当前最紧迫的闭环
 
 | 优先级 | Blocker | 当前状态 | 必须取得的验收 |
 |---|---|---|---|
-| P0 后继配对 | 5e52 普通 MCP 原生 ARM owner 的 Runtime 配对 | Hepta 已发布并通过 Source39/cold11+5049/Native11；Runtime 最终源码及两处 5e52 pin 已冻结 | 完成 Source/Rust/stdio/SSH 原义务，不沿用旧 46ee/a7 资格 |
+| P0 后继配对 | 普通MCP原生ARM owner的Runtime配对 | Hepta5e52和来源修复af936独立通过；Runtime9ba/5e52发布并通过Source11/72/29，af936 pin后继实施中 | 新配对Rust/stdio/SSH原义务；修正feat/**触发范围，不沿用旧46ee/a7资格 |
 | 扩展产品目标 | 整套 Runtime 的 HIA 迁移账本 | Rust Runtime 仍为实际服务；REA 账本 229 OPEN、0 qualified，NOT_REVERIFIED | 每条迁移项明确语义所有者、实际 caller、持久状态、恢复和验收，不把文档映射当作迁移完成 |
-| P1 | 后端剩余 hosted 所有者 | ARM 编码/封装及有限单函数 SSA/slot/frame 已有显式 HIA owner；Core 准入、封送、文件持有/发布及默认入口仍有 hosted 职责 | 逐个原调用路径移交，独立语义/字节 oracle 与真实安装回归保持 |
+| P1 | 后端剩余hosted所有者 | ARM字节所有者已实际接入；Core三owner组合tree4ea115已冻结但未运行验收；raw JSON caller下一片已定位 | 当前组合全部原门及真实安装/恢复；随后逐个输入/封送/持久化caller移交 |
 | P1 | 自举容量与模块化 | 经典语义图像逼近固定容量；b999原官方超时保留；c220私有classic/module和原PR整job通过，原push module超时仍保留 | 在原边界完成模块资格，并解决函数上限与一般模块 ABI/链接 |
 | P1 | 作者工具闭环 | 部分规范性 HIA 源仍由 Python 生成 | 明确规范源；迁移必要作者工具；干净环境复现后才能退休旧工具 |
 | P1 | 普通入口的整套原生服务 | 组件原生化并未消除所有外部存储/协议/系统职责 | 普通 CLI/MCP 的原行为、并发、持久化、崩溃恢复与升级/回滚 |
@@ -401,7 +442,7 @@ Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、
 | P2 | NDU 真实净收益 | 选择器有限观察未建立收益 | 真实多任务 agent、同等预算控制和全成本核算 |
 | P2 | 大范围性能目标 | 三个小内核结果混合 | 实际工作负载、受控测量、按目标与 profile 报告收益 |
 
-普通 MCP 的显式 HIA ARM owner 已在 5e52 / tree 3a85 发布，并独立通过 Source39、fresh matching cold 11/5049/38 及 Native11。原 tree 74a096 的失败和后继 metadata 失败均保留。Runtime 最终源码和两处实际 5e52 pin 已冻结，下一门是 Source、Rust 与真实联合资格。Core 后续切片要求独立版本的组合协议，把已有 HIA Core admission 与两字节所有者接到原 caller，保持 v1 拒绝语义及原权限边界。
+当前实施顺序是完成Runtime新pin与CI触发修复及新配对资格，完成P1三owner组合的原门和全部相关回归，再接入已有HIA raw JSON decoder/canonicalizer的两个真实caller。原失败与后继独立结果均保留。Mac/razr的standalone对象实测已完成，但不替代P1新源码、Runtime新组合或全设备产品资格。
 
 六命令 discovery 修正已作为独立 3650 后继发布。第 11.3 节区分原 aggregate FAIL、修正审计方法后的 3/3 source PASS 与发布身份。资源准确性切片已完成，整套普通入口原生化仍开放。
 

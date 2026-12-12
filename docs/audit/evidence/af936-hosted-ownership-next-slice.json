@@ -1,0 +1,550 @@
+{
+  "schema": "hepta.audit.arm-mcp-next-owned-stage-readonly-architecture.v1",
+  "status": "READ_ONLY_DESIGN_NOT_IMPLEMENTED_OR_QUALIFIED",
+  "baseline": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "af936a9bdc8000d23e060f89df86020266150925",
+    "tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+    "parent": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "parent_tree": "3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d",
+    "verification": "Fresh immutable commit read confirmed exactly two modified paths: hepta/hia_core_admission_sources.py and generated docs/HIA_SELFHOST_CORE_SUPPORT.json. All architecture modules cited below are byte-identical to the parent tree; they were read by their exact Git blob IDs.",
+    "qualified_by_this_review": false
+  },
+  "p1_context": {
+    "status": "UNQUALIFIED_DRAFT_CONTEXT_ONLY",
+    "manifest_git_blob": "0a05ba623a486b52ce6cacf2b6b8f6b479bcd82d",
+    "patch_git_blob": "92c870f73413f4748e148f5203fea1a173b51042",
+    "patch_bytes": 162252,
+    "patch_sha256": "948a63f7c170b739dabb5e65811ec39c54b04d8b5b631cd8ad2a056b1d8483ec",
+    "base_commit": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "scope": "Three fixed native images: Core semantic admission, whole-function ARM64 lowering, object container. Mapping an image is not an observed semantic entry. The draft does not transfer JSON parsing, Python object ABI, scalar packet marshalling, store or publication ownership."
+  },
+  "activity": {
+    "h_calls": 0,
+    "host_processes": 0,
+    "tests_executed": 0,
+    "native_entries": 0,
+    "solver_calls": 0,
+    "source_edits": 0,
+    "branch_ref_mutations": 0,
+    "method": "Immutable Git/cache source and interface inspection. Existing test source was read, not run. Existing HIA algorithm correctness was not re-proved."
+  },
+  "conclusion": {
+    "smallest_next_slice": "After P1 has its own published, qualified source identity, add an independent explicit raw primitive-Core JSON intake/canonicalization composition using the existing HIA decoder and canonicalizer. Keep P0 and P1 profile bytes/semantics intact. This is closed caller wiring, not a new parser implementation.",
+    "current_published_capability": "With the existing native ARM owner selected, the HIA whole-function image already owns original-name SSA resolution, slots/frame, ordered A64 instructions and complete text; the HIA container owns finite Mach-O/ELF object bytes. Calling the whole chain Python would be false.",
+    "remaining_hosted": "Ordinary ARM worker/envelope parsing, request object snapshotting, raw-Core-to-Python graph/foreign value bridge, canonicalization routing, finite-scalar profile checks, HIALOW01 original-field packet marshalling, installation/code custody, durable SQLite authority and default byte publication remain hosted in the current caller.",
+    "critical_routing_fact": "AgentService._program and JSON candidate import currently call verify_program(decode_json(data)). The first call yields a Python object; _decode then takes the caller-owned object path and json.dumps canonicalization. Selecting only the existing canonicalizer would not make these two actual callers consume their original wire through the native canonical path."
+  },
+  "layers": [
+    {
+      "stage": "Worker request envelope and service request snapshot",
+      "current": "hia_agent_worker.run reads bounded stdin and normally calls AgentStore.decode_data; AgentService._reference_call snapshots arguments using decode_data(wire(arguments)) before request digest and durable intent.",
+      "existing_owner": "NativeAgentDataJson handles Agent-data JSON grammar/UTF-8/duplicates/hierarchy including fractional/exponent lexemes; NativeJsonWire owns graph traversal/output with a Python mechanical observer. NativeWorkerBundleBinding already composes request/report/wire companions in a separate explicit worker bundle.",
+      "gap_class": "EXISTING_NATIVE_COMPONENTS_NOT_COMPOSED_WITH_ARM_CALLER",
+      "difference": "Agent-data numbers include finite binary64, unlike Core integer JSON. Python objects/arena materialization and callback assumptions remain. The separate worker bundle cannot be nested into the current exclusive ARM scope by enabling environment variables.",
+      "references": [
+        {
+          "path": "hepta/hia_agent_worker.py",
+          "lines": [
+            109,
+            128
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_worker.py#L109-L128"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "lines": [
+            588,
+            610
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_service.py#L588-L610"
+        },
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            35,
+            119
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L35-L119"
+        },
+        {
+          "path": "hepta/hia_agent_data_json_native.py",
+          "lines": [
+            1,
+            84
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_data_json_native.py#L1-L84"
+        },
+        {
+          "path": "hepta/hia_json_wire_native.py",
+          "lines": [
+            425,
+            449
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_json_wire_native.py#L425-L449"
+        },
+        {
+          "path": "hepta/hia_worker_bundle.py",
+          "lines": [
+            20,
+            111
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_worker_bundle.py#L20-L111"
+        }
+      ]
+    },
+    {
+      "stage": "Raw Core JSON import and retained-program loading",
+      "current": "_program and JSON import decode_json(data) then verify_program(decoded). decode_json preserves E_HIA_EDIT wrapping, 8 MiB/262144-node/128-depth admission. Core verification independently enforces 8 MiB/262144 nodes/64-depth and typed program rules.",
+      "existing_owner": "NativeJsonDecoder.arena/decode and installed_decoder already exist, and decode_hia_json routes to them when explicitly selected.",
+      "gap_class": "EXISTING_NATIVE_COMPONENT_NOT_REACHED_BY_CURRENT_ARM_SCOPE",
+      "difference": "The decoder owns syntax/tree decisions but materialize still validates its arena and constructs Python dict/list/string/int values. It uses int on native-selected integer lexemes; no stdlib JSON parser is used there. A raw-call rewrite must retain the original outer edit diagnostic/budget contract, not silently replace it with a different Core-only error envelope.",
+      "references": [
+        {
+          "path": "hepta/hia_agent_service.py",
+          "lines": [
+            680,
+            682
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_service.py#L680-L682"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "lines": [
+            925,
+            951
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_service.py#L925-L951"
+        },
+        {
+          "path": "hepta/hia_program_tools.py",
+          "lines": [
+            66,
+            95
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_program_tools.py#L66-L95"
+        },
+        {
+          "path": "hepta/hia_json_decode.py",
+          "lines": [
+            12,
+            49
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_json_decode.py#L12-L49"
+        },
+        {
+          "path": "hepta/hia_json_decode_native.py",
+          "lines": [
+            35,
+            149
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_json_decode_native.py#L35-L149"
+        },
+        {
+          "path": "hepta/hia_program.py",
+          "lines": [
+            41,
+            47
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_program.py#L41-L47"
+        }
+      ]
+    },
+    {
+      "stage": "Canonical Core bytes and detached VerifiedProgram data",
+      "current": "hia_program._decode only calls selected_canonical_wire when the original input was bytes/str; dict/list inputs use bounded detached snapshot, _structure, then json.dumps. as_dict decodes immutable canonical bytes again.",
+      "existing_owner": "NativeJsonCanonicalizer accepts raw integer/string/bool/null JSON and returns canonical UTF-8 bytes. Existing native decode+canonical test source uses verify_program(raw), as_dict, and re-verification while stdlib JSON parse/encode are forbidden.",
+      "gap_class": "EXISTING_NATIVE_COMPONENT_WITH_ACTUAL_RAW_CALLER_GAP",
+      "difference": "Canonicalization is not semantic admission. Host _structure remains a deliberate exact type/size/node gate. Dict/list snapshot semantics are not replaced by a wire-only component. Native value materialization remains Python even with native wire parsing/canonicalization.",
+      "references": [
+        {
+          "path": "hepta/hia_program.py",
+          "lines": [
+            256,
+            377
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_program.py#L256-L377"
+        },
+        {
+          "path": "hepta/hia_program.py",
+          "lines": [
+            428,
+            435
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_program.py#L428-L435"
+        },
+        {
+          "path": "hepta/hia_json_canonical_native.py",
+          "lines": [
+            1,
+            70
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_json_canonical_native.py#L1-L70"
+        },
+        {
+          "path": "tests/test_hia_json_canonical_native.py",
+          "lines": [
+            104,
+            135
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/tests/test_hia_json_canonical_native.py#L104-L135"
+        }
+      ]
+    },
+    {
+      "stage": "Core semantic admission",
+      "current": "Baseline verify_program has the existing selected_core_structure hook, but ordinary ARM selections reject ambient native manifests and do not select that owner.",
+      "existing_owner": "The HIA Core admission component already exists. P1 draft adds exactly this owner to the ARM composition with current-call checkpoint and actual successful-entry evidence.",
+      "gap_class": "EXISTING_OWNER_P1_CALLER_WIRING_DRAFT_NOT_QUALIFIED",
+      "difference": "Do not count the P1 draft or source mocks as an accepted native path. Do not treat selection/source identity as completed semantic admission.",
+      "references": [
+        {
+          "path": "hepta/hia_program.py",
+          "lines": [
+            926,
+            960
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_program.py#L926-L960"
+        },
+        {
+          "path": "hepta/hia_native_helpers.py",
+          "lines": [
+            329,
+            371
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_native_helpers.py#L329-L371"
+        }
+      ],
+      "draft_references": [
+        "P1 patch: hepta/hia_native_helpers.py _CoreArm64ObjectOwnerBinding/admit_core/checkpoint/observation",
+        "P1 patch: hepta/hia_arm64_scalar_core_native.py admit_scalar_with_native_core",
+        "P1 patch: hepta/hia_hosted_scalar_producer.py admit/core_admission_evidence"
+      ]
+    },
+    {
+      "stage": "Finite scalar filtering and HIALOW01 packet marshalling",
+      "current": "_checked_scalar selects the one-function, one-block, effect-free unsigned v8 subset. scalar_lowering_packet writes original opcode/width/constant/name fields into the 30432-byte bounded protocol; it does not pre-resolve slots or emit A64 commands.",
+      "existing_owner": "The existing HIA lowerer consumes that packet and owns full function traversal/SSA/slots/frame/instruction bytes. No native raw-Core-to-this-exact-HIALOW01 packet entry was found in this actual call chain or its registered components.",
+      "gap_class": "HOSTED_MARSHALLER_WITH_MISSING_NATIVE_EQUIVALENT_AT_THIS_INTERFACE",
+      "difference": "Moving this representation conversion needs a new HIA renderer/ABI or new lowerer input contract. Existing core_json_frontend is not this renderer. Do not demote already-native SSA/encoding to Python because field marshalling remains hosted.",
+      "references": [
+        {
+          "path": "hepta/hia_arm64_scalar.py",
+          "lines": [
+            167,
+            197
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar.py#L167-L197"
+        },
+        {
+          "path": "hepta/hia_arm64_scalar_lowering_native.py",
+          "lines": [
+            1,
+            85
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar_lowering_native.py#L1-L85"
+        },
+        {
+          "path": "hepta/hia_arm64_scalar_lowering_native.py",
+          "lines": [
+            91,
+            115
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar_lowering_native.py#L91-L115"
+        },
+        {
+          "path": "hepta/hia_arm64_scalar_native_lowering.py",
+          "lines": [
+            103,
+            134
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar_native_lowering.py#L103-L134"
+        }
+      ]
+    },
+    {
+      "stage": "core_json_frontend and core_json_cli",
+      "current": "These are independent existing native payload routes, not the ordinary ARM MCP path.",
+      "existing_owner": "NativeCoreJsonFrontend.render transforms primitive Core JSON to compiler assembly; compile_hia_core_json passes it to the native compiler. build_hia_core_json_cli packs a syscall-only JSON Core compiler filter with flat/elf/exec output profiles.",
+      "gap_class": "EXISTING_DIFFERENT_PRODUCT_ROUTE_NOT_DROP_IN_ARM_PACKET_OR_OBJECT_OWNER",
+      "difference": "Different output contract, compiler/backend and semantic boundary; no HIALOW01 return and no implicit ARM target choice. Its existence is real native JSON/compiler capability, but its qualifications cannot be borrowed by the ARM MCP caller.",
+      "references": [
+        {
+          "path": "hepta/hia_core_json_frontend_native.py",
+          "lines": [
+            1,
+            53
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_core_json_frontend_native.py#L1-L53"
+        },
+        {
+          "path": "tools/compile_hia_core_json.py",
+          "lines": [
+            1,
+            52
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/tools/compile_hia_core_json.py#L1-L52"
+        },
+        {
+          "path": "tools/build_hia_core_json_cli.py",
+          "lines": [
+            1,
+            100
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/tools/build_hia_core_json_cli.py#L1-L100"
+        }
+      ]
+    },
+    {
+      "stage": "agent_snapshot / agent_snapshot_json",
+      "current": "Names are easy to misread as arbitrary request/Core snapshot owners.",
+      "existing_owner": "Both implement buffer-descriptor materialization (bytes_hex, byte_length, fill_byte); the JSON variant accepts that descriptor as raw bytes.",
+      "gap_class": "EXISTING_DIFFERENT_SEMANTICS_NOT_A_CORE_SNAPSHOT_REPLACEMENT",
+      "difference": "Neither replaces bounded detachment of arbitrary nested Python Core/request dict/list graphs. It must not be counted as completion of that ownership gap.",
+      "references": [
+        {
+          "path": "hepta/hia_agent_snapshot_native.py",
+          "lines": [
+            1,
+            88
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_snapshot_native.py#L1-L88"
+        },
+        {
+          "path": "hepta/hia_agent_snapshot_json_native.py",
+          "lines": [
+            1,
+            42
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_snapshot_json_native.py#L1-L42"
+        }
+      ]
+    },
+    {
+      "stage": "Object publication and immutable artifact bytes",
+      "current": "ARM object builder calls publish_verified/verify_published; defaults remain host staging/no-replace links and exact bytes/inode checks. AgentStore.put/get defaults to host SHA/file IO/fsync and metadata/refs.",
+      "existing_owner": "artifact_publication_native already provides publish/verify/withdraw and store-hash/store-put/store-get via an operator-selected sealed executable. Native file-byte custody exists separately from store authority.",
+      "gap_class": "EXISTING_NATIVE_FILE_OWNER_NOT_ADMITTED_BY_CURRENT_ARM_COMPOSITION",
+      "difference": "This is a sealed executable plus policy/packer/hash/syscall-source closure, not a six-argument image in HELPERS. Its current synchronous subprocess bridge has no timeout parameter and cannot be claimed to inherit MCP's context deadline automatically. Any composition needs explicit same-deadline/lifecycle integration and effect-preserving error handling; no retry of ambiguous publication.",
+      "references": [
+        {
+          "path": "hepta/hia_arm64_scalar_native_lowering.py",
+          "lines": [
+            158,
+            204
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar_native_lowering.py#L158-L204"
+        },
+        {
+          "path": "hepta/artifact_publication.py",
+          "lines": [
+            50,
+            130
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/artifact_publication.py#L50-L130"
+        },
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            244,
+            262
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L244-L262"
+        },
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            381,
+            450
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L381-L450"
+        },
+        {
+          "path": "hepta/artifact_publication_native.py",
+          "lines": [
+            12,
+            19
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/artifact_publication_native.py#L12-L19"
+        },
+        {
+          "path": "hepta/artifact_publication_native.py",
+          "lines": [
+            117,
+            165
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/artifact_publication_native.py#L117-L165"
+        },
+        {
+          "path": "hepta/artifact_publication_native.py",
+          "lines": [
+            187,
+            206
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/artifact_publication_native.py#L187-L206"
+        }
+      ]
+    },
+    {
+      "stage": "Namespace, request authority, durable transaction and replay",
+      "current": "AgentStore owns SQLite issued references/content keys/transactions and the service commits request intent and responses with hosted DB calls.",
+      "existing_owner": "Native artifact operations explicitly limit themselves to the byte layer; they return bytes or hash/size receipts. Other HIA journal policies do not by themselves make this SQL/namespace caller HIA-owned.",
+      "gap_class": "HOSTED_AUTHORITY_NOT_REPLACED_BY_EXISTING_FILE_OWNER",
+      "difference": "A broader HIA durable-store/transaction owner is a separate missing integration/authority design, not a switch to publication or snapshot images. Keep it outside the next pure Core-wire slice.",
+      "references": [
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            1,
+            5
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L1-L5"
+        },
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            266,
+            365
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L266-L365"
+        },
+        {
+          "path": "hepta/hia_agent_store.py",
+          "lines": [
+            381,
+            450
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_store.py#L381-L450"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "lines": [
+            610,
+            675
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_service.py#L610-L675"
+        },
+        {
+          "path": "hepta/artifact_publication_native.py",
+          "lines": [
+            187,
+            206
+          ],
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/artifact_publication_native.py#L187-L206"
+        }
+      ]
+    }
+  ],
+  "next_slice": {
+    "proposed_scope": "Explicit raw primitive-v8 Core JSON intake + canonical snapshot ownership for the ordinary ARM MCP caller, with two existing JSON images added to the P1 fixed three-owner composition. This is a proposed five-image successor, not an implemented profile name or claimed qualification.",
+    "parent_rule": "Use a real published P1 successor after its own qualification, incorporating af936's exact import-closure correction. Do not silently mutate af936/P1 profiles or count the draft as a usable release.",
+    "no_new_hia_algorithm_required": true,
+    "retained_native_assets": [
+      "examples/hia_bootstrap/json_decode.hepta",
+      "examples/hia_bootstrap/json_canonical.hepta"
+    ],
+    "builder": "tools/build_hia_json_preflight.py build(..., candidate='decode') and candidate='canonical'; current matching-source cold/B3, source-before/after, build.json and all compiler/source/image pins.",
+    "fixed_composition": "Two exact new manifest pins plus the three existing owner pins; all roles/factories distinct, complete same-compiler pairing and source/manifest/image custody admitted before any mapped entry. No arbitrary helper list, ambient selectors, nested worker bundle or environment-clearing bypass.",
+    "routing": "Add dedicated current-composition dispatch to decode_hia_json/decode_internal_canonical and selected_canonical_wire, analogous to the explicit P1 admission dispatch. Leave unselected/default APIs byte-compatible. Do not use os.environ toggling to sneak native JSON helpers past the existing ARM ambient-selection rejection.",
+    "service_boundary": "For the new opt-in only, introduce one explicit raw-Core artifact intake helper used by both _program and JSON candidate import. Preserve original decode_json outer edit checks and diagnostics, then verify immutable original bytes so native canonicalization is actually reached. Keeping the first selected decode for compatibility before raw verification is a valid initial approach; this design does not claim reduced scans or performance. Assembly input and patch semantics stay unchanged.",
+    "acceptance_invariants": [
+      "Raw input/canonical output remain exact bytes. Preserve 8 MiB, outer 262144/128 and Core 262144/64 limits, duplicate decoded-key/UTF-8/integer refusal and original public error categories; do not equate the two gates.",
+      "Existing host _structure and foreign arena materialization stay explicit; Python caller-owned dict/list APIs retain their bounded snapshot semantics. Do not call this removal of all hosted JSON or all object copying.",
+      "Core-only admission must observe actual JSON owner calls and the P1 semantic entry for this request, with no lowering/container entry. Image mapping or a prior success is insufficient.",
+      "Both target emits must use the existing lowerer/container, preserve canonical Core identity and object/text bytes for the retained finite examples, and record each native role separately.",
+      "Current-request checkpoints and failed-entry outcomes must not return a previous successful observation; original retained receipts keep historical scope/ordinal.",
+      "Same-key completed replay must not rebuild or rerun machine proof. Any existing fresh JSON/Core revalidation must be recorded as revalidation and must not relabel historical evidence as a new native event.",
+      "Backend/source/profile/request identity and discovery bind all five selected roles. Two target selections, Core-only behavior, proof opt-in and all unsupported claims remain separate.",
+      "Ordinary worker + actual installed package/cwd outside checkout must prove imports/resources and payload routing; source mocks are not native qualification.",
+      "Selected parser/canonicalizer errors do not fallback to host success. Unknown/late owner outcomes do not become completion. Original Core/machine-proof/context budgets are not extended; any added image-build setup budget must be declared separately.",
+      "Official catalog/component/journal/contract/package/source-inventory closure must be regenerated on the final tree. Retain strict inventory tests, including af936's exact import closure; do not hand-edit digests.",
+      "This is not a new A64 encoder, target execution, all-input equivalence proof, whole-worker rewrite, full selfhost route, or SQLite authority migration."
+    ],
+    "likely_files_with_existing_caller_basis": [
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "change": "New closed versioned composition, strict roles and selected decoder/canonicalizer dispatch; preserve old exclusive scopes."
+      },
+      {
+        "path": "hepta/hia_json_decode.py",
+        "change": "Use current pinned composition for submitted and internal canonical bytes; keep default and standalone selection behavior."
+      },
+      {
+        "path": "hepta/hia_json_canonical_native.py",
+        "change": "Use current pinned composition at the raw-wire hook without changing the native algorithm."
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "change": "Single selected raw-Core intake helper at the two identified artifact callers; preserve existing edit/patch/assembly semantics."
+      },
+      {
+        "path": "hepta/hia_hosted_scalar_producer.py",
+        "change": "New explicit profile, identity/discovery/retained evidence binding for the two JSON roles."
+      },
+      {
+        "path": "hepta/hia_agent_worker.py",
+        "change": "Fixed administrator input fields and exact profile selection; do not clear existing selections."
+      },
+      {
+        "path": "tools/generate_hia_agent_native_contract.py",
+        "change": "Accurate optional selection/discovery contract; regenerate official dependents rather than inventing output fields."
+      }
+    ],
+    "tests_to_reuse_and_extend_as_future_work": [
+      "Existing native decoder/canonicalizer controls, particularly tests/test_hia_json_canonical_native.py test_existing_Core_input_and_immutable_snapshot_use_HIA_payload_JSON_both_directions; current matching-source image qualification is required.",
+      "Focused new composition controls for exact role/source/manifest/compiler identity and current-call success/failure, preserving the original P1 scope tests.",
+      "Real ordinary ARM MCP candidate/import/read/Core-only/emit/optional proof/completed replay and installed worker cases for both targets; observe actual owner entries while delegating real native execution.",
+      "Original installed-resource/exact-set/import-closure and official generated-file idempotence controls on the actual final tree. No new test has been loaded or run in this architecture task."
+    ],
+    "deferred": [
+      "General worker Agent-data JSON and request graph serialization (requires float/renderer and worker bundle composition).",
+      "Native Core JSON to HIALOW01 packet renderer (new native implementation at that interface; existing frontend output is incompatible).",
+      "Native publication/artifact-store composition (different executable and deadline/effect boundary).",
+      "Whole SQLite namespace/transaction/activation authority."
+    ]
+  },
+  "evidence_limits": [
+    "Static interface and actual-caller audit only; no test pass or performance benefit is inferred from reading test sources.",
+    "The claim of a missing native packet adapter is restricted to the inspected ordinary ARM chain and registered entry points, not a claim that no other experimental implementation can exist anywhere.",
+    "All source citations below identify published af936 unless explicitly marked P1 draft."
+  ],
+  "references_for_profile_constraints": [
+    {
+      "path": "hepta/hia_arm64_scalar.py",
+      "lines": [
+        69,
+        92
+      ],
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_arm64_scalar.py#L69-L92"
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "lines": [
+        293,
+        387
+      ],
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_native_helpers.py#L293-L387"
+    },
+    {
+      "path": "hepta/hia_agent_worker.py",
+      "lines": [
+        59,
+        90
+      ],
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/hepta/hia_agent_worker.py#L59-L90"
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "lines": [
+        62,
+        141
+      ],
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/af936a9bdc8000d23e060f89df86020266150925/tools/build_hia_json_preflight.py#L62-L141"
+    }
+  ],
+  "source_basis": {
+    "bytes": 8348,
+    "sha256": "b048d05df865a1d63015b5b60d2f3b89d3640f82d21034428ecbf4872979bfc9",
+    "file_count": 24
+  }
+}

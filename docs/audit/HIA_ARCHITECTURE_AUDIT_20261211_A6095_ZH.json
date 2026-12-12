@@ -2,8 +2,8 @@
   "schema": "hepta.hia.architecture-audit.v2",
   "audit_date": "2026-12-11",
   "timezone": "America/New_York",
-  "snapshot_utc": "2026-12-12T10:41:02Z",
-  "status": "NATIVE_ARM64_MCP_5E52_PUBLISHED_SOURCE_COLD_NATIVE_PASS_RUNTIME_NEW_PAIR_PENDING",
+  "snapshot_utc": "2026-12-12T12:06:02Z",
+  "status": "PUBLISHED_P0_AND_FINITE_DEVICE_ACCEPTANCE_P1_PENDING",
   "hepta": {
     "commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
     "full_source_manifest_sha256": "5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352",
@@ -15,7 +15,8 @@
     "pr": 1285,
     "main_observed": {
       "sha": "4eb5d1242f49745f5bceb2134e2db5f189952478",
-      "observed_utc": "2026-12-12T07:35:32Z"
+      "tree": "6f45fc642d03dc3500229b86b32540424cc42929",
+      "observed_utc": "2026-12-12T11:40:05.936Z"
     },
     "role": "Original architecture and a7 qualification subject; the successor below has distinct qualification.",
     "successor": {
@@ -892,7 +893,8 @@
     "pr": 454,
     "main_observed": {
       "sha": "7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d",
-      "observed_utc": "2026-12-12T07:35:32Z"
+      "tree": "74b69169476bc46bcfff00640363e1a89c72c734",
+      "observed_utc": "2026-12-12T11:40:30.138Z"
     },
     "tracked_files": 5362,
     "tracked_bytes": 163353218,
@@ -2584,16 +2586,16 @@
     "README_in_source_authority": true,
     "new_documentation_commit_is_not_new_source_qualification": true,
     "README_correction_applied_in_commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-    "docs_base_commit": "696f5667cf3f803f2bff4746edceeac68fac2030",
-    "docs_base_tree": "263ad2c68823bbc37591cb7bcc7cfa5214ead975",
+    "docs_base_commit": "6a52173cae59b635d4357abdc9eae069b3049990",
+    "docs_base_tree": "2e3b47d3d64f46c43de94f3535aea9aa60bb4f16",
     "new_documentation_tests": 0,
     "source_authority_check": {
-      "base_source_commit": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+      "base_source_commit": "af936a9bdc8000d23e060f89df86020266150925",
       "generated_contract_files": 1003,
       "cold_closure_including_contract": 1004,
-      "checked_changed_paths": 4,
+      "checked_changed_paths": 39,
       "overlap": [],
-      "scope": "Exact published 5e52 source_identity.files and contract."
+      "scope": "Exact published af936 source_identity.files plus contract; no production source mutation."
     },
     "followup_readonly_evidence_scope": {
       "c6_matching_original_files_read": [
@@ -2621,10 +2623,45 @@
       "original_full_logs_not_available_while_running_was_historical": true
     },
     "documentation_paths": [
+      "docs/audit/evidence/5e52-retained-arm-device/subjects-5e52-v1.zip",
+      "docs/audit/evidence/5e52-retained-arm-device/mac-observer.macho",
+      "docs/audit/evidence/5e52-retained-arm-device/android-observer.elf",
+      "docs/audit/evidence/5e52-retained-arm-device/mac-native.stdout",
+      "docs/audit/evidence/5e52-retained-arm-device/android-native.stdout",
+      "docs/audit/evidence/5e52-retained-arm-device/mac-summary.json",
+      "docs/audit/evidence/5e52-retained-arm-device/android-summary.json",
+      "docs/audit/evidence/5e52-retained-arm-device/mac-tools.json",
+      "docs/audit/evidence/5e52-retained-arm-device/android-tools.json",
+      "docs/audit/evidence/5e52-retained-arm-device/mac-original-protocol.json",
+      "docs/audit/evidence/5e52-retained-arm-device/android-original-protocol.json",
+      "docs/audit/evidence/5e52-retained-arm-device/export-retained-v2.py",
+      "docs/audit/evidence/5e52-retained-arm-device/consume-retained-v3.py",
+      "docs/audit/evidence/5e52-retained-arm-device/review-original-stdout.js",
+      "docs/audit/evidence/5e52-retained-arm-device/root-original-stdout-review.json",
+      "docs/audit/evidence/5e52-retained-arm-device/join-proof-device-subjects.js",
+      "docs/audit/evidence/5e52-retained-arm-device/proof-device-subject-join.json",
+      "docs/audit/evidence/5e52-retained-arm-device/source-export-binding.json",
+      "docs/audit/evidence/5e52-retained-arm-device/verify-evidence.cjs",
+      "docs/audit/evidence/5e52-retained-arm-device/README.md",
+      "docs/audit/evidence/5e52-retained-arm-device/independent-subject-join-review.json",
+      "docs/audit/evidence/af936-core-source-inventory-publication.json",
+      "docs/audit/evidence/af936-formal-original-bundle.json",
+      "docs/audit/evidence/af936-source39-original-bundle.json",
+      "docs/audit/evidence/af936-cold-native-original-bundle.json",
+      "docs/audit/evidence/537aba-observer-original-campaign.json",
+      "docs/audit/evidence/original-ci-snapshot-20261212T1142.json",
+      "docs/audit/evidence/af936-hosted-ownership-next-slice.md",
+      "docs/audit/evidence/af936-hosted-ownership-next-slice.json",
+      "docs/audit/evidence/af936-hosted-ownership-basis.json",
+      "docs/audit/evidence/p1-core-arm-composition-metadata-freeze.json",
+      "docs/audit/evidence/p1-core-arm-composition-loader-only.json",
+      "docs/audit/evidence/p1-core-arm-composition-metadata-summary.json",
       "docs/CURRENT.md",
       "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
       "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json",
-      "docs/audit/evidence/5e52a3f-native-arm64-ordinary-mcp-qualification.json"
+      "docs/audit/evidence/5e52-retained-arm-device/index.json",
+      "docs/audit/evidence/runtime-9ba5-source.json",
+      "docs/audit/evidence/runtime-9ba5-publication.json"
     ],
     "documentation_paths_outside_source_authority": true,
     "original_eight_path_authority_check": {
@@ -2634,7 +2671,7 @@
       "overlap": [],
       "current_c6_contract_changes_only_existing_file_digests": true
     },
-    "latest_doc_review_status": "ROOT_ORIGINAL_RECORDS_FINAL_PAIR_METADATA_AND_EXACT_SOURCE_PATCH_REVIEWED",
+    "latest_doc_review_status": "PASS_AUTHORING_EXACT_BLOB_AND_BINARY_READBACK",
     "previous_documentation_paths": [
       "docs/CURRENT.md",
       "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
@@ -2655,7 +2692,31 @@
       "new_qualification": 0,
       "scope": "Reviewed draft text and precise follow-up projection; original CI log and public binary reads remain root observations."
     },
-    "current_index_condensed_with_immutable_prior_link": true
+    "current_index_condensed_with_immutable_prior_link": true,
+    "authored_full_blob_readbacks": 10,
+    "binary_roundtrips": [
+      {
+        "name": "subjects-5e52-v1.zip",
+        "bytes": 329505,
+        "sha256": "ddaa26994394b95b3a7571f8a54725e100a81a83c5bbd6394ac1565d6bae16b0",
+        "git_blob": "fd6ac07ca96a9b2bfb041da07be3419fbb5f85a9",
+        "complete_readback": true
+      },
+      {
+        "name": "mac-observer.macho",
+        "bytes": 85320,
+        "sha256": "466d0b51322f34f1a3313d7789c4384f2f49017c9a500f2a237daa17b50e9dd7",
+        "git_blob": "e7b8e4601ad4f722d4a63b7e82712c605ccc4654",
+        "complete_readback": true
+      },
+      {
+        "name": "android-observer.elf",
+        "bytes": 133952,
+        "sha256": "e2cf8d682faafc47c78f1e8b69435a431e6131e2e5f6fdfdedad7a87a97b6310",
+        "git_blob": "e97b88301b3bea7ad0dfa5e306da6e08d80506f0",
+        "complete_readback": true
+      }
+    ]
   },
   "operational": {
     "temporary_github_403_at": "2026-12-12T03:51:58Z",
@@ -2732,8 +2793,8 @@
   "blockers": [
     {
       "priority": "P0_NEXT_CHANGED_PAIR",
-      "subject": "Original 46ee/a7 Runtime and c6 corrective source acceptance completed; separately freeze and qualify any changed producer pairing after new lowerer/discovery source changes",
-      "status": "HEPTA_NATIVE_OWNERS_PUBLISHED_AND_PRIVATELY_QUALIFIED_RUNTIME_PAIR_PENDING",
+      "subject": "Qualify the changed Runtime/Hepta pair with exact new pins and repaired prospective PR CI selection",
+      "status": "P0_HEPTA_PUBLISHED_QUALIFIED_RUNTIME_SOURCE_ONLY_NEW_PAIR_PENDING",
       "closed_original_acceptance": {
         "runtime_three_hia_lanes": true,
         "runtime_three_broad_jobs": true,
@@ -2854,7 +2915,7 @@
     {
       "priority": "P1",
       "subject": "Remaining backend/Core hosted owners",
-      "status": "PARTIAL"
+      "status": "CORE_THREE_OWNER_COMPOSITION_METADATA_FROZEN_RUN_QUALIFICATION_PENDING"
     },
     {
       "priority": "P1",
@@ -2908,9 +2969,8 @@
     }
   ],
   "previous_snapshot": {
-    "utc": "2026-12-12T09:51:55Z",
-    "document_commit": "696f5667cf3f803f2bff4746edceeac68fac2030",
-    "history_preserved": true
+    "snapshot_utc": "2026-12-12T10:41:02Z",
+    "documentation_commit": "6a52173cae59b635d4357abdc9eae069b3049990"
   },
   "native_arm64_mcp_draft": {
     "assessment": "ORIGINAL_SOURCE31_AND_COLD_PASS_NATIVE10_FAIL_WORKER_CUSTODY_REPAIR_REVIEWED",
@@ -3585,5 +3645,683 @@
       },
       "rootReviewNewQualificationRuns": 0
     }
+  },
+  "core_source_inventory_published": {
+    "schema": "hepta.audit.core-admission-inventory-published-qualification-receipt.v1",
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "af936a9bdc8000d23e060f89df86020266150925",
+    "tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+    "parent": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "branch": "fix/hia-core-admission-source-inventory-a6095",
+    "pull_request": 1292,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1292",
+    "changed_files": [
+      {
+        "after": {
+          "git_blob": "9ca6cabf3f51c8bb32d11afa9d968f3f6572e77c",
+          "mode": "100644",
+          "sha256": "1251967af801ce9ef2d04312661f83bda01c8afc5488951c9195637065a50445",
+          "size": 182944
+        },
+        "before": {
+          "git_blob": "1382a0cc0e0ce2c81e417e67addbae0d6fe870ab",
+          "mode": "100644",
+          "sha256": "d650ffe1e1a9ee0f46f6262b3bb5b97da0372b7824d66db8ba13b9ec5e95e566",
+          "size": 182944
+        },
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      },
+      {
+        "after": {
+          "git_blob": "d4cbe763532ea5fafc46dc807937ae62ab57cb3e",
+          "mode": "100644",
+          "sha256": "e4181e0dd21c538ac4aa5d5088b7c1f1acd0524713e3402427308bca9365967e",
+          "size": 1987
+        },
+        "before": {
+          "git_blob": "a413e13125fd21343cfd142850fdcf57de3dd29b",
+          "mode": "100644",
+          "sha256": "ab67e454020e1ad621c9489f6f4cec4b0644e6b89633897bbc84203eb2e0adc1",
+          "size": 1864
+        },
+        "path": "hepta/hia_core_admission_sources.py"
+      }
+    ],
+    "source_identity": {
+      "source_root": "/tmp/hepta-a6095-core-admission-source-inventory-v3/Hepta",
+      "actual_qualification_head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+      "actual_live_index_tree": "3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d",
+      "private_candidate_index_tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+      "files": 3201,
+      "bytes": 83486569,
+      "source_map": {
+        "bytes": 800325,
+        "files": 3201,
+        "path": "/tmp/hepta-a6095-core-admission-source-inventory-v3/evidence/metadata-attempt03/source-after.json",
+        "sha256": "59bf6b283042d3715139ea6bc83bbfed6afaada27c21fbb11eb014b5c8534dff",
+        "source_bytes": 83486569
+      }
+    },
+    "original_formal_failures_preserved": [
+      150596996782,
+      150597099563
+    ],
+    "original_metadata_failures_preserved": [
+      "1a269f4d846-10ced-e5ca",
+      "1a269f6ee9a-10ced-e5ea"
+    ],
+    "gates": {
+      "formal112": {
+        "job_id": "1a26a045931-10ced-e73e",
+        "status": "succeeded/exit0/full/durable/terminalconfirmed",
+        "tests": 112,
+        "skips": 0,
+        "unittest_seconds": 8.464,
+        "evidence": {
+          "bytes": 54373,
+          "sha256": "b16fa143ff7d6cf57155a29983c13f7fe3a196e78a381165f7dcef3f7f58ee50",
+          "git_blob": "6e0210af10cdeb2589ee0fe1cb8f00d3c50ac7ef"
+        }
+      },
+      "source39": {
+        "job_id": "1a26a07b294-10ced-e79a",
+        "status": "succeeded/exit0/full/durable/terminalconfirmed",
+        "tests": 39,
+        "skips": 0,
+        "unittest_seconds": 13.548,
+        "evidence": {
+          "bytes": 32509,
+          "sha256": "4b1cb39b85bfb9bd03567b21c9c942b7eccdd28a75ae68229d812a22251cfb94",
+          "git_blob": "f94534a981b2fb4148db37b4b27651c3e8f4ebba"
+        }
+      },
+      "matching_cold": {
+        "job_id": "1a26a0cedc5-10ced-e83f",
+        "status": "succeeded/exit0/full/durable/terminalconfirmed",
+        "outer_checks": 11,
+        "nested_checks": 5049,
+        "phases": 38,
+        "source_closure": 1004,
+        "official_wall_seconds": 72.042766473,
+        "qualification_seconds": 180,
+        "cleanup_seconds": 3,
+        "report": {
+          "bytes": 118792,
+          "path": "/tmp/hepta-a6095-core-admission-source-inventory-v3/qualifications/matching-cold-attempt01/hia-cold.json",
+          "sha256": "99b1409964e5bd669894c7a9cfe6af3c1a9d0706682b7be22463b74f038181c9"
+        },
+        "nested": {
+          "bytes": 33677016,
+          "path": "/tmp/hepta-a6095-core-admission-source-inventory-v3/qualifications/matching-cold-attempt01/hia-cold.cold/qualification.json",
+          "sha256": "98f69e7afc0f9bf817f21480add874eec4fe764501939eee64a23a763f2cfc23"
+        }
+      },
+      "native11": {
+        "job_id": "1a26a0f20b9-10ced-e880",
+        "status": "succeeded/exit0/full/durable/terminalconfirmed",
+        "tests": 11,
+        "skips": 0,
+        "unittest_seconds": 17.82,
+        "owner_wall_seconds": 18.685545407701284,
+        "qualification_seconds": 180,
+        "command_seconds": 150,
+        "cleanup_seconds": 3,
+        "summary": {
+          "path": "/tmp/hepta-a6095-core-admission-source-inventory-v3/qualifications/native11-attempt01/qualification-summary.json",
+          "bytes": 5680,
+          "sha256": "6a5d9484e5175437988516694718d7b9f459b976d582447ca670217de9af8ed3",
+          "version": "50:50632850:5680:1797075725613604168:1797075725613604168"
+        },
+        "owner": {
+          "path": "/tmp/hepta-a6095-core-admission-source-inventory-v3/qualifications/native11-attempt01/owned-result.json",
+          "bytes": 2011,
+          "sha256": "83b5e4bd976c58c5b7b26c977e925da77363c761a068560d1e4d517fb28e4faf",
+          "version": "50:50632852:2011:1797075725700701989:1797075725700701989"
+        }
+      }
+    },
+    "cold_native_original_bundle": {
+      "bytes": 193765,
+      "sha256": "c5fc1ef536e67eb0751461eda69bfff240489755292b04b62b21d6ae637b4288",
+      "git_blob": "b79f6590e520852a567cfaacd9346f586972efe6"
+    },
+    "method_review": {
+      "git_blob": "b34643ae4ccd1774e5e5936f366c68662b39428a",
+      "bytes": 3962,
+      "sha256": "23093d4c64a4d88094c7b3074d06519aabf77b9cbe003240c9e5b1433c3ae355"
+    },
+    "source_review": {
+      "git_blob": "f90bb96441a7785302e0a6e3501e2c4215a123ef",
+      "bytes": 5598,
+      "sha256": "d8f61764421ade37b32674a8c8b5f3815f5cc749b16225965176bce112c6d992"
+    },
+    "scope": {
+      "ARM_target_execution": false,
+      "new_Runtime_pair_qualification": false,
+      "hosted_CI_from_new_commit": "pending_original_runs",
+      "tests_and_boundaries_unchanged": true,
+      "official_catalog_sha256": "ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116"
+    },
+    "publication": {
+      "blob_mutations": [
+        {
+          "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+          "api": {
+            "content": [
+              {
+                "type": "text",
+                "text": "Action completed."
+              }
+            ],
+            "structuredContent": {
+              "sha": "9ca6cabf3f51c8bb32d11afa9d968f3f6572e77c"
+            },
+            "isError": false
+          }
+        },
+        {
+          "path": "hepta/hia_core_admission_sources.py",
+          "api": {
+            "content": [
+              {
+                "type": "text",
+                "text": "Action completed."
+              }
+            ],
+            "structuredContent": {
+              "sha": "d4cbe763532ea5fafc46dc807937ae62ab57cb3e"
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tree_api": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "sha": "874ee8516435b253c809d836eb5f34bcddf62f88"
+        },
+        "isError": false
+      },
+      "commit_api": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "sha": "af936a9bdc8000d23e060f89df86020266150925"
+        },
+        "isError": false
+      },
+      "branch_api": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "branch": "fix/hia-core-admission-source-inventory-a6095"
+        },
+        "isError": false
+      },
+      "pr_api": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1292",
+          "number": 1292,
+          "state": "open",
+          "merged": false,
+          "mergeable": false,
+          "draft": true,
+          "body": "## Problem and fix\n\nThe two original formal jobs on `5e52a3f1f43f2de78d9ae132e8f6698a5c136e64` each ran 112 tests and failed the unchanged Core-admission import-closure assertion (111 PASS, 1 FAIL). The worker custody path imports the ARM lowering and container modules; the container also imports the encoding module.\n\nThis two-file change adds `hia_arm64_encoding_native.py`, `hia_arm64_object_container_native.py`, and `hia_arm64_scalar_lowering_native.py` to the sorted explicit `CORE_ADMISSION_SOURCE_FILES` inventory (29 → 32). The official contract generator ran twice with identical bytes. The generated contract changes only that inventory file's source digest. The original test, all six import boundaries, producer/worker rules and budgets remain intact.\n\nOriginal failed jobs `150596996782` and `150597099563` remain failures. The official catalog is unchanged: `ac996eb982166a5330ff93c881ec586cf039e24deca268285cb32f75a70b0116`.\n\n## Exact qualification\n\nParent: `5e52a3f1f43f2de78d9ae132e8f6698a5c136e64`.\nPublished commit: `af936a9bdc8000d23e060f89df86020266150925`.\nQualified tree: `874ee8516435b253c809d836eb5f34bcddf62f88` (3,201 files / 83,486,569 bytes).\n\nThe private checkout retained actual HEAD 5e52 and its unchanged parent index. A separate observer index verified the exact two-file working-tree candidate. The official nested cold replay used the complete source manifest as its authority; the private run is not described as a clean successor HEAD.\n\n| Newly executed original gate on this exact tree | Result |\n| --- | --- |\n| Formal suite, including all five source-inventory controls | 112/112 PASS, zero skips, 8.464 s |\n| Related original Source39 suite | 39/39 PASS, zero skips, 13.548 s |\n| Fresh matching-source cold replay | 11 outer + 5,049 nested checks, all 38 phases PASS; official wall 72.042766473 s; original 180 s + 3 s cleanup |\n| Matching Native11 using this new cold B3 | 11/11 PASS, zero skips, 17.820 s unittest; original 180 s owner / 150 s command / 3 s cleanup |\n\nThe original jobs e73e/e79a/e83f/e880 each ended with exit 0 and complete durable output. Full source, HEAD/live index, methods and tools stayed stable; the owned phases reaped children and observed ECHILD. Native11 exercised the actual two owners, objects, worker/replay, installed package and supplied-object proof controls. ARM-target machine code was not executed.\n\nB1 = B2 = B3: `9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e`.\nNew cold report SHA256: `99b1409964e5bd669894c7a9cfe6af3c1a9d0706682b7be22463b74f038181c9`.\n\n## Retained evidence\n\nImmutable review blobs in this repository preserve the original small records:\n\n- Two-file freeze: `32b4587256edc5976d0bea7cbe6d5afd1c682908`; patch: `aca700cc232ff45fb77538d003091481656d2c13`.\n- Formal112 full summary/log/API: `6e0210af10cdeb2589ee0fe1cb8f00d3c50ac7ef`.\n- Source39 full summary/log/API: `f94534a981b2fb4148db37b4b27651c3e8f4ebba`.\n- Full cold outer report/phase index, Native11 summary/log/owner, bindings and API: `b79f6590e520852a567cfaacd9346f586972efe6`.\n- Independent source review: `f90bb96441a7785302e0a6e3501e2c4215a123ef`.\n- Independent method adaptation review: `b34643ae4ccd1774e5e5936f366c68662b39428a`.\n\nThe 33,677,016-byte nested report is retained at the original remote evidence path and was fully hash-read by the observers; it is not embedded in the small review bundle. Metadata-only reader failures e5ca/e5ea remain separately preserved.\n\n## Pending independent gates\n\nThis commit's hosted CI must finish under its own identity. Runtime PR455 still pins original 5e52; its existing runs are not transferred to this source. A separate Runtime successor will update the actual producer pin and qualify that pairing. This draft does not merge or deploy either repository.\n",
+          "title": "fix(hia): complete Core admission provenance for native ARM owners",
+          "base": "feat/hia-native-arm64-owner-mcp-a6095",
+          "base_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "head": "fix/hia-core-admission-source-inventory-a6095",
+          "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+          "head_repo_id": 1432132756,
+          "head_repo_full_name": "TrillionniumFoundation/Hepta",
+          "merge_commit_sha": null,
+          "user": {
+            "login": "ProfHepta",
+            "name": "ProfHepta",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/102159240?v=4",
+            "id": 102159240
+          },
+          "requested_reviewers": null,
+          "requested_team_reviewers": null,
+          "diff": null,
+          "comments": null,
+          "created_at": "2026-12-12T11:45:49Z",
+          "updated_at": "2026-12-12T11:45:49Z",
+          "closed_at": null,
+          "merged_at": null,
+          "commits": 1,
+          "changed_files": 2,
+          "additions": 4,
+          "deletions": 1,
+          "display_url": "https://github.com/TrillionniumFoundation/Hepta/pull/1292",
+          "display_title": "fix(hia): complete Core admission provenance for native ARM owners"
+        },
+        "isError": false
+      },
+      "readback": [
+        {
+          "name": "commit",
+          "matched": true,
+          "sha": "af936a9bdc8000d23e060f89df86020266150925",
+          "tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+          "parents": [
+            "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+          ]
+        },
+        {
+          "name": "ref",
+          "matched": true,
+          "sha": "af936a9bdc8000d23e060f89df86020266150925"
+        },
+        {
+          "name": "pr",
+          "matched": true,
+          "number": 1292,
+          "head": "af936a9bdc8000d23e060f89df86020266150925",
+          "base": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "changed_files": 2
+        },
+        {
+          "name": "blob:docs/HIA_SELFHOST_CORE_SUPPORT.json",
+          "bytes": 182944,
+          "sha256": "1251967af801ce9ef2d04312661f83bda01c8afc5488951c9195637065a50445",
+          "git_blob": "9ca6cabf3f51c8bb32d11afa9d968f3f6572e77c",
+          "matched": true
+        },
+        {
+          "name": "blob:hepta/hia_core_admission_sources.py",
+          "bytes": 1987,
+          "sha256": "e4181e0dd21c538ac4aa5d5088b7c1f1acd0524713e3402427308bca9365967e",
+          "git_blob": "d4cbe763532ea5fafc46dc807937ae62ab57cb3e",
+          "matched": true
+        }
+      ]
+    },
+    "initial_hosted_runs": [
+      {
+        "id": 48970353713,
+        "name": "HIA NDU feedback mechanism gates (research)",
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+        "path": ".github/workflows/hia-ndu-feedback.yml",
+        "run_attempt": 1
+      },
+      {
+        "id": 48970353668,
+        "name": "HIA Core-only",
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+        "path": ".github/workflows/hia-core.yml",
+        "run_attempt": 1
+      },
+      {
+        "id": 48970353674,
+        "name": "HIA formal and final machine bytes",
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+        "path": ".github/workflows/hia-formal.yml",
+        "run_attempt": 1
+      },
+      {
+        "id": 48970235315,
+        "name": "HIA Core-only",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+        "path": ".github/workflows/hia-core.yml",
+        "run_attempt": 1
+      },
+      {
+        "id": 48970235306,
+        "name": "HIA formal and final machine bytes",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "af936a9bdc8000d23e060f89df86020266150925",
+        "path": ".github/workflows/hia-formal.yml",
+        "run_attempt": 1
+      }
+    ]
+  },
+  "runtime_native_arm_published": {
+    "commit": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+    "tree": "0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb",
+    "parent": "46ee84c1810709fa28b0791a64f13d8303ffe542",
+    "branch": "feat/hia-native-arm64-owner-mcp-a6095",
+    "pr": 455,
+    "url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/455",
+    "producer": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "source_tests": [
+      11,
+      72,
+      29
+    ],
+    "qualified_rust": false,
+    "qualified_joint": false,
+    "evidence": "evidence/runtime-9ba5-source.json",
+    "publication": "evidence/runtime-9ba5-publication.json",
+    "source_unittest": {
+      "catalog": {
+        "skips": 0,
+        "tests": 11,
+        "unittest_seconds": 0.152
+      },
+      "integration-controls": {
+        "skips": 0,
+        "tests": 72,
+        "unittest_seconds": 0.504
+      },
+      "rea-controls": {
+        "skips": 0,
+        "tests": 29,
+        "unittest_seconds": 0.042
+      }
+    },
+    "source_budget": {
+      "absolute_deadline": 4098358.263116405,
+      "cleanup_seconds": 3,
+      "command_max_seconds": 60,
+      "origin": "Newly declared supervision for this source-control campaign; not a pre-existing project gate limit.",
+      "total_seconds": 180
+    }
+  },
+  "runtime_af936_pin_candidate": {
+    "parent": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+    "expected_tree": "66e01030f91979b34683b751c5021c9a0b129877",
+    "producer": "af936a9bdc8000d23e060f89df86020266150925",
+    "changed_paths": 5,
+    "pr_branch_filter_fix": "feat/**",
+    "status": "METADATA_AND_SOURCE_PENDING_AT_SNAPSHOT",
+    "new_rust_or_joint_qualification": false,
+    "review_blob": "743aa48a17595a3e058939c9268b7b99a2a9cd41"
+  },
+  "observer_digest_successor": {
+    "commit": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+    "tree": "72b31ae744a2ea3760f0617a770a8de5f90dc35a",
+    "parent": "c22003762a181108dee9278aad86741fc70e0f9c",
+    "branch": "fix/hia-observer-request-digests-a6095",
+    "pr": 1291,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1291",
+    "source_qualification": "manifest/index; actual private HEAD b999",
+    "all_four_private_gates_pass": true,
+    "root_original_terminals_checked": 9,
+    "gates": {
+      "source": 10,
+      "native": 11,
+      "classic": {
+        "outer": 11,
+        "nested": 5049,
+        "phases": 38,
+        "official_wall_seconds": 70.470706651
+      },
+      "module": {
+        "outer": 5,
+        "nested": 5163,
+        "phases": 38,
+        "nested_wall_seconds": 76.896961879
+      }
+    },
+    "evidence": "evidence/537aba-observer-original-campaign.json",
+    "performance_claim": false,
+    "whole_module_branch_integrated_into_p1": false
+  },
+  "native_arm_retained_device_followup": {
+    "status": "PASS_FINITE_RETAINED_SUBJECTS_BOTH_DEVICES",
+    "producer": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "tree": "3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d",
+    "standalone_objects": 22,
+    "ordinary_mcp_installed_objects_in_this_gate": 0,
+    "programs": 11,
+    "cases_per_device": 868,
+    "devices": 2,
+    "original_jobs": [
+      "1a26a0a5a9b-10ced-e7eb",
+      "1a26a110b4a-10ced-e8ae"
+    ],
+    "new_producer_invocations": 0,
+    "whole_language_or_abi": false,
+    "benchmark": false,
+    "index": "evidence/5e52-retained-arm-device/index.json",
+    "exact_historical_proof_subject_join": {
+      "pairs": 22,
+      "old_source": "0aaaec24339c107a0319d8a26d692bd4eb921e26",
+      "old_query_execution_records": 110,
+      "old_unique_smt2": 28,
+      "new_queries": 0,
+      "source_qualification_inherited": false
+    },
+    "independent_join_review": "evidence/5e52-retained-arm-device/independent-subject-join-review.json"
+  },
+  "core_arm_v2_candidate": {
+    "status": "METADATA_FROZEN_NO_EXECUTED_QUALIFICATION_AT_SNAPSHOT",
+    "freeze": {
+      "actual_commit_materialized": false,
+      "alternates": [
+        "/tmp/hepta-a6095-core-admission-source-inventory-v3/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-native-arm64-mcp-owner-custody-v2/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-real-main-integration-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-arm64-object-container-successor-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-arm64-object-container-main-successor-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-cli-refusal-followup-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-arm64-scalar-lowering-integration-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-native-stdio-discovery-fix-v1/Hepta/.git/objects",
+        "/dev/shm/hepta-a6095-native-arm64-mcp-owner-v1/Hepta/.git/objects"
+      ],
+      "changed_paths": [
+        ".github/workflows/hia-core.yml",
+        "docs/HIA_AGENT_ARM64_OBJECT_V1.md",
+        "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+        "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "docs/HIA_ARM64_NATIVE_SCALAR_LOWERING.md",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "examples/hia_bootstrap/agent_journal.hepta",
+        "hepta/hia_agent_service.py",
+        "hepta/hia_agent_worker.py",
+        "hepta/hia_arm64_scalar.py",
+        "hepta/hia_arm64_scalar_core_native.py",
+        "hepta/hia_arm64_scalar_native_lowering.py",
+        "hepta/hia_core_admission_native.py",
+        "hepta/hia_hosted_scalar_producer.py",
+        "hepta/hia_native_helpers.py",
+        "tests/test_hia_core_arm64_composition.py",
+        "tests/test_hia_core_arm64_composition_native.py",
+        "tests/test_hia_integrated_workflow.py",
+        "tests/test_hia_selfhost_native_observer.py",
+        "tools/generate_hia_agent_native_contract.py",
+        "tools/hia_selfhost_contract.py",
+        "tools/hia_selfhost_native_observer.py"
+      ],
+      "donor_actual_head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64\n",
+      "donor_actual_index_tree": "3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d",
+      "donor_unchanged": true,
+      "head": "ref: refs/heads/authoring/core-arm64-composition-v2\n",
+      "head_is_unborn": true,
+      "head_sha256": "8f3396cb00ea29e2ccb24cb8ea753b2906e902e4ef1b60fa39a057344c88c9e8",
+      "index_bytes": 404692,
+      "index_sha256": "1ccc85106122af7a461f3ec6925365a26355910a96cbe762619b3d75fd4e7a8a",
+      "patch": {
+        "bytes": 225131,
+        "path": "/tmp/hepta-a6095-core-arm64-composition-v2/evidence/metadata-attempt02/candidate.patch",
+        "sha256": "50ab6f5684ffc1488386926122f2adb66651c54d53fb5a27616e27257adfde1c"
+      },
+      "published_base_commit": "af936a9bdc8000d23e060f89df86020266150925",
+      "published_base_tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+      "source_bytes": 83641389,
+      "source_count": 3204,
+      "source_export_required": true,
+      "source_manifest": {
+        "bytes": 801036,
+        "path": "/tmp/hepta-a6095-core-arm64-composition-v2/evidence/metadata-attempt02/full-source-manifest.json",
+        "sha256": "43577ef9fd5df7d24b840f318c62f5efc06ff2d81df2268abd7b12975faf1a7f"
+      },
+      "tools": {
+        "/usr/bin/git": {
+          "bytes": 4551864,
+          "path": "/usr/bin/git",
+          "sha256": "d568b97d259381d6dc350a67339e62f1043b8136a08783e1a956e0b80907aac7"
+        },
+        "/usr/bin/python3.14": {
+          "bytes": 7477160,
+          "path": "/usr/bin/python3.14",
+          "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+        }
+      },
+      "tree": "4ea115c8839c7462bde1f555a2d98922353c6e8f"
+    },
+    "metadata_seconds": 20.704797299113125,
+    "metadata_attempt01": "FAIL_module_entrypoint",
+    "metadata_attempt02": "PASS",
+    "loader_only": [
+      {
+        "selector": "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests",
+        "count": 15
+      },
+      {
+        "selector": "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls",
+        "count": 9
+      },
+      {
+        "selector": "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests",
+        "count": 7
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.WorkerHelperSourceTests",
+        "count": 8
+      },
+      {
+        "selector": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests",
+        "count": 12
+      },
+      {
+        "selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+        "count": 18
+      },
+      {
+        "selector": "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+        "count": 1
+      },
+      {
+        "selector": "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests",
+        "count": 1
+      },
+      {
+        "selector": "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingSourceTests",
+        "count": 1
+      },
+      {
+        "selector": "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+        "count": 7
+      },
+      {
+        "selector": "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests",
+        "count": 11
+      },
+      {
+        "selector": "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests",
+        "count": 9
+      },
+      {
+        "selector": "tests.test_hia_selfhost_native_observer.NativeObserverTests",
+        "count": 11
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.NativeWorkerHelperTests",
+        "count": 12
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.NativeWorkerRequestBundleTests",
+        "count": 3
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.NativeWorkerJournalBundleTests",
+        "count": 2
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.NativeWorkerBudgetBundleTests",
+        "count": 5
+      },
+      {
+        "selector": "tests.test_hia_worker_native_helpers.NativeWorkerCallerViewTests",
+        "count": 4
+      },
+      {
+        "selector": "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests",
+        "count": 10
+      }
+    ],
+    "source_executed": 0,
+    "native_executed": 0,
+    "cold_executed": 0,
+    "formal_executed": 0,
+    "composed_roles": [
+      "native Core admission",
+      "native ARM scalar lowering",
+      "native object container"
+    ],
+    "common_observer_blobs": [
+      "1bfe7fd9d2ccee8e04e56d94d774fc4806613bda",
+      "598b87af084c2e3b0240ae9b72319b3e480e57a3"
+    ],
+    "keyword_module_imported": false,
+    "root_authoring18_strict_reconstruction": true,
+    "root_final_generated_patch_readback": "PENDING"
+  },
+  "latest_original_ci_snapshot": {
+    "interval": {
+      "first_api_request": "2026-12-12T11:40:05.935Z",
+      "last_original_log_request": "2026-12-12T11:41:45.163Z"
+    },
+    "evidence": "evidence/original-ci-snapshot-20261212T1142.json",
+    "conclusions": [
+      "No newly observed formal/source/native failure beyond the already-retained 5e52 formal inventory failure.",
+      "5e52: both source jobs completed successfully; the final aggregate was585 each, not the count of every preceding source-job group. Both formal jobs failed the known inventory check. NDU completed successfully. Both native jobs are still running, so the full core workflow and full native qualification are not accepted.",
+      "537aba: push source completed successfully, including the23-test keyword/source group and the555-test final aggregate. Six other checks remain queued. Run-detail responses still label the push core run queued while its source job and check-run are completed; this inconsistency is preserved rather than erased by another poll.",
+      "Runtime9ba5: the HIA provider job is still in progress at its original step7, four jobs are queued, and the push prospective-merge job is explicitly skipped. It is not a failed or successful executed prospective-merge test.",
+      "All completed checkout claims in this snapshot come from original logs.5e52 PR source used distinct merge commit5cc461c with the independently verified identical tree; formal and NDU used the exact5e52 head.",
+      "No running or queued Runtime job is credited with a verified runtime checkout log or completed HIA/joint qualification."
+    ]
+  },
+  "next_raw_json_slice": {
+    "status": "READONLY_DESIGN_NOT_IMPLEMENTED",
+    "source": "af936a9bdc8000d23e060f89df86020266150925",
+    "existing_native_decoder_and_canonicalizer": true,
+    "actual_callers": [
+      "AgentService._program",
+      "AgentService._hia_candidate"
+    ],
+    "preserve_edit_depth": 128,
+    "preserve_core_depth": 64,
+    "node_budget": 262144,
+    "wire_bytes_budget": 8388608,
+    "report": "evidence/af936-hosted-ownership-next-slice.md",
+    "basis_files": 24,
+    "whole_worker_claim": false
   }
 }
