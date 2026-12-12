@@ -94,51 +94,444 @@
     }
   },
   "original_hosted_ci": {
-    "observed_utc": "2026-12-12T05:20:53.357Z",
-    "status": "QUEUED_NOT_QUALIFIED",
+    "observed_utc": "2026-12-12T07:26:07Z",
+    "source_commit": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+    "source_tree": "091c5aa3a13fd750f8796743bd210524ee4c8cd1",
     "push": {
       "run": 48934945442,
-      "jobs": [
-        {
-          "id": 150505896892,
-          "name": "source",
-          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-          "status": "queued",
-          "conclusion": null,
-          "runner_id": 0
-        },
-        {
-          "id": 150505897230,
-          "name": "native",
-          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-          "status": "queued",
-          "conclusion": null,
-          "runner_id": 0
+      "source": {
+        "job": 150505896892,
+        "conclusion": "success",
+        "actual_checkout": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+        "tests": 576,
+        "seconds": 700.217,
+        "log_bytes": 220816,
+        "log_sha256": "da469f0cd4be5658d1757ef9ce87d0f408d1a55c51f4d7ec5f78bfab072ccb1c"
+      },
+      "native": {
+        "job": 150505897230,
+        "conclusion": "success",
+        "completed_at": "2026-12-12T07:14:33Z",
+        "actual_checkout": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+        "log_bytes": 510368,
+        "log_sha256": "17a11ffcf1aea496555dbfb534f9399030987247403f502a4b3750624554d792",
+        "cold_checks": 11,
+        "language_checks": 1242,
+        "cli_methods": 24,
+        "cli_seconds": 15.82,
+        "all_main_72_steps_success": true,
+        "unit_group_count": 49,
+        "unit_groups": [
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery",
+            "tests": 4,
+            "seconds": 4.74,
+            "result": "OK",
+            "log_line": 276
+          },
+          {
+            "command": "python -B - <<'PY'",
+            "tests": 60,
+            "seconds": 16.513,
+            "result": "OK",
+            "log_line": 370
+          },
+          {
+            "command": "python -B tools/qualify_hia_json_wire_native_callers.py --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/hia-json-wire-callers.json\" --evidence-dir \"$RUNNER_TEMP/hia-json-wire-callers\"",
+            "tests": 102,
+            "seconds": 254.06,
+            "result": "OK",
+            "log_line": 551
+          },
+          {
+            "command": "python -B -m unittest tests.test_hia_selfhost_call_graph_efficiency.CallGraphNativeTests -v",
+            "tests": 2,
+            "seconds": 4.17,
+            "result": "OK",
+            "log_line": 572
+          },
+          {
+            "command": "python -B tests/test_hia_selfhost_language_coverage.py --output \"$RUNNER_TEMP/hia-language.json\"",
+            "tests": 10,
+            "seconds": 0.004,
+            "result": "OK",
+            "log_line": 600
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_selfhost_execution",
+            "tests": 10,
+            "seconds": 99.334,
+            "result": "OK",
+            "log_line": 630
+          },
+          {
+            "command": "python -B - <<'PYTEST'",
+            "tests": 292,
+            "seconds": 316.296,
+            "result": "OK",
+            "log_line": 1002
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_continuation_native",
+            "tests": 24,
+            "seconds": 21.926,
+            "result": "OK",
+            "log_line": 1045
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_worker_scheduling_bundle",
+            "tests": 11,
+            "seconds": 40.36,
+            "result": "OK",
+            "log_line": 1078
+          },
+          {
+            "command": "python -B - <<'PYOBSERVE'",
+            "tests": 9,
+            "seconds": 34.824,
+            "result": "OK",
+            "log_line": 1156
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 11,
+            "seconds": 46.239,
+            "result": "OK",
+            "log_line": 1210
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 10,
+            "seconds": 18.582,
+            "result": "OK",
+            "log_line": 1277
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 11,
+            "seconds": 12.785,
+            "result": "OK",
+            "log_line": 1345
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 12,
+            "seconds": 33.872,
+            "result": "OK",
+            "log_line": 1414
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 12,
+            "seconds": 9.232,
+            "result": "OK",
+            "log_line": 1469
+          },
+          {
+            "command": "python -B tools/qualify_hia_machine_plan_native_callers.py --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/machine-plan-callers.json\" --evidence-dir \"$RUNNER_TEMP/machine-plan-callers\"",
+            "tests": 45,
+            "seconds": 20.275,
+            "result": "OK",
+            "log_line": 1532
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 9,
+            "seconds": 5.172,
+            "result": "OK",
+            "log_line": 1571
+          },
+          {
+            "command": "python -B - <<'PYA64ENCODING'",
+            "tests": 15,
+            "seconds": 8.687,
+            "result": "OK",
+            "log_line": 1615
+          },
+          {
+            "command": "python -B - <<'PYA64OBJECT'",
+            "tests": 15,
+            "seconds": 8.943,
+            "result": "OK",
+            "log_line": 1659
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 12,
+            "seconds": 5.228,
+            "result": "OK",
+            "log_line": 1700
+          },
+          {
+            "command": "python -B - <<'PYMACHINE'",
+            "tests": 12,
+            "seconds": 5.961,
+            "result": "OK",
+            "log_line": 1741
+          },
+          {
+            "command": "python -B - <<'PYWORKER'",
+            "tests": 22,
+            "seconds": 21.095,
+            "result": "OK",
+            "log_line": 1834
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_native",
+            "tests": 24,
+            "seconds": 15.82,
+            "result": "OK",
+            "log_line": 1878
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_module_graph_native",
+            "tests": 17,
+            "seconds": 9.05,
+            "result": "OK",
+            "log_line": 1915
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline",
+            "tests": 36,
+            "seconds": 51.352,
+            "result": "OK",
+            "log_line": 1970
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native",
+            "tests": 10,
+            "seconds": 2.703,
+            "result": "OK",
+            "log_line": 1999
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_facts_native tests.test_hia_core_workspace_materialize_native",
+            "tests": 21,
+            "seconds": 40.628,
+            "result": "OK",
+            "log_line": 2039
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_function_shape_native",
+            "tests": 10,
+            "seconds": 10.463,
+            "result": "OK",
+            "log_line": 2068
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_program_shape_native",
+            "tests": 12,
+            "seconds": 11.211,
+            "result": "OK",
+            "log_line": 2099
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_instruction_policy_native",
+            "tests": 10,
+            "seconds": 3.433,
+            "result": "OK",
+            "log_line": 2128
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_artifact_publication_native tests.test_hia_artifact_publication_route tests.test_hia_agent_artifact_store_native",
+            "tests": 47,
+            "seconds": 50.877,
+            "result": "OK",
+            "log_line": 2194
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native",
+            "tests": 11,
+            "seconds": 30.74,
+            "result": "OK",
+            "log_line": 2224
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_cli",
+            "tests": 7,
+            "seconds": 26.319,
+            "result": "OK",
+            "log_line": 2250
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_patch_native tests.test_hia_core_patch_cli",
+            "tests": 27,
+            "seconds": 84.731,
+            "result": "OK",
+            "log_line": 2297
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_candidate_native tests.test_hia_core_patch_result_cli",
+            "tests": 25,
+            "seconds": 42.197,
+            "result": "OK",
+            "log_line": 2342
+          },
+          {
+            "command": "python -B - <<'PYTYPES'",
+            "tests": 122,
+            "seconds": 490.614,
+            "result": "OK",
+            "log_line": 2513
+          },
+          {
+            "command": "python -B - <<'PYREQUEST'",
+            "tests": 18,
+            "seconds": 25.946,
+            "result": "OK",
+            "log_line": 2562
+          },
+          {
+            "command": "python -B - <<'PYHELPERS'",
+            "tests": 33,
+            "seconds": 37.107,
+            "result": "OK",
+            "log_line": 2626
+          },
+          {
+            "command": "python -B - <<'PYJOURNAL'",
+            "tests": 26,
+            "seconds": 83.686,
+            "result": "OK",
+            "log_line": 2682
+          },
+          {
+            "command": "python -B - <<'PYBUDGET'",
+            "tests": 25,
+            "seconds": 175.542,
+            "result": "OK",
+            "log_line": 2736
+          },
+          {
+            "command": "python -B - <<'PYCANDIDATE'",
+            "tests": 19,
+            "seconds": 26.068,
+            "result": "OK",
+            "log_line": 2784
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration",
+            "tests": 28,
+            "seconds": 153.374,
+            "result": "OK",
+            "log_line": 2837
+          },
+          {
+            "command": "python -B tools/qualify_hia_agent_journal_callers.py \\",
+            "tests": 107,
+            "seconds": 288.959,
+            "result": "OK",
+            "log_line": 2976
+          },
+          {
+            "command": "python -B - <<'PYINSTALL'",
+            "tests": 19,
+            "seconds": 6.942,
+            "result": "OK",
+            "log_line": 3025
+          },
+          {
+            "command": "python -B - <<'PYSELECTION'",
+            "tests": 29,
+            "seconds": 33.635,
+            "result": "OK",
+            "log_line": 3086
+          },
+          {
+            "command": "python -B - <<'PYRETIREMENT'",
+            "tests": 31,
+            "seconds": 58.518,
+            "result": "OK",
+            "log_line": 3146
+          },
+          {
+            "command": "python -B - <<'PYSOURCEBUILD'",
+            "tests": 22,
+            "seconds": 54.779,
+            "result": "OK",
+            "log_line": 3197
+          },
+          {
+            "command": "python -B - <<'PYNOMINALJSON'",
+            "tests": 18,
+            "seconds": 32.142,
+            "result": "OK",
+            "log_line": 3247
+          },
+          {
+            "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_json_wire_native tests.test_hia_json_wire_entry tests.test_hia_json_wire_cache",
+            "tests": 50,
+            "seconds": 34.471,
+            "result": "OK",
+            "log_line": 3321
+          }
+        ],
+        "artifact": {
+          "id": 16604464374,
+          "bytes": 787354943,
+          "sha256": "b215288f86c386d407906203e5b92ae968323517d5d3629073e62dd95b81f909",
+          "archive_downloaded": false
         }
-      ]
+      }
     },
     "pull_request": {
       "run": 48934949206,
-      "jobs": [
-        {
-          "id": 150505909601,
-          "name": "native",
-          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-          "status": "queued",
-          "conclusion": null,
-          "runner_id": 0
-        },
-        {
-          "id": 150505909816,
-          "name": "source",
-          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
-          "status": "queued",
-          "conclusion": null,
-          "runner_id": 0
+      "source": {
+        "job": 150505909816,
+        "conclusion": "success",
+        "log_bytes": 221697,
+        "log_sha256": "fcd91d619ad20c194e8de5fabb0d55b97666aed70836995e842eeb48ff337b8a",
+        "count_and_actual_checkout_pending_root_summary": false,
+        "actual_checkout": "33c92a35c071d0d3d002789a7a672f1bc917a4fb",
+        "tests": 576,
+        "seconds": 452.055
+      },
+      "native": {
+        "job": 150505909601,
+        "conclusion": "success",
+        "source_tree": "091c5aa3a13fd750f8796743bd210524ee4c8cd1",
+        "complete_log_read_by": "root",
+        "log_sha_pending": false,
+        "cold_checks": 11,
+        "language_checks": 1242,
+        "cli_methods": 24,
+        "cli_seconds": 13.719,
+        "unit_group_count": 49,
+        "later_main_steps_success": true,
+        "actual_checkout": "33c92a35c071d0d3d002789a7a672f1bc917a4fb",
+        "log_bytes": 511455,
+        "log_sha256": "a9ff0a3a9eb86c198b156eb76f19487547ad5443abc7e32d94812ea37ddf0223",
+        "artifact": {
+          "id": 16604513600,
+          "bytes": 787353097,
+          "downloaded": false
         }
-      ]
+      },
+      "actual_tree_equals_push_source_tree": true
     },
-    "scheduling_cause": "UNKNOWN"
+    "formal": {
+      "push": {
+        "run": 48934945292,
+        "job": 150505895871,
+        "conclusion": "success"
+      },
+      "pull_request": {
+        "run": 48934949198,
+        "job": 150505909212,
+        "conclusion": "success"
+      }
+    },
+    "research": {
+      "run": 48934949251,
+      "job": 150505909615,
+      "conclusion": "success",
+      "proof_of_agent_net_benefit": false
+    },
+    "new_qualification_executions": 0,
+    "old_a7_native_failures_preserved": true,
+    "private_qualification_results_not_relabelled": true,
+    "runtime_pair_not_requalified": true,
+    "archive_metadata_is_not_full_archive_review": true
   },
   "retained_original_a7_failures": [
     {
@@ -173,7 +566,8 @@
     "full_hosted_native_ci_not_claimed": true,
     "runtime_pair_not_requalified": true,
     "new_target_device_execution_not_claimed": true,
-    "documentation_reexecutes_no_qualification": true
+    "documentation_reexecutes_no_qualification": true,
+    "historical_scope_note": "Limits of the original development qualification; its evidence is unchanged. The later original_hosted_ci object independently records official success and does not retroactively change private qualification."
   },
   "matching_source_qualification": {
     "status": "PASS",
@@ -360,5 +754,54 @@
     "full_hosted_ci_not_claimed": true,
     "runtime_pair_not_requalified": true,
     "documentation_qualification_executions": 0
+  },
+  "current_status": "ORIGINAL_MATCHING_SOURCE_PRIVATE_AND_TRACKED_HOSTED_CHECKS_PASS",
+  "current_status_scope": "Original development and private matching-source subrecords retain their bytes/values; separately appended hosted terminal observations are current. No new Runtime producer pair is qualified.",
+  "historical_original_hosted_ci_0520": {
+    "observed_utc": "2026-12-12T05:20:53.357Z",
+    "status": "QUEUED_NOT_QUALIFIED",
+    "push": {
+      "run": 48934945442,
+      "jobs": [
+        {
+          "id": 150505896892,
+          "name": "source",
+          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "status": "queued",
+          "conclusion": null,
+          "runner_id": 0
+        },
+        {
+          "id": 150505897230,
+          "name": "native",
+          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "status": "queued",
+          "conclusion": null,
+          "runner_id": 0
+        }
+      ]
+    },
+    "pull_request": {
+      "run": 48934949206,
+      "jobs": [
+        {
+          "id": 150505909601,
+          "name": "native",
+          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "status": "queued",
+          "conclusion": null,
+          "runner_id": 0
+        },
+        {
+          "id": 150505909816,
+          "name": "source",
+          "head_sha": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+          "status": "queued",
+          "conclusion": null,
+          "runner_id": 0
+        }
+      ]
+    },
+    "scheduling_cause": "UNKNOWN"
   }
 }
