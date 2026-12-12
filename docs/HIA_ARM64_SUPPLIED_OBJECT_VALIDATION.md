@@ -105,6 +105,20 @@ python -B tools/check_hia_arm64_scalar_object.py \
   --target aarch64-linux-android --output new-validation-directory
 ```
 
+The validator's **host OS** and the supplied object's **target OS** are separate.
+The command uses the existing Linux direct-process owner or macOS Darwin
+guardian; macOS requires CPython 3.13+ with working waitid(WNOWAIT) and the
+default SIGCHLD disposition. It inherits the caller's environment unchanged,
+so an active HEPTA_HIA_*_MANIFEST selection still reaches the worker and is
+refused. It does not sanitize that selection away or select a producer.
+The selected Darwin owner source file is captured before and after the owned
+lifecycle, alongside the dispatcher and validation helpers. Windows host
+qualification is not claimed here.
+
+Running this command on a Mac proves only the declared supplied-object
+obligations with a Mac-hosted Python/Z3 process. It does not execute ARM code,
+link or load the object, or qualify an Android runtime.
+
 `--source-sha256` and `--object-sha256` optionally require exact input identities.
 `--timeout-ms` controls the original total deadline. The command requires a new
 directory under an existing ordinary parent. It captures bounded opened regular
