@@ -1,0 +1,115 @@
+{
+  "schema": "hepta.audit.original-regression-evidence-transfer.v1",
+  "source_tree": "bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d",
+  "regression_group": "scheduling10",
+  "job_id": "1a26a60d495-10ced-f026",
+  "request": {
+    "host": "ai395",
+    "idempotency_key": "hia-a6095-core-arm64-repair01-scheduling10-attempt01",
+    "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_launcher_v1.py",
+      "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/scheduling10_binding_v1.json",
+      "0d9e4ff5bdbf9d3afaf8505f9901d8b81016f3f3c32de392a27e4c2ee2098d56"
+    ],
+    "cwd": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta",
+    "timeout_seconds": 195,
+    "memory_max_bytes": 2147483648,
+    "nice": 10
+  },
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_launcher_v1.py\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/scheduling10_binding_v1.json\",\n      \"0d9e4ff5bdbf9d3afaf8505f9901d8b81016f3f3c32de392a27e4c2ee2098d56\"\n    ],\n    \"created_unix_ms\": 1797081060501,\n    \"cwd\": \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta\",\n    \"env_keys\": [],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a60d495-10ced-f026\",\n    \"idempotency_key\": \"hia-a6095-core-arm64-repair01-scheduling10-attempt01\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a60d495-10ced-f026\",\n    \"request_digest\": \"5d79e5c318b1387fb6f0204ffffce8f5549fca963968ba88a092cbdb2d418b0a\",\n    \"request_fingerprint\": 6735667343804938367,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a60d495-10ced-f026\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a60d495-10ced-f026\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797081085961,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26a60d495-10ced-f026\",\n  \"launch_nonce\": \"87e3e3949d97cc5d0ade82357467a58c\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 724,\n      \"stored\": 724\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "files": [
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/qualification-summary.json",
+      "bytes": 3594,
+      "sha256": "c20c4b624dedb950594942a3f66946d986e01578147a0ea9fa8cee1282263743",
+      "version": "28:3561354:3594:1797081085882151407:1797081085882151407",
+      "text": "{\n  \"binding_sha256\": \"0d9e4ff5bdbf9d3afaf8505f9901d8b81016f3f3c32de392a27e4c2ee2098d56\",\n  \"cleanup_seconds\": 3,\n  \"cold_compiler_sha256\": \"9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e\",\n  \"cold_inputs_unchanged\": true,\n  \"cold_predecessor_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"cold_used_by_tests\": true,\n  \"command\": {\n    \"command\": [\n      \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n      \"-I\",\n      \"-B\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_child_v1.py\",\n      \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/scheduling10_binding_v1.json\",\n      \"0d9e4ff5bdbf9d3afaf8505f9901d8b81016f3f3c32de392a27e4c2ee2098d56\"\n    ],\n    \"command_deadline_ns\": 4106973948966790,\n    \"command_seconds\": 150,\n    \"leader_reaped\": true,\n    \"pid\": 2695881,\n    \"returncode\": 0,\n    \"seconds\": 23.993693261,\n    \"stderr_sha256\": \"cfb4d58c8afafd59c6eeb7b1561862253d71aa2ed4e588c36dcd5b9b9a99e0ca\",\n    \"stdout_sha256\": \"adf510d394bcd3357c861122f2d1f50da10ed74154c90f82bdda3d941ca67b4c\",\n    \"timed_out\": false,\n    \"whole_phase_deadline_ns\": 4107003543701377\n  },\n  \"errors\": [],\n  \"expected_failures\": [],\n  \"expected_tests\": 10,\n  \"failures\": [],\n  \"native_test_result_sha256\": \"9ebefb83e7f91202130f3728aa464e809c90603c4bbe513d42dd2279ce83d93a\",\n  \"original_test_inner_limits_unchanged\": true,\n  \"published_base\": \"af936a9bdc8000d23e060f89df86020266150925\",\n  \"qualification_seconds\": 180,\n  \"raw_head_index_and_semantic_tree_unchanged\": true,\n  \"regression_group\": \"scheduling10\",\n  \"schema\": \"hepta.audit.core-arm64-composition-original-regression-controls.v1\",\n  \"scope\": \"All original five-family scheduling native tests on matching-source cold; installed entry and ordinary worker paths retained\",\n  \"seconds\": 24.567849974147975,\n  \"skipped\": [],\n  \"solver_qualification_performed\": false,\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"source_unchanged\": true,\n  \"status\": \"passed\",\n  \"target_arm_native_execution\": false,\n  \"test_command_seconds\": 150,\n  \"test_ids\": [\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_all_five_original_callers_without_host_scheduler_or_control\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_held_old_owner_and_engine_refuse_before_any_native_entry\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_host_scheduler_cannot_drive_registered_or_fake_observation_sessions\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_last_image_drift_and_runtime_pin_refuse_before_first_mapping\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_only_registered_path_kind_and_original_namespace_are_selected\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_original_ordinary_worker_sqlite_reopen_replay_conflict_and_unknown\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_registered_owner_peer_and_namespace_cannot_be_rebound\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_scope_owner_process_thread_and_expired_owner_cannot_be_reused\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_selector_drift_and_capsule_file_drift_cannot_attest_success\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_two_original_no_child_compiler_scripts_inside_real_worker_scope\"\n  ],\n  \"tests_run\": 10,\n  \"unexpected_successes\": []\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/owned-result.json",
+      "bytes": 2011,
+      "sha256": "b77921e42c94f2e2a16b555d7c53dcb278f73c660fecdb914ac0c03910fb815b",
+      "version": "28:3561356:2011:1797081085946179381:1797081085946179381",
+      "text": "{\n  \"child_enumeration\": \"bounded proc PPID scan; final kernel waitid ECHILD required\",\n  \"cleanup\": {\n    \"attempted\": true,\n    \"complete\": true,\n    \"deadline_exceeded\": false,\n    \"elapsed_ns\": 26795577,\n    \"errors\": [],\n    \"leader_reaped\": true,\n    \"observed_echild\": true,\n    \"remaining_direct_children\": [],\n    \"started_ns\": 4106848199179061\n  },\n  \"cleanup_seconds\": 3,\n  \"direct_and_adopted_children\": [\n    {\n      \"pgid\": 2695876,\n      \"pid\": 2695877,\n      \"ppid\": 2695876,\n      \"sid\": 2695876,\n      \"start_ticks\": 410682358\n    }\n  ],\n  \"event_overflow\": false,\n  \"events\": [\n    {\n      \"kind\": \"qualification_started\",\n      \"monotonic_ns\": 4106823584998479,\n      \"pid\": 2695877\n    },\n    {\n      \"kind\": \"owned_child_observed\",\n      \"monotonic_ns\": 4106823585031210,\n      \"pgid\": 2695876,\n      \"pid\": 2695877,\n      \"ppid\": 2695876,\n      \"sid\": 2695876,\n      \"start_ticks\": 410682358\n    },\n    {\n      \"kind\": \"qualification_exit_observed\",\n      \"monotonic_ns\": 4106848199173611,\n      \"pid\": 2695877,\n      \"si_code\": 1,\n      \"si_status\": 0\n    },\n    {\n      \"kind\": \"owned_child_reaped\",\n      \"monotonic_ns\": 4106848214038523,\n      \"pid\": 2695877,\n      \"returncode\": 0,\n      \"start_ticks\": 410682358\n    }\n  ],\n  \"exit_observed_before_deadline\": true,\n  \"historical_descendant_inventory_complete\": false,\n  \"implementation_sha256\": \"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\n  \"interrupted_signals\": [],\n  \"parent_pid\": 2695873,\n  \"platform\": \"linux\",\n  \"qualification_pid\": 2695877,\n  \"qualification_seconds\": 180,\n  \"qualification_started\": true,\n  \"receipt_sha256\": \"0a9d0ef5efac7c00d16a72f37536d3db930b37abbe8ca722db7718fde0955ffa\",\n  \"request_sha256\": \"7a322c8f771a704ea819b5a3349836df1dd3ee05a299ccde7a511d66ba9f01ef\",\n  \"returncode\": 0,\n  \"schema\": \"hepta.hia.selfhost-process-owner.v1\",\n  \"status\": \"OWNED_PROCESS_COMPLETED\",\n  \"subreaper_enabled\": true,\n  \"supervisor_pid\": 2695876,\n  \"supervisor_returncode\": 0,\n  \"timed_out\": false\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/launcher-summary.json",
+      "bytes": 754,
+      "sha256": "40036eda28d35f003c8aecba9f5ec383b58f3578f59526acb96d3ac2bfdd9f63",
+      "version": "28:3561357:754:1797081085946337936:1797081085946337936",
+      "text": "{\n  \"cleanup_seconds\": 3,\n  \"cold_report_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"native_qualification_performed\": true,\n  \"owned_result_sha256\": \"b77921e42c94f2e2a16b555d7c53dcb278f73c660fecdb914ac0c03910fb815b\",\n  \"owner_returncode\": 0,\n  \"owner_status\": \"OWNED_PROCESS_COMPLETED\",\n  \"qualification_seconds\": 180,\n  \"schema\": \"hepta.audit.core-arm64-composition-native-owned-result.v1\",\n  \"source_manifest_sha256\": \"d397bd359ccb4d8bb91b25d779bba93bcca3c785d7db426b1e6bc8e812444c17\",\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"status\": \"passed\",\n  \"summary_sha256\": \"c20c4b624dedb950594942a3f66946d986e01578147a0ea9fa8cee1282263743\",\n  \"test_count\": 10,\n  \"wall_seconds\": 24.706690417136997\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/native-controls.stderr",
+      "bytes": 2200,
+      "sha256": "cfb4d58c8afafd59c6eeb7b1561862253d71aa2ed4e588c36dcd5b9b9a99e0ca",
+      "version": "28:3561340:2200:1797081085638656074:1797081085638656074",
+      "text": "test_all_five_original_callers_without_host_scheduler_or_control (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_all_five_original_callers_without_host_scheduler_or_control) ... ok\ntest_held_old_owner_and_engine_refuse_before_any_native_entry (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_held_old_owner_and_engine_refuse_before_any_native_entry) ... ok\ntest_host_scheduler_cannot_drive_registered_or_fake_observation_sessions (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_host_scheduler_cannot_drive_registered_or_fake_observation_sessions) ... ok\ntest_last_image_drift_and_runtime_pin_refuse_before_first_mapping (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_last_image_drift_and_runtime_pin_refuse_before_first_mapping) ... ok\ntest_only_registered_path_kind_and_original_namespace_are_selected (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_only_registered_path_kind_and_original_namespace_are_selected) ... ok\ntest_original_ordinary_worker_sqlite_reopen_replay_conflict_and_unknown (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_original_ordinary_worker_sqlite_reopen_replay_conflict_and_unknown) ... ok\ntest_registered_owner_peer_and_namespace_cannot_be_rebound (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_registered_owner_peer_and_namespace_cannot_be_rebound) ... ok\ntest_scope_owner_process_thread_and_expired_owner_cannot_be_reused (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_scope_owner_process_thread_and_expired_owner_cannot_be_reused) ... ok\ntest_selector_drift_and_capsule_file_drift_cannot_attest_success (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_selector_drift_and_capsule_file_drift_cannot_attest_success) ... ok\ntest_two_original_no_child_compiler_scripts_inside_real_worker_scope (tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_two_original_no_child_compiler_scripts_inside_real_worker_scope) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 23.805s\n\nOK\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/native-controls.stdout",
+      "bytes": 660,
+      "sha256": "adf510d394bcd3357c861122f2d1f50da10ed74154c90f82bdda3d941ca67b4c",
+      "version": "28:3561339:660:1797081085638623383:1797081085638623383",
+      "text": "WORKER_NATIVE_FIVE_FAMILY_COUNTS {\"byte-wrapper\": [11, 584, 29], \"core-emitter\": [35, 1410, 201], \"core-lowering\": [415, 8422, 677], \"execution-observation\": [26, 348, 41], \"machine-object\": [43, 1993, 124]}\nWORKER_ORIGINAL_NO_CHILD_COMBINED_COUNTS {\"byte-wrapper\": {\"calls\": 1294, \"handoffs\": 58, \"invocations\": 28}, \"core-emitter\": {\"calls\": 5082, \"handoffs\": 576, \"invocations\": 112}, \"core-lowering\": {\"calls\": 21146, \"handoffs\": 1654, \"invocations\": 1028}, \"machine-object\": {\"calls\": 9878, \"handoffs\": 578, \"invocations\": 164}}\n{\"error\": null, \"error_type\": null, \"expected_tests\": 10, \"seconds\": 23.847769668791443, \"status\": \"passed\", \"tests_run\": 10}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/native-test-result.json",
+      "bytes": 2129,
+      "sha256": "9ebefb83e7f91202130f3728aa464e809c90603c4bbe513d42dd2279ce83d93a",
+      "version": "28:3561338:2129:1797081085518451842:1797081085518451842",
+      "text": "{\n  \"cold_report_sha256\": \"954dab9dfb0ff39b2c1a82c5f5653e75bd846d80f797f3b63d376c5340aed201\",\n  \"cold_used_by_tests\": true,\n  \"errors\": [],\n  \"expected_failures\": [],\n  \"expected_tests\": 10,\n  \"failures\": [],\n  \"regression_group\": \"scheduling10\",\n  \"schema\": \"hepta.audit.core-arm64-composition-original-regression-test-result.v1\",\n  \"scope\": \"All original five-family scheduling native tests on matching-source cold; installed entry and ordinary worker paths retained\",\n  \"seconds\": 23.847769668791443,\n  \"skipped\": [],\n  \"source_tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\",\n  \"status\": \"passed\",\n  \"target_arm_native_execution\": false,\n  \"test_ids\": [\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_all_five_original_callers_without_host_scheduler_or_control\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_held_old_owner_and_engine_refuse_before_any_native_entry\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_host_scheduler_cannot_drive_registered_or_fake_observation_sessions\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_last_image_drift_and_runtime_pin_refuse_before_first_mapping\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_only_registered_path_kind_and_original_namespace_are_selected\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_original_ordinary_worker_sqlite_reopen_replay_conflict_and_unknown\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_registered_owner_peer_and_namespace_cannot_be_rebound\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_scope_owner_process_thread_and_expired_owner_cannot_be_reused\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_selector_drift_and_capsule_file_drift_cannot_attest_success\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_two_original_no_child_compiler_scripts_inside_real_worker_scope\"\n  ],\n  \"tests_run\": 10,\n  \"unexpected_successes\": []\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/selected-native-test-ids.json",
+      "bytes": 1448,
+      "sha256": "c31e010891299155ae804fe1cc611fdb60e5daeab25f7d08d831a5bda3de47bb",
+      "version": "28:3560379:1448:1797081061713862856:1797081061713862856",
+      "text": "{\n  \"count\": 10,\n  \"ids\": [\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_all_five_original_callers_without_host_scheduler_or_control\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_held_old_owner_and_engine_refuse_before_any_native_entry\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_host_scheduler_cannot_drive_registered_or_fake_observation_sessions\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_last_image_drift_and_runtime_pin_refuse_before_first_mapping\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_only_registered_path_kind_and_original_namespace_are_selected\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_original_ordinary_worker_sqlite_reopen_replay_conflict_and_unknown\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_registered_owner_peer_and_namespace_cannot_be_rebound\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_scope_owner_process_thread_and_expired_owner_cannot_be_reused\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_selector_drift_and_capsule_file_drift_cannot_attest_success\",\n    \"tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests.test_two_original_no_child_compiler_scripts_inside_real_worker_scope\"\n  ]\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/native-command.json",
+      "bytes": 773,
+      "sha256": "6020db0ade9d48d3db177325a846367dfd4898fc51aa71d8e59a8ed26160577e",
+      "version": "28:3561341:773:1797081085638774317:1797081085638774317",
+      "text": "{\n  \"command\": [\n    \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"-I\",\n    \"-B\",\n    \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/original_regression_child_v1.py\",\n    \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/methods/scheduling10_binding_v1.json\",\n    \"0d9e4ff5bdbf9d3afaf8505f9901d8b81016f3f3c32de392a27e4c2ee2098d56\"\n  ],\n  \"command_deadline_ns\": 4106973948966790,\n  \"command_seconds\": 150,\n  \"leader_reaped\": true,\n  \"pid\": 2695881,\n  \"returncode\": 0,\n  \"seconds\": 23.993693261,\n  \"stderr_sha256\": \"cfb4d58c8afafd59c6eeb7b1561862253d71aa2ed4e588c36dcd5b9b9a99e0ca\",\n  \"stdout_sha256\": \"adf510d394bcd3357c861122f2d1f50da10ed74154c90f82bdda3d941ca67b4c\",\n  \"timed_out\": false,\n  \"whole_phase_deadline_ns\": 4107003543701377\n}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/workload.stdout",
+      "bytes": 151,
+      "sha256": "526cb866fe8b636472bb15ce3275bf374317e31a541b0e34a2c30c549734ea9c",
+      "version": "28:3560362:151:1797081085882151407:1797081085882151407",
+      "text": "{\"error\": null, \"error_type\": null, \"expected_tests\": 10, \"postcheck_error\": null, \"seconds\": 24.567849974147975, \"status\": \"passed\", \"tests_run\": 10}\n"
+    },
+    {
+      "path": "/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/scheduling10-attempt01/workload.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "version": "28:3560363:0:1797081061238680333:1797081061238680333",
+      "text": ""
+    }
+  ],
+  "qualification_reexecuted_for_transfer": false
+}

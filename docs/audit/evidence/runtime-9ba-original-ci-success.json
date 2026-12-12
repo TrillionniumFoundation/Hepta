@@ -1,0 +1,91 @@
+{
+  "schema": "hepta.audit.runtime9ba-original-hia-common-log-readback.v1",
+  "runtime": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+  "tree": "0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb",
+  "producer": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+  "scope": "Original parent pair only, not successor e898/af936",
+  "rust": {
+    "run": 48966287406,
+    "job": 150606693202,
+    "status": "completed",
+    "conclusion": "success",
+    "actual_checkout": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+    "log": {
+      "bytes": 101257,
+      "sha256": "a35c834bdfa569468676d8df8b014c8b2c160f08c69badb4aa39d7c418a53db8",
+      "git_blob": "8e75404809148c2111ba8c2f5e065adf3a9914a1"
+    },
+    "mode_result_lines": [
+      "2026-12-12T11:33:58.4379596Z test result: ok. 82 passed; 0 failed; 0 ignored; 0 measured; 2620 filtered out; finished in 0.18s",
+      "2026-12-12T11:41:09.9022124Z test result: ok. 82 passed; 0 failed; 0 ignored; 0 measured; 2605 filtered out; finished in 0.18s"
+    ],
+    "router_ok_lines": [
+      "2026-12-12T11:33:58.4343924Z test mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments ... ok",
+      "2026-12-12T11:33:58.4355281Z test mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments ... ok",
+      "2026-12-12T11:33:58.4378904Z test mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog ... ok",
+      "2026-12-12T11:41:09.8979343Z test mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments ... ok",
+      "2026-12-12T11:41:09.9015286Z test mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments ... ok",
+      "2026-12-12T11:41:09.9021075Z test mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog ... ok"
+    ],
+    "artifact": {
+      "id": 16614308730,
+      "bytes": 11575,
+      "sha256": "03fb3a933cc7804e0796bc1474d864b109b2b4052de820a9510bf485da2ae46d",
+      "downloaded": false
+    }
+  },
+  "common": {
+    "run": 48966287468,
+    "job": 150606693359,
+    "status": "completed",
+    "conclusion": "success",
+    "actual_runtime_checkout": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+    "actual_hepta_checkout": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "log": {
+      "bytes": 132132,
+      "sha256": "1967d845c47ffeffdfd72efc4e571c30647cf79fca4c200cbe51c9a998c94353",
+      "git_blob": "19eb9eefdb1501f766c9eedfa698107c9f123b01"
+    },
+    "cold": {
+      "passed": 11,
+      "total": 11
+    },
+    "language": {
+      "passed": 1242,
+      "total": 1242
+    },
+    "integration_checks": 10,
+    "artifact": [
+      {
+        "id": 16615681150,
+        "name": "hia-common-native-55fa4858c08114d1487425cf923f4a3fa1cf1891-1",
+        "bytes": 68787371,
+        "digest": "sha256:1fec28577188d8f182b8ddf25845087127e516e6aba959561cc5b9a7c871ca9d",
+        "downloaded": false
+      }
+    ],
+    "semantic_artifact_readback": "PENDING: full ZIP not downloaded"
+  },
+  "pending_original": {
+    "audited": {
+      "run": 48966287427,
+      "job": 150606693209,
+      "status": "queued"
+    },
+    "push_broad": {
+      "run": 48966184421,
+      "exact": 150606397440,
+      "status": "queued",
+      "prospective": 150606397990,
+      "prospective_conclusion": "skipped_per_push_event"
+    },
+    "pr_broad": "No original PR event because original feat base absent from branch selector"
+  },
+  "successor_dedicated_hia_workflow": {
+    "source_blob": "421ee74995f8ca056387096b190f97099ab17eba",
+    "trigger": "pull_request path filter covers Rust/provider/catalog/workflow only; narrow five-file successor does not match",
+    "separate_rust_job_not_created": true,
+    "new_broad_rust_gates": "Original push+PR new e898 broad runs created, pending",
+    "private_cargo_rerun": false
+  }
+}

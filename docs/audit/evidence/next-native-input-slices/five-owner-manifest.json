@@ -1,0 +1,392 @@
+{
+  "schema": "hepta.audit.core-json-arm64-v3-authored-checkpoint.v1",
+  "status": "AUTHORED_COMPLETE_REVIEW_CHECKPOINT_NOT_GENERATED_OR_QUALIFIED",
+  "repository": "TrillionniumFoundation/Hepta",
+  "profile": "hepta.hia.program.arm64-scalar-hia-lowering-object.v3",
+  "intended_published_parent": null,
+  "base": {
+    "ancestor_commit": "af936a9bdc8000d23e060f89df86020266150925",
+    "ancestor_tree": "874ee8516435b253c809d836eb5f34bcddf62f88",
+    "original_p1_tree": "4ea115c8839c7462bde1f555a2d98922353c6e8f",
+    "original_p1_patch_blob": "d959110112a0bb2f745e679c3dbe94c019932769",
+    "original_p1_readback_manifest_blob": "b664d082139aa5e4e7bd8ae65c647495fa4d74a4",
+    "repaired_p1_service_before": {
+      "path": "hepta/hia_agent_service.py",
+      "git_blob": "650e1db58f217b6ded3feafffb54fab95a314cdc",
+      "bytes": 174552,
+      "sha256": "8844e73931ad0dfe9490413f989a0a2c55d20f5e4d36110d547c55221f15b3f0"
+    },
+    "unmodified_repaired_p1_native_controls_dependency": {
+      "path": "tests/test_hia_core_arm64_composition_native.py",
+      "git_blob": "dcb0ef4d5ac1064c2b2d88b98df8171fac82c76f",
+      "bytes": 64814,
+      "sha256": "b753c7a1cd1f16a047776d9edee3fb028d40c47103d5e84acd19b1098cb560db"
+    },
+    "identity_limit": "Exact per-file checkpoint, not a frozen full tree or a published-parent assertion. Read the final repaired P1 publication before materialization."
+  },
+  "patch": {
+    "git_blob": "2626c01b82cb899895a4965a900fe4d3b50358d4",
+    "bytes": 176954,
+    "sha256": "0146c9827e5463266b7b334e6f72a29af4b9e8f06cf34515ecfd34f127068774",
+    "algorithm": "pure JavaScript Myers diff plus exact before/after reconstruction and strict unified apply",
+    "python_parser_executed": false
+  },
+  "files": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 59528,
+        "sha256": "ed5ef242eb890e53dc5d0775412b0573362f5619f2dfbecfb8b7c76d3f203164",
+        "git_blob": "8e50c57d000bb35446e3a3aa74a8619c657e42e1"
+      },
+      "after": {
+        "bytes": 60665,
+        "sha256": "9e30597def4b93908d12c19623238708f7ad334c49755011ee6b233df16f5212",
+        "git_blob": "e7fb5e1b855139ff93fd892cddc993a6438e278b"
+      },
+      "hunks": 3,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "docs/HIA_AGENT_ARM64_OBJECT_V1.md",
+      "mode": "100644",
+      "before": {
+        "bytes": 11177,
+        "sha256": "49febdef2d4d026e21c2dcd030ecd01db6cafd58a8fc22cb61a26bad854172de",
+        "git_blob": "4874a186c76bfcab7cfb7863c76b7116e968f8fe"
+      },
+      "after": {
+        "bytes": 16206,
+        "sha256": "749bdc8e61665eadbbc9a895cdd4e9c541b1afd0e821e7818e1b71b43bbc82b0",
+        "git_blob": "9055c71cf1516f9822d5080400c709e525e58315"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 34681,
+        "sha256": "a10df9840af4ce4bbde5f85e4366265bf46b8836c75b865161712336069dec61",
+        "git_blob": "04fb361c01c3abe45d8618fda83ebf0bb3b08b28"
+      },
+      "after": {
+        "bytes": 39034,
+        "sha256": "5d1a5da852303cfe661ffd3ad71fcb4d1cc21765165f86e462b56bc2e9c25e17",
+        "git_blob": "c121dac2d11e4f40a21fc13aab55b375b8602bae"
+      },
+      "hunks": 6,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_core_json_intake_native.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 18478,
+        "sha256": "0d4b5bacf0eb95d80a6c1d85460822d2c8e6a550a09f55c5241c66f47693d9c7",
+        "git_blob": "f5202c3f96a1c95fb766847fcaa21f7d618361b0"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_arm64_scalar_core_json_native.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 11545,
+        "sha256": "b1333514f5f0f06dcb256588e124afc3b6c1ef2db520c55f346414cb7bec4ef0",
+        "git_blob": "c004d1c66644db8e249e80169a0ed217b2544e01"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_json_decode.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 2342,
+        "sha256": "7abc295b7a64502f71e410dce8903a917d431527b3fb627958cd08e3b23f43d4",
+        "git_blob": "ccbb2db08fed3088fb4dc8c79ed5b44c2bdd6500"
+      },
+      "after": {
+        "bytes": 2842,
+        "sha256": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e",
+        "git_blob": "065b32ce7d725fd92f537804b529975b6cf81851"
+      },
+      "hunks": 2,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_json_canonical_native.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 3569,
+        "sha256": "78c595b1cc59f6bb4c9afb371b116264a7afe623debb2d1f8172ee9da16b165d",
+        "git_blob": "73a81b3cee1ed9b5b31e16419689394acd19d633"
+      },
+      "after": {
+        "bytes": 3780,
+        "sha256": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d",
+        "git_blob": "9f501e85533be956b67e9d0b2b53c24f1d8cd78c"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_core_admission_sources.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 1987,
+        "sha256": "e4181e0dd21c538ac4aa5d5088b7c1f1acd0524713e3402427308bca9365967e",
+        "git_blob": "d4cbe763532ea5fafc46dc807937ae62ab57cb3e"
+      },
+      "after": {
+        "bytes": 2025,
+        "sha256": "722812852406520c43f9e839e4725f7db85b8f4de0d324ffe0a954cee24dbec1",
+        "git_blob": "b2894ea8b0aa427ca8e39da5e387fd4d77cc68ab"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_hosted_scalar_producer.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 25045,
+        "sha256": "45823cd34247f82d091dcbe471ab9c59080aa28920aecc17ec6c393fe585093a",
+        "git_blob": "b26a19e5d4d2222d39383b68b33a6d885988dd36"
+      },
+      "after": {
+        "bytes": 31972,
+        "sha256": "957ca7f991ee46fffe367703139f28b845c8637baa92fffb60eae276ade60abf",
+        "git_blob": "e0588b06807bab068946e282dfd7d7596bb53809"
+      },
+      "hunks": 19,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_agent_worker.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 12963,
+        "sha256": "19737fdd820095c259df179d3bcb3d8c9802db2579488033b65edfef1e5c890f",
+        "git_blob": "3d2c80cb9e7359d9bdb26c93e75112214bbb8284"
+      },
+      "after": {
+        "bytes": 14590,
+        "sha256": "cc588cf31e23002987db9340fd35bd93809d058abd1083092ff748735bf05c12",
+        "git_blob": "28d8d9e2cc73c04b27cd0cae6befbbed1eab9e06"
+      },
+      "hunks": 4,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 174552,
+        "sha256": "8844e73931ad0dfe9490413f989a0a2c55d20f5e4d36110d547c55221f15b3f0",
+        "git_blob": "650e1db58f217b6ded3feafffb54fab95a314cdc"
+      },
+      "after": {
+        "bytes": 181574,
+        "sha256": "9b208f4454745d67203798a1a8c4961e56668fc38f94c2ca82814b24280d215f",
+        "git_blob": "6de8466c080ea87ad17f8afefcbc0ba7e6ffcd5a"
+      },
+      "hunks": 16,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 56948,
+        "sha256": "941d08d72965d166d0ff736889b80fae1a640dd2473ce8c7122c8d0a63f3a1f4",
+        "git_blob": "a8a849608f9214431c05ed6fe45b8ce50a7f1a06"
+      },
+      "after": {
+        "bytes": 58949,
+        "sha256": "74f838c9b42fdb52b96b0c03f173618843f9e946b376faa17f0efe27441d2a65",
+        "git_blob": "0052626bec905f7473e096d24b4150ca7c8f640c"
+      },
+      "hunks": 5,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 112868,
+        "sha256": "9a99daa7b822eac5ab896289171b773c018b621aab7e049de7cc48453df7d623",
+        "git_blob": "a310af77ab49d90c817f72fdc513b1144c4622ac"
+      },
+      "after": {
+        "bytes": 112981,
+        "sha256": "2cbab2fed8e16f49e290c0e7a2a06d83764008471b0faeddfabcfde634a0569f",
+        "git_blob": "dffb16e1fae67df1c8e7e5dd6aaf11b7791c2b2a"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "tests/test_hia_core_json_arm64_composition.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 14065,
+        "sha256": "b7c39ffa24f4bbf46502e552f391a8308f9460d9b636a286be39ea6d8e36bdb6",
+        "git_blob": "4da41522b89a3854f19c48f35aa54a56fff78cf7"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "tests/test_hia_core_json_arm64_composition_native.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 58890,
+        "sha256": "62668d1a6c87549f8df8b3e1d6212cb9e3ed412d7b7b8b499a4d78b40b670a07",
+        "git_blob": "6596188ad253f1715816ed6954f418b21ff23c37"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    },
+    {
+      "path": "tests/test_hia_integrated_workflow.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 25824,
+        "sha256": "14003a8fe1154c7092d56b9d3b657f0b79f510f14b7b3f8b24b7a761da9155a9",
+        "git_blob": "5aa9f6d2e146ccdf607b8f831039cdad8b359005"
+      },
+      "after": {
+        "bytes": 26893,
+        "sha256": "cc8e90252825b45f0790241a844154ebfa45c7aaa0dcfbee8cedcaf3c6426b56",
+        "git_blob": "d3b678b1d21d3ba0449648b43bde71a67208c35c"
+      },
+      "hunks": 1,
+      "after_git_object_created": true,
+      "after_full_get_byte_sha256_match": true
+    }
+  ],
+  "authored_file_count": 16,
+  "new_files": [
+    "hepta/hia_core_json_intake_native.py",
+    "hepta/hia_arm64_scalar_core_json_native.py",
+    "tests/test_hia_core_json_arm64_composition.py",
+    "tests/test_hia_core_json_arm64_composition_native.py"
+  ],
+  "controls": {
+    "status": "DEFINITIONS_ONLY_NOT_LOADED_OR_EXECUTED",
+    "source": {
+      "selector": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests",
+      "methods": [
+        "test_complete_eleven_fields_and_old_version_exclusion",
+        "test_all_five_compiler_pairing_precedes_any_mapping",
+        "test_unselected_two_caller_gate_is_unchanged",
+        "test_retained_intake_validates_typed_chain_not_a_prior_success",
+        "test_failed_scope_clears_prior_success_without_fallback",
+        "test_original_json_gate_types_precede_selected_dispatch",
+        "test_public_builder_refuses_active_raw_intake_before_verifying_or_writing",
+        "test_catalog_is_same_eleven_caller_inputs_and_explicit_version_only"
+      ],
+      "definition_count": 8
+    },
+    "native": {
+      "selector": "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests",
+      "methods": [
+        "test_raw_two_callers_use_native_json_and_original_depth_limits",
+        "test_actual_raw_refusals_preserve_first_gate_and_erase_old_success",
+        "test_public_dict_builder_does_not_claim_raw_json_history",
+        "test_ordinary_mcp_import_verify_emit_and_replay_bind_raw_intake",
+        "test_actual_one_request_worker_uses_all_five_owners_and_original_replay",
+        "test_actual_supplied_object_proof_binds_five_owners_and_original_admission",
+        "test_actual_sdist_wheel_install_runs_composed_api_and_ordinary_mcp"
+      ],
+      "definition_count": 7
+    },
+    "added_workflow_method": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_core_json_arm64_composition_ci_requires_matching_cold_and_complete_execution",
+    "original_source_and_native_classes_unchanged": true
+  },
+  "actual_operations": {
+    "h_calls": 0,
+    "host_processes": 0,
+    "python_ast_checks": 0,
+    "source_tests": 0,
+    "native_qualifications": 0,
+    "solver_runs": 0,
+    "target_executions": 0,
+    "git_ref_mutations": 0,
+    "git_commits_created": 0
+  },
+  "text_verification": {
+    "all_before_git_blobs_recomputed": true,
+    "all_file_patches_strict_applied": true,
+    "all_after_text_equal": true,
+    "all_after_git_blobs_created": true,
+    "all_after_full_git_gets_match": true,
+    "source_execution": false
+  },
+  "pending": [
+    "final published repaired P1 parent",
+    "official catalog and schema report generation",
+    "official catalog-driven HIA component/journal generation",
+    "official contract/language-inventory generation",
+    "two-round official idempotence",
+    "full final source tree/inventory freeze",
+    "AST/import-closure/exact resources",
+    "source controls and original regressions",
+    "matching-source cold at original 180+3",
+    "five-owner native and installed worker controls",
+    "separate Runtime v3 admin configuration/catalog/pins"
+  ],
+  "boundary": {
+    "raw_callers": [
+      "HIAAgentService._program",
+      "HIAAgentService._hia_candidate core-json import branch"
+    ],
+    "public_dict_list_or_VerifiedProgram_history": "hosted; never described as original raw intake",
+    "hosted_remaining": [
+      "Agent envelopes",
+      "workload/objective JSON",
+      "arena-to-host-value materialization",
+      "public dict/list snapshot",
+      "assembly parsing",
+      "composite normalization",
+      "patch orchestration",
+      "typed packet marshalling",
+      "target-domain checks",
+      "SQLite",
+      "artifact publication",
+      "OS lifecycle"
+    ],
+    "mapping_is_not_invocation": true,
+    "parser_refinement_proved": false,
+    "whole_backend_self_hosted": false,
+    "whole_language_proved": false,
+    "target_execution": false,
+    "production_activation": false,
+    "performance_improvement_established": false,
+    "old_p1_results_transferred": false
+  }
+}

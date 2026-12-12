@@ -1,0 +1,614 @@
+{
+  "schema": "hepta.audit.packet-subject-byte-join-method.v1",
+  "status": "PREEXECUTION_READONLY_METADATA",
+  "limit_seconds": 60,
+  "memory_max_bytes": 536870912,
+  "qualification": 0,
+  "ARM_execution": 0,
+  "solver": 0,
+  "producer_calls": 0,
+  "source_mutations": 0,
+  "text": "from __future__ import annotations\nimport base64,hashlib,io,json,os,stat,sys,time,zipfile\nfrom pathlib import Path\nos.umask(0o077)\nP=json.loads(sys.stdin.read());started=time.monotonic()\nOUT=Path(P[\"output\"])\ndef sha(data):return hashlib.sha256(data).hexdigest()\ndef read(path):\n    path=Path(path);before=path.lstat()\n    if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_uid!=os.geteuid() or before.st_mode&0o022 or path.resolve()!=path:\n        raise ValueError(\"owned ordinary input required: \"+str(path))\n    with path.open(\"rb\") as stream:\n        opened=os.fstat(stream.fileno());raw=stream.read();after=os.fstat(stream.fileno())\n    final=path.lstat()\n    sig=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mode,x.st_uid,x.st_nlink,x.st_mtime_ns)\n    if sig(before)!=sig(opened) or sig(opened)!=sig(after) or sig(after)!=sig(final):raise ValueError(\"input changed during read\")\n    return raw,sig(final)\ndef exact(row):\n    data,state=read(row[\"path\"])\n    if len(data)!=row[\"bytes\"] or sha(data)!=row[\"sha256\"]:raise ValueError(\"retained input identity differs: \"+row[\"path\"])\n    return data,state\nreport={\"schema\":\"hepta.audit.packet-15d7-retained-device-direct-byte-join.v1\",\"status\":\"started\",\"new_ARM_execution\":0,\"new_solver_queries\":0,\"producer_reemissions\":0,\"new_source_qualification\":False,\"source_changes\":0,\"source_commit\":P[\"source_commit\"],\"source_tree\":P[\"source_tree\"],\"historical_source_commit\":P[\"historical_source_commit\"],\"basis_blobs\":P[\"basis_blobs\"]}\ntry:\n    if OUT!=Path(\"/home/qq/hepta-a6095-packet-runtime-v2/evidence/device-subject-byte-join-v1\") or OUT.exists():raise ValueError(\"fresh exact audit output required\")\n    before={}\n    raw_inputs={}\n    for key,row in P[\"inputs\"].items():\n        raw,state=exact(row);before[row[\"path\"]]=(state,sha(raw),len(raw));raw_inputs[key]=raw\n    native=json.loads(raw_inputs[\"native_summary\"])\n    if native.get(\"status\")!=\"passed\" or native.get(\"tests_run\")!=6 or native.get(\"source_tree\")!=P[\"source_tree\"] or native.get(\"source_unchanged\") is not True or native.get(\"cold_inputs_unchanged\") is not True:\n        raise ValueError(\"original Native6 is not accepted\")\n    manifest=json.loads(raw_inputs[\"retained_manifest\"])\n    matrix=json.loads(raw_inputs[\"matrix\"])\n    if len(manifest[\"files\"])!=55 or len(matrix[\"observations\"])!=11:raise ValueError(\"original matrix denominator differs\")\n    contents={}\n    file_rows={}\n    for row in manifest[\"files\"]:\n        path=Path(row[\"path\"])\n        if path.parent!=Path(P[\"fixture_root\"]):raise ValueError(\"unexpected actual fixture path\")\n        raw,state=exact(row);before[row[\"path\"]]=(state,sha(raw),len(raw));contents[path.name]=raw;file_rows[path.name]=row\n    archive,state=exact(P[\"old_archive\"]);before[P[\"old_archive\"][\"path\"]]=(state,sha(archive),len(archive))\n    if len(archive)>1048576:raise ValueError(\"old immutable archive bound differs\")\n    z=zipfile.ZipFile(io.BytesIO(archive));entries=z.infolist()\n    if len(entries)!=84 or len({r.filename for r in entries})!=84 or sum(r.file_size for r in entries)!=1248015:raise ValueError(\"old full archive inventory differs\")\n    if z.testzip() is not None:raise ValueError(\"old full archive CRC failed\")\n    old_data={r.filename:z.read(r) for r in entries}\n    old_by_hash={}\n    for name,raw in old_data.items():old_by_hash.setdefault(sha(raw),[]).append((name,raw))\n    observed=[]\n    seen=set()\n    new_by_program={r[\"program\"]:r for r in matrix[\"observations\"]}\n    if len(P[\"rows\"])!=22 or len(new_by_program)!=11:raise ValueError(\"exact pair count differs\")\n    for row in P[\"rows\"]:\n        pair=(row[\"target\"],row[\"program\"])\n        if pair in seen:raise ValueError(\"duplicate pair\")\n        seen.add(pair);n=new_by_program[row[\"program\"]]\n        actual_object=contents[Path(row[\"new_object_path\"]).name]\n        previous_object=old_data[row[\"old_archive_member\"]]\n        actual_text=contents[n[\"text_file\"]]\n        previous_text=old_data[row[\"old_text_member\"]]\n        if actual_object!=previous_object or len(actual_object)!=row[\"object\"][\"bytes\"] or sha(actual_object)!=row[\"object\"][\"sha256\"]:\n            raise ValueError(\"direct object bytes differ\")\n        if actual_text!=previous_text or len(actual_text)!=row[\"text\"][\"bytes\"] or sha(actual_text)!=row[\"text\"][\"sha256\"]:\n            raise ValueError(\"direct whole-function text bytes differ\")\n        current_core=contents[row[\"program\"]+\".core\"]\n        current_packet=contents[row[\"program\"]+\".packet\"]\n        if sha(current_core)!=row[\"canonical_core_sha256\"] or sha(current_packet)!=row[\"packet_sha256\"]:\n            raise ValueError(\"current Core or packet identity differs\")\n        old_cores=old_by_hash.get(row[\"historical_raw_core\"][\"sha256\"],[])\n        old_cases=old_by_hash.get(row[\"historical_cases\"][\"sha256\"],[])\n        if not old_cores or not old_cases or any(len(raw)!=row[\"historical_raw_core\"][\"bytes\"] for _,raw in old_cores) or any(len(raw)!=row[\"historical_cases\"][\"bytes\"] for _,raw in old_cases):\n            raise ValueError(\"historical raw Core/cases absent\")\n        if any(json.loads(raw)!=json.loads(current_core) for _,raw in old_cores):raise ValueError(\"historical and new Core documents differ\")\n        observed.append({\"program\":row[\"program\"],\"target\":row[\"target\"],\"object_bytes\":len(actual_object),\"object_sha256\":sha(actual_object),\"text_bytes\":len(actual_text),\"text_sha256\":sha(actual_text),\"canonical_core_sha256\":sha(current_core),\"packet_sha256\":sha(current_packet),\"direct_object_bytes_equal\":True,\"direct_whole_text_bytes_equal\":True,\"decoded_Core_documents_equal\":True,\"historical_raw_core_members\":[name for name,_ in old_cores],\"historical_cases_members\":[name for name,_ in old_cases],\"historical_raw_Core_serialization_is_separate\":True})\n    for path,(state,expected_sha,expected_bytes) in before.items():\n        data,after=read(path)\n        if after!=state or len(data)!=expected_bytes or sha(data)!=expected_sha:raise ValueError(\"audit input changed: \"+path)\n    OUT.mkdir(mode=0o700)\n    packet={\"schema\":\"hepta.audit.packet-native6-original-55-files.v1\",\"source_commit\":P[\"source_commit\"],\"source_tree\":P[\"source_tree\"],\"producer_reemissions\":0,\"files\":[{\"name\":name,\"bytes\":len(data),\"sha256\":sha(data),\"encoding\":\"base64\",\"content\":base64.b64encode(data).decode()} for name,data in sorted(contents.items())]}\n    raw=(json.dumps(packet,indent=2,sort_keys=True)+\"\\n\").encode()\n    (OUT/\"native6-original-55-files.json\").write_bytes(raw)\n    report.update(status=\"PASS_DIRECT_BYTE_JOIN\",exact_pairs=len(observed),programs=11,archive_crc_all_members_checked=True,archive_members=84,archive_sha256=sha(archive),unchanged_input_files=len(before),historical_cases_per_device=868,source_qualification_inherited=False,continuous_old_raw_custody_proved=False,read_only_audit=True,rows=observed,retained_original_files={\"path\":str(OUT/\"native6-original-55-files.json\"),\"bytes\":len(raw),\"sha256\":sha(raw)})\nexcept BaseException as error:\n    report.update(status=\"failed\",error_type=type(error).__name__,error=str(error))\nfinally:\n    report[\"seconds\"]=time.monotonic()-started\n    if OUT.is_dir():(OUT/\"summary.json\").write_text(json.dumps(report,indent=2,sort_keys=True)+\"\\n\")\n    print(json.dumps(report,sort_keys=True),flush=True)\nsys.exit(0 if report[\"status\"]==\"PASS_DIRECT_BYTE_JOIN\" else 1)\n",
+  "bytes": 7333,
+  "sha256": "a4b4f0add0acf6c628b4bbcd6980d7f974e8442c1e6c69a313df4a235899c49e",
+  "payload": {
+    "output": "/home/qq/hepta-a6095-packet-runtime-v2/evidence/device-subject-byte-join-v1",
+    "source_commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "source_tree": "0ae40c693cd170462719785935d5a48683bdcb64",
+    "historical_source_commit": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "basis_blobs": [
+      "ef57106eb0b0a9d88bbb2cd176b1233b31b4de67",
+      "c2db3ee8efe0882741c14df611c459a673503668",
+      "a7c1b2b8a60970d3ef260033392438acff1017bf",
+      "c94b17c70241949aca65b54ddf9a0ed0bd8c76cd",
+      "e75647c3c7657a47b8103a8ffb1e37c48b490cb5",
+      "31394e137941d11505041f908f292514a1b04f61",
+      "b5a4792a2ec185dbc82f501726ef33532cdd9508"
+    ],
+    "inputs": {
+      "native_summary": {
+        "path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/qualification-summary.json",
+        "bytes": 8776,
+        "sha256": "34f6fa774817c3764278108c3f326f717ca29d0a2119ace35c54a0de6bd4faaf"
+      },
+      "native_owner": {
+        "path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/owned-result.json",
+        "bytes": 2011,
+        "sha256": "0cf76bd9a353e99ddf31da98d8d813b939db3979efa492798596d529a3439c18"
+      },
+      "selection": {
+        "path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/selection.json",
+        "bytes": 2706,
+        "sha256": "99dd6c72a81dae678a4d2d03b9f324db2b3cce4c39089d9c324bfaaf0a09c099"
+      },
+      "matrix": {
+        "path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/eleven-packets-twenty-two-objects.json",
+        "bytes": 11157,
+        "sha256": "7d50008b9b4819c67573598e5456947c4c60a2d383554b1974682de062b8095e"
+      },
+      "retained_manifest": {
+        "path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/retained-fixture-manifest.json",
+        "bytes": 14094,
+        "sha256": "e280a017d3c5df856962a54a451c5450a041dd4d62f3f34daed38e9e00dc9a7e"
+      }
+    },
+    "fixture_root": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained",
+    "old_archive": {
+      "path": "/dev/shm/hepta-a6095-retained-arm64-device-v1/subjects-5e52-v1.zip",
+      "bytes": 329505,
+      "sha256": "ddaa26994394b95b3a7571f8a54725e100a81a83c5bbd6394ac1565d6bae16b0"
+    },
+    "rows": [
+      {
+        "program": "hia_portable_u8_added",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+        "packet_sha256": "67411293995ccb5b745d5e77728e7a2fabd907f624f09e2d91a275fbb0a3b4cb",
+        "text": {
+          "bytes": 228,
+          "sha256": "b4c4f7c087d7bbd0531ff4cf6c34dee55eb0e801176b4971eba9ab1fca388c2c"
+        },
+        "object": {
+          "bytes": 592,
+          "sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_added-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u8_added.o",
+        "old_text_member": "texts/mac/hia_portable_u8_added.bin",
+        "historical_raw_core": {
+          "bytes": 860,
+          "sha256": "f05765f5066680eb4d67f71a1b30cb4b76d6715fbd1f30ef87095a9d6b5ea732"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "b4f9dd1fd60ffa5628de15f1ec3b026dbe0928af2931ec19956aec464691fa7b"
+        }
+      },
+      {
+        "program": "hia_portable_u8_multiplied",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+        "packet_sha256": "829652fb5cbfbab0993ada3ffa91f1ddbaba6af46afa8520cb235be5dfa8131b",
+        "text": {
+          "bytes": 228,
+          "sha256": "84b32e1b71814abbd289b5339c3e3e3f7b3f790cb3da03d760ae2e5c74ce2926"
+        },
+        "object": {
+          "bytes": 597,
+          "sha256": "f73b090a5fe8b164464910c87b166826605c571ae739f12906bc211916b52a35"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_multiplied-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u8_multiplied.o",
+        "old_text_member": "texts/mac/hia_portable_u8_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 870,
+          "sha256": "abde91359fc6d81de90fe55c3bc7060c3f6a46dc8530451427f44d997178cb42"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "9a0b9bf4320a1d063d264d26d185b01289b4ff64d618a07c7227b33aa0127df8"
+        }
+      },
+      {
+        "program": "hia_portable_u8_subtracted",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+        "packet_sha256": "0ff29412d62331681e8aaaed0bafae0d33358ab66e5d3778fe1ad4592d278801",
+        "text": {
+          "bytes": 228,
+          "sha256": "a62a06856ebafa48bb38e3e50a62692333b134ac2762da19f4c937f4d99c3636"
+        },
+        "object": {
+          "bytes": 597,
+          "sha256": "19c07dac71b7838ce53bc46015377e7563d8c72628f93e0c541b91a91ab478e8"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_subtracted-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u8_subtracted.o",
+        "old_text_member": "texts/mac/hia_portable_u8_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 870,
+          "sha256": "950927b535fad25586c86d103b6d3230581b94c55d9b6347e4fff730ea3463db"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "cc97b9389eb972896c16753980c0fb5b01a0e81063b9b6f8e1f7032f73128ffa"
+        }
+      },
+      {
+        "program": "hia_portable_u32_added",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+        "packet_sha256": "a6841828ca78c85ddaa30da6a53996c5dcddd45394b270ffd0844dc20547aa52",
+        "text": {
+          "bytes": 232,
+          "sha256": "8a5ae1e7cd1aafe623b450cdc3a9dae382fc1a5135f7b7cd1b60e7c877f2db57"
+        },
+        "object": {
+          "bytes": 593,
+          "sha256": "1195afc1b41597b898a59b5b234b4089e461b4e3136d91178477f3a9e6f17af9"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_added-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u32_added.o",
+        "old_text_member": "texts/mac/hia_portable_u32_added.bin",
+        "historical_raw_core": {
+          "bytes": 877,
+          "sha256": "61d57772d055186f417db3d195e3c25bc038bdc6072cb90bbe346f6118585163"
+        },
+        "historical_cases": {
+          "bytes": 618,
+          "sha256": "3e3e146e12e7bc33bb38f1299f3c2f19a5d2a03330eace184e53715c49d3515d"
+        }
+      },
+      {
+        "program": "hia_portable_u32_multiplied",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+        "packet_sha256": "47eb5aade885766afdf70d4220f865c3c73fc8083e669b0c47677d9e435634a2",
+        "text": {
+          "bytes": 232,
+          "sha256": "37fe6d95c2e3bc3de3bf61372654397a1d69f3585af2cb05ea6fa85de7884a49"
+        },
+        "object": {
+          "bytes": 598,
+          "sha256": "9af63cd641541c343f337402c4496f1af336d9c0d8bacb204dd1a294e6b7c552"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_multiplied-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u32_multiplied.o",
+        "old_text_member": "texts/mac/hia_portable_u32_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "119963d5abbcfbcff68a15d61a18a354c2e6e6041302228490a91c12c612dffe"
+        },
+        "historical_cases": {
+          "bytes": 618,
+          "sha256": "2f178e795c4efddb75de725bef0d1200fb0137918a65ab63aeab7eafe1a18a0d"
+        }
+      },
+      {
+        "program": "hia_portable_u32_subtracted",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+        "packet_sha256": "f6875c4e3edf83e99d3945115c88c0deb049830d8f2b5305480c4536f7a7f792",
+        "text": {
+          "bytes": 232,
+          "sha256": "cc0cfe9bffa1599e7b7aa882c17cb97950ab87137fae8918af293e3ae434e280"
+        },
+        "object": {
+          "bytes": 598,
+          "sha256": "fc88500c164dd81c081636a916830c101a8fff3126ffc8f053044c510716210a"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_subtracted-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u32_subtracted.o",
+        "old_text_member": "texts/mac/hia_portable_u32_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "6818074f57e620dbc0764548047516bc172fc173ac84bd5b1f2f8634b9053562"
+        },
+        "historical_cases": {
+          "bytes": 627,
+          "sha256": "dd2868e98a30af45db6d2fb06eee221c402bd4b1894fb794b05fa2add648d4b4"
+        }
+      },
+      {
+        "program": "hia_portable_u64_added",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+        "packet_sha256": "5eb8ca8b91e20f5c63df53870f935359403a24872937a90c84c4ed13ff28a7f7",
+        "text": {
+          "bytes": 176,
+          "sha256": "1bfba3049a6cfab8d5a5c5c0fbb6f2a868b949aab1f98408e2d50e0f66302b6f"
+        },
+        "object": {
+          "bytes": 537,
+          "sha256": "8974eac2ab5ca869ef397d369894d1c0cec983fa49965082be27f7e3ced6cbef"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_added-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u64_added.o",
+        "old_text_member": "texts/mac/hia_portable_u64_added.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "8080d39bb92354ff8ab14127e91261dae945dcd0976629bbe69be6bf1ba9715c"
+        },
+        "historical_cases": {
+          "bytes": 760,
+          "sha256": "44f982cf04089b1eb26dac347d17ddb88f6b444554764275c71f0d5de581773d"
+        }
+      },
+      {
+        "program": "hia_portable_u64_multiplied",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+        "packet_sha256": "a374fb6a59ec82cbdf7c701b2f74e967a1c8a56e0b542ce3f2d14d1bd40810f3",
+        "text": {
+          "bytes": 176,
+          "sha256": "291f0b98783fd8e9b6f734e8027a4957c6553fd103b260a16cbb11da39c0f835"
+        },
+        "object": {
+          "bytes": 542,
+          "sha256": "84127bd975df2105d8f418962de83212310e684ec05c0069f74c9f3489df8ef0"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_multiplied-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u64_multiplied.o",
+        "old_text_member": "texts/mac/hia_portable_u64_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 897,
+          "sha256": "76dedccec3c611ea074973d7bfe182130dbfb546cc7a172623639210b6f8064c"
+        },
+        "historical_cases": {
+          "bytes": 762,
+          "sha256": "58078790fb56c756845780676870017eeb1d0abde3d64c41d3dde8af00951eb2"
+        }
+      },
+      {
+        "program": "hia_portable_u64_subtracted",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+        "packet_sha256": "a875b9e2fd20d3c0fd019eef8dc261d3043620f645ffae02ac4f4d83fc6e8b0b",
+        "text": {
+          "bytes": 176,
+          "sha256": "aaa7aecd8ea0d2648400848b7d4932e6f80e839b00f2df63d7008b139c877c95"
+        },
+        "object": {
+          "bytes": 542,
+          "sha256": "4f797dac51f262decb23d80242d8bed9514d5da57b55e27cbdcd56e652bae202"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_subtracted-0.o",
+        "old_archive_member": "objects/mac/hia_portable_u64_subtracted.o",
+        "old_text_member": "texts/mac/hia_portable_u64_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 897,
+          "sha256": "63fc80984014076a2190f2178a134f5a175d290f9c804a75d2d2decc4bb12eb5"
+        },
+        "historical_cases": {
+          "bytes": 781,
+          "sha256": "8c1bd7fa6367c57e55b12a7e0ba311826fa221f2647f56ac85357902a80f6552"
+        }
+      },
+      {
+        "program": "hia_portable_six_u64",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+        "packet_sha256": "858c1f3f0291052139fc3eaa878c3a69aa3754dd8d9f696db85f8cdf36cc5d85",
+        "text": {
+          "bytes": 396,
+          "sha256": "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"
+        },
+        "object": {
+          "bytes": 759,
+          "sha256": "0b46eaf01d1bf01ce01760565c27e26231caf48c488dfe788f5ddb994bd570a7"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_six_u64-0.o",
+        "old_archive_member": "objects/mac/hia_portable_six_u64.o",
+        "old_text_member": "texts/mac/hia_portable_six_u64.bin",
+        "historical_raw_core": {
+          "bytes": 1559,
+          "sha256": "5dfedff860f191e535af41f8e4c0c32a6367509bf92cf3e804503131a4048dd7"
+        },
+        "historical_cases": {
+          "bytes": 738,
+          "sha256": "15a7c421aca40e2fa4565b7d803b6258a78b3a1ccb7eeabee3d689395fbfdd3a"
+        }
+      },
+      {
+        "program": "hia_portable_constant_u64",
+        "target": "arm64-apple-macos13",
+        "canonical_core_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+        "packet_sha256": "8974e5e35eb3b5115cc8b84be9f984544e44594a6b1fd09a7501550fae91269f",
+        "text": {
+          "bytes": 56,
+          "sha256": "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"
+        },
+        "object": {
+          "bytes": 420,
+          "sha256": "5fb168c757beed5beaae9517e81be78a61dfa7ea2ba92c7a445bb8565badbb01"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_constant_u64-0.o",
+        "old_archive_member": "objects/mac/hia_portable_constant_u64.o",
+        "old_text_member": "texts/mac/hia_portable_constant_u64.bin",
+        "historical_raw_core": {
+          "bytes": 378,
+          "sha256": "45266b3560dd5257b5ec925f4214c0f59a5e1755632aea02f14b3ab7d4ca89ee"
+        },
+        "historical_cases": {
+          "bytes": 51,
+          "sha256": "0434817401a198877e4bb61b528c2313066b8d1e473deb64eeb480e785e42010"
+        }
+      },
+      {
+        "program": "hia_portable_u8_added",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+        "packet_sha256": "67411293995ccb5b745d5e77728e7a2fabd907f624f09e2d91a275fbb0a3b4cb",
+        "text": {
+          "bytes": 228,
+          "sha256": "b4c4f7c087d7bbd0531ff4cf6c34dee55eb0e801176b4971eba9ab1fca388c2c"
+        },
+        "object": {
+          "bytes": 928,
+          "sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_added-1.o",
+        "old_archive_member": "objects/android/hia_portable_u8_added.o",
+        "old_text_member": "texts/android/hia_portable_u8_added.bin",
+        "historical_raw_core": {
+          "bytes": 860,
+          "sha256": "f05765f5066680eb4d67f71a1b30cb4b76d6715fbd1f30ef87095a9d6b5ea732"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "b4f9dd1fd60ffa5628de15f1ec3b026dbe0928af2931ec19956aec464691fa7b"
+        }
+      },
+      {
+        "program": "hia_portable_u8_multiplied",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+        "packet_sha256": "829652fb5cbfbab0993ada3ffa91f1ddbaba6af46afa8520cb235be5dfa8131b",
+        "text": {
+          "bytes": 228,
+          "sha256": "84b32e1b71814abbd289b5339c3e3e3f7b3f790cb3da03d760ae2e5c74ce2926"
+        },
+        "object": {
+          "bytes": 936,
+          "sha256": "8617598b1dbad09f212cedb8c7160be2e53d9a2a891e09e48bb6406887335685"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_multiplied-1.o",
+        "old_archive_member": "objects/android/hia_portable_u8_multiplied.o",
+        "old_text_member": "texts/android/hia_portable_u8_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 870,
+          "sha256": "abde91359fc6d81de90fe55c3bc7060c3f6a46dc8530451427f44d997178cb42"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "9a0b9bf4320a1d063d264d26d185b01289b4ff64d618a07c7227b33aa0127df8"
+        }
+      },
+      {
+        "program": "hia_portable_u8_subtracted",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+        "packet_sha256": "0ff29412d62331681e8aaaed0bafae0d33358ab66e5d3778fe1ad4592d278801",
+        "text": {
+          "bytes": 228,
+          "sha256": "a62a06856ebafa48bb38e3e50a62692333b134ac2762da19f4c937f4d99c3636"
+        },
+        "object": {
+          "bytes": 936,
+          "sha256": "b77e7d77adb480d31504d29c9ba4f23fd09bc2ee24ba6beab36e4f32653e8b04"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u8_subtracted-1.o",
+        "old_archive_member": "objects/android/hia_portable_u8_subtracted.o",
+        "old_text_member": "texts/android/hia_portable_u8_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 870,
+          "sha256": "950927b535fad25586c86d103b6d3230581b94c55d9b6347e4fff730ea3463db"
+        },
+        "historical_cases": {
+          "bytes": 8742,
+          "sha256": "cc97b9389eb972896c16753980c0fb5b01a0e81063b9b6f8e1f7032f73128ffa"
+        }
+      },
+      {
+        "program": "hia_portable_u32_added",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+        "packet_sha256": "a6841828ca78c85ddaa30da6a53996c5dcddd45394b270ffd0844dc20547aa52",
+        "text": {
+          "bytes": 232,
+          "sha256": "8a5ae1e7cd1aafe623b450cdc3a9dae382fc1a5135f7b7cd1b60e7c877f2db57"
+        },
+        "object": {
+          "bytes": 928,
+          "sha256": "2952ab79a95cc4c72afe5267fc3ed45ecddd1b2dfd89d3dfaf1978c31526ca56"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_added-1.o",
+        "old_archive_member": "objects/android/hia_portable_u32_added.o",
+        "old_text_member": "texts/android/hia_portable_u32_added.bin",
+        "historical_raw_core": {
+          "bytes": 877,
+          "sha256": "61d57772d055186f417db3d195e3c25bc038bdc6072cb90bbe346f6118585163"
+        },
+        "historical_cases": {
+          "bytes": 618,
+          "sha256": "3e3e146e12e7bc33bb38f1299f3c2f19a5d2a03330eace184e53715c49d3515d"
+        }
+      },
+      {
+        "program": "hia_portable_u32_multiplied",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+        "packet_sha256": "47eb5aade885766afdf70d4220f865c3c73fc8083e669b0c47677d9e435634a2",
+        "text": {
+          "bytes": 232,
+          "sha256": "37fe6d95c2e3bc3de3bf61372654397a1d69f3585af2cb05ea6fa85de7884a49"
+        },
+        "object": {
+          "bytes": 936,
+          "sha256": "88379b793bd84eca7067acab17b90ec8ebacac5a4b876ee4fbbc7a4d0745d598"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_multiplied-1.o",
+        "old_archive_member": "objects/android/hia_portable_u32_multiplied.o",
+        "old_text_member": "texts/android/hia_portable_u32_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "119963d5abbcfbcff68a15d61a18a354c2e6e6041302228490a91c12c612dffe"
+        },
+        "historical_cases": {
+          "bytes": 618,
+          "sha256": "2f178e795c4efddb75de725bef0d1200fb0137918a65ab63aeab7eafe1a18a0d"
+        }
+      },
+      {
+        "program": "hia_portable_u32_subtracted",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+        "packet_sha256": "f6875c4e3edf83e99d3945115c88c0deb049830d8f2b5305480c4536f7a7f792",
+        "text": {
+          "bytes": 232,
+          "sha256": "cc0cfe9bffa1599e7b7aa882c17cb97950ab87137fae8918af293e3ae434e280"
+        },
+        "object": {
+          "bytes": 936,
+          "sha256": "2452a28f626ccae54936612f8199c3018ef70f043156e54d2312a0794c3b07d3"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u32_subtracted-1.o",
+        "old_archive_member": "objects/android/hia_portable_u32_subtracted.o",
+        "old_text_member": "texts/android/hia_portable_u32_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "6818074f57e620dbc0764548047516bc172fc173ac84bd5b1f2f8634b9053562"
+        },
+        "historical_cases": {
+          "bytes": 627,
+          "sha256": "dd2868e98a30af45db6d2fb06eee221c402bd4b1894fb794b05fa2add648d4b4"
+        }
+      },
+      {
+        "program": "hia_portable_u64_added",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+        "packet_sha256": "5eb8ca8b91e20f5c63df53870f935359403a24872937a90c84c4ed13ff28a7f7",
+        "text": {
+          "bytes": 176,
+          "sha256": "1bfba3049a6cfab8d5a5c5c0fbb6f2a868b949aab1f98408e2d50e0f66302b6f"
+        },
+        "object": {
+          "bytes": 872,
+          "sha256": "cd1652e27281f6fb32ab80870042b5cbb80be09f7fb0e487060580783fd46ca9"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_added-1.o",
+        "old_archive_member": "objects/android/hia_portable_u64_added.o",
+        "old_text_member": "texts/android/hia_portable_u64_added.bin",
+        "historical_raw_core": {
+          "bytes": 887,
+          "sha256": "8080d39bb92354ff8ab14127e91261dae945dcd0976629bbe69be6bf1ba9715c"
+        },
+        "historical_cases": {
+          "bytes": 760,
+          "sha256": "44f982cf04089b1eb26dac347d17ddb88f6b444554764275c71f0d5de581773d"
+        }
+      },
+      {
+        "program": "hia_portable_u64_multiplied",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+        "packet_sha256": "a374fb6a59ec82cbdf7c701b2f74e967a1c8a56e0b542ce3f2d14d1bd40810f3",
+        "text": {
+          "bytes": 176,
+          "sha256": "291f0b98783fd8e9b6f734e8027a4957c6553fd103b260a16cbb11da39c0f835"
+        },
+        "object": {
+          "bytes": 880,
+          "sha256": "c70e8c9d409d1c36ca59dc470cb36a150cbe2e629740fee8d9b85fdcb77c4374"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_multiplied-1.o",
+        "old_archive_member": "objects/android/hia_portable_u64_multiplied.o",
+        "old_text_member": "texts/android/hia_portable_u64_multiplied.bin",
+        "historical_raw_core": {
+          "bytes": 897,
+          "sha256": "76dedccec3c611ea074973d7bfe182130dbfb546cc7a172623639210b6f8064c"
+        },
+        "historical_cases": {
+          "bytes": 762,
+          "sha256": "58078790fb56c756845780676870017eeb1d0abde3d64c41d3dde8af00951eb2"
+        }
+      },
+      {
+        "program": "hia_portable_u64_subtracted",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+        "packet_sha256": "a875b9e2fd20d3c0fd019eef8dc261d3043620f645ffae02ac4f4d83fc6e8b0b",
+        "text": {
+          "bytes": 176,
+          "sha256": "aaa7aecd8ea0d2648400848b7d4932e6f80e839b00f2df63d7008b139c877c95"
+        },
+        "object": {
+          "bytes": 880,
+          "sha256": "2f014b8e801b66c81b775d13ffb4954f038c7de82351b9dfb85ca81513c4ea66"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_u64_subtracted-1.o",
+        "old_archive_member": "objects/android/hia_portable_u64_subtracted.o",
+        "old_text_member": "texts/android/hia_portable_u64_subtracted.bin",
+        "historical_raw_core": {
+          "bytes": 897,
+          "sha256": "63fc80984014076a2190f2178a134f5a175d290f9c804a75d2d2decc4bb12eb5"
+        },
+        "historical_cases": {
+          "bytes": 781,
+          "sha256": "8c1bd7fa6367c57e55b12a7e0ba311826fa221f2647f56ac85357902a80f6552"
+        }
+      },
+      {
+        "program": "hia_portable_six_u64",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+        "packet_sha256": "858c1f3f0291052139fc3eaa878c3a69aa3754dd8d9f696db85f8cdf36cc5d85",
+        "text": {
+          "bytes": 396,
+          "sha256": "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"
+        },
+        "object": {
+          "bytes": 1096,
+          "sha256": "95d7429e09e0456d4d574c440eeeb1e4ebe1e94bea7672e02fe69728b2621406"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_six_u64-1.o",
+        "old_archive_member": "objects/android/hia_portable_six_u64.o",
+        "old_text_member": "texts/android/hia_portable_six_u64.bin",
+        "historical_raw_core": {
+          "bytes": 1559,
+          "sha256": "5dfedff860f191e535af41f8e4c0c32a6367509bf92cf3e804503131a4048dd7"
+        },
+        "historical_cases": {
+          "bytes": 738,
+          "sha256": "15a7c421aca40e2fa4565b7d803b6258a78b3a1ccb7eeabee3d689395fbfdd3a"
+        }
+      },
+      {
+        "program": "hia_portable_constant_u64",
+        "target": "aarch64-linux-android",
+        "canonical_core_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+        "packet_sha256": "8974e5e35eb3b5115cc8b84be9f984544e44594a6b1fd09a7501550fae91269f",
+        "text": {
+          "bytes": 56,
+          "sha256": "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"
+        },
+        "object": {
+          "bytes": 760,
+          "sha256": "796a3946a0731ffd667a26d5373cf8fcc9d0684c3e36189a1d171de6e7f8581c"
+        },
+        "new_object_path": "/home/qq/hepta-a6095-packet-runtime-v2/qualifications/native6-attempt01/fixture-retained/hia_portable_constant_u64-1.o",
+        "old_archive_member": "objects/android/hia_portable_constant_u64.o",
+        "old_text_member": "texts/android/hia_portable_constant_u64.bin",
+        "historical_raw_core": {
+          "bytes": 378,
+          "sha256": "45266b3560dd5257b5ec925f4214c0f59a5e1755632aea02f14b3ab7d4ca89ee"
+        },
+        "historical_cases": {
+          "bytes": 51,
+          "sha256": "0434817401a198877e4bb61b528c2313066b8d1e473deb64eeb480e785e42010"
+        }
+      }
+    ]
+  }
+}

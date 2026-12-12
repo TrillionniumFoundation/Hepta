@@ -1,0 +1,66 @@
+{
+  "schema": "hepta.audit.core-arm64-composition-repair-cold-original-failure.v1",
+  "qualification_result": "FAILED",
+  "failure_stage": "NOT_YET_ESTABLISHED",
+  "request": {
+    "host": "ai395",
+    "idempotency_key": "hia-a6095-core-arm64-repair01-matching-cold-attempt01",
+    "executable": "/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python",
+    "args": [
+      "-I",
+      "-B",
+      "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_observer_v1.py",
+      "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_binding_v1.json",
+      "beb113c7e72de0a311578c698b63248329acdaca78338827c8c54acb451c4ebb"
+    ],
+    "cwd": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta",
+    "timeout_seconds": 210,
+    "memory_max_bytes": 2147483648,
+    "nice": 10
+  },
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_observer_v1.py\",\n      \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_binding_v1.json\",\n      \"beb113c7e72de0a311578c698b63248329acdaca78338827c8c54acb451c4ebb\"\n    ],\n    \"created_unix_ms\": 1797079454239,\n    \"cwd\": \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta\",\n    \"env_keys\": [],\n    \"executable\": \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a48521f-10ced-ee2c\",\n    \"idempotency_key\": \"hia-a6095-core-arm64-repair01-matching-cold-attempt01\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a48521f-10ced-ee2c\",\n    \"request_digest\": \"cbe0f637b402a7ded4d3627d105764daa3307fac36c6f74b7954d31ac2665907\",\n    \"request_fingerprint\": 14691012703586265054,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a48521f-10ced-ee2c\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a48521f-10ced-ee2c\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797079479986,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 1,\n  \"job_id\": \"1a26a48521f-10ced-ee2c\",\n  \"launch_nonce\": \"cdccb5befaf337e570d05df59c7316b0\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 922,\n      \"stored\": 922\n    },\n    \"stdout\": {\n      \"seen\": 0,\n      \"stored\": 0\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"failed\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "process_output": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a26a48521f-10ced-ee2c\",\n  \"stderr\": {\n    \"bytes_hex\": \"4f534572726f723a205b4572726e6f203132325d204469736b2071756f74612065786365656465640a0a447572696e672068616e646c696e67206f66207468652061626f766520657863657074696f6e2c20616e6f7468657220657863657074696f6e206f636375727265643a0a0a54726163656261636b20286d6f737420726563656e742063616c6c206c617374293a0a202046696c6520222f746d702f68657074612d61363039352d636f72652d61726d36342d636f6d706f736974696f6e2d76322d72657061697230312f6d6574686f64732f6d61746368696e675f636f6c645f6f627365727665725f76312e7079222c206c696e65203237352c20696e203c6d6f64756c653e0a2020202073617665282273756d6d6172792e6a736f6e222c53554d4d415259290a202020207e7e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a202046696c6520222f746d702f68657074612d61363039352d636f72652d61726d36342d636f6d706f736974696f6e2d76322d72657061697230312f6d6574686f64732f6d61746368696e675f636f6c645f6f627365727665725f76312e7079222c206c696e652031372c20696e20736176650a202020206465662073617665286e616d652c76616c7565293a20284f55542f6e616d65292e77726974655f74657874286a736f6e2e64756d70732876616c75652c696e64656e743d322c736f72745f6b6579733d54727565292b225c6e22290a20202020202020202020202020202020202020202020202020207e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a202046696c6520222f7573722f6c69622f707974686f6e332e31342f706174686c69622f5f5f696e69745f5f2e7079222c206c696e65203831302c20696e2077726974655f746578740a20202020776974682073656c662e6f70656e286d6f64653d2777272c20656e636f64696e673d656e636f64696e672c206572726f72733d6572726f72732c206e65776c696e653d6e65776c696e652920617320663a0a2020202020202020207e7e7e7e7e7e7e7e7e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e0a4f534572726f723a205b4572726e6f203132325d204469736b2071756f74612065786365656465640a\",\n    \"eof\": true,\n    \"next_offset\": 922,\n    \"offset\": 0,\n    \"size\": 922,\n    \"text\": \"OSError: [Errno 122] Disk quota exceeded\\n\\nDuring handling of the above exception, another exception occurred:\\n\\nTraceback (most recent call last):\\n  File \\\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_observer_v1.py\\\", line 275, in <module>\\n    save(\\\"summary.json\\\",SUMMARY)\\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/methods/matching_cold_observer_v1.py\\\", line 17, in save\\n    def save(name,value): (OUT/name).write_text(json.dumps(value,indent=2,sort_keys=True)+\\\"\\\\n\\\")\\n                          ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"/usr/lib/python3.14/pathlib/__init__.py\\\", line 810, in write_text\\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nOSError: [Errno 122] Disk quota exceeded\\n\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  }\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "summary_original_read": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"atomic_snapshot\":false,\"encoding\":\"utf-8\",\"files\":[{\"eof\":true,\"path\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/summary.json\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"size\":0,\"text\":\"\",\"version\":\"50:50720614:0:1797079479952285472:1797079479952285472\"}],\"snapshot_scope\":\"independent_file\",\"truncated\":false}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "stderr": {
+    "bytes": 922,
+    "sha256": "2085cb865941ba421386f457579e4fca12006541423d1f4ca0e1a55911a4b19c"
+  },
+  "next_gates_started": false
+}

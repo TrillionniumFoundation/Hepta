@@ -1,0 +1,72 @@
+{
+  "schema": "hepta.audit.independent-typed-scalar-modules-production-draft-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "draft_manifest": "8a28f219d39e77293307f60cbf63bb15aa685764",
+  "patch": {
+    "git_blob": "94138ca3a1ef53abc79619b3dbd225db7cde6eac",
+    "bytes": 55563,
+    "sha256": "4b3f1baba00f5bd19192e6f94a521ec7eaec4f928628fe41a2e3a3c39434f0c1"
+  },
+  "authoring_base": {
+    "commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "tree": "0ae40c693cd170462719785935d5a48683bdcb64"
+  },
+  "all_7_full_files_strictly_reconstructed": true,
+  "conclusion": "No confirmed blocker in the reviewed finite type-name/slot-ABI/ELF dataflow; one small ambient-selector consistency issue should be made explicit before final freeze.",
+  "production_scope": "Unqualified partial draft. No AST/generation/compilation/link/target execution was performed.",
+  "checked": [
+    {
+      "area": "Whole real Core and import policy",
+      "source": "hepta/hia_scalar_modules.py::_frames/build_scalar_workspace",
+      "detail": "Existing native module graph supplies actual target indices. Whole Core admission covers the actual definitions before the host mechanically splits them. Imports carry declarations only; no fabricated body, C stub or foreign ELF enters the composition path. Public entry is a real zero-argument scalar export."
+    },
+    {
+      "area": "Typed namespace",
+      "source": "tools/generate_hia_scalar_module_object.py::module_namespace/module_namespace_size",
+      "detail": "Fixed ABI/effect prefix plus 4-hex name lengths, exact complete module/function bytes, 2-hex parameter count and ordered type codes/return code is unambiguous within the checked128-byte/16-parameter bounds. Imports and exports use the same native routine. The computed namespace byte length includes16 separator/hex bytes plus names/type codes and a separate NUL."
+    },
+    {
+      "area": "Actual caller/callee signature",
+      "source": "tools/generate_hia_scalar_module_object.py::module_frame/module_function/module_instruction/module_exports",
+      "detail": "Full u64 declaration fields and unused parameter zeros are checked. Native call validates actual operand count/types and declared return type. Exports resolve real local definitions and native derives their signature; imported reexports and duplicate mappings refuse. Local recursion is rejected by retained check_calls, and workspace graph/whole-Core admission cover the graph boundary."
+    },
+    {
+      "area": "Internal slot ABI",
+      "source": "retained generate_hia_selfhost frame/copy_argument/function_start plus new return/call sequence",
+      "detail": "Arguments use16-byte slots, RDI points to argument area and RSI to the result area. Frame=(locals+2)*16+576 remains16-aligned; outgoing arguments occupy at most256 bytes and result starts at+512. Original result pointer is saved at RBP-8; locals/outgoing areas are separate. New operations use caller-saved registers; original RBP prologue/leave-ret and public SysV wrappers remain. This is static code reasoning, not observed ABI execution."
+    },
+    {
+      "area": "Real undefined/PLT32",
+      "source": "tools/generate_hia_scalar_module_object.py::module_finish/fix_all; retained tools/generate_hia_elf_linker.py::read_symbol/relocate_one/global_find",
+      "detail": "Imported typed symbols are real undefined global STT_FUNC with hidden visibility2, accepted by the existing linker's0..3 visibility bound. Calls emit E8 and R_X86_64_PLT32 with addend-4; local calls are fixed directly. Existing linker exact-byte matching and signed32 relocation range checks remain, with no unresolved-name fallback."
+    },
+    {
+      "area": "Custody and scope",
+      "source": "hepta/hia_scalar_module_object_native.py::ModuleImageSelection; hepta/hia_scalar_modules.py::build_scalar_workspace",
+      "detail": "All three complete source/manifest/image identities are re-read and compiler digests compared before any semantic/byte entry. Selection itself maps trusted images, so this is not a before-mapping claim. Composing API only links its own freshly produced objects; the generic linker class does not itself prove arbitrary external ELF was produced by HIA."
+    }
+  ],
+  "configuration_note": {
+    "id": "TYPED-AMBIENT-01",
+    "path": "hepta/hia_scalar_modules.py",
+    "line": 157,
+    "observed": "The top guard is any(value for key,value in os.environ.items() if key starts HEPTA_HIA_ and ends _MANIFEST); it rejects only truthy values, so a declared empty selector is ignored at this early boundary.",
+    "recommendation": "For consistency with the existing explicit owner-selection refusal policy, reject matching key presence, including the empty string, before constructing any ModuleImageSelection, and cover that with a pure source control. If nonempty-only is intentionally the separate API contract, state that narrower behavior explicitly.",
+    "severity": "configuration/compatibility consistency; no exploitation claim or native reproduction"
+  },
+  "pending": [
+    "Actual generator dependency closure/AST and compiler capacity check; no success inferred from source readability",
+    "Resource/contract/CI registration and exact published048744 rebase",
+    "Meaningful same-caller/changed-callee output, parameter order/type/return,16-slot and full-width result controls",
+    "Native signature/ABI mismatches, real undefined symbol/RELA evidence, output-unchanged refusal, same compiler/custody controls and original matching cold"
+  ],
+  "executions": {
+    "h": 0,
+    "AST": 0,
+    "generation": 0,
+    "tests": 0,
+    "native": 0,
+    "solver": 0
+  },
+  "source_modified": false
+}

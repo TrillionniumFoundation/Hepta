@@ -1,0 +1,168 @@
+{
+  "schema": "hepta.audit.scalar-packet-authored-manifest.v1",
+  "status": "UNQUALIFIED_AUTHORING_ONLY",
+  "base": {
+    "published_ancestor": "af936a9bdc8000d23e060f89df86020266150925",
+    "reviewed_candidate_tree": "bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d",
+    "published_candidate_commit": null
+  },
+  "files": [
+    {
+      "path": "tools/generate_hia_arm64_scalar_packet.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 15608,
+        "sha256": "d3c7841de78c9947986ad62dfb8854a83fa637da6cc2c50b79d17fb3ddf4f7c3"
+      }
+    },
+    {
+      "path": "hepta/hia_arm64_scalar_packet_native.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 5819,
+        "sha256": "bf90ddd16fbc5d6b8d14583123b0ca5d13f5a9a1858b3a59296c6007b9325a42"
+      }
+    },
+    {
+      "path": "tools/build_hia_arm64_scalar_packet.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 945,
+        "sha256": "8c838da6eafaef3a2799b8727c03ee6bfcf76386c20af7a10a694c194b939bb4"
+      }
+    },
+    {
+      "path": "tests/test_hia_arm64_scalar_packet_native.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 14880,
+        "sha256": "5ef8461216de43fcba04d70476e90dd125f09bb88dbd8b0070b9069cfa574464"
+      }
+    },
+    {
+      "path": "docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 5208,
+        "sha256": "fc271ecf69e8f2a529138d0d72c3e94cc055c0acadd726fd056786815efa5502"
+      }
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 9547,
+        "sha256": "edff3ff308edfaca0df949ec10055de2cd110412fa1b278cf2f5b5ee66e218df"
+      },
+      "after": {
+        "bytes": 9636,
+        "sha256": "36b00354b1eb48c5cdeb7cdcd983bc7a0c76137b81ffafe3a928f4818caaae52"
+      }
+    },
+    {
+      "path": "MANIFEST.in",
+      "mode": "100644",
+      "before": {
+        "bytes": 8800,
+        "sha256": "6b05dc19f065b38810dc9cd80843b543e0bae339b5e5b390ad955f33e10643a2"
+      },
+      "after": {
+        "bytes": 8857,
+        "sha256": "9c09127ab3f0fc3cdc9d71c41636c4086a8404306174e99dd30a2dd8603eb495"
+      }
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 26584,
+        "sha256": "635be4b9a0e3b780a261a1f97b93b6c2a0919439031d8d789b41b91cf385a1e7"
+      },
+      "after": {
+        "bytes": 26640,
+        "sha256": "7941a786da0ca33e33d656ce0d460dedf514f2f49e3a7708b7010d036794f200"
+      }
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 112868,
+        "sha256": "9a99daa7b822eac5ab896289171b773c018b621aab7e049de7cc48453df7d623"
+      },
+      "after": {
+        "bytes": 113117,
+        "sha256": "60c490b71446938e5259f0568d551f0ab0786308af832aa13d02ece09fc327a7"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 59528,
+        "sha256": "ed5ef242eb890e53dc5d0775412b0573362f5619f2dfbecfb8b7c76d3f203164"
+      },
+      "after": {
+        "bytes": 60523,
+        "sha256": "93cae5e5303422c38030659accfad14c59d8d2e9848452425fae2e1e9b73e5cd"
+      }
+    }
+  ],
+  "patch": {
+    "git_blob": "43666673e672c2a8b433161d6fac99267515278e",
+    "bytes": 51333,
+    "sha256": "4fac5a1ceae4f8f31ba1b24094b65cfccc89989abd96ab7e057a98363702ef2b"
+  },
+  "independent_review": {
+    "git_blob": "debd654a75f64788dce06b058c9c04d8b298bc9e",
+    "bytes": 11618,
+    "sha256": "7d11af34bb050a25c09625c27fcebe4f32515ae4eb2280be096714d31da36a7f",
+    "scope": "generator v2 / wrapper v1 / builder v1 / native controls v1",
+    "subsequent_changes": [
+      "same-run actual text/object retention with paths/sizes",
+      "one node-limit case within the same six methods",
+      "four source/resource registration additions and documentation"
+    ]
+  },
+  "required_before_qualification": [
+    "actual published parent and strict before hashes",
+    "AST and generate HIA source using existing Builder; inspect actual capacity without widening limits",
+    "official metadata/source/install generation twice and exact closure",
+    "validate the authored CI native gate and original workflow contract controls",
+    "matching-source cold under original limits",
+    "six actual native controls and retained original bytes",
+    "same-source impacted regressions",
+    "no MCP/profile ownership claim until later caller composition"
+  ],
+  "native_method_count": 6,
+  "whole_backend_self_hosted": false,
+  "MCP_composed": false,
+  "execution": {
+    "AST": 0,
+    "generation": 0,
+    "tests": 0,
+    "native": 0,
+    "solver": 0,
+    "source_or_ref_mutations": 0
+  },
+  "payload": {
+    "git_blob": "0f19ff9cdce18d214070fca5ec380a83a740dfeb",
+    "bytes": 273312,
+    "sha256": "d0af0ee96ff0ee832234841b195c24e03aefeb4bd6ddfd957c7a947e15376327"
+  },
+  "ci_wiring": {
+    "authored": true,
+    "existing_original_native_steps_preserved": true,
+    "new_step_requires_complete_nonzero_unittest_and_zero_skips": true,
+    "cold_report_environment": "HEPTA_HIA_ARM64_SCALAR_PACKET_COLD_REPORT",
+    "actual_test_or_workflow_execution": 0,
+    "fixture_artifacts_retained_by_original_upload_step": true,
+    "official_generation_loop_includes_new_generator": true,
+    "generation_commands_executed": 0
+  }
+}

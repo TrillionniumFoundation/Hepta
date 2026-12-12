@@ -1,0 +1,187 @@
+{
+  "schema": "hepta.audit.runtime-p1-private-method-independent-review.v1",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE_UNEXECUTED",
+  "reviewer": "verifier_platform_audit",
+  "bundle": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "git_blob": "ca0d8a438eb57e37690b82025ac9688e2500f98c",
+    "bytes": 56945,
+    "sha256": "4bf548e058a95d7bd1ce18bf11efcca4f6641eb4f95d13b23518b3f27af4bacb"
+  },
+  "methods": [
+    {
+      "name": "runtime-p1-private-preparation-v2.py",
+      "bytes": 15642,
+      "sha256": "e0be174f5e4659be696fe4063864b4ec84272c1e2966570aa191a85285c3f776",
+      "git_blob": "9414ba12dd3217ff538d60b80f94c2e378d127e1"
+    },
+    {
+      "name": "runtime-p1-private-rust-v2.py",
+      "bytes": 14729,
+      "sha256": "b9c661097646e44990db8adf56e93bcba9b4e310b8a9646537a372496becef1e",
+      "git_blob": "f533a36e3f50b4d70f229e29020bdc6e2008c23d"
+    },
+    {
+      "name": "runtime-p1-private-stdio-v2.py",
+      "bytes": 19356,
+      "sha256": "8e3fd35b3b328adf44ed1272ce5f7e6a035d837758da1b7759d8267777a6b49b",
+      "git_blob": "110e9cf3a9af5d25d62449554dcda3a8faeb7b70"
+    }
+  ],
+  "scope": {
+    "git_and_cache_reads_only": true,
+    "h_calls": 0,
+    "ast_execution": 0,
+    "tests": 0,
+    "cargo": 0,
+    "worker_requests": 0,
+    "solver_calls": 0,
+    "target_calls": 0,
+    "source_edits": 0,
+    "branch_mutations": 0
+  },
+  "conclusions": [
+    {
+      "id": "RSTDIO-IDENTITY",
+      "result": "static binding consistent",
+      "details": "Preparation imports the supplied exact 692be commit into a new clone, checks tree a15347, all 5362 source files and fixed source-map SHA, then freezes real tool paths/hashes and private Git metadata. Rust repeats source/tool/metadata before and after. Product build uses that checkout and task-private target directory; stdio receives and checks the newly recorded exact binary path/SHA. Actual compilation and stdio remain pending.",
+      "locations": [
+        "runtime-p1-private-preparation-v2.py:160-186",
+        "runtime-p1-private-rust-v2.py:95-154",
+        "runtime-p1-private-stdio-v2.py:146-154,251"
+      ]
+    },
+    {
+      "id": "RSTDIO-PUBLIC",
+      "result": "real product entry requested",
+      "details": "The method starts target/debug/hepta-runtime with mcp --path --runtime-config. Exact 692be cli.rs declares these options; main.rs selects stdio when bind is absent. server.rs explicitly advertises ProtocolVersion::V_2026_07_28, matching initialize. No fixture tool list substitutes for the live response.",
+      "locations": [
+        "runtime-p1-private-stdio-v2.py:181-200",
+        "src/cli.rs:31-56",
+        "src/main.rs:51-151",
+        "src/mcp/server.rs:4193-4214"
+      ]
+    },
+    {
+      "id": "RSTDIO-PINS",
+      "result": "default same-source query consistent",
+      "details": "The actual 53e donor is checked against its 3204-file original manifest and exact supplemental unborn HEAD/index bytes before and after. Real default --installation-manifest returns exactly worker/backend/catalog digests, with no owner/profile selector. The method requires the exact three-key output and catalog b4145 and inserts those observed values into Runtime config. 53e worker._reference_run and installation_manifest implement that shape. This is source checkout usage, not an installed-wheel or remote worker qualification.",
+      "locations": [
+        "runtime-p1-private-stdio-v2.py:75-102,154-176,246-250",
+        "53e/hepta/hia_agent_worker.py:109-115",
+        "53e/hepta/hia_agent_contract.py:216-242",
+        "src/mcp/hia_provider.rs:107-165,179-201"
+      ]
+    },
+    {
+      "id": "RSTDIO-CATALOG",
+      "result": "exact eleven-family comparison",
+      "details": "All tools/list pages are collected under page/cursor bounds and duplicate names are rejected. Actual hia_ tools must equal the eleven-name allowlist. The exact deploy verifier compares typed canonical name/title/description/inputSchema/outputSchema and strict boolean annotations to the registered catalog; frozen family equality and ToolContract integrity also apply. actual_tool_count counts the entire list, whereas actual_hia_count is eleven.",
+      "locations": [
+        "runtime-p1-private-stdio-v2.py:192-212",
+        "deploy/hia_mcp_catalog.py:17-89",
+        "deploy/mcp_tool_contract.py:19-86"
+      ]
+    },
+    {
+      "id": "RSTDIO-BUDGET",
+      "result": "2640 total retained",
+      "details": "The Rust controller receives a single absolute deadline no later than start+2640, jobs=1 and thirty seconds reserved for final identity. Both original Cargo modes, additional product build and stdio consume that same deadline. Each cap=2640 is clipped to remaining time; stdio receives min(global minus reserve, now+180). Preparation is separately declared nonqualification. Failure cleanup is limited to three seconds, with no success on exceeded deadline.",
+      "locations": [
+        "runtime-p1-private-rust-v2.py:82-92,120-169",
+        "runtime-p1-private-stdio-v2.py:109-111,213-259"
+      ]
+    },
+    {
+      "id": "RSTDIO-SCOPE",
+      "result": "explicit limited private qualification",
+      "details": "Only initialize/initialized/tools-list are sent. The loopback socket is reserved and non-listening; no tools/call, owner selection, SSH service setup, supplied-object proof or four-scene qualification is requested. ssh_calls=0 is explicitly a harness-request statement, not syscall tracing. Process-group cleanup is not detached-descendant containment. The original hosted main is not called or impersonated."
+    }
+  ],
+  "caveats": [
+    "The existing f276 capacity EDQUOT remains a preparation failure. This review does not approve blindly repeating the 2 GiB probe or sign off a future capacity-adjusted method.",
+    "Actual tool binding and usable material capacity remain prerequisites. Later path/capacity changes require their own frozen method identity.",
+    "Source/binary hashes bind the declared future build and observation chain; they are not a reproducible-binary proof or whole-process safety proof.",
+    "No old c3/46ee/e898 or earlier producer qualification is transferred. All results in this record are static.",
+    "The briefly queried capacity literal lengths were confirmed correct (21 and 19 bytes); no finding is asserted."
+  ],
+  "source_basis": [
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "src/main.rs",
+      "bytes": 11896,
+      "sha256": "621d58e367dd1c9c558a01a5dd2f3427d9cc20187f71d1c14df86bf3515c0e7a",
+      "git_blob": "a1619ac4dbc9c5c61049731705f36f3983ec8191"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "src/cli.rs",
+      "bytes": 5314,
+      "sha256": "1278169cc75e4e409dec013e9fdddfd1153fd10f4a70e7ee92a60e3b790bda6c",
+      "git_blob": "5866ce8ac6f8a377cd83e955a574034c52a3b380"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "src/mcp/runtime/config.rs",
+      "bytes": 29342,
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "src/mcp/hia_provider.rs",
+      "bytes": 42456,
+      "sha256": "1efba779bfb3fdeaa170343b36c772da852e950451842401cca758759bad3cd3",
+      "git_blob": "3468f2cc5aada39c5ce881fb2f2c48522f32eefe"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "src/mcp/server.rs",
+      "bytes": 198981,
+      "sha256": "9d9e6b07f25f9c798931f50fc6c51b99503e822bc5b246990f41992ad3461b29",
+      "git_blob": "2cecc7b1f5514801bc4d1b53f9082cd2b8263ee0"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "deploy/hia_mcp_catalog.py",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "deploy/mcp_tool_contract.py",
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": ".github/workflows/hia-native-helper-contract.yml",
+      "bytes": 3210,
+      "sha256": "c58dc005df5164494926f52dd6158d4ef9986fae8c0668843f94c2db78edbe87",
+      "git_blob": "421ee74995f8ca056387096b190f97099ab17eba"
+    },
+    {
+      "commit": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+      "path": "Cargo.toml",
+      "bytes": 4259,
+      "sha256": "bf00111f6ec88df9df4d0d1d14c125a64ce4f6bdc6724ba20e70498f56dcae7f",
+      "git_blob": "af0960b6ad360f26589de66e26cdcabe2fb3266f"
+    }
+  ],
+  "hepta_basis": [
+    {
+      "commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+      "path": "hepta/hia_agent_worker.py",
+      "bytes": 12963,
+      "sha256": "19737fdd820095c259df179d3bcb3d8c9802db2579488033b65edfef1e5c890f"
+    },
+    {
+      "commit": "53e90949dc85aa9677ee1631d12d63c6fbf5ef2c",
+      "path": "hepta/hia_agent_contract.py",
+      "bytes": 26584,
+      "sha256": "635be4b9a0e3b780a261a1f97b93b6c2a0919439031d8d789b41b91cf385a1e7"
+    }
+  ]
+}

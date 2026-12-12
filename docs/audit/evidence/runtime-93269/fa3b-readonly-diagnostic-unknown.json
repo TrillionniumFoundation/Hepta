@@ -1,0 +1,86 @@
+{
+  "schema": "hepta.audit.runtime-fa3b-summary-readonly-observation.v1",
+  "original_workload": {
+    "job_id": "1a26b3f4d63-10ced-fa3b",
+    "status": "succeeded",
+    "terminal_readback_blob": "90710d22e79a15135b2f0a2c5d6bcdca7380a540",
+    "unchanged": true
+  },
+  "method_review_blob": "6f16263ca7d7248979322d23ff393ab4f2cbadb9",
+  "request": {
+    "host": "ai395",
+    "executable": "/usr/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-"
+    ],
+    "cwd": "/home/qq",
+    "stdin": "import hashlib,json,os,signal,stat,sys,time\nPATH=\"/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/summary.json\"\nWANT_SHA=\"610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b\"\nWANT_BYTES=79462\ndef fail(_signum,_frame): raise TimeoutError(\"read-only observation exceeded 30 seconds\")\ndef snapshot(st):\n return {\"device\":st.st_dev,\"inode\":st.st_ino,\"bytes\":st.st_size,\"mtime_ns\":st.st_mtime_ns,\"ctime_ns\":st.st_ctime_ns,\n  \"uid\":st.st_uid,\"mode\":stat.S_IMODE(st.st_mode),\"nlink\":st.st_nlink}\nsignal.signal(signal.SIGALRM,fail);signal.alarm(30)\nstart=time.monotonic()\nassert sys.flags.isolated==1 and sys.dont_write_bytecode and sys.flags.optimize==0\nassert hashlib.sha256(open(sys.executable,\"rb\").read()).hexdigest()==\"52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41\"\nfd=os.open(PATH,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW)\ntry:\n before=os.fstat(fd);path_before=os.stat(PATH,follow_symlinks=False)\n assert stat.S_ISREG(before.st_mode) and before.st_uid==os.getuid() and before.st_nlink==1 and not(before.st_mode&0o022)\n assert before.st_size==WANT_BYTES and snapshot(path_before)==snapshot(before)\n chunks=[];total=0\n while total<WANT_BYTES:\n  block=os.read(fd,min(16384,WANT_BYTES-total));assert block\n  chunks.append(block);total+=len(block)\n assert os.read(fd,1)==b\"\"\n raw=b\"\".join(chunks)\n after=os.fstat(fd);path_after=os.stat(PATH,follow_symlinks=False)\n assert snapshot(before)==snapshot(after)==snapshot(path_after)\n assert len(raw)==WANT_BYTES and hashlib.sha256(raw).hexdigest()==WANT_SHA\n sys.stdout.buffer.write(raw);sys.stdout.buffer.flush()\n final=os.fstat(fd);assert snapshot(final)==snapshot(before)\n receipt={\"schema\":\"hepta.audit.runtime-fa3b-summary-readonly.v1\",\"status\":\"READ_ORIGINAL_BYTES\",\n  \"original_job_id\":\"1a26b3f4d63-10ced-fa3b\",\"path\":PATH,\"bytes\":len(raw),\"sha256\":WANT_SHA,\n  \"fd_before\":snapshot(before),\"fd_after\":snapshot(after),\"fd_after_output\":snapshot(final),\n  \"path_before\":snapshot(path_before),\"path_after\":snapshot(path_after),\n  \"version\":\":\".join(str(v) for v in (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)),\n  \"elapsed_seconds\":time.monotonic()-start,\"new_qualification\":False,\"source_file_writes\":0}\n sys.stderr.write(json.dumps(receipt,sort_keys=True)+\"\\n\");sys.stderr.flush()\nfinally:\n os.close(fd);signal.alarm(0)\n",
+    "timeout_seconds": 33,
+    "idempotency_key": "a6095-runtime-fa3b-summary-readonly-process-v1-attempt01",
+    "memory_max_bytes": 134217728,
+    "cpu_quota_percent": 100,
+    "nice": 5
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/h.process_start`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+      }
+    ],
+    "isError": true
+  },
+  "observation": "MCP_TIMEOUT_WITHOUT_LAUNCH_ID",
+  "idempotency_key": "a6095-runtime-fa3b-summary-readonly-process-v1-attempt01",
+  "launch_attempts": 1,
+  "job_id": null,
+  "launch_state": null,
+  "historical_execution": "UNKNOWN",
+  "new_qualification": 0,
+  "summary_bytes_received": 0,
+  "action": "No replay or new key. Original transport response retained; h lease returned to backend.",
+  "limits": {
+    "inner_read_seconds": 30,
+    "outer_seconds": 33,
+    "memory_max_bytes": 134217728
+  },
+  "boundary": "The original read-only process may or may not have executed. This is not evidence of source/workload failure, and the new diagnostic does not change the original fa3b SUCCESS.",
+  "retained_binary_read_timeouts": [
+    {
+      "request": {
+        "host": "ai395",
+        "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/summary.json",
+        "offset": 0,
+        "limit": 65536
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "tool call error: tool call failed for `codex_apps/h.binary_read`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "request": {
+        "host": "ai395",
+        "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/summary.json",
+        "offset": 0,
+        "limit": 65536
+      },
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "tool call error: tool call failed for `codex_apps/h.binary_read`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}

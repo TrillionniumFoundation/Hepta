@@ -1,0 +1,806 @@
+# HIA 全仓架构审计与实施结果
+
+审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
+后续状态快照：2026-12-12T18:49:41Z；048原始广泛Native CI、93269双lane完整CI与私有摘要恢复、模块及设备接续见第11.12节。较早各节保留原时间、源码与原始失败。
+
+核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
+
+## 1. 直接回答
+
+**HIA 已具备独立语言、直接机器码后端及有限范围编译器自举的实质能力。整套后端、Core、服务、Runtime、生成工具和所有设备的产品闭环尚未完成；“绝对安全”和“任何程序都快于 Rust/C++”也没有可成立的证据。**
+
+| 问题 | 审计判断 | 当前边界 |
+|---|---|---|
+| 是不是独立的智能化汇编语言 | 是，可以准确称为“面向 agent 的、带类型和显式控制流的抽象汇编语言” | 抽象操作仍需确定性的降级、寄存器与 ABI 处理，不等同于逐条物理 ISA 文本 |
+| 能否直接产生机器码 | 能，已有自己实现的 x86-64 编码与 ELF 路径，以及有限 ARM64 指令和对象路径 | 不能把某条原生路径推广为所有命令、后端和平台 |
+| 是否已完全自行实现整个后端/Core | 未完成。存在真实的自举编译器、HIA 原生 Core 组件和原生入口 | 普通服务、部分验证/调度适配、存储、Python 作者工具和 Rust Runtime 仍有所有权 |
+| 新 agent 是否需要 MCP/tools | 已有 11 项 HIA 工具；需要继续完善能力发现、示例、限制和结构化诊断 | 机器码后端是实现层，agent 接口应是有版本、可验证的源代码与构建契约 |
+| 优化能否由上下文中的 agent 完成 | 可让 agent 负责算法、数据布局、候选与机器计划选择 | 确定性汇编、验证、ABI、对象格式、加载与测量仍不可省略 |
+| NDU 能否宏观优化 | 可以作为策略层的方向；已有机制不足以证明真实任务的净收益 | 现有有限选择器实验不能替代模型调用、搜索成本和真实代码优化实验 |
+| verifier 是否能保证绝对安全 | 不能作无条件保证；可证明明确模型与假设下的性质 | 已有证明不覆盖完整语言、实现、系统与硬件 |
+| 是否比 Rust 更安全 | 某个受限子集、某项功能正确性可以比仅使用 Rust 类型检查更强 | 不能因此宣布整门语言或所有部署更安全 |
+| 汇编器能否普遍超过 Rust/C++ | 没有证据；同一 ISA 上可产生相同机器码，也存在相同最优解 | 当前部分小内核胜出、部分落后，不能推出全局优势 |
+| 一份代码能否兼容所有局域网设备 | 有限计算内核的同源跨 Linux x64、Mac ARM64、Android ARM64 执行已有证据 | 不是一份通用二进制，也不是完整 App、NPU/GPU 或全系统接口兼容 |
+
+本审计把全仓文件清单、核心执行与所有权路径、两仓契约、现有证明与实测证据结合起来判断。它没有将“所有 tracked 文件存在于冻结清单”说成“每个实现都已获得形式化证明”。新改动和原始失败均保留在明确提交、PR 和证据摘要中。[本轮公开资格](evidence/a7a68d6-qualification-summary.json)、[文件分布](evidence/a7a68d6-language-inventory.json)。
+
+## 2. 审计对象、主干与证据身份
+
+| 对象 | 本轮精确身份 | 说明 |
+|---|---|---|
+| Hepta 原资格候选 | a7a68d6f06dac75012c8d49970a3984231c27a42 | tree 2d904fd4dfbccc3442c0aeeeb150f291dd03f042；原两条 native CI 失败均保留 |
+| Hepta CLI 控制后继 | c6d8ea6d0a6406a43aaa4227992510ee8f3374d3 | tree 091c5aa3a13fd750f8796743bd210524ee4c8cd1；parent a7；同 [PR #1285](https://github.com/TrillionniumFoundation/Hepta/pull/1285)，独立 matching-source cold 与原 24 CLI 已通过；原 push/PR Core source/native 及已追踪 formal/NDU 均 SUCCESS |
+| Runtime 原候选 | c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876 | tree 528943261d71cbe84bac530aa867e4d2949ac4e0；[PR #454](https://github.com/TrillionniumFoundation/hepta-runtime/pull/454) |
+| Runtime 最小修复后继 | 46ee84c1810709fa28b0791a64f13d8303ffe542 | tree 590467540e01a5463ecd5e3f0514a9b2b744114f；原三条 HIA 与三个 broad job 均 SUCCESS，配对固定 a7 |
+| Hepta main 观察值 | 4eb5d1242f49745f5bceb2134e2db5f189952478 | 候选已推送不等于已合并主干 |
+| Runtime main 观察值 | 7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d | 必须与候选和旧资格分别记录 |
+| Hepta 完整源码（a7） | 3195 文件，83,287,753 字节 | 清单 SHA256 5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352 |
+| Runtime 完整源码（c3） | 5362 文件，163,353,218 字节 | 清单 SHA256 8cfb16e89fa3264d3f3ab2bdd9d2eb47fc981ac10a5a970055c72f833b1b171e |
+| 配对能力目录 | 244,672 字节 | SHA256 946d9b5fb2fbcd6768c6de1810ce03e879d70717bdef1e8640e37e908c9ff140；Runtime 两条 HIA 联调工作流均固定 a7 提交 |
+
+a7 的后缀清单有 183 个 .hepta 文件、20,982,363 字节；全部 .py 有 1237 个、16,719,465 字节，其中 hepta/ 下有 211 个 Python 文件。另有 C 68 个、C++ 6 个、Rust 49 个、Lean 8 个。**这些是文件分布，不是“重写完成百分比”**：测试、参考实现、作者工具、运行时与生成产物的职责不同；部分位于 examples/ 的 HIA 文件实际参与生产构建，也不能仅凭目录名称降格为演示。[清单](evidence/a7a68d6-language-inventory.json)
+
+
+## 3. HIA 的独立性与“汇编”的准确含义
+
+判断语言是否独立，关键不是编译器本身最初由哪种语言实现，而是它是否拥有独立的语法与语义、验证规则、目标表示和代码生成路径。现有 HIA 使用 hia-asm.v1 形式、显式类型、SSA 值、基本块、控制流、整数语义、内存与借用约束。诸如 int.add.wrap 这样的操作有明确的位宽和溢出语义；控制流和数据依赖不会靠自然语言临时猜测。
+
+在已实现的直接后端中，HIA 程序可以通过自己的机械翻译路径生成机器指令与目标文件，不需要先生成 C/Rust，再依靠 GCC、rustc 或 LLVM 完成该条代码生成路径。由 Python 编排构建、由 Rust 提供 MCP 服务，不能据此断言目标程序是 Python 解释执行；同样，有一个 HIA 原生 helper 也不能据此宣布整个系统已脱离 Python/Rust。[原生构建契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_PROGRAM_SELFHOST_BUILD.md)、[原生 stdio 入口](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_AGENT_STDIO_NATIVE.md)
+
+HIA 比传统逐条 ISA 汇编更抽象，因此“汇编器”内部仍需要决定如何把抽象值和控制流表示成物理寄存器、栈、指令序列与调用约定。可以限制它只做公开、确定、可验证的机械转换，把高层优化交给 agent；但不能通过改名消除这部分实现责任。跨平台也依赖这层抽象，而不是把同一份 x86 指令交给 ARM 运行。
+
+“智能化”目前最坚实的含义是：语言与契约适合 agent 发现、生成、检查、评估和迭代。它不意味着汇编器内部已经有一个学会全局优化的模型，也不意味着任何模型第一次接触时必然能正确使用所有能力。
+
+## 4. 自举已经做到哪里，整套闭环还缺什么
+
+### 4.1 真实成立的部分
+
+本轮 a7 从固定输入执行 fresh cold，原 180 秒资格与 3 秒清理边界保持，结果为 **11/11 外层检查、5049/5049 内层检查、38/38 阶段完成**。CLI 总耗时 74.640135792 秒。三代编译器 B1、B2、B3 的实际字节相同：
+
+- 图像大小：673,413 字节。
+- B1 = B2 = B3 SHA256：9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e。
+- 修改源码实验：M1 与 M2 不同，M2 = M3，且不同于原 B 系列。
+- M1：3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32。
+- M2/M3：b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f。
+
+这比“让原二进制拷贝自己”更强：修改源码后确实收敛到另一份稳定产物。它证明该固定源码闭包和受支持能力的可重复自举，不自动证明 seed 的全部正确性或整个项目的功能闭包。[资格原摘要](evidence/a7a68d6-qualification-summary.json)
+
+现有 Linux x86-64 原生 stdio 入口有 **六项**命令：capabilities、verify、compile、render-assembly、assemble、check-assembly。该固定入口的运行可以不依赖 Python、Rust、LLVM、libc、动态加载器或另一个可执行文件；构建驱动和普通产品入口仍须分别分析。[六命令契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_AGENT_STDIO_NATIVE.md)
+
+仓库还已有 HIA 原生的 Core 与服务内部组件，并非只剩一个玩具标量编译器。例如预算、日志请求绑定、slot 决策、调度、名义类型相关构件已存在真实 HIA 执行路径及调用者测试。现有两图像原生 CLI 的控制路径与 15 项动作也应计入已实现能力；其外部语义函数、JSON、文件策略与持久化适配仍不能一起算作 HIA 自持有。[组合原生集成](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_COMPOSITE_NATIVE_INTEGRATION.md)、[Core 支持矩阵](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_SELFHOST_CORE_SUPPORT.json)
+
+### 4.2 整套闭环需要逐层验收
+
+| 层次 | 当前判断 | 关闭标准 |
+|---|---|---|
+| 用户 HIA 程序直接机器码 | 有真实路径 | 每个公开 profile 的源语义、生成和执行契约均可追踪 |
+| 编译器有限源码自举 | 已有固定点与修改源码固定点 | 扩容、模块边界和新能力也通过原始 cold 资格 |
+| HIA 实现后端局部功能 | x64 路径及 ARM 编码/对象功能已有进展 | 解析到 ABI、指令、对象与装载的剩余实际所有者均迁移或明确保留 |
+| Core 与服务组件原生化 | 多个实际组件已实现 | 原调用者行为、错误顺序、并发、持久化和恢复语义全部保持 |
+| 普通产品命令与 MCP 服务 | 仍有 Python/Rust 实际职责 | 用户正常入口无需绕到特殊演示路径即可满足同等契约 |
+| 作者工具闭环 | 仍有 Python 生成器维护规范性 HIA 源 | 要么 HIA 成为规范性源，要么生成器本身也具备相应原生闭环 |
+| 构建、安装、升级、恢复 | 部分独立路径有验证 | 干净环境、真实打包、升级失败与回滚均有原始证据 |
+
+特别要区分**运行时所有权**和**作者工具所有权**。一段由 Python 生成器生成、随后确实以 HIA 机器码执行的程序，运行时可以已经属于 HIA；如果每次维护仍必须依赖那个生成器，就不能同时声称作者工具闭环已完成。删除旧代码之前必须先完成原入口的行为替代，而不能靠删目录提高 HIA 文件占比。
+
+B1=B2=B3 也不消除“编译器信任链”问题。多样化编译或独立语义检验处理的是另一类保证，应与固定点分开。DDC 是可参考的独立验证方法，而不是给现有固定点追加一个未经执行的结论。[DDC 原始研究与说明](https://dwheeler.com/trusting-trust/)
+
+
+## 5. Agent 接入、上下文优化与 Runtime
+
+### 5.1 入口已经存在，下一步是把契约做完整
+
+现有 HIA 工具目录包含 11 项有版本的工具与有限资源。Runtime 负责把这些能力以固定接口接给 agent。MCP 的工具列表、输入 schema、工具结果和能力发现适合传递一门新语言的用法；它们不会自动赋予模型正确语义，因此仍需要可运行的小例子、明确的 profile/target 支持矩阵、容量限制及结构化错误。[Runtime HIA MCP 契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)、[MCP 官方工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+
+建议 agent 看到并操作的是：源程序与类型约束、当前目标与可用 profile、构建/证明/评估请求、不可变产物身份及明确的失败信息。机器码后端负责生成与证明的实现，不应让模型通过猜测未声明的加载参数来使用能力。
+
+这次 Runtime 新增显式选择 selfhost-scalar-shared-execution-v1：必须同时具备匹配的 compiler/source pins 和 shared-delivery 选择，禁止与 ARM 选择混用；调用者参数不能悄悄更改服务端后端。默认配置省略该字段，已有工具名、持久 key 所有者与默认行为保持。请求、后端选择和执行证明的主体必须绑定在一起。[提供者实现](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/src/mcp/hia_provider.rs)
+
+本轮联调脚本新增的是一条实际 stdio/SSH 执行生命周期：对任务私有的纯 u8 函数构建候选，经实际服务 evaluate/adopt，再验证租约、回滚、释放、旧 CAS 拒绝和重启后的同 key 回放。独立预期不能由被测后端自己的输出提供；已审脚本保留 256 输入的独立算术结果、完整 RAX 和高位参数控制、真实加载字节与原始查询。**脚本已审查与 source controls 通过，不等于实际联合运行已经通过**；最终运行状态见第 11 节。
+
+外部 MCP 客户端或桥接层由 Rust/Python 实现，并不妨碍 HIA 成为独立语言，也不必然妨碍 HIA 编译器自举。只有把验收范围扩大为“整个 Runtime 产品都由 HIA 实现”时，这些外部所有者才一并成为迁移对象；不能把两种目标混在一起。
+
+### 5.2 新上下文中的 agent 已有一次实际观察
+
+保留的历史实验固定于 Hepta 89028d51093ad1f2aa4010bda62d7ae2c4285cb6 和 Runtime 6774115f7563ec69d32bd4ee0d83eb5119c2ddf0。新会话 agent 只获得数学任务 ((x XOR 90) + 17) modulo 256、固定入口与 30 分钟/60 次工具预算，通过真实工具与资源完成一个候选，实际使用 53 次调用、743 秒。独立消费者另外检查了 256 个 Core 期望、5 项 fresh SMT 义务及 1024 次完整 RAX 原生执行，执行前后 sealed/live 字节一致。[原始试验说明](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/audit/evidence/fresh-agent-890-677/README.md)
+
+它支持“模型可以在上下文中通过工具学会一个有限 HIA 任务”。它不证明模型训练中从未见过 HIA，也不证明对任意程序、错误修复、多目标或长程工程均可靠。模型 token 与费用未知，必须记为未知；这份旧提交实验不能标成 a7/c3 新实验。
+
+### 5.3 推荐的优化分工
+
+Agent 负责算法、数据结构、数据布局、分块、显式机器计划和候选选择；后端负责确定性翻译和目标约束；独立验证与测量决定候选是否可接受。这能把优化意图放在可读源码/计划里，但不能消除代码生成、寄存器分配、调用约定、对象/链接或加载器的责任。
+
+下面是后续验收应覆盖的结构，不能将图中的每一条边都当作当前已完成能力。
+
+```mermaid
+flowchart TD
+    A["Agent 与 NDU 策略"] --> S["HIA 源码和显式候选"]
+    S --> C["确定性检查与汇编"]
+    C --> P{"语义、机器码和 ABI 义务"}
+    P -->|拒绝| A
+    P -->|通过| E["私有环境实际测量"]
+    E --> G{"成本和发布契约"}
+    G -->|拒绝| A
+    G -->|通过| R["版本发布与可回滚租约"]
+    R --> A
+```
+
+编译器优化并非天然“不可验证的黑盒”。可以选择很小的机械后端以降低信任复杂度，也可以对某些优化建立验证或逐次翻译检查。CompCert 给出的保证恰好说明：被验证的编译变换与明确的保证边界可以并存。[CompCert 正确性保证](https://compcert.org/man/manual001.html)
+
+## 6. NDU 的可行作用与尚未证明的收益
+
+NDU 更适合决定“下一步做什么”：选择值得投入的内核、对失败候选分类、安排证明与测量顺序、分配搜索预算、选择数据布局或目标方案、停止收益不足的搜索。这些决策可通过减少无效编译/证明、找到更好算法而改善总代价，属于宏观优化。
+
+现有保留实验有 64 个匹配的有限选择器案例，模型调用为 0。完整选择调用耗时中位数为：普通路径 0.0507015 毫秒，NDU 路径 11.865674 毫秒；NDU 在这 64 个案例中均更慢。这说明这组实现的额外策略成本没有产生该任务的净速度收益；它不能支持“已经学会全局代码优化”，也不能推翻未来在昂贵搜索任务上的可能作用。当前这个 profile 对每个可行候选使用同一个保守标量成本，普通路径和 NDU 最终选中了同一候选；这组 NDU 没有增加决策信息。该结果是历史有限选择器观察，不是 a7/c3 新运行。[原公开结果与成本边界](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_NDU_SCALAR_CONTROL_RESULTS_20261108.md)
+
+应分别报告至少三种量：
+
+- 目标程序运行时间、内存、能耗或延迟分布。
+- 候选生成、模型调用、构建、证明、测量和发布的成本。
+- 在预期调用次数与设备分布下，优化能否收回成本。
+
+时间口径可以写成：N ×（原程序耗时 − 新程序耗时）− 搜索/构建/证明/发布的时间成本。金额、token、能量应另列，不能把美元、token 与纳秒直接相加。若某项成本未知，应保留未知。本轮 c3 场景允许产物大小不变，是执行闭环验收，不会因此制造“性能优化”或“净收益为正”的结论。
+
+下一次 NDU 验收需要真实 agent 多步任务、同等预算的普通策略、多个任务与目标、失败和超时成本、预先约定的停止条件，以及独立的运行时测量。只优化测试分数、取消昂贵的必要证明、增加预算后冒充原预算成功，都不能关闭这个 blocker。
+
+
+## 7. 形式化验证、安全性与编译器信任边界
+
+### 7.1 应该承诺“明确性质的证明”，不能承诺无条件绝对安全
+
+形式化证明需要明确程序、性质、语义模型和假设。对一段有限纯函数，可以证明所有输入上的函数结果；对某个借用规则，可以证明该模型内的内存约束；对固定机器码，可以证明其抽象执行与 Core 等价。它们不是同一项证明，不能用一个 UNSAT 结果代替整个系统的安全结论。
+
+本仓库的有限 Core、供给对象字节、最终图像与部分 ABI 义务有实际价值，sealed/live 可执行字节前后检查也缩小了“证明的是 A，运行的却是 B”的差距。但仍有几条必须独立闭合：
+
+| 保证层 | 要回答的问题 | 不能替代它的证据 |
+|---|---|---|
+| 程序规格 | 源程序是否表达了用户真正想要的行为 | 编译器成功或机器码与错误源码等价 |
+| Core 语义与约束 | 类型、借用、控制流和效果约束是否成立 | 仅看几个测试样例 |
+| 代码生成与对象格式 | 每条实际转换是否保留规定语义 | 抽象模型存在若干定理 |
+| 最终链接与 ABI | 重定位、调用方约定、寄存器与栈是否满足契约 | 仅验证未链接对象中的部分字节 |
+| 装载与执行身份 | 实际被调用的内存是否仍是已检查字节 | 构建时文件 hash |
+| 服务与持久状态 | 请求、预算、租约、并发、回滚与恢复是否一致 | 单个纯函数的等价证明 |
+| 系统环境 | OS、硬件、外部库与设备假设是否成立 | 语言层定理 |
+
+已有 Lean 抽象模型中的定理，不能不经实现对应证明就推广到完整 Python/HIA 编译器、全部 Core 操作、完整 ISA/ABI 或服务状态机。SMT 查询 hash、查询文本与 UNSAT 回执有助于复核；它们本身并不是由一个独立小型 checker 验证过的证明证书。
+
+下一步应缩小并明确可信计算基：规范语义、前端和降级器、解码器、证明生成与 solver、对象/链接/加载器、OS 与硬件分别列出；能通过独立 checker、逐次翻译验证或实现精化证明移出的部分才移出。原生 helper 的匿名 RX 装载器仍是受信任的执行机制，不能称为 OS 隔离沙箱。
+
+
+当前已有一条明确的 ARM 供给对象证明路径，不应把它遗漏为“只有对象生成”：管理员可以显式选择 hepta.hia.arm64-scalar-supplied-object-semantics.v1，再请求 lowering_refinement。独立 checker 读取既定 Core 与实际 ELF/Mach-O 对象，覆盖可满足的调用前提、已初始化私有栈访问、整数保存状态与栈指针、恢复 LR 后正常返回、完整零扩展 x0 结果五项有限模型义务。默认仍是 Core-only；encoding 重新推导、behavioral equivalence、evaluate/adopt/rollback 在这条 ARM profile 中仍不可用。它不重新调用 producer 来代替供给字节验证，也不构成目标设备执行、全部 ISA/ABI 或整套产品的证明。[精确 Runtime 契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)、[Hepta 供给对象 checker](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/hepta/hia_arm64_object_validation.py)
+
+### 7.2 与 Rust 的比较需要同一口径
+
+普通 Rust 的类型和借用检查主要处理一组语言层安全约束，不能自动证明任意业务逻辑、数值算法或分布式协议正确。对于“全部 u8 输入必须满足某一数学关系”这类性质，受限 HIA 的显式功能证明可以比仅编译普通 Rust 得到更强保证。
+
+但 Rust 也能结合 Verus 等验证工具；其证明同样有可信计算基和环境假设。公平比较应是相同程序、相同性质、相同外部调用和相同目标 ABI。HIA 使用有限纯函数 profile，不能与允许任意 FFI 和 unsafe 的完整 Rust 产品直接做整门语言排名。[Rust 官方未定义行为说明](https://doc.rust-lang.org/reference/behavior-considered-undefined.html)、[Verus 的可信计算基](https://verus-lang.github.io/verus/guide/tcb.html)
+
+“原生汇编性能与强静态保证兼得”对具体性质是可能的：若证明在构建时完成，程序不一定需要为那项保证在每次运行时付费。但不能保证所有检查都可静态消除，也不能免费获得任意系统的终止性、并发正确性、侧信道隔离或外部环境正确性。
+
+### 7.3 降低黑盒风险的实际办法
+
+公开的确定性后端、可追踪机器计划、独立反汇编/语义模型、精确源到图像绑定、可重现构建、修改源码后的固定点、必要时多样化编译，这些措施分别消除不同风险。agent 本身可以保持不可信：它提出候选，受信任的小检查路径决定是否接受。
+
+不过，让 agent 在上下文中完成优化，只是改变“谁提出优化方案”。如果验证器、规格或生成器有错，模型没有自动补上保证。CompCert 与 Verus 的官方说明也明确各自保证范围及信任假设，应以同样严格的口径描述 HIA。[CompCert](https://compcert.org/man/manual001.html)、[Verus](https://verus-lang.github.io/verus/guide/tcb.html)
+
+
+## 8. 性能：已看到哪些优势，不能推出什么
+
+### 8.1 当前汇编器没有已证明的普遍全局优化优势
+
+跨函数内联、常量传播、循环变换、向量化、寄存器分配、布局和链接期优化是不同层次的工作。传统 C++/Rust 工具链已经能做跨模块优化；LLVM 的 LTO 明确包含链接阶段的跨模块分析与优化。HIA 的独立机器码生成并不会自动获得更好的全局解。[LLVM LTO 文档](https://llvm.org/docs/LinkTimeOptimization.html)
+
+对固定 ISA 和程序，HIA 与 C++/Rust 可以产生完全相同的机器码，因此不存在“语言身份本身保证每个程序更快”的逻辑。agent 可能利用任务特定知识选择更好的算法或布局，这是值得做的方向；结论应落到具体工作负载、预算、目标和实测分布。
+
+### 8.2 保留的三内核实测是混合结果
+
+已审保留实验包含 5 个方案、3 个小内核、31 轮，共 **465 条计时记录**。下表是每次调用中位数，单位 ns；各臂按原协议分别冻结，改进臂与既有 baseline 臂不应被统称为同一源码提交，完整逐臂身份以原包 MANIFEST 为准。它属于原记录的源代码与工具链，**不是 a7/c3 的重新测量**。
+
+| 小内核 | HIA leaf v2 | HIA leaf v1 | HIA canonical | C++ | Rust |
+|---|---:|---:|---:|---:|---:|
+| affine | 1.247646 | 1.517889 | 4.823960 | 1.248942 | 1.230754 |
+| quad | 1.492222 | 1.864026 | 4.705871 | 1.583920 | 1.577922 |
+| bitmix | 1.788499 | 1.961163 | 4.850295 | 1.655096 | 1.981658 |
+
+配对比率比“分别取中位数后相除”更适合利用同轮控制。leaf v2 / 对照的保留区间如下；小于 1 表示 leaf v2 在该口径更快。
+
+| 内核 | 对 C++ 的配对比率及 95% 区间 | 对 Rust 的配对比率及 95% 区间 |
+|---|---|---|
+| affine | 1.040226 [0.995461, 1.059275] | 1.049308 [1.023338, 1.069440] |
+| quad | 0.945813 [0.920519, 0.991405] | 0.945291 [0.923460, 0.976140] |
+| bitmix | 1.070743 [1.030320, 1.095770] | 0.897412 [0.884600, 0.930279] |
+
+因此，quad 对两个控制有优势；bitmix 对 Rust 有优势、对 C++ 落后；affine 对 C++ 区间跨 1、对 Rust 落后。canonical 在这组内核中明显更慢。配对比率与上一表中位数的比值不同不是数据冲突，二者统计量不同。
+
+这些是微小标量内核和特定调用 ABI；共享 CPU、频率与共租资源未完全控制，区间是逐项区间，模型/搜索/构建/证明/发布成本未计入 runtime-only 时间。leaf 方案的结果也不能自动借给当前 selfhost canonical 或默认 MCP 路径。对应的[保留三内核记录](https://chatgpt.com/library?file_id=libfile_fde3_f-1d99e4eceae08191b749793fb54b43d9_8da960a3c0b48191a74898256d846263&account_id=personal)尚无本仓库中的公开原件路径。这里明确标为私有保留观察；不能用较旧的公开单内核实验代替它。
+
+下一轮性能工作应先扩大实际内核和数据规模，固定可重复控制，分别考察循环、内存带宽、调用、SIMD、并发和真实应用瓶颈；同时把优化成本与预期调用次数一起报告。只追求几个 ns 级例子而不解决当前完整产品路径的开销，无法支持用户提出的整套性能目标。
+
+
+## 9. 跨平台与局域网设备
+
+“一套代码”需要区分三个目标：同一份平台无关源程序可为不同目标生成产物；同一套应用可通过不同系统适配层运行；同一份二进制可直接在所有设备执行。HIA 对第一个目标已有有限实证；第二个目标需要继续补系统接口；第三个目标不适用于 x86-64/ARM64 及 Linux/macOS/Android 之间的本机机器码。
+
+| 目标 | 已有能力与观察 | 未闭合部分 |
+|---|---|---|
+| Linux x86-64 电脑 | 自有指令/ELF 路径、有限自举、原生入口与实际纯函数执行 | 完整产品服务和作者工具闭环 |
+| Mac ARM64 | 受限无符号标量 Mach-O；历史真实机器调用、整数 ABI 与加载字节观察 | 一般 Core、全部系统接口、原生 ARM 编译器和完整发布 |
+| Android ARM64 手机 | 受限标量 ELF；历史 freestanding 产物通过实际手机执行 | Bionic/JNI、App 生命周期、系统权限、GPU/NPU、手机端完整编译工具链 |
+| 更宽 Linux AArch64 | hosted Core v1–v8 对象路径，覆盖更多 CFG、调用、字节和借用；有 34 组 Clang 编码对照及 467 个 QEMU 正例 | 这些模拟/编码观察不能替代所有真实 ARM 设备；不等于 HIA 自举 A64 后端 |
+| Windows、iOS、其他 ABI | 不能仅因 CPU 为 x64/ARM64 就推定支持 | PE/COFF、系统 ABI、安装/签名/沙箱和发布验收等 |
+
+较早公开的 890 源码三平台实验有 11 个程序、22 个冻结 fixture、每个平台 868 次调用，共 2604 次。另有固定于 a662e1d5572904ffc9cc2861351a81300c2e35cf（tree 6a6d25bce5e81493d991bae0416bdd1c8075da76）的已审保留六端点实验：AI395、ROG、台式机、Pocket4 的 Linux x64，加上 Mac ARM64 和 razr Android ARM64，每端点同为 868 次，共 **5208 次**。[追加三台 Linux 原档与六端点汇总](https://chatgpt.com/library?file_id=libfile_fde3_f-2f66f8af2db481919e51958faebbc273_8da960a3c0b48191a74898256d846263&account_id=personal)与原 a662 三平台档共同支持这一六端点观察；不能把追加包说成单独包含全部六端原件。对应新原件尚无本仓库公开路径，属于私有保留观察。两轮是不同源码身份与原始证据；不能相加后说成 a7 的设备验收。本轮 a7 的编码器和对象封装资格没有新增 ARM 设备执行。[较早公开的 890 平台摘要](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/audit/evidence/final-89028d51/PLATFORM_SUMMARY.json)
+
+历史 Mac 观察包括整数寄存器/栈、对象到链接产物到实际加载字节及 RX 映射。历史 Android 观察包括整数 ABI 和加载字节，但映射权限没有独立观察；不能把 Mac 的 RX 观察复制过去。手机实验使用 XT2551-3、Android 16/API 36 的具体环境；它不是 Bionic/JNI App 接入、不同 page-size 设备或 NPU 推理验证。Android 的 ABI 和平台约定是独立要求。[Android NDK ABI 官方说明](https://developer.android.com/ndk/guides/abis)
+
+更宽 Linux AArch64 路径和 Mac/Android 窄标量路径必须分别列出：前者的能力不能自动借给后者，Mac/Android 硬件证据也不能替前者证明完整 Core。现有目标约束和 scratch/保留寄存器、栈对齐及容量检查有意义，但每函数栈容量和探测不等于整个调用图的栈界限或终止性证明。
+
+新 ARM HIA 组件运行于 Linux x64，属于跨目标产物生成。把现有编译器前端搬到 ARM 上运行，也不会自动改变其内置 x64 代码生成：需要将目标后端拆分并为 ARM 生成链建立独立的宿主/目标矩阵。
+
+建议长期采用共享语义 Core、分别声明的 target/ABI、目标特定对象与系统适配、同一组跨平台契约测试。对你局域网内的设备，验收应按“设备的实际 OS + CPU + ABI + 运行入口”登记；机器名本身不能决定兼容性。
+
+## 10. 本轮实际实施的改动
+
+### 10.1 合并实际主干语义并修复原调用路径
+
+Hepta 集成候选先基于实际 main 整合已有原生执行、ARM 证明与后端分支，解决真实冲突，并保留主干新增的执行/日志约束。显式 backend/target 的闭集合验证在输入处理前发生；默认省略字段与显式无效值分开。请求日志绑定增加所选择执行后端的身份，不改变默认请求所有者。缺失的安装资源已补入原始对象验证 fixture 集，原调用者仍接受相同约束。
+
+父提交 9d59 的原完整源码 CI 暴露了测试 harness 的 addTests 支持缺失；两条原 CI 各自 566 项、各 1 失败，均保留。a7 修正该 harness 并保留对不完整、失败、跳过等结果的拒绝控制。另一个新断言的缩进错误也保留原始失败后修正，没有把测试删掉或降低分母。
+
+### 10.2 新增 HIA 原生 ARM 对象封装所有者
+
+a7 在已有 HIA 指令编码器旁加入 HIA 对象封装程序，让 Android ELF64 和 macOS 13 Mach-O 的 header、section、symbol、string 与 padding 字节由 HIA 生成，并要求两份原生图像来自同一个 B3 编译器身份。[对象封装契约](https://github.com/TrillionniumFoundation/Hepta/blob/a7a68d6f06dac75012c8d49970a3984231c27a42/docs/HIA_ARM64_NATIVE_OBJECT_CONTAINER.md)
+
+范围刻意明确：primitive v8、一个函数/一个基本块、最多 6 个 u8/u32/u64 参数、最多 64 个 const 和 wrapping add/sub/mul 操作，无导入、重定位、效果或调用。实际原生资格覆盖 22 个对象、边界控制和真实 sdist → wheel → 隔离安装后的使用。
+
+Core 准入、SSA/slot 遍历、封送、文件持有和发布仍有 hosted 责任；没有将新路径设为默认 CLI/MCP，也没有扩大更宽 Linux A64 路径。完整对象字节由 HIA 产生是实质进展，仍不等于整个后端都由 HIA 持有。本轮没有把这六项封装测试称为新的 ARM 目标执行或机器码 refinement 证明。
+
+### 10.3 Runtime 增加真实执行配置及联调
+
+Runtime c3 配对固定到 a7 的源码与能力目录。三个 source/control 分组实际通过 11/11、61/61、29/29；显式执行 profile 的 closed enum、配置互斥、工具目录、请求绑定、响应身份和实际路由均有对应控制。
+
+新联调路径保留原 worker/transport/scene 限制，不把持久服务 key、预算或 slot 所有者换成测试替身。原六项非执行证据控制只检查数据拒绝条件，不冒充真实 native 结果。完整 Rust 与真实 hosted stdio/SSH 结果须以其独立运行终态为准。随后私有两种 Rust 模式已各通过 75 项；独立官方 HIA Rust 也各通过 75 项，官方 common 通过；新增 audited execution 场景前的返回类型错误保留为原失败，后继46ee已发布，原 broad 三个 job 最终 CANCELLED。[Runtime 实现与契约](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/HIA_AGENT_NATIVE_MCP.md)
+
+
+### 10.4 46ee/a7 的真实有限执行闭环
+
+46ee 的三条 HIA 专项原运行已各自成功，实际源码配对仍为 46ee/a7：[common run 48932744556](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48932744556) 完成 10/10，[audited run 48932744663](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48932744663) 完成 37/37，[HIA Rust run 48932744560](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/48932744560) 在两个 feature 模式分别完成 75/75，含两项真实注册 router 回归。两条联合原冷门各保持 11/11、语言门各为 1242/1242。完整原日志、ZIP 全包 CRC 与成员哈希均已保留；artifact 名称包含 prospective merge 499bae，但原 checkout 日志与报告确认联合场景实际运行的是 46ee/a7。
+
+新增执行场景通过实际 Rust stdio→SSH→固定 selfhost worker，在一次性私有 slot 内比较两个写法不同但均实现 (x+7) mod 256 的纯 u8 程序。两次评估与三次未来租约调用分别启动五个 child；每个 child 在执行前留下五项 fresh supplied-byte SMT 义务与实际完整可执行区域绑定，原件共保留 45 份查询文件，其中本次五个执行 child 对应 25 份。内容寻址使这些查询只有五个不同字节摘要，不能把去重后的内容数量与实际求解/进程次数混用。原记录包含 2060 次完整 RAX 探测、512 次工作负载返回和3次未来租约返回；26个 owner 的回放前后完整库存相同，旧条件 CAS 被拒绝，rollback仅改变未来调用，最终恢复baseline且0租约。169项只读一致性核对覆盖50个选定原成员，未新增native或SMT运行。
+
+这是一条限定范围的执行闭环。完整RAX与读取实际RX字节的原记录没有取消调用约定、活跃栈、受控加载器、Python模型和Z3的信任前提；完整硬件ISA、全语言、并发、故障、信号和侧信道仍未被证明。该场景允许 unchanged，评价指标为 artifact_bytes；两份 shared ELF均为13168字节，结果是unchanged。原 object 从872字节减到824字节，最终text从214字节减到167字节，这是另外两个尺寸观察，不能替代本次预先选定指标，也不证明运行时间或能耗收益。原成本账本将外部成本与完整搜索成本标为不完整，净优化收益未证明；私有slot操作不是生产激活，也不是NDU总体收益或代表性性能比较。
+
+### 10.5 新的有限 HIA ARM64 整函数 lowering
+
+独立后继 0aaaec24339c107a0319d8a26d692bd4eb921e26 / tree ed7f42ddaab997510c212df12e61320ae969f964 将有限 ARM64 单函数的 SSA 名称解析、操作数选择、slot/frame 分配和指令文本进一步交由 HIA 处理，并与既有 HIA 对象封装组件按同一编译器身份组合。它保留 hosted Core 准入、参数封送、产物持有与发布责任；默认 CLI/MCP 和更宽 AArch64 路径不因此改变。原 DevelopmentOnly 7 项结果不等于新源码的冷启动或目标设备执行。
+
+随后唯一原 source-tree cold ce26 已取得权威 PASS，完整原摘要亦已按字节 SHA 读回核对：72.4948 秒，原 180+3 秒边界，11 项 outer 与 5049 项 nested 全通过，B3 仍为 9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e。该次完整 3201 文件/83402141 字节清单 SHA256 728678ca066022111206dccf1d6fa2f1f8fe9b877b1d7d875f02950749b8bee3 与已发布 ed7 tree 逐项相同；正式内层通过不包含 Git 元数据的 source_export 验收。实际外层工作目录的 Git HEAD 仍是 c6，index/tree 为 ed7，差异如实保留；不能把它描述为 clean HEAD 0aaa。此前 Git 准备失败、已封住未来启动的未知 metadata 请求及 desktop 的 fetch 超时均不计入 cold 尝试。
+
+同一源码随后完成唯一 matching-source 后继控制：7 项 Source 与 7 项 Native 共 **14/14、0 skip**，unittest **5.017 s**、whole **5.840311115 s**，原 command150/whole180/cleanup3 与内部限制均不变。两份 HIA owner 使用同一次 matching cold 的 B3 构建，实际产生 22 个 fixture 对象，并通过真实 sdist→wheel→隔离安装后的两个目标对象使用。完整两份原摘要按其字节 SHA 读回后，16 项来源、预算、计数、同编译器和范围交叉核对全部通过；这次读回没有重新执行 native 或 solver。该资格没有 ARM 目标执行、机器码 refinement 证明或全后端闭环声明，也没有改变 46ee/a7 的 Runtime 配对。[原公开投影](evidence/0aaaec2-scalar-lowering-qualification.json)保持提交时 `draft_for_review` 字段和原始字节，根代理对原件的复核状态单独记录。该源码自己的原 hosted Core 四项 job 在保留的07:32 UTC观测仍queued；private PASS不改写为完整官方CI通过。
+
+### 10.6 对 22 个保留 ARM 对象的独立证明
+
+后续独立验收读取 0aaa 对应的 **22 份实际保留对象**，没有重新调用 producer 发码，也没有执行 ARM 目标指令。Mac Mach-O 与 Android ELF 各 11 个对象，分别通过一项原始目标门；每个对象有五条义务，共 **110 条查询执行记录、28 份不同 SHA256 的查询内容**。两目标各自保持 180 秒资格与 3 秒清理边界，每次公开证明 CLI 仍限制 15,000 毫秒，原持有进程均完整退出且清理确认。两目标实际 worker wall 分别为 4.313569986 秒和 4.278955532 秒；这不是目标程序性能测量。
+
+五条义务检查：调用前提可满足、栈访问处于已初始化私有 frame、整数保存状态和 SP 保持、直线执行恢复 LR 后返回、完整 x0 等于 Core 结果的零扩展。这是明确位向量模型与前提下的输入性质，cases 文件只保留输入来源，未当作目标执行结果。它们没有证明整个 lowerer、所有程序、完整 ISA/ABI、浮点/SIMD、最终链接图像、装载图像或设备执行。CPython、独立解码/语义模型、Z3、OS 和硬件仍属于相应信任边界。
+
+原 cec9 摘要绑定完整双 owner 选择与计数，没有绑定整个原始 Core/cases/object 表或原 manifest 的完整字节摘要。此次证明绑定本次捕获、与保留 producer receipt 和原 owner 选择一致的字节；**不能补写为自 cec9 起连续原始文件保管已获证明**。首次 metadata 准备对系统 Python 误用私有文件 owner 约束而失败，发生在对象捕获和 solver 运行之前；原失败保留。修正为固定 root-owned 系统解释器增加独立严格读取，私有对象与源码约束没有放宽。
+
+[公开说明](evidence/0aaaec2-retained-arm64-proof/README.md)、[逐对象结果](evidence/0aaaec2-retained-arm64-proof/summary.json)、[包清单](evidence/0aaaec2-retained-arm64-proof/manifest.json)和[原始 Core、对象及 SMT2 复核包](evidence/0aaaec2-retained-arm64-proof/Hepta_HIA_0aaa_Retained_ARM64_Object_Proof_Public_20261212.tar.gz)一并提供。压缩包 39,217 字节，SHA256 **17774f7636cbf1255dfec3e6ba8a1a91620f7fb1b30a4b47cd8fc36a65e425a7**；75 个成员包含 11 Core、11 cases、22 对象、28 去重查询及 summary/manifest/README。公开包省略私有原进程与完整报告；公开摘要不授予执行或生产激活权限。
+
+## 11. 本轮资格、原始失败与外部状态
+
+### 11.1 a7 的实际本地结果
+
+| 资格 | 结果 | 实际耗时与身份 |
+|---|---|---|
+| Fresh cold | 11/11 outer、5049/5049 nested、38/38 phases PASS | 原 CLI 74.640135792 s；180 s + 3 s cleanup |
+| Workflow controls | 16/16 PASS | 2.0647 s；与下面部分内容重叠 |
+| Source/Core VM controls | 53/53 PASS | 4.9409 s；先前 2 项失败的尝试保留 |
+| HIA ARM 编码器 native | 6/6 PASS，attempt 02 | unittest 3.905 s；whole 4.595936712 s |
+| HIA ARM 对象封装 native | 6/6 PASS | unittest 3.877 s；whole 4.661678397 s |
+| 显式 selfhost execution | 10/10 PASS | unittest 58.369 s；whole 59.103540036 s |
+
+各分母互相独立，嵌套检查、phase、source 和 native 不相加成一个“总通过分数”。三组 native 资格使用同一份实际 a7 cold 和同一 B3，完整源码、HEAD、index 和方法前后稳定。编码器与封装的新聚合预算为 command 150/whole 180/cleanup 3 秒，执行模块为 300/330/3；原内部 package、compiler、context 和 refutation 限制未改变。不能把较宽聚合预算说成“原超时重跑后通过”。
+
+编码器首次尝试在 setUpClass 失败，实际运行 **0 个测试方法**：任务私有源文件 mode 0664 被现有普通文件读取约束拒绝。后续先核对全部 3195 个 tracked regular files 的内容、Git mode、owner 与单链接属性，仅清除 group/world write 位，3182 个文件改变文件系统写权限，源码字节、Git 执行位与 owner 均未改变。guard 没有被放宽；原失败及 fixture 保留。独立 attempt 02 才得到 6/6 PASS。公开摘要同时记录两次，不把第一次重命名为成功。[本轮完整公开摘要](evidence/a7a68d6-qualification-summary.json)
+
+### 11.2 官方 CI 与 Runtime 配对状态
+
+<!-- CI_SNAPSHOT_START -->
+本节更新至 2026-12-12 07:54 UTC；各 job 的原始身份和具体观测时间分别保留：
+
+- a7 两条原 Core 源码 job 均为 SUCCESS。完整原日志分别为 push job 150464693955：576 tests / 540.845 s / OK；PR job 150464700762：576 tests / 863.287 s / OK。
+- a7 两条原 Core native job 已结束，均为 **FAILURE**：每条前 44 个主步骤成功，第 45 步的 CLI 测试失败，后 26 个主步骤跳过。push job 150464694306 为 24 tests / 18.846 s / 1 failure；PR job 150464700940 为 24 tests / 18.772 s / 1 failure。旧测试只传 ARM target，保留默认 native x86 backend，却期待 ARM helper 拒绝消息；现有显式 backend/target 检查先返回 “the selected backend requires target x86_64-unknown-linux-gnu”。后继 c6d 已修正测试的语义分组，保留实际拒绝、无输出和禁止回退要求；原失败不改签。两条原日志、artifact 身份和后续跳过步骤已记入[完整终态摘要](evidence/a7a68d6-hosted-native-terminal.json)。
+- PR 原运行的 checkout 是 0aea1da8c5a6067204d58c41f8fa8b845947bd08，其 tree 经独立 GitHub GET 确认为 2d904fd4dfbccc3442c0aeeeb150f291dd03f042，与 a7 完全相同；这不是同一个 commit。formal、NDU 与 dynamic 原检查已观察成功。
+- Hepta 最小后继 [c6d8ea6d0a6406a43aaa4227992510ee8f3374d3](https://github.com/TrillionniumFoundation/Hepta/commit/c6d8ea6d0a6406a43aaa4227992510ee8f3374d3) 的 parent 是 a7，tree 为 091c5aa3a13fd750f8796743bd210524ee4c8cd1。仅 README、CLI 测试及官方 source contract 改变，生产模块和能力目录字节未变。原 CLI 模块 **24/24 PASS、0 skip**（21 native / 3 source），whole **8.504890987 s**；保留 build 60 s、test command 150 s、whole 180 s、cleanup 3 s 与原内部限制。该次明确为 **DEVELOPMENT_ONLY**：运行时 HEAD 仍为 a7，工作树/index 为后继 tree，3195文件前后稳定；使用原 a7 B3，该次没有执行新的 matching-source cold。新 Core push run48934945442 / PR run48934949206 在保留的05:20 UTC历史观测中仍queued；后续原始终态另列如下。[公开CLI摘要](evidence/c6d8ea6-cli-refusal-summary.json)
+- c6d 随后完成自己的独立 matching-source 资格，实际 HEAD/index/source 均绑定已发布 c6d/tree091c。原 cold job **1a268bc9c73-10ced-c861** 为 **11/11 outer、5049/5049 nested、38/38 phases PASS**；原 CLI wall **75.924243340 s**，180+3 秒边界不变。B3 SHA256 仍为 **9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e**，但新的 cold report SHA256 是 **68ff173cae0aa0c08440fa3ac1261964b9af6381f991f0cbf0cfe2495f608b77**，未借用 a7 报告。原 CLI job **1a268c4f8d1-10ced-c930** 使用同一次 cold 构建，实际 **24/24、0 skip**，unittest **8.867 s**、whole **9.563234833 s**；command150/whole180/cleanup3 及原内部限制不变，真实 wheel 安装控制明确为 **MATCHING_SOURCE_COLD_BUILD**。3195 文件、HEAD/index、方法和工具前后稳定。此前 DEVELOPMENT_ONLY 与 a7 原失败均保留；这不等于全套 native delivery、ARM 目标设备执行、完整 hosted CI 或新的 Runtime 配对通过。
+- c6d 的原官方 Core push/PR 两组 source 与 native 均已 **SUCCESS**。push 的实际 checkout 为 c6；PR 为 **33c92a35c071d0d3d002789a7a672f1bc917a4fb**，独立 Git 读回确认 tree 同为 **091c5aa3a13fd750f8796743bd210524ee4c8cd1**。原 source 两组分别 **576 tests / 700.217 s** 和 **576 tests / 452.055 s**；每份完整 native 日志保留 **11/11 cold、1242 language、49 个 unittest 摘要**及后续全部步骤成功。特定第45步 CLI 分别 **24 tests / 15.820 s** 与 **24 tests / 13.719 s**，不混用 PR 更早另一24项组的18.504秒。push native 日志 **510368 B / SHA256 17a11ffcf1aea496555dbfb534f9399030987247403f502a4b3750624554d792**；PR native 为 **511455 B / SHA256 a9ff0a3a9eb86c198b156eb76f19487547ad5443abc7e32d94812ea37ddf0223**。原 artifact **16604464374 / 787354943 B** 与 **16604513600 / 787353097 B** 只保留元数据，未在本次复核中下载整包。两条 formal 和 PR NDU 研究检查也已成功；这些独立结果不把 a7 原失败改签，也不改变 Runtime 的 a7 pin。
+- Runtime c3 的 source/control 11/61/29 已通过。独立私有 Rust 原资格已在 1783.310 秒内通过，原总时限 2640 秒、jobs=1；all-features 与 no-default-features 各 75/75、0 失败、0 忽略，两项真实 router 回归均成功。5362 个源码文件、HEAD/tree 和工具身份前后稳定。该结果不替代实际 hosted 联调。 独立官方 HIA Rust run **48925914588** / job **150476239021** 也已 SUCCESS，实际checkout精确c3，原日志记录 **75+75**，两项真实router回归均成功。私有与官方结果分别保留，不相加成唯一测试数。
+- c3+a7 的原 common run 48925914504/job 150476238089 已获得 SUCCESS，原报告 **10 项检查通过**，包含原 cold、language 和真实 stdio MCP/SSH/native consumer。
+- audited run 48925914533/job 150476238328 保留第 12 步 **FAIL/HOLD**。原 artifact 16597353168 为 70,288,495 字节，SHA256 ce947d2ebbd312ee925c430fa08e9f9785d15d70b403bbd3cff49562089ad71a。原报告显示：安装查询已 exit 0，stdout 253 字节、stderr 为空；新增 harness 随后误对 subprocess.CompletedProcess 访问 raw_stderr，引发 AttributeError，新 execution MCP 请求尚未开始。此前 21 项检查通过不能代替这个场景。 安装查询本身已实际发生，不能说整个场景零操作。
+- c3原 broad 三个实际job最终均为 **CANCELLED**，不是PASS：PR exact **150476238426**（实际c3）、PR prospective **150476242174**（实际cdd1067a1008fcfbdaf435be0b7ab6a72528e02f）、push exact **150476058925**（实际c3）。push all-features nextest已完成 **2762 passed / 46 skipped**，但后续no-default未完成；两条PR也无完整终态测试摘要。原取消及日志均保留，本轮没有主动取消或重跑旧job。
+- Runtime 最小修复 [46ee84c1810709fa28b0791a64f13d8303ffe542](https://github.com/TrillionniumFoundation/hepta-runtime/commit/46ee84c1810709fa28b0791a64f13d8303ffe542) 的 parent 是 c3，tree 为 590467540e01a5463ecd5e3f0514a9b2b744114f。仅两个 Python 测试/联调文件改变；source/control **11/65/29 PASS**，6 个 retained-command 调用站点的静态复核未发现剩余同类接口误用。Rust、catalog、REA 与 **a7** producer pin 未改变。三条 HIA 原运行分别 **SUCCESS**：common 48932744556/150498733835 为 **10/10**，audited 48932744663/150498734350 为 **37/37**，HIA Rust 48932744560/150498733712 为 **75+75**，含两个真实 router 控制。两条联合各自保留 **11/11 cold** 和 **1242/1242 language**。原实际 checkout 是 46ee/a7，artifact 名称中的 merge 499bae 不取代这一来源身份。截至 **07:26:07 UTC**，三个原 broad job 已全部 **SUCCESS**：PR exact **150498814491**、PR prospective **150498814659**、push exact **150498794955**。三个原日志分别记录 all-features **2762 passed / 46 skipped**、no-default **2717 passed / 34 skipped**，Release 与原 release-MCP 控制全部通过。两个 exact 的实际 checkout 是 **46ee**；prospective 的实际 checkout 是 **499bae398ed6739fb0fd8d80b361353311854ea4**，GitHub 原 commit tree 独立读回为 **590467540e01a5463ecd5e3f0514a9b2b744114f**，与46ee同树但不是同一commit。两个exact另保留search-worker原17方法中的1项skip，精确源唯一显式条件为可选pypdf不可导入；prospective事件条件skip也保留。不能把成功写成全仓零skip，或把重复模式/运行相加成唯一测试数。
+- 03:51:58 UTC 曾出现 GitHub API rate limit 403；约 04:00 UTC 已恢复读取。工具会话重置后，远端资格继续使用原任务身份，没有重新启动。
+<!-- CI_SNAPSHOT_END -->
+
+以前的 Runtime 84b83a352c0ec92070a2f5594007909313318a18 / PR #453 已通过自己的完整原 CI，包含两个 HIA 69 项模式、common/audited 联调及 broad CI；其绑定的是旧 Hepta 7fed 源码。它保留为那个配对的成功，不能代替 c3/a7 的新结果。
+
+文档中的源特定观察不构成生产选择或新执行授权。本轮没有声称激活生产服务，也没有声称单次调用已实际连续执行 40 小时。
+
+
+### 11.3 后续复核与原 CI 观察
+
+截至 **2026-12-12 09:15:56 UTC**，主干观察仍为 Hepta 4eb5d124、Runtime 7f0d5f16。候选发布与主干合并分别记录。
+
+| 后继 | 已取得的结果 | 尚未完成的结果 |
+|---|---|---|
+| 0aaa / PR #1287 | 原 push/PR 两个 source job 均 SUCCESS；第 10.6 节两个独立供给对象证明门均 PASS | 原 native jobs 150525336929、150525492825 分别在第 46、59 步运行；整套官方 CI 尚未通过 |
+| 3650 / [PR #1289](https://github.com/TrillionniumFoundation/Hepta/pull/1289) | 已发布六命令 discovery 修正；第二次独立 source owner 原 3 项全通过、0 skip，源码与原 Git 元数据前后稳定 | 原 source aggregate FAIL 保留；没有沿用 0aaa 的 cold/native 资格 |
+| c220 / PR #1288 | 原 push/PR source 均 SUCCESS；私有 classic/module PASS 保留；PR native 的 module 步骤已成功 | **原 push native 在 module 原时限失败**；PR native 仍在第 33 步，不能覆盖 push 失败 |
+
+3650 attempt 01 内层三项通过，外层 index 原字节稳定检查失败。后继审计方法对自己的 Git 查询使用独立复制的 index，继续检查 live HEAD/index/source，没有回滚原 index 或删门。attempt 02 原进程 **1a2694a1fff-10ced-d571** 完整成功：原 3 项 / 0 skip，unittest 5.529 秒、whole 5.916511630 秒，120+3 秒限制不变。首次 index 写入者仍未由原证据确定。[3650c850](https://github.com/TrillionniumFoundation/Hepta/commit/3650c8506b03ffc8e8775a337a8af22fe9fc5db5) 的 tree 为 057201caa7d49a582a714b1c32b3d31b0a6c4784；四路径含两份资源、契约源清单及官方派生契约，没有生产编译器功能变更。[独立记录](evidence/3650c85-discovery-source-followup.json)
+
+c220 原 push run **48941780404** / native job **150528258033** 的完整日志已读取并哈希核对。经典 cold 完成 11/11；随后 module 原时限未完成，报告 `owned_process_completed_before_original_deadline=false`、`nested_checks=null`，源码/前驱保管与清理检查为真。包装器只接收按原时限完成的嵌套报告，所以 null 不能解释为语义检查已经失败。日志步骤边界约 180.397 秒，不是 CPU 归因。原 artifact **16608175468** 已取得下载引用，但本快照尚未独立解析 ZIP 成员；下一步读取原 phase 和归档记录，不重跑旧资格或提高时限。[原失败公开记录](evidence/c220037-hosted-module-original-failure.json)
+
+### 11.4 原始 CI 终态与新 worker 接入失败
+
+本节快照为 **2026-12-12 09:51:55 UTC**。完整身份、原日志哈希和资格原件身份见[跟进记录](evidence/original-ci-and-worker-admission-followup.json)。没有重跑旧失败或提高时限。
+
+**0aaa 原 PR native job 150525492825 已整 job SUCCESS**。完整日志 517,156 B 已读；实际 checkout 2a80fa68a269cb825323e22b17e469d1d984f4b1 的 Git tree 独立核对为 ed7f42ddaab997510c212df12e61320ae969f964。原 ARM lowerer 模块 14/14、10.344 s，原 cold 11/11 与两组固定点通过。两条原 source 日志各记录 584 项通过，push 601.150 s、PR 872.184 s；原 push native 仍在运行。这些不是新 MCP 候选的资格。
+
+**c220 原 PR native job 150528410668 已整 job SUCCESS**。完整日志 500,851 B 已读；实际 checkout 319c169ded7f85e3bafbdebcd3ad93b05de00b9a 的 Git tree 独立核对为 06fe6de6ce1e8b475ea9ba3b3c61226b81769e9b。原 module 五项外层检查均真、5163 内层通过。其原 push native job 150528258033 的 FAIL / 180 s timeout 仍保留。
+
+该失败原 artifact 16608175468 为 66,054,914 B / SHA256 610aef2e69073587da09ad516818118a578363525ea69f04b78f4240b366ba8c。独立只读作业 dd37 完成整包 size/SHA 与选读成员 CRC 检查；没有声称所有嵌套归档均已核验。原 984 成员来源闭包一致，**32/38 阶段完成且全部 PASS，6 项未完成，0 phase exceptions**。首个 family 距 owner 起点 53.946773028 s，最后记录的阶段进程完成于 173.553802200 s；32 段 process wall 合计 238.166559807 s，重叠区间并集 119.607029172 s，均不是 CPU 时间。原 180+3 s owner 超时后清理完成、leader 已回收、ECHILD 已观察；完整历史后代清单仍为 false。未完成不等于从未启动。已审 SHA 复用草稿只删除同次 invoke 对不可变输入的重复计算，保留晚期原文件逐字节检查；尚未证明它足够关闭时限。
+
+新 MCP tree 74a096bc3eb68fbb29f1669475032090a14eed3a 的 **Source31 PASS、fresh matching cold 11/5049/38 PASS，但 Native10 整体 FAIL：9 通过、1 失败**。原作业分别是 dba7、dc0c、dcbb，完整 ID 与原件哈希在跟进记录。cold 官方 wall 126.120978301 s，CLI 观察 126.369440196082 s，原 180+3 s 与 1004 成员来源闭包保持。Native 是 exit 1、非超时，真实 worker 安装查询返回 `native helper executable is outside the pinned worker bundle`。该测试尚未进入其 emit/replay 主体。这是生产组合路径缺口，不能归为仅测试夹具问题。
+
+修复只在原锁定 scope 中登记两个固定 Selection/source/schema/factory 与 manifest SHA，保留原进程/线程所有者、文件一致性、默认 helper 拒绝及环境恢复。四文件补丁已严格逐 hunk 与全字节复核，新回归覆盖两个 target 的真实 worker 身份查询、Core 准入、对象生成和同键重放。仍需新源码的 Source39、matching cold、Native11，不能继承旧候选 cold。Core-only 配置可初始化固定映射，但不调用 lowering/container 字节入口，也不因此取得机器证明。
+
+Runtime 原 metadata dd89 因 donor 缺少精确 tree 失败；de45 已恢复原 46ee/590467、核对 5362 文件、完成 Rust 1.95 格式化和官方元数据生成，再因缺少 rg 整体失败。72 个测试定义的 AST 计数不是测试执行。后继拟仅用标准库扫描相同范围与表达式完成元数据收尾，保留原失败；此快照没有新 Runtime Rust 或联合资格。
+
+
+### 11.5 普通 MCP 的 HIA ARM 所有者修复已发布
+
+截至 **2026-12-12 10:41:02 UTC**（CI 最近读取于 10:28:34 UTC），[5e52a3f / PR #1290](https://github.com/TrillionniumFoundation/Hepta/pull/1290) 已发布。完整 tree **3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d** 与实际受测源码相同，parent 为 3650，15 个变更文件均从精确基线还原并核对最终字节。实际私有 HEAD 为 unborn；cold 以 source_manifest/source_export 为来源权威，后来创建的 commit 不改写当时的身份。[完整资格投影](evidence/5e52a3f-native-arm64-ordinary-mcp-qualification.json)
+
+修复将 HIA ARM64 整函数 lowering 和 HIA 对象封装两个固定组件接入原 worker scope，保留原进程/线程锁、固定 source/schema/factory、完整 manifest/source/image pins、同 compiler 检查和环境恢复。五字段仅供 operator 选择，11 个 caller inputSchema 保持。Core-only 可建立固定 RX 映射，不调用 lower_packet/wrap；Core 接纳、封送和文件持有仍有 hosted 职责。
+
+| 新源码资格 | 原始结果 | 原边界 |
+|---|---|---|
+| Source/domain/VM | **39/39，0 skip**；12.693 s | 120 + 3 s |
+| Fresh matching cold | **11 outer / 5049 nested，38 phases PASS**；official wall 71.083835537 s | 180 + 3 s |
+| Matching Native | **11/11，0 skip**；unittest 16.653 s；owned lifecycle 17.4640132268 s | 180 + 3 s；命令 150 s |
+
+Cold 的 B1=B2=B3、M1≠M2=M3≠B 均成立。全 3201 文件 / 83,486,446 B、1004 成员 cold closure、raw HEAD/index、原 method/tool 和 cold 输入稳定。原 owner 确认按时退出、回收及 ECHILD，但完整历史后代清单仍未建立。
+
+两个 target 的真实一请求 worker 各启动 **17 个独立请求进程**，完成 installation、Core 接纳、emit、对象/receipt 读取及同 key replay。另一个进程内控制观察到 lower_packet=2、wrap=2，Core-only 和 replay 附加调用为零。跨进程重放的证据是原响应与保留产物一致，不能冒充跨进程入口计数。实际 sdist→wheel→隔离安装生成了两个普通 MCP 对象。
+
+两次独立 supplied-object owner 各执行原五项义务，保留 **10 条执行记录、5 种 query 内容**，各为一项 SAT 与四项 UNSAT。原 checker 时限、Python/Core/ARM 模型与 Z3 假设不变，proof owner 不声称 detached-descendant containment。没有新增 ARM 目标执行、完整语言/ABI/ISA 精化、最终/加载图像证明或 adopt 权限。
+
+第 11.4 节原 tree 74a096 的 Native10 **整体 FAIL** 保留。后继 metadata 的首次失败也保留；独立收尾只修正审计基线和新仓库的已声明对象库布局。根代理按原 SHA 核对 19 份完整文件、5 个原进程终态、118,780 B cold outer 和 141,986 B proof，并读完整 worker/installed 原件；没有声称重读全部 33.6 MB nested report。只读复核新增资格为零。
+
+**Runtime 新配对尚未通过。** 中间 tree 71a19b9 经两处实际 5e52 pin 和配对文档更新后，已冻结最终 tree **0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb**：12 个变更文件，完整 5362 文件 / 163,461,261 B。原两次 metadata 失败保留，后继收尾及官方 family/REA 两轮生成成功且幂等。根代理逐 hunk 复核 142,805 B 原 patch 和 3,756 B 最终 pin diff，12 个最终文件全部匹配；REA 仍为 229 OPEN、0 qualified。Source、Rust 和真实 stdio/SSH 联调仍待执行，不能继承旧 46ee/a7 的资格。
+
+原 CI 的更新：0aaa push native **150525336929** 于 10:09:04 UTC 成功，其原 push/PR source/native 现均成功。3650 原 PR 的 source **150560121335** 与 native **150560121030** 因语言清单未同步而失败；两者实际 checkout 34ca5f7 的 tree 已独立核对为 057201。原生成日志给出的清单 SHA **948370b0647e9c9a790a708c889437690066ff60840f9aec31d6d3f168aa01f5** 等于 5e52 已提交的清单。修正已发布，**5e52 原 CI 仍排队**，旧失败没有重跑或改记。
+
+### 11.6 来源修复、Mac/razr 实测与三 owner 组合冻结（2026-12-12 12:06:02 UTC）
+
+本节记录新结果。第 11.5 节关于 Runtime、5e52 CI 的较早待办仍代表其原观察时间；当前状态以本节及原证据时间为准。后继通过不覆盖原失败。
+
+**Core 来源清单修复已发布。** [af936a9 / PR #1292](https://github.com/TrillionniumFoundation/Hepta/pull/1292)，tree `874ee8516435b253c809d836eb5f34bcddf62f88`，parent 5e52，仅修改显式来源清单与相应官方 contract。真实 transitive import closure 是 32 项，旧显式表是 29 项；补齐 scalar lowering、object container、encoding 三个 native bridge 文件。原 5e52 两条 formal CI 的清单失败保留。
+
+| af936 精确源码的独立原资格 | 结果 | 原边界 |
+| --- | --- | --- |
+| Formal | 112/112，0 skip，8.464 s | 原 formal15分钟；新私有 owner180+3 s |
+| Source | 39/39，0 skip，13.548 s | 120+3 s |
+| Matching cold | 11 outer /5049 nested /38 phases | 180+3 s；official wall72.042766473 s |
+| Native | 11/11，0 skip，17.820 s | 180+3 s，命令150；package120/worker20/proof15/context60 不变 |
+
+实际源码3201文件/83,486,569 B。现场 raw HEAD=5e52、donor index=3a85 与私有观察 index=874ee 分开记录。B1=B2=B3、M1≠M2=M3≠B 均成立。root复核四个原终态/完整原流与小型原件，没有声称重新下载33,677,016 B nested report。早期准备失败保留。[发布与资格索引](evidence/af936-core-source-inventory-publication.json)。
+
+**Runtime9ba 已发布并通过 Source。** [9ba5bb5 / PR #455](https://github.com/TrillionniumFoundation/hepta-runtime/pull/455)，tree `0b653d9600f9c9cd2c91a25a01f0f5e6009f74cb`，实际 pin5e52；11 catalog、72 integration-controls、29 REA controls 分别通过且0 skip。这不是新 Rust 或 stdio/SSH 资格。窄五文件后继正在把两处 pin更新为af936，并给 broad CI 补 `feat/**` PR base 匹配；现有CI-contract六方法须独立验证。旧 `feature/**` 不匹配 `feat/**`，未触发的 prospective-merge 不能记成功。[Source原件](evidence/runtime-9ba5-source.json)、[发布记录](evidence/runtime-9ba5-publication.json)。
+
+**Observer 的重复 digest 工作已修正。** [537aba2 / PR #1291](https://github.com/TrillionniumFoundation/Hepta/pull/1291)，tree `72b31ae744a2ea3760f0617a770a8de5f90dc35a`，沿c220支线仅改observer、其控制及两个contract来源叶子。独立Source10、NativeObserver11、classic11/5049/38、module5/5163/38均通过，cold仍为180+3 s；classic official wall70.470706651 s，module nested wall76.896961879 s。旧c220 push module timeout FAIL不变。修正观察器工作量不代表生成代码变快，也不完成一般模块ABI。[原campaign](evidence/537aba-observer-original-campaign.json)。
+
+**Mac 与 razr 已实际执行5e52保留对象。** 两端各11程序/868输入，完整结果与整数ABI观察通过；全部函数实际加载指令在执行前后与原text一致。Mac实际RX映射已观察；Android未观察RX，不能替它作此声明。手机私有测试文件/目录已确认清理。
+
+| 新原运行 | Mac | razr / Android |
+| --- | --- | --- |
+| 原job | 1a26a0a5a9b-10ced-e7eb | 1a26a110b4a-10ced-e8ae |
+| 完整原终态 | succeeded/exit0/full/durable | succeeded/exit0/full/durable |
+| 程序/输入 | 11/868 | 11/868 |
+| 原child stdout字节 | 269626 | 268315 |
+| 最终可执行文件字节 | 85320 | 133952 |
+| 新HIA producer/owner进入次数 | 0 | 0 |
+
+这是 **standalone retained22对象**，不等于两个普通MCP安装输出的设备验收。consumer没有重新发码；exporter核验完整3201文件、原对象/Core/cases、owner/compiler及支持源码前后身份。root完整读取ZIP、两份原stdout和最终可执行文件，另用BigInt独立重算868期望值，并检查完整x0、x18、x19–x29、SP恢复/16字节对齐、前后完整text。功能验收的wall不是性能benchmark。[完整设备证据和复核方法](evidence/5e52-retained-arm-device/README.md)。
+
+只读比对进一步确认22对象与旧0aaa的raw Core、cases、canonical Core、whole object、text完全一致，可以将**同一对象/Core的旧模型证明记录**对应到**新设备观察**。旧110条query执行记录只有28种SMT2内容；此次join新query=0、新目标执行=0。两种源码/方法/假设独立，不继承source资格，也未证明整lowerer、完整ABI或历史连续保管。[逐对象join](evidence/5e52-retained-arm-device/proof-device-subject-join.json)。
+
+**P1完成metadata冻结，尚无运行资格。** tree `4ea115c8839c7462bde1f555a2d98922353c6e8f` 基于af936，3204文件/83,641,389 B；22实际差异为18作者文件与catalog/schema/journal/contract四派生文件。两轮官方生成幂等、Core相对import闭包精确32、原六边界保持。首次metadata用错文件入口失败；改用官方 `python -m tools.generate_hia_*` 后新attempt在20.7048 s完成，保留180+3 s。实际loader仅计数Source79、旧Native11+新Native9、observerNative11、helper26+scheduling10；**loader不是执行**。正式Source/cold/Native及原request/journal/budget/caller-view回归仍待完成。P1移交native Core admission并组合HIA lowerer/container；Python对象桥接、部分输入/封送/存储仍有职责。
+
+下一缺口也已定位：af936的 `AgentService._program`、`_hia_candidate` 先 `decode_json(data)` 再verify，未走已有raw Core canonical hook。仓库已有HIA decoder/canonicalizer，可在P1独立验收后以显式新profile接入。外层edit depth128、Core depth64，两级8 MiB/262144 nodes及原错误顺序/replay必须保持。agent_snapshot仅buffer descriptor；HIALOW01 packet renderer、SQLite authority与publication生命周期应分别核算。[实际caller审阅](evidence/af936-hosted-ownership-next-slice.md)。
+
+原CI最近一次观察区间为 **11:40:05–11:41:45 UTC**：5e52两source成功，最后aggregate各585（不是job全部分组总数）；formal保留已知清单失败，NDU成功，native当时仍运行。537 push source成功，23项keyword/source与555最后aggregate分开计数；另六checks当时queued。Runtime9ba provider当时在step7，另四job queued，push prospective明确skipped。run endpoint的queued与实际completed job/check不一致也保留。[CI快照](evidence/original-ci-snapshot-20261212T1142.json)。af936新原CI已登记；没有将queued/running或旧分支通过记成新资格。
+
+
+### 11.7 三组件实际验收完成、Runtime后继与下一批实现（2026-12-12 13:26:43 UTC）
+
+本节记录前一快照之后的独立结果。三组件源码为 **53e90949dc85aa9677ee1631d12d63c6fbf5ef2c**，tree **bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d**，parent **af936a9bdc8000d23e060f89df86020266150925**；[源码PR #1293](https://github.com/TrillionniumFoundation/Hepta/pull/1293)。全部 **3204个文件、83,644,443字节**经过前后完整清单比较，修改范围仍为parent之后的22个路径。原生Core、整函数ARM64 lowering和对象容器由同一个当前B3编译器绑定。
+
+#### 11.7.1 当前修正源码的原义务
+
+| 原验收组 | 实际结果 | 原记录耗时与边界 |
+|---|---|---|
+| Source79 | 79/79，零异常 | workload16.621000906s；原120+3s |
+| matching-source cold，attempt02 | 11/11 outer、5049/5049 nested、38 phases | official wall69.872009511s；原180+3s |
+| Native20，原11加新9 | 20/20，零异常 | workload38.131452416s；原180+3s，子测试150s |
+| 原observer11 | 11/11，零异常 | workload3.462607178s；构建自己的同源B0/B1，没有冒称复用cold B3 |
+| 原helper/request/journal/budget/caller-view26 | 26/26，零异常 | workload24.377094293s；原180+3s与原子限制 |
+| 原scheduling10 | 10/10，零异常 | workload24.567849974s；真实安装及worker路径保留 |
+
+“零异常”包括零错误、失败、跳过、预期失败和意外成功。五组unittest共 **146个不同的实际test ID**；cold内部检查另记，没有把测试数和检查数混成完成比例。源码、原始HEAD/index、方法和cold输入在各组执行前后均一致。完成组保留原终态与清理记录；cold观察到leader reaped、ECHILD、24.387502ms cleanup，同时其历史descendant清单完整字段仍为false，不能写成完整历史进程证明。
+
+B1=B2=B3的SHA256仍为 **9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e**，M1≠M2=M3≠B；六图像各673413字节。源码闭包为1006项authority加契约本身，共1007项；实际Core导入闭包仍为32项。相同编译器字节没有被用来继承旧源资格：当前整树重新运行了原义务。
+
+Native20的实际记录包含六个公开API对象、两目标普通MCP、真实单请求worker、sdist→wheel→独立安装，以及两个各5query的供给对象证明。公开API实际计数Core12/lowerer6/container6；服务Core60/lowerer2/container2；安装后Core44/lowerer4/container4。重放可重新核验Core，不能说“完全零native调用”；其原byte生成没有重发，原观察没有换成当前新观察。安装测试与独立proof测试分别成立，不把它们合称安装后proof资格。
+
+[完整记录索引](evidence/bf2838-core-arm64-composition/index.json)包含各阶段原件、完整终态和root只读核验。root完整读取119144字节cold outer、十份实际Native20观察以及所有小原件；33MB左右的nested report未在root再次完整下载，保留其原摘要和SHA，未为搬运证据重跑资格。这里的耗时不是速度基准。
+
+#### 11.7.2 失败与修复的准确关系
+
+前一tree4ea的matching cold曾通过，但首轮Native20是 **18 OK /1 ERROR /1 FAIL**。两个问题分别是复制后的测试manifest仍使用失去原目录含义的相对image_path，以及在服务初始化前开始累计Core调用次数。修复保留全部20方法，绑定原图像绝对路径，并在初始化后取计数基线；旧版本request-key冲突仍须在新增调用或观察之前拒绝。另将v2 discovery文字准确表述为三个组件。这是独立修正源码上的重新验收，原FAIL没有被改成PASS。[原失败](evidence/bf2838-core-arm64-composition/failed-native20-4ea-originals.json)、[最小修复](evidence/bf2838-core-arm64-composition/fixture-repair.patch)。
+
+修正treebf的cold attempt01又遇到 **OSError 122 / Disk quota exceeded**。正式replay已被调用，但原summary、owner report和cold report为零字节；分类保持 **基础设施失败，formal outcome unknown**。不能称为语义失败、未启动，也不能从后来成功推断这次结果。[原故障](evidence/bf2838-core-arm64-composition/cold01-quota-failure-originals.json)、[原现场](evidence/bf2838-core-arm64-composition/cold01-quota-scene.json)。
+
+恢复仅清理三份已逐字核对、另行保全的自有重复index缓存，共1,214,076字节；源码、live/frozen index和原失败证据保留。一个未确认启动的只读诊断任务保留历史unknown，通过正式接口完成future launch fence，没有换key重放。新只读探测确认整树一致；随后在新的私有/dev/shm目录实际分配并释放2GiB、核对挂载可执行属性并运行原系统true字节。这些探测本身不算HIA资格。attempt02仅改变输出与临时目录，observer、源码和180+3边界不变，随后取得新PASS。[恢复原件](evidence/bf2838-core-arm64-composition/quota-recovery-originals.json)、[缓存与fence原件](evidence/bf2838-core-arm64-composition/quota-cache-fence-originals.json)、[新方法绑定](evidence/bf2838-core-arm64-composition/cold02-method.json)。
+
+#### 11.7.3 Runtime：已发布修复与不同配对的CI
+
+Runtime **e8983d4ce1a803e6eeb1777963f58fc8c3523fa8**，tree **66e01030f91979b34683b751c5021c9a0b129877**，parent9ba，已发布为[PR #456](https://github.com/TrillionniumFoundation/hepta-runtime/pull/456)。五文件后继把两条HIA集成工作流固定到af936，补齐feat/** PR触发条件，并强化原有CI契约测试；没有修改Rust产品代码。实际Source为catalog11、integration72、REA29、CI-contract6，另有mapper和parity命令；这些是Source验收，不是新Rust编译或stdio/SSH资格。[发布原记录](evidence/runtime-e898-publication-original.json)、[Source原件](evidence/runtime-e898-source-originals.json)。
+
+旧 **9ba/5e52** 配对的两个原CI此后成功：Rust原job两种feature模式各通过 **82项HIA过滤测试**；common原job包含11项cold、1242项language与10项integration检查。完整原log已经读取并保全，两个artifact ZIP只有metadata、未下载。不能把82+82称为全Rust套件，也不能用于e898/af936或当前三组件配对。[原CI摘要](evidence/runtime-9ba-original-ci-success.json)、[Rust完整原log](evidence/runtime-9ba-original-rust.log)、[common完整原log](evidence/runtime-9ba-original-common.log)。
+
+原hosted状态在13:26:43 UTC核对了run与job两个接口：53e的5个run、7个job仍queued；e898的4个run、5个待执行job仍queued，runner ID均为0。e898 push的prospective-merge job按原event明确skipped。[原CI快照](evidence/original-ci-snapshot-20261212T132643.json)。未启动、排队与跳过均不算通过。新的Runtime三组件增量已写出9个文件，保留旧v1场景，并增加两目标各Core-only/独立proof选择四场景；必须在真实published P1 pin及当前源码上执行新Source、Rust和实际stdio/SSH，不能用候选tree充当已发布commit。
+
+#### 11.7.4 并行写出的下一批实现
+
+**五组件raw Core JSON调用链**已有16文件完整草稿：只在两个真实raw-artifact caller中启用HIA decoder/canonicalizer，保留原8MiB、262144节点、editing深度128与Core深度64；将三次decode、一次canonicalize和一次primitive admission的原始输入、输出与五组件身份分别绑定。公开dict/Program builder、Agent envelope、host值物化、目标域检查和持久化仍有hosted职责。root严格重构16文件并审完生产变更与8项Source定义；另一代理全文审完7项Native定义，均未确认静态阻塞。**尚未执行AST、官方生成、冷启动或Native7，不计作已关闭。**
+
+**HIA原生scalar packet**已有10文件草稿，将原Core字节直接变成保留原name字段的HIALOW01表示，随后仍由独立Core和原lowerer检查语义、变量与槽位。六项native控制草稿包含原11程序、22对象的同次字节保留、u64/名称边界、无效输入、节点/深度/字节限制、旧成功失效与小输出缓冲边界。独立静态复核确认custody写入；CI草稿已补完整native gate、原artifact上传路径及官方generator loop。新generator仍使用现有Python作者工具，生成、容量、安装和实际执行全部待完成；此片尚未接入普通MCP配置，不能据此宣布完整后端已用HIA闭环。[下一批边界与静态复核](evidence/next-native-input-slices/index.json)。
+
+以上推进没有改变“有限三组件集成通过”与“全后端/Core/Runtime产品完成”的区分，也没有产生新的ARM设备执行、无条件安全、全局性能优势或40小时已运行时长结论。
+
+### 11.8 Runtime新配对与原生packet已发布，六组件等待实际资格（2026-12-12 14:27:05 UTC）
+
+本节将“已发布源码”“实际源码检查”“原生运行资格”分开记录。此前通过完整私有验收的三组件仍是 **53e9094**；新发布的 packet 提交不是新的已通过 cold/Native 的整套后端。
+
+#### 11.8.1 Runtime 692be 与 53e 的实际配对
+
+Runtime **692be734bc5cf6623912a972e10bcdf8758d9c98** 已推送至 [PR #457](https://github.com/TrillionniumFoundation/hepta-runtime/pull/457)，tree **a15347fe61082b323ce29025f48242c1f875f390**，parent e898。两条联调工作流实际固定 Hepta **53e90949dc85aa9677ee1631d12d63c6fbf5ef2c**，目录 SHA256 为 **b4145a959eff56aee36b7c3e03101c4bb98214e2273cbd92ab4e9bace9d03c4a**。新源码共5362文件、163,570,733字节，12个变化路径。
+
+| 实际源码检查 | 独立实际test ID |
+|---|---:|
+| HIA能力目录 | 11 |
+| 联调脚本控制 | 82 |
+| REA账本控制 | 29 |
+| CI选择契约 | 6 |
+| 合计 | **128** |
+
+128项均通过，零失败、错误或跳过；另有mapping正常退出0及require-parity预期退出3。其含义仍为229 OPEN、0 qualified、NOT_REVERIFIED，不是新增编译错误。root已严格重建全部12个文件，核对实际commit/ref/PR和完整非截断远端树，并读取原Source报告、方法与原流；没有把未重复读取的全部未变化源码或私有大清单称为本次重新完整下载。[发布及Source原件](evidence/runtime-692be/publication-original.json)、[完整Source128记录](evidence/runtime-692be/source128-originals.json)、[root复核](evidence/runtime-692be/root-publication-review.json)。
+
+**87项Rust测试乘两个feature模式仍是待执行义务，不是128项Source中的一部分。** 新的私有Rust/stdio方法已写出并经独立静态审阅：2640秒总预算包含原fmt、两个原Cargo模式、真实product build及至多180秒的stdio发现，jobs=1，保留30秒最终身份核对。stdio从实际53e worker查询默认三项installation pins，启动实际新Runtime二进制，核验真实tools/list中的11项完整类型契约。它只覆盖initialize/发现，不覆盖tools/call、SSH、六组件选择或四个新联调场景，也不伪造hosted环境标志。[冻结方法](evidence/runtime-692be/rust-stdio-method-draft.json)、[独立审阅](evidence/runtime-692be/rust-stdio-independent-review.json)。
+
+首次环境准备 f276 在实际2 GiB分配处收到EDQUOT，原0.106946844秒失败记录中尚无clone、Cargo、测试或SSH请求。原方法及1608字节summary已保留；尚未取得可用容量，不能将方法审阅计成执行结果。[原环境失败](evidence/runtime-692be/rust-preflight-EDQUOT-originals.json)。
+
+#### 11.8.2 HIA原生scalar packet的源码发布
+
+**15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46** 已推送至 [PR #1294](https://github.com/TrillionniumFoundation/Hepta/pull/1294)，tree **0ae40c693cd170462719785935d5a48683bdcb64**，parent 53e。它把有限Core JSON到原字段HIALOW01 packet的表示工作写入HIA，保持独立Core语义检查、原生lowerer与对象容器的职责。现有v1/v2 MCP profile尚不选择这个新组件。[组件完整契约](https://github.com/TrillionniumFoundation/Hepta/blob/15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46/docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md)。
+
+最终源码3210文件、83,840,382字节，12个变化路径；HIA程序150,840字节，37个函数、595个block、2426个操作，均在原编译器容量内。Core import closure仍为32；source contract包含1012项，加contract自身构成1013项cold闭包。编译器原容量和11项调用者输入schema没有通过放宽来容纳该组件。
+
+原metadata01因作者Builder不支持一处布尔not表达式而失败，修为明确布尔比较；metadata02已完成相关官方生成与幂等检查，但容量检查脚本错误地把动态Python文件当作必须出现在静态SOURCE_FILES中的条目，因而失败。修正检查器后metadata03通过；这些失败的原记录均保留。**Source25实际通过**，原120+3秒下workload4.071291306秒，25个不同实际ID且零异常。它包含源码/资源/fixture/闭包检查，不包含native执行。[metadata与Source索引](evidence/15d7-scalar-packet/index.json)。
+
+root从准确父提交严格重建12份变化内容，完整读回全部12个远端blob，并核对非截断3527项Git树的3210个文件mode/blob/size。发布的就是冻结0ae40树，未用一个不同源码树冒充该Source25结果。[发布复核](evidence/15d7-scalar-packet/root-publication-review.json)。
+
+#### 11.8.3 配额错误、未知结果与原记录
+
+原packet cold **1a26a985fdf-10ced-f2de** 已实际启动正式180+3秒owner，随后受到EDQUOT影响；外层权威终态为exit1，原920字节stderr完整、持久、未截断。最终summary、cold报告和部分原流为零字节，因此结论是 **基础设施失败，正式自举结果未知**。既不能说“没有启动”，也不能说“自举语义失败”或“已经通过”；后继Native6尚未启动，失败后的完整源码postcheck也没有成功保存。[原失败](evidence/15d7-scalar-packet/cold01-quota-failure-originals.json)、[现场只读观察](evidence/15d7-scalar-packet/cold01-scene-originals.json)。
+
+此前540,167,548字节的真实分配预检确实成功并已移除探针，但它只证明当时可以分配该量。失败cold现场8196文件、612,913,790字节，已经超过用于估算的旧成功运行完成态271,732,092字节；完成态不能代表过程峰值。另一份资源前检 f294 没有权威终态，历史状态保持unknown，后来unit inactive/MainPID0不能补造其历史ECHILD或OOM结论。[资源原件](evidence/15d7-scalar-packet/resource02-originals.json)、[先前未知记录](evidence/15d7-scalar-packet/resource01-unknown-originals.json)。
+
+本UID正常只读quota查询取得如下原值，未修改配额或挂载：
+
+| 文件系统 | 用户hard限额（字节） | 当时可用用户配额（字节） |
+|---|---:|---:|
+| /dev/shm | 52,695,429,120 | **0** |
+| /tmp | 52,695,433,216 | **1,216,512** |
+
+当时statvfs仍显示约13 GB空闲，说明仅看文件系统剩余空间不足以放行新任务。当前恢复工作只针对本任务已保全、可以重建且无活动进程引用的副本和构建缓存；本快照不把尚在核对的回收写成已释放空间。[本UID配额原件](evidence/15d7-scalar-packet/own-uid-quota-originals.json)。
+
+#### 11.8.4 六组件组合的精确新父提交
+
+原未执行的五组件草稿已保留，并由六组件草稿接续。当前16文件checkpoint **b5247282714d99426185a62476eedac464cad715** 已准确基于发布的15d7/0ae40，保留packet父树的生成循环、Native6完整步骤、fixture上传和五项显式资源。root独立用实际父文件和完整65-hunk补丁重建全部16文件，再用旧六组件checkpoint的4路径/6-hunk增量交叉检查，逐字节一致。[完整checkpoint](evidence/next-native-input-slices/six-owner-checkpoint-manifest.json)、[root审阅](evidence/next-native-input-slices/six-owner-root-static-review.json)。
+
+新v3使用13项管理员字段，先核六组件同一compiler pin再映射。原始artifact的intake完成次数为decoder3、canonicalizer1、Core1、packet/lowerer/container均0；发码阶段从紧邻的Core admission取得同一份canonical bytes，交给实际HIA packet，再交lowerer与container。公开dict/Program接口仍保留hosted输入快照，不能冒称经历了原raw intake。
+
+packet SHA属于原producer观察，普通服务由带正确kind和完整内容hash的原build receipt保存其来源；局部checker只核digest形状、输入/owner和有限长度，没有保留并独立重算packet bytes。这不是packet或整个lowerer的精化证明。重放不得重新调用packet/lowerer/container或独立proof owner。新Native7还定义了两个公开API对象、两个普通MCP对象、真实worker、安装隔离及两个各五查询的fresh proof控制，**这些当前仍是待执行定义**。
+
+六组件checkpoint尚无AST/官方生成/Source/cold/Native资格；它不能继承15d7的Source25或53e的146项结果。下一步需要在可用资源恢复后执行两轮官方生成、派生真实closure/catalog/resources，冻结最终树，再运行同源原门；随后还要将Runtime显式配置和真实配对联调推进到新profile。
+
+#### 11.8.5 原CI与主干观察
+
+在本节快照，原run endpoints显示53e的5个run、692be的6个run、15d7的5个run均queued、conclusion=null、attempt1。本次没有据run状态补造job通过，也没有重跑或取消原CI。两仓main仍分别为4eb5d1242f49745f5bceb2134e2db5f189952478、7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d；本轮新工作为候选/草稿发布，未合并main。[原CI与ref快照](evidence/original-ci-snapshot-20261212T142705.json)。
+
+### 11.9 原生 packet 实际通过，Runtime 与六组件继续验收（2026-12-12 15:14:39 UTC）
+
+这一轮新增的是准确 **15d7 / 0ae40** 源码上的实际 packet 资格，不改变已经发布的源码，也不把上一轮磁盘失败改成成功。三组件完整调用链的最近合格来源仍是 **53e / bf2838**；两者的资格范围分别记录。
+
+| 门 | 实际结果 | 证据范围 |
+|---|---|---|
+| Source25 | 25/25、零异常，保持原结果 | 原源码控制 |
+| matching cold02 | **11 outer / 5049 nested / 38 phases PASS**；正式 wall **70.889518875 s** | 原 180+3 秒；1013 成员闭包；原 source/HEAD/index 前后相同 |
+| Native6 | **6/6、零异常**；workload **1.8045603199861944 s**，整个拥有者流程 **1.9696454959921539 s** | 实际 11 packet、11 lowerer、22 container 调用；55 份保留产物 |
+| 新设备执行 / solver / 普通 MCP / 安装包 | 本门没有新增这些资格 | 不能用 packet 测试代替完整产品验证 |
+
+Source25 与 Native6 是两个不同门，共 31 个实际 unittest ID；不与 53e 的146项混成一份“新整仓验收”。cold 的 B1=B2=B3 为 `9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e`；修改输入后保持 M1≠M2=M3≠B。耗时是预算内完成观察，不是与 Rust/C++ 的性能比较。
+
+根代理完整读取 cold 的6份摘要/phase/owner/command/diagnostic 原件及 Native6 的14份原件，核对字节、SHA和全部6个实际测试名，独立匹配11行矩阵与55份保留产物的身份。截至本快照，根代理尚未下载 **119,835 B** 的整个 cold outer report 或 **33,622,472 B** 的 nested report；没有把摘要读取描述成这两份大原件的全文检查。进程拥有者记录 leader 已回收、ECHILD 成立，但历史 descendant 清单完整性字段为 false，保留这一边界。[完整 packet 索引](evidence/15d7-scalar-packet/index.json)、[原 cold02](evidence/15d7-scalar-packet/cold02-originals.json)、[原 Native6](evidence/15d7-scalar-packet/native6-originals.json)、[根复核](evidence/root-review-20261212T151439.json)。
+
+**普通磁盘恢复已实际奏效。** 原 /dev/shm 与 /tmp 用户配额结果不变；本任务自己的 /home/qq 普通 ext4 目录完成真实 **3 GiB 分配、首尾写读、同 inode 清除，以及可执行副本运行**。随后 packet 的两个新门在该普通文件系统实际成功。没有改 quota、mount、HOME 或删除其他缓存；配额查询 ESRCH 不等于“无限配额”，一次分配成功也不是未来容量预留。[容量原件](evidence/runtime-692be/ext4-capacity-originals.json)、[packet准备原件](evidence/15d7-scalar-packet/ordinary-disk-preparation-originals.json)。
+
+**Runtime 尚未因这些结果自动合格。** 692be/53e 的普通磁盘准备在工具身份、版本和5362文件 donor 来源核对之后，遇到新 shared clone 缺少 `.git/objects/info/alternates` 的具体失败。只读诊断确认 donor 的准确 tree 对象存在、新clone看不到该对象，且没有环境 Git 覆盖。已写并逐行复核最小收尾方法：只在原空新clone create-only 写入 donor 明示的有界 alternates 链，核原 commit/tree，再 checkout 和 locked offline metadata；前后 source、donor、链、工具及原失败均检查。原 f4ed 保持 FAIL，未修改 published 692be。此时版本命令已实际执行，但新 Rust 编译/测试、stdio、SSH仍为0。[原失败与诊断](evidence/runtime-692be/clone-preparation-failure-originals.json)、[收尾方法](evidence/runtime-692be/clone-recovery-method.json)、[原 Rust/stdio v3 方法](evidence/runtime-692be/rust-stdio-method-v3.json)。
+
+**六组件的代码和运行状态分别记账。** 16文件源改动、metadata v2 driver/input及全部后续原预算已冻结；普通文件系统仅改变运行位置，源改动不变。唯一 metadata 启动 f53b 返回 launch_unknown，后续原身份检查没有提供可用资格终态。官方同身份管理 fence 成功，明确 historical outcome unknown、current process quiescence false、business effects reverted false；只读有界目录只看到 staging 和3份冻结材料，不能由“未见输出”推出历史没有运行。旧原请求不再重放，Source/cold/native 无任何新 PASS。[完整原 API](evidence/next-native-input-slices/six-owner-metadata01-unknown-originals.json)、[准确方法](evidence/next-native-input-slices/six-owner-metadata-v2-method.json)、[冻结输入](evidence/next-native-input-slices/six-owner-metadata-v2-input.json)、[固定后续计划](evidence/next-native-input-slices/six-owner-qualification-plan-v2.json)。
+
+Runtime 六组件 provider/router 的6文件补丁已在准确692be逐文件重建核对。13个管理员字段约束 decoder、canonicalizer、Core、packet、lowerer、container；保留旧v1/v2、11个caller schema和原控制，新增测试仍待运行。两段工具描述与Hepta官方generator的字符串逐段匹配，但最终catalog、family/source身份和双端pins仍须官方生成，不能手填后宣布配对完成。独立SSH改动在另6文件引入显式管理员 known-hosts 路径及digest绑定，保持默认省略与旧行为；静态复核已读原OwnedChild持有关系，新增9项控制、全调用者检索、fmt/compile、实际私有SSH联调均待执行。[provider补丁](evidence/runtime-692be/six-owner-provider.patch)、[生成依赖](evidence/runtime-692be/six-owner-generation-requirements.json)、[SSH checkpoint](evidence/runtime-692be/ssh-trust-checkpoint.json)。
+
+另查到旧v2联合harness使用不存在的 `native_core_arm64_owner_guide`，而准确53e发布的是 `native_arm64_owner_guide`。单行修复已独立冻结，根代理严格应用并核对完整前后字节以及实际producer资源注册。它是静态发现，当前692be仍原样；没有声称已经执行并观察到该失败。[一行修复](evidence/runtime-692be/native-owner-guide-key-fix.patch)、[原来源与清单](evidence/runtime-692be/native-owner-guide-key-fix-manifest.json)。
+
+**设备对应关系进一步明确，但没有新设备跑分。** 这次15d7实际生成的22对象，与原5e52 Mac/razr retained subjects 在target、size/SHA256、canonical Core、packet及text身份上全部吻合。根代理读取新矩阵、旧export以及两设备原summary并独立重算22组、每组12项记录对应。历史pretty JSON与新canonical JSON原始字节并不相同；规范化语义对应不能伪装成原文件相同。新增ARM执行/solver均为0，直接二进制逐字节比较方法已冻结但尚未执行；旧source资格、完整ABI、安装或连续保管证明均不因此转移。[精确记录对应](evidence/15d7-scalar-packet/device-subject-sha-join.json)。
+
+分支复查也明确：537上的keyword-module family没有并入53e/15d7，后两者仅含相同的两份通用observer文件。先前已通过的独立module切片继续保留，但完整组合仍需要实际集成与资格，不能把独立分支状态算在当前产品上。[分支边界核对](evidence/15d7-scalar-packet/module-branch-boundary.json)。
+
+14:49:02 UTC只读检查的原packet Core PR run与Runtime helper PR run及各自job仍queued、runner ID 0、无steps；没有重跑、取消或放宽workflow。本轮新通过的是私有准确源码门，不能代替未运行的hosted CI。[这两组原记录](evidence/original-ci-selected-20261212T144902.json)。
+
+### 11.10 六组件源码已发布，Runtime 两模式与旧版 stdio 实际通过（2026-12-12 16:25:25 UTC）
+
+这一节是新的独立快照。第11.9节及此前的“待执行”只描述各自当时状态，保留原文，不覆盖原失败、未知结果或此前源码身份。
+
+#### 六组件源码与实际 Source95
+
+**Hepta [04874475c36ef4548f99bbb9c6948d3bc3e7c0a5](https://github.com/TrillionniumFoundation/Hepta/commit/04874475c36ef4548f99bbb9c6948d3bc3e7c0a5) / [PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295)** 已发布，tree **146b81935adce50218282855464ccdf1cb8f92ec**，准确父提交为15d7。该版本接通 JSON decode、JSON canonical、Core admission、scalar packet、ARM64 lowering 和对象 container 六个原生职责；它有3214个文件、83,994,755字节与20个改动路径。
+
+根代理严格重放228,989字节补丁的90个hunk，核对全部16个作者文件及4个实际官方生成文件，再全文回读全部20个远端blob和完整非截断tree。11项agent工具的caller输入schema与此前53e逐项相同。contract内 `source_identity.files` 为1016项，加contract自身形成1017文件冷启动来源闭包。完整803,406字节本地源清单的直接全文回读仍未完成；这不等同于远端tree未检查，也不被隐藏为已经读取。[发布与验收索引](evidence/048744-six-owner/index.json)
+
+第二次官方元数据生成已实际PASS：162条命令、两轮146次生成、两次checker和一次loader，返回码均为0，两轮字节幂等；23个selector只完成加载，不能算作执行测试。原metadata01未知及其后续fence保留。元数据观察中原Git alternates顺序产生的警告已通过仅将原12个对象库改成leaf-first顺序修正；没有增加、删除或修改donor对象库，源码、HEAD和index均保持原身份。
+
+随后原Source95任务 **1a26ae716d4-10ced-f63e** 实际通过全部95个精确有序测试ID，零FAIL/ERROR/SKIP/预期失败/意外成功。工作负载21.211338460秒，完整方法21.398345576秒，仍在原120+3秒与2GiB边界内。原terminal为exit0/full/durable/confirmed；根代理已完整核对其summary、launcher、owned-result及工作负载stdout原字节。639字节h外层stdout和原工作负载stderr的独立读取尚未完成，保留该窄边界。[Source95原件](evidence/048744-six-owner/source95-originals.json)
+
+**本快照不宣称048的matching cold、Native20、Native7、Native6或Runtime六组件联调通过。** 53e和15d7各自已通过的祖先资格不会自动转移。raw intake明确记录decoder3/canonicalizer1/Core1，packet/lowerer/container为0；emission才将同一份已admit的canonical Core交给HIA packet，再传给lowerer/container。packet digest仍是原生产者观测，由完整receipt保留，不是独立重新取得packet字节后的精化证明。
+
+#### Runtime 原Rust任务与独立stdio后继
+
+准确692be副本的create-only alternates恢复已实际完成，原f56f任务exit0/full/durable；5362个文件和163,570,733字节与原工具、donor和Git身份均稳定。f4ed原clone失败与f556未知记录保留。[恢复原件](evidence/runtime-692be/clone-recovery-actual-originals.json)
+
+原 **f580 / 1a26ad62d31-10ced-f580** 在原2640+3秒、jobs1、6GiB边界内执行1798.276688359秒，取得：
+
+| 实际阶段 | 原结果 |
+|---|---|
+| cargo fmt | PASS |
+| HIA过滤测试，all-features | **87/87 PASS** |
+| HIA过滤测试，no-default-features | **87/87 PASS** |
+| 新public Runtime二进制构建 | PASS，57,270,256字节 |
+| 第一次实际public stdio私有方法 | **FAIL**，在版本断言处结束 |
+| 整个f580原任务 | **FAILED / exit1，非timeout** |
+
+两个模式的87个实际唯一测试ID已由根代理从原stdout逐个提取，三个router测试在两模式均存在。很多其他测试被明确filter；这不是整个Runtime的all-target/nextest/release完成。新binary的SHA256为 **d974b161bc6a5ec546811fd56f94b1c37ce8d07f6c602dcb07cc573160ea716d**，有独立0700、nlink1的制品副本。原源码、HEAD/index、工具及方法前后稳定。[完整原Rust/stdio记录](evidence/runtime-692be/f580-rust-and-first-stdio-originals.json) · [权威原terminal](evidence/runtime-692be/f580-original-terminal.json)
+
+失败根因已按准确锁定的rmcp3.9.0源码定位。crate checksum与Cargo.lock相同，记录的三个实际SDK源码文件与锁定archive成员字节相同：SDK在legacy `initialize` 路径只协商 `has_initialize()` 的版本，最高为2025-11-25；2026-07-28走另一个生命周期。私有方法同时请求并强制接受2026，混用了两条协议路径。**产品源码、wrapper、依赖及声明版本均未为此修改。** 根代理独立重放方法4个hunk，并检查实际协商源码；没有独立重新下载外部crate archive的额外主张。[SDK诊断与方法](evidence/runtime-692be/legacy-stdio-v4-method-and-sdk.json) · [独立方法复核](evidence/runtime-692be/legacy-stdio-v4-independent-review.json)
+
+方法后继只将legacy请求和精确断言改为2025-11-25，保持原180+3秒，并补回standalone执行所需的完整源码、Git、工具和binary保管前后检查。**f72c / 1a26b04fd6e-10ced-f72c** 实际PASS，elapsed1.790380299秒、exit0/full/durable/confirmed，复用同一份新binary，0次新Cargo。实际返回124项工具，其中11项HIA契约及typed family匹配，观察到完整stdout EOF和进程exit0；5362文件Runtime、3204文件Hepta及原binary inode/权限/nlink/时间戳均稳定。[后继原件](evidence/runtime-692be/legacy-stdio-v4-originals.json)
+
+这只完成**真实legacy握手与tools/list**；没有调用SSH、执行worker request或证明2026新生命周期。根代理已全文回读小原件；760,769字节原stdout/tools-list的独立全文回读在此快照仍待完成，2,089,013字节pretty工具投影亦未另行回读。原f580 aggregate始终保留FAILED，不因后继通过而改写。[Runtime新验收索引](evidence/runtime-692be/index.json)
+
+#### 已写出的下一批实现与剩余真实验收
+
+Runtime SSH后继已完成7文件的静态严格重构，管理员known-hosts路径与SHA成对配置，使用异步同FD读取、截止时间检查和sealed memfd，持有原OwnedChild直至实际reap；不增加生产测试钩子。12项控制已编写，尚未执行。Tokio已提交的文件I/O可能在取消后结束，不宣称硬取消。元数据v3已补齐全部5365路径的文本引用盘点、同一显式rg文件集、`--no-config`、ARG_MAX和工具前后身份；原180/60/3秒不变。**f752元数据任务已实际PASS**：原任务1a26b07f5a0-10ced-f752为exit0/full/durable/confirmed，3.900877473秒，34条命令均返回0。最终candidate tree为8f8f47c9442139993cadd224dd5cd00bb90cecc7，5365文件/163,602,238字节；原live HEAD/index仍为692be基线，candidate另行冻结。两轮官方family/REA产物相同，REA仍229 OPEN/0 qualified/NOT_REVERIFIED。rg实际不可用，按方法使用stdlib检查同一全部tracked文件，5219文本与146二进制均记录。根代理完整读回60,879字节summary与原terminal；实际格式化patch和543,599字节完整引用记录尚待回读、语义检查。AST/格式通过，12项控制仍为定义而非执行，0Cargo/测试/SSH。[实际元数据原件](evidence/runtime-successors/ssh-metadata-v3-actual-originals.json)[异步源码检查点](evidence/runtime-successors/ssh-async-source-checkpoint.json) · [元数据方法](evidence/runtime-successors/ssh-metadata-v3-method.json) · [私有真实SSH验收计划](evidence/runtime-successors/private-ssh-acceptance-plan.json)
+
+Runtime六组件后继已扩大到9文件完整草稿，根代理严格重放27个hunk；包含实际048 catalog、4个新增安装/证明场景和8项新增source控制，保留原v1/v2场景与82项控制。预测Source90和Rust95只表示已写定义，尚未经实际loader/AST/rustfmt/测试。最终worker/backend pins、两个workflow pins/v3开关及官方family/REA生成仍未完成。[完整草稿](evidence/runtime-successors/six-owner-full-manifest.json)
+
+关键词模块15文件已准确重基到048；根代理严格重放22个hunk，只有workflow和contract两个重叠路径随父版本改变，其余13份与此前审过草稿逐字相同。3个HIA产物及contract/language必须正式双轮生成，再按Source16、matching cold、Native4及原模块矩阵验证；旧537的5163结果不是新组合结果。[重基清单](evidence/module-successors/keyword-048-rebase-manifest.json)
+
+另一个有类型的独立模块草稿已实际写出7个生产文件，使用HIA生成的带ABI/参数/返回类型信息的内部符号、真正undefined symbol与PLT32 relocation，以及已有HIA静态ELF linker。它限制为有限纯标量子集，不接受borrow/cap/effect/递归/导入环。独立复核检查了名称编码、16字节slot ABI、call/return、原链接器的精确符号匹配与保管链；指出ambient selector即使空字符串也应在入口拒绝，该建议已交实施。它仍是**未生成、未编译、未执行的部分草稿**，测试/资源/CI及048重基待完成；不能称一般模块ABI已经闭合。[生产草稿](evidence/module-successors/typed-scalar-production-manifest.json) · [独立复核](evidence/module-successors/typed-scalar-independent-review.json)
+
+所有这些都没有合并main或生产激活，也没有改写原hosted CI结果。源码切片、元数据生成、source测试、机器码执行、安装联调、形式化义务和产品迁移继续分开验收。
+
+## 12. 尚未关闭的 blocker 与工作顺序
+
+### 12.1 当前最紧迫的闭环
+
+| 优先级 | Blocker | 当前状态 | 必须取得的验收 |
+|---|---|---|---|
+| P0 后继配对 | Runtime准确新组合与真实SSH | 692be/53e Source128、两模式各87项和legacy stdio已实际通过；原f580 aggregate FAIL保留；SSH异步后继仍待新源码资格 | 后继12项控制两模式、新binary、真实SSH及四个安装场景；2026生命周期如要声明支持须另验 |
+| P1 | 六组件准确同源验收 | 048/146b已发布，官方双轮metadata和Source95 PASS | 同源matching cold、Native20/7/6、安装与独立proof，再完成Runtime六组件配置及实际caller |
+| P1 | 自举容量与模块化 | 关键词15文件已重基048；有类型独立模块7文件生产草稿已写出，仍未生成/执行 | 正式生成和原预算资格；真实独立模块对象/链接/ABI调用控制，随后扩展一般语义 |
+| P1 | 作者工具闭环 | 部分规范HIA源仍由Python生成 | 明确规范源，迁移必要作者工具，干净环境复现后退休旧工具 |
+| P1 | 普通入口整套原生服务 | 组件原生化尚未覆盖存储、协议、并发与系统职责 | 普通CLI/MCP原行为、持久化、崩溃恢复、升级/回滚 |
+| P2 | 跨平台完整发布 | 已有有限整数内核同源及Mac/razr实际执行 | 各OS/CPU/ABI构建、加载、系统接口、安装与恢复；GPU/NPU另立语义和验收 |
+| P2 | 证明与实现一致性 | 已有有限模型与对象义务 | 独立检查或实现精化，明确TCB、加载与调用者假设 |
+| P2 | NDU与性能收益 | 现有限定实验未证明全任务净收益或普遍优势 | 真实agent、同等预算与全成本；代表性工作负载与受控测量 |
+| 扩展产品目标 | 整套Runtime HIA迁移 | REA229 OPEN、0 qualified、NOT_REVERIFIED | 每条迁移项覆盖语义owner、caller、持久状态、恢复和验收 |
+
+下一步直接推进048同源冷启动与原生门、SSH后继的真实新binary联调，并完成关键词模块的正式生成。Runtime六组件9文件草稿和typed模块测试/资源/CI继续并行实施。已实际完成的clone恢复、两模式Rust和legacy stdio不再列为未执行；原失败及后继独立结果同时保留。Mac/razr的standalone对象实测不能替代新源码或完整设备产品资格。
+
+六命令discovery修正已独立发布；资源准确性切片完成，整套普通入口原生化仍开放。REA229 OPEN是迁移账本，不能解释为229个新Rust编译错误。整套Runtime迁移比HIA编译器/Core自举范围更宽；外部Rust MCP桥接本身不否定语言独立性。[精确原账本](https://github.com/TrillionniumFoundation/hepta-runtime/blob/c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876/docs/rea-native/compatibility/REA_6_8_0_LEDGER.json)
+
+### 12.2 容量候选应按当前事实处理
+
+经典 selfhost 语义图像已有 125/128 个函数、1470/1536 个 block、8136/8192 个操作，操作余量只有 56；继续给单图像无计划加功能会使真正的自举闭环更难维护。
+
+独立 [PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) 已推进到 b99917c0358956ce653837136d72f3f4c64d4242。旧 c391 的 names identity 问题已被后继修正，不能再把已解决问题当成当前 blocker。b999 的语义组件为 125 个函数、1461 个 block、7737 个操作，操作余量提高到 455，但函数只余 3 个；这并未解决一般模块化。
+
+其本地报告记录经典 cold 和 5163 项模块内层检查通过；原官方 run **48901569016** / native job **150393656636** 的模块矩阵仍在 **180 秒边界超时失败**。根代理已取得该原 run 的 artifact **16585667936**，完成整包 CRC 与哈希校验，再只读解析保留的阶段记录形成[时间线摘要](evidence/b99917c-capacity-timing-summary.json)，没有重跑资格。
+
+| 原时间线指标 | 已观察值 |
+|---|---:|
+| 已完成阶段 | **32 / 38** |
+| 未完成阶段 | **6** |
+| 首个 family 开始，距原 qualification 起点 | **55.2267 s** |
+| 最后一个已完成进程结束，距同一起点 | **175.369 s** |
+| 32 个已完成进程的 wall duration 合计 | **239.0839 s** |
+
+这些进程区间存在并发重叠，239.0839 s 不能当成整个 campaign 的耗时或 CPU 时间。**未完成不等于从未启动**；不能仅从 pending 字段推出后六个阶段没有启动。现有记录尚未确立 CPU 归因，也没有证实某个具体优化可以关闭原时间限制。图像大小有增加，有限匹配比率也不支持稳定加速结论；另一台机器的快结果和 a7 的 cold 均不能覆盖 b999 的原失败。
+
+独立后继 [c22003762a181108dee9278aad86741fc70e0f9c / PR #1288](https://github.com/TrillionniumFoundation/Hepta/pull/1288)，tree **06fe6de6ce1e8b475ea9ba3b3c61226b81769e9b**，已取得单独的原私有资格终态：经典 **11/5049 检查、38 phases PASS，74.433491593 s**；module **5 outer / 5163 nested、38 phases、2 workers PASS，inner/nested wall 为 75.399137330 s**，不是 CLI 总 wall。两者均保留原 **180+3 s** 限制与984成员来源闭包，外层实际HEAD=b999/index06fe的区别也保留。负责verifier核对了完整原collector stdout，并独立取得12449字节原收集文件的size、SHA256与version；没有把stdout重新序列化后的字节称为原文件全字节读取。此前运输错误后，根代理已完整读取并按原 SHA 核对这份 12,449 字节原收集文件；该次只读复核没有新增资格。module原report **115902 B / SHA256 fe6efb31ba51470e27a0c7d42119801d9d9038b68fae492a2943c9072fa67405**，收集摘要 **12449 B / SHA256 e0f6aa6319748ffd225fab84777ef9c6840ecdf53c20712911a86246a57e99fb**。这些新私有结果不让 b999 原 hosted 超时消失，也不能推出性能收益或一般模块 ABI 成立。07:42 UTC queued 是历史快照；第 11.3 节保留 c220 原 push module 的失败，第 11.4 节记录后来原 PR 整 job 已成功，两者分别保留。[原私有资格投影](evidence/c220037-observer-copy-private-qualification.json)与原 hosted 失败分别保留。
+
+后继537已对observer重复digest进行具体修正，并在自身原预算内完成classic/module资格；这一有限切片无需重复列成未实施。仍应分别处理模块接口、独立链接、跨模块语义约束与固定函数容量，不能用一次observer改进宣布一般模块架构完成。直接提高 128 函数或 8192 操作常数不足以完成模块架构，也不能自动关闭时间边界。
+
+### 12.3 如何判断“所有 blocker 已闭合”
+
+每一项都应有明确的“原入口 → 新所有者 → 可复现构建 → 独立检查 → 真实 caller → 安装/恢复”链，而不是只看源文件扩展名、某个 helper 能运行或 PR 数量。
+
+“无条件绝对安全”和“所有程序必然超过 Rust/C++”不能作为通过更多测试即可关闭的普通工程项。需要以明确的程序子集、性质、可信假设和性能工作负载作可检验目标；本审计不会把这些有界目标自动说成原无限定要求已经满足。
+
+后续持续工作按上表依赖推进；没有用每小时两项续研任务代替实际实施。仓库整理与旧代码退休应发生在对应原调用者和恢复路径完成之后，避免先删除仍有实际职责的 owner。
+
+## 13. 证据阅读与更新规则
+
+本轮 [a7 资格摘要](evidence/a7a68d6-qualification-summary.json) 为 17,737 字节，SHA256 为 eee74253017f15440f68509a1974fd97de0d9346050591ad20d9f32124cf4f30；它是从 32 份原始证据只读生成的公开投影，明确省略私有路径、完整原始清单与部分原件字节。原文件的待审状态字段保持原样，root 的复核结论另记在发布清单，避免静默改写原摘要身份。
+
+a7 的原统一归档另经完整保管核验：**159,502,642 字节**，SHA256 **cfaf8035f66eb6fc332a66f36d91317d0c672579a821a38d9df86f2dfcba4294**，包含 **6477 个 outer 成员与 1336 个 nested 成员**。这是保管完整性观察，新增 qualification 为 0；已按原流程删除的执行临时 fixture 图像没有被重建，两份约 629 MB 的 hosted native ZIP 也未在该复核中下载。旧 17,737 字节 a7 资格摘要与原语言清单保持原字节；后续文档保留失败终态、c6d CLI 和 b999 时间线投影，并原字节加入独立0aaa整函数lowerer投影，没有把这些结论写回旧a7摘要。
+
+本轮 [文件分布](evidence/a7a68d6-language-inventory.json) 从冻结源码清单派生，其意义是文件清点。完整代码、具体目标/profile 与执行主体以精确 commit 链接为准。旧设备、旧 Agent、旧性能结果保留各自时间与源身份；没有对应公开原件的私有观察已明确标注，不作为本轮发布资格。
+
+部分测试的临时 fixture 已按原方法清理，公开摘要没有声称那些已删除字节仍在原件包中。原始 FAIL、timeout、未确认 launch、观测不可用和 PASS 分别记录。只修正测试夹具错误或私有环境条件的后续尝试保留原失败，不通过合并计数、遗漏失利结果或换一份源码继承资格。
+
+README 少列 check-assembly 的一行补正已经与 CLI 测试及官方 source contract 一起应用在 [c6d8ea6 后继](https://github.com/TrillionniumFoundation/Hepta/commit/c6d8ea6d0a6406a43aaa4227992510ee8f3374d3)，不再是未应用补丁。README 属于 source authority；本独立文档提交仍只改 authority 之外的 CURRENT 和审计路径，不能改变原 a7 的被测源码。六命令的专门文档与静态声明保持原语义。
+
+此报告的“下一步”是实际剩余验收依赖，不是已经完成的承诺。代码提交、文档更新、测试通过、合并主干和生产激活是不同事实，应分别报告。
+
+## 11.11 六角色同源资格、93269原始跨仓验收与模块接续
+
+本节快照：**2026-12-12T17:55:36Z**。第11.10节及以前保留各自的原时间与源身份。
+
+### 六角色后端的新实际结果
+
+Hepta **04874475 / tree146b819** 的Source95之后，matching cold与三组既定原生测试均取得原始成功结果：
+
+| 门 | 原作业 | 实际结果 | 整门耗时 |
+|---|---|---|---|
+| Cold | f7df | 11外层／5049嵌套／38阶段 | 80.442372541秒；官方阶段77.318765321秒 |
+| Native20 | f87a | 20个原ID全序一致，零异常 | 49.101887119秒 |
+| Native7 | f9b7 | 7个原ID，零异常 | 40.984178061秒 |
+| Native6 | fa7b | 6个原ID，零异常 | 2.671052982秒 |
+
+各门保持原180+3秒边界，native命令保留150秒和各自inner limits。原3214文件／83,994,755字节、raw HEAD/index及冷启动输入均稳定；1017文件闭包、B1=B2=B3与修改源码固定点均按原协议检验，没有继承祖先资格。[Cold原件](evidence/048744-six-owner/cold-originals.json)、[Native20](evidence/048744-six-owner/native20-originals.json)、[Native7](evidence/048744-six-owner/native7-originals.json)、[Native6](evidence/048744-six-owner/native6-originals.json)
+
+Native7包含真实sdist/wheel安装、普通MCP、单请求worker和有限供给对象证明；安装路径记录packet、lowering、container各4次入口。Native6单独保留11个packet和22个对象，未执行ARM目标、安装或solver。packet hash仍是producer观察及原始调用记录，不是独立packet精化证明。
+
+Root已完整读回Cold小原件、Native7/6摘要、owner与原stdout并互绑。Native20的10223B摘要、727B stdout和权威终态已读；其单独owner原字节在运输timeout后仍待读，不能把stdout中的hash与完成声明写成独立读过文件。大的观察、查询、包与完整源码快照也未声称全量下载。计算成功与证据阅读深度分别记录。
+
+原GitHub **Formal**在exact048上成功：114项抽象模型定理检查、既定112／20／12测试组和3个加载字节案例通过。原PR **Source**成功，主Core测试组607项；其实际checkout为prospective merge **c42e57fd**，Root读取该提交并确认tree与048的146b819完全相同，仍保留commit区别。原广泛Native工作流在观察点仍运行。[原Source／Formal日志及身份](evidence/048744-six-owner/original-source-formal-ci.json)
+
+NDU原工作流也在048成功，覆盖有限反馈、反转、退化与native workload机制。它仍是未校准的机制检查，不能覆盖历史64个有限选择器案例均较慢的结果，也没有新增真实Agent净收益结论。[NDU原证据](evidence/048744-six-owner/original-ndu-ci.json)
+
+这些结果接通六项有限执行职责。host值物化、文件与持久化、一般ABI、作者工具及更广Core/后端职责仍需逐项迁移。此轮没有新增Mac或手机实机执行。
+
+### Runtime新源码与原始真实SSH联调
+
+**93269cf7 / tree8f8f47** 已发布于[PR458](https://github.com/TrillionniumFoundation/hepta-runtime/pull/458)。七路径改动让管理员成对指定known-hosts文件与SHA；Linux控制端经同一异步descriptor校验，创建封存、读回检查的memfd快照，并由原SSH请求持有至child回收。准备过程使用调用方原绝对期限，省略选项保持既有配置身份。
+
+Root严格重放实际格式化37741B patch，完整核对七个远端blob及5365文件／163,602,238字节的tree。原metadata通过与真正运行分别记录。[发布核对](evidence/runtime-93269/source-publication-review.json)、[实际patch](evidence/runtime-93269/formatted-source.patch)
+
+原GitHub两条工作流都在 **Runtime93269 + Hepta53e** 配对上成功：
+
+| 工作流 | 原run／job | 实际覆盖 |
+|---|---|---|
+| Common | 49000920113／150717243737 | 82项source controls、fresh build、原cold、语言与真实stdio/SSH生命周期 |
+| Audited | 49000920119／150717243693 | 原扩展selfhost、共享执行、ARM对象、二／三角色全部场景；最终71个检查标记均为true |
+
+Audited原命令带全部七个扩展选项；三角色两个目标、Core-only/proof共四场，检查真实安装worker、当前Core接纳、不同请求的原owner、同key旧结果回放及两个fresh供给对象证明。71是报告标记数，不是71个独立测试。两条完整job日志与artifact元数据已保留；约68.9MB／89.6MB ZIP的内部字节尚未由Root独立全读。[Common](evidence/runtime-93269/original-common-ci.json)、[Audited](evidence/runtime-93269/original-audited-ci.json)
+
+这两条原脚本使用默认SSH配置，**未选新known-hosts文件选项**。它们关闭默认SSH兼容与原四场组合缺口，不单独关闭新选项的真实OpenSSH验收，也不属于048六角色跨仓资格。新选项只再验一条有界MCP实链：启动本任务/usr/bin/true，读取同一owner终态与清理，不重复cold、四场或证明。
+
+原完整私有四场方法在执行前发现启动失败清理缺陷：构造后调用start仍处于同一次赋值，start异常会使外层拿不到对象。最小v2先保留对象，并登记失败keygen已产生私钥的实际inode供核对后清理；原四场body、产品及900+3不变。随后因原Audited成功，该完整计划在stage/AST/执行前取消，未执行方法没有被记成PASS。[原缺陷](evidence/runtime-93269/private-four-scene-v1-review.json)、[v2静态修正](evidence/runtime-93269/private-four-scene-v2-review.json)
+
+新原Rust/stdio作业fa3b已用新树启动，保留2640+3秒、单Cargo作业、6GiB；预期每模式87项HIA和12项新trust控制。原权威终态现为success/exit0，1251B原stdout报告PASS且与hex/EOF互绑；79462B详细摘要首次读取运输timeout，组别、构建和stdio明细仍待读，不凭聚合结果冒称已全文核查。原广泛exact-HEAD与prospective-merge Rust任务已通过check/Clippy，nextest仍运行。f580失败及f72c成功保持各自692be身份。[原资源与冻结输入](evidence/runtime-93269/fa2f-probe-fa3b-inputs.json)、[fa3b原终态小链](evidence/runtime-93269/fa3b-original-terminal-small-chain.json)
+
+原543599B完整caller inventory后缀仍待读；Root已核对65536B前缀中49个完整Rust引用及12个远端整文件，不补造末尾不完整记录。health有独立只读SSH路径，本改动不宣称统一全部SSH/SFTP/观察通道。[已读范围](evidence/runtime-93269/caller-prefix-review.json)
+
+### 模块实现与下一步
+
+关键词模块已重基到048，保留15个作者文件与需实际生成的5个文件。最终方法v3完成Root与独立审阅，修复cold/module观察器在timeout清理后丢失最后累计输出的问题，未放宽成功条件或原期限。create-only staging已开始；运输timeout沿原upload ID、offset与bytes恢复，metadata和资格尚未通过。[方法清单](evidence/module-successors/keyword-v3-manifest.json)、[Root复核](evidence/module-successors/keyword-v3-root-review.json)、[独立复核](evidence/module-successors/keyword-v3-independent-review.json)
+
+带类型模块已补为完整13文件v5：显式类型slot符号、真实undefined函数与PLT32重定位，使用既有HIA ELF链接器。控制定义包括聚合129函数、完整64位结果及16个不同高位参数的顺序检查。它仍无AST、生成、测试或native执行；当前父树是048，最终必须接实际keyword提交，不能把JavaScript算出的期望值当作HIA实测。[v5 manifest](evidence/module-successors/typed-scalar-v5-manifest.json)、[v5 patch](evidence/module-successors/typed-scalar-v5.patch)、[空selector窄审](evidence/module-successors/typed-empty-selector-review.json)
+
+后续按实际依赖接续：
+
+1. 完成keyword实际metadata、Source16、classic cold、Native4与完整module矩阵，发布真实生成树。
+2. typed v5接该真实父提交，重新生成并执行原Source/cold/Native门；保持纯标量子集边界。
+3. Runtime六角色源码接93269，读取真实048安装query的worker/backend身份，再做官方family/REA生成与新配对资格，不填推测pin。
+4. 收当前93269原Rust终态、完成全caller审查及单一显式trust实链。
+5. 继续作者工具闭环、持久化与恢复、一般模块/ABI、设备系统接口、独立证明检查与代表性性能/Agent成本实验。
+
+“绝对安全”或“全部程序都比Rust/C++快”不能通过测试打勾成立。可验收目标应固定性质、规格、可信基、目标与工作负载，并保留失败、成本和未覆盖范围。本节没有main合并、生产激活或已运行40小时的声明。
+
+## 11.12 原始广泛 CI 完成、私有摘要全文恢复与剩余实施路径
+
+本节快照：**2026-12-12T18:49:41Z**。以前各节保留各自观察时刻；本节更新当前验收状态，不改写旧失败、未知请求或已经限定的证明范围。
+
+### Hepta 六角色实现的原始 Native CI 已完成
+
+**04874475 / tree146b819** 对应的原始工作流 **48994784763**，Source 与 Native 两个 job 均成功。Native job **150697321123** 的 **79个步骤全部成功**；完整原日志531,549字节，SHA256为 `81463b912a8a65ffa13a6890de5009535be7cfc402b428da360f6d276b190be7`。日志实际checkout仍是PR合并预览 **c42e57fd**，其完整tree已独立核实等于048的146b819；没有把合并提交改称精确头提交。[原Native CI及Root核对](evidence/048744-six-owner/original-native-ci.json)
+
+原日志含53组unittest输出，均为OK；这些组可能重叠，不累加为独立测试总数。六角色JSON/Core/ARM64组实际运行7项，耗时69.977秒。该结果补足此前仍运行的广泛Native门，与既有Source95、matching cold和Native20/7/6分别保留。它仍不是新Mac/Android实机资格，也不覆盖未发布的keyword或typed模块。
+
+原artifact元数据记录874,179,361字节ZIP及SHA；Root没有下载并逐项审阅这个ZIP。此前Native20单独owner文件、大的私有源码快照等待读范围也没有因CI成功被抹去。
+
+### Runtime 两条原始广泛 CI 与私有 Rust/stdio 都有实际成功结果
+
+**Runtime93269cf / tree8f8f47** 的原始工作流 **49000920130** 已全部完成：
+
+| 原作业 | 实际checkout | 结果 | 完整原日志 |
+|---|---|---|---|
+| exact-head /150717243681 | 93269cf7 | 30个步骤全部成功 | 1,330,567字节 |
+| prospective-merge /150717243990 | 6e068419 | 26个步骤全部成功 | 1,312,933字节 |
+
+Root另读Git原始commit对象：6e068419的父提交为692be和93269，完整tree等于93269的8f8f47。两份日志均完整取得、计算SHA、保存并全文读回；源码身份、所有测试结果行及关键Release段已核对，不把逐项保存日志描述为对每一行通用构建输出都做过语义审查。[原CI证据](evidence/runtime-93269/original-broad-ci.json)、[精确头日志](evidence/runtime-93269/original-exact-head-ci.log)、[合并预览日志](evidence/runtime-93269/original-prospective-merge-ci.log)
+
+每一条lane的实际nextest结果相同：
+
+| 配置 | 运行且通过 | 跳过 | 其中HIA / trust |
+|---|---:|---:|---:|
+| all-features | 2,786 | 46 | 87 /12 |
+| no-default-features | 2,741 | 34 | 87 /12 |
+
+两种配置、两条lane不相加为独立用例数；跳过项仍明确保留。两条lane均完成Release构建、真实JavaScript MCP取消后同owner恢复、stderr阻塞下的回复检查。Release二进制SHA均为 `86054ecc6345d2fe0766e4a5204704e5b8e8f1907f78351dbc6a5e67ef4a1fc6`。精确头lane还通过原有REA parser、Linux syscall-denial与独立ZIP结构检查。它们不使229 OPEN /0 qualified /NOT_REVERIFIED的广泛迁移清单自动关闭。
+
+原私有Rust/stdio作业 **fa3b** 的79,462字节摘要现已完整恢复。Root从两个原生SDK结果分别解码原0–65,535与65,536–79,461字节，核对相同文件version、连续offset、EOF及各段和全文件SHA，确认与保存的Git原字节一致；纳秒整数按原十进制值保留。全过程没有重跑资格，也没有重发那个状态未知的只读诊断进程。[完整原摘要](evidence/runtime-93269/fa3b-complete-summary.json)、[原前缀](evidence/runtime-93269/fa3b-prefix-originals.json)、[原尾页与恢复](evidence/runtime-93269/fa3b-tail-originals.json)、[Root核对](evidence/runtime-93269/fa3b-complete-root-review.json)
+
+摘要记录整个私有门1,843.1938266023062秒，保留2640+3秒、单Cargo作业和6GiB。四组实际记录为每模式HIA87、trust12，failed/ignored均0；Root逐组核对实际完整测试名集合，与同源码原始GitHub日志一致。21条命令均按原预期退出；源码、raw Git/index、工具、controller和17个旧产物前后身份稳定。
+
+实际新私有debug二进制为57,471,616字节，SHA `7cefff9a200cc194bd39933a094d25b160099b721cc2951ed83552f2b9b0eba1`。原记录如实区分build输出nlink2与新私有artifact的0700/nlink1，并记录逐字节相同、未复用旧二进制。它与GitHub Release镜像是不同构建，不互相替代。原摘要记录公开legacy stdio目录124项；原2,876字节publication文件及23,753字节stdio详细摘要仍待单独读回，不能把摘要引用写成这些原件已读。
+
+fa3b没有发起SSH或worker请求，原最终状态仍为 **HOLD_PENDING_COMPLETE_CALLER_REVIEW_AND_ACTUAL_SSH**。目前完整543,599字节caller清单后缀和一次显式known-hosts选择的真实MCP→SSH→终态链仍在推进。已审阅的窄方法保持180+3秒，只执行本任务的 `/usr/bin/true`，不重复已有四场或冷启动；实际绑定仍须完整caller、新binary publication和当前工具身份。[实际trust方法](evidence/runtime-93269/selected-trust-live-method.json)、[独立审阅](evidence/runtime-93269/selected-trust-independent-review.json)、[Root审阅](evidence/runtime-93269/selected-trust-root-review.json)
+
+### 新候选的实际状态与运输阻塞
+
+新Runtime六角色接入的11个作者文件已严格重放于93269；官方生成后预期13路径。metadata v1在执行前发现带引号workflow SHA的regex问题，v1r1已做单hunk修正，并获Root与独立审阅。Source136方法和预测每模式95项HIA＋12项trust的Rust绑定模板也已读完；95个函数名已在精确作者稿或不变父源码中逐项匹配。**实际metadata、格式化生成树、048安装worker/backend pin和新配对执行仍未完成**，方法审阅不能计成运行通过。[metadata修正](evidence/runtime-successors/six-owner-metadata-v1r1.json)、[Root审阅](evidence/runtime-successors/six-owner-metadata-root-review.json)、[Source方法](evidence/runtime-successors/six-owner-source136-method.json)、[Rust模板](evidence/runtime-successors/six-owner-rust-stdio-template.json)
+
+keyword的两次分块upload均已通过官方abort结束，未commit输出。后续固定公开Git blob的HTTPS下载原请求返回transport timeout且没有job id，执行历史仍UNKNOWN；只读file_info得到FileNotFound，原process_list则因1MiB原响应预算失败。它们是读取结果，均不构成下载进程终态。原下载没有重发，stage和metadata仍为0。当前准备独立GitHub metadata-only执行入口：固定048和同一payload，使用官方Python3.14.10，保留原180+3秒、官方生成两轮和20路径冻结；此入口尚未触发，不能提前记为恢复成功。[原读取失败与未知状态](evidence/module-successors/keyword-original-recovery-read-failures.json)
+
+typed v5已完成keyword作者稿上的临时并集合并及九个metadata/binder/gate方法的静态审阅；实际keyword父提交仍为空。独立审阅发现的三个audit-Git timeout输出留存缺陷已用严格三hunk v2修正，原成功标准和期限不变。3237源文件、1040闭包及Source32/Native6仍是待实际生成/收集核对的预测，不是新的运行结果。[方法Root复核](evidence/module-successors/typed-v5-methods-root-review.json)、[独立复核](evidence/module-successors/typed-v5-methods-independent-review.json)、[修正后的门](evidence/module-successors/typed-v5-corrected-gates.json)
+
+### 跨平台新缺口与实施顺序
+
+Root直接读了048的现有Mac与Android qualifier：它们仍调用宿主ARM发射器。另一个底层事实是 `NativeHiaJsonImage` 明确要求Linux/x86-64/LP64；public dict/Program builder即使映射JSON组件，也明确不宣称执行了原始JSON intake入口。这些边界决定了新实机验收必须改为：
+
+1. 在Linux/x86-64上，用真实raw-artifact worker经过六组件链，产生11个程序、两个目标共22个新对象；保留原import/emit请求、typed回执、六manifest和原owner终态。
+2. Mac及手机只消费这些固定对象，并核对对象text与源/回执身份，保持原每设备868输入的独立oracle和原设备边界。
+3. 分别报告producer与device consumer源码身份；没有新对象或原件时拒绝执行，不能替换为旧22对象或hosted发射器。
+
+正在编写严格reader和两个官方qualifier的retained分支；本快照没有新的Mac/Android运行。[精确源码与缺口核对](evidence/048744-six-owner/platform-original-route-review.json)
+
+当前推进依赖为keyword实际metadata→发布真实生成父树→原Source/cold/Native/module门→typed实际重基；另一条为Runtime六角色实际metadata与048身份→新配对验证；设备链与显式SSH trust继续独立推进。已有独立语言、机器码和有限自举结论成立，但整套后端/Core、作者工具、持久化/恢复、一般ABI、设备系统接口、独立证明检查和真实Agent/NDU净收益仍各有明确验收工作。

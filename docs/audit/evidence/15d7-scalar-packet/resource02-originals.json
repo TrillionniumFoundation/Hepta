@@ -1,0 +1,47 @@
+{
+  "schema": "hepta.audit.packet-resource-preflight-v2-originals.v1",
+  "original_unknown_blob": "a5c0ce22fe2a16e5d576e95799714bb082b7fad8",
+  "request": {
+    "host": "ai395",
+    "executable": "/usr/bin/python3.14",
+    "args": [
+      "-I",
+      "-B",
+      "-"
+    ],
+    "stdin": "import hashlib,json,os,stat,sys,time,traceback\nfrom pathlib import Path\nos.umask(0o077)\ntask=Path(\"/dev/shm/hepta-a6095-arm64-scalar-packet-v1\")\nout=task/\"evidence/cold-resource-preflight-v2\"\nout.mkdir(mode=0o700)\nold=Path(\"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/matching-cold-attempt02\")\nresult={\"schema\":\"hepta.audit.packet-cold-resource-preflight.v2\",\"status\":\"started\",\"baseline\":str(old),\"qualification_executed\":False}\nprobe=out/\"own-allocation-probe.bin\"\nstarted=time.monotonic()\ntry:\n    abandoned=task/\"evidence/cold-resource-preflight-v1/own-allocation-probe.bin\"\n    prior=abandoned.lstat()\n    if (prior.st_dev,prior.st_ino,prior.st_size,prior.st_blocks,prior.st_uid,prior.st_nlink,stat.S_IMODE(prior.st_mode))!=(28,3580498,0,0,os.geteuid(),1,0o600):\n        raise ValueError(\"prior empty owned probe identity differs\")\n    abandoned.unlink()\n    result[\"prior_empty_probe_removed\"]={\"path\":str(abandoned),\"inode\":3580498,\"bytes\":0,\"allocated\":0,\"original_outcome\":\"unknown\",\"current_unit\":\"inactive/MainPID0 from readonly f2b8\"}\n    info=old.lstat()\n    if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid():raise ValueError(\"owned original cold output unavailable\")\n    count=0;total=0;allocated=0;largest=[]\n    for directory,dirs,files in os.walk(old,followlinks=False):\n        for name in dirs:\n            if Path(directory,name).is_symlink():raise ValueError(\"unexpected symlink directory\")\n        for name in files:\n            path=Path(directory,name);s=path.lstat()\n            if not stat.S_ISREG(s.st_mode) or s.st_uid!=os.geteuid():raise ValueError(\"unexpected original output type/owner\")\n            count+=1;total+=s.st_size;allocated+=s.st_blocks*512\n            if count>50000:raise ValueError(\"bounded inventory file count exceeded\")\n            largest.append((s.st_size,str(path.relative_to(old))))\n    fs=os.statvfs(task)\n    mem={}\n    for line in Path(\"/proc/meminfo\").read_text().splitlines():\n        k,v=line.split(\":\",1)\n        if k in (\"MemAvailable\",\"MemTotal\",\"Shmem\"):mem[k]=int(v.split()[0])*1024\n    wanted=max(512*1024*1024,total+256*1024*1024)\n    result.update(baseline_files=count,baseline_bytes=total,baseline_allocated=allocated,largest=sorted(largest,reverse=True)[:8],statvfs_available=fs.f_bavail*fs.f_frsize,requested_probe_bytes=wanted,memory=mem,mount_noexec=bool(fs.f_flag&os.ST_NOEXEC))\n    (out/\"read-only-capacity-before.json\").write_text(json.dumps(result,indent=2,sort_keys=True)+\"\\n\")\n    if wanted>2*1024*1024*1024:raise ValueError(\"required capacity exceeds bounded 2GiB probe; no allocation attempted\")\n    if result[\"mount_noexec\"]:raise ValueError(\"output mount has noexec\")\n    if fs.f_bavail*fs.f_frsize<wanted or mem[\"MemAvailable\"]<wanted+1024*1024*1024:raise ValueError(\"insufficient actual resource margin\")\n    fd=os.open(probe,os.O_CREAT|os.O_EXCL|os.O_RDWR,0o600)\n    try:\n        os.posix_fallocate(fd,0,wanted)\n        os.pwrite(fd,b\"packet-cold-capacity-probe\",0)\n        os.fsync(fd)\n        s=os.fstat(fd)\n        result[\"allocation\"]={\"size\":s.st_size,\"allocated\":s.st_blocks*512,\"uid\":s.st_uid,\"mode\":stat.S_IMODE(s.st_mode)}\n        if s.st_size!=wanted or s.st_blocks*512<wanted:raise ValueError(\"allocation did not reserve requested storage\")\n    finally:os.close(fd)\n    result[\"status\"]=\"passed\"\nexcept BaseException as error:\n    result.update(status=\"failed\",error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc())\nfinally:\n    if probe.exists():probe.unlink()\n    result[\"own_probe_removed\"]=not probe.exists()\n    result[\"seconds\"]=time.monotonic()-started\n    raw=(json.dumps(result,indent=2,sort_keys=True)+\"\\n\").encode()\n    (out/\"summary.json\").write_bytes(raw)\n    print(json.dumps({\"path\":str(out/\"summary.json\"),\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\"summary\":result},sort_keys=True),flush=True)\nsys.exit(0 if result[\"status\"]==\"passed\" else 1)\n",
+    "cwd": "/dev/shm/hepta-a6095-arm64-scalar-packet-v1",
+    "timeout_seconds": 60,
+    "memory_max_bytes": 4294967296,
+    "nice": 10,
+    "idempotency_key": "a6095-packet-cold-resource-preflight-v2-20261212"
+  },
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-I\",\n      \"-B\",\n      \"-\"\n    ],\n    \"created_unix_ms\": 1797084653126,\n    \"cwd\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3.14\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a26a97a646-10ced-f2cf\",\n    \"idempotency_key\": \"a6095-packet-cold-resource-preflight-v2-20261212\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a26a97a646-10ced-f2cf\",\n    \"request_digest\": \"089e6dfa1bdd8f6a5419bb8500897586bf708ce070ac533add091707a65e8a26\",\n    \"request_fingerprint\": 621054719600463722,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a26a97a646-10ced-f2cf\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a26a97a646-10ced-f2cf\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797084654249,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a26a97a646-10ced-f2cf\",\n  \"launch_nonce\": \"c85b7c730566536a821260443eda66ac\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 1762,\n      \"stored\": 1762\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "file": {
+    "eof": true,
+    "path": "/dev/shm/hepta-a6095-arm64-scalar-packet-v1/evidence/cold-resource-preflight-v2/summary.json",
+    "sha256": "5e1da02eb4540c3202859fa5b2fcfbea4963994c39a0932afff6becd2291061d",
+    "size": 1830,
+    "text": "{\n  \"allocation\": {\n    \"allocated\": 540168192,\n    \"mode\": 384,\n    \"size\": 540167548,\n    \"uid\": 1000\n  },\n  \"baseline\": \"/dev/shm/hepta-a6095-core-arm64-repair01-runtime-v1/qualifications/matching-cold-attempt02\",\n  \"baseline_allocated\": 275656704,\n  \"baseline_bytes\": 271732092,\n  \"baseline_files\": 1895,\n  \"largest\": [\n    [\n      33677155,\n      \"hia-cold.cold/qualification.json\"\n    ],\n    [\n      6173012,\n      \"hia-cold.cold/qualification.evidence/phase-runs/signed-original.zip\"\n    ],\n    [\n      6171655,\n      \"hia-cold.cold/qualification.evidence/phase-runs/signed-modified.zip\"\n    ],\n    [\n      5500044,\n      \"hia-cold.cold/qualification.evidence/phase-runs/names-original.zip\"\n    ],\n    [\n      5499792,\n      \"hia-cold.cold/qualification.evidence/phase-runs/names-modified.zip\"\n    ],\n    [\n      5456450,\n      \"hia-cold.cold/qualification.evidence/phase-runs/scalar-casts-original.zip\"\n    ],\n    [\n      5456324,\n      \"hia-cold.cold/qualification.evidence/phase-runs/scalar-casts-modified.zip\"\n    ],\n    [\n      4696591,\n      \"hia-cold.cold/qualification.evidence/phase-chain-original.json\"\n    ]\n  ],\n  \"memory\": {\n    \"MemAvailable\": 11633172480,\n    \"MemTotal\": 131738578944,\n    \"Shmem\": 104459309056\n  },\n  \"mount_noexec\": false,\n  \"own_probe_removed\": true,\n  \"prior_empty_probe_removed\": {\n    \"allocated\": 0,\n    \"bytes\": 0,\n    \"current_unit\": \"inactive/MainPID0 from readonly f2b8\",\n    \"inode\": 3580498,\n    \"original_outcome\": \"unknown\",\n    \"path\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/evidence/cold-resource-preflight-v1/own-allocation-probe.bin\"\n  },\n  \"qualification_executed\": false,\n  \"requested_probe_bytes\": 540167548,\n  \"schema\": \"hepta.audit.packet-cold-resource-preflight.v2\",\n  \"seconds\": 0.09586593881249428,\n  \"status\": \"passed\",\n  \"statvfs_available\": 13803737088\n}\n",
+    "version": "28:3580502:1830:1797084654202968105:1797084654202968105"
+  }
+}

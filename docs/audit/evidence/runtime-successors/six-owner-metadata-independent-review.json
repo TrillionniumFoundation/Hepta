@@ -1,0 +1,154 @@
+{
+  "schema": "runtime.audit.six-owner-on-ssh.metadata-independent-review.v1r1",
+  "state": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_MATERIALIZATION_CHAIN",
+  "reviewer": "verifier_platform_audit",
+  "basis": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "original_bundle": {
+      "git_blob": "79f720eae328ae98659ae21d0cad48946b004929",
+      "bytes": 292566,
+      "sha256": "eb42b9ddcfce42f7999ad1fec27a3953e8064fffdc9b4b4f58544d432c125bf4"
+    },
+    "final_revision_bundle": {
+      "git_blob": "671283b6d451b1adf1d554b0cde0fe92ae4c3d74",
+      "bytes": 50397,
+      "sha256": "8c5137168e92c7775e44ff1ae3bfc57c43a263b8b6059b11654e45f0e84579ee"
+    },
+    "method": {
+      "bytes": 36054,
+      "sha256": "4179196cb9e49253d562e50ddbcca4041f330868a7d4dfd88b8dd3a81ed6c2af",
+      "git_blob": "5e51318c851335baa9c3ee14c4bce42a68f285ed",
+      "lines": 446
+    },
+    "delta": {
+      "bytes": 761,
+      "sha256": "3573903b7054263fe6647cb8ed428366b722dcdc6739c35bda565fce64a3f755",
+      "strict_single_hunk_applied": true,
+      "reconstructed_full_method_identical": true
+    },
+    "payload": {
+      "bytes": 199488,
+      "sha256": "a249c23a86c0236117e031f336ed11fe91340221b2ca2ef0ff0c57cb08111041",
+      "unchanged": true
+    },
+    "launcher": {
+      "bytes": 1584,
+      "sha256": "46850a28f0e45ca125aff9799430d1cd344a64045e53f1a98d2d204128917003",
+      "same_as_original_request_stdin": true,
+      "changed_only_method_sha_and_revision_schema": true
+    }
+  },
+  "reviewed_scope": "Entire new metadata method, launcher, payload control/identity fields, exact commit reconstruction and official generator interfaces. Root's prior 11-source-file/31-hunk/schema/workflow source review is referenced, not repeated as a new source review or qualification.",
+  "source_authority": {
+    "published_base": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "base_tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+    "files": 5365,
+    "bytes": 163602238,
+    "donor_actual_head": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+    "donor_actual_head_tree": "a15347fe61082b323ce29025f48242c1f875f390",
+    "donor_index_sha256": "ad21bcd2bbd9a5833a284b5d283d2f4c83be84d98e769df225fd74a71b2ea878",
+    "donor_clean_published_head_claimed": false,
+    "exact_raw_commit_bytes": 1134,
+    "raw_commit_sha256": "3b4b20fac4d310724a70717b94c982ab2f1aa4180b5b4f782d13fe478de5d5e4",
+    "independently_recomputed_commit_sha1": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "producer_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "producer_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "catalog": {
+      "bytes": 251409,
+      "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+      "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e"
+    }
+  },
+  "corrected_before_execution": {
+    "id": "METADATA-WORKFLOW-QUOTE-01",
+    "origin": "Runtime self-review; independently confirmed against both literal workflow patch lines.",
+    "original": "The original bare-SHA regex would reject the two reviewed single-quoted HEPTA_SOURCE_SHA values.",
+    "correction": "The sole 761-byte diff hunk accepts the exact declared single-quoted 40-hex spelling and still requires exactly one occurrence equal to 048.",
+    "status": "Resolved in v1r1; old v1 remains unexecuted. This was not a qualification failure."
+  },
+  "observations": [
+    {
+      "id": "RMETA-01",
+      "lines": "80-86, 195-229",
+      "finding": "The method validates the complete current donor against 8f8 plus the original map, while independently recording/requiring actual donor HEAD692be, HEAD treea153 and indexad21. It does not relabel the donor clean93269. Only the new private repository imports the exact1134-byte commit after Git SHA comparison and checks out93269."
+    },
+    {
+      "id": "RMETA-02",
+      "lines": "117-145, 210-229, 426-429",
+      "finding": "Only the declared donor alternate DAG is walked; owned directories and unchanged alternate files are recorded, cycles/new-clone references are rejected and the graph is capped at64 directories. New Git metadata and candidate index are separate; donor sources, HEAD/index and alternate chain are rechecked."
+    },
+    {
+      "id": "RMETA-03",
+      "lines": "206-209, 230-251, 261-264, 373-392",
+      "finding": "The reviewed11 authored paths are checked before and after exact patch application. Six inherited SSH paths are individually bound and remain outside authorized changes. A copied private index stages exactly11 authored plus2 official-generated paths; all other source bytes/modes and the private live index/HEAD are checked again."
+    },
+    {
+      "id": "RMETA-04",
+      "lines": "252-284",
+      "finding": "AST is syntax-only and rustfmt is the pinned1.95 executable on exactly5 authored Rust files. Non-Rust authored bytes must remain exact. The official048 catalog bytes are pinned,11 typed caller input schemas stay equal, and the two actual producer workflow pins and original7/new1 flags are checked. Installed worker/backend queries remain pending and no pin is guessed."
+    },
+    {
+      "id": "RMETA-05",
+      "lines": "147, 235-237, 285-305",
+      "finding": "Both official generator source identities were independently fetched and checked. Family uses its real --output interface. REA uses read_json/published_pin/snapshot_rows/assemble_ledger/write_json, preserving all ledger semantics except source_files/source_manifest_sha256 and allowing only server/server_tests mapped fingerprints. Both actual outputs must change in round1 and remain byte-identical in round2. 229OPEN/0qualified and NOT_REVERIFIED remain unchanged."
+    },
+    {
+      "id": "RMETA-06",
+      "lines": "306-372",
+      "finding": "All5365 tracked files are enumerated. Every strictUTF8/NUL-free text enters the same textual pattern inventory; nontext is separately size/hash bound, and optional rg receives precisely the text file set with an ARG_MAX check. This remains a reference inventory pending semantic review, not a complete Rust call-graph proof. Source90 and newRust8/inheritedSSH12 are definitions;95 is explicitly predicted rather than executed."
+    },
+    {
+      "id": "RMETA-07",
+      "lines": "98-106, 180-194, 413-445",
+      "finding": "The method stays on the ordinary owned filesystem and binds the original actual allocation/exec basis while explicitly denying future quota reservation. Current statvfs is only an observation. Metadata180/per-command60/cleanup3 and outer183/1GiB remain unchanged. Raw command streams go to retained files; failures remain failures and no test, Cargo, SSH, worker or solver gate is launched."
+    },
+    {
+      "id": "RMETA-08",
+      "lines": "398-445",
+      "finding": "Candidate tree/map/full patch and both generated artifacts are retained only for the exact new state. Donor/private/source/tool/method/input observations precede the final freeze receipt. A failure in the final observation cannot promote the candidate to metadata PASS. Qualification, caller semantic acceptance and actual installed-query binding remain explicitly pending."
+    }
+  ],
+  "official_primary_sources": [
+    {
+      "path": "deploy/hia_mcp_catalog.py",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "read_scope": "Full108-line source. Output generation is source-catalog freeze, not an actual native tools/list observation unless --native-tools is supplied; that option is not used here."
+    },
+    {
+      "path": "scripts/rea_compatibility_ledger.py",
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+      "bytes": 35925,
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+      "read_scope": "Relevant published_pin/runtime_inventory/snapshot_rows/assemble_ledger/write_json interfaces and projection semantics; no live raw-reference authentication or operation qualification performed."
+    }
+  ],
+  "nonblocking_observations": [
+    "Alternate ordering remains the unchanged root-to-leaf traversal. Earlier independent work required a same-DAG leaf-to-root order to eliminate depth diagnostics. No new current-DAG depth or stderr was observed by this review; this is not a confirmed failure and does not authorize changing donor files or adding object sources.",
+    "Historical successful allocation is not a present UID quota guarantee. A real allocation/write failure must retain the original metadata outcome and must not be papered over as source qualification.",
+    "Parent filesystem I/O/final publication is cooperative, while command waits have the original remaining-time caps. Retain the exact outer183-second authority and original stdout/receipt SHA; this method claims process-group cleanup, not subreaper/ECHILD historical-descendant completeness.",
+    "HEAD observations bind semantic commit/tree and exact index bytes; this review does not relabel them as a separate raw symbolic-HEAD byte snapshot."
+  ],
+  "pending_actual_work": [
+    "Stage the exact v1r1 method and unchanged payload; execute only after the existing h lease is assigned.",
+    "Collect the original metadata terminal, full source/freeze/13-path patch, formatter and two-generation outputs.",
+    "Read and accept the new actual whole tracked reference inventory and formatted/derived deltas.",
+    "Subsequent Source/Rust/MCP/installed-selection qualification uses its own exact candidate; no parent result is transferred."
+  ],
+  "confirmed_remaining_blockers": [],
+  "execution": {
+    "h": 0,
+    "AST": 0,
+    "formatter": 0,
+    "generator": 0,
+    "source_edits": 0,
+    "source_tests": 0,
+    "Cargo": 0,
+    "SSH": 0,
+    "MCP": 0,
+    "native": 0,
+    "solver": 0
+  },
+  "continues_on_revision": true
+}

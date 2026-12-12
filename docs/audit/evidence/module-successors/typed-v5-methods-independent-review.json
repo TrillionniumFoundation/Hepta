@@ -1,0 +1,343 @@
+{
+  "schema": "hepta.audit.typed-scalar-module-v5-method-independent-static-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "status": "NO_CONFIRMED_REMAINING_STATIC_METHOD_BLOCKER_AFTER_THREE_HUNK_FIX",
+  "scope": "Read-only method and binding review. This is not execution approval for an unbound template and is not source, cold, native, solver, performance, or whole-backend qualification.",
+  "repository": "TrillionniumFoundation/Hepta",
+  "inputs": [
+    {
+      "role": "metadata_and_union",
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "ba85605410b794bf2cc6b934a12ee421783b1949",
+      "bytes": 172974,
+      "sha256": "d2a4e6431b82fa79559520c7343016bffe50e1f52b203f23e39c4cfce015aaa5",
+      "full_git_readback": true
+    },
+    {
+      "role": "original_unexecuted_gates",
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "b57a67a4dddaaeb89d75eca99a8aea94b06c0af4",
+      "bytes": 68345,
+      "sha256": "be195b06559bbf0c375052e60bb31753e0997fdae109fd012d28434ee48a40eb",
+      "full_git_readback": true
+    },
+    {
+      "role": "binder_template",
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "d21ee74a229163d6de1ef0019b2ac04e251a0672",
+      "bytes": 11420,
+      "sha256": "372ae814b847fcfd923b06aa983827d6ff4195f2f44461a83d5fe398b67010ed",
+      "full_git_readback": true
+    },
+    {
+      "role": "three_hunk_partial_output_fix",
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "66aed12499beaa6e8351d7dcba58e616580a9898",
+      "bytes": 4699,
+      "sha256": "fd5ac3fb829ba36e8829fb15e3ecbab12155c014e9c36a300101d7d42d087517",
+      "full_git_readback": true
+    },
+    {
+      "role": "final_gate_templates_v2",
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "ef3c7a600dd6c24f1ad5832d6efad34ed7291406",
+      "bytes": 76923,
+      "sha256": "cbb86d228316ff5381d460bb93100bf4690e4f7fd7de5811d1f3543b0493b0e8",
+      "full_git_readback": true
+    }
+  ],
+  "activity": {
+    "git_readback": true,
+    "v8_string_hash_and_strict_patch_reconstruction": true,
+    "h_calls": 0,
+    "AST_executions": 0,
+    "Python_executions": 0,
+    "tests": 0,
+    "native_executions": 0,
+    "solver_executions": 0,
+    "source_edits": 0,
+    "reference_mutations": 0
+  },
+  "reading": {
+    "complete_methods": [
+      {
+        "name": "typed_metadata_workload_v1.py",
+        "bytes": 37004,
+        "sha256": "c681654fea1f9d46bf27b1b8b99ec2c88d4cc07d7b7ad962610a59f43d70157f",
+        "revision": "unchanged_original_template"
+      },
+      {
+        "name": "typed_metadata_launcher_v1.py",
+        "bytes": 4803,
+        "sha256": "8abacb46cc9c5b5b836c05654bbfe3cab48aaea3dc72bcce8cc50704751e72d3",
+        "revision": "unchanged_original_template"
+      },
+      {
+        "name": "typed_bind_gate_v1.py",
+        "bytes": 9935,
+        "sha256": "c6877b1b304829d08ea15adf0cf5773604d8f4f2a918866196aa22aee0a91822",
+        "revision": "unchanged_original_template"
+      },
+      {
+        "name": "typed_source32_workload_v1.py",
+        "bytes": 12017,
+        "sha256": "57c00e83f7c4dd7ddb8b09125c1649bb008f5a4600046a1904abf7058cffe4f8",
+        "revision": "v2_partial_output_fix"
+      },
+      {
+        "name": "typed_source32_launcher_v1.py",
+        "bytes": 3463,
+        "sha256": "c8c7c3d55d4f48e4692643a4cc5416df71270b3876262547e66b6599db640be6",
+        "revision": "unchanged_original_template"
+      },
+      {
+        "name": "typed_matching_cold_observer_v1.py",
+        "bytes": 18426,
+        "sha256": "73c44fde7596e114feea150d090a8a41c62460e275e98ba385d76a4a371c20c5",
+        "revision": "v2_partial_output_fix"
+      },
+      {
+        "name": "typed_native6_workload_v1.py",
+        "bytes": 21860,
+        "sha256": "4cbaf78abda039452c1e6d1d374f70cecb3fc8638769e9ebdc3be64bce41e7a2",
+        "revision": "v2_partial_output_fix"
+      },
+      {
+        "name": "typed_native6_launcher_v1.py",
+        "bytes": 3404,
+        "sha256": "77ccb0f0363f9884778251c33af0adde97439da4f2d92e2889a7252a18054ea1",
+        "revision": "unchanged_original_template"
+      },
+      {
+        "name": "typed_native6_child_v1.py",
+        "bytes": 3777,
+        "sha256": "630c280de4be45a479b308b49bb3e25dca2d5b911ae6c29932dda10154c574b8",
+        "revision": "unchanged_original_template"
+      }
+    ],
+    "reviewed_nine_methods_in_full": true,
+    "production_review_limit": "Did not repeat Root's full13-source implementation review. Reconstructed only the new test source and read relevant loader, fixture selection, build, and child-budget paths to check method-to-source correspondence.",
+    "supporting_primary_sources": [
+      {
+        "path": "tests/test_hia_scalar_modules_native.py",
+        "provenance": "Strictly reconstructed the wholly new file from the reviewed provisional union patch",
+        "bytes": 45264,
+        "sha256": "3eee4ea74335d64ced11295955dbe17e6b072394f56e732444ddd325d1472a25",
+        "git_blob": "caeddacb7c03265cdf4186891d10ea027363f8c0",
+        "read_scope": "Relevant Source/Native definitions, setUpClass, retained selection and execution helpers; lexical definition inventory is not an actual test-loader run."
+      },
+      {
+        "path": "tools/build_hia_json_preflight.py",
+        "git_blob": "c747eca06bcd7bf9178dc1204d20d2e4848f9f73",
+        "bytes": 9636,
+        "sha256": "36b00354b1eb48c5cdeb7cdcd983bc7a0c76137b81ffafe3a928f4818caaae52",
+        "read_scope": "Original builder call into compile_stage; candidate patch adds the new component entry without replacing the timing body."
+      },
+      {
+        "path": "tools/qualify_hia_selfhost.py",
+        "ref": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+        "bytes": 63776,
+        "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+        "read_scope": "invoke/compile_stage and original20-second compiler limit with original timeout output retention."
+      }
+    ]
+  },
+  "finding": {
+    "id": "TYPED-METHOD-PARTIAL-01",
+    "classification": "Confirmed pre-execution audit-method evidence-retention gap; no observed qualification failure.",
+    "original_locations": [
+      "typed_source32_workload_v1.py::metadata",
+      "typed_matching_cold_observer_v1.py::metadata",
+      "typed_native6_workload_v1.py::metadata"
+    ],
+    "original_behavior": "A ten-second subprocess.run TimeoutExpired in the audit Git helper bypassed saving the exception's available stdout/stderr. The outer failure remained a failure, but partial diagnostic bytes were not preserved.",
+    "resolution": "Each of the three helpers now separately saves the exception's non-None cumulative output and stderr, writes explicit per-stream availability for None, and re-raises. Empty partial files for None are accompanied by stdout_available=false or stderr_available=false metadata and are not claimed to be observed empty streams. There is no concatenation, automatic retry, late success, or cap change.",
+    "resolution_status": "STATICALLY_CLOSED_IN_UNEXECUTED_V2",
+    "strict_delta": {
+      "methods": [
+        {
+          "name": "typed_source32_workload_v1.py",
+          "changed": true,
+          "bytes": 12017,
+          "sha256": "57c00e83f7c4dd7ddb8b09125c1649bb008f5a4600046a1904abf7058cffe4f8",
+          "strict_reconstruction": true
+        },
+        {
+          "name": "typed_source32_launcher_v1.py",
+          "changed": false,
+          "bytes": 3463,
+          "sha256": "c8c7c3d55d4f48e4692643a4cc5416df71270b3876262547e66b6599db640be6",
+          "strict_reconstruction": true
+        },
+        {
+          "name": "typed_matching_cold_observer_v1.py",
+          "changed": true,
+          "bytes": 18426,
+          "sha256": "73c44fde7596e114feea150d090a8a41c62460e275e98ba385d76a4a371c20c5",
+          "strict_reconstruction": true
+        },
+        {
+          "name": "typed_native6_workload_v1.py",
+          "changed": true,
+          "bytes": 21860,
+          "sha256": "4cbaf78abda039452c1e6d1d374f70cecb3fc8638769e9ebdc3be64bce41e7a2",
+          "strict_reconstruction": true
+        },
+        {
+          "name": "typed_native6_launcher_v1.py",
+          "changed": false,
+          "bytes": 3404,
+          "sha256": "77ccb0f0363f9884778251c33af0adde97439da4f2d92e2889a7252a18054ea1",
+          "strict_reconstruction": true
+        },
+        {
+          "name": "typed_native6_child_v1.py",
+          "changed": false,
+          "bytes": 3777,
+          "sha256": "630c280de4be45a479b308b49bb3e25dca2d5b911ae6c29932dda10154c574b8",
+          "strict_reconstruction": true
+        }
+      ],
+      "changed_methods": 3,
+      "hunks": 3,
+      "patch": {
+        "bytes": 4699,
+        "sha256": "fd5ac3fb829ba36e8829fb15e3ecbab12155c014e9c36a300101d7d42d087517"
+      },
+      "scope_and_budgets_unchanged": true,
+      "actual_parent": null,
+      "execution": {
+        "AST": 0,
+        "h": 0,
+        "tests": 0,
+        "native": 0,
+        "solver": 0
+      }
+    },
+    "historical_versions_preserved": true,
+    "keyword_running_methods_unchanged": true
+  },
+  "accepted_static_observations": [
+    {
+      "topic": "Actual parent and fail-closed pending template",
+      "details": "Metadata input requires parent_binding_finalized=true, a real40-hex published parent, and matching copied source tree. The binder rejects its literal PENDING_ACTUAL_KEYWORD_PUBLISHED_COMMIT/TREE before reading evidence. No actual keyword parent is supplied by these reviewed templates."
+    },
+    {
+      "topic": "Honest private Git identity and source authority",
+      "details": "The new candidate deliberately keeps an unborn private HEAD and reports actual_commit_materialized=false/source_export_required=true. Published parent/tree are checked separately; raw donor and candidate HEAD/index are captured and compared. A copied private index is used for audit reads. It does not relabel an old/unborn live HEAD as the new published commit."
+    },
+    {
+      "topic": "Isolated materialization and declared stores",
+      "details": "The metadata method preserves the donor, uses only the declared object-store DAG with cycle/size checks and leaf-to-root order, copies tracked files to single-link owned600/700 files, validates the complete source map and modes, and verifies exact before/after contents for the13 authored paths."
+    },
+    {
+      "topic": "Real capacity probe and unchanged limits",
+      "details": "Metadata requires an owned ordinary disk directory/TMPDIR and verifies executable/non-readonly filesystem conditions, a real bounded256MiB allocation/write/readback, and same-inode owned probe cleanup. Successful preflight is explicitly not a guarantee of future quota availability. No mount, permission, quota, or dependency changes are introduced."
+    },
+    {
+      "topic": "Official generation and preservation",
+      "details": "The method preserves the original71-generator ordering and188 retained HIA artifacts, adds the one typed component, and runs the official new component generator, language-coverage generator, and contract generator twice. It checks all tracked bytes for idempotence and re-derives the source closure from actual candidate files. Existing semantic HIA, native catalog, compiler limits and names optimization are preserved rather than overwritten with a sibling's generated output."
+    },
+    {
+      "topic": "Actual loader denominators",
+      "details": "Metadata performs actual unittest loader collection when eventually executed. Source workload independently repeats collection, rejects loader errors/_FailedTest, checks exact loader IDs and import paths within the candidate source, and requires32 unique test IDs. Native child independently requires the exact one class and6 unique IDs. These checks are currently inspected text, not executed observations."
+    },
+    {
+      "topic": "Zero-test and anomaly rejection",
+      "details": "Source and Native require exact testsRun32 and6 respectively and reject failures, errors, skips, expected failures and unexpected successes. A setUpClass error/zero-test run cannot satisfy the acceptance conditions."
+    },
+    {
+      "topic": "Ordered predecessor binding",
+      "details": "Cold requires the same frozen Source32 summary and original120-second owner terminal. Native requires that candidate's original fresh cold summary, raw reports and actual B3 bytes. Each phase binds its own method manifest, source map, raw Git identity, tools and fresh output path."
+    },
+    {
+      "topic": "Official cold requirements",
+      "details": "One original cold CLI launch retains the formal180+3 authority,11 outer checks,5049 nested checks, all38 completed phases and sealed evidence. The observer reads the actual six generation files and verifies B1=B2=B3, M1!=M2=M3 and M3!=B3; it does not substitute an incorrect three-equal modified-generation rule."
+    },
+    {
+      "topic": "Native fixture ownership",
+      "details": "Native6 binds the actual graph/object/linker component source, manifest, image and compiler identities to the same retained B3/current cold. It retains the fixture files and their digests. The test set is the original six finite typed-scalar module controls, not a general ABI/MCP/ARM qualification."
+    },
+    {
+      "topic": "Lifecycle and timeout boundaries",
+      "details": "Source and Native acceptance require the original run_owned early terminal, returncode0, supervisor0, reaped leader, observed ECHILD and complete cleanup. Cold accepts its formal original owner, not merely the transport observer return. Main cold and Native timeout branches retain latest non-None cumulative raw streams without duplication; failures/unknown are not promoted or retried. Parent I/O/capture statements are not expanded into an unsupported universal filesystem-blocking guarantee."
+    },
+    {
+      "topic": "Postchecks",
+      "details": "Source, raw HEAD/index, methods, tools and relevant predecessor bytes are rechecked after workloads. A child test pass alone is insufficient if final identity checks or owner cleanup fail."
+    }
+  ],
+  "source32_selectors": [
+    {
+      "selector": "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests",
+      "expected": 6
+    },
+    {
+      "selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+      "expected": 20
+    },
+    {
+      "selector": "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+      "expected": 1
+    },
+    {
+      "selector": "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests",
+      "expected": 3
+    },
+    {
+      "selector": "tests.test_hia_elf_linker.ElfLinkerSourceTests",
+      "expected": 2
+    }
+  ],
+  "native6_selector": "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests",
+  "budgets": {
+    "metadata": {
+      "owned_whole_seconds": 180,
+      "cleanup_seconds": 3,
+      "ordinary_command_seconds": 30,
+      "metadata_git_command_seconds": 15
+    },
+    "source32": {
+      "owned_whole_seconds": 120,
+      "cleanup_seconds": 3,
+      "audit_git_command_seconds": 10,
+      "h_transport_seconds": 135
+    },
+    "cold": {
+      "official_qualification_seconds": 180,
+      "official_cleanup_seconds": 3,
+      "capture_supervision_seconds": 195,
+      "h_transport_seconds": 210,
+      "audit_git_command_seconds": 10
+    },
+    "native6": {
+      "owned_whole_seconds": 180,
+      "command_seconds": 150,
+      "cleanup_seconds": 3,
+      "compiler_and_CLI_child_seconds": 20,
+      "own_ELF_and_full_u64_child_seconds": 2,
+      "audit_git_command_seconds": 10,
+      "h_transport_seconds": 195
+    },
+    "note": "Transport/capture bounds do not extend formal qualification or inner child budgets. Final actual request and original authority must still be retained and checked."
+  },
+  "required_before_execution": [
+    "Bind the actual independently readable published keyword parent commit/tree and complete source manifest; the current bundle's parent remains null/PENDING.",
+    "Strictly compare all13 authored before paths to that actual parent and derive the actual final source/diff/closure. The3237 source files and1040 closure are template expectations, not observed final-source facts.",
+    "Freeze new concrete input, all methods including these v2 bytes, method manifest, paths/tool identities and original request before dispatch. Preserve the original unexecuted v1 templates.",
+    "Perform the already planned syntax and actual loader checks and retain their actual results; no such checks were executed in this review.",
+    "Run only the ordered authorized metadata/Source32/fresh-cold/Native6 gates with their original budgets and original lifecycle receipts. Stop on the first failed/unknown gate; retain it without automatic retry or budget extension."
+  ],
+  "qualification_claims": {
+    "actual_keyword_parent_at_reviewed_checkpoint": null,
+    "metadata_executed_by_this_review": false,
+    "source32_actual_test_result": null,
+    "cold_actual_test_result": null,
+    "native6_actual_test_result": null,
+    "performance_improvement_established": false,
+    "general_module_ABI_qualified": false,
+    "whole_backend_self_hosted": false,
+    "ARM_target_execution": false
+  },
+  "conclusion": "The only confirmed method issue found in this review was partial audit-Git timeout output retention, and the three-hunk unexecuted v2 closes it without changing qualification requirements. No additional confirmed static method blocker was identified within the stated review scope. Actual parent binding, finalized source identity, syntax/loader checks, resource conditions and all original qualifications remain pending."
+}

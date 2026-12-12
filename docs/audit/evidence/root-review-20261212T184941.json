@@ -1,0 +1,2295 @@
+{
+  "schema": "hepta.audit.root-documentation-review.v14",
+  "snapshot_utc": "2026-12-12T18:49:41Z",
+  "documentation_base": "a1afa2434c17cdf51d2ee438061db9b2757345a4",
+  "documentation_base_tree": "a92e5772c49f4ad5aed13c60ebbe0e53f26450f4",
+  "source_authority_checks": [
+    {
+      "source": "53e",
+      "closure_files": 1007,
+      "changed_paths": 36,
+      "overlap": [],
+      "authority_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "authority_sha256": "d53762fd3e7ef94f0ddcce33cdd56faebd6f3ae61d48ebbff48726cc22a51c8d"
+    },
+    {
+      "source": "15d7",
+      "closure_files": 1013,
+      "changed_paths": 36,
+      "overlap": [],
+      "authority_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "authority_sha256": "d69a1289fa331117cb46f970348c5cf60a427702c6a87cfae9ca7d4069519dc7"
+    },
+    {
+      "source": "048",
+      "closure_files": 1017,
+      "changed_paths": 36,
+      "overlap": [],
+      "authority_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "authority_sha256": "5ffed7ed3d5651a4bdac348ed50667fcd13700660a5070117949cd9e3a4cd6a0"
+    }
+  ],
+  "relative_Markdown_links": {
+    "checked": 151,
+    "all_resolve": true
+  },
+  "six_owner": {
+    "published_source": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "original_native_ci": {
+      "schema": "hepta.audit.original-048-native-ci-root-review.v1",
+      "state": "ORIGINAL_NATIVE_CI_SUCCESS_FULL_LOG_READ",
+      "repository": "TrillionniumFoundation/Hepta",
+      "run_id": 48994784763,
+      "job_id": 150697321123,
+      "head_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "actual_checkout_commit": "c42e57fd7a5bdeb059dfd63e3b3bc71dc8c0d7b2",
+      "actual_checkout_kind": "GitHub prospective PR merge",
+      "actual_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+      "head_tree_exactly_equal": true,
+      "head_claim_distinguished_from_checkout": true,
+      "job_conclusion": "success",
+      "step_count": 79,
+      "step_conclusions": {
+        "success": 79
+      },
+      "original_log": {
+        "bytes": 531549,
+        "sha256": "81463b912a8a65ffa13a6890de5009535be7cfc402b428da360f6d276b190be7",
+        "full_read": true,
+        "first_line": "﻿2026-12-12T16:58:02.0297590Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-12-12T18:17:20.2761259Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      },
+      "unittest_output_groups": [
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery",
+          "counts": [
+            {
+              "tests": 4,
+              "seconds": 4.33
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PY'",
+          "counts": [
+            {
+              "tests": 60,
+              "seconds": 15.945
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/qualify_hia_json_wire_native_callers.py --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/hia-json-wire-callers.json\" --evidence-dir \"$RUNNER_TEMP/hia-json-wire-callers\"",
+          "counts": [
+            {
+              "tests": 102,
+              "seconds": 244.791
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B -m unittest tests.test_hia_selfhost_call_graph_efficiency.CallGraphNativeTests -v",
+          "counts": [
+            {
+              "tests": 2,
+              "seconds": 3.947
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tests/test_hia_selfhost_language_coverage.py --output \"$RUNNER_TEMP/hia-language.json\"",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 0.004
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_selfhost_execution",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 101.405
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYTEST'",
+          "counts": [
+            {
+              "tests": 292,
+              "seconds": 327.809
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_continuation_native",
+          "counts": [
+            {
+              "tests": 24,
+              "seconds": 21.504
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_worker_scheduling_bundle",
+          "counts": [
+            {
+              "tests": 11,
+              "seconds": 38.906
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYOBSERVE'",
+          "counts": [
+            {
+              "tests": 9,
+              "seconds": 35.674
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 11,
+              "seconds": 49.914
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 19.052
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 11,
+              "seconds": 12.305
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 12,
+              "seconds": 31.78
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 12,
+              "seconds": 8.737
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/qualify_hia_machine_plan_native_callers.py --cold-report \"$RUNNER_TEMP/hia-cold.json\" --output \"$RUNNER_TEMP/machine-plan-callers.json\" --evidence-dir \"$RUNNER_TEMP/machine-plan-callers\"",
+          "counts": [
+            {
+              "tests": 45,
+              "seconds": 19.299
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 9,
+              "seconds": 4.903
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYA64ENCODING'",
+          "counts": [
+            {
+              "tests": 15,
+              "seconds": 7.875
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYA64OBJECT'",
+          "counts": [
+            {
+              "tests": 15,
+              "seconds": 8.422
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYA64LOWERING'",
+          "counts": [
+            {
+              "tests": 18,
+              "seconds": 29.447
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYA64PACKET'",
+          "counts": [
+            {
+              "tests": 6,
+              "seconds": 2.215
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYCOREARM64'",
+          "counts": [
+            {
+              "tests": 9,
+              "seconds": 34.404
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYCOREJSONARM64'",
+          "counts": [
+            {
+              "tests": 7,
+              "seconds": 69.977
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 12,
+              "seconds": 4.873
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYMACHINE'",
+          "counts": [
+            {
+              "tests": 12,
+              "seconds": 5.668
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYWORKER'",
+          "counts": [
+            {
+              "tests": 22,
+              "seconds": 21.289
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_native",
+          "counts": [
+            {
+              "tests": 24,
+              "seconds": 14.568
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_module_graph_native",
+          "counts": [
+            {
+              "tests": 17,
+              "seconds": 9.765
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline",
+          "counts": [
+            {
+              "tests": 36,
+              "seconds": 51.6
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 2.792
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_facts_native tests.test_hia_core_workspace_materialize_native",
+          "counts": [
+            {
+              "tests": 21,
+              "seconds": 36.957
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_function_shape_native",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 11.358
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_program_shape_native",
+          "counts": [
+            {
+              "tests": 12,
+              "seconds": 12.559
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_instruction_policy_native",
+          "counts": [
+            {
+              "tests": 10,
+              "seconds": 3.251
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_artifact_publication_native tests.test_hia_artifact_publication_route tests.test_hia_agent_artifact_store_native",
+          "counts": [
+            {
+              "tests": 47,
+              "seconds": 64.968
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_native",
+          "counts": [
+            {
+              "tests": 11,
+              "seconds": 30.586
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_admission_cli",
+          "counts": [
+            {
+              "tests": 7,
+              "seconds": 24.79
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_patch_native tests.test_hia_core_patch_cli",
+          "counts": [
+            {
+              "tests": 27,
+              "seconds": 80.318
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_candidate_native tests.test_hia_core_patch_result_cli",
+          "counts": [
+            {
+              "tests": 25,
+              "seconds": 43.158
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYTYPES'",
+          "counts": [
+            {
+              "tests": 122,
+              "seconds": 544.434
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYREQUEST'",
+          "counts": [
+            {
+              "tests": 18,
+              "seconds": 29.813
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYHELPERS'",
+          "counts": [
+            {
+              "tests": 34,
+              "seconds": 38.029
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYJOURNAL'",
+          "counts": [
+            {
+              "tests": 26,
+              "seconds": 98.632
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYBUDGET'",
+          "counts": [
+            {
+              "tests": 25,
+              "seconds": 191.875
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYCANDIDATE'",
+          "counts": [
+            {
+              "tests": 19,
+              "seconds": 28.339
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_slot_ledger_native tests.test_hia_slot_ledger_native_integration",
+          "counts": [
+            {
+              "tests": 28,
+              "seconds": 178.662
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/qualify_hia_agent_journal_callers.py \\",
+          "counts": [
+            {
+              "tests": 107,
+              "seconds": 366.183
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYINSTALL'",
+          "counts": [
+            {
+              "tests": 19,
+              "seconds": 6.513
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYSELECTION'",
+          "counts": [
+            {
+              "tests": 29,
+              "seconds": 36.069
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYRETIREMENT'",
+          "counts": [
+            {
+              "tests": 31,
+              "seconds": 57.711
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYSOURCEBUILD'",
+          "counts": [
+            {
+              "tests": 22,
+              "seconds": 56.01
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B - <<'PYNOMINALJSON'",
+          "counts": [
+            {
+              "tests": 18,
+              "seconds": 37.142
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        },
+        {
+          "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_json_wire_native tests.test_hia_json_wire_entry tests.test_hia_json_wire_cache",
+          "counts": [
+            {
+              "tests": 50,
+              "seconds": 37.211
+            }
+          ],
+          "summaries": [
+            "OK"
+          ]
+        }
+      ],
+      "unittest_groups_count": 53,
+      "distinct_test_count_not_inferred": true,
+      "original_source_ci_also_success": true,
+      "source_job_id": 150697321373,
+      "artifacts": [
+        {
+          "id": 16631267010,
+          "name": "hia-core-native-c42e57fd7a5bdeb059dfd63e3b3bc71dc8c0d7b2-1",
+          "bytes": 874179361,
+          "digest": "sha256:95505d576512109ce7993308bbd9975ee3ee600f097aa952c3d961db136da33a",
+          "expired": false,
+          "original_run": {
+            "id": 48994784763,
+            "repository_id": 1432132756,
+            "head_repository_id": 1432132756,
+            "head_branch": "feat/hia-core-json-arm64-composition-a6095",
+            "head_sha": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5"
+          },
+          "zip_bytes_read": false,
+          "zip_contents_reviewed": false
+        }
+      ],
+      "scope": [
+        "Original Linux/x86_64 hosted workflow, including its broad native/Core/ARM64-object/installed/caller/release controls.",
+        "Native six-owner group itself reported seven tests in 69.977 seconds within the original workflow.",
+        "This result complements the independent private exact-048 finite campaign; it does not replace missing Native20 owner bytes."
+      ],
+      "does_not_establish": [
+        "Fresh Mac/Android hardware execution through six-owner objects",
+        "Keyword-module or typed-module qualification",
+        "Whole Core/backend/product selfhosting",
+        "Absolute safety or universal C++/Rust performance superiority"
+      ],
+      "new_execution_by_this_review": false
+    },
+    "platform_gap": {
+      "schema": "hepta.audit.root-six-owner-target-qualification-gap.v1",
+      "state": "EXACT_048_EXISTING_QUALIFIERS_USE_HOSTED_PRODUCERS_NEW_RAW_WORKER_RETAINED_OBJECT_PATH_REQUIRED",
+      "source": {
+        "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+        "tree": "146b81935adce50218282855464ccdf1cb8f92ec"
+      },
+      "original_sources": [
+        {
+          "path": "hepta/hia_json_preflight_native.py",
+          "blob": "585946dad868dea2c2977a66ba5d0e714e924238",
+          "bytes": 9406,
+          "sha256": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea",
+          "finding": "NativeHiaJsonImage constructor explicitly requires Linux x86_64 LP64; do not execute its images on Mac/Android.",
+          "reviewed_lines": [
+            74,
+            91
+          ]
+        },
+        {
+          "path": "hepta/hia_arm64_scalar_core_json_native.py",
+          "blob": "69582a82f1d0a4d2c8370ac1a8b34bec12f5652a",
+          "bytes": 13186,
+          "sha256": "621f0f90c958ad7890516fdecf688af10658e4e0ed9d70dae9a8509e669d2bb9",
+          "finding": "Public dict/Program path maps selected JSON owners but explicitly does not claim raw-intake entrypoint history; require actual raw-artifact worker records.",
+          "reviewed_lines": [
+            [
+              92,
+              139
+            ],
+            [
+              181,
+              207
+            ]
+          ]
+        },
+        {
+          "path": "tools/qualify_hia_macos_arm64_scalar.py",
+          "blob": "952efca4642d7db4c26ad2dda8a9e11e2b3883f4",
+          "bytes": 23156,
+          "sha256": "44035426b0179efa0c859db61a56534dfb6ad7500b9f1ff995adbe42e6090810",
+          "finding": "Existing actual macOS branch imports hosted build/emit and rejects ambient native selectors; it does not qualify six-owner production.",
+          "reviewed_lines": [
+            320,
+            359
+          ]
+        },
+        {
+          "path": "tools/qualify_hia_android_arm64_scalar.py",
+          "blob": "dc72653e3c856628febd938a22fea04d2d472cd3",
+          "bytes": 28288,
+          "sha256": "a965570b12710b2abc0354db1419eb6976047a3a00fd4c3d0b7d02e31d0699e5",
+          "finding": "Existing Android qualifier imports hosted build/emit; original device binding and controls remain useful but do not establish six-owner production.",
+          "reviewed_lines": [
+            302,
+            366
+          ]
+        }
+      ],
+      "implementation_in_progress": {
+        "authoring": "Strict retained-object reader plus explicit existing qualifier branches and eight Source metadata controls, independent producer/consumer source identities",
+        "actual_parent": null,
+        "actual_generated_objects": 0,
+        "AST": 0,
+        "source_tests": 0,
+        "mac_runs": 0,
+        "android_runs": 0
+      },
+      "acceptance": {
+        "fresh_raw_worker_objects": 22,
+        "fixtures_per_device": 11,
+        "oracle_inputs_per_device": 868,
+        "original_import_and_emit_requests": true,
+        "typed_receipts": true,
+        "all_six_component_manifests": true,
+        "actual_target_owner_terminal_and_streams": true,
+        "old_objects_may_substitute": false,
+        "full_phone_app_gpu_npu_claim": false
+      }
+    }
+  },
+  "runtime": {
+    "published_source": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "broad_ci": {
+      "status": "ORIGINAL_BOTH_LANES_SUCCESS",
+      "run": 49000920130,
+      "source_head": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+      "tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+      "jobs": [
+        {
+          "id": 150717243681,
+          "checkout": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+          "kind": "exact_head",
+          "steps": 30,
+          "conclusion": "success",
+          "log_bytes": 1330567,
+          "log_sha256": "f8f283ad2545b8fd7cd65661de9a3a91f7566d4b5ad821a07be70eab6e8f8e9f"
+        },
+        {
+          "id": 150717243990,
+          "checkout": "6e068419bae2a238921cb3f88d86429ade7a9873",
+          "kind": "prospective_merge",
+          "tree_equals_head": true,
+          "steps": 26,
+          "conclusion": "success",
+          "log_bytes": 1312933,
+          "log_sha256": "ef8bfa3698710b9bb3bf118ccc12462cb55efc9cbaabf1f1558d3c062ce970a4"
+        }
+      ],
+      "per_lane_modes": [
+        {
+          "mode": "all_features",
+          "run": 2786,
+          "passed": 2786,
+          "skipped": 46,
+          "hia_passed": 87,
+          "trust_passed": 12
+        },
+        {
+          "mode": "no_default_features",
+          "run": 2741,
+          "passed": 2741,
+          "skipped": 34,
+          "hia_passed": 87,
+          "trust_passed": 12
+        }
+      ],
+      "no_unique_sum_across_modes_or_lanes": true,
+      "release_binary_sha256": "86054ecc6345d2fe0766e4a5204704e5b8e8f1907f78351dbc6a5e67ef4a1fc6",
+      "release_cancellation_recovery_and_backpressure_pass": true,
+      "exact_head_release_rea_parser_syscall_and_static_zip_pass": true,
+      "evidence": "evidence/runtime-93269/original-broad-ci.json",
+      "full_original_logs_get_verified": true,
+      "artifact_zip_bytes_read": false,
+      "new_six_owner_candidate_covered": false,
+      "live_selected_trust_covered": false
+    },
+    "private_original_full_summary": {
+      "schema": "hepta.audit.root-runtime-fa3b-complete-summary.v1",
+      "source": {
+        "commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+        "tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+        "files": 5365,
+        "bytes": 163602238,
+        "actual_private_git_metadata": {
+          "head": "692be734bc5cf6623912a972e10bcdf8758d9c98",
+          "head_tree": "a15347fe61082b323ce29025f48242c1f875f390",
+          "index_sha256": "ad21bcd2bbd9a5833a284b5d283d2f4c83be84d98e769df225fd74a71b2ea878"
+        }
+      },
+      "original_job": "1a26b3f4d63-10ced-fa3b",
+      "summary": {
+        "blob": "ce3d534c8938dfbe8ee9fa9c555d5e26586b391b",
+        "bytes": 79462,
+        "sha256": "610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b",
+        "full_get_readback": true,
+        "lossless_integer_parse": true,
+        "status": "PASS",
+        "elapsed_seconds": 1843.1938266023062
+      },
+      "methods": {
+        "controller": {
+          "bytes": 23081,
+          "invocation": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/methods/actual-rust-stdio-v2/runtime-ssh-successor-rust-v2.py",
+          "resolved": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/methods/actual-rust-stdio-v2/runtime-ssh-successor-rust-v2.py",
+          "sha256": "6bc4231f2712ef53387c5518b6c164d74a78b451b17a2dbb45e15247f30caac7"
+        },
+        "stdio": {
+          "bytes": 23905,
+          "invocation": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/methods/actual-rust-stdio-v2/runtime-ssh-successor-stdio-v1.py",
+          "resolved": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/methods/actual-rust-stdio-v2/runtime-ssh-successor-stdio-v1.py",
+          "sha256": "a1c6a2171ae72da3bc597da7515d94ae8e4210d3d94c21da0169c0cfa6c13dc9"
+        },
+        "binding": {
+          "bytes": 19659,
+          "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/methods/actual-rust-stdio-v2/runtime-ssh-successor-rust-binding-v2.json",
+          "sha256": "576928b3ed1dbedb4f0a4d7552f90c26fd7bad9d6c055a258a8590921c029201"
+        }
+      },
+      "budget": {
+        "absolute_deadline": 4124044.183130892,
+        "cargo_jobs": 1,
+        "cleanup_seconds": 3,
+        "final_identity_reserve_seconds": 30,
+        "official_workflow_seconds": 2700,
+        "origin": "Existing official 45 minute HIA Rust lane; retained narrower prior private 2640 seconds/jobs1.",
+        "total_seconds": 2640
+      },
+      "test_groups": [
+        {
+          "mode": "all-features",
+          "kind": "execution-ssh-trust",
+          "tests": 12,
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0,
+          "elapsed_seconds": 2.6184637430123985,
+          "actualNames": 12,
+          "uniqueNames": 12,
+          "exact_set_equals_same_source_original_ci": true,
+          "summaries": [
+            [
+              "12",
+              "0",
+              "0",
+              "0",
+              "2707",
+              "2.03"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "53",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "4",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "4",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "mode": "all-features",
+          "kind": "hia",
+          "tests": 87,
+          "passed": 87,
+          "failed": 0,
+          "ignored": 0,
+          "elapsed_seconds": 875.9229696518742,
+          "actualNames": 87,
+          "uniqueNames": 87,
+          "exact_set_equals_same_source_original_ci": true,
+          "summaries": [
+            [
+              "87",
+              "0",
+              "0",
+              "0",
+              "2632",
+              "0.33"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "53",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "4",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "4",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "2",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "mode": "no-default-features",
+          "kind": "execution-ssh-trust",
+          "tests": 12,
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0,
+          "elapsed_seconds": 2.621110860258341,
+          "actualNames": 12,
+          "uniqueNames": 12,
+          "exact_set_equals_same_source_original_ci": true,
+          "summaries": [
+            [
+              "12",
+              "0",
+              "0",
+              "0",
+              "2692",
+              "2.02"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "53",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ]
+          ]
+        },
+        {
+          "mode": "no-default-features",
+          "kind": "hia",
+          "tests": 87,
+          "passed": 87,
+          "failed": 0,
+          "ignored": 0,
+          "elapsed_seconds": 679.688511819113,
+          "actualNames": 87,
+          "uniqueNames": 87,
+          "exact_set_equals_same_source_original_ci": true,
+          "summaries": [
+            [
+              "87",
+              "0",
+              "0",
+              "0",
+              "2617",
+              "0.31"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "18",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "53",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0.00"
+            ]
+          ]
+        }
+      ],
+      "invariants": {
+        "all_21_commands_completed_expected_exit": true,
+        "source_content_before_after_same": true,
+        "metadata_unchanged": true,
+        "cache_metadata_unchanged": true,
+        "tools_unchanged": true,
+        "controller_unchanged": true,
+        "all_17_prior_artifacts_unchanged": true,
+        "fresh_build_path_and_publication": true,
+        "runtime_binary_matches_publication": true,
+        "private_artifact_mode_0700_nlink1": true,
+        "old_build_output_nlink2_preserved_honestly": true,
+        "no_ssh_or_worker": true,
+        "original_hold_unchanged": true
+      },
+      "actual_fresh_binary": {
+        "bytes": 57471616,
+        "invocation": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/artifacts/hepta-runtime",
+        "resolved": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/artifacts/hepta-runtime",
+        "sha256": "7cefff9a200cc194bd39933a094d25b160099b721cc2951ed83552f2b9b0eba1"
+      },
+      "binary_publication": {
+        "bytes": 2876,
+        "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/new-build-publication.json",
+        "sha256": "f851eb7e86131e4e2a844d34da985b64fa3b01dfeabba0944eb0eea67a84cd18",
+        "summary_record_read": true,
+        "full_original_file_read": false
+      },
+      "original_stdio": {
+        "actual_tool_count": 124,
+        "bytes": 23753,
+        "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/stdio-attempt01/summary.json",
+        "sha256": "ed94ae6f60f833b1ff27bc728bf0ac77748c105c167675bda1f653c8629832ea",
+        "summary_reference_read": true,
+        "full_original_summary_read": false,
+        "full_raw_stdio_streams_read": false
+      },
+      "remote_full_source_map_read_by_root": false,
+      "original_command_streams_full_read_by_root": false,
+      "original_small_terminal_chain": "90710d22e79a15135b2f0a2c5d6bcdca7380a540",
+      "original_recovery_chain_pending": false,
+      "live_selected_trust_qualified": false,
+      "final_integration_acceptance": "HOLD_PENDING_COMPLETE_CALLER_REVIEW_AND_ACTUAL_SSH",
+      "new_runtime_six_owner_candidate_covered": false,
+      "original_failed_f580_preserved": true,
+      "readonly_process_timeout_unknown_not_replayed": true,
+      "root_original_byte_reassembly": {
+        "schema": "hepta.audit.root-runtime-fa3b-original-read-reassembly.v1",
+        "status": "FULL_ORIGINAL_BYTES_REASSEMBLED_FROM_TWO_VERSION_BOUND_NATIVE_SDK_RESULTS",
+        "prefix_bundle": "bca3e82aa99bad60aa4f7f42dbf34935a65bd7b5",
+        "tail_recovery_bundle": "468e26b8222d13af8ac5e5184a8faf1a7baa2c7e",
+        "path": "/home/qq/hepta-runtime-ssh-trust-successor-a6095-v3/evidence/rust-attempt01/summary.json",
+        "version": "66306:64887110:79462:1797097485108601696:1797097485108601696",
+        "parts": [
+          {
+            "offset": 0,
+            "bytes": 65536,
+            "sha256": "1cd2bb5c38f5ec5b0f6c73c29b20130208fb3ecf7d04a6f94c117e545cfdf735",
+            "eof": false
+          },
+          {
+            "offset": 65536,
+            "bytes": 13926,
+            "sha256": "1f34848a5344b6e2e8b9fdccf6235f500bac8369796bd7b8c99343f5d579637a",
+            "eof": true
+          }
+        ],
+        "complete_bytes": 79462,
+        "sha256": "610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b",
+        "exact_git_blob_bytes_equal": true,
+        "original_sdk_hashes_verified": [
+          "d89e5ffa2b2ebe0579ab9e2bbe35cf1640c63989bd96c8488c89fc4552da08ba",
+          "7cca368e0af8a781bc5d64af9b889130064eb3c459d11bb8b32e6c83972fbc2b"
+        ],
+        "readonly_process_original_unknown_not_replayed": true,
+        "new_qualification_runs": 0
+      }
+    },
+    "complete_caller_review": false,
+    "explicit_trust_live": {
+      "schema": "hepta.audit.selected-ssh-trust-root-static-review.v1",
+      "state": "STATIC_METHOD_ACCEPTED_ACTUAL_BINDING_PENDING",
+      "method": {
+        "bytes": 39092,
+        "sha256": "05575a0a2e24cae46a29d911bbc458033c2f3205780a8d373fbdc075e51e468f",
+        "lines": 557
+      },
+      "binding": {
+        "bytes": 5809,
+        "sha256": "85283a079f3d9dadd50585c7f6d28294d04c5d39614ebb0ced50ebe33278dd32",
+        "pending": true
+      },
+      "full_method_text_read": true,
+      "source": {
+        "commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+        "tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+        "files": 5365,
+        "bytes": 163602238
+      },
+      "observations": [
+        "Requires unchanged full tracked source map and actual donor HEAD/tree/index before and after.",
+        "Requires original fa3b terminal, complete caller receipt and successful HIA87/trust12 groups in both feature modes; advertised detailed result still requires full readback.",
+        "Requires fresh build publication schema, successful command, non-reused byte-equal artifact, actual executable byte count/hash and 0700 owned single-link file.",
+        "Requires exact installed ssh/python/tool bytes and selected known-host path plus SHA in actual runtime configuration.",
+        "Exactly one benign /usr/bin/true process_start; all subsequent observation and cleanup uses original job IDs. No HIA worker configured.",
+        "Success requires original full durable terminal, empty complete EOF streams, same one-job inventory, zero-exit stdio EOF, task SSH cleanup and public-key authentication log.",
+        "Private daemon/agent handles assigned before fallible startup; partial private-key generation registered for owned-inode cleanup.",
+        "One 180-second budget with 3-second cleanup allowance. No prior failed/unknown result erased or business deadline extended."
+      ],
+      "independent_review": {
+        "blob": "dd70ab4222bb561c598de71405ac5c202495c306",
+        "bytes": 6589,
+        "sha256": "17f3f2d8c30e9c74858928629f8517992a4054c3572a3f98ff54e079d3d508d7",
+        "full_read": true,
+        "scope": "lifecycle, ownership and deadline; no confirmed static blocker"
+      },
+      "required_actual_inputs": [
+        "Full original fa3b 79462-byte summary and new build/publication/binary identity",
+        "Full 543599-byte caller inventory and semantic review receipt",
+        "Actual /usr/bin/true executable identity",
+        "Final no-placeholder binding and actual original launch/terminal/streams/summary"
+      ],
+      "limits": [
+        "Static acceptance is not executed qualification.",
+        "Explicit process-group and public-owner handling is not a subreaper/ECHILD or all historical descendants proof.",
+        "Outer original 183-second terminal plus full stdout and matching summary SHA remain required.",
+        "Cancelled four-scene private method remains unexecuted; existing hosted results do not qualify selected trust."
+      ],
+      "execution": {
+        "AST": 0,
+        "SSH": 0,
+        "MCP": 0,
+        "new_start": 0,
+        "Cargo": 0,
+        "source_edits": 0
+      }
+    }
+  },
+  "module_drafts": {
+    "keyword": {
+      "state": "ORIGINAL_HTTPS_DOWNLOAD_UNKNOWN_NO_REPLAY_METADATA_ZERO",
+      "small16_abort_confirmed": true,
+      "confirmed_uploaded_bytes_before_abort": 262144,
+      "original_download_has_job_id": false,
+      "original_download_replayed": false,
+      "original_file_info": "FileNotFoundError",
+      "original_process_list": "FAILED_1MIB_BUDGET_NO_PARTIAL",
+      "first_paged_inventory": "MCP_TIMEOUT_NO_CURSOR",
+      "read_failure_is_not_download_terminal": true,
+      "metadata": 0,
+      "qualification": 0,
+      "read_failures_evidence": "evidence/module-successors/keyword-original-recovery-read-failures.json",
+      "independent_github_metadata_fallback": "AUTHORING_ONLY_NOT_TRIGGERED"
+    },
+    "typed": {
+      "state": "UNBOUND_METADATA_BINDER_AND_CORRECTED_GATES_STATICALLY_REVIEWED",
+      "metadata_method_sha256": "c681654fea1f9d46bf27b1b8b99ec2c88d4cc07d7b7ad962610a59f43d70157f",
+      "metadata_method_lines": 658,
+      "metadata_launcher_sha256": "8abacb46cc9c5b5b836c05654bbfe3cab48aaea3dc72bcce8cc50704751e72d3",
+      "binder_sha256": "c6877b1b304829d08ea15adf0cf5773604d8f4f2a918866196aa22aee0a91822",
+      "binder_lines": 159,
+      "full_metadata_launcher_binder_text_read": true,
+      "actual_parent": null,
+      "union_review": {
+        "state": "PROVISIONAL_UNION_STATICALLY_RECONSTRUCTED_ACTUAL_PARENT_PENDING",
+        "patch_sha256": "fd838d23a4dbbf3567f6710f1d6cdc98e55192b74ad1ec42abefb840f9203b6c",
+        "paths": 13,
+        "rows": [
+          {
+            "path": ".github/workflows/hia-core.yml",
+            "overlap": true,
+            "hunks": 4,
+            "nonoverlap_patch_identical": null,
+            "after_sha256": "896c63490087970e61f009f19bee0937b045d9cf54e281be3f7097c3068c1270"
+          },
+          {
+            "path": "MANIFEST.in",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "0f5fda2fc40944f8b1ec76ff5d26c9fe193741c62e024425c091f344530aa939"
+          },
+          {
+            "path": "docs/HIA_TYPED_SCALAR_MODULES_V1.md",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "d07f741fcb0f45de5e7c0b73c46689062212374917b6240724244fbd0c3a013a"
+          },
+          {
+            "path": "hepta/hia_agent_contract.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "74e52b994f90f6a2861e13d7534d98d53dc9089912cbb00537b35be22be19d63"
+          },
+          {
+            "path": "hepta/hia_scalar_module_object_native.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "c3d1b83d065ff2a2d2df20417474faa02230abe109dcac7e1d2893d14220ea70"
+          },
+          {
+            "path": "hepta/hia_scalar_modules.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "77480f7c74e79da077731aef40ac7229d69c2ad788771de92523336cd6c589d6"
+          },
+          {
+            "path": "tests/test_hia_integrated_workflow.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "76eadbbf4da4d118e475f50bbbd557b141faf4c0cc01a219b289f7965b4bea89"
+          },
+          {
+            "path": "tests/test_hia_scalar_modules_native.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "3eee4ea74335d64ced11295955dbe17e6b072394f56e732444ddd325d1472a25"
+          },
+          {
+            "path": "tools/build_hia_json_preflight.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "cf43bc5eb80e16c24b74f03c160f2eb303eb551234639029d5192bea2cb0058d"
+          },
+          {
+            "path": "tools/build_hia_scalar_module_object.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "f7c3d6ff685487f2492bc127dd544aec7e661a609ec939dd691bd11e9be81bd2"
+          },
+          {
+            "path": "tools/compile_hia_scalar_modules.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "ec79242621a7b1be247fcc9e918450aa4924ec4195fb6b10fb9e7f7edfa0482c"
+          },
+          {
+            "path": "tools/generate_hia_scalar_module_object.py",
+            "overlap": false,
+            "hunks": null,
+            "nonoverlap_patch_identical": true,
+            "after_sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9"
+          },
+          {
+            "path": "tools/hia_selfhost_contract.py",
+            "overlap": true,
+            "hunks": 2,
+            "nonoverlap_patch_identical": null,
+            "after_sha256": "79aff94884d515681590f05cf214d965d2a3af05bf6a46aacf67614c75ee2777"
+          }
+        ],
+        "component_count": 72,
+        "keyword_component_retained": true,
+        "typed_component_once": true,
+        "actual_parent": null,
+        "qualifications": 0
+      },
+      "execution": {
+        "AST": 0,
+        "metadata": 0,
+        "tests": 0,
+        "cold": 0,
+        "native": 0
+      },
+      "limits": [
+        "Actual keyword parent and full source identities must be bound after publication.",
+        "3237 sources, 1040 closure and Source32 / Native6 remain predictions until actual generation and collection.",
+        "Three audit-Git timeout partial-output preservation gaps were corrected by strict three-hunk v2; original v1 remains unexecuted. Actual parent and final methods still need binding.",
+        "Metadata PASS alone is not qualification; original owned lifecycle and actual source/cold/native results remain separate."
+      ],
+      "gate_correction": {
+        "state": "STRICT_THREE_HUNK_CORRECTION_VERIFIED_UNBOUND",
+        "prior_bundle": "b57a67a4dddaaeb89d75eca99a8aea94b06c0af4",
+        "new_bundle": "ef3c7a600dd6c24f1ad5832d6efad34ed7291406",
+        "delta_blob": "66aed12499beaa6e8351d7dcba58e616580a9898",
+        "delta_sha256": "fd5ac3fb829ba36e8829fb15e3ecbab12155c014e9c36a300101d7d42d087517",
+        "delta_bytes": 4699,
+        "rows": [
+          {
+            "name": "typed_source32_workload_v1.py",
+            "strict_hunks": 1,
+            "sha256": "57c00e83f7c4dd7ddb8b09125c1649bb008f5a4600046a1904abf7058cffe4f8",
+            "unchanged": false
+          },
+          {
+            "name": "typed_source32_launcher_v1.py",
+            "strict_hunks": 0,
+            "sha256": "c8c7c3d55d4f48e4692643a4cc5416df71270b3876262547e66b6599db640be6",
+            "unchanged": true
+          },
+          {
+            "name": "typed_matching_cold_observer_v1.py",
+            "strict_hunks": 1,
+            "sha256": "73c44fde7596e114feea150d090a8a41c62460e275e98ba385d76a4a371c20c5",
+            "unchanged": false
+          },
+          {
+            "name": "typed_native6_workload_v1.py",
+            "strict_hunks": 1,
+            "sha256": "4cbaf78abda039452c1e6d1d374f70cecb3fc8638769e9ebdc3be64bce41e7a2",
+            "unchanged": false
+          },
+          {
+            "name": "typed_native6_launcher_v1.py",
+            "strict_hunks": 0,
+            "sha256": "77ccb0f0363f9884778251c33af0adde97439da4f2d92e2889a7252a18054ea1",
+            "unchanged": true
+          },
+          {
+            "name": "typed_native6_child_v1.py",
+            "strict_hunks": 0,
+            "sha256": "630c280de4be45a479b308b49bb3e25dca2d5b911ae6c29932dda10154c574b8",
+            "unchanged": true
+          }
+        ],
+        "unchanged_budgets": true,
+        "unchanged_source_selectors": true,
+        "unchanged_native_selector": true,
+        "actual_parent": null,
+        "qualifications": 0
+      },
+      "independent_review": {
+        "git_blob": "331830b85d989e8f571f4d4fa950678a36dbf88c",
+        "bytes": 17689,
+        "sha256": "3860abb760939d4809acdb6dead7d6a840aae388b6615eccdaebba9aedae6a90",
+        "reading_scope": "Full review receipt except repeated input identities; substantive findings, accepted observations and execution prerequisites read."
+      }
+    },
+    "runtime_six_owner_metadata": {
+      "schema": "hepta.audit.runtime-six-owner-metadata-root-review.v1",
+      "state": "V1R1_STATIC_METHOD_ACCEPTED_WITH_INDEPENDENT_REVIEW",
+      "bundle": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "git_blob": "671283b6d451b1adf1d554b0cde0fe92ae4c3d74",
+        "bytes": 50397,
+        "sha256": "8c5137168e92c7775e44ff1ae3bfc57c43a263b8b6059b11654e45f0e84579ee"
+      },
+      "method": {
+        "bytes": 36054,
+        "sha256": "4179196cb9e49253d562e50ddbcca4041f330868a7d4dfd88b8dd3a81ed6c2af",
+        "git_blob": "5e51318c851335baa9c3ee14c4bce42a68f285ed",
+        "lines": 446,
+        "full_text_read": true
+      },
+      "payload": {
+        "original_review": "79f720eae328ae98659ae21d0cad48946b004929",
+        "member": "payload",
+        "bytes": 199488,
+        "sha256": "a249c23a86c0236117e031f336ed11fe91340221b2ca2ef0ff0c57cb08111041",
+        "git_blob": "b09ff3183b24a8302dcfe206053bc037d9482ec9",
+        "unchanged": true
+      },
+      "input_checks": {
+        "method": true,
+        "payload": true,
+        "diff": true,
+        "launcher": true,
+        "launcher_is_request": true,
+        "patch_equal_previous": true,
+        "patch_sha": true,
+        "raw_commit_sha": true,
+        "fileChecks": [
+          {
+            "path": ".github/workflows/hia-audited-candidate-integration.yml",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": ".github/workflows/hia-common-native-integration.yml",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/hia_contract_tests.rs",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/hia_provider.rs",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/hia_provider_tests.rs",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/hia_tool_catalog.json",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/server.rs",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "src/mcp/server_tests.rs",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "tests/hia_native_helper_mcp_integration.py",
+            "before": true,
+            "after": true
+          },
+          {
+            "path": "tests/test_hia_native_helper_mcp_integration.py",
+            "before": true,
+            "after": true
+          }
+        ],
+        "sshChecks": [
+          {
+            "path": "src/mcp/runtime/config.rs",
+            "verified": true
+          },
+          {
+            "path": "src/mcp/runtime/ssh.rs",
+            "verified": true
+          },
+          {
+            "path": "src/mcp/runtime/ssh_execution_trust.rs",
+            "verified": true
+          },
+          {
+            "path": "src/mcp/runtime/ssh_execution_trust_tests.rs",
+            "verified": true
+          },
+          {
+            "path": "src/mcp/runtime/config_tests.rs",
+            "verified": true
+          },
+          {
+            "path": "docs/HIA_EXECUTION_SSH_TRUST_V1.md",
+            "verified": true
+          }
+        ],
+        "exact_raw_git_commit_verified": "93269cf7e158d4dd51125c3cee5929af6e3d32d7"
+      },
+      "revision_checks": {
+        "strict_hunks": 1,
+        "strict_reconstruction": true,
+        "payload_unchanged": true,
+        "launcher_only_method_hash_and_revision": true,
+        "prior_v1_executed": false,
+        "quoted_actual_workflow_lines_match": true,
+        "budget_unchanged": true
+      },
+      "original_v1_issue": {
+        "status": "UNEXECUTED_METHOD_FALSE_REJECTION",
+        "line": 274,
+        "reason": "The exact reviewed workflows quote HEPTA_SOURCE_SHA in single quotes; the v1 regex accepts only a bare SHA. Await v1r1 minimal method/launcher correction; source/payload/budgets unchanged."
+      },
+      "base": {
+        "commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+        "tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+        "files": 5365,
+        "bytes": 163602238
+      },
+      "observations": [
+        "New private root only; original donor actual HEAD 692be and index ad21 explicitly retained, with complete worktree bound to published 93269 tree.",
+        "Exact 1134-byte imported commit independently hashes to 93269; donor object chain is bounded, cycle checked, flattened and observed before/after.",
+        "Eleven authored paths exactly equal prior root-reviewed patch and identities; rustfmt may alter only five declared Rust files.",
+        "Original official family generator and REA projection sources hash-verified; relevant generation functions read.",
+        "Eleven catalog caller input schemas remain typed-canonical equal; both workflow pins select quoted actual 048 SHA and preserve seven prior flags plus one JSON-core flag.",
+        "REA permits only server/server_tests source fingerprints and source-manifest digest to change; other semantics stay equal with 229 OPEN and zero qualified.",
+        "Two official generation rounds must be byte-idempotent; copied candidate index stages exactly eleven authored plus two generated paths.",
+        "Complete source/reference inventory and actual syntax/format steps required; 90/95/12 remain definitions or predictions until executed tests.",
+        "Final full source/donor/private metadata/alternates/tools/input comparisons required; 180/60/3 limits unchanged."
+      ],
+      "required_actual_readback": [
+        "Original metadata process authority/complete streams/matching summary",
+        "Actual formatted thirteen-file patch and complete actual source tree/map",
+        "Both generated outputs, freeze and full caller inventory",
+        "Actual installed 048 worker/backend pins before paired integration"
+      ],
+      "qualification_transferred": false,
+      "execution": {
+        "h": 0,
+        "AST": 0,
+        "format": 0,
+        "generation": 0,
+        "source_tests": 0,
+        "Cargo": 0,
+        "SSH": 0,
+        "MCP": 0
+      },
+      "independent_review": {
+        "git_blob": "ea455b0b3b4b26f95afb0ab0f07ea1676dfb03b0",
+        "bytes": 9842,
+        "sha256": "3dca4dde32f9ea564d5c968586b308b909bc300c88284795ded9cba0c9804c7c",
+        "full_read": true
+      }
+    },
+    "runtime_rust_template": {
+      "schema": "hepta.audit.root-runtime-six-owner-rust-binding-template.v1",
+      "status": "STATIC_TEMPLATE_READ_PENDING_ACTUAL_SOURCE_AND_INPUTS",
+      "blob": "f9eb2d2d42b50d306d1f178b420ec871c792763b",
+      "bytes": 15459,
+      "sha256": "717cca889c26f0515e78fdd26e3d0140eecb29a8a2d9433ee18381637df2244e",
+      "predicted_hia_names": 95,
+      "unique_hia_names": 95,
+      "predicted_trust_names": 12,
+      "unique_trust_names": 12,
+      "complete_authored_source_function_matches": 94,
+      "bindings_pending": true,
+      "launch": false,
+      "executed_tests": 0,
+      "effect_owner_exact_parent_source": {
+        "path": "src/mcp/runtime/effect_owner_fence_tests.rs",
+        "blob": "697e927ac481d5e07fa080bf4258267d6cba4d80",
+        "bytes": 34699,
+        "sha256": "596333a5e959b3bb5245a27a66bf6b41d6de3279e45325611d035e716f4766fc",
+        "exact_function": true,
+        "unchanged_in_11_authored_paths": true
+      },
+      "all_95_functions_statically_matched": true
+    }
+  },
+  "files": [
+    {
+      "path": "docs/audit/evidence/048744-six-owner/original-native-ci.json",
+      "blob": "4bc58a3207287ffe476dfce2878b4b9f0000ac05",
+      "bytes": 582676,
+      "sha256": "ca774dd283634a7a15d7ed9eca5a3a50ee12d252bd2fa39301d262a86be0198f"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/original-broad-ci.json",
+      "blob": "6a8ff2fa57919858654456f8291fac98668c8608",
+      "bytes": 85689,
+      "sha256": "d3d8ce558594894232b687ed821f00549a3452c97901cd6ef7b28f7310c35332"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/original-exact-head-ci.log",
+      "blob": "5d366bab793d045b90e9d2de354a2dfb1bea6422",
+      "bytes": 1330567,
+      "sha256": "f8f283ad2545b8fd7cd65661de9a3a91f7566d4b5ad821a07be70eab6e8f8e9f"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/original-prospective-merge-ci.log",
+      "blob": "36dea8ffb264014c37bc4576e34def2ea2080734",
+      "bytes": 1312933,
+      "sha256": "ef8bfa3698710b9bb3bf118ccc12462cb55efc9cbaabf1f1558d3c062ce970a4"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/fa3b-complete-summary.json",
+      "blob": "ce3d534c8938dfbe8ee9fa9c555d5e26586b391b",
+      "bytes": 79462,
+      "sha256": "610934649cb11e3b53da7d74ed420b48dbdf97404e253a640412af3364a0242b"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/fa3b-prefix-originals.json",
+      "blob": "bca3e82aa99bad60aa4f7f42dbf34935a65bd7b5",
+      "bytes": 93061,
+      "sha256": "b1f4711bee12f57dbb6b502f75ab979eae6c2c593b3ddec06fa1293404eec713"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/fa3b-tail-originals.json",
+      "blob": "468e26b8222d13af8ac5e5184a8faf1a7baa2c7e",
+      "bytes": 31874,
+      "sha256": "75d208efc7c45ce43242709b05a3a08fd8d92f0b1ebb45bad2b2a159d8d998d3"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/fa3b-complete-root-review.json",
+      "blob": "e95da6a86c5a219e1144b0950de993757e1cab00",
+      "bytes": 14984,
+      "sha256": "a5650212f678f69fc666600d20cbea0e1e5eb97d60bbc7f848ccf702b272366e"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/keyword-https-transport-method.json",
+      "blob": "ecb3b0579b4ac851208c3dd21533cc7b587e824a",
+      "bytes": 12001,
+      "sha256": "9739912db14b8258a85910ac7fe0055060de50033940ccc3ee05ed69e4191b94"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/keyword-small16-original-abort.json",
+      "blob": "efceedd390aba898a0c141dbc7ba7d938fd0e436",
+      "bytes": 968,
+      "sha256": "ef7f8d664d154060fceaf2aaa5fa45cbd4fce5aa78baa22f7c0396035dd87db0"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/keyword-https-original-reconciliation.json",
+      "blob": "690752901f0020381238c749d7a6fc1440ed307e",
+      "bytes": 8591,
+      "sha256": "659a446b4addd83081cb688d98a6222047e9b000e70e002c291404a269588240"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/fa3b-readonly-diagnostic-unknown.json",
+      "blob": "1121537bafe0bbcec1f22e63d1f616fad123afd1",
+      "bytes": 5160,
+      "sha256": "1d152a6c93cec84a3d739a34f20826f9a256df7bdeab9fe83d6e2891a03fba6e"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-unbound-metadata.json",
+      "blob": "ba85605410b794bf2cc6b934a12ee421783b1949",
+      "bytes": 172974,
+      "sha256": "d2a4e6431b82fa79559520c7343016bffe50e1f52b203f23e39c4cfce015aaa5"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-unbound-binder.json",
+      "blob": "d21ee74a229163d6de1ef0019b2ac04e251a0672",
+      "bytes": 11420,
+      "sha256": "372ae814b847fcfd923b06aa983827d6ff4195f2f44461a83d5fe398b67010ed"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-corrected-gates.json",
+      "blob": "ef3c7a600dd6c24f1ad5832d6efad34ed7291406",
+      "bytes": 76923,
+      "sha256": "cbb86d228316ff5381d460bb93100bf4690e4f7fd7de5811d1f3543b0493b0e8"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-gate-output-retention.patch",
+      "blob": "66aed12499beaa6e8351d7dcba58e616580a9898",
+      "bytes": 4699,
+      "sha256": "fd5ac3fb829ba36e8829fb15e3ecbab12155c014e9c36a300101d7d42d087517"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-methods-independent-review.json",
+      "blob": "331830b85d989e8f571f4d4fa950678a36dbf88c",
+      "bytes": 17689,
+      "sha256": "3860abb760939d4809acdb6dead7d6a840aae388b6615eccdaebba9aedae6a90"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-v5-methods-root-review.json",
+      "blob": "8b7b0bddd8ba96dbb3714eca4f11589cf0d642a8",
+      "bytes": 7020,
+      "sha256": "168baa13f3c092ed7169c8e1813dccedc83dd0bf678f7895abe78fca242c57c9"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-metadata-v1-original-unexecuted.json",
+      "blob": "79f720eae328ae98659ae21d0cad48946b004929",
+      "bytes": 292566,
+      "sha256": "eb42b9ddcfce42f7999ad1fec27a3953e8064fffdc9b4b4f58544d432c125bf4"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-metadata-v1r1.json",
+      "blob": "671283b6d451b1adf1d554b0cde0fe92ae4c3d74",
+      "bytes": 50397,
+      "sha256": "8c5137168e92c7775e44ff1ae3bfc57c43a263b8b6059b11654e45f0e84579ee"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-metadata-independent-review.json",
+      "blob": "ea455b0b3b4b26f95afb0ab0f07ea1676dfb03b0",
+      "bytes": 9842,
+      "sha256": "3dca4dde32f9ea564d5c968586b308b909bc300c88284795ded9cba0c9804c7c"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-metadata-root-review.json",
+      "blob": "dc70d75915c42502f4b998a97df40c2a8a3fe07a",
+      "bytes": 5931,
+      "sha256": "ef806efd4673f9b9d402d29c2de891b9f6e98affd2986638faf1015b00679016"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-source136-method.json",
+      "blob": "4c999091ed168a7e75558522e4a57bc67ac4e98d",
+      "bytes": 23593,
+      "sha256": "e2d46fc1601fbc8386d86817ddbf7fdb40903327cbb762fb6cc1074b5fa27668"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-rust-stdio-template.json",
+      "blob": "f9eb2d2d42b50d306d1f178b420ec871c792763b",
+      "bytes": 15459,
+      "sha256": "717cca889c26f0515e78fdd26e3d0140eecb29a8a2d9433ee18381637df2244e"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/six-owner-rust-stdio-root-review.json",
+      "blob": "fcd93a520245261de8fe1e35403151d22ee3da9c",
+      "bytes": 914,
+      "sha256": "add8ad7560cdd1822b184ef0b129a0ce0e6144246ab09dbe6d6b44622893f143"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/selected-trust-live-method.json",
+      "blob": "8c7d9dc1e68e718864c13c84fb4ae254318083fc",
+      "bytes": 142875,
+      "sha256": "fe65a34d4f8c6ef2cd97229f8796127ff178ff8ef311218929de1d0faaafc6fa"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/selected-trust-independent-review.json",
+      "blob": "dd70ab4222bb561c598de71405ac5c202495c306",
+      "bytes": 6589,
+      "sha256": "17f3f2d8c30e9c74858928629f8517992a4054c3572a3f98ff54e079d3d508d7"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/selected-trust-root-review.json",
+      "blob": "822c95227b13450ebec289eccfb9a3c6326bd8b2",
+      "bytes": 2956,
+      "sha256": "04590dcc91fc2c1420736ecac9d3dc289af4f563b1a2c6b49ef69e41e25bd7df"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/platform-original-route-review.json",
+      "blob": "7ee2c2d28721e5f7b06e8226485b910a0df19422",
+      "bytes": 2951,
+      "sha256": "9ac54dbf84d8b0df58dfd66ba9711713a776e9adaa5402bf69afc4b70c184d39"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/keyword-original-recovery-read-failures.json",
+      "blob": "8e0aacb84bfd9740786624273d27049c0d01af75",
+      "bytes": 10055,
+      "sha256": "61b4d2b8e4b73d46ae5c897cbdbf3cfbcec86f970711f1ad2c9d1b4f3047df82"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/index.json",
+      "blob": "0977e242206c9d6a61a56d8725df2989760234f3",
+      "bytes": 44699,
+      "sha256": "9a3db4444495f0d13ae0fc7ea1403a29efa292465c8f26340220f028bb43166e"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-93269/index.json",
+      "blob": "336d51326e30d923d80e3e7f2792eb6aac771dbc",
+      "bytes": 31454,
+      "sha256": "bc03d4275c1b29ed3ab81f4ef8bbc1d427946c7e47e7e0a7d18151032d65b4c7"
+    },
+    {
+      "path": "docs/CURRENT.md",
+      "blob": "43542d286c69df1cfbde7dcbd65edbba99ce5ceb",
+      "bytes": 8347,
+      "sha256": "744859e0a32e751b29b6fbaed44bb0318305ca1afbbb578bc920e043e3275d0b"
+    },
+    {
+      "path": "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md",
+      "blob": "1dd3cf0d027774cae52ad1bf80560d018a85f56c",
+      "bytes": 130335,
+      "sha256": "666d78aedbce038ec5ed2308b5b3373c331e96d20ef8cf2357bd876ecc9a10fc"
+    },
+    {
+      "path": "docs/audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json",
+      "blob": "3ea8ca2b42514b89982e193ee22cd2c7544caa75",
+      "bytes": 318688,
+      "sha256": "8f8613d720fb9459b6ee8b455ced7186c5e9cde3ef5f56ff81839e88b7ab8d1d"
+    }
+  ],
+  "self_hash_not_embedded": true,
+  "new_qualification_executions_for_documentation": 0,
+  "old_failures_unknowns_retained": true,
+  "unread_artifact_bytes_not_invented": true,
+  "main_merge": false,
+  "production_activation": false,
+  "forty_hours_elapsed_claimed": false
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "hepta.audit.core-arm64-composition-repair-cold-quota-failure-phase.v1",
+  "preceding_originals_blob": "59dec200d148597f23b6b73f25feb47335a69b20",
+  "directory_original": {
+    "content": [
+      {
+        "type": "text",
+        "text": "before-git-patch.stderr\t0B\nbefore-git-patch.stdout\t223KB\nbefore-git-stages.stderr\t0B\nbefore-git-stages.stdout\t334KB\nbefore-git-tree.stderr\t0B\nbefore-git-tree.stdout\t41B\ncli.stderr\t0B\ncli.stdout\t0B\ncommand.json\t687B\nhia-cold.cold/process-owner.json\t0B\nhia-cold.cold/process-owner.json.request.json\t1KB\nhia-cold.cold/process-owner.json.stderr.log\t0B\nhia-cold.cold/process-owner.json.stdout.log\t0B\nhia-cold.cold/request.json\t113KB\nhia-cold.cold/stderr.log\t0B\nhia-cold.cold/stdout.log\t0B\nhia-cold.json\t0B\nlive-index-before.bin\t395KB\nmetadata-before.json\t464B\nobserver-index-before.bin\t395KB\nsource-after.json\t0B\nsource-before.json\t904KB\nsummary.json\t0B"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "files": [
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/command.json",
+      "sha256": "1323fbf308d6a04517e0f6f6f4501cee779e8d7839c356a5d65facfdec5199c7",
+      "size": 687,
+      "text": "{\n  \"argv\": [\n    \"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\n    \"-B\",\n    \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta/tools/replay_hia_selfhost_cold.py\",\n    \"--output\",\n    \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.json\"\n  ],\n  \"cwd\": \"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/Hepta\",\n  \"official_cleanup_seconds\": 3,\n  \"official_owner_seconds\": 180,\n  \"outer_capture_watchdog_seconds\": 195,\n  \"source_manifest_sha256\": \"d397bd359ccb4d8bb91b25d779bba93bcca3c785d7db426b1e6bc8e812444c17\",\n  \"watchdog_scope\": \"outer metadata/CLI transport only; never extends official qualification\"\n}\n",
+      "version": "50:50715058:687:1797079455236221485:1797079455236221485"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/metadata-before.json",
+      "sha256": "16ee204d72faa7eb50401f97eb0cb9055a27fc89ad0085288b387460969bd061",
+      "size": 464,
+      "text": "{\n  \"HEAD\": {\n    \"bytes\": 61,\n    \"sha256\": \"b35806ab95272523626a8c8d81daf9fbb7b9c71a4a8fb969aca6c943be27363f\"\n  },\n  \"index\": {\n    \"bytes\": 404692,\n    \"sha256\": \"812ea70c6d1c82e8df682aa37d0ce04ca45718e691a5b46a3a14ce8f8e0f742b\"\n  },\n  \"patch_sha256\": \"fdd13e04775bcdc1922053c79c6beac4d47670110d959138d6b182defa8ff18f\",\n  \"stage_sha256\": \"2b65d84e156a9703bc79d37ee9aee883f470634ef802ed4ee8437cc212972956\",\n  \"tree\": \"bf2838a1c7eeba0f2cb63c242e08db4f8f38ca7d\"\n}\n",
+      "version": "50:50715057:464:1797079455236189558:1797079455236189558"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/process-owner.json.request.json",
+      "sha256": "ae3bc86ebd6598e63446229c319a2ab2b7e22c2ca4f7c82173b6bb5ef4bfce02",
+      "size": 1476,
+      "text": "{\"cleanup_seconds\":3,\"command\":[\"/tmp/hepta-ci-followup-ai395-a6095-271b/venv/bin/python\",\"-I\",\"-S\",\"-B\",\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/source/tools/qualify_hia_selfhost.py\",\"--output\",\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/qualification.json\"],\"cwd\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/home\",\"deadline_ns\":4105397661948293,\"env\":{\"HOME\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/home\",\"LANG\":\"C.UTF-8\",\"LC_ALL\":\"C.UTF-8\",\"PATH\":\"/usr/bin:/bin\",\"TMPDIR\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/tmp\",\"TZ\":\"UTC\"},\"implementation_sha256\":\"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\"parent_pid\":2595749,\"qualification_seconds\":180,\"receipt_path\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/process-owner.json\",\"schema\":\"hepta.hia.selfhost-process-owner.v1\",\"started_ns\":4105217661948293,\"stderr_path\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/stderr.log\",\"stdout_path\":\"/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/stdout.log\"}\n",
+      "version": "50:50716101:1476:1797079455358027307:1797079455358027307"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.cold/process-owner.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "text": "",
+      "version": "50:50720609:0:1797079479729347992:1797079479729347992"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/hia-cold.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "text": "",
+      "version": "50:50720610:0:1797079479807318116:1797079479807318116"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/cli.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "text": "",
+      "version": "50:50720612:0:1797079479816348878:1797079479816348878"
+    },
+    {
+      "eof": true,
+      "path": "/tmp/hepta-a6095-core-arm64-composition-v2-repair01/qualifications/matching-cold-attempt01/cli.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "text": "",
+      "version": "50:50720611:0:1797079479815970546:1797079479815970546"
+    }
+  ],
+  "observed": "Official replay was invoked and its owner request exists. Both cold and owner reports are zero bytes. No complete qualification or cleanup receipt is available; do not infer their content."
+}

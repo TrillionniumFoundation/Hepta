@@ -1,0 +1,230 @@
+{
+  "plan": {
+    "schema": "hepta.audit.runtime-six-owner-source-plan.v1",
+    "state": "METHOD_FROZEN_BINDING_PENDING_METADATA",
+    "method": {
+      "bytes": 15646,
+      "sha256": "8c42d003cef75b00bb6d694a5ea7d152fedb6cd9ce020533a8c55042f05adb43",
+      "git_blob": "909b2eb925faf0d9bc34b1e86d6066932bc7c933"
+    },
+    "base_commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "producer_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "selectors": [
+      {
+        "name": "hia-catalog",
+        "args": [
+          "-I",
+          "-B",
+          "tests/hia_mcp_catalog_tests.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 11
+      },
+      {
+        "name": "joint-source-controls",
+        "args": [
+          "-I",
+          "-B",
+          "tests/test_hia_native_helper_mcp_integration.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 90
+      },
+      {
+        "name": "rea-mapping-controls",
+        "args": [
+          "-I",
+          "-B",
+          "tests/rea_compatibility_ledger_tests.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 29
+      },
+      {
+        "name": "runtime-ci-contract",
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_runtime_ci_contract.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 6
+      },
+      {
+        "name": "rea-mapping",
+        "args": [
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "expected_exit": 0,
+        "expected_mapping": true
+      },
+      {
+        "name": "rea-parity-remains-open",
+        "args": [
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping",
+          "--require-parity"
+        ],
+        "expected_exit": 3,
+        "expected_mapping": true
+      }
+    ],
+    "budget": {
+      "total_seconds": 180,
+      "command_seconds": 60,
+      "cleanup_seconds": 3,
+      "reserve_seconds": 15,
+      "origin": "New declared source supervisor allowance retained from the prior source gates; no source-test assertion or internal workload limit changed"
+    },
+    "source_inputs": [
+      "Exact metadata PASS summary, actual candidate freeze and all-5365-file map, each size/SHA",
+      "Actual private base HEAD93269/tree8f8 and live index from metadata, candidate tree in separate private index",
+      "No old-pair qualification transferred; 95 future Rust filter count remains unexecuted"
+    ],
+    "outputs": "12 raw original command streams plus original per-command exits/counts, 11/90/29/6 separately; mapping exit0 and required-parity exit3 stay distinct; complete source/tool/HEAD/index/input checks before and after.",
+    "boundaries": {
+      "source_controls_only": true,
+      "crate_build": false,
+      "native": false,
+      "SMT": false,
+      "MCP": false,
+      "target_execution": false,
+      "rea_open": 229,
+      "rea_qualified": 0,
+      "raw_reference_authenticity": "NOT_REVERIFIED",
+      "own_process_group_cleanup": true,
+      "subreaper_ECHILD_claim": false
+    },
+    "actual_tree_or_source_filled": false,
+    "allowed_to_launch": false,
+    "prerequisite": "Metadata v1r1 must first complete and preserve full actual 13-path freeze. Only those actual values may replace template nulls; final bound method/request are separate immutable records."
+  },
+  "method": "#!/usr/bin/env python3\n\"\"\"Six-owner source controls under one new bounded supervisor; no Rust/native/MCP qualification.\"\"\"\nimport argparse, hashlib, json, os, re, signal, stat, subprocess, sys, time, traceback\nfrom pathlib import Path\ndef sha(raw): return hashlib.sha256(raw).hexdigest()\ndef git_blob(raw): return hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\\0\"+raw).hexdigest()\ndef enc(value): return (json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+\"\\n\").encode()\ndef require(value,message):\n    if not value: raise RuntimeError(message)\ndef record(path,value):\n    raw=enc(value)\n    with Path(path).open(\"xb\") as s: s.write(raw); s.flush(); os.fsync(s.fileno())\n    return {\"path\":str(path),\"bytes\":len(raw),\"sha256\":sha(raw)}\ndef identity(path):\n    invocation=Path(path).absolute(); resolved=invocation.resolve(strict=True)\n    require(stat.S_ISREG(resolved.stat().st_mode),\"tool must be regular\")\n    raw=resolved.read_bytes()\n    return {\"invocation\":str(invocation),\"resolved\":str(resolved),\"bytes\":len(raw),\"sha256\":sha(raw)}\ndef command(label,argv,*,cwd,env,cap=60,expected=0,reserve=0,stdin=None):\n    require(DEADLINE-time.monotonic()>reserve,\"absolute deadline exhausted before \"+label)\n    require(Path(str(argv[0])).is_absolute(),\"absolute invocation required\")\n    row={\"label\":label,\"argv\":[str(x) for x in argv],\"cwd\":str(cwd),\"status\":\"STARTED\",\"cap_seconds\":cap,\"expected_exit\":expected}\n    COMMANDS.append(row); start=time.monotonic(); proc=None; failure=None\n    outpath=EVIDENCE/(label+\".stdout\"); errpath=EVIDENCE/(label+\".stderr\")\n    with outpath.open(\"xb\") as out,errpath.open(\"xb\") as err:\n        try:\n            proc=subprocess.Popen(row[\"argv\"],cwd=cwd,env=env,stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,\n                stdout=out,stderr=err,start_new_session=True)\n            row[\"pid\"]=proc.pid\n            proc.communicate(input=stdin,timeout=min(cap,max(.001,DEADLINE-time.monotonic()-reserve)))\n            row[\"returncode\"]=proc.returncode\n            require(proc.returncode==expected,label+\": unexpected original exit \"+str(proc.returncode))\n            row[\"status\"]=\"COMPLETED\"\n        except BaseException as exc:\n            failure=exc; row[\"status\"]=\"FAILED\"; row[\"error\"]=type(exc).__name__+\": \"+str(exc)\n            if proc is not None and proc.poll() is None:\n                cleanup_deadline=min(DEADLINE+3,time.monotonic()+3)\n                try:\n                    os.killpg(proc.pid,signal.SIGKILL); proc.wait(timeout=max(.001,cleanup_deadline-time.monotonic()))\n                    row[\"own_process_group_killed\"]=True; row[\"returncode_after_cleanup\"]=proc.returncode\n                except BaseException as cleanup: row[\"cleanup_error\"]=type(cleanup).__name__+\": \"+str(cleanup)\n        finally: row[\"elapsed_seconds\"]=time.monotonic()-start\n    for key,path in ((\"stdout\",outpath),(\"stderr\",errpath)):\n        raw=path.read_bytes(); row[key]={\"path\":str(path),\"bytes\":len(raw),\"sha256\":sha(raw)}\n    if failure is not None: raise failure\n    return outpath.read_bytes(),errpath.read_bytes(),row\ndef git(label,root,*tail,stdin=None):\n    return command(label,[GIT,\"-C\",str(root),*tail],cwd=root,env=GIT_ENV,stdin=stdin)[0]\ndef metadata(label,root):\n    gd=git(label+\"-git-dir\",root,\"rev-parse\",\"--absolute-git-dir\").decode().strip()\n    return {\"head\":git(label+\"-head\",root,\"rev-parse\",\"HEAD\").decode().strip(),\n        \"head_tree\":git(label+\"-tree\",root,\"rev-parse\",\"HEAD^{tree}\").decode().strip(),\n        \"index_sha256\":sha((Path(gd)/\"index\").read_bytes())}\ndef source_map(label,root,tree,expected_count=5365):\n    result={}\n    for row in git(label+\"-tree\",root,\"ls-tree\",\"-rz\",\"--full-tree\",tree).split(b\"\\0\"):\n        if not row: continue\n        left,raw_path=row.split(b\"\\t\",1); mode,kind,blob=left.decode().split(); path=raw_path.decode()\n        require(kind==\"blob\" and not Path(path).is_absolute() and \"..\" not in Path(path).parts,\"invalid tree entry\")\n        item=root/path; st=item.lstat()\n        if mode==\"120000\":\n            require(stat.S_ISLNK(st.st_mode),\"source symlink mismatch\"); raw=os.readlink(item).encode()\n        else:\n            require(mode in {\"100644\",\"100755\"} and stat.S_ISREG(st.st_mode) and not item.is_symlink(),\"source type mismatch\")\n            require(st.st_uid==os.getuid() and st.st_nlink==1 and not(st.st_mode&0o022),\"source custody mismatch: \"+path)\n            require(bool(st.st_mode&0o111)==(mode==\"100755\"),\"source mode mismatch: \"+path); raw=item.read_bytes()\n        item_id={\"mode\":mode,\"bytes\":len(raw),\"sha256\":sha(raw),\"git_blob\":git_blob(raw)}\n        require(item_id[\"git_blob\"]==blob,\"source blob mismatch: \"+path); result[path]=item_id\n        require(time.monotonic()<DEADLINE,\"source observation deadline exhausted\")\n    require(len(result)==expected_count,\"source count mismatch\")\n    receipt=record(EVIDENCE/(label+\".json\"),result)\n    receipt.update(files=len(result),source_bytes=sum(x[\"bytes\"] for x in result.values()),tree=tree)\n    return result,receipt\n\np=argparse.ArgumentParser()\np.add_argument(\"--self-sha256\",required=True)\np.add_argument(\"--binding\",required=True)\np.add_argument(\"--binding-sha256\",required=True)\np.add_argument(\"--absolute-deadline\",type=float,required=True)\nargs=p.parse_args()\nSTART=time.monotonic();DEADLINE=args.absolute_deadline\nrequire(sys.flags.isolated==1 and sys.dont_write_bytecode and sys.flags.optimize==0,\"isolated non-optimized Python required\")\nrequire(START<DEADLINE<=START+180,\"new source supervisor total 180 seconds exceeded\")\nbinding_raw=Path(args.binding).read_bytes()\nrequire(sha(binding_raw)==args.binding_sha256,\"source binding drift\")\nbinding=json.loads(binding_raw)\nrequire(binding[\"schema\"]==\"hepta.audit.runtime-six-owner-source-binding.v1\"\n    and binding[\"state\"]==\"FROZEN_FOR_SOURCE_AFTER_METADATA\",\"actual metadata binding is not frozen\")\nrequire(binding[\"base_commit\"]==\"93269cf7e158d4dd51125c3cee5929af6e3d32d7\"\n    and binding[\"base_tree\"]==\"8f8f47c9442139993cadd224dd5cd00bb90cecc7\"\n    and binding[\"producer_commit\"]==\"04874475c36ef4548f99bbb9c6948d3bc3e7c0a5\"\n    and binding[\"producer_tree\"]==\"146b81935adce50218282855464ccdf1cb8f92ec\"\n    and binding[\"catalog_sha256\"]==\"1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a\",\n    \"source pair changed\")\nrequire(re.fullmatch(r\"[0-9a-f]{40}\",binding[\"candidate_tree\"] or \"\") and binding[\"source_files\"]==5365,\n    \"missing actual candidate tree\")\nTASK=Path(\"/home/qq/hepta-runtime-six-owner-on-ssh-a6095-v1\")\nROOT=TASK/\"Runtime\";GIT=\"/usr/bin/git\"\nrequire(str(TASK)==binding[\"task_root\"] and str(ROOT)==binding[\"source_root\"],\"source task path changed\")\nos.umask(0o022)\nEVIDENCE=TASK/\"evidence\"/\"source-attempt01\";EVIDENCE.mkdir(mode=0o700,exist_ok=False)\nCOMMANDS=[]\nGIT_ENV={**os.environ,\"GIT_OPTIONAL_LOCKS\":\"0\",\"GIT_NO_LAZY_FETCH\":\"1\",\"GIT_TERMINAL_PROMPT\":\"0\",\"TMPDIR\":str(TASK/\"tmp\")}\nREPORT={\"schema\":\"hepta.audit.runtime-six-owner-source-result.v1\",\"status\":\"STARTED\",\n \"base_commit\":binding[\"base_commit\"],\"candidate_tree\":binding[\"candidate_tree\"],\n \"producer_commit\":binding[\"producer_commit\"],\"producer_tree\":binding[\"producer_tree\"],\n \"catalog_sha256\":binding[\"catalog_sha256\"],\"commands\":COMMANDS,\n \"budgets\":binding[\"budget\"],\"scope\":\"Independent 11/90/29/6 source suites plus original mapping checks\",\n \"cargo\":False,\"native\":False,\"solver\":False,\"MCP\":False,\"target_execution\":False,\n \"detached_descendant_containment\":False,\n \"original_pair_results_transferred\":False}\nfailure=None\ninputs={}\ndef checked_original(key,expected_path):\n item=binding[key]\n require(isinstance(item,dict) and item[\"path\"]==str(expected_path)\n     and re.fullmatch(r\"[0-9a-f]{64}\",item[\"sha256\"]),\"original metadata locator changed: \"+key)\n path=Path(item[\"path\"]);st=path.lstat()\n require(stat.S_ISREG(st.st_mode) and not path.is_symlink() and st.st_uid==os.getuid()\n     and st.st_nlink==1 and not(st.st_mode&0o022),\"metadata custody changed\")\n raw=path.read_bytes()\n require(len(raw)==item[\"bytes\"] and sha(raw)==item[\"sha256\"],\"original metadata bytes changed\")\n inputs[key]={\"path\":str(path),\"bytes\":len(raw),\"sha256\":sha(raw)}\n return json.loads(raw)\ntry:\n require(sys.platform==\"linux\" and os.getuid()!=0,\"non-root Linux source controller required\")\n for key in (\"GIT_DIR\",\"GIT_COMMON_DIR\",\"GIT_OBJECT_DIRECTORY\",\"GIT_ALTERNATE_OBJECT_DIRECTORIES\",\n             \"GIT_INDEX_FILE\",\"LD_PRELOAD\",\"PYTHONPATH\",\"PYTHONHOME\"):\n  require(not os.environ.get(key),\"ambient source/import override refused: \"+key)\n require(not any(k.startswith((\"HEPTA_HIA_\",\"HIA_TRANSPORT_\")) for k in os.environ),\"ambient HIA selection refused\")\n REPORT[\"method_before\"]=identity(__file__)\n require(REPORT[\"method_before\"][\"sha256\"]==args.self_sha256,\"source method changed\")\n require(binding[\"budget\"]=={\"total_seconds\":180,\"command_seconds\":60,\"cleanup_seconds\":3,\"reserve_seconds\":15,\n   \"origin\":\"New declared source supervisor allowance retained from the prior source gates; no source-test assertion or internal workload limit changed\"},\n   \"source limits changed\")\n REPORT[\"tools_before\"]={\"python\":identity(sys.executable),\"git\":identity(GIT)}\n require(REPORT[\"tools_before\"][\"python\"][\"sha256\"]==binding[\"python\"][\"sha256\"]\n     ==\"52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41\"\n     and REPORT[\"tools_before\"][\"git\"][\"sha256\"]==binding[\"git\"][\"sha256\"]\n     ==\"d568b97d259381d6dc350a67339e62f1043b8136a08783e1a956e0b80907aac7\",\n     \"original tools changed\")\n meta=checked_original(\"metadata_summary\",TASK/\"evidence\"/\"metadata-summary.json\")\n freeze=checked_original(\"freeze\",TASK/\"evidence\"/\"candidate-freeze.json\")\n expected=checked_original(\"full_source_map\",TASK/\"evidence\"/\"candidate-source.json\")\n require(meta[\"status\"]==\"PASS\" and meta[\"candidate_tree\"]==freeze[\"candidate_tree\"]==binding[\"candidate_tree\"]\n     and freeze[\"schema\"]==\"hepta.audit.runtime-six-owner-on-ssh.freeze.v1\"\n     and freeze[\"status\"]==\"METADATA_ONLY_UNQUALIFIED\" and freeze[\"producer_commit\"]==binding[\"producer_commit\"]\n     and freeze[\"catalog_sha256\"]==binding[\"catalog_sha256\"] and freeze[\"generated_twice_idempotent\"] is True\n     and freeze[\"rea_open\"]==229 and freeze[\"rea_qualified\"]==0,\"actual metadata prerequisite failed\")\n require(len(expected)==5365 and len(freeze[\"files\"])==13\n     and freeze[\"source\"][\"sha256\"]==inputs[\"full_source_map\"][\"sha256\"],\"metadata source identity changed\")\n REPORT[\"input_metadata\"]=inputs\n REPORT[\"metadata_before\"]=metadata(\"private-before\",ROOT)\n untracked_before=git(\"untracked-before\",ROOT,\"ls-files\",\"--others\",\"--exclude-standard\",\"-z\")\n require(not untracked_before,\"unexpected untracked source before controls\")\n require(REPORT[\"metadata_before\"]==meta[\"private_metadata_after\"]\n     and REPORT[\"metadata_before\"][\"head\"]==binding[\"base_commit\"]\n     and REPORT[\"metadata_before\"][\"head_tree\"]==binding[\"base_tree\"],\"source live HEAD/index changed\")\n before,REPORT[\"source_before\"]=source_map(\"source-before\",ROOT,binding[\"candidate_tree\"],5365)\n require(before==expected,\"full candidate source differs from frozen map\")\n require(sha((ROOT/\"src/mcp/hia_tool_catalog.json\").read_bytes())==binding[\"catalog_sha256\"],\"catalog drift\")\n exact_commands=[\n  {\"name\":\"hia-catalog\",\"args\":[\"-I\",\"-B\",\"tests/hia_mcp_catalog_tests.py\",\"-v\"],\"expected_exit\":0,\"expected_tests\":11},\n  {\"name\":\"joint-source-controls\",\"args\":[\"-I\",\"-B\",\"tests/test_hia_native_helper_mcp_integration.py\",\"-v\"],\"expected_exit\":0,\"expected_tests\":90},\n  {\"name\":\"rea-mapping-controls\",\"args\":[\"-I\",\"-B\",\"tests/rea_compatibility_ledger_tests.py\",\"-v\"],\"expected_exit\":0,\"expected_tests\":29},\n  {\"name\":\"runtime-ci-contract\",\"args\":[\"-B\",\"-m\",\"unittest\",\"discover\",\"-s\",\"scripts\",\"-p\",\"test_runtime_ci_contract.py\",\"-v\"],\"expected_exit\":0,\"expected_tests\":6},\n  {\"name\":\"rea-mapping\",\"args\":[\"-B\",\"scripts/rea_compatibility_ledger.py\",\"check-mapping\"],\"expected_exit\":0,\"expected_mapping\":True},\n  {\"name\":\"rea-parity-remains-open\",\"args\":[\"-B\",\"scripts/rea_compatibility_ledger.py\",\"check-mapping\",\"--require-parity\"],\"expected_exit\":3,\"expected_mapping\":True}\n ]\n require(binding[\"commands\"]==exact_commands,\"source command selectors or counts changed\")\n REPORT[\"source_suites\"]=[]\n for spec in exact_commands:\n  out,err,row=command(spec[\"name\"],[sys.executable,*spec[\"args\"]],cwd=ROOT,env=GIT_ENV,\n      cap=60,expected=spec[\"expected_exit\"],reserve=15)\n  if \"expected_tests\" in spec:\n   stream=(out+b\"\\n\"+err).decode(\"utf-8\",\"strict\")\n   counts=re.findall(r\"^Ran ([0-9]+) tests? in ([0-9.]+)s$\",stream,re.M)\n   require(len(counts)==1 and int(counts[0][0])==spec[\"expected_tests\"],\"actual unittest count changed: \"+spec[\"name\"])\n   require(re.search(r\"\\nOK\\s*$\",stream) is not None,\"unittest failure/skip/incomplete result: \"+spec[\"name\"])\n   REPORT[\"source_suites\"].append({\"name\":spec[\"name\"],\"tests\":int(counts[0][0]),\n      \"unittest_seconds\":float(counts[0][1]),\"skips\":0,\"original_exit\":row[\"returncode\"],\n      \"stdout\":row[\"stdout\"],\"stderr\":row[\"stderr\"]})\n  else:\n   require(not err,\"mapping command emitted unexpected diagnostics\")\n   value=json.loads(out)\n   require(value[\"mapping_check\"]==\"PASS\" and value[\"raw_reference_authenticity\"]==\"NOT_REVERIFIED\"\n       and value[\"parity_gate\"]==\"OPEN\" and value[\"open_tools\"]==229 and value[\"qualified_tools\"]==0,\n       \"mapping/open parity boundary changed\")\n   row[\"parsed_mapping\"]=value\n REPORT[\"status\"]=\"EXECUTED_PENDING_FINAL_IDENTITY\"\nexcept BaseException as exc:\n failure=exc;REPORT[\"status\"]=\"FAIL\";REPORT[\"error\"]=type(exc).__name__+\": \"+str(exc)\n REPORT[\"traceback\"]=traceback.format_exc()\nfinally:\n try:\n  if \"source_before\" in REPORT:\n   after,REPORT[\"source_after\"]=source_map(\"source-after\",ROOT,binding[\"candidate_tree\"],5365)\n   require(after==before==expected,\"source changed during controls\")\n  if \"metadata_before\" in REPORT:\n   REPORT[\"metadata_after\"]=metadata(\"private-after\",ROOT)\n   require(REPORT[\"metadata_after\"]==REPORT[\"metadata_before\"],\"source HEAD/index changed during controls\")\n   require(git(\"untracked-after\",ROOT,\"ls-files\",\"--others\",\"--exclude-standard\",\"-z\")==untracked_before,\n       \"untracked source changed during controls\")\n  if \"tools_before\" in REPORT:\n   REPORT[\"tools_after\"]={name:identity(item[\"invocation\"]) for name,item in REPORT[\"tools_before\"].items()}\n   require(REPORT[\"tools_after\"]==REPORT[\"tools_before\"],\"source tools changed\")\n  for key,item in inputs.items():\n   raw=Path(item[\"path\"]).read_bytes()\n   require(len(raw)==item[\"bytes\"] and sha(raw)==item[\"sha256\"],\"original metadata changed during controls\")\n  require(sha(Path(args.binding).read_bytes())==args.binding_sha256,\"binding changed\")\n  REPORT[\"method_after\"]=identity(__file__)\n  require(REPORT[\"method_after\"]==REPORT.get(\"method_before\"),\"source method changed\")\n  require(time.monotonic()<DEADLINE,\"source supervisor deadline exhausted\")\n  if failure is None:\n   require(len(REPORT[\"source_suites\"])==4 and [x[\"tests\"] for x in REPORT[\"source_suites\"]]==[11,90,29,6],\n       \"incomplete original suites\")\n   REPORT[\"status\"]=\"PASS\"\n except BaseException as exc:\n  REPORT[\"final_identity_hold\"]=type(exc).__name__+\": \"+str(exc)\n  if failure is None:failure=exc;REPORT[\"status\"]=\"FAIL\";REPORT[\"error\"]=REPORT[\"final_identity_hold\"]\n REPORT[\"elapsed_seconds\"]=time.monotonic()-START\n receipt=record(EVIDENCE/\"summary.json\",REPORT)\n print(json.dumps({\"status\":REPORT[\"status\"],\"summary\":receipt,\"candidate_tree\":binding[\"candidate_tree\"],\n  \"error\":REPORT.get(\"error\"),\"source_suites\":[x[\"tests\"] for x in REPORT.get(\"source_suites\",[])],\n  \"rea_open\":229,\"rea_qualified\":0,\"new_native_or_Cargo\":False},sort_keys=True))\nif failure is not None:raise SystemExit(1)\n",
+  "binding_template": {
+    "schema": "hepta.audit.runtime-six-owner-source-binding.v1",
+    "state": "PENDING_ACTUAL_METADATA",
+    "source_root": "/home/qq/hepta-runtime-six-owner-on-ssh-a6095-v1/Runtime",
+    "task_root": "/home/qq/hepta-runtime-six-owner-on-ssh-a6095-v1",
+    "base_commit": "93269cf7e158d4dd51125c3cee5929af6e3d32d7",
+    "base_tree": "8f8f47c9442139993cadd224dd5cd00bb90cecc7",
+    "producer_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "producer_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "catalog_sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+    "source_files": 5365,
+    "candidate_tree": null,
+    "full_source_map": null,
+    "metadata_summary": null,
+    "freeze": null,
+    "commands": [
+      {
+        "name": "hia-catalog",
+        "args": [
+          "-I",
+          "-B",
+          "tests/hia_mcp_catalog_tests.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 11
+      },
+      {
+        "name": "joint-source-controls",
+        "args": [
+          "-I",
+          "-B",
+          "tests/test_hia_native_helper_mcp_integration.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 90
+      },
+      {
+        "name": "rea-mapping-controls",
+        "args": [
+          "-I",
+          "-B",
+          "tests/rea_compatibility_ledger_tests.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 29
+      },
+      {
+        "name": "runtime-ci-contract",
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_runtime_ci_contract.py",
+          "-v"
+        ],
+        "expected_exit": 0,
+        "expected_tests": 6
+      },
+      {
+        "name": "rea-mapping",
+        "args": [
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping"
+        ],
+        "expected_exit": 0,
+        "expected_mapping": true
+      },
+      {
+        "name": "rea-parity-remains-open",
+        "args": [
+          "-B",
+          "scripts/rea_compatibility_ledger.py",
+          "check-mapping",
+          "--require-parity"
+        ],
+        "expected_exit": 3,
+        "expected_mapping": true
+      }
+    ],
+    "python": {
+      "path": "/usr/bin/python3.14",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+    },
+    "git": {
+      "path": "/usr/bin/git",
+      "sha256": "d568b97d259381d6dc350a67339e62f1043b8136a08783e1a956e0b80907aac7"
+    },
+    "budget": {
+      "total_seconds": 180,
+      "command_seconds": 60,
+      "cleanup_seconds": 3,
+      "reserve_seconds": 15,
+      "origin": "New declared source supervisor allowance retained from the prior source gates; no source-test assertion or internal workload limit changed"
+    },
+    "metadata_only": false,
+    "scope": "Source controls and original REA mapping refusal only; no Cargo/native/SMT/MCP/target execution",
+    "expected": {
+      "catalog_controls": 11,
+      "source_controls": 90,
+      "rea_controls": 29,
+      "ci_contract_controls": 6,
+      "mapper_exit": 0,
+      "parity_exit": 3,
+      "rea_open": 229,
+      "rea_qualified": 0
+    }
+  }
+}

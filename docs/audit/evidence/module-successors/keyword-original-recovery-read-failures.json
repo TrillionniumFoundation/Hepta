@@ -1,0 +1,157 @@
+{
+  "schema": "hepta.audit.keyword-original-readonly-blockers.v1",
+  "download_originals_blob": "690752901f0020381238c749d7a6fc1440ed307e",
+  "download_launch_and_outcome": "UNKNOWN; no job id returned; never replayed",
+  "native_sdk_payloads": [
+    {
+      "kind": "file_info",
+      "operation_id": "a9a927f3671971a0d189560b36cae56629b1110c6cfadcb632a0bf33460261a2",
+      "bytes": 228,
+      "sha256": "404677cf4eb1535a9c1142380267b7c670ea81e7c739dec42400b1bc026c368f",
+      "raw": "{\"resultType\":\"complete\",\"content\":[{\"type\":\"text\",\"text\":\"remote helper on ai395-lan failed with 1\\nstdout:\\n\\nstderr:\\nFileNotFoundError: [Errno 2] No such file or directory: 'incoming-payload-https-v1.json'\"}],\"isError\":true}",
+      "parsed": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'incoming-payload-https-v1.json'"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "kind": "process_list",
+      "operation_id": "f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9",
+      "bytes": 206,
+      "sha256": "441e5ffd124b041cacdbb699b4618854e3ca271ef6efc5de0cb5a81cb81e994e",
+      "raw": "{\"resultType\":\"complete\",\"content\":[{\"type\":\"text\",\"text\":\"Durable job inventory exceeds the 1 MiB response budget; narrow using the configured host filter. No partial inventory returned.\"}],\"isError\":true}",
+      "parsed": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "Durable job inventory exceeds the 1 MiB response budget; narrow using the configured host filter. No partial inventory returned."
+          }
+        ],
+        "isError": true
+      }
+    }
+  ],
+  "originals": {
+    "keyword-https-output-file-info-operation-request-v1": {
+      "idempotency_key": "a6095-keyword-https-original-file-info-v1-09015d66",
+      "operation": {
+        "tool": "file_info",
+        "arguments": {
+          "host": "ai395",
+          "path": "/home/qq/hepta-a6095-keyword-method-input-v1/incoming-payload-https-v1.json"
+        }
+      }
+    },
+    "keyword-https-output-file-info-operation-start-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "tool call error: tool call failed for `codex_apps/h.operation_start`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+        }
+      ],
+      "isError": true
+    },
+    "keyword-https-output-file-info-operation-reconcile01-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"admission_is_not_dispatch_completion\":true,\"async_state\":\"queued\",\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"execution_resume_after_restart\":false,\"idempotency_binding_retained\":true,\"operation_id\":\"a9a927f3671971a0d189560b36cae56629b1110c6cfadcb632a0bf33460261a2\",\"ownership_scope\":\"authenticated_private_operator_credential\",\"reused\":false,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"file_info\"}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-output-file-info-operation-status01-v1-response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"async_state\":\"failed\",\"audit_metadata_available\":true,\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"cancellation_does_not_prove_remote_effect_stopped\":true,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"early_return_async_start_supported\":true,\"execution_resume_after_restart\":false,\"operation_id\":\"a9a927f3671971a0d189560b36cae56629b1110c6cfadcb632a0bf33460261a2\",\"original_payload_is_not_transport_delivery_proof\":true,\"owned_future_active\":false,\"ownership_scope\":\"authenticated_private_operator_credential\",\"payload_available\":true,\"remote_termination_confirmed\":false,\"result_state\":\"stored_observed\",\"retention_max_original_bytes\":1048576,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"file_info\"}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-output-file-info-operation-result00-v1-response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"data_base64\":\"eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJyZW1vdGUgaGVscGVyIG9uIGFpMzk1LWxhbiBmYWlsZWQgd2l0aCAxXG5zdGRvdXQ6XG5cbnN0ZGVycjpcbkZpbGVOb3RGb3VuZEVycm9yOiBbRXJybm8gMl0gTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeTogJ2luY29taW5nLXBheWxvYWQtaHR0cHMtdjEuanNvbicifV0sImlzRXJyb3IiOnRydWV9\",\"delivery_proven\":false,\"eof\":true,\"format\":\"serialized_original_native_sdk_payload_before_operation_metadata_and_transport_normalization\",\"immutable_snapshot\":true,\"next_offset\":228,\"offset\":0,\"operation_id\":\"a9a927f3671971a0d189560b36cae56629b1110c6cfadcb632a0bf33460261a2\",\"ownership_scope\":\"authenticated_private_operator_credential\",\"payload_kind\":\"native_result\",\"result_sha256\":\"404677cf4eb1535a9c1142380267b7c670ea81e7c739dec42400b1bc026c368f\",\"session_scope\":\"authenticated_private_operator_credential\",\"total_bytes\":228}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-original-list-operation-request-v1": {
+      "idempotency_key": "a6095-keyword-https-original-process-list-v1-2c362546",
+      "operation": {
+        "tool": "process_list",
+        "arguments": {
+          "host": "ai395"
+        }
+      }
+    },
+    "keyword-https-original-list-operation-start-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "tool call error: tool call failed for `codex_apps/h.operation_start`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+        }
+      ],
+      "isError": true
+    },
+    "keyword-https-original-list-operation-reconcile01-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"admission_is_not_dispatch_completion\":true,\"async_state\":\"queued\",\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"execution_resume_after_restart\":false,\"idempotency_binding_retained\":true,\"operation_id\":\"f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9\",\"ownership_scope\":\"authenticated_private_operator_credential\",\"reused\":false,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"process_list\"}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-original-list-operation-status05-v1-response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"async_state\":\"failed\",\"audit_metadata_available\":true,\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"cancellation_does_not_prove_remote_effect_stopped\":true,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"delivery_proven\":false,\"early_return_async_start_supported\":true,\"execution_resume_after_restart\":false,\"operation_id\":\"f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9\",\"original_payload_is_not_transport_delivery_proof\":true,\"owned_future_active\":false,\"ownership_scope\":\"authenticated_private_operator_credential\",\"payload_available\":true,\"remote_termination_confirmed\":false,\"result_state\":\"stored_observed\",\"retention_max_original_bytes\":1048576,\"session_scope\":\"authenticated_private_operator_credential\",\"tool_name\":\"process_list\"}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-original-list-operation-result00-v1-response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"authenticated_chatgpt_caller_isolation\":false,\"automatic_retry\":false,\"credential_metadata_resume\":true,\"cross_session_resume\":true,\"data_base64\":\"eyJyZXN1bHRUeXBlIjoiY29tcGxldGUiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJEdXJhYmxlIGpvYiBpbnZlbnRvcnkgZXhjZWVkcyB0aGUgMSBNaUIgcmVzcG9uc2UgYnVkZ2V0OyBuYXJyb3cgdXNpbmcgdGhlIGNvbmZpZ3VyZWQgaG9zdCBmaWx0ZXIuIE5vIHBhcnRpYWwgaW52ZW50b3J5IHJldHVybmVkLiJ9XSwiaXNFcnJvciI6dHJ1ZX0=\",\"delivery_proven\":false,\"eof\":true,\"format\":\"serialized_original_native_sdk_payload_before_operation_metadata_and_transport_normalization\",\"immutable_snapshot\":true,\"next_offset\":206,\"offset\":0,\"operation_id\":\"f97f9c0efdf88555f8c30dae39519580d25df881f4b30700f6a9b3b42d82f8d9\",\"ownership_scope\":\"authenticated_private_operator_credential\",\"payload_kind\":\"native_result\",\"result_sha256\":\"441e5ffd124b041cacdbb699b4618854e3ca271ef6efc5de0cb5a81cb81e994e\",\"session_scope\":\"authenticated_private_operator_credential\",\"total_bytes\":206}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "keyword-https-process-list-page-000-request-v1": {
+      "host": "ai395",
+      "limit": 128
+    },
+    "keyword-https-process-list-page-000-response-v1": {
+      "content": [
+        {
+          "type": "text",
+          "text": "tool call error: tool call failed for `codex_apps/h.process_list_page`\n\nCaused by:\n    Mcp error: -32603: MCP request timed out"
+        }
+      ],
+      "isError": true
+    }
+  },
+  "stage_started": false,
+  "metadata_started": false,
+  "qualification_started": false,
+  "next_scope": "Independent GitHub metadata-only draft, not triggered; no inherited qualification."
+}

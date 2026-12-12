@@ -1,0 +1,220 @@
+{
+  "schema": "hepta.audit.arm64-native-scalar-lowering-qualification.v1",
+  "record_status": "draft_for_review",
+  "sources": {
+    "repository": "https://github.com/TrillionniumFoundation/Hepta",
+    "published_commit": "0aaaec24339c107a0319d8a26d692bd4eb921e26",
+    "published_tree": "ed7f42ddaab997510c212df12e61320ae969f964",
+    "pull_request": 1287,
+    "tracked_files": 3201,
+    "tracked_bytes": 83402141,
+    "full_source_manifest_sha256": "728678ca066022111206dccf1d6fa2f1f8fe9b877b1d7d875f02950749b8bee3",
+    "contract_sha256": "876a08ced92da7867345d8688de4f2297d8f0550c79baba98912c63c436897f4",
+    "source_contract_members": 1003,
+    "closure_including_contract": 1004
+  },
+  "qualification_authority": {
+    "kind": "source_manifest",
+    "official_cold_checkout_kind": "source_export",
+    "no_ancestor_git_identity": true,
+    "published_source_tree_matched": true,
+    "actual_authoring_git_head": "c6d8ea6d0a6406a43aaa4227992510ee8f3374d3",
+    "actual_authoring_index_tree": "ed7f42ddaab997510c212df12e61320ae969f964",
+    "worktree_clean_relative_to_actual_head": false,
+    "actual_diff_sha256": "7b6cf71844e7160a0a95e9a6fef1605d66ae912e2a987072040b5053770a7dc9",
+    "note": "The source-only cold gate admits the exact published source bytes through the official source manifest. This record does not claim a clean checkout whose HEAD is the published commit."
+  },
+  "component": {
+    "host": "Linux x86-64 LP64",
+    "target_objects": [
+      "arm64-apple-macos13 Mach-O64",
+      "aarch64-linux-android ELF64"
+    ],
+    "selection": "explicit standalone API; defaults and MCP selection unchanged",
+    "subset": {
+      "functions": 1,
+      "blocks": 1,
+      "parameters_max": 6,
+      "operations_max": 64,
+      "scalar_types": [
+        "u8",
+        "u32",
+        "u64"
+      ],
+      "operations": [
+        "const",
+        "add",
+        "sub",
+        "mul"
+      ],
+      "ssa_name_bytes_max": 128,
+      "text_bytes_max": 2464
+    },
+    "new_hia_owner": {
+      "source": "examples/hia_bootstrap/arm64_scalar_lowering.hepta",
+      "bytes": 34008,
+      "sha256": "7971dda45b7e752beb01ed40e035757ee5ffbee8d7f189171b7450f2b76bbeaf",
+      "functions": 16,
+      "blocks": 89,
+      "operations": 736
+    },
+    "hia_responsibility": [
+      "complete bounded function validation and original-name lookup",
+      "slot and frame allocation",
+      "bounded traversal and AArch64 instruction bytes",
+      "existing separately admitted HIA object container writes final ELF64 or Mach-O64 bytes"
+    ],
+    "remaining_host_responsibility": [
+      "Core admission",
+      "representation-only input marshalling",
+      "publication and custody",
+      "build and installation orchestration",
+      "Linux x86-64 native component loader"
+    ]
+  },
+  "cold": {
+    "status": "PASS",
+    "attempt_count": 1,
+    "qualification_wall_seconds": 72.494796825,
+    "qualification_limit_seconds": 180,
+    "cleanup_limit_seconds": 3,
+    "outer_checks": {
+      "passed": 11,
+      "total": 11
+    },
+    "nested_checks": {
+      "passed": 5049,
+      "total": 5049
+    },
+    "phases": {
+      "completed": 38,
+      "total": 38,
+      "exceptions": 0
+    },
+    "b_generations_equal": true,
+    "b_image_sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+    "modified_generation_relation": "M1 != M2 == M3 != B3",
+    "m1_sha256": "3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32",
+    "m2_m3_sha256": "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f",
+    "source_and_metadata_stable": true,
+    "owner": {
+      "completed": true,
+      "leader_reaped": true,
+      "observed_echild": true,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "historical_descendant_inventory_complete": false
+    },
+    "evidence": [
+      {
+        "member": "matching-source-cold-attempt01/summary.json",
+        "bytes": 5722,
+        "sha256": "3d971f554e9bb3c4e87151de8dc0d3869bcf1e222d1d45d4ff9ee11543162ec3"
+      },
+      {
+        "member": "matching-source-cold-attempt01/hia-cold.json",
+        "sha256": "b631d8131c9ddf08ed4fc09e83e9a93dbe34868cf2eea6380b9e80255b8687c2"
+      },
+      {
+        "member": "matching-source-cold-attempt01/hia-cold.cold/process-owner.json",
+        "bytes": 1477,
+        "sha256": "beceb4ad44be7b2909cbd0f182152a73472b4147015faaefaa74be299d73dc61"
+      },
+      {
+        "member": "matching-source-cold-attempt01/hia-cold.cold/qualification.evidence/phase-index.json",
+        "bytes": 26800,
+        "sha256": "5eca8eed71ae357c6164a31da4d5058abf96108fa5d8712953ec3e5faa4aaa76"
+      }
+    ]
+  },
+  "matching_controls": {
+    "status": "PASS",
+    "attempt_count": 1,
+    "scope": "MATCHING_SOURCE_COLD_BUILD",
+    "source_tests": 7,
+    "native_tests": 7,
+    "total_tests": 14,
+    "skips": 0,
+    "unittest_seconds": 5.017,
+    "whole_workload_seconds": 5.840311115141958,
+    "qualification_limit_seconds": 180,
+    "cleanup_limit_seconds": 3,
+    "test_command_limit_seconds": 150,
+    "compiler_child_limit_seconds": 20,
+    "package_child_limit_seconds": 120,
+    "whole_function_lowering_calls": 22,
+    "actual_object_outputs": 22,
+    "actual_installed_outputs": 2,
+    "actual_sdist_wheel_and_isolated_install": true,
+    "both_component_compilers_match_same_cold": true,
+    "source_and_metadata_stable": true,
+    "owner": {
+      "completed": true,
+      "leader_reaped": true,
+      "observed_echild": true,
+      "timed_out": false,
+      "cleanup_complete": true
+    },
+    "images": [
+      {
+        "component": "whole-function scalar lowerer",
+        "bytes": 39616,
+        "sha256": "8997e1604755457594f67597c359821a629a5027612126d8760fae567f5b0fab"
+      },
+      {
+        "component": "object container",
+        "bytes": 33077,
+        "sha256": "2a371b7dd44eeadb56ae699cb3a197b0defc8997f11f1f6b4078e2840fdba35a"
+      }
+    ],
+    "evidence": [
+      {
+        "member": "matching-controls-attempt01/qualification-summary.json",
+        "bytes": 12266,
+        "sha256": "ba4194a05f29a7c101732c337a09126e3fc9c6cd8cdb03805629abb8e10adbac"
+      },
+      {
+        "member": "matching-controls-attempt01/matching-fourteen.stderr",
+        "bytes": 3111,
+        "sha256": "93d785b7d960055363475cb3fa0e2eb8f32134d794bae689a14853475d6ed4ad"
+      },
+      {
+        "member": "matching-controls-attempt01/owned-result.json",
+        "bytes": 2873,
+        "sha256": "ab9e2f9fe0fe9540f6188905cfc802c9d7bc7217dea9d8806a785772c3366aff"
+      }
+    ]
+  },
+  "earlier_evidence_preserved": {
+    "source_gate": {
+      "tree": "4b6b5c7859dc6166d81964111f9c57ca6d2085ce",
+      "tests": 25,
+      "source_tests": 7,
+      "workflow_tests": 17,
+      "resource_tests": 1,
+      "status": "PASS",
+      "note": "Preceded the narrow documentation ABI-premise plus contract digest correction. It is not relabelled as a run on the final tree."
+    },
+    "development_gate": {
+      "tree": "ed7f42ddaab997510c212df12e61320ae969f964",
+      "native_tests": 7,
+      "status": "PASS",
+      "scope": "EXPLICIT_DEVELOPMENT_ONLY",
+      "note": "Kept separate from the later matching-source cold and full14 controls."
+    },
+    "metadata_preparation": "One failed API-field reconstruction, two launch-unknown ordinary Git preparations with official unobserved-launch fences, and one failed desktop Git materialization remain preserved. None is counted as a cold run; the unknown histories were not rewritten as failures or successes."
+  },
+  "limits": {
+    "new_arm_target_execution_observed": false,
+    "new_solver_or_supplied_object_refinement_claimed": false,
+    "whole_compiler_or_backend_selfhosted": false,
+    "full_language_accepted": false,
+    "native_execution_is_security_sandboxed": false,
+    "global_safety_proved": false,
+    "performance_advantage_measured": false,
+    "new_runtime_pair_qualified": false,
+    "production_or_default_activation": false,
+    "official_ci_result_asserted_by_this_record": false
+  },
+  "provenance_note": "This public projection was assembled from retained original reports. It contains no private host paths, IP addresses, PIDs or transport keys. Original evidence member names are locators, not newly published repository links. No new qualification was executed to create it."
+}

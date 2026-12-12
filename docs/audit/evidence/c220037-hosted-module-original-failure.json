@@ -1,0 +1,77 @@
+{
+  "schema": "hepta.audit.c220-original-hosted-module-failure.v1",
+  "source_commit": "c22003762a181108dee9278aad86741fc70e0f9c",
+  "source_tree": "06fe6de6ce1e8b475ea9ba3b3c61226b81769e9b",
+  "observed_at": "2026-12-12T09:15:56Z",
+  "run_id": 48941780404,
+  "job_id": 150528258033,
+  "run_attempt": 1,
+  "event": "push",
+  "job_conclusion": "failure",
+  "failure_step": {
+    "number": 12,
+    "name": "Separate keyword-module generations and unchanged native matrix",
+    "log_start_utc": "2026-12-12T08:32:31.583735Z",
+    "log_failure_utc": "2026-12-12T08:35:31.980396Z",
+    "log_boundary_seconds": 180.396661,
+    "log_boundary_is_not_cpu_time": true
+  },
+  "preceding_classic_cold": {
+    "status": "PASS",
+    "outer_checks": 11,
+    "total_outer_checks": 11,
+    "log_boundary_seconds_approx": 174.94,
+    "log_boundary_is_not_internal_cli_wall": true
+  },
+  "original_failure_result": {
+    "nested_native_qualification_pass": false,
+    "nested_source_identity_matches": false,
+    "owned_descendant_cleanup_confirmed": true,
+    "owned_process_completed_before_original_deadline": false,
+    "source_and_predecessor_custody_unchanged": true,
+    "nested_checks": null,
+    "status": "FAIL"
+  },
+  "interpretation": {
+    "nested_report_admission": "The wrapper only accepts nested output when the owned process completes within its original deadline.",
+    "null_is_semantic_failure": false,
+    "phase_completion_and_archive_attribution": "PENDING_ORIGINAL_ARTIFACT_READ",
+    "private_passes_override_hosted_failure": false,
+    "pr_module_step_success_overrides_push_failure": false,
+    "qualification_replayed": false,
+    "budgets_increased": false
+  },
+  "original_full_log": {
+    "utf8_bytes": 60065,
+    "sha256": "1efb7371dfb71b3d36bb2bf47d560d7ba443c2e83456d31bccded2990873f1e1",
+    "full_text_read_by_root": true
+  },
+  "original_artifact": {
+    "id": 16608175468,
+    "name": "hia-keyword-module-evidence",
+    "bytes": 66054914,
+    "sha256": "610aef2e69073587da09ad516818118a578363525ea69f04b78f4240b366ba8c",
+    "download_reference_received": true,
+    "zip_bytes_independently_read_asof_snapshot": false,
+    "member_analysis_asof_snapshot": false
+  },
+  "separate_pr_observation": {
+    "run_id": 48941826692,
+    "source_job": {
+      "id": 150528410533,
+      "conclusion": "success"
+    },
+    "native_job": {
+      "id": 150528410668,
+      "status": "in_progress",
+      "module_step_conclusion": "success",
+      "in_progress_step": 33
+    },
+    "whole_native_success_claimed": false
+  },
+  "source_job": {
+    "id": 150528257882,
+    "conclusion": "success"
+  },
+  "public_projection_omits_private_paths_and_raw_log": true
+}

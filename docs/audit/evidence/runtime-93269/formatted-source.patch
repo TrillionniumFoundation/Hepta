@@ -1,0 +1,998 @@
+diff --git a/docs/HIA_EXECUTION_SSH_TRUST_V1.md b/docs/HIA_EXECUTION_SSH_TRUST_V1.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4dad8b84b9b86ab5f7dfc79f418c1ff41555d305
+--- /dev/null
++++ b/docs/HIA_EXECUTION_SSH_TRUST_V1.md
+@@ -0,0 +1,105 @@
++# Administrator-pinned trust for execution SSH
++
++Status: UNQUALIFIED_DRAFT. This candidate is based on Runtime commit
++692be734bc5cf6623912a972e10bcdf8758d9c98. No source commit, formatting,
++compilation, tests, private SSH session, or hosted qualification is claimed by
++this document. The original 692be + 53e pair and its independent qualification
++remain unchanged.
++
++## Configuration
++
++A configured host can select these two administrator-only fields together:
++
++- ssh_known_hosts_file: an absolute path to a regular known-hosts file.
++- ssh_known_hosts_sha256: the exact lowercase 64-character SHA-256 of its bytes.
++
++The fields are both absent or both present. With both absent, serialization
++omits both keys and the existing direct SSH argument sequence remains unchanged.
++The opt-in requires a Linux controller. It can connect to an otherwise
++supported configured remote platform; it does not change that host's execution
++mode, command capabilities, caller tool parameters, or artifact roots.
++
++The endpoint, user and port continue to come from the existing ssh_target
++administrator value. An explicit ssh://user@127.0.0.1:port URI works without an
++ambient SSH alias. A task-private SSH agent may supply authentication. This
++capability introduces no private-key field, arbitrary SSH option list, new
++caller argument, or change to HOME, global known_hosts or global SSH config.
++
++## Exact trust bytes and lifetime
++
++Before each new direct connection, the transport asynchronously opens, reads
++and obtains metadata with tokio::fs, through the same descriptor opened with
++O_NOFOLLOW and O_NONBLOCK. It requires an
++owned-or-root regular file, a single link, no group/world write, and a length
++between 1 byte and 1 MiB. The same-read buffer must match the administrator
++digest; descriptor and pathname identity, size and timestamps must remain
++stable during that read. Preparation uses the caller's original absolute
++deadline, including before/after checks, and never starts a detached
++preparation task. Timeout or caller cancellation drops the continuation before
++SSH submission. Tokio can still finish a filesystem operation already sent to
++its internal pool; this option does not claim hard cancellation of arbitrary
++filesystem I/O.
++
++The transport copies the verified buffer into a Linux memfd and requires the
++write, grow, shrink and further-sealing seals. Asynchronous writes are flushed
++before sealing; copied bytes are asynchronously read back and compared. The
++conversion to the final owned File awaits any remaining Tokio file operation. OpenSSH receives the parent Runtime process's /proc/PID/fd/N
++path, because the SSH client may close inherited extra descriptors. The
++original direct child owner retains the snapshot, together with the existing
++entry guard where one is present, through the actual child's completion and
++reaping. A future request reads and checks the configured file again.
++
++Selected execution SSH retains StrictHostKeyChecking=yes, BatchMode=yes,
++ConnectTimeout=8 and ForwardAgent=no. It also uses -F /dev/null, only the
++immutable UserKnownHostsFile, GlobalKnownHostsFile=/dev/null,
++KnownHostsCommand=none, VerifyHostKeyDNS=no and UpdateHostKeys=no.
++ControlMaster, ControlPath and ControlPersist are disabled for this selected
++transport, preventing an ambient multiplexed connection from satisfying a
++different trust choice. The original remote-command construction, deadlines,
++capture limit, entry authorization and child owner remain in place.
++
++Both new fields participate in the existing normalized Runtime configuration
++and runtime_policy_digest. They are also covered by the existing file-origin
++configuration receipt. No installation or observation cache is assigned the
++identity of another trust selection.
++
++## Existing transport boundaries
++
++Runtime-mode remote filesystem helpers already dispatch through
++runtime::ssh::run_python_json; they therefore use the selected direct trust
++for those requests. Standalone SFTP outside Runtime configuration remains its
++existing separate interface.
++
++The optional read-only observation pool has its own explicit profile and trust
++pins, and checks the Runtime policy digest. Its authorization does not grant
++the direct execution transport authority and is not used by this option.
++The private integration does not start an observation pool.
++
++## Necessary validation
++
++The candidate authors nine filesystem/command/lifetime controls and three
++configuration identity controls. They cover the unchanged default argv,
++the selected fixed options, same-read pin failures, symlink/hardlink/FIFO and
++mode refusal, byte bounds, sealed snapshot behavior, original child custody,
++paired selection, and configuration digest separation. Three new controls
++exercise the actual production deadline wrapper with a real sealed snapshot,
++drop that owning future to check cancellation, and call the actual capture
++entry with an expired deadline to ensure its entry callback cannot run. These
++tests introduce no production-only test hook. They are authored tests, not
++claimed passes or a live SSH test.
++
++Before publication, the candidate still requires an exact full-tree inventory
++of HostConfig literals and all ssh_base call sites, formatting and official
++identity generation, actual Rust compilation in both feature modes and the
++new controls. The real private integration must launch a task-owned,
++nonprivileged loopback sshd with a task-private host key, client key, agent and
++known-hosts file, then exercise the real public Runtime stdio adapter against
++the exact selected Hepta source. Its method must retain original raw streams,
++source/tool/config/trust identities, the selected HIA owner receipts and fresh
++proof artifacts, original request budgets, replay checks, and explicit cleanup
++of its own processes and paths. It must not bypass the original hosted guard
++and label a private result as a GitHub workflow pass.
++
++This capability alone does not qualify a new HIA producer, change a Core or
++machine-code claim, enable ARM execution/adoption, or close the REA ledger's
++229 OPEN / 0 qualified entries.
+diff --git a/src/mcp/runtime/config.rs b/src/mcp/runtime/config.rs
+index 5a56b470e567436de5dc0df00606465e28ca4646..a8c1a322c4572569d4875308f80c97140fb1a409 100644
+--- a/src/mcp/runtime/config.rs
++++ b/src/mcp/runtime/config.rs
+@@ -65,6 +65,12 @@ pub struct HostConfig {
+ 	pub execution_mode: ExecutionMode,
+ 	/// OpenSSH config alias or user@host target. Never supplied by a tool call.
+ 	pub ssh_target: String,
++	/// Optional administrator-pinned trust file for direct execution SSH.
++	/// Linux controllers use an immutable snapshot; tool callers cannot override it.
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub ssh_known_hosts_file: Option<String>,
++	#[serde(default, skip_serializing_if = "Option::is_none")]
++	pub ssh_known_hosts_sha256: Option<String>,
+ 	#[serde(default)]
+ 	pub platform: Platform,
+ 	/// Absolute per-host directory holding durable job state and logs.
+@@ -175,6 +181,34 @@ fn default_state_dir() -> PathBuf {
+ 		.join(".local/state/hepta-runtime")
+ }
+ 
++/// Structural policy validation only. The direct SSH owner verifies and snapshots
++/// actual file bytes on every new connection before entering its spawn boundary.
++pub(super) fn validate_execution_ssh_trust(host: &HostConfig) -> Result<()> {
++	match (&host.ssh_known_hosts_file, &host.ssh_known_hosts_sha256) {
++		(None, None) => Ok(()),
++		(Some(path), Some(hash)) => {
++			if !cfg!(target_os = "linux") {
++				bail!("explicit execution SSH trust requires a Linux controller");
++			}
++			if !Path::new(path).is_absolute()
++				|| path.len() > 4096
++				|| path.chars().any(char::is_control)
++				|| Path::new(path)
++					.components()
++					.any(|part| matches!(part, Component::ParentDir | Component::CurDir))
++				|| hash.len() != 64
++				|| !hash
++					.bytes()
++					.all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
++			{
++				bail!("invalid execution SSH known-hosts path or SHA256");
++			}
++			Ok(())
++		}
++		_ => bail!("execution SSH known-hosts file and SHA256 must be paired"),
++	}
++}
++
+ impl RuntimeConfig {
+ 	pub fn load(path: &Path) -> Result<Self> {
+ 		let bytes = std::fs::read(path)
+@@ -201,6 +235,8 @@ impl RuntimeConfig {
+ 			}
+ 		}
+ 		for (name, host) in &self.hosts {
++			validate_execution_ssh_trust(host)
++				.with_context(|| format!("invalid execution SSH trust on host `{name}`"))?;
+ 			match (&host.checkpoint_binary, &host.checkpoint_binary_sha256) {
+ 				(None, None) => {}
+ 				(Some(binary), Some(sha)) => {
+diff --git a/src/mcp/runtime/config_tests.rs b/src/mcp/runtime/config_tests.rs
+index 645cb720e7c4c14774060aec7b782ef691211c9b..27d14556a7865dd6e77649005d643e068bd63375 100644
+--- a/src/mcp/runtime/config_tests.rs
++++ b/src/mcp/runtime/config_tests.rs
+@@ -602,3 +602,154 @@ fn controller_state_identity_requires_the_actual_filesystem_owner() {
+ 	);
+ 	assert_eq!(std::fs::read_dir(&state).unwrap().count(), 0);
+ }
++
++#[test]
++fn execution_ssh_trust_default_is_omitted_and_explicit_none_normalizes_identically() {
++	let original = digest_fixture();
++	let normalized = serde_json::to_vec(&original).unwrap();
++	let value = serde_json::to_value(&original).unwrap();
++	assert!(value["hosts"]["fixture"]
++		.get("ssh_known_hosts_file")
++		.is_none());
++	assert!(value["hosts"]["fixture"]
++		.get("ssh_known_hosts_sha256")
++		.is_none());
++	let mut explicit = value;
++	explicit["hosts"]["fixture"]["ssh_known_hosts_file"] = serde_json::Value::Null;
++	explicit["hosts"]["fixture"]["ssh_known_hosts_sha256"] = serde_json::Value::Null;
++	let decoded: RuntimeConfig = serde_json::from_value(explicit).unwrap();
++	assert_eq!(serde_json::to_vec(&decoded).unwrap(), normalized);
++	assert_eq!(
++		InstalledRuntimeConfig::new(decoded)
++			.policy_digest()
++			.unwrap(),
++		InstalledRuntimeConfig::new(original)
++			.policy_digest()
++			.unwrap()
++	);
++}
++
++#[test]
++fn execution_ssh_trust_is_paired_and_rejects_invalid_fixed_values() {
++	let mut config = digest_fixture();
++	assert!(config.validate().is_ok());
++	config
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_file = Some("/synthetic/operator-known-hosts".into());
++	assert!(config.validate().is_err());
++	config
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_sha256 = Some("a".repeat(64));
++	if !cfg!(target_os = "linux") {
++		assert!(config.validate().is_err());
++		return;
++	}
++	assert!(config.validate().is_ok());
++	for path in [
++		"relative",
++		"/tmp/../other",
++		"/tmp/line\nbreak",
++		"/tmp/nul\0byte",
++	] {
++		let mut invalid = config.clone();
++		invalid
++			.hosts
++			.get_mut("fixture")
++			.unwrap()
++			.ssh_known_hosts_file = Some(path.into());
++		assert!(invalid.validate().is_err(), "{path:?}");
++	}
++	for hash in ["".into(), "a".repeat(63), "A".repeat(64), "g".repeat(64)] {
++		let mut invalid = config.clone();
++		invalid
++			.hosts
++			.get_mut("fixture")
++			.unwrap()
++			.ssh_known_hosts_sha256 = Some(hash);
++		assert!(invalid.validate().is_err());
++	}
++	config
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_file = None;
++	assert!(config.validate().is_err());
++}
++
++#[test]
++fn execution_ssh_trust_is_in_normalized_policy_and_file_configuration_identity() {
++	let directory = tempfile::tempdir().unwrap();
++	let original = digest_fixture();
++	let legacy = InstalledRuntimeConfig::new(original.clone())
++		.policy_digest()
++		.unwrap();
++	let mut selected = original;
++	selected
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_file = Some("/synthetic/operator-known-hosts".into());
++	selected
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_sha256 = Some("a".repeat(64));
++	let selected_bytes = serde_json::to_vec(&selected).unwrap();
++	let pinned = InstalledRuntimeConfig::new(selected.clone())
++		.policy_digest()
++		.unwrap();
++	assert_ne!(pinned, legacy);
++	let mut alternate = selected.clone();
++	alternate
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_file = Some("/synthetic/another-trust-file".into());
++	assert_ne!(
++		InstalledRuntimeConfig::new(alternate)
++			.policy_digest()
++			.unwrap(),
++		pinned
++	);
++	let mut alternate = selected.clone();
++	alternate
++		.hosts
++		.get_mut("fixture")
++		.unwrap()
++		.ssh_known_hosts_sha256 = Some("b".repeat(64));
++	assert_ne!(
++		InstalledRuntimeConfig::new(alternate)
++			.policy_digest()
++			.unwrap(),
++		pinned
++	);
++	#[cfg(target_os = "linux")]
++	{
++		let path = directory.path().join("runtime.json");
++		let raw = format!("{}\n", serde_json::to_string_pretty(&selected).unwrap());
++		std::fs::write(&path, raw.as_bytes()).unwrap();
++		let loaded = LoadedRuntimeConfig::load(&path).unwrap();
++		assert_eq!(serde_json::to_vec(loaded.config()).unwrap(), selected_bytes);
++		let (actual, provenance) = loaded.into_parts();
++		let actual_bytes = serde_json::to_vec(&actual).unwrap();
++		assert_eq!(actual_bytes, selected_bytes);
++		assert_eq!(
++			InstalledRuntimeConfig::new(actual).policy_digest().unwrap(),
++			pinned
++		);
++		let receipt = serde_json::to_value(provenance).unwrap();
++		let expected: String = ring::digest::digest(&ring::digest::SHA256, raw.as_bytes())
++			.as_ref()
++			.iter()
++			.map(|byte| format!("{byte:02x}"))
++			.collect();
++		assert_eq!(receipt["sha256"], expected);
++		assert_eq!(receipt["byte_len"], raw.len());
++	}
++	#[cfg(not(target_os = "linux"))]
++	let _ = (directory, selected_bytes);
++}
+diff --git a/src/mcp/runtime/ssh.rs b/src/mcp/runtime/ssh.rs
+index 74380655b7f45dae868ea094542da42953fa24cb..37bd2a7e68cadfa0351925d97b5a0cd4d5b0b525 100644
+--- a/src/mcp/runtime/ssh.rs
++++ b/src/mcp/runtime/ssh.rs
+@@ -17,6 +17,8 @@ use super::config::HostConfig;
+ 
+ #[path = "ssh_direct.rs"]
+ mod direct;
++#[path = "ssh_execution_trust.rs"]
++mod execution_trust;
+ pub use direct::Guard as DirectTransportGuard;
+ 
+ pub fn start_direct_transport() -> Result<DirectTransportGuard> {
+@@ -413,7 +415,18 @@ pub fn shell_quote(value: &str) -> String {
+ 	out
+ }
+ 
+-pub fn ssh_base(host: &HostConfig) -> Command {
++/// Command and optional immutable administrator trust snapshot. A selected
++/// snapshot is retained by the original direct owner until actual child reaping.
++pub struct PreparedSshCommand {
++	command: Command,
++	trust: Option<execution_trust::Snapshot>,
++}
++
++pub async fn ssh_base(
++	host: &HostConfig,
++	deadline: tokio::time::Instant,
++) -> Result<PreparedSshCommand> {
++	let trust = execution_trust::prepare(host, deadline).await?;
+ 	let mut command = Command::new("ssh");
+ 	command
+ 		.arg("-T")
+@@ -424,9 +437,12 @@ pub fn ssh_base(host: &HostConfig) -> Command {
+ 		.arg("-o")
+ 		.arg("StrictHostKeyChecking=yes")
+ 		.arg("-o")
+-		.arg("ForwardAgent=no")
+-		.arg(&host.ssh_target);
+-	command
++		.arg("ForwardAgent=no");
++	if let Some(snapshot) = &trust {
++		snapshot.configure(&mut command);
++	}
++	command.arg(&host.ssh_target);
++	Ok(PreparedSshCommand { command, trust })
+ }
+ 
+ async fn read_bounded(mut reader: impl AsyncRead + Unpin) -> Result<Vec<u8>> {
+@@ -463,14 +479,21 @@ async fn run_capture_until(
+ 	stdin_data: &[u8],
+ 	deadline: tokio::time::Instant,
+ ) -> Result<std::process::Output> {
+-	let mut command = ssh_base(host);
++	let PreparedSshCommand { mut command, trust } = ssh_base(host, deadline).await?;
+ 	command
+ 		.arg(remote_command)
+ 		.stdin(Stdio::piped())
+ 		.stdout(Stdio::piped())
+ 		.stderr(Stdio::piped())
+ 		.kill_on_drop(true);
+-	direct::capture(&host.ssh_target, command, stdin_data, deadline).await
++	if let Some(snapshot) = trust {
++		direct::capture_with_entry(&host.ssh_target, command, stdin_data, deadline, move || {
++			Ok(snapshot)
++		})
++		.await
++	} else {
++		direct::capture(&host.ssh_target, command, stdin_data, deadline).await
++	}
+ }
+ 
+ /// Consume the embedding owner's capability in the independent SSH owner,
+@@ -487,9 +510,12 @@ where
+ 	F: FnOnce() -> Result<G> + Send + 'static,
+ 	G: Send + 'static,
+ {
+-	let mut command = ssh_base(host);
++	let PreparedSshCommand { mut command, trust } = ssh_base(host, deadline).await?;
+ 	command.arg(remote_command);
+-	capture_prepared(command, &host.ssh_target, stdin_data, deadline, enter).await
++	capture_prepared(command, &host.ssh_target, stdin_data, deadline, move || {
++		Ok((enter()?, trust))
++	})
++	.await
+ }
+ 
+ async fn capture_prepared<F, G>(
+diff --git a/src/mcp/runtime/ssh_execution_trust.rs b/src/mcp/runtime/ssh_execution_trust.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba5f5d168edd54c4a5d8a8e17cb96158e54799b8
+--- /dev/null
++++ b/src/mcp/runtime/ssh_execution_trust.rs
+@@ -0,0 +1,203 @@
++// Copyright 2026 Muvon Un Limited
++// Copyright 2026 TrillionniumFoundation
++// SPDX-License-Identifier: Apache-2.0
++//! Administrator-selected trust for direct execution SSH. No connection cache is used.
++use super::super::config::HostConfig;
++use anyhow::{bail, Context, Result};
++use std::fs::File;
++use std::future::Future;
++use tokio::process::Command;
++use tokio::time::{timeout_at, Instant};
++
++pub(super) struct Snapshot {
++	_file: File,
++	path: String,
++}
++
++impl Snapshot {
++	pub(super) fn configure(&self, command: &mut Command) {
++		command
++			.args(["-F", "/dev/null"])
++			.arg("-o")
++			.arg(format!("UserKnownHostsFile={}", self.path))
++			.args(["-o", "GlobalKnownHostsFile=/dev/null"])
++			.args(["-o", "KnownHostsCommand=none"])
++			.args(["-o", "VerifyHostKeyDNS=no"])
++			.args(["-o", "UpdateHostKeys=no"])
++			.args(["-o", "ControlMaster=no"])
++			.args(["-o", "ControlPath=none"])
++			.args(["-o", "ControlPersist=no"]);
++	}
++}
++
++pub(super) async fn prepare(host: &HostConfig, deadline: Instant) -> Result<Option<Snapshot>> {
++	within_deadline(deadline, prepare_selected(host)).await
++}
++
++// This is polled by the original request, not a spawned preparation task.
++// Dropping the request drops its continuation: no SSH command is submitted.
++// Tokio owns any already submitted filesystem operation until it completes.
++async fn within_deadline<T>(deadline: Instant, work: impl Future<Output = Result<T>>) -> Result<T> {
++	if Instant::now() >= deadline {
++		bail!("execution SSH trust preparation exceeded original deadline");
++	}
++	let value = timeout_at(deadline, work)
++		.await
++		.context("execution SSH trust preparation exceeded original deadline")??;
++	// An immediately-ready future can win timeout_at after its deadline.
++	if Instant::now() >= deadline {
++		bail!("execution SSH trust preparation exceeded original deadline");
++	}
++	Ok(value)
++}
++
++async fn prepare_selected(host: &HostConfig) -> Result<Option<Snapshot>> {
++	match (&host.ssh_known_hosts_file, &host.ssh_known_hosts_sha256) {
++		(None, None) => Ok(None),
++		(Some(path), Some(expected)) => {
++			super::super::config::validate_execution_ssh_trust(host)?;
++			#[cfg(target_os = "linux")]
++			{
++				linux::snapshot(std::path::Path::new(path), expected)
++					.await
++					.map(Some)
++			}
++			#[cfg(not(target_os = "linux"))]
++			{
++				let _ = (path, expected);
++				bail!("explicit execution SSH trust requires a Linux controller")
++			}
++		}
++		_ => bail!("execution SSH known-hosts file and SHA256 must be paired"),
++	}
++}
++
++#[cfg(target_os = "linux")]
++mod linux {
++	use super::*;
++	use std::fs::Metadata;
++	use std::io::SeekFrom;
++	use std::os::fd::{AsRawFd, FromRawFd};
++	use std::os::unix::fs::MetadataExt;
++	use std::path::Path;
++	use tokio::fs::{self, OpenOptions};
++	use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
++
++	const MAX_KNOWN_HOSTS_BYTES: u64 = 1024 * 1024;
++	const SEALS: i32 =
++		libc::F_SEAL_WRITE | libc::F_SEAL_GROW | libc::F_SEAL_SHRINK | libc::F_SEAL_SEAL;
++
++	#[derive(Debug, PartialEq, Eq)]
++	struct Stamp {
++		device: u64,
++		inode: u64,
++		uid: u32,
++		mode: u32,
++		nlink: u64,
++		len: u64,
++		mtime: (i64, i64),
++		ctime: (i64, i64),
++	}
++	impl Stamp {
++		fn new(metadata: &Metadata) -> Self {
++			Self {
++				device: metadata.dev(),
++				inode: metadata.ino(),
++				uid: metadata.uid(),
++				mode: metadata.mode(),
++				nlink: metadata.nlink(),
++				len: metadata.len(),
++				mtime: (metadata.mtime(), metadata.mtime_nsec()),
++				ctime: (metadata.ctime(), metadata.ctime_nsec()),
++			}
++		}
++	}
++
++	fn sha256(bytes: &[u8]) -> String {
++		ring::digest::digest(&ring::digest::SHA256, bytes)
++			.as_ref()
++			.iter()
++			.map(|byte| format!("{byte:02x}"))
++			.collect()
++	}
++
++	pub(super) async fn snapshot(path: &Path, expected: &str) -> Result<Snapshot> {
++		let mut source = OpenOptions::new()
++			.read(true)
++			.custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK)
++			.open(path)
++			.await
++			.context("cannot open pinned execution SSH known-hosts file")?;
++		let metadata = source.metadata().await?;
++		let uid = unsafe { libc::geteuid() };
++		if !metadata.is_file()
++			|| (metadata.uid() != uid && metadata.uid() != 0)
++			|| metadata.nlink() != 1
++			|| metadata.mode() & 0o022 != 0
++			|| metadata.len() == 0
++			|| metadata.len() > MAX_KNOWN_HOSTS_BYTES
++		{
++			bail!("execution SSH known-hosts file has invalid ownership, mode, type, link count or size");
++		}
++		let stamp = Stamp::new(&metadata);
++		if Stamp::new(&fs::symlink_metadata(path).await?) != stamp {
++			bail!("execution SSH known-hosts path identity changed");
++		}
++		let mut bytes = Vec::with_capacity(metadata.len() as usize);
++		(&mut source)
++			.take(MAX_KNOWN_HOSTS_BYTES + 1)
++			.read_to_end(&mut bytes)
++			.await?;
++		if bytes.len() as u64 != metadata.len()
++			|| sha256(&bytes) != expected
++			|| Stamp::new(&source.metadata().await?) != stamp
++			|| Stamp::new(&fs::symlink_metadata(path).await?) != stamp
++		{
++			bail!("execution SSH known-hosts bytes or identity differ from the administrator pin");
++		}
++		// Await any Tokio file operation before releasing this same read descriptor.
++		drop(source.into_std().await);
++		let raw = unsafe {
++			libc::memfd_create(
++				c"hepta-execution-known-hosts".as_ptr(),
++				libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING,
++			)
++		};
++		if raw < 0 {
++			return Err(std::io::Error::last_os_error())
++				.context("cannot create immutable execution SSH trust snapshot");
++		}
++		// memfd_create returned a new owned descriptor, consumed exactly once.
++		let file = unsafe { File::from_raw_fd(raw) };
++		let mut file = tokio::fs::File::from_std(file);
++		file.write_all(&bytes).await?;
++		// Complete the asynchronous write before adding the immutable seals.
++		file.flush().await?;
++		file.seek(SeekFrom::Start(0)).await?;
++		if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, SEALS) } != 0 {
++			return Err(std::io::Error::last_os_error())
++				.context("cannot seal execution SSH trust snapshot");
++		}
++		let actual_seals = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GET_SEALS) };
++		if actual_seals < 0 || actual_seals & SEALS != SEALS {
++			bail!("execution SSH trust snapshot seals cannot be verified");
++		}
++		let mut copied = Vec::with_capacity(bytes.len());
++		file.read_to_end(&mut copied).await?;
++		if copied != bytes {
++			bail!("execution SSH trust snapshot differs from pinned source bytes");
++		}
++		file.seek(SeekFrom::Start(0)).await?;
++		file.flush().await?;
++		// No asynchronous file operation remains when the child owner receives it.
++		let file = file.into_std().await;
++		// OpenSSH may close inherited descriptors. The original transport owner
++		// retains this File while the child opens its parent's immutable fd path.
++		let path = format!("/proc/{}/fd/{}", std::process::id(), file.as_raw_fd());
++		Ok(Snapshot { _file: file, path })
++	}
++}
++
++#[cfg(all(test, target_os = "linux"))]
++#[path = "ssh_execution_trust_tests.rs"]
++mod tests;
+diff --git a/src/mcp/runtime/ssh_execution_trust_tests.rs b/src/mcp/runtime/ssh_execution_trust_tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dde3b35ebf8f850c49cf531b75b7ee5b29c5d13
+--- /dev/null
++++ b/src/mcp/runtime/ssh_execution_trust_tests.rs
+@@ -0,0 +1,351 @@
++// Copyright 2026 Muvon Un Limited
++// Copyright 2026 TrillionniumFoundation
++// SPDX-License-Identifier: Apache-2.0
++//! Filesystem and transport-owner tests; these do not claim a live SSH session.
++use super::*;
++use std::os::unix::fs::{MetadataExt, PermissionsExt};
++
++fn host() -> HostConfig {
++	serde_json::from_value(serde_json::json!({
++		"ssh_target": "ssh://fixture@127.0.0.1:22222",
++		"remote_state_dir": "/synthetic/state"
++	}))
++	.unwrap()
++}
++
++fn hash(bytes: &[u8]) -> String {
++	ring::digest::digest(&ring::digest::SHA256, bytes)
++		.as_ref()
++		.iter()
++		.map(|byte| format!("{byte:02x}"))
++		.collect()
++}
++
++fn fixture() -> (tempfile::TempDir, HostConfig, Vec<u8>) {
++	let directory = tempfile::tempdir().unwrap();
++	let path = directory.path().join("operator known hosts");
++	let bytes =
++		b"# actual private test trust bytes\n[127.0.0.1]:22222 ssh-ed25519 AAAATEST\n".to_vec();
++	std::fs::write(&path, &bytes).unwrap();
++	std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
++	let mut selected = host();
++	selected.ssh_known_hosts_file = Some(path.to_str().unwrap().into());
++	selected.ssh_known_hosts_sha256 = Some(hash(&bytes));
++	(directory, selected, bytes)
++}
++
++fn runtime() -> tokio::runtime::Runtime {
++	tokio::runtime::Builder::new_current_thread()
++		.enable_all()
++		.build()
++		.unwrap()
++}
++
++fn prepared(host: &HostConfig) -> Result<Option<Snapshot>> {
++	runtime().block_on(prepare(
++		host,
++		Instant::now() + std::time::Duration::from_secs(5),
++	))
++}
++
++fn command(host: &HostConfig) -> super::super::PreparedSshCommand {
++	runtime()
++		.block_on(super::super::ssh_base(
++			host,
++			Instant::now() + std::time::Duration::from_secs(5),
++		))
++		.unwrap()
++}
++
++#[test]
++fn execution_ssh_trust_none_preserves_direct_argv_and_has_no_snapshot() {
++	let unselected = host();
++	let prepared = command(&unselected);
++	assert!(prepared.trust.is_none());
++	let command = prepared.command.as_std();
++	assert_eq!(command.get_program(), "ssh");
++	let args: Vec<_> = command
++		.get_args()
++		.map(|arg| arg.to_str().unwrap())
++		.collect();
++	assert_eq!(
++		args,
++		[
++			"-T",
++			"-o",
++			"BatchMode=yes",
++			"-o",
++			"ConnectTimeout=8",
++			"-o",
++			"StrictHostKeyChecking=yes",
++			"-o",
++			"ForwardAgent=no",
++			"ssh://fixture@127.0.0.1:22222"
++		]
++	);
++}
++
++#[test]
++fn execution_ssh_trust_selects_only_the_immutable_private_snapshot() {
++	let (_directory, selected, bytes) = fixture();
++	let prepared = command(&selected);
++	let snapshot = prepared.trust.as_ref().unwrap();
++	assert_eq!(std::fs::read(&snapshot.path).unwrap(), bytes);
++	let args: Vec<String> = prepared
++		.command
++		.as_std()
++		.get_args()
++		.map(|arg| arg.to_str().unwrap().to_owned())
++		.collect();
++	let trust = format!("UserKnownHostsFile={}", snapshot.path);
++	assert!(args
++		.windows(2)
++		.any(|pair| pair[0] == "-F" && pair[1] == "/dev/null"));
++	for value in [
++		"BatchMode=yes",
++		"StrictHostKeyChecking=yes",
++		"ForwardAgent=no",
++		"GlobalKnownHostsFile=/dev/null",
++		"KnownHostsCommand=none",
++		"VerifyHostKeyDNS=no",
++		"UpdateHostKeys=no",
++		"ControlMaster=no",
++		"ControlPath=none",
++		"ControlPersist=no",
++		trust.as_str(),
++	] {
++		assert_eq!(args.iter().filter(|arg| arg.as_str() == value).count(), 1);
++	}
++	assert!(!args.iter().any(|arg| arg.contains("operator known hosts")));
++	assert_eq!(args.last().unwrap(), &selected.ssh_target);
++}
++
++#[test]
++fn execution_ssh_trust_rejects_drift_and_retains_original_snapshot_bytes() {
++	use std::os::unix::fs::FileExt;
++	let (_directory, selected, bytes) = fixture();
++	let snapshot = prepared(&selected).unwrap().unwrap();
++	assert_eq!(std::fs::read(&snapshot.path).unwrap(), bytes);
++	assert!(snapshot._file.write_at(b"X", 0).is_err());
++	let path = selected.ssh_known_hosts_file.as_ref().unwrap();
++	std::fs::write(path, b"changed operator file\n").unwrap();
++	assert_eq!(std::fs::read(&snapshot.path).unwrap(), bytes);
++	assert!(prepared(&selected).is_err());
++	let mut wrong = selected.clone();
++	wrong.ssh_known_hosts_sha256 = Some("0".repeat(64));
++	assert!(prepared(&wrong).is_err());
++}
++
++#[test]
++fn execution_ssh_trust_rejects_links_special_files_and_permissive_modes() {
++	use std::ffi::CString;
++	use std::os::unix::ffi::OsStrExt;
++	let (directory, selected, bytes) = fixture();
++	let original = std::path::Path::new(selected.ssh_known_hosts_file.as_ref().unwrap());
++	let original_inode = std::fs::metadata(original).unwrap().ino();
++	let mut changed = selected.clone();
++	let link = directory.path().join("link");
++	std::os::unix::fs::symlink(original, &link).unwrap();
++	changed.ssh_known_hosts_file = Some(link.to_str().unwrap().into());
++	assert!(prepared(&changed).is_err());
++	std::fs::remove_file(&link).unwrap();
++	std::fs::hard_link(original, &link).unwrap();
++	assert!(prepared(&selected).is_err());
++	std::fs::remove_file(&link).unwrap();
++	for mode in [0o620, 0o602, 0o666] {
++		std::fs::set_permissions(original, std::fs::Permissions::from_mode(mode)).unwrap();
++		assert!(prepared(&selected).is_err());
++	}
++	std::fs::set_permissions(original, std::fs::Permissions::from_mode(0o600)).unwrap();
++	let fifo = directory.path().join("fifo");
++	let name = CString::new(fifo.as_os_str().as_bytes()).unwrap();
++	assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
++	changed.ssh_known_hosts_file = Some(fifo.to_str().unwrap().into());
++	assert!(prepared(&changed).is_err());
++	changed.ssh_known_hosts_file = Some(directory.path().to_str().unwrap().into());
++	assert!(prepared(&changed).is_err());
++	assert_eq!(std::fs::read(original).unwrap(), bytes);
++	assert_eq!(std::fs::metadata(original).unwrap().ino(), original_inode);
++}
++
++#[test]
++fn execution_ssh_trust_rejects_empty_oversized_and_partial_selection() {
++	let (directory, selected, _) = fixture();
++	let empty = directory.path().join("empty");
++	std::fs::write(&empty, []).unwrap();
++	std::fs::set_permissions(&empty, std::fs::Permissions::from_mode(0o600)).unwrap();
++	let mut changed = selected.clone();
++	changed.ssh_known_hosts_file = Some(empty.to_str().unwrap().into());
++	changed.ssh_known_hosts_sha256 = Some(hash(&[]));
++	assert!(prepared(&changed).is_err());
++	let oversized = directory.path().join("oversized");
++	let bytes = vec![b'x'; 1024 * 1024 + 1];
++	std::fs::write(&oversized, &bytes).unwrap();
++	std::fs::set_permissions(&oversized, std::fs::Permissions::from_mode(0o600)).unwrap();
++	changed.ssh_known_hosts_file = Some(oversized.to_str().unwrap().into());
++	changed.ssh_known_hosts_sha256 = Some(hash(&bytes));
++	assert!(prepared(&changed).is_err());
++	changed.ssh_known_hosts_file = None;
++	assert!(prepared(&changed).is_err());
++	changed.ssh_known_hosts_file = selected.ssh_known_hosts_file.clone();
++	changed.ssh_known_hosts_sha256 = None;
++	assert!(prepared(&changed).is_err());
++}
++
++#[test]
++fn execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner() {
++	const CHILD: &str = "HEPTA_EXECUTION_TRUST_OWNER_CHILD";
++	if std::env::var_os(CHILD).is_none() {
++		let qualified = concat!(
++			module_path!(),
++			"::execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner"
++		);
++		let name = qualified.split_once("::").unwrap().1;
++		let output = std::process::Command::new(std::env::current_exe().unwrap())
++			.args(["--exact", name, "--nocapture"])
++			.env(CHILD, "1")
++			.output()
++			.unwrap();
++		assert!(
++			output.status.success(),
++			"stdout={} stderr={}",
++			String::from_utf8_lossy(&output.stdout),
++			String::from_utf8_lossy(&output.stderr)
++		);
++		assert!(String::from_utf8_lossy(&output.stdout).contains("execution-trust-owner-verified"));
++		return;
++	}
++	let (_directory, selected, bytes) = fixture();
++	let snapshot = prepared(&selected).unwrap().unwrap();
++	let snapshot_path = snapshot.path.clone();
++	let runtime = tokio::runtime::Builder::new_current_thread()
++		.enable_all()
++		.build()
++		.unwrap();
++	runtime.block_on(async {
++		let owner = super::super::start_direct_transport().unwrap();
++		let mut command = tokio::process::Command::new("/bin/cat");
++		command.arg(snapshot_path);
++		let output = super::super::capture_prepared(
++			command,
++			"private-custody-fixture",
++			&[],
++			tokio::time::Instant::now() + std::time::Duration::from_secs(5),
++			move || Ok(snapshot),
++		)
++		.await
++		.unwrap();
++		assert!(output.status.success());
++		assert_eq!(output.stdout, bytes);
++		assert!(output.stderr.is_empty());
++		owner.shutdown().await.unwrap();
++	});
++	println!("execution-trust-owner-verified");
++}
++
++fn assert_snapshot_released(path: &str, original: &std::fs::Metadata) {
++	match std::fs::metadata(path) {
++		Err(error) => assert_eq!(error.kind(), std::io::ErrorKind::NotFound),
++		Ok(current) => {
++			// Another isolated operation may reuse the descriptor number. It must
++			// not retain this original anonymous snapshot's device/inode identity.
++			assert_ne!(
++				(current.dev(), current.ino()),
++				(original.dev(), original.ino())
++			);
++		}
++	}
++}
++
++#[test]
++fn execution_ssh_trust_original_deadline_drops_real_snapshot_before_continuation() {
++	use std::sync::atomic::{AtomicBool, Ordering};
++	use std::sync::Arc;
++	let (_directory, selected, bytes) = fixture();
++	let runtime = runtime();
++	let deadline = Instant::now() + std::time::Duration::from_secs(2);
++	let continued = Arc::new(AtomicBool::new(false));
++	let observed = continued.clone();
++	let (ready, waiting) = tokio::sync::oneshot::channel();
++	// Exercise the production deadline wrapper with a real asynchronously
++	// checked and sealed snapshot. Only the following wait is controlled.
++	let mut work = Box::pin(within_deadline(deadline, async move {
++		let snapshot = prepare_selected(&selected).await?.unwrap();
++		ready.send(snapshot.path.clone()).unwrap();
++		std::future::pending::<()>().await;
++		observed.store(true, Ordering::SeqCst);
++		Ok(snapshot)
++	}));
++	let path = runtime.block_on(async {
++		tokio::select! {
++			value = waiting => value.unwrap(),
++			result = &mut work => panic!("preparation ended before its controlled wait: {}", result.is_ok()),
++		}
++	});
++	let identity = std::fs::metadata(&path).unwrap();
++	assert_eq!(std::fs::read(&path).unwrap(), bytes);
++	let error = runtime.block_on(work).err().unwrap();
++	assert!(error.to_string().contains("original deadline"));
++	assert!(Instant::now() >= deadline);
++	assert!(!continued.load(Ordering::SeqCst));
++	assert_snapshot_released(&path, &identity);
++}
++
++#[test]
++fn execution_ssh_trust_cancellation_drops_real_snapshot_without_detached_continuation() {
++	use std::sync::atomic::{AtomicBool, Ordering};
++	use std::sync::Arc;
++	let (_directory, selected, bytes) = fixture();
++	let runtime = runtime();
++	let continued = Arc::new(AtomicBool::new(false));
++	let observed = continued.clone();
++	let (ready, waiting) = tokio::sync::oneshot::channel();
++	let mut work = Box::pin(within_deadline(
++		Instant::now() + std::time::Duration::from_secs(5),
++		async move {
++			let snapshot = prepare_selected(&selected).await?.unwrap();
++			ready.send(snapshot.path.clone()).unwrap();
++			std::future::pending::<()>().await;
++			observed.store(true, Ordering::SeqCst);
++			Ok(snapshot)
++		},
++	));
++	let path = runtime.block_on(async {
++		tokio::select! {
++			value = waiting => value.unwrap(),
++			result = &mut work => panic!("preparation ended before caller cancellation: {}", result.is_ok()),
++		}
++	});
++	let identity = std::fs::metadata(&path).unwrap();
++	assert_eq!(std::fs::read(&path).unwrap(), bytes);
++	// This is cancellation of the actual future that owns the sealed File;
++	// no test-only production hook or spawned preparation task is involved.
++	drop(work);
++	assert!(!continued.load(Ordering::SeqCst));
++	assert_snapshot_released(&path, &identity);
++}
++
++#[test]
++fn execution_ssh_trust_expired_request_never_enters_transport_submission() {
++	use std::sync::atomic::{AtomicBool, Ordering};
++	use std::sync::Arc;
++	let (_directory, selected, _) = fixture();
++	let entered = Arc::new(AtomicBool::new(false));
++	let entry = entered.clone();
++	let deadline = Instant::now();
++	let error = runtime()
++		.block_on(super::super::run_capture_until_with_entry(
++			&selected,
++			"unused-private-fixture-command",
++			&[],
++			deadline,
++			move || {
++				entry.store(true, Ordering::SeqCst);
++				Ok(())
++			},
++		))
++		.err()
++		.unwrap();
++	assert!(error.to_string().contains("original deadline"));
++	assert!(!entered.load(Ordering::SeqCst));
++}
+diff --git a/tests/hia_native_helper_mcp_integration.py b/tests/hia_native_helper_mcp_integration.py
+index e50b78c91804c0b91a3edabccc9051d9fd382b2a..f2f1cb6c15bcabf341757494603fa0faf22da3ed 100644
+--- a/tests/hia_native_helper_mcp_integration.py
++++ b/tests/hia_native_helper_mcp_integration.py
+@@ -4247,7 +4247,7 @@ def main(argv=None):
+                                 and all(refinement.get(key) is False for key in ("producer_reemission_used",
+                                     "target_execution_observed", "execution_authority_granted")),
+                                 "native ARM proof discovery changed the original finite owned-CLI contract")
+-                    owner_guide = owner_session.read(owner_session.manifest["resources"]["native_core_arm64_owner_guide"])
++                    owner_guide = owner_session.read(owner_session.manifest["resources"]["native_arm64_owner_guide"])
+                     require(bool(owner_guide), "selected native ARM owner guide is missing")
+                     example = owner_session.read_json(owner_session.manifest["resources"]["examples"])
+                     selfhost_identity_expected(example["core"])

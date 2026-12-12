@@ -1,0 +1,3105 @@
+diff --git a/.github/workflows/hia-core.yml b/.github/workflows/hia-core.yml
+index b060c0e..f5c09ad 100644
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -14,6 +14,8 @@
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+       - name: Native observer immutable request source controls
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
++      - name: Separate keyword-module source and workspace controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
+       - name: Hosted macOS arm64 scalar object source controls
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+       - name: Hosted Android arm64 scalar object source controls
+@@ -34,7 +36,7 @@
+       - name: Regenerate actual HIA sources
+         run: |
+           set -eu
+-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
++          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+             python -B -m "tools.generate_hia_$component"
+           done
+           git diff --exit-code
+@@ -235,6 +237,23 @@
+           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
+           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
+       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
++      - name: Separate keyword-module native delivery controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
++        env:
++          HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
++          HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE: ${{ runner.temp }}/hia-keyword-delivery
++      - name: Separate keyword-module generations and unchanged native matrix
++        run: >-
++          python -B tools/qualify_hia_selfhost_keyword_bundle.py
++          --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
++          --cold-report "$RUNNER_TEMP/hia-cold.json"
++          --output "$RUNNER_TEMP/hia-keyword-bundle.json"
++      - name: Preserve keyword-module candidate evidence
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: hia-keyword-module-evidence
++          path: ${{ runner.temp }}/hia-keyword-*
+       - name: Original ordinary callers through HIA JSON wire
+         run: >-
+           python -B tools/qualify_hia_json_wire_native_callers.py
+diff --git a/docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md b/docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md
+new file mode 100644
+index 0000000..2eb5a26
+--- /dev/null
++++ b/docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md
+@@ -0,0 +1,220 @@
++# Keyword-module selfhost candidate v1
++
++**Status: explicit successor candidate, separate from default compiler and MCP profiles.**
++A source contract is input identity, not an execution qualification. Each new
++candidate requires a matching-source cold report and the owned native
++qualification below.
++
++The integration reuses the fixed module implementation from commit
++537aba2568d92c9fea05ff96e4a59e27f15e41bd. It retains the current monolithic compiler,
++including its four reviewed `state_get32` name-field reads, and derives the
++semantic component from that source. The source contract, generated HIA and
++language inventory are regenerated on the final integration parent. Historical
++classic or module results do not qualify that new source tree. These tools are
++source-tree build and qualification entry points; no installed Agent resource or
++default compiler selection is added by this integration.
++
++## Three independent HIA images
++
++| Component | Source | Role |
++| --- | --- | --- |
++| Initializer | examples/hia_bootstrap/selfhost_keyword_table.hepta | Writes the complete keyword table into private workspace. |
++| Semantic compiler | examples/hia_bootstrap/selfhost_keyword_core.hepta | Original scanner/verifier/emitter with generic keyword lookup. |
++| Packer | examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta | Copies both images and resolves two fixed native calls. |
++
++Before writing, the native adapter checks lengths, pointer-range addition and
++pairwise non-overlap of nonempty source/output/workspace. It clears the existing
++1 MiB workspace once, calls the initializer, checks its completion result,
++restores the six ABI arguments and calls the semantic compiler. There is no
++table clear between calls. The bare semantic image requires initialization;
++the complete compiler entry is the bundle.
++
++Python authors source and records file custody. The native successor consumes
++three independent HIA sources; no host-language lookup or concatenated semantic
++compiler substitutes for these images.
++
++## Exact semantics and private table
++
++All 98 token IDs, 300 through 397, remain. Records contain exact length, token
++ID and four complete little-endian words with keyword bytes and zero padding.
++Lookup preserves the 32-byte policy. An accepted token must match the exact
++length and all four complete words. An unequal length or earlier word stops
++checking that record. It does not accept hash equality, prefixes or source-hash
++dispatch.
++
++Only f0 (initialization checks), f30 (one additional workspace argument) and
++f33 (generic lookup) change. f34/match and its callers remain. The scanner,
++offsets, decimal/identifier behavior, CFG replay, effects, loans and first-error
++order are retained. Tests compare every other AST and the scanner after
++removing its single new call argument.
++
++Header/structure checks validate the initialization protocol and record bounds.
++They do not authenticate arbitrary writable memory. Admitted construction
++requires exact pinned images and private workspace ownership; external mutation
++or concurrent unsynchronized access is outside this ABI. Qualification compares
++every actual table byte with the independent inventory and checks preservation.
++
++## Unchanged limits and historical measured reserve
++
++Source and output retain their 1 MiB caps. Workspace still requires at least
++1 MiB; larger live private buffers remain valid, but only the original first
++1 MiB is cleared/used and the remaining tail must stay unchanged. Each image retains 128 functions,
++1536 blocks total, 256 blocks per function, 8192 instructions, 2048 SSA names
++per function and 12000 fixups. The process-owner budget remains 180+3 seconds.
++
++The previously unused table interval is [1016592,1021888): 64 header bytes,
++33 buckets of 16 bytes and 98 records of 48 bytes, totalling 5296 bytes.
++There are 26688 unused bytes afterward.
++
++| Existing maximal region | End |
++| --- | --- |
++| 12000 fixups × 24 at 570368 | 858368 |
++| 2048 capability/loan records × 24 at 875776 | 924928 |
++| 1536 block-origin records × 16 at 930576 | 955152 |
++| 2048 SSA names × 24 at 955152 | 1004304 |
++| 256 block names × 24 at 1004304 | 1010448 |
++| 128 explicit exports × 48 at 1010448 | 1016592 |
++
++Tests check the complete ordered region inventory, including function/block
++records, arguments, call graph, loan queue and scratch.
++
++The separately qualified source at commit
++537aba2568d92c9fea05ff96e4a59e27f15e41bd recorded **125 functions / 1461 blocks /
++7737 instructions**, versus 125 / 1470 / 8136. Its measured reserve was 3 / 75 /
++455 and its maximum SSA was 846; its initializer was 8 / 13 / 1639 (maximum SSA
++319), and its three-format packer was 10 / 49 / 760 (maximum SSA 363). Those
++counts and qualifications belong to that source. Integration regenerates all
++three components from the current authoring source and checks every unchanged
++capacity again; it does not import the old generated semantic image or its
++qualification.
++
++The old 584 keyword instructions are not the net saving: lookup and guards
++consume part of it. Indirection also has runtime costs; this is not evidence
++that compilation is faster. The 128-function ceiling remains. This first module
++does not provide an arbitrary-module linker or unlimited growth.
++
++## Source and image custody
++
++The builder requires every original cold check to pass for exactly the current
++source manifest, and all three cold generation hashes must match the supplied
++predecessor image. Another source tree's receipt is rejected.
++
++Each component has its own source hash, actual native image hash and compilation
++receipt. The bundle also records its frame hash, component offsets and native
++packer receipt. ELF object and syscall executable delivery wrap the same
++initialized bundle; bare semantic output is never relabeled a complete compiler.
++
++The 32-byte frame contains magic, initializer length, semantic length and control.
++Control low 32 bits are version 1; high 32 bits explicitly select 0 flat ABI,
++1 ELF object or 2 ELF executable. Unknown versions/formats are rejected.
++The default build remains flat.
++
++## Reproduce on new output paths
++
++```sh
++python -B -m tools.generate_hia_selfhost_keyword_modules --check
++python -B tools/run_hia_unittest_gate.py \
++  tests.test_hia_selfhost_keyword_modules \
++  tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests \
++  tests.test_hia_selfhost_keyword_child_snapshot
++python -B tools/replay_hia_selfhost_cold.py --output /new/evidence/cold.json
++HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP=/new/evidence/cold.cold/qualification.evidence/B3.image.bin \
++HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE=/new/evidence/keyword-delivery \
++  python -B tools/run_hia_unittest_gate.py \
++  tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
++python -B tools/qualify_hia_selfhost_keyword_bundle.py \
++  --compiler /new/evidence/cold.cold/qualification.evidence/B3.image.bin \
++  --cold-report /new/evidence/cold.json \
++  --output /new/evidence/keyword-bundle.json
++```
++
++The strict source gate selects the same 16 source methods as the workflow,
++including the child snapshot controls. After the matching cold succeeds, the
++separate delivery gate selects exactly four native methods using that cold's
++B3 and its own evidence directory. No native class is selected before its
++bootstrap prerequisite exists; skipped tests do not count as qualification.
++
++An independently retained build after the same matching cold prerequisite:
++
++```sh
++python -B tools/build_hia_selfhost_keyword_bundle.py \
++  --compiler /new/evidence/cold.cold/qualification.evidence/B3.image.bin \
++  --cold-report /new/evidence/cold.json \
++  --output /new/evidence/keyword-build
++```
++
++Qualification follows actual component and bundle B1/B2/B3 native chains.
++It then changes the semantic emitter's wrapper reservation from 64 to 80,
++follows M1/M2/M3 and checks component and bundle causality. The changed wrapper
++is inspected at component entries, not the fixed bundle adapter prefix.
++
++Initialization checks cover every actual table byte, preservation of other
++workspace, missing/wrong protocol, all keywords, a high-bit change at every
++occupied byte, unknown/NUL inputs, 32/33-byte boundaries, offsets 0/3 and a larger live workspace with a preserved
++tail sentinel compared with the original compiler.
++New and original native lookup results are compared. Scanner controls compare
++machine output and first-error state with the matching predecessor.
++
++Sixteen original families without monolithic own-source assumptions run unchanged
++against both bundles. Names qualification retains every original ordinary case,
++refusal, non-first-entry and equal-hash control. Before B1 it independently admits
++alpha-renamed and module-renamed sources for each of the three components.
++Actual R1/R2 bundles compile all three renamed sources and use their newly
++produced HIA packers to recompose complete initialized compilers. Alpha E1/E2
++also executes the syscall compiler on all three sources before native repacking.
++Each component is compared with its own expected image, separately from the
++complete bundle. The classic monolithic names helper remains unchanged.
++
++ELF/CLI qualification likewise distinguishes semantic components from complete
++bundles: linked and syscall executable bundles really compile all three sources,
++then freshly produced HIA packers recompose them.
++
++Independent reference preparation uses the closed keyword-modules-v1 profile
++of tools/hia_selfhost_references.py. Its single fresh names worker verifies all
++106 ordinary cases and 40 refusals through the original Core/VM boundaries and
++admits canonical, alpha-renamed and module-renamed source for each original and
++modified component. These 18 component admissions run inside the existing
++two-worker reference queue, before B1, rather than in a later serial phase.
++The other 16 reference builders and the complete inventory remain.
++
++Only the unused monolithic compiler alpha reference is replaced in this
++explicit profile; the classic default still prepares its original own-source
++references. Component alpha syntax is authored without an intermediate
++admission, then its complete final source is independently admitted as before.
++No VerifiedProgram cache crosses calls or processes. The host binds and
++serializes the fresh ordinary/component payloads into their two phase inputs;
++source identity, profile/schema, payload hashes and fresh worker PID remain
++checked. Each native family receipt now retains its process start and
++completion monotonic timestamps separately from archive completion.
++
++All 19 families run as fresh oracle processes in the same two-worker queue.
++The existing bounded archive lane has one worker and at most two completed
++unsealed stages; it makes no native calls. Every oracle and archive future,
++including errors, is observed before the report can complete. ELF and CLI
++receive separately pinned component sources/images and run their full existing
++controls in this queue. The entire operation still uses the original 180+3
++process-owner budget; there is no additional delivery deadline.
++
++Unrelated programs, exact limits, read/write failures, initialized workspace
++lifetime and modified-source causality remain gates.
++
++This candidate does not establish whole-product selfhosting, arbitrary modules
++or recursion, universal compiler correctness, absolute safety, performance
++superiority, cross-platform selfhosting or production activation.
++
++## Actual entry and unchanged production routes
++
++The build script accepts --output-format flat, elf-object or elf-executable.
++The default produces a raw three-buffer bundle and its separate manifest.
++The executable option additionally emits hia-keyword-compile.elf, an actual
++Linux x86-64 stdin/stdout compiler that needs no Python process while compiling.
++The object option emits hia-keyword-compile.o with the initialized bundle in
++its text section and the f0 entry.
++
++This does not switch default selfhost cold compilation, the Core-JSON compiler
++manifest or the Agent/MCP producer. The classic selfhost source and its normal
++native image remain the cold predecessor; the source contract merely includes
++the additional candidate files. The new manifest has a distinct keyword-bundle
++schema and cannot be substituted for classic Core-JSON/Agent provenance.
++
++The adapter preserves the original length-refusal order: insufficient workspace, oversized source, then oversized output. All seven nonempty combinations are observed with real private allocations and must refuse without writing. These invalid-boundary fixtures do not increase admitted compiler resources.
+diff --git a/tests/test_hia_selfhost_keyword_child_snapshot.py b/tests/test_hia_selfhost_keyword_child_snapshot.py
+new file mode 100644
+index 0000000..8548b47
+--- /dev/null
++++ b/tests/test_hia_selfhost_keyword_child_snapshot.py
+@@ -0,0 +1,94 @@
++"""Keyword observer snapshot contract controls on owned Python buffers.
++
++Actual image execution remains the unchanged complete module qualification.
++"""
++from __future__ import annotations
++from hashlib import sha256
++import unittest
++from unittest.mock import patch
++from tools import hia_selfhost_keyword_child as observer
++
++class KeywordObserverSnapshotTests(unittest.TestCase):
++    def test_initialization_edit_and_entry_snapshots_are_independent(self):
++        start, end = observer.TABLE_START, observer.TABLE_END
++        for size in (observer.LIMIT - 1, observer.LIMIT, observer.LIMIT + 64):
++            for fill in (0, 81, 255):
++                with self.subTest(workspace_size=size, fill=fill):
++                    calls = []
++                    def initializer(source, source_length, output, capacity, workspace, extent):
++                        self.assertEqual(extent, size)
++                        workspace[start] = b"K"
++                        workspace[end - 1] = b"L"
++                        calls.append("initializer")
++                        return 17
++                    def entry(source, source_length, output, capacity, workspace, extent):
++                        self.assertEqual(workspace[start], b"K")
++                        self.assertEqual(workspace[start + 1], b"M")
++                        self.assertEqual(workspace[end - 2], b"N")
++                        workspace[start + 2] = b"O"
++                        calls.append("entry")
++                        return 0
++                    with patch.object(observer.time, "monotonic_ns", side_effect=(100, 117)):
++                        result = observer.invoke(
++                            entry, b"HIA", capacity=16, fill=fill, initializer=initializer,
++                            edits=((start + 1, ord("M")), (end - 2, ord("N"))),
++                            include_table_hex=True, workspace_size=size)
++                    initialized = bytearray([fill]) * (end - start)
++                    initialized[0], initialized[-1] = ord("K"), ord("L")
++                    edited = bytearray(initialized)
++                    edited[1], edited[-2] = ord("M"), ord("N")
++                    final = bytearray(edited)
++                    final[2] = ord("O")
++                    self.assertEqual(calls, ["initializer", "entry"])
++                    self.assertEqual(result["initializer_result"], 17)
++                    self.assertEqual(result["table_before_sha256"], sha256(initialized).hexdigest())
++                    self.assertEqual(result["table_before_entry_sha256"], sha256(edited).hexdigest())
++                    self.assertEqual(result["table_after_sha256"], sha256(final).hexdigest())
++                    self.assertEqual(result["table_hex"], final.hex())
++                    self.assertFalse(result["table_preserved_by_entry"])
++                    self.assertTrue(result["workspace_outside_table_unchanged"])
++                    self.assertTrue(result["workspace_after_required_span_unchanged"])
++                    self.assertTrue(result["source_unchanged"])
++                    self.assertTrue(result["output_unchanged"])
++                    self.assertTrue(result["three_buffers_allocated_disjoint"])
++                    self.assertEqual(result["native_elapsed_ns"], 17)
++                    self.assertEqual(result["workspace_bytes"], size)
++                    self.assertIsNone(result["produced_sha256"])
++
++    def test_full_workspace_and_extra_span_observations_remain_active(self):
++        def entry(source, source_length, output, capacity, workspace, extent):
++            workspace[0] = b"Z"
++            workspace[observer.LIMIT + 7] = b"Y"
++            return 0
++        result = observer.invoke(
++            entry, b"HIA", capacity=16, fill=0, workspace_size=observer.LIMIT + 64)
++        self.assertTrue(result["table_preserved_by_entry"])
++        self.assertEqual(result["table_before_sha256"], result["table_after_sha256"])
++        self.assertEqual(result["table_before_entry_sha256"], result["table_after_sha256"])
++        self.assertFalse(result["workspace_outside_table_unchanged"])
++        self.assertFalse(result["workspace_after_required_span_unchanged"])
++        self.assertEqual(result["workspace_header"]["0"], ord("Z"))
++        self.assertTrue(result["source_unchanged"])
++        self.assertTrue(result["output_unchanged"])
++        self.assertIsNone(result["table_hex"])
++
++    def test_source_output_and_return_observations_remain_active(self):
++        def entry(source, source_length, output, capacity, workspace, extent):
++            self.assertEqual(source_length, 3)
++            self.assertEqual(capacity, 16)
++            source[1] = b"x"
++            output[:2] = b"ok"
++            return 2
++        result = observer.invoke(entry, b"HIA", capacity=16)
++        self.assertFalse(result["source_unchanged"])
++        self.assertFalse(result["output_unchanged"])
++        self.assertEqual(result["produced_sha256"], sha256(b"ok").hexdigest())
++        self.assertEqual(result["result_u64"], 2)
++        self.assertEqual(result["core_u32"], 2)
++        self.assertEqual(result["abi_high32"], 0)
++        self.assertTrue(result["table_preserved_by_entry"])
++        self.assertTrue(result["workspace_outside_table_unchanged"])
++        self.assertTrue(result["workspace_after_required_span_unchanged"])
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_hia_selfhost_keyword_delivery.py b/tests/test_hia_selfhost_keyword_delivery.py
+new file mode 100644
+index 0000000..7ca0b3f
+--- /dev/null
++++ b/tests/test_hia_selfhost_keyword_delivery.py
+@@ -0,0 +1,239 @@
++"""Native and independent-format controls for the keyword delivery packer.
++
++These are packaging tests, not keyword compiler self-host qualification.
++A supplied native predecessor is explicitly developmental; otherwise the test
++builds the documented B0 seed. Full component/bundle generations have their own
++matching-source qualification.
++"""
++from __future__ import annotations
++
++import ast
++from hashlib import sha256
++import itertools
++import json
++import os
++from pathlib import Path
++import platform
++import shutil
++import struct
++import subprocess
++import tempfile
++import unittest
++
++from hepta.hia_agent_assembly import render_assembly
++from tools.generate_hia_selfhost_keyword_modules import adapter_template, lower, counts
++from tools.hia_selfhost_keyword_delivery import (
++    delivery_packer_source, executable_template, FRAME_MAGIC, LIMIT,
++)
++from tools.qualify_hia_selfhost import (
++    build_seed, compile_stage, invoke, inspect_selfhost_object, INVALID, NO_SPACE,
++)
++from tools.qualify_hia_selfhost_cli import execute, inspect_executable, echo_source
++
++BOOTSTRAP = "HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP"
++EVIDENCE = "HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE"
++
++INITIALIZER = """
++def initialize(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    store(w, 1016592, 90)
++    return 5296
++"""
++ECHO = """
++def echo(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    if byte(w, 1016592) != 90:
++        return 4294967295
++    size = length(s)
++    if size > length(o):
++        return 4294967294
++    i = 0
++    while i < size:
++        store(o, i, byte(s, i))
++        i = i + 1
++    return size
++"""
++
++
++def assembly(source, module):
++    return render_assembly(lower(ast.parse(source).body, module)).encode()
++
++
++def wire(initializer, semantic, profile=0):
++    return struct.pack("<4Q", FRAME_MAGIC, len(initializer), len(semantic),
++                       1 | (profile << 32)) + initializer + semantic
++
++
++class KeywordDeliverySourceTests(unittest.TestCase):
++    def test_source_uses_unchanged_compiler_capacity_and_closed_adapter_holes(self):
++        prefix, holes = adapter_template()
++        self.assertEqual(len(prefix), 395)
++        document = lower(ast.parse(delivery_packer_source(prefix, holes)).body,
++                         "selfhost_keyword_bundle_packer")
++        inventory = counts(document)
++        self.assertLessEqual(inventory["functions"], 128)
++        self.assertLessEqual(inventory["blocks"], 1536)
++        self.assertLessEqual(inventory["instructions"], 8192)
++        self.assertLessEqual(inventory["maximum_SSA_names_per_function"], 2048)
++        self.assertTrue(all(row["blocks"] <= 256 for row in inventory["per_function"]))
++        for changed in ({}, {**holes, "extra": 0},
++                        {**holes, "initializer": holes["semantic"]},
++                        {**holes, "initializer": True}):
++            with self.subTest(holes=changed), self.assertRaises(ValueError):
++                delivery_packer_source(prefix, changed)
++
++
++@unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"},
++                     "explicit Linux x86-64 native delivery profile")
++class KeywordDeliveryNativeTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        selected = os.environ.get(EVIDENCE)
++        cls.temporary = None
++        if selected:
++            cls.directory = Path(selected).absolute()
++            cls.directory.mkdir(mode=0o700, parents=True)
++        else:
++            cls.temporary = tempfile.TemporaryDirectory(prefix="hia-keyword-delivery-")
++            cls.directory = Path(cls.temporary.name)
++            cls.addClassCleanup(cls.temporary.cleanup)
++        predecessor = os.environ.get(BOOTSTRAP)
++        if predecessor:
++            cls.compiler = Path(predecessor).resolve(strict=True)
++            cls.compiler_format = "flat-x86-64"
++        else:
++            cls.compiler, _ = build_seed(cls.directory)
++            cls.compiler_format = "seed-shared"
++        cls.sequence = itertools.count()
++        prefix, holes = adapter_template()
++        cls.prefix, cls.holes = prefix, holes
++        cls.packer, _ = cls.compile("packer",
++            assembly(delivery_packer_source(prefix, holes), "selfhost_keyword_bundle_packer"))
++        cls.initializer, _ = cls.compile("initializer", assembly(INITIALIZER, "initializer"))
++        cls.semantic, _ = cls.compile("echo", assembly(ECHO, "echo"))
++        cls.parts = (cls.initializer.read_bytes(), cls.semantic.read_bytes())
++        cls.packed = {}
++        for profile in range(3):
++            cls.packed[profile], _ = compile_stage(cls.directory, "packed-" + str(profile),
++                cls.packer, wire(*cls.parts, profile), output_extension=(".elf" if profile == 2 else ".bin"))
++        cls.packed[2].chmod(0o700)
++        (cls.directory / "scope.json").write_text(json.dumps({
++            "scope": "PACKAGING_CONTROLS_ONLY",
++            "compiler_format": cls.compiler_format,
++            "compiler_sha256": sha256(cls.compiler.read_bytes()).hexdigest(),
++            "matching_source_keyword_qualification": False,
++            "initializer_fixture_checks_shared_workspace": True,
++        }, indent=2) + "\n")
++
++    @classmethod
++    def compile(cls, label, source):
++        return compile_stage(cls.directory, label, cls.compiler, source,
++                             image_format=cls.compiler_format)
++
++    def test_flat_object_and_executable_embed_the_same_actual_bundle(self):
++        flat = self.packed[0].read_bytes()
++        expected = bytearray(self.prefix)
++        for name, offset in self.holes.items():
++            destination = len(self.prefix) + (len(self.parts[0]) if name == "semantic" else 0)
++            struct.pack_into("<i", expected, offset, destination - offset - 4)
++        self.assertEqual(flat, bytes(expected) + b"".join(self.parts))
++        obj = self.packed[1].read_bytes()
++        inventory = inspect_selfhost_object(obj)
++        self.assertEqual(inventory["text_sha256"], sha256(flat).hexdigest())
++        self.assertEqual(inventory["entry_wrapper_bytes"], len(self.prefix))
++        executable = self.packed[2].read_bytes()
++        self.assertEqual(inspect_executable(executable)["bytes"], len(executable))
++        template, holes = executable_template()
++        self.assertEqual(executable[len(template):], flat)
++        self.assertEqual(holes.keys(), {"bundle"})
++        target = holes["bundle"] + 4 + struct.unpack_from("<i", executable, holes["bundle"])[0]
++        self.assertEqual(target, len(template))
++        # Compare against the existing independently emitted syscall entry,
++        # including every branch/error label. Only actual load extents differ.
++        legacy, _ = self.compile("legacy-exec-prefix",
++            echo_source().replace(b"v8 selfhost\n", b"v8 selfhost_exec\n", 1))
++        prefix = bytearray(legacy.read_bytes()[:len(template)])
++        struct.pack_into("<Q", prefix, 96, len(executable))
++        struct.pack_into("<Q", prefix, 104, len(executable))
++        self.assertEqual(executable[:len(template)], bytes(prefix))
++
++    def test_actual_linked_elf_executes_initializer_then_semantic(self):
++        linker = shutil.which("ld")
++        self.assertIsNotNone(linker, "explicit ELF qualification requires GNU ld")
++        shared = self.directory / "linked-bundle.so"
++        completed = subprocess.run([linker, "-m", "elf_x86_64", "-shared", "-z", "defs",
++            "-z", "noexecstack", "-z", "relro", "-z", "now", "--build-id=none",
++            str(self.packed[1]), "-o", str(shared)], capture_output=True, timeout=20)
++        self.assertEqual(completed.returncode, 0, completed.stderr)
++        data = bytes(range(256))
++        result, output = invoke(self.directory, "linked-echo", shared, data,
++                                image_format="linked-selfhost", capacity=len(data))
++        self.assertEqual(result.get("status"), "returned", result)
++        self.assertEqual(result.get("abi_status"), 0, result)
++        self.assertEqual(result.get("core_u32"), len(data), result)
++        self.assertIs(result.get("source_unchanged"), True)
++        self.assertEqual(output, data)
++
++    def test_actual_executable_keeps_original_stdio_and_capacity_boundaries(self):
++        executable = self.packed[2]
++        for name, data in (("empty", b""), ("all-bytes", bytes(range(256)) * 4),
++                           ("exact-limit", b"Z" * LIMIT)):
++            with self.subTest(case=name):
++                result, output = execute(self.directory, "cli-" + name, executable, data)
++                self.assertEqual(result["status"], "OWNED_PROCESS_COMPLETED", result)
++                self.assertEqual(result["returncode"], 0, result)
++                self.assertIs(result["cleanup"]["complete"], True)
++                self.assertEqual(output, data)
++        cases = (
++            ("argument", b"x", 64, {"arguments": ["unexpected"]}),
++            ("input-overflow", b"x" * (LIMIT + 1), 3, {}),
++            ("closed-stdin", b"x", 4, {"mode": "closed-stdin"}),
++            ("full-stdout", b"x", 4, {"mode": "full-stdout"}),
++            ("mmap-failure", b"x", 4, {"mode": "mmap-failure"}),
++        )
++        for name, data, status, options in cases:
++            with self.subTest(case=name):
++                result, output = execute(self.directory, "cli-" + name, executable, data, **options)
++                self.assertEqual(result["returncode"], status, result)
++                self.assertIs(result["cleanup"]["complete"], True)
++                self.assertEqual(output, b"")
++        for status, expected in ((INVALID, 2), (NO_SPACE, 3), (LIMIT + 1, 3)):
++            with self.subTest(semantic_status=status):
++                source = f"def status(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    return {status}\n"
++                semantic, _ = self.compile("status-" + str(status), assembly(source, "status"))
++                artifact, _ = compile_stage(self.directory, "status-exec-" + str(status),
++                    self.packer, wire(self.parts[0], semantic.read_bytes(), 2), output_extension=".elf")
++                artifact.chmod(0o700)
++                result, output = execute(self.directory, "cli-status-" + str(status), artifact, b"input")
++                self.assertEqual(result["returncode"], expected, result)
++                self.assertIs(result["cleanup"]["complete"], True)
++                self.assertEqual(output, b"")
++
++    def test_bad_frame_and_short_output_refuse_before_publication(self):
++        ordinary = wire(*self.parts)
++        bad = [b"", ordinary[:31], ordinary[:-1], ordinary + b"x"]
++        for offset, value in ((0, 0), (8, 0), (16, LIMIT + 1),
++                              (24, 0), (24, 2), (24, (3 << 32) | 1)):
++            changed = bytearray(ordinary)
++            struct.pack_into("<Q", changed, offset, value)
++            bad.append(bytes(changed))
++        for index, data in enumerate(bad):
++            with self.subTest(frame=index):
++                result, _ = invoke(self.directory, "bad-frame-" + str(index), self.packer, data)
++                self.assertEqual(result.get("core_u32"), INVALID, result)
++                self.assertIs(result.get("source_unchanged"), True)
++                self.assertIs(result.get("output_unchanged"), True)
++        for profile in range(3):
++            with self.subTest(profile=profile):
++                result, _ = invoke(self.directory, "short-output-" + str(profile), self.packer,
++                    wire(*self.parts, profile), capacity=self.packed[profile].stat().st_size - 1)
++                self.assertEqual(result.get("core_u32"), NO_SPACE, result)
++                self.assertIs(result.get("source_unchanged"), True)
++                self.assertIs(result.get("output_unchanged"), True)
++        data = wire(b"x", b"x" * (LIMIT - 33))
++        self.assertEqual(len(data), LIMIT)
++        result, _ = invoke(self.directory, "frame-exact-limit-no-space", self.packer, data)
++        self.assertEqual(result.get("core_u32"), NO_SPACE, result)
++        self.assertIs(result.get("output_unchanged"), True)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_hia_selfhost_keyword_modules.py b/tests/test_hia_selfhost_keyword_modules.py
+new file mode 100644
+index 0000000..0246452
+--- /dev/null
++++ b/tests/test_hia_selfhost_keyword_modules.py
+@@ -0,0 +1,187 @@
++"""Source and layout invariants for the separate keyword-module candidate."""
++import ast
++from copy import deepcopy
++from pathlib import Path
++import struct
++import unittest
++
++from hepta.hia_agent_assembly import assemble_program,render_assembly
++from tools import generate_hia_selfhost as legacy
++from tools import generate_hia_selfhost_keyword_modules as candidate
++from tools.hia_selfhost_keyword_cases import lookup_source,values
++from tools.hia_selfhost_limits import MAX_FUNCTIONS,MAX_BLOCKS,MAX_INSTRUCTIONS
++
++
++class KeywordModuleSourceTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.original=ast.parse(legacy.source_program()).body
++        cls.variant=candidate.semantic_nodes()
++
++    def test_complete_keyword_inventory_exact_lengths_ids_and_bytes(self):
++        raw=candidate.table_bytes()
++        self.assertEqual(struct.unpack_from("<8Q",raw),candidate.HEADER_WORDS)
++        actual={}
++        position=candidate.RECORD_START
++        for length in range(33):
++            begin,count=struct.unpack_from("<2Q",raw,64+length*16)
++            self.assertEqual(begin,position)
++            for _ in range(count):
++                relative=position-candidate.TABLE_START
++                recorded_length,token=struct.unpack_from("<2Q",raw,relative)
++                payload=raw[relative+16:relative+48]
++                self.assertEqual(recorded_length,length)
++                self.assertEqual(payload[length:],bytes(32-length))
++                self.assertNotIn(payload[:length],actual)
++                actual[payload[:length]]=token
++                position+=48
++        self.assertEqual(position,candidate.TABLE_END)
++        self.assertEqual(actual,{word.encode("ascii"):token for word,token in legacy.W.items()})
++        self.assertEqual(set(actual.values()),set(range(300,398)))
++
++    def test_existing_maximal_regions_do_not_overlap_table(self):
++        previous_end=0
++        for name,start,size in candidate.WORKSPACE_REGIONS:
++            with self.subTest(region=name):
++                self.assertGreaterEqual(start,previous_end)
++                self.assertLessEqual(start+size,candidate.TABLE_START)
++            previous_end=start+size
++        self.assertEqual(previous_end,candidate.TABLE_START)
++        self.assertEqual(candidate.TABLE_END-candidate.TABLE_START,5296)
++        self.assertEqual(candidate.LIMIT-candidate.TABLE_END,26688)
++
++    def test_only_entry_keyword_and_scanner_call_change(self):
++        self.assertEqual([n.name for n in self.original],[n.name for n in self.variant])
++        for left,right in zip(self.original,self.variant):
++            if left.name not in ("compile","next_token","keyword"):
++                with self.subTest(function=left.name):
++                    self.assertEqual(ast.dump(left),ast.dump(right))
++        self.assertEqual(self.variant[34].name,"match")
++
++    def test_scanner_control_flow_and_first_refusal_order_preserved(self):
++        before=next(n for n in self.original if n.name=="next_token")
++        after=deepcopy(next(n for n in self.variant if n.name=="next_token"))
++        calls=[n for n in ast.walk(after) if isinstance(n,ast.Call)
++               and isinstance(n.func,ast.Name) and n.func.id=="keyword"]
++        self.assertEqual(len(calls),1)
++        self.assertEqual(ast.dump(calls[0].args[1]),ast.dump(ast.Name(id="w",ctx=ast.Load())))
++        del calls[0].args[1]
++        self.assertEqual(ast.dump(before),ast.dump(after))
++        old,new=self.original[0].body,self.variant[0].body
++        self.assertEqual([ast.dump(n) for n in old[:5]],[ast.dump(n) for n in new[:5]])
++        self.assertEqual([ast.dump(n) for n in old[5:]],[ast.dump(n) for n in new[-len(old[5:]):]])
++
++    def test_generated_sources_are_current_and_under_unchanged_caps(self):
++        result=candidate.generate(check=True)
++        for key in candidate.SOURCE_PATHS:
++            row=result[key]
++            with self.subTest(component=key):
++                self.assertLessEqual(row["functions"],MAX_FUNCTIONS)
++                self.assertLessEqual(row["blocks"],MAX_BLOCKS)
++                self.assertLessEqual(row["instructions"],MAX_INSTRUCTIONS)
++                self.assertLessEqual(row["maximum_SSA_names_per_function"],2048)
++                self.assertTrue(all(fn["blocks"]<=256 for fn in row["per_function"]))
++        old,_=legacy.document()
++        baseline=candidate.counts(old)
++        self.assertEqual(result["semantic"]["functions"],baseline["functions"])
++        self.assertLess(result["semantic"]["instructions"],baseline["instructions"])
++        self.assertLess(result["semantic"]["blocks"],baseline["blocks"])
++
++    def test_generated_match_function_is_byte_identical(self):
++        import re
++        pattern=rb"(?ms)^fn f34\(.*?^end\n"
++        original=(candidate.ROOT/"examples/hia_bootstrap/selfhost.hepta").read_bytes()
++        variant=(candidate.ROOT/candidate.SOURCE_PATHS["semantic"]).read_bytes()
++        left=re.findall(pattern,original); right=re.findall(pattern,variant)
++        self.assertEqual(len(left),1)
++        self.assertEqual(left,right)
++
++    def test_lookup_fixture_is_independently_admitted(self):
++        for offset in (0,3):
++            checked=assemble_program(lookup_source(offset))
++            self.assertEqual(len(checked.as_dict()["functions"]),3)
++
++    def test_keyword_subjects_cover_every_occupied_byte_and_length_policy(self):
++        inventory=dict(values())
++        for word,token in legacy.W.items():
++            raw=word.encode("ascii")
++            self.assertEqual(inventory[raw],token)
++            for index in range(len(raw)):
++                changed=raw[:index]+bytes([raw[index]^0x80])+raw[index+1:]
++                self.assertEqual(inventory[changed],0)
++        self.assertEqual(inventory[b"x"*32],0)
++        self.assertEqual(inventory[b"x"*33],0)
++        self.assertEqual(inventory[b"fn\0"],0)
++
++
++class KeywordReferenceProfileTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        from tools import hia_selfhost_keyword_names as names
++        cls.oracle=names.independent_reference()
++
++    def test_complete_ordinary_vm_oracle_matches_retained_inventory(self):
++        from tools import hia_selfhost_keyword_names as names
++        from tools.hia_selfhost_references import digest
++        ordinary=names.ordinary_reference(self.oracle["ordinary_reference"])
++        self.assertEqual(len(ordinary["cases"]),106)
++        self.assertEqual(len(ordinary["refusals"]),40)
++        # Canonical data digest independently retained from the 7a65 oracle.
++        self.assertEqual(digest(ordinary),
++            "7d74d38585bb0d5596bea1f9b9ad3c7dfb7c0672617dba6b9278d47766ead2fd")
++
++    def test_profiles_bind_schema_identity_and_payload_without_changing_classic(self):
++        from tools import hia_selfhost_references as refs
++        payload={"bounded":[1,2,3]}
++        classic={"schema":refs.SCHEMA,"family":"names","before_B0":True,
++                 "source_manifest_sha256":"source","reference":payload,
++                 "reference_sha256":refs.digest(payload),"worker_pid":123}
++        self.assertEqual(refs.validate_envelope(classic,"names","source"),payload)
++        component={**classic,"schema":refs.KEYWORD_SCHEMA,"profile":refs.KEYWORD_MODULES}
++        self.assertEqual(refs.validate_envelope(component,"names","source",refs.KEYWORD_MODULES),payload)
++        for report,profile in ((classic,refs.KEYWORD_MODULES),(component,refs.CLASSIC),
++                               ({**component,"profile":refs.CLASSIC},refs.KEYWORD_MODULES),
++                               ({**component,"reference_sha256":"changed"},refs.KEYWORD_MODULES)):
++            with self.subTest(profile=profile,report=report):
++                with self.assertRaises(ValueError):
++                    refs.validate_envelope(report,"names","source",profile)
++        with self.assertRaises(ValueError):
++            refs.produce("names",profile="tools.unlisted_reference")
++
++    def test_syntax_authoring_matches_original_alpha_bytes_on_admitted_fixture(self):
++        from tools import hia_selfhost_keyword_names as names
++        from tools.hia_selfhost_names import renamed_compiler
++        source=(candidate.ROOT/"examples/hia_bootstrap/bytesum.hepta").read_bytes()
++        checked=assemble_program(source)
++        mapping={fn["name"]:"fixture_fn_"+str(i)
++                 for i,fn in enumerate(checked.as_dict()["functions"])}
++        old=renamed_compiler(source,mapping)
++        new=names._construct_component_alpha(source,mapping)
++        self.assertEqual(new,old)
++        self.assertEqual(assemble_program(new).sha256,assemble_program(old).sha256)
++
++    def test_materialization_binds_both_reference_files_before_native_generation(self):
++        import json
++        from tempfile import TemporaryDirectory
++        from tools import hia_selfhost_keyword_names as names
++        with TemporaryDirectory() as temporary:
++            ordinary=Path(temporary)/"ordinary.json";component=Path(temporary)/"component.json"
++            result=names.materialize_reference(self.oracle,ordinary,component)
++            self.assertEqual(json.loads(ordinary.read_bytes()),self.oracle["ordinary_reference"])
++            self.assertEqual(json.loads(component.read_bytes()),self.oracle["component_reference"])
++            self.assertEqual(result["ordinary_reference_sha256"],names.digest(ordinary.read_bytes()))
++            self.assertEqual(set(result["components"]),{"original","modified"})
++            self.assertEqual(sum(len(c["fixtures"]) for group in result["components"].values()
++                                 for c in group.values()),12)
++        altered=deepcopy(self.oracle)
++        altered["component_reference"]["ordinary_reference_sha256"]="changed"
++        with TemporaryDirectory() as temporary:
++            ordinary=Path(temporary)/"ordinary.json";component=Path(temporary)/"component.json"
++            with self.assertRaises(ValueError):
++                names.materialize_reference(altered,ordinary,component)
++            self.assertFalse(ordinary.exists())
++            self.assertFalse(component.exists())
++
++
++if __name__=="__main__":
++    unittest.main()
+diff --git a/tools/build_hia_selfhost_keyword_bundle.py b/tools/build_hia_selfhost_keyword_bundle.py
+new file mode 100644
+index 0000000..93e8348
+--- /dev/null
++++ b/tools/build_hia_selfhost_keyword_bundle.py
+@@ -0,0 +1,189 @@
++"""Build a separately pinned initializer/semantic HIA compiler bundle.
++
++Requires a completed matching-source cold replay. Python handles file custody;
++the prior native compiler builds every component and the HIA packer produces
++the final adapter and its two fixed native call relocations.
++"""
++from __future__ import annotations
++import argparse
++from hashlib import sha256
++import json
++from pathlib import Path
++import struct
++import sys
++ROOT=Path(__file__).resolve().parents[1]
++if __package__ in {None,""}:
++    sys.path.insert(0,str(ROOT))
++from tools.generate_hia_selfhost_keyword_modules import (
++    SOURCE_PATHS,LIMIT,FRAME_MAGIC,LAYOUT_VERSION,adapter_template,
++    TABLE_START,TABLE_END,TABLE_BYTES,table_bytes)
++from tools.hia_selfhost_contract import CONTRACT_PATH,PROFILE,validate_contract
++from tools.qualify_hia_selfhost import compile_stage
++
++SCHEMA="hepta.hia.selfhost-keyword-bundle-build.v1"
++COLD_CHECKS={
++    "export_manifest_matches_qualification","isolated_python_without_site",
++    "nested_full_qualification_pass","nested_process_exit_zero","no_ancestor_git_identity",
++    "no_bytecode_cache_created","no_inherited_home_or_python_cache",
++    "no_inherited_seed_or_successor_images","origin_hashes_preserved",
++    "owned_process_tree_cleanup_confirmed","source_export_hashes_preserved",
++}
++
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++
++def current_sources():
++    contract=validate_contract()
++    return {**contract["source_identity"]["files"],
++            CONTRACT_PATH:digest((ROOT/CONTRACT_PATH).read_bytes())}
++
++
++def require_cold(compiler,cold_report):
++    before=current_sources()
++    compiler_bytes=compiler.read_bytes()
++    cold_bytes=cold_report.read_bytes()
++    cold=json.loads(cold_bytes)
++    if (type(cold) is not dict or cold.get("schema")!="hepta.hia.selfhost-cold-replay.v1"
++            or cold.get("status")!="COLD_SELFHOST_REPLAY_PASS"
++            or type(cold.get("returncode")) is not int or cold["returncode"]!=0
++            or cold.get("profile")!=PROFILE or cold.get("source_manifest")!=before
++            or cold.get("qualification_wall_limit_seconds")!=180
++            or cold.get("cleanup_wall_limit_seconds")!=3
++            or type(cold.get("checks")) is not dict or set(cold["checks"])!=COLD_CHECKS
++            or any(v is not True for v in cold["checks"].values())
++            or cold.get("generation_sha256")!=[digest(compiler_bytes)]*3
++            or any(before.get(path)!=digest((ROOT/path).read_bytes()) for path in SOURCE_PATHS.values())):
++        raise ValueError("completed matching-source cold replay required for keyword bundle")
++    return before,compiler_bytes,cold_bytes
++
++
++def compile_components(directory,label,compiler,sources):
++    images,receipts={},{}
++    for component in SOURCE_PATHS:
++        image,receipt=compile_stage(directory,label+"-"+component,compiler,sources[component])
++        raw=image.read_bytes()
++        if not 0<len(raw)<=LIMIT:
++            raise ValueError("keyword component exceeds unchanged image limit")
++        images[component]=image
++        receipts[component]=receipt
++    return images,receipts
++
++
++def frame(initializer,semantic,*,output_format="flat"):
++    formats={"flat":0,"elf-object":1,"elf-executable":2}
++    if output_format not in formats:
++        raise ValueError("unknown explicit keyword bundle delivery format")
++    control=LAYOUT_VERSION+(formats[output_format]<<32)
++    if any(not 0<len(raw)<=LIMIT for raw in (initializer,semantic)):
++        raise ValueError("keyword component image length is outside the fixed profile")
++    raw=struct.pack("<4Q",FRAME_MAGIC,len(initializer),len(semantic),control)+initializer+semantic
++    prefix,_=adapter_template()
++    if len(raw)>LIMIT or len(prefix)+len(initializer)+len(semantic)>LIMIT:
++        raise ValueError("keyword bundle exceeds unchanged 1-MiB limit")
++    return raw
++
++
++def inspect_bundle(raw,initializer,semantic):
++    prefix,holes=adapter_template()
++    expected=bytearray(prefix)
++    for key,offset in holes.items():
++        target=len(prefix)+(len(initializer) if key=="semantic" else 0)
++        struct.pack_into("<i",expected,offset,target-offset-4)
++    if raw!=bytes(expected)+initializer+semantic:
++        raise ValueError("native HIA packer output differs from exact fixed composition")
++    return {"format":"flat-x86-64-three-buffer","adapter_bytes":len(prefix),
++            "fixed_component_call_count":2,
++            "initializer_offset":len(prefix),
++            "semantic_offset":len(prefix)+len(initializer),
++            "scratch_clear_precedes_initializer":True,
++            "no_scratch_clear_between_calls":True,
++            "buffer_ranges_checked_disjoint_before_writes":True,
++            "component_limits_unchanged":True}
++
++
++def pack_components(directory,label,images):
++    pinned={key:path.read_bytes() for key,path in images.items()}
++    wire=frame(pinned["initializer"],pinned["semantic"])
++    image,receipt=compile_stage(directory,label+"-bundle",images["packer"],wire)
++    inspection=inspect_bundle(image.read_bytes(),pinned["initializer"],pinned["semantic"])
++    if any(path.read_bytes()!=pinned[key] for key,path in images.items()):
++        raise ValueError("keyword component changed while packing")
++    return image,receipt,inspection,digest(wire)
++
++
++def build(output,compiler,cold_report,*,output_format="flat"):
++    sources,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)
++    component_sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
++    output.mkdir(mode=0o700)
++    images,receipts=compile_components(output,"B1",compiler,component_sources)
++    bundle,bundle_receipt,inspection,frame_sha=pack_components(output,"B1",images)
++    delivery=None
++    if output_format!="flat":
++        if output_format not in ("elf-object","elf-executable"):
++            raise ValueError("unknown explicit keyword delivery profile")
++        wire=frame(images["initializer"].read_bytes(),images["semantic"].read_bytes(),
++                   output_format=output_format)
++        suffix=".o" if output_format=="elf-object" else ".elf"
++        delivered,delivered_receipt=compile_stage(output,"hia-keyword-compile",images["packer"],wire,
++                                                output_extension=suffix)
++        if output_format=="elf-object":
++            from tools.qualify_hia_selfhost import inspect_selfhost_object
++            info=inspect_selfhost_object(delivered.read_bytes())
++            text=delivered.read_bytes()[info["text_offset"]:info["text_offset"]+info["text_bytes"]]
++            if text!=bundle.read_bytes():
++                raise ValueError("keyword object text differs from admitted bundle")
++        else:
++            from tools.qualify_hia_selfhost_cli import inspect_executable
++            from tools.hia_selfhost_keyword_delivery import executable_template
++            info=inspect_executable(delivered.read_bytes())
++            prefix,holes=executable_template()
++            expected=bytearray(prefix)
++            total=len(prefix)+bundle.stat().st_size
++            struct.pack_into("<Q",expected,96,total)
++            struct.pack_into("<Q",expected,104,total)
++            struct.pack_into("<i",expected,holes["bundle"],len(prefix)-holes["bundle"]-4)
++            if delivered.read_bytes()!=bytes(expected)+bundle.read_bytes():
++                raise ValueError("keyword executable differs from exact pinned composition")
++            delivered.chmod(0o700)
++        delivery={"output_format":output_format,"path":delivered.name,
++                  "sha256":digest(delivered.read_bytes()),"inspection":info,
++                  "native_packing_receipt":delivered_receipt,"frame_sha256":digest(wire)}
++    if (current_sources()!=sources or compiler.read_bytes()!=compiler_bytes
++            or cold_report.read_bytes()!=cold_bytes
++            or any((ROOT/SOURCE_PATHS[k]).read_bytes()!=v for k,v in component_sources.items())):
++        raise ValueError("keyword bundle source custody changed")
++    record={
++        "schema":SCHEMA,"status":"NATIVE_KEYWORD_BUNDLE_BUILT","profile":"selfhost-keyword-modules-v1-linux-x86_64","predecessor_profile":PROFILE,
++        "source_manifest":sources,"cold_report_sha256":digest(cold_bytes),
++        "bootstrap_compiler_sha256":digest(compiler_bytes),
++        "components":{key:{"source_path":SOURCE_PATHS[key],"source_sha256":digest(component_sources[key]),
++                           "image_path":images[key].name,"image_sha256":digest(images[key].read_bytes()),
++                           "image_bytes":images[key].stat().st_size,
++                           "native_compile_receipt":receipts[key]} for key in images},
++        "bundle_path":bundle.name,"bundle_sha256":digest(bundle.read_bytes()),
++        "bundle_bytes":bundle.stat().st_size,"bundle_inspection":inspection,"delivery":delivery,
++        "native_packer_receipt":bundle_receipt,"frame_sha256":frame_sha,
++        "table":{"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
++                 "expected_sha256":digest(table_bytes())},
++        "initialization_precondition":{"table_content_authority":"exact source/image-pinned initializer on private workspace","semantic_entry_validates":"header, bounds, length and token ranges; not complete record contents","caller_supplied_tables_admitted":False,"bare_semantic_is_complete_compiler":False,"no_external_or_interstage_table_writes":True},
++        "whole_product_selfhost":False,"production_activated":False,
++        "successor_qualification_complete":False,
++    }
++    manifest=output/"build.json"
++    manifest.write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
++    return manifest
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__)
++    for name in ("output","compiler","cold-report"):
++        p.add_argument("--"+name,type=Path,required=True)
++    p.add_argument("--output-format",choices=("flat","elf-object","elf-executable"),default="flat")
++    a=p.parse_args()
++    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve(),output_format=a.output_format))
++
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/generate_hia_selfhost_keyword_modules.py b/tools/generate_hia_selfhost_keyword_modules.py
+new file mode 100644
+index 0000000..8a63382
+--- /dev/null
++++ b/tools/generate_hia_selfhost_keyword_modules.py
+@@ -0,0 +1,338 @@
++"""Author separate immutable-keyword initializer and semantic compiler images.
++
++Python is only an authoring aid. Successor compilation consumes the generated
++HIA sources. The HIA packer writes a fixed adapter with exactly two native calls.
++"""
++from __future__ import annotations
++import argparse
++import ast
++from hashlib import sha256
++import json
++from pathlib import Path
++import struct
++from hepta.hia_agent_assembly import render_assembly
++from tools import generate_hia_selfhost as legacy
++from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
++
++ROOT = Path(__file__).resolve().parents[1]
++LIMIT = 1 << 20
++TABLE_START = 1016592
++HEADER_BYTES, BUCKET_COUNT, BUCKET_BYTES = 64, 33, 16
++KEYWORD_LIMIT, RECORD_BYTES, RECORD_COUNT = 32, 48, 98
++RECORD_START = TABLE_START + HEADER_BYTES + BUCKET_COUNT * BUCKET_BYTES
++TABLE_BYTES = HEADER_BYTES + BUCKET_COUNT * BUCKET_BYTES + RECORD_COUNT * RECORD_BYTES
++TABLE_END = TABLE_START + TABLE_BYTES
++TABLE_MAGIC = int.from_bytes(b"HIAKWT01", "little")
++FRAME_MAGIC = int.from_bytes(b"HIAKWB01", "little")
++LAYOUT_VERSION = 1
++SOURCE_PATHS = {
++    "initializer": "examples/hia_bootstrap/selfhost_keyword_table.hepta",
++    "semantic": "examples/hia_bootstrap/selfhost_keyword_core.hepta",
++    "packer": "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta",
++}
++HEADER_WORDS = (TABLE_MAGIC, LAYOUT_VERSION, TABLE_START, TABLE_END,
++                BUCKET_COUNT, RECORD_COUNT, RECORD_BYTES, KEYWORD_LIMIT)
++WORKSPACE_REGIONS = (
++    ("function_records",4096,128*320), ("block_records",45056,1536*320),
++    ("SSA_records",536576,2048*16), ("argument_vector",569344,1024),
++    ("relative_relocations",570368,12000*24), ("call_graph",858368,128*128),
++    ("call_marks",874752,128*8), ("capability_records",875776,2048*24),
++    ("loan_pending",924928,1536), ("loan_scratch",926464,16),
++    ("loan_queue",926480,2048), ("formal_origins",928528,2048),
++    ("block_origins",930576,1536*16), ("SSA_names",955152,2048*24),
++    ("block_names",1004304,256*24), ("explicit_exports",1010448,128*48),
++)
++
++
++def table_bytes():
++    words = legacy.W
++    if len(words) != RECORD_COUNT or set(words.values()) != set(range(300,398)):
++        raise ValueError("explicit keyword-table v1 inventory changed")
++    if TABLE_BYTES != 5296 or TABLE_END != 1021888 or TABLE_END > LIMIT:
++        raise ValueError("keyword table exceeds unchanged workspace layout")
++    if any(start + size > TABLE_START for _,start,size in WORKSPACE_REGIONS):
++        raise ValueError("maximal workspace region overlaps keyword table")
++    data = bytearray(TABLE_BYTES)
++    struct.pack_into("<8Q", data, 0, *HEADER_WORDS)
++    cursor = RECORD_START
++    for size in range(BUCKET_COUNT):
++        members = [(word,token) for word,token in words.items() if len(word.encode("ascii")) == size]
++        struct.pack_into("<2Q",data,HEADER_BYTES+size*BUCKET_BYTES,cursor,len(members))
++        for word,token in members:
++            raw = word.encode("ascii")
++            if not 0 < len(raw) <= KEYWORD_LIMIT or b"\0" in raw:
++                raise ValueError("keyword violates unchanged 32-byte ASCII policy")
++            struct.pack_into("<2Q",data,cursor-TABLE_START,size,token)
++            data[cursor-TABLE_START+16:cursor-TABLE_START+RECORD_BYTES] = raw.ljust(32,b"\0")
++            cursor += RECORD_BYTES
++    if cursor != TABLE_END:
++        raise ValueError("keyword table has wrong exact extent")
++    return bytes(data)
++
++
++WORD_HELPERS = '''
++def read_word(s:readbuf, at:u64) -> u64:
++    value = 0
++    i = 0
++    while i < 8:
++        value = value | (byte(s, at + i) << (i * 8))
++        i = i + 1
++    return value
++
++def put_word(o:mutbuf, at:u64, value:u64) -> u64:
++    i = 0
++    while i < 8:
++        store(o, at + i, value & 255)
++        value = value >> 8
++        i = i + 1
++    return 0
++
++def put_four(o:mutbuf, at:u64, value:u64) -> u64:
++    i = 0
++    while i < 4:
++        store(o, at + i, value & 255)
++        value = value >> 8
++        i = i + 1
++    return 0
++'''
++
++
++def initializer_source():
++    data = table_bytes()
++    values = [(TABLE_START+i,struct.unpack_from("<Q",data,i)[0]) for i in range(8,len(data),8)]
++    chunks = [values[i:i+128] for i in range(0,len(values),128)]
++    lines = ["def initialize(s:readbuf, o:mutbuf, w:mutbuf) -> u32:",
++             f"    if length(w) < {LIMIT}:", "        return 4294967294",
++             f"    put_word(w, {TABLE_START}, 0)"]
++    lines += [f"    chunk_{i}(w)" for i in range(len(chunks))]
++    lines += [f"    put_word(w, {TABLE_START}, {TABLE_MAGIC})",f"    return {TABLE_BYTES}",""]
++    for index,chunk in enumerate(chunks):
++        lines += [f"def chunk_{index}(w:mutbuf) -> u64:"]
++        lines += [f"    put_word(w, {at}, {value})" for at,value in chunk]
++        lines += ["    return 0",""]
++    writer = next(n for n in ast.parse(WORD_HELPERS).body if n.name=="put_word")
++    return "\n".join(lines)+"\n"+ast.unparse(writer)+"\n"
++
++
++def keyword_source():
++    return f'''
++def keyword(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:
++    if size > 32:
++        return 0
++    a = 0
++    b = 0
++    c = 0
++    d = 0
++    i = 0
++    value = 0
++    while i < size:
++        value = byte(s, begin + i)
++        if i < 8:
++            a = a | (value << (i * 8))
++        else:
++            if i < 16:
++                b = b | (value << ((i - 8) * 8))
++            else:
++                if i < 24:
++                    c = c | (value << ((i - 16) * 8))
++                else:
++                    d = d | (value << ((i - 24) * 8))
++        i = i + 1
++    bucket = {TABLE_START+HEADER_BYTES} + size * {BUCKET_BYTES}
++    at = get(w, bucket)
++    count = get(w, bucket + 8)
++    i = 0
++    while i < count:
++        if get(w, at) == size:
++            if get(w, at + 16) == a:
++                if get(w, at + 24) == b:
++                    if get(w, at + 32) == c:
++                        if get(w, at + 40) == d:
++                            return get(w, at + 8)
++        at = at + {RECORD_BYTES}
++        i = i + 1
++    return 0
++'''
++
++
++def initialization_guard():
++    comparisons = "\n".join(
++        f"keyword_bad = keyword_bad | choose(get(w, {TABLE_START+i*8}) != {v}, 1, 0)"
++        for i,v in enumerate(HEADER_WORDS))
++    return f'''
++keyword_bad = 0
++{comparisons}
++if keyword_bad != 0:
++    return 4294967295
++keyword_size = 0
++keyword_cursor = {RECORD_START}
++keyword_count = 0
++keyword_record = 0
++while keyword_size < {BUCKET_COUNT}:
++    if get(w, {TABLE_START+HEADER_BYTES} + keyword_size * {BUCKET_BYTES}) != keyword_cursor:
++        return 4294967295
++    keyword_count = get(w, {TABLE_START+HEADER_BYTES+8} + keyword_size * {BUCKET_BYTES})
++    if keyword_count > {RECORD_COUNT}:
++        return 4294967295
++    if keyword_cursor + keyword_count * {RECORD_BYTES} > {TABLE_END}:
++        return 4294967295
++    keyword_record = 0
++    while keyword_record < keyword_count:
++        keyword_bad = choose(get(w, keyword_cursor) != keyword_size, 1, 0)
++        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) < 300, 1, 0)
++        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) > 397, 1, 0)
++        if keyword_bad != 0:
++            return 4294967295
++        keyword_cursor = keyword_cursor + {RECORD_BYTES}
++        keyword_record = keyword_record + 1
++    keyword_size = keyword_size + 1
++if keyword_cursor != {TABLE_END}:
++    return 4294967295
++'''
++
++
++def semantic_nodes():
++    nodes = ast.parse(legacy.source_program()).body
++    index = next(i for i,n in enumerate(nodes) if n.name=="keyword")
++    if index != 33:
++        raise ValueError("review required: keyword identity moved")
++    nodes[index] = ast.parse(keyword_source()).body[0]
++    scanner = next(n for n in nodes if n.name=="next_token")
++    calls = [n for n in ast.walk(scanner) if isinstance(n,ast.Call)
++             and isinstance(n.func,ast.Name) and n.func.id=="keyword"]
++    if len(calls)!=1 or len(calls[0].args)!=3:
++        raise ValueError("review required: keyword call site changed")
++    calls[0].args.insert(1,ast.Name(id="w",ctx=ast.Load()))
++    other = [n for fn in nodes if fn.name not in ("keyword","next_token") for n in ast.walk(fn)
++             if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=="keyword"]
++    if other:
++        raise ValueError("review required: additional keyword caller")
++    entry = nodes[0]
++    if entry.name!="compile" or not (isinstance(entry.body[5],ast.Expr)
++            and isinstance(entry.body[5].value,ast.Call) and entry.body[5].value.func.id=="fill_range"):
++        raise ValueError("review required: original length checks changed")
++    # Preserve original length checks before table reads, and all original
++    # scanner/state initialization and CFG replay after this initialization guard.
++    entry.body[5:5] = ast.parse(initialization_guard()).body
++    return nodes
++
++
++def lower(nodes,module):
++    names = {n.name:"f"+str(i) for i,n in enumerate(nodes)}
++    signatures = {n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
++    total = legacy.total_scalar_functions(nodes)
++    functions = []
++    for node in nodes:
++        b = legacy.Builder(node,names,signatures,total)
++        b.statements(node.body)
++        functions.append({"name":names[node.name],"params":[b.param(v) for v in b.params],
++                          "returns":[b.returns],"effects":["read","write","trap"],
++                          "entry":"b0","blocks":b.blocks})
++    return legacy.compact_authoring_cfg({"schema":"hepta.hia.program.v8","module":module,
++                                        "functions":functions})
++
++
++def adapter_template():
++    """Fixed SysV entry: disjoint buffers, one scratch clear, two native calls."""
++    code,labels,branches,holes = bytearray(),{},[],{}
++    def emit(value): code.extend(bytes.fromhex(value))
++    def word(value): code.extend(struct.pack("<I",value))
++    def branch(op,target):
++        emit(op); branches.append((len(code),target)); word(0)
++    def label(name): labels[name]=len(code)
++    def restore():
++        emit("48 8b 7d f8 48 8b 75 f0 48 8b 55 e8 48 8b 4d e0 4c 8b 45 d8 4c 8b 4d d0")
++    emit("55 48 89 e5 48 83 ec 60")
++    emit("48 89 7d f8 48 89 75 f0 48 89 55 e8 48 89 4d e0 4c 89 45 d8 4c 89 4d d0")
++    emit("49 81 f9"); word(LIMIT); branch("0f 82","space")
++    emit("48 81 fe"); word(LIMIT); branch("0f 87","invalid")
++    emit("48 81 f9"); word(LIMIT); branch("0f 87","space")
++    ranges=((0xf8,0xf0,0xc8),(0xe8,0xe0,0xc0),(0xd8,0xd0,0xb8))
++    for begin,size,end in ranges:
++        emit(f"48 8b 45 {begin:02x} 4c 8b 55 {size:02x} 4c 01 d0")
++        branch("0f 82","invalid")
++        emit(f"48 89 45 {end:02x}")
++    for index,(left,right) in enumerate(((0,1),(0,2),(1,2))):
++        a,b=ranges[left],ranges[right]
++        target=f"disjoint_{index}"
++        for row in (a,b):
++            emit(f"48 8b 45 {row[1]:02x} 48 85 c0"); branch("0f 84",target)
++        emit(f"48 8b 45 {a[2]:02x} 48 3b 45 {b[0]:02x}"); branch("0f 86",target)
++        emit(f"48 8b 45 {b[2]:02x} 48 3b 45 {a[0]:02x}"); branch("0f 87","invalid")
++        label(target)
++    emit("48 8b 7d d8 31 c0 b9"); word(LIMIT); emit("fc f3 aa")
++    restore(); emit("e8"); holes["initializer"]=len(code); word(0)
++    emit("3d"); word(TABLE_BYTES); branch("0f 85","invalid")
++    restore(); emit("e8"); holes["semantic"]=len(code); word(0)
++    emit("c9 c3")
++    label("invalid"); emit("b8"); word(0xffffffff); emit("c9 c3")
++    label("space"); emit("b8"); word(0xfffffffe); emit("c9 c3")
++    for at,target in branches:
++        struct.pack_into("<i",code,at,labels[target]-at-4)
++    return bytes(code),holes
++
++
++def packer_source():
++    from tools.hia_selfhost_keyword_delivery import delivery_packer_source
++    return delivery_packer_source(*adapter_template())
++
++
++def document(component):
++    if component=="initializer":
++        return lower(ast.parse(initializer_source()).body,"selfhost_keyword_table")
++    if component=="semantic":
++        return lower(semantic_nodes(),"selfhost_keyword_core")
++    if component=="packer":
++        return lower(ast.parse(packer_source()).body,"selfhost_keyword_bundle_packer")
++    raise ValueError("unknown keyword component")
++
++
++def counts(doc):
++    rows=[]
++    for fn in doc["functions"]:
++        names={p["name"] for b in fn["blocks"] for p in b["params"]}
++        names.update(p["name"] for b in fn["blocks"] for op in b["ops"] for p in op["out"])
++        rows.append({"function":fn["name"],"SSA_names":len(names),"blocks":len(fn["blocks"]),
++                     "instructions":sum(len(b["ops"]) for b in fn["blocks"])})
++    return {"functions":len(rows),"blocks":sum(r["blocks"] for r in rows),
++            "instructions":sum(r["instructions"] for r in rows),
++            "maximum_SSA_names_per_function":max(r["SSA_names"] for r in rows),
++            "per_function":rows}
++
++
++def generate(check=False):
++    result={}
++    for component,path in SOURCE_PATHS.items():
++        doc=document(component); inventory=counts(doc)
++        if (inventory["functions"]>MAX_FUNCTIONS or inventory["blocks"]>MAX_BLOCKS
++                or inventory["instructions"]>MAX_INSTRUCTIONS
++                or inventory["maximum_SSA_names_per_function"]>2048
++                or any(r["blocks"]>256 for r in inventory["per_function"])):
++            raise ValueError(f"{component} exceeds unchanged limits: {inventory}")
++        raw=render_assembly(doc).encode(); target=ROOT/path
++        if check:
++            if target.read_bytes()!=raw:
++                raise ValueError("generated component differs: "+path)
++        else:
++            target.write_bytes(raw)
++        result[component]={"path":path,"source_sha256":sha256(raw).hexdigest(),
++                           "source_bytes":len(raw),**inventory}
++    result["table"]={"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
++                     "keyword_count":RECORD_COUNT,"length_policy":KEYWORD_LIMIT,
++                     "table_sha256":sha256(table_bytes()).hexdigest()}
++    return result
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--check",action="store_true")
++    parser.add_argument("--report",type=Path)
++    args=parser.parse_args(); result=generate(args.check)
++    if args.report:
++        args.report.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
++    print(json.dumps({key:{k:v for k,v in value.items() if k!="per_function"}
++                      for key,value in result.items()},sort_keys=True))
++
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/hia_selfhost_contract.py b/tools/hia_selfhost_contract.py
+index 17a937c..e7347e1 100644
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -16,6 +16,21 @@
+ PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
+ # Non-package closure; every hepta Python file is inventoried separately below.
+ SOURCE_FILES = (
++    'docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md',
++    'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
++    'examples/hia_bootstrap/selfhost_keyword_core.hepta',
++    'examples/hia_bootstrap/selfhost_keyword_table.hepta',
++    'tests/test_hia_selfhost_keyword_child_snapshot.py',
++    'tests/test_hia_selfhost_keyword_delivery.py',
++    'tests/test_hia_selfhost_keyword_modules.py',
++    'tools/build_hia_selfhost_keyword_bundle.py',
++    'tools/generate_hia_selfhost_keyword_modules.py',
++    'tools/hia_selfhost_keyword_cases.py',
++    'tools/hia_selfhost_keyword_child.py',
++    'tools/hia_selfhost_keyword_delivery.py',
++    'tools/hia_selfhost_keyword_delivery_cases.py',
++    'tools/hia_selfhost_keyword_names.py',
++    'tools/qualify_hia_selfhost_keyword_bundle.py',
+     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
+     'tests/test_hia_agent_arm64_object_proof.py',
+     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+diff --git a/tools/hia_selfhost_keyword_cases.py b/tools/hia_selfhost_keyword_cases.py
+new file mode 100644
+index 0000000..6bcf679
+--- /dev/null
++++ b/tools/hia_selfhost_keyword_cases.py
+@@ -0,0 +1,178 @@
++"""Independent keyword-table and scanner-preservation qualification fixtures."""
++from __future__ import annotations
++import ast
++from hashlib import sha256
++import json
++from pathlib import Path
++import subprocess
++import sys
++import textwrap
++from hepta.hia_agent_assembly import render_assembly
++from tools import generate_hia_selfhost as legacy
++from tools.generate_hia_selfhost_keyword_modules import (
++    ROOT,LIMIT,TABLE_START,TABLE_END,HEADER_BYTES,BUCKET_BYTES,RECORD_START,
++    keyword_source,initialization_guard,lower,table_bytes)
++from tools.qualify_hia_selfhost import compile_stage,invalid_sources
++from tools.hia_selfhost_keywords import lookup_program as original_lookup
++from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
++CHILD=ROOT/"tools/hia_selfhost_keyword_child.py"
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++def lookup_source(offset):
++    if offset not in (0,3):
++        raise ValueError("fixture offset outside test inventory")
++    entry=f'''def probe(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    if length(w) < {LIMIT}:
++        return 4294967294
++    if length(s) < {offset}:
++        return 4294967295
++'''
++    entry+=textwrap.indent(initialization_guard(),"    ")
++    entry+=f"    return keyword(s, w, {offset}, length(s) - {offset})\n"
++    get=next(n for n in ast.parse(legacy.source_program()).body if n.name=="get")
++    nodes=ast.parse(entry).body+[ast.parse(keyword_source()).body[0],get]
++    return render_assembly(lower(nodes,"keyword_table_probe")).encode()
++
++def values():
++    dictionary={word.encode("ascii"):token for word,token in legacy.W.items()}
++    subjects=set(dictionary)
++    for raw in dictionary:
++        subjects.add(raw+b"x"); subjects.add(raw[:-1]+b"!")
++        for i in range(len(raw)):
++            subjects.add(raw[:i]+bytes([raw[i]^0x80])+raw[i+1:])
++    subjects.update((b"",b"\0",b"fn\0",b"\xff",b"x"*32,b"x"*33,b"x"*256))
++    return [(raw,dictionary.get(raw,0)) for raw in sorted(subjects)]
++
++def observe(directory,images,cases):
++    child_hash=digest(CHILD.read_bytes())
++    request={"schema":"hepta.hia.keyword-module-observer-request.v1",
++             "images":{k:{"path":str(p.resolve()),"sha256":digest(p.read_bytes())} for k,p in images.items()},
++             "cases":cases,"output":str((directory/"observations.json").resolve())}
++    path=directory/"observer-request.json"
++    path.write_text(json.dumps(request,sort_keys=True,indent=2)+"\n")
++    p=subprocess.run([sys.executable,"-I","-S","-B",str(CHILD),str(path)],
++                     cwd=directory,capture_output=True,timeout=20)
++    (directory/"observer.stdout").write_bytes(p.stdout)
++    (directory/"observer.stderr").write_bytes(p.stderr)
++    if p.returncode or digest(CHILD.read_bytes())!=child_hash:
++        raise AssertionError({"observer_returncode":p.returncode,"stderr":p.stderr.decode(errors="replace")})
++    result=json.loads(Path(request["output"]).read_text())
++    if result["image_sha256"]!={k:v["sha256"] for k,v in request["images"].items()}:
++        raise ValueError("observer image pin inventory differs")
++    result["observer_source_sha256"]=child_hash
++    return result
++
++def abi_length_cases(sample):
++    """Real allocated, bounded boundary fixtures; inspect refusals only."""
++    cases=[]; pairs=[]
++    for flags in range(1,8):
++        short_workspace=bool(flags&1)
++        long_source=bool(flags&2)
++        long_output=bool(flags&4)
++        data=b" "*(LIMIT+1) if long_source else sample
++        capacity=LIMIT+1 if long_output else LIMIT
++        workspace_size=LIMIT-1 if short_workspace else LIMIT
++        expected=0xfffffffe if short_workspace else (0xffffffff if long_source else 0xfffffffe)
++        ids=[]
++        for image in ("baseline","bundle"):
++            cid=f"abi-lengths-{flags}-{image}"; ids.append(cid)
++            cases.append({"id":cid,"image":image,"source_hex":data.hex(),
++                          "capacity":capacity,"workspace_size":workspace_size,"workspace_fill":165})
++        pairs.append((ids[0],ids[1],expected))
++    return cases,pairs
++
++def qualify_initialization(directory,bundle,images,baseline,checks):
++    directory.mkdir(mode=0o700)
++    loaded={**images,"bundle":bundle,"baseline":baseline}
++    for offset in (0,3):
++        for kind,raw in (("table",lookup_source(offset)),("old",original_lookup(offset).encode())):
++            image,_=compile_stage(directory,f"probe-{kind}-{offset}",bundle,raw)
++            loaded[f"{kind}-{offset}"]=image
++    sample=(ROOT/"examples/hia_bootstrap/bytesum.hepta").read_bytes()
++    cases=[{"id":"initializer-only","image":"initializer","source_hex":b"fixture".hex(),
++            "capacity":17,"workspace_fill":165,"include_table_hex":True},
++           {"id":"missing-initializer","image":"semantic","source_hex":sample.hex()},
++           {"id":"valid-initializer","image":"semantic","initializer":"initializer","source_hex":sample.hex()}]
++    expected={"initializer-only":TABLE_END-TABLE_START,"missing-initializer":0xffffffff}
++    table=table_bytes()
++    edits=[(f"header-{i}",TABLE_START+i*8,table[i*8]^1) for i in range(8)]
++    edits += [("bucket-count",TABLE_START+HEADER_BYTES+8,99),
++              ("bucket-offset",TABLE_START+HEADER_BYTES,0),
++              ("record-length",RECORD_START,255),("record-token",RECORD_START+8,0)]
++    for label,at,value in edits:
++        caseid="refuse-"+label
++        cases.append({"id":caseid,"image":"semantic","initializer":"initializer",
++                      "source_hex":sample.hex(),"table_edits":[[at,value]]})
++        expected[caseid]=0xffffffff
++    pairs=[]
++    for offset in (0,3):
++        for index,(data,token) in enumerate(values()):
++            ids=[]
++            for kind in ("table","old"):
++                cid=f"keyword-{offset}-{index}-{kind}"; ids.append(cid)
++                cases.append({"id":cid,"image":f"{kind}-{offset}",
++                              "initializer":"initializer" if kind=="table" else None,
++                              "source_hex":(b"?"*offset+data).hex(),"capacity":1})
++                expected[cid]=token
++            pairs.append(tuple(ids))
++    programs={"sample":sample}
++    programs.update({"invalid-"+k:v for k,v in invalid_sources(sample).items()})
++    programs.update({"calls-"+k:v for k,v in call_graph_invalid_sources(sample).items()})
++    programs.update({"recursion-"+k:v for k,v in recursion_refusals().items()})
++    source_pairs=[]
++    for key,source in programs.items():
++        if isinstance(source,str):
++            source=source.encode()
++        ids=[]
++        for compiler in ("baseline","bundle"):
++            cid=f"compiler-{key}-{compiler}"; ids.append(cid)
++            cases.append({"id":cid,"image":compiler,"source_hex":source.hex()})
++        source_pairs.append(tuple(ids))
++    for compiler in ("baseline","bundle"):
++        cases.append({"id":"larger-workspace-"+compiler,"image":compiler,
++                      "source_hex":sample.hex(),"workspace_size":LIMIT+64,"workspace_fill":165})
++    abi_cases,abi_pairs=abi_length_cases(sample)
++    cases.extend(abi_cases)
++    observed=observe(directory,loaded,cases)
++    rows={row["id"]:row for row in observed["cases"]}
++    init=rows["initializer-only"]
++    checks["initializer_exact_5296_bytes"]=init["table_hex"]==table.hex()
++    checks["initializer_preserves_other_workspace_regions"]=init["workspace_outside_table_unchanged"]
++    checks["initializer_preserves_source_and_output"]=init["source_unchanged"] and init["output_unchanged"]
++    checks["all_initialization_and_keyword_results"]=all(rows[k]["core_u32"]==v for k,v in expected.items())
++    checks["all_source_buffers_preserved"]=all(row["source_unchanged"] for row in rows.values())
++    checks["all_three_buffer_allocations_disjoint"]=observed["all_three_buffer_allocations_disjoint"]
++    checks["all_keyword_results_match_original_native_lookup"]=all(rows[a]["result_u64"]==rows[b]["result_u64"] for a,b in pairs)
++    checks["keyword_table_preserved_after_lookup"]=all(
++        rows[a]["table_preserved_by_entry"] and rows[a]["table_after_sha256"]==digest(table) for a,_ in pairs)
++    checks["initialization_refusals_publish_no_output"]=all(
++        rows[k]["output_unchanged"] for k in expected if k.startswith("refuse-") or k=="missing-initializer")
++    checks["semantic_compilation_preserves_table"]=rows["valid-initializer"]["table_preserved_by_entry"]
++    checks["scanner_first_error_and_machine_output_match_baseline"]=all(
++        all(rows[a][field]==rows[b][field] for field in
++            ("result_u64","produced_sha256","output_unchanged","workspace_header")) for a,b in source_pairs)
++    a,b=rows["larger-workspace-baseline"],rows["larger-workspace-bundle"]
++    checks["larger_live_workspace_preserves_original_ABI"]=all(
++        a[field]==b[field] for field in ("result_u64","produced_sha256","output_unchanged","workspace_header"))
++    checks["larger_live_workspace_keeps_tail_sentinel"]=(
++        a["workspace_after_required_span_unchanged"] and b["workspace_after_required_span_unchanged"]
++        and a["workspace_bytes"]==LIMIT+64 and b["workspace_bytes"]==LIMIT+64
++        and 0<a["core_u32"]<LIMIT and 0<b["core_u32"]<LIMIT)
++    checks["ABI_multiple_length_first_refusal_preserved"]=all(
++        rows[a]["core_u32"]==expected and rows[b]["core_u32"]==expected
++        for a,b,expected in abi_pairs)
++    checks["ABI_invalid_lengths_do_not_write"]=all(
++        rows[cid]["source_unchanged"] and rows[cid]["output_unchanged"]
++        and rows[cid]["table_preserved_by_entry"] and rows[cid]["workspace_outside_table_unchanged"]
++        for a,b,_ in abi_pairs for cid in (a,b))
++    checks["observer_has_no_language_or_compiler_modules"]=observed["forbidden_language_modules_loaded"]==[]
++    result={"schema":"hepta.hia.keyword-initialization-qualification.v1",
++            "status":"PASS" if all(checks.values()) else "FAIL","checks":dict(checks),
++            "keyword_subject_count":len(values()),"native_keyword_calls":len(pairs)*2,
++            "scanner_program_pairs":len(source_pairs),"ABI_invalid_length_pairs":len(abi_pairs),"observer_cases":len(rows),
++            "observer_source_sha256":observed["observer_source_sha256"],
++            "observations_sha256":digest((directory/"observations.json").read_bytes())}
++    (directory/"qualification.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
++    return result
+diff --git a/tools/hia_selfhost_keyword_child.py b/tools/hia_selfhost_keyword_child.py
+new file mode 100644
+index 0000000..6f05a1c
+--- /dev/null
++++ b/tools/hia_selfhost_keyword_child.py
+@@ -0,0 +1,128 @@
++"""Disposable stdlib-only observer for the keyword-module initialization ABI.
++
++Only audited, content-pinned images and bounded qualification fixtures are
++accepted by this private harness. It is not an interpreter, compiler or service.
++"""
++from __future__ import annotations
++import ctypes
++from hashlib import sha256
++import json
++import mmap
++from pathlib import Path
++import resource
++import sys
++import time
++
++LIMIT=1<<20
++TABLE_START,TABLE_END=1016592,1021888
++INVALID=0xffffffff
++
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++
++def load_image(identity):
++    raw=Path(identity["path"]).read_bytes()
++    if digest(raw)!=identity["sha256"] or not 0<len(raw)<=LIMIT:
++        raise ValueError("native image custody or bounded length differs")
++    mapped=mmap.mmap(-1,len(raw),prot=mmap.PROT_READ|mmap.PROT_WRITE)
++    mapped.write(raw)
++    address=ctypes.addressof(ctypes.c_char.from_buffer(mapped))
++    libc=ctypes.CDLL(None,use_errno=True)
++    libc.mprotect.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_int]
++    libc.mprotect.restype=ctypes.c_int
++    if libc.mprotect(address,len(raw),mmap.PROT_READ|mmap.PROT_EXEC):
++        raise OSError(ctypes.get_errno(),"mprotect")
++    entry=ctypes.CFUNCTYPE(ctypes.c_uint64,*([ctypes.c_void_p,ctypes.c_uint64]*3))(address)
++    return mapped,entry,raw
++
++
++def buffers(source,capacity,fill,workspace_size):
++    if not len(source)<=LIMIT+1 or not 0<=capacity<=LIMIT+1 or not 0<=fill<=255 or workspace_size not in (LIMIT-1,LIMIT,LIMIT+64):
++        raise ValueError("fixture exceeds unchanged public buffer bounds")
++    s=ctypes.create_string_buffer(source,max(1,len(source)))
++    o=ctypes.create_string_buffer(bytes([0xa5])*capacity,max(1,capacity))
++    w=ctypes.create_string_buffer(bytes([fill])*workspace_size,workspace_size)
++    ranges=[(ctypes.addressof(s),len(source)),(ctypes.addressof(o),capacity),(ctypes.addressof(w),workspace_size)]
++    disjoint=all(a+n<=b or b+m<=a or n==0 or m==0
++                 for i,(a,n) in enumerate(ranges) for b,m in ranges[i+1:])
++    if not disjoint:
++        raise ValueError("observer did not allocate three disjoint buffers")
++    return s,o,w
++
++
++def invoke(entry,source,capacity=LIMIT,fill=0,initializer=None,edits=(),include_table_hex=False,workspace_size=LIMIT):
++    s,o,w=buffers(source,capacity,fill,workspace_size)
++    before_w=w.raw
++    initialized=None
++    if initializer is not None:
++        initialized=initializer(s,len(source),o,capacity,w,workspace_size)
++    table_before=bytes(memoryview(w).cast("B")[TABLE_START:TABLE_END])
++    for offset,value in edits:
++        if not TABLE_START<=offset<TABLE_END or not 0<=value<=255:
++            raise ValueError("initialization-contract fixture edit outside table")
++        w[offset]=bytes([value])
++    observed_table=bytes(memoryview(w).cast("B")[TABLE_START:TABLE_END])
++    started=time.monotonic_ns()
++    result=entry(s,len(source),o,capacity,w,workspace_size)
++    elapsed=time.monotonic_ns()-started
++    after=w.raw
++    return {
++        "result_u64":result,"core_u32":result&0xffffffff,"abi_high32":result>>32,
++        "initializer_result":initialized,"source_unchanged":s.raw[:len(source)]==source,
++        "output_unchanged":o.raw[:capacity]==bytes([0xa5])*capacity,
++        "produced_sha256":digest(o.raw[:result]) if 0<result<=capacity else None,
++        "workspace_header":{str(i):int.from_bytes(after[i:i+8],"little")
++                            for i in (0,8,16,24,32,40,48,56,64,80,112,120,224,248)},
++        "table_before_sha256":digest(table_before),
++        "table_before_entry_sha256":digest(observed_table),
++        "table_after_sha256":digest(after[TABLE_START:TABLE_END]),
++        "table_hex":after[TABLE_START:TABLE_END].hex() if include_table_hex else None,
++        "table_preserved_by_entry":observed_table==after[TABLE_START:TABLE_END],
++        "workspace_outside_table_unchanged":before_w[:TABLE_START]==after[:TABLE_START]
++              and before_w[TABLE_END:]==after[TABLE_END:],
++        "three_buffers_allocated_disjoint":True,"native_elapsed_ns":elapsed,
++        "source_bytes":len(source),"output_capacity_bytes":capacity,"workspace_bytes":workspace_size,"workspace_after_required_span_unchanged":before_w[LIMIT:]==after[LIMIT:],
++    }
++
++
++def main():
++    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
++    resource.setrlimit(resource.RLIMIT_CPU,(10,10))
++    resource.setrlimit(resource.RLIMIT_AS,(256<<20,256<<20))
++    resource.setrlimit(resource.RLIMIT_STACK,(8<<20,8<<20))
++    request=json.loads(Path(sys.argv[1]).read_text())
++    if request.get("schema")!="hepta.hia.keyword-module-observer-request.v1":
++        raise ValueError("unknown observer request")
++    if not 0<len(request["cases"])<=8192:
++        raise ValueError("case inventory outside bounded observer scope")
++    loaded={key:load_image(value) for key,value in request["images"].items()}
++    rows=[]
++    for case in request["cases"]:
++        image=case["image"]
++        source=bytes.fromhex(case["source_hex"])
++        init=loaded[case["initializer"]][1] if case.get("initializer") else None
++        observation=invoke(loaded[image][1],source,capacity=case.get("capacity",LIMIT),
++                           fill=case.get("workspace_fill",0),initializer=init,
++                           edits=case.get("table_edits",()),include_table_hex=case.get("include_table_hex",False),workspace_size=case.get("workspace_size",LIMIT))
++        rows.append({"id":case["id"],"image":image,"input_sha256":digest(source),**observation})
++    if any(Path(request["images"][k]["path"]).read_bytes()!=v[2] for k,v in loaded.items()):
++        raise ValueError("native image custody changed")
++    forbidden=[name for name in sys.modules if name=="hepta" or name.startswith("hepta.") or name.startswith("tools.")]
++    if forbidden:
++        raise ValueError("compiler or language module loaded into native observer")
++    result={"schema":"hepta.hia.keyword-module-observer.v1","status":"OBSERVED",
++            "image_sha256":{k:digest(v[2]) for k,v in loaded.items()},"cases":rows,
++            "forbidden_language_modules_loaded":forbidden,
++            "limits":{"source_output_policy_limit_bytes":LIMIT,"workspace_required_bytes":LIMIT,
++                      "largest_observed_workspace_bytes":max(row["workspace_bytes"] for row in rows),
++                      "cpu_seconds":10,"stack_bytes":8<<20},
++            "all_three_buffer_allocations_disjoint":all(row["three_buffers_allocated_disjoint"] for row in rows)}
++    Path(request["output"]).write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
++    print(json.dumps({"status":result["status"],"cases":len(rows),"output":request["output"],
++                      "output_sha256":digest(Path(request["output"]).read_bytes())},sort_keys=True))
++
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/hia_selfhost_keyword_delivery.py b/tools/hia_selfhost_keyword_delivery.py
+new file mode 100644
+index 0000000..666ee47
+--- /dev/null
++++ b/tools/hia_selfhost_keyword_delivery.py
+@@ -0,0 +1,242 @@
++"""Author flat, relocatable ELF and executable delivery for the keyword bundle.
++
++The HIA packer performs all image copying, ELF emission and relative-call
++fixups. Python constructs only the checked-in authoring source. The executable
++uses the existing bounded Linux syscall CLI contract, without a runtime linker
++or Python dispatch between initializer and semantic compiler.
++"""
++from __future__ import annotations
++
++import struct
++
++LIMIT = 1 << 20
++FRAME_MAGIC = int.from_bytes(b"HIAKWB01", "little")
++LAYOUT_VERSION = 1
++FORMAT_FLAT, FORMAT_OBJECT, FORMAT_EXECUTABLE = 0, 1, 2
++SECTION_NAMES = b"\0.text\0.symtab\0.strtab\0.shstrtab\0.note.GNU-stack\0"
++
++
++def executable_template():
++    """The original bounded stdin/stdout CLI entry, with one bundle-call hole."""
++    identity = b"\x7fELF\x02\x01\x01" + bytes(9)
++    header = identity + struct.pack("<HHIQQQIHHHHHH", 2, 62, 1,
++        0x4000B0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
++    header += struct.pack("<IIQQQQQQ", 1, 5, 0, 0x400000, 0x400000, 0, 0, 4096)
++    header += struct.pack("<IIQQQQQQ", 0x6474E551, 6, 0, 0, 0, 0, 0, 16)
++    code, labels, branches, holes = bytearray(header), {}, [], {}
++    if len(code) != 176:
++        raise ValueError("executable header layout changed")
++
++    def emit(raw):
++        code.extend(bytes.fromhex(raw))
++
++    def word(value):
++        code.extend(struct.pack("<I", value))
++
++    def label(name):
++        labels[name] = len(code)
++
++    def branch(opcode, name):
++        emit(opcode)
++        branches.append((len(code), name))
++        word(0)
++
++    emit("48 83 3c 24 01")
++    branch("0f 85", "usage")
++    emit("31 ff be 00 00 30 00 ba 03 00 00 00 41 ba 22 00 00 00"
++         " 49 c7 c0 ff ff ff ff 45 31 c9 b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff")
++    branch("0f 83", "io")
++    emit("49 89 c4 45 31 ed")
++    label("read")
++    emit("31 c0 31 ff 4b 8d 34 2c ba 01 00 10 00 4c 29 ea 0f 05 48 83 f8 fc")
++    branch("0f 84", "read")
++    emit("48 85 c0")
++    branch("0f 88", "io")
++    branch("0f 84", "call")
++    emit("49 01 c5 49 81 fd 00 00 10 00")
++    branch("0f 87", "space")
++    branch("e9", "read")
++    label("call")
++    emit("4c 89 e7 4c 89 ee 49 8d 94 24 00 00 10 00 b9 00 00 10 00"
++         " 4d 8d 84 24 00 00 20 00 41 b9 00 00 10 00 e8")
++    holes["bundle"] = len(code)
++    word(0)
++    emit("83 f8 ff")
++    branch("0f 84", "invalid")
++    emit("83 f8 fe")
++    branch("0f 84", "space")
++    emit("3d 00 00 10 00")
++    branch("0f 87", "space")
++    emit("41 89 c6 4d 8d bc 24 00 00 10 00")
++    label("write")
++    emit("4d 85 f6")
++    branch("0f 84", "success")
++    emit("b8 01 00 00 00 bf 01 00 00 00 4c 89 fe 4c 89 f2 0f 05 48 83 f8 fc")
++    branch("0f 84", "write")
++    emit("48 85 c0")
++    branch("0f 8e", "io")
++    emit("49 01 c7 49 29 c6")
++    branch("e9", "write")
++    label("success")
++    emit("31 ff")
++    branch("e9", "exit")
++    for name, status in (("invalid", 2), ("space", 3), ("io", 4)):
++        label(name)
++        emit("bf")
++        word(status)
++        branch("e9", "exit")
++    label("usage")
++    emit("bf")
++    word(64)
++    label("exit")
++    emit("b8 3c 00 00 00 0f 05 0f 0b")
++    for offset, destination in branches:
++        struct.pack_into("<i", code, offset, labels[destination] - offset - 4)
++    return bytes(code), holes
++
++
++def _literal_writer(name, data):
++    lines = [f"def {name}(o:mutbuf, at:u64) -> u64:"]
++    for offset in range(0, len(data), 8):
++        raw = data[offset:offset + 8]
++        if len(raw) == 8:
++            lines.append(f"    put_word(o, at + {offset}, {int.from_bytes(raw, 'little')})")
++        else:
++            lines += [f"    store(o, at + {offset + index}, {value})"
++                      for index, value in enumerate(raw)]
++    return "\n".join(lines + ["    return 0", ""])
++
++
++WORD_HELPERS = """
++def read_word(s:readbuf, at:u64) -> u64:
++    value = 0
++    i = 0
++    while i < 8:
++        value = value | (byte(s, at + i) << (i * 8))
++        i = i + 1
++    return value
++
++def put_word(o:mutbuf, at:u64, value:u64) -> u64:
++    i = 0
++    while i < 8:
++        store(o, at + i, value & 255)
++        value = value >> 8
++        i = i + 1
++    return 0
++
++def put_four(o:mutbuf, at:u64, value:u64) -> u64:
++    i = 0
++    while i < 4:
++        store(o, at + i, value & 255)
++        value = value >> 8
++        i = i + 1
++    return 0
++
++def object_section(o:mutbuf, at:u64, kind:u64, flags:u64, offset:u64, size:u64, links:u64, alignment:u64, item_size:u64) -> u64:
++    put_word(o, at, kind)
++    put_word(o, at + 8, flags)
++    put_word(o, at + 16, 0)
++    put_word(o, at + 24, offset)
++    put_word(o, at + 32, size)
++    put_word(o, at + 40, links)
++    put_word(o, at + 48, alignment)
++    put_word(o, at + 56, item_size)
++    return 0
++"""
++
++
++def delivery_packer_source(prefix: bytes, holes: dict) -> str:
++    """Return complete HIA authoring source for the three explicit profiles.
++
++    Frame words: magic, initializer length, semantic length, control.
++    Control low 32 bits are version 1; high 32 bits select flat/ET_REL/ET_EXEC.
++    Unknown versions/formats and insufficient output reject before any writes.
++    All three profiles embed exactly the same fixed init-then-semantic bundle.
++    """
++    if (type(prefix) is not bytes or not prefix or type(holes) is not dict
++            or set(holes) != {"initializer", "semantic"}):
++        raise ValueError("explicit fixed keyword adapter and both call holes required")
++    offsets = tuple(holes.values())
++    if (any(type(offset) is not int or not 1 <= offset <= len(prefix) - 4
++            or prefix[offset - 1] != 0xE8 or prefix[offset:offset + 4] != bytes(4)
++            for offset in offsets) or abs(offsets[0] - offsets[1]) < 5):
++        raise ValueError("keyword adapter call holes differ from the fixed template")
++    executable, executable_holes = executable_template()
++    identity = b"\x7fELF\x02\x01\x01" + bytes(9)
++    object_header = identity + struct.pack("<HHIQQQIHHHHHH",
++        1, 62, 1, 0, 0, 0, 0, 64, 0, 0, 64, 6, 4)
++    source = f"""def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
++    if length(s) < 32 or length(s) > {LIMIT}:
++        return 4294967295
++    if read_word(s, 0) != {FRAME_MAGIC}:
++        return 4294967295
++    control = read_word(s, 24)
++    profile = control >> 32
++    if (control & 4294967295) != {LAYOUT_VERSION} or profile > 2:
++        return 4294967295
++    initializer = read_word(s, 8)
++    semantic = read_word(s, 16)
++    if initializer == 0 or semantic == 0 or initializer > {LIMIT} or semantic > {LIMIT}:
++        return 4294967295
++    if length(s) != 32 + initializer + semantic:
++        return 4294967295
++    text = {len(prefix)} + initializer + semantic
++    offset = 0
++    symbols = 0
++    strings = 0
++    names = 0
++    headers = 0
++    if profile == 1:
++        offset = 64
++    if profile == 2:
++        offset = {len(executable)}
++    size = offset + text
++    if profile == 1:
++        symbols = (size + 7) & 18446744073709551608
++        strings = symbols + 72
++        names = strings + 4
++        headers = (names + 49 + 7) & 18446744073709551608
++        size = headers + 384
++    if text > {LIMIT} or size > {LIMIT} or length(o) < size:
++        return 4294967294
++    i = 0
++    while i < size:
++        store(o, i, 0)
++        i = i + 1
++    write_adapter(o, offset)
++    put_four(o, offset + {holes['initializer']}, {len(prefix) - holes['initializer'] - 4})
++    put_four(o, offset + {holes['semantic']}, {len(prefix) - holes['semantic'] - 4} + initializer)
++    i = 32
++    while i < length(s):
++        store(o, offset + {len(prefix)} + i - 32, byte(s, i))
++        i = i + 1
++    if profile == 1:
++        write_object(o, text, symbols, strings, names, headers)
++    if profile == 2:
++        write_executable(o, 0)
++        put_word(o, 96, size)
++        put_word(o, 104, size)
++        put_four(o, {executable_holes['bundle']}, {len(executable) - executable_holes['bundle'] - 4})
++    return size
++
++def write_object(o:mutbuf, text:u64, symbols:u64, strings:u64, names:u64, headers:u64) -> u64:
++    write_object_header(o, 0)
++    put_word(o, 40, headers)
++    put_word(o, symbols + 24, 281487861612544)
++    put_word(o, symbols + 48, 281552286121985)
++    put_word(o, symbols + 64, {len(prefix)})
++    put_four(o, strings, 3171840)
++    write_section_names(o, names)
++    object_section(o, headers + 64, 4294967297, 6, 64, text, 0, 16, 0)
++    object_section(o, headers + 128, 8589934599, 0, symbols, 72, 8589934595, 8, 24)
++    object_section(o, headers + 192, 12884901903, 0, strings, 4, 0, 1, 0)
++    object_section(o, headers + 256, 12884901911, 0, names, 49, 0, 1, 0)
++    object_section(o, headers + 320, 4294967329, 0, names + 49, 0, 0, 1, 0)
++    return 0
++
++"""
++    source += _literal_writer("write_adapter", prefix)
++    source += _literal_writer("write_executable", executable)
++    source += _literal_writer("write_object_header", object_header)
++    source += _literal_writer("write_section_names", SECTION_NAMES)
++    return source + WORD_HELPERS
+diff --git a/tools/hia_selfhost_keyword_delivery_cases.py b/tools/hia_selfhost_keyword_delivery_cases.py
+new file mode 100644
+index 0000000..c654bc2
+--- /dev/null
++++ b/tools/hia_selfhost_keyword_delivery_cases.py
+@@ -0,0 +1,312 @@
++"""Component-aware ELF and syscall CLI observations for the keyword bundle."""
++from __future__ import annotations
++import argparse
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import struct
++import sys
++import time
++
++ROOT=Path(__file__).resolve().parents[1]
++if __package__ in {None,""}:
++    sys.path.insert(0,str(ROOT))
++from tools import qualify_hia_selfhost as native
++from tools.qualify_hia_selfhost_cli import execute,inspect_executable,padded_source
++from tools.build_hia_selfhost_keyword_bundle import frame,pack_components,inspect_bundle,current_sources
++from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
++from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++def profile_source(source,profile):
++    first,rest=source.split(b"\n",1)
++    fields=first.split(b" ")
++    if len(fields)!=3 or fields[:2]!=[b"hia-asm.v1",b"hepta.hia.program.v8"]:
++        raise ValueError("unexpected source header for explicit output profile")
++    return b" ".join((*fields[:2],profile.encode("ascii")))+b"\n"+rest
++
++def pack_delivery(directory,label,images,output_format):
++    parts={k:v.read_bytes() for k,v in images.items()}
++    wire=frame(parts["initializer"],parts["semantic"],output_format=output_format)
++    extension=".o" if output_format=="elf-object" else ".elf"
++    result,receipt=native.compile_stage(directory,label,images["packer"],wire,output_extension=extension)
++    raw=result.read_bytes()
++    if output_format=="elf-object":
++        inspected=native.inspect_selfhost_object(raw)
++        offset,size=inspected["text_offset"],inspected["text_bytes"]
++        body=raw[offset:offset+size]
++    else:
++        from tools.hia_selfhost_keyword_delivery import executable_template
++        inspected=inspect_executable(raw)
++        prefix,holes=executable_template()
++        expected=bytearray(prefix)
++        struct.pack_into("<Q",expected,96,len(raw))
++        struct.pack_into("<Q",expected,104,len(raw))
++        struct.pack_into("<i",expected,holes["bundle"],len(prefix)-holes["bundle"]-4)
++        if raw[:len(prefix)]!=bytes(expected):
++            raise ValueError("executable prefix differs from fixed syscall delivery")
++        body=raw[len(prefix):]
++        inspected["fixed_prefix_bytes"]=len(prefix)
++        inspected["fixed_prefix_sha256"]=digest(bytes(expected))
++        result.chmod(0o700)
++    inspected["bundle_binding"]={
++        **inspect_bundle(body,parts["initializer"],parts["semantic"]),
++        "bundle_sha256":digest(body),
++        "initializer_sha256":digest(parts["initializer"]),
++        "semantic_sha256":digest(parts["semantic"]),
++    }
++    if any(p.read_bytes()!=parts[k] for k,p in images.items()):
++        raise ValueError("delivery component changed during native packing")
++    return result,{"native_packing":receipt,"inspection":inspected,"frame_sha256":digest(wire)}
++
++def qualify_elf(directory,label,bundle,images,sources,checks):
++    observations=[]
++    own_object,own_build=native.compile_stage(directory,label+"-semantic-object",bundle,
++        profile_source(sources["semantic"],"selfhost_elf"),output_extension=".o")
++    own=native.inspect_selfhost_object(own_object.read_bytes())
++    checks[label+"_elf_semantic_component_text_identity"]=own["text_sha256"]==digest(images["semantic"].read_bytes())
++    observations.append({"kind":"semantic-component-not-standalone-compiler","build":own_build,"inspection":own})
++    obj,build=pack_delivery(directory,label+"-bundle-object",images,"elf-object")
++    linked=directory/(label+"-bundle.so")
++    tools=[native.observe_native_tool(directory,label+"-bundle-readelf","readelf",["-W","-h","-S","-s","-r",obj]),
++           native.observe_native_tool(directory,label+"-bundle-objdump","objdump",["-d","--disassemble=f0",obj]),
++           native.observe_native_tool(directory,label+"-bundle-link","ld",["-m","elf_x86_64","-shared","-z","defs",
++                "-z","noexecstack","-z","relro","-z","now","--build-id=none",obj,"-o",linked])]
++    rebuilt={}
++    receipts=[]
++    for component,source in sources.items():
++        path,receipt=native.compile_stage(directory,label+"-linked-rebuild-"+component,linked,source,image_format="linked-selfhost")
++        rebuilt[component]=path; receipts.append(receipt)
++        checks[label+"_elf_linked_rebuild_"+component]=path.read_bytes()==images[component].read_bytes()
++    rebuilt_bundle,receipt,inspection,wire_sha=pack_components(directory,label+"-linked-rebuild",rebuilt)
++    checks[label+"_elf_linked_rebuild_repacked_bundle"]=rebuilt_bundle.read_bytes()==bundle.read_bytes()
++    observations.append({"kind":"actual-linked-bundle-compiles-all-components","object_build":build,"tools":tools,
++                         "linked_sha256":digest(linked.read_bytes()),"component_rebuilds":receipts,
++                         "native_repacking":receipt,"inspection":inspection,"frame_sha256":wire_sha})
++    sample=native.SAMPLE.read_bytes()
++    sample_obj,sample_build=native.compile_stage(directory,label+"-sample-object",bundle,
++        profile_source(sample,"selfhost_elf"),output_extension=".o")
++    sample_info=native.inspect_selfhost_object(sample_obj.read_bytes())
++    checks[label+"_elf_sample_text_matches_flat"]=sample_info["text_sha256"]==digest((directory/(label+"-bytesum.image.bin")).read_bytes())
++    sample_linked=directory/(label+"-sample.so")
++    tool=native.observe_native_tool(directory,label+"-sample-link","ld",["-m","elf_x86_64","-shared","-z","defs",
++        "-z","noexecstack","-z","relro","-z","now","--build-id=none",sample_obj,"-o",sample_linked])
++    observations.append({"sample_build":sample_build,"inspection":sample_info,"link":tool})
++    for index,data in enumerate((b"",bytes(range(256))*4)):
++        result,output=native.invoke(directory,label+"-linked-sample-"+str(index),sample_linked,data,
++                                   image_format="linked-selfhost",capacity=1,workspace_size=1)
++        checks[label+"_elf_linked_sample_"+str(index)]=bool(result.get("status")=="returned"
++            and result.get("core_u32")==native.hash_reference(data) and result.get("source_unchanged")
++            and output==bytes([native.hash_reference(data)&255]))
++        observations.append(result)
++    for subject,source,size in (("semantic",sources["semantic"],own_build["produced_bytes"]),
++                               ("sample",sample,sample_build["produced_bytes"])):
++        result,_=native.invoke(directory,label+"-elf-short-"+subject,bundle,
++            profile_source(source,"selfhost_elf"),capacity=size-1)
++        checks[label+"_elf_short_"+subject]=bool(result.get("status")=="returned"
++            and result.get("core_u32")==native.NO_SPACE and result.get("output_unchanged"))
++        observations.append(result)
++    for name,bad in {"bad-call":call_graph_invalid_sources(sample)["backward-signature"],
++                     "recursive":recursion_refusals()["mutual-recursion"]}.items():
++        result,_=native.invoke(directory,label+"-elf-reject-"+name,bundle,profile_source(bad,"selfhost_elf"))
++        checks[label+"_elf_reject_"+name]=bool(result.get("status")=="returned"
++            and result.get("core_u32")==native.INVALID and result.get("output_unchanged") and result.get("source_unchanged"))
++        observations.append(result)
++    return observations
++
++
++def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference,checks):
++    observations=[]
++    def observe(name,executable,data,status=0,expected=None,**options):
++        receipt,output=execute(directory,label+"-keyword-"+name,executable,data,**options)
++        ok=bool(receipt["status"]==("OWNED_PROCESS_COMPLETED" if status==0 else "QUALIFICATION_FAILED")
++            and receipt["cleanup"]["complete"] and receipt["returncode"]==status
++            and receipt["stderr_hex"]=="" and (expected is None or output==expected))
++        checks[label+"_cli_"+name]=ok
++        observations.append({"case":name,"native":receipt})
++        return output
++    executable,build=pack_delivery(directory,label+"-cli-E1",images,"elf-executable")
++    observations.append(build)
++    previous=executable
++    for generation in (2,3):
++        rebuilt={}
++        for component,source in sources.items():
++            output=observe(f"E{generation}-{component}",previous,source,
++                           expected=images[component].read_bytes())
++            if output!=images[component].read_bytes():
++                raise ValueError("actual syscall CLI component rebuild differs")
++            target=directory/f"{label}-cli-E{generation}-{component}.image.bin"
++            target.write_bytes(output); rebuilt[component]=target
++        following,packed=pack_delivery(directory,f"{label}-cli-E{generation}",rebuilt,"elf-executable")
++        checks[f"{label}_cli_E{generation}_repacked_bytes"]=following.read_bytes()==executable.read_bytes()
++        observations.append(packed); previous=following
++    if label=="original":
++        predecessor=executable
++        upgraded=[]
++        for generation in (1,2,3):
++            rebuilt={}
++            for component,source in modified_sources.items():
++                expected=(directory/f"M{generation}-{component}.image.bin").read_bytes()
++                output=observe(f"upgrade-M{generation}-{component}",predecessor,source,expected=expected)
++                if output!=expected:
++                    raise ValueError("actual syscall CLI modified component rebuild differs")
++                target=directory/f"cli-upgrade-M{generation}-{component}.image.bin"
++                target.write_bytes(output); rebuilt[component]=target
++            predecessor,packed=pack_delivery(directory,f"cli-upgrade-M{generation}",rebuilt,"elf-executable")
++            observations.append(packed); upgraded.append(predecessor.read_bytes())
++        checks["original_cli_modified_codegen_causality"]=bool(
++            upgraded[0]!=upgraded[1] and upgraded[1]==upgraded[2] and upgraded[2]!=executable.read_bytes())
++    echo=reference["echo_source"].encode()
++    echo_exec_source=profile_source(echo,"selfhost_exec")
++    echo_exec,build=native.compile_stage(directory,label+"-cli-echo-build",bundle,echo_exec_source,output_extension=".elf")
++    inspect_executable(echo_exec.read_bytes()); echo_exec.chmod(0o700)
++    observations.append(build)
++    for generation,cli in ((1,executable),(3,previous)):
++        observe("echo-compile-E"+str(generation),cli,echo_exec_source,expected=echo_exec.read_bytes())
++    for row in reference["echo"]:
++        observe("echo-"+row["input_hex"],echo_exec,bytes.fromhex(row["input_hex"]),
++                expected=bytes.fromhex(row["output_hex"]))
++    for name,data in (("empty",b""),("bad-header",b"bad"),("bad-utf8",b"\xff")):
++        observe(name,executable,data,status=2,expected=b"")
++    observe("argument",executable,b"",status=64,expected=b"",arguments=["unexpected"])
++    observe("input-overflow",executable,b" "*((1<<20)+1),status=3,expected=b"")
++    limit=reference["limit_source"].encode()
++    flat,build=native.compile_stage(directory,label+"-cli-limit-flat-build",bundle,limit)
++    observations.append(build)
++    observe("input-exact-limit",executable,padded_source(limit),expected=flat.read_bytes())
++    observe("closed-stdin",executable,echo,status=4,expected=b"",mode="closed-stdin")
++    observe("full-stdout",executable,echo,status=4,expected=b"",mode="full-stdout")
++    observe("mmap-failure",executable,echo,status=4,expected=b"",mode="mmap-failure")
++    large=reference["output_capacity_source"].encode()
++    returned,output=native.invoke(directory,label+"-cli-output-capacity-flat",bundle,large,capacity=1<<20)
++    checks[label+"_cli_output_capacity_reference"]=bool(returned.get("status")=="returned"
++        and returned.get("core_u32")==native.NO_SPACE and returned.get("source_unchanged")
++        and returned.get("output_unchanged") and output==b"\xa5"*(1<<20))
++    observations.append({"case":"output-capacity-flat","native":returned})
++    observe("output-overflow",executable,large,status=3,expected=b"")
++    return observations
++
++
++def qualify_delivery(directory,compilers,sources,modified_sources,reference,checks):
++    result=[]
++    for label,bundle,images in compilers:
++        component_sources=sources if label=="original" else modified_sources
++        elf=qualify_elf(directory,label,bundle,images,component_sources,checks)
++        cli=qualify_cli(directory,label,bundle,images,component_sources,modified_sources,reference,checks)
++        result.append({"compiler_label":label,"bundle_sha256":digest(bundle.read_bytes()),
++                       "component_sha256":{k:digest(v.read_bytes()) for k,v in images.items()},
++                       "elf":elf,"cli":cli})
++    checks["component_aware_elf_and_cli_family_inventory"]=len(result)==2
++    return result
++
++
++REQUEST_SCHEMA="hepta.hia.keyword-delivery-phase-request.v1"
++REPORT_SCHEMA="hepta.hia.keyword-delivery-phase.v1"
++
++
++def _validate_phase_pins(pins):
++    if type(pins) is not dict:
++        raise ValueError("delivery phase pins must be an object")
++    for name,identity in pins.items():
++        if (type(name) is not str or type(identity) is not dict
++                or set(identity)!={"path","sha256"}
++                or type(identity["path"]) is not str
++                or not Path(identity["path"]).is_absolute()
++                or type(identity["sha256"]) is not str
++                or len(identity["sha256"])!=64
++                or any(c not in "0123456789abcdef" for c in identity["sha256"])):
++            raise ValueError("delivery phase input pin is not canonical")
++
++
++def qualification_phase(request_path):
++    """Run all existing ELF or CLI observations in one fresh oracle process."""
++    request=json.loads(Path(request_path).read_text())
++    if (type(request) is not dict
++            or set(request)!={"schema","family","compiler_label","directory","inputs",
++                              "source_manifest_sha256","component_images"}
++            or request["schema"]!=REQUEST_SCHEMA or request["family"] not in {"elf","cli"}
++            or request["compiler_label"] not in {"original","modified"}
++            or type(request["directory"]) is not str
++            or not Path(request["directory"]).is_absolute()
++            or not Path(request["directory"]).is_dir()):
++        raise ValueError("unknown component delivery phase request")
++    family,label=request["family"],request["compiler_label"]
++    required={"native_observer","compiler","source_initializer","source_semantic",
++              "source_packer","modified_semantic_source","sample","sample_image"}
++    if family=="cli":
++        required.add("reference")
++        if label=="original":
++            required.update(f"upgrade_M{generation}_{component}"
++                            for generation in (1,2,3) for component in SOURCE_PATHS)
++    _validate_phase_pins(request["inputs"])
++    _validate_phase_pins(request["component_images"])
++    if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
++        raise ValueError("component delivery phase input inventory differs")
++    native.validate_contract()
++    before=current_sources()
++    if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
++        raise ValueError("component delivery source identity differs")
++    data=native._read_phase_inputs(request["inputs"])
++    component_data=native._read_phase_inputs(request["component_images"])
++    current={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
++    modified=native.mutate_compiler(current["semantic"])
++    selected=current["semantic"] if label=="original" else modified
++    if (data["source_initializer"]!=current["initializer"]
++            or data["source_packer"]!=current["packer"]
++            or data["source_semantic"]!=selected
++            or data["modified_semantic_source"]!=modified
++            or data["sample"]!=native.SAMPLE.read_bytes()):
++        raise ValueError("component delivery sources differ from the selected source generation")
++    inspect_bundle(data["compiler"],component_data["initializer"],component_data["semantic"])
++    directory=Path(request["directory"])
++    (directory/(label+"-bytesum.image.bin")).write_bytes(data["sample_image"])
++    if family=="cli" and label=="original":
++        for generation in (1,2,3):
++            for component in SOURCE_PATHS:
++                (directory/f"M{generation}-{component}.image.bin").write_bytes(
++                    data[f"upgrade_M{generation}_{component}"])
++    native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
++    compiler=Path(request["inputs"]["compiler"]["path"])
++    images={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
++    sources={key:data["source_"+key] for key in SOURCE_PATHS}
++    modified_sources={**sources,"semantic":data["modified_semantic_source"]}
++    checks={}
++    started=time.monotonic_ns()
++    if family=="elf":
++        observations=qualify_elf(directory,label,compiler,images,sources,checks)
++    else:
++        reference=json.loads(data["reference"])
++        observations=qualify_cli(directory,label,compiler,images,sources,modified_sources,reference,checks)
++    after_inputs=native._read_phase_inputs(request["inputs"])
++    after_components=native._read_phase_inputs(request["component_images"])
++    if current_sources()!=before or after_inputs!=data or after_components!=component_data:
++        raise ValueError("component delivery phase source or image custody changed")
++    if not checks or any(type(value) is not bool for value in checks.values()):
++        raise ValueError("component delivery checks must be nonempty booleans")
++    return {"schema":REPORT_SCHEMA,"family":family,"compiler_label":label,
++        "source_manifest_sha256":request["source_manifest_sha256"],
++        "input_sha256":{key:value["sha256"] for key,value in request["inputs"].items()},
++        "component_image_sha256":{key:value["sha256"] for key,value in request["component_images"].items()},
++        "checks":checks,"observations":observations,"status":"PASS" if all(checks.values()) else "FAIL",
++        "elapsed_ns":time.monotonic_ns()-started,"worker_pid":os.getpid(),
++        "python":{"isolated":bool(sys.flags.isolated),"no_site":bool(sys.flags.no_site),
++                  "dont_write_bytecode":bool(sys.flags.dont_write_bytecode)},
++        "fresh_host_oracle_process":True,"successor_process_reuse":False}
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--phase-request",type=Path,required=True)
++    parser.add_argument("--output",type=Path,required=True)
++    args=parser.parse_args()
++    result=qualification_phase(args.phase_request)
++    args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
++    print(json.dumps({"status":result["status"],"checks":len(result["checks"])}))
++    raise SystemExit(0 if result["status"]=="PASS" else 1)
++
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/hia_selfhost_keyword_names.py b/tools/hia_selfhost_keyword_names.py
+new file mode 100644
+index 0000000..a97edba
+--- /dev/null
++++ b/tools/hia_selfhost_keyword_names.py
+@@ -0,0 +1,328 @@
++"""Complete component-aware names qualification for the keyword bundle.
++
++The classic monolithic names helper remains unchanged. Its ordinary cases,
++refusals, VM reference and native observation loops are retained here; compiler
++name-only fixed points explicitly compile and recompose all three components.
++"""
++from __future__ import annotations
++import argparse
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import sys
++import time
++
++ROOT=Path(__file__).resolve().parents[1]
++if __package__ in {None,""}:
++    sys.path.insert(0,str(ROOT))
++from tools import qualify_hia_selfhost as native
++from tools.build_hia_selfhost_keyword_bundle import pack_components,inspect_bundle,current_sources
++from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
++from tools.hia_selfhost_keyword_delivery_cases import pack_delivery,profile_source
++from tools.hia_selfhost_names import _verify_compilation_evidence
++from tools.qualify_hia_selfhost import compile_stage,invoke,observe_native_tool,INVALID,inspect_selfhost_object
++from tools.qualify_hia_selfhost_cli import execute
++
++REQUEST_SCHEMA="hepta.hia.keyword-names-phase-request.v1"
++REPORT_SCHEMA="hepta.hia.keyword-names-phase.v1"
++REFERENCE_SCHEMA="hepta.hia.keyword-names-reference.v1"
++ORACLE_SCHEMA="hepta.hia.keyword-names-independent-oracle.v1"
++
++
++def digest(raw):
++    return sha256(raw).hexdigest()
++
++
++def ordinary_reference(reference):
++    return {key:reference[key] for key in ("cases","refusals","equal_hash_control")}
++
++
++def _construct_component_alpha(source,function_mapping):
++    """Author syntax only; the caller admits canonical and final Core afresh."""
++    from tools.hia_selfhost_names import (
++        _construct_fixture,_rename_function_document,
++        _rename_value_document,_rename_block_document)
++    def edit(document):
++        _rename_function_document(document,function_mapping)
++        _rename_value_document(document,None)
++        _rename_block_document(document,None)
++    return _construct_fixture(source,edit)
++
++
++def prepare_reference(original_sources,modified_sources,reference,reference_path):
++    """Admit every name-only component fixture before any B1 native build."""
++    return _prepare_reference(original_sources,modified_sources,reference,
++                              Path(reference_path).read_bytes())
++
++
++def _prepare_reference(original_sources,modified_sources,reference,reference_raw):
++    from hepta.hia_agent_assembly import assemble_program
++    if json.loads(reference_raw)!=reference:
++        raise ValueError("ordinary names reference differs from its pinned bytes")
++    started=time.monotonic_ns()
++    components={}
++    for label,sources in (("original",original_sources),("modified",modified_sources)):
++        rows={}
++        for component in SOURCE_PATHS:
++            canonical=sources[component]
++            checked=assemble_program(canonical)
++            mapping={fn["name"]:"kw_"+component+"_fn_"+str(index)
++                     for index,fn in enumerate(checked.as_dict()["functions"])}
++            alpha=_construct_component_alpha(canonical,mapping)
++            module=profile_source(canonical,"Keyword_"+label+"_"+component)
++            fixtures={}
++            for kind,raw in (("alpha",alpha),("module",module)):
++                admitted=assemble_program(raw)
++                fixtures[kind]={"source":raw.decode(),"source_sha256":digest(raw),
++                                "core_sha256":admitted.sha256}
++            rows[component]={"canonical_source_sha256":digest(canonical),
++                             "canonical_core_sha256":checked.sha256,"fixtures":fixtures}
++        components[label]=rows
++    return {"schema":REFERENCE_SCHEMA,"before_B1":True,
++            "ordinary":ordinary_reference(reference),
++            "ordinary_reference_sha256":digest(reference_raw),
++            "components":components,"started_ns":started,"completed_ns":time.monotonic_ns(),
++            "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
++
++
++def independent_ordinary_reference():
++    """Retain every ordinary names VM check; compiler references are components."""
++    from hepta.hia_agent_assembly import assemble_program
++    from hepta.hia_program import HIAProgramRejected
++    from hepta.hia_program_runtime import _Machine, _Owner, _View
++    from tools import hia_selfhost_names as names
++    rows=[]
++    for row in [*names.cases(),*names.value_cases(),*names.block_cases(),*names.entry_order_cases()]:
++        checked=assemble_program(row["source"].encode())
++        machine=_Machine(checked,1_000_000,16<<20,None,256)
++        roots=[_Owner(-1,bytearray.fromhex(row["source_hex"])),
++               _Owner(-2,bytearray.fromhex(row["initial_hex"])),_Owner(-3,bytearray())]
++        entry=checked.as_dict()["functions"][0]
++        values=machine.invoke(entry,[_View(roots[0],False),_View(roots[1],True),_View(roots[2],True)])
++        result=machine.report(entry["name"],"returned",values=values)
++        if (values!=[row["expected_result"]] or roots[1].data.hex()!=row["expected_hex"]
++                or roots[0].data.hex()!=row["source_hex"]
++                or result["resources"]["live_owners"] or result["resources"]["live_local_loans"]):
++            raise AssertionError({"case":row["id"],"reference":result,"output_hex":roots[1].data.hex()})
++        rows.append({**row,"core_sha256":checked.sha256,"reference":result})
++    rejected=[]
++    for row in [*names.refusals(),*names.value_refusals(),*names.block_refusals(),*names.entry_order_refusals()]:
++        try:
++            assemble_program(row["source"].encode())
++        except HIAProgramRejected as error:
++            if row["general_core_expected"]!="rejected":
++                raise AssertionError("valid profile exclusion became a Core error: "+row["id"]) from error
++            rejected.append({**row,"reference":{"status":"rejected","code":error.code}})
++        else:
++            if row["general_core_expected"]!="accepted":
++                raise AssertionError("invalid name was accepted by Core: "+row["id"])
++            rejected.append({**row,"reference":{"status":"accepted_general_core"}})
++    return {"before_B0":True,"cases":rows,"refusals":rejected,
++            "equal_hash_control":{"names":["aaB","aba"],"hash":names.name_hash("aaB")},
++            "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
++
++
++def independent_reference():
++    """One fresh oracle admits all ordinary cases and all component fixtures."""
++    reference=independent_ordinary_reference()
++    raw=(json.dumps(reference,sort_keys=True,indent=2)+"\n").encode()
++    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
++    modified={**sources,"semantic":native.mutate_compiler(sources["semantic"])}
++    component_reference=_prepare_reference(sources,modified,reference,raw)
++    return {"schema":ORACLE_SCHEMA,"before_B1":True,
++            "ordinary_reference":reference,"component_reference":component_reference}
++
++
++def materialize_reference(reference,ordinary_path,component_path):
++    """Bind serialized oracle data; no verification object crosses processes."""
++    if (set(reference)!={"schema","before_B1","ordinary_reference","component_reference"}
++            or reference["schema"]!=ORACLE_SCHEMA or reference["before_B1"] is not True):
++        raise ValueError("unknown component names oracle payload")
++    ordinary=reference["ordinary_reference"]
++    component=reference["component_reference"]
++    ordinary_raw=(json.dumps(ordinary,sort_keys=True,indent=2)+"\n").encode()
++    if (component.get("schema")!=REFERENCE_SCHEMA or component.get("before_B1") is not True
++            or component.get("ordinary")!=ordinary_reference(ordinary)
++            or component.get("ordinary_reference_sha256")!=digest(ordinary_raw)
++            or set(component.get("components",{}))!={"original","modified"}):
++        raise ValueError("component names oracle payload binding differs")
++    for path in (ordinary_path,component_path):
++        if Path(path).exists() or Path(path).is_symlink():
++            raise ValueError("component names oracle requires new reference paths")
++    with Path(ordinary_path).open("xb") as stream:
++        stream.write(ordinary_raw)
++    with Path(component_path).open("x") as stream:
++        stream.write(json.dumps(component,sort_keys=True,indent=2)+"\n")
++    return component
++
++
++def qualify(directory,compiler,components,checks,reference,component_reference,label):
++    directory=Path(directory)
++    compilation = directory / 'compilation'
++    compilation.mkdir()
++    observations, images = [], {}
++    for row in reference['cases']:
++        program = row['program']
++        if program not in images:
++            source = row['source'].encode()
++            flat, build = compile_stage(compilation, label + '-' + program + '-flat', compiler, source)
++            observations.append(build)
++            obj, build = compile_stage(compilation, label + '-' + program + '-object', compiler,
++                source.replace(b'v8 selfhost\n', b'v8 selfhost_elf\n', 1), output_extension='.o')
++            observations.append({**build, 'inspection': inspect_selfhost_object(obj.read_bytes())})
++            linked = directory / (label + '-' + program + '.so')
++            linked_run = observe_native_tool(directory, label + '-' + program + '-link', 'ld',
++                ['-m', 'elf_x86_64', '-shared', '-z', 'defs', '-z', 'noexecstack',
++                 '-z', 'relro', '-z', 'now', '--build-id=none', obj, '-o', linked])
++            if linked_run['returncode']:
++                raise AssertionError(linked_run)
++            observations.append(linked_run)
++            images[program] = [('flat', flat, 'flat-x86-64'), ('elf', linked, 'linked-selfhost')]
++        for kind, image, image_format in images[program]:
++            receipt, output = invoke(directory, label + '-' + row['id'] + '-' + kind,
++                image, bytes.fromhex(row['source_hex']), image_format=image_format,
++                capacity=len(bytes.fromhex(row['initial_hex'])), workspace_size=0,
++                output_initial=bytes.fromhex(row['initial_hex']))
++            checks[label + '-' + row['id'] + '-' + kind] = bool(receipt.get('status') == 'returned'
++                and receipt.get('abi_status') == 0 and receipt.get('core_u32') == row['expected_result']
++                and receipt.get('source_unchanged') and output.hex() == row['expected_hex'])
++            observations.append({'compiler': label, 'case': row['id'], 'format': kind,
++                'native': receipt, 'output_hex': output.hex()})
++    for row in reference['refusals']:
++        receipt, output = invoke(directory, label + '-' + row['id'], compiler,
++            row['source'].encode(), capacity=512)
++        checks[label + '-' + row['id']] = bool(receipt.get('status') == 'returned'
++            and receipt.get('core_u32') == INVALID and receipt.get('source_unchanged')
++            and receipt.get('output_unchanged') and output == b'\xa5' * 512)
++        observations.append({'compiler': label, 'case': row['id'], 'native': receipt})
++
++    expected={key:path.read_bytes() for key,path in components.items()}
++    bundle_raw=compiler.read_bytes()
++    inspect_bundle(bundle_raw,expected["initializer"],expected["semantic"])
++    alpha_images=None
++    for kind in ("alpha","module"):
++        sources={key:component_reference[key]["fixtures"][kind]["source"].encode()
++                 for key in SOURCE_PATHS}
++        if any(digest(raw)!=component_reference[key]["fixtures"][kind]["source_sha256"]
++               for key,raw in sources.items()):
++            raise ValueError("component name-only fixture bytes changed")
++        previous=compiler
++        for generation in (1,2):
++            stem=f"{label}-{kind}-R{generation}"
++            rebuilt={}
++            for component,source in sources.items():
++                image,build=compile_stage(compilation,stem+"-"+component,previous,source)
++                checks[stem+"-"+component]=image.read_bytes()==expected[component]
++                observations.append(build); rebuilt[component]=image
++            following,packing,inspection,frame_sha=pack_components(compilation,stem,rebuilt)
++            checks[stem+"-bundle"]=following.read_bytes()==bundle_raw
++            observations.append(packing)
++            observations.append({"kind":"actual-component-recomposition","case":stem,
++                "inspection":inspection,"frame_sha256":frame_sha,
++                "component_image_sha256":{key:digest(path.read_bytes()) for key,path in rebuilt.items()},
++                "bundle_sha256":digest(following.read_bytes())})
++            previous=following
++        if kind=="alpha":
++            alpha_images=rebuilt
++    # The newly rebuilt alpha packer produces the initialized E1 compiler.
++    # E1 actually compiles all three alpha sources before E2 recomposition.
++    executable,packed=pack_delivery(compilation,label+"-alpha-E1",alpha_images,"elf-executable")
++    observations.append(packed["native_packing"])
++    observations.append({"case":label+"-alpha-E1-binding","inspection":packed["inspection"],
++                         "frame_sha256":packed["frame_sha256"]})
++    rebuilt={}
++    for component in SOURCE_PATHS:
++        source=component_reference[component]["fixtures"]["alpha"]["source"].encode()
++        receipt,output=execute(directory,label+"-alpha-E2-run-"+component,executable,source)
++        checks[label+"-alpha-E2-"+component]=bool(
++            receipt["status"]=="OWNED_PROCESS_COMPLETED" and receipt["returncode"]==0
++            and receipt["cleanup"]["complete"] and not receipt["stderr_hex"]
++            and output==expected[component])
++        observations.append({"compiler":label,"case":"alpha-E2-"+component,"native":receipt,
++                             "source_sha256":digest(source),"component_image_sha256":digest(output)})
++        path=compilation/(label+"-alpha-E2-"+component+".image.bin")
++        path.write_bytes(output); rebuilt[component]=path
++    following,packed=pack_delivery(compilation,label+"-alpha-E2",rebuilt,"elf-executable")
++    observations.append(packed["native_packing"])
++    observations.append({"case":label+"-alpha-E2-binding","inspection":packed["inspection"],
++                         "frame_sha256":packed["frame_sha256"]})
++    checks[label+"-alpha-executable-fixed-point"]=following.read_bytes()==executable.read_bytes()
++    checks[label+"-component-image-custody"]=(
++        compiler.read_bytes()==bundle_raw
++        and all(path.read_bytes()==expected[key] for key,path in components.items()))
++    _verify_compilation_evidence(compilation,observations,
++        2*len({row["program"] for row in reference["cases"]})+18)
++    return observations
++
++
++def qualification_phase(request_path):
++    request=json.loads(Path(request_path).read_text())
++    if (set(request)!={"schema","family","compiler_label","directory","inputs",
++                       "source_manifest_sha256","component_images"}
++            or request["schema"]!=REQUEST_SCHEMA or request["family"]!="names"
++            or request["compiler_label"] not in {"original","modified"}):
++        raise ValueError("unknown component names phase request")
++    required={"native_observer","compiler","source","sample","modified_source",
++              "reference","ordinary_reference"}
++    if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
++        raise ValueError("component names phase input inventory differs")
++    native.validate_contract()
++    before=current_sources()
++    if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
++        raise ValueError("component names source identity differs")
++    data=native._read_phase_inputs(request["inputs"])
++    component_data=native._read_phase_inputs(request["component_images"])
++    reference=json.loads(data["reference"])
++    ordinary=json.loads(data["ordinary_reference"])
++    if (reference.get("schema")!=REFERENCE_SCHEMA or reference.get("before_B1") is not True
++            or reference.get("ordinary_reference_sha256")!=digest(data["ordinary_reference"])
++            or reference.get("ordinary")!=ordinary_reference(ordinary)
++            or set(reference.get("components",{}))!={"original","modified"}):
++        raise ValueError("complete original names fixture reference is required")
++    label=request["compiler_label"]
++    component_reference=reference["components"][label]
++    if set(component_reference)!=set(SOURCE_PATHS):
++        raise ValueError("name-only component source inventory differs")
++    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
++    sources["semantic"]=data["source"] if label=="original" else data["modified_source"]
++    if any(component_reference[key]["canonical_source_sha256"]!=digest(raw)
++           for key,raw in sources.items()):
++        raise ValueError("name-only fixtures belong to a different component source")
++    native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
++    compiler=Path(request["inputs"]["compiler"]["path"])
++    components={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
++    checks={label+"-complete-original-names-fixture-inventory":True}
++    started=time.monotonic_ns()
++    observations=qualify(Path(request["directory"]),compiler,components,checks,
++                         reference["ordinary"],component_reference,label)
++    native._read_phase_inputs(request["inputs"])
++    after_components=native._read_phase_inputs(request["component_images"])
++    if current_sources()!=before or after_components!=component_data:
++        raise ValueError("component names phase source or image custody changed")
++    return {"schema":REPORT_SCHEMA,"family":"names","compiler_label":label,
++        "source_manifest_sha256":request["source_manifest_sha256"],
++        "input_sha256":{key:value["sha256"] for key,value in request["inputs"].items()},
++        "component_image_sha256":{key:value["sha256"] for key,value in request["component_images"].items()},
++        "fixture_inventory":{"case_ids":[row["id"] for row in reference["ordinary"]["cases"]],
++                             "refusal_ids":[row["id"] for row in reference["ordinary"]["refusals"]]},
++        "checks":checks,"observations":observations,"status":"PASS" if all(checks.values()) else "FAIL",
++        "elapsed_ns":time.monotonic_ns()-started,"worker_pid":os.getpid(),
++        "python":{"isolated":bool(sys.flags.isolated),"no_site":bool(sys.flags.no_site),
++                  "dont_write_bytecode":bool(sys.flags.dont_write_bytecode)},
++        "fresh_host_oracle_process":True,"successor_process_reuse":False}
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--phase-request",type=Path,required=True)
++    parser.add_argument("--output",type=Path,required=True)
++    args=parser.parse_args()
++    result=qualification_phase(args.phase_request)
++    args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
++    print(json.dumps({"status":result["status"],"checks":len(result["checks"])}))
++    raise SystemExit(0 if result["status"]=="PASS" else 1)
++
++
++if __name__=="__main__":
++    main()
+diff --git a/tools/hia_selfhost_references.py b/tools/hia_selfhost_references.py
+index 00d5911..e470b58 100644
+--- a/tools/hia_selfhost_references.py
++++ b/tools/hia_selfhost_references.py
+@@ -42,8 +42,18 @@
+     "core": ("tools.qualify_hia_selfhost", "independent_call_reference"),
+ }
+ SCHEMA = "hepta.hia.selfhost-independent-reference-process.v1"
++CLASSIC = "classic"
++KEYWORD_MODULES = "keyword-modules-v1"
++PROFILES = (CLASSIC, KEYWORD_MODULES)
++KEYWORD_SCHEMA = "hepta.hia.keyword-module-independent-reference-process.v1"
+ 
+ 
++def profile_schema(profile):
++    if type(profile) is not str or profile not in PROFILES:
++        raise ValueError("unknown independent reference profile")
++    return SCHEMA if profile == CLASSIC else KEYWORD_SCHEMA
++
++
+ def digest(value):
+     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+ 
+@@ -52,8 +62,10 @@
+     return {**file_digests(), CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
+ 
+ 
+-def validate_envelope(report, family, identity):
+-    if (type(report) is not dict or report.get("schema") != SCHEMA
++def validate_envelope(report, family, identity, profile=CLASSIC):
++    schema = profile_schema(profile)
++    if (type(report) is not dict or report.get("schema") != schema
++            or (profile == KEYWORD_MODULES and report.get("profile") != profile)
+             or report.get("family") != family or report.get("before_B0") is not True
+             or report.get("source_manifest_sha256") != identity
+             or type(report.get("worker_pid")) is not int or report["worker_pid"] <= 0
+@@ -63,30 +75,38 @@
+     return report["reference"]
+ 
+ 
+-def produce(family):
++def produce(family, profile=CLASSIC):
++    schema = profile_schema(profile)
+     if family not in BUILDERS:
+         raise ValueError("unknown independent reference family")
+     validate_contract()
+     identity = digest(snapshot())
+     started = time.monotonic_ns()
+-    module, symbol = BUILDERS[family]
++    module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
++                      if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
+     builder = getattr(importlib.import_module(module), symbol)
+     reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
+                  if family == "core" else builder())
+     validate_contract()
+     if digest(snapshot()) != identity:
+         raise ValueError("independent reference source changed during execution")
+-    return {"schema": SCHEMA, "family": family, "before_B0": True,
+-            "source_manifest_sha256": identity, "reference_sha256": digest(reference),
+-            "reference": reference, "worker_pid": os.getpid(),
+-            "wall_elapsed_ns": time.monotonic_ns() - started}
++    report = {"schema": schema, "family": family, "before_B0": True,
++              "source_manifest_sha256": identity, "reference_sha256": digest(reference),
++              "reference": reference, "worker_pid": os.getpid(),
++              "wall_elapsed_ns": time.monotonic_ns() - started}
++    if profile != CLASSIC:
++        report["profile"] = profile
++    return report
+ 
+ 
+-def _run(directory, family, identity):
++def _run(directory, family, identity, profile=CLASSIC):
++    profile_schema(profile)
+     stem = directory / ("reference-" + family)
+     output = stem.with_suffix(".worker.json")
+     command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
+                "--family", family, "--output", str(output.resolve())]
++    if profile != CLASSIC:
++        command.extend(("--profile", profile))
+     started = time.monotonic_ns()
+     with stem.with_suffix(".stdout.log").open("xb") as out, stem.with_suffix(".stderr.log").open("xb") as err:
+         with subprocess.Popen(command, cwd=directory, stdout=out, stderr=err) as child:
+@@ -99,16 +119,19 @@
+         raise AssertionError({"independent_reference_process_failed": receipt})
+     raw = output.read_bytes()
+     report = json.loads(raw)
+-    result = validate_envelope(report, family, identity)
++    result = validate_envelope(report, family, identity, profile)
+     if report["worker_pid"] != pid:
+         raise ValueError("independent reference PID does not match fresh child")
+     receipt.update({"report_sha256": sha256(raw).hexdigest(),
+                     "reference_sha256": report["reference_sha256"],
+                     "source_manifest_sha256": identity})
++    if profile != CLASSIC:
++        receipt["profile"] = profile
+     return family, result, receipt
+ 
+ 
+-def build_references(directory, manifest, filenames, workers):
++def build_references(directory, manifest, filenames, workers, *, profile=CLASSIC):
++    profile_schema(profile)
+     if type(workers) is not int or workers != 2:
+         raise ValueError("reference scheduling uses the existing two-worker budget")
+     if set(filenames) != set(BUILDERS) - {"core"}:
+@@ -122,7 +145,8 @@
+     priority = ("names", "signed", "scalar-casts", "keyword", "exports", "capacity")
+     order = (*priority, *[f for f in BUILDERS if f not in priority])
+     with ThreadPoolExecutor(max_workers=workers) as pool:
+-        scheduled = [pool.submit(_run, directory, family, identity) for family in order]
++        extra = {} if profile == CLASSIC else {"profile": profile}
++        scheduled = [pool.submit(_run, directory, family, identity, **extra) for family in order]
+         observations = [future.result() for future in scheduled]
+     references = {family: result for family, result, receipt in observations}
+     if digest(snapshot()) != identity:
+@@ -137,9 +161,10 @@
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--family", choices=tuple(BUILDERS), required=True)
++    parser.add_argument("--profile", choices=PROFILES, default=CLASSIC)
+     parser.add_argument("--output", type=Path, required=True)
+     args = parser.parse_args()
+-    result = produce(args.family)
++    result = produce(args.family, args.profile)
+     with args.output.open("x") as stream:
+         json.dump(result, stream, sort_keys=True, indent=2)
+         stream.write("\n")
+diff --git a/tools/qualify_hia_selfhost_keyword_bundle.py b/tools/qualify_hia_selfhost_keyword_bundle.py
+new file mode 100644
+index 0000000..e0e8c39
+--- /dev/null
++++ b/tools/qualify_hia_selfhost_keyword_bundle.py
+@@ -0,0 +1,380 @@
++"""Source-bound qualification of the explicit keyword-module compiler candidate.
++
++This separate profile retains the original cold compiler and the original
++per-image limits. Every successor component and bundle is produced by native
++HIA images; the host orchestrates bounded observations and file custody.
++"""
++from __future__ import annotations
++import argparse
++from concurrent.futures import ThreadPoolExecutor
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import secrets
++import subprocess
++import sys
++import time
++
++ROOT=Path(__file__).resolve().parents[1]
++if __package__ in {None,""}:
++    sys.path.insert(0,str(ROOT))
++
++from tools import qualify_hia_selfhost as legacy
++from tools.build_hia_selfhost_keyword_bundle import (
++    require_cold,current_sources,compile_components,pack_components,digest)
++from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS,generate,adapter_template
++from tools.hia_selfhost_keyword_cases import qualify_initialization
++from tools.hia_selfhost_process_owner import run_owned
++from tools.hia_selfhost_references import build_references
++from tools.hia_selfhost_native_observer import independent_reference as observer_reference,build as build_observer
++
++PROFILE="selfhost-keyword-modules-v1-linux-x86_64"
++FAMILIES=legacy.QUALIFICATION_FAMILIES
++
++
++def pin(path):
++    return {"path":str(Path(path).resolve()),"sha256":digest(Path(path).read_bytes())}
++
++
++def validate_pin(identity):
++    raw=Path(identity["path"]).read_bytes()
++    if digest(raw)!=identity["sha256"]:
++        raise ValueError("pinned input changed: "+identity["path"])
++    return raw
++
++
++def generation(directory,label,predecessor,sources):
++    images,compilations=compile_components(directory,label,predecessor,sources)
++    bundle,packing,inspection,frame_sha=pack_components(directory,label,images)
++    record={"label":label,"predecessor":pin(predecessor),
++            "components":{key:{**pin(path),"source_path":str(directory/(label+"-"+key+".input.bin")),
++                               "authored_source_path":SOURCE_PATHS[key],
++                               "source_sha256":digest(sources[key]),
++                               "native_compilation":compilations[key]} for key,path in images.items()},
++            "bundle":pin(bundle),"native_packing":packing,"inspection":inspection,
++            "frame_sha256":frame_sha}
++    (directory/(label+".generation.json")).write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
++    return images,bundle,record
++
++
++def run_family(directory,family,label,compiler,manifest,component_pins,archives=None):
++    """Run one fresh family; names/ELF/CLI bind separate source and image pins."""
++    phase=directory/"phase-runs"/(family+"-"+label)
++    phase.mkdir(parents=True,mode=0o700)
++    from tools.hia_evidence_archive import OWNER
++    token=secrets.token_hex(32)
++    (phase/OWNER).write_text(token)
++    inputs=legacy._phase_inputs(directory,family,compiler,label)
++    # The family runner pins its source input. The semantic component source,
++    # not an imagined monolithic bundle source, is recorded here explicitly.
++    inputs["source"]=pin(ROOT/SOURCE_PATHS["semantic"])
++    if family=="names":
++        inputs["ordinary_reference"]=pin(directory/legacy.PHASE_REFERENCE_FILES["names"])
++        inputs["reference"]=pin(directory/"independent-keyword-names-reference.json")
++    elif family in ("elf","cli"):
++        paths={"native_observer":directory/"native-observer.elf","compiler":compiler,
++               "source_initializer":ROOT/SOURCE_PATHS["initializer"],
++               "source_semantic":ROOT/SOURCE_PATHS["semantic"] if label=="original" else directory/"modified-selfhost.hepta",
++               "source_packer":ROOT/SOURCE_PATHS["packer"],
++               "modified_semantic_source":directory/"modified-selfhost.hepta",
++               "sample":legacy.SAMPLE,"sample_image":directory/(label+"-bytesum.image.bin")}
++        if family=="cli":
++            paths["reference"]=directory/legacy.PHASE_REFERENCE_FILES["cli"]
++            if label=="original":
++                for generation in (1,2,3):
++                    for component in SOURCE_PATHS:
++                        paths[f"upgrade_M{generation}_{component}"]=directory/f"M{generation}-{component}.image.bin"
++        inputs={key:pin(path) for key,path in paths.items()}
++    identity=legacy._phase_manifest_digest(manifest)
++    request={"schema":"hepta.hia.selfhost-phase-request.v1","family":family,
++             "compiler_label":label,"directory":str(phase),"inputs":inputs,
++             "source_manifest_sha256":identity}
++    if family=="names":
++        request["schema"]="hepta.hia.keyword-names-phase-request.v1"
++        request["component_images"]=component_pins
++    elif family in ("elf","cli"):
++        request["schema"]="hepta.hia.keyword-delivery-phase-request.v1"
++        request["component_images"]=component_pins
++    stem=directory/("phase-"+family+"-"+label)
++    request_path=stem.with_suffix(".request.json")
++    report_path=stem.with_suffix(".json")
++    request_path.write_text(json.dumps(request,sort_keys=True,indent=2)+"\n")
++    phase_tool=("tools/hia_selfhost_keyword_names.py" if family=="names" else
++                "tools/hia_selfhost_keyword_delivery_cases.py" if family in ("elf","cli") else
++                "tools/qualify_hia_selfhost.py")
++    command=[sys.executable,"-I","-S","-B",str(ROOT/phase_tool),
++             "--phase-request",str(request_path),"--output",str(report_path)]
++    started=time.monotonic_ns()
++    with stem.with_suffix(".stdout.log").open("wb") as out,stem.with_suffix(".stderr.log").open("wb") as err:
++        with subprocess.Popen(command,cwd=phase,stdin=subprocess.DEVNULL,stdout=out,stderr=err) as process:
++            rc=process.wait(); pid=process.pid
++    completed=time.monotonic_ns()
++    receipt={"schema":"hepta.hia.keyword-module-family-process.v1","family":family,
++             "compiler_label":label,"command":command,"returncode":rc,"worker_pid":pid,
++             "started_monotonic_ns":started,"completed_monotonic_ns":completed,
++             "wall_elapsed_ns":completed-started,"bundle":pin(compiler),
++             "separately_pinned_components":component_pins,"source_manifest_sha256":identity,
++             "report_sha256":digest(report_path.read_bytes()) if report_path.exists() else None}
++    receipt_path=stem.with_suffix(".process.json")
++    receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
++    if rc or not report_path.exists():
++        raise AssertionError({"keyword_family_failed":family,"receipt":receipt})
++    report=json.loads(report_path.read_text())
++    for value in inputs.values():
++        validate_pin(value)
++    for value in component_pins.values():
++        validate_pin(value)
++    expected_schema=("hepta.hia.keyword-names-phase.v1" if family=="names" else
++                     "hepta.hia.keyword-delivery-phase.v1" if family in ("elf","cli") else
++                     "hepta.hia.selfhost-phase.v1")
++    if (report.get("schema")!=expected_schema
++            or report.get("family")!=family or report.get("compiler_label")!=label
++            or report.get("worker_pid")!=pid or report.get("source_manifest_sha256")!=identity
++            or report.get("input_sha256")!={k:v["sha256"] for k,v in inputs.items()}
++            or report.get("python")!={"isolated":True,"no_site":True,"dont_write_bytecode":True}
++            or report.get("fresh_host_oracle_process") is not True
++            or report.get("successor_process_reuse") is not False):
++        raise ValueError("keyword family result identity differs")
++    if family in ("names","elf","cli") and report.get("component_image_sha256")!={k:v["sha256"] for k,v in component_pins.items()}:
++        raise ValueError("component-aware phase image identity differs")
++    # Only this newly owned stage is archived; no existing evidence is removed.
++    arguments=(phase,token,receipt_path,report,receipt)
++    if archives is not None:
++        return archives.submit(legacy._seal_qualification_phase,*arguments)
++    return legacy._seal_qualification_phase(*arguments)
++
++
++def core_controls(directory,compilers,semantic_source,semantic_image,checks):
++    from tools.hia_selfhost_cases import backward_bytesum_source,backward_chain_source,call_graph_invalid_sources,recursion_refusals
++    observations=[]
++    sample=legacy.SAMPLE.read_bytes()
++    for label,compiler in compilers:
++        for kind,source,data in (
++            ("bytesum",sample,(b"",b"HIA native bootstrap",bytes(range(256))*4)),
++            ("backward-bytesum",backward_bytesum_source(sample),(b"",b"HIA backward calls",bytes(range(256))*4))):
++            executable,receipt=legacy.compile_stage(directory,label+"-"+kind,compiler,source)
++            observations.append(receipt)
++            for index,value in enumerate(data):
++                result,raw=legacy.invoke(directory,f"{label}-{kind}-run-{index}",executable,value,capacity=1,workspace_size=1)
++                checks[f"{label}_{kind}_behavior_{index}"]=bool(
++                    result.get("status")=="returned" and result.get("core_u32")==legacy.hash_reference(value)
++                    and raw==bytes([legacy.hash_reference(value)&255]) and result.get("source_unchanged"))
++                observations.append(result)
++        executable,receipt=legacy.compile_stage(directory,label+"-full-call-depth",compiler,backward_chain_source())
++        result,_=legacy.invoke(directory,label+"-full-call-depth-run",executable,b"",capacity=0,workspace_size=0)
++        checks[label+"_128_function_backward_chain"]=result.get("status")=="returned" and result.get("core_u32")==127
++        observations.extend((receipt,result))
++        for case,bad in {**call_graph_invalid_sources(sample),**recursion_refusals()}.items():
++            result,_=legacy.invoke(directory,label+"-reject-"+case,compiler,bad)
++            checks[label+"_reject_"+case]=bool(result.get("status")=="returned"
++                and result.get("core_u32")==legacy.INVALID and result.get("output_unchanged")
++                and result.get("source_unchanged"))
++            observations.append(result)
++    original=compilers[0][1]
++    for label,bad in legacy.invalid_sources(sample).items():
++        result,_=legacy.invoke(directory,"reject-"+label,original,bad)
++        checks["reject_"+label]=bool(result.get("status")=="returned"
++            and result.get("core_u32")==legacy.INVALID and result.get("output_unchanged")
++            and result.get("source_unchanged"))
++        observations.append(result)
++    image,receipt=legacy.compile_stage(directory,"readonly-call-code",original,legacy.readonly_call_source())
++    result,_=legacy.invoke(directory,"readonly-call",image,b"readonly alias",capacity=0,workspace_size=0)
++    checks["readonly_call_alias_remains_legal"]=bool(result.get("status")=="returned"
++        and result.get("core_u32")==2*len(b"readonly alias") and result.get("source_unchanged"))
++    observations.extend((receipt,result))
++    # Compiling the semantic source yields its component, not the bundle.
++    short,_=legacy.invoke(directory,"short-output",original,semantic_source,capacity=semantic_image.stat().st_size-1)
++    checks["short_component_output_is_transactional"]=bool(short.get("status")=="returned"
++        and short.get("core_u32")==legacy.NO_SPACE and short.get("output_unchanged"))
++    short_w,_=legacy.invoke(directory,"short-workspace",original,semantic_source,workspace_size=1024)
++    checks["short_workspace_rejected"]=bool(short_w.get("status")=="returned"
++        and short_w.get("core_u32")==legacy.NO_SPACE and short_w.get("output_unchanged"))
++    observations.extend((short,short_w))
++    return observations
++
++
++def worker(request_path):
++    request=json.loads(Path(request_path).read_text())
++    if request.get("schema")!="hepta.hia.keyword-qualification-request.v1":
++        raise ValueError("unknown keyword qualification request")
++    compiler=Path(request["compiler"]["path"])
++    cold=Path(request["cold_report"]["path"])
++    validate_pin(request["compiler"]); validate_pin(request["cold_report"])
++    before,compiler_raw,cold_raw=require_cold(compiler,cold)
++    if before!=request["source_manifest"]:
++        raise ValueError("qualification source manifest changed")
++    directory=Path(request["directory"])
++    inventory=generate(check=True)
++    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
++    modified_sources={**sources,"semantic":legacy.mutate_compiler(sources["semantic"])}
++    (directory/"modified-selfhost.hepta").write_bytes(modified_sources["semantic"])
++    started=time.monotonic_ns()
++    reference_files={**legacy.PHASE_REFERENCE_FILES,
++                     "names":"independent-keyword-names-oracle-reference.json"}
++    references,reference_receipts=build_references(
++        directory,before,reference_files,2,profile="keyword-modules-v1")
++    from tools.hia_selfhost_keyword_names import materialize_reference
++    names_reference_path=directory/"independent-keyword-names-reference.json"
++    names_reference=materialize_reference(
++        references["names"],directory/legacy.PHASE_REFERENCE_FILES["names"],
++        names_reference_path)
++    independent_observer=observer_reference()
++    (directory/"independent-native-observer-reference.json").write_text(
++        json.dumps(independent_observer,sort_keys=True,indent=2)+"\n")
++    original_generations=[]
++    previous=compiler
++    for label in ("B1","B2","B3"):
++        images,bundle,record=generation(directory,label,previous,sources)
++        original_generations.append(record); previous=bundle
++    original_images,original_bundle=images,bundle
++    modified_generations=[]
++    for label in ("M1","M2","M3"):
++        images,bundle,record=generation(directory,label,previous,modified_sources)
++        modified_generations.append(record); previous=bundle
++    modified_images,modified_bundle=images,bundle
++    checks={"matching_source_cold_required":True,"per_image_limits_unchanged":True,
++            "source_generated_components_current":True}
++    for component in SOURCE_PATHS:
++        check=lambda row:row["components"][component]["sha256"]
++        checks[component+"_B1_B2_B3_stable"]=len({check(r) for r in original_generations})==1
++        checks[component+"_M2_M3_stable"]=check(modified_generations[1])==check(modified_generations[2])
++        checks[component+"_M1_M2_codegen_causality"]=check(modified_generations[0])!=check(modified_generations[1])
++    checks["bundle_B1_B2_B3_stable"]=len({r["bundle"]["sha256"] for r in original_generations})==1
++    checks["modified_bundle_codegen_causality"]=(
++        modified_generations[0]["bundle"]["sha256"]!=modified_generations[1]["bundle"]["sha256"]
++        and modified_generations[1]["bundle"]["sha256"]==modified_generations[2]["bundle"]["sha256"]
++        and modified_generations[2]["bundle"]["sha256"]!=original_generations[2]["bundle"]["sha256"])
++    prefix,_=adapter_template()
++    checks["modified_component_wrapper_bytes"]=all(
++        original_images[k].read_bytes()[:8]==bytes.fromhex("554889e54883ec40")
++        and modified_images[k].read_bytes()[:8]==bytes.fromhex("554889e54883ec50") for k in SOURCE_PATHS)
++    checks["modified_bundle_keeps_fixed_adapter_extent"]=all(
++        r["inspection"]["adapter_bytes"]==len(prefix) for r in (*original_generations,*modified_generations))
++    observer,observer_build=build_observer(directory,original_bundle,independent_observer)
++    legacy.NATIVE_OBSERVER=observer
++    core=core_controls(directory,(("original",original_bundle),("modified",modified_bundle)),
++                       sources["semantic"],original_images["semantic"],checks)
++    init_checks={}
++    initialization=qualify_initialization(directory/"initialization",original_bundle,
++                                          original_images,compiler,init_checks)
++    checks.update({"initialization_"+k:v for k,v in init_checks.items()})
++    compilers=(("original",original_bundle,original_images),("modified",modified_bundle,modified_images))
++    priority=("names","exports","chain","signed","scalar-casts","cli","owned","capacity")
++    order=(*priority,*(name for name in FAMILIES if name not in priority))
++    # Reuse the original bounded archive lane: one archiver, at most two
++    # completed unsealed stages, and no native calls in that lane. Every
++    # worker and archive future is observed before accepting the full matrix.
++    with legacy._PhaseArchivePool() as archives:
++        with ThreadPoolExecutor(max_workers=2) as pool:
++            scheduled=[(family,label,pool.submit(run_family,directory,family,label,image,before,
++                       {k:pin(v) for k,v in components.items()},archives))
++                       for family in order for label,image,components in compilers]
++            phase_results=legacy._collect_qualification_phases(directory,scheduled)
++    phase_map=legacy._merge_qualification_phases(phase_results,checks)
++    phases=[{"family":family,"compiler_label":label,"report":phase_map[family,label][0],
++             "receipt":phase_map[family,label][1]}
++            for family in order for label,_,_ in compilers]
++    checks["complete_19_family_inventory_including_component_names_elf_cli"]=len(phases)==2*len(FAMILIES)
++    for item in phases:
++        checks["family_"+item["family"]+"_"+item["compiler_label"]+"_status"]=item["report"]["status"]=="PASS"
++    delivery=[{"compiler_label":label,"bundle_sha256":digest(bundle.read_bytes()),
++               "component_sha256":{k:digest(v.read_bytes()) for k,v in components.items()},
++               "elf":phase_map["elf",label][0]["observations"],
++               "cli":phase_map["cli",label][0]["observations"]}
++              for label,bundle,components in compilers]
++    checks["component_aware_elf_and_cli_family_inventory"]=len(delivery)==2
++    checks["source_and_cold_custody_unchanged"]=(
++        current_sources()==before and compiler.read_bytes()==compiler_raw and cold.read_bytes()==cold_raw
++        and all((ROOT/SOURCE_PATHS[k]).read_bytes()==v for k,v in sources.items()))
++    record={"schema":"hepta.hia.keyword-bundle-qualification.v1",
++        "profile":PROFILE,"status":"KEYWORD_MODULE_SELFHOST_PASS" if all(checks.values()) else "FAIL",
++        "checks":checks,"source_manifest":before,"compiler_predecessor":request["compiler"],
++        "cold_report":request["cold_report"],"inventory":inventory,
++        "original_generations":original_generations,"modified_generations":modified_generations,
++        "modified_semantic_source_sha256":digest(modified_sources["semantic"]),
++        "independent_references_before_first_component_generation":True,
++        "independent_reference_profile":"keyword-modules-v1",
++        "independent_reference_receipts":reference_receipts,"native_observer":observer_build,
++        "component_names_reference":pin(names_reference_path),
++        "family_profiles":{"unchanged":16,"component_aware_names":1,"component_aware_elf_cli":2},
++        "core_controls":core,"initialization":initialization,
++        "family_processes":[item["receipt"] for item in phases],"delivery":delivery,
++        "wall_elapsed_ns":time.monotonic_ns()-started,
++        "initialization_precondition":{"table_content_authority":"exact source/image-pinned initializer on private workspace","semantic_entry_validates":"header, bounds, length and token ranges; not complete record contents","caller_supplied_tables_admitted":False,"bare_semantic_is_complete_compiler":False,"no_external_or_interstage_table_writes":True},
++        "whole_product_selfhost":False,"arbitrary_module_linker":False,"production_activated":False}
++    Path(request["output"]).write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
++    return record
++
++
++def qualify(output,compiler,cold_report):
++    before,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)
++    requested=Path(output)
++    if not requested.is_absolute():
++        requested=Path.cwd()/requested
++    if requested.exists() or any(p.is_symlink() for p in (requested,*requested.parents)):
++        raise ValueError("keyword qualification requires a new nonsymlink report path")
++    output=requested.resolve()
++    directory=output.with_suffix(".evidence")
++    directory.mkdir(mode=0o700,parents=True,exist_ok=False)
++    home=directory/"home"; temp=directory/"tmp"
++    home.mkdir(mode=0o700); temp.mkdir(mode=0o700)
++    nested=directory/"qualification.json"
++    request={"schema":"hepta.hia.keyword-qualification-request.v1",
++             "compiler":pin(compiler),"cold_report":pin(cold_report),
++             "source_manifest":before,"directory":str(directory),"output":str(nested)}
++    request_path=directory/"request.json"
++    request_path.write_text(json.dumps(request,sort_keys=True,indent=2)+"\n")
++    command=[sys.executable,"-I","-S","-B",str(Path(__file__).resolve()),"--worker",str(request_path)]
++    owner=run_owned(command,cwd=home,
++        env={"PATH":"/usr/bin:/bin","HOME":str(home),"TMPDIR":str(temp),
++             "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","TZ":"UTC"},
++        stdout_path=directory/"stdout.log",stderr_path=directory/"stderr.log",
++        receipt_path=directory/"process-owner.json",qualification_seconds=180,cleanup_seconds=3)
++    complete=(owner.get("status")=="OWNED_PROCESS_COMPLETED"
++        and owner.get("exit_observed_before_deadline") is True
++        and owner.get("timed_out") is False and owner.get("cleanup",{}).get("complete") is True)
++    report=json.loads(nested.read_text()) if complete and nested.exists() else None
++    checks={
++        "owned_process_completed_before_original_deadline":complete and owner.get("returncode")==0,
++        "owned_descendant_cleanup_confirmed":owner.get("cleanup",{}).get("complete") is True,
++        "nested_native_qualification_pass":bool(report and report.get("status")=="KEYWORD_MODULE_SELFHOST_PASS"),
++        "nested_source_identity_matches":bool(report and report.get("source_manifest")==before),
++        "source_and_predecessor_custody_unchanged":(
++            current_sources()==before and compiler.read_bytes()==compiler_bytes
++            and cold_report.read_bytes()==cold_bytes),
++    }
++    record={"schema":"hepta.hia.keyword-bundle-owned-qualification.v1","profile":PROFILE,
++            "status":"KEYWORD_MODULE_QUALIFICATION_PASS" if all(checks.values()) else "FAIL",
++            "checks":checks,"process_owner":owner,"source_manifest":before,
++            "compiler_predecessor":request["compiler"],"cold_report":request["cold_report"],
++            "qualification_wall_limit_seconds":180,"cleanup_wall_limit_seconds":3,
++            "nested_report_path":str(nested),"nested_report_sha256":digest(nested.read_bytes()) if nested.exists() else None,
++            "nested_check_count":len(report["checks"]) if report else None,
++            "production_activated":False,"whole_product_selfhost":False}
++    output.write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
++    return record
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--worker",type=Path)
++    for name in ("output","compiler","cold-report"):
++        parser.add_argument("--"+name,type=Path)
++    args=parser.parse_args()
++    if args.worker:
++        if args.output or args.compiler or args.cold_report:
++            parser.error("--worker cannot be combined with driver arguments")
++        record=worker(args.worker.resolve())
++        print(json.dumps({"status":record["status"],"checks":len(record["checks"])},sort_keys=True))
++        raise SystemExit(0 if record["status"]=="KEYWORD_MODULE_SELFHOST_PASS" else 1)
++    if not all((args.output,args.compiler,args.cold_report)):
++        parser.error("--output, --compiler and --cold-report are required")
++    record=qualify(args.output,args.compiler.resolve(),args.cold_report.resolve())
++    print(json.dumps({"status":record["status"],"checks":record["checks"],
++                      "nested_checks":record["nested_check_count"]},sort_keys=True))
++    raise SystemExit(0 if record["status"]=="KEYWORD_MODULE_QUALIFICATION_PASS" else 1)
++
++
++if __name__=="__main__":
++    main()

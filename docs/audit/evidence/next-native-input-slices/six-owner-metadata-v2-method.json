@@ -1,0 +1,317 @@
+{
+  "schema": "hepta.audit.six-owner-metadata-method-revision.v2",
+  "state": "CACHE_ONLY_NOT_EXECUTED",
+  "parent": {
+    "commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+    "tree": "0ae40c693cd170462719785935d5a48683bdcb64",
+    "files": 3210,
+    "bytes": 83840382
+  },
+  "source_checkpoint": "b5247282714d99426185a62476eedac464cad715",
+  "plan": {
+    "schema": "hepta.audit.core-json-arm64-six-owner-method-plan.v2",
+    "state": "UNEXECUTED_DISK_PATH_AND_HEAD_ASSERTION_REVISION",
+    "parent": {
+      "commit": "15d7a3038f59e02cd18ee8b8dba4b5fe030b9e46",
+      "tree": "0ae40c693cd170462719785935d5a48683bdcb64",
+      "files": 3210,
+      "bytes": 83840382
+    },
+    "author_manifest_blob": "b5247282714d99426185a62476eedac464cad715",
+    "original_five_owner_state": "SUPERSEDED_UNEXECUTED_DO_NOT_LAUNCH",
+    "stages": [
+      {
+        "name": "metadata",
+        "whole_seconds": 180,
+        "cleanup_seconds": 3,
+        "qualification": false,
+        "methods": [
+          {
+            "name": "prepare_v2.py",
+            "bytes": 33430,
+            "sha256": "d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970",
+            "git_blob": "8f3505bfa4d9cbb70697bf3eb0edaad1489f5cfa"
+          },
+          {
+            "name": "launcher_v1.py",
+            "bytes": 4598,
+            "sha256": "ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45",
+            "git_blob": "4b94b45974358087a5d3e3e82381dada18255629"
+          }
+        ],
+        "input": {
+          "bytes": 714010,
+          "sha256": "09786ae00cb950c121f6e5fc87729b37eb86fa7855b27c993c47fa9e9a758ccf",
+          "git_blob": "4a1f58e2a71c443b929837c83be16591982adbd7"
+        },
+        "commands_per_round": 73,
+        "rounds": 2,
+        "core_and_contract_commands": 2,
+        "planned_total_commands": 148,
+        "component_order": [
+          "core_workspace_pipeline",
+          "core_workspace_facts",
+          "core_workspace_facts_cli",
+          "core_workspace_materialize",
+          "core_workspace_cli",
+          "capability_renaming",
+          "core_module_graph",
+          "core_workspace_json",
+          "core_workspace_json_cli",
+          "agent_identity",
+          "agent_slice",
+          "elf_linker",
+          "native_filter",
+          "core_json_cli",
+          "agent_stdio",
+          "agent_snapshot",
+          "agent_snapshot_json",
+          "agent_snapshot_json_cli",
+          "sha256_stream",
+          "native_observer",
+          "sha256",
+          "json_preflight",
+          "json_decode",
+          "json_canonical",
+          "core_json_frontend",
+          "selfhost",
+          "agent_binary64",
+          "agent_data_json",
+          "instruction_policy",
+          "program_shape",
+          "function_shape",
+          "artifact_publication",
+          "core_admission_cli",
+          "core_admission",
+          "agent_binary64_format",
+          "core_patch",
+          "core_patch_cli",
+          "core_patch_result_cli",
+          "composite_types",
+          "task_helpers",
+          "composite_functions",
+          "composite_constructor",
+          "composite_outer",
+          "worker_request",
+          "release_install",
+          "release_selection",
+          "retirement_state",
+          "agent_journal",
+          "execution_budget",
+          "candidate_budget",
+          "source_build",
+          "nominal_json",
+          "slot_ledger",
+          "cli_control",
+          "cli_format",
+          "json_wire",
+          "worker_report",
+          "machine_encoding",
+          "arm64_encoding",
+          "arm64_object_container",
+          "arm64_scalar_packet",
+          "machine_state",
+          "machine_instructions",
+          "machine_plan",
+          "core_lowering",
+          "core_emitter",
+          "byte_wrapper",
+          "machine_object",
+          "execution_observation",
+          "continuation"
+        ],
+        "ast": "candidate Python and both installed child strings",
+        "loader": {
+          "selectors": [
+            "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests",
+            "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls",
+            "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests",
+            "tests.test_hia_worker_native_helpers.WorkerHelperSourceTests",
+            "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests",
+            "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+            "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+            "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests",
+            "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingSourceTests",
+            "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+            "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests",
+            "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests",
+            "tests.test_hia_selfhost_native_observer.NativeObserverTests",
+            "tests.test_hia_worker_native_helpers.NativeWorkerHelperTests",
+            "tests.test_hia_worker_native_helpers.NativeWorkerRequestBundleTests",
+            "tests.test_hia_worker_native_helpers.NativeWorkerJournalBundleTests",
+            "tests.test_hia_worker_native_helpers.NativeWorkerBudgetBundleTests",
+            "tests.test_hia_worker_native_helpers.NativeWorkerCallerViewTests",
+            "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests",
+            "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests",
+            "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests",
+            "tests.test_hia_selfhost_contract.SelfhostContractTests",
+            "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests"
+          ],
+          "counts": {
+            "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests": 15,
+            "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls": 9,
+            "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests": 7,
+            "tests.test_hia_worker_native_helpers.WorkerHelperSourceTests": 8,
+            "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests": 12,
+            "tests.test_hia_integrated_workflow.CoreWorkflowContractTests": 19,
+            "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests": 1,
+            "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests": 1,
+            "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingSourceTests": 1,
+            "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests": 7,
+            "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests": 11,
+            "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests": 9,
+            "tests.test_hia_selfhost_native_observer.NativeObserverTests": 11,
+            "tests.test_hia_worker_native_helpers.NativeWorkerHelperTests": 12,
+            "tests.test_hia_worker_native_helpers.NativeWorkerRequestBundleTests": 3,
+            "tests.test_hia_worker_native_helpers.NativeWorkerJournalBundleTests": 2,
+            "tests.test_hia_worker_native_helpers.NativeWorkerBudgetBundleTests": 5,
+            "tests.test_hia_worker_native_helpers.NativeWorkerCallerViewTests": 4,
+            "tests.test_hia_worker_scheduling_bundle.WorkerSchedulingNativeTests": 10,
+            "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests": 8,
+            "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests": 7,
+            "tests.test_hia_selfhost_contract.SelfhostContractTests": 7,
+            "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests": 6
+          },
+          "execution": false
+        },
+        "capacity": "New private /dev/shm source/output/TMPDIR; bounded actual 256 MiB allocation+readback+same-inode removal and mount flags. This is preparation only and no guarantee of future cold capacity. Existing EDQUOT must be resolved by independently authorized resource planning before launch.",
+        "git": "Published parent is separate from retained actual unborn HEAD; private index for all audit Git observations; donor unchanged.",
+        "actual_paths": {
+          "workload": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py",
+          "launcher": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py",
+          "candidate": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/Hepta",
+          "output": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/evidence/metadata-attempt01"
+        },
+        "diff": {
+          "method": {
+            "bytes": 1522,
+            "sha256": "3447b0590facc7ecc6201a297b576bcf0438ea8cda29dd7021fc022f076e112b",
+            "git_blob": "9b18e5d096c7cfb635bba00dee79706720627bab"
+          },
+          "input": {
+            "bytes": 2728,
+            "sha256": "c3d10d332a30ab72dbba08e5f2a6c67c1eba9267e3d97c796bcde23fc2190328",
+            "git_blob": "6f1d833b809c005def8394cea604d76b8737c2b8"
+          }
+        }
+      },
+      {
+        "name": "source95",
+        "whole_seconds": 120,
+        "cleanup_seconds": 3,
+        "expected_count": 95,
+        "original_source79_caps_preserved": true,
+        "strict_zero_skip_error_failure_expected_failure_unexpected_success": true,
+        "only_selfhost_selector": "tests.test_hia_selfhost_contract.SelfhostContractTests",
+        "whole_selfhost_module_forbidden": true,
+        "source_ids": "derive from actual metadata loader then freeze before run"
+      },
+      {
+        "name": "matching_cold",
+        "official_qualification_seconds": 180,
+        "official_cleanup_seconds": 3,
+        "outer_cli_capture_seconds": 195,
+        "outer_transport_seconds": 210,
+        "outer_does_not_extend_qualification": true,
+        "official_checks": 11,
+        "nested_checks": 5049,
+        "phases": 38,
+        "expected_closure": "measure current generated contract+contract bytes",
+        "generations": "Read all B1 B2 B3 M1 M2 M3 actual bytes; B1=B2=B3, M1!=M2=M3, M3!=B; bind original produced_image and each case report",
+        "new_source_matching_required": true
+      },
+      {
+        "name": "original_native20",
+        "whole_seconds": 180,
+        "command_seconds": 150,
+        "cleanup_seconds": 3,
+        "expected_count": 20,
+        "selectors": [
+          "tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringNativeTests",
+          "tests.test_hia_core_arm64_composition_native.CoreArm64CompositionNativeTests"
+        ],
+        "unchanged_prior_methods": true,
+        "ancestor_results_not_transferred": true
+      },
+      {
+        "name": "six_owner_native7",
+        "whole_seconds": 180,
+        "command_seconds": 150,
+        "cleanup_seconds": 3,
+        "new_aggregate_declaration": true,
+        "expected_count": 7,
+        "selector": "tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests",
+        "inner_caps": {
+          "compiler_seconds": 20,
+          "package_seconds": 120,
+          "proof_milliseconds": 15000,
+          "inline_smt_bytes": 16777216,
+          "context_seconds": 60,
+          "one_request_worker_seconds": 20
+        },
+        "actual_scope": "raw two callers + public dict separation + actual one-request worker + same-key replay + two supplied-object proofs + actual sdist/wheel/installed entry",
+        "metadata_postchecks": "all six actual retained source/manifest/image files and same B3, installed packet4/lower4/container4 and two API/two MCP objects, original two proof reports/ten outcomes and no repeat, source/metadata/inputs stable",
+        "packet_evidence": "Original producer and actual-entry observation; no independent packet reconstruction/refinement proof",
+        "arm_target_calls": 0
+      }
+    ],
+    "inherited_packet_control": {
+      "selector": "tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests",
+      "defined_count": 6,
+      "retained_in_exact_workflow": true,
+      "metadata_load_only": true,
+      "execution": "No parent Native6 pass exists. Original inherited gate remains pending independently; no six-owner replay of it is launched by this plan without final scheduling/binding."
+    },
+    "method_identity_policy": "All methods are newly declared for this candidate; byte-identical prior method bodies are identified as reuse of code only, not transfer of any outcome. Final source/closure/cold/B3/SHA and actual loader IDs cannot be filled from an ancestor.",
+    "terminal_policy": "Every original job is retained. Unknown launch observes only its original identity; no automatic retry/new key. Failure stops its gate, no skip or budget increase. Run_owned whole deadlines/ECHILD and capture boundaries are reported separately.",
+    "current_execution": {
+      "h": 0,
+      "metadata": 0,
+      "ast": 0,
+      "official_generation": 0,
+      "source": 0,
+      "cold": 0,
+      "native": 0,
+      "solver": 0,
+      "target": 0
+    },
+    "resource_state": "Packet parent cold formal UNKNOWN on EDQUOT is preserved; parent publication is not qualification. No current quota success is assumed.",
+    "prior_method": {
+      "bundle_blob": "4398c1964647ace1d0a6678143b6a164cfaf5e07",
+      "input_blob": "2b332e76be79be92b36aec52f8ca559333789e20",
+      "state": "UNEXECUTED_PRESERVED_DO_NOT_LAUNCH"
+    },
+    "metadata_revision": {
+      "source_delta": false,
+      "reason": [
+        "Original /dev/shm user quota is exhausted; candidate and all writable outputs use a separate owned /home/qq task directory, with unchanged 256 MiB actual task allocation/readback/owned unlink and noexec checks.",
+        "The unexecuted first method initialized authoring/core-json-arm64-six-owner-v3 but mistakenly asserted the old authoring/core-json-arm64-composition-v3 HEAD. Both HEAD and ref absence assertions now use the actual init name."
+      ],
+      "new_task_root": "/home/qq/hepta-a6095-core-json-arm64-six-owner-v3",
+      "donor_unchanged": true,
+      "original_budgets_unchanged": true,
+      "source_authored_bytes_unchanged": true,
+      "actual_current_capacity": "UNKNOWN_UNTIL_TASK_PREFLIGHT; filesystem free space or another task's successful probe is not a reservation for this task",
+      "h_handoff_required": true
+    }
+  },
+  "files": [
+    {
+      "name": "prepare_v2.py",
+      "bytes": 33430,
+      "sha256": "d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970",
+      "git_blob": "8f3505bfa4d9cbb70697bf3eb0edaad1489f5cfa",
+      "content": "\"\"\"Metadata-only isolated preparation; no qualification is executed.\"\"\"\nfrom __future__ import annotations\nimport ast\nfrom hashlib import sha1, sha256\nimport json\nimport os\nfrom pathlib import Path, PurePosixPath\nimport shutil\nimport stat\nimport subprocess\nimport sys\nimport tempfile\nimport time\nimport traceback\n\nSTARTED = time.monotonic()\nDEADLINE = STARTED + 180.0\nCOMMANDS = []\nCONFIG = None\nOUT = None\nROOT = None\nGIT = None\nCAPACITY = None\n\ndef require(value, message):\n    if not value:\n        raise RuntimeError(message)\n\ndef wire(value):\n    return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False,\n                       allow_nan=False) + \"\\n\").encode(\"utf-8\")\n\ndef create(path, raw):\n    path = Path(path)\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"xb\") as output:\n        output.write(raw)\n\ndef artifact(path):\n    path = Path(path)\n    raw = path.read_bytes()\n    return {\"path\": str(path), \"bytes\": len(raw), \"sha256\": sha256(raw).hexdigest()}\n\ndef digest(raw):\n    return sha256(raw).hexdigest()\n\ndef blob(raw):\n    return sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest()\n\ndef remaining(limit=30.0):\n    value = min(limit, DEADLINE - time.monotonic())\n    require(value > 0, \"original metadata deadline exhausted\")\n    return value\n\ndef regular(path, limit=None):\n    path = Path(path)\n    before = path.lstat()\n    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1\n            and before.st_uid == os.geteuid() and not before.st_mode & 0o022,\n            \"owned single-link ordinary file required: \" + str(path))\n    if limit is not None:\n        require(before.st_size <= limit, \"bounded file exceeded: \" + str(path))\n    raw = path.read_bytes()\n    after = path.lstat()\n    require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns,\n             before.st_ctime_ns, before.st_mode, before.st_uid, before.st_nlink) ==\n            (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns,\n             after.st_ctime_ns, after.st_mode, after.st_uid, after.st_nlink),\n            \"file changed during capture: \" + str(path))\n    return raw, before\n\ndef safe_relative(value):\n    require(type(value) is str and value and \"\\\\\" not in value and \"\\0\" not in value,\n            \"invalid repository path\")\n    path = PurePosixPath(value)\n    require(not path.is_absolute() and all(part not in {\"\", \".\", \"..\", \".git\"}\n                                          for part in path.parts), \"invalid source path\")\n    require(path.as_posix() == value, \"source path must be canonical\")\n    return value\n\ndef snapshot(root, expected_paths):\n    result = {}\n    for name in sorted(expected_paths):\n        remaining()\n        raw, info = regular(Path(root) / safe_relative(name), 16 * 1024 * 1024)\n        result[name] = {\"mode\": \"100755\" if info.st_mode & 0o111 else \"100644\",\n                        \"size\": len(raw), \"sha256\": digest(raw), \"git_blob\": blob(raw)}\n    return result\n\ndef run(command, *, cwd=None, extra_env=None, limit=30.0, accept=(0,)):\n    command = list(command)\n    require(command and all(type(item) is str and item and \"\\0\" not in item for item in command),\n            \"explicit command required\")\n    env = dict(os.environ, PYTHONDONTWRITEBYTECODE=\"1\")\n    if extra_env:\n        env.update(extra_env)\n    number = len(COMMANDS)\n    started = time.monotonic()\n    timeout = remaining(limit)\n    child = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,\n                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)\n    timed_out = False\n    stdout, stderr = b\"\", b\"\"\n    try:\n        stdout, stderr = child.communicate(timeout=max(0.001, timeout - (time.monotonic() - started)))\n    except subprocess.TimeoutExpired as error:\n        stdout = error.output if error.output is not None else stdout\n        stderr = error.stderr if error.stderr is not None else stderr\n        timed_out = True\n        if child.poll() is None:\n            child.kill()\n        try:\n            stdout, stderr = child.communicate(timeout=3)\n        except subprocess.TimeoutExpired as error:\n            stdout = error.output if error.output is not None else stdout\n            stderr = error.stderr if error.stderr is not None else stderr\n            create(OUT / (\"command-%02d.stdout\" % number), stdout)\n            create(OUT / (\"command-%02d.stderr\" % number), stderr)\n            raise RuntimeError(\"metadata child capture incomplete; outer owner must reclaim\")\n    finally:\n        COMMANDS.append({\"argv\": command, \"cwd\": str(cwd) if cwd else None,\n                         \"timeout_seconds\": timeout, \"timed_out\": timed_out,\n                         \"returncode\": child.returncode, \"seconds\": time.monotonic() - started})\n    create(OUT / (\"command-%02d.stdout\" % number), stdout)\n    create(OUT / (\"command-%02d.stderr\" % number), stderr)\n    COMMANDS[-1].update(stdout=artifact(OUT / (\"command-%02d.stdout\" % number)),\n                       stderr=artifact(OUT / (\"command-%02d.stderr\" % number)))\n    require(not timed_out and child.returncode in accept, \"metadata command failed: \" + repr(command))\n    return stdout\n\ndef git(*args, index=None, limit=15.0):\n    env = {\"GIT_OPTIONAL_LOCKS\": \"0\"}\n    if index is not None:\n        env[\"GIT_INDEX_FILE\"] = str(Path(index).absolute())\n    return run([str(GIT), \"-C\", str(ROOT), *args], cwd=ROOT, extra_env=env, limit=limit)\n\ndef flattened_alternates(first):\n    done, active, order = set(), set(), []\n    def visit(path):\n        path = Path(path).resolve(strict=True)\n        require(path.is_dir(), \"declared Git object database must be a directory\")\n        require(path not in active, \"Git alternate cycle\")\n        if path in done:\n            return\n        require(len(order) < 64, \"declared alternate DAG exceeds preparation bound\")\n        active.add(path)\n        order.append(str(path))\n        alternate = path / \"info\" / \"alternates\"\n        if alternate.exists():\n            require(not alternate.is_symlink(), \"alternate declaration symlink\")\n            for line in alternate.read_text().splitlines():\n                require(line and \"\\0\" not in line, \"empty or invalid alternate\")\n                other = Path(line)\n                visit(other if other.is_absolute() else path / other)\n        active.remove(path)\n        done.add(path)\n    visit(first)\n    return order\n\ndef index_rows(raw):\n    result = {}\n    for entry in raw.split(b\"\\0\"):\n        if not entry:\n            continue\n        prefix, name = entry.split(b\"\\t\", 1)\n        mode, sha, stage = prefix.decode(\"ascii\").split()\n        path = safe_relative(name.decode(\"utf-8\"))\n        require(stage == \"0\" and path not in result, \"index is conflicted or repeats a source\")\n        result[path] = {\"mode\": mode, \"git_blob\": sha}\n    return result\n\ndef core_closure():\n    test = ast.parse((ROOT / \"tests/test_hia_proof_source_inventory.py\").read_text())\n    boundaries = None\n    for node in test.body:\n        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and\n                t.id == \"IMPORT_BOUNDARIES\" for t in node.targets):\n            boundaries = ast.literal_eval(node.value)\n    require(type(boundaries) is set, \"original Core import boundaries unavailable\")\n    pending, seen, found = [\"hia_program.py\"], set(), set()\n    def visit(node, filename, context=()):\n        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):\n            context += (node.name,)\n            if (filename, context) in boundaries:\n                found.add((filename, context))\n                return\n        if isinstance(node, ast.ImportFrom) and node.level:\n            require(node.level == 1, \"unexpected relative import level\")\n            pending.extend((name + \".py\") for name in\n                ([node.module] if node.module else [alias.name for alias in node.names]))\n        for child in ast.iter_child_nodes(node):\n            visit(child, filename, context)\n    while pending:\n        name = pending.pop()\n        if name not in seen:\n            seen.add(name)\n            visit(ast.parse((ROOT / \"hepta\" / name).read_text()), name)\n    expected = tuple(sorted(seen | {\"hia_core_admission_sources.py\"}))\n    tree = ast.parse((ROOT / \"hepta/hia_core_admission_sources.py\").read_text())\n    actual = next(ast.literal_eval(node.value) for node in tree.body\n                  if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and\n                  t.id == \"CORE_ADMISSION_SOURCE_FILES\" for t in node.targets))\n    create(OUT / \"core-import-closure.json\", wire({\n        \"expected\": expected, \"explicit\": actual,\n        \"boundaries\": sorted([list((file, list(context))) for file, context in found]),\n        \"exact\": expected == actual and found == boundaries,\n        \"native_execution\": False, \"original_test_executed\": False}))\n    require(expected == actual and found == boundaries, \"explicit Core import closure differs; stop for review\")\n\n\ndef private_capacity_preflight():\n    \"\"\"Observe this task's actual allocation without claiming future quota.\"\"\"\n    global CAPACITY\n    task = ROOT.parent\n    task_info = task.lstat()\n    temporary = Path(os.environ.get(\"TMPDIR\", \"\"))\n    require(task.is_absolute() and task.resolve(strict=True) == task\n            and stat.S_ISDIR(task_info.st_mode) and task_info.st_uid == os.geteuid()\n            and stat.S_IMODE(task_info.st_mode) == 0o700\n            and task.parent == Path(\"/home/qq\"),\n            \"new owned ordinary /home/qq task directory required\")\n    require(temporary == OUT / \"tmp\" and temporary.resolve(strict=True) == temporary,\n            \"original owner private TMPDIR differs\")\n    temporary_info = temporary.lstat()\n    require(stat.S_ISDIR(temporary_info.st_mode)\n            and temporary_info.st_uid == os.geteuid()\n            and stat.S_IMODE(temporary_info.st_mode) == 0o700\n            and temporary_info.st_dev == task_info.st_dev == OUT.stat().st_dev\n            and Path(tempfile.gettempdir()) == temporary,\n            \"all writable metadata paths must use the same task-private filesystem\")\n    flags = os.statvfs(task).f_flag\n    require(not flags & os.ST_RDONLY and not flags & os.ST_NOEXEC,\n            \"task filesystem must be writable and executable\")\n    size = 256 * 1024 * 1024\n    probe = task / \"metadata-capacity-probe.bin\"\n    CAPACITY = {\"status\": \"STARTED\", \"requested_bytes\": size,\n                \"filesystem_flags\": flags, \"private_tmpdir\": str(temporary),\n                \"future_quota_guaranteed\": False,\n                \"source_or_system_settings_changed\": False}\n    fd, opened, failure = None, None, None\n    try:\n        remaining()\n        fd = os.open(probe, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)\n        opened = os.fstat(fd)\n        require(stat.S_ISREG(opened.st_mode) and opened.st_uid == os.geteuid()\n                and opened.st_nlink == 1 and stat.S_IMODE(opened.st_mode) == 0o600\n                and opened.st_dev == task_info.st_dev,\n                \"new private capacity probe custody differs\")\n        os.posix_fallocate(fd, 0, size)\n        remaining()\n        os.pwrite(fd, b\"HIAquota\", 0)\n        os.pwrite(fd, b\"capacity\", size - 8)\n        os.fsync(fd)\n        current = os.fstat(fd)\n        require(current.st_size == size and current.st_blocks * 512 >= size\n                and os.pread(fd, 8, 0) == b\"HIAquota\"\n                and os.pread(fd, 8, size - 8) == b\"capacity\",\n                \"actual metadata allocation or readback failed\")\n        remaining()\n        CAPACITY.update(status=\"POINT_IN_TIME_RESERVATION_PASSED\",\n                        actual_bytes=current.st_size,\n                        allocated_bytes=current.st_blocks * 512)\n    except BaseException as error:\n        failure = error\n        CAPACITY.update(status=\"FAILED\", error_type=type(error).__name__,\n                        error=str(error), errno=getattr(error, \"errno\", None))\n        raise\n    finally:\n        try:\n            if fd is not None:\n                os.close(fd)\n            if opened is not None:\n                observed = probe.lstat()\n                require((observed.st_dev, observed.st_ino, observed.st_uid, observed.st_nlink)\n                        == (opened.st_dev, opened.st_ino, os.geteuid(), 1)\n                        and stat.S_ISREG(observed.st_mode)\n                        and stat.S_IMODE(observed.st_mode) == 0o600,\n                        \"capacity probe was replaced before owned cleanup\")\n                probe.unlink()\n                require(not probe.exists(), \"own capacity probe remains\")\n                CAPACITY[\"own_probe_removed\"] = True\n        except BaseException as cleanup_error:\n            CAPACITY[\"cleanup_error\"] = {\n                \"type\": type(cleanup_error).__name__, \"message\": str(cleanup_error)}\n            if failure is None:\n                CAPACITY[\"status\"] = \"FAILED_IN_CLEANUP\"\n                raise\n        finally:\n            create(OUT / \"private-capacity-probe.json\", wire(CAPACITY))\n\ndef main():\n    global CONFIG, OUT, ROOT, GIT\n    os.umask(0o077)\n    require(len(sys.argv) == 3, \"input path and exact SHA256 required\")\n    input_path = Path(sys.argv[1])\n    raw, _ = regular(input_path, 8 * 1024 * 1024)\n    require(digest(raw) == sys.argv[2], \"preparation input identity differs\")\n    CONFIG = json.loads(raw)\n    require(CONFIG[\"parent_binding_finalized\"] is True, \"parent/method binding is not finalized\")\n    require(CONFIG[\"schema\"] == \"hepta.audit.core-json-arm64-six-owner.prepare-input.v1\",\n            \"preparation schema differs\")\n    require(CONFIG[\"qualification_seconds\"] == 180 and CONFIG[\"cleanup_seconds\"] == 3,\n            \"metadata bounds changed\")\n    require(type(CONFIG[\"base_commit\"]) is str and len(CONFIG[\"base_commit\"]) == 40\n            and all(char in \"0123456789abcdef\" for char in CONFIG[\"base_commit\"])\n            and CONFIG[\"base_tree\"] == CONFIG[\"copy_tree\"],\n            \"actual published packet parent and identical source tree required\")\n    method_raw = Path(__file__).read_bytes()\n    require(digest(method_raw) == CONFIG[\"method_sha256\"], \"method changed\")\n    require(not any(key.startswith(\"HEPTA_HIA_\") and key.endswith(\"_MANIFEST\")\n                    for key in os.environ), \"ambient native selectors must be absent, not cleared\")\n    OUT = Path(CONFIG[\"output\"])\n    require(OUT.is_dir() and not (OUT / \"summary.json\").exists(), \"new metadata output required\")\n    ROOT = Path(CONFIG[\"candidate\"])\n    donor = Path(CONFIG[\"donor\"])\n    require(ROOT.is_absolute() and donor.is_absolute() and ROOT != donor\n            and not ROOT.exists() and ROOT.parent.resolve() == ROOT.parent,\n            \"independent ordinary source destination required\")\n    require(shutil.disk_usage(ROOT.parent).free >= CONFIG[\"minimum_free_bytes\"],\n            \"insufficient ordinary filesystem space\")\n    require(CONFIG[\"minimum_free_bytes\"] >= 256 * 1024 * 1024, \"space preflight bound weakened\")\n    private_capacity_preflight()\n    original_map, _ = regular(CONFIG[\"base_manifest_path\"], 4 * 1024 * 1024)\n    require(len(original_map) == CONFIG[\"base_manifest_bytes\"]\n            and digest(original_map) == CONFIG[\"base_manifest_sha256\"], \"base inventory bytes differ\")\n    expected = json.loads(original_map)\n    require(type(expected) is dict and len(expected) == CONFIG[\"base_file_count\"]\n            and sum(row[\"size\"] for row in expected.values()) == CONFIG[\"base_source_bytes\"],\n            \"complete prior frozen candidate inventory is required\")\n    donor_git = donor / \".git\"\n    require(donor_git.is_dir() and not donor_git.is_symlink(), \"ordinary private donor Git store required\")\n    head_before, _ = regular(donor_git / \"HEAD\", 4096)\n    index_before, _ = regular(donor_git / \"index\", 2 * 1024 * 1024)\n    require(digest(head_before) == CONFIG[\"donor_head_sha256\"]\n            and digest(index_before) == CONFIG[\"donor_index_sha256\"], \"donor Git bytes differ\")\n    donor_before = snapshot(donor, expected)\n    require(donor_before == expected, \"donor source differs from the prior exact frozen candidate\")\n    create(OUT / \"donor-source-before.json\", wire(donor_before))\n    create(OUT / \"donor-HEAD-before.bin\", head_before)\n    create(OUT / \"donor-index-before.bin\", index_before)\n    ROOT.mkdir(mode=0o700)\n    selected_git = shutil.which(\"git\")\n    require(selected_git is not None, \"normal installed Git is required\")\n    GIT = Path(selected_git).resolve(strict=True)\n    tool_before = {str(GIT): artifact(GIT),\n                   str(Path(sys.executable).resolve()): artifact(Path(sys.executable).resolve())}\n    require(tool_before == CONFIG[\"tool_identities\"], \"fixed original metadata tool bytes differ\")\n    require(sys.version_info[:3] == (3, 14, 4), \"actual private Python 3.14.4 required\")\n    run([str(GIT), \"-c\", \"init.defaultBranch=authoring/core-json-arm64-six-owner-v3\", \"init\", \"--quiet\", str(ROOT)])\n    stores = flattened_alternates(donor_git / \"objects\")\n    alternate = ROOT / \".git/objects/info/alternates\"\n    create(alternate, (\"\\n\".join(stores) + \"\\n\").encode())\n    private_base_index = OUT / \"base-private.index\"\n    create(private_base_index, index_before)\n    donor_stage = index_rows(git(\"ls-files\", \"--stage\", \"-z\", index=private_base_index))\n    donor_index_tree = git(\"write-tree\", index=private_base_index).decode().strip()\n    require(donor_index_tree == CONFIG[\"donor_index_tree\"], \"actual donor index tree differs\")\n    create(OUT / \"donor-index-semantic.json\", wire({\"actual_index_tree\": donor_index_tree,\n        \"actual_head_bytes\": head_before.decode(\"ascii\"), \"stage\": donor_stage,\n        \"published_base_commit\": CONFIG[\"base_commit\"], \"published_base_tree\": CONFIG[\"base_tree\"]}))\n    # The donor is source-tree-bound and may retain an older honest HEAD/index.\n    # Check the published base independently in this private index only.\n    git(\"read-tree\", CONFIG[\"copy_tree\"], index=private_base_index)\n    staged_base = index_rows(git(\"ls-files\", \"--stage\", \"-z\", index=private_base_index))\n    require(staged_base == {path: {\"mode\": row[\"mode\"], \"git_blob\": row[\"git_blob\"]}\n                            for path, row in expected.items()}, \"prior frozen tree does not identify the complete donor source\")\n    actual_base_tree = git(\"write-tree\", index=private_base_index).decode().strip()\n    require(actual_base_tree == CONFIG[\"copy_tree\"], \"prior candidate tree differs\")\n    # Seed the new index so already-tracked ignored files remain tracked.\n    # This is a preparation mutation of the new repository only.\n    git(\"read-tree\", CONFIG[\"copy_tree\"])\n    for name, row in expected.items():\n        remaining()\n        destination = ROOT / safe_relative(name)\n        destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)\n        content, _ = regular(donor / name, 16 * 1024 * 1024)\n        require(digest(content) == row[\"sha256\"] and blob(content) == row[\"git_blob\"],\n                \"base source changed before copy\")\n        create(destination, content)\n        destination.chmod(0o700 if row[\"mode\"] == \"100755\" else 0o600)\n    require(snapshot(ROOT, expected) == expected, \"independent single-link copy differs\")\n    changes = CONFIG[\"changes\"]\n    require(type(changes) is list and len({row[\"path\"] for row in changes}) == len(changes)\n            and sorted(row[\"path\"] for row in changes) == CONFIG[\"authoring_paths\"],\n            \"authoring path boundary differs\")\n    for row in changes:\n        path = safe_relative(row[\"path\"])\n        before = row[\"before\"]\n        destination = ROOT / path\n        if before is None:\n            require(path not in expected and not destination.exists(), \"new source path already exists\")\n        else:\n            content, _ = regular(destination)\n            require(len(content) == before[\"bytes\"] and digest(content) == before[\"sha256\"]\n                    and blob(content) == before[\"git_blob\"], \"authoring predecessor bytes differ\")\n        after_bytes = row[\"content\"].encode(\"utf-8\")\n        require(len(after_bytes) == row[\"after\"][\"bytes\"] and digest(after_bytes) == row[\"after\"][\"sha256\"]\n                and blob(after_bytes) == row[\"after\"][\"git_blob\"], \"authoring successor bytes differ\")\n        if before is None:\n            create(destination, after_bytes)\n        else:\n            temporary = destination.with_name(destination.name + \".authoring-new\")\n            create(temporary, after_bytes)\n            temporary.replace(destination)\n        destination.chmod(0o700 if row[\"mode\"] == \"100755\" else 0o600)\n    paths = set(expected) | {row[\"path\"] for row in changes}\n    written = snapshot(ROOT, paths)\n    allowed = set(CONFIG[\"authoring_paths\"]) | set(CONFIG[\"derived_paths\"])\n    ast_rows = []\n    for row in changes:\n        if row[\"path\"].endswith(\".py\"):\n            tree = ast.parse((ROOT / row[\"path\"]).read_text(), filename=row[\"path\"])\n            children = []\n            for node in ast.walk(tree):\n                if (isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)\n                        and type(node.value.value) is str\n                        and any(isinstance(target, ast.Name) and target.id == \"child\"\n                                for target in node.targets)\n                        and row[\"path\"] == \"tests/test_hia_core_json_arm64_composition_native.py\"):\n                    ast.parse(node.value.value, filename=row[\"path\"] + \":installed-child\")\n                    children.append(node.lineno)\n                elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)\n                        and node.func.attr == \"write_text\" and node.args\n                        and isinstance(node.args[0], ast.Constant) and type(node.args[0].value) is str\n                        and node.args[0].value.startswith(\"import importlib,importlib.abc,runpy,sys\\n\")\n                        and row[\"path\"] == \"tests/test_hia_core_json_arm64_composition_native.py\"):\n                    ast.parse(node.args[0].value, filename=row[\"path\"] + \":installed-worker-entry\")\n                    children.append(node.lineno)\n            ast_rows.append({\"path\": row[\"path\"], \"installed_child_lines\": children})\n    require(len(next(row[\"installed_child_lines\"] for row in ast_rows\n                     if row[\"path\"] == \"tests/test_hia_core_json_arm64_composition_native.py\")) == 2,\n            \"both isolated installed programs must be parsed without execution\")\n    create(OUT / \"authoring-ast.json\", wire(ast_rows))\n    core_closure()\n    # This is the complete current source-workflow order, not only catalog/journal.\n    component_order = CONFIG[\"official_generator_order\"]\n    require(type(component_order) is list and component_order\n            and all(type(name) is str and name and\n                    all(char in \"abcdefghijklmnopqrstuvwxyz0123456789_\" for char in name)\n                    for name in component_order)\n            and len(set(component_order)) == len(component_order),\n            \"exact reviewed component names are required\")\n    for name in component_order:\n        require(\"tools/generate_hia_\" + name + \".py\" in paths,\n                \"reviewed component lacks its retained source\")\n    workflow = (ROOT / \".github/workflows/hia-core.yml\").read_text()\n    actual_order = workflow.split(\"for component in \", 1)[1].split(\"; do\", 1)[0].split()\n    require(actual_order == component_order, \"official generator order differs from reviewed workflow\")\n    generation = [\n        [sys.executable, \"-B\", \"tools/generate_hia_agent_native_contract.py\"],\n        *[[sys.executable, \"-B\", \"-m\", \"tools.generate_hia_\" + name] for name in component_order],\n        [sys.executable, \"-B\", \"tests/test_hia_selfhost_language_coverage.py\", \"--generate-inventory\"],\n        [sys.executable, \"-B\", \"tools/generate_hia_selfhost_contract.py\"],\n    ]\n    require(len(generation) == CONFIG[\"official_generation_commands_per_round\"]\n            == len(component_order) + 3, \"reviewed complete generation count differs\")\n    round_maps = []\n    for iteration in (1, 2):\n        for command in generation:\n            run(command, cwd=ROOT)\n        current = snapshot(ROOT, paths)\n        require(all(current[path] == expected[path] for path in expected if path not in allowed),\n                \"official generation changed source outside the reviewed boundary\")\n        require(set(current) == paths, \"source path set changed\")\n        require(all(current[path] == written[path] for path in CONFIG[\"authoring_paths\"]),\n                \"official generation changed an authored implementation\")\n        round_maps.append(current)\n        create(OUT / (\"generation-round-%d.json\" % iteration), wire(current))\n    require(round_maps[0] == round_maps[1], \"scoped official generation is not byte-idempotent\")\n    run([sys.executable, \"-B\", \"tools/check_hia_core_only.py\"], cwd=ROOT)\n    run([sys.executable, \"-B\", \"tools/generate_hia_selfhost_contract.py\", \"--check\"], cwd=ROOT)\n    loader = \"\"\"import json,sys,unittest\nfrom pathlib import Path\nroot=Path(sys.argv[1]);sys.path.insert(0,str(root))\nselectors=json.loads(sys.argv[2]);rows=[]\ndef ids(suite):\n for item in suite:\n  if isinstance(item,unittest.TestSuite):yield from ids(item)\n  else:yield item.id()\nfor selector in selectors:\n suite=unittest.defaultTestLoader.loadTestsFromName(selector)\n names=list(ids(suite))\n if unittest.defaultTestLoader.errors or any('_FailedTest' in name for name in names):raise RuntimeError('loader error')\n rows.append({'selector':selector,'count':len(names),'test_ids':names})\nlocations={}\nfor name,module in tuple(sys.modules.items()):\n if name.split('.')[0] in ('hepta','tools','tests') and getattr(module,'__file__',None):\n  path=Path(module.__file__).resolve()\n  if not path.is_relative_to(root):raise RuntimeError('wrong import source '+name)\n  locations[name]=str(path.relative_to(root))\nprint(json.dumps({'rows':rows,'import_locations':locations,'tests_executed':0},sort_keys=True))\n\"\"\"\n    loader_raw = run([sys.executable, \"-I\", \"-B\", \"-c\", loader, str(ROOT),\n                      json.dumps(CONFIG[\"selectors\"])], cwd=ROOT, limit=30)\n    loaded = json.loads(loader_raw)\n    require({row[\"selector\"]: row[\"count\"] for row in loaded[\"rows\"]} ==\n            CONFIG[\"expected_selector_counts\"], \"actual loader denominator differs from reviewed declarations\")\n    create(OUT / \"actual-loader-inventory.json\", wire(loaded))\n    after = snapshot(ROOT, paths)\n    require(after == round_maps[1], \"post-generation metadata checks changed source\")\n    git(\"add\", \"--all\")\n    tree = git(\"write-tree\").decode().strip()\n    live_index = ROOT / \".git/index\"\n    live_head = ROOT / \".git/HEAD\"\n    index_frozen, _ = regular(live_index, 2 * 1024 * 1024)\n    head_frozen, _ = regular(live_head, 4096)\n    require(head_frozen == b\"ref: refs/heads/authoring/core-json-arm64-six-owner-v3\\n\"\n            and not (ROOT / \".git/refs/heads/authoring/core-json-arm64-six-owner-v3\").exists(),\n            \"new private Git HEAD must remain honestly unborn\")\n    audit_index = OUT / \"candidate-private.index\"\n    create(audit_index, index_frozen)\n    staged = index_rows(git(\"ls-files\", \"--stage\", \"-z\", index=audit_index))\n    require(staged == {path: {\"mode\": row[\"mode\"], \"git_blob\": row[\"git_blob\"]}\n                       for path, row in after.items()}, \"final index/source differs\")\n    git(\"diff\", \"--cached\", \"--check\", CONFIG[\"base_tree\"], index=audit_index)\n    patch = git(\"diff\", \"--cached\", \"--full-index\", \"--binary\", CONFIG[\"base_tree\"], index=audit_index)\n    actual_changed = git(\"diff\", \"--cached\", \"--name-only\", \"-z\", CONFIG[\"base_tree\"], index=audit_index).split(b\"\\0\")\n    actual_changed = sorted(item.decode() for item in actual_changed if item)\n    require(set(CONFIG[\"authoring_paths\"]).issubset(actual_changed)\n            and set(actual_changed).issubset(allowed),\n            \"candidate must include every authored path and only measured official outputs\")\n    original_catalog = json.loads((donor / \"docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json\").read_bytes())\n    current_catalog = json.loads((ROOT / \"docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json\").read_bytes())\n    old_inputs = {tool[\"name\"]: tool[\"inputSchema\"] for tool in original_catalog[\"tools\"]}\n    new_inputs = {tool[\"name\"]: tool[\"inputSchema\"] for tool in current_catalog[\"tools\"]}\n    require(len(original_catalog[\"tools\"]) == len(current_catalog[\"tools\"]) == len(new_inputs) == 11\n            and new_inputs == old_inputs, \"eleven original caller input schemas changed\")\n    input_bytes = json.dumps(new_inputs, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\"),\n                             allow_nan=False).encode(\"utf-8\")\n    require(digest(input_bytes) == CONFIG[\"caller_input_schemas_sha256\"],\n            \"original caller input schema identity differs\")\n    contract = json.loads((ROOT / \"docs/HIA_SELFHOST_CORE_SUPPORT.json\").read_bytes())\n    authority = contract[\"source_identity\"][\"files\"]\n    require(type(authority) is dict and authority\n            and all(path in after and after[path][\"sha256\"] == value\n                    for path, value in authority.items()),\n            \"official source authority does not bind actual measured source bytes\")\n    create(OUT / \"generated-authority.json\", wire({\n        \"catalog\": after[\"docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json\"],\n        \"caller_input_schemas_sha256\": digest(input_bytes),\n        \"caller_tools\": 11, \"contract\": after[\"docs/HIA_SELFHOST_CORE_SUPPORT.json\"],\n        \"actual_authority_member_count\": len(authority),\n        \"actual_generated_changed_paths\": [path for path in actual_changed\n                                           if path not in CONFIG[\"authoring_paths\"]],\n        \"native_execution\": False}))\n    names = []\n    for directory, directories, filenames in os.walk(ROOT):\n        directories[:] = [name for name in directories if name != \".git\"]\n        names.extend(str((Path(directory) / name).relative_to(ROOT)) for name in filenames)\n    require(set(names) == set(after), \"actual full source path set differs\")\n    require(regular(live_index)[0] == index_frozen and regular(live_head)[0] == head_frozen,\n            \"frozen live Git bytes changed during auditing\")\n    require(snapshot(ROOT, paths) == after, \"final source changed\")\n    donor_after = snapshot(donor, expected)\n    require(donor_after == donor_before and regular(donor_git / \"HEAD\")[0] == head_before\n            and regular(donor_git / \"index\")[0] == index_before, \"original donor source or Git bytes changed\")\n    require(regular(input_path)[0] == raw and Path(__file__).read_bytes() == method_raw,\n            \"preparation input or method changed\")\n    tool_after = {name: artifact(name) for name in tool_before}\n    require(tool_after == tool_before, \"metadata tools changed\")\n    create(OUT / \"candidate.patch\", patch)\n    create(OUT / \"full-source-manifest.json\", wire(after))\n    create(OUT / \"donor-source-after.json\", wire(donor_after))\n    create(OUT / \"candidate-HEAD-frozen.bin\", head_frozen)\n    create(OUT / \"candidate-index-frozen.bin\", index_frozen)\n    frozen = {\"tree\": tree, \"head\": head_frozen.decode(), \"head_is_unborn\": True,\n        \"head_sha256\": digest(head_frozen), \"index_sha256\": digest(index_frozen),\n        \"index_bytes\": len(index_frozen), \"source_count\": len(after),\n        \"source_bytes\": sum(row[\"size\"] for row in after.values()),\n        \"source_manifest\": artifact(OUT / \"full-source-manifest.json\"),\n        \"patch\": artifact(OUT / \"candidate.patch\"), \"changed_paths\": actual_changed,\n        \"published_base_commit\": CONFIG[\"base_commit\"], \"published_base_tree\": CONFIG[\"base_tree\"],\n        \"actual_commit_materialized\": False, \"source_export_required\": True,\n        \"preserved_p1_source_tree\": CONFIG[\"copy_tree\"],\n        \"authored_checkpoint_manifest_blob\": CONFIG[\"checkpoint_manifest_blob\"],\n        \"authored_paths\": CONFIG[\"authoring_paths\"],\n        \"official_generated_changed_paths\": [path for path in actual_changed\n                                              if path not in CONFIG[\"authoring_paths\"]],\n        \"generated_authority\": artifact(OUT / \"generated-authority.json\"),\n        \"tools\": tool_after, \"alternates\": stores, \"donor_unchanged\": True,\n        \"donor_actual_index_tree\": donor_index_tree, \"donor_actual_head\": head_before.decode(\"ascii\")}\n    create(OUT / \"candidate-freeze.json\", wire(frozen))\n    return {\"status\": \"PASS\", \"scope\": \"METADATA_ONLY_NOT_QUALIFICATION\",\n            \"candidate\": frozen, \"actual_loader\": loaded[\"rows\"],\n            \"generation_rounds\": 2, \"generation_commands\": 2 * len(generation),\n            \"final_checker_commands\": 2, \"loader_commands\": 1,\n            \"idempotent\": True, \"core_import_closure_exact\": True,\n            \"tests_executed\": 0, \"compiler_executions\": 0,\n            \"native_qualification\": False, \"cold_qualification\": False, \"solver_qualification\": False}\n\nif __name__ == \"__main__\":\n    summary = {\"status\": \"FAIL\", \"scope\": \"METADATA_ONLY_NOT_QUALIFICATION\"}\n    try:\n        summary = main()\n    except BaseException as error:\n        summary.update(error_type=type(error).__name__, error=str(error),\n                       traceback=traceback.format_exc())\n        raise\n    finally:\n        summary.update(seconds=time.monotonic() - STARTED, commands=COMMANDS,\n                       private_capacity_probe=CAPACITY)\n        if OUT is not None:\n            create(OUT / \"summary.json\", wire(summary))\n"
+    },
+    {
+      "name": "launcher_v1.py",
+      "bytes": 4598,
+      "sha256": "ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45",
+      "git_blob": "4b94b45974358087a5d3e3e82381dada18255629",
+      "content": "\"\"\"Owned metadata launcher; no source or native qualification is claimed.\"\"\"\nfrom hashlib import sha256\nimport importlib.util\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nimport time\n\ndef require(ok, message):\n    if not ok:\n        raise RuntimeError(message)\n\ndef wire(value):\n    return (json.dumps(value, indent=2, sort_keys=True) + \"\\n\").encode()\n\ndef create(path, data):\n    with Path(path).open(\"xb\") as stream:\n        stream.write(data)\n\ndef identity(path):\n    raw = Path(path).read_bytes()\n    return {\"path\": str(path), \"bytes\": len(raw), \"sha256\": sha256(raw).hexdigest()}\n\ndef main():\n    began = time.monotonic()\n    require(len(sys.argv) == 3, \"input and exact input SHA required\")\n    path = Path(sys.argv[1])\n    raw = path.read_bytes()\n    require(len(raw) <= 8 * 1024 * 1024 and sha256(raw).hexdigest() == sys.argv[2],\n            \"metadata input differs\")\n    value = json.loads(raw)\n    require(value[\"parent_binding_finalized\"] is True, \"parent/method binding is not finalized\")\n    require(value[\"schema\"] == \"hepta.audit.core-json-arm64-six-owner.prepare-input.v1\",\n            \"metadata input schema differs\")\n    require(value[\"qualification_seconds\"] == 180 and value[\"cleanup_seconds\"] == 3,\n            \"original metadata limits changed\")\n    require(not any(key.startswith(\"HEPTA_HIA_\") and key.endswith(\"_MANIFEST\")\n                    for key in os.environ), \"ambient native selection is not silently cleared\")\n    launcher = Path(__file__)\n    workload = Path(value[\"workload_path\"])\n    owner = Path(value[\"owner_path\"])\n    before = {str(launcher): identity(launcher), str(workload): identity(workload),\n              str(owner): identity(owner), str(path): identity(path)}\n    require(before[str(launcher)][\"sha256\"] == value[\"launcher_sha256\"]\n            and before[str(workload)][\"sha256\"] == value[\"method_sha256\"]\n            and before[str(owner)][\"sha256\"] == value[\"owner_sha256\"],\n            \"metadata method or original owner differs\")\n    output = Path(value[\"output\"])\n    require(not output.exists() and output.parent.is_dir(), \"new metadata output required\")\n    output.mkdir(mode=0o700)\n    temporary = output / \"tmp\"\n    temporary.mkdir(mode=0o700)\n    spec = importlib.util.spec_from_file_location(\"hia_core_json_six_owner_v3_metadata_process_owner\", owner)\n    module = importlib.util.module_from_spec(spec)\n    sys.modules[spec.name] = module\n    spec.loader.exec_module(module)\n    env = {key: os.environ[key] for key in (\"PATH\", \"LANG\", \"LC_ALL\", \"TZ\") if key in os.environ}\n    env.update(PYTHONDONTWRITEBYTECODE=\"1\", TMPDIR=str(temporary))\n    owned = module.run_owned(\n        [sys.executable, \"-I\", \"-B\", str(workload), str(path), sys.argv[2]],\n        cwd=value[\"donor\"], env=env,\n        stdout_path=output / \"metadata.stdout\", stderr_path=output / \"metadata.stderr\",\n        receipt_path=output / \"process-owner.json\",\n        qualification_seconds=180, cleanup_seconds=3)\n    create(output / \"owned-result.json\", wire(owned))\n    after = {name: identity(name) for name in before}\n    summary_path = output / \"summary.json\"\n    summary = json.loads(summary_path.read_bytes()) if summary_path.is_file() else None\n    accepted = (before == after and owned.get(\"status\") == \"OWNED_PROCESS_COMPLETED\"\n                and owned.get(\"returncode\") == 0\n                and owned.get(\"cleanup\", {}).get(\"complete\") is True\n                and owned.get(\"cleanup\", {}).get(\"observed_echild\") is True\n                and owned.get(\"timed_out\") is False\n                and type(summary) is dict and summary.get(\"status\") == \"PASS\")\n    result = {\n        \"schema\": \"hepta.audit.core-json-arm64-six-owner.metadata-owned-result.v1\",\n        \"status\": \"PASS\" if accepted else \"FAIL\",\n        \"scope\": \"METADATA_ONLY_NOT_QUALIFICATION\", \"qualification_seconds\": 180,\n        \"cleanup_seconds\": 3, \"seconds\": time.monotonic() - began,\n        \"input_sha256\": sys.argv[2], \"method_before\": before, \"method_after\": after,\n        \"methods_unchanged\": before == after, \"owned\": identity(output / \"owned-result.json\"),\n        \"summary\": identity(summary_path) if summary_path.is_file() else None,\n        \"unittest_executions\": 0, \"native_qualification\": False,\n        \"cold_qualification\": False, \"solver_qualification\": False,\n        \"historical_descendant_inventory_complete\": owned.get(\"historical_descendant_inventory_complete\"),\n    }\n    create(output / \"launcher-summary.json\", wire(result))\n    print(json.dumps(result, sort_keys=True))\n    return 0 if accepted else 1\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+    }
+  ],
+  "strict_diff_method": "diff --git a/prepare_v2.py b/prepare_v2.py\nindex 1a4c5b30b696aee4ec68f49398f0cfa7f5d911e9..8f3505bfa4d9cbb70697bf3eb0edaad1489f5cfa 100644\n--- a/prepare_v2.py\n+++ b/prepare_v2.py\n@@ -217,8 +217,8 @@\n     require(task.is_absolute() and task.resolve(strict=True) == task\n             and stat.S_ISDIR(task_info.st_mode) and task_info.st_uid == os.geteuid()\n             and stat.S_IMODE(task_info.st_mode) == 0o700\n-            and task.parent == Path(\"/dev/shm\"),\n-            \"new owned ordinary /dev/shm task directory required\")\n+            and task.parent == Path(\"/home/qq\"),\n+            \"new owned ordinary /home/qq task directory required\")\n     require(temporary == OUT / \"tmp\" and temporary.resolve(strict=True) == temporary,\n             \"original owner private TMPDIR differs\")\n     temporary_info = temporary.lstat()\n@@ -504,8 +504,8 @@\n     live_head = ROOT / \".git/HEAD\"\n     index_frozen, _ = regular(live_index, 2 * 1024 * 1024)\n     head_frozen, _ = regular(live_head, 4096)\n-    require(head_frozen == b\"ref: refs/heads/authoring/core-json-arm64-composition-v3\\n\"\n-            and not (ROOT / \".git/refs/heads/authoring/core-json-arm64-composition-v3\").exists(),\n+    require(head_frozen == b\"ref: refs/heads/authoring/core-json-arm64-six-owner-v3\\n\"\n+            and not (ROOT / \".git/refs/heads/authoring/core-json-arm64-six-owner-v3\").exists(),\n             \"new private Git HEAD must remain honestly unborn\")\n     audit_index = OUT / \"candidate-private.index\"\n     create(audit_index, index_frozen)\n",
+  "strict_diff_input": "diff --git a/metadata-input-v2.json b/metadata-input-v2.json\nindex 2b332e76be79be92b36aec52f8ca559333789e20..4a1f58e2a71c443b929837c83be16591982adbd7 100644\n--- a/metadata-input-v2.json\n+++ b/metadata-input-v2.json\n@@ -2,13 +2,13 @@\n   \"schema\": \"hepta.audit.core-json-arm64-six-owner.prepare-input.v1\",\n   \"qualification_seconds\": 180,\n   \"cleanup_seconds\": 3,\n-  \"method_sha256\": \"28d74089c3097c62c8d4b91516d4738fc1c9cc415d545393fc8f17b41ac492d4\",\n+  \"method_sha256\": \"d8755b6866ef99cb195772119ffbbecf6c258bd93d5a9ddc2f53fa5c9556c970\",\n   \"launcher_sha256\": \"ae4871866572469cdb4311b7e7673794e457de20e2c79dc467b891229fe0ef45\",\n-  \"workload_path\": \"/dev/shm/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v1.py\",\n+  \"workload_path\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/prepare_v2.py\",\n   \"owner_path\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03/tools/hia_selfhost_process_owner.py\",\n   \"owner_sha256\": \"36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2\",\n-  \"output\": \"/dev/shm/hepta-a6095-core-json-arm64-six-owner-v3/evidence/metadata-attempt01\",\n-  \"candidate\": \"/dev/shm/hepta-a6095-core-json-arm64-six-owner-v3/Hepta\",\n+  \"output\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/evidence/metadata-attempt01\",\n+  \"candidate\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/Hepta\",\n   \"donor\": \"/dev/shm/hepta-a6095-arm64-scalar-packet-v1/Hepta-metadata-attempt03\",\n   \"minimum_free_bytes\": 268435456,\n   \"base_file_count\": 3210,\n@@ -339,7 +339,7 @@\n     \"tests.test_hia_selfhost_contract.SelfhostContractTests\": 7,\n     \"tests.test_hia_arm64_scalar_packet_native.Arm64ScalarPacketNativeTests\": 6\n   },\n-  \"launcher_path\": \"/dev/shm/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\",\n+  \"launcher_path\": \"/home/qq/hepta-a6095-core-json-arm64-six-owner-v3/methods/launcher_v1.py\",\n   \"checkpoint_manifest_blob\": \"b5247282714d99426185a62476eedac464cad715\",\n   \"caller_input_schemas_sha256\": \"b8b6dce501e9c2410fa89070853d2c76bf7eb336601850c9f9274e5feb928dd6\",\n   \"tool_identities\": {\n@@ -429,7 +429,7 @@\n   ],\n   \"official_generation_commands_per_round\": 73,\n   \"scope\": \"Only materialization/generation/AST/loader enumeration. No test, mapped HIA image, cold replay, solver or target execution.\",\n-  \"launch_status\": \"REVIEW_READY_UNEXECUTED; host/window and current capacity confirmation pending. Never launch old five-owner metadata.\",\n+  \"launch_status\": \"UNEXECUTED; requires actual /home/qq allocation/exec preflight and explicit h handoff; previous /dev/shm-only v1 never launched.\",\n   \"parent_qualification\": {\n     \"source25\": \"PASS original parent only\",\n     \"cold\": \"FORMAL_UNKNOWN original quota failure preserved\",\n",
+  "unchanged_gate_bundle": "495a45741384ccbd9a17a82f92971b210a79cc38"
+}

@@ -1,0 +1,1048 @@
+{
+  "schema": "hepta.audit.three-exact-heads-ci-snapshot.v1",
+  "snapshot_interval": {
+    "first_api_request": "2026-12-12T11:40:05.935Z",
+    "last_original_log_request": "2026-12-12T11:41:45.163Z"
+  },
+  "source": "One new observation per original run/job/check collection, with adaptive original terminal-log and commit reads; no polling of queued states.",
+  "heads": [
+    {
+      "label": "hepta-native-owner",
+      "repo": "TrillionniumFoundation/Hepta",
+      "sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+      "workflow_count": 5,
+      "check_count": 7,
+      "runs": [
+        {
+          "id": 48963216170,
+          "name": "HIA formal and final machine bytes",
+          "event": "push",
+          "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "path": ".github/workflows/hia-formal.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "completed",
+          "run_conclusion": "failure",
+          "pull_requests": [
+            {
+              "number": 1290,
+              "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+              "base": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150596996782,
+              "name": "formal",
+              "status": "completed",
+              "conclusion": "failure",
+              "actual_checkout": {
+                "sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+                "basis": "original formal log checkout and git log -1",
+                "tests": 112,
+                "failures": 1,
+                "seconds": 14.481
+              },
+              "current_steps": [
+                {
+                  "number": 7,
+                  "name": "Verify exact final machine bytes and fail-closed proof controls",
+                  "status": "completed",
+                  "conclusion": "failure"
+                }
+              ],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                11,
+                22,
+                23
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "failure",
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48963216145,
+          "name": "HIA Core-only",
+          "event": "push",
+          "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "path": ".github/workflows/hia-core.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "in_progress",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1290,
+              "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+              "base": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150596996758,
+              "name": "native",
+              "status": "in_progress",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [
+                {
+                  "number": 59,
+                  "name": "Native complete nominal types helpers constructor functions and outer lowering",
+                  "status": "in_progress",
+                  "conclusion": null
+                }
+              ],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58
+              ],
+              "observed_check_run": {
+                "status": "in_progress",
+                "conclusion": null,
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            },
+            {
+              "id": 150596996990,
+              "name": "source",
+              "status": "completed",
+              "conclusion": "success",
+              "actual_checkout": {
+                "sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+                "basis": "original completed source log git log -1",
+                "final_aggregate_tests": 585,
+                "final_aggregate_seconds": 639.24
+              },
+              "current_steps": [],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                41,
+                42,
+                43
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48963245640,
+          "name": "HIA NDU feedback mechanism gates (research)",
+          "event": "pull_request",
+          "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "path": ".github/workflows/hia-ndu-feedback.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "completed",
+          "run_conclusion": "success",
+          "pull_requests": [
+            {
+              "number": 1290,
+              "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+              "base": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150597100210,
+              "name": "reference-and-native",
+              "status": "completed",
+              "conclusion": "success",
+              "actual_checkout": {
+                "sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+                "basis": "original NDU log git log -1"
+              },
+              "current_steps": [],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                21,
+                22,
+                23
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48963245551,
+          "name": "HIA formal and final machine bytes",
+          "event": "pull_request",
+          "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "path": ".github/workflows/hia-formal.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "completed",
+          "run_conclusion": "failure",
+          "pull_requests": [
+            {
+              "number": 1290,
+              "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+              "base": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150597099563,
+              "name": "formal",
+              "status": "completed",
+              "conclusion": "failure",
+              "actual_checkout": {
+                "sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+                "basis": "original formal log explicit head checkout and git log -1",
+                "tests": 112,
+                "failures": 1,
+                "seconds": 11.977
+              },
+              "current_steps": [
+                {
+                  "number": 7,
+                  "name": "Verify exact final machine bytes and fail-closed proof controls",
+                  "status": "completed",
+                  "conclusion": "failure"
+                }
+              ],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                11,
+                22,
+                23
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "failure",
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48963245552,
+          "name": "HIA Core-only",
+          "event": "pull_request",
+          "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+          "path": ".github/workflows/hia-core.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "in_progress",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1290,
+              "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+              "base": "3650c8506b03ffc8e8775a337a8af22fe9fc5db5"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150597099683,
+              "name": "source",
+              "status": "completed",
+              "conclusion": "success",
+              "actual_checkout": {
+                "sha": "5cc461cec78d3d770f5fdc8d7a85828d3e16985a",
+                "basis": "original completed source log git log -1 plus independent Git commit GET",
+                "tree": "3a85f6bcc36abb387b6e2a6a0a4de52fb92d251d",
+                "same_tree_as_head": true,
+                "distinct_commit_from_head": true,
+                "final_aggregate_tests": 585,
+                "final_aggregate_seconds": 647.03
+              },
+              "current_steps": [],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                41,
+                42,
+                43
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            },
+            {
+              "id": 150597099966,
+              "name": "native",
+              "status": "in_progress",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [
+                {
+                  "number": 42,
+                  "name": "Actual original callers with HIA machine encoding",
+                  "status": "in_progress",
+                  "conclusion": null
+                }
+              ],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ],
+              "observed_check_run": {
+                "status": "in_progress",
+                "conclusion": null,
+                "head_sha": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hepta-observer-digest",
+      "repo": "TrillionniumFoundation/Hepta",
+      "sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+      "workflow_count": 5,
+      "check_count": 7,
+      "runs": [
+        {
+          "id": 48967663651,
+          "name": "HIA Core-only",
+          "event": "push",
+          "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+          "path": ".github/workflows/hia-core.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1291,
+              "head": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+              "base": "c22003762a181108dee9278aad86741fc70e0f9c"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150611037859,
+              "name": "source",
+              "status": "completed",
+              "conclusion": "success",
+              "actual_checkout": {
+                "sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+                "basis": "original completed source log git log -1",
+                "keyword_source_group_tests": 23,
+                "keyword_source_group_seconds": 8.092,
+                "final_aggregate_tests": 555,
+                "final_aggregate_seconds": 531.915
+              },
+              "current_steps": [],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                35,
+                36,
+                37
+              ],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            },
+            {
+              "id": 150611038136,
+              "name": "native",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48967663644,
+          "name": "HIA formal and final machine bytes",
+          "event": "push",
+          "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+          "path": ".github/workflows/hia-formal.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1291,
+              "head": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+              "base": "c22003762a181108dee9278aad86741fc70e0f9c"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150611037627,
+              "name": "formal",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48967692852,
+          "name": "HIA NDU feedback mechanism gates (research)",
+          "event": "pull_request",
+          "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+          "path": ".github/workflows/hia-ndu-feedback.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1291,
+              "head": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+              "base": "c22003762a181108dee9278aad86741fc70e0f9c"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150611132957,
+              "name": "reference-and-native",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48967692833,
+          "name": "HIA formal and final machine bytes",
+          "event": "pull_request",
+          "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+          "path": ".github/workflows/hia-formal.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1291,
+              "head": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+              "base": "c22003762a181108dee9278aad86741fc70e0f9c"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150611132830,
+              "name": "formal",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48967692845,
+          "name": "HIA Core-only",
+          "event": "pull_request",
+          "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+          "path": ".github/workflows/hia-core.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 1291,
+              "head": "537aba2568d92c9fea05ff96e4a59e27f15e41bd",
+              "base": "c22003762a181108dee9278aad86741fc70e0f9c"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:30.138Z",
+          "jobs": [
+            {
+              "id": 150611132952,
+              "name": "native",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            },
+            {
+              "id": 150611133181,
+              "name": "source",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "537aba2568d92c9fea05ff96e4a59e27f15e41bd"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "runtime-native-owner",
+      "repo": "TrillionniumFoundation/hepta-runtime",
+      "sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+      "workflow_count": 5,
+      "check_count": 6,
+      "runs": [
+        {
+          "id": 48966184421,
+          "name": "Hepta Runtime CI",
+          "event": "push",
+          "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+          "path": ".github/workflows/ci.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 455,
+              "head": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+              "base": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:55.443Z",
+          "jobs": [
+            {
+              "id": 150606397440,
+              "name": "Rust exact-head validation",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            },
+            {
+              "id": 150606397990,
+              "name": "Rust prospective-merge validation",
+              "status": "completed",
+              "conclusion": "skipped",
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "completed",
+                "conclusion": "skipped",
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48966287420,
+          "name": "Repository Hygiene",
+          "event": "pull_request",
+          "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+          "path": ".github/workflows/repository-hygiene.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 455,
+              "head": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+              "base": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:55.443Z",
+          "jobs": [
+            {
+              "id": 150606693377,
+              "name": "repository-hygiene",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48966287468,
+          "name": "HIA common candidate native integration",
+          "event": "pull_request",
+          "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+          "path": ".github/workflows/hia-common-native-integration.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 455,
+              "head": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+              "base": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:55.443Z",
+          "jobs": [
+            {
+              "id": 150606693359,
+              "name": "Fixed candidate cold, language, MCP and native lease integration",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48966287427,
+          "name": "HIA audited candidate native integration",
+          "event": "pull_request",
+          "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+          "path": ".github/workflows/hia-audited-candidate-integration.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "queued",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 455,
+              "head": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+              "base": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:55.443Z",
+          "jobs": [
+            {
+              "id": 150606693209,
+              "name": "Audited candidate cold, language, MCP and native lease integration",
+              "status": "queued",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [],
+              "completed_main_steps": [],
+              "observed_check_run": {
+                "status": "queued",
+                "conclusion": null,
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            }
+          ]
+        },
+        {
+          "id": 48966287406,
+          "name": "HIA native helper contract",
+          "event": "pull_request",
+          "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+          "path": ".github/workflows/hia-native-helper-contract.yml",
+          "run_attempt": 1,
+          "run_detail_observed_at": "2026-12-12T11:40:55.443Z",
+          "run_status": "in_progress",
+          "run_conclusion": null,
+          "pull_requests": [
+            {
+              "number": 455,
+              "head": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f",
+              "base": "46ee84c1810709fa28b0791a64f13d8303ffe542"
+            }
+          ],
+          "jobs_observed_at": "2026-12-12T11:40:55.443Z",
+          "jobs": [
+            {
+              "id": 150606693202,
+              "name": "Exact-source HIA provider and catalog controls",
+              "status": "in_progress",
+              "conclusion": null,
+              "actual_checkout": {
+                "known_from_original_log": false
+              },
+              "current_steps": [
+                {
+                  "number": 7,
+                  "name": "HIA provider and schema controls without remote filesystem",
+                  "status": "in_progress",
+                  "conclusion": null
+                }
+              ],
+              "completed_main_steps": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "observed_check_run": {
+                "status": "in_progress",
+                "conclusion": null,
+                "head_sha": "9ba5bb5542ca8f9954659b90fbc1a8b5e280b50f"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mains": [
+    {
+      "name": "hepta-main",
+      "observed_at": "2026-12-12T11:40:05.936Z",
+      "ref": "refs/heads/main",
+      "sha": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+      "tree": "6f45fc642d03dc3500229b86b32540424cc42929",
+      "parents": [
+        "0cb7c631d9e8c22d366c30b4158a17a9c5b645d7",
+        "7486880f39d0b422bf724475ac9d61ed9ebdc82b"
+      ]
+    },
+    {
+      "name": "runtime-main",
+      "observed_at": "2026-12-12T11:40:30.138Z",
+      "ref": "refs/heads/main",
+      "sha": "7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d",
+      "tree": "74b69169476bc46bcfff00640363e1a89c72c734",
+      "parents": [
+        "5953493e7da60a2b1a8c3a0675162a4766a01fce",
+        "b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f"
+      ]
+    }
+  ],
+  "retained_failure": {
+    "head": "5e52a3f1f43f2de78d9ae132e8f6698a5c136e64",
+    "job_ids": [
+      150596996782,
+      150597099563
+    ],
+    "stage": 7,
+    "test": "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests.test_relative_import_closure_and_inventory_itself_are_bound",
+    "source": "tests/test_hia_proof_source_inventory.py:73",
+    "cause": "Actual relative-import closure contains three ARM owner modules absent from CORE_ADMISSION_SOURCE_FILES; this is the already-known failure, not a new failed native or source job.",
+    "future_fix_is_not_credit_to_original_head": true
+  },
+  "conclusions": [
+    "No newly observed formal/source/native failure beyond the already-retained 5e52 formal inventory failure.",
+    "5e52: both source jobs completed successfully; the final aggregate was585 each, not the count of every preceding source-job group. Both formal jobs failed the known inventory check. NDU completed successfully. Both native jobs are still running, so the full core workflow and full native qualification are not accepted.",
+    "537aba: push source completed successfully, including the23-test keyword/source group and the555-test final aggregate. Six other checks remain queued. Run-detail responses still label the push core run queued while its source job and check-run are completed; this inconsistency is preserved rather than erased by another poll.",
+    "Runtime9ba5: the HIA provider job is still in progress at its original step7, four jobs are queued, and the push prospective-merge job is explicitly skipped. It is not a failed or successful executed prospective-merge test.",
+    "All completed checkout claims in this snapshot come from original logs.5e52 PR source used distinct merge commit5cc461c with the independently verified identical tree; formal and NDU used the exact5e52 head.",
+    "No running or queued Runtime job is credited with a verified runtime checkout log or completed HIA/joint qualification."
+  ],
+  "original_api_evidence": {
+    "git_blob": "a8b1dace354b3289f1f8e5eb150c35f7df21cb91",
+    "bytes": 769580,
+    "sha256": "fa8709537c013a6641eb29e051dab4d60c24cbaf7bce4538f8689707d5c1b59d"
+  },
+  "original_logs": [
+    {
+      "job_id": 150596996990,
+      "git_blob": "4591f8bfd697e71cf5f1b62936f21a0dd4a64093",
+      "bytes": 223643,
+      "sha256": "3df13f3349f0dfe60c192e3c03c639e3d56e21b6769a22be7a04efc8b5712136",
+      "original_observed_at": "2026-12-12T11:41:06.072Z"
+    },
+    {
+      "job_id": 150597099683,
+      "git_blob": "97a825fb1e86d813b38e0d57e3898ffcb630f6f1",
+      "bytes": 224489,
+      "sha256": "bb717d75015ffa6226c1ef54a6abace147e6b1aa5a9b347f40ef3530290e5736",
+      "original_observed_at": "2026-12-12T11:41:06.073Z"
+    },
+    {
+      "job_id": 150611037859,
+      "git_blob": "7f656654b56d37ed62621663c5a714b04e774282",
+      "bytes": 210699,
+      "sha256": "b180c0b92856c1518876938de3aeb938eb19d38f80595df2a25a5f2748996a1d",
+      "original_observed_at": "2026-12-12T11:41:06.073Z"
+    },
+    {
+      "job_id": 150596996782,
+      "git_blob": "44fae351085ef7f90291f150f1aa72ce0735f349",
+      "bytes": 58073,
+      "sha256": "003f70cc39413f1006183dc464ed1d3a589582ec021e4091b4eb55fb5264743f",
+      "original_observed_at": "2026-12-12T11:41:06.073Z"
+    },
+    {
+      "job_id": 150597099563,
+      "git_blob": "14ab8f90ff637b7e83c55505c8aa174bd57c16aa",
+      "bytes": 58076,
+      "sha256": "0e8a1c713224948eecd4c8d43c7a5a7187657c2a372a2ed94c763bcb55bc3bfb",
+      "original_observed_at": "2026-12-12T11:41:06.073Z"
+    },
+    {
+      "job_id": 150597100210,
+      "git_blob": "aa22f47f34efb237bd860f4fbea3fe4e156ccc74",
+      "bytes": 26298,
+      "sha256": "989b2fb6f3643f0231ce440a837a09f0cb0d5476062b302c42ed6d729216b09a",
+      "original_observed_at": "2026-12-12T11:41:45.163Z"
+    }
+  ],
+  "full_evidence_readback": true,
+  "actions": {
+    "h_calls": 0,
+    "new_tests": 0,
+    "reruns": 0,
+    "cancels": 0,
+    "source_changes": 0,
+    "ref_changes": 0
+  },
+  "prospective_p0_fix_status": "Separate candidate and separate private qualifications; no result is retroactively substituted into5e52."
+}
