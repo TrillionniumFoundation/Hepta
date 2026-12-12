@@ -1,0 +1,694 @@
+{
+  "assumptions": [
+    "The caller provides a live, private, nonwrapping 576-byte stack range below an aligned SP.",
+    "The caller's LR is a valid aligned return address and the complete inspected text is mapped unchanged at an aligned code address.",
+    "Entry x0-x29 have arbitrary 64-bit values; only each Core argument's declared low bits determine its logical value. LR also obeys the stated return-address precondition.",
+    "The independent Python object/decoder/integer/stack/Core models, canonical Core admission, CPython and identified Z3 are trusted.",
+    "File snapshots identify source and solver files, not the correspondence of loaded Python/native memory to those files.",
+    "No concurrency, signals, faults, stack exhaustion, timing, side-channel, FP/SIMD, pointer authentication or platform process-safety claim is made."
+  ],
+  "checker_after": {
+    "files": {
+      "hia_arm64_object_format.py": {
+        "bytes": 8424,
+        "sha256": "acd6e16dbd8054041a332da71ddc11aae8258c3568a036fe79bf3255fdb45f15"
+      },
+      "hia_arm64_object_machine.py": {
+        "bytes": 9837,
+        "sha256": "1a22844c473cf2d03900a57d319ff6767d1c37ff4c636e49018555913b0964d1"
+      },
+      "hia_arm64_object_validation.py": {
+        "bytes": 18385,
+        "sha256": "38a71f4becabc865415ad8d2f211a38e1f9a8bd510eaf70155e5b6e95eb2047b"
+      },
+      "hia_capability_flow.py": {
+        "bytes": 3064,
+        "sha256": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587"
+      },
+      "hia_capability_renaming_native.py": {
+        "bytes": 5844,
+        "sha256": "ada73917685e0076a65e0015d21508677f529bdbac1a0e2375ef110ef70a51cb"
+      },
+      "hia_composite_constructor_errors.py": {
+        "bytes": 1106,
+        "sha256": "d19bd1da6a08a4e78994fb97005061279569c2bb865486f8707927b281a583db"
+      },
+      "hia_composite_constructor_native.py": {
+        "bytes": 21045,
+        "sha256": "30dfbd3d89466b102512e8d9ef547eddb5982dff3f8a1da6f0b2f56b26db889d"
+      },
+      "hia_composite_function_tokens.py": {
+        "bytes": 8264,
+        "sha256": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906"
+      },
+      "hia_composite_functions_errors.py": {
+        "bytes": 7456,
+        "sha256": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604"
+      },
+      "hia_composite_functions_native.py": {
+        "bytes": 21388,
+        "sha256": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d"
+      },
+      "hia_composite_outer_native.py": {
+        "bytes": 19278,
+        "sha256": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37"
+      },
+      "hia_composite_types_native.py": {
+        "bytes": 22462,
+        "sha256": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb"
+      },
+      "hia_core_admission_native.py": {
+        "bytes": 3395,
+        "sha256": "6e1d39ce90531645f7e5db1324b7de9e909fdd2f595188d734b2799333dade7c"
+      },
+      "hia_core_admission_sources.py": {
+        "bytes": 1864,
+        "sha256": "ab67e454020e1ad621c9489f6f4cec4b0644e6b89633897bbc84203eb2e0adc1"
+      },
+      "hia_function_shape_native.py": {
+        "bytes": 3974,
+        "sha256": "c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed"
+      },
+      "hia_instruction_policy_native.py": {
+        "bytes": 3257,
+        "sha256": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23"
+      },
+      "hia_json_canonical_native.py": {
+        "bytes": 3569,
+        "sha256": "78c595b1cc59f6bb4c9afb371b116264a7afe623debb2d1f8172ee9da16b165d"
+      },
+      "hia_json_decode.py": {
+        "bytes": 2342,
+        "sha256": "7abc295b7a64502f71e410dce8903a917d431527b3fb627958cd08e3b23f43d4"
+      },
+      "hia_json_decode_native.py": {
+        "bytes": 6764,
+        "sha256": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca"
+      },
+      "hia_json_preflight.py": {
+        "bytes": 9696,
+        "sha256": "a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30"
+      },
+      "hia_json_preflight_native.py": {
+        "bytes": 9406,
+        "sha256": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea"
+      },
+      "hia_native_helpers.py": {
+        "bytes": 17760,
+        "sha256": "04f00ded86b3106a4a4843ef16497e2e150c7b0440baeaf6817dd85c08315c2a"
+      },
+      "hia_opcodes.py": {
+        "bytes": 20723,
+        "sha256": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b"
+      },
+      "hia_program.py": {
+        "bytes": 45247,
+        "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92"
+      },
+      "hia_program_composite.py": {
+        "bytes": 68738,
+        "sha256": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951"
+      },
+      "hia_program_shape_native.py": {
+        "bytes": 2704,
+        "sha256": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a"
+      },
+      "hia_schema.py": {
+        "bytes": 5652,
+        "sha256": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253"
+      },
+      "hia_sha256_native.py": {
+        "bytes": 2312,
+        "sha256": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013"
+      },
+      "hia_sha256_stream_native.py": {
+        "bytes": 2729,
+        "sha256": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab"
+      },
+      "hia_task_helpers_native.py": {
+        "bytes": 5796,
+        "sha256": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7"
+      },
+      "hia_worker_bundle.py": {
+        "bytes": 7771,
+        "sha256": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc"
+      },
+      "hia_worker_scheduling_bundle.py": {
+        "bytes": 17689,
+        "sha256": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c"
+      }
+    },
+    "sha256": "15045dcbc43565ad92d4549ae6d624c41138b299265ff970ce2236cdb4e4d3ba"
+  },
+  "checker_before": {
+    "files": {
+      "hia_arm64_object_format.py": {
+        "bytes": 8424,
+        "sha256": "acd6e16dbd8054041a332da71ddc11aae8258c3568a036fe79bf3255fdb45f15"
+      },
+      "hia_arm64_object_machine.py": {
+        "bytes": 9837,
+        "sha256": "1a22844c473cf2d03900a57d319ff6767d1c37ff4c636e49018555913b0964d1"
+      },
+      "hia_arm64_object_validation.py": {
+        "bytes": 18385,
+        "sha256": "38a71f4becabc865415ad8d2f211a38e1f9a8bd510eaf70155e5b6e95eb2047b"
+      },
+      "hia_capability_flow.py": {
+        "bytes": 3064,
+        "sha256": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587"
+      },
+      "hia_capability_renaming_native.py": {
+        "bytes": 5844,
+        "sha256": "ada73917685e0076a65e0015d21508677f529bdbac1a0e2375ef110ef70a51cb"
+      },
+      "hia_composite_constructor_errors.py": {
+        "bytes": 1106,
+        "sha256": "d19bd1da6a08a4e78994fb97005061279569c2bb865486f8707927b281a583db"
+      },
+      "hia_composite_constructor_native.py": {
+        "bytes": 21045,
+        "sha256": "30dfbd3d89466b102512e8d9ef547eddb5982dff3f8a1da6f0b2f56b26db889d"
+      },
+      "hia_composite_function_tokens.py": {
+        "bytes": 8264,
+        "sha256": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906"
+      },
+      "hia_composite_functions_errors.py": {
+        "bytes": 7456,
+        "sha256": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604"
+      },
+      "hia_composite_functions_native.py": {
+        "bytes": 21388,
+        "sha256": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d"
+      },
+      "hia_composite_outer_native.py": {
+        "bytes": 19278,
+        "sha256": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37"
+      },
+      "hia_composite_types_native.py": {
+        "bytes": 22462,
+        "sha256": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb"
+      },
+      "hia_core_admission_native.py": {
+        "bytes": 3395,
+        "sha256": "6e1d39ce90531645f7e5db1324b7de9e909fdd2f595188d734b2799333dade7c"
+      },
+      "hia_core_admission_sources.py": {
+        "bytes": 1864,
+        "sha256": "ab67e454020e1ad621c9489f6f4cec4b0644e6b89633897bbc84203eb2e0adc1"
+      },
+      "hia_function_shape_native.py": {
+        "bytes": 3974,
+        "sha256": "c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed"
+      },
+      "hia_instruction_policy_native.py": {
+        "bytes": 3257,
+        "sha256": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23"
+      },
+      "hia_json_canonical_native.py": {
+        "bytes": 3569,
+        "sha256": "78c595b1cc59f6bb4c9afb371b116264a7afe623debb2d1f8172ee9da16b165d"
+      },
+      "hia_json_decode.py": {
+        "bytes": 2342,
+        "sha256": "7abc295b7a64502f71e410dce8903a917d431527b3fb627958cd08e3b23f43d4"
+      },
+      "hia_json_decode_native.py": {
+        "bytes": 6764,
+        "sha256": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca"
+      },
+      "hia_json_preflight.py": {
+        "bytes": 9696,
+        "sha256": "a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30"
+      },
+      "hia_json_preflight_native.py": {
+        "bytes": 9406,
+        "sha256": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea"
+      },
+      "hia_native_helpers.py": {
+        "bytes": 17760,
+        "sha256": "04f00ded86b3106a4a4843ef16497e2e150c7b0440baeaf6817dd85c08315c2a"
+      },
+      "hia_opcodes.py": {
+        "bytes": 20723,
+        "sha256": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b"
+      },
+      "hia_program.py": {
+        "bytes": 45247,
+        "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92"
+      },
+      "hia_program_composite.py": {
+        "bytes": 68738,
+        "sha256": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951"
+      },
+      "hia_program_shape_native.py": {
+        "bytes": 2704,
+        "sha256": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a"
+      },
+      "hia_schema.py": {
+        "bytes": 5652,
+        "sha256": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253"
+      },
+      "hia_sha256_native.py": {
+        "bytes": 2312,
+        "sha256": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013"
+      },
+      "hia_sha256_stream_native.py": {
+        "bytes": 2729,
+        "sha256": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab"
+      },
+      "hia_task_helpers_native.py": {
+        "bytes": 5796,
+        "sha256": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7"
+      },
+      "hia_worker_bundle.py": {
+        "bytes": 7771,
+        "sha256": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc"
+      },
+      "hia_worker_scheduling_bundle.py": {
+        "bytes": 17689,
+        "sha256": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c"
+      }
+    },
+    "sha256": "15045dcbc43565ad92d4549ae6d624c41138b299265ff970ce2236cdb4e4d3ba"
+  },
+  "claims": {
+    "bounded_private_stack_only": true,
+    "core_result_equivalent": true,
+    "finite_normal_return": true,
+    "integer_callee_state_preserved": true,
+    "nonvacuous_caller_precondition": true
+  },
+  "core_sha256": "4ec82a59804f75eb8e27c12294e4761c0ca95a38abbd5db53730a57139caf39e",
+  "elapsed_seconds": 0.16178428300190717,
+  "input_sha256": "4ec82a59804f75eb8e27c12294e4761c0ca95a38abbd5db53730a57139caf39e",
+  "machine": {
+    "body_frame_record_access_forbidden": true,
+    "entry_argument_high_bits_arbitrary": true,
+    "frame_bytes": 16,
+    "full_text_consumed": true,
+    "instructions": [
+      {
+        "arguments": [
+          29,
+          30,
+          31,
+          -16
+        ],
+        "offset": 0,
+        "operation": "stp_pre",
+        "word": "a9bf7bfd"
+      },
+      {
+        "arguments": [
+          29,
+          31,
+          0
+        ],
+        "offset": 4,
+        "operation": "add_imm",
+        "word": "910003fd"
+      },
+      {
+        "arguments": [
+          31,
+          31,
+          16
+        ],
+        "offset": 8,
+        "operation": "sub_imm",
+        "word": "d10043ff"
+      },
+      {
+        "arguments": [
+          9,
+          0
+        ],
+        "offset": 12,
+        "operation": "mov",
+        "word": "aa0003e9"
+      },
+      {
+        "arguments": [
+          16,
+          29,
+          8
+        ],
+        "offset": 16,
+        "operation": "sub_imm",
+        "word": "d10023b0"
+      },
+      {
+        "arguments": [
+          9,
+          16,
+          0
+        ],
+        "offset": 20,
+        "operation": "str",
+        "word": "f9000209"
+      },
+      {
+        "arguments": [
+          16,
+          29,
+          8
+        ],
+        "offset": 24,
+        "operation": "sub_imm",
+        "word": "d10023b0"
+      },
+      {
+        "arguments": [
+          0,
+          16,
+          0
+        ],
+        "offset": 28,
+        "operation": "ldr",
+        "word": "f9400200"
+      },
+      {
+        "arguments": [
+          31,
+          29,
+          0
+        ],
+        "offset": 32,
+        "operation": "add_imm",
+        "word": "910003bf"
+      },
+      {
+        "arguments": [
+          29,
+          30,
+          31,
+          16
+        ],
+        "offset": 36,
+        "operation": "ldp_post",
+        "word": "a8c17bfd"
+      },
+      {
+        "arguments": [
+          30
+        ],
+        "offset": 40,
+        "operation": "ret",
+        "word": "d65f03c0"
+      }
+    ],
+    "instructions_executed": 11,
+    "memory_accesses": [
+      {
+        "bytes": 8,
+        "kind": "frame_save",
+        "offset": -16
+      },
+      {
+        "bytes": 8,
+        "kind": "frame_save",
+        "offset": -8
+      },
+      {
+        "bytes": 8,
+        "instruction_offset": 20,
+        "kind": "str",
+        "offset": -24
+      },
+      {
+        "bytes": 8,
+        "instruction_offset": 28,
+        "kind": "ldr",
+        "offset": -24
+      },
+      {
+        "bytes": 8,
+        "kind": "frame_restore",
+        "offset": -16
+      },
+      {
+        "bytes": 8,
+        "kind": "frame_restore",
+        "offset": -8
+      }
+    ],
+    "modeled_integer_contract": [
+      "x0 full zero-extended result",
+      "x18",
+      "x19-x29",
+      "SP",
+      "restored LR"
+    ],
+    "stack_bytes": 32
+  },
+  "object_binding": {
+    "entry_offset": 0,
+    "entry_symbol": "scalar",
+    "final_image_checked": false,
+    "imports": [],
+    "layout": "hia.arm64.scalar-object.macho.v1",
+    "loaded_image_checked": false,
+    "object_bytes": 393,
+    "object_format": "MACHO64",
+    "object_segment_protections": {
+      "initial": 7,
+      "max": 7
+    },
+    "object_sha256": "fa7e7b62d462d2030735c9d3d40237964361215ca151e0c0a574fee326462352",
+    "relocations": [],
+    "runtime_mapping_permissions_checked": false,
+    "supplied_object_consumed": true,
+    "target": "arm64-apple-macos13",
+    "text_bytes": 44,
+    "text_file_offset": 320,
+    "text_sha256": "6b1288018171af645173192f67a17d30edb15fba5f5223020f366affa3d243a5"
+  },
+  "object_sha256": "fa7e7b62d462d2030735c9d3d40237964361215ca151e0c0a574fee326462352",
+  "obligations": [
+    {
+      "bytes": 402,
+      "elapsed_seconds": 0.0036640920443460345,
+      "expected": "sat",
+      "name": "caller_precondition_is_satisfiable",
+      "query_file": "01-caller_precondition_is_satisfiable.smt2",
+      "result": "sat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun entry_x30 () (_ BitVec 64))\n(declare-fun entry_sp () (_ BitVec 64))\n(assert\n (let (($x40 (bvule entry_sp (_ bv18446744073709551600 64))))\n(and (bvuge entry_sp (_ bv576 64)) $x40 (= (_ bv0 64) (bvand entry_sp (_ bv15 64))) (= (_ bv0 64) (bvand entry_x30 (_ bv3 64))) (and (distinct (_ bv0 64) entry_x30) true))))\n(check-sat)\n",
+      "smt2_sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f",
+      "timeout_ms": 14888,
+      "witness": {
+        "sp": 768,
+        "x0": 0,
+        "x1": 0,
+        "x10": 0,
+        "x11": 0,
+        "x12": 0,
+        "x13": 0,
+        "x14": 0,
+        "x15": 0,
+        "x16": 0,
+        "x17": 0,
+        "x18": 0,
+        "x19": 0,
+        "x2": 0,
+        "x20": 0,
+        "x21": 0,
+        "x22": 0,
+        "x23": 0,
+        "x24": 0,
+        "x25": 0,
+        "x26": 0,
+        "x27": 0,
+        "x28": 0,
+        "x29": 0,
+        "x3": 0,
+        "x30": 9223372036854775808,
+        "x4": 0,
+        "x5": 0,
+        "x6": 0,
+        "x7": 0,
+        "x8": 0,
+        "x9": 0
+      }
+    },
+    {
+      "bytes": 1572,
+      "elapsed_seconds": 0.025508409016765654,
+      "expected": "unsat",
+      "name": "stack_accesses_within_owned_initialized_frame",
+      "query_file": "02-stack_accesses_within_owned_initialized_frame.smt2",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun entry_sp () (_ BitVec 64))\n(declare-fun entry_x30 () (_ BitVec 64))\n(assert\n (let (($x90 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv18446744073709551608 64)) (_ bv7 64))) true)))\n(let ((?x84 (bvadd entry_sp (_ bv18446744073709551608 64))))\n(let ((?x85 (bvadd ?x84 (_ bv8 64))))\n(let (($x88 (bvult ?x85 ?x84)))\n(let (($x87 (bvugt ?x85 entry_sp)))\n(let ((?x76 (bvsub entry_sp (_ bv576 64))))\n(let (($x86 (bvult ?x84 ?x76)))\n(let (($x82 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv18446744073709551600 64)) (_ bv7 64))) true)))\n(let ((?x66 (bvadd entry_sp (_ bv18446744073709551600 64))))\n(let ((?x75 (bvadd ?x66 (_ bv8 64))))\n(let (($x79 (bvult ?x75 ?x66)))\n(let (($x78 (bvugt ?x75 entry_sp)))\n(let (($x77 (bvult ?x66 ?x76)))\n(let (($x98 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv18446744073709551592 64)) (_ bv7 64))) true)))\n(let ((?x92 (bvadd entry_sp (_ bv18446744073709551592 64))))\n(let ((?x93 (bvadd ?x92 (_ bv8 64))))\n(let (($x96 (bvult ?x93 ?x92)))\n(let (($x95 (bvugt ?x93 entry_sp)))\n(let (($x94 (bvult ?x92 ?x76)))\n(let (($x99 (or $x77 $x78 $x79 $x82 $x86 $x87 $x88 $x90 $x94 $x95 $x96 $x98 $x94 $x95 $x96 $x98 $x77 $x78 $x79 $x82 $x86 $x87 $x88 $x90)))\n(let (($x40 (bvule entry_sp (_ bv18446744073709551600 64))))\n(let (($x49 (and (bvuge entry_sp (_ bv576 64)) $x40 (= (_ bv0 64) (bvand entry_sp (_ bv15 64))) (= (_ bv0 64) (bvand entry_x30 (_ bv3 64))) (and (distinct (_ bv0 64) entry_x30) true))))\n(and $x49 $x99))))))))))))))))))))))))\n(check-sat)\n",
+      "smt2_sha256": "e482604110c12744ee88afb64afa4b64a374038e410eeb99b13bbbf3bf7fda67",
+      "timeout_ms": 14882
+    },
+    {
+      "bytes": 1848,
+      "elapsed_seconds": 7.875706069171429e-05,
+      "expected": "unsat",
+      "name": "integer_callee_state_and_sp_preserved",
+      "query_file": "03-integer_callee_state_and_sp_preserved.smt2",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun entry_sp () (_ BitVec 64))\n(declare-fun entry_x30 () (_ BitVec 64))\n(declare-fun entry_x29 () (_ BitVec 64))\n(declare-fun entry_x28 () (_ BitVec 64))\n(declare-fun entry_x27 () (_ BitVec 64))\n(declare-fun entry_x26 () (_ BitVec 64))\n(declare-fun entry_x25 () (_ BitVec 64))\n(declare-fun entry_x24 () (_ BitVec 64))\n(declare-fun entry_x23 () (_ BitVec 64))\n(declare-fun entry_x22 () (_ BitVec 64))\n(declare-fun entry_x21 () (_ BitVec 64))\n(declare-fun entry_x20 () (_ BitVec 64))\n(declare-fun entry_x19 () (_ BitVec 64))\n(declare-fun entry_x18 () (_ BitVec 64))\n(assert\n (let (($x65 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv0 64)) (_ bv15 64))) true)))\n(let (($x68 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv18446744073709551600 64)) (_ bv15 64))) true)))\n(let (($x62 (and (distinct entry_x30 entry_x30) true)))\n(let (($x73 (or (and (distinct entry_x18 entry_x18) true) (and (distinct entry_x19 entry_x19) true) (and (distinct entry_x20 entry_x20) true) (and (distinct entry_x21 entry_x21) true) (and (distinct entry_x22 entry_x22) true) (and (distinct entry_x23 entry_x23) true) (and (distinct entry_x24 entry_x24) true) (and (distinct entry_x25 entry_x25) true) (and (distinct entry_x26 entry_x26) true) (and (distinct entry_x27 entry_x27) true) (and (distinct entry_x28 entry_x28) true) (and (distinct entry_x29 entry_x29) true) $x62 $x65 $x68 (and (distinct (_ bv0 64) (bvand (bvadd entry_sp (_ bv18446744073709551584 64)) (_ bv15 64))) true) $x68 $x65 false)))\n(let (($x40 (bvule entry_sp (_ bv18446744073709551600 64))))\n(let (($x49 (and (bvuge entry_sp (_ bv576 64)) $x40 (= (_ bv0 64) (bvand entry_sp (_ bv15 64))) (= (_ bv0 64) (bvand entry_x30 (_ bv3 64))) (and (distinct (_ bv0 64) entry_x30) true))))\n(and $x49 $x73))))))))\n(check-sat)\n",
+      "smt2_sha256": "36935111e5a6e8c29f7bd74fc7090ede132be289dbe5423030a561f475296fb9",
+      "timeout_ms": 14855
+    },
+    {
+      "bytes": 523,
+      "elapsed_seconds": 5.433207843452692e-05,
+      "expected": "unsat",
+      "name": "complete_straight_line_returns_to_restored_lr",
+      "query_file": "04-complete_straight_line_returns_to_restored_lr.smt2",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun entry_x30 () (_ BitVec 64))\n(declare-fun entry_sp () (_ BitVec 64))\n(assert\n (let (($x62 (and (distinct entry_x30 entry_x30) true)))\n(let (($x100 (or $x62 false)))\n(let (($x40 (bvule entry_sp (_ bv18446744073709551600 64))))\n(let (($x49 (and (bvuge entry_sp (_ bv576 64)) $x40 (= (_ bv0 64) (bvand entry_sp (_ bv15 64))) (= (_ bv0 64) (bvand entry_x30 (_ bv3 64))) (and (distinct (_ bv0 64) entry_x30) true))))\n(and $x49 $x100))))))\n(check-sat)\n",
+      "smt2_sha256": "af1337a67a6f01b7ecb91688b907634e83104739b25e833443a9ea8661f30993",
+      "timeout_ms": 14854
+    },
+    {
+      "bytes": 508,
+      "elapsed_seconds": 5.682697519659996e-05,
+      "expected": "unsat",
+      "name": "full_x0_equals_zero_extended_core_result",
+      "query_file": "05-full_x0_equals_zero_extended_core_result.smt2",
+      "result": "unsat",
+      "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun entry_x0 () (_ BitVec 64))\n(declare-fun entry_x30 () (_ BitVec 64))\n(declare-fun entry_sp () (_ BitVec 64))\n(assert\n (let (($x40 (bvule entry_sp (_ bv18446744073709551600 64))))\n(let (($x49 (and (bvuge entry_sp (_ bv576 64)) $x40 (= (_ bv0 64) (bvand entry_sp (_ bv15 64))) (= (_ bv0 64) (bvand entry_x30 (_ bv3 64))) (and (distinct (_ bv0 64) entry_x30) true))))\n(and $x49 (and (distinct entry_x0 entry_x0) true)))))\n(check-sat)\n",
+      "smt2_sha256": "63c4e0d5f85d27e27a071348b1ae302f9bc4ed261982c4930a0948a0de188f6f",
+      "timeout_ms": 14854
+    }
+  ],
+  "ok": true,
+  "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+  "schema": "hepta.hia.arm64-scalar-object-validation.v1",
+  "scope": {
+    "adopted": false,
+    "final_image_checked": false,
+    "fp_simd_proved": false,
+    "lean_kernel_proved": false,
+    "loaded_image_checked": false,
+    "loaded_python_correspondence_proved": false,
+    "mcp_arm_proof_enabled": false,
+    "native_execution_observed": false,
+    "re_emission_used": false,
+    "supplied_object_only": true,
+    "whole_abi_proved": false,
+    "whole_isa_proved": false
+  },
+  "solver_after": {
+    "binding_files": {
+      "__init__.py": {
+        "bytes": 210,
+        "sha256": "53c4529a01f38e7c0d593b7548c79e0d7398aa09f7d7cbd1773470859ee2febd"
+      },
+      "z3.py": {
+        "bytes": 348590,
+        "sha256": "928428b680721433616cd2ca6662c1ada979f4f322ccdd3825b09b5237dc7f26"
+      },
+      "z3consts.py": {
+        "bytes": 8062,
+        "sha256": "59737a55612e9bddb33f7ec4a27db9fbc880a92053fa8a88919fcc934e1f7573"
+      },
+      "z3core.py": {
+        "bytes": 202811,
+        "sha256": "801867d32d0eb6525c00a3dfeff2a877590c74fc0cb776d6cde1d4e7b8aa6d7f"
+      },
+      "z3num.py": {
+        "bytes": 16090,
+        "sha256": "d7ad7cceb560867f55dcbd87c5866e1c365fddec92faa22321bf91b60c431dee"
+      },
+      "z3poly.py": {
+        "bytes": 1113,
+        "sha256": "fd06029418e5899b300fe3b3a300d110c8e174e633cba8b751314f22a583394e"
+      },
+      "z3printer.py": {
+        "bytes": 46300,
+        "sha256": "714f9fa34a1da9281bdc1a98d8e89d650daca6e99cd1839d325c4d3605a99730"
+      },
+      "z3rcf.py": {
+        "bytes": 5039,
+        "sha256": "504e0339b1bb06075c19ca52e51457716671218a2f2191d0c9754e0b75bede87"
+      },
+      "z3types.py": {
+        "bytes": 4883,
+        "sha256": "ba728354b4a9ee40bcfbd899f405d904bc4bb023e41807044c06c318548c3080"
+      },
+      "z3util.py": {
+        "bytes": 11387,
+        "sha256": "7087f1bbb0119e0e8f545d70cba9a21446ff267cda1289e55b3c2e4e644effd9"
+      }
+    },
+    "library": {
+      "bytes": 22597712,
+      "sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+    },
+    "name": "Z3",
+    "python": {
+      "executable": {
+        "bytes": 7477160,
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+      },
+      "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+    },
+    "version": "4.15.4"
+  },
+  "solver_before": {
+    "binding_files": {
+      "__init__.py": {
+        "bytes": 210,
+        "sha256": "53c4529a01f38e7c0d593b7548c79e0d7398aa09f7d7cbd1773470859ee2febd"
+      },
+      "z3.py": {
+        "bytes": 348590,
+        "sha256": "928428b680721433616cd2ca6662c1ada979f4f322ccdd3825b09b5237dc7f26"
+      },
+      "z3consts.py": {
+        "bytes": 8062,
+        "sha256": "59737a55612e9bddb33f7ec4a27db9fbc880a92053fa8a88919fcc934e1f7573"
+      },
+      "z3core.py": {
+        "bytes": 202811,
+        "sha256": "801867d32d0eb6525c00a3dfeff2a877590c74fc0cb776d6cde1d4e7b8aa6d7f"
+      },
+      "z3num.py": {
+        "bytes": 16090,
+        "sha256": "d7ad7cceb560867f55dcbd87c5866e1c365fddec92faa22321bf91b60c431dee"
+      },
+      "z3poly.py": {
+        "bytes": 1113,
+        "sha256": "fd06029418e5899b300fe3b3a300d110c8e174e633cba8b751314f22a583394e"
+      },
+      "z3printer.py": {
+        "bytes": 46300,
+        "sha256": "714f9fa34a1da9281bdc1a98d8e89d650daca6e99cd1839d325c4d3605a99730"
+      },
+      "z3rcf.py": {
+        "bytes": 5039,
+        "sha256": "504e0339b1bb06075c19ca52e51457716671218a2f2191d0c9754e0b75bede87"
+      },
+      "z3types.py": {
+        "bytes": 4883,
+        "sha256": "ba728354b4a9ee40bcfbd899f405d904bc4bb023e41807044c06c318548c3080"
+      },
+      "z3util.py": {
+        "bytes": 11387,
+        "sha256": "7087f1bbb0119e0e8f545d70cba9a21446ff267cda1289e55b3c2e4e644effd9"
+      }
+    },
+    "library": {
+      "bytes": 22597712,
+      "sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3"
+    },
+    "name": "Z3",
+    "python": {
+      "executable": {
+        "bytes": 7477160,
+        "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+      },
+      "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+    },
+    "version": "4.15.4"
+  },
+  "status": "smt_validated_not_executed",
+  "target": "arm64-apple-macos13",
+  "timeout_ms": 15000
+}

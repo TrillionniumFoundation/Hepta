@@ -1,0 +1,136 @@
+{
+  "ARM_target_executions": 0,
+  "consumer": {
+    "ARM_target_executions": 0,
+    "cases": [
+      {
+        "checker_sha256": "15045dcbc43565ad92d4549ae6d624c41138b299265ff970ce2236cdb4e4d3ba",
+        "instructions": 11,
+        "name": "canonical-macho",
+        "object_sha256": "fa7e7b62d462d2030735c9d3d40237964361215ca151e0c0a574fee326462352",
+        "proof_sha256": "afba924a03cc3a038f46efc5906c32f5969a11b477cf8be556df56fefef76b62",
+        "queries": [
+          {
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat",
+            "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+          },
+          {
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat",
+            "sha256": "e482604110c12744ee88afb64afa4b64a374038e410eeb99b13bbbf3bf7fda67"
+          },
+          {
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat",
+            "sha256": "36935111e5a6e8c29f7bd74fc7090ede132be289dbe5423030a561f475296fb9"
+          },
+          {
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat",
+            "sha256": "af1337a67a6f01b7ecb91688b907634e83104739b25e833443a9ea8661f30993"
+          },
+          {
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat",
+            "sha256": "63c4e0d5f85d27e27a071348b1ae302f9bc4ed261982c4930a0948a0de188f6f"
+          }
+        ],
+        "solver_version": "4.15.4",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "checker_sha256": "15045dcbc43565ad92d4549ae6d624c41138b299265ff970ce2236cdb4e4d3ba",
+        "instructions": 5,
+        "name": "noncanonical-elf",
+        "object_sha256": "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f",
+        "proof_sha256": "a39f457594b6d76c4b96574187cf0b0d9699f59f344051137e63f73d41728679",
+        "queries": [
+          {
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat",
+            "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+          },
+          {
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat",
+            "sha256": "81f2f2e28a9e5f18210f2f7ecbea60a79d494b4b6a2437f107c076f45679db83"
+          },
+          {
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat",
+            "sha256": "ec0ebbfc0a171161fccca5bd46bdfb85e824daab717b2f79315e75135fe0c545"
+          },
+          {
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat",
+            "sha256": "4eed8e87f2969689d5ffe163e761addb546c142409aa5e095c95b020895dbe3a"
+          },
+          {
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat",
+            "sha256": "63c4e0d5f85d27e27a071348b1ae302f9bc4ed261982c4930a0948a0de188f6f"
+          }
+        ],
+        "solver_version": "4.15.4",
+        "target": "aarch64-linux-android"
+      }
+    ],
+    "producer_or_checkout_imports": false,
+    "status": "PASS",
+    "subprocesses_started": false
+  },
+  "current_cold_qualified": false,
+  "git_clean": true,
+  "head": "a8bd21ceda8a5ff07501f7db2b34221ecd9c2326",
+  "head_unchanged": true,
+  "packages": {
+    "sdist": {
+      "bytes": 5930794,
+      "filename": "hia_core-0.3.0.tar.gz",
+      "sha256": "390102b23b82838ca471455972cc60ca740182376bb1e7ee09870dce3f579313"
+    },
+    "wheel": {
+      "bytes": 4641527,
+      "filename": "hia_core-0.3.0-py3-none-any.whl",
+      "sha256": "e30a0bb8c02be571dc661618d8e269a21a9ca8d312b0993459db6f7b1ee2cc70"
+    }
+  },
+  "schema": "hia.audit.installed-arm64-object.v1",
+  "source_before_after_equal": true,
+  "source_guide_exact_in_sdist": true,
+  "source_guide_not_promoted_to_Agent_resource": true,
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "sdist",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "682694e4a9661e6c27a888eb547a88dcb6b3596c774596e20628c57797bc7f80",
+      "wall_ns": 1717382143
+    },
+    {
+      "name": "wheel",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e49e259437aafdc2d787065a4576dd933e9428b5742160584a7d604e2be34ec1",
+      "wall_ns": 1266602503
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "cd2c971046f7654d9aca04f2b3243c8d18070c89d45f65275a9515b980cb6177",
+      "wall_ns": 364770639
+    },
+    {
+      "name": "installed-consumer",
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "3e77c5dcd85c0a529770540f6c48cc4cc4c28b658791e7d6f55cfc9d6293e6a6",
+      "wall_ns": 314965769
+    }
+  ],
+  "tracked_files": 3174,
+  "tree": "bdd32159bdc414df2f89a407f6065135557a06c1"
+}
