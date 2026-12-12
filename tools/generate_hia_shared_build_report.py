@@ -572,12 +572,34 @@ PLAN_MEMBER = '  "machine_plan_sha256": '
 PLAN_NULL = 'null,\n'
 
 
-def append_function(name, literal):
+def literal_appends(raw, *, indent='    ', compact_literals=True):
+    """Share fixed HIA call sequences without changing byte-store semantics."""
+    lines = []
+    start = 0
+    if compact_literals:
+        for count in (8, 4, 2):
+            extent = count * 8
+            while len(raw) - start >= extent:
+                words = [str(int.from_bytes(raw[offset:offset + 8], 'little'))
+                         for offset in range(start, start + extent, 8)]
+                lines.append(f'{indent}at = append_words_{count}(o, at, ' + ', '.join(words) + ')')
+                start += extent
+        if 8 < len(raw) - start < 16:
+            first = int.from_bytes(raw[start:start + 8], 'little')
+            tail = raw[start + 8:]
+            lines.append(f'{indent}at = append_word_tail(o, at, {first}, '
+                         f"{int.from_bytes(tail, 'little')}, {len(tail)})")
+            start = len(raw)
+    for offset in range(start, len(raw), 8):
+        part = raw[offset:offset + 8]
+        lines.append(f"{indent}at = append_word(o, at, {int.from_bytes(part, 'little')}, {len(part)})")
+    return lines
+
+
+def append_function(name, literal, *, compact_literals=True):
     source = f'\ndef {name}(o:mutbuf, at:u64) -> u64:\n'
     raw = literal.encode('ascii')
-    for start in range(0, len(raw), 8):
-        part = raw[start:start + 8]
-        source += f"    at = append_word(o, at, {int.from_bytes(part, 'little')}, {len(part)})\n"
+    source += ''.join(line + '\n' for line in literal_appends(raw, compact_literals=compact_literals))
     return source + '    return at\n'
 
 
@@ -900,7 +922,7 @@ def append_checked_validation(s:readbuf, o:mutbuf, at:u64, n:u64) -> u64:
 '''
 
 
-def report_literals(template):
+def report_literals(template, *, compact_literals=True):
     lines = []
     for line in template.splitlines():
         expression = line.strip()
@@ -909,19 +931,16 @@ def report_literals(template):
             continue
         raw = ast.literal_eval(expression[4:-1]).encode('ascii')
         indent = line[:-len(line.lstrip())]
-        for offset in range(0, len(raw), 8):
-            part = raw[offset:offset + 8]
-            word = int.from_bytes(part, 'little')
-            lines.append(f'{indent}at = append_word(o, at, {word}, {len(part)})')
+        lines.extend(literal_appends(raw, indent=indent, compact_literals=compact_literals))
     return '\n'.join(lines)
 
 
-def source_program():
+def source_program(*, compact_literals=True):
     capture = Path(__file__).with_name('hia_core_edit_build_object.S').read_bytes()
     hardware_report = SIMD_REPORT.replace('SIMD_CAPTURE_SOURCE_SHA', sha256(capture).hexdigest())
-    source = (SOURCE.replace('@SIMD_REPORT@', report_literals(hardware_report))
-              .replace('@CHECKED_REPORT@', report_literals(CHECKED_REPORT))
-              .replace('@REGISTER_REPORT@', report_literals(register.source_program()))
+    source = (SOURCE.replace('@SIMD_REPORT@', report_literals(hardware_report, compact_literals=compact_literals))
+              .replace('@CHECKED_REPORT@', report_literals(CHECKED_REPORT, compact_literals=compact_literals))
+              .replace('@REGISTER_REPORT@', report_literals(register.source_program(), compact_literals=compact_literals))
               .replace('REGISTER_BUILD_INPUT', str(int.from_bytes(register.REPORT_MAGIC, 'little')))
               .replace('REGISTER_OBJECT_INPUT', str(int.from_bytes(register.OBJECT_REQUEST, 'little')))
               .replace('CHECKED_INPUT_MAGIC', str(int.from_bytes(CHECKED_MAGIC, 'little')))
@@ -947,7 +966,7 @@ def source_program():
               .replace('TOOLCHAIN_LINE_SIZE', str(len(TOOLCHAIN_LINE)))
               .replace('EXPORT_PREFIX_SIZE', str(len('  "exports": '))))
     for name, literal in LITERALS.items():
-        source += append_function(name, literal)
+        source += append_function(name, literal, compact_literals=compact_literals)
     source += match_function('object_line', OBJECT_LINE)
     source += match_function('toolchain_line', TOOLCHAIN_LINE)
     for key in ('schema', 'status', 'claims'):
@@ -963,7 +982,7 @@ def source_program():
         source += f'    if has_{name}(s, at) != 0:\n        return {index}\n'
     source += '    return 0\n'
     for index, symbol in enumerate(IMPORTS):
-        source += append_function(f'import_{index}', f'"{symbol}"')
+        source += append_function(f'import_{index}', f'"{symbol}"', compact_literals=compact_literals)
         source += match_function(f'has_import_{index}', symbol)
     source += '\ndef import_bit(s:readbuf, at:u64, size:u64) -> u64:\n'
     for index, symbol in enumerate(IMPORTS):
@@ -978,7 +997,21 @@ def source_program():
                    f'        at = import_{index}(o, at)\n        written = 1\n')
     source += '    return import_end(o, at)\n'
     for name, literal in INPUT_ERROR_LITERALS.items():
-        source += append_function(name, literal)
+        source += append_function(name, literal, compact_literals=compact_literals)
+    if compact_literals:
+        # Keep every original call and its order, including the exact partial
+        # write before a bounds trap. Ten parameters fit the existing sixteen-
+        # parameter HIA envelope. Only repeated caller code is shared.
+        for count in (8, 4, 2):
+            parameters = ', '.join(f'word{i}:u64' for i in range(count))
+            source += f'\n\ndef append_words_{count}(o:mutbuf, at:u64, {parameters}) -> u64:\n'
+            for i in range(count):
+                source += f'    at = append_word(o, at, word{i}, 8)\n'
+            source += '    return at\n'
+        source += '''\n\ndef append_word_tail(o:mutbuf, at:u64, first:u64, last:u64, size:u64) -> u64:
+    at = append_word(o, at, first, 8)
+    return append_word(o, at, last, size)
+'''
     return source
 
 
@@ -993,8 +1026,8 @@ class ReportBuilder(WorkerRequestBuilder):
         return super().expr(expression)
 
 
-def document():
-    nodes = ast.parse(source_program()).body
+def document(*, compact_literals=True):
+    nodes = ast.parse(source_program(compact_literals=compact_literals)).body
     names = {node.name: f'f{index}' for index, node in enumerate(nodes)}
     signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)
                   for node in nodes}

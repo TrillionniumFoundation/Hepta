@@ -43,3 +43,11 @@ relaxing a budget, disabling tracing or changing the output-path guard.
 This result qualifies the named complete cold campaign. It does not claim
 installed Worker or MCP behavior, activation, retirement of old running
 references, whole native delivery, or qualification of a later Git commit.
+
+## Ordinary release link input repair
+
+The native ordinary release on `5e29f485` reached the final nominal object link with an 8,442,406-byte packed input. The static linker correctly refused it with exit 3 at its unchanged 8,388,608-byte limit. The outer release owner returned 74.
+
+The shared report source now groups fixed literal appends through four small HIA helpers. Expanding those calls recovers every complete original function; the helpers keep each byte store and its ordering, including partial writes before bounds traps. The original 16-parameter, source, image and linker limits remain unchanged. Native compiler output shrank from 542,621 to 486,758 bytes. All 33 actual native component comparisons passed, as did five source controls. The report also regenerates its stale embedded adapter fingerprint from the actual adapter bytes. The expanded comparison reference uses that same current fingerprint.
+
+`native-release-link-budget.json` records the failed release, native component observations and actual native contract-producer output. These are component results. A fresh complete cold replay and ordinary release remain required before marking this repair as a complete release qualification.
