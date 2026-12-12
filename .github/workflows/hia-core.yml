@@ -1,6 +1,17 @@
 name: HIA Core-only
 on: [push, pull_request, workflow_dispatch]
 jobs:
+  constructor-consumer-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Current constructor consumers and strict retained domains
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_current_constructor_consumers
   source:
     runs-on: ubuntu-latest
     steps:
