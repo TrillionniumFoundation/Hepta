@@ -30,6 +30,7 @@ SOURCE_FILES = (
     'tools/hia_selfhost_keyword_names.py',
     'tests/test_hia_selfhost_keyword_modules.py',
     'tests/test_hia_selfhost_keyword_delivery.py',
+    'tests/test_hia_selfhost_keyword_child_snapshot.py',
     'docs/HIA_AGENT_SELFHOST_SHARED_V1.md',
     'tests/test_hia_agent_selfhost_shared.py',
     'docs/HIA_SELFHOST_SCALAR_SHARED_V1.md',
