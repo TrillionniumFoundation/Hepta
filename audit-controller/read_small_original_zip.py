@@ -127,8 +127,7 @@ def main():
       and os.environ.get("GITHUB_EVENT_NAME")=="push"
       and os.environ.get("GITHUB_REF")==config["controller_ref"],
       "same-repository token and exact separate carrier branch required")
-    require(config["controller_ref"] in ("refs/heads/audit/small-original-zip-a6095",
-      "refs/heads/audit/small-original-zip-keyword-a6095"),
+    require(config["controller_ref"] == "refs/heads/audit/small-original-zip-nested-a6095",
       "fixed independently reviewed carrier ref required")
     require(sys.version_info[:3]==(3,14,10),"official parser runtime3.14.10 required")
     require(not any(k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST") for k in os.environ),
