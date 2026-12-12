@@ -148,6 +148,19 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertIn('            ${{ runner.temp }}/arm64-object-container-fixture/',
                       step('Preserve actual cold failure and stage evidence'))
 
+    def test_arm64_scalar_lowering_ci_keeps_exact_cold_and_complete_execution(self):
+        name = 'Native HIA whole-function A64 lowering and installed container controls'
+        self._assert_complete_native_ci(name, 'PYA64LOWERING')
+        self.assertIn("loadTestsFromName('tests.test_hia_arm64_scalar_lowering_native')", script(name))
+        self.assertIn('          HEPTA_HIA_ARM64_SCALAR_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_ARM64_SCALAR_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-lowering-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests'",
+                      script('Core source and independent reference controls'))
+        self.assertIn('            ${{ runner.temp }}/arm64-scalar-lowering-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):
         name = 'Native execution budgets and both request-journal lifecycles'
         self._assert_complete_native_ci(name, 'PYBUDGET')
