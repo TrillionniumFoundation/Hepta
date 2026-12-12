@@ -59,9 +59,11 @@ jobs:
           python -B -c 'import json,os; from pathlib import Path; p=Path("/sys/fs/cgroup"); print(json.dumps({"cpu_count":os.cpu_count(),"cpu_affinity":sorted(os.sched_getaffinity(0)),"load_average":os.getloadavg(),"cpu_model":next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),None),"cgroup":{n:(p/n).read_text() for n in ("cpu.max","cpu.stat","cpu.pressure","memory.max") if (p/n).is_file()}},sort_keys=True))'
           # Refusal fixtures and the actual cold producer have separate output
           # directories. Require both original gates before consuming the report.
+          # Finish the complete controls before starting the timed native cold run.
           HIA_CONTROLS_TMP="$RUNNER_TEMP/verified-cold-controls-tmp"
           HIA_COLD_TMP="$RUNNER_TEMP/verified-cold-producer-tmp"
           mkdir -m 700 "$HIA_CONTROLS_TMP" "$HIA_COLD_TMP"
+          HIA_CONTROLS_STATUS=0
           TMPDIR="$HIA_CONTROLS_TMP" python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_safe_core_artifact_scope \
             tests.test_hia_native_cold_component \
@@ -76,12 +78,9 @@ jobs:
             tests.test_hia_seed_private_literals \
             tests.test_hia_seed_endian_composition \
             tests.test_hia_general_cnf_source_closure \
-            tests.test_hia_cold_chunk_digest_memo >"$RUNNER_TEMP/verified-cold-controls.log" 2>&1 &
-          HIA_CONTROLS_PID=$!
+            tests.test_hia_cold_chunk_digest_memo >"$RUNNER_TEMP/verified-cold-controls.log" 2>&1 || HIA_CONTROLS_STATUS=$?
           HIA_COLD_STATUS=0
           TMPDIR="$HIA_COLD_TMP" python -B tools/replay_hia_native_cold.py --output "$RUNNER_TEMP/verified-native-cold.json" || HIA_COLD_STATUS=$?
-          HIA_CONTROLS_STATUS=0
-          wait "$HIA_CONTROLS_PID" || HIA_CONTROLS_STATUS=$?
           cat "$RUNNER_TEMP/verified-cold-controls.log"
           if (( HIA_COLD_STATUS != 0 )); then exit "$HIA_COLD_STATUS"; fi
           if (( HIA_CONTROLS_STATUS != 0 )); then exit "$HIA_CONTROLS_STATUS"; fi
