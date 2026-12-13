@@ -10,6 +10,26 @@
 
 ## 原件复核后的当前状态
 
+### 新进度（2026-12-13 14:35 EST / 19:35 UTC）
+
+当前仍未完成全系统闭环。新结果各自绑定来源，不能拼成一条已通过的整套验收。
+
+| 工作 | 本轮实际结果 | 未完成范围 |
+| --- | --- | --- |
+| 1888 原生链 9edc26e5 | post、release、安装、校验、安装源码重建五阶段成功，1967.525秒；首次与重建包335935663字节及205字节回执完全同，10992全源未变 | 默认双配置与完整Worker/MCP仍未通过该新来源验收 |
+| 枚举消费者 7e59285f | 原外层成功终态已确认；root全解194成员/4434279字节，独立ELF/加载字节/5120完整RAX公式及13拒绝例复核通过 | 有限v7与x86范围；根未重新执行native |
+| 构造逻辑 A7 785af4c7 | 30源码控制、368实际native、2154 captures和15检查全通过，152.955秒；1830+3/120秒预算及物理读取检查保持 | B4组合待原900秒源码门及1830秒普通入口；B3旧超时保留 |
+| Runtime 45ce | release成功；独立保管及依赖核对通过；实际协议预检中native正常，参考程序exit2拒绝controller参数，完整1146启动0 | 正在d022完整controller链上做最小c703新来源，须单独构建/预检/协议验收 |
+| Runtime69d原件 | root全读237成员/156993655字节及141309143字节报告；112断言、十x86进程/1030观测/4120完整RAX/50有界证明记录相符；八ARM原终态和40查询相符 | ARM该组目标执行false；所选包无x86原查询文本；45ce官方CI49151425348另行观察 |
+
+完整新增原件：[1888发布重建](https://github.com/TrillionniumFoundation/Hepta/tree/b1ef2b41c69e1f284205a07ce51e1d9a721efabb/docs/audit/evidence/core08-enum-1888-9edc26e5-7e59285f/post-release-continuation)、[协议两次失败](https://github.com/TrillionniumFoundation/Hepta/tree/71a2f499ba0df363592fd5eb77d0d9055e5a5cb6/docs/audit/evidence/protocol-c703-source-reference-45ce-38b4)、[Runtime官方原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/a94c88c438e4dacea9fd80e36d0eb168f50e40e1/docs/audit/evidence/runtime69d-official-audited-20261213)。
+
+根审计复核源代码、完整原输出、失败记录与机器可读进度见 [root-review-20261213-1935-38b4](../evidence/root-review-20261213-1935-38b4/README.md)。根未重新读整个335MB包，完整包字节比较由原执行owner完成。两次协议失败均保留：第一次是根观察器混淆源码摘要与ELF摘要、未启动两端；第二次才是实际CLI不支持。新的source reference不能忽略controller参数或迁移旧绿色结果。
+
+
+以下保留18:36 UTC历史基线，当前以新增进度为准。
+
+
 更新观察：2026-12-13 13:36 EST / 18:36 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
 
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。

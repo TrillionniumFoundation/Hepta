@@ -1,0 +1,32 @@
+{
+  "schema": "hepta.audit.root-readonly-review-failures.v1",
+  "native_or_solver_execution": false,
+  "failures": [
+    {
+      "attempt": "reader-v1",
+      "source_sha256": "d9c08e7680d5a3fdfedaa2ac9c1546c45df132bf19e953b438597c474ea7fc51",
+      "result": {
+        "chunk_id": "07a69a",
+        "wall_time_seconds": 0.045079324,
+        "exit_code": 1,
+        "original_token_count": 96,
+        "output": "Traceback (most recent call last):\r\n  File \"<string>\", line 16, in <module>\r\n  File \"<string>\", line 6, in check\r\nAssertionError: {'bytes': 65537, 'decoded_bytes': 49152, 'decoded_sha256': 'ae7fa1f8268a26b103dd710795141c795b5897e197b5c4d5acf10c03abe9e6a9', 'file': 'parts/originals.tar.xz.part-000.b64', 'sha256': 'fa96b6f28fe3849c27ac34b8ea810853f8b1f63aab798f8054c91648731400fd'}\r\n"
+      },
+      "cause": "Mixed buffered text/binary stdin; changed to consistently read ASCII text lines."
+    },
+    {
+      "attempt": "reader-v2",
+      "source_sha256": "c2a305c98de5ee183934e46e1b0701c3fac229a6c27bfbac59305e3afa86ac76",
+      "result": {
+        "chunk_id": "179464",
+        "wall_time_seconds": 0.718051945,
+        "exit_code": 1,
+        "original_token_count": 215,
+        "output": "{\"path\":[\"selfhost_scalar_leaf_execution\",\"measurements\",\"native_runs\",\"baseline\"],\"sample\":null,\"shape\":{\"normal\":{\"keys\":[\"execution_queries\",\"execution_subject\",\"report\",\"returncode\",\"selfhost_execution_profile\",\"started\",\"status\",\"stderr_sha256\",\"stdout_sha256\",\"termination_confirmed\",\"wall_ns\"]},\"total_native_ns\":\"110466\",\"traps\":{\"first_keys\":null,\"length\":0}}}\r\n{\"path\":[\"selfhost_scalar_leaf_execution\",\"lease_observations\",0],\"sample\":null,\"shape\":{\"argument\":255,\"lease\":{\"keys\":[\"artifact\",\"generation\",\"id\",\"slot\"]},\"observation\":{\"keys\":[\"artifact\",\"execution_receipt\",\"generation\",\"selfhost_execution_profile\",\"status\",\"termination_confirmed\",\"values\"]},\"receipt\":{\"keys\":[\"arguments\",\"budget_scope\",\"function\",\"lease\",\"outcome\",\"schema\"]}}}\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 43, in <module>\r\nKeyError: 'validation'\r\n"
+      },
+      "cause": "Inspection selected a missing validation key at envelope level; final review used original report paths."
+    }
+  ],
+  "final_process_exit_code": 0,
+  "raw_metadata_integer_values_preserved": true
+}
