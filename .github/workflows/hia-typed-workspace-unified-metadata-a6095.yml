@@ -1,0 +1,172 @@
+name: HIA word unroll official metadata and thirty source plus summary blobs
+on:
+  push:
+    branches:
+      - audit/hia-json-word-unroll-metadata-a6095
+permissions:
+  contents: read
+concurrency:
+  group: hia-json-word-unroll-metadata-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  metadata:
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      input_sha256: ${{ steps.prepare.outputs.input_sha256 }}
+      metadata_outcome: ${{ steps.metadata.outcome }}
+      collector_outcome: ${{ steps.collect.outcome }}
+      receipt_sha256: ${{ steps.collect.outputs.receipt_sha256 }}
+      source_manifest_sha256: ${{ steps.collect.outputs.source_manifest_sha256 }}
+      projection_sha256: ${{ steps.collect.outputs.projection_sha256 }}
+      candidate_tree: ${{ steps.collect.outputs.candidate_tree }}
+      artifact_id: ${{ steps.archive.outputs.artifact-id }}
+      artifact_digest: ${{ steps.archive.outputs.artifact-digest }}
+    steps:
+      - name: Checkout the isolated controller tree
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Checkout the exact integrated source ancestor
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 6e0909949a1340a1f9a8861ac09895d13614bba5
+          path: source-integrated
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the official source workflow Python pin
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the official source-only dependency
+        timeout-minutes: 2
+        run: python -m pip --quiet --disable-pip-version-check --retries 0 --timeout 30 install jsonschema==4.26.0
+      - name: Prepare and bind the independent exact source metadata input
+        id: prepare
+        timeout-minutes: 2
+        run: python -I -B controller/audit-controller/github_unified_prepare_v1.py
+      - name: Run original owned metadata boundaries, 180 seconds plus 3 cleanup
+        id: metadata
+        timeout-minutes: 4
+        env:
+          INPUT_SHA: ${{ steps.prepare.outputs.input_sha256 }}
+        run: |
+          task="$RUNNER_TEMP/hepta-integrated-source-github-metadata-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -I -B "$task/methods/github_unified_metadata_launcher_v1.py" "$task/frozen-inputs/metadata-input.json" "$INPUT_SHA"
+      - name: Preserve bounded original records and successful publication digests
+        id: collect
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          INPUT_SHA: ${{ steps.prepare.outputs.input_sha256 }}
+        run: |
+          task="$RUNNER_TEMP/hepta-integrated-source-github-metadata-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -I -B "$task/methods/github_unified_collect_v1.py" "$task/frozen-inputs/metadata-input.json" "$INPUT_SHA" "${{ steps.metadata.outcome }}"
+      - name: Retain original evidence and all thirty generated source byte strings
+        id: archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-integrated-source-metadata-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/frozen-inputs/
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/methods/
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SELFHOST_CORE_SUPPORT.json
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/agent_data_json.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/agent_journal.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/agent_snapshot_json.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/arm64_scalar_packet.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_frontend.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_linker.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_object.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/composite_types.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_admission.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_json_frontend.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_patch.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_workspace_facts.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_workspace_json.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/core_workspace_materialize.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/function_shape.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/json_canonical.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/json_decode.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/json_preflight.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/nominal_json.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/program_shape.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/scalar_helper_module_frontend.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/scalar_helper_module_object.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/selfhost_keyword_core.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/selfhost_keyword_table.hepta
+            ${{ runner.temp }}/hepta-integrated-source-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/worker_request.hepta
+  publish_derived:
+    needs: metadata
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' && needs.metadata.result == 'success' }}
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout only the fixed isolated publisher controller
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select isolated pinned Python for the stdlib-only publisher
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Download only the artifact returned by this successful metadata job
+        uses: actions/download-artifact@v4
+        timeout-minutes: 2
+        with:
+          artifact-ids: ${{ needs.metadata.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/hepta-integrated-publisher-input-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish thirty source blobs and one original summary without refs or product execution
+        id: publish
+        timeout-minutes: 2
+        env:
+          HIA_BLOB_PUBLISH_TOKEN: ${{ github.token }}
+          METADATA_JOB_RESULT: ${{ needs.metadata.result }}
+          METADATA_STEP_OUTCOME: ${{ needs.metadata.outputs.metadata_outcome }}
+          COLLECTOR_STEP_OUTCOME: ${{ needs.metadata.outputs.collector_outcome }}
+          ORIGINAL_INPUT_SHA: ${{ needs.metadata.outputs.input_sha256 }}
+          ORIGINAL_RECEIPT_SHA: ${{ needs.metadata.outputs.receipt_sha256 }}
+          ORIGINAL_MAP_SHA: ${{ needs.metadata.outputs.source_manifest_sha256 }}
+          ORIGINAL_PROJECTION_SHA: ${{ needs.metadata.outputs.projection_sha256 }}
+          ORIGINAL_CANDIDATE_TREE: ${{ needs.metadata.outputs.candidate_tree }}
+          ORIGINAL_ARTIFACT_ID: ${{ needs.metadata.outputs.artifact_id }}
+          ORIGINAL_ARTIFACT_DIGEST: ${{ needs.metadata.outputs.artifact_digest }}
+        run: |
+          publisher_input="$RUNNER_TEMP/hepta-integrated-publisher-input-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          /usr/bin/timeout --signal=TERM --kill-after=3s 60s python -I -B controller/audit-controller/github_integrated_publish_blobs_v1.py "$publisher_input"
+      - name: Preserve original publisher responses even if a POST or final deadline fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-integrated-original-blob-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 1
+          path: ${{ runner.temp }}/hepta-integrated-publisher-evidence-${{ github.run_id }}-${{ github.run_attempt }}/
