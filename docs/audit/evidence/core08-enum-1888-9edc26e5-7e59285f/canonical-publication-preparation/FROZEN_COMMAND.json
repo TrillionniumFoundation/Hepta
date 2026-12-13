@@ -1,0 +1,32 @@
+{
+  "schema": "hepta.audit.enum-1888-canonical-publication-frozen-command.v1",
+  "prepared_only": true,
+  "launched": false,
+  "expected_prior_job": "1a270bfd863-10ced-1495d",
+  "required_prior_status": "succeeded",
+  "observer": {
+    "bytes": 10857,
+    "sha256": "5fba94a4614e7449583ca475f83e618f8e8449e4a1858f7310d85bceee5df931"
+  },
+  "request": {
+    "host": "ai395",
+    "executable": "/usr/bin/python3",
+    "args": [
+      "-I",
+      "-B",
+      "-c",
+      "from pathlib import Path\nimport hashlib,json,subprocess,sys,time\nbase=Path(\"/home/qq/hia-audit-38b4-20261213/core08-enum-native-closed-1888-38b4\")\nscript=base/\"canonical-publication-preparation-v1/produce-canonical-publication.py\"\nplan=base/\"canonical-publication-preparation-v1/PLAN.json\"\ndef pin(data):return {\"bytes\":len(data),\"sha256\":hashlib.sha256(data).hexdigest()}\nexpected={\"bytes\":10857,\"sha256\":\"5fba94a4614e7449583ca475f83e618f8e8449e4a1858f7310d85bceee5df931\"}\nassert pin(script.read_bytes())==expected\nassert pin(plan.read_bytes())=={\"bytes\":989,\"sha256\":\"9f009a6be9d8c98a54a0783186d5579a94458a84dcd278aa74ee9ff7f9848e0d\"}\nprevious_path=base/\"native-post-release-v1/qualification.json\"\nprevious_raw=previous_path.read_bytes();previous=json.loads(previous_raw)\nassert previous[\"schema\"]==\"hepta.audit.enum-1888-native-post-release-continuation.v1\"\nassert previous[\"passed\"] is True and previous[\"source_head\"]==\"9edc26e5e1af676d639a956b95bd8268ebc9b9cd\"\nassert previous[\"cold_executed_by_this_observer\"] is False\nassert [r[\"label\"] for r in previous[\"commands\"]]==[\"post-bootstrap\",\"ordinary-release\",\"depot-install\",\"depot-verify\",\"installed-source-rebuild\"]\nassert all(r[\"returncode\"]==0 and r[\"leader_terminal\"] and r[\"process_group_terminal\"] for r in previous[\"commands\"])\nattempt=base/\"canonical-publication-attempt-v1\";attempt.mkdir(mode=0o700)\nargv=[\"/usr/bin/python3\",\"-I\",\"-B\",str(script)]\nstarted=time.monotonic_ns()\nwith (attempt/\"stdout\").open(\"xb\") as so,(attempt/\"stderr\").open(\"xb\") as se:\n result=subprocess.run(argv,cwd=base/\"Hepta\",stdout=so,stderr=se,check=False)\nafter=pin(script.read_bytes());owner_path=base/\"normal-publication-v1/OWNER.json\"\nowner_raw=owner_path.read_bytes() if owner_path.is_file() else b\"\"\nowner=json.loads(owner_raw) if owner_raw else {}\nreport={\"schema\":\"hepta.audit.enum-1888-canonical-publication-attempt.v1\",\"returncode\":result.returncode,\"elapsed_ns\":time.monotonic_ns()-started,\"observer_before\":expected,\"observer_after\":after,\"observer_unchanged\":after==expected,\"argv\":argv,\"source_head\":\"9edc26e5e1af676d639a956b95bd8268ebc9b9cd\",\"prior_post_release\":pin(previous_raw),\"prior_post_release_unchanged\":previous_path.read_bytes()==previous_raw,\"owner\":None if not owner_raw else {\"path\":str(owner_path),**pin(owner_raw)},\"stdout\":pin((attempt/\"stdout\").read_bytes()),\"stderr\":pin((attempt/\"stderr\").read_bytes()),\"new_cold_executed\":False,\"whole_native_delivery_qualified\":False,\"default_public_both_profiles_qualified\":False,\"production_activated\":False}\nreport[\"passed\"]=result.returncode==0 and after==expected and report[\"prior_post_release_unchanged\"] and owner.get(\"passed\") is True\n(attempt/\"RESULT.json\").write_text(json.dumps(report,sort_keys=True,indent=2)+\"\\n\")\nprint(json.dumps(report,sort_keys=True),flush=True)\nraise SystemExit(0 if report[\"passed\"] else 1)\n"
+    ],
+    "cwd": "/home/qq/hia-audit-38b4-20261213/core08-enum-native-closed-1888-38b4/Hepta",
+    "nice": 10,
+    "timeout_seconds": 5400,
+    "idempotency_key": "hia-audit-38b4-enum-1888-canonical-thirteen-product-publication-v1"
+  },
+  "internal_native_budgets_changed": false,
+  "source_head": "9edc26e5e1af676d639a956b95bd8268ebc9b9cd",
+  "source_tree": "dee16ef13ffdb1a562b9fa420e8bd8b6c869004d",
+  "previous_cold_sha256": "c7498be0d5ae2244a675da80796b9e8a112578b64ff1f236b1b041e9e02f77de",
+  "new_cold_executed": false,
+  "prior_reports_copied_or_rewritten": false,
+  "following_report_digests_derived_from_new_preceding_outputs": true
+}
