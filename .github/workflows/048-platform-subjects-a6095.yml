@@ -2,7 +2,7 @@ name: Exact 048 raw-worker platform subjects
 on:
   push:
     branches:
-      - audit/048-six-owner-platform-jsonschema-mode-a6095
+      - audit/048-six-owner-platform-dependency-modes-a6095
 permissions:
   contents: read
   actions: read
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   produce:
-    if: github.repository == 'TrillionniumFoundation/Hepta'
+    if: true && github.repository == 'TrillionniumFoundation/Hepta'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +44,7 @@ jobs:
         timeout-minutes: 3
         env:
           GH_READ_TOKEN: ${{ github.token }}
-          INPUT_SHA: 1edeff8364bdb2006e1ff3005fc3e71ba4c3894e0a26b47fdb2c8631335723b0
+          INPUT_SHA: 2c14b1bba840d46387048a2ce4b956341cb758e8b234ec0075cbbb4730b0aae3
         run: |
           set -euo pipefail
           /usr/bin/timeout --signal=TERM --kill-after=3s 90s python -B controller/audit-controller/prepare_platform_hosted.py "${GITHUB_WORKSPACE}/controller/audit-controller/hosted-materials-input.json" "$INPUT_SHA"

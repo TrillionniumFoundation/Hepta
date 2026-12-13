@@ -32,8 +32,8 @@ from platform_producer_common import (
 )
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "refs/heads/audit/048-six-owner-platform-jsonschema-mode-a6095"
-CONTROLLER_PARENT = "6427740d7330c2857243411ef86f976e49cb6c5c"
+BRANCH = "refs/heads/audit/048-six-owner-platform-dependency-modes-a6095"
+CONTROLLER_PARENT = "a229547ddc8dd7cbe84172b55db925e9620c7798"
 ORIGINAL_ROOT = Path("/home/runner/work/_temp")
 PYTHON_ARGV = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python"
 PYTHON_RESOLVED = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14"
@@ -829,68 +829,313 @@ def prepare_jsonschema_script_environment(config, result):
             os.close(fd)
 
 
-def observe_dependencies(result):
-    # These are diagnostic named-path snapshots, not the internal read_file
-    # fstat sample or an atomic proof about concurrent filesystem changes.
+def dependency_mode_policy():
+    # Versions other than jsonschema were observations in a229, not old pins.
+    # This new repair policy closes eligibility to those exact observed versions.
+    return {
+        "schema": "hepta.audit.host048-closed-dependency-mode-policy.v1",
+        "distributions": {
+            "jsonschema": "4.26.0", "jsonschema-specifications": "2025.9.1",
+            "referencing": "0.37.0", "rpds-py": "2026.9.1", "attrs": "26.1.0",
+        },
+        "site_packages": "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages",
+        "fixed_script": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/jsonschema",
+        "remove_mode_bits_octal": "0022", "per_file_bytes": 32 << 20,
+        "aggregate_bytes": 128 << 20, "maximum_file_count": 2000,
+        "mutation_requires_current_euid_owner": True,
+        "mutation_requires_single_link": True, "mutation_special_bits_allowed": False,
+        "content_write_allowed": False, "owner_change_allowed": False,
+        "sudo_allowed": False, "recursive_change_allowed": False,
+        "observations": None,
+    }
+
+
+def dependency_entries(policy):
+    """Freeze only the original five distributions' retained ordinary entries."""
+    names = ("jsonschema", "jsonschema-specifications", "referencing", "rpds-py", "attrs")
+    distributions, entries = {}, {}
+    root = Path(policy["site_packages"])
+    for name in names:
+        remaining()
+        distribution = importlib.metadata.distribution(name)
+        require(distribution.files is not None, "dependency file inventory absent")
+        version = distribution.version
+        distributions[name] = version
+        require(version == policy["distributions"][name],
+                "new dependency repair requires the exact previously observed version: " + name)
+        for item in distribution.files:
+            remaining()
+            text = str(item)
+            if text.endswith((".pyc", ".pyo")) or Path(text).name in {
+                    "RECORD", "INSTALLER", "direct_url.json", "REQUESTED"}:
+                continue
+            located = Path(distribution.locate_file(item))
+            require(located.is_absolute() and not any(ord(ch) < 32 or ord(ch) == 127
+                    for ch in str(located)), "dependency located path must be ordinary absolute text")
+            normalized = Path(os.path.normpath(str(located)))
+            resolved = located.resolve(strict=True)
+            require(resolved == normalized and resolved.resolve(strict=True) == resolved,
+                    "dependency member may not resolve through a symlink")
+            require(resolved == Path(policy["fixed_script"]) or root in resolved.parents,
+                    "dependency member outside the fixed script/site-packages boundary")
+            entries.setdefault(str(resolved), []).append({
+                "distribution": name, "version": version,
+                "item": text, "located_path": str(located), "resolved_path": str(resolved),
+            })
+            require(len(entries) <= 2000, "original dependency file-count bound")
+    require(distributions == policy["distributions"] and 1 <= len(entries) <= 2000,
+            "closed original dependency set and original file-count bound")
+    return distributions, {
+        path: sorted(rows, key=lambda row: (row["distribution"], row["item"], row["located_path"]))
+        for path, rows in sorted(entries.items())
+    }
+
+
+def dependency_parents(path):
+    remaining()
+    rows = []
+    for parent in reversed(path.parents):
+        remaining()
+        current = parent.lstat()
+        require(stat.S_ISDIR(current.st_mode) and current.st_uid in (0, os.geteuid()),
+                "dependency parent must be an ordinary root/current-user directory")
+        rows.append({"path": str(parent), "stat": identity(current)})
+    require(path.resolve(strict=True) == path, "dependency path contains a symlink")
+    return rows
+
+
+def prepare_dependency_file(path_text, frozen, index, observation):
+    """One closed member, one FD, optional removal of 022, then the old guard."""
+    path, fd = Path(path_text), None
+    state = {
+        "schema": "hepta.audit.host048-closed-dependency-file.v1",
+        "index": index, "path": path_text, "status": "FAIL", "phase": "before-capture",
+        "membership": frozen["membership"], "frozen_named_stat": frozen["stat"],
+        "before": None, "after": None, "mode_calls_attempted": 0,
+        "mode_calls_returned": 0, "confirmed_mode_changes": None,
+        "content_write_operations": 0, "owner_change_operations": 0,
+        "sudo_operations": 0, "recursive_operations": 0,
+        "original_dependency_guard_passed": False, "read_file_returned": False,
+        "qualification": False,
+    }
+    observation["current"] = state
+    folder = new_directory(OUTPUT / "dependency-provision" / ("%04d" % index))
+    record = None
+    try:
+        remaining()
+        before = path.lstat()
+        before_stat = identity(before)
+        state["named_before_stat"] = before_stat
+        state["parents_before"] = dependency_parents(path)
+        require(before_stat == frozen["stat"] and state["parents_before"] == frozen["parents"],
+                "closed dependency identity changed before capture")
+        mode = stat.S_IMODE(before.st_mode)
+        wanted = mode & ~0o022
+        require(stat.S_ISREG(before.st_mode) and before.st_uid in (0, os.geteuid())
+                and before.st_nlink >= 1 and 0 <= before.st_size <= 32 << 20,
+                "ordinary dependency with original owner and size class required")
+        if mode != wanted:
+            require(before.st_uid == os.geteuid() and before.st_nlink == 1
+                    and not mode & 0o7000,
+                    "only a current-user single-link nonspecial dependency may be narrowed")
+        remaining()
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        require(identity(os.fstat(fd)) == before_stat, "dependency changed before FD capture")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            before_raw = stream.read((32 << 20) + 1)
+        require(len(before_raw) == before.st_size and identity(os.fstat(fd)) == before_stat
+                and identity(path.lstat()) == before_stat
+                and dependency_parents(path) == state["parents_before"],
+                "complete stable dependency before capture required")
+        state["before"] = {"path": path_text, "bytes": len(before_raw),
+                          "sha256": hashlib.sha256(before_raw).hexdigest(),
+                          "git_blob": sha_blob(before_raw), "stat": before_stat}
+        remaining()
+        state["before_bytes"] = save(folder / "before.bin", before_raw)
+        remaining()
+        state["before_record"] = save_json(folder / "before.json", state["before"])
+        # A complete create-only before copy exists before any fchmod is attempted.
+        state["phase"] = "same-fd-mode"
+        remaining()
+        require(identity(os.fstat(fd)) == before_stat and identity(path.lstat()) == before_stat
+                and dependency_parents(path) == state["parents_before"],
+                "dependency changed before optional fchmod")
+        if mode != wanted:
+            state["operation"] = {"name": "fchmod", "before_mode": mode, "requested_mode": wanted}
+            state["operation_request"] = save_json(folder / "fchmod-request.json", {
+                "schema": "hepta.audit.host048-dependency-fchmod-request.v1",
+                "path": path_text, "before": state["before"],
+                "before_bytes": state["before_bytes"], "operation": state["operation"],
+                "call_returned": None, "mutation_confirmed": None,
+                "request_is_not_a_call_or_completion_receipt": True,
+            })
+            remaining()
+            require(identity(os.fstat(fd)) == before_stat and identity(path.lstat()) == before_stat
+                    and dependency_parents(path) == state["parents_before"],
+                    "dependency changed after request preservation")
+            state["mode_calls_attempted"] = 1
+            observation["mode_calls_attempted"] += 1
+            os.fchmod(fd, wanted)
+            state["mode_calls_returned"] = 1
+            observation["mode_calls_returned"] += 1
+        else:
+            state["operation"] = {"name": "NONE_ALREADY_NON022", "mode": mode}
+        state["phase"] = "after-capture"
+        remaining()
+        after_stat = identity(os.fstat(fd))
+        state["fd_after_mode_stat"] = after_stat
+        expected = list(before_stat)
+        expected[2] &= ~0o022
+        require(after_stat[:8] == expected[:8]
+                and (mode != wanted or after_stat == before_stat),
+                "only requested dependency mode and its ctime may change")
+        os.lseek(fd, 0, os.SEEK_SET)
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            after_raw = stream.read((32 << 20) + 1)
+        state["fd_after_capture_stat"] = identity(os.fstat(fd))
+        state["named_after_capture_stat"] = identity(path.lstat())
+        state["parents_after"] = dependency_parents(path)
+        state["after"] = {"path": path_text, "bytes": len(after_raw),
+                         "sha256": hashlib.sha256(after_raw).hexdigest(),
+                         "git_blob": sha_blob(after_raw), "stat": after_stat}
+        remaining()
+        state["after_bytes"] = save(folder / "after.bin", after_raw)
+        remaining()
+        state["after_record"] = save_json(folder / "after.json", state["after"])
+        require(after_raw == before_raw and state["fd_after_capture_stat"] == after_stat
+                and state["named_after_capture_stat"] == after_stat
+                and state["parents_after"] == state["parents_before"],
+                "same-FD dependency bytes and named after identity must agree")
+        state["phase"] = "unchanged-dependency-read-file"
+        remaining()
+        accepted_raw, accepted = read_file(path, 32 << 20, dependency=True)
+        state["read_file_returned"] = True
+        require(accepted_raw == before_raw
+                and accepted == {key: state["after"][key] for key in ("path", "bytes", "sha256", "stat")}
+                and identity(os.fstat(fd)) == after_stat and identity(path.lstat()) == after_stat
+                and dependency_parents(path) == state["parents_before"],
+                "original dependency guard and same after custody must pass")
+        state["original_dependency_guard_passed"] = True
+        state["accepted_by_original_guard"] = accepted
+        state["confirmed_mode_changes"] = int(mode != wanted)
+        observation["confirmed_mode_changes"] += int(mode != wanted)
+        observation["complete_before_after_files"] += 1
+        state["status"], state["phase"] = "PREPARED_AND_ORIGINAL_GUARD_ACCEPTED", "complete"
+        remaining()
+        record = save_json(folder / "record.json", state)
+        observation["file_records"].append({"path": path_text, "record": record})
+        remaining()
+        return {key: accepted[key] for key in ("path", "bytes", "sha256")}
+    except BaseException as error:
+        state["status"] = "FAIL"
+        state["failed_phase"] = state["phase"]
+        state["error"] = {"type": type(error).__name__, "message": str(error),
+                          "traceback": traceback.format_exc()}
+        if time.monotonic_ns() < DEADLINE:
+            try:
+                state["post_failure_named_stat"] = identity(path.lstat())
+                if fd is not None:
+                    state["post_failure_held_fd_stat"] = identity(os.fstat(fd))
+                state["post_failure_stat_scope"] = "This helper's held FD, not read_file's internal FD."
+            except BaseException as stat_error:
+                state["post_failure_stat_error"] = {"type": type(stat_error).__name__, "message": str(stat_error)}
+        else:
+            state["post_failure_stat_not_attempted"] = "original deadline exhausted"
+        # A failed fchmod or postcheck is not counted as a confirmed change.
+        # Preserve attempted/returned counters; never retry, roll back or continue.
+        try:
+            if record is None and time.monotonic_ns() < DEADLINE:
+                record = save_json(folder / "record.json", state)
+                observation["file_records"].append({"path": path_text, "record": record})
+            elif record is None:
+                state["record_not_attempted"] = "original deadline exhausted"
+        except BaseException as record_error:
+            state["record_error"] = {"type": type(record_error).__name__, "message": str(record_error)}
+        raise
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def observe_dependencies(config, result):
+    # The old reader is unchanged. This explicitly separate environment step
+    # may remove only 022 from a closed, fully captured member before that reader.
     observation = {
-        "schema": "hepta.audit.host048-dependency-observation.v1",
-        "status": "INCOMPLETE", "phase": "distribution-version",
+        "schema": "hepta.audit.host048-dependency-observation.v2",
+        "status": "INCOMPLETE", "phase": "policy",
         "actual_uid": os.getuid(), "actual_euid": os.geteuid(),
         "read_file_class": "dependency", "per_file_bytes": 32 << 20,
         "aggregate_bytes": 128 << 20, "maximum_file_count": 2000,
-        "guard_unchanged": True, "library_content_or_metadata_mutations": 0,
+        "guard_unchanged": True, "content_write_operations": 0,
+        "owner_change_operations": 0, "sudo_operations": 0, "recursive_operations": 0,
+        "mode_calls_attempted": 0, "mode_calls_returned": 0, "confirmed_mode_changes": 0,
+        "complete_before_after_files": 0, "file_records": [], "current": None,
+        "all_dependency_checks_complete": False,
         "failed_guard_conjunct": None, "accepted_count": 0, "accepted_bytes": 0,
-        "current": None,
-        "stat_scope": "Separate named lstat observations; original read_file is unchanged.",
+        "original_130_file_modes_inherited": False, "qualification": False,
+        "stat_scope": "Fresh named/FD snapshots; same-FD per-file mutation and unchanged read_file.",
     }
     result["dependency_observation"] = observation
     try:
-        names = ("jsonschema", "jsonschema-specifications", "referencing", "rpds-py", "attrs")
-        version = importlib.metadata.version("jsonschema")
-        observation["jsonschema_version"] = version
-        require(version == "4.26.0", "original workflow jsonschema version")
-        distributions, paths = {}, set()
+        remaining()
+        policy = dependency_mode_policy()
+        require(config.get("dependency_mode_policy") == policy, "exact closed dependency mode policy")
+        uid = os.geteuid()
+        require(os.getuid() == uid and uid > 0
+                and os.environ.get("GITHUB_ACTIONS") == "true"
+                and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                "ordinary actual GitHub-hosted runner required")
+        observation["phase"] = "distribution-inventory"
+        distributions, entries = dependency_entries(policy)
         observation["distributions"] = distributions
-        for name in names:
-            observation["phase"] = "distribution-inventory"
-            observation["current"] = {"distribution": name, "item": None,
-                                      "located_path": None, "resolved_path": None}
-            distribution = importlib.metadata.distribution(name)
-            require(distribution.files is not None, "dependency file inventory absent")
-            distributions[name] = distribution.version
-            for item in distribution.files:
-                text = str(item)
-                if text.endswith((".pyc", ".pyo")) or Path(text).name in {
-                        "RECORD", "INSTALLER", "direct_url.json", "REQUESTED"}:
-                    continue
-                current = {"distribution": name, "item": text,
-                           "located_path": None, "resolved_path": None}
-                observation["current"] = current
-                located = Path(distribution.locate_file(item))
-                current["located_path"] = str(located)
-                resolved = str(located.resolve(strict=True))
-                current["resolved_path"] = resolved
-                paths.add(resolved)
-        observation["file_count"] = len(paths)
-        require(1 <= len(paths) <= 2000, "dependency file count")
-        records, total = [], 0
-        for path in sorted(paths):
+        observation["jsonschema_version"] = distributions["jsonschema"]
+        observation["file_count"] = len(entries)
+        frozen, total_declared = {}, 0
+        for path_text, membership in entries.items():
             remaining()
-            observation["phase"] = "pre-guard-lstat"
-            current = {"index": len(records), "path": path, "pre_guard_lstat": None,
-                       "post_failure_lstat": None, "read_file_returned": False}
-            observation["current"] = current
-            current["pre_guard_lstat"] = identity(Path(path).lstat())
-            observation["phase"] = "unchanged-dependency-read-file"
-            raw, info = read_file(path, 32 << 20, dependency=True)
-            current["read_file_returned"] = True
-            current["accepted_ref"] = {key: info[key] for key in ("path", "bytes", "sha256")}
-            observation["phase"] = "original-aggregate-bound"
-            total += len(raw)
+            observation["phase"] = "closed-inventory-lstat"
+            observation["current"] = {"path": path_text, "membership": membership}
+            path = Path(path_text)
+            before = path.lstat()
+            observation["current"]["named_stat"] = identity(before)
+            require(stat.S_ISREG(before.st_mode) and before.st_uid in (0, uid)
+                    and before.st_nlink >= 1 and 0 <= before.st_size <= 32 << 20,
+                    "closed dependency inventory has unexpected type/owner/link/size")
+            mode = stat.S_IMODE(before.st_mode)
+            if mode & 0o022:
+                require(before.st_uid == uid and before.st_nlink == 1 and not mode & 0o7000,
+                        "writable dependency is outside the narrow repair class")
+            total_declared += before.st_size
+            require(total_declared <= 128 << 20, "closed dependency inventory exceeds original total bound")
+            frozen[path_text] = {"membership": membership, "stat": identity(before),
+                                 "parents": dependency_parents(path)}
+        observation["closed_inventory"] = save_json(OUTPUT / "dependency-closed-inventory.json", {
+            "schema": "hepta.audit.host048-closed-dependency-inventory.v1",
+            "distributions": distributions, "entries": frozen,
+            "file_count": len(frozen), "declared_bytes": total_declared,
+            "actual_modes_observed_in_this_run": True, "qualification": False,
+        })
+        remaining()
+        new_directory(OUTPUT / "dependency-provision")
+        records, total = [], 0
+        for path_text, row in frozen.items():
+            remaining()
+            observation["phase"] = "same-fd-dependency-preparation"
+            info = prepare_dependency_file(path_text, row, len(records), observation)
+            total += info["bytes"]
             require(total <= 128 << 20, "dependency total bound")
-            records.append({key: info[key] for key in ("path", "bytes", "sha256")})
+            records.append(info)
             observation["accepted_count"] = len(records)
             observation["accepted_bytes"] = total
+        observation["phase"] = "closed-inventory-recheck"
+        require(dependency_entries(policy) == (distributions, entries)
+                and total == total_declared
+                and observation["complete_before_after_files"] == len(frozen)
+                and observation["confirmed_mode_changes"] == observation["mode_calls_returned"]
+                    == observation["mode_calls_attempted"],
+                "dependency membership/version or complete capture count changed")
+        observation["closed_inventory_rechecked"] = True
+        observation["all_dependency_checks_complete"] = True
         observation.update(status="OBSERVED_UNDER_UNCHANGED_GUARD", phase="complete")
         return {"schema": "hepta.audit.python-jsonschema-files.v1",
                 "distributions": distributions, "files": records}
@@ -898,19 +1143,8 @@ def observe_dependencies(result):
         observation["status"] = "FAIL"
         observation["error"] = {"type": type(error).__name__, "message": str(error),
                                 "traceback": traceback.format_exc()}
-        current = observation["current"]
-        if observation["phase"] == "unchanged-dependency-read-file" and type(current) is dict:
-            if time.monotonic_ns() < DEADLINE:
-                try:
-                    current["post_failure_lstat"] = identity(Path(current["path"]).lstat())
-                except BaseException as stat_error:
-                    current["post_failure_lstat_error"] = {
-                        "type": type(stat_error).__name__, "message": str(stat_error)}
-            else:
-                current["post_failure_lstat_not_attempted"] = "original deadline exhausted"
-        # The original outer handler saves this trace inside its original
-        # preparation summary. A failed observation never authorizes a library
-        # repair, a weaker guard, or continuation past the original exception.
+        # An original guard or provision failure terminates preparation. It
+        # authorizes no further mutation, retry, privilege change or producer.
         raise
 
 
@@ -1157,7 +1391,7 @@ def main():
                                     "resolved": str(resolved_python)},
                 "same Python cannot start under original closed producer environment")
         prepare_jsonschema_script_environment(config, result)
-        dependencies = observe_dependencies(result)
+        dependencies = observe_dependencies(config, result)
         token = os.environ.get("GH_READ_TOKEN")
         require(type(token) is str and token, "scoped Actions read token required")
         supplier_results = {}
