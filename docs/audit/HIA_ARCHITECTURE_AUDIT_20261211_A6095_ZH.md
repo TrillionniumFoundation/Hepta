@@ -1481,3 +1481,20 @@ REA 仍为 229 OPEN／0 qualified／NOT_REVERIFIED。它是迁移账本状态，
 Runtime Source55 原件已完整读取：49 ZIP成员、2957105字节，58实际case中57成功、1错误；3继承方法曾漏入expected55。后继Source58控制器已发布，暂无新运行结果。Rust原五项检查首项fmt失败，其余NOT_RUN。[Source55原件](evidence/v27/runtime-source55-original-failure.json) · [347b单hunk](evidence/v27/runtime-source58-product-publication.json) · [Source58控制器](evidence/v27/runtime-source58-controller-publication.json) · [Rust原失败](evidence/v27/runtime-compile-only-original-failure.json)
 
 当前13ff的metadata控制器eb891已发布，预期27selectors/156definitions（99Source/50Native/7Formal）；该清单没有代替实际加载或资格。旧4ff0的VM诊断256a只处理原两个错误，最大3实例、各固定4m步、共同120+3；原2m失败保留。Hosta229仍失败，bbab仅取回原件。[metadata发布](evidence/v27/integrated13-metadata-publication.json) · [VM诊断发布](evidence/v27/reference-vm-diagnostic-publication.json) · [Host原结果](evidence/v27/host-jsonschema-mode-original-observation.json)
+
+
+## 27. V28：实际生成、限定 Formal 成功与后续阻塞
+
+快照冻结于 **2026-12-13T18:08:54Z**；最新实际观察 18:08:54，各项保留原时间。历史原字节不变，当前 JSON 指针为 latest_followup_v28。[完整九项架构答复](HIA_ARCHITECTURE_DECISIONS_V28_ZH.md)。
+
+Hepta 13 份官方正文实际读回后形成 1c4f；dbeb 仅增加 35 B fixture 初始化，3303 文件／87537945 B，全部 13 输出不变。1c4f Formal 的 152 唯一测试全 ok，114 抽象模型与三个 loaded 示例分列；含有限 Linux x64 native，ARM64 两组不执行 A64，5.2 MB artifact 未读，不是全实现／ABI／TCB 证明，不转给 dbeb。1c4f Source 前置五方法为1成功、4 errored、5 error记录，Core／Source95 SKIPPED。dbeb 三 job 于17:58:11 queued；父 Native 于17:59:06为34／89步completed、仍运行。[原观察](evidence/v28/originals/hepta-1c4f-formal-observation.json) · [fixture发布](evidence/v28/originals/hepta-dbeb-fixture-publication.json)。
+
+旧两项 2M VM 失败仍开放。4M诊断三个实例实测2118626／2405303／1921693，不改产品预算。6e090994仅为未引用作者提交，展开固定八字节get／put并保留逐字节检查、部分写入、wrapping／窄化和effects；1219508／1391493／1073453只是条件性推算，尚无新生成与实测。20 consumers的93／1497／6518为条件性容量，完整compiler独立SOURCE的125／1470／8136不变。计划30官方输出、27命令×两轮；运输30正文＋1完整summary、全31预检、summary不入产品树，原时间与容量界不变。[原诊断](evidence/v28/originals/reference-vm-observation.json) · [完整作者](evidence/v28/originals/word-unroll-author.json) · [独审](evidence/v28/originals/word-unroll-peer.json)。
+
+Runtime fee4c已按原53个fmt差异块修正四文件。其原run49139513458／job151160918815现clippy-all返回101，command_count34；首败即停序列跨过fmt与两组check，最后一项Clippy NOT_RUN。原200007 B summary和具体lint成员待读，未耗尽原8400＋3预算，不猜原因、不关闭-D warnings。347b的Source58真实58／58、1.078s不转给fee4c。[原编译终态](evidence/v28/originals/runtime-fee4c-compile-observation.json) · [Source58](evidence/v28/originals/runtime-source58-observation.json)。
+
+Host ff02固定旧048：原依赖权限失败保留，后继13步成功。唯一原日志请求Transport closed，未重试；38867833 B artifact目录和正文未读，独立接受新对象0、物理产出数未知、新Mac／Android执行0，不转当前dbeb。[原API](evidence/v28/originals/host-048-terminal-observation.json)。
+
+后续验收依次绑定实际Clippy诊断与修复、新生成及原2M条件、普通CI、同源cold／安装／MCP、平台对象和真实设备。完整自持有、一般资源／调用、规范作者源迁移、实际机器字节证明、真实模型NDU净收益和普遍性能仍开放。REA229 OPEN／0 qualified／NOT_REVERIFIED不变；不声称全部blocker或连续40小时已完成。
+
+冻结补充：dbeb的原Formal run49140793029／job151165015469全15步成功、152唯一测试全ok，独立绑定本提交。5221610 B artifact正文仍未读。其Source截至18:08:54已过fixture／再生成／Core-only／git diff，主套件与Native仍运行；父1c4f Native为49／89步completed。[新Formal原观察](evidence/v28/originals/hepta-dbeb-formal-observation.json)。
