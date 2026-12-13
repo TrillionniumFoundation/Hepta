@@ -14,6 +14,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+from threading import Lock
 import time
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -58,7 +59,151 @@ def generation(directory,label,predecessor,sources):
     return images,bundle,record
 
 
-def run_family(directory,family,label,compiler,manifest,component_pins,archives=None):
+PHASE_ACTIVITY_SCHEMA="hepta.hia.keyword-phase-activity.v1"
+PHASE_ACTIVITY_MAX_BYTES=8192
+PHASE_ACTIVITY_STAGES=("scheduled","worker_started","child_started","native_finished",
+                       "validating","archive_wait","archive_started","archive_complete")
+
+
+class _PhaseActivity:
+    """Bounded diagnostics only; the unchanged phase index decides completion.
+
+    "scheduled" records a dispatch attempt before pool.submit. Actual callable
+    entry and child start are separate observations. A native_finished event is
+    the direct phase process exit, not a PASS or a descendant-cleanup claim.
+    Each phase has one record; the worker hands writing to its archive wrapper.
+    """
+    def __init__(self,directory,family,label,manifest_sha256):
+        if family not in FAMILIES or label not in ("original","modified"):
+            raise ValueError("unknown diagnostic phase")
+        if (type(manifest_sha256) is not str or len(manifest_sha256)!=64
+                or any(c not in "0123456789abcdef" for c in manifest_sha256)):
+            raise ValueError("diagnostic source identity required")
+        self.path=Path(directory)/("phase-"+family+"-"+label+".activity.json")
+        self.family,self.label,self.manifest_sha256=family,label,manifest_sha256
+        self.events=[]
+        self._published=False
+        self._lock=Lock()
+        self.record("scheduled")
+
+    def _publish(self,raw):
+        temporary=self.path.with_suffix(".json.tmp")
+        created=None
+        try:
+            if self.path.is_symlink() or (self.path.exists() and not self._published):
+                raise ValueError("new ordinary diagnostic path required")
+            descriptor=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+            with os.fdopen(descriptor,"wb") as stream:
+                info=os.fstat(stream.fileno())
+                created=(info.st_dev,info.st_ino)
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            temporary.replace(self.path)
+        finally:
+            if created is not None:
+                try:
+                    info=temporary.lstat()
+                    if (info.st_dev,info.st_ino)==created:
+                        temporary.unlink()
+                except FileNotFoundError:
+                    pass
+
+    def record(self,stage,**observed):
+        with self._lock:
+            previous=self.events[-1]["stage"] if self.events else None
+            if (type(stage) is not str or stage not in (*PHASE_ACTIVITY_STAGES,"failed")
+                    or previous in ("failed","archive_complete")):
+                raise ValueError("unknown or terminal diagnostic stage")
+            expected=PHASE_ACTIVITY_STAGES[len(self.events)] if len(self.events)<len(PHASE_ACTIVITY_STAGES) else None
+            if (stage=="failed" and previous not in (None,"failed","archive_complete")):
+                pass
+            elif stage!=expected:
+                raise ValueError("diagnostic stage order differs")
+            allowed={"child_pid","returncode","request_sha256","process_receipt_sha256",
+                     "report_sha256","error_type","error_message"}
+            if set(observed)-allowed:
+                raise ValueError("unknown diagnostic observation")
+            for name,value in observed.items():
+                if name.endswith("_sha256"):
+                    if (type(value) is not str or len(value)!=64
+                            or any(c not in "0123456789abcdef" for c in value)):
+                        raise ValueError("invalid diagnostic digest")
+                elif name in ("child_pid","returncode"):
+                    if type(value) is not int or (name=="child_pid" and value<=0):
+                        raise ValueError("invalid diagnostic process observation")
+                elif type(value) is not str or len(value)>256:
+                    raise ValueError("diagnostic exception exceeds its bound")
+            now=time.monotonic_ns()
+            if self.events and now<self.events[-1]["monotonic_ns"]:
+                raise ValueError("diagnostic monotonic clock regressed")
+            event={"sequence":len(self.events),"stage":stage,"monotonic_ns":now,
+                   "worker_pid":os.getpid(),**observed}
+            events=[*self.events,event]
+            value={"schema":PHASE_ACTIVITY_SCHEMA,"family":self.family,
+                   "compiler_label":self.label,"source_manifest_sha256":self.manifest_sha256,
+                   "diagnostic_only":True,"qualification_authority":False,
+                   "current_stage":stage,"events":events,
+                   "phase_child_exit_observed":any(e["stage"]=="native_finished" for e in events),
+                   "raw_archive_completed":stage=="archive_complete"}
+            raw=(json.dumps(value,sort_keys=True,indent=2,allow_nan=False)+"\n").encode("utf-8")
+            if len(raw)>PHASE_ACTIVITY_MAX_BYTES:
+                raise ValueError("diagnostic byte bound exceeded")
+            self._publish(raw)
+            self.events=events
+            self._published=True
+
+    def fail(self,error):
+        if self.events and self.events[-1]["stage"]=="failed":
+            return
+        try:
+            self.record("failed",error_type=(type(error).__module__+"."+type(error).__qualname__)[:256],
+                        error_message=str(error)[:256])
+        except BaseException as diagnostic_error:
+            # Preserve the original failure; an unavailable diagnostic never
+            # becomes a success or a replacement qualification result.
+            error.add_note("phase diagnostic publication failed: "+type(diagnostic_error).__name__)
+
+
+def _submit_family(pool,directory,family,label,compiler,manifest,component_pins,archives):
+    activity=_PhaseActivity(directory,family,label,legacy._phase_manifest_digest(manifest))
+    try:
+        return pool.submit(run_family,directory,family,label,compiler,manifest,
+                           component_pins,archives,activity)
+    except BaseException as error:
+        activity.fail(error)
+        raise
+
+
+def _seal_family_activity(activity,*arguments):
+    try:
+        activity.record("archive_started")
+        result=legacy._seal_qualification_phase(*arguments)
+        activity.record("archive_complete",
+                        process_receipt_sha256=digest(arguments[2].read_bytes()))
+        return result
+    except BaseException as error:
+        activity.fail(error)
+        raise
+
+
+def run_family(directory,family,label,compiler,manifest,component_pins,archives=None,activity=None):
+    if activity is None:
+        activity=_PhaseActivity(directory,family,label,legacy._phase_manifest_digest(manifest))
+    if (type(activity) is not _PhaseActivity
+            or activity.path!=Path(directory)/("phase-"+family+"-"+label+".activity.json")
+            or (activity.family,activity.label,activity.manifest_sha256)
+            !=(family,label,legacy._phase_manifest_digest(manifest))):
+        raise ValueError("diagnostic phase binding differs")
+    try:
+        activity.record("worker_started")
+        return _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity)
+    except BaseException as error:
+        activity.fail(error)
+        raise
+
+
+def _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity):
     """Run one fresh family; names/ELF/CLI bind separate source and image pins."""
     phase=directory/"phase-runs"/(family+"-"+label)
     phase.mkdir(parents=True,mode=0o700)
@@ -108,7 +253,10 @@ def run_family(directory,family,label,compiler,manifest,component_pins,archives=
     started=time.monotonic_ns()
     with stem.with_suffix(".stdout.log").open("wb") as out,stem.with_suffix(".stderr.log").open("wb") as err:
         with subprocess.Popen(command,cwd=phase,stdin=subprocess.DEVNULL,stdout=out,stderr=err) as process:
+            activity.record("child_started",child_pid=process.pid,
+                            request_sha256=digest(request_path.read_bytes()))
             rc=process.wait(); pid=process.pid
+            activity.record("native_finished",child_pid=pid,returncode=rc)
     completed=time.monotonic_ns()
     receipt={"schema":"hepta.hia.keyword-module-family-process.v1","family":family,
              "compiler_label":label,"command":command,"returncode":rc,"worker_pid":pid,
@@ -120,6 +268,8 @@ def run_family(directory,family,label,compiler,manifest,component_pins,archives=
     receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
     if rc or not report_path.exists():
         raise AssertionError({"keyword_family_failed":family,"receipt":receipt})
+    activity.record("validating",process_receipt_sha256=digest(receipt_path.read_bytes()),
+                    report_sha256=digest(report_path.read_bytes()))
     report=json.loads(report_path.read_text())
     for value in inputs.values():
         validate_pin(value)
@@ -140,9 +290,10 @@ def run_family(directory,family,label,compiler,manifest,component_pins,archives=
         raise ValueError("component-aware phase image identity differs")
     # Only this newly owned stage is archived; no existing evidence is removed.
     arguments=(phase,token,receipt_path,report,receipt)
+    activity.record("archive_wait",process_receipt_sha256=digest(receipt_path.read_bytes()))
     if archives is not None:
-        return archives.submit(legacy._seal_qualification_phase,*arguments)
-    return legacy._seal_qualification_phase(*arguments)
+        return archives.submit(_seal_family_activity,activity,*arguments)
+    return _seal_family_activity(activity,*arguments)
 
 
 def core_controls(directory,compilers,semantic_source,semantic_image,checks):
@@ -267,7 +418,7 @@ def worker(request_path):
     # worker and archive future is observed before accepting the full matrix.
     with legacy._PhaseArchivePool() as archives:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            scheduled=[(family,label,pool.submit(run_family,directory,family,label,image,before,
+            scheduled=[(family,label,_submit_family(pool,directory,family,label,image,before,
                        {k:pin(v) for k,v in components.items()},archives))
                        for family in order for label,image,components in compilers]
             phase_results=legacy._collect_qualification_phases(directory,scheduled)
