@@ -33,6 +33,41 @@ PROFILE = {
     "historical_binary_identity": False,
     "compiler_correctness_proved": False,
 }
+C703_PROFILE = {
+    "id": "45ce-c703-native-rust195-source-reference-20261213-v1",
+    "source_commit": "45cebfd39d0827ebcff129b039dd5678694bb39c",
+    "source_tree": "0fb3fa389ba8811cc9eb96385f436d38aadb82ef",
+    "source_files": 5369,
+    "source_map_sha256": "5ac23faf4ae3ea70bdd89f2d2a1d355159a86f7a19d40bab1354587c7e24a845",
+    "cargo_lock_sha256": "1509860cac0e7f26e6a845edfec1c87ae3bd92380ecaa357457e5263e861d631",
+    "build_contract_profile": "c703-native-v1",
+    "build_mode": "release with original default Cargo features",
+    "target": "x86_64-unknown-linux-gnu",
+    "rustc_commit": "59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "rustc_version": "1.95.0",
+    "rustc_binary_sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+    "cargo_binary_sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66",
+    "registry_source_packages": 319,
+    "registry_source_files": 12338,
+    "registry_source_bytes": 168131182,
+    "registry_scope": "Linux target resolution source superset including dev dependencies",
+    "registry_custody_sha256": "5825ae2a014e8cdc2c6cac988448041ee0cf62506b940451541e7822311bf157",
+    "build_custody_sha256": "9dd16859eb91943b4cfff74725861489e13d15440a6288f8ce7f394722ccb879",
+    "source_derived_mcp_metadata_sha256": "ca1384cc625f7dc8e5ac27eaee27f44e1f9f4891c1e89644c3b13ad5ef2723c3",
+    "reference_bytes": 24339384,
+    "reference_sha256": "f4b7fff53257283eed0b9d431a0b4a151d5f6be7dcede89dffcdda1226451306",
+    "historical_reference_sha256": "beb253af13ab729bd8c25c96f2d4b80a2c931c905ad33559ef8997f4cabf43c7",
+    "historical_binary_identity": False,
+    "compiler_correctness_proved": False,
+}
+PROFILES_BY_ID = {PROFILE["id"]: PROFILE, C703_PROFILE["id"]: C703_PROFILE}
+
+
+def selected_profile(identifier):
+    require(identifier in PROFILES_BY_ID, "unknown fixed reference profile")
+    return PROFILES_BY_ID[identifier]
+
+
 ORIGINALS = {
     "tools/qualify_hia_mcp_service_protocol.py": "058266f4e6bde42896febc93bdb6aeccd232f3927e0821985f80437007425564",
     "tools/read_hia_mcp_service_protocol.py": "8313f775e0ed010561a4ed815dd6ee852c6709b7a5584ce8dabc6be2a1a1c706",
@@ -77,13 +112,22 @@ def checked_originals(root):
     require(len(json.loads(result[CASES])) == 1050, "frozen wire corpus count differs")
     return result
 
-def select_sources(originals):
-    old = PROFILE["historical_reference_sha256"].encode()
-    new = PROFILE["reference_sha256"].encode()
-    profiles = exact_edits(originals[PROFILES], [(old, new)])
-    old_value, new_value = json.loads(originals[PROFILES]), json.loads(profiles)
+def select_sources(originals, profile=PROFILE):
+    require(selected_profile(profile["id"]) is profile, "unregistered reference profile object")
+    old = profile["historical_reference_sha256"].encode()
+    new = profile["reference_sha256"].encode()
+    old_value = json.loads(originals[PROFILES])
+    edits = [(old, new)]
+    old_source = old_value["reference_source_commit"].encode()
+    new_source = profile["source_commit"].encode()
+    if old_source != new_source:
+        edits.append((b'"reference_source_commit": "' + old_source + b'"',
+                      b'"reference_source_commit": "' + new_source + b'"'))
+    profiles = exact_edits(originals[PROFILES], edits)
+    new_value = json.loads(profiles)
     require(old_value["reference_runtime_sha256"] == old.decode(), "historical profile identity differs")
     new_value["reference_runtime_sha256"] = old.decode()
+    new_value["reference_source_commit"] = old_value["reference_source_commit"]
     require(new_value == old_value, "wire comparison profile changed")
     profile_hash = sha256(profiles).hexdigest().encode()
     gate = exact_edits(originals[QUALIFIER], [
@@ -98,10 +142,11 @@ def select_sources(originals):
     return {**originals, QUALIFIER: gate, READER: reader, PROFILES: profiles,
             "tools/__init__.py": b"", "tests/__init__.py": b""}
 
-def admit_reference(path):
+def admit_reference(path, profile=PROFILE):
+    require(selected_profile(profile["id"]) is profile, "unregistered reference profile object")
     require(path.is_file() and not path.is_symlink(), "reference is not an ordinary file")
     actual = pin(path.read_bytes())
-    require(actual == {"bytes": PROFILE["reference_bytes"], "sha256": PROFILE["reference_sha256"]},
+    require(actual == {"bytes": profile["reference_bytes"], "sha256": profile["reference_sha256"]},
             "reference bytes differ from this explicit rebuild profile")
     return actual
 
@@ -220,6 +265,7 @@ def startup_preflight(selection, selected, *, service, service_sha256,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference-profile", choices=tuple(PROFILES_BY_ID), default=PROFILE["id"])
     parser.add_argument("--selection-dir", type=Path, required=True)
     parser.add_argument("--service", type=Path, required=True)
     parser.add_argument("--service-sha256", required=True)
@@ -229,17 +275,18 @@ def main(argv=None):
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    profile = selected_profile(args.reference_profile)
     root = Path(__file__).resolve().parents[1]
     originals = checked_originals(root)
     reference = args.reference.resolve()
-    reference_pin = admit_reference(reference)
+    reference_pin = admit_reference(reference, profile)
     selection, output = args.selection_dir.absolute(), args.output.absolute()
     require(not selection.exists() and not output.exists(), "fresh selection and output directories required")
     require(selection != output and selection not in output.parents and output not in selection.parents,
             "selection and output must be separate")
     require(root not in selection.parents and root not in output.parents,
             "qualification outputs must be outside the immutable source tree")
-    selected = select_sources(originals)
+    selected = select_sources(originals, profile)
     selection.mkdir(mode=0o700, parents=False)
     for name, raw in selected.items():
         path = selection / name
@@ -248,14 +295,16 @@ def main(argv=None):
             handle.write(raw)
     record = {
         "schema": "hepta.hia.mcp-protocol-source-reference-selection.v1",
-        "profile": PROFILE,
+        "profile": profile,
         "source_entry": pin(Path(__file__).read_bytes()),
         "originals": {name: pin(raw) for name, raw in originals.items()},
         "selected": {name: pin(raw) for name, raw in selected.items()},
         "full_source_inverse_checked": True,
         "original_wire_corpus_unchanged": True,
         "original_stream_corpus_unchanged": True,
-        "comparison_profile_only_reference_artifact_changed": True,
+        "comparison_profile_only_reference_artifact_changed": profile["source_commit"] == PROFILE["source_commit"],
+        "comparison_profile_only_reference_artifact_and_source_identity_changed": True,
+        "expected_wire_values_unchanged": True,
         "startup_preflight_required": True,
         "startup_preflight_full_protocol_claim": False,
         "expected_cases": 1146,
@@ -266,7 +315,7 @@ def main(argv=None):
     }
     (selection / "SELECTION.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     result = {"schema": "hepta.hia.mcp-protocol-source-reference-result.v1",
-              "profile_id": PROFILE["id"], "passed": False,
+              "profile_id": profile["id"], "passed": False,
               "historical_fixed_reference_gate_qualified": False,
               "whole_worker_and_platform_qualified": False}
     try:
@@ -287,13 +336,13 @@ def main(argv=None):
         require(status["schema"] == "HIA_MCP_SERVICE_PROTOCOL_SOURCE_REFERENCE_V1",
                 "wrong selected report scope")
         require(status["expected_count"] == 1146, "complete frozen corpus was not selected")
-        require(status["pins"]["reference"] == PROFILE["reference_sha256"], "wrong executed reference")
+        require(status["pins"]["reference"] == profile["reference_sha256"], "wrong executed reference")
         if status["phase"] == "completed":
             command = child_command(selection, READER, ["--evidence", str(output),
                                      "--output", str(selection / "INDEPENDENT_READBACK.json")])
             result["reader_returncode"] = subprocess.run(command, cwd=selection, check=False).returncode
         require(checked_originals(root) == originals, "original source changed during qualification")
-        require(admit_reference(reference) == reference_pin, "reference changed during qualification")
+        require(admit_reference(reference, profile) == reference_pin, "reference changed during qualification")
         require(all((selection / name).read_bytes() == raw for name, raw in selected.items()),
                 "selected source changed during qualification")
         result.update(status=status, original_and_selected_sources_unchanged=True)

@@ -213,5 +213,43 @@ class SourceReferenceProfileTests(unittest.TestCase):
 
 
 
+    def test_reference_profile_selection_is_closed_and_does_not_admit_caller_objects(self):
+        self.assertIs(selected.selected_profile(selected.PROFILE["id"]), selected.PROFILE)
+        with self.assertRaisesRegex(ValueError, "unknown fixed reference profile"):
+            selected.selected_profile("caller-supplied-successor")
+        copied = dict(selected.PROFILE)
+        with self.assertRaisesRegex(ValueError, "unregistered reference profile object"):
+            selected.select_sources(self.originals, copied)
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "unregistered reference profile object"):
+                selected.admit_reference(Path(temp) / "not-opened", copied)
+
+    def test_every_registered_reference_preserves_all_frozen_wire_values_and_gate_logic(self):
+        original_profile = json.loads(self.originals[selected.PROFILES])
+        for identifier, profile in selected.PROFILES_BY_ID.items():
+            with self.subTest(profile=identifier):
+                self.assertEqual(profile["id"], identifier)
+                projected = selected.select_sources(self.originals, profile)
+                comparison = json.loads(projected[selected.PROFILES])
+                self.assertEqual(comparison["reference_runtime_sha256"], profile["reference_sha256"])
+                self.assertEqual(comparison["reference_source_commit"], profile["source_commit"])
+                comparison["reference_runtime_sha256"] = original_profile["reference_runtime_sha256"]
+                comparison["reference_source_commit"] = original_profile["reference_source_commit"]
+                self.assertEqual(comparison, original_profile)
+                restored = projected[selected.QUALIFIER].replace(
+                    profile["reference_sha256"].encode(),
+                    profile["historical_reference_sha256"].encode())
+                restored = restored.replace(sha256(projected[selected.PROFILES]).hexdigest().encode(),
+                                            selected.ORIGINALS[selected.PROFILES].encode())
+                restored = restored.replace(b"HIA_MCP_SERVICE_PROTOCOL_SOURCE_REFERENCE_V1",
+                                            b"HIA_MCP_SERVICE_PROTOCOL_V1")
+                self.assertEqual(restored, self.originals[selected.QUALIFIER])
+                for name in (selected.CASES, selected.STREAM):
+                    self.assertEqual(projected[name], self.originals[name])
+                self.assertFalse(profile["historical_binary_identity"])
+                self.assertFalse(profile["compiler_correctness_proved"])
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
