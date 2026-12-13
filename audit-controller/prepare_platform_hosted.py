@@ -32,8 +32,8 @@ from platform_producer_common import (
 )
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "refs/heads/audit/048-six-owner-platform-subjects-sudo-canonical-a6095"
-CONTROLLER_PARENT = "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6"
+BRANCH = "refs/heads/audit/048-six-owner-platform-subjects-dependency-observation-a6095"
+CONTROLLER_PARENT = "843b8de4a1e8fae444071c4c9ec0d71b11256021"
 ORIGINAL_ROOT = Path("/home/runner/work/_temp")
 PYTHON_ARGV = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python"
 PYTHON_RESOLVED = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14"
@@ -664,30 +664,89 @@ def materialize_originals(config, small, nested):
     return written
 
 
-def observe_dependencies():
-    names = ("jsonschema", "jsonschema-specifications", "referencing", "rpds-py", "attrs")
-    require(importlib.metadata.version("jsonschema") == "4.26.0", "original workflow jsonschema version")
-    distributions, paths = {}, set()
-    for name in names:
-        distribution = importlib.metadata.distribution(name)
-        require(distribution.files is not None, "dependency file inventory absent")
-        distributions[name] = distribution.version
-        for item in distribution.files:
-            text = str(item)
-            if text.endswith((".pyc", ".pyo")) or Path(text).name in {
-                    "RECORD", "INSTALLER", "direct_url.json", "REQUESTED"}:
-                continue
-            paths.add(str(Path(distribution.locate_file(item)).resolve(strict=True)))
-    require(1 <= len(paths) <= 2000, "dependency file count")
-    records, total = [], 0
-    for path in sorted(paths):
-        remaining()
-        raw, info = read_file(path, 32 << 20, dependency=True)
-        total += len(raw)
-        require(total <= 128 << 20, "dependency total bound")
-        records.append({key: info[key] for key in ("path", "bytes", "sha256")})
-    return {"schema": "hepta.audit.python-jsonschema-files.v1",
-            "distributions": distributions, "files": records}
+def observe_dependencies(result):
+    # These are diagnostic named-path snapshots, not the internal read_file
+    # fstat sample or an atomic proof about concurrent filesystem changes.
+    observation = {
+        "schema": "hepta.audit.host048-dependency-observation.v1",
+        "status": "INCOMPLETE", "phase": "distribution-version",
+        "actual_uid": os.getuid(), "actual_euid": os.geteuid(),
+        "read_file_class": "dependency", "per_file_bytes": 32 << 20,
+        "aggregate_bytes": 128 << 20, "maximum_file_count": 2000,
+        "guard_unchanged": True, "library_content_or_metadata_mutations": 0,
+        "failed_guard_conjunct": None, "accepted_count": 0, "accepted_bytes": 0,
+        "current": None,
+        "stat_scope": "Separate named lstat observations; original read_file is unchanged.",
+    }
+    result["dependency_observation"] = observation
+    try:
+        names = ("jsonschema", "jsonschema-specifications", "referencing", "rpds-py", "attrs")
+        version = importlib.metadata.version("jsonschema")
+        observation["jsonschema_version"] = version
+        require(version == "4.26.0", "original workflow jsonschema version")
+        distributions, paths = {}, set()
+        observation["distributions"] = distributions
+        for name in names:
+            observation["phase"] = "distribution-inventory"
+            observation["current"] = {"distribution": name, "item": None,
+                                      "located_path": None, "resolved_path": None}
+            distribution = importlib.metadata.distribution(name)
+            require(distribution.files is not None, "dependency file inventory absent")
+            distributions[name] = distribution.version
+            for item in distribution.files:
+                text = str(item)
+                if text.endswith((".pyc", ".pyo")) or Path(text).name in {
+                        "RECORD", "INSTALLER", "direct_url.json", "REQUESTED"}:
+                    continue
+                current = {"distribution": name, "item": text,
+                           "located_path": None, "resolved_path": None}
+                observation["current"] = current
+                located = Path(distribution.locate_file(item))
+                current["located_path"] = str(located)
+                resolved = str(located.resolve(strict=True))
+                current["resolved_path"] = resolved
+                paths.add(resolved)
+        observation["file_count"] = len(paths)
+        require(1 <= len(paths) <= 2000, "dependency file count")
+        records, total = [], 0
+        for path in sorted(paths):
+            remaining()
+            observation["phase"] = "pre-guard-lstat"
+            current = {"index": len(records), "path": path, "pre_guard_lstat": None,
+                       "post_failure_lstat": None, "read_file_returned": False}
+            observation["current"] = current
+            current["pre_guard_lstat"] = identity(Path(path).lstat())
+            observation["phase"] = "unchanged-dependency-read-file"
+            raw, info = read_file(path, 32 << 20, dependency=True)
+            current["read_file_returned"] = True
+            current["accepted_ref"] = {key: info[key] for key in ("path", "bytes", "sha256")}
+            observation["phase"] = "original-aggregate-bound"
+            total += len(raw)
+            require(total <= 128 << 20, "dependency total bound")
+            records.append({key: info[key] for key in ("path", "bytes", "sha256")})
+            observation["accepted_count"] = len(records)
+            observation["accepted_bytes"] = total
+        observation.update(status="OBSERVED_UNDER_UNCHANGED_GUARD", phase="complete")
+        return {"schema": "hepta.audit.python-jsonschema-files.v1",
+                "distributions": distributions, "files": records}
+    except BaseException as error:
+        observation["status"] = "FAIL"
+        observation["error"] = {"type": type(error).__name__, "message": str(error),
+                                "traceback": traceback.format_exc()}
+        current = observation["current"]
+        if observation["phase"] == "unchanged-dependency-read-file" and type(current) is dict:
+            if time.monotonic_ns() < DEADLINE:
+                try:
+                    current["post_failure_lstat"] = identity(Path(current["path"]).lstat())
+                except BaseException as stat_error:
+                    current["post_failure_lstat_error"] = {
+                        "type": type(stat_error).__name__, "message": str(stat_error)}
+            else:
+                current["post_failure_lstat_not_attempted"] = "original deadline exhausted"
+        # The original outer handler saves this trace inside its original
+        # preparation summary. A failed observation never authorizes a library
+        # repair, a weaker guard, or continuation past the original exception.
+        raise
 
 
 def observe_source(source, git):
@@ -915,7 +974,7 @@ def main():
         controller_parent = command([git, "-C", str(controller), "show", "-s", "--format=%P", "HEAD"],
                                     controller, "controller-parent")
         require(controller_parent == (CONTROLLER_PARENT + "\n").encode(),
-                "independent controller must retain the exact failed v3 parent")
+                "independent controller must retain the exact failed v4 parent")
         result["capacity"] = capacity_observation()
         mapping, metadata = observe_source(source, git)
         result["source_files"] = len(mapping)
@@ -932,7 +991,7 @@ def main():
         require(document(probe) == {"version": "3.14.10", "implementation": "CPython",
                                     "resolved": str(resolved_python)},
                 "same Python cannot start under original closed producer environment")
-        dependencies = observe_dependencies()
+        dependencies = observe_dependencies(result)
         token = os.environ.get("GH_READ_TOKEN")
         require(type(token) is str and token, "scoped Actions read token required")
         supplier_results = {}
