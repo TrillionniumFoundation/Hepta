@@ -142,8 +142,41 @@ def checked_originals(root):
     require(len(json.loads(result[CASES])) == 1050, "frozen wire corpus count differs")
     return result
 
-def select_sources(originals, profile=PROFILE):
+HISTORICAL_FRAMING = {"id": "historical-frozen-framing-v1", "original_assertions_unchanged": True}
+BOM_FRAMING = {
+    "id": "mcp-stdio-single-leading-bom-00861-v1",
+    "implementation_commit": "00861c39a8605743ecf26ff1420f57a519d64dc4",
+    "implementation_date": "2026-11-29T06:03:01Z",
+    "retained_implementation_commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+    "request_author_git_blob": "e41e29ca0833ded1c42fffdcff074e6351f9af98",
+    "request_author_sha256": "addd7de5d829329222777e5b860ff81996e04ab5be163d786e3d821625c71830",
+    "http_author_sha256": "d842c2dc49921c3d80add1dac9374f140024bbae06468d6deb572440c7b53665",
+    "rfc8259_section": "8.1",
+    "case_index": 1056,
+    "case_count": 1146,
+    "original_assertions_unchanged": False,
+    "wire_input_bytes_unchanged": True,
+    "historical_failed_gate_qualified": False,
+    "change": "One existing BOM case label and expected IDs; add exact positive init/ping check only for that new label.",
+    "scope": "Single leading BOM in stdio line parsing; no HTTP or Core JSON acceptance change.",
+}
+FRAMING_BY_ID = {HISTORICAL_FRAMING["id"]: HISTORICAL_FRAMING,
+                 BOM_FRAMING["id"]: BOM_FRAMING}
+BOM_CASE_BEFORE = b"    yield 'initial-utf8-bom-negotiation-refused', b'\\xef\\xbb\\xbf' + prefix + ping, ['init']\n"
+BOM_CASE_AFTER = b"    yield 'initial-utf8-bom-negotiation-accepted', b'\\xef\\xbb\\xbf' + prefix + ping, ['init', 'ping']\n"
+BOM_COMPARE_BEFORE = b"    compare = correlated_messages_equal if name.startswith('stream/') else messages_equal\n"
+BOM_COMPARE_AFTER = b"    if name == 'initial-utf8-bom-negotiation-accepted':\n        return expected_ids == ['init', 'ping'] and left['returncode'] == 0 and all(side['messages'] == [\n            {'jsonrpc': '2.0', 'id': 'init', 'result': profiles[kind + '_initialization_profile']},\n            {'jsonrpc': '2.0', 'id': 'ping', 'result': {}}]\n            for kind, side in (('reference', left), ('native', right)))\n    compare = correlated_messages_equal if name.startswith('stream/') else messages_equal\n"
+
+def selected_framing_profile(identifier):
+    require(identifier in FRAMING_BY_ID, "unknown fixed framing profile")
+    return FRAMING_BY_ID[identifier]
+
+def select_sources(originals, profile=PROFILE, framing_profile=HISTORICAL_FRAMING):
     require(selected_profile(profile["id"]) is profile, "unregistered reference profile object")
+    require(selected_framing_profile(framing_profile["id"]) is framing_profile,
+            "unregistered framing profile object")
+    require(framing_profile is HISTORICAL_FRAMING or profile is A041_PROFILE,
+            "the explicit BOM framing profile requires the fixed a041 reference")
     old = profile["historical_reference_sha256"].encode()
     new = profile["reference_sha256"].encode()
     old_value = json.loads(originals[PROFILES])
@@ -165,6 +198,9 @@ def select_sources(originals, profile=PROFILE):
         (b"PROFILES_SHA256 = '" + ORIGINALS[PROFILES].encode() + b"'", b"PROFILES_SHA256 = '" + profile_hash + b"'"),
         (b"'HIA_MCP_SERVICE_PROTOCOL_V1'", b"'HIA_MCP_SERVICE_PROTOCOL_SOURCE_REFERENCE_V1'"),
     ])
+    if framing_profile is BOM_FRAMING:
+        gate = exact_edits(gate, [(BOM_CASE_BEFORE, BOM_CASE_AFTER),
+                                 (BOM_COMPARE_BEFORE, BOM_COMPARE_AFTER)])
     reader = exact_edits(originals[READER], [
         (b"'hepta.hia.mcp-protocol-independent-readback.v1'",
          b"'hepta.hia.mcp-protocol-source-reference-independent-readback.v1'"),
@@ -296,6 +332,8 @@ def startup_preflight(selection, selected, *, service, service_sha256,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference-profile", choices=tuple(PROFILES_BY_ID), default=PROFILE["id"])
+    parser.add_argument("--framing-profile", choices=tuple(FRAMING_BY_ID),
+                        default=HISTORICAL_FRAMING["id"])
     parser.add_argument("--selection-dir", type=Path, required=True)
     parser.add_argument("--service", type=Path, required=True)
     parser.add_argument("--service-sha256", required=True)
@@ -306,6 +344,7 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     profile = selected_profile(args.reference_profile)
+    framing = selected_framing_profile(args.framing_profile)
     root = Path(__file__).resolve().parents[1]
     originals = checked_originals(root)
     reference = args.reference.resolve()
@@ -316,7 +355,7 @@ def main(argv=None):
             "selection and output must be separate")
     require(root not in selection.parents and root not in output.parents,
             "qualification outputs must be outside the immutable source tree")
-    selected = select_sources(originals, profile)
+    selected = select_sources(originals, profile, framing)
     selection.mkdir(mode=0o700, parents=False)
     for name, raw in selected.items():
         path = selection / name
@@ -326,6 +365,8 @@ def main(argv=None):
     record = {
         "schema": "hepta.hia.mcp-protocol-source-reference-selection.v1",
         "profile": profile,
+        "framing_profile": framing,
+        "original_framing_assertions_unchanged": framing is HISTORICAL_FRAMING,
         "source_entry": pin(Path(__file__).read_bytes()),
         "originals": {name: pin(raw) for name, raw in originals.items()},
         "selected": {name: pin(raw) for name, raw in selected.items()},
@@ -334,7 +375,9 @@ def main(argv=None):
         "original_stream_corpus_unchanged": True,
         "comparison_profile_only_reference_artifact_changed": profile["source_commit"] == PROFILE["source_commit"],
         "comparison_profile_only_reference_artifact_and_source_identity_changed": True,
-        "expected_wire_values_unchanged": True,
+        "expected_wire_values_unchanged": framing is HISTORICAL_FRAMING,
+        "all_original_wire_input_bytes_unchanged": True,
+        "initialization_and_discovery_profiles_unchanged_except_reference_identity": True,
         "startup_preflight_required": True,
         "startup_preflight_full_protocol_claim": False,
         "expected_cases": 1146,
@@ -345,7 +388,9 @@ def main(argv=None):
     }
     (selection / "SELECTION.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
     result = {"schema": "hepta.hia.mcp-protocol-source-reference-result.v1",
-              "profile_id": profile["id"], "passed": False,
+              "profile_id": profile["id"], "framing_profile_id": framing["id"],
+              "original_framing_assertions_unchanged": framing is HISTORICAL_FRAMING,
+              "passed": False,
               "historical_fixed_reference_gate_qualified": False,
               "whole_worker_and_platform_qualified": False}
     try:

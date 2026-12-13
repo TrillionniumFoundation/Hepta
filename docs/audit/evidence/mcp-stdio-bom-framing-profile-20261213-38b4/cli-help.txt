@@ -1,0 +1,24 @@
+usage: qualify_hia_mcp_service_protocol_source_reference.py
+       [-h]
+       [--reference-profile {d022-rust195-source-reference-20261213-v1,45ce-c703-native-rust195-source-reference-20261213-v1,a041-d022-c703-controller-rust195-source-reference-20261213-v1}]
+       [--framing-profile {historical-frozen-framing-v1,mcp-stdio-single-leading-bom-00861-v1}]
+       --selection-dir SELECTION_DIR --service SERVICE
+       --service-sha256 SERVICE_SHA256 --reference REFERENCE --config CONFIG
+       --manifest MANIFEST --manifest-sha256 MANIFEST_SHA256 --output OUTPUT
+
+Run the frozen wire corpus with an explicitly source-qualified rebuild. The
+historical executable, fixtures, and qualifier remain unchanged. Results from
+this entry never qualify the unavailable historical executable.
+
+options:
+  -h, --help            show this help message and exit
+  --reference-profile {d022-rust195-source-reference-20261213-v1,45ce-c703-native-rust195-source-reference-20261213-v1,a041-d022-c703-controller-rust195-source-reference-20261213-v1}
+  --framing-profile {historical-frozen-framing-v1,mcp-stdio-single-leading-bom-00861-v1}
+  --selection-dir SELECTION_DIR
+  --service SERVICE
+  --service-sha256 SERVICE_SHA256
+  --reference REFERENCE
+  --config CONFIG
+  --manifest MANIFEST
+  --manifest-sha256 MANIFEST_SHA256
+  --output OUTPUT

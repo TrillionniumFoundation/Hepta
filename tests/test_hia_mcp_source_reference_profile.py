@@ -251,5 +251,99 @@ class SourceReferenceProfileTests(unittest.TestCase):
 
 
 
+
+    def test_framing_profiles_are_explicit_closed_and_keep_the_original_default(self):
+        self.assertIs(selected.selected_framing_profile(
+            "historical-frozen-framing-v1"), selected.HISTORICAL_FRAMING)
+        self.assertEqual(selected.select_sources(self.originals, selected.A041_PROFILE),
+            selected.select_sources(self.originals, selected.A041_PROFILE,
+                                    selected.HISTORICAL_FRAMING))
+        with self.assertRaisesRegex(ValueError, "unknown fixed framing profile"):
+            selected.selected_framing_profile("caller-selected-framing")
+        with self.assertRaisesRegex(ValueError, "unregistered framing profile object"):
+            selected.select_sources(self.originals, selected.A041_PROFILE,
+                                    dict(selected.BOM_FRAMING))
+        for profile in (selected.PROFILE, selected.C703_PROFILE):
+            with self.subTest(profile=profile["id"]), self.assertRaisesRegex(
+                    ValueError, "requires the fixed a041 reference"):
+                selected.select_sources(self.originals, profile, selected.BOM_FRAMING)
+
+    def test_bom_profile_has_a_complete_two_edit_inverse_and_keeps_all_other_sources(self):
+        before = selected.select_sources(self.originals, selected.A041_PROFILE)
+        after = selected.select_sources(self.originals, selected.A041_PROFILE,
+                                        selected.BOM_FRAMING)
+        restored = selected.exact_edits(after[selected.QUALIFIER], [
+            (selected.BOM_COMPARE_AFTER, selected.BOM_COMPARE_BEFORE),
+            (selected.BOM_CASE_AFTER, selected.BOM_CASE_BEFORE)])
+        self.assertEqual(restored, before[selected.QUALIFIER])
+        for name in before:
+            if name != selected.QUALIFIER:
+                self.assertEqual(after[name], before[name])
+        self.assertEqual(selected.checked_originals(ROOT), self.originals)
+        self.assertEqual(selected.BOM_FRAMING["implementation_commit"],
+                         "00861c39a8605743ecf26ff1420f57a519d64dc4")
+        self.assertFalse(selected.BOM_FRAMING["historical_failed_gate_qualified"])
+
+    def test_bom_profile_keeps_every_original_input_and_changes_one_positive_case(self):
+        cases = []
+        for framing in (selected.HISTORICAL_FRAMING, selected.BOM_FRAMING):
+            raw = selected.select_sources(self.originals, selected.A041_PROFILE,
+                                          framing)[selected.QUALIFIER]
+            gate = {"__name__": "framing_source_control",
+                    "__file__": str(ROOT / selected.QUALIFIER)}
+            exec(compile(raw, str(ROOT / selected.QUALIFIER), "exec"), gate)
+            cases.append(list(gate["framing_cases"]()))
+        self.assertEqual(len(cases[0]), len(cases[1]))
+        changed = []
+        for index, (old, new) in enumerate(zip(*cases, strict=True)):
+            self.assertEqual(old[1], new[1])
+            if old != new:
+                changed.append(index)
+                self.assertEqual(old[0], "initial-utf8-bom-negotiation-refused")
+                self.assertEqual(old[2], ["init"])
+                self.assertEqual(new[0], "initial-utf8-bom-negotiation-accepted")
+                self.assertEqual(new[2], ["init", "ping"])
+                self.assertTrue(new[1].startswith(bytes.fromhex("efbbbf")))
+        self.assertEqual(changed, [6])
+        self.assertEqual(1050 + changed[0], selected.BOM_FRAMING["case_index"])
+
+    def test_bom_profile_requires_exact_successful_envelopes_not_matching_errors(self):
+        projected = selected.select_sources(self.originals, selected.A041_PROFILE,
+                                            selected.BOM_FRAMING)
+        gate = {"__name__": "positive_bom_source_control",
+                "__file__": str(ROOT / selected.QUALIFIER)}
+        exec(compile(projected[selected.QUALIFIER], str(ROOT / selected.QUALIFIER), "exec"), gate)
+        profiles = json.loads(projected[selected.PROFILES])
+        def valid(kind):
+            return {"returncode": 0, "messages": [
+                {"jsonrpc": "2.0", "id": "init", "result": profiles[kind+"_initialization_profile"]},
+                {"jsonrpc": "2.0", "id": "ping", "result": {}}]}
+        left, right = valid("reference"), valid("native")
+        check = lambda a, b: gate["compare_case"](
+            "initial-utf8-bom-negotiation-accepted", a, b, profiles, ["init", "ping"])
+        self.assertTrue(check(left, right))
+        for broken in ({"returncode": 0, "messages": []},
+                       {"returncode": 1, "messages": left["messages"]},
+                       {"returncode": 0, "messages": [
+                           {"jsonrpc": "2.0", "id": "init", "error": {"code": -32602}},
+                           {"jsonrpc": "2.0", "id": "ping", "error": {"code": -32602}}]}):
+            with self.subTest(broken=broken):
+                self.assertFalse(check(broken, broken))
+        for mutate in ("missing", "duplicate", "wrong-id", "wrong-version", "extra-value"):
+            altered = json.loads(json.dumps(right))
+            if mutate == "missing":
+                altered["messages"].pop()
+            elif mutate == "duplicate":
+                altered["messages"].append(altered["messages"][-1])
+            elif mutate == "wrong-id":
+                altered["messages"][-1]["id"] = "other"
+            elif mutate == "wrong-version":
+                altered["messages"][0]["result"]["protocolVersion"] = "2026-07-28"
+            else:
+                altered["messages"][-1]["result"]["extra"] = True
+            with self.subTest(mutate=mutate):
+                self.assertFalse(check(left, altered))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
