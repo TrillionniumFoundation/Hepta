@@ -1,0 +1,584 @@
+{
+  "schema": "hepta.audit.unified65-early-qualification-plan.v1",
+  "status": "REVIEWED_FOR_NEW_QUALIFICATION",
+  "enabled": true,
+  "repository": "TrillionniumFoundation/Hepta",
+  "controller_branch": "audit/hia-unified-65-early-qualification-a6095",
+  "python_pin": "3.14.10",
+  "controller_parent": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+  "controller_tree_is_separate_from_source": true,
+  "controller_complete_files": 14,
+  "author": {
+    "commit": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+    "tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+    "parent": "aa089d4355f186012282455df34b366225802443",
+    "source_count": 3279,
+    "source_bytes": 85674995
+  },
+  "subject": {
+    "tree": "4ff0e4639ac6fed6252fbfa440bc2b4b021a8798",
+    "source_count": 3284,
+    "source_bytes": 86819881,
+    "authority_files": 1086,
+    "closure_files": 1087,
+    "core_closure_files": 39,
+    "product_commit": null,
+    "source_export_kind": "unborn_source_export",
+    "source_manifest": {
+      "bytes": 819991,
+      "sha256": "f5c2ff6f4a0a0faaf27dbb31f0502b79eb07f4f981671a18d63e93a2aa3739f5",
+      "git_blob": "d82d8a9ee9a8449218a7aee997d50f392ca18d56"
+    }
+  },
+  "original_metadata": {
+    "controller_commit": "ea293ee06c0f2512c38243340f0f7f02c00a078c",
+    "controller_tree": "84bf1e67967f152daeae6cdf599ead48c4f11a1c",
+    "run_id": 49106885661,
+    "job_id": 151057458823,
+    "run_attempt": 1,
+    "original_run_status": "completed",
+    "original_job_conclusion": "success",
+    "qualification_inherited": false,
+    "complete_176_inline_originals": {
+      "git_blob": "dc45d67a3c787a451848ff93358a3a3fb1cd38ba",
+      "bytes": 285854,
+      "sha256": "1c9ee76c297fa382821d4c95aa16cf0451616eebf0bb29415ce3ea9f19942838"
+    },
+    "generated_inventory_original": {
+      "path": "evidence/metadata-attempt01/generated-output-inventory.json",
+      "bytes": 3068,
+      "sha256": "7efd2a90cceb19df0eeeea75ae01d23bc6b33180e72fe7ba5958ed76ef0248a3",
+      "git_blob": "c871c2f99ac9064905d0a4fd96f3fe6a26cee629"
+    },
+    "candidate_freeze_original": {
+      "path": "evidence/metadata-attempt01/candidate-freeze.json",
+      "bytes": 18634,
+      "sha256": "28f06f3e92a66620409cf9bc2e66e3ec47b8aefb98c2d99f5b3ff3cf3fcfbd9a",
+      "git_blob": "2e27bc7156fdd41f4a63e72dfa2ef563ef2bc9ee"
+    },
+    "actual_loader_original": {
+      "path": "evidence/metadata-attempt01/actual-loader-inventory.json",
+      "bytes": 28182,
+      "sha256": "d45c4ab5fb76e1e09efafccbd3df41c3d477bc3e50602f14c497ca4ea33a9e85",
+      "git_blob": "25b5e34488e8bc34c15e075f9c1cbb2cbc25b119"
+    },
+    "original_summary": {
+      "bytes": 159488,
+      "sha256": "60311f29e2e274bc423a28a79a7e5b64440309d7478d90380f6e1820394272b3",
+      "full_body_read": false
+    },
+    "full_generated_bodies_read_when_authoring_this_plan": 0,
+    "source_map_custody": "exact serialization reconstructed from9e6+65reviewedauthors+10actualoutputidentities; matches original declared bytes/SHA/Git; not original map transport"
+  },
+  "source_map_reconstruction": {
+    "git_blob": "cb3fdb8dce8b9f9aede1423e7e6e6d0185cde016",
+    "bytes": 9654,
+    "sha256": "7fdd5f3d4424010dcd1bf901f4a676922fcb7fd816ee10b3d968616117666b04"
+  },
+  "generated": {
+    "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+      "git_blob": "3ddf1150b4cb3f3e7df6298b4cc1fcebdd7b7f09",
+      "mode": "100644",
+      "sha256": "203813c098f4a0c3480aefe2abf44a5921eabc047694374829227415ced47601",
+      "size": 31153
+    },
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+      "git_blob": "0f89d8caba3d6b0c4e8a0a9956910d63af483df3",
+      "mode": "100644",
+      "sha256": "3c0090c67651af45d3f33c117fb9cd2cd973c1415790b44f8226b63d8a1a3b18",
+      "size": 328076
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "git_blob": "994c33c8832a6a41ce8a9a743e4afe5256bb8625",
+      "mode": "100644",
+      "sha256": "26baf4067e0591edcb80c0e14f9b81f90c67533bbd5129eafc1abfd5cdfa24ef",
+      "size": 206776
+    },
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": {
+      "git_blob": "74d57ec306d682677392d4a0afbd14f61a6b6b67",
+      "mode": "100644",
+      "sha256": "fa872f93508e9ab6f01695ac093dc7bbed82fd5e904c80c814c3df4f2b1e411b",
+      "size": 176641
+    },
+    "examples/hia_bootstrap/agent_journal.hepta": {
+      "git_blob": "c87aab8f22e1af07c5bed23fb5a83d7a25ff519b",
+      "mode": "100644",
+      "sha256": "e1e93b78bf7c1f91f279937cbe10586f2740e9b9fd4e2c054b4bb147114f789d",
+      "size": 403951
+    },
+    "examples/hia_bootstrap/borrowed_module_frontend.hepta": {
+      "git_blob": "23c4b30ea2ae96a1eacb2313cb91386c73e9a6b2",
+      "mode": "100644",
+      "sha256": "1de564c7ef3a039605757656a6ea4a37a4f033e4ec59776cbd5a413db4fb0822",
+      "size": 196521
+    },
+    "examples/hia_bootstrap/borrowed_module_linker.hepta": {
+      "git_blob": "f1cd896a2a3c54db7ac81f56eeaa0a16882d6aa8",
+      "mode": "100644",
+      "sha256": "fc19149dcb4040ee9163deba50180e12d75cb25069f1d965c6a0495b48a8f135",
+      "size": 125919
+    },
+    "examples/hia_bootstrap/borrowed_module_object.hepta": {
+      "git_blob": "ade059fbfe31a80cc7ab1e94c1c7dbcf77b1227d",
+      "mode": "100644",
+      "sha256": "cb0234eeeedebc494cb8f704ae0ee572ae19b9479adeb18a307d6292d4893850",
+      "size": 260920
+    },
+    "examples/hia_bootstrap/scalar_helper_module_frontend.hepta": {
+      "git_blob": "f219a5aa5c606ea32c58b573fc30f55a0f0e79c9",
+      "mode": "100644",
+      "sha256": "0beb17db521d16a4a20511f737c69624a584b7d361b9cfa4d83d440aedae53e2",
+      "size": 197152
+    },
+    "examples/hia_bootstrap/scalar_helper_module_object.hepta": {
+      "git_blob": "a4ac6aac17f77d154258a77008238de8aa263af1",
+      "mode": "100644",
+      "sha256": "e2bb66eea8c3fe551d16795f536be7a95d0a2672fea703fbb3bf1e7d58be0bc0",
+      "size": 266635
+    }
+  },
+  "author_generated_before": {
+    "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+      "git_blob": "588f40f4ad6012d577766dee12f6cc8cce51c8a9",
+      "mode": "100644",
+      "sha256": "e448073f8682c96b7acdec58e50e6cb28c7d6ed4371b9c9c190898aab31b7282",
+      "size": 27361
+    },
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+      "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e",
+      "mode": "100644",
+      "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+      "size": 251409
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "git_blob": "235b5235d037f273fd138075adf44ff6ce69e677",
+      "mode": "100644",
+      "sha256": "8a750f435fe57cf09eea6c25a1e557d569d9836f68168ccb95f5d0491af9bb38",
+      "size": 189496
+    },
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": {
+      "git_blob": "8f23ba06fbe8a502abc2f992abc4f1ceee3ccc0d",
+      "mode": "100644",
+      "sha256": "7367b6f97ce1e5c4bc57af8978ad44782d3c6b8a90c4ed9c028981d7b90248fb",
+      "size": 176641
+    },
+    "examples/hia_bootstrap/agent_journal.hepta": {
+      "git_blob": "6e02c7a6e76149a5cd15b76bf05a282a14866fb4",
+      "mode": "100644",
+      "sha256": "0702ff3a2a2788c88e766469929c84dbf77c603b4c9a9c33bbfa49a0fbc5f062",
+      "size": 403951
+    },
+    "examples/hia_bootstrap/borrowed_module_frontend.hepta": null,
+    "examples/hia_bootstrap/borrowed_module_linker.hepta": null,
+    "examples/hia_bootstrap/borrowed_module_object.hepta": null,
+    "examples/hia_bootstrap/scalar_helper_module_frontend.hepta": null,
+    "examples/hia_bootstrap/scalar_helper_module_object.hepta": null
+  },
+  "generation_arguments": [
+    [
+      "-B",
+      "tools/generate_hia_agent_native_contract.py"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_scalar_helper_module_object"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_scalar_helper_module_frontend"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_object"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_frontend"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_linker"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_agent_journal"
+    ],
+    [
+      "-B",
+      "tests/test_hia_selfhost_language_coverage.py",
+      "--generate-inventory"
+    ],
+    [
+      "-B",
+      "tools/generate_hia_selfhost_contract.py"
+    ]
+  ],
+  "official_generation_rounds_for_materialization": 1,
+  "official_commands_per_materialization": 9,
+  "generation_rule": "New preparation runs the exact official generators once, then requires every3284 path/mode/size/SHA/Git and exact4ff0 tree. A different result stops before any Source/Core/cold gate.",
+  "original_metadata_rerun": false,
+  "new_qualification": true,
+  "source_selectors": [
+    {
+      "count": 3,
+      "selector": "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests",
+      "test_ids": [
+        "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_failed_full_profile_retains_original_child_evidence_before_assertion",
+        "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_generation_and_complete_independent_VM_result",
+        "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_independent_VM_retains_earlier_import_and_export_refusal_before_late_duplicate"
+      ]
+    },
+    {
+      "count": 2,
+      "selector": "tests.test_hia_elf_linker.ElfLinkerSourceTests",
+      "test_ids": [
+        "tests.test_hia_elf_linker.ElfLinkerSourceTests.test_checked_in_linker_and_filter_are_exact_ordinary_Core",
+        "tests.test_hia_elf_linker.ElfLinkerSourceTests.test_common_data_support_has_an_explicit_bounded_contract"
+      ]
+    },
+    {
+      "count": 1,
+      "selector": "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+      "test_ids": [
+        "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests.test_explicit_whole_package_copy_fixtures_cover_all_current_roles"
+      ]
+    },
+    {
+      "count": 24,
+      "selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+      "test_ids": [
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_failure_archive_runs_after_cold_failure_without_continuing_test_steps",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_native_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_native_ci_retains_original_applications_and_all_core_region_controls",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_source_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_source_generator_shell_refuses_mutation_and_first_failed_generator",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_encoding_ci_retains_source_cold_selection_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_object_container_ci_keeps_exact_cold_and_complete_execution",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_scalar_lowering_ci_keeps_exact_cold_and_complete_execution",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_borrowed_module_CI_keeps_real_owners_profiles_and_cold",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_candidate_budget_ci_requires_complete_bundle_composition_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_complete_nominal_ci_retains_every_native_owner_and_rejects_incomplete_runs",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_core_arm64_composition_ci_requires_matching_cold_and_complete_execution",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_core_json_arm64_composition_ci_requires_matching_cold_and_complete_execution",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_execution_budget_ci_requires_both_journals_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_journal_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_native_helper_frontend_ci_retains_prior_owners_and_cold",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_native_helper_packet_CI_preserves_legacy_profiles_and_cold",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_original_core_caller_inventories_match_complete_loaded_tests",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_real_compiler_helper_modules_ci_keeps_v1_and_matching_cold",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_release_install_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_retirement_ci_requires_complete_execution_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_typed_scalar_modules_ci_retains_generation_cold_and_complete_execution",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_worker_helper_ci_requires_cold_composition_and_zero_anomalies",
+        "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_worker_request_ci_requires_complete_nonempty_execution_and_zero_anomalies"
+      ]
+    },
+    {
+      "count": 5,
+      "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests",
+      "test_ids": [
+        "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_Core_VM_declared_effect_symbol_and_atomic_refusals",
+        "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_ambient_manifest_key_presence_refuses_before_selection",
+        "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_complete_22_word_frame_and_effect_declaration",
+        "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_official_generated_helper_and_original_capacities",
+        "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_real_original_compiler_functions_are_not_rewritten"
+      ]
+    },
+    {
+      "count": 2,
+      "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests",
+      "test_ids": [
+        "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_incomplete_fourth_selection_refuses_before_any_image_mapping",
+        "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_partial_module_representation_does_not_fabricate_or_admit_an_import"
+      ]
+    },
+    {
+      "count": 6,
+      "selector": "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests",
+      "test_ids": [
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_Core_VM_full_width_and_late_declaration_refusals_leave_output",
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_ambient_selector_presence_refuses_before_selection_even_when_empty",
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_full_typed_packet_matches_independent_u64_frame",
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_generated_component_retains_original_compiler_caps",
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_independent_Core_VM_emits_an_actual_single_body_object",
+        "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_partial_module_renderer_does_not_gain_a_fake_verified_body"
+      ]
+    },
+    {
+      "count": 3,
+      "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests",
+      "test_ids": [
+        "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_default_domain_refuses_typed_import_and_executable_before_image_calls",
+        "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_new_data_shapes_do_not_grant_operator_or_execution_authority",
+        "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_partial_or_mixed_worker_selection_is_rejected_before_any_scope"
+      ]
+    },
+    {
+      "count": 2,
+      "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests",
+      "test_ids": [
+        "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests.test_absent_and_empty_worker_scopes_refuse_before_graph_or_mapping",
+        "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests.test_source_public_contract_failure_cannot_fall_back_to_installed_scope"
+      ]
+    },
+    {
+      "count": 3,
+      "selector": "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests",
+      "test_ids": [
+        "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_none_scopes_restore_nested_tokens_after_an_exception",
+        "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_producers_alias_the_canonical_contextvars",
+        "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_public_graph_and_selection_use_the_same_fixed_image_class"
+      ]
+    },
+    {
+      "count": 20,
+      "selector": "tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+      "test_ids": [
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_changed_source_cannot_promote_a_synthetic_terminal",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_explicit_raw_bytes_and_function_are_required",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_late_synthetic_terminal_is_not_a_proof",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_legacy_v1_v7_whitelist_and_receipt_schema_are_unchanged",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_native_manifest_presence_refuses_before_admission_or_source_read",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_old_primitive_version_and_structured_projection_are_not_new_raw_v8",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_original_replay_mismatch_cannot_promote_a_synthetic_counterexample",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_projection_is_rechecked_before_the_old_query",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_public_selection_and_full_signature_are_preserved",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_raw_identity_and_independently_reverified_projection_stay_separate",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_empty_worker_scope_is_refused_without_owner_loading",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_f96_effects_and_f98_call_remain_unknown",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_resources_and_explicit_null_return_loans_are_not_erased",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_scope_presence_query_never_checks_bound_objects",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_after_legacy_return_refuses_before_subject_hash_or_replay",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_during_final_source_observation_cannot_be_accepted",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_timeout_is_bounded_before_query",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_valid_acyclic_branch_is_still_outside_new_leaf_domain",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_whole_original_is_verified_before_extracting_valid_leaf",
+        "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_wrong_legacy_subject_cannot_promote_a_synthetic_terminal"
+      ]
+    },
+    {
+      "count": 5,
+      "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests",
+      "test_ids": [
+        "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_explicit_selection_and_empty_ambient_refuse_before_mapping",
+        "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_independent_VM_full_frame_and_real_partial_import_not_admitted",
+        "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_official_source_and_original_compiler_limits",
+        "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_packet_extents_and_installed_resource_registration",
+        "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_real_f47_resources_CFG_and_recursive_dependency_stay_outside_profile"
+      ]
+    },
+    {
+      "count": 5,
+      "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests",
+      "test_ids": [
+        "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_actual_f15_f37_have_unmodified_bodies_and_real_admitted_shape",
+        "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_ambient_and_manifest_text_refuse_before_loading_any_owner",
+        "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_independent_packet_extents_explicit_signature_and_installed_resources",
+        "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_official_documents_keep_original_compiler_and_JSON_limits",
+        "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_old_scalar_profiles_and_real_f47_remain_outside_borrowed_slice"
+      ]
+    },
+    {
+      "count": 14,
+      "selector": "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests",
+      "test_ids": [
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_complete_keyword_inventory_exact_lengths_ids_and_bytes",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_existing_maximal_regions_do_not_overlap_table",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_match_function_is_byte_identical",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_sources_are_current_and_under_unchanged_caps",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_keyword_subjects_cover_every_occupied_byte_and_length_policy",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_lookup_fixture_is_independently_admitted",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_only_entry_keyword_and_scanner_call_change",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_archive_failure_keeps_original_index_exception",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_child_failure_retains_actual_stage_and_original_streams",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_dispatch_failure_never_claims_actual_start",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_distinguishes_native_exit_from_pending_archive",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_failed_atomic_write_preserves_last_original_snapshot",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_rejects_regression_bad_identity_terminal_and_byte_overflow",
+        "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_scanner_control_flow_and_first_refusal_order_preserved"
+      ]
+    }
+  ],
+  "actual_original_loader_definitions": {
+    "selectors": 22,
+    "definitions": 129,
+    "tests_executed": 0
+  },
+  "source95_count": 95,
+  "source95_selector_count": 14,
+  "module_native_tests_in_this_controller": false,
+  "formal_in_this_controller": false,
+  "ordinary_product_Source_workflow_in_this_controller": false,
+  "module_native_27_tests_pending": true,
+  "v8_leaf_SMT7_pending": true,
+  "formal_exact_product_HEAD_and_clean_worktree_pending": true,
+  "limits": {
+    "materialize_seconds": 180,
+    "generation_command_seconds": 30,
+    "materialize_git_seconds": 15,
+    "source_seconds": 120,
+    "core_new_outer_seconds": 180,
+    "cold_seconds": 180,
+    "cleanup_seconds": 3,
+    "cold_capture_watchdog_seconds": 195,
+    "driver_precheck_seconds": 60,
+    "driver_postcheck_seconds": 60,
+    "bootstrap_seconds": 60,
+    "collector_seconds": 60
+  },
+  "capture_limits": {
+    "materialize": 195,
+    "source95": 135,
+    "core": 195,
+    "cold": 210
+  },
+  "qualification_order": [
+    "materialize",
+    "source95",
+    "core",
+    "cold"
+  ],
+  "one_fresh_cold_only": true,
+  "parent_or_sibling_compiler_allowed": false,
+  "original_process_owner": {
+    "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+    "bytes": 17601,
+    "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "phase_owner_max_seconds": 180,
+    "cleanup_max_seconds": 3,
+    "no_production_owner_changes": true,
+    "capture_is_not_descendant_ownership": true
+  },
+  "original_entry_sources": {
+    "source_gate": {
+      "path": "tools/run_hia_unittest_gate.py",
+      "git_blob": "e75ad2f4ce1400190fb87564e5dbf52effa511e1",
+      "use": "same14original TestCase selectors and strict nonzero/all-ID/zero-anomaly semantics; existing bounded Source workload is adapted from32to95"
+    },
+    "full_Core": {
+      "path": "tools/check_hia_core_only.py",
+      "git_blob": "9cc52267c4b3f896fdb8fb305474e4e614804f0d",
+      "original_product_command_has_explicit_timeout": false,
+      "new_outer_qualification_seconds": 180,
+      "metadata_30_second_gate_not_reexecuted": true
+    },
+    "cold": {
+      "path": "tools/replay_hia_selfhost_cold.py",
+      "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+      "original_owner_seconds": 180,
+      "cleanup_seconds": 3,
+      "original_CLI_capture_seconds": 195,
+      "original_entry_capture_seconds": 210
+    }
+  },
+  "budget_table": [
+    {
+      "stage": "select exact source",
+      "cooperative_whole_seconds": 60,
+      "new_qualification": false
+    },
+    {
+      "stage": "observe checkout/tools",
+      "cooperative_whole_seconds": 60,
+      "new_qualification": false
+    },
+    {
+      "stage": "materialize",
+      "precheck_seconds": 60,
+      "formal_owner_seconds": 180,
+      "owner_cleanup_seconds": 3,
+      "command_seconds": 30,
+      "git_seconds": 15,
+      "entry_capture_seconds": 195,
+      "capture_cleanup_seconds": 3,
+      "postcheck_seconds": 60,
+      "description": "new preparation only; 9command child maxima do not add to the180whole-owner deadline",
+      "child_timeout_drain_seconds": 3
+    },
+    {
+      "stage": "Source95",
+      "precheck_seconds": 60,
+      "formal_owner_seconds": 120,
+      "owner_cleanup_seconds": 3,
+      "entry_capture_seconds": 135,
+      "capture_cleanup_seconds": 3,
+      "postcheck_seconds": 60,
+      "tests": 95
+    },
+    {
+      "stage": "completeCore",
+      "precheck_seconds": 60,
+      "new_formal_owner_seconds": 180,
+      "owner_cleanup_seconds": 3,
+      "child_deadline": "remaining owner deadline",
+      "entry_capture_seconds": 195,
+      "capture_cleanup_seconds": 3,
+      "postcheck_seconds": 60
+    },
+    {
+      "stage": "freshcold",
+      "precheck_seconds": 60,
+      "formal_nested_owner_seconds": 180,
+      "owner_cleanup_seconds": 3,
+      "original_CLI_capture_seconds": 195,
+      "CLI_timeout_drain_seconds": 3,
+      "entry_capture_seconds": 210,
+      "capture_cleanup_seconds": 3,
+      "postcheck_seconds": 60
+    },
+    {
+      "stage": "collector",
+      "cooperative_whole_seconds_including_all_frames_and_last_flush": 60,
+      "new_qualification": false
+    }
+  ],
+  "aggregate_bounds": {
+    "cooperative_select_prepare_four_phase_entry_and_post_collect_sum_seconds": 1407,
+    "formula": "60+60+(60+195+3+60)+(60+135+3+60)+(60+195+3+60)+(60+210+3+60)+60",
+    "original_formal_owners_are_nested_not_added_again": true,
+    "workflow_job_wall_limit_minutes": 40,
+    "workflow_job_limit_includes_checkout_dependencies_actions_and_archive": true,
+    "toolchain_install_step_minutes": 5,
+    "python_dependencies_step_minutes": 2,
+    "locked_Rust_fetch_step_minutes": 2,
+    "no_guarantee_of_work_completing_within_any_bound": true,
+    "cooperative_pure_Python_prepost_deadlines_are_not_OS_cpu_or_memory_quotas": true
+  },
+  "collection": {
+    "small_original_inventory_limit_bytes": 33554432,
+    "small_original_members_limit": 512,
+    "single_original_inline_limit_bytes": 131072,
+    "chunk_bytes": 3072,
+    "actual_encoded_collector_stdout_limit_bytes": 458752,
+    "additional_error_bytes": 8192,
+    "maximum_derived_notices_per_controller_process_bytes": 8192,
+    "notice_processes": 6,
+    "first_party_console_aggregate_bound_bytes": 516096,
+    "first_party_console_ceiling_bytes": 524288,
+    "third_party_action_and_dependency_logs_not_claimed_in_first_party_counter": true,
+    "full_originals_retained_in_artifact": true,
+    "no_original_truncation": true,
+    "noninline_priority_must_be_recovered_before_external_complete_readback": true,
+    "large_cold_originals_not_counted_as_inline_full_bytes": true,
+    "large_original_per_read_limit_bytes": 67108864,
+    "whole_cold_workspace_independent_inventory_rehash_claimed": false
+  },
+  "actual_environment": null,
+  "actual_private_source_HEAD": null,
+  "actual_private_source_index": null,
+  "actual_tool_identities": null,
+  "actual_new_controller_commit": null,
+  "actual_new_run_id": null,
+  "actual_new_job_id": null,
+  "source95_result": null,
+  "complete_Core_result": null,
+  "fresh_cold_result": null,
+  "qualification_pass": false,
+  "execution_performed_while_preparing_controller": false
+}
