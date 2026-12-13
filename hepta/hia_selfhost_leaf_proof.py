@@ -95,11 +95,15 @@ def consume_execution_validation(validation, raw_subject, *, deadline_met):
         "solver": validation.get("solver"), "validation": validation, "deadline_met": deadline_met})
 
 
-def _consume_raw_validation(status, raw_subject, evidence):
+def _consume_raw_validation(status, raw_subject, evidence, *,
+                            delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY):
     from .hia_safe_core import (LEAF_ARTIFACT_PROFILE, ARTIFACT_PROPERTY,
         ARTIFACT_OBLIGATIONS, SCHEMA, LIMITS, UNPROVED_OBLIGATIONS,
         _checker_source_identity, _solver_identity)
     from .hia_safe_core_leaf_elf import LEAF_LAYOUT
+    from .hia_agent_leaf_versions import leaf_version
+    selected = leaf_version(delivery_profile)
+    artifact_profile = selected.artifact_profile
     identity = _checker_source_identity()
     require(evidence.get("source_identity") == identity and evidence.get("checker_sha256") == digest(identity),
             "independent scalar checker source closure differs")
@@ -108,7 +112,11 @@ def _consume_raw_validation(status, raw_subject, evidence):
         require(status in {"unknown", "unsupported"} and type(evidence.get("reason")) is str
                 and evidence.get("solver") is None,
                 "absent validation cannot establish a selfhost scalar leaf proof")
-        return METHOD
+        return selected.method
+    if selected.instruction_profile is not None:
+        require(type(raw_subject) is dict and
+                raw_subject.get("scalar_instruction_profile") == selected.instruction_profile,
+                "immediate leaf proof requires its exact instruction policy")
     entry = raw_subject["entry_symbol"]
     try:
         actual_solver = _solver_identity(importlib.import_module("z3"))
@@ -118,8 +126,8 @@ def _consume_raw_validation(status, raw_subject, evidence):
     require(solver == actual_solver and validation.get("solver") == solver,
             "selfhost scalar leaf solver binding or native library differs")
     checker = {"name": CHECKER, "source_identity": identity, "solver": solver, "producer_reemission_used": False}
-    require(validation.get("schema") == SCHEMA and validation.get("profile") == LEAF_ARTIFACT_PROFILE
-            and validation.get("artifact_input_profile") == LEAF_ARTIFACT_PROFILE
+    require(validation.get("schema") == SCHEMA and validation.get("profile") == artifact_profile
+            and validation.get("artifact_input_profile") == artifact_profile
             and validation.get("validation_mode") == "independent_supplied_bytes"
             and validation.get("subject") == raw_subject and validation.get("property") == ARTIFACT_PROPERTY
             and validation.get("core_schema") == "hepta.hia.program.v8"
@@ -167,4 +175,4 @@ def _consume_raw_validation(status, raw_subject, evidence):
                 and (evidence.get("deadline_met") is False or validation.get("complete") is False
                      and validation.get("ok") is False and validation.get("status") == "unknown"),
                 "selfhost scalar leaf validation failure cannot become a completed proof")
-    return METHOD
+    return selected.method
