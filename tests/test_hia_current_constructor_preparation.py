@@ -112,6 +112,75 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
                 scope.verify()
         scope.verify()
 
+
+    def test_scoped_author_rejects_complete_class_attribute_domain_changes(self):
+        import sys
+        admission = generation.products.admission
+        author = sys.modules[admission.wrappers.__module__]
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        cls = author.RequestBuilder
+        for name, value in (("__doc__", "changed scalar documentation"),
+                            ("_source_scope_probe", frozenset({"new", "semantic"})),
+                            ("expr", property(lambda self: 1))):
+            with self.subTest(attribute=name):
+                with patch.object(cls, name, value, create=True):
+                    with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                        scope.verify()
+                scope.verify()
+        # Deleting a real method changes the ordered class namespace. Exercise
+        # that refusal in a fresh process so no retained class is partly restored.
+        import subprocess
+        original_members = tuple(vars(cls).items())
+        program = "\n".join((
+            "import sys",
+            "from pathlib import Path",
+            "root=Path(" + repr(str(current.ROOT)) + ")",
+            "sys.path.insert(0,str(root))",
+            "from tools import hia_current_prepare_c6_source_generation as generation",
+            "admission=generation.products.admission",
+            "author=sys.modules[admission.wrappers.__module__]",
+            "scope=generation._SourceAuthorScope(lambda name:(root/name).read_bytes())",
+            "actual=(root/admission.ADAPTER).read_bytes()",
+            "base=admission.predecessor(admission.ADAPTER,actual)",
+            "assert scope.products.admission.adapter_transform(base)==actual",
+            "delattr(author.RequestBuilder,'expr')",
+            "try:",
+            " scope.verify()",
+            "except ValueError as error:",
+            " assert 'source author data/defaults/closure changed' in str(error)",
+            "else:",
+            " raise AssertionError('removed class method was accepted')",
+        ))
+        child = subprocess.run([sys.executable, "-I", "-B", "-c", program],
+            cwd=current.ROOT, capture_output=True, timeout=30)
+        self.assertEqual(child.returncode, 0, child.stderr.decode(errors="replace"))
+        self.assertEqual(tuple(vars(cls).items()), original_members)
+        scope.verify()
+
+    def test_scoped_author_property_code_and_scalar_values_are_bound(self):
+        class Subject:
+            scalar = 1
+            allowed = frozenset({"read"})
+            @property
+            def selected(self):
+                return self.scalar
+        held = []
+        original = generation._author_value(Subject, set(), held)
+        for name, value in (("scalar", 2), ("allowed", frozenset({"write"}))):
+            with patch.object(Subject, name, value):
+                self.assertNotEqual(generation._author_value(Subject, set(), []), original)
+        getter = Subject.selected.fget
+        code = getter.__code__
+        try:
+            getter.__code__ = (lambda self: 2).__code__
+            self.assertNotEqual(generation._author_value(Subject, set(), []), original)
+        finally:
+            getter.__code__ = code
+        self.assertEqual(generation._author_value(Subject, set(), []), original)
+
     def test_scoped_native_relations_equal_complete_original_generation(self):
         read = lambda name: (current.ROOT / name).read_bytes()
         before = generation.retained.source_predecessors(read)

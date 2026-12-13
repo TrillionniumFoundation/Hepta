@@ -73,7 +73,7 @@ def _author_value(value, seen, held):
         rows = [_author_value(item, seen, held) for item in value]
         return (kind, tuple(sorted(rows, key=repr)))
     if kind is FunctionType:
-        return (kind, id(value), value.__code__,
+        return (kind, id(value), id(value.__code__), value.__code__,
                 _author_value(value.__defaults__, seen, held),
                 _author_value(value.__kwdefaults__, seen, held),
                 tuple(_author_value(cell.cell_contents, seen, held)
@@ -81,11 +81,15 @@ def _author_value(value, seen, held):
     if kind is type:
         return (kind, id(value), tuple(id(item) for item in value.__mro__),
                 tuple((name, _author_value(item, seen, held))
-                      for name, item in vars(value).items()
-                      if type(item) in (FunctionType, staticmethod, classmethod,
-                                        dict, list, set, tuple)))
+                      for name, item in vars(value).items()))
     if kind in (staticmethod, classmethod):
-        return (kind, _author_value(value.__func__, seen, held))
+        return (kind, id(value), _author_value(value.__func__, seen, held))
+    if kind is property:
+        return (kind, id(value),
+                _author_value(value.fget, seen, held),
+                _author_value(value.fset, seen, held),
+                _author_value(value.fdel, seen, held),
+                _author_value(value.__doc__, seen, held))
     # Modules, immutable code/regex objects and external types retain their
     # actual object identity. Strong references above prohibit id reuse.
     return ("identity", kind, id(value))
