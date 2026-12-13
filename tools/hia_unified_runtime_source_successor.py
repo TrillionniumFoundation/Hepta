@@ -22,7 +22,7 @@ ENTRY = 'tools/hia_unified_runtime_native_profile.py'
 TEST = 'tests/test_hia_unified_runtime_native_profile.py'
 PROFILE = 'tests/fixtures/hia_unified_runtime_source_successor_v1.json'
 GUIDE = 'docs/HIA_UNIFIED_NATIVE_RUNTIME_1889.md'
-PROFILE_PIN = None
+PROFILE_PIN = {'bytes': 413322, 'sha256': '2d7f39f243a0dac82397cfd5310edec8dac57a8a93966d2107944ce578ed00c9'}
 SCHEMA = 'hepta.hia.unified-runtime-source-successor.v1'
 SCOPE = 'ONE_NATIVE_LEDGER_AND_TWO_WIRE_BODIES_WITH_COMPLETE_1888_SOURCE_INVERSE'
 BASE_HEAD = '6e7111358cf738a4cbae58d1a1c5573b5b7303e8'
@@ -43,12 +43,12 @@ HOST_CHANGES = (
 RELATIONS = (AUTHORITY, COLD, *REGISTRATIONS, *NATIVE_CHANGES, *HOST_CHANGES)
 # Populated by the registration author before the relation is bound.
 # Unbound source is deliberately unusable.
-SUPPORT_SOURCES = ()
-PARENTS = {}
-BASE_ENDPOINTS = {}
-CONSTRUCTOR_REGISTRATION_NAMES = ()
-CONSTRUCTOR_REGISTRATION_ENDPOINTS = {}
-CONTRIBUTIONS = {}
+SUPPORT_SOURCES = ('docs/HIA_INSTALLED_RELEASE_LEDGER.md', 'docs/HIA_INSTALLED_RELEASE_LEDGER_HELPER_V1.md', 'docs/HIA_UNIFIED_NATIVE_RUNTIME_1889.md', 'docs/HIA_WORKER_RELEASE_SUBJECT_V1.md', 'examples/hia_bootstrap/installed_release_ledger.hepta', 'hepta/hia_installed_release_helper_ops.py', 'hepta/hia_installed_release_journal.py', 'hepta/hia_installed_release_ledger_native.py', 'hepta/hia_installed_release_ledger_protocol.py', 'tests/fixtures/hia_unified_runtime_source_successor_v1.json', 'tests/test_hia_unified_runtime_native_profile.py', 'tests/test_hia_worker_release_subject.py', 'tools/build_hia_installed_release_ledger_candidate.py', 'tools/build_hia_mcp_service_session_candidate.py', 'tools/generate_hia_installed_release_ledger.py', 'tools/generate_hia_unified_runtime_source_relation.py', 'tools/hia_installed_release_ledger_helper.py', 'tools/hia_unified_runtime_native_profile.py', 'tools/hia_unified_runtime_source_successor.py', 'tools/hia_worker_release_subject.py', 'tools/qualify_hia_installed_release_ledger.py', 'tools/qualify_hia_installed_release_ledger_helper.py', 'tools/qualify_hia_mcp_whole_wire_admission.py')
+PARENTS = {'tools/hia_native_encoder_profile.py': {'bytes': 14844, 'sha256': 'ed82fc01695feb6cb28dc51195c3afa03239eac288a452377eb17cb9fcb0475d'}, 'tools/hia_native_encoder_source_successor.py': {'bytes': 19951, 'sha256': 'd60e58a9cc5ee67a142de9a15efce629dc5b196e0011efe3ccd8888c63a6d514'}, 'tools/hia_scalar_workspace_native_prepare.py': {'bytes': 24754, 'sha256': 'afc04798cfa1c94619f77b4c7b55e5f459e843bbf1cb494bfbac351aee98abc0'}, 'tools/hia_audit_package_successor.py': {'bytes': 5844, 'sha256': 'cd19dc5736b603b41093559480c995b0a362b1ead1f5882f37b9e431572cec10'}, 'tools/export_hia_scalar_workspace_bootstrap.py': {'bytes': 9788, 'sha256': '7639b4ac2032c83ef64d8c628673d968df052235653aec44b5558785ffb05467'}, 'tools/bind_hia_scalar_workspace_delivery.py': {'bytes': 32077, 'sha256': '3827e3a5aa1153521b4ef5c94e3108055f984bd959536dd2870cbf1c54012058'}, 'tools/hia_enum_workspace_source_successor.py': {'bytes': 12591, 'sha256': '958715a2ba3e7dc01f5a6de5af5befc3f94e5beb1bbf2a6c89ea9c893e7270c5'}, 'tools/hia_enum_workspace_native_profile.py': {'bytes': 15122, 'sha256': '7b2f5f7bd6bee61a6502a44981bc30b5102b4764210b668cac6962a7bf7965c6'}}
+BASE_ENDPOINTS = {'docs/HIA_NATIVE_SOURCE_AUTHORITY.json': {'bytes': 113462, 'sha256': 'a6dbaa5aa4291f1c213e64851705dbf9091dade2d46550ec7d1e51d8b12b2044'}, 'docs/HIA_COLD_NATIVE_SOURCE_FILES.json': {'bytes': 113440, 'sha256': '974d37f1823df2dcffba9b1528e89a4956bd10f1923945b051071f607f250851'}, 'MANIFEST.in': {'bytes': 241210, 'sha256': 'ef67b46f602dae0c753d8fba37dd8f99e46024c70bd3cd859953cfa673cf6255'}, 'tools/hia_selfhost_contract.py': {'bytes': 404793, 'sha256': 'a4721df0854c61a3471fd59ae663fb72633851b7d1c872a834b70a5f5b617151'}, 'examples/hia_bootstrap/mcp_service_session.hepta': {'bytes': 286088, 'sha256': 'be3ce63cd276a6462d18c6dff81cd35157de0cb2fa097427d9dd4ec9c81fe215'}, 'examples/hia_bootstrap/mcp_http_session_policy.hepta': {'bytes': 313350, 'sha256': 'b3c37ffb61a3d9e71b5312f4c09da81aef7a80c72027bc3d1dd0e61a5c4aaf11'}, 'tools/generate_hia_mcp_service_session.py': {'bytes': 15357, 'sha256': '96c1c0c70ec75affd34ebe8b639b8efdc651a435887ab8d9c1ea4094ef5f13ab'}, 'tools/bind_hia_installed_worker_provider.py': {'bytes': 4953, 'sha256': '72023b50556faf93955f5d0ecc7a7a6beb766b31946f48e7cc73bedb99f76097'}}
+CONSTRUCTOR_REGISTRATION_NAMES = ('tools/hia_current_constructor_release_binding.py', 'tools/hia_current_prepare_c6_source_generation.py', 'tools/generate_hia_current_prepare_c6_source_history.py', 'tools/hia_current_prepare_c6_source_generation_binding.py', 'tools/hia_current_constructor_component_replay.py', 'tools/hia_current_constructor_physical_evidence.py', 'tools/verify_hia_current_constructor_components.py', 'tests/test_hia_current_constructor_preparation.py', 'docs/hia_current_constructor_prepare_evidence/source-history.json.gz', 'docs/hia_current_constructor_prepare_evidence/physical-manifest.json', 'docs/hia_current_constructor_prepare_evidence/physical-current-components.json.gz', 'docs/HIA_CURRENT_CONSTRUCTOR_ORDINARY_PREPARATION.md')
+CONSTRUCTOR_REGISTRATION_ENDPOINTS = {'MANIFEST.in': {'before': {'bytes': 240346, 'sha256': '22a442f73b348abfd0d6e7738b87c0399201aa8a0aefa574de496c526cabacd8'}, 'after': {'bytes': 241210, 'sha256': 'ef67b46f602dae0c753d8fba37dd8f99e46024c70bd3cd859953cfa673cf6255'}}, 'tools/hia_selfhost_contract.py': {'before': {'bytes': 403937, 'sha256': '64ae69bb4f522b8be49f4f8512f031200aa431f3b0f162a874d4c688d4ed0a45'}, 'after': {'bytes': 404793, 'sha256': 'a4721df0854c61a3471fd59ae663fb72633851b7d1c872a834b70a5f5b617151'}}}
+CONTRIBUTIONS = {'docs/HIA_INSTALLED_RELEASE_LEDGER.md': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 7375, 'sha256': 'b11f586e91a7f8b644b711b93d1294b399698000ee48a62f1455c7ac20af4500'}, 'examples/hia_bootstrap/installed_release_ledger.hepta': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 70936, 'sha256': '699fc626434ab5420a938e6565a05e8c71f2add1697e2c970908b331b48eb46d'}, 'hepta/hia_installed_release_ledger_native.py': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 3198, 'sha256': '641f44b2855332a0d2c45fb3cef121c873e5d1cb26dd3506d6386469e965b086'}, 'hepta/hia_installed_release_ledger_protocol.py': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 3215, 'sha256': '1ba7eb15105513f571f5922b939c9a1cd244d820d34db4cbcbba61f5d334e2d4'}, 'tools/build_hia_installed_release_ledger_candidate.py': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 3015, 'sha256': 'bb9f23e621f01dfcd77398682fcd9ba32b6fbebc69b5295ea8cff4c62e185f02'}, 'tools/generate_hia_installed_release_ledger.py': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 12363, 'sha256': '3f65be8400e079b05d7a5fa727e618aa781100ec048b4fec6304ac2957880718'}, 'tools/qualify_hia_installed_release_ledger.py': {'source_commit': 'c50bb173fc085b4591b9135aaa7b5134aebf1f61', 'bytes': 24942, 'sha256': '97bbad73794ecbfa6cc1cc3654977da7366aef09c235a8c8bd4dbab694cc87bd'}, 'tools/hia_installed_release_ledger_helper.py': {'source_commit': 'ce8a38df1f242d2edd655f60a881c7651f010faf', 'bytes': 13274, 'sha256': '002304ea9b1175c209bba5efcb90594563da84f7615d6aaece7976443bb5583b'}, 'hepta/hia_installed_release_helper_ops.py': {'source_commit': 'ce8a38df1f242d2edd655f60a881c7651f010faf', 'bytes': 5839, 'sha256': 'db94c7bbe3cf85f68b9262755644b13a5ad6927f9633fedc123cc6f06281ecdd'}, 'hepta/hia_installed_release_journal.py': {'source_commit': 'ce8a38df1f242d2edd655f60a881c7651f010faf', 'bytes': 19272, 'sha256': '461f2e2708d67fd5d9ff84d50b8a0bb1217a4b555e220d5a38fef92d2a098401'}, 'tools/qualify_hia_installed_release_ledger_helper.py': {'source_commit': 'ce8a38df1f242d2edd655f60a881c7651f010faf', 'bytes': 16616, 'sha256': '4c75bd847e3b62563d430bad6a3342217bb4ef2fb93c8017675d23ae34a701c3'}, 'docs/HIA_INSTALLED_RELEASE_LEDGER_HELPER_V1.md': {'source_commit': 'ce8a38df1f242d2edd655f60a881c7651f010faf', 'bytes': 8419, 'sha256': '0a12d26d6a057bf57e5157eeea55324879bd6fef7cb65e8752bbf5aa5fc59ccd'}, 'docs/HIA_WORKER_RELEASE_SUBJECT_V1.md': {'source_commit': '33c3a026adbe7e2c163dce1897e73e898da5aade', 'bytes': 8004, 'sha256': 'cf2229a4dbb3dbfd61b2cf04d30c405cffe9bec368e2c1c5d98eac075a82caf1'}, 'tests/test_hia_worker_release_subject.py': {'source_commit': '33c3a026adbe7e2c163dce1897e73e898da5aade', 'bytes': 12073, 'sha256': '5d7fa8c64d8df7ec0a92f055a13491986a50f3d072cfc9ffb6ed1a47e258ad77'}, 'tools/hia_worker_release_subject.py': {'source_commit': '33c3a026adbe7e2c163dce1897e73e898da5aade', 'bytes': 23811, 'sha256': '7421919e2a4871bc57730504b85ad299d33b9e7a715817c20be53f7fa86d77f9'}, 'tools/bind_hia_installed_worker_provider.py': {'source_commit': '33c3a026adbe7e2c163dce1897e73e898da5aade', 'bytes': 10099, 'sha256': 'cb0b3f436ff662ac57b6092cb8d61bfbd2a409f6daca0b9ece8c089750e4f679'}, 'tools/generate_hia_mcp_service_session.py': {'source_commit': '4af1a0814eb171ef727da438334d8d85398ec84d', 'bytes': 16529, 'sha256': '4af750078b5f16b74a5c315d714d84f6ced3d10230bb4426f2cf1c0599793152'}, 'examples/hia_bootstrap/mcp_service_session.hepta': {'source_commit': '4af1a0814eb171ef727da438334d8d85398ec84d', 'bytes': 292078, 'sha256': 'a31ca829a21549674b1af25c12a77bfa2bb1470b564f5ff46a14152deae469af'}, 'examples/hia_bootstrap/mcp_http_session_policy.hepta': {'source_commit': '4af1a0814eb171ef727da438334d8d85398ec84d', 'bytes': 319433, 'sha256': '71e7511a57a920a4458293139ae5d0aff0c1403b10f22a92c44a851eba6d6aa6'}, 'tools/qualify_hia_mcp_whole_wire_admission.py': {'source_commit': '4af1a0814eb171ef727da438334d8d85398ec84d', 'bytes': 24507, 'sha256': 'e3edb3c43add01c32090285112b7b41d6aebdeb817f8abbbf4713c5887f9a34d'}, 'tools/build_hia_mcp_service_session_candidate.py': {'source_commit': '4af1a0814eb171ef727da438334d8d85398ec84d', 'bytes': 16199, 'sha256': '1c00d42005b5694deded4a4c9d19036b08111499a63e5d8735c5e406668dc4cd'}}
 QUALIFICATION = {
     'physical_capture_rewritten': False,
     'historical_qualification_transferred': False,
@@ -139,14 +139,20 @@ def catalog_predecessor(raw, *, cold, selected):
     return before
 
 
-def _registration_membership(before, current, names):
+def _registration_membership(before, current, names, *, manifest_annotation=b''):
     from tools import hia_scalar_workspace_native_prepare as previous
     old_manifest, old_contract = (before[name] for name in REGISTRATIONS)
     manifest, contract = (current[name] for name in REGISTRATIONS)
     additions = {('include ' + name + '\n').encode() for name in names}
     lines = manifest.splitlines(keepends=True)
+    retained_lines = b''.join(line for line in lines if line not in additions)
+    if manifest_annotation:
+        require(type(manifest_annotation) is bytes
+                and retained_lines.count(manifest_annotation) == 1,
+                'complete retained constructor annotation differs')
+        retained_lines = retained_lines.replace(manifest_annotation, b'', 1)
     require(all(lines.count(line) == 1 for line in additions)
-            and b''.join(line for line in lines if line not in additions) == old_manifest,
+            and retained_lines == old_manifest,
             'manifest changes more than the exact named additions')
     old_names, now_names = previous._source_files(old_contract), previous._source_files(contract)
     require(all(now_names.count(name) == 1 and name not in old_names for name in names)
@@ -256,7 +262,8 @@ def relation(read):
                     CONSTRUCTOR_REGISTRATION_ENDPOINTS[name],
                 'complete constructor registration relation differs')
         acc84[name] = constructor_registration_predecessor(a8[name], name, value)
-    _registration_membership(acc84, a8, CONSTRUCTOR_REGISTRATION_NAMES)
+    _registration_membership(acc84, a8, CONSTRUCTOR_REGISTRATION_NAMES,
+        manifest_annotation=b'# Complete current constructor source relations and bounded component evidence.\n')
     return value
 
 

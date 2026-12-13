@@ -1,10 +1,10 @@
 # Unified native runtime source domain — implementation checkpoint
 
-This branch is an unqualified integration checkpoint. The new selector is
-deliberately unbound and refuses execution. The existing native source catalog
-and contract have not been regenerated here. No cold, post, package, installed
-Worker, default-distribution or whole-runtime qualification transfers from any
-contributor.
+This is an explicit source-integration profile. Its complete byte relation and
+source registration must be bound by the declared development author before
+admission. Source registration does not produce a native contract or qualify a
+cold, post, package, installed Worker, default distribution or whole runtime.
+No qualification transfers from any contributor.
 
 ## Fixed source contributions
 
@@ -55,7 +55,7 @@ are checked. The constructor-registration AST inverse preserves every other
 statement. Old comparison data are never written over current source. False
 qualification fields remain false.
 
-The draft entry retains the original preparation owners, post checks,
+The entry retains the original preparation owners, post checks,
 publication predicates, arguments and budgets. A source count or a successful
 source inverse does not establish any machine-code or delivery qualification.
 
@@ -84,3 +84,23 @@ source inverse does not establish any machine-code or delivery qualification.
 The component-only wire candidate passed a separate explicit framing-profile
 protocol campaign. That result belongs to its original service and source
 selection; it is not the new integrated package's protocol result.
+
+## Reproducible registration
+
+The development-only author reconstructs the fixed A9 predecessor from its
+actual Git objects and checks every contributed source byte before changing
+only the declared registration, catalog and relation files:
+
+~~~sh
+python3 -B tools/generate_hia_unified_runtime_source_relation.py --write
+python3 -B tools/generate_hia_unified_runtime_source_relation.py --check
+python3 -B -m unittest tests.test_hia_unified_runtime_native_profile
+python3 -B -m tools.hia_unified_runtime_native_profile --check-profile
+~~~
+
+The registration author never writes `docs/HIA_SELFHOST_CORE_SUPPORT.json`.
+The normal native preparation must produce that contract separately. Until
+then `--current-contract` must refuse. The 23 new support paths include the 17
+frozen contributed additions and six profile/author/control/document files;
+all four existing contribution paths retain explicit complete predecessor and
+successor byte relations.
