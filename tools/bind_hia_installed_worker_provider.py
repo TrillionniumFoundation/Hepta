@@ -89,13 +89,102 @@ def bind(installation, source, destination):
     return destination
 
 
+
+def bind_release_subject(installation, source, destination, subject_output,
+                         package, installation_receipt, installation_receipt_sha256,
+                         preparation_deadline_seconds=120):
+    """Prepare an operator-pinned release; do not switch a running Runtime."""
+    from tools import hia_worker_release_subject as release
+    import time
+    source = Path(release._absolute(source))
+    destination = Path(release._absolute(destination))
+    subject_output = Path(release._absolute(subject_output))
+    installation = Path(release._absolute(installation))
+    if (destination == subject_output or destination == source or subject_output == source
+            or destination.is_relative_to(installation)
+            or subject_output.is_relative_to(installation)):
+        raise ValueError("release/configuration outputs must be new and outside the installation")
+    if (type(preparation_deadline_seconds) not in (int, float)
+            or isinstance(preparation_deadline_seconds, bool)
+            or not 0 < preparation_deadline_seconds <= 120):
+        raise ValueError("release preparation deadline must be within 120 seconds")
+    deadline = time.monotonic() + preparation_deadline_seconds
+    with release.directory(str(source.parent)) as parent:
+        with release.ordinary(parent, source.name) as fd:
+            _, original, _ = release._read(fd, release.MAX_SUBJECT_BYTES, deadline)
+    # Require the original ordinary runtime/host relationship before preparing
+    # any native observation. No caller-controlled MCP tool field reaches here.
+    config = release._json(original)
+    worker = config.get("hia_worker")
+    hosts = config.get("hosts")
+    if (type(worker) is not dict or type(hosts) is not dict
+            or type(worker.get("host")) is not str
+            or type(hosts.get(worker["host"])) is not dict):
+        raise ValueError("runtime requires a configured HIA Worker and host")
+    raw, updated = release.prepare(
+        installation, original, package, installation_receipt,
+        install_receipt_sha256=installation_receipt_sha256,
+        deadline_seconds=release._remaining(deadline))
+    pin = sha256(raw).hexdigest()
+    selected = updated["hia_worker"]
+    selected.update(worker_release_manifest=str(subject_output),
+                    worker_release_sha256=pin)
+    data = (json.dumps(updated, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+
+    def publish(path, contents, mode):
+        # Both products are reviewable files. The configuration is published
+        # last, so a failure can leave only an unused pinned manifest, never a
+        # configuration pointing at an unpublished subject. No file is replaced.
+        with release.directory(str(path.parent)) as directory_fd:
+            with NamedTemporaryFile(dir=path.parent, prefix=".hia-worker-release-") as tmp:
+                tmp.write(contents)
+                tmp.flush()
+                os.fchmod(tmp.fileno(), mode)
+                os.fsync(tmp.fileno())
+                name = Path(tmp.name).name
+                opened = os.fstat(tmp.fileno())
+                named = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                if release._stamp(opened) != release._stamp(named):
+                    raise ValueError("release publication parent or temporary input changed")
+                os.link(name, path.name, src_dir_fd=directory_fd,
+                        dst_dir_fd=directory_fd, follow_symlinks=False)
+                os.fsync(directory_fd)
+    publish(subject_output, raw, 0o400)
+    publish(destination, data, 0o600)
+    return {"schema": "hepta.hia.worker-release-binding.v1",
+            "worker_release_manifest": str(subject_output),
+            "worker_release_sha256": pin,
+            "runtime_config": str(destination),
+            "runtime_config_sha256": sha256(data).hexdigest(),
+            "production_activated": False,
+            "business_request_executed": False,
+            "retirement_authorized": False}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--installation',required=True,type=Path)
     parser.add_argument('--runtime-config',required=True,type=Path)
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--worker-release-output',type=Path)
+    parser.add_argument('--package',type=Path)
+    parser.add_argument('--installation-receipt',type=Path)
+    parser.add_argument('--installation-receipt-sha256')
+    parser.add_argument('--preparation-deadline-seconds',type=float,default=120)
     args=parser.parse_args()
-    print(bind(args.installation,args.runtime_config,args.output))
+    explicit=(args.worker_release_output,args.package,args.installation_receipt,
+              args.installation_receipt_sha256)
+    if any(value is not None for value in explicit):
+        if not all(value is not None for value in explicit):
+            parser.error('release output, package and paired original installation receipt are required together')
+        print(json.dumps(bind_release_subject(
+            args.installation,args.runtime_config,args.output,args.worker_release_output,
+            args.package,args.installation_receipt,args.installation_receipt_sha256,
+            args.preparation_deadline_seconds),sort_keys=True))
+    else:
+        if args.preparation_deadline_seconds != 120:
+            parser.error('preparation deadline requires explicit Worker release preparation')
+        print(bind(args.installation,args.runtime_config,args.output))
 
 
 if __name__=='__main__':
