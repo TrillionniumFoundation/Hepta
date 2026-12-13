@@ -1,0 +1,45 @@
+{
+  "source_profile_commit": "e0aeb145033149e63bd3faa38e0fea59ba7be547",
+  "profile": "d022-rust195-source-reference-20261213-v1",
+  "source_controls_passed": 9,
+  "status": "EXPLICIT_SOURCE_REFERENCE_FULL_CORPUS_FAILED_CONFIGURATION_AND_CONTRACT_INCOMPATIBILITY",
+  "original_reference_sha256": "beb253af13ab729bd8c25c96f2d4b80a2c931c905ad33559ef8997f4cabf43c7",
+  "rebuilt_reference_sha256": "823dbf53e24e7317b6fa826ed0f426d973ea8888e5fbcd76f033274fc6405a21",
+  "full_attempt": {
+    "job": "1a2706067d4-10ced-1447e",
+    "cases": 1146,
+    "failed": 1040,
+    "phase": "completed",
+    "source_reference_result": {
+      "bytes": 5207,
+      "sha256": "9dd365c5c080951b6b7c9c4a9d0b0d130707042781151ba69e5488eaef68f1d4"
+    },
+    "original_and_selected_sources_unchanged": true,
+    "ordinary_seconds": 15,
+    "stream_seconds": 90,
+    "workers": 4
+  },
+  "preflight_isolated": {
+    "status": "FAIL",
+    "reference_rejection": "HIA worker catalog differs from the runtime's registered tool contract",
+    "native_init_and_ping_succeeded": true,
+    "original_path_limits_retained": true
+  },
+  "preflight_no_worker": {
+    "status": "FAIL",
+    "reference_rejection": "HIA controller release requires a configured HIA worker",
+    "native_returncode": 65,
+    "full_gate_repeated": false
+  },
+  "actual_catalog_divergence": {
+    "status": "SEMANTIC_BRANCH_DIFFERENCE_REPORTED",
+    "same_tool_names_and_order": 11,
+    "fine_grained_differences": 38,
+    "c703_adds": "typed workspace v3/v6 and native verifier receipt branch",
+    "runtime_default_retains": "leaf plan, delivery/execution and ARM owner/proof/target/format contracts",
+    "whole_catalog_replacement_permitted": false
+  },
+  "next_action": "Build a separate explicitly selected compatible runtime contract profile; retain the default leaf/ARM catalog and all digest refusals; qualify a new reference binary and unchanged full wire corpus.",
+  "historical_fixed_reference_gate_qualified": false,
+  "whole_worker_and_platform_qualified": false
+}

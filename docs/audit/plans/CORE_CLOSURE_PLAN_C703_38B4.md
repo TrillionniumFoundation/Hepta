@@ -10,17 +10,19 @@
 
 ## 原件复核后的当前状态
 
-更新观察：2026-12-13 11:46 EST / 16:46 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
+更新观察：2026-12-13 12:38 EST / 17:38 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
 
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
 
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | A2原368次native、三图各两次及完整CAS回读PASS，163.362秒；实际2154captures与10986完整源前后相同；A324-call FAIL保留 | B的11新控制通过但ordinary class setup因旧类globals身份失败，零native；A3修完整私有类namespace，重新冻结并取得自己的368门后再验整入口 |
+| CORE-01 | A3 79bbaa16 原368次native、三图各两次/CAS与15检查PASS，170.762秒，2154 captures、10986完整源及物理身份同 | B2原source-command 900秒超时，普通CLI未启动；A4修纯源码重复生成成本，所有最终/物理检查与1830+3整门保留 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
 | CORE-03 | 精确6e42两默认配置完整PASS；每组native/reference为1/0，完成安装后自重建、实际pip与七CLI；公开ZIP210成员和10976完整前后源清单已由root复核 | 该默认交付阻塞已闭合；大包本体未由root重新整包读取，原c703失败与whole-delivery=false保留 |
-| CORE-04 | 6afc同owner观察修复47源码控制PASS；c703原生MCP续接39语义/36新业务、11路由原断言PASS，875.833秒；原三jobs及campaign不变 | 公开完整lineage/cost原件并验证最终集成；原campaign仍HOLD、原main未调用，不能写成无中断全链或production已激活 |
-| CORE-05—09 | 本次原件不扩大其资格 | 保留下方实现、持久恢复、作者工具、Core与平台各自退出条件 |
+| CORE-04 | 6afc客户端47控制与c703续接39语义/36新业务、11路由PASS；公开273原件及39 jobs/677 RPC/36原deadline已由root完整关联 | 完整协议门1146/1040 FAIL暴露配置和两分支catalog差异；继续显式匹配Runtime profile，原campaign仍HOLD，未激活production |
+| CORE-05 | ffe986 新离线整入口24.853秒PASS；真实native迁移/Store读取十表122行61工件，精确重放、未知owner、三次lease跨回滚/重启通过 | 仍需native Worker/selector实际衔接与持久retirement；hosted策略、人工保留未决fixture、独占供应0500边界如实保留 |
+| CORE-08 | 17f79d 5程序5120次完整RAX与13拒绝、7方法全过；5bedcdc 1888来源后继公开且8源码控制通过 | 新实际HIA contract、cold/post和交付待该精确来源验收；1885旧reader/profile不改 |
+| CORE-06/07/09 | 本次有限门不扩大其资格 | 保留持久retirement、作者工具与全部目标平台各自退出条件 |
 
 c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
 
