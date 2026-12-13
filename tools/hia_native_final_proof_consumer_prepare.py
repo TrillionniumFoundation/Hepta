@@ -1163,7 +1163,8 @@ def _publication_root_view():
 
 def publication_policy_reader(root=ROOT, read=None):
     """Select all 37 physical paths and 50 complete source relations."""
-    return PUBLICATION_POLICY.make_reader(sys.modules[__name__])(root, read)
+    from tools import hia_current_constructor_release_binding as constructors
+    return constructors.make_reader(sys.modules[__name__])(root, read)
 
 
 def checked_publication_policy_preimages(current, old, read=None):
@@ -1171,7 +1172,8 @@ def checked_publication_policy_preimages(current, old, read=None):
 
 
 def _publication_policy_view():
-    return PUBLICATION_POLICY.view(sys.modules[__name__])
+    from tools import hia_current_constructor_release_binding as constructors
+    return constructors.view(sys.modules[__name__])
 
 
 def bridge_view():
@@ -1240,4 +1242,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Root4 accepts the real canonical module, not a second __main__ instance.
+    from tools import hia_native_final_proof_consumer_prepare as _canonical
+    _canonical.main()

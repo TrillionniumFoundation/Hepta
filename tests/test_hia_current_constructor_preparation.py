@@ -1,0 +1,165 @@
+"""Source and refusal controls for the explicit current constructor caller."""
+from __future__ import annotations
+from copy import deepcopy
+import gzip
+import json
+from pathlib import Path
+import runpy
+import unittest
+from unittest.mock import patch
+
+from tools import hia_current_constructor_release_binding as current
+from tools import hia_current_prepare_c6_source_generation as generation
+from tools import hia_current_constructor_component_replay as replay
+from tools import hia_native_final_proof_consumer_prepare as outer
+from tools import hia_current_publication_root_physical_evidence as historical
+
+
+class CurrentConstructorPreparationSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.inputs = replay.RootInputs()
+        cls.history = json.loads(gzip.decompress((current.ROOT / generation.HISTORY).read_bytes()))
+
+    def test_complete_eleven_source_and_root_inverse(self):
+        selected = self.inputs.constructor_inputs
+        relation = self.inputs.root_relation
+        self.assertEqual(len(selected.previous), 11)
+        self.assertEqual(len(relation.current), 4)
+        self.assertEqual(len(relation.edits), 17)
+        original = relation.retained_current[relation.GRAPH]
+        actual = relation.current[relation.GRAPH]
+        self.assertEqual(relation.forward(original), actual)
+        self.assertEqual(relation.predecessor(actual), original)
+        self.assertFalse(relation.record()["native_execution_claimed"])
+        registration = selected.registration
+        self.assertEqual(set(registration.current), set(current.REGISTRATION_RELATIONS))
+        for name, actual in registration.current.items():
+            with self.subTest(registration=name):
+                earlier = current.registration_project(name, actual, inverse=True)
+                self.assertEqual(current.registration_project(name, earlier, inverse=False), actual)
+                self.assertEqual(registration.comparison_read(name), earlier)
+                self.assertEqual(selected.read(name), actual)
+                changed = actual[:-1] + bytes((actual[-1] ^ 1,))
+                with self.assertRaises(ValueError):
+                    current.registration_project(name, changed, inverse=True)
+        self.assertFalse(registration.record()["comparison_is_current_physical_source"])
+
+    def test_current_root_reader_owns_actual_buffers(self):
+        namespace = current._root_input_namespace()
+        selected = namespace["CurrentPublicationRootInputs"]()
+        self.assertEqual(selected.current, self.inputs.root_relation.current)
+        self.assertEqual(selected.forward_graph(selected.previous[current.ConstructorRootRelation.GRAPH]),
+                         selected.current[current.ConstructorRootRelation.GRAPH])
+        for name in (current.constructors.depots.PROOF, current.constructors.depots.CONSTRUCTOR):
+            self.assertEqual(selected.read(name), (current.ROOT / name).read_bytes())
+            self.assertEqual(selected.historical_read(name), self.inputs.constructor_inputs.previous[name])
+        selected.verify()
+
+    def test_complete_c6_frozen_comparison_keeps_all_domains(self):
+        value = self.inputs.source_generation["source_generation"]
+        self.assertEqual({key: len(rows) for key, rows in value["actual_current_inputs"].items()},
+            {"production_files": 18, "native_qualification_inputs": 57, "source_control_files": 4})
+        self.assertEqual(set(value["complete_history_relations"]), set(generation.PATHS))
+        self.assertTrue(value["native_contract"]["normal_source_domain_check_passed"])
+        self.assertEqual(value["native_contract"]["source_files"], 1884)
+        self.assertEqual(value["native_contract"]["authority_paths"], 1885)
+        self.assertTrue(set(generation.NATIVE_CHECK_SOURCES).issubset(self.inputs.captures))
+        self.assertIn(generation.HISTORY_AUTHOR, self.inputs.captures)
+        self.assertEqual(value["frozen_reader_serialization"]["original_complete_ast_sha256"],
+                         "4198cbd093d57484ff2fc1f5d48cae5a84faf78fe482c903c72f384be0399f5b")
+        self.assertFalse(value["frozen_reader_serialization"]["old_reader_and_checker_files_changed"])
+        checker = generation.retained.support.SELF
+        def changed_checker(name):
+            raw = (current.ROOT / name).read_bytes()
+            return raw[:-1] + bytes((raw[-1] ^ 1,)) if name == checker else raw
+        with self.assertRaises(ValueError):
+            generation.checked_frozen_reader(changed_checker)
+        self.assertFalse(value["retained_complete_frozen_comparison"]["actual_current_capture"])
+        self.assertFalse(value["nominal_source_controls_reexecuted"])
+        self.assertFalse(value["physical_capture_rewritten"])
+
+    def test_every_history_endpoint_and_complete_edit_is_checked(self):
+        for name in generation.PATHS:
+            with self.subTest(path=name):
+                raw = (current.ROOT / name).read_bytes()
+                row = self.history["relations"][name]
+                before = generation.project(name, raw, row, inverse=True)
+                self.assertEqual(generation.project(name, before, row, inverse=False), raw)
+                changed = raw[:-1] + bytes((raw[-1] ^ 1,))
+                with self.assertRaises(ValueError):
+                    generation.project(name, changed, row, inverse=True)
+                wrong = deepcopy(row)
+                wrong["splices"] = wrong["splices"][1:]
+                with self.assertRaises(ValueError):
+                    generation.project(name, raw, wrong, inverse=True)
+
+    def test_original_physical_capture_guard_still_refuses_current_source(self):
+        before = (current.ROOT / historical.SELF).read_bytes()
+        with self.assertRaises(ValueError):
+            historical.checked_record()
+        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
+
+    def test_physical_root_callback_cannot_return_retained_bytes(self):
+        name = current.ConstructorRootRelation.GRAPH
+        old = self.inputs.root_relation.retained_current[name]
+        def read(path):
+            return old if path == name else (current.ROOT / path).read_bytes()
+        selected = current.ConstructorInputs(read=read)
+        with self.assertRaises(ValueError):
+            current.ConstructorRootRelation(selected)
+
+    def test_all_current_graph_comparisons_and_shapes_are_preserved(self):
+        self.assertEqual(set(self.inputs.expected), set(replay.STAGES))
+        for stage, (nodes, comparisons) in replay.SHAPES.items():
+            row = self.inputs.expected[stage]
+            self.assertEqual(row["nodes"], nodes)
+            self.assertEqual(len(row["comparisons"]), comparisons)
+            self.assertTrue(all(item["matched"] for item in row["comparisons"]))
+            wrong = deepcopy(row)
+            wrong["comparisons"] = wrong["comparisons"][:-1]
+            with self.assertRaises(ValueError):
+                self.inputs.check_observation(stage, wrong)
+
+    def test_original_call_inventory_and_caps_cannot_be_reduced(self):
+        rows = [dict(row, elapsed_seconds=0.0) for row in self.inputs.native_call_controls]
+        # These are only historical shape controls, not current execution or
+        # complete byte-replay evidence. The public consumer needs both.
+        self.inputs.check_native_calls(rows)
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(rows[:-1])
+        wrong = deepcopy(rows)
+        wrong[0]["per_call_limit_seconds"] = 121
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(wrong)
+        wrong = deepcopy(rows)
+        wrong[0]["elapsed_seconds"] = 120
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(wrong)
+
+    def test_direct_script_delegates_to_the_real_canonical_main(self):
+        self.assertIs(current.root_binding._outer(), outer)
+        with patch.object(outer, "main") as delegated:
+            runpy.run_path(str(current.ROOT / outer.SELF), run_name="__main__")
+        delegated.assert_called_once_with()
+        self.assertIs(current.root_binding._outer(), outer)
+
+    def test_public_selection_uses_the_explicit_c6_module(self):
+        from tools import hia_current_prepare_c6_source_generation_binding as c6
+        self.assertIs(current._current_preparation(None), c6)
+        reader = current.make_reader(outer)
+        self.assertTrue(isinstance(reader, type))
+        with self.assertRaises(ValueError):
+            current._current_preparation(current.compiler)
+
+    def test_missing_new_evidence_never_falls_back_to_old_record(self):
+        from tools import hia_current_constructor_physical_evidence as physical
+        def read(name):
+            return b"" if name == physical.MANIFEST else (current.ROOT / name).read_bytes()
+        with self.assertRaises(ValueError):
+            physical.checked_record(read)
+        self.assertNotEqual(physical.REPORT, historical.REPORT)
+
+
+if __name__ == "__main__":
+    unittest.main()
