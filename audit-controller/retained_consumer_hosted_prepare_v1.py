@@ -280,7 +280,7 @@ def main():
     c.remaining(); c.create(preparation / "summary.json", c.wire(REPORT))
     c.github_output("task", str(TASK))
     c.github_output("generation_binding", str(binding_path))
-    c.github_output("prepared_sha256", c.identity(c.wire(prepared))["sha256"])
+    c.github_output("prepared_sha", c.identity(c.wire(prepared))["sha256"])
     print(json.dumps({"status": REPORT["status"], "prepared": REPORT["prepared"],
         "generation_binding": REPORT["generation_binding"]}, sort_keys=True), flush=True)
     c.remaining()

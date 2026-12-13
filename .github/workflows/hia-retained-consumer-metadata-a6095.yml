@@ -63,7 +63,7 @@ jobs:
         if: always()
         timeout-minutes: 2
         env:
-          PREPARED_SHA: ${{ steps.prepare.outputs.prepared_sha256 }}
+          PREPARED_SHA: ${{ steps.prepare.outputs.prepared_sha }}
           PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
           GENERATION_OUTCOME: ${{ steps.generate.outcome }}
         run: |
