@@ -21,7 +21,7 @@ jobs:
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Retained six-owner ARM64 object source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar_subjects.RetainedArm64SubjectsSourceTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar_subjects.RetainedArm64SubjectsSourceTests tests.test_hia_arm64_scalar_subjects.RetainedArm64InstallationIdentityTests
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Hosted ARM64 Agent object profiles without target execution

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -257,6 +258,79 @@ class SyntheticSubjects:
     def load(self, target=TARGETS[0]):
         return RetainedScalarSubjects(self.manifest, self.pin, target=target,
             consumer_source=self.consumer, workload=self.workload, fixtures=self.fixtures)
+
+
+
+class RetainedArm64InstallationIdentityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Enumerate the complete checkout independently of the reader's role list.
+        names = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, check=True,
+            stdout=subprocess.PIPE, timeout=10).stdout.split(b"\0")
+        cls.source = {}
+        for encoded in names:
+            if not encoded:
+                continue
+            name = encoded.decode("utf-8")
+            path = ROOT / name
+            if path.is_symlink():
+                raise AssertionError("source authority must be an ordinary file")
+            raw = path.read_bytes()
+            cls.source[name] = {
+                "mode": "100755" if path.stat().st_mode & 0o111 else "100644",
+                "size": len(raw), "sha256": sha256(raw).hexdigest(),
+                "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+
+    def setUp(self):
+        # Identity comparison does not select or execute a native owner.
+        clean = {key: value for key, value in os.environ.items()
+                 if not (key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST"))}
+        selection = patch.dict(os.environ, clean, clear=True)
+        selection.start()
+        self.addCleanup(selection.stop)
+
+    def actual_installation(self):
+        from hepta.hia_agent_contract import installation_manifest
+        from hepta.hia_json_preflight_native import NativeHiaJsonImage
+        with patch.object(NativeHiaJsonImage, "__init__",
+                          side_effect=AssertionError("native mapping")):
+            return installation_manifest()
+
+    def test_full_source_map_matches_actual_installed_worker_identity(self):
+        actual = self.actual_installation()
+        expected = _source_pins(self.source)
+        self.assertEqual(expected["worker_sha256"], actual["worker_sha256"])
+        self.assertEqual(expected["catalog_sha256"], actual["catalog_sha256"])
+
+    def test_leaf_source_single_byte_change_changes_worker_identity(self):
+        from hepta.hia_agent_contract import SCALAR_LEAF_BUILD_FILES
+        actual = self.actual_installation()
+        original = _source_pins(self.source)
+        self.assertEqual(original["worker_sha256"], actual["worker_sha256"])
+        for name in SCALAR_LEAF_BUILD_FILES:
+            with self.subTest(source=name):
+                raw = bytearray((ROOT / name).read_bytes())
+                self.assertTrue(raw)
+                raw[0] ^= 1
+                changed = deepcopy(self.source)
+                changed[name].update(
+                    size=len(raw), sha256=sha256(raw).hexdigest(),
+                    git_blob=sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest())
+                altered = _source_pins(changed)
+                self.assertNotEqual(altered["worker_sha256"], actual["worker_sha256"])
+                self.assertEqual(altered["catalog_sha256"], original["catalog_sha256"])
+                self.assertEqual(altered["source_snapshot_sha256"],
+                                 original["source_snapshot_sha256"])
+
+    def test_missing_leaf_source_is_not_a_complete_worker_identity(self):
+        from hepta.hia_agent_contract import SCALAR_LEAF_BUILD_FILES
+        for name in SCALAR_LEAF_BUILD_FILES:
+            with self.subTest(source=name):
+                missing = deepcopy(self.source)
+                del missing[name]
+                with self.assertRaisesRegex(ValueError, "complete installed-worker source authority"):
+                    _source_pins(missing)
 
 
 class RetainedArm64SubjectsSourceTests(unittest.TestCase):
