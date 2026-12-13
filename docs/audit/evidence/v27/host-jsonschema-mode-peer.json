@@ -1,0 +1,235 @@
+{
+  "schema": "hepta.audit.independent-host642-fixed-jsonschema-mode-review.v1",
+  "reviewer": "/root/verifier_platform_audit",
+  "subject": {
+    "bytes": 653700,
+    "sha256": "6c0197f21ca391d2fc5c4284cfa0a1af1e8dc69b13a770348194eb68a1e2b59d",
+    "git_blob": "df378679d9ee4507a6f4d2ad431079ca52e2966a"
+  },
+  "conclusion": "NO_CONFIRMED_STATIC_BLOCKER_IN_THE_NARROW_FIXED_SCRIPT_ENVIRONMENT_CHANGE",
+  "scope": "Static review and pure V8 byte/patch/tree checks only; no Python, AST, host, chmod, subprocess, CI, ref, producer, or qualification execution.",
+  "original_evidence": {
+    "git_blob": "b76b5d1a9c794fd6030171da4c2548560ad0c274",
+    "bytes": 1840109,
+    "sha256": "b88f690bff837d45ed6d783120fbd897736a40bdd91773c62ecf687e2590a8bd",
+    "scope": "Previously independently recovered all36 members; original path named lstat before/after is ordinary 0777 current-euid single-link 195B. Internal read_file fstat and failed conjunct remain unobserved/null; other129 modes are not inferred."
+  },
+  "actual_baseline": {
+    "commit": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "tree": "f2ed90545464c4d8b687407fdfb283aa4bced969",
+    "sole_parent": "843b8de4a1e8fae444071c4c9ec0d71b11256021",
+    "commit_API": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/6427740d7330c2857243411ef86f976e49cb6c5c",
+      "raw": "{\"sha\":\"6427740d7330c2857243411ef86f976e49cb6c5c\",\"node_id\":\"C_kwDOVVyclNoAKDY0Mjc3NDBkNzMzMGMyODU3MjQzNDExZWY4NmY5NzZlNDljYjZjNWM\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/6427740d7330c2857243411ef86f976e49cb6c5c\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/6427740d7330c2857243411ef86f976e49cb6c5c\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:16:39Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:16:39Z\"},\"tree\":{\"sha\":\"f2ed90545464c4d8b687407fdfb283aa4bced969\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/f2ed90545464c4d8b687407fdfb283aa4bced969\"},\"message\":\"audit: retain dependency observations under unchanged hosted producer gates\\n\\nKeep exact paths and separate lstat observations before the original guard; retain errors, six formal methods and original deadlines. Root review af9a254c867e558e3f5c80c70e6f3c14821d0ec7. This is a distinct controller, not a rerun or outcome change for843.\",\"parents\":[{\"sha\":\"843b8de4a1e8fae444071c4c9ec0d71b11256021\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/843b8de4a1e8fae444071c4c9ec0d71b11256021\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/843b8de4a1e8fae444071c4c9ec0d71b11256021\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+      "bytes": 1508,
+      "sha256": "f60d321f29a9e1a801e4746a718d750f23a802a6adc30eb50bea901d5d4e7e48",
+      "git_blob": "0621a7bd22f04bbec0a8759b4820180d5db84679"
+    },
+    "tree_API": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/f2ed90545464c4d8b687407fdfb283aa4bced969?recursive=1",
+      "raw": "{\"sha\":\"f2ed90545464c4d8b687407fdfb283aa4bced969\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/f2ed90545464c4d8b687407fdfb283aa4bced969\",\"tree\":[{\"path\":\".github\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"cf9d26e31adce8fb075ee010cc60eb73bfb07ba3\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/cf9d26e31adce8fb075ee010cc60eb73bfb07ba3\"},{\"path\":\".github/workflows\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"27782d39591f3e82bbfdd977f781acb1112d38b4\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/27782d39591f3e82bbfdd977f781acb1112d38b4\"},{\"path\":\".github/workflows/048-platform-subjects-a6095.yml\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"7d87f2ab9feef0025f0a07ec943a86eb7c0ff628\",\"size\":4359,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/7d87f2ab9feef0025f0a07ec943a86eb7c0ff628\"},{\"path\":\"audit-controller\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"018439f4eb361613b83a37a6c9a5d1253b16e6f7\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/018439f4eb361613b83a37a6c9a5d1253b16e6f7\"},{\"path\":\"audit-controller/bind_platform_producer.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"8f463e722984d12e46545000971dea75bc9ae302\",\"size\":5307,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8f463e722984d12e46545000971dea75bc9ae302\"},{\"path\":\"audit-controller/collect_platform_subjects.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"cc9af83f6619121a43ef5ea6dcacb68c5fe74cb3\",\"size\":12956,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/cc9af83f6619121a43ef5ea6dcacb68c5fe74cb3\"},{\"path\":\"audit-controller/hosted-materials-input.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"e0c8b725780adfec5736a54c6dabc55415c9b684\",\"size\":43835,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/e0c8b725780adfec5736a54c6dabc55415c9b684\"},{\"path\":\"audit-controller/input-spec.template.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"dcb322706cf8cc6913b252df0a6dafb126424914\",\"size\":4338,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/dcb322706cf8cc6913b252df0a6dafb126424914\"},{\"path\":\"audit-controller/methods.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"766fb19690b4dec45ad8c751b18912ddca72b67e\",\"size\":958,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/766fb19690b4dec45ad8c751b18912ddca72b67e\"},{\"path\":\"audit-controller/platform_producer_common.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"4664e9679219c7b2f0721c241e2d652c46d36a7e\",\"size\":30847,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/4664e9679219c7b2f0721c241e2d652c46d36a7e\"},{\"path\":\"audit-controller/platform_producer_entry.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"13aa33dd402afc8305a4433c6cae3fee3da57dda\",\"size\":16503,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/13aa33dd402afc8305a4433c6cae3fee3da57dda\"},{\"path\":\"audit-controller/prepare_platform_hosted.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"03746c23cd9d2b115f8b2727512baa41ed1bc759\",\"size\":58902,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/03746c23cd9d2b115f8b2727512baa41ed1bc759\"},{\"path\":\"audit-controller/provision_hosted_python.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"6136321e74c3055dcfe0a0bbbbc6c3b3051273fa\",\"size\":15547,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/6136321e74c3055dcfe0a0bbbbc6c3b3051273fa\"},{\"path\":\"audit-controller/retained_subjects.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"a7f83af67db78ee9017961873bce07e45a911290\",\"size\":36209,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/a7f83af67db78ee9017961873bce07e45a911290\"},{\"path\":\"audit-controller/run_platform_producer.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"e0b8b37ff99beb84c628719dc5876bc6cd84b0e1\",\"size\":30922,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/e0b8b37ff99beb84c628719dc5876bc6cd84b0e1\"}],\"truncated\":false}",
+      "bytes": 4006,
+      "sha256": "9b03df9800306d77306037ea2e4916e0bc6637cd1e3d196b6610338bb6fa469a",
+      "git_blob": "89e53b775181c81fa8ecb77f96b9cd739a8902dc"
+    }
+  },
+  "independent_checks": {
+    "bundle": {
+      "bytes": 653700,
+      "sha256": "6c0197f21ca391d2fc5c4284cfa0a1af1e8dc69b13a770348194eb68a1e2b59d",
+      "git_blob": "df378679d9ee4507a6f4d2ad431079ca52e2966a"
+    },
+    "rows": [
+      {
+        "path": ".github/workflows/048-platform-subjects-a6095.yml",
+        "changed": true,
+        "before": "7d87f2ab9feef0025f0a07ec943a86eb7c0ff628",
+        "after": "73a163044dbc0bbcdfdd3eb78daebf5dc6bf1530"
+      },
+      {
+        "path": "audit-controller/bind_platform_producer.py",
+        "changed": false,
+        "before": "8f463e722984d12e46545000971dea75bc9ae302",
+        "after": "8f463e722984d12e46545000971dea75bc9ae302"
+      },
+      {
+        "path": "audit-controller/collect_platform_subjects.py",
+        "changed": false,
+        "before": "cc9af83f6619121a43ef5ea6dcacb68c5fe74cb3",
+        "after": "cc9af83f6619121a43ef5ea6dcacb68c5fe74cb3"
+      },
+      {
+        "path": "audit-controller/hosted-materials-input.json",
+        "changed": true,
+        "before": "e0c8b725780adfec5736a54c6dabc55415c9b684",
+        "after": "d48b4fa0c595ba74a10408bbd0d8e8da11203d59"
+      },
+      {
+        "path": "audit-controller/input-spec.template.json",
+        "changed": false,
+        "before": "dcb322706cf8cc6913b252df0a6dafb126424914",
+        "after": "dcb322706cf8cc6913b252df0a6dafb126424914"
+      },
+      {
+        "path": "audit-controller/methods.json",
+        "changed": false,
+        "before": "766fb19690b4dec45ad8c751b18912ddca72b67e",
+        "after": "766fb19690b4dec45ad8c751b18912ddca72b67e"
+      },
+      {
+        "path": "audit-controller/platform_producer_common.py",
+        "changed": false,
+        "before": "4664e9679219c7b2f0721c241e2d652c46d36a7e",
+        "after": "4664e9679219c7b2f0721c241e2d652c46d36a7e"
+      },
+      {
+        "path": "audit-controller/platform_producer_entry.py",
+        "changed": false,
+        "before": "13aa33dd402afc8305a4433c6cae3fee3da57dda",
+        "after": "13aa33dd402afc8305a4433c6cae3fee3da57dda"
+      },
+      {
+        "path": "audit-controller/prepare_platform_hosted.py",
+        "changed": true,
+        "before": "03746c23cd9d2b115f8b2727512baa41ed1bc759",
+        "after": "69c0537229871cac40f9637c583152a63559a639"
+      },
+      {
+        "path": "audit-controller/provision_hosted_python.py",
+        "changed": false,
+        "before": "6136321e74c3055dcfe0a0bbbbc6c3b3051273fa",
+        "after": "6136321e74c3055dcfe0a0bbbbc6c3b3051273fa"
+      },
+      {
+        "path": "audit-controller/retained_subjects.py",
+        "changed": false,
+        "before": "a7f83af67db78ee9017961873bce07e45a911290",
+        "after": "a7f83af67db78ee9017961873bce07e45a911290"
+      },
+      {
+        "path": "audit-controller/run_platform_producer.py",
+        "changed": false,
+        "before": "e0b8b37ff99beb84c628719dc5876bc6cd84b0e1",
+        "after": "e0b8b37ff99beb84c628719dc5876bc6cd84b0e1"
+      }
+    ],
+    "paths": 3,
+    "hunks": 10,
+    "candidate_tree": "b3a24aed048cf844f07626931060fa454dd34974",
+    "prepare_inverse_exact": true,
+    "input_inverse_exact": true,
+    "input_raw_integer_tokens_untouched": true,
+    "old_nine_fullfiles_equal": 9,
+    "actual_all12_tree_membership": true,
+    "actual_changed3_full_GET_equal": true,
+    "actual_parent": "843b8de4a1e8fae444071c4c9ec0d71b11256021"
+  },
+  "strict_patch": {
+    "bytes": 14712,
+    "sha256": "33d83ba195164129bbdb6111757696d672377c3334a61621949686ad3b2a1aa2",
+    "git_blob": "2d32e5da703e58735968ffec8457efe0f183dde8",
+    "paths": 3,
+    "hunks": 10
+  },
+  "changed_before_reads": [
+    {
+      "path": ".github/workflows/048-platform-subjects-a6095.yml",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/7d87f2ab9feef0025f0a07ec943a86eb7c0ff628",
+      "bytes": 4359,
+      "sha256": "ac9bd47fa550ca20d2a7a457334a20e58c4fbadc9aa7ad371019e7f43dabbdac",
+      "git_blob": "7d87f2ab9feef0025f0a07ec943a86eb7c0ff628",
+      "entire_raw_equal_to_bundle": true
+    },
+    {
+      "path": "audit-controller/hosted-materials-input.json",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/e0c8b725780adfec5736a54c6dabc55415c9b684",
+      "bytes": 43835,
+      "sha256": "ae7a4c4bb12816d369b2fc2ad0888ed003345d26f12c8f1fd9d612894e8beec6",
+      "git_blob": "e0c8b725780adfec5736a54c6dabc55415c9b684",
+      "entire_raw_equal_to_bundle": true
+    },
+    {
+      "path": "audit-controller/prepare_platform_hosted.py",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/03746c23cd9d2b115f8b2727512baa41ed1bc759",
+      "bytes": 58902,
+      "sha256": "fcc956423c00112b09ebb3e68cb13b516b31a00e8756fac6f60fd89f3aa6e8d9",
+      "git_blob": "03746c23cd9d2b115f8b2727512baa41ed1bc759",
+      "entire_raw_equal_to_bundle": true
+    }
+  ],
+  "read_depth": {
+    "complete_new_function": {
+      "bytes": 9205,
+      "sha256": "3f37f748eb29080d6caf00e2c6adcb0f06184caf6425417bf071e2272b7cf601",
+      "read": true
+    },
+    "full_strict_delta_read": true,
+    "complete_workflow_after_read": true,
+    "prepare_imports_deadline_command_helper_main_and_result_tail_read": true,
+    "common_identity_read_file_save_save_json_full_functions_read": true,
+    "old_observe_dependencies_body_and_all_old_prepare_body_preserved_by_inverse": true,
+    "old_nine_files_rehashed_and_equal": true,
+    "six_formal_methods_not_reexecuted_or_reaudited_beyond_exact_bytes": true
+  },
+  "semantics": [
+    "Exact fixed path /opt/hostedtoolcache/Python/3.14.10/x64/bin/jsonschema; the policy object must match all literal fields. Current uid=euid>0, GITHUB_ACTIONS=true, RUNNER_ENVIRONMENT=github-hosted.",
+    "Real installed jsonschema version must be4.26.0 and exactly one distribution.files item normalizes and resolves to the fixed absolute path. This is an installed dependency entry check, not an assumption about future runner contents.",
+    "Each ancestor is lstat as a directory (not a symlink), the complete fixed path resolves identically, and before/after ancestor identities agree. This is bounded snapshot custody, not a lock or an atomic proof against adversarial filesystem races.",
+    "Before target must be ordinary regular nlink1, owned by root or euid, 0<size<=4096, and exact mode0755/0757/0775/0777. Any needed mode change additionally requires current-euid ownership; root-owned writable targets are refused.",
+    "One FD opened O_RDONLY|O_NOFOLLOW|O_CLOEXEC remains open. Complete before bytes and original dev/ino/mode/uid/gid/nlink/size/mtime/ctime are checked against fstat and named lstat, saved before mutation, and rechecked immediately before the optional operation.",
+    "Only one os.fchmod(fd, mode & ~022) call exists. This removes group/world write; no target write, owner mutation, subprocess, sudo, recursive chmod, fallback, or second attempted mutation is introduced. Already0755 produces no mode operation.",
+    "After fstat preserves dev/ino/uid/gid/nlink/size/mtime and limits mode to the exact bit removal. ctime may differ only on the branch that performed fchmod; already0755 requires complete identical stat. A full same-FD reread must equal before bytes; named/FD/parent snapshots must remain equal.",
+    "The unchanged read_file(path,4096,dependency=True) is then called and its exact path/size/SHA/stat result compared to the same-FD after record. Entire unchanged observe_dependencies subsequently performs the original full dependency inventory and guard; preparing one script never bypasses the remaining129 entries.",
+    "Operation attempted/returned counts and confirmed_mode_changes are distinct. Any BaseException preserves phase and error in the outer result, conditionally saves its original record within remaining time, raises, and closes the original FD in finally. Confirmation may remain null after a failed or interrupted call; no rollback or success promotion is claimed.",
+    "PREPARED_FIXED_ENTRY_ONLY is scoped to this one environment step. all_dependency_checks_complete remainsfalse in this record. Original overall MATERIALS_PREPARED, produce outcome gate and final workflow outcome requirements remain necessary."
+  ],
+  "deadline_and_failure": {
+    "prepare_seconds": 90,
+    "metadata_command_seconds": 10,
+    "capture_cleanup_seconds": 3,
+    "outer_producer_seconds": 660,
+    "each_formal_owner_seconds": 180,
+    "owner_cleanup_seconds": 3,
+    "worker_seconds": 20,
+    "transport_seconds": 210,
+    "new_function_uses_original_remaining_without_new_deadline": true,
+    "success_has_deadline_check_after_own_evidence_save": true,
+    "original_main_has_deadline_check_after_final_print_flush": true,
+    "late_failure_or_failed_final_close_cannot_authorize_workflow_produce": true,
+    "partial_record_may_not_be_saved_after_absolute_deadline": true,
+    "preliminary_environment_record_does_not_override_original_exit_status": true
+  },
+  "input_and_activation": {
+    "branch": "audit/048-six-owner-platform-jsonschema-mode-a6095",
+    "sole_parent": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "computed_disabled_tree": "b3a24aed048cf844f07626931060fa454dd34974",
+    "input_enabled": false,
+    "workflow_enabled": false,
+    "actual_new_commit": null,
+    "actual_new_run": null,
+    "input_handling": "Whole before/after bytes hashed. Literal inverse removes only new fixed policy and restores enabled/prepareSHA; raw integer tokens recover exact original input. No JSON parse-and-reserialize is used to rewrite original payload.",
+    "activation_required_by_root_only": "Enable input plus workflow guard; update workflow INPUT_SHA for the actual enabled input. Any prepare-source change requires matching prepareSHA/input/workflow chain. Six method manifest stays unchanged."
+  },
+  "limitations": [
+    "This review does not establish that the next runner has these file identities, permissions or remaining dependency modes; all must be observed.",
+    "No new22 objects, device test, native/cold/Source qualification or installation pairing has occurred.",
+    "The original642 preparationFAIL, producerSKIPPED and null exact failed conjunct are retained.",
+    "No privilege or identity guard is relaxed. Only the one eligible runner-owned dependency's write bits may be removed under the reviewed conditions."
+  ],
+  "reviewer_local_procedure_note": "A first pure-V8 replay call mistakenly used strict_patch.content while the bundle field is a string, yielding TypeError before any remote read/mutation. Corrected to the actual string; the exact3path10hunk replay then succeeded. This was not product execution.",
+  "executions": {
+    "V8_bytes_hash_patch_tree_only": true,
+    "python": 0,
+    "AST": 0,
+    "h": 0,
+    "chmod": 0,
+    "CI": 0,
+    "ref": 0,
+    "qualification": 0
+  },
+  "reproducibility_helpers": {
+    "hash_factory": "function createHashes(){const hashes=(function(){\nreturn function(){\nconst utf8=s=>{const a=[];const e=encodeURIComponent(s);for(let i=0;i<e.length;i++){if(e[i]===\"%\"){a.push(parseInt(e.slice(i+1,i+3),16));i+=2;}else a.push(e.charCodeAt(i));}return Uint8Array.from(a);};\nconst rotr=(x,n)=>(x>>>n)|(x<<(32-n)),rotl=(x,n)=>(x<<n)|(x>>>(32-n));\nconst padded=a=>{const b=new Uint8Array(Math.ceil((a.length+9)/64)*64);b.set(a);b[a.length]=128;const v=new DataView(b.buffer);v.setUint32(b.length-8,Math.floor(a.length/536870912),false);v.setUint32(b.length-4,(a.length*8)>>>0,false);return b;};\nconst hex=xs=>xs.map(x=>(x>>>0).toString(16).padStart(8,\"0\")).join(\"\");\nfunction sha256(a){\nconst k=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\nlet hs=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const b=padded(a),dv=new DataView(b.buffer),w=new Uint32Array(64);\nfor(let off=0;off<b.length;off+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(off+4*i,false);for(let i=16;i<64;i++){const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3),s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}\nlet [a,b,c,d,e,f,g,h]=hs;for(let i=0;i<64;i++){const s1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^((~e)&g),t1=(h+s1+ch+k[i]+w[i])>>>0,s0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(s0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}hs=hs.map((x,i)=>(x+[a,b,c,d,e,f,g,h][i])>>>0);}return hex(hs);}\nfunction sha1(a){let hs=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0];const b=padded(a),dv=new DataView(b.buffer),w=new Uint32Array(80);for(let off=0;off<b.length;off+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(off+4*i,false);for(let i=16;i<80;i++)w[i]=rotl(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);let [a,b,c,d,e]=hs;for(let i=0;i<80;i++){let f,k;if(i<20){f=(b&c)|((~b)&d);k=0x5a827999;}else if(i<40){f=b^c^d;k=0x6ed9eba1;}else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8f1bbcdc;}else{f=b^c^d;k=0xca62c1d6;}const t=(rotl(a,5)+f+e+k+w[i])>>>0;e=d;d=c;c=rotl(b,30);b=a;a=t;}hs=hs.map((x,i)=>(x+[a,b,c,d,e][i])>>>0);}return hex(hs);}\nconst concat=parts=>{const b=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){b.set(p,o);o+=p.length;}return b;};\nconst object=(type,b)=>sha1(concat([utf8(type+\" \"+b.length+\"\\0\"),b]));\nconst blob=s=>object(\"blob\",utf8(s));\nconst unhex=s=>Uint8Array.from(s.match(/../g).map(x=>parseInt(x,16)));\nconst tree=entries=>{const e=[...entries].sort((a,b)=>{const x=utf8(a.path+(a.type===\"tree\"?\"/\":\"\")),y=utf8(b.path+(b.type===\"tree\"?\"/\":\"\"));for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length;});return object(\"tree\",concat(e.map(x=>concat([utf8((x.mode===\"040000\"?\"40000\":x.mode)+\" \"+x.path+\"\\0\"),unhex(x.sha)]))));};\nreturn{utf8,sha1,sha256,blob,tree};};\n})()();\nfunction utf8(s){const q=unescape(encodeURIComponent(s)),b=new Uint8Array(q.length);for(let i=0;i<q.length;i++)b[i]=q.charCodeAt(i);return b;}function gitBlob(s){const b=utf8(s),h=utf8(\"blob \"+b.length+\"\\0\"),v=new Uint8Array(h.length+b.length);v.set(h);v.set(b,h.length);return hashes.sha1(v);}return{utf8,sha256:s=>hashes.sha256(utf8(s)),gitBlob,byteSHA256:hashes.sha256,byteSHA1:hashes.sha1};}",
+    "strict_replayer": "function strictReplayExistingPatch(patch,before,H){\n  if(!patch.endsWith(\"\\n\"))throw Error(\"patch LF\");\n  const lines=patch.slice(0,-1).split(\"\\n\"),result={},records=[];let p=0;\n  while(p<lines.length){\n    const d=/^diff --git a\\/(.+) b\\/(.+)$/.exec(lines[p++]);if(!d||d[1]!==d[2])throw Error(\"diff path\");\n    const path=d[1],idx=/^index ([a-f0-9]{40})\\.\\.([a-f0-9]{40}) 100644$/.exec(lines[p++]);\n    if(!idx||typeof before[path]!==\"string\"||H.gitBlob(before[path])!==idx[1])throw Error(\"before index\");\n    if(lines[p++]!==\"--- a/\"+path||lines[p++]!==\"+++ b/\"+path)throw Error(\"path header\");\n    const src=before[path].slice(0,-1).split(\"\\n\"),out=[];let cursor=0,hunks=0;\n    while(p<lines.length&&!lines[p].startsWith(\"diff --git \")){\n      const h=/^@@ -(\\d+),(\\d+) \\+(\\d+),(\\d+) @@$/.exec(lines[p++]);if(!h)throw Error(\"hunk header\");\n      const ac=+h[2],bc=+h[4],start=ac?+h[1]-1:+h[1],bs=bc?+h[3]-1:+h[3];\n      if(start<cursor||start>src.length)throw Error(\"hunk overlap\");\n      out.push(...src.slice(cursor,start));cursor=start;\n      if(out.length!==bs)throw Error(\"new start\");\n      let oldCount=0,newCount=0;\n      while(p<lines.length&&!lines[p].startsWith(\"@@ \")&&!lines[p].startsWith(\"diff --git \")){\n        const line=lines[p++],op=line[0],text=line.slice(1);\n        if(![\" \",\"-\",\"+\"].includes(op))throw Error(\"hunk op\");\n        if(op!==\"+\"){if(src[cursor++]!==text)throw Error(\"before bytes\");oldCount++;}\n        if(op!==\"-\"){out.push(text);newCount++;}\n      }\n      if(oldCount!==ac||newCount!==bc)throw Error(\"hunk counts\");\n      hunks++;\n    }\n    out.push(...src.slice(cursor));const text=out.join(\"\\n\")+\"\\n\";\n    if(H.gitBlob(text)!==idx[2])throw Error(\"after identity\");\n    if(Object.prototype.hasOwnProperty.call(result,path))throw Error(\"duplicate path\");\n    result[path]=text;records.push({path,hunks,before:idx[1],after:idx[2]});\n  }\n  return{result,records,hunks:records.reduce((n,r)=>n+r.hunks,0)};\n}",
+    "tree_identity": "function gitTreeFromMap(map,H){const root={};for(const [path,v] of Object.entries(map)){const parts=path.split(\"/\");if(parts.some(x=>!x||x===\".\"||x===\"..\"))throw Error(\"invalid tree path\");let n=root;for(let i=0;i<parts.length-1;i++){if(n[parts[i]]?.leaf)throw Error(\"tree collision\");n=n[parts[i]]||(n[parts[i]]={});}const name=parts[parts.length-1];if(n[name])throw Error(\"duplicate tree path\");n[name]={leaf:true,mode:v.mode,sha:v.git_blob??v.sha};}function hash(n){const entries=Object.entries(n).map(([name,v])=>({name,mode:v.leaf?v.mode:\"40000\",sha:v.leaf?v.sha:hash(v),dir:!v.leaf}));entries.sort((a,b)=>{const x=H.utf8(a.name+(a.dir?\"/\":\"\")),y=H.utf8(b.name+(b.dir?\"/\":\"\"));for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length;});const arr=[];for(const e of entries){if(!/^[0-9a-f]{40}$/.test(e.sha))throw Error(\"tree sha\");arr.push(...H.utf8(e.mode+\" \"+e.name+\"\\\\0\".replace(\"\\\\0\",\"\\0\")));for(let i=0;i<40;i+=2)arr.push(parseInt(e.sha.slice(i,i+2),16));}const body=new Uint8Array(arr),prefix=H.utf8(\"tree \"+body.length+\"\\\\0\".replace(\"\\\\0\",\"\\0\")),all=new Uint8Array(prefix.length+body.length);all.set(prefix);all.set(body,prefix.length);return H.byteSHA1(all);}return {sha:hash(root)};}"
+  }
+}

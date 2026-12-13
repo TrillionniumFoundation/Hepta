@@ -1421,3 +1421,63 @@ Host843原小ZIP现由Root独立解码321093压缩字节、36成员、958995原�
 
 REA仍为229 OPEN／0 qualified／NOT_REVERIFIED。这是迁移账本状态，不能由文件数换算重写百分比。本轮没有把代码发布、元数据、读取器控制、测试定义或排队作业混成“所有blocker闭合”，也没有创建每小时续研任务。实际作业身份及最近原观察见[当前状态JSON](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)。
 
+
+
+## 26. V27：主线整合、两项实际失败与已发布修复
+
+状态快照：2026-12-13T16:17:29Z。本文较早章节属于各自历史状态；当前机器可读指针为 latest_followup_v27。
+
+### 已有结果与仍缺的结果
+
+| 工作 | 已经核实 | 仍待完成 |
+| --- | --- | --- |
+| Hepta 三方整合 | 实际 13ff、唯一父 f501、3298 文件完整树；174 改动且无删除 | 13 份官方生成原件、完整新树与同源资格 |
+| Journal 控制修复 | 精确合法调用识别；旧 12 拒绝控制保留，新增 10 subcase；独立复核通过 | 最终整合源上的 22 方法实际运行 |
+| Runtime 主线前移 | 643c 八路径整合；347b 已作 flags 单 hunk 修复并保持另 5364 路径 | Source58 已发布待实际结果；Rust 格式失败修复、原测试和真实 MCP 安装 |
+| 旧 Source95 原执行 | 95 执行、93 成功、2 错误；完整 75 份小原件、285922 字节已取回 | 两处 VM 首因与有效修复；完整 Core、cold 仍未执行 |
+| Runtime 编译检查 | 固定 643c 的 c65b150 实际首项 fmt-check 返回 1，后四项未运行 | 原格式差异与修复；完整 check/Clippy、nextest/release |
+| 新65 ZIP 目录探查 | 原 ZIP 6955440 字节与 7 范围 hash、395 目录成员、107282 字节目录已核实 | 打开成员/CRC/10 份正文未由目录探查完成 |
+| Host 准备修复 | 旧失败完整原件、新 a229 严格定点 mode 修复已执行 | 新执行仍失败；完整新失败 summary、22 对象及设备验收 |
+
+[整合根审](evidence/v27/current-main-integration-root-review.json) · [Source95 原件](evidence/v27/early65-source95-original-failure.json) · [目录探查实际原件](evidence/v27/new65-actual-archive-probe.json)
+
+Source95 原始 unittest 输出的分组计数如下。它只属于这次 55c 控制器物化出的 4ff0；“错误”列是 unittest error，不应改写为断言 failure 或跳过。
+
+| 分组 | 实际运行 | 成功 | 错误 |
+| --- | ---: | ---: | ---: |
+| CoreModuleGraphSourceTests | 3 | 3 | 0 |
+| ElfLinkerSourceTests | 2 | 2 | 0 |
+| InstalledFixtureRoleInventoryTests | 1 | 1 | 0 |
+| CoreWorkflowContractTests | 24 | 24 | 0 |
+| ScalarHelperModuleSourceTests | 5 | 5 | 0 |
+| ScalarHelperFrontendSourceTests | 2 | 1 | 1 |
+| ScalarModuleSourceTests | 6 | 6 | 0 |
+| TypedWorkspaceAgentSourceTests | 3 | 3 | 0 |
+| TypedWorkspaceInstalledSourceTests | 2 | 2 | 0 |
+| TypedWorkspaceScopeSourceTests | 3 | 3 | 0 |
+| V8LeafSourceTests | 20 | 20 | 0 |
+| ScalarHelperPacketSourceTests | 5 | 4 | 1 |
+| BorrowedModuleSourceTests | 5 | 5 | 0 |
+| KeywordModuleSourceTests | 14 | 14 | 0 |
+| 合计 | 95 | 93 | 2 |
+
+两项错误分别为 ScalarHelperFrontendSourceTests.test_partial_module_representation_does_not_fabricate_or_admit_an_import 和 ScalarHelperPacketSourceTests.test_independent_VM_full_frame_and_real_partial_import_not_admitted。二者都从原输入进入独立参考 VM，在第 2000001 次 tick 触发预算错误。当前证据不能据此区分“有限工作量略超测试预算”“低效 helper”与“意外循环”；下一诊断必须提供实际热区和有限退出证据。完整 Core 和 fresh cold 是 NOT_RUN，不是 PASS。
+
+### 接下来的具体接受条件
+
+1. **定位并修复两处实际失败链。** 对 VM 保持原输入、原断言及固定源码，用单一有限诊断窗口记录 tick/call 热区；原 200 万步结果保持失败。对 Runtime 已根据 Source55 完整原 stderr 完成 flags 替身修复并重绑完整 58 ID，下一接受项是实际 Source58 结果；同时取回首个 fmt-check 原差异，修复格式后在真实后继源码继续原五项检查，保留全部原控制。若诊断显示固定宽度数据访问循环是主要成本，再作保持顺序、effects、边界与定宽语义的代码改进；不得特判参考 VM 来制造通过。
+2. **完成 13ff 的官方生成。** 按 catalog、helper/packet/borrowed、journal、keyword、coverage/support 的依赖顺序生成 13 个输出，建立完整源码 map。生成 job 使用只读权限；若需要把实际生成正文发布为 Git blob，由另一独立 runner 的固定脚本在验证原件后处理。GitHub contents:write 的权限范围本身较宽，不能把脚本只调用 blob endpoint 说成平台授予了“仅 blob 写权限”。该 publisher 不运行源码、修改 ref 或签发资格。
+3. **在真实最终源码上验收产品。** 运行原 Source、完整 Core、一次 fresh cold，再运行对应的普通工作流、Native 和 SMT；每条结果绑定真实提交、目标、工具与完整原输出。旧树结果、源码相等和 metadata 成功均不转签。13ff 当前源码与两处失败测试的字节关联继续公开。
+4. **闭合 Runtime 和实际安装配对。** 五项 fmt/check/Clippy 是独立的先行编译观察；还需原 CI 要求的双 feature nextest、release 和实际 MCP 场景。目录必须来自整合后的同一 Hepta 产品，绑定 cold B3、image/manifest、拒绝、未执行目标 ELF 和重启回放，不能覆盖已有 leaf catalog。
+5. **完成原生模块及平台。** 借用资源片的 5 Source 已在 4ff0 通过，4 Native 仍须同源验收；关键词保留原 38 项矩阵和 180+3，不用已完成标签冒充整次成功。根据新 Host 完整首因关闭环境阻断，真实生成 22 对象，再验证最终及加载字节、ABI、独立预期、退出与清理。
+6. **继续完整自持有与证明。** 扩展一般 CFG、store、资源 join、分配、别名、返回和跨模块调用；迁移规范作者源、实际 worker、安装、取消、升级、持久状态和恢复。先让替代路径通过真实调用方契约，再移除旧实现。补充实现到实际机器字节、ABI 与装载的性质保证，明确可信基。
+7. **测真实 agent/NDU 和性能收益。** 同任务、同预算、真实模型调用，对算法、布局和现有 MachinePlan 做候选搜索；记录成功、失败、token、构建、证明、运行和部署总成本。扩大到代表性循环、内存、向量化、并发与应用负载后，才能判断在哪些设备与任务上优于合理配置的 Rust/C++。
+
+REA 仍为 229 OPEN／0 qualified／NOT_REVERIFIED。它是迁移账本状态，不是整个语言的完成比例。当前没有证据证明所有 blocker 已关闭，也没有证据足以声称本次已连续运行 40 小时；本轮没有建立每小时续研任务。最新提交、每次原作业观察时间与未决项见[当前状态 JSON](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)。
+ 
+
+实际当前源码为 Hepta13ff/tree2efb（13派生输出待官方生成）与 Runtime347b/tree97201d（643c之上仅测试flags单hunk）；均未合main。完整架构判断、现有MachinePlan v1-v4、形式化与目标边界见[V27九项回答](HIA_ARCHITECTURE_DECISIONS_V27_ZH.md)。
+
+Runtime Source55 原件已完整读取：49 ZIP成员、2957105字节，58实际case中57成功、1错误；3继承方法曾漏入expected55。后继Source58控制器已发布，暂无新运行结果。Rust原五项检查首项fmt失败，其余NOT_RUN。[Source55原件](evidence/v27/runtime-source55-original-failure.json) · [347b单hunk](evidence/v27/runtime-source58-product-publication.json) · [Source58控制器](evidence/v27/runtime-source58-controller-publication.json) · [Rust原失败](evidence/v27/runtime-compile-only-original-failure.json)
+
+当前13ff的metadata控制器eb891已发布，预期27selectors/156definitions（99Source/50Native/7Formal）；该清单没有代替实际加载或资格。旧4ff0的VM诊断256a只处理原两个错误，最大3实例、各固定4m步、共同120+3；原2m失败保留。Hosta229仍失败，bbab仅取回原件。[metadata发布](evidence/v27/integrated13-metadata-publication.json) · [VM诊断发布](evidence/v27/reference-vm-diagnostic-publication.json) · [Host原结果](evidence/v27/host-jsonschema-mode-original-observation.json)

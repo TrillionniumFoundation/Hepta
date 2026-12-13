@@ -2,8 +2,8 @@
   "schema": "hepta.hia.architecture-audit.v2",
   "audit_date": "2026-12-11",
   "timezone": "America/New_York",
-  "snapshot_utc": "2026-12-13T14:29:35Z",
-  "status": "AUDIT_CONTINUING_ACTUAL_METADATA_READ_CURRENT_MAIN_INTEGRATION_AND_QUALIFICATION_PENDING",
+  "snapshot_utc": "2026-12-13T16:17:29Z",
+  "status": "CONTINUING_ACTUAL_MAIN_INTEGRATION_AND_ORIGINAL_FAILURE_REPAIR",
   "hepta": {
     "commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
     "full_source_manifest_sha256": "5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352",
@@ -10696,7 +10696,7 @@
     "production_activation": false,
     "publication_API_receipt": "docs/audit/evidence/v18-publication-and-queue-receipt.json"
   },
-  "current_operational_state_pointer": "/latest_followup_v26",
+  "current_operational_state_pointer": "/latest_followup_v27",
   "older_followup_sections_are_historical": true,
   "latest_followup_v19": {
     "snapshot_utc": "2026-12-13T03:32:44Z",
@@ -14286,5 +14286,497 @@
       "tests_executed": 0,
       "previous_wording_retained_in_commit": "6e592f50b44207de0ddeffdc080e9381ba2c295a"
     }
+  },
+  "latest_followup_v27": {
+    "schema": "hepta.audit.architecture-followup-v27.v1",
+    "status": "CONTINUING_ACTUAL_MAIN_INTEGRATION_AND_ORIGINAL_FAILURE_REPAIR",
+    "snapshot_utc": "2026-12-13T16:17:29Z",
+    "scope_rule": "Historical original results remain bound to their exact source, job, target and scope. Pending or static-reviewed work does not become an executed qualification.",
+    "architecture": {
+      "independent_typed_abstract_assembly": true,
+      "finite_direct_machine_code_backend": true,
+      "finite_selfhost_observed": true,
+      "full_Core_backend_authoring_service_selfhost": false,
+      "unconditional_absolute_safety": false,
+      "universal_strict_speedup_over_Rust_Cpp": false,
+      "existing_machine_plan": [
+        "block-layout-v1",
+        "machine-plan-v2",
+        "machine-plan-v3",
+        "machine-plan-v4"
+      ],
+      "existing_agent_tools": 11,
+      "typed_scope": "compile and Core admission only; target ELF not executed",
+      "typed_six_exact_file_allowlist_is_additional": true,
+      "original_directory_roots_preserved": true,
+      "NDU_real_model_net_benefit_demonstrated": false,
+      "all_LAN_phone_platforms_qualified": false
+    },
+    "actual_sources": {
+      "Hepta": {
+        "commit": "13ff09669a6cf825078d9aa36aa6372366b4e984",
+        "tree": "2efb27f14c2ebad1f98195a8526c0013d0347461",
+        "sole_parent": "f501602a677fc4fc85ea8344299f1e94c1e555c4",
+        "files": 3298,
+        "bytes": 86341780,
+        "changed_paths": 174,
+        "added": 91,
+        "modified": 83,
+        "deleted": 0,
+        "three_way_categories": {
+          "main_only": 22,
+          "author_only": 130,
+          "both": 50,
+          "explicit_source_resolutions": 45,
+          "derived_kept_main": 5
+        },
+        "actual_modified_resolved_source_files": 44,
+        "kept_main_source_file": 1,
+        "official_derived_outputs_pending": 13,
+        "missing_generated_hia_files": 5,
+        "full_source_map": {
+          "git_blob": "e42a340265204defbac24c5d462310a5c853621e",
+          "bytes": 823270,
+          "sha256": "1885217c160fa57af25a35778518ed2a21f62971bbd9cc9ddaf924284076277d"
+        },
+        "source_ref_directly_published": false,
+        "reachable_via_metadata_controller": true,
+        "main_merged": false
+      },
+      "Runtime": {
+        "commit": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+        "tree": "97201d06231ddbfbb0925b3199bbedd1a80e66b7",
+        "sole_parent": "643cfd372e2907dddd0879d30fd2d705b9a8e45c",
+        "files": 5365,
+        "bytes": 163312474,
+        "changed_from_parent_paths": 1,
+        "unchanged_parent_paths": 5364,
+        "one_hunk_flags_proxy_fix": true,
+        "main_integration_base": "388d6685cab454080ddbe18b1998600a28bb0060",
+        "preceding_eight_path_integration": "643cfd372e2907dddd0879d30fd2d705b9a8e45c",
+        "leaf_two_stage_and_120000ms_preserved": true,
+        "main_merged": false
+      }
+    },
+    "actual_original_results": {
+      "Source95": {
+        "controller": "55c82c72062cfb0759746f5a6f19a26234238680",
+        "run": "49121507063",
+        "job": "151103644647",
+        "subject_tree": "4ff0e4639ac6fed6252fbfa440bc2b4b021a8798",
+        "tests_run": 95,
+        "ok": 93,
+        "errors": 2,
+        "assertion_failures": 0,
+        "step_error_at": 2000001,
+        "outer_timed_out": false,
+        "workload_seconds": 58.60079888,
+        "Core": "NOT_RUN",
+        "cold": "NOT_RUN",
+        "inline_complete_original_files": 75,
+        "inline_complete_original_bytes": 285922,
+        "evidence": {
+          "git_blob": "9c8e312aeb71ab9702d6804141b7b92cb2783952",
+          "bytes": 366180,
+          "sha256": "d40933598a13d21f863a73ebb241fe2281fca8778f8811fdec8ca1141b93dabb"
+        },
+        "relabelled": false
+      },
+      "RuntimeSource55": {
+        "run": "49123754607",
+        "job": "151110723490",
+        "controller": "000b80256a6282133c4ec1311fd02652c50347bc",
+        "source": "643cfd372e2907dddd0879d30fd2d705b9a8e45c",
+        "tests_run": 58,
+        "ok": 57,
+        "errors": 1,
+        "old_expected_count": 55,
+        "missed_inherited_ids": 3,
+        "nonTyped": 51,
+        "Typed": 7,
+        "source_after": null,
+        "cleanup_scope": "process group absent and leader reaped; no ECHILD claim",
+        "error": "test global sys.flags SimpleNamespace lacked ignore_environment; traceback formatting also lacked verbose",
+        "original_zip_members": 49,
+        "original_uncompressed_bytes": 2957105,
+        "evidence": {
+          "git_blob": "ddcfe8733e4b043888253369968aed7c664b88ad",
+          "bytes": 3340259,
+          "sha256": "d30c67cfa69b23f80c15ccd4ecd9e097c3eae8c936f475e264a7292f598ca8fe"
+        },
+        "relabelled": false
+      },
+      "RuntimeRust": {
+        "run": "49129194645",
+        "job": "151128010964",
+        "controller": "c65b1508b41608dbb48fc236eb6d3d7253c31c02",
+        "source": "643cfd372e2907dddd0879d30fd2d705b9a8e45c",
+        "status": "failure",
+        "first_phase": "fmt-check",
+        "returncode": 1,
+        "remaining_four_checks": "NOT_RUN",
+        "failure_summary_body_read": false,
+        "artifact_body_read": false,
+        "observation_time": "2026-12-13 16:12:17 UTC",
+        "original_log_requests": 1,
+        "original_log": {
+          "git_blob": "251559d749557a0966d98c781ff0c30535d2460b",
+          "bytes": 41285,
+          "sha256": "22cfa89150b52bf47f965d35d26b4eb1f1e3866058a752c40f4263803a916bea"
+        },
+        "evidence": {
+          "git_blob": "4ccaf74a41f6426802605741e7045c88fe182f40",
+          "bytes": 64073,
+          "sha256": "f57a5e6bbd9d50382d9a8e2c598dc5d6a0ef59adc7027d4675287427ada116f8"
+        },
+        "successor347_qualified": false
+      },
+      "Host642": {
+        "full_original_members": 36,
+        "full_original_bytes": 964982,
+        "preparation_commands": 8,
+        "raw_streams": 16,
+        "producer_executed": false,
+        "observed_named_entry_mode": "0100777",
+        "entry_fixed_scope": "jsonschema4.26.0 Python3.14.10 script",
+        "internal_fstat_and_unique_cause_known": false,
+        "evidence": {
+          "git_blob": "b76b5d1a9c794fd6030171da4c2548560ad0c274",
+          "bytes": 1840109,
+          "sha256": "b88f690bff837d45ed6d783120fbd897736a40bdd91773c62ecf687e2590a8bd"
+        }
+      },
+      "HostA229": {
+        "run": "49125178636",
+        "job": "151115191796",
+        "status": "failure",
+        "producer": "SKIPPED",
+        "summary_bytes": 20671,
+        "summary_body_read": false,
+        "artifact_bytes": 328179,
+        "new_platform_objects": 0,
+        "evidence": {
+          "git_blob": "39a8d77469086b31e10d8a836585559bf7f49e81",
+          "bytes": 52249,
+          "sha256": "7e46c095f349fd28c11c95520d4c46c12a1d395101b35b6e1f5e875036f4605c"
+        }
+      }
+    },
+    "published_independent_jobs": {
+      "current_main_metadata": {
+        "controller": "eb89111e1da2bbffcc403c5cc9bdbdb64d96a50b",
+        "tree": "f98c0e8dea83346fe3b3dc0428ee09df306b45f7",
+        "sole_parent": "13ff09669a6cf825078d9aa36aa6372366b4e984",
+        "run": "49131309452",
+        "job": "151134801663",
+        "status": "queued",
+        "observation_time": "2026-12-13 16:12:17 UTC",
+        "expected_selectors": 27,
+        "expected_definitions": 156,
+        "expected_by_scope": {
+          "Source": 99,
+          "Native": 50,
+          "Formal": 7
+        },
+        "actual_new_tests_run": 0,
+        "derived_outputs_expected": 13,
+        "source_job_permissions": "contents:read",
+        "publisher_permissions": "contents:write actions:read",
+        "publisher_scope": "fixed separate runner; only 13 same-repository blob POSTs, no source execution, refs or qualification",
+        "publisher_job_id": null,
+        "original_logs_requested": 0,
+        "evidence": {
+          "git_blob": "1ce615bf17c7413b8a737862e9d276e0823bbac8",
+          "bytes": 26508,
+          "sha256": "b0ccd463b9b3e1045c3fafa069c04b9403dc1413c39296d3a662d3586cf02abe"
+        }
+      },
+      "RuntimeSource58": {
+        "controller": "9f0c1025a25d568637ae4dde9a33fe2d40cdab68",
+        "tree": "d9d8dfb50872fe761122274a6697dccf03e3ece5",
+        "sole_parent": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+        "run": "49132703141",
+        "job": "151139308084",
+        "status": "queued",
+        "observation_time": "2026-12-13 16:15:14 UTC",
+        "expected_cases": 58,
+        "actual_new_tests_run": 0,
+        "original_logs_requested": 0,
+        "evidence": {
+          "git_blob": "9fe526994bf03ab9e7bbee465272545c18db3039",
+          "bytes": 27380,
+          "sha256": "8192fb08cb45635421b86276b3d98d5865094f668517c6c5236dc841ac2da040"
+        }
+      },
+      "reference_VM_diagnostic": {
+        "controller": "256a4ac3de12ebb2e5b0e09daa29bea3ae5581b0",
+        "tree": "739bdc43678d175d72e7bc99b5ed65f7aee05269",
+        "run": "49132951325",
+        "job": "151140094225",
+        "status": "queued",
+        "observation_time": "2026-12-13 16:16:58 UTC",
+        "source_tree": "4ff0e4639ac6fed6252fbfa440bc2b4b021a8798",
+        "methods": 2,
+        "max_machines": 3,
+        "fixed_steps_each": 4000000,
+        "threshold_steps": 2000001,
+        "owner_seconds": 120,
+        "cleanup_seconds": 3,
+        "original_assertions_preserved": true,
+        "qualifies_Source95": false,
+        "qualifies_current13ff": false,
+        "actual_profile_observations": 0,
+        "original_logs_requested": 0,
+        "evidence": {
+          "git_blob": "2699308ad03904d19b13c703ab11360cf9ffe6c9",
+          "bytes": 25786,
+          "sha256": "42df50d7c53f8c2dbafdf68204fe53091a84db09972eb644796964d5dca7dd13"
+        }
+      },
+      "Host_a229_original_reader": {
+        "controller": "bbab70df5222e17b71f0e77b20fa4494869c2f24",
+        "run": "49129903528",
+        "job": "151130305884",
+        "status": "queued",
+        "observation_time": "2026-12-13 16:12:17 UTC",
+        "original_logs_requested": 0,
+        "producer_rerun": false,
+        "evidence": {
+          "git_blob": "93a1a43c881224fd1e66644debd0829317d3e984",
+          "bytes": 20634,
+          "sha256": "0b6a887c3bf2048a473d31f30a6f517d93ccb2a2a18552f93903cc43bff31ac1"
+        }
+      }
+    },
+    "readback_complete": {
+      "Source55": {
+        "run": "49126939345",
+        "status": "success",
+        "original_log_requests": 1,
+        "members": 49,
+        "raw_bytes": 2957105
+      },
+      "old65_archive_directory_probe": {
+        "archive_bytes": 6955440,
+        "ranges": 7,
+        "central_directory_bytes": 107282,
+        "central_members": 395,
+        "ZIP_members_opened": 0,
+        "evidence": {
+          "git_blob": "3d4ad7a48dc358a727c6b2deded5a4c08fd71499",
+          "bytes": 374043,
+          "sha256": "a4764bc1c0ac46df190112b9cb3eb769e2de137fc0c0259ac1f14be3dffdc546"
+        }
+      }
+    },
+    "unqualified": {
+      "current_final_generated_product": true,
+      "Core": true,
+      "cold": true,
+      "Native": true,
+      "SMT": true,
+      "Rust_nextest": true,
+      "Rust_release": true,
+      "MCP_real_installation_pair": true,
+      "new_Mac_Android_devices": true,
+      "full_selfhost": true
+    },
+    "remaining_order": [
+      "Accept actual Source58, metadata and original fixed diagnostic observations.",
+      "Read original fmt and Host failures; make minimal justified fixes and preserve original failed runs.",
+      "Accept all 13 official generated bytes, reconstruct exact full source map/tree, create real final source commit.",
+      "Run Source, complete Core and one fresh cold on that exact source, then required Native/SMT and ordinary product workflows.",
+      "Complete Runtime original compile/tests/release and real same-source catalog installation/MCP pairing.",
+      "Extend general resources/modules/canonical authoring, final machine-byte correctness and per-device contracts.",
+      "Measure real model/NDU search and fair cross-language representative performance."
+    ],
+    "REA": {
+      "OPEN": 229,
+      "qualified": 0,
+      "status": "NOT_REVERIFIED",
+      "not_language_completion_fraction": true
+    },
+    "all_blockers_closed": false,
+    "continuous_40_hours_claimed": false,
+    "hourly_automation_created": false,
+    "documentation": {
+      "prior_docs_commit": "bdf64a9ec3cdbeff97f9ce71e38c315f3091a47f",
+      "prior_docs_tree": "01ebc60b3509f81ceecf744a8c0edb36c75b5e7e",
+      "new_product_qualification_by_docs": false,
+      "source_authority_file_count": 1102,
+      "prior_top_documentation_object_is_historical": true,
+      "evidence_files": [
+        {
+          "path": "docs/audit/evidence/v27/hepta-current-main-source-publication.json",
+          "mode": "100644",
+          "bytes": 4109,
+          "sha256": "ff23e9bbca2489a803662b1fc4d95f104e088794fb3a00b47bf431cf321fdf28",
+          "git_blob": "f8c43322bcbaccb502e1db318daed9eda70d4a03"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-current-main-publication-and-source55.json",
+          "mode": "100644",
+          "bytes": 27534,
+          "sha256": "74a2fc1a4d38f1d543fb5d557c729fce01245e2b8b14dde98917ff0c0ba7d721",
+          "git_blob": "64b08d73138f2849c6e9ad44e22e49767a236eed"
+        },
+        {
+          "path": "docs/audit/evidence/v27/early65-source95-original-failure.json",
+          "mode": "100644",
+          "bytes": 366180,
+          "sha256": "d40933598a13d21f863a73ebb241fe2281fca8778f8811fdec8ca1141b93dabb",
+          "git_blob": "9c8e312aeb71ab9702d6804141b7b92cb2783952"
+        },
+        {
+          "path": "docs/audit/evidence/v27/current-main-composition.json",
+          "mode": "100644",
+          "bytes": 161131,
+          "sha256": "d7ecf2fc851cb9c2398f1dd063de72a69d3ca177a75a3224700fb24604f639d5",
+          "git_blob": "29c679feae2ef993ad5fef5a8e404ca4cc8a1465"
+        },
+        {
+          "path": "docs/audit/evidence/v27/journal-retained-read-fix.json",
+          "mode": "100644",
+          "bytes": 147427,
+          "sha256": "f845ac34d8d0cc7dd8664c345fd9233279827bf87d520c37e0b62a7b7914bd44",
+          "git_blob": "97afe69f4f2b33e31d326f202472b454e9748ad7"
+        },
+        {
+          "path": "docs/audit/evidence/v27/journal-retained-read-peer.json",
+          "mode": "100644",
+          "bytes": 9460,
+          "sha256": "b1db9b251ff85fbbb807f0de5a6eda080f5cff764755c62302a9b3c3afe790a7",
+          "git_blob": "1f6a084af49688b0edd50872a0c488ce5cc9c2c9"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-current-main-peer.json",
+          "mode": "100644",
+          "bytes": 44599,
+          "sha256": "e356a367333283e311b993cf883279dc4b03061dfb7b725c20cf16b328df5f6e",
+          "git_blob": "f14ece0c146accace77435e9bed56c399bb3583a"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-source55-original-failure.json",
+          "mode": "100644",
+          "bytes": 3340259,
+          "sha256": "d30c67cfa69b23f80c15ccd4ecd9e097c3eae8c936f475e264a7292f598ca8fe",
+          "git_blob": "ddcfe8733e4b043888253369968aed7c664b88ad"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-source55-carrier-publication.json",
+          "mode": "100644",
+          "bytes": 20101,
+          "sha256": "fc9352740f5805bf0bd5255159955633c6f63f6579a995e8e06a6b7d3169f45b",
+          "git_blob": "d444cd2c51c0e0e31ebc12046e45dd1f8b7ee8f0"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-compile-only-publication.json",
+          "mode": "100644",
+          "bytes": 22255,
+          "sha256": "bc47d4013ac2aa5db635ed1fe9630b99264cc707b803c17ed3317f69b2ed5d29",
+          "git_blob": "a73f2f061aac21d7e60751be60398f79e4ea55a4"
+        },
+        {
+          "path": "docs/audit/evidence/v27/host642-full-originals.json",
+          "mode": "100644",
+          "bytes": 1840109,
+          "sha256": "b88f690bff837d45ed6d783120fbd897736a40bdd91773c62ecf687e2590a8bd",
+          "git_blob": "b76b5d1a9c794fd6030171da4c2548560ad0c274"
+        },
+        {
+          "path": "docs/audit/evidence/v27/host-jsonschema-mode-peer.json",
+          "mode": "100644",
+          "bytes": 26020,
+          "sha256": "6f4efb88ef134002f0936c24cc406f5d785ddd8323e4710c454da651e957b566",
+          "git_blob": "c29b18fddc692e9b22ae1481e8eac273900a006d"
+        },
+        {
+          "path": "docs/audit/evidence/v27/host-jsonschema-mode-original-observation.json",
+          "mode": "100644",
+          "bytes": 52249,
+          "sha256": "7e46c095f349fd28c11c95520d4c46c12a1d395101b35b6e1f5e875036f4605c",
+          "git_blob": "39a8d77469086b31e10d8a836585559bf7f49e81"
+        },
+        {
+          "path": "docs/audit/evidence/v27/current-main-integration-root-review.json",
+          "mode": "100644",
+          "bytes": 4385,
+          "sha256": "c5720ba37c0e4f4fcb7054d4d4e396a0b33e5ce19761871da4252a1e9a2c050c",
+          "git_blob": "90523b35372779e4e49ffb99c19512005d3c97df"
+        },
+        {
+          "path": "docs/audit/evidence/v27/new65-actual-archive-probe.json",
+          "mode": "100644",
+          "bytes": 374043,
+          "sha256": "a4764bc1c0ac46df190112b9cb3eb769e2de137fc0c0259ac1f14be3dffdc546",
+          "git_blob": "3d4ad7a48dc358a727c6b2deded5a4c08fd71499"
+        },
+        {
+          "path": "docs/audit/evidence/v27/integrated13-metadata-publication.json",
+          "mode": "100644",
+          "bytes": 26508,
+          "sha256": "b0ccd463b9b3e1045c3fafa069c04b9403dc1413c39296d3a662d3586cf02abe",
+          "git_blob": "1ce615bf17c7413b8a737862e9d276e0823bbac8"
+        },
+        {
+          "path": "docs/audit/evidence/v27/architecture-precision-peer.json",
+          "mode": "100644",
+          "bytes": 12551,
+          "sha256": "260796cd19d9554fa5228673ea68bfbba7fe184571350cab32ce40a979ca4288",
+          "git_blob": "22a0a5a952e2a63d882cf075f95e2faf8f8f4b46"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-source58-product-publication.json",
+          "mode": "100644",
+          "bytes": 9858,
+          "sha256": "1912a327c57428034aaaccb35d492fe4bbe8e1aa75e68a9deaec27e309e7e2c7",
+          "git_blob": "08e90cd0fc36fae3ef94acd836819ef660a7eff5"
+        },
+        {
+          "path": "docs/audit/evidence/v27/host-a229-carrier-publication.json",
+          "mode": "100644",
+          "bytes": 20634,
+          "sha256": "0b6a887c3bf2048a473d31f30a6f517d93ccb2a2a18552f93903cc43bff31ac1",
+          "git_blob": "93a1a43c881224fd1e66644debd0829317d3e984"
+        },
+        {
+          "path": "docs/audit/evidence/v27/current-main-source-map.json",
+          "mode": "100644",
+          "bytes": 823270,
+          "sha256": "1885217c160fa57af25a35778518ed2a21f62971bbd9cc9ddaf924284076277d",
+          "git_blob": "e42a340265204defbac24c5d462310a5c853621e"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-source58-controller-publication.json",
+          "mode": "100644",
+          "bytes": 27380,
+          "sha256": "8192fb08cb45635421b86276b3d98d5865094f668517c6c5236dc841ac2da040",
+          "git_blob": "9fe526994bf03ab9e7bbee465272545c18db3039"
+        },
+        {
+          "path": "docs/audit/evidence/v27/reference-vm-diagnostic-publication.json",
+          "mode": "100644",
+          "bytes": 25786,
+          "sha256": "42df50d7c53f8c2dbafdf68204fe53091a84db09972eb644796964d5dca7dd13",
+          "git_blob": "2699308ad03904d19b13c703ab11360cf9ffe6c9"
+        },
+        {
+          "path": "docs/audit/evidence/v27/runtime-compile-only-original-failure.json",
+          "mode": "100644",
+          "bytes": 64073,
+          "sha256": "f57a5e6bbd9d50382d9a8e2c598dc5d6a0ef59adc7027d4675287427ada116f8",
+          "git_blob": "4ccaf74a41f6426802605741e7045c88fe182f40"
+        }
+      ]
+    }
+  },
+  "previous_documentation_snapshot_v26": {
+    "commit": "bdf64a9ec3cdbeff97f9ce71e38c315f3091a47f",
+    "tree": "01ebc60b3509f81ceecf744a8c0edb36c75b5e7e",
+    "source_json_blob": "6d0d8ba8fedbb194aa831d31ecdb1d851f5e5625",
+    "bytes": 586438,
+    "sha256": "2d431d25f338b484247adb64be16f04352b2923922c0904889504710610f0740",
+    "historical_operational_pointer": "/latest_followup_v26",
+    "older_documentation_fields_preserved": true
   }
 }
