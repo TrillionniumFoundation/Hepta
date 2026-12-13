@@ -1,0 +1,132 @@
+test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) ... 
+  test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='ImportError') ... FAIL
+  test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='OSError') ... FAIL
+  test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='AttributeError') ... ERROR
+  test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='RuntimeError') ... ERROR
+
+======================================================================
+ERROR: test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='AttributeError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 252, in test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution
+    result = self.native_verify(candidate, built)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 63, in native_verify
+    return self.client.result("hia_verify", self.native_arguments(candidate, built))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 162, in result
+    return self.call(tool, arguments)["result"]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 142, in call
+    response = self._call(tool, deepcopy(request))
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 532, in call
+    result = self._reference_call(tool, arguments)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 605, in _reference_call
+    result = getattr(self, "_" + tool)(arguments)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 3877, in _selected_service_verification_3
+    return call.pop('callee')(call.pop('self'), call.pop('args'))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 1812, in _hia_verify_with_components
+    status, domain, evidence = self._independent_native_refinement(args, program, context)
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 3981, in _selected_service_verification_7
+    return call.pop('callee')(call.pop('self'), call.pop('args'), call.pop('program'), call.pop('context'))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 2397, in _independent_native_refinement_with_components
+    evidence["validation"] = validate_safe_core_artifact(program, object_bytes, final_bytes,
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        timeout_ms=remaining, query_directory=query_directory)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_verified_input_identity.py", line 168, in checked
+    report = function(*args, **kwargs)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_safe_core.py", line 1246, in validate_safe_core_artifact
+    z = importlib.import_module("z3")
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 248, in unavailable
+    raise error
+AttributeError: undefined symbol: Z3_solver_register_on_clause
+
+======================================================================
+ERROR: test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='RuntimeError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 252, in test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution
+    result = self.native_verify(candidate, built)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 63, in native_verify
+    return self.client.result("hia_verify", self.native_arguments(candidate, built))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 162, in result
+    return self.call(tool, arguments)["result"]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 142, in call
+    response = self._call(tool, deepcopy(request))
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 532, in call
+    result = self._reference_call(tool, arguments)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 605, in _reference_call
+    result = getattr(self, "_" + tool)(arguments)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 3877, in _selected_service_verification_3
+    return call.pop('callee')(call.pop('self'), call.pop('args'))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 1812, in _hia_verify_with_components
+    status, domain, evidence = self._independent_native_refinement(args, program, context)
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 3981, in _selected_service_verification_7
+    return call.pop('callee')(call.pop('self'), call.pop('args'), call.pop('program'), call.pop('context'))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_agent_service.py", line 2397, in _independent_native_refinement_with_components
+    evidence["validation"] = validate_safe_core_artifact(program, object_bytes, final_bytes,
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        timeout_ms=remaining, query_directory=query_directory)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_verified_input_identity.py", line 168, in checked
+    report = function(*args, **kwargs)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/hepta/hia_safe_core.py", line 1246, in validate_safe_core_artifact
+    z = importlib.import_module("z3")
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 248, in unavailable
+    raise error
+RuntimeError: solver dependency initialization failed
+
+======================================================================
+FAIL: test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='ImportError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 258, in test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution
+    self.assertIn(type(error).__name__, evidence["reason"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ImportError' not found in 'E_HIA_SAFE_CORE: pinned z3-solver is unavailable; no proof result'
+
+======================================================================
+FAIL: test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution (tests.test_hia_agent_native_machine_validation.AgentNativeMachineValidationTests.test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution) (error='OSError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 252, in test_solver_initialization_failures_are_unknown_and_cannot_authorize_execution
+    result = self.native_verify(candidate, built)
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tests/test_hia_agent_native_machine_validation.py", line 63, in native_verify
+    return self.client.result("hia_verify", self.native_arguments(candidate, built))
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 162, in result
+    return self.call(tool, arguments)["result"]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/dot-p0-solver-current-be1f6ba90635/source/tools/hia_agent_native_qualification.py", line 157, in call
+    raise QualificationFailure(f"{tool}: expected {expected_status}, got "
+                               + json.dumps(response, ensure_ascii=False))
+tools.hia_agent_native_transport.QualificationFailure: hia_verify: expected completed, got {"contract_version": "hepta.hia.agent-native.v1", "request_id": "r-8cbf929cc30271a1c74e252109bdb8c3620b04a5f4901db485e9c4b8cf1bf9c9", "status": "rejected", "error": {"code": "E_HIA_REJECTED", "phase": "admission", "message": "shared solver library cannot be loaded", "retry_action": "correct_input", "details_artifact": null}}
+
+----------------------------------------------------------------------
+Ran 1 test in 5.179s
+
+FAILED (failures=2, errors=2)

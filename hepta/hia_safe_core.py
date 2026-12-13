@@ -1244,8 +1244,12 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         require(timeout_ms > 0, "validation deadline expired; no completed proof")
     try:
         z = importlib.import_module("z3")
-    except ImportError as exc:
-        raise SafeCoreRejected("pinned z3-solver is unavailable; no proof result") from exc
+    except Exception as exc:
+        # Import also initializes the binding's shared-library ABI. A present
+        # package with a missing/incompatible DSO still cannot issue a proof.
+        raise SafeCoreRejected(
+            "pinned z3-solver initialization failed (" + type(exc).__name__
+            + "): " + str(exc) + "; no proof result") from exc
     solver_identity = _solver_identity(z)
     retained = None
     if query_directory is not None:
