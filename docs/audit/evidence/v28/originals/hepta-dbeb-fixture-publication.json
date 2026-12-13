@@ -1,0 +1,188 @@
+{
+  "schema": "hepta.execution-request-fixture.product-publication.v1",
+  "publication_already_verified_before_utc": "2026-12-13T17:41:56Z",
+  "observed_utc": "2026-12-13T17:59:06Z",
+  "repository": "TrillionniumFoundation/Hepta",
+  "branch": "audit/hia-current-main-integrated-a6095",
+  "source_commit": {
+    "sha": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+    "node_id": "C_kwDOVVyclNoAKGRiZWI3NTU5YzE0OGFmOTM4ODkyYjg0ZmEyMjdmMjRhYzIyM2NjZjI",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/dbeb7559c148af938892b84fa227f24ac223ccf2",
+    "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/dbeb7559c148af938892b84fa227f24ac223ccf2",
+    "author": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-13T17:29:43Z"
+    },
+    "committer": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-13T17:29:43Z"
+    },
+    "tree": {
+      "sha": "cf0eb2d237b70b834536f225b3bdc23b340bf3f3",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/cf0eb2d237b70b834536f225b3bdc23b340bf3f3"
+    },
+    "message": "Initialize the unselected Typed producer in execution-request fixtures\n\nThe execution-request fixture bypasses HIAAgentService.__init__ with object.__new__. Initialize typed_workspace to the constructor's default None so the original request-digest controls reach their assertions.\n\nThis is a single fixture-state addition. Production selection, request wire assertions, matched-cold native gates and all 13 generated outputs are unchanged. The original Source failure remains evidence; the new commit requires its own checks.",
+    "parents": [
+      {
+        "sha": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+        "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/1c4fced9cd07eb86bd8933c81ffcace756d7b4e4"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "source_ref": {
+    "ref": "refs/heads/audit/hia-current-main-integrated-a6095",
+    "node_id": "REF_kwDOVVyclNoAMnJlZnMvaGVhZHMvYXVkaXQvaGlhLWN1cnJlbnQtbWFpbi1pbnRlZ3JhdGVkLWE2MDk1",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/audit/hia-current-main-integrated-a6095",
+    "object": {
+      "sha": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+      "type": "commit",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/dbeb7559c148af938892b84fa227f24ac223ccf2"
+    }
+  },
+  "source_files": 3303,
+  "source_bytes": 87537945,
+  "source_full_map": {
+    "git_blob": "c52aa8745d0189b22190eef347c2735ff5b70539",
+    "bytes": 824519,
+    "sha256": "03e5c5bf30d394dd1792e547080de409fe4bd0dbd7365e90710c46f350f17e88"
+  },
+  "change": {
+    "path": "tests/test_hia_agent_execution_request_binding.py",
+    "before": {
+      "bytes": 9801,
+      "sha256": "acf053380194add41737dd40f955c4ff4e47f908c91a8826f80c8c616dec8b57",
+      "git_blob": "75a623793d12bf650f5ff710a1c601a7847f4b89"
+    },
+    "after": {
+      "bytes": 9836,
+      "sha256": "f4f4f53f5e00437315999793ab08c85469eb326c57daa3b6bb5651599fbad071",
+      "git_blob": "00c6a259fd3c82face3f487e33ca5bc229075514"
+    },
+    "added_utf8": "    service.typed_workspace = None\n",
+    "rationale": "The __new__ test fixture bypasses the real constructor; initialize the same default typed workspace value without relaxing the service or assertions.",
+    "other_source_files_unchanged": 3302,
+    "all_13_generated_outputs_unchanged": true,
+    "core_support_source_identity_entry_count": 1102,
+    "changed_test_in_source_identity": false
+  },
+  "review": {
+    "root": {
+      "bytes": 1101,
+      "sha256": "d9b9b9bdfc3d324715a87604682da5d6760951a05c5b734f97761399d9d8737c",
+      "git_blob": "6a25b1c48425ffcff9de84ff61b49b0662553ac4"
+    },
+    "independent": {
+      "git_blob": "5aab03581533c2feeb9957dbe4c180ec5d2cc525",
+      "bytes": 4846,
+      "sha256": "86ef77fb04e7ac722457a0fadea0d1e89d33d38d4751c27403b3a1d855015cae"
+    }
+  },
+  "actual_tree_fully_verified": true,
+  "actual_changed_body_full_GET_equal": true,
+  "non_force_CAS_verified": true,
+  "ci_observation": {
+    "observed_utc": "2026-12-13T17:58:11Z",
+    "core": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 151165015996,
+          "run_id": 49140793024,
+          "workflow_name": "HIA Core-only",
+          "head_branch": "audit/hia-current-main-integrated-a6095",
+          "run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/runs/49140793024",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVVyclM8AAAAjMiMXvA",
+          "head_sha": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/jobs/151165015996",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49140793024/job/151165015996",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-13T17:30:02Z",
+          "started_at": "2026-12-13T17:30:02Z",
+          "completed_at": null,
+          "name": "native",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/check-runs/151165015996",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 0,
+          "runner_name": "",
+          "runner_group_id": 0,
+          "runner_group_name": ""
+        },
+        {
+          "id": 151165016353,
+          "run_id": 49140793024,
+          "workflow_name": "HIA Core-only",
+          "head_branch": "audit/hia-current-main-integrated-a6095",
+          "run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/runs/49140793024",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVVyclM8AAAAjMiMZIQ",
+          "head_sha": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/jobs/151165016353",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49140793024/job/151165016353",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-13T17:30:02Z",
+          "started_at": "2026-12-13T17:30:02Z",
+          "completed_at": null,
+          "name": "source",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/check-runs/151165016353",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 0,
+          "runner_name": "",
+          "runner_group_id": 0,
+          "runner_group_name": ""
+        }
+      ]
+    },
+    "formal": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 151165015469,
+          "run_id": 49140793029,
+          "workflow_name": "HIA formal and final machine bytes",
+          "head_branch": "audit/hia-current-main-integrated-a6095",
+          "run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/runs/49140793029",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVVyclM8AAAAjMiMVrQ",
+          "head_sha": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/jobs/151165015469",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49140793029/job/151165015469",
+          "status": "queued",
+          "conclusion": null,
+          "created_at": "2026-12-13T17:30:02Z",
+          "started_at": "2026-12-13T17:30:02Z",
+          "completed_at": null,
+          "name": "formal",
+          "steps": [],
+          "check_run_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/check-runs/151165015469",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "runner_id": 0,
+          "runner_name": "",
+          "runner_group_id": 0,
+          "runner_group_name": ""
+        }
+      ]
+    }
+  },
+  "qualification": "Pending new exact-source CI. Parent 1c4f Formal success is not transferred."
+}
