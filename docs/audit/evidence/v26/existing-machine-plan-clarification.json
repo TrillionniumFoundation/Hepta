@@ -1,0 +1,38 @@
+{
+  "schema": "hia-machine-plan-existing-implementation-clarification.v1",
+  "observed_at_UTC": "2026-12-13 14:35:30 UTC",
+  "source_commit": "f501602a677fc4fc85ea8344299f1e94c1e555c4",
+  "basis": "Actual full immutable Git blob GET and source review; not a new test run.",
+  "files": [
+    {
+      "path": "hepta/hia_machine_plan.py",
+      "bytes": 14956,
+      "sha256": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794",
+      "git_blob": "813ef7502aa58fbd157397f0dda1e90869ef3c61"
+    },
+    {
+      "path": "hepta/hia_machine_plan_native.py",
+      "bytes": 14598,
+      "sha256": "3f448ece9bb417437280b861eb3eae143568fd4a64c3ef18c35e98f04de7eb21",
+      "git_blob": "414f31dd8b8548518f3d92e1e0fcba6b0fb6c98f"
+    }
+  ],
+  "clarification": "Explicit finite Agent machine plans and register lifetime validation already exist; extend their scope rather than propose first creating them.",
+  "verified_scope": [
+    "block-layout v1",
+    "machine-plan v2/v3/v4",
+    "exact Core digest and detached plan snapshot",
+    "finite reviewed instruction/layout choices",
+    "inclusive closed-block lifetime interference check",
+    "staged edge copies and finite callee-saved register set",
+    "r8/r9 restricted to the explicit leaf opcode/type domain"
+  ],
+  "not_established": [
+    "profitability search",
+    "universal register allocation or whole-program optimization",
+    "complete backend/ABI/OS/hardware refinement",
+    "universal Rust or C++ performance superiority"
+  ],
+  "tests_executed": 0,
+  "previous_wording_retained_in_commit": "6e592f50b44207de0ddeffdc080e9381ba2c295a"
+}
