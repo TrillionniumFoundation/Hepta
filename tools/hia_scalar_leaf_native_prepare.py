@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import ast
 from copy import deepcopy
+from hashlib import sha256
+from types import FunctionType, ModuleType
 import json
 import os
 from pathlib import Path
@@ -19,6 +21,112 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
+def _author_entry():
+    """Keep repository imports behind the original private empty-cache guard."""
+    from types import CodeType
+    if any(name == 'hepta' or name.startswith(('hepta.', 'tools.'))
+           for name in sys.modules):
+        raise ValueError('scalar leaf author requires a fresh isolated source entry')
+    own = Path(__file__).read_bytes()
+    executing = _author_entry
+    parent_name = 'tools/author_hia_scalar_workspace_distribution_frontend.py'
+    parent_raw = (ROOT / parent_name).read_bytes()
+    if (len(parent_raw), sha256(parent_raw).hexdigest()) != (
+            12864, '1a519da32080f830ea516da6e0a0bafd201bca165c39245e623f2e219f1b167c'):
+        raise ValueError('complete original scalar workspace author differs')
+    namespace = {'__name__': 'tools._scalar_leaf_frontend_author',
+                 '__file__': str(ROOT / parent_name), '__package__': 'tools'}
+    exec(compile(ast.parse(parent_raw), str(ROOT / parent_name), 'exec'), namespace)
+    original_history = namespace['_selected_history']
+    original_catalog = namespace['catalog_predecessor']
+    original_owner = namespace['owner_predecessor']
+    original_relation = namespace['_current_owner_relation']
+    original_program = namespace['selected_program']
+    actual = {}
+
+    def selected_history(read_source):
+        from tools import hia_scalar_leaf_native_prepare as leaf
+        from tools import author_hia_scalar_workspace_distribution_frontend as parent
+        leaf.require(leaf.ROOT == ROOT and read_source(leaf.SELF) == own
+                     and Path(__file__).read_bytes() == own,
+                     'actual early author differs from the complete current source')
+        codes = {code.co_name: code for code in compile(
+            own, __file__, 'exec', dont_inherit=True).co_consts if type(code) is CodeType}
+        leaf.require(executing.__globals__ is globals()
+                     and executing is globals()['_author_entry']
+                     and leaf.workspace.loaded._code_shape(executing.__code__)
+                         == leaf.workspace.loaded._code_shape(codes['_author_entry']),
+                     'executing early author function differs from its captured source')
+        selected = leaf.relation(read_source)
+        leaf._parent(parent, read_source)
+        actual.update(leaf=leaf, selected=selected)
+        result = original_history(read_source)
+        result.scalar_leaf_source_selection = {
+            'scope': 'ACTUAL_LEAF_SOURCES_WITH_RETAINED_WORKSPACE_COMPARISON',
+            'source_composition': leaf._relation_pin(),
+            'catalog': selected['source_relations'][leaf.CATALOG],
+            'owner': selected['source_relations'][leaf.OWNER],
+            'retained_workspace_comparison': result.scalar_workspace_source_selection,
+            'complete_inverse_and_forward_replay_verified': True,
+            'physical_capture_rows_rewritten': False,
+            'historical_qualification_transferred': False,
+            'native_executed': False,
+            'whole_native_distribution_qualified': False,
+        }
+        return result
+
+    def catalog_predecessor(raw):
+        leaf, selected = actual['leaf'], actual['selected']
+        return original_catalog(leaf.predecessor(raw, leaf.CATALOG, selected))
+
+    def owner_predecessor(raw):
+        leaf, selected = actual['leaf'], actual['selected']
+        return original_owner(leaf.predecessor(raw, leaf.OWNER, selected))
+
+    def owner_relation(row):
+        retained = original_relation(row)
+        leaf, selected = actual['leaf'], actual['selected']
+        relation = selected['source_relations'][leaf.OWNER]
+        leaf.require(retained['after'] == relation['before'],
+                     'complete retained author owner endpoint differs')
+        return dict(retained, after=relation['after'])
+
+    def selected_program(raw):
+        original = original_program(raw)
+        before = ast.parse(
+            'return generated, dict(layout, scalar_workspace_frontend_source_selection='
+            'history.scalar_workspace_source_selection)').body[0]
+        after = ast.parse(
+            'return generated, dict(layout, scalar_workspace_frontend_source_selection='
+            'history.scalar_workspace_source_selection, scalar_leaf_frontend_source_selection='
+            'history.scalar_leaf_source_selection)').body[0]
+        chosen = namespace['_replace'](deepcopy(original), before, after)
+        restored = namespace['_replace'](deepcopy(chosen), after, before)
+        if ast.dump(restored, include_attributes=False) != ast.dump(original, include_attributes=False):
+            raise ValueError('complete original frontend report AST inverse differs')
+        return ast.fix_missing_locations(chosen)
+
+    namespace.update(
+        SELF='tools/hia_scalar_leaf_native_prepare.py', EXECUTED_SOURCE=own,
+        _selected_history=selected_history, catalog_predecessor=catalog_predecessor,
+        owner_predecessor=owner_predecessor, _current_owner_relation=owner_relation,
+        selected_program=selected_program)
+    changes = namespace['CHANGES']
+    if changes[0] != (namespace['PARENT'], parent_name):
+        raise ValueError('complete original frontend entry substitution differs')
+    namespace['CHANGES'] = ((namespace['PARENT'], namespace['SELF']), *changes[1:])
+    arguments = sys.argv
+    sys.argv = [arguments[0], *arguments[2:]]
+    try:
+        return namespace['main']()
+    finally:
+        sys.argv = arguments
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['--author']:
+    raise SystemExit(_author_entry())
+
+
 from tools import hia_native_encoder_profile as encoder
 from tools import hia_native_encoder_source_successor as source
 from tools import hia_scalar_workspace_native_prepare as workspace
@@ -99,7 +207,13 @@ RELATIONS = (
     'tests/hia_store_source_history.py', 'hepta/hia_agent_service.py',
     'tools/generate_hia_agent_discovery.py', 'examples/hia_bootstrap/agent_discovery.hepta',
 )
-PARENTS = {'tools/hia_audit_package_successor.py': (5844,
+PARENTS = {'tools/author_hia_scalar_workspace_distribution_frontend.py': (12864,
+                                                                '1a519da32080f830ea516da6e0a0bafd201bca165c39245e623f2e219f1b167c'),
+ 'tools/bind_hia_scalar_workspace_delivery.py': (32077,
+                                                 '3827e3a5aa1153521b4ef5c94e3108055f984bd959536dd2870cbf1c54012058'),
+ 'tools/export_hia_scalar_workspace_bootstrap.py': (9788,
+                                                    '7639b4ac2032c83ef64d8c628673d968df052235653aec44b5558785ffb05467'),
+ 'tools/hia_audit_package_successor.py': (5844,
                                           'cd19dc5736b603b41093559480c995b0a362b1ead1f5882f37b9e431572cec10'),
  'tools/hia_native_encoder_profile.py': (14844,
                                          'ed82fc01695feb6cb28dc51195c3afa03239eac288a452377eb17cb9fcb0475d'),
@@ -109,7 +223,7 @@ PARENTS = {'tools/hia_audit_package_successor.py': (5844,
                                              '37a6a651124b2ab928160f010ff8b2e97fa9b55bdca4e0517eb185c7773b1e4b'),
  'tools/hia_scalar_workspace_native_prepare.py': (24754,
                                                   'afc04798cfa1c94619f77b4c7b55e5f459e843bbf1cb494bfbac351aee98abc0')}
-PROFILE_PIN = {'bytes': 1211015, 'sha256': '23d309331bb09d2ef57b6445d320c909399a3c37a016eb3205d05afeb5c9ebe9'}
+PROFILE_PIN = {'bytes': 1211528, 'sha256': '34adf30b673e03af3b166717cd50ffcaed63bf41f1edff403ad9c439747f3053'}
 QUALIFICATION = dict(source.QUALIFICATION)
 EXECUTED_SOURCE = Path(__file__).read_bytes()
 
@@ -231,6 +345,9 @@ def relation(read):
             and selected['registration_blocks']
                 == {name: list(members) for name, members, _, _ in REGISTRATION_BLOCKS},
             'source composition changed its declared domain')
+    for name, expected in PARENTS.items():
+        require(source.pin(read(name)) == source.pair(expected),
+                'complete declared parent differs: ' + name)
     for module in (encoder, source, workspace, engine, custody):
         _parent(module, read)
     for name, expected in selected['inputs'].items():
@@ -457,6 +574,79 @@ def generate(root=ROOT, entry=True):
     return preparation().generate(root, entry=entry)
 
 
+def export():
+    from tools import export_hia_scalar_workspace_bootstrap as previous
+    capture = _capture()
+    relation(capture.take)
+    raw = _parent(previous, capture.take)
+    module = ModuleType('tools._scalar_leaf_export')
+    module.__dict__.update(vars(previous))
+    module.__dict__.update(preparation=preparation(), SELF=SELF, TEST=TEST,
+                           PROFILE=PROFILE, EXECUTED_SOURCE=EXECUTED_SOURCE)
+    for node in ast.parse(raw).body:
+        if isinstance(node, ast.FunctionDef):
+            old = vars(previous)[node.name]
+            require(not node.decorator_list and type(old) is FunctionType
+                    and old.__globals__ is vars(previous),
+                    'complete original export function ownership differs')
+            chosen = FunctionType(old.__code__, vars(module), old.__name__,
+                                  old.__defaults__, old.__closure__)
+            chosen.__kwdefaults__ = old.__kwdefaults__
+            vars(module)[node.name] = chosen
+    source.loaded_functions(module, raw)
+    module.checked_originals(capture.take)
+    capture.verify()
+    return module
+
+
+def binding_program(raw):
+    first = encoder.binding_program(raw)
+    tree = deepcopy(first)
+    edits = [encoder._assignment(tree, name, repr(value)) for name, value in (
+        ('SELF', SELF), ('TEST', TEST), ('PROFILE', PROFILE),
+        ('SCHEMA', 'hepta.hia.scalar-leaf-thirteen-product-binding.v1'),
+        ('RECEIPT', 'scalar-leaf-publication-binding.json'))]
+    for name, count in (('report_scopes', 3), ('check_bootstrap', 1), ('bind', 1)):
+        found = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name]
+        require(len(found) == 1, 'one complete original publication function required')
+        before, after = found[0], deepcopy(found[0])
+        numbers = [node for node in ast.walk(after) if isinstance(node, ast.Constant)
+                   and type(node.value) is int and node.value == 1885]
+        require(len(numbers) == count, 'complete original publication source count differs')
+        for node in numbers:
+            node.value = 1890
+        edits.append((before, after))
+    edits.append(encoder._definition(tree, 'modules',
+        'def modules():\n    return _leaf_publication_modules()'))
+    for before, after in edits:
+        tree = encoder._replace(tree, before, after)
+    restored = deepcopy(tree)
+    for before, after in reversed(edits):
+        restored = encoder._replace(restored, after, before)
+    require(ast.dump(restored, include_attributes=False) == ast.dump(first, include_attributes=False),
+            'complete retained encoder binding AST inverse differs')
+    return ast.fix_missing_locations(tree)
+
+
+def _publication_modules():
+    from tools import bind_hia_scalar_workspace_delivery as previous
+    modules = previous.modules()
+    modules.export = export()
+    return modules
+
+
+def binding():
+    from tools import bind_hia_scalar_workspace_delivery as previous
+    capture = _capture()
+    relation(capture.take)
+    raw = _parent(previous, capture.take)
+    module = encoder._execute(binding_program(raw), name='tools._scalar_leaf_binding',
+        path=ROOT / SELF, additions={'_leaf_publication_modules': _publication_modules})
+    module.checked_readers(module.modules(), capture.take)
+    capture.verify()
+    return module
+
+
 def current_observation():
     from tools.build_hia_json_preflight import current_sources
     selection = preparation().capture_selection()
@@ -476,6 +666,14 @@ def current_observation():
 
 
 def main():
+    if sys.argv[1:2] in (['--export'], ['--bind']):
+        arguments = sys.argv
+        selected = arguments[1]
+        sys.argv = [arguments[0], *arguments[2:]]
+        try:
+            return export().main() if selected == '--export' else binding().main()
+        finally:
+            sys.argv = arguments
     if sys.argv[1:] in (['--check'], ['--check-profile']):
         selection = preparation().capture_selection()
         print(json.dumps(selection.record(), indent=2, sort_keys=True))

@@ -178,5 +178,93 @@ class ScalarLeafNativePreparationTests(unittest.TestCase):
         self.assertEqual(self.selected['qualification'], source.QUALIFICATION)
 
 
+class ScalarLeafDeliverySelectionTests(unittest.TestCase):
+    def test_export_keeps_every_complete_original_function(self):
+        from tools import export_hia_scalar_workspace_bootstrap as original
+        selected = leaf.export()
+        for node in ast.parse(read('tools/export_hia_scalar_workspace_bootstrap.py')).body:
+            if isinstance(node, ast.FunctionDef):
+                actual, previous = getattr(selected, node.name), getattr(original, node.name)
+                self.assertIs(actual.__code__, previous.__code__)
+                self.assertIs(actual.__globals__, vars(selected))
+                self.assertIs(previous.__globals__, vars(original))
+        self.assertEqual(selected.preparation.PROFILE, leaf.PROFILE)
+        self.assertEqual(selected.preparation.MODULE, leaf.MODULE)
+        self.assertEqual(len(selected.expected_calls(ROOT, '/actual-producer')), 11)
+        self.assertEqual(len(selected.retained.BOOTSTRAP_NAMES), 8)
+        self.assertEqual(selected.ORIGINALS, original.ORIGINALS)
+
+    def test_binding_changes_only_explicit_identity_and_five_source_counts(self):
+        raw = read('tools/bind_hia_scalar_workspace_delivery.py')
+        old, new = encoder.binding_program(raw), leaf.binding_program(raw)
+        original = {node.name: node for node in old.body if isinstance(node, ast.FunctionDef)}
+        current = {node.name: node for node in new.body if isinstance(node, ast.FunctionDef)}
+        self.assertEqual(set(current), set(original))
+        counts = {'report_scopes': 3, 'check_bootstrap': 1, 'bind': 1}
+        for name in current:
+            if name == 'modules':
+                continue
+            restored = deepcopy(current[name])
+            matches = [node for node in ast.walk(restored) if isinstance(node, ast.Constant)
+                       and type(node.value) is int and node.value == 1890]
+            self.assertEqual(len(matches), counts.get(name, 0), name)
+            for node in matches:
+                node.value = 1885
+            self.assertEqual(ast.dump(restored, include_attributes=False),
+                             ast.dump(original[name], include_attributes=False), name)
+        selected = leaf.binding()
+        self.assertEqual(selected.PROFILE, leaf.PROFILE)
+        self.assertEqual(selected.RECEIPT, 'scalar-leaf-publication-binding.json')
+        self.assertEqual(len(selected.REPORTS), 6)
+        self.assertEqual(selected.PINS, __import__(
+            'tools.bind_hia_scalar_workspace_delivery', fromlist=['PINS']).PINS)
+
+    def test_original_frontend_inverses_still_refuse_current_leaf_bytes(self):
+        from tools import author_hia_scalar_workspace_distribution_frontend as author
+        selected = leaf.relation(read)
+        for name, inverse, expected in (
+            (leaf.CATALOG, author.catalog_predecessor, author.CATALOG_BEFORE),
+            (leaf.OWNER, author.owner_predecessor, author.OWNER_BEFORE)):
+            actual = read(name)
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                inverse(actual)
+            before = leaf.predecessor(actual, name, selected)
+            self.assertEqual(source.pin(inverse(before)), source.pair(expected))
+        self.assertEqual(source.pin(read('tools/author_hia_scalar_workspace_distribution_frontend.py')),
+                         source.pair(leaf.PARENTS['tools/author_hia_scalar_workspace_distribution_frontend.py']))
+
+    def test_author_entry_requires_repository_imports_to_follow_empty_cache(self):
+        prefix = 'import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
+        run = ('sys.argv=["tools.hia_scalar_leaf_native_prepare","--author","--help"];'
+               'runpy.run_module("tools.hia_scalar_leaf_native_prepare",run_name="__main__")')
+        for imported in (False, True):
+            code = prefix + ('import tools.hia_scalar_leaf_native_prepare;' if imported else '') + run
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(ROOT)],
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+            if imported:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b'requires a fresh isolated source entry', result.stderr)
+            else:
+                self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
+
+    def test_loaded_export_and_binding_changes_cannot_borrow_original_sources(self):
+        from tools import export_hia_scalar_workspace_bootstrap as export
+        from tools import bind_hia_scalar_workspace_delivery as binding
+        for module, name, select in ((export, 'check_calls', leaf.export),
+                                     (binding, 'report_scopes', leaf.binding)):
+            with self.subTest(function=name), patch.object(module, name, lambda *args: None):
+                with self.assertRaises(ValueError):
+                    select()
+
+    def test_export_and_binding_cli_keep_original_argument_parsers(self):
+        for mode in ('--export', '--bind'):
+            code = ('import runpy,sys;sys.path.insert(0,sys.argv.pop(1));'
+                    'sys.argv=["tools.hia_scalar_leaf_native_prepare",' + repr(mode)
+                    + ',"--help"];runpy.run_module("tools.hia_scalar_leaf_native_prepare",run_name="__main__")')
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(ROOT)],
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
+
+
 if __name__ == '__main__':
     unittest.main()
