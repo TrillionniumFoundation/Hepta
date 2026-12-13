@@ -4820,6 +4820,10 @@ SOURCE_FILES = (
     'tools/generate_hia_cold_sha_alias_prefix.py',
     'examples/hia_bootstrap/cold_sha256_alias_prefix.hepta',
     'tests/test_hia_cold_sha_alias_prefix.py',
+    'tools/hia_native_encoder_source_successor.py',
+    'tools/hia_native_encoder_profile.py',
+    'tests/test_hia_native_encoder_profile.py',
+    'tests/fixtures/hia_native_encoder_source_successor_v1.json',
 )
 
 
