@@ -42,6 +42,16 @@ BUILDERS = {
     "core": ("tools.qualify_hia_selfhost", "independent_call_reference"),
 }
 SCHEMA = "hepta.hia.selfhost-independent-reference-process.v1"
+CLASSIC = "classic"
+KEYWORD_MODULES = "keyword-modules-v1"
+PROFILES = (CLASSIC, KEYWORD_MODULES)
+KEYWORD_SCHEMA = "hepta.hia.keyword-module-independent-reference-process.v1"
+
+
+def profile_schema(profile):
+    if type(profile) is not str or profile not in PROFILES:
+        raise ValueError("unknown independent reference profile")
+    return SCHEMA if profile == CLASSIC else KEYWORD_SCHEMA
 
 
 def digest(value):
@@ -52,8 +62,10 @@ def snapshot():
     return {**file_digests(), CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
-def validate_envelope(report, family, identity):
-    if (type(report) is not dict or report.get("schema") != SCHEMA
+def validate_envelope(report, family, identity, profile=CLASSIC):
+    schema = profile_schema(profile)
+    if (type(report) is not dict or report.get("schema") != schema
+            or (profile == KEYWORD_MODULES and report.get("profile") != profile)
             or report.get("family") != family or report.get("before_B0") is not True
             or report.get("source_manifest_sha256") != identity
             or type(report.get("worker_pid")) is not int or report["worker_pid"] <= 0
@@ -63,30 +75,38 @@ def validate_envelope(report, family, identity):
     return report["reference"]
 
 
-def produce(family):
+def produce(family, profile=CLASSIC):
+    schema = profile_schema(profile)
     if family not in BUILDERS:
         raise ValueError("unknown independent reference family")
     validate_contract()
     identity = digest(snapshot())
     started = time.monotonic_ns()
-    module, symbol = BUILDERS[family]
+    module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
+                      if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
     builder = getattr(importlib.import_module(module), symbol)
     reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
                  if family == "core" else builder())
     validate_contract()
     if digest(snapshot()) != identity:
         raise ValueError("independent reference source changed during execution")
-    return {"schema": SCHEMA, "family": family, "before_B0": True,
-            "source_manifest_sha256": identity, "reference_sha256": digest(reference),
-            "reference": reference, "worker_pid": os.getpid(),
-            "wall_elapsed_ns": time.monotonic_ns() - started}
+    report = {"schema": schema, "family": family, "before_B0": True,
+              "source_manifest_sha256": identity, "reference_sha256": digest(reference),
+              "reference": reference, "worker_pid": os.getpid(),
+              "wall_elapsed_ns": time.monotonic_ns() - started}
+    if profile != CLASSIC:
+        report["profile"] = profile
+    return report
 
 
-def _run(directory, family, identity):
+def _run(directory, family, identity, profile=CLASSIC):
+    profile_schema(profile)
     stem = directory / ("reference-" + family)
     output = stem.with_suffix(".worker.json")
     command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
                "--family", family, "--output", str(output.resolve())]
+    if profile != CLASSIC:
+        command.extend(("--profile", profile))
     started = time.monotonic_ns()
     with stem.with_suffix(".stdout.log").open("xb") as out, stem.with_suffix(".stderr.log").open("xb") as err:
         with subprocess.Popen(command, cwd=directory, stdout=out, stderr=err) as child:
@@ -99,16 +119,19 @@ def _run(directory, family, identity):
         raise AssertionError({"independent_reference_process_failed": receipt})
     raw = output.read_bytes()
     report = json.loads(raw)
-    result = validate_envelope(report, family, identity)
+    result = validate_envelope(report, family, identity, profile)
     if report["worker_pid"] != pid:
         raise ValueError("independent reference PID does not match fresh child")
     receipt.update({"report_sha256": sha256(raw).hexdigest(),
                     "reference_sha256": report["reference_sha256"],
                     "source_manifest_sha256": identity})
+    if profile != CLASSIC:
+        receipt["profile"] = profile
     return family, result, receipt
 
 
-def build_references(directory, manifest, filenames, workers):
+def build_references(directory, manifest, filenames, workers, *, profile=CLASSIC):
+    profile_schema(profile)
     if type(workers) is not int or workers != 2:
         raise ValueError("reference scheduling uses the existing two-worker budget")
     if set(filenames) != set(BUILDERS) - {"core"}:
@@ -122,7 +145,8 @@ def build_references(directory, manifest, filenames, workers):
     priority = ("names", "signed", "scalar-casts", "keyword", "exports", "capacity")
     order = (*priority, *[f for f in BUILDERS if f not in priority])
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        scheduled = [pool.submit(_run, directory, family, identity) for family in order]
+        extra = {} if profile == CLASSIC else {"profile": profile}
+        scheduled = [pool.submit(_run, directory, family, identity, **extra) for family in order]
         observations = [future.result() for future in scheduled]
     references = {family: result for family, result, receipt in observations}
     if digest(snapshot()) != identity:
@@ -137,9 +161,10 @@ def build_references(directory, manifest, filenames, workers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--family", choices=tuple(BUILDERS), required=True)
+    parser.add_argument("--profile", choices=PROFILES, default=CLASSIC)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    result = produce(args.family)
+    result = produce(args.family, args.profile)
     with args.output.open("x") as stream:
         json.dump(result, stream, sort_keys=True, indent=2)
         stream.write("\n")

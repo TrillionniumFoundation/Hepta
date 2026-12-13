@@ -50,6 +50,13 @@ jobs:
           tests.test_hia_scalar_leaf
           tests.test_hia_scalar_leaf_immediates
           tests.test_hia_selfhost_scalar_shared
+      - name: Independent supplied ARM64 scalar object semantics without execution
+        env:
+          HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: ${{ runner.temp }}/hia-arm64-object-validation
+        run: |
+          set -eu
+          mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -71,3 +78,4 @@ jobs:
             ${{ runner.temp }}/hia-initialization_prefix/
             ${{ runner.temp }}/hia-proof-checker/installation.json
             ${{ runner.temp }}/hia-safe-core-loaded/
+            ${{ runner.temp }}/hia-arm64-object-validation/

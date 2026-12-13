@@ -1,6 +1,44 @@
 # HIA: current implementation and acceptance
 
-## 最新共同版本观察（2026-12-11 22:11 UTC）
+## Current fixed-source status — 2026-12-13
+
+**The bounded HIA native leaf/selfhost integration is now merged. Whole-language and whole-worker HIA ownership, universal safety, general performance superiority and complete mobile/desktop delivery remain open.** Source implementation, observed execution and release qualification below refer to distinct fixed commits.
+
+| Scope | Exact identity | Current result |
+| --- | --- | --- |
+| Qualified Hepta source | `ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6`; merged by [#1299](https://github.com/TrillionniumFoundation/Hepta/pull/1299) as `44db61ca06b9094353f4294f667818fd7a178c40` | Actual merge tree `c13edbbf427c654d3bb57204d96d7ae7f738225a` equals the qualified source tree; original PR Core, formal/final-byte and NDU workflows passed |
+| Qualified paired Runtime | `07924d0829d47ad5c2bc30ec4fda80b7415c4c81`; merged by [#461](https://github.com/TrillionniumFoundation/hepta-runtime/pull/461) as `388d6685cab454080ddbe18b1998600a28bb0060` | Actual merge tree `ec4119c4fe1e2890d67b642d302bcba87c85f170` equals both original exact/prospective source trees; original common, audited, helper, hygiene and complete Rust CI passed |
+| Native immediate-v2 candidate | `5bc75fe407f3dab364684cb4622b86dcbd486d4d`, [#1302](https://github.com/TrillionniumFoundation/Hepta/pull/1302) | Separate HIA-owned immediate producer is implemented; source controls, a final-source ROG cold and one installed consumer passed; complete original native/official qualification remains pending |
+| ARM/leaf integration plus corrected preflight | `024b9111e2c9c70d15f267cf9e170a8323672e7e`, [#1303](https://github.com/TrillionniumFoundation/Hepta/pull/1303) | Integrates the existing #1301 source and explicit resource/pin preflight; 385 actual source members, 45 unit and 28 protocol fixtures passed; not a new native or device qualification |
+| Paired ARM/retention Runtime candidate | `f293952e600d1116da9d474c770cafe19c6c1e8c`, [#463](https://github.com/TrillionniumFoundation/hepta-runtime/pull/463) | Preserves #462 and the original 184-line retention fix; both original joint workflows now pin 024b; new complete CI and actual joint results remain required |
+| Observed configured worker | `2598f4309791d3a023cd5df585ad26810b20c744` | Read-only language discovery succeeded on the existing pinned installation; these source merges did not deploy a replacement |
+
+The original [Runtime full run 49090454996](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454996), attempt 1, completed both exact-HEAD and prospective-merge jobs. Each job recorded **2,746 passed / 46 skipped** with all features and **2,701 passed / 34 skipped** without default features, using isolated processes, one thread and zero retries, plus its release and shipped-binary gates. Skips remain skips. The earlier ac8 push Core deadline failure remains a failed original observation; the successful original PR run does not erase it.
+
+### Implemented lifecycle and remaining owners
+
+The merged source pair has an explicit HIA-owned native v1 leaf producer and bounded shared/leaf evaluation, adoption, held/future leases, rollback and release refusal. The December 11 descriptions below saying these are unimplemented or unqualified describe those earlier sources only. Python public admission, worker/protocol/custody, SQLite transactions, Rust MCP/SSH and platform process/loader owners still perform real work. The implementation is not a whole-stack HIA rewrite.
+
+At the inspected ac8/5bc sources, classic selfhost remains **125 functions / 1,470 blocks / 8,136 operations**; the separate keyword semantic component is **125 / 1,461 / 7,737**, saving 399 operations and 9 blocks while retaining the 128-function ceiling. The new v2 producer is a separate image (**22 / 272 / 1,151**), not space consumed inside the classic image. Per-image limits were not silently enlarged.
+
+The ARM integration adds finite HIA-owned cross-production components and independent object validation. Those producer components execute on Linux x86-64 and generate ARM64 objects; this is not ARM-native compiler selfhosting. ARM object profiles still refuse evaluate/adopt/rollback. The new preflight includes the explicit `OBJECT_VALIDATION_FILES` group in source identity, but continues to reject all 15 ARM selector fields. Windows native delivery, whole Android applications/JNI/permissions, GPU/NPU and complete platform installation/recovery remain separate gates.
+
+### Evidence and qualification limits
+
+The original audited 079/ac8 archive retains leaf object/final bytes but omits the four actual shared-execution baseline/candidate object/final files. Their reports and bindings do not replace absent original bytes. Runtime #463 exports those exact files after the original lifecycle; it does not retroactively repair the older archive.
+
+For 5bc, the ROG **Python 3.14.4** cold passed in **88.279255 seconds** under the original 180+3 budget with 3,215 source files unchanged. It does not erase the earlier local Python 3.12.16 timeout or substitute for official Python 3.14.10 CI. The following original ROG native-gate launch has a fenced **UNKNOWN historical outcome** and was not replayed.
+
+A separately identified installed-only experiment completed sdist → wheel → isolated installed modules for one XOR255/simm32 leaf, with five recorded supplied-byte obligations, 1,024 full-RAX calls and before/after RX binding. Its initial missing-script setup failure and later successful original owner remain separately retained. This is not the complete native suite, MCP release or a timing benchmark. A later reconstruction of the local workspace lost the complete original files from two earlier cross-host experiments; their historical observations and recovered summaries must not be presented as a fully retained downloadable original artifact set. The ROG cold and installed-only originals are separate preserved evidence.
+
+NDU remains explicit finite-plan advice. Its reassessment instructions now require the separately retained original comparison evidence and inspection of the new assessment; exit code 2 alone is not evidence of the intended HOLD result. No incremental real-task net benefit or universal safety/performance claim is established.
+
+## Historical snapshot — December 11, 2026
+
+**Everything below retains its original observation date and source identity. Older “current”, “pending” and implementation statements are historical; use the fixed-source table above for the December 13 state. Historical device and performance observations are not relabelled as new-source qualification.**
+
+
+### 最新共同版本观察（2026-12-11 22:11 UTC）
 
 Hepta 1775 原完整资格已通过并合入 3a418e4；审计与证据的53个文档路径随后由 #1266 合入 3e96c3f，不改 compiler/sourceauthority。配套 runtime b927 原完整 run48870000397 的 exact 与 prospective 全部成功，common/audited/helper/hygiene 也全部成功，已由 #449 合入 7f0d5f16，tree74b691 与两条原检查完全相同。每条 Rust 原测试计数为2736 passed/46 skipped与2691 passed/34 skipped。
 
@@ -11,7 +49,7 @@ As of **2026-12-11, America/New_York**. See the [current full architecture audit
 
 **HIA has an independent typed Core, direct machine-code generation, and a real bounded self-hosting compiler. The common candidate now has source-matched backend and finite Linux/Mac/Android hardware observations. Whole-language and whole-worker self-hosting, universal safety, general Rust/C++ performance superiority, and a complete release for every device remain unestablished.**
 
-## Source identities and qualification boundaries
+### Source identities and qualification boundaries
 
 | Scope | Exact source | Meaning |
 | --- | --- | --- |
@@ -27,7 +65,7 @@ Complete common-source inventory: **3,114 tracked files, 181 .hepta files, 201 p
 
 **Final merge and complete CI status:** see the [audit integration record](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4.json). Individual local tests, previous branches and finite hardware observations do not qualify the whole paired release.
 
-## Implemented boundaries
+### Implemented boundaries
 
 | Area | Actual capability | Remaining boundary |
 | --- | --- | --- |
@@ -45,7 +83,7 @@ Complete common-source inventory: **3,114 tracked files, 181 .hepta files, 201 p
 
 The selfhost source still uses **125/128 functions, 1,470/1,536 blocks and 8,136/8,192 operations**. Only 56 operations remain. Modularization and explicit multi-image boundaries are preferable to silently increasing the resource contract.
 
-## CLI successor 1775
+### CLI successor 1775
 
 The original 890 full native CLI gate found unsynchronized help/choices and actual backend/target routing. The successor corrects HIA control/format, dispatch and kind/target forwarding while preserving selected-native refusals for hosted ARM producers. It retains every original CLI test and adds actual object/architecture and conflict controls.
 
@@ -53,13 +91,13 @@ Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds wi
 
 [Exact-source CLI evidence](audit/evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json) and [environment scope](audit/evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json).
 
-## Current b927 / 1775 joint observation
+### Current b927 / 1775 joint observation
 
 Both original actual MCP/SSH integration lanes passed: **common 10/10, audited 18/18**, with new source-bound cold runs of 97.782 and 141.409 seconds within the unchanged 180+3 limit. Before/after source snapshots match the exact pair. The object control still executes all 256 u8 inputs; the shared scenario retains final-byte proofs but does not execute its function or enable evaluation/adoption. Original helper tests passed **49 tests in both feature modes**. Complete exact-source Rust CI passed; the prospective-merge workflow remains in progress.
 
 [Original source-bound joint evidence](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json).
 
-## Retained 890 backend and platform observations
+### Retained 890 backend and platform observations
 
 | Observation | Result | Exact scope |
 | --- | --- | --- |
@@ -77,7 +115,7 @@ All three hardware campaigns used the same 22 fixture files and the same complet
 
 Evidence: [backend summary](audit/evidence/final-89028d51/PUBLIC_SUMMARY.json), [capacity](audit/evidence/final-89028d51/PUBLIC_SELFHOST_CAPACITY.json), [platform summary](audit/evidence/final-89028d51/PLATFORM_SUMMARY.json). Public summaries declare redaction and preserve original capture identities; they are not new execution or proof receipts.
 
-## One real fresh-context Agent observation
+### One real fresh-context Agent observation
 
 An Agent with a new conversation context received only the mathematical function `((x XOR 90) + 17) modulo 256`, fixed facade entry and a 30-minute / 60-call budget. It learned from actual public tools/resources, submitted one admitted HIA candidate, emitted a shared artifact with the actual HIA compiler and obtained a supplied-byte proof in **53 calls and 743 seconds**.
 
@@ -87,7 +125,7 @@ The observation remains bound to **677/890**, not a later source. Model usage/co
 
 [Full bounded trial and actual reproducibility material](audit/evidence/fresh-agent-890-677/README.md).
 
-## Performance and safety
+### Performance and safety
 
 On the retained tiny u8 ABI workload, the low-overhead leaf measured about 1.52 ns/call, similar to the matched Rust and C++ controls. Paired bootstrap intervals crossed a ratio of 1. Canonical routes took approximately 1.87–2.01 times the matched control time. The experiment did not establish universal superiority or a predefined statistical equivalence claim. CPU affinity was fixed but co-tenancy and frequency were not controlled; model/search/proof/deployment cost is excluded from the runtime-only timing.
 
@@ -95,7 +133,7 @@ On the retained tiny u8 ABI workload, the low-overhead leaf measured about 1.52 
 
 The supplied-byte verifier proves stated properties in its declared finite Core/ISA/ELF model. It does not prove the full Python checker, full CPU ISA, foreign pointer liveness, concurrency, side channels or every HIA program. A narrow functional-correctness guarantee may be stronger than ordinary Rust type checking for that property; it is not a whole-language safety ranking. Rust verification tools can also establish additional specified properties; fair comparisons must use the same property, scope, assumptions and final execution object.
 
-## Independent capacity candidate
+### Independent capacity candidate
 
 [PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) publishes the separate keyword initializer/semantic/packer design at `c39158c1c50959d364aba2b7dc41b9ac8b8f6035`, tree `78304618db4c5a196317a383796377d0becc4914`. The semantic component uses 125 functions / 1,457 blocks / 7,749 instructions: 387 fewer instructions and 13 fewer blocks, with unchanged per-image limits. The 128-function ceiling remains. Default classic cold, Core-JSON manifest and Agent/MCP producer are unchanged.
 
@@ -103,11 +141,11 @@ Independent source review found and corrected two ABI issues before the freeze: 
 
 The [full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md) records source identities, actual capacity, table/ownership assumptions and the original failure hashes.
 
-## Shared execution lifecycle implementation
+### Shared execution lifecycle implementation
 
 An independent candidate is now being implemented from qualified Hepta main. Its proposed operator selector is `selfhost-scalar-shared-execution-v1`; the existing build/proof-only delivery and default refusal remain unchanged. Evaluation, adoption and future lease invocation must share one captured Core/object/final/proof subject, fresh child-owned verification, sealed/live RX byte binding and complete-RAX observations. The original deadlines, durable request owner, budget, slot CAS and journal remain authoritative. The paired Runtime provider must accept exactly the same explicit profile. This work is not yet qualified. See the [source-based design and acceptance plan](audit/evidence/selfhost-scalar-execution-plan-1775/PROPOSAL.md).
 
-## Remaining product acceptance
+### Remaining product acceptance
 
 1. Complete one exact common release's original full CI and real Runtime/SSH callers; preserve every failed or unknown original observation. Do not combine different source pins into one success.
 2. Migrate remaining Python/Rust/SQLite, foreign-object custody, durable journal, recovery, loading and release owners only after their original callers pass on one replacement.
@@ -118,7 +156,7 @@ An independent candidate is now being implemented from qualified Hepta main. Its
 7. Extend the completed single fresh-context task to repair, multiple tasks/targets and real lifecycle use; assess NDU separately with complete costs and strong same-budget controls.
 8. Expand exact formal properties and implementation refinement while retaining explicit OS/hardware/caller assumptions.
 
-## Repository ownership and historical evidence
+### Repository ownership and historical evidence
 
 Historical source contracts, failure reports, unknown outcomes, deadlines and caller identities remain immutable. The old native-branch failures documented in the December 10 index remain attached to those commits; a newer common-source cold pass does not retroactively fix them.
 
