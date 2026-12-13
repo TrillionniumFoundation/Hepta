@@ -29,6 +29,8 @@ KEYS = (
     'sha256', 'allow_pty', 'controller_workspace_roots', 'checkpoint_binary',
     'checkpoint_binary_sha256', 'privileged_actions', 'profile', 'aliases',
     'hia_environment_profile',
+    'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+    'selfhost_delivery_profile', 'selfhost_execution_profile',
 )
 FIELD = {key: i + 1 for i, key in enumerate(KEYS)}
 
@@ -222,6 +224,32 @@ def profile_policy(s:readbuf, w:mutbuf, profile:u64, host:u64, catalog:u64) -> b
         return False
     if manifest_absent == False:
         if admitted_path(w, manifest, host) == False or pin(w, digest) == False or prefix(w, manifest, state):
+            return False
+    return selfhost_policy(w, profile, host, state)
+
+def selfhost_policy(w:mutbuf, profile:u64, host:u64, state:u64) -> bool:
+    manifest = lookup(w, profile, K_SELFHOST_COMPILER_MANIFEST)
+    digest = lookup(w, profile, K_SELFHOST_COMPILER_SHA256)
+    manifest_absent = manifest == NONE or get(w, manifest) == 0
+    digest_absent = digest == NONE or get(w, digest) == 0
+    if manifest_absent != digest_absent:
+        return False
+    if manifest_absent == False:
+        if admitted_path(w, manifest, host) == False or pin(w, digest) == False or prefix(w, manifest, state):
+            return False
+    delivery = lookup(w, profile, K_SELFHOST_DELIVERY_PROFILE)
+    execution = lookup(w, profile, K_SELFHOST_EXECUTION_PROFILE)
+    delivery_absent = delivery == NONE or get(w, delivery) == 0
+    execution_absent = execution == NONE or get(w, execution) == 0
+    if delivery_absent == False:
+        if manifest_absent or (literal(w, delivery, 10, 0) == False and literal(w, delivery, 11, 0) == False):
+            return False
+    if execution_absent == False:
+        if manifest_absent or delivery_absent:
+            return False
+        shared = literal(w, delivery, 10, 0) and literal(w, execution, 12, 0)
+        leaf = literal(w, delivery, 11, 0) and literal(w, execution, 13, 0)
+        if shared == False and leaf == False:
             return False
     return True
 
@@ -551,10 +579,14 @@ def source_program():
               'REFUSAL': 4294967280, 'NONE': (1 << 64) - 1,
               'PROFILE_FIELDS': sum(1 << FIELD[key] for key, _ in profile)
                   | (1 << FIELD['native_helpers_manifest']) | (1 << FIELD['native_helpers_sha256'])
-                  | (1 << FIELD['hia_environment_profile']),
+                  | (1 << FIELD['hia_environment_profile'])
+                  | sum(1 << FIELD[key] for key in ('selfhost_compiler_manifest',
+                      'selfhost_compiler_sha256', 'selfhost_delivery_profile', 'selfhost_execution_profile')),
               **{'K_' + key.upper(): index for key, index in FIELD.items()}}
     parts = [POLICY, WIRE_HELPERS, object_renderer('render_profile', profile,
-             ('native_helpers_manifest', 'native_helpers_sha256', 'hia_environment_profile')),
+             ('native_helpers_manifest', 'native_helpers_sha256', 'hia_environment_profile',
+              'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+              'selfhost_delivery_profile', 'selfhost_execution_profile')),
              object_renderer('render_host', host)]
     source = '\n'.join(parts)
     for key in sorted(values, key=len, reverse=True):
@@ -565,7 +597,9 @@ def source_program():
     source += '\n' + key_table()
     source += '\n' + comparison_table('value_id', ('linux', 'operator', 'isolated', 'hia-job-entry',
                            'hia-job-submit', 'hia-job-observation', 'hia-job-cancel', 'hia-job-launch',
-                           'explicit-request-v1'))
+                           'explicit-request-v1', 'selfhost-scalar-shared-v1',
+                           'selfhost-scalar-leaf-v1', 'selfhost-scalar-shared-execution-v1',
+                           'selfhost-scalar-leaf-execution-v1'))
     json_source = decoder(wire_spans=True)
     if json_source.count('length(s) > 8388608') != 2:
         raise ValueError('configuration decoder private input bounds changed')

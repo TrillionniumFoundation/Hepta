@@ -81,7 +81,11 @@ class ServiceEnvironmentTests(unittest.TestCase):
 
     def test_original_key_ordinals_and_normal_authored_source(self):
         self.assertEqual({key: self.author.FIELD[key] for key in self.old_author.FIELD}, self.old_author.FIELD)
-        self.assertEqual(set(self.author.FIELD) - set(self.old_author.FIELD), {FIELD})
+        # The retained fixture keeps its original keys. Current Runtime
+        # producer selections have their own executed control family.
+        self.assertEqual(set(self.author.FIELD) - set(self.old_author.FIELD),
+                         {FIELD, 'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+                          'selfhost_delivery_profile', 'selfhost_execution_profile'})
         self.assertEqual((ROOT / self.author.SOURCE).read_text(), self.current.assembly)
 
     def test_absence_preserves_complete_original_wire_and_modes(self):

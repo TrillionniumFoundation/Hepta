@@ -26,6 +26,9 @@ KEYS = (
     'active_artifact', 'claims', 'checks', 'claim', 'context', 'base_core_sha256', 'property',
     'id', 'profile', 'validator', 'validation_profile', 'checker', 'installation',
     'current', 'epoch', 'generation', 'retained_generation', 'native_selection_sha256',
+    'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+    'selfhost_delivery_profile', 'selfhost_execution_profile',
+    'codegen_backend', 'output_kind', 'codegen', 'linker_used', 'method',
 )
 
 POLICY = r'''
@@ -50,11 +53,10 @@ def admit_terminal(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return BAD_ENVELOPE
     if get(w, expected) != 6 or get(w, report) != 6:
         return BAD_ENVELOPE
-    fields = get(w, expected + 32)
-    if fields != 8 and fields != 9:
+    if expected_profile(w, expected) == 0:
         return BAD_ENVELOPE
-    if fields == 9:
-        selection = lookup(w, expected, KEY_NATIVE_SELECTION_SHA256)
+    selection = lookup(w, expected, KEY_NATIVE_SELECTION_SHA256)
+    if selection != NONE:
         if selection == NONE or get(w, selection) != 4 or get(w, selection + 32) != 64:
             return BAD_ENVELOPE
     if matching_identities(w, expected, report) == 0:
@@ -156,11 +158,15 @@ def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
     if role == TOOL_HIA_EMIT:
         if bound_field(w, args, result, KEY_CANDIDATE) == 0:
             return 0
-        return bound_field(w, args, result, KEY_BACKEND_PROFILE)
+        if bound_field(w, args, result, KEY_BACKEND_PROFILE) == 0:
+            return 0
+        return bound_emission(w, expected, args, result)
     if role == TOOL_HIA_EVALUATE:
         if bound_field(w, args, result, KEY_BASELINE_ARTIFACT) == 0:
             return 0
-        return bound_field(w, args, result, KEY_CANDIDATE_ARTIFACT)
+        if bound_field(w, args, result, KEY_CANDIDATE_ARTIFACT) == 0:
+            return 0
+        return bound_execution(w, expected, result)
     if role == TOOL_HIA_ADOPT or role == TOOL_HIA_ROLLBACK:
         if bound_field(w, args, result, KEY_TARGET_SLOT) == 0:
             return 0
@@ -169,9 +175,90 @@ def bound_result(w:mutbuf, expected:u64, args:u64, response:u64) -> u64:
         if bound_transition(w, args, result, role) == 0:
             return 0
         if role == TOOL_HIA_ADOPT:
+            if bound_execution(w, expected, result) == 0:
+                return 0
             return same_reference(w, lookup(w, args, KEY_CANDIDATE_ARTIFACT), lookup(w, result, KEY_ACTIVE_ARTIFACT))
         return 1
     return 0
+
+def expected_profile(w:mutbuf, expected:u64) -> u64:
+    # The prepared envelope remains closed. Optional administrator selections
+    # add only these exact fields; absent selections preserve the old envelope.
+    fields = 8
+    if lookup(w, expected, KEY_NATIVE_SELECTION_SHA256) != NONE:
+        fields = fields + 1
+    manifest = lookup(w, expected, KEY_SELFHOST_COMPILER_MANIFEST)
+    digest = lookup(w, expected, KEY_SELFHOST_COMPILER_SHA256)
+    if (manifest == NONE) != (digest == NONE):
+        return 0
+    if manifest != NONE:
+        if get(w, manifest) != 4 or get(w, manifest + 32) == 0 or byte(w, get(w, manifest + 24)) != 47:
+            return 0
+        if sha256_text(w, digest) == 0:
+            return 0
+        fields = fields + 2
+    delivery = lookup(w, expected, KEY_SELFHOST_DELIVERY_PROFILE)
+    execution = lookup(w, expected, KEY_SELFHOST_EXECUTION_PROFILE)
+    if delivery != NONE:
+        if manifest == NONE or (selection_is(w, delivery, 1) == 0 and selection_is(w, delivery, 2) == 0):
+            return 0
+        fields = fields + 1
+    if execution != NONE:
+        shared = selection_is(w, delivery, 1) != 0 and selection_is(w, execution, 3) != 0
+        leaf = selection_is(w, delivery, 2) != 0 and selection_is(w, execution, 4) != 0
+        if manifest == NONE or (shared == False and leaf == False):
+            return 0
+        fields = fields + 1
+    return choose(get(w, expected + 32) == fields, 1, 0)
+
+def selection_is(w:mutbuf, node:u64, selected:u64) -> u64:
+    if node == NONE or get(w, node) != 4:
+        return 0
+    return choose(producer_value(w, get(w, node + 24), get(w, node + 32)) == selected, 1, 0)
+
+def sha256_text(w:mutbuf, node:u64) -> u64:
+    if node == NONE or get(w, node) != 4 or get(w, node + 32) != 64:
+        return 0
+    index = 0
+    while index < 64:
+        ch = byte(w, get(w, node + 24) + index)
+        if (ch < 48 or ch > 57) and (ch < 97 or ch > 102):
+            return 0
+        index = index + 1
+    return 1
+
+def bound_emission(w:mutbuf, expected:u64, args:u64, result:u64) -> u64:
+    selfhost = lookup(w, expected, KEY_SELFHOST_COMPILER_MANIFEST) != NONE
+    if selection_is(w, lookup(w, result, KEY_CODEGEN_BACKEND), choose(selfhost, 6, 5)) == 0:
+        return 0
+    delivery = lookup(w, expected, KEY_SELFHOST_DELIVERY_PROFILE)
+    observed = lookup(w, result, KEY_SELFHOST_DELIVERY_PROFILE)
+    if delivery == NONE:
+        if observed != NONE:
+            return 0
+    elif same_string(w, delivery, observed) == 0:
+        return 0
+    if selfhost:
+        output_kind = choose(delivery == NONE, 7, 8)
+        codegen_kind = choose(selection_is(w, delivery, 2) != 0, 10, 9)
+        if selection_is(w, lookup(w, args, KEY_OUTPUT_KIND), output_kind) == 0:
+            return 0
+        codegen = lookup(w, args, KEY_CODEGEN)
+        if codegen == NONE or get(w, codegen) != 6 or selection_is(w, lookup(w, codegen, KEY_KIND), codegen_kind) == 0:
+            return 0
+        linker = lookup(w, result, KEY_LINKER_USED)
+        if linker == NONE or get(w, linker) != choose(delivery == NONE, 1, 2):
+            return 0
+    return 1
+
+def bound_execution(w:mutbuf, expected:u64, result:u64) -> u64:
+    execution = lookup(w, expected, KEY_SELFHOST_EXECUTION_PROFILE)
+    observed = lookup(w, result, KEY_SELFHOST_EXECUTION_PROFILE)
+    if execution == NONE:
+        if observed != NONE or lookup(w, expected, KEY_SELFHOST_DELIVERY_PROFILE) != NONE:
+            return 0
+        return 1
+    return same_string(w, execution, observed)
 
 def bound_transition(w:mutbuf, args:u64, result:u64, role:u64) -> u64:
     previous = lookup(w, args, KEY_EXPECTED_CURRENT)
@@ -294,11 +381,29 @@ def bound_check(w:mutbuf, expected:u64, args:u64, subject:u64, check:u64, claim:
     checker = lookup(w, check, KEY_CHECKER)
     if checker == NONE or get(w, checker) != 6:
         return 0
+    if bound_producer_check(w, expected, subject, check, checker, claim) == 0:
+        return 0
     # The effect owner derives this digest from its admitted helper selection,
     # including absence. A valid-looking digest supplied by a worker is not a pin.
     if same_string(w, lookup(w, expected, KEY_NATIVE_SELECTION_SHA256), lookup(w, checker, KEY_NATIVE_SELECTION_SHA256)) == 0:
         return 0
     return bound_installation(w, expected, lookup(w, checker, KEY_INSTALLATION))
+
+def bound_producer_check(w:mutbuf, expected:u64, subject:u64, check:u64, checker:u64, claim:u64) -> u64:
+    delivery = lookup(w, expected, KEY_SELFHOST_DELIVERY_PROFILE)
+    selected = 0
+    if selection_is(w, delivery, 1) != 0:
+        selected = 11
+    elif selection_is(w, delivery, 2) != 0:
+        selected = 12
+    method = lookup(w, checker, KEY_METHOD)
+    selfhost = selection_is(w, method, 11) != 0 or selection_is(w, method, 12) != 0
+    if selfhost and (selected == 0 or selection_is(w, method, selected) == 0):
+        return 0
+    if selected != 0 and selection_is(w, claim, 13) != 0 and selection_is(w, lookup(w, check, KEY_STATUS), 14) != 0:
+        if selection_is(w, lookup(w, subject, KEY_KIND), 15) != 0 and selection_is(w, method, selected) == 0:
+            return 0
+    return 1
 
 def bound_installation(w:mutbuf, expected:u64, installation:u64) -> u64:
     if installation == NONE or get(w, installation) != 6:
@@ -409,6 +514,12 @@ def key_id(w:mutbuf, at:u64, size:u64) -> u64:
         comparison_table('patch_kind', ('patch',)),
         comparison_table('terminal_schema', ('hia-agent-worker-report-v1',)),
         comparison_table('terminal_status', ('completed', 'rejected')),
+        comparison_table('producer_value', (
+            'selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1',
+            'selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1',
+            'hia-direct', 'hia-selfhost', 'object', 'shared', 'canonical', 'explicit_scalar_leaf',
+            'independent_selfhost_scalar_shared_validation', 'independent_selfhost_scalar_leaf_validation',
+            'lowering_refinement', 'proved', 'native_artifact')),
         json_decoder(wire_spans=True),
     ))
     return render_assembly(document(layout, 'mcp_terminal_admission'))

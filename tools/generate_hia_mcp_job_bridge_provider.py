@@ -10,6 +10,8 @@ TEXT=dict(
  expected_backend=',"--expected-backend-sha256",',
  expected_catalog=',"--expected-catalog-sha256",',artifact_root=',"--artifact-root",',
  native_manifest=',"--native-helpers-manifest",',native_pin=',"--expected-native-helpers-sha256",',
+ selfhost_manifest=',"--selfhost-compiler-manifest",',selfhost_pin=',"--selfhost-compiler-sha256",',
+ selfhost_delivery=',"--selfhost-delivery-profile",',selfhost_execution=',"--selfhost-execution-profile",',
  args_close=',"--request-json-stdin"]',job_key='hia-agent-',
  env_open='{"HIA_TRANSPORT_ARGUMENTS_SHA256":',env_close=',"LC_ALL":"C.UTF-8"}',
  binding_open='{"args":',cpu=',"cpu_quota_percent":100,"cwd":',env=',"env":',
@@ -22,7 +24,11 @@ TEXT=dict(
  profile=',"profile_sha256":',request=',"request_sha256":',
  tool=',"tool":',worker=',"worker_sha256":',
  default_entry='/usr/local/libexec/hepta-runtime-job-entry',
- environment_profile=',"hia_environment_profile":')
+ environment_profile=',"hia_environment_profile":',
+ expected_compiler_manifest=',"selfhost_compiler_manifest":',
+ expected_compiler_pin=',"selfhost_compiler_sha256":',
+ expected_delivery=',"selfhost_delivery_profile":',
+ expected_execution=',"selfhost_execution_profile":')
 
 SOURCE=r'''
 def advance(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -158,6 +164,8 @@ def profile(w:mutbuf) -> u64:
             return 0
         if path_ok(w, get(w, S_NATIVE_MANIFEST), get(w, S_NATIVE_MANIFEST + 8)) == False or get(w, S_NATIVE_PIN + 8) != 64 or lowerhex(w, get(w, S_NATIVE_PIN), 64) == False:
             return 0
+    if selfhost_profile(w) == False:
+        return 0
     at = text_args_open(w, ARGS)
     at = qslot(w, at, S_WORKER_STATE)
     at = text_expected_worker(w, at)
@@ -182,11 +190,69 @@ def profile(w:mutbuf) -> u64:
         at = qslot(w, at, S_NATIVE_MANIFEST)
         at = text_native_pin(w, at)
         at = qslot(w, at, S_NATIVE_PIN)
+    if get(w, S_SELFHOST_COMPILER_MANIFEST + 8) != 0:
+        at = text_selfhost_manifest(w, at)
+        at = qslot(w, at, S_SELFHOST_COMPILER_MANIFEST)
+        at = text_selfhost_pin(w, at)
+        at = qslot(w, at, S_SELFHOST_COMPILER_SHA256)
+    if get(w, S_SELFHOST_DELIVERY_PROFILE + 8) != 0:
+        at = text_selfhost_delivery(w, at)
+        at = qslot(w, at, S_SELFHOST_DELIVERY_PROFILE)
+    if get(w, S_SELFHOST_EXECUTION_PROFILE + 8) != 0:
+        at = text_selfhost_execution(w, at)
+        at = qslot(w, at, S_SELFHOST_EXECUTION_PROFILE)
     at = text_args_close(w, at)
     if at > BINDING:
         return 0
     bind(w, S_ARGS, ARGS, at - ARGS)
     return 1
+
+def selfhost_profile(w:mutbuf) -> bool:
+    bind(w, S_SELFHOST_COMPILER_MANIFEST, 0, 0)
+    bind(w, S_SELFHOST_COMPILER_SHA256, 0, 0)
+    bind(w, S_SELFHOST_DELIVERY_PROFILE, 0, 0)
+    bind(w, S_SELFHOST_EXECUTION_PROFILE, 0, 0)
+    # Configuration is typed before reaching this owner. Retain that duplicate
+    # check here as well: the bridge's generic JSON decoder is last-key-wins.
+    seen = 0
+    child = get(w, ARENA + 64 + 24)
+    while child != NONE:
+        row = ARENA + 64 + child * 72
+        key = key_id(w, ARENA + get(w, row + 40), get(w, row + 48))
+        if key >= F_SELFHOST_COMPILER_MANIFEST and key <= F_SELFHOST_EXECUTION_PROFILE:
+            mask = 1 << (key - F_SELFHOST_COMPILER_MANIFEST)
+            if seen & mask != 0:
+                return False
+            seen = seen | mask
+        child = get(w, row + 16)
+    manifest = field(w, F_SELFHOST_COMPILER_MANIFEST)
+    digest = field(w, F_SELFHOST_COMPILER_SHA256)
+    manifest_absent = manifest == NONE or is_null(w, manifest)
+    digest_absent = digest == NONE or is_null(w, digest)
+    if manifest_absent != digest_absent:
+        return False
+    if manifest_absent == False:
+        if freeze_string(w, manifest, S_SELFHOST_COMPILER_MANIFEST) == False or freeze_string(w, digest, S_SELFHOST_COMPILER_SHA256) == False:
+            return False
+        if path_ok(w, get(w, S_SELFHOST_COMPILER_MANIFEST), get(w, S_SELFHOST_COMPILER_MANIFEST + 8)) == False or get(w, S_SELFHOST_COMPILER_SHA256 + 8) != 64 or lowerhex(w, get(w, S_SELFHOST_COMPILER_SHA256), 64) == False:
+            return False
+    delivery = field(w, F_SELFHOST_DELIVERY_PROFILE)
+    execution = field(w, F_SELFHOST_EXECUTION_PROFILE)
+    delivery_absent = delivery == NONE or is_null(w, delivery)
+    execution_absent = execution == NONE or is_null(w, execution)
+    if delivery_absent == False:
+        if manifest_absent or (str_is(w, delivery, 20) == False and str_is(w, delivery, 21) == False):
+            return False
+        if freeze_string(w, delivery, S_SELFHOST_DELIVERY_PROFILE) == False:
+            return False
+    if execution_absent == False:
+        shared = str_is(w, delivery, 20) and str_is(w, execution, 22)
+        leaf = str_is(w, delivery, 21) and str_is(w, execution, 23)
+        if manifest_absent or delivery_absent or (shared == False and leaf == False):
+            return False
+        if freeze_string(w, execution, S_SELFHOST_EXECUTION_PROFILE) == False:
+            return False
+    return True
 
 def host(w:mutbuf) -> u64:
     isolated = str_is(w, field(w, F_EXECUTION_MODE), 18)
@@ -342,6 +408,17 @@ def expected(w:mutbuf) -> u64:
     at = qslot(w, at, S_PROFILE_DIGEST)
     at = text_request(w, at)
     at = qslot(w, at, S_REQUEST_DIGEST)
+    if get(w, S_SELFHOST_COMPILER_MANIFEST + 8) != 0:
+        at = text_expected_compiler_manifest(w, at)
+        at = qslot(w, at, S_SELFHOST_COMPILER_MANIFEST)
+        at = text_expected_compiler_pin(w, at)
+        at = qslot(w, at, S_SELFHOST_COMPILER_SHA256)
+    if get(w, S_SELFHOST_DELIVERY_PROFILE + 8) != 0:
+        at = text_expected_delivery(w, at)
+        at = qslot(w, at, S_SELFHOST_DELIVERY_PROFILE)
+    if get(w, S_SELFHOST_EXECUTION_PROFILE + 8) != 0:
+        at = text_expected_execution(w, at)
+        at = qslot(w, at, S_SELFHOST_EXECUTION_PROFILE)
     at = text_tool(w, at)
     at = cp(w, S_TOOL, at)
     at = text_worker(w, at)
@@ -356,4 +433,6 @@ def source():
       'WORKER_MAGIC':int.from_bytes(b'HIAWPO01','little'),
       'IDENTITY_MAGIC':int.from_bytes(b'HIAJID01','little'),
       'BINDING_MAGIC':int.from_bytes(b'HIAJDO01','little'),
-      '_checks':TOOLS+('linux','operator','submit','observation','cancel','launcher','isolated','explicit-request-v1')})
+      '_checks':TOOLS+('linux','operator','submit','observation','cancel','launcher','isolated','explicit-request-v1',
+                      'selfhost-scalar-shared-v1','selfhost-scalar-leaf-v1',
+                      'selfhost-scalar-shared-execution-v1','selfhost-scalar-leaf-execution-v1')})

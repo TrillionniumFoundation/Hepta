@@ -42,6 +42,8 @@ SLOTS = (
  'fingerprint', 'created', 'remote_command', 'owner_path', 'stdout_bytes',
  'stderr_bytes', 'status_state', 'launch_result', 'entry_pin',
  'hia_environment_profile',
+ 'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+ 'selfhost_delivery_profile', 'selfhost_execution_profile',
 )
 SLOT = {name:32768+i*16 for i,name in enumerate(SLOTS)}
 
@@ -74,6 +76,8 @@ FIELDS = (
  'automatic_retry','_hia_status_snapshot','platform','allow_execute','allow_write',
  'ok','reused_remote','launcher_pid',
  'hia_environment_profile',
+ 'selfhost_compiler_manifest', 'selfhost_compiler_sha256',
+ 'selfhost_delivery_profile', 'selfhost_execution_profile',
 )
 FIELD = {name:i+1 for i,name in enumerate(FIELDS)}
 

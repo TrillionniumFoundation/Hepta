@@ -96,12 +96,11 @@ jobs:
       - name: Component dispatch preserves the original whole verification deadline
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_component_deadline
-      - name: Current CLI custody package source controls
+      - name: Complete original CLI custody controls in their explicit retained source domain
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
-        run: >-
-          python -B tools/run_hia_unittest_gate.py
-          tests.test_hia_cli_assembly_source_history
-          tests.test_hia_cli_custody_package_successor
+        run: |
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_cli_custody_source_gate
+          python -B tools/hia_cli_custody_source_gate.py --evidence "$RUNNER_TEMP/hia-cli-custody-source"
       - name: Original cold construction and added qualification helper controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: >-
