@@ -69,6 +69,9 @@ def _execution_module(mode):
     if mode == "selfhost-scalar-leaf-execution":
         from . import hia_agent_leaf_execution as leaf
         return leaf
+    if mode == "selfhost-scalar-leaf-immediates-execution":
+        from . import hia_agent_leaf_immediates_execution as leaf_immediates
+        return leaf_immediates
     return None
 
 

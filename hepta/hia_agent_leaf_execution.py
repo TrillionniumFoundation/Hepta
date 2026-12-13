@@ -16,6 +16,7 @@ from pathlib import Path
 import time
 
 from .hia_agent_store import digest, reject
+from .hia_agent_leaf_versions import leaf_version
 from .hia_compiler_leaf_producer import (DELIVERY as SELFHOST_SCALAR_LEAF_DELIVERY,
                                          EXECUTION as SELFHOST_SCALAR_LEAF_EXECUTION)
 from .hia_agent_selfhost_execution import ExecutionResultRejected as BaseExecutionResultRejected
@@ -59,25 +60,30 @@ def source_identity():
             "checker_source_identity": _checker_source_identity()}
 
 
-def raw_subject(program, object_bytes, final_bytes):
-    return {"core_sha256": program.sha256, "input_sha256": program.input_sha256,
+def raw_subject(program, object_bytes, final_bytes, *, delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY):
+    selected = leaf_version(delivery_profile)
+    result = {"core_sha256": program.sha256, "input_sha256": program.input_sha256,
         "object_sha256": sha256(object_bytes).hexdigest(),
         "final_image_sha256": sha256(final_bytes).hexdigest(),
         "entry_symbol": next(iter(program.scalar_entrypoints)),
         "foreign_buffer_exports": [], "artifact_layout": LEAF_LAYOUT}
+    if selected.instruction_profile is not None:
+        result["scalar_instruction_profile"] = selected.instruction_profile
+    return result
 
 
-def admit_inputs(inputs, final_bytes, signatures):
+def admit_inputs(inputs, final_bytes, signatures, *, delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY):
     """Re-admit captured bytes, never look up a mutable source or producer path."""
+    selected = leaf_version(delivery_profile)
     from .hia_scalar_leaf_native_shared import _admit, MAX_OBJECT_BYTES
     require(type(inputs) is dict and set(inputs) == {"schema", "execution_profile", "subject_ref",
-        "subject", "core", "object_bytes_hex", "source_identity"} and inputs["schema"] == INPUT_SCHEMA
-        and inputs["execution_profile"] == SELFHOST_SCALAR_LEAF_EXECUTION,
+        "subject", "core", "object_bytes_hex", "source_identity"} and inputs["schema"] == selected.input_schema
+        and inputs["execution_profile"] == selected.execution,
         "unknown selfhost execution input profile")
     subject, ref = inputs["subject"], inputs["subject_ref"]
     require(type(subject) is dict and set(subject) == SUBJECT_KEYS
-        and subject["schema"] == SUBJECT_SCHEMA
-        and subject["execution_profile"] == SELFHOST_SCALAR_LEAF_EXECUTION
+        and subject["schema"] == selected.subject_schema
+        and subject["execution_profile"] == selected.execution
         and type(ref) is dict and set(ref) == {"id", "sha256", "uri"}
         and ref["sha256"] == digest(subject),
         "execution subject differs from its immutable retained bytes")
@@ -87,7 +93,7 @@ def admit_inputs(inputs, final_bytes, signatures):
     object_bytes = bytes.fromhex(inputs["object_bytes_hex"])
     require(object_bytes.hex() == inputs["object_bytes_hex"],
             "execution object encoding is not canonical")
-    program, function = _admit(inputs["core"], subject["machine_plan"])
+    program, function = _admit(inputs["core"], subject["machine_plan"], delivery_profile=selected.delivery)
     expected_signatures = {function["name"]: {"params": ["u8"], "returns": ["u8"]}}
     identity = source_identity()
     require(type(subject["installation"]) is dict
@@ -105,39 +111,66 @@ def admit_inputs(inputs, final_bytes, signatures):
         and subject["output_kind"] == "shared" and type(subject["machine_plan"]) is dict
         and type(subject["codegen"]) is dict and subject["codegen"].get("kind") == "explicit_scalar_leaf"
         and subject["foreign_buffer_exports"] == []
-        and subject["delivery_profile"] == SELFHOST_SCALAR_LEAF_DELIVERY
+        and subject["delivery_profile"] == selected.delivery
         and type(subject["producer"]) is dict
-        and subject["producer"].get("delivery_profile") == SELFHOST_SCALAR_LEAF_DELIVERY
-        and subject["producer"].get("execution_profile") == SELFHOST_SCALAR_LEAF_EXECUTION,
+        and subject["producer"].get("delivery_profile") == selected.delivery
+        and subject["producer"].get("execution_profile") == selected.execution,
         "execution inputs exceed or differ from the retained pure-u8 subject")
-    from .hia_scalar_leaf_native import _frame
-    _frame_bytes, plan_bytes, _export = _frame(program, subject["machine_plan"])
+    _frame_bytes, plan_bytes, _export = selected.frame(program, subject["machine_plan"])
     native_build = subject["native_build"]
     require(type(native_build) is dict and native_build.get("machine_plan_sha256") == sha256(plan_bytes).hexdigest()
         and type(native_build.get("producer_receipt")) is dict
         and native_build["producer_receipt"].get("machine_plan_sha256") == sha256(plan_bytes).hexdigest(),
         "execution subject differs from its exact explicit leaf plan")
+    if selected.instruction_profile is not None:
+        require(subject["producer"].get("scalar_instruction_profile") == selected.instruction_profile
+            and native_build.get("scalar_instruction_profile") == selected.instruction_profile
+            and native_build["producer_receipt"].get("scalar_instruction_profile") == selected.instruction_profile,
+            "execution producer, build and native receipt instruction policies differ")
     return program, object_bytes
+
+
+
+def _proof_consumer(selected):
+    if selected.instruction_profile is None:
+        from .hia_selfhost_leaf_proof import consume_execution_validation
+    else:
+        from .hia_selfhost_leaf_immediates_proof import consume_execution_validation
+    return consume_execution_validation
+
+
+def _loaded_policy_binding(observation, validation, subject, selected):
+    # The ELF/RX observer admits no extra instructions. This binds its actual
+    # byte observation to the same fresh proof's explicitly selected policy.
+    if selected.instruction_profile is None:
+        return observation
+    require(validation.get("subject") == subject
+        and subject.get("scalar_instruction_profile") == selected.instruction_profile
+        and observation.get("image_binding") == validation.get("image_binding"),
+        "loaded bytes and immediate instruction policy differ from the fresh proof")
+    return {**observation, "scalar_instruction_profile": selected.instruction_profile,
+            "proved_subject_sha256": digest(subject)}
 
 
 def _remaining(deadline):
     return max(0, (deadline - time.monotonic_ns()) // 1_000_000)
 
 
-def execute(request, final_bytes, *, memory_fd):
+def execute(request, final_bytes, *, memory_fd, delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY):
     """The fixed child entry; no candidate is loaded before all obligations pass."""
+    selected = leaf_version(delivery_profile)
     from .hia_agent_buffers import validate_cases
     from .hia_program_selfhost import _sealed_executable
     from .hia_safe_core import SafeCoreRejected, validate_safe_core_artifact
     from .hia_safe_core_loaded import bind_loaded_safe_core_artifact
-    from .hia_selfhost_leaf_proof import consume_execution_validation
+    consume_execution_validation = _proof_consumer(selected)
     import _ctypes
 
     require(type(memory_fd) is int and memory_fd >= 0
         and ctypes.CDLL(None).prctl(3, 0, 0, 0, 0) == 0,
         "the fixed execution child must retain its nondumpable own-memory observation")
     inputs = request["execution_inputs"]
-    program, object_bytes = admit_inputs(inputs, final_bytes, request["signatures"])
+    program, object_bytes = admit_inputs(inputs, final_bytes, request["signatures"], delivery_profile=selected.delivery)
     require(request["foreign_buffer_exports"] == [] and all(not row for row in request["snapshot_files"]),
             "selfhost scalar execution has no foreign buffers")
     validate_cases(request["signatures"], request["cases"])
@@ -147,11 +180,11 @@ def execute(request, final_bytes, *, memory_fd):
         "execution iteration inventory is invalid")
     deadline = int(request["execution_deadline_ns"])
     identity = inputs["source_identity"]
-    subject = raw_subject(program, object_bytes, final_bytes)
-    base = {"schema": REPORT_SCHEMA, "artifact_sha256": request["artifact_sha256"],
+    subject = raw_subject(program, object_bytes, final_bytes, delivery_profile=selected.delivery)
+    base = {"schema": selected.report_schema, "artifact_sha256": request["artifact_sha256"],
         "worker_pid": os.getpid(), "fresh_execution_process": True, "successor_process_reuse": False,
         "core_dump_disabled": True, "memory_observation": "read-only-current-process-descriptor",
-        "selfhost_execution_profile": SELFHOST_SCALAR_LEAF_EXECUTION,
+        "selfhost_execution_profile": selected.execution,
         "execution_subject": inputs["subject_ref"], "source_identity": identity,
         "planned_cases": len(request["cases"]), "completed_cases": 0,
         "warmup": request["warmup"], "repetitions": request["repetitions"],
@@ -162,13 +195,15 @@ def execute(request, final_bytes, *, memory_fd):
         "fresh_supplied_byte_validation": True,
         "retained_receipt_authorizes_execution": False,
         "full_rax_observed": False, "loaded_before": None, "loaded_after": None}
+    if selected.instruction_profile is not None:
+        base["scalar_instruction_profile"] = selected.instruction_profile
     timeout = min(60000, _remaining(deadline))
     if timeout < 100:
         return {**base, "validation": None, "reason": "original child deadline leaves no proof budget"}
     try:
         validation = validate_safe_core_artifact(program.as_dict(), object_bytes, final_bytes,
             timeout_ms=timeout, query_directory=request["execution_query_directory"],
-            artifact_layout=LEAF_LAYOUT)
+            **selected.validation_options)
     except SafeCoreRejected as error:
         return {**base, "validation": error.validation, "reason": str(error)}
     consume_execution_validation(validation, subject, deadline_met=_remaining(deadline) > 0)
@@ -188,6 +223,7 @@ def execute(request, final_bytes, *, memory_fd):
                                                artifact_layout=LEAF_LAYOUT, memory_fd=memory_fd)
         require(before["image_binding"] == validation["image_binding"],
                 "loaded image differs from the freshly proved object/final subject")
+        before = _loaded_policy_binding(before, validation, subject, selected)
         observations, total, calls, probes = [], 0, 0, 0
         try:
             for case in request["cases"]:
@@ -213,6 +249,7 @@ def execute(request, final_bytes, *, memory_fd):
                 total += elapsed
             after = bind_loaded_safe_core_artifact(object_bytes, final_bytes, entry, fd, function,
                                                   artifact_layout=LEAF_LAYOUT, memory_fd=memory_fd)
+            after = _loaded_policy_binding(after, validation, subject, selected)
             require(after == before, "loaded image binding changed during invocation")
             require(ctypes.CDLL(None).prctl(3, 0, 0, 0, 0) == 0,
                     "execution child dump protection changed during invocation")
@@ -231,25 +268,30 @@ def execute(request, final_bytes, *, memory_fd):
         "timing_scope": "ctypes full-RAX calls only; fresh proof, load binding, ABI probes and cleanup are included in child wall cost"}
 
 
-def check_report(report, inputs, object_bytes, final_bytes, program, cases, queries, *, deadline_met):
+def check_report(report, inputs, object_bytes, final_bytes, program, cases, queries, *, deadline_met,
+                 delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY):
     """Bind a confirmed child's observation; never reuse it to skip a future proof."""
+    selected = leaf_version(delivery_profile)
     from .hia_safe_core import ARTIFACT_OBLIGATIONS
     from .hia_safe_core_leaf_elf import bind_scalar_leaf_artifact
-    from .hia_selfhost_leaf_proof import consume_execution_validation
-    require(type(report) is dict and report.get("schema") == REPORT_SCHEMA
+    consume_execution_validation = _proof_consumer(selected)
+    require(type(report) is dict and report.get("schema") == selected.report_schema
         and report.get("artifact_sha256") == sha256(final_bytes).hexdigest()
         and report.get("planned_cases") == len(cases)
         and type(report.get("worker_pid")) is int and report["worker_pid"] > 0
         and report.get("fresh_execution_process") is True and report.get("successor_process_reuse") is False
         and report.get("core_dump_disabled") is True
         and report.get("memory_observation") == "read-only-current-process-descriptor"
-        and report.get("selfhost_execution_profile") == SELFHOST_SCALAR_LEAF_EXECUTION
+        and report.get("selfhost_execution_profile") == selected.execution
         and report.get("execution_subject") == inputs["subject_ref"]
         and report.get("source_identity") == inputs["source_identity"] == source_identity()
         and report.get("fresh_supplied_byte_validation") is True
         and report.get("retained_receipt_authorizes_execution") is False
         and report.get("argument_high_bit_patterns") == [str(value) for value in HIGH_WORDS],
         "execution report subject, source or policy differs")
+    if selected.instruction_profile is not None:
+        require(report.get("scalar_instruction_profile") == selected.instruction_profile,
+                "execution report instruction policy differs")
     if report.get("admitted") is False:
         require(report.get("complete") is False and report.get("native_code_executed") is False
             and report.get("full_rax_observed") is False and report.get("loaded_before") is None
@@ -259,7 +301,8 @@ def check_report(report, inputs, object_bytes, final_bytes, program, cases, quer
             "unproved execution report claims a load or call")
         return False
     validation = report.get("validation")
-    consume_execution_validation(validation, raw_subject(program, object_bytes, final_bytes),
+    consume_execution_validation(validation, raw_subject(program, object_bytes, final_bytes,
+        delivery_profile=selected.delivery),
                                  deadline_met=deadline_met)
     require(report.get("admitted") is True and report.get("complete") is True
         and report.get("original_child_deadline_met") is True and deadline_met is True
@@ -275,6 +318,11 @@ def check_report(report, inputs, object_bytes, final_bytes, program, cases, quer
         and before.get("exact_live_executable_bytes_observed") is True
         and before.get("serialized_evidence_is_authority") is False,
         "execution report lacks matching sealed and complete live RX observations")
+    if selected.instruction_profile is not None:
+        expected_subject = raw_subject(program, object_bytes, final_bytes, delivery_profile=selected.delivery)
+        require(before.get("scalar_instruction_profile") == selected.instruction_profile
+            and before.get("proved_subject_sha256") == digest(expected_subject),
+            "loaded observations are not bound to the freshly proved immediate policy")
     require(len(queries) == len(ARTIFACT_OBLIGATIONS), "fresh execution proof query inventory differs")
     for index, query in enumerate(queries):
         obligation = validation["obligations"][index]
