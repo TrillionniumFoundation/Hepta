@@ -4,24 +4,24 @@
 
 **已闭合的历史问题不再列入：** authority/cold/contract 为 **1885/1884/1884**，authority 多出的 support contract 是刻意分域；漏 `cold_sha256_alias_prefix.hepta` 和旧 Worker pin 已在 c703 修复。主线/7e、旧 ce6 和旧组件回执不自动赋予 c703 完整交付资格。
 
-分类：**A**＝实现已有、缺同源整链证据；**B**＝尚未闭合的实现或职责；**C**＝外部目标环境。最短 Linux 当前 profile 交付链为 **01→02→03→04**；随后闭合 **05→06**。作者和完整语言范围 **07/08** 可并行实施；目标后端就绪后再做 **09**。任何改动产生新来源，后续资格都绑定新来源。
+分类：**A**＝实现已有、缺同源整链证据；**B**＝尚未闭合的实现或职责；**C**＝外部目标环境。Linux 交付按实际来源依赖推进：**01/02 可并行，03 消费匹配的 02，04 消费 03**；随后闭合 **05→06**。作者和完整语言范围 **07/08** 可并行实施；目标后端就绪后再做 **09**。任何改动产生新来源，后续资格都绑定新来源。
 
 **避免重复运行：** 02 是来源依赖，不必成为额外的一次执行。若 03 的首次普通构建已完整执行同源 cold/post 链，应直接保管并消费该原嵌套回执；第二次 public 调用只沿原有 `--reuse-cold-for-false` 机制复用，不能伪造或改标冷报告。
 
 ## 原件复核后的当前状态
 
-更新观察：2026-12-13 12:38 EST / 17:38 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
+更新观察：2026-12-13 13:36 EST / 18:36 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
 
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
 
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | A3 79bbaa16 原368次native、三图各两次/CAS与15检查PASS，170.762秒，2154 captures、10986完整源及物理身份同 | B2原source-command 900秒超时，普通CLI未启动；A4修纯源码重复生成成本，所有最终/物理检查与1830+3整门保留 |
+| CORE-01 | A5 0da10e04 原368次native、三图各两次/CAS与15检查PASS，144.664秒，2154 captures、10986完整源及物理身份同；20源码控制通过 | B3原source-command仍900秒超时，普通CLI未启动；60秒profile定位跨scope重复作者生成，保留每次检查与1830+3整门 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
 | CORE-03 | 精确6e42两默认配置完整PASS；每组native/reference为1/0，完成安装后自重建、实际pip与七CLI；公开ZIP210成员和10976完整前后源清单已由root复核 | 该默认交付阻塞已闭合；大包本体未由root重新整包读取，原c703失败与whole-delivery=false保留 |
-| CORE-04 | 6afc客户端47控制与c703续接39语义/36新业务、11路由PASS；公开273原件及39 jobs/677 RPC/36原deadline已由root完整关联 | 完整协议门1146/1040 FAIL暴露配置和两分支catalog差异；继续显式匹配Runtime profile，原campaign仍HOLD，未激活production |
-| CORE-05 | ffe986 新离线整入口24.853秒PASS；真实native迁移/Store读取十表122行61工件，精确重放、未知owner、三次lease跨回滚/重启通过 | 仍需native Worker/selector实际衔接与持久retirement；hosted策略、人工保留未决fixture、独占供应0500边界如实保留 |
-| CORE-08 | 17f79d 5程序5120次完整RAX与13拒绝、7方法全过；5bedcdc 1888来源后继公开且8源码控制通过 | 新实际HIA contract、cold/post和交付待该精确来源验收；1885旧reader/profile不改 |
+| CORE-04 | c703续接39语义/36新业务、11路由PASS；273原件及39 jobs/677 RPC/36原deadline已完整关联；4c4e预检11控制及实际不匹配拒绝通过 | 原1146/1040 FAIL保留；45ce显式契约四组定向Rust检查通过，release构建中，新固定binary/full protocol尚未通过 |
+| CORE-05 | ffe986离线整入口24.853秒PASS；root完整375原件160.3MB、SQLite十表122行、28请求摘要/86工件引用/分页和三次lease语义已复核 | 仍需native Worker/selector实际衔接、真实中断恢复和持久retirement；hosted策略与未决fixture保留 |
+| CORE-08 | 9edc26e5新1888来源cold完整PASS：60相位、19类双编译器、479890nodes、B/M固定点；7e592正常nominal+原7消费者内层PASS | 外层状态待AI SSH恢复对账；新1888 post、普通发布/安装后重建、双默认分发及公共v7入口仍待独立门 |
 | CORE-06/07/09 | 本次有限门不扩大其资格 | 保留持久retirement、作者工具与全部目标平台各自退出条件 |
 
 c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
@@ -54,7 +54,7 @@ HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已
 
 **退出条件：**
 
-- 全1884 cold input实际bytes与契约匹配；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
+- 所选来源全部 cold input 实际 bytes 与契约匹配（c703 为1884，新 enum 域为1887）；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
 - 原180秒+3秒cleanup；19 families两编译器、B0前独立reference、无继承target镜像、无ancestor身份、lossless archive及owner清理全部原门满足。
 - post-bootstrap收据绑定本次cold、当前来源与qualification/base/B3.flat，不借ce6、7e或其他head资格。
 
