@@ -121,6 +121,33 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.inputs.check_observation(stage, wrong)
 
+        root = self.inputs.expected["generation_root"]
+        nodes = replay.constructor.parse_graph(
+            self.inputs.current[current.ConstructorRootRelation.GRAPH])[1]
+        publication_names = {payload.decode("ascii") for op, handle, args, payload in nodes if op == 7}
+        self.assertEqual(set(root["publications"]), publication_names)
+        self.assertEqual(set(replay.PRODUCTS), publication_names | {
+            "hia-generation-prepare.so", "hia-generation-sidecar-component.so"})
+        for node, role, source in (
+            (173, "proof_catalog_source", current.constructors.depots.PROOF),
+            (385, "constructor_catalog_source", current.constructors.depots.CONSTRUCTOR),
+        ):
+            item = next(row for row in root["comparisons"] if row["node"] == node)
+            self.assertEqual(item["left"], replay.pin((current.ROOT / source).read_bytes()))
+            self.assertEqual(item["right"], root["subjects"][role])
+        for node in (173, 174, 385, 386):
+            wrong = deepcopy(root)
+            item = next(row for row in wrong["comparisons"] if row["node"] == node)
+            item["left"]["sha256"] = "0" * 64
+            item["right"] = deepcopy(item["left"])
+            with self.assertRaises(ValueError):
+                self.inputs.check_observation("generation_root", wrong)
+        wrong = deepcopy(root)
+        identity = wrong["publications"].pop(next(iter(publication_names)))
+        wrong["publications"]["hia-generation-root.so"] = identity
+        with self.assertRaises(ValueError):
+            self.inputs.check_observation("generation_root", wrong)
+
     def test_original_call_inventory_and_caps_cannot_be_reduced(self):
         rows = [dict(row, elapsed_seconds=0.0) for row in self.inputs.native_call_controls]
         # These are only historical shape controls, not current execution or

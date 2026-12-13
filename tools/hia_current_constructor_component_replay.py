@@ -28,8 +28,9 @@ SCHEMA = "hepta.hia.current-constructor-component-physical-replay.v1"
 SCOPE = "COMPLETE_CURRENT_CONSTRUCTOR_PHYSICAL_COMPONENT_CONSTRUCTION"
 STAGES, SHAPES = previous.STAGES, previous.SHAPES
 FALSE_CLAIMS = previous.FALSE_CLAIMS
+ROOT_PRODUCT = previous.release.previous.PRODUCT
 PRODUCTS = dict(previous.PRODUCTS)
-PRODUCTS["hia-generation-root.so"] = {"bytes": 12948240,
+PRODUCTS[ROOT_PRODUCT] = {"bytes": 12948240,
     "sha256": "cd60f433983aa6ec337241a6c0847cb66ba9586440ac139fdd2fdcc01c6b81ef"}
 COMPONENT_CONSTRUCTOR_PIN = previous.COMPONENT_CONSTRUCTOR_PIN
 require, pin, canonical = previous.require, previous.pin, previous.canonical
@@ -109,9 +110,36 @@ class RootInputs:
             after = new.hex() if edit["field"] == "sha256" else int.from_bytes(new, "little")
             require(subject[edit["field"]] == before, "complete root subject preimage differs")
             subject[edit["field"]] = after
-        require(row["subjects"]["root_image"] == PRODUCTS["hia-generation-root.so"],
+        require(row["subjects"]["root_image"] == PRODUCTS[ROOT_PRODUCT],
                 "current root image is not bound by its complete typed graph identity")
-        row["publications"] = {"hia-generation-root.so": PRODUCTS["hia-generation-root.so"]}
+        row["publications"] = {ROOT_PRODUCT: PRODUCTS[ROOT_PRODUCT]}
+        # Four original whole-buffer comparisons consume the Q2 catalogs and
+        # flats directly. Their identities change with the exact typed subject
+        # edges above; checking only each digest/length view is incomplete.
+        whole_catalogs = (
+            (173, [5, 149], "proof_catalog_source"),
+            (174, [17, 161], "proof_catalog_flat"),
+            (385, [115, 259], "constructor_catalog_source"),
+            (386, [127, 271], "constructor_catalog_flat"),
+        )
+        nodes = constructor.parse_graph(self.current[current.ConstructorRootRelation.GRAPH])[1]
+        require(set(PRODUCTS) == {"hia-generation-prepare.so",
+                    "hia-generation-sidecar-component.so", ROOT_PRODUCT}
+                and nodes[1858] == (7, 0, (1272, 1274), ROOT_PRODUCT.encode("ascii")),
+                "the complete original three-product publication domain differs")
+        for node, args, role in whole_catalogs:
+            require(nodes[node] == (8, 0, tuple(args), b"")
+                    and constructor.engine.TARGETS["generation_root"][role] == args[0],
+                    "a whole-catalog comparison changed its original operand topology")
+            matches = [item for item in row["comparisons"] if item["node"] == node]
+            before = baseline["generation_root"]["subjects"][role]
+            after = row["subjects"][role]
+            require(len(matches) == 1 and matches[0] == {
+                    "node": node, "args": args, "matched": True,
+                    "left": before, "right": before},
+                    "a complete whole-catalog comparison predecessor differs")
+            matches[0].update(left=deepcopy(after), right=deepcopy(after))
+            changed_comparisons.append(node)
         inverse = deepcopy(row)
         inverse["graph"] = baseline["generation_root"]["graph"]
         inverse["publications"] = baseline["generation_root"]["publications"]
@@ -122,12 +150,21 @@ class RootInputs:
                     item.update(left=pin(old), right=pin(old))
             inverse["subjects"][edit["role"]][edit["field"]] = (
                 old.hex() if edit["field"] == "sha256" else int.from_bytes(old, "little"))
+        for node, args, role in whole_catalogs:
+            matches = [item for item in inverse["comparisons"] if item["node"] == node]
+            before = baseline["generation_root"]["subjects"][role]
+            after = row["subjects"][role]
+            require(len(matches) == 1 and matches[0] == {
+                    "node": node, "args": args, "matched": True,
+                    "left": after, "right": after},
+                    "a complete whole-catalog comparison successor differs")
+            matches[0].update(left=deepcopy(before), right=deepcopy(before))
         require(inverse == baseline["generation_root"],
                 "complete current observation inverse lost a retained field")
         for stage in STAGES:
             product = {"generation_prepare": "hia-generation-prepare.so",
                 "generation_sidecar": "hia-generation-sidecar-component.so",
-                "generation_root": "hia-generation-root.so"}[stage]
+                "generation_root": ROOT_PRODUCT}[stage]
             previous._complete_observation(expected[stage], stage, self.read(graph_path(stage)),
                                             {product: PRODUCTS[product]})
         self.changed_comparison_nodes = sorted(set(changed_comparisons))
