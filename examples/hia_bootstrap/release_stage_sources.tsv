@@ -1,4 +1,4 @@
-stage	41	158
+stage	45	168
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1796,3 +1796,67 @@ resource	41	tools/hia_worker_config_bind_syscalls.S
 output	41	hia-worker-compiler-capture
 output	41	hia-worker-compiler-product
 framing	41	0	HIASTD01	source-bound-native-release-dag
+stage	42	native-release-dag-borrowed_workspace
+need	42	0	selfhost.image.bin
+resource	42	examples/hia_bootstrap/borrowed_module_frontend.hepta
+resource	42	examples/hia_bootstrap/borrowed_module_linker.hepta
+resource	42	examples/hia_bootstrap/borrowed_module_object.hepta
+resource	42	examples/hia_bootstrap/borrowed_workspace_internal.hepta
+resource	42	examples/hia_bootstrap/borrowed_workspace_packer.hepta
+resource	42	examples/hia_bootstrap/borrowed_workspace_projector.hepta
+resource	42	examples/hia_bootstrap/core_admission.hepta
+resource	42	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	42	examples/hia_bootstrap/release_stage_borrowed_workspace.hiastd
+resource	42	examples/hia_bootstrap/scalar_helper_module_frontend.hepta
+resource	42	examples/hia_bootstrap/scalar_helper_module_object.hepta
+resource	42	examples/hia_bootstrap/selfhost.hepta
+resource	42	examples/hia_bootstrap/source_native_filter_pack.hepta
+output	42	hia-workspace-borrowed-link
+framing	42	0	HIASTD01	source-bound-native-release-dag
+stage	43	native-release-dag-worker_compiler_bound
+need	43	0	selfhost.image.bin
+resource	43	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	43	examples/hia_bootstrap/release_stage_worker_compiler_bound.hiastd
+resource	43	examples/hia_bootstrap/selfhost.hepta
+resource	43	examples/hia_bootstrap/sha256_stream.hepta
+resource	43	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	43	examples/hia_bootstrap/worker_compiler_bound.hepta
+resource	43	examples/hia_bootstrap/worker_compiler_bound_packer.hepta
+resource	43	examples/hia_bootstrap/worker_compiler_product_bind.hepta
+resource	43	tools/hia_worker_compiler_bound_syscalls.S
+output	43	hia-worker-selected-compiler-pack
+output	43	hia-worker-selected-compiler-policy.bin
+output	43	hia-worker-selected-compiler-binding.bin
+output	43	hia-worker-selected-compiler-sha256.bin
+framing	43	0	HIASTD01	source-bound-native-release-dag
+stage	44	native-release-dag-worker_compiler_report
+need	44	0	selfhost.image.bin
+resource	44	examples/hia_bootstrap/mcp_stdio_packer.hepta
+resource	44	examples/hia_bootstrap/native_filter_packer.hepta
+resource	44	examples/hia_bootstrap/release_stage_worker_compiler_report.hiastd
+resource	44	examples/hia_bootstrap/selfhost.hepta
+resource	44	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	44	examples/hia_bootstrap/worker_compiler_build_observation.hepta
+resource	44	examples/hia_bootstrap/worker_compiler_emit_receipt.hepta
+resource	44	examples/hia_bootstrap/worker_compiler_report.hepta
+resource	44	examples/hia_bootstrap/worker_compiler_retained_build.hepta
+output	44	hia-worker-compiler-report
+output	44	hia-worker-compiler-observer
+output	44	hia-worker-compiler-retained
+output	44	hia-worker-compiler-receipt
+framing	44	0	HIASTD01	source-bound-native-release-dag
+stage	45	native-release-dag-scalar_helper_workspace
+need	45	0	selfhost.image.bin
+resource	45	examples/hia_bootstrap/borrowed_workspace_internal.hepta
+resource	45	examples/hia_bootstrap/core_admission.hepta
+resource	45	examples/hia_bootstrap/elf_static_linker.hepta
+resource	45	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	45	examples/hia_bootstrap/release_stage_scalar_helper_workspace.hiastd
+resource	45	examples/hia_bootstrap/scalar_helper_module_frontend.hepta
+resource	45	examples/hia_bootstrap/scalar_helper_module_object.hepta
+resource	45	examples/hia_bootstrap/scalar_helper_workspace_projector.hepta
+resource	45	examples/hia_bootstrap/scalar_workspace_pipeline_packer.hepta
+resource	45	examples/hia_bootstrap/selfhost.hepta
+resource	45	examples/hia_bootstrap/source_native_filter_pack.hepta
+output	45	hia-workspace-scalar-helper-link
+framing	45	0	HIASTD01	source-bound-native-release-dag

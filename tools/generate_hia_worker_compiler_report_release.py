@@ -28,7 +28,9 @@ OUTPUTS = tuple("hia-worker-compiler-" + name for name, _ in SPECS)
 COMPILED = tuple(sorted({PROGRAMS + FILTER_POLICY,
     PROGRAMS + "native_filter_packer.hepta", PROGRAMS + "selfhost.hepta",
     STDIO_SOURCE, *(path for _, path in SPECS)}))
-SOURCES = (*COMPILED, "tools/generate_hia_mcp_stdio_packer.py")
+# The native executor captures HIA inputs. The author and its Python template
+# helper are development support; neither is an installed production input.
+SOURCES = COMPILED
 
 
 def build_recipe(root=ROOT):

@@ -93,9 +93,28 @@ NATIVE_KEYWORD_EXTENSIONS = {**NATIVE_ARM64_SCALAR_EXTENSIONS, 'keyword': 40}
 NATIVE_WORKER_COMPILER_DAGS = (*NATIVE_KEYWORD_DAGS, 'worker_compiler')
 NATIVE_WORKER_COMPILER_EXTENSIONS = {**NATIVE_KEYWORD_EXTENSIONS, 'worker_compiler': 41}
 
+# Each merged component has a separately named publication domain. Earlier
+# domains retain their complete registration and do not inherit qualification.
+NATIVE_BORROWED_WORKSPACE_DAGS = (*NATIVE_WORKER_COMPILER_DAGS, 'borrowed_workspace')
+NATIVE_BORROWED_WORKSPACE_EXTENSIONS = {**NATIVE_WORKER_COMPILER_EXTENSIONS, 'borrowed_workspace': 42}
+NATIVE_BOUND_COMPILER_DAGS = (*NATIVE_BORROWED_WORKSPACE_DAGS, 'worker_compiler_bound')
+NATIVE_BOUND_COMPILER_EXTENSIONS = {**NATIVE_BORROWED_WORKSPACE_EXTENSIONS, 'worker_compiler_bound': 43}
+NATIVE_COMPILER_RECEIPT_DAGS = (*NATIVE_BOUND_COMPILER_DAGS, 'worker_compiler_report')
+NATIVE_COMPILER_RECEIPT_EXTENSIONS = {**NATIVE_BOUND_COMPILER_EXTENSIONS, 'worker_compiler_report': 44}
+NATIVE_SCALAR_HELPER_WORKSPACE_DAGS = (*NATIVE_COMPILER_RECEIPT_DAGS, 'scalar_helper_workspace')
+NATIVE_SCALAR_HELPER_WORKSPACE_EXTENSIONS = {**NATIVE_COMPILER_RECEIPT_EXTENSIONS, 'scalar_helper_workspace': 45}
+
 
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_SCALAR_HELPER_WORKSPACE_DAGS:
+        return BASE_GROUPS, NATIVE_SCALAR_HELPER_WORKSPACE_EXTENSIONS, 'current-native-scalar-helper-forty-five'
+    if tuple(names) == NATIVE_COMPILER_RECEIPT_DAGS:
+        return BASE_GROUPS, NATIVE_COMPILER_RECEIPT_EXTENSIONS, 'current-native-compiler-receipts-forty-four'
+    if tuple(names) == NATIVE_BOUND_COMPILER_DAGS:
+        return BASE_GROUPS, NATIVE_BOUND_COMPILER_EXTENSIONS, 'current-native-bound-compiler-forty-three'
+    if tuple(names) == NATIVE_BORROWED_WORKSPACE_DAGS:
+        return BASE_GROUPS, NATIVE_BORROWED_WORKSPACE_EXTENSIONS, 'current-native-borrowed-workspace-forty-two'
     if tuple(names) == NATIVE_WORKER_COMPILER_DAGS:
         return BASE_GROUPS, NATIVE_WORKER_COMPILER_EXTENSIONS, 'current-native-worker-compiler-forty-one'
     if tuple(names) == NATIVE_KEYWORD_DAGS:
