@@ -1,0 +1,58 @@
+{
+  "schema": "hepta.audit.native-store-migration-attempts.v1",
+  "source_supplier": {
+    "commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+    "tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
+    "physical_installation_restoration": "original supplier directory was absent; retained archive file bytes/modes were restored under a new physical identity; no original directory entries existed in the archive"
+  },
+  "source_candidate": {
+    "commit": "ffe9860ad88bd2b254be2a0d182667f20d084db4",
+    "tree": "e2fd97f6eece8318e8634444e4c8d42c9f67ca3f",
+    "qualifier_sha256": "e421f21aac0975dd59601b91c2c71946744ed8c51557d89739116e5989e15e30"
+  },
+  "attempts": [
+    {
+      "version": "v1",
+      "job": "1a27063fba9-10ced-144a9",
+      "terminal": "failed",
+      "exit_code": 1,
+      "status": "HOLD",
+      "phase": "fixture artifact schema",
+      "reason": "114688-character fixture exceeded the retained public 65536-character maximum before mutation dispatch or migration",
+      "limits_changed": false
+    },
+    {
+      "version": "v2",
+      "job": "1a27066cb79-10ced-144cd",
+      "terminal": "failed",
+      "exit_code": 1,
+      "status": "HOLD",
+      "migration_returncode": 0,
+      "phase": "native Store consumer construction",
+      "reason": "restored directory had mode0700; original release_identity admission requires exact owned0500",
+      "limits_changed": false
+    },
+    {
+      "version": "v3",
+      "job": "1a2706bef95-10ced-14520",
+      "terminal": "succeeded",
+      "exit_code": 0,
+      "status": "PASS",
+      "fresh_full_entry": true,
+      "continuation": false,
+      "corrected_preparation": "independent byte-identical supplier copy; original release directory sealed0500 before creating legacy fixture; shared supplier untouched",
+      "checks_passed": 9,
+      "source_table_count": 10,
+      "source_rows": 122,
+      "artifact_rows": 61,
+      "actual_lease_invocations": 3,
+      "migration_timeout_seconds": 15,
+      "native_invocation_timeout_ms": 10000,
+      "production_activated": false,
+      "old_release_retired": false,
+      "whole_worker_qualified": false
+    }
+  ],
+  "originals_preserved": true,
+  "no_business_reexecution_for_archival": true
+}

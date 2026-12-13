@@ -1,0 +1,325 @@
+{
+  "checks": {
+    "all_retained_rows_and_artifacts_read_by_native_store": true,
+    "completed_pending_and_budget_owners_preserved": true,
+    "deleted_cost_sequence_highwater_preserved": true,
+    "held_and_future_leases_preserve_generation_across_rollback": true,
+    "implicit_sqlite_reopen_refused": true,
+    "issued_cursor_continues_after_migration": true,
+    "original_sqlite_and_artifacts_unchanged": true,
+    "published_target_refuses_remigration_without_effect": true,
+    "restart_preserves_publication_release_and_unfinished_owner": true
+  },
+  "client_session_counts": [
+    23,
+    5
+  ],
+  "compared_migrated_rows": {
+    "artifacts": 61,
+    "contexts": 2,
+    "costs": 23,
+    "cursors": 1,
+    "execution_budgets": 2,
+    "leases": 1,
+    "profiles": 8,
+    "requests": 21,
+    "slots": 1,
+    "versions": 2
+  },
+  "full_result": {
+    "bytes": 268339,
+    "sha256": "de10389582e45cedf67fb209fdd361b5108518fd5b8d31ee117f77eb83aed8be"
+  },
+  "held_lease": {
+    "artifact": {
+      "id": "a-0b950c4858dd43b9af8dd1a9799c35ab",
+      "sha256": "30e86346cc263e58da246d5f46a1f036cb570a9d98a01bf1221ac34f02078727",
+      "uri": "hia://artifacts/2ac4ed0302414b1b81f461464451ef7a"
+    },
+    "generation": "1",
+    "id": "lease-2509b194bc8f472fabb444381293bb44",
+    "slot": "migrated-slot"
+  },
+  "hosted_legacy_fixture_and_service_policy": true,
+  "installation_unchanged": true,
+  "lease_calls": [
+    {
+      "artifact": {
+        "id": "a-0b950c4858dd43b9af8dd1a9799c35ab",
+        "sha256": "30e86346cc263e58da246d5f46a1f036cb570a9d98a01bf1221ac34f02078727",
+        "uri": "hia://artifacts/2ac4ed0302414b1b81f461464451ef7a"
+      },
+      "generation": "1",
+      "status": "returned",
+      "termination_confirmed": true,
+      "values": [
+        1
+      ]
+    },
+    {
+      "artifact": {
+        "id": "a-0b950c4858dd43b9af8dd1a9799c35ab",
+        "sha256": "30e86346cc263e58da246d5f46a1f036cb570a9d98a01bf1221ac34f02078727",
+        "uri": "hia://artifacts/2ac4ed0302414b1b81f461464451ef7a"
+      },
+      "generation": "1",
+      "status": "returned",
+      "termination_confirmed": true,
+      "values": [
+        1
+      ]
+    },
+    {
+      "artifact": {
+        "id": "a-c1e26d8bd6514394a7339c8bcca4bc8b",
+        "sha256": "e1f09150a0ca7fa1be59444ecb3c1f9f337559cbaff950a1a5418e7c5faa3224",
+        "uri": "hia://artifacts/35446ebc61ef461b9257a598dcfda09d"
+      },
+      "generation": "0",
+      "status": "returned",
+      "termination_confirmed": true,
+      "values": [
+        1
+      ]
+    }
+  ],
+  "migration": {
+    "audit": {
+      "bytes": 46300324,
+      "sha256": "788b306336fd019c8c4f447b66277aa4ed6a3aec130593a5a25ee95474208b2a"
+    },
+    "command": [
+      "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/installed/store/0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0/hia-sqlite-migrate",
+      "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/run-v3/legacy",
+      "state.sqlite3",
+      "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/run-v3/legacy/artifacts",
+      "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/run-v3/migrated",
+      "2",
+      "34600"
+    ],
+    "durable_receipt_words": [
+      61,
+      2,
+      1
+    ],
+    "returncode": 0,
+    "stdout": {
+      "bytes": 32,
+      "sha256": "3c1140e497cb73e9b95641486f12d0bbf578f3d87057a9240d298cb015d1d168"
+    }
+  },
+  "migration_and_persistent_store_are_actual_native_executables": true,
+  "migration_timeout_seconds": 15,
+  "native_invocation_timeout_ms": 10000,
+  "native_measurement": {
+    "metric": "artifact_bytes",
+    "native_correctness_scope": "frozen workload return/trap behavior and all external snapshot bytes; VM first-trap/resource observations recorded separately",
+    "outcome": "unchanged",
+    "planned_cases": 256,
+    "planned_workload_complete": true,
+    "universal_equivalence_or_native_refinement_proved": false
+  },
+  "native_measurement_keys": [
+    "baseline_artifact",
+    "baseline_value",
+    "candidate_artifact",
+    "candidate_value",
+    "context",
+    "improvement_ratio",
+    "measurement_scope",
+    "metric",
+    "native_correctness_scope",
+    "native_runs",
+    "objective",
+    "observations",
+    "outcome",
+    "planned_cases",
+    "planned_workload_complete",
+    "reference_runs",
+    "reference_wall_ns",
+    "schema",
+    "universal_equivalence_or_native_refinement_proved",
+    "workload"
+  ],
+  "native_runs": {
+    "baseline": {
+      "normal": {
+        "pid": null,
+        "status": "returned",
+        "termination_confirmed": true,
+        "termination_state": null,
+        "wall_ns": "97953354"
+      },
+      "normal_fields": [
+        "report",
+        "returncode",
+        "started",
+        "status",
+        "stderr_sha256",
+        "stdout_sha256",
+        "termination_confirmed",
+        "wall_ns"
+      ],
+      "report_shape": {
+        "keys": [
+          "artifact_sha256",
+          "complete",
+          "completed_cases",
+          "measured_calls",
+          "observations",
+          "planned_cases",
+          "repetitions",
+          "schema",
+          "timing_scope",
+          "total_native_ns",
+          "warmup"
+        ]
+      },
+      "total_native_ns": "113876",
+      "traps": []
+    },
+    "candidate": {
+      "normal": {
+        "pid": null,
+        "status": "returned",
+        "termination_confirmed": true,
+        "termination_state": null,
+        "wall_ns": "99118128"
+      },
+      "normal_fields": [
+        "report",
+        "returncode",
+        "started",
+        "status",
+        "stderr_sha256",
+        "stdout_sha256",
+        "termination_confirmed",
+        "wall_ns"
+      ],
+      "report_shape": {
+        "keys": [
+          "artifact_sha256",
+          "complete",
+          "completed_cases",
+          "measured_calls",
+          "observations",
+          "planned_cases",
+          "repetitions",
+          "schema",
+          "timing_scope",
+          "total_native_ns",
+          "warmup"
+        ]
+      },
+      "total_native_ns": "65917",
+      "traps": []
+    }
+  },
+  "new_full_entry_not_continuation": true,
+  "old_release_retired": false,
+  "original_native_source_tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
+  "original_v1_and_v2_remain_hold": true,
+  "private_supply": {
+    "archive_installed_directory_entries": {},
+    "copy_manifest_sha256": "cc389f75ec71cfe5cdd583b75bdae80793693c3f01e1abb704a1fc0639eb53cf",
+    "directories": {
+      "bytes": 30636,
+      "path": "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/SUPPLY-DIRECTORIES.json",
+      "sha256": "8bb11520d5388326edcd1b13845687f2f44646c5dfabaef0a5fd4956d6dda37f"
+    },
+    "file_count": 672,
+    "files": {
+      "bytes": 248310,
+      "path": "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/SUPPLY-FILES.json",
+      "sha256": "445c47c36be544058fae1c4ba23542b27b03a02303e4b527160ff75958a8df3f"
+    },
+    "hardlinks_used": false,
+    "native_installer_reexecuted": false,
+    "original_directory_metadata_recovered": false,
+    "private_release_directory": "/home/qian-qi/hia-audit-38b4-20261211/core05-native-migration-consumer-v3/installed/store/0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+    "private_release_final_mode": 320,
+    "private_release_previous_mode": 448,
+    "schema": "hepta.audit.private-native-store-supply.v1",
+    "scope": "same file bytes and modes; separately observed new directory identities, not an unchanged physical original installation",
+    "sealed_directory_requirement": "original hepta/hia_agent_store_native.py:release_identity requires exact owned 0500; no guard changed",
+    "shared_supply_modified": false,
+    "source_commit": "c70309069c56a222cd08d1cea93c6a50d159deb7"
+  },
+  "production_activated": false,
+  "qualifier": {
+    "bytes": 22059,
+    "sha256": "e421f21aac0975dd59601b91c2c71946744ed8c51557d89739116e5989e15e30"
+  },
+  "repeat": {
+    "audit": {
+      "bytes": 43391060,
+      "sha256": "8afe19ab46ebbabfc16328c15f9a7aa8b1db88e477ae85b67fb916189d2822ba"
+    },
+    "returncode": 65,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "rollback": {
+    "active_artifact": {
+      "id": "a-c1e26d8bd6514394a7339c8bcca4bc8b",
+      "sha256": "e1f09150a0ca7fa1be59444ecb3c1f9f337559cbaff950a1a5418e7c5faa3224",
+      "uri": "hia://artifacts/35446ebc61ef461b9257a598dcfda09d"
+    },
+    "current": {
+      "epoch": "2",
+      "generation": "0"
+    },
+    "future_calls_only": true,
+    "past_effects_reversed": false,
+    "previous": {
+      "epoch": "1",
+      "generation": "1"
+    },
+    "rollback_receipt": {
+      "id": "a-bd967806f8344ad3a104bf4bfe88d84e",
+      "sha256": "e8cead0571478670ac3322bbdabae6926a779b47a631188385fa7bb38a9b5a6d",
+      "uri": "hia://artifacts/c201246017a8452f899f2e840bd6be42"
+    },
+    "target_slot": "migrated-slot"
+  },
+  "schema": "hepta.hia.agent-store-migration-consumer.v1",
+  "scope": "OFFLINE_SQLITE_TO_HIA_NATIVE_STORE_WITH_LOCAL_AGENT_CONSUMERS",
+  "source_candidate": "ffe9860ad88bd2b254be2a0d182667f20d084db4",
+  "source_commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+  "source_row_count_total": 122,
+  "source_row_counts": {
+    "artifacts": 61,
+    "contexts": 2,
+    "costs": 23,
+    "cursors": 1,
+    "execution_budgets": 2,
+    "leases": 1,
+    "profiles": 8,
+    "requests": 21,
+    "slots": 1,
+    "versions": 2
+  },
+  "source_tree": "e2fd97f6eece8318e8634444e4c8d42c9f67ca3f",
+  "source_unchanged": true,
+  "status": "PASS",
+  "summary_supersedes_convenience_projection_only": "SUMMARY.json projected native_runs one level too high; original RESULT and all execution records unchanged",
+  "uncertain_operations_replayed_or_recovered": false,
+  "unfinished_budget": {
+    "context_id": "ctx-35dc5cfc51c84ce2b41a122287e30eb9",
+    "execution_authority_granted": false,
+    "historical_completion_receipt": false,
+    "owner": "offline-migration-retained-original-owner",
+    "record_exists": true,
+    "used_native_ns": "197071482"
+  },
+  "unfinished_request": {
+    "digest": "6e398093b48ffb377f4fe970f82496bf2e6b675ddf9f5550b5e3d8c135e69b22",
+    "key": "100cb6275ad2c236e7bac95111070b0b98ddce02d0d3988c25b459885cfbb281",
+    "origin": "actual journal_reserve deliberately left without completion",
+    "terminal_result_fabricated": false
+  },
+  "wall_elapsed_ns": 24722555147,
+  "whole_worker_qualified": false
+}
