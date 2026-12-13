@@ -4,7 +4,8 @@ import base64, hashlib, json, os, platform, re, shutil, signal, stat, subprocess
 from pathlib import Path, PurePosixPath
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "audit/retained-consumer-bd2-metadata-a6095"
+BRANCH = "audit/retained-consumer-bd2-tools-a6095"
+CONTROLLER_PARENT = "68f303944298e565a22edc637fae8321262ba89f"
 BASE = "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab"
 BASE_TREE = "ac7b49753e4df6bd04a03503cbd3432778d7bce0"
 AUTHORED_TREE = "e3465576b5e39077ec92d9f12ea087ebd6cd022f"
@@ -37,12 +38,13 @@ INPUTS = {
  "payload": ("authored-input.json", 408239, "4b92ec661dc2f188257cfc959bbcc4b2744af9bc2f50933b62e78fddb8421a02", "46cdcf93d86c04a614fd7f23c3519bf9178513b3"),
  "authored_inventory": ("authored-source-inventory.json", 542502, "cf3d057545d7cc1fd7e771fdf280c3a8857e56183263191e267e9cc6feb35a85", "03dfc0ee0fb2985d03ccb7582d6a24af23340c68"),
  "authority_paths": ("source-authority-paths.json", 45744, "85aa9548f1f7fc4f49af29810e2c56a2dbd87248f9c99fa540e24f28b6d26b6e", "7a25d6c352fa9633a566ee9a4d06913f9289589a"),
- "generation_method": (GENERATOR, 18390, "b2d2b14125c03c8ada3ae1efad56617c85a26dfd0887ec6ecefafc39930dd6fa", "0c605147da643d7cd3be2f284b788dc6b5577efa"),
+ "generation_method": (GENERATOR, 22098, "399fa07d49d8b1aaaf8e057d43bf8932c93c232482849f10f68df9ebb89fb4ca", "0576e61d19a70483d1d45782392278e86d1d44ed"),
 }
 START = time.monotonic()
 DEADLINE = START + 90
 OUT = None
 COMMANDS = []
+TOOL_OBSERVATIONS = []
 os.umask(0o077)
 
 def require(value, message):
@@ -195,15 +197,75 @@ def git_metadata(root):
 def same_git(root, expected):
     require(git_metadata(root) == expected, "live HEAD/index changed")
 
-def tool(path):
-    path = Path(path).resolve(strict=True)
-    before = path.lstat()
-    require(before.st_uid in (0, os.geteuid()) and before.st_mode & 0o111, "ordinary current executable required")
-    raw, _ = read(path, maximum=128 << 20, owner=before.st_uid)
-    return {"path": str(path), "uid": before.st_uid, **identity(raw)}
+PREINSTALLED_TOOL_CLASS = "github-hosted-fixed-preinstalled-dependency.v1"
+PREINSTALLED_TOOLS = {
+    "python": ("/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14", 16 << 20),
+    "git": ("/usr/bin/git", 128 << 20),
+}
+
+def tool_stat(info):
+    return {name: getattr(info, "st_" + name) for name in
+        ("dev", "ino", "mode", "uid", "gid", "nlink", "size", "mtime_ns", "ctime_ns")}
+
+def read_preinstalled_tool(invocation, kind, observations):
+    # This shared dependency class does not change private input/evidence readers.
+    # Positive hard-link counts are allowed only for these two exact resolved tools.
+    row = {"kind": kind, "requested_path": str(invocation),
+        "dependency_class": PREINSTALLED_TOOL_CLASS, "status": "STARTED"}
+    observations.append(row)
+    try:
+        remaining()
+        require(kind in PREINSTALLED_TOOLS, "fixed preinstalled tool kind required")
+        expected, maximum = PREINSTALLED_TOOLS[kind]
+        row.update(expected_resolved_path=expected, maximum_bytes=maximum,
+            hard_link_policy="positive; shared preinstalled tool, not private single-link custody")
+        requested = Path(invocation)
+        require(requested.is_absolute(), "absolute preinstalled tool invocation required")
+        path = requested.resolve(strict=True)
+        row["resolved_path"] = str(path)
+        require(str(path) == expected, "preinstalled tool resolved path is not allowlisted")
+        before = path.lstat()
+        row["before"] = tool_stat(before)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink >= 1
+            and before.st_uid in (0, os.geteuid()) and before.st_mode & 0o111
+            and not before.st_mode & 0o022 and 0 <= before.st_size <= maximum,
+            "fixed preinstalled executable custody refused: " + str(path))
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd); row["opened"] = tool_stat(opened)
+            require(signature(opened) == signature(before), "preinstalled tool changed before open")
+            chunks = []; total = 0
+            while True:
+                remaining()
+                block = os.read(fd, min(1 << 20, maximum + 1 - total))
+                if not block: break
+                chunks.append(block); total += len(block)
+                require(total <= maximum, "preinstalled tool byte limit")
+            raw = b"".join(chunks)
+            after = os.fstat(fd); row["after_fd"] = tool_stat(after)
+            require(total == before.st_size and signature(after) == signature(before),
+                "preinstalled tool changed during read")
+        finally:
+            os.close(fd)
+        after_path = path.lstat(); row["after_path"] = tool_stat(after_path)
+        require(signature(after_path) == signature(before)
+            and requested.resolve(strict=True) == path, "preinstalled tool path changed")
+        remaining()
+        row.update(status="PASS", content={"bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()})
+        return raw, before, path
+    except BaseException as error:
+        row.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        raise
+
+def tool(path, *, kind):
+    raw, before, resolved = read_preinstalled_tool(path, kind, TOOL_OBSERVATIONS)
+    return {"path": str(resolved), "kind": kind, "uid": before.st_uid,
+        "dependency_class": PREINSTALLED_TOOL_CLASS, "stat": tool_stat(before), **identity(raw)}
 
 def executable_unchanged(pin):
-    require(tool(pin["path"]) == pin, "observed executable changed")
+    require(tool(pin["path"], kind=pin["kind"]) == pin, "observed executable changed")
 
 def command(argv, cwd, stdin=None, env=None, allow_stderr=False):
     remaining()
@@ -330,7 +392,7 @@ def load_inputs(here):
         and plan["enabled"] is True and plan["status"] == "FINALIZED_FOR_ONE_METADATA_RUN",
         "metadata plan disabled")
     require(plan["repository"] == REPOSITORY and plan["branch"] == BRANCH
-        and plan["controller_parent"] == BASE
+        and plan["controller_parent"] == CONTROLLER_PARENT
         and plan["consumer_parent"] == {"commit": BASE, "tree": BASE_TREE, "files": 3229, "bytes": 84710966}
         and plan["producer_source"] == {"commit": PRODUCER, "tree": PRODUCER_TREE, "files": 3214, "bytes": 83994755}
         and plan["authored_tree"] == {"sha": AUTHORED_TREE, "files": 3231, "bytes": 84782050, "generated_contract_pending": True},

@@ -6,6 +6,7 @@ after the separately frozen actual binding enables a new private checkout.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from copy import deepcopy
 from hashlib import sha1, sha256
 import json
@@ -95,6 +96,69 @@ def read_file(path, *, owner=None, maximum=16 << 20):
     require(signature(path.lstat()) == signature(before), "input path changed")
     remaining()
     return raw, before
+
+
+PREINSTALLED_TOOL_CLASS = "github-hosted-fixed-preinstalled-dependency.v1"
+PREINSTALLED_TOOLS = {
+    "python": ("/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14", 16 << 20),
+    "git": ("/usr/bin/git", 128 << 20),
+}
+
+def tool_stat(info):
+    return {name: getattr(info, "st_" + name) for name in
+        ("dev", "ino", "mode", "uid", "gid", "nlink", "size", "mtime_ns", "ctime_ns")}
+
+def read_preinstalled_tool(invocation, kind, observations):
+    # This shared dependency class does not change private input/evidence readers.
+    # Positive hard-link counts are allowed only for these two exact resolved tools.
+    row = {"kind": kind, "requested_path": str(invocation),
+        "dependency_class": PREINSTALLED_TOOL_CLASS, "status": "STARTED"}
+    observations.append(row)
+    try:
+        remaining()
+        require(kind in PREINSTALLED_TOOLS, "fixed preinstalled tool kind required")
+        expected, maximum = PREINSTALLED_TOOLS[kind]
+        row.update(expected_resolved_path=expected, maximum_bytes=maximum,
+            hard_link_policy="positive; shared preinstalled tool, not private single-link custody")
+        requested = Path(invocation)
+        require(requested.is_absolute(), "absolute preinstalled tool invocation required")
+        path = requested.resolve(strict=True)
+        row["resolved_path"] = str(path)
+        require(str(path) == expected, "preinstalled tool resolved path is not allowlisted")
+        before = path.lstat()
+        row["before"] = tool_stat(before)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink >= 1
+            and before.st_uid in (0, os.geteuid()) and before.st_mode & 0o111
+            and not before.st_mode & 0o022 and 0 <= before.st_size <= maximum,
+            "fixed preinstalled executable custody refused: " + str(path))
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd); row["opened"] = tool_stat(opened)
+            require(signature(opened) == signature(before), "preinstalled tool changed before open")
+            chunks = []; total = 0
+            while True:
+                remaining()
+                block = os.read(fd, min(1 << 20, maximum + 1 - total))
+                if not block: break
+                chunks.append(block); total += len(block)
+                require(total <= maximum, "preinstalled tool byte limit")
+            raw = b"".join(chunks)
+            after = os.fstat(fd); row["after_fd"] = tool_stat(after)
+            require(total == before.st_size and signature(after) == signature(before),
+                "preinstalled tool changed during read")
+        finally:
+            os.close(fd)
+        after_path = path.lstat(); row["after_path"] = tool_stat(after_path)
+        require(signature(after_path) == signature(before)
+            and requested.resolve(strict=True) == path, "preinstalled tool path changed")
+        remaining()
+        row.update(status="PASS", content={"bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()})
+        return raw, before, path
+    except BaseException as error:
+        row.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        raise
 
 
 def exact_reference(ref, *, owner=None):
@@ -292,7 +356,8 @@ def main():
               "authored_tree": AUTHORED_TREE, "commands": [], "budgets": binding["budgets"],
               "official_generation_only": True, "source_tests_executed": False,
               "native_images_executed": False, "solver_executed": False,
-              "device_execution": False, "qualification_transfer": False}
+              "device_execution": False, "qualification_transfer": False,
+              "tool_observations": []}
     before = None
     try:
         inventory_raw, _ = exact_reference(binding["source_inventory"])
@@ -312,8 +377,10 @@ def main():
                 "observed interpreter required")
         require(type(python["uid"]) is int and python["uid"] in (0, os.geteuid()),
                 "observed ordinary system or task interpreter")
-        pyraw, pyinfo = exact_reference({key: python[key] for key in ("path", "size", "sha256")},
-                                       owner=python["uid"])
+        pyraw, pyinfo, pypath = read_preinstalled_tool(python["path"], "python", report["tool_observations"])
+        require(str(pypath) == python["path"] and len(pyraw) == python["size"]
+                and sha256(pyraw).hexdigest() == python["sha256"] and pyinfo.st_uid == python["uid"],
+                "exact fixed interpreter identity")
         require(Path(python["path"]).resolve() == Path(python["path"])
                 and pyinfo.st_mode & 0o111
                 and Path(sys.executable).resolve() == Path(python["path"]),
@@ -355,8 +422,9 @@ def main():
         after = source_snapshot(root, after_expected)
         require(metadata_snapshot(root, binding["live_metadata"]) == before_meta,
                 "live HEAD or index changed")
-        pyafter, _ = read_file(python["path"], owner=python["uid"])
-        require(pyafter == pyraw, "interpreter bytes changed")
+        pyafter, after_info, after_path = read_preinstalled_tool(python["path"], "python", report["tool_observations"])
+        require(pyafter == pyraw and after_path == pypath and signature(after_info) == signature(pyinfo),
+                "interpreter bytes or observed custody changed")
         require(read_file(args.binding)[0] == binding_raw, "binding bytes changed")
         require(read_file(Path(__file__).resolve())[0] == own_raw, "method bytes changed")
         require(exact_reference(binding["source_inventory"])[0] == inventory_raw

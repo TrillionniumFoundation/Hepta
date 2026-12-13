@@ -266,7 +266,7 @@ def main():
         "artifact_only": artifact_only, "artifact_upload_not_observed_by_this_process": True,
         "diagnostic": diagnostic, "qualified": False, "source_tests_executed": False,
         "producer_22_objects": None, "actual_macos_result": None, "actual_android_result": None,
-        "commands": c.COMMANDS}
+        "commands": c.COMMANDS, "tool_observations": c.TOOL_OBSERVATIONS}
     emit("HIA_RETAINED_CONSUMER_BEGIN", {k: v for k, v in receipt.items() if k not in ("files", "artifact_only", "commands")})
     for name, pin in members.items():
         raw = c.original(pin)

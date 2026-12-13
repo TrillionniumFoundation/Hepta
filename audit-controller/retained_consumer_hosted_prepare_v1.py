@@ -13,6 +13,7 @@ if len(context_raw) != pin["bytes"] or hashlib.sha256(context_raw).hexdigest() !
 spec = importlib.util.spec_from_file_location("retained_hosted_common", context_path)
 c = importlib.util.module_from_spec(spec); sys.modules[spec.name] = c; spec.loader.exec_module(c)
 TASK = None
+PREPARATION = None
 REPORT = {"schema": "hepta.audit.retained-bd2-hosted-preparation.v1", "status": "FAIL",
     "qualification_executed": False, "source_tests_executed": False,
     "native_images_executed": False, "solver_executed": False, "device_execution": False}
@@ -21,7 +22,7 @@ def controller_identity(controller, binary, files, destination):
     before = c.git_metadata(controller)
     commit = c.git(binary, controller, ["rev-parse", "--verify", "HEAD"]).decode().strip()
     lineage = c.git(binary, controller, ["rev-list", "--parents", "-n", "1", "HEAD"]).decode().strip().split()
-    c.require(commit == os.environ["GITHUB_SHA"] and lineage == [commit, c.BASE],
+    c.require(commit == os.environ["GITHUB_SHA"] and lineage == [commit, c.CONTROLLER_PARENT],
         "actual controller must have the declared single ordinary parent")
     private_index = destination / "controller-observation.index"
     c.create(private_index, c.original(before["index"]))
@@ -31,25 +32,28 @@ def controller_identity(controller, binary, files, destination):
     tree = c.git(binary, controller, ["write-tree"], index=private_index).decode().strip()
     c.require(tree == c.tree(expected), "actual controller tree differs")
     c.same_git(controller, before)
-    return {"commit": commit, "parent": c.BASE, "tree": tree, "raw_git": before,
+    return {"commit": commit, "parent": c.CONTROLLER_PARENT, "tree": tree, "raw_git": before,
         "private_observation_index": c.reference(private_index)}
 
 def main():
-    global TASK
+    global TASK, PREPARATION
     c.require(len(sys.argv) == 1, "no caller-selected source or method arguments")
     environment = c.observed_environment()
     (plan_raw, plan, manifest_raw, manifest, files, payload,
         base, authored, authority) = c.load_inputs(HERE)
-    c.require(sys.executable and shutil.which("git"), "already-installed Python and Git required")
-    python = c.tool(sys.executable); git = c.tool(shutil.which("git"))
     TASK = c.task_path()
     c.require(not TASK.exists() and not TASK.is_symlink(), "new one-shot metadata task required")
     c.mkdir(TASK)
     evidence = c.mkdir(TASK / "evidence")
     preparation = c.mkdir(evidence / "preparation"); c.OUT = preparation
+    PREPARATION = preparation
     materials = c.mkdir(TASK / "materials")
     REPORT.update(environment=environment, budgets=plan["metadata_limits"]["prepare"],
-        tools={"python": python, "git": git}, actual_generated_tree=None)
+        tool_observations=c.TOOL_OBSERVATIONS, actual_generated_tree=None)
+    c.require(sys.executable and shutil.which("git"), "already-installed Python and Git required")
+    python = c.tool(sys.executable, kind="python")
+    git = c.tool(shutil.which("git"), kind="git")
+    REPORT["tools"] = {"python": python, "git": git}
     REPORT["capacity"] = c.capacity(TASK)
     REPORT["python_version_stdout"] = c.command([python["path"], "--version"], TASK).decode()
     c.require(REPORT["python_version_stdout"].strip() == "Python 3.14.10", "actual selected interpreter version differs")
@@ -184,10 +188,16 @@ if __name__ == "__main__":
     except BaseException as error:
         REPORT.update(status="FAIL", error_type=type(error).__name__, error=str(error),
             traceback=traceback.format_exc(), commands=c.COMMANDS,
+            tool_observations=c.TOOL_OBSERVATIONS,
             seconds=__import__("time").monotonic()-c.START, actual_generated_tree=None)
-        if TASK is not None and (TASK / "evidence/preparation").is_dir():
-            failure = TASK / "evidence/preparation/failure.json"
-            if not failure.exists():
-                with failure.open("xb") as stream: stream.write(c.wire(REPORT))
+        if PREPARATION is not None:
+            try:
+                c.directory(PREPARATION)
+                failure = PREPARATION / "failure.json"
+                fd = os.open(failure, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(c.wire(REPORT)); stream.flush(); os.fsync(stream.fileno())
+            except BaseException as preservation_error:
+                REPORT["failure_preservation_error"] = type(preservation_error).__name__ + ": " + str(preservation_error)
         print(json.dumps(REPORT, sort_keys=True), flush=True)
     raise SystemExit(code)
