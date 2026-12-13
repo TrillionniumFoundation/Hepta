@@ -1,73 +1,52 @@
 # HIA: current implementation and acceptance
 
-HIA has an independent typed abstract-assembly language, direct machine-code paths and a bounded selfhosting compiler. Whole backend/Core/product migration, unconditional safety and universal Rust/C++ performance superiority remain unestablished.
+HIA has an independent typed abstract-assembly language, direct machine-code paths and bounded compiler selfhosting. Whole backend/Core/product migration, unconditional safety and universal Rust/C++ performance superiority remain open.
 
-[Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Current blockers and evidence](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
+[Chinese architecture decisions](audit/HIA_ARCHITECTURE_DECISIONS_V23_ZH.md) · [Full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Current blockers and evidence](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
 
-Frozen snapshot: **2026-12-13T07:14:28Z**. Audit section21 and JSON latest_followup_v22 govern this state. Prior snapshots remain historical; source authoring, metadata, qualifications and device execution keep their own identities.
+Frozen snapshot: **2026-12-13T08:54:05Z**. Audit section22 and JSON latest_followup_v23 govern this state. Previous snapshots retain their original outcomes.
 
-## Published products and new source
+## Actual publications and results
 
-| Source | Actual evidence | Remaining gates |
+| Subject | Verified state | Remaining gate |
 | --- | --- | --- |
-| Keyword bd2/ac7, [PR1296](https://github.com/TrillionniumFoundation/Hepta/pull/1296) | Original Source/Native/Formal/NDU results retained | General module/Core migration |
-| Typed9e6/aecd, [PR1297](https://github.com/TrillionniumFoundation/Hepta/pull/1297) | Exact original metadata and16-path product; original failures retained | Confirmed Source registration failure; separate old PR Native keyword failure awaits its own originals |
-| Author preview [9f76ded](https://github.com/TrillionniumFoundation/Hepta/commit/9f76ded83401d8cb798e38eab6f9e466b3ed4882) | 40 paths,22 new; complete3259-file actual tree matched independently | Six official generated files and full original product qualifications |
-| Consumer e857/d72f, [PR1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) | Both original Source jobs, two Formal jobs and PR NDU succeeded | Both original Native jobs still in progress at last owned observation; new real objects/devices pending |
-| Six native owners048/146b, [PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295) | Earlier Source/cold/native and full nested acceptance retained | Fresh same-source platform objects/device acceptance |
-| Runtime23aa/fcbbc, [PR460](https://github.com/TrillionniumFoundation/hepta-runtime/pull/460) | Four old original lanes passed with048 pairing | New Typed catalog, new full CI and actual installed pair |
+| Hepta [c673187](https://github.com/TrillionniumFoundation/Hepta/commit/c6731872ef49825d557d4126a0d04dedd4c7613d) | Nine fixes over9f76; unified43 author files; actual3259 files/85420654 B,tree5b4e | New official generated files and same-source qualification |
+| Runtime [fbf1a55](https://github.com/TrillionniumFoundation/hepta-runtime/commit/fbf1a551202bdb0b3270f331b08ff9485e5a64db) | Five Rust files and one document over23aa; actual5366 files/163787917 B,tree88b61 | Official new catalog, derived files, full CI and actual installed pair |
+| Old40-author de049 metadata | run49079230701/job150970210538 SUCCESS;5 official commands twice,idempotent;88 complete inline records/253212 B | Six full raw derived files and original full map; reconstructed tree is not a product commit |
+| New43-author [ef60d2f](https://github.com/TrillionniumFoundation/Hepta/commit/ef60d2faf2d42a62cbfbba16d088b42dc81ec3c5) | Exact8-file controller;43 authors+6 allowed derived=49 paths | run49088766304/job151000256578 queued |
+| Consumer e857/d72f, [PR1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) | All7 tracked original Source/Native/Formal/NDU jobs passed | Fresh actual objects and device execution |
+| Runtime23aa/048, [PR460](https://github.com/TrillionniumFoundation/hepta-runtime/pull/460) | Four original paired lanes passed | New Typed pair remains separate |
+| Host843 | Original prepare returncode1;producer skipped;zero new22 objects | Full original summary and new first cause unread;new target runs0 |
 
-[Actual publication and original API records](audit/evidence/v22/publication-and-original-observations.json).
+The two author previews use [skip ci]. Neither is generated-source or product acceptance. Hepta's resource discovery and multi-role source mapping are corrected. Six fixture/CLI adapters explicitly serialize known Path values; the public text-only guard stays strict. Original test method IDs remain, with24 invalid-input subcases inside one existing method. [Root source review](audit/evidence/v23/hepta-nine-source-repairs-root-review.json).
 
-## Typed source and official generation
+Runtime has **six actual authors**, not nine. Catalog and two workflow-pin rows still have null after/content; their old bytes and two official derived files remain. Root compared all5951 tree entries and5366 blobs with the reviewed full map. [Root publication review](audit/evidence/v23/runtime-six-source-publication-root-review.json) · [Complete publication receipt](audit/evidence/v23/runtime-six-source-publication.json).
 
-The40-path preview covers Typed service/worker routes, helper native frontend, installed package controls, producer-state/graph dependency separation and bounded V8 leaf translation checks. It includes Python authoring/adapters;40 files is not a full HIA rewrite count. [Authoring review](audit/evidence/v22/source-authoring-root-review.json).
+## Native6 cause and exact original evidence
 
-Three Source and three Native service/worker controls are authored but unexecuted. They include actual sdist/wheel/installed-outside-checkout and real worker subprocess paths. For the two-module fixture, the whole emit request expects graph2/object2/linker1; builder-only graph1 is a different scope. Full-session expectation is graph5/object2/linker1. [Wiring review](audit/evidence/v22/service-worker-controls-root-review.json).
+Original Native6 run49056849391/job150898896108 failed before any test:0 tests,1 setUpClass ERROR,returncode1,no timeout,complete owner cleanup/ECHILD. Original traceback and exact caller/guard source identify a Path supplied to an explicit-text API. Root independently checked34 complete files/172165 B, without claiming the whole ZIP or every member. The source repair is not a new test pass. The old keyword matrix failure still needs its own originals. [Original review](audit/evidence/v23/native6-original-root-review.json).
 
-Controller [de04918](https://github.com/TrillionniumFoundation/Hepta/commit/de04918319eafe4edc1a1b2c50ccc4ad922e42d8), run49079230701/job150970210538, is queued at its original observation. It uses exact9e6, five official generators twice,40 exact authors and six allowed generated files. Expected3260 files,1062 authority/1063 closure,38 Core import paths and95 loader IDs are predictions, not executed test results. Other retained generators and original Core/Formal gates remain separate.
+Both consumer Native logs independently contain54 unittest groups,1559 result records,1436 distinct IDs,3 multiline descriptions and82 successful API steps. PR checkout df68ededed12d14eb1b1543f399d916bfd811211 and push e857 have the same d72f tree and identical test/outcome sequences. Large nested owner artifacts remain outside this full-read claim. [Root review](audit/evidence/v23/consumer-native-originals-root-review.json) · [PR originals](audit/evidence/v23/consumer-pr-native-original.json) · [Push originals](audit/evidence/v23/consumer-push-native-original.json).
 
-Owner180+3 and collector60 seconds remain. The fixed input HTTP envelope changed to2MiB for the actual1112703-byte input. The complete encoded inline subset is capped at448KiB; each member at128KiB; omissions are explicit and whole originals are never truncated. GitHub infrastructure log size is observed separately. Product publication requires six actual generated byte streams, full map and actual tree joined to the exact40 authors and original9e6 map. [Root activation review](audit/evidence/v22/unified-metadata-root-review.json) · [Readback plan](audit/evidence/v22/unified-metadata-readback-plan.json).
+## Generation and readback limits
 
-## Actual Runtime results and new dependency
+Old40 metadata reported actual17 selectors/95 loaded definitions,authority1062/closure1063 andCore38. It executed zero tests. The full Core gate remains deferred to original Source CI. Six actual derived identities total1406698 B; their complete raw bytes are pending. Root independently reconstructed candidate index tree c7f251768e059d62b8bb0b0d5382e58935c6ff84, which is not a published product commit or a full original map read. Old40 results do not qualify43 authors. [Original records](audit/evidence/v23/unified40-original-metadata-records.json) · [New43 controller review](audit/evidence/v23/unified43-controller-root-review.json).
 
-Old23aa four-lane success remains valid for its original source and048 pair. The new six-path17d route has no inherited qualification. The actual contract validates input before invoking the worker and validates output after receiving its response; the old catalog covers neither new Typed shape. This is a source/schema contradiction, not an invented Cargo failure. Keep the new positives; do not hand-relax the catalog. [Dependency review](audit/evidence/v22/runtime-typed-catalog-dependency-review.json) · [Routing review](audit/evidence/v22/runtime-typed-routing-root-review.json) · [Complete author draft](audit/evidence/v22/runtime-typed-routing-authoring.json).
+Read-only [501eb5e](https://github.com/TrillionniumFoundation/Hepta/commit/501eb5e2804cb3466040fd2b0587b17ceae88fc8),run49088940944/job151000798566,is queued. Its first probe opens zero members of one fixed6114690 B ZIP and observes six range identities.46 passing pure-V8 controls are reader validation only. [Probe review](audit/evidence/v23/de049-probe-root-review.json) · [Reader review](audit/evidence/v23/de049-frame-reader-root-review.json).
 
-Use the real new official Hepta catalog, original family/REA generators, complete source projection, new Rust CI and actual installed pair. A disabled official generation substep exists; the complete hosted controller and future source/catalog/backend/worker/pair identities remain pending. REA stays229 OPEN,0qualified,NOT_REVERIFIED. Old eight-flag regression is not a real new Typed MCP scene. [Continuation substep](audit/evidence/v22/runtime-continuation-disabled.json).
+Host843 failed at08:09:41Z. Its13277 B summary is unread; do not infer this cause from the older647fb sudo-symlink failure. Read-only [9ff538c](https://github.com/TrillionniumFoundation/Hepta/commit/9ff538ce91308e305d7c1342aaf2730e23ef72e6),run49086975216/job150994590486,is queued for the exact321093 B artifact. [Original failure](audit/evidence/v23/host048-original843-failure.json) · [Carrier review](audit/evidence/v23/host9ff-carrier-root-review.json).
 
-## Consumer Source/Formal/NDU acceptance
+Older sealed40 metadata49082448277/job150980295166 and keyword reader49074664990/job150981002112 remain queued at their recorded observation. Queue cause is unknown.
 
-Push Source150933796268 checked out exact e857; its eight distinct IDs match the definitions, Ran8/11.476s/OK and broad607/635.858s/OK succeeded. PR Source150934090564 passed the same8 IDs in11.328s. Its actual checkout is df68ededed12d14eb1b1543f399d916bfd811211, independently confirmed to have the same d72f tree as e857.
+## Next acceptance order
 
-Each Source job has27 successful API step records including Complete job;26 excludes that final record. Two original Formal jobs each passed112+20+12 verbose tests and recorded114 abstract Lean theorems. PR NDU succeeded without printing a subreport denominator. These are not new V8 Source20/SMT7 or whole implementation refinement. [Push Source](audit/evidence/v22/consumer-source8-original.json) · [PR Source](audit/evidence/v22/consumer-pr-source8-original.json) · [Count correction](audit/evidence/v22/consumer-source8-step-count-correction.json) · [Formal/NDU originals](audit/evidence/v22/consumer-initial-formal-ndu-originals.json).
+1. Accept new43-author official generation and all required raw derived files/map/tree.
+2. Qualify that frozen generated product through original Source/Core/Formal/cold/installed/Native/MCP gates.
+3. Copy the exact official new catalog to Runtime, run family/REA/format/full-source checks, full Rust CI and the actual installed pair. Keep all new positive controls.
+4. Read and repair the evidenced Host failure, produce fresh same-source objects, and verify target ABI, loaded bytes and actual device results.
+5. Continue general CFG/memory/resource/effect and canonical-authoring migration. The separate packet-v4 draft is not in the running43-author input and has no generation or qualification.
+6. Connect implementation-level proofs and measure actual agent/NDU/search/build/proof/runtime costs against fair Rust/C++ baselines.
 
-The synthetic22-object Source fixture is not a new producer run or target execution. New actual Mac/Android acceptance remains zero.
+The new Typed profile constructs a provenance-bound **unexecuted ELF**. Execution and adoption need a separate explicit contract. New Mac/Android qualification remains0;historical device results retain their source identity. FP/SIMD,JNI/Bionic apps,GPU/NPU,Windows PE and phone-hosted compilation remain unestablished. REA remains229 OPEN,0 qualified,NOT_REVERIFIED.
 
-## Host environment correction
-
-The original failed647fb preparation ZIP was fully recovered:303063 compressed bytes,26 members,894099 original raw bytes. Root independently verified framing, seven APIs and the ZIP. The actual failure was a root-owned /usr/bin/sudo symlink rejected by the unchanged canonical trusted-file guard. Its target was not recorded; no privileged operation had begun.
-
-The correction [843b8de](https://github.com/TrillionniumFoundation/Hepta/commit/843b8de4a1e8fae444071c4c9ec0d71b11256021) observes and binds the actual canonical target, then applies the original trusted guard and independent child checks. Eight files including six formal methods remain exact. Original fixed-Python metadata narrowing and deadlines remain. New run49079560780 is queued; capability, objects and device results remain unknown. [Full original failure](audit/evidence/v22/host048-original-artifact-and-first-failure.json) · [Root review](audit/evidence/v22/host048-sudo-canonical-root-review.json) · [Independent review](audit/evidence/v22/host048-sudo-canonical-peer-review.json).
-
-## Original failures and unread evidence
-
-V8 metadata49066860970 succeeded by API, but its single original log request returned Transport closed and zero log bytes. Its artifact remains unread; no generated-byte or Source20/SMT7 acceptance follows.
-
-Resource metadata49068986078 failed its first fixed Git blob GET with HTTP403 rate limit exceeded; commands=[] and no generation ran. A disabled fixed-checkout-input alternative is being authored without changing endpoints, credentials, permissions or original outcomes. [Actual failure log](audit/evidence/v22/resource-metadata-original-failure.log).
-
-The confirmed Source resource failure and old PR Native keyword-matrix failure must not share an unproved cause. The Native6/keyword carrier49074664990 and Helper original-reader49072805897 remain queued. Root independently passed115 pure-V8 reader controls,9 scoped accepts and106 rejects; that is method validation, not actual raw readback or product qualification. [Root reader review](audit/evidence/v22/failed-original-reader-root-review.json) · [Reader](audit/evidence/v22/failed-original-reader.js) · [Controls](audit/evidence/v22/failed-original-reader-controls.js) · [Dependencies](audit/evidence/v22/failed-original-reader-dependencies.json).
-
-## Remaining product acceptance
-
-1. Accept actual unified generated bytes/map/tree and close any exact input dependency.
-2. Publish the accepted product and complete original Source/Formal/cold/installed/native/MCP gates.
-3. Join the real catalog into Runtime, run family/REA/full-source checks, Rust CI and the actual installed pair.
-4. Complete Host preparation, real fresh objects and same-source Mac/Android runs.
-5. Continue HIA ownership migration for canonical authoring, general memory/resource/CFG modules, remaining hosted owners and durable callers.
-6. Establish target ABI/system/driver support and implementation-level proof links; measure full agent/NDU/search/build/proof/runtime costs against fair Rust/C++ baselines.
-
-FP/SIMD, JNI/Bionic apps, GPU/NPU, Windows PE and phone-hosted compilation remain unestablished. Same language source across targets is not one binary for all operating systems.
-
-## Repository ownership and cleanup
-
-Work remains on review branches. No main merge, production activation, whole-goal closure or40-hour elapsed claim is made. [Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/b07f22b5c5f4a97271ea4e4ba5b0bb74e7f886db/docs/CURRENT.md).
+Work stays on review branches. No main merge,production activation,whole-goal closure or40-hour elapsed claim is made. [Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/cd81b3f627a39b91d3c0291a9258683d4521d104/docs/CURRENT.md).

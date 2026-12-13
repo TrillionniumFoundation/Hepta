@@ -1,0 +1,136 @@
+{
+  "schema": "hepta.audit.host843-original-small-zip-root-review.v1",
+  "reviewed_at_utc": "2026-12-13 08:24:42 UTC",
+  "status": "REVIEWED_READ_ONLY_TRANSPORT_ACTIVATION_ONLY",
+  "author_bundle": {
+    "bytes": 78988,
+    "sha256": "1e9aa42a06d3b67f73c532e6d5374e0e96de299553715d4e5b9c21ca73c0cc33",
+    "git_blob": "fc534dcf1284436b57b6eb2dc2af3801a8896a28"
+  },
+  "original_failure_bundle": {
+    "bytes": 58541,
+    "sha256": "5436f9c7f3eba3edb784cfd36452e32b0c53d10828b3a3dd9ab81167a3646fb7",
+    "git_blob": "017170b4b2bc78450866d7d5071ecd5b0e4c8895"
+  },
+  "actual_comparison": {
+    "commit": "4474b51bd41e07cd4cdb791be18128a9b1a8e761",
+    "tree": "0aac4181ddbf53e78c97730d6ac378b1c735e884",
+    "all_three_before_full_GET_equal": true
+  },
+  "new_controller": {
+    "branch": "audit/small-original-zip-host048-v4-a6095",
+    "sole_parent": "843b8de4a1e8fae444071c4c9ec0d71b11256021",
+    "expected_tree": "cb470b29ef470440728d953d63e70ac092b10d9b",
+    "complete_files": [
+      {
+        "path": ".github/workflows/small-original-zip-a6095.yml",
+        "mode": "100644",
+        "bytes": 2252,
+        "sha256": "928cec8b6b3924da0e39a324de8c0b132dc5ad51175993205029b1ffd4db6d5a",
+        "git_blob": "a17376db61a37fc26e371f5753f13c13534b73a6"
+      },
+      {
+        "path": "audit-controller/read_small_original_zip.py",
+        "mode": "100644",
+        "bytes": 15614,
+        "sha256": "435abc8f85e6d86c4d265ffdfb2e080aaa8648d49f46812119e66a9a57d0b958",
+        "git_blob": "064a706de9a7c00b325bb41cb4c7c7175e3866e1"
+      },
+      {
+        "path": "audit-controller/small-original-input.json",
+        "mode": "100644",
+        "bytes": 1238,
+        "sha256": "c31705675a3198d5a0029411c6832ef624dc923426fff74c259498f0fd1affa4",
+        "git_blob": "b8c5b8545f3bb860e2f77a096e97af125439412c"
+      }
+    ]
+  },
+  "strict_replay": [
+    {
+      "path": ".github/workflows/small-original-zip-a6095.yml",
+      "hunks": 3
+    },
+    {
+      "path": "audit-controller/read_small_original_zip.py",
+      "hunks": 1
+    },
+    {
+      "path": "audit-controller/small-original-input.json",
+      "hunks": 1
+    }
+  ],
+  "root_reads": {
+    "complete_method_15614": true,
+    "complete_workflow_and_input": true,
+    "full_patch_4081": true,
+    "actual_parent_commit_tree_GET": true,
+    "actual_original_run_job_artifact_API_join": true,
+    "new_ref_observed_404": true
+  },
+  "source_delta": "Only the existing fixed carrier-ref literal changes in Python; all other transport byte limits, time limits, original API joins, output protocol and error handling remain exact.",
+  "activation_delta": [
+    "input.binding_finalized false to true",
+    "workflow job guard false to true",
+    "workflow INPUT_SHA to the exact activated input hash"
+  ],
+  "fixed_original": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "run": 49079560780,
+    "job": 150971254805,
+    "attempt": 1,
+    "head": "843b8de4a1e8fae444071c4c9ec0d71b11256021",
+    "head_tree": "73d56d729ed8e52eb2f1b7dac25ad2d7647b81c6",
+    "original_source_checkout": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "run_conclusion": "failure",
+    "job_conclusion": "failure",
+    "artifact": {
+      "id": 16663829181,
+      "name": "hia-048-platform-subjects-49079560780-1",
+      "bytes": 321093,
+      "sha256": "42b2a903a4822bf5017bade74a354e8b8952aa98600698ed5ca5672bb41cbd31",
+      "expired_at_observation": false
+    },
+    "original_summary_reference": {
+      "path": "/home/runner/work/_temp/hepta-048-platform-hosted-49079560780-1/preparation-summary.json",
+      "bytes": 13277,
+      "sha256": "551be5ab1c48790cd9de02eeb41ea00c7cb30256af4703bd19d2d0b9a617828b"
+    },
+    "original_log": {
+      "git_blob": "ae80ed442cdf37c755d78a66f87535bb15c48b00",
+      "bytes": 31257,
+      "sha256": "be7f2496265e29a7fb05ed2ab73c6dcf03d2a226624cb9786708c7bd42958e2e",
+      "original_requests": 1,
+      "full_get_equal": true
+    },
+    "terminal_observation_bundle": "017170b4b2bc78450866d7d5071ecd5b0e4c8895",
+    "original_first_cause": null,
+    "ZIP_or_summary_read": false
+  },
+  "preserved_limits": {
+    "whole_seconds": 60,
+    "cleanup_seconds": 3,
+    "zip_maximum_bytes": 5242880,
+    "actual_original_zip_bytes": 321093,
+    "frame_chunk_bytes": 3072,
+    "read_only_permissions": [
+      "contents:read",
+      "actions:read"
+    ],
+    "redirects": "One authenticated same-repository artifact API redirect; storage receives no Authorization header; no retry",
+    "archive_members_opened_by_carrier": 0
+  },
+  "scope": {
+    "original_prepare_failed": true,
+    "original_producer_skipped": true,
+    "new_producer_executions": 0,
+    "new_source_or_native_or_cold_or_solver_tests": 0,
+    "qualification_pass": false,
+    "actual_ZIP_received": false,
+    "original_failure_cause_known": false,
+    "product_ref_or_main_modified": false
+  },
+  "notes": [
+    "A successful carrier will mean exact preserved original compressed bytes only. Original run/job failure and continue-on-error preparation precision remain unchanged.",
+    "Later ZIP/framing policy must bind this actual321093-byte archive and future carrier run before any decoding; no old source/result is relabelled."
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "schema": "hepta.audit.root.de049-frame-reader.review.v1",
+  "subject": {
+    "git_blob": "53dcdb9bcc516419e01451f9964d9e19b774da25",
+    "bytes": 132982,
+    "sha256": "c435608ec9c5fb3daa3c1a7f0fda8d7dd9584d212adfbccc24dbc46a5e11462d"
+  },
+  "production_source": {
+    "path": "audit-methods/read_unified_original_frames.js",
+    "bytes": 17544,
+    "sha256": "027fc89b2765726fed03723431476aa076c774bbdc7df16f5deb38e790a600d3",
+    "git_blob": "02a5fc1cdf00e322cdb02d759cde8c400973beb9"
+  },
+  "source_and_controls_fully_read": true,
+  "all_source_control_dependency_pins_verified": true,
+  "strict_replay": [
+    {
+      "path": "audit-methods/read_unified_original_frames.js",
+      "hunks": 7
+    }
+  ],
+  "pure_V8_controls": {
+    "schema": "hepta.audit.unified-original-frame-reader.synthetic-controls.v1",
+    "scope": "Pure V8 synthetic protocol controls only; no actual log/ZIP/API/network/native/qualification",
+    "tests": 46,
+    "accept": 5,
+    "reject": 41,
+    "checks": [
+      {
+        "name": "six-frame synthetic probe opens zero members and keeps whole ZIP and qualification pending",
+        "result": "PASS",
+        "kind": "accept"
+      },
+      {
+        "name": "multichunk UTF8 and unsafe original API integer preserved exactly",
+        "result": "PASS",
+        "kind": "accept"
+      },
+      {
+        "name": "disabled actual binding",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "carrier pin pending",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "retained whole log digest differs",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "wrong fixed method digest",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "wrong input digest",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "wrong next chunk offset",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "duplicate first file",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "wrong unchanged end digest",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "corrupted payload retains old identity",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "noncanonical base64",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "declared probe exceeds512KiB",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central JSON exceeds128KiB",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "self-consistent API aggregate exceeds128KiB",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "wrong API framing tally",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "old helper schema",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "carrier job failure overrides COMPLETE",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "carrier reader failure overrides COMPLETE",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "carrier provenance upload failure overrides COMPLETE",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "missing carrier provenance upload",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "late terminal at60seconds",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "missing final terminal",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "unexpected original member frame",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "probe cannot claim member opened",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "probe cannot claim decompression",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "probe cannot claim original collector receipt read",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "probe cannot claim whole CRC",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "qualification promotion",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "changed original artifact id with self-consistent frames",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "original job failure must not be called success",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "original collector step failure cannot be upgraded",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "old five-range partition",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "last range has exact871810bytes",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central unsafe path",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central duplicate path",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central individual member bound16MiB",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central observed count inconsistent",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "central cannot claim original bytes read",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "standard CRC32 vector remains unchanged",
+        "result": "PASS",
+        "kind": "accept"
+      },
+      {
+        "name": "maximum1MiB binary range remains bounded and not wholeZIP",
+        "result": "PASS",
+        "kind": "accept"
+      },
+      {
+        "name": "exact final sixth binary range871810bytes",
+        "result": "PASS",
+        "kind": "accept"
+      },
+      {
+        "name": "range index6 is outside exact partition",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "configured observed range SHA differs",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "last configured range length differs",
+        "result": "PASS",
+        "kind": "reject"
+      },
+      {
+        "name": "range cannot claim complete originalZIP",
+        "result": "PASS",
+        "kind": "reject"
+      }
+    ],
+    "fixture_log_bytes": 11431,
+    "fixture_framed_bytes": 3466,
+    "actual_original_bytes_read": 0,
+    "qualification_pass": false
+  },
+  "controls_time": {
+    "before": {
+      "current_time": "2026-12-13 08:49:26 UTC"
+    },
+    "after": {
+      "current_time": "2026-12-13 08:49:47 UTC"
+    }
+  },
+  "boundaries": {
+    "zero_original_logs_supplied": true,
+    "zero_actual_zip_supplied": true,
+    "actual_bindings_must_be_separately_read": true,
+    "terminal_result_file_digest_independently_checked": false,
+    "whole_original_ZIP_independently_rehashed": false,
+    "qualifications_granted": 0
+  }
+}
