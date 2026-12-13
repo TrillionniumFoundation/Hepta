@@ -1,0 +1,52 @@
+name: Observe one fixed original Host048 ZIP directory
+on:
+  push:
+    branches:
+      - audit/host048-ff02-original-directory-a6095
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: host048-original-directory-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  original_directory:
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout only the independent three-file directory reader
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select pinned directory parser runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Hash the fixed original ZIP and observe its complete directory without inflation
+        timeout-minutes: 4
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          INPUT_SHA: 886c6e21b9dfb0e3a3377266b911c729335423a46d644250f981ebb2353d1332
+        run: timeout --signal=TERM --kill-after=3s 180s python -I -B controller/audit-controller/read_host048_original_directory.py controller/audit-controller/host048-directory-input.json "$INPUT_SHA"
+      - name: Retain bounded directory and original API provenance only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-host048-original-directory-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/api/
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/central-directory.bin
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/directory-metadata.json
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/directory-inventory.json
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/original-zip-identity.json
+            ${{ runner.temp }}/hepta-host048-directory-${{ github.run_id }}-${{ github.run_attempt }}/readback-result.json
