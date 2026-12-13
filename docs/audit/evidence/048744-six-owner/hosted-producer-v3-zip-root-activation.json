@@ -1,0 +1,109 @@
+{
+  "schema": "hepta.audit.host048-v3-original-zip-root-activation.v1",
+  "status": "ACCEPTED_FOR_FIXED_ORIGINAL_BYTE_READ",
+  "disabled_bundle": "6f83fcea456c47f668bb9e53c374e5c63a9b192e",
+  "independent_review": "63a12dad0b04e0fb298a7dbfeaf7b620c7990580",
+  "root_checks": {
+    "full_bundle_and_15614_byte_method_read": true,
+    "actual04085_commit_tree_and_three_before_fullGET": true,
+    "all_after_hashes": true,
+    "method_only_one_exact_ref_changed": true,
+    "original_run_job_head_tree_artifact_bound": true,
+    "independent_three_path_five_hunk_review_fullGET": true,
+    "enabled_three_blobs_and_complete_tree_fullGET": true
+  },
+  "activation": {
+    "files": 2,
+    "changes": [
+      "binding_finalized false to true",
+      "workflow exact-repository guard",
+      "workflow INPUT_SHA recomputed from enabled input"
+    ],
+    "method_unchanged": true,
+    "complete_tree": "0aac4181ddbf53e78c97730d6ac378b1c735e884",
+    "sole_parent": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+    "branch": "audit/small-original-zip-host048-v3-a6095",
+    "new_branch_absent_read": true,
+    "commit": null,
+    "run": null
+  },
+  "original": {
+    "schema": "hepta.audit.small-original-zip-input.v1",
+    "binding_finalized": true,
+    "controller_ref": "refs/heads/audit/small-original-zip-host048-v3-a6095",
+    "run_attempt": 1,
+    "method_sha256": "5e0b633b4c8ecc020c65f6be7ea6a40a615fdac36ef1e2e487ba3197a29a4758",
+    "repository": "TrillionniumFoundation/Hepta",
+    "run_id": 49056982464,
+    "job_id": 150899341103,
+    "head_sha": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+    "head_tree": "12ba1db973a27b61c964a6291ebb74d2277e8f79",
+    "expected_run_conclusion": "failure",
+    "expected_job_conclusion": "failure",
+    "artifact_id": 16652994319,
+    "artifact_name": "hia-048-platform-subjects-49056982464-1",
+    "zip_bytes": 303063,
+    "zip_sha256": "f7077c851d055d99601a45f5c50f9815ae7ce8024f951fd28b59cda8d0b2725f",
+    "required_steps": [
+      {
+        "name": "Recover fixed original bytes and observe the current environment",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preserve exact current inputs and every original producer outcome",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require both original controller steps to succeed",
+        "conclusion": "failure"
+      }
+    ],
+    "upload_step": "Preserve exact current inputs and every original producer outcome"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/small-original-zip-a6095.yml",
+      "mode": "100644",
+      "git_blob": "2a48b2e45c3fcfe8be601547cc5ca18b810598e9",
+      "sha256": "1f30b466f45654013503a16124f85588a9bbe7e21fe8b21cd91af45790234893",
+      "bytes": 2237
+    },
+    {
+      "path": "audit-controller/read_small_original_zip.py",
+      "mode": "100644",
+      "git_blob": "867d1c66b33dc9fffbb7723b0c83d047d8a8e6ab",
+      "sha256": "5e0b633b4c8ecc020c65f6be7ea6a40a615fdac36ef1e2e487ba3197a29a4758",
+      "bytes": 15614
+    },
+    {
+      "path": "audit-controller/small-original-input.json",
+      "mode": "100644",
+      "git_blob": "827ffc335fbad03cc2b20e08236cb9b23113934b",
+      "sha256": "8fbd25b401298957bff4624e44b72311df8b7616e1b70c9c10023bc3fe3d8325",
+      "bytes": 1238
+    }
+  ],
+  "preserved": {
+    "seconds": 60,
+    "external_cleanup_seconds": 3,
+    "compressed_max_bytes": 5242880,
+    "chunk_bytes": 3072,
+    "API_and_auth_boundaries": true,
+    "final_flush_and_exit_gate": true
+  },
+  "original_failure": {
+    "run": 49056982464,
+    "job": 150899341103,
+    "conclusion": "FAIL",
+    "actual_prepare": "FAIL",
+    "produce": "SKIPPED",
+    "summary_read": false,
+    "first_cause": "UNKNOWN"
+  },
+  "no_new_product_source": true,
+  "archive_decompressed": false,
+  "producer_rerun": false,
+  "new_qualification": false,
+  "main_merge": false,
+  "production_activation": false
+}

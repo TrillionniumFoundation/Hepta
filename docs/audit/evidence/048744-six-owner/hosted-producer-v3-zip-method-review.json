@@ -1,0 +1,162 @@
+{
+  "schema": "hepta.audit.host048-v3-fixed-original-zip-read-method.v1",
+  "status": "READ_METHOD_PREPARED_ORIGINAL_CARRIER_PENDING",
+  "original": {
+    "run_id": 49056982464,
+    "job_id": 150899341103,
+    "artifact_id": 16652994319,
+    "bytes": 303063,
+    "sha256": "f7077c851d055d99601a45f5c50f9815ae7ce8024f951fd28b59cda8d0b2725f",
+    "run_conclusion": "failure",
+    "job_conclusion": "failure"
+  },
+  "carrier": {
+    "commit": "4474b51bd41e07cd4cdb791be18128a9b1a8e761",
+    "tree": "0aac4181ddbf53e78c97730d6ac378b1c735e884",
+    "parent": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+    "run_id": 49062862494,
+    "job_id": 150918306243,
+    "attempt": 1
+  },
+  "framing": {
+    "before_blob": "ac365a8b22f30acde02b77adf2888dae70fccba6",
+    "after_blob": "7a86f590287d01ab992efa96d524d86dd8c3d87e",
+    "bytes": 43348,
+    "sha256": "3cd98dd655a1c6e8e60851c9124e074d6544ef6a391515452c6edd636a723a06",
+    "only_changes": "Add exactly the actual v3 fixed input/method/workflow/tree policy; self-test verifies8 fixed policies including original failure. All lexical/framing/API/hash logic and limits unchanged.",
+    "controls": {
+      "status": "SELF_TESTS_PASS",
+      "checks": [
+        {
+          "name": "Python-float-token-and-Unicode-wire",
+          "status": "PASS"
+        },
+        {
+          "name": "Python-astral-and-DEL-quoting",
+          "status": "PASS"
+        },
+        {
+          "name": "Python-codepoint-key-sort",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicate-JSON-fields",
+          "status": "PASS",
+          "rejection": "JSON_DUPLICATE_KEY"
+        },
+        {
+          "name": "noncanonical-marker-spacing",
+          "status": "PASS",
+          "rejection": "NONCANONICAL_PYTHON_COMPACT_JSON"
+        },
+        {
+          "name": "unsafe-integer-rejected",
+          "status": "PASS",
+          "rejection": "JSON_UNSAFE_INTEGER"
+        },
+        {
+          "name": "unpaired-surrogate-rejected",
+          "status": "PASS",
+          "rejection": "UNPAIRED_SURROGATE"
+        },
+        {
+          "name": "base64-1-2-3-byte-vectors",
+          "status": "PASS"
+        },
+        {
+          "name": "base64-unused-bits",
+          "status": "PASS",
+          "rejection": "BASE64_NONCANONICAL_UNUSED_BITS"
+        },
+        {
+          "name": "base64-missing-padding",
+          "status": "PASS",
+          "rejection": "BASE64_LENGTH"
+        },
+        {
+          "name": "base64-whitespace",
+          "status": "PASS",
+          "rejection": "BASE64_ALPHABET_OR_PADDING"
+        },
+        {
+          "name": "binary-Git-empty-known-identity",
+          "status": "PASS"
+        },
+        {
+          "name": "complete-collection-selects-only-fixed-ID",
+          "status": "PASS"
+        },
+        {
+          "name": "collection-missing-target",
+          "status": "PASS",
+          "rejection": "API_COLLECTION_TARGET_NOT_UNIQUE"
+        },
+        {
+          "name": "collection-duplicate-target",
+          "status": "PASS",
+          "rejection": "API_COLLECTION_DUPLICATE_ID"
+        },
+        {
+          "name": "collection-truncated-count",
+          "status": "PASS",
+          "rejection": "API_COLLECTION_INCOMPLETE"
+        },
+        {
+          "name": "collection-explicit-truncated",
+          "status": "PASS",
+          "rejection": "API_COLLECTION_INCOMPLETE"
+        },
+        {
+          "name": "collection-wrong-array",
+          "status": "PASS",
+          "rejection": "API_COLLECTION_SHAPE"
+        },
+        {
+          "name": "three-fixed-policies",
+          "status": "PASS"
+        },
+        {
+          "name": "actual-binding-pending",
+          "status": "PASS",
+          "rejection": "ACTUAL_BINDING_PENDING"
+        },
+        {
+          "name": "unknown-fixed-policy",
+          "status": "PASS",
+          "rejection": "ARTIFACT_POLICY_NOT_ALLOWED"
+        }
+      ],
+      "unique_check_count": 21,
+      "original_carrier_logs_supplied": 0,
+      "original_ZIPs_recovered": 0,
+      "new_workflows_or_qualification": 0,
+      "boundary": "These are lexical/framing-support method checks, not a fabricated successful carrier or original ZIP readback."
+    }
+  },
+  "decoder": {
+    "before_blob": "1a83318e8a16a61db783c56becf452560e75c890",
+    "after_blob": "c13e7353f4ecd067f7efe1b3cae083e3418a041b",
+    "bytes": 36273,
+    "sha256": "b645313d79b9fca1cba65a537453dcc1e2dd0b8cc871e6f447a8c1066a30eaf7",
+    "only_changes": "Add exactly original artifact16652994319/303063B/f707 digest with128 members; no other line changes.",
+    "limits": {
+      "compressed": 5242880,
+      "raw_total": 33554432,
+      "raw_member": 16777216,
+      "members_for_this_original": 128
+    },
+    "method_self_test_count": 59,
+    "method_self_test_status": "SELF_TESTS_PASS"
+  },
+  "readback": {
+    "both_new_method_blobs_created_and_complete_GET": true
+  },
+  "scope": {
+    "original_zip_recovered": false,
+    "preparation_summary_read": false,
+    "new_original_failure_cause": "UNKNOWN",
+    "original_job_replayed": false,
+    "target_execution": false,
+    "qualification_recomputed": false
+  }
+}

@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T03:32:44Z。Runtime23aa自己的原push与PR exact-head均通过两feature模式及release，原merge/audited独立进行；消费端原模式修复成功后因输出字段名失败，新7dd6391已发布；Typed NDU原门通过，其他资格仍待运行。新原生frontend与Typed发现稿完成静态审查。最新实施见第18节。早期各节保留原观察，不代表当前待办。
+后续状态快照：2026-12-13T04:17:06Z。Runtime23aa原push、PR exact-head及23aa/048配对audited分别通过，PR merge单独等待。v8公开leaf投影已拒绝未绑定native准入，20 Source/7 SMT仍未运行。Typed安装管线、固定三组件producer与worker身份接线已有实际源码，service/schema/Runtime及完整资格尚未闭合。最新见第19节；早期各节保留原观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -1049,3 +1049,47 @@ MANIFEST.in既有条目解决sdist输入，setup.py实际按DISCOVERY_FILES复�
 [本轮原发布与排队观察](evidence/v19-publication-and-observation.json)。
 
 本节前25路径投影的五项精度修正见[独立审查](evidence/v19-independent-precision-review.json)；随后新Host原FAIL由Root另行读取并补入，首因仍待原summary。[v8投影的精确源码分析](evidence/module-successors/v8-leaf-projection-primary-analysis.json)不构成已运行证明。
+
+## 19. 原配对通过、v8证明修复与Typed安装路径实作
+
+本节冻结于2026-12-13T04:17:06Z。各已发布产品、未验收作者稿、原运行与取回方法均保留独立身份，文档提交不产生产品资格。
+
+### 19.1 Runtime23aa原audited取得实际结果
+
+原run49050340733/job150877657574于03:44:21 UTC完成SUCCESS。完整145,154字节日志、原API、语义索引及小索引均全文回读；Root把148条保留原始行逐条对应，零差异。实际检出Runtime23aa91f83e29c2da9f7cf70516b797fdf91fac92与Hepta04874475c36ef4548f99bbb9c6948d3bc3e7c0a5，不能移作新Typed安装产品的资格。[原索引](evidence/runtime-successors/fixture-flush-audited-index.json)、[完整日志](evidence/runtime-successors/fixture-flush-audited-original.log)、[原API](evidence/runtime-successors/fixture-flush-audited-original-apis.json)、[语义核对](evidence/runtime-successors/fixture-flush-audited-semantic.json)。
+
+原日志报告Source90/1.249秒、cold11/11、language1242/1242及10项本次调用断言；原八个集成flag覆盖已有stdio MCP、SSH worker和native consumer生命周期。报告104个具名Boolean检查为真，104不是unittest或独立solver查询数。93,050,678字节artifact只核身份、未下载，不能声称已读其嵌套cold/原worker/query。ARM对象生成仍不等于ARM设备执行。
+
+同一23aa的原push、PR exact-head已分别通过两feature模式和release，此次新增的是独立audited。PR merge以自己的原job终态为准；旧b5af push的fixture失败继续保留。REA仍229 OPEN/0 qualified/NOT_REVERIFIED，配对门通过不等于整套Runtime迁移。
+
+### 19.2 v8公开leaf独立证明入口拒绝未绑定native准入
+
+Root发现原稿存在身份缺口：verify_program可选择native Core/instruction/shape/JSON/hash组件，新回执却仅记录Python实现。v2采用窄拒绝：任何HEPTA_HIA_*_MANIFEST键包括空值、任何helper scope包括空worker、构造标记或占用锁都会unknown。纯查询只观察原锁和七标记，不调用owner.check、不读组件文件、不映射或进入native。移除唯一新增query后原helper整文件逐字一致；旧checker和proof contract均不改。[完整七作者文件](evidence/module-successors/v8-leaf-v2-authoring.json)、[Root审查](evidence/module-successors/v8-leaf-v2-root-review.json)、[独立增量审查](evidence/module-successors/v8-leaf-v2-independent.json)。
+
+新入口先完整重验两份原始primitive-v8，再选择公开单block标量leaf；拒绝call、资源、return_loans或超出trap的效果。完整函数字段复制为独立v7投影，重新准入后调用旧checker。原raw、完整canonical、选中函数、投影与嵌套旧回执分别绑定；SAT必须回放两份原v8，使用回执时重算。旧v1–v7白名单未扩大，真实f96的read/write和f98的call仍unknown。
+
+各阶段及最终接受前检查选择状态不等于持有原子锁；同进程任意并发篡改、已加载代码和solver完整性仍是可信假设。本片不证明目标字节、跨模块ABI或完整实现。Root严格重建实际9e6到七文件七hunks及v1→v2四文件17hunks。20 Source/7 SMT仅为定义，尚未AST、正式生成或实际求解。两个官方派生文件会重新生成；重新发布的路径数与实际差异路径数须分别记录，不能强造差异。
+
+### 19.3 Typed安装入口、producer及worker已实作
+
+已确认普通安装的两处缺口：旧源码树builder依赖未装入wheel的tools.current_sources，ELF linker HIA源也未进入Agent显式资源。新稿保留原源码树完整守卫，另设安装入口，绑定实际worker/catalog/backend及graph/object/linker三组件；不接收调用者的Selection、身份快照或callback，也不在源码树失败后切换安装模式。[固定接口](evidence/module-successors/typed-installed-interface.json)、[共享管线v2](evidence/module-successors/typed-installed-shared-v2-authoring.json)、[独立审查](evidence/module-successors/typed-installed-shared-v2-independent.json)。
+
+准入实际调用graph并完整验证Core；构建再次调用graph，在object/linker前逐字比较canonical Core和保留候选。既有有限类型、packet、对象和ELF算法保留，保存原workspace、Core、graph回执、各模块汇编/packet/object、未执行ELF和build.json。每个native byte entry前重核完整安装身份，写完build.json后再核一次。独立installed_binding不能冒充完整source_manifest或cold。
+
+固定producer用七个管理员字段选择同compiler的三组件，保留进程/线程scope和原文件custody；tool caller不能指定镜像路径。worker新增七固定argv，全有或全无且与旧ARM/selfhost/helper互斥；installation_manifest绑定实际Typed backend，并补入ELF linker资源。helper15与发现v2的真实before组合逐字核对，未覆盖其新清单。pure-query组合加入两个Typed标记。[producer稿](evidence/module-successors/typed-installed-producer-v1-authoring.json)、[scope组合](evidence/module-successors/typed-native-scope-query-combination.json)、[worker/contract稿](evidence/module-successors/typed-worker-contract-authoring.json)、[Root审查](evidence/module-successors/typed-installed-root-review.json)、[producer/query独审](evidence/module-successors/typed-installed-producer-independent.json)。
+
+worker/contract原patch及manifest实际为两文件六hunks（四加二）；只有交付消息曾误写七，旧blob和源码不变。所有新代码仍未验收。service候选/context/verify/emit、compile-only workload与executable schema、Rust管理员路由及目录继续实施。十一tool名保留，但新功能需要明确schema变体；第一片只产出未执行ELF并拒绝evaluate/adopt/rollback/slot。未来parent/generated tree/worker/backend/catalog/Runtime pair保持空值，直到真实生成与安装。
+
+后续必须在无源码tools目录的安装wheel中、实际三组件和真实Rust stdio/SSH配对上验收。共享管线仍依赖冻结frontend稿，并须重基真实helper产品。Python仍拥有Core准入、graph物化、接口抽取、封装和发布；两模块及一条安装路径不能代表125函数compiler的一般CFG/资源/内存闭环。
+
+### 19.4 原Host失败待summary；排队仍是排队
+
+Host647fb原失败保留：prepare实际exit1、producer未运行；continue-on-error造成的API success不改变失败。只读carrier4474b51bd41e07cd4cdb791be18128a9b1a8e761/tree0aac4181ddbf53e78c97730d6ac378b1c735e884已发布，唯一父647fb；run49062862494只取固定artifact16652994319/303,063字节/SHA f7077c851d055d99601a45f5c50f9815ae7ce8024f951fd28b59cda8d0b2725f。[激活审查](evidence/048744-six-owner/hosted-producer-v3-zip-root-activation.json)、[取回方法](evidence/048744-six-owner/hosted-producer-v3-zip-method-review.json)。
+
+读件工具仅新增固定policy，保留原FAIL、128成员、32 MiB总raw与16 MiB单件界限。JavaScript V8工具运行时的21项framing、59项ZIP/DEFLATE方法控制通过；这不是HIA v8证明或原ZIP取回。原8,073字节preparation summary仍未读，首因UNKNOWN，不以consumer的stat推断另一个Host，也不复跑原资格。
+
+Typed专项49056849391与consumer7dd修复49060029352于04:05:04 UTC仍queued/runner0/steps0。普通Typed及helper元数据各有原run，未执行的门不补造结果。顺序为原结果/原产物→实际派生树和源码发布→严格Source/SMT/cold/Native→安装及同源Runtime→22个新对象和设备执行。完整跨平台系统接口、原生作者工具、一般CFG/资源/内存、独立实现精化、全成本NDU及代表工作负载继续开放。[完整原观察](evidence/v20-original-observation.json)。
+
+本节文档与证据保持review分支；未合并main、激活生产或宣称全目标闭合。
+
+本节补充原观察：04:08:27 UTC，Typed原Core push49055448535实际运行，native150894266156完成13/82 workflow步骤、source150894266471完成22/25，均未终态、未抓log。分母是workflow步骤而非测试数；另四run/五job仍queued。[十份完整原API与摘要](evidence/module-successors/typed-original-ci-observation-0408.json)经Root逐项核对。

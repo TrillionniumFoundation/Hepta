@@ -1,0 +1,192 @@
+{
+  "schema": "hepta.audit.v8-leaf-native-admission-v2-independent-review.v1",
+  "reviewer": "backend_selfhost_audit",
+  "reviewed_at_utc": "2026-12-13 04:10:57 UTC",
+  "conclusion": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_V1_TO_V2_INCREMENT",
+  "subject": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bundle": "c50d42582ccb677f0d62e53ec69749014f73ad47",
+    "bytes": 759100,
+    "sha256": "a8125bd0d51735dd7267e8ae78bcbbb8d78d6a464e3d599cb6f8bc927be7abf4",
+    "patch": "6913fd36e9494cd69aeaf2bcd1f3a1b6581c3275",
+    "patch_bytes": 18971,
+    "patch_sha256": "7541576fcfa87e0c78dfdd16c4550d5c741c85c8558f935031d865dbdbc62989"
+  },
+  "prior": {
+    "v1_review": "e30cb045a62c54824d897f7f24458c8dddc70366",
+    "v1_scope": "15 Source and 7 SMT definitions, fixtures/wiring and relevant old checker seam; no execution and no whole soundness proof",
+    "v1_native_admission_issue": "Root identified that an optional native verify_program route is not attested by Python source-only receipt identity. This increment deliberately refuses such selections instead of silently adding native trust."
+  },
+  "reproduction": {
+    "changes": [
+      {
+        "path": "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+        "hunks": 2,
+        "before": {
+          "bytes": 8633,
+          "sha256": "f15e1c81718989989e02b62b200d79855794bd1e6ecf43552dc3e28302e9580b",
+          "git_blob": "acda582df7f408a39a31b401803fffd6f814ce3d"
+        },
+        "after": {
+          "bytes": 10042,
+          "sha256": "3fcf6a00880733ab18c1a33da807d976ed916122ab7c3572d1dd37fa112b76d3",
+          "git_blob": "21a822c9bb2108efa9cf63a31f513d123b041914"
+        }
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "hunks": 1,
+        "before": {
+          "bytes": 39270,
+          "sha256": "f2ffa6e10a595e83e321fdcc4ac3e57501d4053b1850bcaaf95612548bab8c88",
+          "git_blob": "4d968f94520a1ef1794f4d1bbab3c3dc375de67c"
+        },
+        "after": {
+          "bytes": 39864,
+          "sha256": "bb673451c832cb6e9b1e3b9f4ce1aba8bc7ad5b21be46ff9847b6bcd1a27815e",
+          "git_blob": "a35398d4eeb31773818b5d2c7d39853f0ad7d63c"
+        }
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "hunks": 12,
+        "before": {
+          "bytes": 20577,
+          "sha256": "44f9dd258268a50da394e9ba462e3496fb4c48d044e1096589c58738d004075f",
+          "git_blob": "b8eed80ee36cd8589aa56e301cd0104273d6c490"
+        },
+        "after": {
+          "bytes": 22577,
+          "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+          "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3"
+        }
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "hunks": 2,
+        "before": {
+          "bytes": 22312,
+          "sha256": "8912d67a57e0e15a4b7c6b75063bd764489ec1057e751c7e3737ad31c4826329",
+          "git_blob": "6c1e8bbc8323936e61bbbcc8c6dde9a514d6b216"
+        },
+        "after": {
+          "bytes": 29301,
+          "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+          "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f"
+        }
+      }
+    ],
+    "author_tree": "4410e2bf5c45c0db3ed71f0e0f0ef8a04fc16f56",
+    "file_count": 3240,
+    "total_bytes": 85133952,
+    "counts": {
+      "Source": 20,
+      "SMT": 7
+    },
+    "old22_method_tail_byte_equal": true,
+    "original_helper_body_removal_exact": true,
+    "three_wiring_files_v1_equal": true,
+    "guard_call_sites": 10,
+    "query_markers": [
+      "_SCOPE_OWNER",
+      "_ACTIVE",
+      "_SCHEDULER_BUILD",
+      "_ARM64_OBJECT_BINDING",
+      "_ARM64_OBJECT_BUILD",
+      "_CORE_ARM64_BINDING",
+      "_CORE_ARM64_BUILD"
+    ]
+  },
+  "findings": [
+    {
+      "id": "pure-scope-presence",
+      "status": "ACCEPTED_STATIC",
+      "evidence": "native_helpers_scope_active uses _SCOPE_LOCK.locked() plus identity-to-None on all seven actual9e6 scope/build/binding markers. It never reads attributes of a bound object, invokes owner.check, consults owner identity, opens files, constructs a mapping, acquires a scope lock or enters native code. Exact removal of this 594-byte function restores the entire actual39270-byte helper module."
+    },
+    {
+      "id": "manifest-presence-not-truthiness",
+      "status": "ACCEPTED_STATIC",
+      "evidence": "The unchanged _manifest_environment returns every HEPTA_HIA_*_MANIFEST key. A dictionary containing an empty-string value remains present, so the adapter rejects empty and nonempty values including future matching keys. It neither clears environment variables nor narrows the legacy helper selection behavior."
+    },
+    {
+      "id": "entry-order",
+      "status": "ACCEPTED_STATIC",
+      "evidence": "The new initial refusal occurs after inert result construction and before submitted subject identity, _source_identity and verify_program. With an active selection, identity stays None and _finish does not read source inventory. _new_result uses only platform/runtime and inert data, not an owner lookup."
+    },
+    {
+      "id": "phase-and-use-guards",
+      "status": "ACCEPTED_STATIC",
+      "evidence": "_remaining_ms now refuses before each original admission, leaf selection, projection, old proof call and original-counterexample replay. Each successful original admission is followed by a guarded remaining-time check before canonical subject fields. _project additionally checks before and after full projection verify. A post-legacy-return guard precedes _legacy_bound, whose own first guard precedes canonical/input subject properties. _finish checks both before and after its source stability observation. A newly observed selector clears all three proof claims and changes proved/disproved to unknown."
+    },
+    {
+      "id": "receipt-consumer",
+      "status": "ACCEPTED_STATIC_WITH_EXISTING_ASSUMPTIONS",
+      "evidence": "The unchanged verify_v8_leaf_translation_receipt first recomputes through the guarded new entry and refuses a non-proved result. Its remaining comparisons use exact plain JSON recursion and existing same_scalar_proof_scope; the inspected implementations perform no native selection, owner lookup, admission, mapping or solver execution. No serialized old receipt is promoted without fresh recomputation."
+    },
+    {
+      "id": "source-binding-and-legacy",
+      "status": "ACCEPTED_STATIC",
+      "evidence": "The actual9e6 Core admission inventory already lists hia_native_helpers.py and itself, so the new pure query is covered by the existing on-disk checker/admission dependency identity. This does not attest loaded memory. The old translation checker and proof-contract files are not modified; the three workflow/author-source-list after files are byte-identical to the v1 author checkpoint."
+    },
+    {
+      "id": "five-new-controls",
+      "status": "ACCEPTED_STATIC_DEFINITIONS_ONLY",
+      "evidence": [
+        "All ten selected/future manifest keys are tried with empty and nonempty values; original admission, source-identity read and custody read are mocked only to fail if reached, and the original selector value is asserted retained.",
+        "A real empty native_helpers_scope holds the original lock, is refused without owner reads, then restores inactive scope state.",
+        "Each of seven original markers is set to an object that rejects all attribute reads, and the original lock is also exercised; the pure query and adapter refuse without consulting those objects.",
+        "An inert synthetic legacy proved terminal introduces an empty SHA manifest; the wrapper refuses before _legacy_bound or original replay and retains the original legacy evidence only as unaccepted historical data.",
+        "A selector introduced during the final source-identity observation yields unknown despite source_stable true; all-input proved remains false."
+      ]
+    },
+    {
+      "id": "unchanged-old-controls",
+      "status": "BYTE_VERIFIED",
+      "evidence": "From test_explicit_raw_bytes_and_function_are_required to EOF the entire old15 Source + old7 SMT test tail is byte-identical. The only test changes before that tail are imports and five new refusal definitions. Textual counts are20 Source/7 SMT, not an observed loader or execution result; synthetic terminals remain negative routing controls only."
+    },
+    {
+      "id": "phase-concurrency-limit",
+      "status": "EXPLICITLY_OPEN",
+      "evidence": "The query observes boundaries without acquiring an atomic selection lock. The docs and returned assumptions explicitly require selections stable within each phase; concurrent environment/state/code/solver tampering remains outside the supported profile. This review does not turn boundary checks into a whole-request exclusion guarantee."
+    },
+    {
+      "id": "future-typed-merge",
+      "status": "PENDING_SEPARATE_COMPOSITION",
+      "evidence": "This draft is exactly9e6-based and contains only its seven original markers. The future Runtime Typed scope adds _TYPED_WORKSPACE_BINDING and _TYPED_WORKSPACE_BUILD; an eventual combined helper file/query must explicitly add both while preserving their actual scope implementation. That merge is not covered by this review or silently performed here."
+    }
+  ],
+  "unchanged_limits": {
+    "legacy_MAX_TIMEOUT_MS": 60000,
+    "legacy_MAX_PARAMETERS": 32,
+    "legacy_MAX_RETURNS": 16,
+    "legacy_MAX_OPERATIONS": 2048,
+    "new_leaf_MAX_BLOCKS": 1,
+    "existing_formal_job_timeout_minutes": 15,
+    "supervised_cleanup_not_introduced": true,
+    "no_retry": true
+  },
+  "boundaries": {
+    "qualification_pass": false,
+    "whole_checker_soundness_proved": false,
+    "projection_machine_proved": false,
+    "native_machine_code_or_ABI_proved": false,
+    "ordinary_MCP_enabled": false,
+    "old_results_relabelled": false,
+    "final_generated_tree": null,
+    "actual_product_parent": null
+  },
+  "executed": {
+    "Git_full_GET": true,
+    "V8_byte_hash_and_strict_patch": true,
+    "Python_AST": 0,
+    "Python_import": 0,
+    "unittest_loader": 0,
+    "source_tests": 0,
+    "SMT": 0,
+    "native": 0,
+    "cold": 0,
+    "h": 0,
+    "source_ref_mutations": 0,
+    "CI": 0
+  }
+}

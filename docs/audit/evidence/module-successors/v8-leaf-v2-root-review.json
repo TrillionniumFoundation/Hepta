@@ -1,0 +1,89 @@
+{
+  "schema": "hepta.audit.explicit-v8-leaf-root-static-review.v2",
+  "status": "STATIC_REVIEW_COMPLETE_OFFICIAL_GENERATION_AND_REAL_QUALIFICATION_PENDING",
+  "recorded_at_utc": "2026-12-13 03:59:21 UTC",
+  "input": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bundle": "c50d42582ccb677f0d62e53ec69749014f73ad47",
+    "bytes": 759100,
+    "sha256": "a8125bd0d51735dd7267e8ae78bcbbb8d78d6a464e3d599cb6f8bc927be7abf4",
+    "base_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "base_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4"
+  },
+  "readback": {
+    "complete_bundle_GET": true,
+    "all_seven_before_after_hashes": true,
+    "actual_base_existing_identities": true,
+    "new_paths_absent": true,
+    "full_patch_strict_replay": [
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "hunks": 1
+      },
+      {
+        "path": ".github/workflows/hia-formal.yml",
+        "hunks": 1
+      },
+      {
+        "path": "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "hunks": 1
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "hunks": 1
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "hunks": 1
+      }
+    ],
+    "prior_delta_strict_replay": [
+      {
+        "path": "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+        "hunks": 2
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "hunks": 12
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "hunks": 2
+      }
+    ],
+    "complete_core_22577_bytes_read": true,
+    "complete_v1_to_v2_18971_bytes_read": true,
+    "actual_dependency_inventory_and_scope_lines_equal": true,
+    "original_helper_body_equal_after_removing_only_pure_query": true
+  },
+  "decision": {
+    "confirmed_prior_gap": "Optional selected native admission could participate while the new receipt recorded only Python implementation identities.",
+    "repair": "The new entry refuses every HEPTA_HIA_*_MANIFEST key including empty values and every existing scope/lock/build/binding marker using a pure presence query. Original helper selectors and both legacy checker/proof-contract files remain unchanged.",
+    "profile": "Explicit full primitive-v8 admission, one public scalar leaf without calls/resources/return_loans and effects at most trap; fresh unchanged-function v7 projection and legacy query; SAT replay on both original v8 programs.",
+    "receipt": "Raw original and full canonical subjects remain distinct from nested unchanged legacy proof; point of use recomputes the proof.",
+    "deadline": "Original <=60000ms solver cap retained, cooperative total adapter ceiling with remaining solver budget; no enforced process deadline claimed.",
+    "pending": "Root has not run Python AST, Source20, SMT7, metadata generators, native or CI for this draft. They remain textual definitions. No qualification transfer.",
+    "concurrency": "Boundary observations are not an atomic selection lock or protection against concurrent process/code tampering.",
+    "future_typed_combination": "Runtime independent f53/27e Typed scope adds two markers and must be explicitly combined/rebound; not part of this reviewed actual9e6 projection."
+  },
+  "actions": {
+    "product_refs": 0,
+    "python_AST": 0,
+    "source_tests": 0,
+    "solver": 0,
+    "native": 0,
+    "production_activation": 0
+  }
+}

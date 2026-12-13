@@ -1,0 +1,113 @@
+{
+  "schema": "hepta.audit.typed-workspace-installed-pipeline-interface.v1",
+  "status": "AUTHORING_AGREEMENT_UNEXECUTED_NOT_ACTIVATABLE",
+  "recorded_at_utc": "2026-12-13 03:45:24 UTC",
+  "parties": [
+    "backend_selfhost_audit",
+    "runtime_agent_audit"
+  ],
+  "basis": {
+    "product": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "frozen_frontend_overlay": "97e0f5001b1f8d9eec22b48b023d094349dd9914",
+    "scalar_modules_before": {
+      "bytes": 18579,
+      "sha256": "87d56f2aaaa8021aec647efa7c6617b52ca6ab79aab403a5b66a9dcf4e034967",
+      "git_blob": "a3d88d83cd6e0a96d8f20f34d6fd173788749c6f"
+    },
+    "future_parent": null,
+    "generated_tree": null
+  },
+  "write_domains": {
+    "backend": [
+      "hepta/hia_scalar_modules.py"
+    ],
+    "runtime": [
+      "hepta/hia_typed_workspace_producer.py",
+      "hepta/hia_native_helpers.py",
+      "later worker/service/contract and Runtime adapter"
+    ]
+  },
+  "constants": {
+    "producer_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+    "module_object_profile": "hia.scalar-module-slots.v1-linux-x86_64",
+    "target_triple": "x86_64-unknown-linux-gnu",
+    "object_format": "elf",
+    "installed_binding_schema": "hepta.hia.typed-scalar-installed-source.v1",
+    "source_scope": "installed-worker-and-three-typed-module-owners.v1",
+    "installed_build_schema": "hepta.hia.typed-scalar-module-installed-build.v1"
+  },
+  "entries": [
+    {
+      "name": "admit_installed_scalar_workspace",
+      "signature": "(raw: bytes, *, entry: str)",
+      "returns": [
+        "actual VerifiedProgram",
+        "original native graph_receipt",
+        "installed_binding"
+      ],
+      "operations": "fresh graph, whole Core verification, original finite _frames/entry checks; no object/linker"
+    },
+    {
+      "name": "build_installed_scalar_workspace",
+      "signature": "(raw: bytes, destination, *, entry: str, expected_canonical_core: bytes)",
+      "returns": "new Path to linked.elf",
+      "operations": "fresh graph, exact canonical-byte match before N object calls and HIA linker; retain original raw member bytes/build receipt; no execution"
+    }
+  ],
+  "scope": {
+    "require": "hia_native_helpers.require_typed_workspace_composition()",
+    "selected": "hia_typed_workspace_producer.selected_typed_workspace_producer()",
+    "binding": {
+      "selections": "tuple of exactly three ModuleImageSelection objects in graph/object/linker order",
+      "profile": "exact producer profile",
+      "compiler_sha256": "common exact lowercase SHA256",
+      "check": "fixed current scope/process/thread/files/ABI identity"
+    },
+    "producer": {
+      "composition": "is exact current binding",
+      "profile": "same fixed producer profile",
+      "check_selection": "no installation_manifest recursion",
+      "backend_identity": "no installation_manifest recursion",
+      "description": "no installation_manifest recursion"
+    },
+    "installation": "actual installation_manifest with exactly worker_sha256/backend_sha256/catalog_sha256, distinct from source-tree full contract/cold"
+  },
+  "installed_binding_fields": [
+    "schema",
+    "source_scope",
+    "producer_profile",
+    "module_object_profile",
+    "target_triple",
+    "object_format",
+    "installation",
+    "native_images",
+    "compiler_sha256"
+  ],
+  "invariants": [
+    "No public argument supplying Selection, identity, source snapshot, factory or arbitrary callback.",
+    "Original public source-tree build keeps tools.current_sources and complete before/after contract guards; no fallback to installed on failure.",
+    "Selected current composition and all three images checked before native entries; installed worker/catalog/backend captured before/after generation and publication.",
+    "Installed receipt substitutes explicit installed_binding for source_manifest; no inherited cold/source-tree provenance.",
+    "Reuse existing _frames, scalar admission, packet and ELF algorithms and limits; no fake import bodies.",
+    "This separate increment leaves queued helper15 inputs and frozen frontend10 draft unchanged.",
+    "Installed first slice selects only effect-zero v1 three-owner scalar roles, not helper/frontend profiles."
+  ],
+  "future": {
+    "actual_product_commit": null,
+    "generated_catalog_sha256": null,
+    "installed_worker_sha256": null,
+    "installed_backend_sha256": null,
+    "qualification": null
+  },
+  "actions": {
+    "AST": 0,
+    "generation": 0,
+    "tests": 0,
+    "cold": 0,
+    "native": 0,
+    "solver": 0,
+    "refs": 0,
+    "CI": 0
+  }
+}
