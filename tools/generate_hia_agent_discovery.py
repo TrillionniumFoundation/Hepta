@@ -1,6 +1,7 @@
 """Author the HIA discovery router and its eight canonical opcode catalog recipes."""
 from pathlib import Path
 import re
+import struct
 
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_agent_describe_answer_native import (
@@ -214,6 +215,33 @@ def canonical_parts(value):
     yield b'}'
 
 
+def pack_discovery_recipes(recipes):
+    """Share complete literal spans without changing a recipe or its decoder.
+
+    A profile remains one contiguous piece for render_profile. Smaller complete
+    catalog pieces may reference equal spans inside larger pieces, so adding
+    the advertised v4 profile does not enlarge the original private workspace.
+    """
+    recipes = tuple(tuple(parts) for parts in recipes)
+    table = pack_catalog_recipes(recipes)
+    base = struct.unpack_from('<I', table)[0]
+    entries = [(at, *struct.unpack_from('<II', table, at))
+               for at in range(4 + 12 * len(recipes), base, 8)]
+    pieces = {(offset, size): table[base + offset:base + offset + size]
+              for _, offset, size in entries}
+    data, offsets = bytearray(), {}
+    for key, piece in sorted(pieces.items(), key=lambda item: (-len(item[1]), item[0])):
+        offset = data.find(piece)
+        if offset < 0:
+            offset = len(data)
+            data.extend(piece)
+        offsets[key] = offset
+    header = bytearray(table[:base])
+    for at, offset, size in entries:
+        struct.pack_into('<I', header, at, offsets[offset, size])
+    return bytes(header + data)
+
+
 def routes_source():
     lines = ['def lookup_route(s:readbuf, size:u64) -> u64:', '    route = 0']
     for token, roles in ROUTES.items():
@@ -351,7 +379,7 @@ def source_program():
     recipe_count = len(documents) + profile_count + resource_count
     recipes = [*(canonical_parts(value) for value in documents), *profile_templates(),
                *(canonical_parts(value) for value in resource_documents.values())]
-    table = pack_catalog_recipes(recipes)
+    table = pack_discovery_recipes(recipes)
     # Search the existing dictionary deeply enough for all current recipes.
     # The native decoder and its original 72 KiB workspace stay unchanged.
     seed = pack_seed(table, history=1024)

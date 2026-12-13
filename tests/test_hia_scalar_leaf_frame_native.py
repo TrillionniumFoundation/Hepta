@@ -50,6 +50,7 @@ class NativeScalarLeafFrameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from tools.build_hia_scalar_leaf_native import build
+        from tools.hia_cold_compiler import read_cold_build_inputs
         from hepta.hia_json_preflight_native import NativeHiaJsonImage
         cold = os.environ.get("HEPTA_HIA_SOURCE_BUILD_COLD_REPORT")
         if not cold:
@@ -57,10 +58,9 @@ class NativeScalarLeafFrameTests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory(prefix="hia-native-leaf-frame-")
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
-        outer = json.loads(Path(cold).read_bytes())
-        inner = json.loads(Path(outer["nested_report"]).read_bytes())
-        compiler = Path(inner["generations"][-1]["produced_image"])
-        manifest = build(cls.root / "producer", compiler, Path(cold))
+        inputs = read_cold_build_inputs(Path(cold))
+        manifest = build(cls.root / "producer", inputs.compiler, Path(cold))
+        inputs.unchanged()
         metadata = json.loads(manifest.read_bytes())
         image = (manifest.parent / "leaf-producer-flat.image.bin").read_bytes()
         cls.native = NativeHiaJsonImage(image, metadata["image_sha256"])

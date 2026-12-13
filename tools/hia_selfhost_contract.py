@@ -4824,6 +4824,40 @@ SOURCE_FILES = (
     'tools/hia_native_encoder_profile.py',
     'tests/test_hia_native_encoder_profile.py',
     'tests/fixtures/hia_native_encoder_source_successor_v1.json',
+    # Native scalar leaf product, authoring inputs and release-domain controls.
+    'examples/hia_bootstrap/release_stage_scalar_leaf.hiastd',
+    'examples/hia_bootstrap/scalar_leaf_input.hepta',
+    'examples/hia_bootstrap/scalar_leaf_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_shared.hepta',
+    'examples/hia_bootstrap/scalar_leaf_pipeline_packer.hepta',
+    'hepta/hia_scalar_leaf_protocol.py',
+    'tools/build_hia_scalar_leaf_native.py',
+    'tools/generate_hia_scalar_leaf_input.py',
+    'tools/generate_hia_scalar_leaf_native.py',
+    'tools/generate_hia_scalar_leaf_pipeline.py',
+    'tools/generate_hia_scalar_leaf_release.py',
+    'tools/generate_hia_scalar_leaf_shared.py',
+    'tools/hia_scalar_leaf_native_policy.py',
+    'tests/test_hia_scalar_leaf_frame_native.py',
+    'tests/test_hia_scalar_leaf_input_native.py',
+    'tests/test_hia_scalar_leaf_linker_native.py',
+    'tests/test_hia_scalar_leaf_pipeline.py',
+    'tests/test_hia_scalar_leaf_release_catalog.py',
+    'tools/hia_scalar_leaf_native_prepare.py',
+    'tests/test_hia_scalar_leaf_native_prepare.py',
+    'tests/fixtures/hia_scalar_leaf_source_successor_v1.json',
+    # Explicit current encoder caller selection.
+    'tools/hia_current_encoder_caller.py',
+    'tests/test_hia_current_encoder_caller.py',
+    'tests/fixtures/hia_current_encoder_caller_v1.json',
+    # Explicit current store control selection.
+    'tools/hia_current_store_control_domain.py',
+    'tests/fixtures/hia_current_store_control_domain_v1.json',
+    'tests/test_hia_current_store_control_domain.py',
+    # Explicit current bounded deadline selection.
+    'tools/hia_current_deadline_caller.py',
+    'tests/fixtures/hia_current_deadline_caller_v1.json',
+    'tests/test_hia_current_deadline_caller.py',
 )
 
 

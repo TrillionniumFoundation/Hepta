@@ -1,4 +1,4 @@
-stage	37	153
+stage	38	154
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1743,3 +1743,15 @@ resource	37	examples/hia_bootstrap/source_native_filter_pack.hepta
 resource	37	tools/hia_scalar_workspace_pipeline.S
 output	37	hia-workspace-scalar-link
 framing	37	0	HIASTD01	source-bound-native-release-dag
+stage	38	native-release-dag-scalar_leaf
+need	38	0	selfhost.image.bin
+resource	38	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	38	examples/hia_bootstrap/release_stage_scalar_leaf.hiastd
+resource	38	examples/hia_bootstrap/scalar_leaf_input.hepta
+resource	38	examples/hia_bootstrap/scalar_leaf_native.hepta
+resource	38	examples/hia_bootstrap/scalar_leaf_pipeline_packer.hepta
+resource	38	examples/hia_bootstrap/scalar_leaf_shared.hepta
+resource	38	examples/hia_bootstrap/selfhost.hepta
+resource	38	examples/hia_bootstrap/source_native_filter_pack.hepta
+output	38	hia-scalar-leaf-build
+framing	38	0	HIASTD01	source-bound-native-release-dag

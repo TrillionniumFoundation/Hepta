@@ -4328,3 +4328,41 @@ include tools/hia_native_encoder_source_successor.py
 include tools/hia_native_encoder_profile.py
 include tests/test_hia_native_encoder_profile.py
 include tests/fixtures/hia_native_encoder_source_successor_v1.json
+
+# Native scalar leaf product and complete authoring and release controls.
+include examples/hia_bootstrap/release_stage_scalar_leaf.hiastd
+include examples/hia_bootstrap/scalar_leaf_input.hepta
+include examples/hia_bootstrap/scalar_leaf_native.hepta
+include examples/hia_bootstrap/scalar_leaf_shared.hepta
+include examples/hia_bootstrap/scalar_leaf_pipeline_packer.hepta
+include hepta/hia_scalar_leaf_protocol.py
+include tools/build_hia_scalar_leaf_native.py
+include tools/generate_hia_scalar_leaf_input.py
+include tools/generate_hia_scalar_leaf_native.py
+include tools/generate_hia_scalar_leaf_pipeline.py
+include tools/generate_hia_scalar_leaf_release.py
+include tools/generate_hia_scalar_leaf_shared.py
+include tools/hia_scalar_leaf_native_policy.py
+include tests/test_hia_scalar_leaf_frame_native.py
+include tests/test_hia_scalar_leaf_input_native.py
+include tests/test_hia_scalar_leaf_linker_native.py
+include tests/test_hia_scalar_leaf_pipeline.py
+include tests/test_hia_scalar_leaf_release_catalog.py
+include tools/hia_scalar_leaf_native_prepare.py
+include tests/test_hia_scalar_leaf_native_prepare.py
+include tests/fixtures/hia_scalar_leaf_source_successor_v1.json
+
+# Explicit current encoder caller selection.
+include tools/hia_current_encoder_caller.py
+include tests/test_hia_current_encoder_caller.py
+include tests/fixtures/hia_current_encoder_caller_v1.json
+
+# Explicit current store control selection.
+include tools/hia_current_store_control_domain.py
+include tests/fixtures/hia_current_store_control_domain_v1.json
+include tests/test_hia_current_store_control_domain.py
+
+# Explicit current bounded deadline selection.
+include tools/hia_current_deadline_caller.py
+include tests/fixtures/hia_current_deadline_caller_v1.json
+include tests/test_hia_current_deadline_caller.py

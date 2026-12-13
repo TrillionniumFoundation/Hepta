@@ -14,11 +14,10 @@ jobs:
           python-version: '3.14'
       - name: Install the original caller inventory dependencies
         run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
-      - name: Check the current encoder source domain and original phase author
+      - name: Check current scalar leaf sources and the complete retained encoder selection
         run: |
           set -euo pipefail
-          python -I -B tools/hia_native_encoder_profile.py --check-profile
-          python -I -B tools/generate_hia_current_phase_catalog_successor.py
+          python -I -B tools/hia_scalar_leaf_native_prepare.py --check
       - name: Prepare the complete retained 1884-source package domain
         env:
           GIT_NO_LAZY_FETCH: '0'
@@ -40,10 +39,12 @@ jobs:
           python -B - <<'PY'
           import os
           from pathlib import Path
-          from tools import hia_native_encoder_profile as current
+          from tools import hia_scalar_leaf_native_prepare as current
           from tools import hia_native_encoder_source_successor as source
           capture = current._capture()
-          relation = source.relation(capture.take)
+          leaf = current.relation(capture.take)
+          previous = current.PreviousInputs(capture, leaf)
+          relation = source.relation(previous.take)
           source.require(relation['source_base'] == {
               'head': '067c17302ea5a4ef9e2520b21e6c939665908b09',
               'tree': '6d463258a7e96b615bb000a17d9476c3b910f9c9'},
@@ -167,11 +168,59 @@ jobs:
           python -B tools/qualify_hia_native_package_test_domains.py \
             --historical-root "$RUNNER_TEMP/hia-package-c648"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
-      - name: Current encoder custody and source-domain refusal controls
+      - name: Prepare the exact retained 1885-source encoder controls
+        env:
+          GIT_NO_LAZY_FETCH: '0'
         run: |
           set -euo pipefail
+          umask 022
+          retained="$RUNNER_TEMP/hia-package-1885"
+          git init -q "$retained"
+          git -C "$retained" remote add origin https://github.com/TrillionniumFoundation/Hepta.git
+          git -C "$retained" config remote.origin.promisor true
+          git -C "$retained" config remote.origin.partialclonefilter blob:none
+          git -C "$retained" fetch --no-tags --depth=1 --filter=blob:none origin c70309069c56a222cd08d1cea93c6a50d159deb7
+          git -C "$retained" checkout --detach c70309069c56a222cd08d1cea93c6a50d159deb7
+          test "$(git -C "$retained" rev-parse HEAD)" = c70309069c56a222cd08d1cea93c6a50d159deb7
+          test "$(git -C "$retained" rev-parse HEAD^{tree})" = 8bd22ba053564a0d85b8f9915cd90c53462cf924
+          test -z "$(git -C "$retained" status --porcelain=v1 --untracked-files=all)"
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          from tools import hia_scalar_leaf_native_prepare as current
+          capture = current._capture()
+          relation = current.relation(capture.take)
+          current.require(relation['source_base'] == {
+              'head': 'c70309069c56a222cd08d1cea93c6a50d159deb7',
+              'tree': '8bd22ba053564a0d85b8f9915cd90c53462cf924'},
+              'retained encoder checkout differs from the complete leaf predecessor')
+          retained = Path(os.environ['RUNNER_TEMP']) / 'hia-package-1885'
+          for name in (
+              'tools/hia_native_encoder_profile.py',
+              'tools/hia_native_encoder_source_successor.py',
+              'tests/test_hia_native_encoder_profile.py',
+              'tools/generate_hia_current_phase_catalog_successor.py',
+          ):
+              current.require(capture.take(name) == (retained / name).read_bytes(),
+                  'complete current and retained encoder control differ: ' + name)
+          capture.verify()
+          PY
+      - name: All unchanged encoder controls and the original phase author in their 1885-source domain
+        working-directory: ${{ runner.temp }}/hia-package-1885
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_encoder_profile.py --check-profile
+          python -I -B tools/generate_hia_current_phase_catalog_successor.py
           python -B tools/run_hia_unittest_gate.py tests.test_hia_native_encoder_profile
+          python -I -B tools/hia_native_encoder_profile.py --current-contract
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Current scalar leaf custody and source-domain refusal controls
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_scalar_leaf_native_prepare \
+            tests.test_hia_scalar_leaf_release_catalog
       - name: Strict current native source contract
         run: |
           set -euo pipefail
-          python -I -B tools/hia_native_encoder_profile.py --current-contract
+          python -I -B tools/hia_scalar_leaf_native_prepare.py --current-contract

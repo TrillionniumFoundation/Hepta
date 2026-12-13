@@ -4,7 +4,7 @@ from tools.hia_frozen_component_sources import (
     PREDECESSORS, PRODUCTION_PATHS, SOURCE_HISTORY_FIXTURE,
     SOURCE_HISTORY_FIXTURE_SHA256, history_inverse, history_pin,
 )
-from tools.hia_current_store_source_history import (
+from tools.hia_current_store_control_domain import (
     restore, restore_evaluation_test, restore_reader_evaluation_test,
     restore_service, verify_unchanged,
 )

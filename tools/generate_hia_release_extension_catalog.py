@@ -79,9 +79,16 @@ NATIVE_VALUE_PREDECESSOR_SHA256 = 'cf2f4102190d7059288d3728cbd09bb06deb60ca891fb
 NATIVE_SCALAR_WORKSPACE_DAGS = (*NATIVE_VALUE_DAGS, 'scalar_workspace')
 NATIVE_SCALAR_WORKSPACE_EXTENSIONS = {**NATIVE_VALUE_EXTENSIONS, 'scalar_workspace': 37}
 
+# The leaf producer is an additional complete product. Keep the existing
+# 37-stage domain available for its retained source and caller controls.
+NATIVE_SCALAR_LEAF_DAGS = (*NATIVE_SCALAR_WORKSPACE_DAGS, 'scalar_leaf')
+NATIVE_SCALAR_LEAF_EXTENSIONS = {**NATIVE_SCALAR_WORKSPACE_EXTENSIONS, 'scalar_leaf': 38}
+
 
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_SCALAR_LEAF_DAGS:
+        return BASE_GROUPS, NATIVE_SCALAR_LEAF_EXTENSIONS, 'current-native-scalar-leaf-thirty-eight'
     if tuple(names) == NATIVE_SCALAR_WORKSPACE_DAGS:
         return BASE_GROUPS, NATIVE_SCALAR_WORKSPACE_EXTENSIONS, 'current-native-scalar-workspace-thirty-seven'
     if tuple(names) == NATIVE_VALUE_DAGS:
