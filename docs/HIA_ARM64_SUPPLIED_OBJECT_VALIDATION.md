@@ -6,10 +6,12 @@ bytes, assemble, link, load, execute, adopt or roll back an artifact. Its result
 is a bounded Python/Z3 argument, with the assumptions below. It does not prove
 the complete Arm ISA or the correctness of its own trusted implementation.
 
-This entry is separate from the Agent protocol. It adds no ARM MCP producer,
-proof profile or execution capability. The current catalog, result schemas,
-delivery and execution selections remain unchanged. A supplied-object result
-does not authorize linking, loading, evaluation or adoption.
+This command-line entry is separate from the Agent protocol. The Agent's
+explicit ARM object profiles and separately selected supplied-object proof
+profile are described in HIA_AGENT_ARM64_OBJECT_V1.md and
+HIA_AGENT_ARM64_OBJECT_PROOF_V1.md. A supplied-object result does not
+authorize linking, loading, evaluation or adoption. The separately
+selected x86-64 selfhost execution profiles retain their own rules.
 
 ## Public inputs and limits
 

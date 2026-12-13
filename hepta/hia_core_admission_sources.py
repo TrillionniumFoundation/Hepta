@@ -16,6 +16,10 @@ activates a native helper.
 """
 
 CORE_ADMISSION_SOURCE_FILES = (
+    "hia_arm64_encoding_native.py",
+    "hia_arm64_object_container_native.py",
+    "hia_arm64_scalar_lowering_native.py",
+    "hia_arm64_scalar_packet_native.py",
     "hia_capability_flow.py",
     "hia_capability_renaming_native.py",
     "hia_composite_constructor_errors.py",
@@ -27,6 +31,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_composite_types_native.py",
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
+    "hia_core_json_intake_native.py",
     "hia_function_shape_native.py",
     "hia_instruction_policy_native.py",
     "hia_json_canonical_native.py",
