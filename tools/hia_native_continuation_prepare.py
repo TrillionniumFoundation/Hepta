@@ -195,11 +195,20 @@ def require(value, message):
         raise ValueError('native continuation preparation: ' + message)
 
 
-def source_selection(read):
-    selected = inputs.SourceInputs(ROOT)
+def check_phase_inputs(read, physical_read):
     for name in PHASE_INPUTS:
-        require(read(name) == selected.capture.read(name),
+        require(read(name) == physical_read(name),
                 'preparation callback substituted a complete author input: ' + name)
+
+
+def source_selection(read):
+    raw = read(inputs.SELF)
+    require(inputs.ROOT == ROOT and Path(inputs.__file__).resolve(strict=True) == ROOT / inputs.SELF
+            and raw == inputs.EXECUTED_SOURCE and (ROOT / inputs.SELF).read_bytes() == raw,
+            'complete native source owner differs from its executing source')
+    source.loaded_functions(inputs, raw)
+    selected = inputs.SourceInputs(ROOT)
+    check_phase_inputs(read, selected.capture.read)
     selected.verify()
     return selected
 

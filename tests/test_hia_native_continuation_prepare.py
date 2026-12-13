@@ -6,7 +6,6 @@ import subprocess
 import sys
 import unittest
 from unittest.mock import patch
-from types import SimpleNamespace
 from tools import hia_native_continuation_prepare as current
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,29 +93,26 @@ class NativeContinuationPreparationTests(unittest.TestCase):
 
     def test_preparation_callbacks_keep_complete_author_inputs_without_copying_the_native_tree(self):
         actual = {name: (ROOT / name).read_bytes() for name in current.PHASE_INPUTS}
-        constructors, callbacks, verified = [], [], []
-        class Selected:
-            def __init__(self, root, **kwargs):
-                constructors.append((root, kwargs))
-                self.capture = SimpleNamespace(read=actual.__getitem__)
-            def verify(self):
-                verified.append(True)
+        callbacks = []
         def read(name):
             callbacks.append(name)
             return actual[name]
-        with patch.object(current.inputs, 'SourceInputs', Selected):
-            current.source_selection(read)
-            self.assertEqual(constructors, [(ROOT, {})])
-            self.assertEqual(callbacks, list(current.PHASE_INPUTS))
-            self.assertEqual(verified, [True])
-            with self.assertRaisesRegex(ValueError, 'substituted a complete author input'):
-                current.source_selection(lambda name: actual[name] +
-                                         (b'changed' if name == current.AUTHORITY else b''))
+        current.check_phase_inputs(read, actual.__getitem__)
+        self.assertEqual(callbacks, list(current.PHASE_INPUTS))
+        with self.assertRaisesRegex(ValueError, 'substituted a complete author input'):
+            current.check_phase_inputs(lambda name: actual[name] +
+                                       (b'changed' if name == current.AUTHORITY else b''),
+                                       actual.__getitem__)
         self.assertIn(current.AUTHORITY, callbacks)
         self.assertIn(current.COLD, callbacks)
         self.assertIn(current.CATALOG, callbacks)
         self.assertIn(current.OWNER, callbacks)
         self.assertNotIn(current.CONTRACT, callbacks)
+
+    def test_complete_native_source_owner_substitution_is_refused_before_construction(self):
+        with patch.object(current.inputs, 'SourceInputs', lambda *args, **kwargs: None):
+            with self.assertRaises(ValueError):
+                current.source_selection(lambda name: (ROOT / name).read_bytes())
 
     def test_unreviewed_parent_and_historical_domain_are_rejected(self):
         with self.assertRaises(ValueError):
