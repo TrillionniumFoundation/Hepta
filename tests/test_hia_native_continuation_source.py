@@ -62,6 +62,25 @@ class NativeContinuationSourceTests(unittest.TestCase):
         self.assertTrue(all(value is False for value in source.QUALIFICATION.values()))
         self.assertEqual(source.BASE_HEAD, 'ad80d119f23ee2b2397df896daadff71a930fe84')
 
+    def test_historical_inventory_includes_every_native_and_cold_input(self):
+        cold = ['Makefile', *('cold/input-' + str(i) + '.hepta' for i in range(1888))]
+        cold.sort()
+        paths = sorted([source.CONTRACT, *cold])
+        retained = (source.ORIGINAL_TEST, source.leaf.SELF, source.leaf.FIXTURE)
+        data = {'tools/hia_selfhost_contract.py': b'', 'MANIFEST.in': b'',
+                source.AUTHORITY: source.canonical({
+                    'schema': 'hepta.hia.native-source-authority.v1', 'paths': paths}),
+                source.COLD: source.canonical({
+                    'schema': 'hepta.hia.native-source-files.v1',
+                    'mode': 'native_only', 'files': cold})}
+        index = dict.fromkeys([*data, *paths, *retained])
+        selected = dict(retained_reads=[], retained_dependencies=[], retained_selection=[])
+        with patch.object(source.physical, 'source_names', return_value=retained), \
+                patch.object(source.leaf, 'relation', return_value=selected):
+            observed = source.historical_names(index, data.__getitem__)
+        self.assertEqual(observed, sorted(index))
+        self.assertEqual(set(paths) - set(observed), set())
+
     def test_complete_original_package_bindings_are_checked_after_explicit_selection(self):
         raw = (ROOT / source.package.SELF).read_bytes()
         bindings = dict(vars(source.package))

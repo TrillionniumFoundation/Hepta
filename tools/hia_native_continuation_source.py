@@ -93,6 +93,10 @@ def historical_names(index, read):
         return read(name)
     names = set(physical.source_names(index, original('tools/hia_selfhost_contract.py'), original('MANIFEST.in')))
     selected = leaf.relation(original)
+    native_paths, cold_paths = complete_native(original(AUTHORITY), original(COLD))
+    require(len(native_paths) == 1890 and len(cold_paths) == 1889,
+            'complete original native authority differs')
+    names.update(native_paths)
     names.update(observed)
     for field in ('retained_reads', 'retained_dependencies', 'retained_selection'):
         names.update(selected[field])
