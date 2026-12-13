@@ -1,0 +1,367 @@
+{
+  "all_input_soundness_proved": false,
+  "candidate_tree": "cd591087cc096a5af08ec0e94d560114a1afa6d3",
+  "complete_nominal_program_compiled_in_this_attempt": true,
+  "enum_and_legacy_components_reused_from_same_native_domain": 9,
+  "native_cold_report": {
+    "bytes": 260435,
+    "sha256": "c7498be0d5ae2244a675da80796b9e8a112578b64ff1f236b1b041e9e02f77de"
+  },
+  "native_cold_source_head": "9edc26e5e1af676d639a956b95bd8268ebc9b9cd",
+  "native_implementation_source_cold_qualified": true,
+  "native_input_count": 1888,
+  "native_programs_executed_by_this_review": false,
+  "native_source_bytes_exactly_identical": true,
+  "negative_cases": [
+    {
+      "error": "E_HIA_TYPE: nominal output type/arity mismatch",
+      "name": "same_layout_distinct_nominal_identity",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4161,
+        "sha256": "0a1c18cb0d3c3e88862584a0e0d1e9ba44f6d8329e4ffa799e3a596e4cd3dd2d"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_TYPE: duplicate enum variant",
+      "name": "duplicate_variant",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4129,
+        "sha256": "3fdf46355dd9a3178cd9c1de06cf620c29f0ca238ac8310d00f9c50e69d0cf60"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_TYPE: duplicate nominal field",
+      "name": "duplicate_field_within_variant",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4143,
+        "sha256": "a500a9eccd7d474dcc84ff3e9795518779f57a5f021a14029fa7e4711b973c8c"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_CFG: enum match must be exhaustive",
+      "name": "nonexhaustive_match",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4137,
+        "sha256": "8035769bcf0416cb1e1469b288cb7e0954916f4786c3a5513469ee454ba43d28"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_TYPE: enum payload differs from selected variant",
+      "name": "unknown_variant",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4148,
+        "sha256": "39d10ebc225ca57cc935b40b64be79eada9e7dd7b5ced7bd659059b07a402337"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_TYPE: enum payload differs from selected variant",
+      "name": "wrong_payload_type",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4150,
+        "sha256": "c2d6e69a6be366758b661a6fd4e47638fd6c1dc4c4ca13e12d2dfe2b1e978eef"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_LOAN: enum payloads cannot contain loans in composite v1",
+      "name": "stored_readbuf_payload",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4163,
+        "sha256": "7acfd35ff9f54bf4d767d3708d91f35c3cb746a4aabb858151dea1e8db644abf"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_LOAN: enum payloads cannot contain loans in composite v1",
+      "name": "stored_mutbuf_payload",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 4162,
+        "sha256": "4b76efbbaf8629471837d1bd2a0649ddc9abb1df5ed06211d6b6c8da59e596ab"
+      },
+      "stage": "nominal"
+    },
+    {
+      "error": "E_HIA_TYPED_JSON[types]: exported nominal payload exposes a private declaration",
+      "name": "exported_payload_exposes_private_type",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 1337,
+        "sha256": "f90746fa23fc71227bb27c7b6be4bfab49bea8af6ada70816b84fbceaf0a3994"
+      },
+      "stage": "types"
+    },
+    {
+      "error": "E_HIA_TYPED_JSON[types]: recursive by-value record or enum declarations",
+      "name": "enum_record_cycle",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 1309,
+        "sha256": "74a259a25392ed236b6a9feb09b53f1ce9e6fd11abcdb4db7faa45048a6ff93f"
+      },
+      "stage": "types"
+    },
+    {
+      "error": "E_HIA_TYPED_JSON[types]: imported type declaration not found",
+      "name": "unresolved_type_import",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 1303,
+        "sha256": "f4559b5fe90908d0cc6c164e0f0fa6359cf1a39847a226644f36cb4fbd971f02"
+      },
+      "stage": "types"
+    },
+    {
+      "error": "E_HIA_TYPED_JSON[framing]: native stage refused or returned an invalid length",
+      "name": "generic_enum",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 744,
+        "sha256": "e1685a93bf3489dcc61daf658b9de39655336bb26b7b44ca8658baf1afe184a2"
+      },
+      "stage": "framing"
+    },
+    {
+      "error": "E_HIA_TYPED_JSON[framing]: native stage refused or returned an invalid length",
+      "name": "enum_payload_occurrences_above_16",
+      "no_publishable_object": true,
+      "observation": {
+        "bytes": 765,
+        "sha256": "9ff096702b5e170ae573ff83aaf98596f55e15b402d60710d1d810882936bf77"
+      },
+      "stage": "framing"
+    }
+  ],
+  "original_read_only_attempt": {
+    "fence_sha256": "caf7123154c3111947b52ec6e47078872f6c957e4e4e3d1f89f2f9fd5fd9f201",
+    "future_original_launch_fenced": true,
+    "historical_execution_outcome": "unknown",
+    "job_id": "1a270a9ed6a-10ced-1486f"
+  },
+  "passed": true,
+  "programs": [
+    {
+      "calls": 1024,
+      "consumer": {
+        "bytes": 101125,
+        "sha256": "57494c4063e0085c26301cd4fa9c5c58bdeeafbc8562277838f43684e6a75114"
+      },
+      "distinct_high_patterns": 4,
+      "entire_return_register_compared": true,
+      "independent_finite_expected_match": true,
+      "name": "mixed",
+      "nominal_layout_slots": [
+        3
+      ],
+      "object": {
+        "bytes": 2576,
+        "sha256": "38efae0228f978fe545cf028c9407e11eeffa716e3c57dd37aa29775dff59bca"
+      },
+      "observed_rx_before_after": true,
+      "original_object_text": {
+        "bytes": 1918,
+        "sha256": "50dec495ead988ad5112781bde8497eee98e4ccf98c25204cbce79a0bddaa648"
+      },
+      "profile": "mixed",
+      "shared": {
+        "bytes": 13096,
+        "sha256": "e738723e472c7bad0d370d34241b0fa01635c093e3606227d3f6d3b4cfd5fe1e"
+      },
+      "stdout": {
+        "bytes": 101125,
+        "sha256": "57494c4063e0085c26301cd4fa9c5c58bdeeafbc8562277838f43684e6a75114"
+      },
+      "whole_loaded_text": {
+        "bytes": 1918,
+        "sha256": "50dec495ead988ad5112781bde8497eee98e4ccf98c25204cbce79a0bddaa648"
+      }
+    },
+    {
+      "calls": 1024,
+      "consumer": {
+        "bytes": 101205,
+        "sha256": "da634bd3084a21697065b87043784347c786d1ae9b7421218b88cb658fc48f4a"
+      },
+      "distinct_high_patterns": 4,
+      "entire_return_register_compared": true,
+      "independent_finite_expected_match": true,
+      "name": "nested",
+      "nominal_layout_slots": [
+        4,
+        3
+      ],
+      "object": {
+        "bytes": 2600,
+        "sha256": "dd5cd9c55297adb2861fcde75528521a801c644e8be2c9aca6944df344e997db"
+      },
+      "observed_rx_before_after": true,
+      "original_object_text": {
+        "bytes": 1938,
+        "sha256": "1dd47e97fbdb74e417d4bfff09c46b10c0a6a5ee440eef75582313ef3bf4f5a2"
+      },
+      "profile": "mixed",
+      "shared": {
+        "bytes": 13096,
+        "sha256": "058789a608ffa627f1b24aab5a6c2927cb5d77498164f0c625846de78f2b5010"
+      },
+      "stdout": {
+        "bytes": 101205,
+        "sha256": "da634bd3084a21697065b87043784347c786d1ae9b7421218b88cb658fc48f4a"
+      },
+      "whole_loaded_text": {
+        "bytes": 1938,
+        "sha256": "1dd47e97fbdb74e417d4bfff09c46b10c0a6a5ee440eef75582313ef3bf4f5a2"
+      }
+    },
+    {
+      "calls": 1024,
+      "consumer": {
+        "bytes": 90321,
+        "sha256": "b7014a103aa89f43022291c5fca1bee3fd084ce67e593d30ed023d1d4e2232ae"
+      },
+      "distinct_high_patterns": 4,
+      "entire_return_register_compared": true,
+      "independent_finite_expected_match": true,
+      "name": "payloadless",
+      "nominal_layout_slots": [
+        1
+      ],
+      "object": {
+        "bytes": 1280,
+        "sha256": "5eee8a67b5ca3f59a266e14ecf7a67e02a1bebbe1614005caf12ec9fddf5dacb"
+      },
+      "observed_rx_before_after": true,
+      "original_object_text": {
+        "bytes": 624,
+        "sha256": "ce36ddcb8d32989c910e956062d1b47237f0a15fe447d2c84de1a0f670828d2d"
+      },
+      "profile": "payloadless",
+      "shared": {
+        "bytes": 13096,
+        "sha256": "9116942ffa86361d8d5465947273ac1d0278f2c49a0ba5bfdfb467eaf56030de"
+      },
+      "stdout": {
+        "bytes": 90321,
+        "sha256": "b7014a103aa89f43022291c5fca1bee3fd084ce67e593d30ed023d1d4e2232ae"
+      },
+      "whole_loaded_text": {
+        "bytes": 624,
+        "sha256": "ce36ddcb8d32989c910e956062d1b47237f0a15fe447d2c84de1a0f670828d2d"
+      }
+    },
+    {
+      "calls": 1024,
+      "consumer": {
+        "bytes": 116875,
+        "sha256": "c834abd194ee682cd78d359300cac13b07876dc20867c0c93bec20f3980f80ae"
+      },
+      "distinct_high_patterns": 4,
+      "entire_return_register_compared": true,
+      "independent_finite_expected_match": true,
+      "name": "six_return_slots",
+      "nominal_layout_slots": [
+        6
+      ],
+      "object": {
+        "bytes": 2808,
+        "sha256": "7754567e7c75cb6bb43a80b30259387adda486fe39bddfaa7515d36ba3033cc6"
+      },
+      "observed_rx_before_after": true,
+      "original_object_text": {
+        "bytes": 2148,
+        "sha256": "5196b766c55510d0eefba4e9080595376c638f06ea1534168d72bb0b5049b326"
+      },
+      "profile": "six",
+      "shared": {
+        "bytes": 13096,
+        "sha256": "5925da9b4ee2b3fe7859aabed6cc5514ff519fcbc9689ad4330d04d291554f60"
+      },
+      "stdout": {
+        "bytes": 116875,
+        "sha256": "c834abd194ee682cd78d359300cac13b07876dc20867c0c93bec20f3980f80ae"
+      },
+      "whole_loaded_text": {
+        "bytes": 2148,
+        "sha256": "5196b766c55510d0eefba4e9080595376c638f06ea1534168d72bb0b5049b326"
+      }
+    },
+    {
+      "calls": 1024,
+      "consumer": {
+        "bytes": 101125,
+        "sha256": "57494c4063e0085c26301cd4fa9c5c58bdeeafbc8562277838f43684e6a75114"
+      },
+      "distinct_high_patterns": 4,
+      "entire_return_register_compared": true,
+      "independent_finite_expected_match": true,
+      "name": "two_aliases_same_identity",
+      "nominal_layout_slots": [
+        3
+      ],
+      "object": {
+        "bytes": 2576,
+        "sha256": "38efae0228f978fe545cf028c9407e11eeffa716e3c57dd37aa29775dff59bca"
+      },
+      "observed_rx_before_after": true,
+      "original_object_text": {
+        "bytes": 1918,
+        "sha256": "50dec495ead988ad5112781bde8497eee98e4ccf98c25204cbce79a0bddaa648"
+      },
+      "profile": "mixed",
+      "shared": {
+        "bytes": 13096,
+        "sha256": "e738723e472c7bad0d370d34241b0fa01635c093e3606227d3f6d3b4cfd5fe1e"
+      },
+      "stdout": {
+        "bytes": 101125,
+        "sha256": "57494c4063e0085c26301cd4fa9c5c58bdeeafbc8562277838f43684e6a75114"
+      },
+      "whole_loaded_text": {
+        "bytes": 1918,
+        "sha256": "50dec495ead988ad5112781bde8497eee98e4ccf98c25204cbce79a0bddaa648"
+      }
+    }
+  ],
+  "public_core_json_compiler_reused_from_same_native_domain": true,
+  "qualification": {
+    "bytes": 55891,
+    "sha256": "83f23e6a371eacceb8a40da2a4191ec2837d8fba1b7d9b249d18ffdb8c9d4ea0"
+  },
+  "result": {
+    "bytes": 4974,
+    "sha256": "6d4c862818f87ae57b17a8c60f5e1259257cfb8b6d3e04e75c1a4aef2065d6c4"
+  },
+  "schema": "hepta.audit.enum-workspace-independent-retained-review.v1",
+  "source_bytes_read_back_equal": true,
+  "source_files": 10992,
+  "source_head": "7e59285f92f4bb95f53f7fc2e26d3ed98dd2faf3",
+  "source_map": {
+    "bytes": 1391103,
+    "sha256": "5eec81a40df577b6c32cddb26778f9d09c170cd150423e0fe37c306bf1de5aad"
+  },
+  "source_native_registered": true,
+  "supervisor": {
+    "cleanup_complete": true,
+    "cleanup_seconds": 3,
+    "echild_observed": true,
+    "timed_out": false,
+    "work_seconds": 120
+  },
+  "test_methods": 7,
+  "tests_skipped": 0,
+  "total_full_rax_observations": 5120,
+  "whole_host_checkout_cold_qualified": false,
+  "whole_language_qualified": false
+}
