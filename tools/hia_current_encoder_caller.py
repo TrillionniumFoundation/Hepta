@@ -28,12 +28,13 @@ from tests import hia_current_caller_input_profile as caller
 SELF = 'tools/hia_current_encoder_caller.py'
 TEST = 'tests/test_hia_current_encoder_caller.py'
 PROFILE = 'tests/fixtures/hia_current_encoder_caller_v2.json'
-PROFILE_PIN = {'bytes': 60595, 'sha256': 'fc638999e96ad7ed8f0c505112b73d5fafbc87334374c2163f3cf33a60cc6e07'}
+PROFILE_PIN = {'bytes': 60611, 'sha256': '0fd9d7960184780811f3e306b026a1ffafa0ae338db7081505f08b36b188ea68'}
 SCHEMA = 'hepta.hia.current-encoder-caller.v2'
 SCOPE = 'ACTUAL_CURRENT_CALLER_SOURCE_INVENTORY'
 SOURCE_BASE = 'c70309069c56a222cd08d1cea93c6a50d159deb7'
 SUPPORT = (SELF, TEST, 'tests/fixtures/hia_current_encoder_caller_v1.json')
-SOURCE_PROFILES = {'encoder1885': (1885, 1884), 'scalar-leaf1890': (1890, 1889)}
+SOURCE_PROFILES = {'encoder1885': (1885, 1884), 'scalar-leaf1890': (1890, 1889),
+                   'native-continuation1908-stage41': (1908, 1907)}
 QUALIFICATION = {
     'physical_capture_rewritten': False,
     'original_test_assertions_rewritten': False,
@@ -126,6 +127,7 @@ class CurrentDomain:
                 and len(value['ordinary_ids']) == len(set(value['ordinary_ids'])) == 132
                 and len(value['ordinary_additions']) == len(set(value['ordinary_additions'])) == 20,
                 'complete current test plans differ')
+        self.continuation = None
         self.leaf = None
         self.leaf_relation = None
         self.previous = None
@@ -140,6 +142,20 @@ class CurrentDomain:
             self.registration = registration.Registration(self.physical)
             self.leaf, self.leaf_relation = leaf, leaf.relation(self.registration.take)
             self.previous = leaf.PreviousInputs(self.registration, self.leaf_relation)
+            self.encoder_relation = encoder.relation(self.previous.take)
+        elif self.source_profile == 'native-continuation1908-stage41':
+            from tools import hia_native_continuation_source as native
+            from tools import hia_scalar_leaf_native_prepare as leaf
+            from tools import hia_current_caller_registration as registration
+            encoder.loaded_functions(native, self.take(native.SELF))
+            encoder.loaded_functions(leaf, self.take(leaf.SELF))
+            encoder.loaded_functions(registration, self.take(registration.SELF))
+            self.registration = registration.Registration(self.physical)
+            self.continuation = native.SourceInputs(self.root, read=self.take)
+            require(self.continuation.spec['release']['stages'] == 41,
+                    'current native continuation release domain differs')
+            self.leaf, self.leaf_relation = leaf, leaf.relation(self.continuation.retained)
+            self.previous = leaf.PreviousInputs(native.Stage38Inputs(self.continuation), self.leaf_relation)
             self.encoder_relation = encoder.relation(self.previous.take)
         else:
             self.encoder_relation = encoder.relation(self.encoder_read)
@@ -157,7 +173,7 @@ class CurrentDomain:
         self.inventory = package.lineage.literal_inventory(self.take(package.INVENTORY), 'SOURCE_FILES')
         self.registered = all(self.manifest.count(name) == self.inventory.count(name) == 1
                               for name in SUPPORT)
-        if self.source_profile == 'scalar-leaf1890':
+        if self.source_profile in ('scalar-leaf1890', 'native-continuation1908-stage41'):
             require(self.registered, 'combined current caller support is not registered')
         self.roles = caller.roles(self.take(caller.CONTRACT))
         self.resources = tuple(caller.resources(self.roles))
@@ -254,6 +270,22 @@ class CurrentDomain:
                     and self.previous.capture is self.registration,
                     'current registration lost its actual source owner')
             self.registration.verify()
+        elif self.source_profile == 'native-continuation1908-stage41':
+            from tools import hia_native_continuation_source as native
+            from tools import hia_current_caller_registration as registration
+            encoder.loaded_functions(native, self.take(native.SELF))
+            encoder.loaded_functions(registration, self.take(registration.SELF))
+            require(type(self.continuation) is native.SourceInputs
+                    and self.continuation.root == self.root
+                    and type(self.previous.capture) is native.Stage38Inputs
+                    and self.previous.capture.source_inputs is self.continuation
+                    and tuple(self.continuation.spec['native']['authority_paths']) == self.native
+                    and tuple(self.continuation.spec['native']['cold_paths']) == self.cold
+                    and type(self.registration) is registration.Registration
+                    and self.registration.capture is self.physical,
+                    'current continuation source comparison lost its physical owner')
+            self.registration.verify()
+            self.continuation.verify()
 
     def current_contract(self):
         from tools import build_hia_json_preflight as preflight

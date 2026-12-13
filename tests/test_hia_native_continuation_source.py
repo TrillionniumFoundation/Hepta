@@ -1,0 +1,123 @@
+"""Exact native input sets and fail-closed source fixture declarations."""
+import ast
+from copy import deepcopy
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+from tools import hia_native_continuation_source as source
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class NativeContinuationSourceTests(unittest.TestCase):
+    def test_complete_original_stage38_inventory_is_eighteen(self):
+        raw = (ROOT / source.ORIGINAL_TEST).read_bytes()
+        self.assertEqual(len(source.original_ids(raw)), 18)
+        tree = ast.parse(raw)
+        owner = next(node for node in tree.body if isinstance(node, ast.ClassDef))
+        method = next(node for node in owner.body if isinstance(node, ast.FunctionDef)
+                      and node.name.startswith('test_'))
+        owner.body.remove(method)
+        with self.assertRaises(ValueError):
+            source.original_ids(ast.unparse(tree).encode())
+
+    def test_complete_catalogs_reject_duplicates_missing_and_redirected_members(self):
+        cold = ['examples/hia_bootstrap/a.hepta', 'examples/hia_bootstrap/b.hepta']
+        authority = {'schema': 'hepta.hia.native-source-authority.v1',
+                     'paths': sorted([source.CONTRACT, *cold])}
+        value = {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only', 'files': cold}
+        self.assertEqual(source.complete_native(source.canonical(authority), source.canonical(value)),
+                         (authority['paths'], cold))
+        for change in ('duplicate', 'missing-contract', 'extra-cold', 'redirected'):
+            a, b = deepcopy(authority), deepcopy(value)
+            if change == 'duplicate':
+                a['paths'].append(a['paths'][-1])
+            elif change == 'missing-contract':
+                a['paths'].remove(source.CONTRACT)
+            elif change == 'extra-cold':
+                b['files'].append('examples/hia_bootstrap/other.hepta')
+            else:
+                b['files'][0] = '../outside.hepta'
+                a['paths'] = sorted([source.CONTRACT, *b['files']])
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                source.complete_native(source.canonical(a), source.canonical(b))
+
+    def test_pending_fixture_cannot_claim_a_selection(self):
+        if source.PROFILE_PIN is None:
+            self.assertEqual((ROOT / source.FIXTURE).read_bytes(), source.canonical(source.PENDING))
+            with self.assertRaisesRegex(ValueError, 'has not been sealed'):
+                source.SourceInputs()
+        else:
+            with patch.object(source, 'PROFILE_PIN', None):
+                with self.assertRaisesRegex(ValueError, 'executing declaration'):
+                    source.SourceInputs()
+
+    def test_runtime_fixture_rebinding_is_refused(self):
+        with patch.object(source, 'PROFILE_PIN', {'bytes': 0, 'sha256': '0' * 64}):
+            with self.assertRaisesRegex(ValueError, 'executing declaration'):
+                source.SourceInputs()
+
+    def test_source_comparison_does_not_transfer_qualification(self):
+        self.assertTrue(source.QUALIFICATION)
+        self.assertTrue(all(value is False for value in source.QUALIFICATION.values()))
+        self.assertEqual(source.BASE_HEAD, 'ad80d119f23ee2b2397df896daadff71a930fe84')
+
+    def test_historical_inventory_includes_every_native_and_cold_input(self):
+        cold = ['Makefile', *('cold/input-' + str(i) + '.hepta' for i in range(1888))]
+        cold.sort()
+        paths = sorted([source.CONTRACT, *cold])
+        retained = (source.ORIGINAL_TEST, source.leaf.SELF, source.leaf.FIXTURE)
+        data = {'tools/hia_selfhost_contract.py': b'', 'MANIFEST.in': b'',
+                source.AUTHORITY: source.canonical({
+                    'schema': 'hepta.hia.native-source-authority.v1', 'paths': paths}),
+                source.COLD: source.canonical({
+                    'schema': 'hepta.hia.native-source-files.v1',
+                    'mode': 'native_only', 'files': cold})}
+        index = dict.fromkeys([*data, *paths, *retained])
+        selected = dict(retained_reads=[], retained_dependencies=[], retained_selection=[])
+        with patch.object(source.physical, 'source_names', return_value=retained), \
+                patch.object(source.leaf, 'relation', return_value=selected):
+            observed = source.historical_names(index, data.__getitem__)
+        self.assertEqual(observed, sorted(index))
+        self.assertEqual(set(paths) - set(observed), set())
+
+    def test_complete_original_package_bindings_are_checked_after_explicit_selection(self):
+        raw = (ROOT / source.package.SELF).read_bytes()
+        bindings = dict(vars(source.package))
+        source.package_loaded_functions(raw, bindings)
+        with patch.object(source.package, 'Selection', object()):
+            source.package_loaded_functions(raw, bindings)
+            with self.assertRaises(ValueError):
+                source.package_loaded_functions(raw, vars(source.package))
+        with self.assertRaises(ValueError):
+            source.package_loaded_functions(raw, {})
+
+    def test_original_package_class_and_function_bodies_cannot_be_replaced(self):
+        raw = (ROOT / source.package.SELF).read_bytes()
+        bindings = dict(vars(source.package))
+        with patch.object(source.package.Selection, 'verify', lambda self: None):
+            with self.assertRaises(ValueError):
+                source.package_loaded_functions(raw, bindings)
+        bindings['extend_caller_profile'] = lambda *args, **kwargs: {}
+        with self.assertRaises(ValueError):
+            source.package_loaded_functions(raw, bindings)
+
+    def test_unowned_package_binding_replacement_is_refused(self):
+        held = source.SourceInputs.__new__(source.SourceInputs)
+        held.root = ROOT
+        held.package_originals = tuple(getattr(source.package, name) for name in source.PACKAGE_SCOPE)
+        raw = (ROOT / source.package.SELF).read_bytes()
+        held.verify_package_reader(raw)
+        with patch.object(source.package, 'Selection', object()):
+            with self.assertRaisesRegex(ValueError, 'undeclared current package source'):
+                held.verify_package_reader(raw)
+
+    def test_template_accepts_one_complete_binding_only(self):
+        raw = (ROOT / source.SELF).read_bytes()
+        self.assertEqual(source.template(raw).count(b'\nPROFILE_PIN = None\n'), 1)
+        with self.assertRaises(ValueError):
+            source.template(raw + b'\nPROFILE_PIN = None\n')
+
+
+if __name__ == '__main__':
+    unittest.main()

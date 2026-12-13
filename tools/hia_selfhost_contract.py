@@ -4977,6 +4977,16 @@ SOURCE_FILES = (
     'tools/generate_hia_worker_compiler_product_bind.py',
     'tools/generate_hia_worker_compiler_release.py',
     'tools/qualify_hia_worker_compiler_product.py',
+    'tools/hia_native_continuation_source.py',
+    'tools/hia_native_continuation_prepare.py',
+    'tools/generate_hia_native_continuation_source.py',
+    'tools/capture_hia_native_continuation_source_manifest.py',
+    'tests/test_hia_native_continuation_source.py',
+    'tests/test_hia_native_continuation_prepare.py',
+    'tests/test_hia_native_continuation_registration.py',
+    'tests/test_hia_cli_discovery_installed_scope.py',
+    'tests/fixtures/hia_native_continuation_source_v1.json',
+    'tests/fixtures/hia_native_continuation_retained_v1.json.gz',
 )
 
 
