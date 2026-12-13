@@ -218,5 +218,104 @@ class ComponentInputCustodyTests(unittest.TestCase):
                                        self.sources, self.captured, root=self.root)
 
 
+class NominalBuilderInputCustodyTests(unittest.TestCase):
+    """Exercise the actual build entry's source gate; never execute fake code.
+
+    Admission is injected only to isolate this gate. These deliberately
+    incomplete records never qualify a compiler or produce a native product.
+    Actual matching-cold construction is a separate integration observation.
+    """
+
+    class CompilationReached(Exception):
+        pass
+
+    def setUp(self):
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        from tools import build_hia_nominal_constructor as builder
+        self.builder = builder
+        self.temporary = tempfile.TemporaryDirectory(prefix="hia-nominal-custody-")
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name).resolve()
+        self.root = self.base / "source"
+        self.root.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.name", "Nominal custody control")
+        self.git("config", "user.email", "nominal-custody@example.invalid")
+        self.inputs = {"native/owner.hepta": b"source-control-only\n",
+                       "tools/author.py": b"# host-author-control\n",
+                       "tools/custody.py": b"# custody-source-control\n"}
+        for name, raw in self.inputs.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        self.git("add", "--all")
+        self.git("commit", "-qm", "nominal input custody control")
+        self.compiler = self.base / "compiler.control"
+        self.compiler.write_bytes(b"non-executable-source-control")
+        self.cold = self.base / "cold.control.json"
+        self.sources = {"native/owner.hepta": sha256(self.inputs["native/owner.hepta"]).hexdigest()}
+        self.record = {"schema": "hepta.hia.selfhost-cold-replay.v2",
+                       "source_manifest": self.sources,
+                       "generation_sha256": [sha256(self.compiler.read_bytes()).hexdigest()] * 3}
+        self.stack = self.enterContext(ExitStack())
+        for name, value in {
+                "ROOT": self.root, "COMPONENTS": {"owner": "native/owner.hepta"},
+                "EMBED_SOURCE": "native/owner.hepta", "TRANSPORT_TEMPLATES": {},
+                "TRANSPORT_ROLES": (), "DRIVER": "tools/author.py",
+                "CUSTODY_SOURCE": "tools/custody.py"}.items():
+            self.stack.enter_context(patch.object(builder, name, value))
+        self.stack.enter_context(patch.object(builder, "admit_cold_build",
+                                              return_value=self.sources))
+        self.compile = self.stack.enter_context(patch.object(
+            builder, "compile_stage", side_effect=self.CompilationReached))
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, stderr=subprocess.PIPE)
+
+    def build(self, name):
+        self.cold.write_text(json.dumps(self.record))
+        destination = self.base / name
+        self.builder.build(destination, self.compiler, self.cold)
+
+    def test_native_hia_domain_and_clean_host_git_reach_the_first_compile(self):
+        with self.assertRaises(self.CompilationReached):
+            self.build("native-positive")
+        self.compile.assert_called_once()
+        self.assertTrue((self.base / "native-positive").is_dir())
+        self.assertEqual(list((self.base / "native-positive").iterdir()), [])
+
+    def test_legacy_domain_still_requires_every_authoring_input(self):
+        self.record["schema"] = "hepta.hia.selfhost-cold-replay.v1"
+        with self.assertRaisesRegex(ValueError, "legacy component inputs"):
+            self.build("legacy-refusal")
+        self.compile.assert_not_called()
+        self.assertFalse((self.base / "legacy-refusal").exists())
+        self.sources.update({name: sha256(raw).hexdigest() for name, raw in self.inputs.items()})
+        with self.assertRaises(self.CompilationReached):
+            self.build("legacy-positive")
+        self.compile.assert_called_once()
+
+    def test_native_changes_and_uncaptured_authoring_refuse_before_output(self):
+        original = dict(self.sources)
+        self.sources.clear()
+        with self.assertRaisesRegex(ValueError, "native implementation source"):
+            self.build("unbound-native")
+        self.sources.update(original)
+        (self.root / "native/owner.hepta").write_bytes(b"changed HIA control\n")
+        with self.assertRaisesRegex(ValueError, "native input differs"):
+            self.build("changed-native")
+        (self.root / "native/owner.hepta").write_bytes(self.inputs["native/owner.hepta"])
+        (self.root / "tools/author.py").write_bytes(b"# changed host author\n")
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked changes"):
+            self.build("dirty-host")
+        self.git("add", "tools/author.py")
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked changes"):
+            self.build("staged-host")
+        self.compile.assert_not_called()
+        for name in ("unbound-native", "changed-native", "dirty-host", "staged-host"):
+            self.assertFalse((self.base / name).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

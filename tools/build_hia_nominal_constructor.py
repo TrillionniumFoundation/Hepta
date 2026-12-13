@@ -13,12 +13,16 @@ from tools.build_hia_sqlite_pager import (
 )
 from tools.generate_hia_elf_linker import OUTPUT_LIMIT
 from tools.qualify_hia_selfhost import compile_stage
+from tools.hia_component_input_custody import (
+    capture_component_custody, verify_component_custody,
+)
 
 
 ADAPTER = 'tools/hia_nominal_constructor.S'
 PUBLICATION_ADAPTER = 'tools/hia_core_edit_publish_program.S'
 ASSEMBLY_ADAPTER = 'tools/hia_core_edit_publish_assembly.S'
 DRIVER = 'tools/build_hia_nominal_constructor.py'
+CUSTODY_SOURCE = 'tools/hia_component_input_custody.py'
 TRANSPORT_TEMPLATES = {
     'constructor': 'examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta',
     'constructor-tail': 'examples/hia_bootstrap/nominal_constructor_transport_tail.hepta',
@@ -72,9 +76,8 @@ def build(output: Path, compiler: Path, cold: Path) -> Path:
     compiler_body, cold_body = compiler.read_bytes(), cold.read_bytes()
     admitted = admit_cold_build(compiler_body, cold_body)
     inputs = {name: (ROOT / name).read_bytes()
-              for name in (*COMPONENTS.values(), EMBED_SOURCE, *TRANSPORT_TEMPLATES.values(), *TRANSPORT_ROLES, DRIVER)}
-    if any(admitted.get(name) != digest(raw) for name, raw in inputs.items()):
-        raise ValueError('constructor source differs from admitted cold build')
+              for name in (*COMPONENTS.values(), EMBED_SOURCE, *TRANSPORT_TEMPLATES.values(), *TRANSPORT_ROLES, DRIVER, CUSTODY_SOURCE)}
+    custody = capture_component_custody(compiler_body, cold_body, admitted, inputs, root=ROOT)
 
     output.mkdir(mode=0o700)
     images, checks = {}, {}
@@ -105,6 +108,7 @@ def build(output: Path, compiler: Path, cold: Path) -> Path:
             or any(path.read_bytes() != raw for path, raw in checks.items())):
         raise ValueError('constructor inputs or images changed during build')
 
+    verify_component_custody(custody, compiler_body, cold_body, admitted, inputs, root=ROOT)
     executable = output / 'hia-nominal-constructor'
     with executable.open('xb') as stream:
         stream.write(binary)
@@ -115,6 +119,8 @@ def build(output: Path, compiler: Path, cold: Path) -> Path:
               'source_sha256': {name: digest(raw) for name, raw in inputs.items()},
               'image_sha256': {name: digest(raw) for name, raw in images.items()},
               'link_receipt': link_receipt, 'whole_nominal_elaboration': False}
+    if custody is not None:
+        report['input_custody'] = custody
     write_new(output / 'build.json', (json.dumps(report, indent=2, sort_keys=True) + '\n').encode())
     from hepta.hia_nominal_program_native import SOURCE_FILES, SEMANTIC_SOURCES, manifest_value
     selection = manifest_value(executable, compiler_sha256=digest(compiler_body),
