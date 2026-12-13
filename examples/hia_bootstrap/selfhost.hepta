@@ -9807,8 +9807,8 @@ block b1(v13:readbuf,v14:mutbuf)
   ret(v21)
 block b2(v17:readbuf,v18:mutbuf,v19:u64,v20:u64)
   v22:u64 = const() {"value":456}
-  v23:u64 = call(v18,v22) {"function":"f37"}
-  v24:u64 = call(v18,v19) {"function":"f37"}
+  v23:u64 = call(v18,v22) {"function":"f39"}
+  v24:u64 = call(v18,v19) {"function":"f39"}
   v25:u64 = const() {"value":0}
   jump b3(v17,v18,v20,v23,v24,v25)
 block b3(v26:readbuf,v27:mutbuf,v29:u64,v30:u64,v31:u64,v32:u64)
@@ -9846,7 +9846,7 @@ block b1(v7:readbuf,v8:mutbuf)
   ret(v21)
 block b2(v14:readbuf,v15:mutbuf,v16:u64,v17:u64,v18:u64,v19:u64)
   v22:u64 = const() {"value":472}
-  v23:u64 = call(v15,v22) {"function":"f37"}
+  v23:u64 = call(v15,v22) {"function":"f39"}
   jump b3(v14,v15,v16,v17,v18,v19,v23)
 block b3(v24:readbuf,v25:mutbuf,v26:u64,v27:u64,v28:u64,v29:u64,v31:u64)
   v32:bool = compare.lt(v29,v28)
@@ -9856,7 +9856,7 @@ block b4(v33:readbuf,v34:mutbuf,v35:u64,v36:u64,v37:u64,v38:u64,v40:u64)
   v50:u64 = int.add.wrap(v35,v49)
   v51:u64 = const() {"value":16}
   v52:u64 = int.add.wrap(v50,v51)
-  v53:u64 = call(v34,v52) {"function":"f37"}
+  v53:u64 = call(v34,v52) {"function":"f39"}
   v54:bool = compare.eq(v53,v40)
   branch v54 b6(v33,v34,v35,v36,v37,v38,v50,v40) b10(v33,v34,v35,v36,v37,v38,v40)
 block b5(v41:readbuf,v42:mutbuf,v45:u64)

@@ -14,6 +14,11 @@ def decode_hia_json(text: str, *, max_nodes: int, max_depth: int,
     if (type(text) is not str or type(max_nodes) is not int or max_nodes < 1
             or type(max_depth) is not int or max_depth < 0):
         raise ValueError('invalid HIA JSON decoder input/budgets')
+    from .hia_native_helpers import current_core_json_intake
+    intake = current_core_json_intake()
+    if intake is not None:
+        return intake.decode_submitted(text, max_nodes=max_nodes, max_depth=max_depth,
+            object_pairs_hook=object_pairs_hook, parse_int=parse_int)
     manifest = os.environ.get('HEPTA_HIA_JSON_DECODE_MANIFEST')
     if manifest and max_nodes <= 1048576 and max_depth <= 128:
         try:
@@ -42,6 +47,10 @@ def decode_internal_canonical(wire: bytes, *, max_nodes: int, max_depth: int):
 
     This is not an untrusted-input entry or permission to omit structure checks.
     """
+    from .hia_native_helpers import current_core_json_intake
+    intake = current_core_json_intake()
+    if intake is not None:
+        return intake.decode_canonical(wire, max_nodes=max_nodes, max_depth=max_depth)
     manifest = os.environ.get('HEPTA_HIA_JSON_DECODE_MANIFEST')
     if (manifest and max_nodes <= 1048576 and max_depth <= 128 and len(wire) <= 8388608):
         from .hia_json_decode_native import installed_decoder

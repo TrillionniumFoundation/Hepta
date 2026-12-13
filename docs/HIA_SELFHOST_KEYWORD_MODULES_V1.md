@@ -5,6 +5,15 @@ A source contract is input identity, not an execution qualification. Each new
 candidate requires a matching-source cold report and the owned native
 qualification below.
 
+The integration reuses the fixed module implementation from commit
+537aba2568d92c9fea05ff96e4a59e27f15e41bd. It retains the current monolithic compiler,
+including its four reviewed `state_get32` name-field reads, and derives the
+semantic component from that source. The source contract, generated HIA and
+language inventory are regenerated on the final integration parent. Historical
+classic or module results do not qualify that new source tree. These tools are
+source-tree build and qualification entry points; no installed Agent resource or
+default compiler selection is added by this integration.
+
 ## Three independent HIA images
 
 | Component | Source | Role |
@@ -45,7 +54,7 @@ requires exact pinned images and private workspace ownership; external mutation
 or concurrent unsynchronized access is outside this ABI. Qualification compares
 every actual table byte with the independent inventory and checks preservation.
 
-## Unchanged limits and measured reserve
+## Unchanged limits and historical measured reserve
 
 Source and output retain their 1 MiB caps. Workspace still requires at least
 1 MiB; larger live private buffers remain valid, but only the original first
@@ -69,10 +78,15 @@ There are 26688 unused bytes afterward.
 Tests check the complete ordered region inventory, including function/block
 records, arguments, call graph, loan queue and scratch.
 
-The semantic source has **125 functions / 1461 blocks / 7737 instructions**,
-versus 125 / 1470 / 8136. The actual saving is **399 instructions and 9 blocks**,
-leaving 3 / 75 / 455. Maximum SSA is 846. The initializer is 8 / 13 / 1639
-(maximum SSA 319), and the three-format packer is 10 / 49 / 760 (maximum SSA 363).
+The separately qualified source at commit
+537aba2568d92c9fea05ff96e4a59e27f15e41bd recorded **125 functions / 1461 blocks /
+7737 instructions**, versus 125 / 1470 / 8136. Its measured reserve was 3 / 75 /
+455 and its maximum SSA was 846; its initializer was 8 / 13 / 1639 (maximum SSA
+319), and its three-format packer was 10 / 49 / 760 (maximum SSA 363). Those
+counts and qualifications belong to that source. Integration regenerates all
+three components from the current authoring source and checks every unchanged
+capacity again; it does not import the old generated semantic image or its
+qualification.
 
 The old 584 keyword instructions are not the net saving: lookup and guards
 consume part of it. Indirection also has runtime costs; this is not evidence
@@ -99,13 +113,28 @@ The default build remains flat.
 
 ```sh
 python -B -m tools.generate_hia_selfhost_keyword_modules --check
-python -B -m unittest tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery -v
+python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_selfhost_keyword_modules \
+  tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests \
+  tests.test_hia_selfhost_keyword_child_snapshot
 python -B tools/replay_hia_selfhost_cold.py --output /new/evidence/cold.json
+HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP=/new/evidence/cold.cold/qualification.evidence/B3.image.bin \
+HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE=/new/evidence/keyword-delivery \
+  python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
 python -B tools/qualify_hia_selfhost_keyword_bundle.py \
   --compiler /new/evidence/cold.cold/qualification.evidence/B3.image.bin \
   --cold-report /new/evidence/cold.json \
   --output /new/evidence/keyword-bundle.json
 ```
+
+The strict source gate selects 22 defined source methods: 18 keyword-module
+methods, one delivery source method and three child-snapshot methods. The six
+phase-activity controls are included in those 18 module methods. After the
+matching cold succeeds, the
+separate delivery gate selects exactly four native methods using that cold's
+B3 and its own evidence directory. No native class is selected before its
+bootstrap prerequisite exists; skipped tests do not count as qualification.
 
 An independently retained build after the same matching cold prerequisite:
 

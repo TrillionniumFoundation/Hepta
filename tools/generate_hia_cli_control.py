@@ -9,7 +9,10 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS
+from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
+
+HIA_BUILD_BACKENDS = BUILD_BACKENDS
+HIA_BUILD_TARGETS = BUILD_TARGETS
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
@@ -33,7 +36,7 @@ TOKENS = (
 )
 SCHEMAS = tuple("hepta.hia.program.v" + str(n) for n in range(1, 9))
 DEFAULTS = {2: SCHEMAS[-1], 4: "native", 5: "object",
-            6: "x86_64-unknown-linux-gnu"}
+            6: HIA_BUILD_TARGETS[0]}
 CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object",), 6: HIA_BUILD_TARGETS}
 LITERALS = tuple(dict.fromkeys(
     [text for text, _ in TOKENS] + list(ACTIONS) + list(FIELDS) +

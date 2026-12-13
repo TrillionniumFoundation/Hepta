@@ -7,7 +7,6 @@ this adapter only binds that producer to the Agent's profiles and receipts.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from contextvars import ContextVar
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,7 +14,7 @@ import time
 
 from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_program_selfhost
 
-_ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
+from .hia_producer_scope_state import COMPILER_PRODUCER as _ACTIVE
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
 SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
 SELFHOST_SCALAR_SHARED_EXECUTION = "selfhost-scalar-shared-execution-v1"
@@ -67,6 +66,8 @@ class SelfhostProducer:
         return description
 
     def backend_identity(self, worker_source_sha256):
+        # description() includes explicit delivery/execution selections and
+        # omits their defaults. The journal binds this exact selected identity.
         return sha256(_wire({"producer": self.description(),
                              "worker_source_sha256": worker_source_sha256})).hexdigest()
 

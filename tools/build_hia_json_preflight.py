@@ -64,6 +64,16 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
     from tools.hia_selfhost_contract import PROFILE
     candidates = {'machine-plan': ('machine_plan', 'machine-plan'),
                   'machine-encoding': ('machine_encoding', 'machine-encoding'),
+                  'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
+                  'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
+                  'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
+                  'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
+                  'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
+                  'scalar-helper-module-object': ('scalar_helper_module_object', 'scalar-helper-module-object'),
+                  'scalar-helper-module-frontend': ('scalar_helper_module_frontend', 'scalar-helper-module-frontend'),
+                  'borrowed-module-object': ('borrowed_module_object', 'borrowed-module-object'),
+                  'borrowed-module-frontend': ('borrowed_module_frontend', 'borrowed-module-frontend'),
+                  'borrowed-module-linker': ('borrowed_module_linker', 'borrowed-module-linker'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),
@@ -118,7 +128,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
             or cold_report.read_bytes() != raw or current_sources() != sources
             or image.read_bytes() != image_bytes):
         raise ValueError('native candidate build inputs changed')
-    protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding') else '1'
+    protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object') else '1'
     manifest = {'schema': 'hepta.hia.' + protocol + '-native.v' + protocol_version,
                 'source_sha256': sha256(source).hexdigest(), 'image_path': image.name,
                 'image_sha256': sha256(image_bytes).hexdigest(), 'compiler_sha256': compiler_sha}

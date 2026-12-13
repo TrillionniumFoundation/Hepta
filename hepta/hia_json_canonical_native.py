@@ -61,6 +61,10 @@ def selected_canonical_wire(text: str, *, max_nodes: int, max_depth: int) -> byt
     bypass their foreign integer limits, validate receipts or select code from
     submitted payloads. The default encoder stays unchanged when unselected.
     """
+    from .hia_native_helpers import current_core_json_intake
+    intake = current_core_json_intake()
+    if intake is not None:
+        return intake.canonicalize(text, max_nodes=max_nodes, max_depth=max_depth)
     path = os.environ.get('HEPTA_HIA_JSON_CANONICAL_MANIFEST')
     if not path or not 1 <= max_nodes <= MAX_NODES or not 0 <= max_depth <= MAX_DEPTH:
         return None

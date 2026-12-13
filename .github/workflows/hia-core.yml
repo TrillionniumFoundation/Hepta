@@ -12,18 +12,33 @@ jobs:
         run: python -m pip install jsonschema==4.26.0
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
+      - name: Native observer immutable request source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
+      - name: Separate keyword-module source and workspace controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
-      - name: Separate keyword-module source and workspace controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests
+      - name: Hosted ARM64 Agent object profiles without target execution
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
+      - name: Explicit ARM64 object proof selection and non-solving custody controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
+      - name: Explicit v8 leaf original identity and projection refusal controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
+      - name: Explicit execution request identity source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests
+      - name: Regenerate Agent catalog and schema fixtures
+        run: |
+          set -eu
+          python -B tools/generate_hia_agent_native_contract.py
+          git diff --exit-code
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -144,6 +159,19 @@ jobs:
               'tests.test_hia_installed_fixture_resources',
               'tests.test_hia_machine_plan_native.MachinePlanSourceTests',
               'tests.test_hia_machine_encoding_native.MachineEncodingSourceTests',
+              'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests',
+              'tests.test_hia_arm64_object_container_native.Arm64ObjectContainerSourceTests',
+              'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests',
+              'tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests',
+              'tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests',
+              'tests.test_hia_scalar_modules_native.ScalarModuleSourceTests',
+              'tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests',
+              'tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests',
+              'tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests',
+              'tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests',
+              'tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests',
+              'tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests',
+              'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests',
               'tests.test_hia_machine_state_native.MachineStateSourceTests',
               'tests.test_hia_machine_instructions_native.MachineInstructionsSourceTests',
               'tests.test_hia_worker_report_native.WorkerReportSourceTests',
@@ -458,6 +486,96 @@ jobs:
         env:
           HEPTA_HIA_MACHINE_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-encoding-fixture
+      - name: Native HIA A64 encoding and explicit object identity controls
+        run: |
+          python -B - <<'PYA64ENCODING'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_encoding_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYA64ENCODING
+        env:
+          HEPTA_HIA_ARM64_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ARM64_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-encoding-fixture
+      - name: Native HIA A64 object containers and actual installed two-owner controls
+        run: |
+          python -B - <<'PYA64OBJECT'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_object_container_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYA64OBJECT
+        env:
+          HEPTA_HIA_ARM64_OBJECT_CONTAINER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ARM64_OBJECT_CONTAINER_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-object-container-fixture
+      - name: Native HIA whole-function A64 lowering and installed container controls
+        run: |
+          python -B - <<'PYA64LOWERING'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_scalar_lowering_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYA64LOWERING
+        env:
+          HEPTA_HIA_ARM64_SCALAR_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ARM64_SCALAR_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-lowering-fixture
+      - name: Native HIA scalar packet ownership and exact original object controls
+        run: |
+          python -B - <<'PYA64PACKET'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_arm64_scalar_packet_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYA64PACKET
+        env:
+          HEPTA_HIA_ARM64_SCALAR_PACKET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_ARM64_SCALAR_PACKET_FIXTURE_EVIDENCE: ${{ runner.temp }}/arm64-scalar-packet-fixture
+      - name: Native Core and ARM64 owner composition controls
+        run: |
+          python -B - <<'PYCOREARM64'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_core_arm64_composition_native')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYCOREARM64
+        env:
+          HEPTA_HIA_CORE_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_CORE_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-arm64-composition-fixture
+      - name: Native raw Core JSON and six-owner ARM64 composition controls
+        run: |
+          python -B - <<'PYCOREJSONARM64'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_core_json_arm64_composition_native.CoreJsonArm64CompositionNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYCOREJSONARM64
+        env:
+          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_CORE_JSON_ARM64_COMPOSITION_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-json-arm64-composition-fixture
       - name: Native machine state and actual source-bound installed controls
         run: |
           python -B - <<'PYMACHINE'
@@ -519,6 +637,111 @@ jobs:
         env:
           HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CORE_MODULE_GRAPH_OBSERVATIONS: ${{ runner.temp }}/hia-module-projects
+      - name: Native typed scalar HIA module objects and actual cross-module calls
+        run: |
+          python -B - <<'PYSCALARMODULES'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_scalar_modules_native.ScalarModuleNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYSCALARMODULES
+        env:
+          HEPTA_HIA_SCALAR_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-module-fixture
+      - name: Native real compiler helper objects and declared-effect interfaces
+        run: |
+          python -B - <<'PYSCALARHELPERS'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYSCALARHELPERS
+        env:
+          HEPTA_HIA_SCALAR_HELPER_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_HELPER_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-module-fixture
+      - name: Native per-module helper text through the HIA frontend
+        run: |
+          python -B - <<'PYHELPERFRONTEND'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYHELPERFRONTEND
+        env:
+          HEPTA_HIA_SCALAR_HELPER_FRONTEND_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_HELPER_FRONTEND_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-frontend-fixture
+      - name: Native helper packets through the HIA module frontend
+        run: |
+          python -B - <<'PYHELPERPACKET'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYHELPERPACKET
+        env:
+          HEPTA_HIA_SCALAR_HELPER_PACKET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_HELPER_PACKET_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-packet-fixture
+      - name: Native borrowed resource module objects and owned slot ABI
+        run: |
+          python -B - <<'PYBORROWEDMODULES'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYBORROWEDMODULES
+        env:
+          HEPTA_HIA_BORROWED_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_BORROWED_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-module-fixture
+      - name: Native fixed-scope Typed installed API and exact source authority
+        run: |
+          python -B - <<'PYTYPEDINSTALLED'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected == 3
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYTYPEDINSTALLED
+        env:
+          HEPTA_HIA_TYPED_WORKSPACE_INSTALLED_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_TYPED_WORKSPACE_INSTALLED_FIXTURE_EVIDENCE: ${{ runner.temp }}/typed-workspace-installed-fixture
+      - name: Native Typed workspace Agent service and installed worker without ELF execution
+        run: |
+          python -B - <<'PYTYPEDAGENT'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected == 3
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYTYPEDAGENT
+        env:
+          HEPTA_HIA_TYPED_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_TYPED_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/typed-workspace-agent-fixture
       - name: Native Core workspace JSON materialization and actual ABI
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline
         env:
@@ -639,6 +862,8 @@ jobs:
           python -B - <<'PYJOURNAL'
           import unittest
           suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_agent_journal_native')
+          suite.addTests(unittest.defaultTestLoader.loadTestsFromName(
+              'tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingNativeTests'))
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           complete = result.testsRun == expected and expected > 0
@@ -827,6 +1052,13 @@ jobs:
             ${{ runner.temp }}/hia-language.json
             ${{ runner.temp }}/hia-llvm.asc
             ${{ runner.temp }}/hia-module-projects/
+            ${{ runner.temp }}/scalar-module-fixture/
+            ${{ runner.temp }}/scalar-helper-module-fixture/
+            ${{ runner.temp }}/scalar-helper-frontend-fixture/
+            ${{ runner.temp }}/scalar-helper-packet-fixture/
+            ${{ runner.temp }}/borrowed-module-fixture/
+            ${{ runner.temp }}/typed-workspace-installed-fixture/
+            ${{ runner.temp }}/typed-workspace-agent-fixture/
             ${{ runner.temp }}/hia-nominal-fixture/
             ${{ runner.temp }}/hia-nominal-json/
             ${{ runner.temp }}/hia-nominal-json-ingress/
@@ -840,6 +1072,12 @@ jobs:
             ${{ runner.temp }}/json-wire-fixture/
             ${{ runner.temp }}/machine-encoding-callers/
             ${{ runner.temp }}/machine-encoding-fixture/
+            ${{ runner.temp }}/arm64-encoding-fixture/
+            ${{ runner.temp }}/arm64-object-container-fixture/
+            ${{ runner.temp }}/arm64-scalar-lowering-fixture/
+            ${{ runner.temp }}/arm64-scalar-packet-fixture/
+            ${{ runner.temp }}/core-arm64-composition-fixture/
+            ${{ runner.temp }}/core-json-arm64-composition-fixture/
             ${{ runner.temp }}/machine-instructions-callers/
             ${{ runner.temp }}/machine-instructions-fixture/
             ${{ runner.temp }}/machine-object-callers/
