@@ -25,6 +25,7 @@ DISCOVERY_FILES = (
     "HIA_AGENT_BUFFER_LIFECYCLE.md",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
     "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
+    "HIA_AGENT_SELFHOST_SCALAR_LEAF_IMMEDIATES_V2.md",
     "HIA_AGENT_ARM64_OBJECT_V1.md",
     "HIA_AGENT_ARM64_OBJECT_PROOF_V1.md",
     "HIA_ARM64_NATIVE_ENCODING.md",
@@ -532,4 +533,19 @@ SCALAR_LEAF_PLAN_SCHEMA = obj({
     "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
         "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+})
+
+
+# A different operator-selected producer and independent final-byte policy.
+# Every form is explicit input; no host profitability or width decision occurs.
+SCALAR_LEAF_IMMEDIATES_PLAN_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.scalar-leaf-plan.v2"},
+    "profile": {"const": "hepta.hia.pure-u8-sysv-leaf.x86_64.v2"},
+    "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
+        "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+    "constant_forms": {"type": "object", "maxProperties": 64,
+        "additionalProperties": {"enum": ["materialize64", "embedded_only"]}},
+    "operation_forms": {"type": "object", "maxProperties": 64,
+        "additionalProperties": {"enum": ["register", "rhs_simm8", "rhs_simm32"]}},
 })

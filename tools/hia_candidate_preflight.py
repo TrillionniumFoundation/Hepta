@@ -36,6 +36,7 @@ SELECTION_FIELDS = frozenset({"native_helpers_manifest", "native_helpers_sha256"
 DELIVERY_EXECUTION = {
     "selfhost-scalar-shared-v1": "selfhost-scalar-shared-execution-v1",
     "selfhost-scalar-leaf-v1": "selfhost-scalar-leaf-execution-v1",
+    "selfhost-scalar-leaf-immediates-v2": "selfhost-scalar-leaf-immediates-execution-v2",
 }
 RESOURCE_GROUPS = (
     "NATIVE_SOURCE_FILES", "SOURCE_BUILD_FILES", "COMPILER_BUILD_FILES",
@@ -347,6 +348,9 @@ def validate_selected_manifests(selection):
             leaf = selection.get("selfhost_delivery_profile") == "selfhost-scalar-leaf-v1"
             expected = (("hepta.hia.native-scalar-leaf-producer.v1", "hepta.hia.native-pure-u8-leaf-producer.x86_64.v1", "elf-relocatable")
                         if leaf else ("hepta.hia.program-selfhost-compiler.v1", "hepta.hia.program.selfhost-elf-linux-x86_64.v1", "elf"))
+            if selection.get("selfhost_delivery_profile") == "selfhost-scalar-leaf-immediates-v2":
+                expected = ("hepta.hia.native-scalar-leaf-producer.v2",
+                    "hepta.hia.native-pure-u8-leaf-producer.x86_64.v2", "elf-relocatable")
             if (tuple(value.get(key) for key in ("schema", "profile", "output_profile")) != expected
                     or value.get("target") != "x86_64-unknown-linux-gnu"):
                 raise ValueError("compiler manifest version/profile differs from selected producer")

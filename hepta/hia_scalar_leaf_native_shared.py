@@ -15,14 +15,15 @@ import tempfile
 import time
 
 from .artifact_publication import publish_verified, verify_published, withdraw_own_link
-from .hia_compiler_leaf_producer import DELIVERY, SelfhostLeafProducer
+from .hia_compiler_leaf_producer import DELIVERY
+from .hia_agent_leaf_versions import leaf_version
 from .hia_compiler_producer import selected_compiler_producer
 from .hia_program import verify_program
 from .hia_program_selfhost import _OutputDirectory, _path, _require_host
 from .hia_safe_core import _checker_source_identity, validate_safe_core_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT
 from .hia_scalar_leaf import _scope
-from .hia_scalar_leaf_native import _frame, _independent_producer_scope
+from .hia_scalar_leaf_native import _independent_producer_scope
 from .hia_scalar_leaf_protocol import TARGET, OUTPUT_BYTES
 from .native_tool_identity import digest_executable
 
@@ -39,37 +40,43 @@ def require(condition, message):
         raise NativeLeafSharedRejected("E_HIA_NATIVE_LEAF_SHARED: " + message)
 
 
-def _admit(document, machine_plan):
+def _admit(document, machine_plan, *, delivery_profile=DELIVERY):
     checked = verify_program(document)
     require(checked.structured_bytes is None and
             checked.as_dict()["schema"] == "hepta.hia.program.v8",
             "the shared leaf delivery requires explicit primitive Core v8")
     function, _block = _scope(checked)
-    _frame(checked, machine_plan)
+    leaf_version(delivery_profile).frame(checked, machine_plan)
     return checked, function
 
 
-def _explicit_selection(expected=None):
+def _explicit_selection(expected=None, *, delivery_profile=DELIVERY):
+    selected = leaf_version(delivery_profile)
     _independent_producer_scope()
     active = selected_compiler_producer()
     if expected is None:
         require(active is None, "standalone leaf build needs its own explicit selection")
     else:
-        require(type(expected) is SelfhostLeafProducer and active is expected
-                and expected.delivery_profile == DELIVERY,
+        require(type(expected) is selected.producer_type and active is expected
+                and expected.delivery_profile == selected.delivery,
                 "leaf delivery must use the exact active operator-selected producer")
         expected.description()
 
 
-def _source_identity():
+def _source_identity(delivery_profile=DELIVERY):
+    selected = leaf_version(delivery_profile)
     result = _checker_source_identity()
-    for name in (
-        "hia_scalar_leaf_native_shared.py", "hia_compiler_leaf_producer.py",
+    names = (
+        "hia_agent_leaf_versions.py", "hia_scalar_leaf_native_shared.py", "hia_compiler_leaf_producer.py",
         "hia_compiler_producer.py", "hia_scalar_leaf_native.py",
         "hia_scalar_leaf_protocol.py", "hia_scalar_leaf.py", "hia_program.py",
         "hia_program_selfhost.py", "hia_program_native.py",
         "artifact_publication.py", "native_tool_identity.py", "clang_capture.py",
-    ):
+    )
+    if selected.instruction_profile is not None:
+        names += ("hia_compiler_leaf_immediates_producer.py",
+                  "hia_scalar_leaf_immediates_native.py", "hia_scalar_leaf_immediates_protocol.py")
+    for name in names:
         result[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return result
 
@@ -77,7 +84,8 @@ def _source_identity():
 def build_verified_native_scalar_leaf(document, output, *, machine_plan,
         manifest, manifest_sha256, target=TARGET, linker="ld",
         timeout_seconds=60, timeout_ms=15000, query_directory=None,
-        command_log=None, selected_producer=None):
+        command_log=None, selected_producer=None, delivery_profile=DELIVERY):
+    selected = leaf_version(delivery_profile)
     require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds)
             and 0 < timeout_seconds <= 60, "total budget must be finite and in (0,60] seconds")
     deadline = time.monotonic() + timeout_seconds
@@ -93,11 +101,11 @@ def build_verified_native_scalar_leaf(document, output, *, machine_plan,
         return value
 
     _require_host()
-    _explicit_selection(selected_producer)
-    checked, function = _admit(document, machine_plan)
+    _explicit_selection(selected_producer, delivery_profile=selected.delivery)
+    checked, function = _admit(document, machine_plan, delivery_profile=selected.delivery)
     remaining(60)
-    before = _source_identity()
-    producer = (SelfhostLeafProducer(manifest, manifest_sha256, delivery_profile=DELIVERY)
+    before = _source_identity(selected.delivery)
+    producer = (selected.producer_type(manifest, manifest_sha256, delivery_profile=selected.delivery)
                 if selected_producer is None else selected_producer)
     require(producer.manifest == Path(manifest).absolute()
             and producer.selection.sha256 == manifest_sha256,
@@ -141,11 +149,11 @@ def build_verified_native_scalar_leaf(document, output, *, machine_plan,
             proof_ms = min(timeout_ms, int(remaining(60) * 1000))
             require(proof_ms >= 100, "insufficient original budget for independent leaf proof")
             validation = validate_safe_core_artifact(checked, object_bytes, final_bytes,
-                artifact_layout=LEAF_LAYOUT, timeout_ms=proof_ms, query_directory=query_directory)
+                timeout_ms=proof_ms, query_directory=query_directory, **selected.validation_options)
 
             def recheck():
-                _explicit_selection(selected_producer)
-                require(before == _source_identity(), "native leaf builder or checker source changed")
+                _explicit_selection(selected_producer, delivery_profile=selected.delivery)
+                require(before == _source_identity(selected.delivery), "native leaf builder or checker source changed")
                 require(producer.description() == producer_identity, "native leaf producer selection changed")
                 producer.check_receipt(image.producer_receipt, checked, object_bytes, machine_plan=machine_plan)
                 require(digest_executable(tool) == tool_sha, "linker executable changed")
@@ -167,9 +175,9 @@ def build_verified_native_scalar_leaf(document, output, *, machine_plan,
                 raise
     finally:
         directory.close()
-    return {
-        "schema": "hepta.hia.native-scalar-leaf-shared-build.v1", "ok": True,
-        "profile": PROFILE, "target": TARGET, "kind": "shared", "output": str(destination),
+    result = {
+        "schema": f"hepta.hia.native-scalar-leaf-shared-build.v{selected.version}", "ok": True,
+        "profile": selected.shared_profile, "target": TARGET, "kind": "shared", "output": str(destination),
         "status": "independently_smt_validated_not_executed", "artifact_layout": LEAF_LAYOUT,
         "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
         "machine_plan_sha256": sha256(image.plan_bytes).hexdigest(),
@@ -192,3 +200,6 @@ def build_verified_native_scalar_leaf(document, output, *, machine_plan,
             "loaded_python_correspondence_proved": False,
             "mcp_profile_enabled": selected_producer is not None, "production_activated": False},
     }
+    if selected.instruction_profile is not None:
+        result["scalar_instruction_profile"] = selected.instruction_profile
+    return result
