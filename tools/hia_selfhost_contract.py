@@ -40,6 +40,8 @@ SOURCE_FILES = (
     'tests/test_hia_agent_hosted_scalar_producer.py',
     'tools/generate_hia_agent_native_contract.py',
     'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
+    'tools/hia_arm64_scalar_subjects.py',
+    'tests/test_hia_arm64_scalar_subjects.py',
     'tests/test_hia_android_arm64_scalar.py',
     'tools/qualify_hia_android_arm64_scalar.py',
     'tools/android_arm64_scalar_observer.c',

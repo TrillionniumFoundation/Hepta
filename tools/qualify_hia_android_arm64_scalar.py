@@ -4,8 +4,11 @@
 This finite experiment uses the unchanged Mac/Linux portable Core/case bytes.
 An existing C/assembly toolchain constructs only the independent freestanding
 consumer. One existing operator-authorized device runs that consumer once.
-No Bionic/JNI/App, selfhost, MCP, FP/SIMD, loaded-permission proof, backend
+No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, loaded-permission proof, backend
 refinement, performance ranking, or whole release qualification is asserted.
+The explicit retained mode consumes original six-owner worker objects and
+receipts. It does not remap producer images or regenerate objects; the original
+240-second whole deadline, cleanup reserve and per-command limits still apply.
 """
 from __future__ import annotations
 
@@ -212,7 +215,13 @@ def main(argv=None):
     parser.add_argument("--fixtures", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device-directory", required=True)
+    parser.add_argument("--retained-subjects", type=Path)
+    parser.add_argument("--retained-subjects-sha256")
     args = parser.parse_args(argv)
+    require(bool(args.retained_subjects) == bool(args.retained_subjects_sha256),
+            "retained subjects require their exact manifest SHA256")
+    retained_mode = args.retained_subjects is not None
+    require(not retained_mode or sys.dont_write_bytecode, "retained consumer requires Python -B")
     args.output = args.output.resolve()
     args.fixtures = args.fixtures.resolve()
     require(sys.platform == "linux" and platform.machine() == "x86_64", "actual operator Linux x86-64 host")
@@ -223,7 +232,8 @@ def main(argv=None):
     started, deadline = MODULE_STARTED, MODULE_STARTED + WHOLE_SECONDS
     report = {
         "schema": "hepta.hia.android-arm64-scalar-native-qualification.v1",
-        "status": "STARTED", "mode": "android-arm64-scalar-object-hosted",
+        "status": "STARTED", "mode": ("android-arm64-scalar-object-retained-six-owner"
+                                    if retained_mode else "android-arm64-scalar-object-hosted"),
         "python": sys.version, "platform": platform.platform(), "source_root": str(ROOT),
         "whole_timeout_seconds": WHOLE_SECONDS, "command_cleanup_timeout_seconds": 3,
         "cleanup_reserved_within_whole_seconds": CLEANUP_RESERVE_SECONDS,
@@ -238,6 +248,9 @@ def main(argv=None):
         "loaded_mapping_permissions_observed": False, "detached_descendant_containment": False,
     }
 
+    subjects = None
+    if retained_mode:
+        report.update(target_object_reemitted=False, native_owner_images_mapped_on_target=False)
     def save():
         report["wall_seconds"] = time.monotonic() - started
         (args.output / "summary.json").write_bytes(canonical(report))
@@ -305,9 +318,14 @@ def main(argv=None):
                       observer_source_before={p: file_hash(ROOT / p) for p in SUPPORT})
         from hepta.clang_capture import run_bounded
         from hepta.hia_program import execute_program, verify_program
-        from hepta.hia_android_arm64_scalar import (
-            build_android_arm64_scalar_object as build, emit_android_arm64_scalar_object as emit,
-        )
+        if retained_mode:
+            from tools.hia_arm64_scalar_subjects import RetainedScalarSubjects
+            require("tools/hia_arm64_scalar_subjects.py" in source_manifest,
+                    "consumer source binds strict retained-subject reader")
+        else:
+            from hepta.hia_android_arm64_scalar import (
+                build_android_arm64_scalar_object as build, emit_android_arm64_scalar_object as emit,
+            )
         require(not any(k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST") and v
                         for k, v in os.environ.items()), "explicit hosted producer selection only")
         frozen = fixture_files()
@@ -315,6 +333,12 @@ def main(argv=None):
         for name, raw in frozen.items():
             require((args.fixtures / name).read_bytes() == raw, "unchanged portable Core/case bytes")
         report["fixture_sha256"] = {name: sha256(raw).hexdigest() for name, raw in frozen.items()}
+        if retained_mode:
+            subjects = RetainedScalarSubjects(args.retained_subjects, args.retained_subjects_sha256,
+                target="aarch64-linux-android", consumer_source=source_manifest,
+                workload=fixtures(), fixtures=frozen)
+            report["retained_subjects_before"] = subjects.check()
+            remaining()
         report["tools_before"] = pinned_tools(tool_manifest)
         report["tools_binary_hash_scope"] = tool_manifest["tools_binary_hash_scope"]
         clang, linker, adb = (report["tools_before"][name]["invocation_path"]
@@ -355,10 +379,18 @@ def main(argv=None):
                 result = execute_program(checked, fixture["name"], case["arguments"], max_steps=128)
                 require(result["status"] == "returned" and result["values"] == [case["expected"]],
                         "independent current Core execution differs from modular reference")
-            image = emit(checked)
             path = args.output / (fixture["name"] + ".o")
-            built = build(raw, path)
-            require(path.read_bytes() == image.object_bytes, "public builder equals direct emitter")
+            if subjects is None:
+                image = emit(checked)
+                built = build(raw, path)
+                require(path.read_bytes() == image.object_bytes, "public builder equals direct emitter")
+            else:
+                image = subjects.object(fixture["name"])
+                with path.open("xb") as stream:
+                    stream.write(image.object_bytes)
+                require(path.read_bytes() == image.object_bytes, "retained object copied without re-emission")
+                built = image.receipt
+            remaining()
             require(elf_function(image.object_bytes, fixture["name"], len(image.text_bytes)) == image.text_bytes,
                     "exact whole object function bytes")
             report["builds"].append(built)
@@ -451,6 +483,10 @@ def main(argv=None):
                 require(set(p.name for p in args.fixtures.iterdir()) == set(frozen)
                         and all((args.fixtures / name).read_bytes() == raw for name, raw in frozen.items()),
                         "same complete portable fixture bytes remain stable")
+                if subjects is not None:
+                    report["retained_subjects_after"] = subjects.check()
+                    require(report["retained_subjects_after"] == report["retained_subjects_before"],
+                            "retained inputs changed during target observation")
                 remaining()
                 report.update(status="PASS", source_files_stable=True, fixtures_stable=True,
                               device_identity_stable=True, source_tests_executed=0)
