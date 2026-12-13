@@ -240,8 +240,9 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
         document, _ = catalog()
         inputs = {tool["name"]: tool["inputSchema"] for tool in document["tools"]}
         self.assertEqual(len(inputs), 11)
+        # Merged ac8d09c v1 inputs; raw Core owner selection remains output-only.
         self.assertEqual(sha256(canonical(inputs)).hexdigest(),
-                         "b8b6dce501e9c2410fa89070853d2c76bf7eb336601850c9f9274e5feb928dd6")
+                         "de48ac1d973d6b0aba726ed9e3adb497354748f41908e1743675eeb35c27653b")
         encoded = canonical(inputs).decode()
         for name in (*FIELDS, *JSON_FIELDS, *PACKET_FIELDS):
             self.assertNotIn(name.replace("-", "_"), encoded)
