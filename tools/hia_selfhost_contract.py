@@ -4809,6 +4809,8 @@ SOURCE_FILES = (
     'tests/test_hia_published_native_source_binding.py',
     'hepta/hia_process_ownership.py',
     'hepta/hia_sealed_execution.py',
+    'tools/hia_scalar_workspace_native_prepare.py',
+    'tests/test_hia_scalar_workspace_native_prepare.py',
 )
 
 
