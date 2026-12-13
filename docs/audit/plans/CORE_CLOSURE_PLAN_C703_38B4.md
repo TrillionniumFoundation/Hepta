@@ -10,9 +10,11 @@
 
 ## 原件复核后的当前状态
 
+**入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
+
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | cfa 原完整 ordinary prepare 在943节点图绑定检查处退出1；原1830+3预算、清理与源码不变保留 | 修复完整图/来源表后继关系，再验原入口 |
+| CORE-01 | cfa 历史inner在943绑定检查处退出1；不能据此判断当前正式入口 | 当前CLI另有模块身份拒绝；规范函数另有v99关系拒绝。修复后验原1830+3完整门 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
 | CORE-03 | c703 普通发布、安装、已安装工具自重建通过；两个373成员collection逐字节相同；已建wheel七CLI通过 | public omitted仍因旧bootstrap绑定失败，false未到达；正常发布刷新后验双入口 |
 | CORE-04 | 上述artifact安装的七CLI有原件 | 完整Worker/MCP业务和实际Runtime整合仍独立验收 |
@@ -24,7 +26,7 @@ c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare�
 
 当前37-path/50-relation publication-policy reader、完整HIA source authors和ordinary prepare入口已存在；独立来源关系/组件检查不等于完整prepare成功。
 
-**入口/证据：** [tools/hia_native_final_release_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_release_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
+**入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
 **依赖：** 无前置资格依赖；实现可独立并行。
 

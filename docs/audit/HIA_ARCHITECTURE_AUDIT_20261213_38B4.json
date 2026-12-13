@@ -2006,7 +2006,7 @@
     "scoped_api_equals_worker_cli": true,
     "old_1a55_producer_reused": false
   },
-  "observation_utc": "2026-12-13T13:48:37Z",
+  "observation_utc": "2026-12-13 13:58:24 UTC",
   "evidence": {
     "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
     "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
@@ -5515,7 +5515,25 @@
       "stated_conditions_are_proposals_not_passes": true,
       "known_qualified_matching_nested_cold_must_be_reused_without_duplicate_run": true,
       "evidence_commit": "9357680db3de7e60f12fb62ed5e234fc7ae8ddc2",
-      "path": "docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.md"
+      "path": "docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.md",
+      "current_entry_correction": {
+        "supersedes_incorrect_classification_in_report_commit": "be23610bb6b7ca966ff37db85a9824cc1962b3c8",
+        "original_invoked_entry": "tools/hia_native_final_release_prepare.py",
+        "actual_documented_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+        "actual_public_prepare": "prepare(root, write=False) -> _publication_policy_view().prepare",
+        "actual_public_main_dispatches_current_prepare": true,
+        "current_domain_paths": 37,
+        "current_complete_source_relations": 50,
+        "current_outer_git_blob": "2762bd390a555734ba57a6f613d981c029013d91",
+        "production_callers": [
+          "tools/hia_native_final_native_prepare.py",
+          "tools/hia_native_final_source_derivation.py"
+        ],
+        "old_inner_is_pinned_historical_implementation": true,
+        "old_failure_does_not_establish_current_public_failure": true,
+        "proposed_unneeded_wrapper_stopped": true,
+        "original_failure_preserved": true
+      }
     },
     "retained_c703_original_qualification_review": {
       "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
@@ -5780,12 +5798,22 @@
         "original_trace_sha256": "b4deebb51ebb166dbddf5f233865ee323c3bd0763180d5f1b360dea63939cb87",
         "current_cfa_manifests_still_equal_old": true,
         "repair_status": "IN_PROGRESS_NORMAL_SAME_SOURCE_PROJECTION_NO_GUARDS_WEAKENED"
+      },
+      "publication": {
+        "commit": "31e2e042cc88774957693aa9b396fb87933e0c1f",
+        "tree": "a0a80054d9ccba79fd6a90a1cb5a1a9c215a9b78",
+        "path": "docs/audit/evidence/larger-native-c7030906-existing",
+        "small_original_files_public": true,
+        "archive_134_members_public": false,
+        "archive_upload_status": "PENDING",
+        "root_complete_public_review_chain_failed_default_manifest_read": true,
+        "public_review_chain_and_failed_default_equal_retained_originals": true
       }
     },
     "cfa_ordinary_prepare": {
       "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
       "tree": "a231e79c10b95124ce9b7141d7a43da5366383b6",
-      "status": "ORIGINAL_V2_FAILED_CURRENT_PROOF_GRAPH_BINDING_REPAIR_IN_PROGRESS",
+      "status": "CURRENT_PUBLIC_CLI_MODULE_IDENTITY_FAIL_AND_CANONICAL_CURRENT_V99_BINDING_FAIL_REPAIR_IN_PROGRESS",
       "source_files": 10976,
       "source_bytes": 691939475,
       "source_manifest_sha256": "674b4b0a03ffa1ee2a05b424cbc2fe7c90b1a83a72fab5f86b42ce0718612704",
@@ -5816,7 +5844,54 @@
         "bytes": 1585,
         "sha256": "1446d5bcdd610b600672dba126ec1624df7c9e9a746ebba3586d1cae0abec03f"
       },
-      "root_complete_original_result_owner_stderr_read": true
+      "root_complete_original_result_owner_stderr_read": true,
+      "entry_scope_correction": {
+        "supersedes_incorrect_classification_in_report_commit": "be23610bb6b7ca966ff37db85a9824cc1962b3c8",
+        "original_invoked_entry": "tools/hia_native_final_release_prepare.py",
+        "actual_documented_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+        "actual_public_prepare": "prepare(root, write=False) -> _publication_policy_view().prepare",
+        "actual_public_main_dispatches_current_prepare": true,
+        "current_domain_paths": 37,
+        "current_complete_source_relations": 50,
+        "current_outer_git_blob": "2762bd390a555734ba57a6f613d981c029013d91",
+        "production_callers": [
+          "tools/hia_native_final_native_prepare.py",
+          "tools/hia_native_final_source_derivation.py"
+        ],
+        "old_inner_is_pinned_historical_implementation": true,
+        "old_failure_does_not_establish_current_public_failure": true,
+        "proposed_unneeded_wrapper_stopped": true,
+        "original_failure_preserved": true,
+        "root_actual_current_entry_and_both_caller_imports_read": true
+      },
+      "current_entry_observations": {
+        "reported_by": "verification_platform",
+        "root_complete_fresh_original_files_read": false,
+        "direct_cli": {
+          "entry": "tools/hia_native_final_proof_consumer_prepare.py",
+          "status": "FAIL",
+          "elapsed_seconds": 5.12,
+          "timeout": false,
+          "reason": "__main__ differs from canonical module required by RootRebase",
+          "result_bytes": 8430,
+          "stderr_bytes": 2206
+        },
+        "canonical_import": {
+          "entry": "tools.hia_native_final_proof_consumer_prepare.prepare(root,write=False)",
+          "status": "FAIL",
+          "elapsed_seconds": 5.174,
+          "timeout": false,
+          "reason": "Current reader chain reaches historical ProofReader and refuses the current v99 graph binding",
+          "result_bytes": 8436,
+          "stderr_bytes": 4080
+        },
+        "budget_seconds": 1830,
+        "cleanup_seconds": 3,
+        "source_unchanged": true,
+        "cleanup_complete": true,
+        "old_inner_result_does_not_substitute_for_these_observations": true,
+        "root_current_module_identity_check_and_production_imports_independently_read": true
+      }
     }
   },
   "ndu": {

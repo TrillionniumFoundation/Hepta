@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.core-closure-minimal-plan.v1",
-  "scope": "Exact-c703 closure plan plus independently reconciled original c703 receipts and original cfa ordinary-prepare failure. Proposed acceptance conditions remain distinct from observed passes; no historical qualification is transferred to another source.",
+  "scope": "Exact-c703 closure plan plus retained original receipts and source-specific current cfa ordinary-entry observations; historical inner failures, actual current script CLI and canonical-current function failures remain separately named.",
   "source": {
     "commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
     "tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
@@ -47,7 +47,7 @@
       "present": "当前37-path/50-relation publication-policy reader、完整HIA source authors和ordinary prepare入口已存在；独立来源关系/组件检查不等于完整prepare成功。",
       "sources": [
         {
-          "path": "tools/hia_native_final_release_prepare.py",
+          "path": "tools/hia_native_final_proof_consumer_prepare.py",
           "entry": "prepare(root, write=False); main() 默认不带 --write 或 --suite"
         },
         {
@@ -56,7 +56,7 @@
         }
       ],
       "depends_on": [],
-      "next_action": "修复实际cfa图/来源表关系；完整验证current→旧943→935与正向重放、实际capture不变，再跑原1830+3完整14图入口。不得仅换pin或放宽旧比较。",
+      "next_action": "修复当前正式CLI的规范模块分派和当前v99图/来源表完整关系，再跑真正current prepare的原1830+3完整门。保留身份拒绝、实际capture、37-path/50-relation与原14图作者，不直接改历史inner/policy固定源码。",
       "exit": [
         "原1830秒总预算内完整入口正常终态，当前实际来源/物理capture与所有中间及终态产物逐项绑定。",
         "若正常作者需要生成文件，先生成并冻结新的精确来源，再取得其自己的后续资格；旧timeout保留。",
@@ -64,10 +64,13 @@
       ],
       "observed": {
         "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
-        "status": "ORIGINAL_ORDINARY_PREPARE_FAIL_REPAIR_IN_PROGRESS",
-        "reason": "Current proof graph and later source table need complete declared predecessor/forward relationships; old943 assertion refuses.",
-        "result_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
-        "unchanged_budget_seconds": 1830,
+        "status": "CURRENT_PUBLIC_CLI_MODULE_IDENTITY_FAIL_AND_CANONICAL_CURRENT_V99_BINDING_FAIL_REPAIR_IN_PROGRESS",
+        "historical_invoked_entry": "tools/hia_native_final_release_prepare.py",
+        "actual_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+        "original_failure_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+        "old_failure_does_not_establish_current_public_failure": true,
+        "current_full_gate_status": "CURRENT_CLI_AND_CANONICAL_FUNCTION_FAIL_SEPARATE_ORIGINALS",
+        "original_budget_seconds": 1830,
         "cleanup_seconds": 3
       }
     },
@@ -360,10 +363,13 @@
   "observed_gate_states": {
     "CORE-01": {
       "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
-      "status": "ORIGINAL_ORDINARY_PREPARE_FAIL_REPAIR_IN_PROGRESS",
-      "reason": "Current proof graph and later source table need complete declared predecessor/forward relationships; old943 assertion refuses.",
-      "result_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
-      "unchanged_budget_seconds": 1830,
+      "status": "CURRENT_PUBLIC_CLI_MODULE_IDENTITY_FAIL_AND_CANONICAL_CURRENT_V99_BINDING_FAIL_REPAIR_IN_PROGRESS",
+      "historical_invoked_entry": "tools/hia_native_final_release_prepare.py",
+      "actual_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+      "original_failure_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+      "old_failure_does_not_establish_current_public_failure": true,
+      "current_full_gate_status": "CURRENT_CLI_AND_CANONICAL_FUNCTION_FAIL_SEPARATE_ORIGINALS",
+      "original_budget_seconds": 1830,
       "cleanup_seconds": 3
     },
     "CORE-02": {
@@ -395,5 +401,23 @@
       "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
       "status": "SEVEN_SUPPLIED_ARTIFACT_CLI_CASES_PASS_WHOLE_WORKER_MCP_BUSINESS_OPEN"
     }
+  },
+  "entry_scope_correction": {
+    "supersedes_incorrect_classification_in_report_commit": "be23610bb6b7ca966ff37db85a9824cc1962b3c8",
+    "original_invoked_entry": "tools/hia_native_final_release_prepare.py",
+    "actual_documented_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+    "actual_public_prepare": "prepare(root, write=False) -> _publication_policy_view().prepare",
+    "actual_public_main_dispatches_current_prepare": true,
+    "current_domain_paths": 37,
+    "current_complete_source_relations": 50,
+    "current_outer_git_blob": "2762bd390a555734ba57a6f613d981c029013d91",
+    "production_callers": [
+      "tools/hia_native_final_native_prepare.py",
+      "tools/hia_native_final_source_derivation.py"
+    ],
+    "old_inner_is_pinned_historical_implementation": true,
+    "old_failure_does_not_establish_current_public_failure": true,
+    "proposed_unneeded_wrapper_stopped": true,
+    "original_failure_preserved": true
   }
 }

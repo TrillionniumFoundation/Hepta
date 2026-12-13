@@ -16,7 +16,7 @@
 | Hepta 机器执行共同版本 | [7e9761f6](https://github.com/TrillionniumFoundation/Hepta/commit/7e9761f656f1ebb271f60927faa6514afbc70fcd) | 新 cold、原生生产、对象证明、两台真机和 Runtime 联合完成；原源码主套 2 FAIL 保留 |
 | Runtime 共同候选 | [40ae8358](https://github.com/TrillionniumFoundation/hepta-runtime/commit/40ae83582389a2879a5c0d8299819a2046021a4e) | PR #462；93 项验收源码控制及实际 7e 联合 PASS；全仓 Rust 首配置原作业：2,767 PASS / 14 FAIL / 46 原 skip；no-default 未运行；两类原因已核实；119f 最小测试目录修复后继的原完整两配置已通过 |
 | Runtime 测试目录修复后继 | [119f8f8e](https://github.com/TrillionniumFoundation/hepta-runtime/commit/119f8f8ee173f1142f689e028a717f79f25ab121) | PR #462 已正常推进；只改 Linux 测试临时目录 helper 与正常生成的来源 ledger；原 all-features 2,781 PASS / 0 FAIL / 46 原 skip；no-default 2,736 PASS / 0 FAIL / 34 原 skip；本机完整两配置通过，官方门单列 |
-| 更大原生分支最后只读快照 | [cfa0afb0](https://github.com/TrillionniumFoundation/Hepta/commit/cfa0afb0dea802671abaed5d10fb637b398dffae) | c703 后继，仅普通第一父差量的一份 formal workflow 改变；native 元数据与 c703 相同，whole-native / whole-delivery 仍为 false |
+| 更大原生分支冻结来源 | [cfa0afb0](https://github.com/TrillionniumFoundation/Hepta/commit/cfa0afb0dea802671abaed5d10fb637b398dffae) | c703 后继，仅普通第一父差量的一份 formal workflow 改变；native 元数据与 c703 相同，whole-native / whole-delivery 仍为 false |
 
 本轮机器执行来源为 7e / tree `79ab2458cdaed38d9da9e82bf6454c5ec4ad0eca`，全部 3,250 个跟踪文件完整 SHA256 清单为 `8a506f5d2108a843afa6788193c693533672c3ee07e9d951a66c76363ccd2b81`。
 
@@ -174,7 +174,7 @@ Linux ARM 首次测试驱动漏建证据父目录，21 个 setUp 错误的原 FA
 
 13:04 UTC 又观察到该分支推进到 `cfa0afb0`，tree `a231e79c10b95124ce9b7141d7a43da5366383b6`。其第一父为 c703，另一个合并父为 bf861；对第一父的文件差量只有 `.github/workflows/hia-formal.yml`。完整 native 元数据与 c703 使用同一 Git blob `3da3d9284451db1ecdc9962a75d983a7b3ae0001`，whole-language/native/delivery 声明没有改变。提交说明报告了将三个 hosted scalar selector 放在 native 选择之前，并保留其余八个 selector 和总预算；这些说明中的新 cold/控制通过数属于作者所报观察，本审计尚未取得该次原件，不转授为新的完整交付资格。[这次后继](https://github.com/TrillionniumFoundation/Hepta/commit/cfa0afb0dea802671abaed5d10fb637b398dffae)。
 
-### c703 原始执行记录与当前两个实际阻塞
+### c703 原始执行记录、默认入口阻塞与准备入口校正
 
 后续复核取得了 c703 / tree `8bd22ba053564a0d85b8f9915cd90c53462cf924` 的原始构建链。完整 1,885 个 authority 输入重算后全部匹配，31 份原 stdout/stderr、exec trace、资源观察及 B0–M3 收据回读一致；独立复核者还完整核对了 60 个 phase archive，共 631,395,381 字节。此次读取既有证据，没有重复运行已完成的门。
 
@@ -189,9 +189,11 @@ Linux ARM 首次测试驱动漏建证据父目录，21 个 setUp 错误的原 FA
 
 原默认构建的 trace 记录 `hia-cold-build` 退出 65、上层 owner 返回 74；没有超时，清理完成。默认 bootstrap/frontend 清单仍绑定旧 `5fcd5de0`。旧 cold entry 与已通过的 c703 程序同为 387,791 字节，差异仅为两个嵌入输入摘要，共 64 字节；c703 当前 authority/recipe 已改变。cfa 的两个公开清单仍逐字节等于旧发布，因此这是当前真实入口阻塞。正在通过同源正常作者、构建及 portable 发布流程修复，保留原拒绝检查。
 
-独占 cfa 冻结来源共 10,976 文件、691,939,475 字节。其 ordinary prepare 又暴露独立阻塞：`ProofReader` 只接受较早的 943 节点图，物理当前图已有声明的构造器更新，来源表也已有后继。原入口在检查阶段退出 1，未完成 14 图准备；原预算、stderr、owner 清理和来源/物理身份不变均保留。早一次因 checkout 文件模式不符而提前失败的记录也保留。修复正在核对当前图→旧 943 图→935 前驱和来源表的完整逆/正向关系，保持实际文件捕获、比较与发布数量。
+独占 cfa 冻结来源共 10,976 文件、691,939,475 字节。此前执行 `tools/hia_native_final_release_prepare.py` 在旧 943 节点绑定处退出 1，原记录保留。进一步核查实际 caller 发现，该文件是被上层固定的历史内层；当前正式入口为 `tools/hia_native_final_proof_consumer_prepare.py`，其 `prepare()` 与 `main()` 选择 37 路径、50 完整关系的 publication policy reader。两个正式 native/source-derivation caller 均已导入当前层。因此，前一报告 `be23610b` 将旧内层失败表述为当前 ordinary 入口阻塞，范围不准确，本版明确更正。该失败不能否定当前正式入口；已停止为旧内层新增适配，正在以原 1830+3 秒验收正式完整入口。组件控制或不同来源的历史成功也不能替代此完整门。[当前正式入口](https://github.com/TrillionniumFoundation/Hepta/blob/cfa0afb0dea802671abaed5d10fb637b398dffae/tools/hia_native_final_proof_consumer_prepare.py)。
 
-c703 的 cold、普通发布、安装与安装后重建已在声明范围内取得实际证据；默认双 public 构建、14 图普通准备、整套 Worker/MCP 业务、实际切换与持久退役仍独立验收。原链继续明确 `whole_native_delivery_qualified=false`、`whole_stack_rewritten_in_hia=false`、`production_activated=false`。
+随后实际执行当前脚本 CLI，又独立观察到 `__main__` 与规范模块身份不同，被 root factory 的严格身份检查拒绝；调用规范模块的正式 `prepare()` 后，则确实沿当前 37 路径 reader 链到达旧 `ProofReader`，并拒绝 v99 图。这是两份新的当前入口失败，分别约 5.120、5.174 秒，无超时，原 1830+3 秒和完整来源不变保留，不能拿此前旧内层记录代替。根审计已独立核对当前入口、两实际 caller 和 root factory 源码；执行者正在保留新原件并修复规范分派及完整来源关系，保留原身份检查和旧模块全文。
+
+c703 的 cold、普通发布、安装与安装后重建已在声明范围内取得实际证据；默认双 public 构建、14 图普通准备、整套 Worker/MCP 业务、实际切换与持久退役仍独立验收。原链继续明确 `whole_native_delivery_qualified=false`、`whole_stack_rewritten_in_hia=false`、`production_activated=false`。 [原始构建链、默认失败、来源复核与完整范围](https://github.com/TrillionniumFoundation/Hepta/blob/31e2e042cc88774957693aa9b396fb87933e0c1f/docs/audit/evidence/larger-native-c7030906-existing/README.md)。当前已公开12个小文件；134原件ZIP已在审计主机校验，上传尚未完成，不能说完整ZIP已公开。
 
 ## 三、Agent 如何使用 HIA 与 hepta-runtime
 
@@ -425,7 +427,7 @@ Android 也不止有早期标量用例。ce6 的 host4 文档保留指定 Androi
 
 更大原生分支的具体入口、依赖和退出条件已列成[九项可执行 Core 闭环清单](plans/CORE_CLOSURE_PLAN_C703_38B4.md)。最短 Linux 交付链为 ordinary prepare → 匹配的 native cold/post-bootstrap → 普通 native 安装与安装后自重建 → 完整 CLI/Worker/Runtime 接口；随后闭合实际迁移恢复和持久退役。作者治理与通用 Core 功能另有明确责任。已经保留的匹配 nested cold 应直接复用，不能为清单额外重复同一门。
 
-c703 原 cold/发布/安装/已安装自身重建已经由完整原件确认，按精确来源保留；当前正修复 cfa 普通准备的图/来源关系和默认 PEP 517 的旧发布绑定。修复后必须分别用原完整入口和原预算取得新来源结果。Windows、iOS、GPU 和 NPU 应各选定明确的目标 profile，再验收对象/ABI、系统接口、普通安装、真实设备执行和恢复。CPU 或 Android 的通过不能代替其他平台的具体门。
+c703 原 cold/发布/安装/已安装自身重建已经由完整原件确认，按精确来源保留；当前正在验收 cfa 正式普通准备入口，并修复默认 PEP 517 的旧发布绑定；此前旧内层失败的分类已在上文更正。新发布必须通过原完整 public 入口和原预算。Windows、iOS、GPU 和 NPU 应各选定明确的目标 profile，再验收对象/ABI、系统接口、普通安装、真实设备执行和恢复。CPU 或 Android 的通过不能代替其他平台的具体门。
 
 “绝对安全”“所有设备”“所有程序严格快于 Rust/C++”需要改写为有范围、假设和可检验指标的要求，不能把不可检验口号当成关闭 blocker 的依据。
 
