@@ -1,0 +1,183 @@
+{
+  "schema": "hepta.hia.arm64-cli-adapter-preparation-observations.v1",
+  "qualification_replayed": false,
+  "failures": [
+    {
+      "phase": "Normal source-contract wrapper metadata",
+      "job_id": "1a26e88ddae-10ced-128a1",
+      "outcome": "failed",
+      "cause": "External metadata wrapper used missing source_files top-level key after both normal generation and --check returned 0; no qualification had started.",
+      "original": {
+        "job_id": "1a26e88ddae-10ced-128a1",
+        "stdout": "{\"step\": \"regenerate-source-contract-v2\", \"rc\": 0, \"stdout\": \"{\\\"mode\\\": \\\"written\\\", \\\"path\\\": \\\"docs/HIA_SELFHOST_CORE_SUPPORT.json\\\", \\\"profile\\\": \\\"selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec\\\", \\\"source_files\\\": 1033}\\n\", \"stderr\": \"\"}\n{\"step\": \"check-source-contract-v2\", \"rc\": 0, \"stdout\": \"{\\\"mode\\\": \\\"checked\\\", \\\"path\\\": \\\"docs/HIA_SELFHOST_CORE_SUPPORT.json\\\", \\\"profile\\\": \\\"selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec\\\", \\\"source_files\\\": 1033}\\n\", \"stderr\": \"\"}\n",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 22, in <module>\n    result={\"status\":\"NORMAL_CONTRACT_GENERATED_AND_CHECKED\",\"changed_files\":rows,\"source_authority_files\":len(contract[\"source_files\"]),\"tests_executed\":0,\"adapter_inherits_environment\":True}\n                                                                                                               ~~~~~~~~^^^^^^^^^^^^^^^^\nKeyError: 'source_files'\n",
+        "stdout_complete": true,
+        "stderr_complete": true
+      },
+      "resolution": "Read actual source_identity.files and staged the already generated exact source; no source rollback."
+    },
+    {
+      "phase": "Private Mac dependency preparation",
+      "job_id": "1a26e84ed59-10ced-1284e",
+      "outcome": "failed",
+      "cause": "Unavailable rpds-py==0.37.0 pin; no packages installed.",
+      "original": {
+        "job_id": "1a26e84ed59-10ced-1284e",
+        "stdout": "{\"pip_rc\": 1, \"stdout_tail\": \"Collecting jsonschema==4.26.0\\n  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)\\nCollecting attrs==26.1.0\\n  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\\nCollecting jsonschema-specifications==2025.9.1\\n  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)\\nCollecting referencing==0.37.0\\n  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)\\n\", \"stderr_tail\": \"ERROR: Could not find a version that satisfies the requirement rpds-py==0.37.0 (from versions: 0.1.0, 0.2.0, 0.2.2, 0.2.4, 0.2.5, 0.2.6, 0.2.7, 0.2.8, 0.2.9, 0.2.10, 0.3.0, 0.4.0, 0.4.1, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.6.0, 0.6.1, 0.7.0, 0.7.1, 0.26.0, 0.27.0, 0.27.1, 0.28.0, 0.29.0, 0.30.0, 2026.5.1, 2026.6.3, 2026.9.1)\\nERROR: No matching distribution found for rpds-py==0.37.0\\n\"}\n",
+        "stderr": "",
+        "stdout_complete": true,
+        "stderr_complete": true
+      },
+      "resolution": "Use the available cp314 macosx_11_0_arm64 rpds-py==0.30.0 wheel."
+    },
+    {
+      "phase": "Private Mac dependency preparation",
+      "job_id": "1a26e891727-10ced-128a7",
+      "outcome": "failed",
+      "cause": "pip subprocess exceeded its 100-second preparation timeout. No root cause beyond the captured timeout is asserted.",
+      "original": {
+        "job_id": "1a26e891727-10ced-128a7",
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\n    c=subprocess.run(argv,capture_output=True,text=True,timeout=100)\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 556, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1220, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 2153, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1267, in _check_timeout\n    raise TimeoutExpired(\n    ...<2 lines>...\n            stderr=b''.join(stderr_seq) if stderr_seq else None)\nsubprocess.TimeoutExpired: Command '['<MAC_AUDIT_ROOT>/proof-venv/bin/python', '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check', '--no-input', '--no-compile', '--only-binary=:all:', '--index-url', 'https://pypi.org/simple', 'jsonschema==4.26.0', 'attrs==26.1.0', 'jsonschema-specifications==2025.9.1', 'referencing==0.37.0', 'rpds-py==0.30.0']' timed out after 100 seconds\n",
+        "stdout_complete": true,
+        "stderr_complete": true
+      },
+      "resolution": "Separate verified wheel transfer and offline installation."
+    },
+    {
+      "phase": "Read-only private dependency diagnostic",
+      "job_id": "1a26e8c1ad3-10ced-128e7",
+      "outcome": "timed_out",
+      "cause": "Original bounded diagnostic ended 124 with empty stdout/stderr; no successful result inferred.",
+      "original": {
+        "job_id": "1a26e8c1ad3-10ced-128e7",
+        "stdout": "",
+        "stderr": "",
+        "stdout_complete": true,
+        "stderr_complete": true
+      },
+      "terminal": {
+        "at_unix_ms": 1797151065643,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 124,
+        "job_id": "1a26e8c1ad3-10ced-128e7",
+        "launch_nonce": "39aec3525ec83ee57b4eb7c9e0f44f99",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 0,
+            "stored": 0
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "timed_out",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": true
+      },
+      "resolution": "A separate isolated offline package inventory succeeded; no business/proof request was repeated."
+    },
+    {
+      "phase": "ROG download of Mac wheels",
+      "job_id": "1a26e90cd5d-10ced-12966",
+      "outcome": "failed",
+      "cause": "pip staging on default /tmp received errno 122 Disk quota exceeded.",
+      "original_logs": [
+        {
+          "filename": "download.stdout",
+          "bytes": 825,
+          "sha256": "7e8ec8582840db6354ef87bf4b7d67776b6d7e0ac9e7a51713b3973d3bad866a",
+          "content": "Collecting jsonschema==4.26.0\n  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)\nCollecting attrs==26.1.0\n  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\nCollecting jsonschema-specifications==2025.9.1\n  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)\nCollecting referencing==0.37.0\n  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)\nCollecting rpds-py==0.30.0\n  Downloading rpds_py-0.30.0-cp314-cp314-macosx_11_0_arm64.whl.metadata (4.1 kB)\nDownloading jsonschema-4.26.0-py3-none-any.whl (90 kB)\nDownloading attrs-26.1.0-py3-none-any.whl (67 kB)\nDownloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)\nDownloading referencing-0.37.0-py3-none-any.whl (26 kB)\nDownloading rpds_py-0.30.0-cp314-cp314-macosx_11_0_arm64.whl (353 kB)\n"
+        },
+        {
+          "filename": "download.stderr",
+          "bytes": 2938,
+          "sha256": "eed23d4e35d2944bb899cf15af9aaf3e5b8a17c54b6b01b9e9147c9168b56e27",
+          "content": "ERROR: Exception:\nTraceback (most recent call last):\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/cli/base_command.py\", line 105, in _run_wrapper\n    status = _inner_run()\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/cli/base_command.py\", line 96, in _inner_run\n    return self.run(options, args)\n           ~~~~~~~~^^^^^^^^^^^^^^^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/cli/req_command.py\", line 68, in wrapper\n    return func(self, options, args)\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/commands/download.py\", line 132, in run\n    requirement_set = resolver.resolve(reqs, check_supported_wheels=True)\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/resolution/resolvelib/resolver.py\", line 182, in resolve\n    self.factory.preparer.prepare_linked_requirements_more(reqs)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 559, in prepare_linked_requirements_more\n    self._complete_partial_requirements(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        partially_downloaded_reqs,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n        parallel_builds=parallel_builds,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/operations/prepare.py\", line 474, in _complete_partial_requirements\n    for link, (filepath, _) in batch_download:\n                               ^^^^^^^^^^^^^^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/network/download.py\", line 313, in __call__\n    filepath, content_type = self._downloader(link, location)\n                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/network/download.py\", line 185, in __call__\n    bytes_received = self._process_response(\n        resp, link, content_file, 0, total_length\n    )\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/network/download.py\", line 208, in _process_response\n    return self._write_chunks_to_file(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        chunks, content_file, allow_partial=bool(total_length)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<LINUX_AUDIT_ROOT>/audit-venv/lib/python3.14/site-packages/pip/_internal/network/download.py\", line 220, in _write_chunks_to_file\n    content_file.write(chunk)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^\nOSError: [Errno 122] Disk quota exceeded\n"
+        }
+      ],
+      "resolution": "New download uses this task's private ext4 TMPDIR, with unchanged package pins and no quota/mount/system modification."
+    }
+  ],
+  "successful_offline_preparation": {
+    "job_id": "1a26e95f508-10ced-129ef",
+    "dependencies": {
+      "exact_wheel_sha256_verified": true,
+      "offline_install": true,
+      "original_venv_modified": false,
+      "packages": {
+        "attrs": "26.1.0",
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "referencing": "0.37.0",
+        "rpds-py": "0.30.0",
+        "z3-solver": "4.15.4.0"
+      },
+      "pip_check_passed": true,
+      "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+      "python_executable": "<MAC_AUDIT_ROOT>/proof-venv/bin/python",
+      "requirements_sha256": "136a941f59c0f58cf5e9a321b4de6fcd379fd6a9a9a2b7154c1b4e2f1c63bbd0",
+      "status": "PRIVATE_PROOF_ENVIRONMENT_READY",
+      "z3": "4.15.4",
+      "z3_file_count": 36,
+      "z3_files_unchanged": true
+    },
+    "wheels": [
+      {
+        "filename": "attrs-26.1.0-py3-none-any.whl",
+        "bytes": 67548,
+        "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+      },
+      {
+        "filename": "jsonschema-4.26.0-py3-none-any.whl",
+        "bytes": 90630,
+        "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+      },
+      {
+        "filename": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+        "bytes": 18437,
+        "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+      },
+      {
+        "filename": "referencing-0.37.0-py3-none-any.whl",
+        "bytes": 26766,
+        "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+      },
+      {
+        "filename": "rpds_py-0.30.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "bytes": 353192,
+        "sha256": "ec7c4490c672c1a0389d319b3a9cfcd098dcdc4783991553c332a15acf7249be"
+      }
+    ],
+    "original": {
+      "job_id": "1a26e95f508-10ced-129ef",
+      "stdout": "offline-private-install-start\n{\"step\": \"offline-install\", \"argv\": [\"<MAC_AUDIT_ROOT>/proof-venv/bin/python\", \"-I\", \"-B\", \"-m\", \"pip\", \"--isolated\", \"install\", \"--disable-pip-version-check\", \"--no-input\", \"--no-index\", \"--no-cache-dir\", \"--find-links\", \"<MAC_AUDIT_ROOT>/wheels-transfer\", \"--require-hashes\", \"-r\", \"<MAC_AUDIT_ROOT>/private-proof-requirements.lock\"], \"wheel_count\": 5}\n{\"install_rc\": 0}\n{\"python\": \"3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]\", \"z3\": \"4.15.4\", \"packages\": {\"jsonschema\": \"4.26.0\", \"attrs\": \"26.1.0\", \"jsonschema-specifications\": \"2025.9.1\", \"referencing\": \"0.37.0\", \"rpds-py\": \"0.30.0\", \"z3-solver\": \"4.15.4.0\"}, \"status\": \"PRIVATE_PROOF_ENVIRONMENT_READY\", \"offline_install\": true, \"exact_wheel_sha256_verified\": true, \"pip_check_passed\": true, \"original_venv_modified\": false, \"z3_files_unchanged\": true, \"z3_file_count\": 36, \"requirements_sha256\": \"136a941f59c0f58cf5e9a321b4de6fcd379fd6a9a9a2b7154c1b4e2f1c63bbd0\", \"python_executable\": \"<MAC_AUDIT_ROOT>/proof-venv/bin/python\"}\n",
+      "stderr": "",
+      "stdout_complete": true,
+      "stderr_complete": true
+    }
+  },
+  "notes": [
+    "All four qualification groups ran once on the frozen 837f4285 source and passed.",
+    "These preparation observations are not test successes and do not replace any prior failure.",
+    "Original e857, ac8 and earlier B11 cold/native evidence is not relabeled as current qualification."
+  ]
+}
