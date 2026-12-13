@@ -191,6 +191,24 @@ class CoreWorkflowContractTests(unittest.TestCase):
                       step('Preserve actual cold failure and stage evidence'))
 
 
+    def test_borrowed_module_CI_keeps_real_owners_profiles_and_cold(self):
+        name = 'Native borrowed resource module objects and owned slot ABI'
+        self._assert_complete_native_ci(name, 'PYBORROWEDMODULES')
+        self.assertIn("loadTestsFromName('tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json', step(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-module-fixture', step(name))
+        self.assertIn("'tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests'",
+                      script('Core source and independent reference controls'))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        for component in ('borrowed_module_object', 'borrowed_module_frontend', 'borrowed_module_linker',
+                          'scalar_module_object', 'scalar_helper_module_object', 'scalar_helper_module_frontend',
+                          'core_json_frontend', 'elf_linker'):
+            self.assertEqual(components.count(component), 1)
+        self.assertIn('            ${{ runner.temp }}/borrowed-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci('Native helper packets through the HIA module frontend', 'PYHELPERPACKET')
+
     def test_native_helper_packet_CI_preserves_legacy_profiles_and_cold(self):
         name = 'Native helper packets through the HIA module frontend'
         self._assert_complete_native_ci(name, 'PYHELPERPACKET')
