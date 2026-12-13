@@ -23,6 +23,13 @@
     "earlier_baseline": {
       "Hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
       "hepta-runtime": "13867ae583a924c8b969216fb89fe423967b6cda"
+    },
+    "latest_hepta_refresh": {
+      "source": "f501602a677fc4fc85ea8344299f1e94c1e555c4",
+      "tree": "209d662b35b0262006071e70b98e40f00d7e3392",
+      "parent": "44db61ca06b9094353f4294f667818fd7a178c40",
+      "scope": "Two documentation files merged by separate work; no new source qualification inferred.",
+      "root_performed_merge": false
     }
   },
   "common_candidate": {
@@ -1743,7 +1750,7 @@
     {
       "id": "B11",
       "title": "Selfhost and Agent access to low-overhead leaf plans",
-      "status": "common_7e_40ae_local_union_pass_119f_both_original_rust_modes_pass_official_current_candidate_pending"
+      "status": "119f_original_full_Rust_CI_pass_audited_HOLD_69d_source_fix_official_pending"
     },
     {
       "id": "B12",
@@ -2006,7 +2013,7 @@
     "scoped_api_equals_worker_cli": true,
     "old_1a55_producer_reused": false
   },
-  "observation_utc": "2026-12-13T14:45:58Z",
+  "observation_utc": "2026-12-13T15:38:14Z",
   "evidence": {
     "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
     "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
@@ -4502,6 +4509,394 @@
       ],
       "root_full_decoded_log_bytes_retained": true,
       "large_native_qualification_artifact_included": false
+    },
+    "runtime_119f_full_terminal": {
+      "source": "119f8f8ee173f1142f689e028a717f79f25ab121",
+      "run_id": 49111542192,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-13T15:17:01Z",
+      "root_complete_original_job_logs_read": true,
+      "jobs": [
+        {
+          "id": 151072237094,
+          "name": "Rust exact-head validation",
+          "status": "completed",
+          "conclusion": "success",
+          "actual_checkout": "119f8f8ee173f1142f689e028a717f79f25ab121",
+          "all_features": {
+            "passed": 2781,
+            "skipped": 46,
+            "failed": 0,
+            "seconds": 284.81
+          },
+          "no_default": {
+            "passed": 2736,
+            "skipped": 34,
+            "failed": 0,
+            "seconds": 282.364
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout exact source HEAD",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify checked-out source identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned Rust toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Local qualification guard regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Format",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check all targets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check all targets without remote filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clippy",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clippy without remote filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned nextest",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install integration test tools",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test in isolated processes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Descriptor-relative file safety",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Frozen REA local mapping checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "REA qualification evidence regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Control-plane regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "X230 qualification evidence regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Unbounded ingress and collector regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test without remote filesystem in isolated processes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release JavaScript MCP cancellation and recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain JavaScript cancellation evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release binary REA parser and Linux syscall-denial smoke",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain independent static ZIP fixtures and result",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release MCP replies under stderr backpressure",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain original stderr backpressure evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout exact source HEAD",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 151072237308,
+          "name": "Rust prospective-merge validation",
+          "status": "completed",
+          "conclusion": "success",
+          "actual_checkout": "21099b0de22d51205f698b3b35edb93e67fb4010",
+          "all_features": {
+            "passed": 2781,
+            "skipped": 46,
+            "failed": 0,
+            "seconds": 275.793
+          },
+          "no_default": {
+            "passed": 2736,
+            "skipped": 34,
+            "failed": 0,
+            "seconds": 269.878
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout GitHub prospective merge",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify checked-out merge identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned Rust toolchain",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Local qualification guard regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Format",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check all targets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check all targets without remote filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clippy",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clippy without remote filesystem",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned nextest",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install integration test tools",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test in isolated processes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test without remote filesystem in isolated processes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Descriptor-relative file safety",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Frozen REA local mapping checks",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "REA qualification evidence regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Control-plane regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "X230 qualification evidence regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release JavaScript MCP cancellation and recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain JavaScript cancellation evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Release MCP replies under stderr backpressure",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retain original stderr backpressure evidence",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Checkout GitHub prospective merge",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "audited_integration_is_separate_failed_run": 49111542185,
+      "original_log_root_review": {
+        "schema": "hepta.audit.runtime119f-original-full-ci-root-readback.v1",
+        "source": "119f8f8ee173f1142f689e028a717f79f25ab121",
+        "run_id": 49111542192,
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "original_run_updated_at": "2026-12-13T15:17:01Z",
+        "archive": {
+          "name": "original-job-logs.zip",
+          "bytes": 508411,
+          "sha256": "0393a81c22c85872b99c0f793fc94c0ba98c54e09e1c0956cefd13238d6fb4da",
+          "git_blob": "1d197cf170fc23c8a99bc77f1b70895236898988"
+        },
+        "original_utf8_logs": [
+          {
+            "name": "exact-head-job-151072237094.log",
+            "bytes": 1328604,
+            "sha256": "2d3932585137f8ccc0fe33259c78993f80004d6425f1d03f9a16945180efc6ab"
+          },
+          {
+            "name": "prospective-merge-job-151072237308.log",
+            "bytes": 1310964,
+            "sha256": "2f2e82b19b8e0b40a10e36840aea34ed9c2080b0a31aac6f6ac91076fba420a5"
+          }
+        ],
+        "complete_raw_log_text_retained": true,
+        "all_archive_members_full_bytes_crc_sha_readback": true,
+        "actual_checkouts": [
+          "119f8f8ee173f1142f689e028a717f79f25ab121",
+          "21099b0de22d51205f698b3b35edb93e67fb4010"
+        ],
+        "prospective_tree_equals_source_tree": true,
+        "tree": "38effbc7aad12a68dc3f91df46e3b6e08ff20cab",
+        "per_job_test_results": {
+          "all_features": {
+            "passed": 2781,
+            "skipped": 46,
+            "failed": 0
+          },
+          "no_default": {
+            "passed": 2736,
+            "skipped": 34,
+            "failed": 0
+          }
+        },
+        "all_job_steps_success": true,
+        "separate_audited_integration_run": {
+          "id": 49111542185,
+          "conclusion": "failure",
+          "this_success_does_not_override_failure": true
+        },
+        "new_execution_by_root_review": false
+      }
     }
   },
   "arm_native_candidate": {
@@ -6218,8 +6613,8 @@
         "original_pty": "dpty-1e8b972433bddcab2c3566df93c3d71715dc984eaf4ce5aec7506beef5905faf",
         "idempotency_key": "hia-audit-38b4-default-six-e42-public-two-profiles-v1",
         "result_path": "$AI_TASK_ROOT/default-projection-repair-38b4/actual-default-6e42-v1/result.json",
-        "status": "RUNNING",
-        "top_passed": false,
+        "status": "COMPLETED",
+        "top_passed": true,
         "omitted": {
           "fresh_cold": "PASS_REPORTED_BY_ORIGINAL_OWNER_REVIEW",
           "cold_seconds": 164.209741555,
@@ -6227,7 +6622,7 @@
           "release_seconds": 941.549,
           "install": "PASS_REPORTED_BY_ORIGINAL_OWNER_REVIEW",
           "install_seconds": 50.003,
-          "current_step": "wheel",
+          "current_step": "COMPLETE",
           "package_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
           "package_bytes": 335935291,
           "package_members": 373,
@@ -6235,12 +6630,320 @@
           "installed_rebuild_seconds": 917.632155772,
           "installed_rebuild_receipt_bytes": 128,
           "installed_rebuild_receipt_sha256": "3bd9a79666aa6402bac91a14ae6c6c35fd9a66a253a272708d90019ffa58115a",
-          "installed_rebuild_stdout_exactly_equals_first_release_stdout": true
+          "installed_rebuild_stdout_exactly_equals_first_release_stdout": true,
+          "status": "COMPLETE_PUBLIC_OMITTED_CASE_PASS",
+          "root_independent_original_review": {
+            "schema": "hepta.audit.6e42-omitted-default-root-original-review.v1",
+            "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+            "original_reports": [
+              {
+                "name": "omitted-native-distribution.json",
+                "bytes": 76988,
+                "sha256": "c180e10ad7872f5a4f8a42d8897b116e8c18891f79fd4e19793b9bc35a87b16e"
+              },
+              {
+                "name": "omitted-public-case.json",
+                "bytes": 256682,
+                "sha256": "e4cf6ceec1589ea4a497cc0654f9f8c87e276a68cb41db95da41cb7d3e49d617"
+              }
+            ],
+            "omitted_public_case_passed": true,
+            "both_configurations_whole_gate_passed": false,
+            "explicit_false_at_this_original_snapshot": "NOT_RECORDED",
+            "native_adapter_actual_calls": 1,
+            "reference_calls": 0,
+            "installed_members": 380,
+            "native_command_members": 373,
+            "source_count": 1885,
+            "pip_original_returncode": 0,
+            "cli_pairs": [
+              {
+                "name": "help",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "version",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "capabilities",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "catalog",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "bad-command",
+                "returncode": 2,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "check-assembly",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              },
+              {
+                "name": "import-assembly",
+                "returncode": 0,
+                "complete_stdout_stderr_size_and_sha_equal": true,
+                "both_original_processes_terminal": true
+              }
+            ],
+            "cold_and_compiler_and_wheel_identities_cross_checked": true,
+            "coordinator_cold_fresh_field": false,
+            "coordinator_consumes_outer_cold": true,
+            "all_native_phase_archive_members_read_by_root": false,
+            "programs_executed_by_this_review": false,
+            "whole_worker_business_qualified": false,
+            "whole_native_delivery_qualified": false
+          },
+          "root_fresh_cold_review": {
+            "schema": "hepta.audit.6e42-fresh-cold-root-original-review.v1",
+            "original_report_bytes": 260063,
+            "original_report_sha256": "e99d329f23510790871c0fc987c9f816447996669897f6f6774c74d92a3be775",
+            "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
+            "outer_checks_passed": 14,
+            "phases_passed": 60,
+            "families_both_compilers_passed": 19,
+            "all_phase_nodes_retained": 479890,
+            "source_manifest_rows": 1885,
+            "original_budget_seconds": 180,
+            "cleanup_seconds": 3,
+            "actual_cold_seconds": 101.019337961,
+            "nested_seconds": 84.154141032,
+            "cleanup_elapsed_seconds": 0.015816401,
+            "B": [
+              "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+              "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+              "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+            ],
+            "M": [
+              "89625c9a2f2157c24a6b9ce22321242b35cb21ecad0717dd8e539dd467e3f736",
+              "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55",
+              "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+            ],
+            "outer_bootstrap_plus_cold_seconds_is_separate": 164.209741555,
+            "all_phase_archive_contents_read_by_root": false,
+            "new_execution_by_this_review": false
+          }
         },
-        "explicit_false": "NOT_REACHED",
-        "root_original_full_final_receipt_read": false,
+        "explicit_false": {
+          "status": "COMPLETE_PUBLIC_EXPLICIT_FALSE_CASE_PASS",
+          "original_release_seconds": 897.425485174,
+          "installed_rebuild_seconds": 898.470372705,
+          "configuration": {
+            "hia.reference-wheel": "false"
+          },
+          "first_fresh_cold_reused_by_original_supported_mechanism": true,
+          "package_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
+          "wheel_sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe",
+          "root_full_final_original_reports_read": true
+        },
+        "root_original_full_final_receipt_read": true,
         "original_budgets_preserved": true,
-        "supplied_wheel_not_substituted_for_default_build": true
+        "supplied_wheel_not_substituted_for_default_build": true,
+        "root_independent_final_review": {
+          "schema": "hepta.audit.6e42-final-public-root-original-review.v1",
+          "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+          "tree": "83939a920398ab2c1631da569d49b824a93f1ff3",
+          "original_reports": [
+            {
+              "name": "final-public-result.json",
+              "bytes": 512547,
+              "sha256": "543357a44012d8b4e7d912cc851a089e11c18b50aafd156ccbef8ec2218a2be8"
+            },
+            {
+              "name": "false-native-distribution.json",
+              "bytes": 77198,
+              "sha256": "33f4ef7f4f1df69294cf7fda4205ba903043bd2c1b9c7ba9b8893a607da5d283"
+            },
+            {
+              "name": "final-outer-result.json",
+              "bytes": 2231,
+              "sha256": "4194d4b8a51aea9ee20e25f00298d0802a0a5ebae4aaf46600985c31d7b7c628"
+            }
+          ],
+          "whole_two_configuration_public_gate_passed": true,
+          "cases": [
+            {
+              "name": "omitted",
+              "passed": true,
+              "native_adapter_calls": 1,
+              "reference_calls": 0,
+              "installed_members": 380,
+              "native_command_members": 373,
+              "wheel_archive_members": 377,
+              "pip_original_returncode": 0,
+              "reused_first_fresh_cold": false,
+              "cli": [
+                {
+                  "name": "help",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "version",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "capabilities",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "catalog",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "bad-command",
+                  "returncode": 2,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "check-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "import-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                }
+              ]
+            },
+            {
+              "name": "explicit-false",
+              "passed": true,
+              "native_adapter_calls": 1,
+              "reference_calls": 0,
+              "installed_members": 380,
+              "native_command_members": 373,
+              "wheel_archive_members": 377,
+              "pip_original_returncode": 0,
+              "reused_first_fresh_cold": true,
+              "cli": [
+                {
+                  "name": "help",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "version",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "capabilities",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "catalog",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "bad-command",
+                  "returncode": 2,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "check-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "import-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                }
+              ]
+            }
+          ],
+          "all_four_build_outputs_same_package": true,
+          "same_native_members_and_wheel_for_both_configurations": true,
+          "package": {
+            "bytes": 335935291,
+            "sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6"
+          },
+          "wheel": {
+            "bytes": 335992245,
+            "sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe"
+          },
+          "cold": {
+            "bytes": 260063,
+            "sha256": "e99d329f23510790871c0fc987c9f816447996669897f6f6774c74d92a3be775"
+          },
+          "compiler": {
+            "bytes": 646696,
+            "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+          },
+          "outer_original_seconds": 5125.067898589,
+          "outer_returncode": 0,
+          "source_files": 10976,
+          "source_manifest_sha256": "f68bb5ba5e2d2ea7a6dde7e8ec7d7995c2911cc9266810261f913978ed91d107",
+          "source_before_after_equal": true,
+          "source_clean": true,
+          "omitted_case_byte_values_unchanged_from_independent_earlier_review": true,
+          "source_maps_full_bytes_read_by_root": false,
+          "raw_335mb_package_members_re_read_by_root": false,
+          "raw_cold_phase_archives_re_read_by_root": false,
+          "new_program_qualification_executed_by_root_review": false,
+          "whole_native_delivery_qualified": false,
+          "worker_business_qualified": false
+        }
+      },
+      "public_default_blocker_closed_for_exact_source": true,
+      "public_evidence": {
+        "commit": "291b1beac3ec11856d297ea4d83b508ea41094f8",
+        "tree": "d078f8540c47a9f1618f956d1844cc1068544e5c",
+        "path": "docs/audit/evidence/native-default-6e42e5e6",
+        "files": 9,
+        "archive_members": 210,
+        "archive_bytes": 2313125,
+        "archive_sha256": "683cb863307d2dd68e252eb8659123d47aae45dd79d58268ea586f33f5d1bc41",
+        "root_public_readback_pending": true
       }
     }
   },
@@ -8420,6 +9123,66 @@
         "prospective_tree_equals_tested_tree": true,
         "original_CI_binding_snapshot_is_historical_1356_queue": true
       }
+    },
+    "observer_order_successor_source_review": {
+      "source_parent": "119f8f8ee173f1142f689e028a717f79f25ab121",
+      "patch_sha256": "714e180e96b7b67d8632571d342bed4a9f029e4a701324ea8c8b58ccbcf98338",
+      "original_git_blob": "578823c26954ceed6dc7d23e4dc4d018275d18e8",
+      "candidate_git_blob": "8753f2dfa5c709502b6512b854ab59f5c728b1f6",
+      "candidate_bytes": 419102,
+      "candidate_sha256": "71093834cc370b9eb6b08e7c2fe6a256588b7dcfa1166db3e74383adacaeb0e9",
+      "changed_existing_definitions": [
+        "main"
+      ],
+      "other_existing_definitions_unchanged": 59,
+      "original_require_calls": 490,
+      "all_require_AST_and_multiplicity_preserved": true,
+      "all_context_budget_values_preserved": {
+        "Constant(value=120000)": 4,
+        "Constant(value=60000)": 5
+      },
+      "exact_context_clock_reader_unchanged": true,
+      "native_execution": false,
+      "full_MCP_gate_qualified": false,
+      "published_source": "69d7412cb5fac032188ea0f1784979a8c0f8ffa5",
+      "published_tree": "e7e9a89fa4b378a3b9eec163ed5fb1173a95e2cf",
+      "changed_paths": [
+        "tests/hia_native_helper_mcp_integration.py",
+        "tests/test_hia_native_helper_mcp_integration.py"
+      ],
+      "normal_ledger_generation_same_bytes": true,
+      "mapping_check": "PASS",
+      "compatibility_qualified_tools": 0,
+      "compatibility_open_tools": 229,
+      "raw_reference_authenticity": "NOT_REVERIFIED",
+      "source_controls_passed": 95,
+      "source_controls_skipped": 0,
+      "source_ready_original": {
+        "bytes": 7448,
+        "sha256": "b999fdfb16abc5f56a6cc878b5f03b9345fb8cd8bb566815660406db8b083a03"
+      },
+      "complete_controls_stderr": {
+        "bytes": 17746,
+        "sha256": "c3056440750a6edb0d74635fc0767e506f9ab2595d04d0d94727bbe097c409fe"
+      },
+      "preparation_outer_original_job": {
+        "id": "1a26ff2ce85-10ced-13fcd",
+        "status": "failed",
+        "exit_code": 1,
+        "cause": "post-control expected three changed paths; actual normal ledger unchanged, only two paths; original failure retained"
+      },
+      "actual_MCP_gate_passed": false,
+      "session_read_methods_do_not_increment_mutation_key_sequence": true,
+      "session_source_git_blob": "198912e5a1f32c9fe83ac808a0de69ad3e8a9c44",
+      "new_official_runs": {
+        "audited": 49127404662,
+        "full": 49127404673,
+        "helper": 49127404647,
+        "common": 49127404769,
+        "hygiene": 49127404671,
+        "status": "QUEUED_OBSERVED_1526_UTC"
+      },
+      "pull_request_head_advanced_normally": true
     }
   },
   "source_assertion_successor": {
@@ -8747,9 +9510,11 @@
   "current_selected_candidates": {
     "hepta_source_fix": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
     "hepta_machine_qualification": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
-    "runtime": "119f8f8ee173f1142f689e028a717f79f25ab121",
+    "runtime": "69d7412cb5fac032188ea0f1784979a8c0f8ffa5",
     "larger_native_last_read": "cfa0afb0dea802671abaed5d10fb637b398dffae",
-    "runtime_joint_qualified_source": "40ae83582389a2879a5c0d8299819a2046021a4e"
+    "runtime_joint_qualified_source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+    "runtime_full_rust_qualified_source": "119f8f8ee173f1142f689e028a717f79f25ab121",
+    "larger_native_public_default_qualified_source": "6e42e5e6d5115216a312f74f8f747f6b95556630"
   },
   "live_default_mcp_discovery": {
     "observed_utc": "2026-12-13 13:00:13 UTC",
@@ -8902,5 +9667,17 @@
     "current_7e_or_119f_deployment_qualified": false,
     "public_evidence_summary_sha256": "ea48342681be5acbc8bbd5741c4b94a3f6f83fe7962fd607fc4b0d5029ab3025",
     "publication_directory": "docs/audit/evidence/current-hia-discovery-20261213"
+  },
+  "verification_design_basis": {
+    "proof_carrying_code": {
+      "primary_source": "https://www.cs.cmu.edu/~fox/pcc.html",
+      "proposal": "Untrusted optimizing producer, independently checked property certificate over a declared machine semantics and policy.",
+      "current_repo_complete_machine_level_implementation_qualified": false
+    },
+    "diverse_double_compilation": {
+      "primary_source": "https://dwheeler.com/trusting-trust/",
+      "proposal": "Strengthen source/binary correspondence under explicit diversity and execution assumptions; fixed-point equality alone does not provide this.",
+      "implemented_or_executed_in_this_audit": false
+    }
   }
 }

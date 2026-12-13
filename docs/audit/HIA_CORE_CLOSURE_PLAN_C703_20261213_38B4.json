@@ -1,0 +1,933 @@
+{
+  "schema": "hepta.audit.core-closure-minimal-plan.v1",
+  "scope": "Exact-c703 closure plan plus retained original receipts and source-specific current cfa ordinary-entry observations; historical inner failures, actual current script CLI and canonical-current function failures remain separately named.",
+  "source": {
+    "commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+    "tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
+    "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat"
+  },
+  "classes": {
+    "A": "实现/入口已存在，缺最终同源完整交付证据；不是断言c703执行失败",
+    "B": "契约明确仍有未实现/hosted责任或未完成集成；现有组件必须保留",
+    "C": "目标OS/ISA/ABI的真实交付环境与消费资格，不能借别的来源或平台"
+  },
+  "closed_historical_findings": {
+    "authority_paths": 1885,
+    "cold_inputs": 1884,
+    "contract_entries": 1884,
+    "authority_only_support_contract_intentional": true,
+    "missing_cold_sha256_alias_prefix_repaired": true,
+    "worker_pin_current": "78baf80c4c7701bdd71514c6484b87f8845fc76d0f1e5450b14caa3ee513456a",
+    "eb32_mismatch_is_not_current_blocker": true
+  },
+  "order": {
+    "shortest_current_linux_delivery": [
+      "CORE-01",
+      "CORE-02",
+      "CORE-03",
+      "CORE-04"
+    ],
+    "then_lifecycle": [
+      "CORE-05",
+      "CORE-06"
+    ],
+    "parallel_semantic_work": [
+      "CORE-07",
+      "CORE-08"
+    ],
+    "after_target_backend_ready": [
+      "CORE-09"
+    ]
+  },
+  "items": [
+    {
+      "id": "CORE-01",
+      "kind": "A",
+      "title": "完成 ordinary native prepare 的真实整入口",
+      "present": "当前37-path/50-relation publication-policy reader、完整HIA source authors和ordinary prepare入口已存在；独立来源关系/组件检查不等于完整prepare成功。",
+      "sources": [
+        {
+          "path": "tools/hia_native_final_proof_consumer_prepare.py",
+          "entry": "prepare(root, write=False); main() 默认不带 --write 或 --suite"
+        },
+        {
+          "path": "docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md",
+          "entry": "Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout"
+        }
+      ],
+      "depends_on": [],
+      "next_action": "修复当前正式CLI的规范模块分派和当前v99图/来源表完整关系，再跑真正current prepare的原1830+3完整门。保留身份拒绝、实际capture、37-path/50-relation与原14图作者，不直接改历史inner/policy固定源码。",
+      "exit": [
+        "原1830秒总预算内完整入口正常终态，当前实际来源/物理capture与所有中间及终态产物逐项绑定。",
+        "若正常作者需要生成文件，先生成并冻结新的精确来源，再取得其自己的后续资格；旧timeout保留。",
+        "不以增加预算、将当前物理bytes替换成历史buffer、序列化一个成功selection record来关闭。"
+      ],
+      "observed": {
+        "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+        "status": "CURRENT_PUBLIC_CLI_MODULE_IDENTITY_FAIL_AND_CANONICAL_CURRENT_V99_BINDING_FAIL_REPAIR_IN_PROGRESS",
+        "historical_invoked_entry": "tools/hia_native_final_release_prepare.py",
+        "actual_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+        "original_failure_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+        "old_failure_does_not_establish_current_public_failure": true,
+        "current_full_gate_status": "CURRENT_CLI_AND_CANONICAL_FUNCTION_FAIL_SEPARATE_ORIGINALS",
+        "original_budget_seconds": 1830,
+        "cleanup_seconds": 3,
+        "source_relation_controls": {
+          "old_capture_count": 458,
+          "unchanged": 451,
+          "changed": 7,
+          "base_and_candidate_capture_diff_same": true,
+          "root4_assets_unchanged": 3,
+          "generation_root_typed_literal_changes": 17,
+          "source_controls_do_not_grant_physical_qualification": true,
+          "existing_physical_equality_guard_unchanged": true
+        },
+        "current_c6_preparation": {
+          "status": "SOURCE_REGISTRATION_RELATION_REPAIR_AFTER_ORIGINAL_RAN_0_TWO_ERRORS",
+          "history_generation_and_check": "PASS",
+          "native_contract_check": "PASS",
+          "new_source_controls_passed": false,
+          "actual_component_gate_executed": false,
+          "old_physical_guards_unchanged": true
+        }
+      }
+    },
+    {
+      "id": "CORE-02",
+      "kind": "A",
+      "title": "取得最终同源 native-only cold 与 post-bootstrap 整链",
+      "present": "HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已存在。c703清单1885/1884/1884已闭合，不再把eb32漏项或旧Worker pin当缺陷。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required"
+        },
+        {
+          "path": "tools/hia_native_encoder_profile.py",
+          "entry": "--current-contract（只证明当前contract，不代表cold）"
+        },
+        {
+          "path": "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta",
+          "entry": "hia-source-bootstrap"
+        }
+      ],
+      "depends_on": [
+        "CORE-01"
+      ],
+      "next_action": "复用已核验的精确c703完整cold/post原件。修复产生的新来源只有在实际输入、原始回执和规范允许复用关系严格满足时才能沿原机制复用；否则取得新来源自己的完整门，不重贴c703标签。",
+      "exit": [
+        "全1884 cold input实际bytes与契约匹配；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。",
+        "原180秒+3秒cleanup；19 families两编译器、B0前独立reference、无继承target镜像、无ancestor身份、lossless archive及owner清理全部原门满足。",
+        "post-bootstrap收据绑定本次cold、当前来源与qualification/base/B3.flat，不借ce6、7e或其他head资格。"
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "CLOSED_BOUNDED_C703_ORIGINAL_COLD_AND_POST",
+        "phases": 60,
+        "families": 19,
+        "original_cold_budget_seconds": 180,
+        "cleanup_seconds": 3,
+        "cold_wall_seconds": 95.147519773,
+        "post_seconds": 28.258919194,
+        "repeat_required_for_same_source": false
+      }
+    },
+    {
+      "id": "CORE-03",
+      "kind": "A",
+      "title": "ordinary install → 已安装自身重建 → 完整包回读",
+      "present": "HIASET01 collection owner/install/finalizer、hia-release-build、ordinary native wheel构建与安装资格器均已有实现；组件pack/install通过不能代替普通入口。",
+      "sources": [
+        {
+          "path": "tools/qualify_hia_native_default_distribution.py",
+          "entry": "--source ABS --output NEW --build-default --reuse-cold-for-false"
+        },
+        {
+          "path": ".github/workflows/hia-native-default-install.yml",
+          "entry": "omitted 与 explicit-false 两次 public default调用、每次7个原CLI case"
+        },
+        {
+          "path": "docs/HIA_NATIVE_RELEASE_OWNER.md",
+          "entry": "hia-release-owner / installed hia-release-build"
+        },
+        {
+          "path": "docs/HIA_NATIVE_RELEASE_COLLECTION.md",
+          "entry": "whole-source release；ordinary/install/rebuild原1800秒"
+        }
+      ],
+      "depends_on": [
+        "CORE-02"
+      ],
+      "next_action": "保留c703普通发布/安装/安装后重建及已建artifact七CLI通过；以正常同源construction/portable发布修复默认bootstrap/frontend旧绑定，再执行omitted与explicit-false两次public完整入口和各自原7CLI。",
+      "exit": [
+        "omitted及explicit-false两public调用均实际构建native，不调用reference builder；每次原7 CLI case与成员完整性检查通过。",
+        "安装RECORD、source attestation、完整collection各volume/member及实际ELF全部绑定；无额外或缺失成员、cwd/其他checkout/宿主payload回退。",
+        "安装后重建通过原1800秒门并对完整产物/收据回读，生产者、cold和当前来源均明确；保留development/portable分支原行为。"
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "PARTIAL_C703_RELEASE_INSTALL_REBUILD_PASS_PUBLIC_DEFAULT_FAIL",
+        "ordinary_release_seconds": 921.647851705,
+        "installed_rebuild_seconds": 954.56306649,
+        "collection_members": 373,
+        "collection_bytes": 335935291,
+        "collection_sha256": "0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+        "supplied_native_wheel_install_and_seven_cli": "PASS",
+        "public_omitted": "FAIL_CHILD_65_OWNER_74_STALE_BOOTSTRAP_SOURCE_BINDING",
+        "public_explicit_false": "NOT_REACHED",
+        "current_cfa_same_old_projection": true,
+        "repair_status": "CLOSED_EXACT_6E42_PUBLIC_DEFAULT_AND_FALSE_ORIGINAL_GATES",
+        "successor": {
+          "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+          "tree": "83939a920398ab2c1631da569d49b824a93f1ff3",
+          "omitted_status": "COMPLETE_PUBLIC_OMITTED_CASE_PASS",
+          "omitted_completed_stages": [
+            "fresh-native-cold",
+            "ordinary-release",
+            "install",
+            "verify",
+            "installed-source-rebuild",
+            "wheel",
+            "actual-pip-install",
+            "seven-paired-CLI-cases"
+          ],
+          "root_omitted_complete_originals_reviewed": true,
+          "root_fresh_cold_complete_original_report_reviewed": true,
+          "collection_members": 373,
+          "collection_bytes": 335935291,
+          "collection_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
+          "all_four_build_collection_outputs_equal": true,
+          "explicit_false": {
+            "status": "COMPLETE_PUBLIC_EXPLICIT_FALSE_CASE_PASS",
+            "original_release_seconds": 897.425485174,
+            "installed_rebuild_seconds": 898.470372705,
+            "configuration": {
+              "hia.reference-wheel": "false"
+            },
+            "first_fresh_cold_reused_by_original_supported_mechanism": true,
+            "package_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
+            "wheel_sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe",
+            "root_full_final_original_reports_read": true
+          },
+          "whole_public_gate_passed": true,
+          "root_independent_original_review": {
+            "schema": "hepta.audit.6e42-final-public-root-original-review.v1",
+            "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+            "tree": "83939a920398ab2c1631da569d49b824a93f1ff3",
+            "original_reports": [
+              {
+                "name": "final-public-result.json",
+                "bytes": 512547,
+                "sha256": "543357a44012d8b4e7d912cc851a089e11c18b50aafd156ccbef8ec2218a2be8"
+              },
+              {
+                "name": "false-native-distribution.json",
+                "bytes": 77198,
+                "sha256": "33f4ef7f4f1df69294cf7fda4205ba903043bd2c1b9c7ba9b8893a607da5d283"
+              },
+              {
+                "name": "final-outer-result.json",
+                "bytes": 2231,
+                "sha256": "4194d4b8a51aea9ee20e25f00298d0802a0a5ebae4aaf46600985c31d7b7c628"
+              }
+            ],
+            "whole_two_configuration_public_gate_passed": true,
+            "cases": [
+              {
+                "name": "omitted",
+                "passed": true,
+                "native_adapter_calls": 1,
+                "reference_calls": 0,
+                "installed_members": 380,
+                "native_command_members": 373,
+                "wheel_archive_members": 377,
+                "pip_original_returncode": 0,
+                "reused_first_fresh_cold": false,
+                "cli": [
+                  {
+                    "name": "help",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "version",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "capabilities",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "catalog",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "bad-command",
+                    "returncode": 2,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "check-assembly",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "import-assembly",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  }
+                ]
+              },
+              {
+                "name": "explicit-false",
+                "passed": true,
+                "native_adapter_calls": 1,
+                "reference_calls": 0,
+                "installed_members": 380,
+                "native_command_members": 373,
+                "wheel_archive_members": 377,
+                "pip_original_returncode": 0,
+                "reused_first_fresh_cold": true,
+                "cli": [
+                  {
+                    "name": "help",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "version",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "capabilities",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "catalog",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "bad-command",
+                    "returncode": 2,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "check-assembly",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  },
+                  {
+                    "name": "import-assembly",
+                    "returncode": 0,
+                    "complete_stream_pins_equal": true,
+                    "same_arguments_after_program_path": true,
+                    "both_original_processes_terminal": true
+                  }
+                ]
+              }
+            ],
+            "all_four_build_outputs_same_package": true,
+            "same_native_members_and_wheel_for_both_configurations": true,
+            "package": {
+              "bytes": 335935291,
+              "sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6"
+            },
+            "wheel": {
+              "bytes": 335992245,
+              "sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe"
+            },
+            "cold": {
+              "bytes": 260063,
+              "sha256": "e99d329f23510790871c0fc987c9f816447996669897f6f6774c74d92a3be775"
+            },
+            "compiler": {
+              "bytes": 646696,
+              "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+            },
+            "outer_original_seconds": 5125.067898589,
+            "outer_returncode": 0,
+            "source_files": 10976,
+            "source_manifest_sha256": "f68bb5ba5e2d2ea7a6dde7e8ec7d7995c2911cc9266810261f913978ed91d107",
+            "source_before_after_equal": true,
+            "source_clean": true,
+            "omitted_case_byte_values_unchanged_from_independent_earlier_review": true,
+            "source_maps_full_bytes_read_by_root": false,
+            "raw_335mb_package_members_re_read_by_root": false,
+            "raw_cold_phase_archives_re_read_by_root": false,
+            "new_program_qualification_executed_by_root_review": false,
+            "whole_native_delivery_qualified": false,
+            "worker_business_qualified": false
+          }
+        }
+      }
+    },
+    {
+      "id": "CORE-04",
+      "kind": "A",
+      "title": "安装后的普通 CLI、Worker 与实际 Runtime/MCP 接口整合",
+      "present": "Worker owner/config binder/controller及多条HIA native服务路径已存在；独立 hia-agent-mcp-connection 明确只是初始化/发现/ping，不能作为业务效果闭环。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_RELEASE_OWNER.md",
+          "entry": "hia-worker-install / hia-worker-install-owner / hia-controller-install"
+        },
+        {
+          "path": "tools/qualify_hia_worker_install_entry.py",
+          "entry": "完整ordinary Worker installation入口"
+        },
+        {
+          "path": "docs/HIA_DEFAULT_NATIVE_RELEASE.md",
+          "entry": "38 unchanged caller methods、默认与administrator bundle优先级"
+        },
+        {
+          "path": "docs/HIA_NATIVE_RUNTIME_RELEASE.md",
+          "entry": "actual agent及unchanged136-tool boundary"
+        },
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/agent_mcp_stdio_connection/advertised_tool_effects=false；/native_worker_helper_bundle/ordinary_worker_service_and_SQLite_replaced=false"
+        }
+      ],
+      "depends_on": [
+        "CORE-03"
+      ],
+      "next_action": "在独立安装和明确配对Runtime中沿原普通CLI/Worker业务入口完成完整调用者清单、实际持久化/重启与MCP动作链；不能仅执行list-tools或本轮主线11个HIA工具子集。",
+      "exit": [
+        "完整catalog/input schema、installation/worker/backend、来源和实际执行image身份逐项一致；宣称default的调用不能依赖隐含selector。",
+        "原38 full-cost callers零skip/xfail/遗漏；完整Worker/Runtime原接口边界和真实Store/restart/lease/rollback链通过。",
+        "mutation owner、原deadline/cost/UNKNOWN fencing及administrator whole-bundle precedence不变；每个结果保留实际调用者原件。"
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "SEVEN_SUPPLIED_ARTIFACT_CLI_CASES_PASS_WHOLE_WORKER_MCP_BUSINESS_OPEN",
+        "existing_native_install_review": {
+          "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+          "run": "worker-native-install-c7030906-r2",
+          "native_installer_exit_code": 0,
+          "native_installer_seconds": 1293.087,
+          "original_budget_seconds": 3600,
+          "cleanup_seconds": 3,
+          "original_outer_summary_passed": false,
+          "outer_failure": "native helper input must be an owned bounded ordinary file",
+          "runtime_config_was_supplied": false,
+          "whole_native_MCP_business_qualified": false,
+          "new_action": "Reuse exact matching installed artifact; create isolated owned config/state and execute original business gate after source/identity admission.",
+          "new_installation_manifest": {
+            "returncode": 0,
+            "original_pinned_installation_unchanged": true,
+            "actual_native_MCP_campaign_started": false
+          }
+        }
+      }
+    },
+    {
+      "id": "CORE-05",
+      "kind": "B",
+      "title": "把已有release选择器接成可恢复的实际Worker迁移链",
+      "present": "native status/activate/rollback、精确sequence/current-release前提和lost-receipt只读观察已有；尚不能把这些组件当成live Worker迁移或ordinary默认切换。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/immutable_release_installation/activation_worker_migration_and_retirement_implemented=false；/native_release_selection/live_worker_migrated=false；/native_release_selection/default_cli_cutover=false"
+        },
+        {
+          "path": "examples/hia_bootstrap/release_selection_policy.hepta",
+          "entry": "status / activate / rollback"
+        },
+        {
+          "path": "tools/hia_release_selection_syscalls.S",
+          "entry": "flock、descriptor-relative rename、fsync/readback"
+        }
+      ],
+      "depends_on": [
+        "CORE-03",
+        "CORE-04"
+      ],
+      "next_action": "补齐安装版本、选择记录、请求owner、旧/新Worker及持有lease之间的实际迁移和重启衔接；新增职责须有独立HIA owner，保留已实现selector原规则。",
+      "exit": [
+        "隔离安装中正常activate/rollback及每个真实中断/丢收据后status/restart均指向同一原请求与准确sequence，拒绝旧前提。",
+        "旧lease只完成其已绑定generation，新请求选择新版本；未知效果保持fenced且不能以新request key重放。",
+        "恢复链实际执行并保留原件后才能声明该链完成；源码检查或写字段不能代表生产已激活。"
+      ]
+    },
+    {
+      "id": "CORE-06",
+      "kind": "B",
+      "title": "完成持久retirement及已安装release回收，而非仅进程内计数",
+      "present": "generation retention、at-most-once release、inode/fd身份、未知效果fencing和bounded pending容量已有；持久恢复journal与installed-release GC仍被明确列为未实现。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/native_retirement_state/durable_recovery_journal=false；/native_retirement_state/installed_release_garbage_collection=false；/native_generation_retention/retained_hosted_boundaries"
+        },
+        {
+          "path": "examples/hia_bootstrap/retirement_state.hepta",
+          "entry": "单次effect/identity release状态owner"
+        },
+        {
+          "path": "hepta/hia_native_retirement.py",
+          "entry": "实际loader/fd/path custody与retry_cleanup边界"
+        },
+        {
+          "path": "tools/qualify_hia_native_retirement_catalog.py",
+          "entry": "PASS_RETAINED_CONTROLS_CURRENT_CONSUMER_PENDING；非whole release证明"
+        }
+      ],
+      "depends_on": [
+        "CORE-04",
+        "CORE-05"
+      ],
+      "next_action": "将重启后仍必要的retirement权威与已安装release目录生命周期接入明确持久协议；保持进程内未知close/dlclose不可按旧数值重试。",
+      "exit": [
+        "最终lease关闭之前旧release不能回收；成功发布不被旧cleanup失败逆转；所有pending/未知均持续占原容量。",
+        "真实close/重用/缺失/替换/重启/cleanup失败控制保留，只有已认证持有身份允许删除；完整owned release/identity完成和目录实际absent分别观察。",
+        "在outer临时目录清理之前取终态；普通默认与目标平台门通过后才考虑退休原_reference_arm/_reference_decision，独立oracle仍保留。"
+      ]
+    },
+    {
+      "id": "CORE-07",
+      "kind": "B",
+      "title": "明确并闭合作者工具及构建治理自身的HIA作者边界",
+      "present": "已有HIA source authors、native source-build及source derivation，不能称作者功能全无；但契约仍明确authoring/build custody为hosted，完整自我编辑/持久化未被替换。宿主开发脚本的存在本身不否定语言独立。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/immutable_release_installation/authoring_and_build_custody_are_hosted=true；/native_assembly_source_build/authoring_bootstrap_and_build_custody_are_hosted=true；/native_release_selection/authoring_and_build_custody_are_hosted=true；/agent_stdio_application/host_build_and_custody_driver=true"
+        },
+        {
+          "path": "tools/hia_mcp_native_authoring_profile.py",
+          "entry": "Python AST profile transforms"
+        },
+        {
+          "path": "tools/hia_native_final_source_derivation.py",
+          "entry": "capture_products / main；显式保留历史/current source域"
+        },
+        {
+          "path": "docs/HIA_NATIVE_RELEASE_COLLECTION.md",
+          "entry": "普通collection/owner生成作者命令与normal preparation"
+        }
+      ],
+      "depends_on": [
+        "CORE-02",
+        "CORE-03"
+      ],
+      "next_action": "先列出被目标定义要求自举的author/recipe/manifest/source-authority语义责任；把仍hosted的必要责任逐项交给HIA作者，宿主只保留声明的stage0/机械I/O/独立观察器。",
+      "exit": [
+        "用一次明确的真实语义修改驱动自身compiler/packer/recipe/authority再生，产物必须由HIA作者实际执行生成，而不是重放冻结字节或把Python producer重命名。",
+        "新作者源码自行编译并完成自己的修改固定点和同源构建/安装链；生成资源和原件逐字节绑定。",
+        "保留stage0/OS/ABI等TCB和域限制；只有实际移交的职责可改hosted声明，不要求无关开发工具全部改写才承认语言独立。"
+      ]
+    },
+    {
+      "id": "CORE-08",
+      "kind": "B",
+      "title": "补全声明为not_implemented的Core语义与通用后端",
+      "present": "当前v96有广泛标量、loan/owner/chain、CFG、递归、ELF及静态链接实现，绝非没有原生后端；general Core checker与general object linking仍有明确未实现项。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/support: area=general_core_checker,status=not_implemented；area=general_object_linking,status=not_implemented；/native_static_elf_linker/general_linker_complete=false；/claims/whole_HIA_language_self_hosted=false"
+        },
+        {
+          "path": "examples/hia_bootstrap/selfhost.hepta",
+          "entry": "当前声明的hia-asm.v1/v8-v9有界semantic compiler"
+        },
+        {
+          "path": "examples/hia_bootstrap/elf_static_linker.hepta",
+          "entry": "ELF64 x86-64 ET_REL→ET_EXEC显式profile"
+        }
+      ],
+      "depends_on": [],
+      "next_action": "按明确版本分片实现当前缺的通用module/grammar、复合resource-bearing结果/组合、公共资源签名、外部符号/relocation及所需target；先挑一个最小缺口贯通checker→HIA lowering→HIA bytes→独立final-byte consumer。",
+      "exit": [
+        "每片有公开封闭profile、正向实际产物、所有原拒绝/ABI/借用/生命周期控制和最终bytes验证，旧profile行为不变。",
+        "覆盖目标声明的完整语言/Core表面后才能收窄whole-language false；单纯放大128/1536/8192常量或只复制hosted实现不闭合。",
+        "whole compiler correctness/sandbox/all-input safety仍按各自明确证明域处理，不能由有限回放或自举固定点自动推出。"
+      ]
+    },
+    {
+      "id": "CORE-09",
+      "kind": "C",
+      "title": "为确定的目标矩阵提供真实可交付宿主与消费者",
+      "present": "c703整套native profile/ABI/syscall是Linux x86-64；本轮其他来源的ARM11程序/868观测只证明对应有限对象。它们不构成c703完整release跨设备资格。",
+      "sources": [
+        {
+          "path": "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+          "entry": "/target={system:Linux,isa:x86-64,triple:x86_64-unknown-linux-gnu}；各installer/source-build/selection target"
+        },
+        {
+          "path": "docs/HIA_DEFAULT_NATIVE_RELEASE.md",
+          "entry": "保留portable分布合同、Linux x86-64 native wheel与CPython ABI边界"
+        }
+      ],
+      "depends_on": [
+        "CORE-03",
+        "CORE-04",
+        "CORE-08"
+      ],
+      "next_action": "先固定确切OS/ISA/ABI矩阵；在后端实现满足该行后，取得相应Linux/Android/macOS等真实环境的签名、loader、编译/链接与进程能力，并执行同来源ordinary交付/消费者入口。",
+      "exit": [
+        "每个声称支持的目标都有本次源→目标对象/可执行包→真实载入bytes→原ABI/语义/持久化/清理的独立回执。",
+        "手机OS的签名、可执行内存、后台生命周期与网络权限按实际支持边界验收；若纳入iOS等额外目标，所需环境须另行提供，不能用Android代替。",
+        "同一源程序经不同ISA后端生成对应产物；不宣称一份机器码兼容所有设备，未列入矩阵的设备不算已闭合。"
+      ]
+    }
+  ],
+  "acceptance_conditions_are_proposed": true,
+  "completed_gates_should_not_be_repeated_without_new_source_or_concrete_unresolved_risk": true,
+  "no_duplicate_pipeline_rule": "CORE-02 is a provenance prerequisite, not a mandatory second run: if the first ordinary native build already executes the complete matching cold/post chain, retain and consume that original nested receipt. Use only the qualifier's existing explicit reuse-cold-for-false mechanism for the second public call; never synthesize or relabel a cold receipt.",
+  "observation_utc": "2026-12-13T15:38:14Z",
+  "original_planning_document_sha256": "e6b0aa43ee7068e8b1887fbe304c03278680cb9b06b1b7e4a3df2432f610fe4d",
+  "observed_gate_states": {
+    "CORE-01": {
+      "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+      "status": "CURRENT_PUBLIC_CLI_MODULE_IDENTITY_FAIL_AND_CANONICAL_CURRENT_V99_BINDING_FAIL_REPAIR_IN_PROGRESS",
+      "historical_invoked_entry": "tools/hia_native_final_release_prepare.py",
+      "actual_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+      "original_failure_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+      "old_failure_does_not_establish_current_public_failure": true,
+      "current_full_gate_status": "CURRENT_CLI_AND_CANONICAL_FUNCTION_FAIL_SEPARATE_ORIGINALS",
+      "original_budget_seconds": 1830,
+      "cleanup_seconds": 3,
+      "source_relation_controls": {
+        "old_capture_count": 458,
+        "unchanged": 451,
+        "changed": 7,
+        "base_and_candidate_capture_diff_same": true,
+        "root4_assets_unchanged": 3,
+        "generation_root_typed_literal_changes": 17,
+        "source_controls_do_not_grant_physical_qualification": true,
+        "existing_physical_equality_guard_unchanged": true
+      },
+      "current_c6_preparation": {
+        "status": "SOURCE_REGISTRATION_RELATION_REPAIR_AFTER_ORIGINAL_RAN_0_TWO_ERRORS",
+        "history_generation_and_check": "PASS",
+        "native_contract_check": "PASS",
+        "new_source_controls_passed": false,
+        "actual_component_gate_executed": false,
+        "old_physical_guards_unchanged": true
+      }
+    },
+    "CORE-02": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "CLOSED_BOUNDED_C703_ORIGINAL_COLD_AND_POST",
+      "phases": 60,
+      "families": 19,
+      "original_cold_budget_seconds": 180,
+      "cleanup_seconds": 3,
+      "cold_wall_seconds": 95.147519773,
+      "post_seconds": 28.258919194,
+      "repeat_required_for_same_source": false
+    },
+    "CORE-03": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "PARTIAL_C703_RELEASE_INSTALL_REBUILD_PASS_PUBLIC_DEFAULT_FAIL",
+      "ordinary_release_seconds": 921.647851705,
+      "installed_rebuild_seconds": 954.56306649,
+      "collection_members": 373,
+      "collection_bytes": 335935291,
+      "collection_sha256": "0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+      "supplied_native_wheel_install_and_seven_cli": "PASS",
+      "public_omitted": "FAIL_CHILD_65_OWNER_74_STALE_BOOTSTRAP_SOURCE_BINDING",
+      "public_explicit_false": "NOT_REACHED",
+      "current_cfa_same_old_projection": true,
+      "repair_status": "CLOSED_EXACT_6E42_PUBLIC_DEFAULT_AND_FALSE_ORIGINAL_GATES",
+      "successor": {
+        "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+        "tree": "83939a920398ab2c1631da569d49b824a93f1ff3",
+        "omitted_status": "COMPLETE_PUBLIC_OMITTED_CASE_PASS",
+        "omitted_completed_stages": [
+          "fresh-native-cold",
+          "ordinary-release",
+          "install",
+          "verify",
+          "installed-source-rebuild",
+          "wheel",
+          "actual-pip-install",
+          "seven-paired-CLI-cases"
+        ],
+        "root_omitted_complete_originals_reviewed": true,
+        "root_fresh_cold_complete_original_report_reviewed": true,
+        "collection_members": 373,
+        "collection_bytes": 335935291,
+        "collection_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
+        "all_four_build_collection_outputs_equal": true,
+        "explicit_false": {
+          "status": "COMPLETE_PUBLIC_EXPLICIT_FALSE_CASE_PASS",
+          "original_release_seconds": 897.425485174,
+          "installed_rebuild_seconds": 898.470372705,
+          "configuration": {
+            "hia.reference-wheel": "false"
+          },
+          "first_fresh_cold_reused_by_original_supported_mechanism": true,
+          "package_sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6",
+          "wheel_sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe",
+          "root_full_final_original_reports_read": true
+        },
+        "whole_public_gate_passed": true,
+        "root_independent_original_review": {
+          "schema": "hepta.audit.6e42-final-public-root-original-review.v1",
+          "source": "6e42e5e6d5115216a312f74f8f747f6b95556630",
+          "tree": "83939a920398ab2c1631da569d49b824a93f1ff3",
+          "original_reports": [
+            {
+              "name": "final-public-result.json",
+              "bytes": 512547,
+              "sha256": "543357a44012d8b4e7d912cc851a089e11c18b50aafd156ccbef8ec2218a2be8"
+            },
+            {
+              "name": "false-native-distribution.json",
+              "bytes": 77198,
+              "sha256": "33f4ef7f4f1df69294cf7fda4205ba903043bd2c1b9c7ba9b8893a607da5d283"
+            },
+            {
+              "name": "final-outer-result.json",
+              "bytes": 2231,
+              "sha256": "4194d4b8a51aea9ee20e25f00298d0802a0a5ebae4aaf46600985c31d7b7c628"
+            }
+          ],
+          "whole_two_configuration_public_gate_passed": true,
+          "cases": [
+            {
+              "name": "omitted",
+              "passed": true,
+              "native_adapter_calls": 1,
+              "reference_calls": 0,
+              "installed_members": 380,
+              "native_command_members": 373,
+              "wheel_archive_members": 377,
+              "pip_original_returncode": 0,
+              "reused_first_fresh_cold": false,
+              "cli": [
+                {
+                  "name": "help",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "version",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "capabilities",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "catalog",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "bad-command",
+                  "returncode": 2,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "check-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "import-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                }
+              ]
+            },
+            {
+              "name": "explicit-false",
+              "passed": true,
+              "native_adapter_calls": 1,
+              "reference_calls": 0,
+              "installed_members": 380,
+              "native_command_members": 373,
+              "wheel_archive_members": 377,
+              "pip_original_returncode": 0,
+              "reused_first_fresh_cold": true,
+              "cli": [
+                {
+                  "name": "help",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "version",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "capabilities",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "catalog",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "bad-command",
+                  "returncode": 2,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "check-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                },
+                {
+                  "name": "import-assembly",
+                  "returncode": 0,
+                  "complete_stream_pins_equal": true,
+                  "same_arguments_after_program_path": true,
+                  "both_original_processes_terminal": true
+                }
+              ]
+            }
+          ],
+          "all_four_build_outputs_same_package": true,
+          "same_native_members_and_wheel_for_both_configurations": true,
+          "package": {
+            "bytes": 335935291,
+            "sha256": "27a4612dd5968071bf466d3b52f3924d07be603f89e88d85ae02f1eaae5940e6"
+          },
+          "wheel": {
+            "bytes": 335992245,
+            "sha256": "16677b3a728296ac0cf4d61ef5ee95a85cc0b70aa0749c3df442c815ca4c9abe"
+          },
+          "cold": {
+            "bytes": 260063,
+            "sha256": "e99d329f23510790871c0fc987c9f816447996669897f6f6774c74d92a3be775"
+          },
+          "compiler": {
+            "bytes": 646696,
+            "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+          },
+          "outer_original_seconds": 5125.067898589,
+          "outer_returncode": 0,
+          "source_files": 10976,
+          "source_manifest_sha256": "f68bb5ba5e2d2ea7a6dde7e8ec7d7995c2911cc9266810261f913978ed91d107",
+          "source_before_after_equal": true,
+          "source_clean": true,
+          "omitted_case_byte_values_unchanged_from_independent_earlier_review": true,
+          "source_maps_full_bytes_read_by_root": false,
+          "raw_335mb_package_members_re_read_by_root": false,
+          "raw_cold_phase_archives_re_read_by_root": false,
+          "new_program_qualification_executed_by_root_review": false,
+          "whole_native_delivery_qualified": false,
+          "worker_business_qualified": false
+        }
+      }
+    },
+    "CORE-04": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "SEVEN_SUPPLIED_ARTIFACT_CLI_CASES_PASS_WHOLE_WORKER_MCP_BUSINESS_OPEN",
+      "existing_native_install_review": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "run": "worker-native-install-c7030906-r2",
+        "native_installer_exit_code": 0,
+        "native_installer_seconds": 1293.087,
+        "original_budget_seconds": 3600,
+        "cleanup_seconds": 3,
+        "original_outer_summary_passed": false,
+        "outer_failure": "native helper input must be an owned bounded ordinary file",
+        "runtime_config_was_supplied": false,
+        "whole_native_MCP_business_qualified": false,
+        "new_action": "Reuse exact matching installed artifact; create isolated owned config/state and execute original business gate after source/identity admission.",
+        "new_installation_manifest": {
+          "returncode": 0,
+          "original_pinned_installation_unchanged": true,
+          "actual_native_MCP_campaign_started": false
+        }
+      }
+    }
+  },
+  "entry_scope_correction": {
+    "supersedes_incorrect_classification_in_report_commit": "be23610bb6b7ca966ff37db85a9824cc1962b3c8",
+    "original_invoked_entry": "tools/hia_native_final_release_prepare.py",
+    "actual_documented_current_entry": "tools/hia_native_final_proof_consumer_prepare.py",
+    "actual_public_prepare": "prepare(root, write=False) -> _publication_policy_view().prepare",
+    "actual_public_main_dispatches_current_prepare": true,
+    "current_domain_paths": 37,
+    "current_complete_source_relations": 50,
+    "current_outer_git_blob": "2762bd390a555734ba57a6f613d981c029013d91",
+    "production_callers": [
+      "tools/hia_native_final_native_prepare.py",
+      "tools/hia_native_final_source_derivation.py"
+    ],
+    "old_inner_is_pinned_historical_implementation": true,
+    "old_failure_does_not_establish_current_public_failure": true,
+    "proposed_unneeded_wrapper_stopped": true,
+    "original_failure_preserved": true
+  },
+  "scope_clarification": {
+    "language_independence_does_not_require_unrelated_application_tools": true,
+    "historical_catalog_136": {
+      "HIA": 11,
+      "other_interfaces": 125,
+      "comparison_is_interface_inventory_not_136_executed_business_operations": true
+    },
+    "current_native_protocol_catalog_is_separate": true,
+    "whole_product_delivery_requires_its_declared_interface_and_lifecycle_gates": true
+  }
+}
