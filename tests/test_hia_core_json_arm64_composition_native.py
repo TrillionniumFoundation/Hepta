@@ -677,6 +677,7 @@ runpy.run_module('hepta.hia_agent_worker',run_name='__main__')
         for group in (
             contract.NATIVE_SOURCE_FILES, contract.SOURCE_BUILD_FILES,
             contract.COMPILER_BUILD_FILES, contract.BACKEND_BUILD_FILES,
+            contract.SCALAR_LEAF_BUILD_FILES,
             contract.PUBLICATION_BUILD_FILES, contract.EMITTER_BUILD_FILES,
             contract.BYTE_WRAPPER_BUILD_FILES, contract.MACHINE_OBJECT_BUILD_FILES,
             contract.EXECUTION_OBSERVATION_BUILD_FILES, contract.CONTINUATION_BUILD_FILES,

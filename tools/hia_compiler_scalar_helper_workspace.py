@@ -69,8 +69,8 @@ def compiler_helper_workspace():
         ])
     entry = {'name': 'entry', 'params': [], 'returns': ['u64'],
              'effects': ['read', 'write', 'trap'], 'entry': 'b0',
-             'blocks': [{'name': 'b0', 'params': [], 'ops': operations,
-                         'term': {'op': 'ret', 'args': ['acc' + str(len(VALUES))]}}]}
+             'blocks': [{'id': 'b0', 'params': [], 'ops': operations,
+                         'term': {'op': 'ret', 'values': ['acc' + str(len(VALUES))]}}]}
     caller = {'schema': document['schema'], 'module': 'compiler_scalar',
               'functions': [entry, selected['scalar_type']]}
     callee = {'schema': document['schema'], 'module': 'compiler_integer',

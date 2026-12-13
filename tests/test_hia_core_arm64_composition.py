@@ -316,7 +316,7 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
         inputs = {tool["name"]: tool["inputSchema"] for tool in document["tools"]}
         self.assertEqual(len(inputs), 11)
         self.assertEqual(sha256(canonical(inputs)).hexdigest(),
-                         "b8b6dce501e9c2410fa89070853d2c76bf7eb336601850c9f9274e5feb928dd6")
+                         "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
         caller_bytes = canonical(inputs).decode()
         for field in FIELDS:
             self.assertNotIn(field.replace("-", "_"), caller_bytes)

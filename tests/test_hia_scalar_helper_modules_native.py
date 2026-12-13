@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
-from hepta.hia_program import execute_program
+from hepta.hia_program import HIAProgramRejected, execute_program, verify_program
 from hepta.hia_scalar_module_object_native import (
     LIMIT, HELPER_MAGIC, HELPER_SOURCE, HELPER_PROFILE,
     ModuleImageSelection, NativeScalarHelperModuleObject,
@@ -151,6 +151,36 @@ class ScalarHelperModuleSourceTests(unittest.TestCase):
         self.assertFalse(origin['executed'])
         self.assertFalse(origin['host_call_substitute'])
         self.assertEqual(origin['expected_full_u64'], 894761945399590642)
+
+        # Admit the complete three-function fixture without substituting for
+        # the real HIA graph/object/linker path in the Native test below.
+        fixture_core = {
+            'schema': workspace['modules'][0]['core']['schema'],
+            'module': 'compiler_helper_fixture',
+            'functions': [copy.deepcopy(fn) for module in workspace['modules']
+                          for fn in module['core']['functions']],
+            'exports': ['entry'],
+        }
+        self.assertEqual(verify_program(fixture_core).as_dict(), fixture_core)
+        entry_block = fixture_core['functions'][0]['blocks'][0]
+        self.assertEqual(set(entry_block), {'id', 'params', 'ops', 'term'})
+        self.assertEqual(entry_block['id'], 'b0')
+        self.assertEqual(entry_block['term'],
+                         {'op': 'ret', 'values': ['acc' + str(len(origin['values']))]})
+        # Both the old wrong key and an extra alias beside the correct key
+        # remain format errors. Do not normalize them in the product checker.
+        for area, proper, wrong in (('block', 'id', 'name'), ('ret', 'values', 'args')):
+            for keep_proper in (False, True):
+                invalid = copy.deepcopy(fixture_core)
+                block = invalid['functions'][0]['blocks'][0]
+                target = block if area == 'block' else block['term']
+                target[wrong] = target[proper]
+                if not keep_proper:
+                    del target[proper]
+                with self.subTest(area=area, extra_alias=keep_proper):
+                    with self.assertRaises(HIAProgramRejected) as caught:
+                        verify_program(invalid)
+                    self.assertEqual(caught.exception.code, 'E_HIA_FORMAT')
 
     def test_Core_VM_declared_effect_symbol_and_atomic_refusals(self):
         source = actual_integer_source()

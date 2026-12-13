@@ -1011,6 +1011,7 @@ class Arm64ScalarLoweringNativeTests(unittest.TestCase):
             contract.NATIVE_SOURCE_FILES,
             contract.SOURCE_BUILD_FILES,
             contract.COMPILER_BUILD_FILES,
+            contract.SCALAR_LEAF_BUILD_FILES,
             contract.BACKEND_BUILD_FILES,
             contract.PUBLICATION_BUILD_FILES,
             contract.EMITTER_BUILD_FILES,
