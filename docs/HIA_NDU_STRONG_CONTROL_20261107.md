@@ -214,12 +214,19 @@ All four original wall totals and the raw 17,016,058,652 ns difference are
 unchanged. This was a read-only computation over retained original comparison
 bytes, with zero new provider calls and no new native execution.
 
-Reproduce the assessment from this checkout with Python; the output path must
-not already exist:
+Reassessment requires the independently retained original comparison file;
+it is not shipped in this checkout. Obtain that file and its original
+reassessment receipt from the retained campaign records, then verify its
+digest against the receipt before using it. A clean checkout alone cannot
+reproduce this historical observation. No download location or missing-file
+digest is supplied here.
+
+Replace the input placeholder below with the absolute path of that verified
+original file. The output path must not already exist:
 
 ```sh
 python -B tools/hia_agent_macro_policy.py assess \
-  --input review-evidence/hia-ndu-completed-control-20261107/original-comparison.json \
+  --input /absolute/path/to/retained/original-comparison.json \
   --output /tmp/hia-ndu-original-provider-assessment.json
 ```
 

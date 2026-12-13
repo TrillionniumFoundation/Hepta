@@ -1,0 +1,2767 @@
+{
+  "schema": "hepta.audit.hia-architecture-progress.v1",
+  "audit_date": "2026-12-13",
+  "user_timezone": "America/New_York",
+  "all_goal_blockers_closed": false,
+  "main_observations": {
+    "Hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+    "hepta-runtime": "13867ae583a924c8b969216fb89fe423967b6cda",
+    "latest_root_head_recheck": {
+      "utc": "2026-12-13 09:38:00 UTC",
+      "hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+      "runtime": "13867ae583a924c8b969216fb89fe423967b6cda"
+    }
+  },
+  "common_candidate": {
+    "commit": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+    "tree": "c13edbbf427c654d3bb57204d96d7ae7f738225a",
+    "pull_request": 1299,
+    "tracked_files": 3207,
+    "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+    "contract_sources": 1005,
+    "cold_export_sources_including_contract": 1006
+  },
+  "inventory": {
+    "hepta_suffix_files": 185,
+    "python_under_hepta_package": 212,
+    "python_total": 1245,
+    "python_under_tools": 388,
+    "python_under_tests": 521,
+    "python_hia_generators": 76,
+    "bootstrap_component_hepta_sources": 152,
+    "tracked_bytes": 84281988,
+    "subcategories_overlap": true,
+    "counts_are_not_migration_percentages": true,
+    "all_tracked_git_blobs_and_sha256_checked": true,
+    "manual_semantic_review_of_every_historical_file_claimed": false
+  },
+  "runtime_candidate": {
+    "commit": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+    "tree": "ec4119c4fe1e2890d67b642d302bcba87c85f170",
+    "pull_request": 461,
+    "pinned_hepta": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+    "cargo_status": "PARENT_4FA_TARGETED_PASS_CURRENT_079_OFFICIAL_GATES_PENDING",
+    "joint_status": "PARENT_4FA_V3_LOCAL_PASS_CURRENT_079_FULL_SOURCE_HARNESS_AND_OFFICIAL_GATES_PENDING",
+    "production_activated_by_this_work": false,
+    "cargo": {
+      "evidence_commit": "179725fe5ce1a877a0af99d9932e5b992947703b",
+      "all_features": {
+        "passed": 59,
+        "failed": 0,
+        "ignored": 0,
+        "main_library_filtered_out": 2620
+      },
+      "no_default_features": {
+        "passed": 59,
+        "failed": 0,
+        "ignored": 0,
+        "main_library_filtered_out": 2605
+      },
+      "job": "1a26e697992-10ced-12536",
+      "binary_sha256": "33ae2be85762efb58a032969a69ac9bf4973fb172b0a81cab3fe153ce404517f",
+      "tracked_files": 5364,
+      "source_before_sha256": "3c2261e79b6afddecf8c4ee514a642945b8a840adfe947edde56fd76de78be63",
+      "source_after_sha256": "3c2261e79b6afddecf8c4ee514a642945b8a840adfe947edde56fd76de78be63",
+      "full_ci": false,
+      "source_commit": "4fa469049b256c6e7be12107d37565fb1c340ab3"
+    },
+    "joint": {
+      "v1_job": "1a26e7d3ffe-10ced-1274e",
+      "v1_status": "HOLD",
+      "v1_cause": "Strict source import inventory refused ambient Python bytecode before MCP started.",
+      "v1_replayed": false,
+      "v2_job": "1a26e831674-10ced-12816",
+      "v2_status": "HOLD",
+      "v2_source": "independent exact ac8 checkout",
+      "evidence_commit": "08bc2075b4b1bea7d61e38beebac75cec6109d00",
+      "source_acceptance_policy_weakened": false,
+      "v2_report_sha256": "9afa13be2f580e784a90168a5d291aead785d4e98a2443f467321c9ed4160b88",
+      "v2_cause": "Root independently read original timeline and file identity: hia_adopt rejected E_HIA_BUDGET after unchanged 120000 ms context budget.",
+      "successor_fix_scope": "Move only independent client evidence export behind required lifecycle actions, retaining original worker proof/evaluation/adoption/rollback and all final artifact checks",
+      "v2_timeline": {
+        "sha256": "0792d44312222c6ab8b29ad779f648a0d44ee3025f2a503e1e349159407ba5df",
+        "source_report_sha256": "9afa13be2f580e784a90168a5d291aead785d4e98a2443f467321c9ed4160b88",
+        "source_report_bytes": 19085687,
+        "all_context_calls": 73,
+        "call_elapsed_sum_ns": 131097947837,
+        "read_calls": 59,
+        "read_elapsed_sum_ns": 107451879090,
+        "original_checks": {
+          "delivery_real_emit_independent_proof_and_execution_refusal": true,
+          "evaluation_all_u8_fresh_proof_live_RX_full_RAX_and_unknown_costs": true
+        },
+        "root_independently_reviewed": true
+      },
+      "v3": {
+        "job": "1a26e94c1ea-10ced-129d1",
+        "status": "PASS_ORIGINAL_LOCAL_REPORT_REVIEWED",
+        "runtime_compiled_source": "4fa469049b256c6e7be12107d37565fb1c340ab3",
+        "hepta_source": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+        "report_bytes": 19541735,
+        "report_sha256": "382452337a2784255920d7126b4a59a0bee6c529d944dc35fa8f88f3346048a4",
+        "original_budget_ms": 120000,
+        "root_terminal_and_file_info_reviewed": true,
+        "original_checks": {
+          "delivery_real_emit_independent_proof_and_execution_refusal": true,
+          "evaluation_all_u8_fresh_proof_live_RX_full_RAX_and_unknown_costs": true,
+          "adopt_same_owner_replay_held_lease_rollback_future_lease_release_refusal": true
+        },
+        "source_harness_main_called": false,
+        "official_github_joint": false,
+        "production_deployed": false,
+        "driver_sha256": "62fccc1cb69776c989443a49136ccb7a8ef5cdd3b2bd4522bbd1b7efbbacab8c",
+        "validators_sha256": "de6e74ac0842bc07c3e37b36f97f01427ed22f454e6a28de5e71b313a98e0f55",
+        "business_timing": {
+          "adopt_dispatch_elapsed_ns": "21489059727",
+          "adopt_dispatch_unix_ns": "1797151661736777376",
+          "adopt_observed_elapsed_ns": "23248770401",
+          "adopt_observed_unix_ns": "1797151663496488050",
+          "budget_ms": 120000,
+          "business_completed_unix_ns": "1797151667781257305",
+          "clock_source": "read-only exact-context state.sqlite3 created_ns used by the unchanged worker budget check",
+          "context": {
+            "id": "ctx-d6a7bf1f2534412f900d35d55806955b",
+            "sha256": "4175732d9cb85de29f645746d05b16203281beda8d3d421a7a01c1ea7de9893b"
+          },
+          "context_created_unix_ns": "1797151640247717649",
+          "context_dispatch_unix_ns": "1797151635412354170",
+          "context_observed_unix_ns": "1797151640921598989",
+          "critical_client_artifact_reads": 0,
+          "label": "execution-comparison",
+          "observer_export_completed_unix_ns": "1797151759234977756",
+          "observer_is_execution_authority": false,
+          "rollback_dispatch_elapsed_ns": "25204295000",
+          "rollback_dispatch_unix_ns": "1797151665452012649",
+          "rollback_observed_elapsed_ns": "26519332069",
+          "rollback_observed_unix_ns": "1797151666767049718"
+        },
+        "execution_child_pids": [
+          2150912,
+          2150961,
+          2151715,
+          2152104,
+          2152109
+        ],
+        "query_sha256": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+          "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7"
+        ],
+        "run_counts": [
+          {
+            "abi_rax_probes": 1024,
+            "argument_high_bit_patterns": [
+              "0",
+              "256",
+              "9223372036854775808",
+              "18446744073709551360"
+            ],
+            "loaded_after_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "loaded_before_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "name": "evaluation/baseline",
+            "obligation_statuses": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "obligations": 5,
+            "observations": 256,
+            "report_keys": [
+              "abi_probe_calls",
+              "admitted",
+              "argument_high_bit_patterns",
+              "artifact_sha256",
+              "complete",
+              "completed_cases",
+              "core_dump_disabled",
+              "execution_subject",
+              "fresh_execution_process",
+              "fresh_supplied_byte_validation",
+              "full_rax_observed",
+              "loaded_after",
+              "loaded_before",
+              "measured_calls",
+              "memory_observation",
+              "native_code_executed",
+              "observations",
+              "original_child_deadline_met",
+              "planned_cases",
+              "repetitions",
+              "retained_receipt_authorizes_execution",
+              "schema",
+              "selfhost_execution_profile",
+              "source_identity",
+              "successor_process_reuse",
+              "timing_scope",
+              "total_native_ns",
+              "validation",
+              "warmup",
+              "worker_pid"
+            ],
+            "run_keys": [
+              "execution_queries",
+              "execution_subject",
+              "report",
+              "returncode",
+              "selfhost_execution_profile",
+              "started",
+              "status",
+              "stderr_sha256",
+              "stdout_sha256",
+              "termination_confirmed",
+              "wall_ns"
+            ]
+          },
+          {
+            "abi_rax_probes": 1024,
+            "argument_high_bit_patterns": [
+              "0",
+              "256",
+              "9223372036854775808",
+              "18446744073709551360"
+            ],
+            "loaded_after_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "loaded_before_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "name": "evaluation/candidate",
+            "obligation_statuses": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "obligations": 5,
+            "observations": 256,
+            "report_keys": [
+              "abi_probe_calls",
+              "admitted",
+              "argument_high_bit_patterns",
+              "artifact_sha256",
+              "complete",
+              "completed_cases",
+              "core_dump_disabled",
+              "execution_subject",
+              "fresh_execution_process",
+              "fresh_supplied_byte_validation",
+              "full_rax_observed",
+              "loaded_after",
+              "loaded_before",
+              "measured_calls",
+              "memory_observation",
+              "native_code_executed",
+              "observations",
+              "original_child_deadline_met",
+              "planned_cases",
+              "repetitions",
+              "retained_receipt_authorizes_execution",
+              "schema",
+              "selfhost_execution_profile",
+              "source_identity",
+              "successor_process_reuse",
+              "timing_scope",
+              "total_native_ns",
+              "validation",
+              "warmup",
+              "worker_pid"
+            ],
+            "run_keys": [
+              "execution_queries",
+              "execution_subject",
+              "report",
+              "returncode",
+              "selfhost_execution_profile",
+              "started",
+              "status",
+              "stderr_sha256",
+              "stdout_sha256",
+              "termination_confirmed",
+              "wall_ns"
+            ]
+          },
+          {
+            "abi_rax_probes": 4,
+            "argument_high_bit_patterns": [
+              "0",
+              "256",
+              "9223372036854775808",
+              "18446744073709551360"
+            ],
+            "loaded_after_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "loaded_before_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "name": "lease/0",
+            "obligation_statuses": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "obligations": 5,
+            "observations": 1,
+            "report_keys": [
+              "abi_probe_calls",
+              "admitted",
+              "argument_high_bit_patterns",
+              "artifact_sha256",
+              "complete",
+              "completed_cases",
+              "core_dump_disabled",
+              "execution_subject",
+              "fresh_execution_process",
+              "fresh_supplied_byte_validation",
+              "full_rax_observed",
+              "loaded_after",
+              "loaded_before",
+              "measured_calls",
+              "memory_observation",
+              "native_code_executed",
+              "observations",
+              "original_child_deadline_met",
+              "planned_cases",
+              "repetitions",
+              "retained_receipt_authorizes_execution",
+              "schema",
+              "selfhost_execution_profile",
+              "source_identity",
+              "successor_process_reuse",
+              "timing_scope",
+              "total_native_ns",
+              "validation",
+              "warmup",
+              "worker_pid"
+            ],
+            "run_keys": [
+              "execution_queries",
+              "execution_subject",
+              "report",
+              "returncode",
+              "selfhost_execution_profile",
+              "started",
+              "status",
+              "stderr_sha256",
+              "stdout_sha256",
+              "termination_confirmed",
+              "wall_ns"
+            ]
+          },
+          {
+            "abi_rax_probes": 4,
+            "argument_high_bit_patterns": [
+              "0",
+              "256",
+              "9223372036854775808",
+              "18446744073709551360"
+            ],
+            "loaded_after_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "loaded_before_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "name": "lease/1",
+            "obligation_statuses": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "obligations": 5,
+            "observations": 1,
+            "report_keys": [
+              "abi_probe_calls",
+              "admitted",
+              "argument_high_bit_patterns",
+              "artifact_sha256",
+              "complete",
+              "completed_cases",
+              "core_dump_disabled",
+              "execution_subject",
+              "fresh_execution_process",
+              "fresh_supplied_byte_validation",
+              "full_rax_observed",
+              "loaded_after",
+              "loaded_before",
+              "measured_calls",
+              "memory_observation",
+              "native_code_executed",
+              "observations",
+              "original_child_deadline_met",
+              "planned_cases",
+              "repetitions",
+              "retained_receipt_authorizes_execution",
+              "schema",
+              "selfhost_execution_profile",
+              "source_identity",
+              "successor_process_reuse",
+              "timing_scope",
+              "total_native_ns",
+              "validation",
+              "warmup",
+              "worker_pid"
+            ],
+            "run_keys": [
+              "execution_queries",
+              "execution_subject",
+              "report",
+              "returncode",
+              "selfhost_execution_profile",
+              "started",
+              "status",
+              "stderr_sha256",
+              "stdout_sha256",
+              "termination_confirmed",
+              "wall_ns"
+            ]
+          },
+          {
+            "abi_rax_probes": 4,
+            "argument_high_bit_patterns": [
+              "0",
+              "256",
+              "9223372036854775808",
+              "18446744073709551360"
+            ],
+            "loaded_after_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "loaded_before_keys": [
+              "entry_file_offset",
+              "exact_live_executable_bytes_observed",
+              "exact_sealed_file_bytes_observed",
+              "executable_ranges",
+              "image_binding",
+              "loaded_executable_bytes",
+              "loaded_executable_sha256",
+              "loaded_mapping",
+              "native_function_invoked",
+              "schema",
+              "semantic_validation_performed",
+              "serialized_evidence_is_authority",
+              "whole_language_soundness_proved"
+            ],
+            "name": "lease/2",
+            "obligation_statuses": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "obligations": 5,
+            "observations": 1,
+            "report_keys": [
+              "abi_probe_calls",
+              "admitted",
+              "argument_high_bit_patterns",
+              "artifact_sha256",
+              "complete",
+              "completed_cases",
+              "core_dump_disabled",
+              "execution_subject",
+              "fresh_execution_process",
+              "fresh_supplied_byte_validation",
+              "full_rax_observed",
+              "loaded_after",
+              "loaded_before",
+              "measured_calls",
+              "memory_observation",
+              "native_code_executed",
+              "observations",
+              "original_child_deadline_met",
+              "planned_cases",
+              "repetitions",
+              "retained_receipt_authorizes_execution",
+              "schema",
+              "selfhost_execution_profile",
+              "source_identity",
+              "successor_process_reuse",
+              "timing_scope",
+              "total_native_ns",
+              "validation",
+              "warmup",
+              "worker_pid"
+            ],
+            "run_keys": [
+              "execution_queries",
+              "execution_subject",
+              "report",
+              "returncode",
+              "selfhost_execution_profile",
+              "started",
+              "status",
+              "stderr_sha256",
+              "stdout_sha256",
+              "termination_confirmed",
+              "wall_ns"
+            ]
+          }
+        ],
+        "lease_invocations": [
+          {
+            "argument": 255,
+            "artifact": {
+              "id": "a-619487e812cc4e588dba2f27efe5ee67",
+              "sha256": "6b78fe52b6959f3123d98ebc0767b577dab9b43ab59fb6ce29ee8dd2764b527e",
+              "uri": "hia://artifacts/198c69a6d7f94ab988527cf8b9be7961"
+            },
+            "generation": "1",
+            "observation": {
+              "artifact": {
+                "id": "a-619487e812cc4e588dba2f27efe5ee67",
+                "sha256": "6b78fe52b6959f3123d98ebc0767b577dab9b43ab59fb6ce29ee8dd2764b527e",
+                "uri": "hia://artifacts/198c69a6d7f94ab988527cf8b9be7961"
+              },
+              "execution_receipt": {
+                "id": "a-c8298b6d633a433593a659e04ff58263",
+                "sha256": "1ac78943b164cedd427ff0c8e484edd24ed0f65557a03b36accb2ba281840593",
+                "uri": "hia://artifacts/145dd27910ce431e9cdf6cce08d3ccdb"
+              },
+              "generation": "1",
+              "selfhost_execution_profile": "selfhost-scalar-leaf-execution-v1",
+              "status": "returned",
+              "termination_confirmed": true,
+              "values": [
+                6
+              ]
+            }
+          },
+          {
+            "argument": 128,
+            "artifact": {
+              "id": "a-619487e812cc4e588dba2f27efe5ee67",
+              "sha256": "6b78fe52b6959f3123d98ebc0767b577dab9b43ab59fb6ce29ee8dd2764b527e",
+              "uri": "hia://artifacts/198c69a6d7f94ab988527cf8b9be7961"
+            },
+            "generation": "1",
+            "observation": {
+              "artifact": {
+                "id": "a-619487e812cc4e588dba2f27efe5ee67",
+                "sha256": "6b78fe52b6959f3123d98ebc0767b577dab9b43ab59fb6ce29ee8dd2764b527e",
+                "uri": "hia://artifacts/198c69a6d7f94ab988527cf8b9be7961"
+              },
+              "execution_receipt": {
+                "id": "a-e5004afe691444f9929cc8006780f0c2",
+                "sha256": "248c0b3fb92943515017db93bbca7beed37d84db4e0d417b9668a9a84ff7219d",
+                "uri": "hia://artifacts/a4bd440b70ce4f5dabba0c9fbfe0f943"
+              },
+              "generation": "1",
+              "selfhost_execution_profile": "selfhost-scalar-leaf-execution-v1",
+              "status": "returned",
+              "termination_confirmed": true,
+              "values": [
+                135
+              ]
+            }
+          },
+          {
+            "argument": 0,
+            "artifact": {
+              "id": "a-9d85a9aff2e94563b8b74464ae7e4631",
+              "sha256": "aa5799edf7a4b02f191fa7da91da3437d6d033cc35791cb539ce36c6e6aaa7d4",
+              "uri": "hia://artifacts/f15af20ef63045c6a4d582f981b7bdd3"
+            },
+            "generation": "0",
+            "observation": {
+              "artifact": {
+                "id": "a-9d85a9aff2e94563b8b74464ae7e4631",
+                "sha256": "aa5799edf7a4b02f191fa7da91da3437d6d033cc35791cb539ce36c6e6aaa7d4",
+                "uri": "hia://artifacts/f15af20ef63045c6a4d582f981b7bdd3"
+              },
+              "execution_receipt": {
+                "id": "a-e5d387f2105e44d28cbb101be9a820a6",
+                "sha256": "4c0e3bfa8d415085d042f53a3e0c395ba57a13886b177d6292e2869bc0dc5d74",
+                "uri": "hia://artifacts/c7f6aa0c8c2d4b77a814cd0abef8026b"
+              },
+              "generation": "0",
+              "selfhost_execution_profile": "selfhost-scalar-leaf-execution-v1",
+              "status": "returned",
+              "termination_confirmed": true,
+              "values": [
+                7
+              ]
+            }
+          }
+        ],
+        "source_identity_unchanged": true,
+        "evidence_commit": "95b77601d287fdbe7cbf7caffef73b64863430cf",
+        "root_original_proof_review": {
+          "schema": "hepta.audit.root-original-local-proof-review.v1",
+          "source_report_sha256": "382452337a2784255920d7126b4a59a0bee6c529d944dc35fa8f88f3346048a4",
+          "operation": "read-only extraction, no new execution or solver invocation",
+          "status": "PASS",
+          "processes": 5,
+          "unique_pids": 5,
+          "total_observations": 515,
+          "total_rax_probes": 2060,
+          "each_original_solver_results": [
+            "sat",
+            "unsat",
+            "unsat",
+            "unsat",
+            "unsat"
+          ],
+          "proof_checks": 25,
+          "rows": [
+            {
+              "name": "baseline",
+              "run": {
+                "started": true,
+                "status": "returned",
+                "returncode": 0,
+                "termination_confirmed": true
+              },
+              "flags": {
+                "admitted": true,
+                "complete": true,
+                "completed_cases": 256,
+                "planned_cases": 256,
+                "fresh_execution_process": true,
+                "fresh_supplied_byte_validation": true,
+                "full_rax_observed": true,
+                "native_code_executed": true,
+                "original_child_deadline_met": true,
+                "worker_pid": 2150912,
+                "successor_process_reuse": false,
+                "retained_receipt_authorizes_execution": false
+              },
+              "validation_keys": [
+                "artifact_input_profile",
+                "assumptions",
+                "backend_implementation_sha256",
+                "checker",
+                "claims",
+                "complete",
+                "core_schema",
+                "core_sha256",
+                "elapsed_seconds",
+                "foreign_buffer_exports",
+                "function",
+                "image_binding",
+                "input_sha256",
+                "limits",
+                "model_counts",
+                "obligations",
+                "ok",
+                "profile",
+                "property",
+                "schema",
+                "solver",
+                "source_identity",
+                "status",
+                "subject",
+                "unproved_obligations",
+                "validation_mode"
+              ],
+              "obligations": [
+                {
+                  "elapsed_seconds": 0.0027617180021479726,
+                  "expected": "sat",
+                  "name": "caller_contract_nonvacuous",
+                  "query_file": "00-caller_contract_nonvacuous.smt2",
+                  "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+                  "result": "sat"
+                },
+                {
+                  "elapsed_seconds": 0.00006461096927523613,
+                  "expected": "unsat",
+                  "name": "machine_memory_access_bounds",
+                  "query_file": "01-machine_memory_access_bounds.smt2",
+                  "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00005124695599079132,
+                  "expected": "unsat",
+                  "name": "sysv_stack_alignment_and_preservation",
+                  "query_file": "02-sysv_stack_alignment_and_preservation.smt2",
+                  "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00004252989310771227,
+                  "expected": "unsat",
+                  "name": "all_inputs_reach_a_terminal_model_outcome",
+                  "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2",
+                  "query_sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00004249007906764746,
+                  "expected": "unsat",
+                  "name": "core_to_final_image_return_abort_and_caller_bytes",
+                  "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+                  "query_sha256": "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7",
+                  "result": "unsat"
+                }
+              ],
+              "observations_first": [
+                {
+                  "abi_probe_rax": [
+                    "7",
+                    "7",
+                    "7",
+                    "7"
+                  ],
+                  "elapsed_ns": "501",
+                  "mismatch": false,
+                  "status": "returned",
+                  "values": [
+                    7
+                  ]
+                }
+              ],
+              "observations_count": 256,
+              "abi_probe_calls": 1024,
+              "live_before": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "81ca6ec0cd5fd3ce64867d23b944a4c0e54fc7e8e9cb8e79cd53741da2376198",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41410111,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              },
+              "live_after": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "81ca6ec0cd5fd3ce64867d23b944a4c0e54fc7e8e9cb8e79cd53741da2376198",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41410111,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "candidate",
+              "run": {
+                "started": true,
+                "status": "returned",
+                "returncode": 0,
+                "termination_confirmed": true
+              },
+              "flags": {
+                "admitted": true,
+                "complete": true,
+                "completed_cases": 256,
+                "planned_cases": 256,
+                "fresh_execution_process": true,
+                "fresh_supplied_byte_validation": true,
+                "full_rax_observed": true,
+                "native_code_executed": true,
+                "original_child_deadline_met": true,
+                "worker_pid": 2150961,
+                "successor_process_reuse": false,
+                "retained_receipt_authorizes_execution": false
+              },
+              "validation_keys": [
+                "artifact_input_profile",
+                "assumptions",
+                "backend_implementation_sha256",
+                "checker",
+                "claims",
+                "complete",
+                "core_schema",
+                "core_sha256",
+                "elapsed_seconds",
+                "foreign_buffer_exports",
+                "function",
+                "image_binding",
+                "input_sha256",
+                "limits",
+                "model_counts",
+                "obligations",
+                "ok",
+                "profile",
+                "property",
+                "schema",
+                "solver",
+                "source_identity",
+                "status",
+                "subject",
+                "unproved_obligations",
+                "validation_mode"
+              ],
+              "obligations": [
+                {
+                  "elapsed_seconds": 0.0022759330458939075,
+                  "expected": "sat",
+                  "name": "caller_contract_nonvacuous",
+                  "query_file": "00-caller_contract_nonvacuous.smt2",
+                  "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+                  "result": "sat"
+                },
+                {
+                  "elapsed_seconds": 0.00009558000601828098,
+                  "expected": "unsat",
+                  "name": "machine_memory_access_bounds",
+                  "query_file": "01-machine_memory_access_bounds.smt2",
+                  "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00004720897413790226,
+                  "expected": "unsat",
+                  "name": "sysv_stack_alignment_and_preservation",
+                  "query_file": "02-sysv_stack_alignment_and_preservation.smt2",
+                  "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00003752100747078657,
+                  "expected": "unsat",
+                  "name": "all_inputs_reach_a_terminal_model_outcome",
+                  "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2",
+                  "query_sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00003947399090975523,
+                  "expected": "unsat",
+                  "name": "core_to_final_image_return_abort_and_caller_bytes",
+                  "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+                  "query_sha256": "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7",
+                  "result": "unsat"
+                }
+              ],
+              "observations_first": [
+                {
+                  "abi_probe_rax": [
+                    "7",
+                    "7",
+                    "7",
+                    "7"
+                  ],
+                  "elapsed_ns": "471",
+                  "mismatch": false,
+                  "status": "returned",
+                  "values": [
+                    7
+                  ]
+                }
+              ],
+              "observations_count": 256,
+              "abi_probe_calls": 1024,
+              "live_before": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41412985,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              },
+              "live_after": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41412985,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "lease0",
+              "run": {
+                "started": true,
+                "status": "returned",
+                "returncode": 0,
+                "termination_confirmed": true
+              },
+              "flags": {
+                "admitted": true,
+                "complete": true,
+                "completed_cases": 1,
+                "planned_cases": 1,
+                "fresh_execution_process": true,
+                "fresh_supplied_byte_validation": true,
+                "full_rax_observed": true,
+                "native_code_executed": true,
+                "original_child_deadline_met": true,
+                "worker_pid": 2151715,
+                "successor_process_reuse": false,
+                "retained_receipt_authorizes_execution": false
+              },
+              "validation_keys": [
+                "artifact_input_profile",
+                "assumptions",
+                "backend_implementation_sha256",
+                "checker",
+                "claims",
+                "complete",
+                "core_schema",
+                "core_sha256",
+                "elapsed_seconds",
+                "foreign_buffer_exports",
+                "function",
+                "image_binding",
+                "input_sha256",
+                "limits",
+                "model_counts",
+                "obligations",
+                "ok",
+                "profile",
+                "property",
+                "schema",
+                "solver",
+                "source_identity",
+                "status",
+                "subject",
+                "unproved_obligations",
+                "validation_mode"
+              ],
+              "obligations": [
+                {
+                  "elapsed_seconds": 0.0027016540989279747,
+                  "expected": "sat",
+                  "name": "caller_contract_nonvacuous",
+                  "query_file": "00-caller_contract_nonvacuous.smt2",
+                  "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+                  "result": "sat"
+                },
+                {
+                  "elapsed_seconds": 0.0000896289711818099,
+                  "expected": "unsat",
+                  "name": "machine_memory_access_bounds",
+                  "query_file": "01-machine_memory_access_bounds.smt2",
+                  "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.0000504649942740798,
+                  "expected": "unsat",
+                  "name": "sysv_stack_alignment_and_preservation",
+                  "query_file": "02-sysv_stack_alignment_and_preservation.smt2",
+                  "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.000051637995056807995,
+                  "expected": "unsat",
+                  "name": "all_inputs_reach_a_terminal_model_outcome",
+                  "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2",
+                  "query_sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.000042380066588521004,
+                  "expected": "unsat",
+                  "name": "core_to_final_image_return_abort_and_caller_bytes",
+                  "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+                  "query_sha256": "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7",
+                  "result": "unsat"
+                }
+              ],
+              "observations_first": [
+                {
+                  "abi_probe_rax": [
+                    "6",
+                    "6",
+                    "6",
+                    "6"
+                  ],
+                  "elapsed_ns": "521",
+                  "mismatch": false,
+                  "status": "returned",
+                  "values": [
+                    6
+                  ]
+                }
+              ],
+              "observations_count": 1,
+              "abi_probe_calls": 4,
+              "live_before": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41405791,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              },
+              "live_after": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41405791,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "lease1",
+              "run": {
+                "started": true,
+                "status": "returned",
+                "returncode": 0,
+                "termination_confirmed": true
+              },
+              "flags": {
+                "admitted": true,
+                "complete": true,
+                "completed_cases": 1,
+                "planned_cases": 1,
+                "fresh_execution_process": true,
+                "fresh_supplied_byte_validation": true,
+                "full_rax_observed": true,
+                "native_code_executed": true,
+                "original_child_deadline_met": true,
+                "worker_pid": 2152104,
+                "successor_process_reuse": false,
+                "retained_receipt_authorizes_execution": false
+              },
+              "validation_keys": [
+                "artifact_input_profile",
+                "assumptions",
+                "backend_implementation_sha256",
+                "checker",
+                "claims",
+                "complete",
+                "core_schema",
+                "core_sha256",
+                "elapsed_seconds",
+                "foreign_buffer_exports",
+                "function",
+                "image_binding",
+                "input_sha256",
+                "limits",
+                "model_counts",
+                "obligations",
+                "ok",
+                "profile",
+                "property",
+                "schema",
+                "solver",
+                "source_identity",
+                "status",
+                "subject",
+                "unproved_obligations",
+                "validation_mode"
+              ],
+              "obligations": [
+                {
+                  "elapsed_seconds": 0.008099312079139054,
+                  "expected": "sat",
+                  "name": "caller_contract_nonvacuous",
+                  "query_file": "00-caller_contract_nonvacuous.smt2",
+                  "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+                  "result": "sat"
+                },
+                {
+                  "elapsed_seconds": 0.0006232920568436384,
+                  "expected": "unsat",
+                  "name": "machine_memory_access_bounds",
+                  "query_file": "01-machine_memory_access_bounds.smt2",
+                  "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.0005837089847773314,
+                  "expected": "unsat",
+                  "name": "sysv_stack_alignment_and_preservation",
+                  "query_file": "02-sysv_stack_alignment_and_preservation.smt2",
+                  "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00043356604874134064,
+                  "expected": "unsat",
+                  "name": "all_inputs_reach_a_terminal_model_outcome",
+                  "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2",
+                  "query_sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.000316555961035192,
+                  "expected": "unsat",
+                  "name": "core_to_final_image_return_abort_and_caller_bytes",
+                  "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+                  "query_sha256": "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7",
+                  "result": "unsat"
+                }
+              ],
+              "observations_first": [
+                {
+                  "abi_probe_rax": [
+                    "135",
+                    "135",
+                    "135",
+                    "135"
+                  ],
+                  "elapsed_ns": "451",
+                  "mismatch": false,
+                  "status": "returned",
+                  "values": [
+                    135
+                  ]
+                }
+              ],
+              "observations_count": 1,
+              "abi_probe_calls": 4,
+              "live_before": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41401897,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              },
+              "live_after": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "aa8b66aa39544a5cc5b45aeb6c841891ec340b0feb4ed98e6bdc6e53c3f779f8",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41401897,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "lease2",
+              "run": {
+                "started": true,
+                "status": "returned",
+                "returncode": 0,
+                "termination_confirmed": true
+              },
+              "flags": {
+                "admitted": true,
+                "complete": true,
+                "completed_cases": 1,
+                "planned_cases": 1,
+                "fresh_execution_process": true,
+                "fresh_supplied_byte_validation": true,
+                "full_rax_observed": true,
+                "native_code_executed": true,
+                "original_child_deadline_met": true,
+                "worker_pid": 2152109,
+                "successor_process_reuse": false,
+                "retained_receipt_authorizes_execution": false
+              },
+              "validation_keys": [
+                "artifact_input_profile",
+                "assumptions",
+                "backend_implementation_sha256",
+                "checker",
+                "claims",
+                "complete",
+                "core_schema",
+                "core_sha256",
+                "elapsed_seconds",
+                "foreign_buffer_exports",
+                "function",
+                "image_binding",
+                "input_sha256",
+                "limits",
+                "model_counts",
+                "obligations",
+                "ok",
+                "profile",
+                "property",
+                "schema",
+                "solver",
+                "source_identity",
+                "status",
+                "subject",
+                "unproved_obligations",
+                "validation_mode"
+              ],
+              "obligations": [
+                {
+                  "elapsed_seconds": 0.003280743956565857,
+                  "expected": "sat",
+                  "name": "caller_contract_nonvacuous",
+                  "query_file": "00-caller_contract_nonvacuous.smt2",
+                  "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+                  "result": "sat"
+                },
+                {
+                  "elapsed_seconds": 0.0007209659088402987,
+                  "expected": "unsat",
+                  "name": "machine_memory_access_bounds",
+                  "query_file": "01-machine_memory_access_bounds.smt2",
+                  "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00008049095049500465,
+                  "expected": "unsat",
+                  "name": "sysv_stack_alignment_and_preservation",
+                  "query_file": "02-sysv_stack_alignment_and_preservation.smt2",
+                  "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00006491201929748058,
+                  "expected": "unsat",
+                  "name": "all_inputs_reach_a_terminal_model_outcome",
+                  "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2",
+                  "query_sha256": "d6ab202aec1f09df5d42809936ac70527d648a8284ebfdbe82bedd572aa02849",
+                  "result": "unsat"
+                },
+                {
+                  "elapsed_seconds": 0.00006663496606051922,
+                  "expected": "unsat",
+                  "name": "core_to_final_image_return_abort_and_caller_bytes",
+                  "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2",
+                  "query_sha256": "e4406e6d654a303c5cff67f2bc9dc816f3417c14c0fbdb35353575725687a1e7",
+                  "result": "unsat"
+                }
+              ],
+              "observations_first": [
+                {
+                  "abi_probe_rax": [
+                    "7",
+                    "7",
+                    "7",
+                    "7"
+                  ],
+                  "elapsed_ns": "491",
+                  "mismatch": false,
+                  "status": "returned",
+                  "values": [
+                    7
+                  ]
+                }
+              ],
+              "observations_count": 1,
+              "abi_probe_calls": 4,
+              "live_before": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "81ca6ec0cd5fd3ce64867d23b944a4c0e54fc7e8e9cb8e79cd53741da2376198",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41400314,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              },
+              "live_after": {
+                "exact_live_executable_bytes_observed": true,
+                "exact_sealed_file_bytes_observed": true,
+                "loaded_executable_sha256": "81ca6ec0cd5fd3ce64867d23b944a4c0e54fc7e8e9cb8e79cd53741da2376198",
+                "loaded_mapping": {
+                  "basis": "actual entry address in kernel executable mapping of the sealed descriptor",
+                  "device_major": 0,
+                  "device_minor": 1,
+                  "file_bytes": 13168,
+                  "inode": 41400314,
+                  "schema": "hepta.native.loaded-symbol-identity.v1",
+                  "seals": 15,
+                  "serialized_evidence_is_authority": false,
+                  "symbols": {
+                    "transform": {
+                      "file_offset": 4096,
+                      "permissions": "r-xp"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "root_original_all_observations_review": {
+          "schema": "hepta.audit.root-original-observations-review.v1",
+          "status": "PASS",
+          "original_report_sha256": "382452337a2784255920d7126b4a59a0bee6c529d944dc35fa8f88f3346048a4",
+          "all_256_inputs_per_side": true,
+          "observations_recomputed": 515,
+          "full_rax_values_recomputed": 2060,
+          "budget_ms": 120000,
+          "critical_client_artifact_reads": 0,
+          "adopt_elapsed_ns": "21489059727",
+          "rollback_elapsed_ns": "25204295000",
+          "method": "Read original report only; no code execution, no solver or MCP replay"
+        }
+      }
+    },
+    "client_order_fix": {
+      "production_code_changed": false,
+      "files": {
+        "tests/hia_native_helper_mcp_integration.py": {
+          "bytes": 172596,
+          "sha256": "43662205abc9e81fbe66ffed8a0eca3b04dd89637b2d92d800c2b99a7b05ad59"
+        },
+        "tests/test_hia_native_helper_mcp_integration.py": {
+          "bytes": 70535,
+          "sha256": "5c1f394dec17ae42171319dbbbcf71b4637775c140302190a56a1bce7ccfb4c9"
+        }
+      },
+      "root_full_diff_review": "PASS",
+      "candidate_source_commit_pending": false,
+      "full_official_qualification_transferred": false,
+      "commit": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+      "tree": "ec4119c4fe1e2890d67b642d302bcba87c85f170",
+      "pull_request": 461,
+      "pull_request_head_updated_with_expected_parent": true,
+      "tests_passed": 51,
+      "retained_tests": 47,
+      "new_tests": 4
+    },
+    "previous_candidate": {
+      "commit": "4fa469049b256c6e7be12107d37565fb1c340ab3",
+      "tree": "aa58984770baaf4cb2219499d195400e73eed5a3"
+    }
+  },
+  "claims": {
+    "independent_typed_low_level_language": true,
+    "direct_machine_code_backend": true,
+    "bounded_real_selfhosting": true,
+    "HIA_authored_x86_leaf_backend": true,
+    "HIA_authored_ARM64_components_exist": true,
+    "whole_language_selfhosting": false,
+    "whole_native_product_closed": false,
+    "compiler_correctness_formally_proved": false,
+    "native_execution_is_security_sandboxed": false,
+    "absolute_safety": false,
+    "general_rust_cpp_performance_superiority_proved": false,
+    "all_lan_devices_qualified": false,
+    "NDU_net_macro_benefit_proved": false,
+    "source_authoring_toolchain_wholly_HIA": false
+  },
+  "historical_performance": {
+    "source": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+    "cpu": "AMD RYZEN AI MAX+ 395",
+    "cpu_affinity": 31,
+    "host_reserved": false,
+    "frequency_controlled": false,
+    "rounds": 31,
+    "calls_per_variant_per_round": 2000000,
+    "compiler_cpp": "GCC 15.2.0 -O3 -flto",
+    "compiler_rust": "rustc 1.100.0 opt-level=3 lto=fat codegen-units=1 target-cpu=x86-64",
+    "variants": [
+      {
+        "name": "canonical_add",
+        "median_ns": 3.0147195,
+        "paired_ratio_cpp": 2.011323222510454,
+        "paired_ratio_rust": 2.010844586055958
+      },
+      {
+        "name": "canonical_mul",
+        "median_ns": 2.8383445,
+        "paired_ratio_cpp": 1.8703959303463118,
+        "paired_ratio_rust": 1.8712908045886139
+      },
+      {
+        "name": "explicit_v4",
+        "median_ns": 2.8284055,
+        "paired_ratio_cpp": 1.8604672671692886,
+        "paired_ratio_rust": 1.8621456993806516
+      },
+      {
+        "name": "leaf_v1",
+        "median_ns": 1.519878,
+        "paired_ratio_cpp": 1.0002917628644101,
+        "paired_ratio_cpp_bootstrap95": [
+          0.9977334632544187,
+          1.0026183883927084
+        ],
+        "paired_ratio_rust": 1.003101610848646,
+        "paired_ratio_rust_bootstrap95": [
+          0.998641094143578,
+          1.0050054168993803
+        ]
+      },
+      {
+        "name": "leaf_v2",
+        "median_ns": 1.5213605,
+        "paired_ratio_cpp": 0.9998051261714187,
+        "paired_ratio_cpp_bootstrap95": [
+          0.9975409538436296,
+          1.0039873165839106
+        ],
+        "paired_ratio_rust": 1.0041026389440397,
+        "paired_ratio_rust_bootstrap95": [
+          0.9949748916891787,
+          1.0056745504592504
+        ]
+      },
+      {
+        "name": "rust",
+        "median_ns": 1.519232
+      },
+      {
+        "name": "cpp",
+        "median_ns": 1.5221625
+      }
+    ],
+    "limitations": [
+      "One tiny scalar ABI benchmark; no general language ranking.",
+      "HIA full RAX normalisation is additionally checked; C/Rust narrow ABI does not require it.",
+      "All 256 u8 values checked; each HIA image has 1024 sealed full-RAX observations plus finite-model final-byte proofs.",
+      "Model/search/proof/deployment costs excluded from runtime ns/call.",
+      "Leaf profiles are hosted standalone APIs, not the selfhost MCP/default producer."
+    ]
+  },
+  "blockers": [
+    {
+      "id": "B01",
+      "title": "Selfhost compiler Agent object producer",
+      "status": "closed_bounded"
+    },
+    {
+      "id": "B02",
+      "title": "Explicit low-overhead scalar leaf",
+      "status": "closed_bounded"
+    },
+    {
+      "id": "B03",
+      "title": "Whole native product closure",
+      "status": "open"
+    },
+    {
+      "id": "B04",
+      "title": "Selfhost shared Agent lifecycle",
+      "status": "closed_bounded_merged"
+    },
+    {
+      "id": "B05",
+      "title": "Cross-platform same-source delivery",
+      "status": "open"
+    },
+    {
+      "id": "B06",
+      "title": "General performance superiority",
+      "status": "not_established"
+    },
+    {
+      "id": "B07",
+      "title": "Whole-language and checker soundness",
+      "status": "open"
+    },
+    {
+      "id": "B08",
+      "title": "NDU net macro benefit",
+      "status": "open"
+    },
+    {
+      "id": "B09",
+      "title": "Cold-start Agent learnability",
+      "status": "closed_single_bounded_experiment"
+    },
+    {
+      "id": "B10",
+      "title": "Production installation upgrade",
+      "status": "open"
+    },
+    {
+      "id": "B11",
+      "title": "Selfhost and Agent access to low-overhead leaf plans",
+      "status": "common_local_pass_parent_runtime_v3_local_pass_current_successor_official_ci_pending"
+    },
+    {
+      "id": "B12",
+      "title": "Native CLI new backend and target synchronization",
+      "status": "closed_bounded_qualified_and_merged"
+    }
+  ],
+  "common_local_qualification": {
+    "cold": {
+      "status": "PASS",
+      "job": "1a26e5e62d6-10ced-1244f",
+      "tests": null,
+      "skips": 0,
+      "elapsed_seconds": 77.43380890006665,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "original_cold_pass": true,
+        "source_clean": true,
+        "source_unchanged": true
+      },
+      "stdout_sha256": "dc8b776b2af35cb72b3aa23d8b85403e80d692cf6db4ca7254b4bddcd6536cb3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "details": {
+        "cold_report_sha256": "b2f74abf5bd9e2e161cc9f55214ba15b38f3608af54e5586a2650e1968dd16f6",
+        "generation_sha256": [
+          "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+          "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+          "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0"
+        ],
+        "nested_checks": 5049,
+        "nested_checks_all": true,
+        "nested_report_sha256": "46c45ee2203f03100c2d548f67e2511ca93f63a2f2adce5a0c6de1906c847a7a",
+        "nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+        "outer_checks": 11,
+        "outer_checks_all": true,
+        "outer_status": "COLD_SELFHOST_REPLAY_PASS",
+        "source_manifest_entries": 1006
+      }
+    },
+    "source": {
+      "status": "PASS",
+      "job": "1a26e6176bf-10ced-1248f",
+      "tests": 24,
+      "skips": 0,
+      "elapsed_seconds": 7.962203352013603,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "no_skips": true,
+        "source_clean": true,
+        "source_unchanged": true,
+        "test_count_exact": true,
+        "unittest_ok": true
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "a4401cff74adade26b1e89ae63ec7d5a05e99e866d51dade149eaea02a92cbb6",
+      "details": {}
+    },
+    "producer": {
+      "status": "PASS",
+      "job": "1a26e61b141-10ced-12499",
+      "tests": 16,
+      "skips": 0,
+      "elapsed_seconds": 2.0739347269991413,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "no_skips": true,
+        "source_clean": true,
+        "source_unchanged": true,
+        "test_count_exact": true,
+        "unittest_ok": true
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "25338a3f851cba3d2e5cfc276ae25f3704cf2bb1897482495a78f110370afe7a",
+      "details": {}
+    },
+    "agent": {
+      "status": "PASS",
+      "job": "1a26e63afeb-10ced-124c4",
+      "tests": 11,
+      "skips": 0,
+      "elapsed_seconds": 68.23291024693754,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "no_skips": true,
+        "source_clean": true,
+        "source_unchanged": true,
+        "test_count_exact": true,
+        "unittest_ok": true
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "a7b66f40e1fce1b591d2c3c252cc15517dfb223ae26f903170f751f0c731c679",
+      "details": {}
+    },
+    "regression": {
+      "status": "PASS",
+      "job": "1a26e63b936-10ced-124c6",
+      "tests": 46,
+      "skips": 0,
+      "elapsed_seconds": 75.017560717999,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "no_skips": true,
+        "source_clean": true,
+        "source_unchanged": true,
+        "test_count_exact": true,
+        "unittest_ok": true
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3ee6a384e96c54dcfbf1f13def08a1969c0721f9151ddf911e54fc7c1cd3f14f",
+      "details": {}
+    },
+    "arm64_linux": {
+      "status": "PASS",
+      "job": "1a26e639577-10ced-124be",
+      "tests": 21,
+      "skips": 0,
+      "elapsed_seconds": 9.258709292043932,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "no_skips": true,
+        "source_clean": true,
+        "source_unchanged": true,
+        "test_count_exact": true,
+        "unittest_ok": true
+      },
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "a631529eaa10da9d127a5f44790723208c3bf6107f20b8e9e3fdc0500ab34f55",
+      "details": {}
+    },
+    "arm64_mac": {
+      "status": "PASS",
+      "focused_tests": 6,
+      "actual_cli_calls": 2,
+      "skips": 0,
+      "proof_only": true,
+      "supplied_arm_bytes_executed": false,
+      "evidence_commit": "a61030752bc677fa653bd4691d5c433ade15f4ca"
+    },
+    "keyword_bundle": {
+      "status": "PASS",
+      "job": "1a26e63c361-10ced-124c7",
+      "tests": null,
+      "skips": 0,
+      "elapsed_seconds": 81.34176184993703,
+      "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+      "source_changed": [],
+      "checks": {
+        "exit_zero": true,
+        "no_outer_exception": true,
+        "original_keyword_report_pass": true,
+        "source_clean": true,
+        "source_unchanged": true
+      },
+      "stdout_sha256": "818cad6fea527a05980556a3bfdce36e74309fd2e8b8e7d43575f1c5c2538079",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "details": {
+        "checks": {
+          "nested_native_qualification_pass": true,
+          "nested_source_identity_matches": true,
+          "owned_descendant_cleanup_confirmed": true,
+          "owned_process_completed_before_original_deadline": true,
+          "source_and_predecessor_custody_unchanged": true
+        },
+        "report_sha256": "4d39e9bcc13f1a2e0045794e199033ddf62eef0b455a33df10112ccbc0dbe0e9",
+        "status": "KEYWORD_MODULE_QUALIFICATION_PASS"
+      },
+      "nested_checks": 5163,
+      "original_limits_seconds": [
+        180,
+        3
+      ]
+    },
+    "keyword_delivery": {
+      "status": "PASS",
+      "tests": 4,
+      "skips": 0,
+      "job": "1a26e677c35-10ced-1250d",
+      "result_sha256": "eb3e7ab83c22b9f653065c0d244086d2ddc5bb41a15ca8f055a625927dda6ba3"
+    },
+    "all_completed_sources_unchanged": true,
+    "all_completed_worktrees_clean": true,
+    "test_groups_overlap": true,
+    "checks_are_not_whole_language_proofs": true,
+    "full_source_workflow_commands": {
+      "status": "PASS",
+      "job": "1a26e6e0620-10ced-12571",
+      "run_commands": 14,
+      "main_suite_tests": 555,
+      "skips": 0,
+      "elapsed_seconds": 609.7960546480026,
+      "result_sha256": "77c34c182a8ad788686fca09abe3c0667c6476d2a9bd1f00d7a96b392cac0d47",
+      "main_suite_original_log_sha256": "1604c5ef9d181fe78bb7ddf17713472a6cfe503a627448c99054f9da04d677b3",
+      "actual_python": "3.14.4",
+      "workflow_python": "3.14.10",
+      "jsonschema": "4.26.0",
+      "official_github_run": false
+    },
+    "classic_claim_boundaries": {
+      "HIA_parser_used_after_seed": true,
+      "HIA_successor_ELF_writer_used": true,
+      "HIA_validator_used_after_seed": true,
+      "HIA_x86_generator_used_after_seed": true,
+      "Python_successor_ELF_writer_used": false,
+      "compiler_correctness_formally_proved": false,
+      "external_assembler_after_B0": true,
+      "external_assembler_in_successor_compilation": false,
+      "external_assembler_scope": "host allocator qualification witness C object only; no successor compilation",
+      "external_linker_after_B0": true,
+      "external_linker_in_flat_bootstrap_chain": false,
+      "external_linker_scope": "explicit successor ELF qualification, host allocator witness and independent host direct-backend references",
+      "host_native_fixture_compilation_after_B0": true,
+      "host_reference_codegen_after_B0": true,
+      "modified_own_source_rebuilt": true,
+      "own_source_compiled": true,
+      "precompiled_successor_blob_used": false,
+      "python_parser_or_codegen_after_B0": true,
+      "python_parser_or_codegen_in_successor_compilation": false,
+      "source_hash_dispatch_used": false,
+      "whole_HIA_language_self_hosted": false
+    }
+  },
+  "producer_handoff": {
+    "producer_manifest_sha256": "635007777dcaa5089b8735c3d13ab563432cce91124bf8f232c9567065c91afa",
+    "backend_sha256": "7e16f6b7f5563055ce0d6ea882e92b827758a914f13da777bec3681e92ac68be",
+    "catalog_sha256": "a2dc2e8b9754ea484c7ec9c3fa3dfb60ba0a45c568cf4f6106183536cdd43807",
+    "worker_sha256": "a1457fb42471f932216a43647a94649d229800ee34a4b088c1ac86a29db743a9",
+    "compiler_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0",
+    "cold_report_sha256": "b2f74abf5bd9e2e161cc9f55214ba15b38f3608af54e5586a2650e1968dd16f6",
+    "job": "1a26e657d71-10ced-124e6",
+    "scoped_api_equals_worker_cli": true,
+    "old_1a55_producer_reused": false
+  },
+  "observation_utc": "2026-12-13 09:38:00 UTC",
+  "evidence": {
+    "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
+    "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
+    "common_mac_commit": "a61030752bc677fa653bd4691d5c433ade15f4ca",
+    "native_leaf_recovery_commit": "7d8703df0ef456f9005219e9064a4d89b982737d",
+    "arm_native_original_audit_commit": "2ff6e331929f9c2ed7350924402d05f1124b16bb",
+    "runtime_targeted_commit": "179725fe5ce1a877a0af99d9932e5b992947703b",
+    "runtime_B04_merged_commit": "2faa24dd60fd99df9b274ee7214af51f02bb5122",
+    "runtime_v3_local": {
+      "commit": "95b77601d287fdbe7cbf7caffef73b64863430cf",
+      "directory": "docs/audit/2026-12-13-hia-b11-local-lifecycle-4fa",
+      "root_public_qualification_read": true,
+      "original_reports_lossless": true
+    },
+    "arm_cli_adapter_837": {
+      "commit": "585b1a1fdc84ffeeec31ded1f7eb2734e1350ccd",
+      "tree": "8d016a97819ccbbf6d89e596db89f2181a44967e",
+      "directory": "docs/audit/evidence/arm64-cli-adapter-837f4285",
+      "root_public_summary_read": true,
+      "summary_sha256": "199d57a79ad26073db38784cb05d47f4806f234dab3de2d7d3bf928f2784eb67"
+    },
+    "arm_cold_837": {
+      "commit": "a4f4ed05948411fdc0b62e6fbbafcc25dbe41cb5",
+      "directory": "docs/audit/evidence/arm64-cli-adapter-837f4285/cold-v1",
+      "public_summary_sha256": "bd6ef07a7645cfaf84cce12c550b3b09609c0622e2a4d7af734e2062e2d204ac",
+      "root_independent_public_summary_read": true,
+      "full_nested_raw_published": false
+    }
+  },
+  "preserved_failures": [
+    {
+      "cause": "External driver omitted creation of the configured evidence parent directory; repository CI already creates it.",
+      "complete_redacted_log": "ARM64_V1_PREPARATION_FAILURE.log",
+      "correction": "Separate arm64-v2 attempt added the missing external driver mkdir only; repository source, selected tests and their budgets were unchanged.",
+      "errors": 21,
+      "exit_code": 1,
+      "failure_type": "FileNotFoundError during setUp",
+      "gate": "arm64-v1",
+      "original_failure_not_rewritten": true,
+      "raw_stderr_bytes": 26102,
+      "raw_stderr_sha256": "ae4017aac4bee3768eef12ce8b49c5d03d12a139a6ceaaac6f04d55bd85b904d",
+      "status": "FAIL"
+    },
+    {
+      "scope": "Runtime local MCP v1",
+      "job": "1a26e7d3ffe-10ced-1274e",
+      "status": "HOLD",
+      "cause": "Ambient .pyc under strict source import inventory; no MCP business action occurred."
+    },
+    {
+      "scope": "Runtime historical-checker transport v1",
+      "job": "1a26e71b595-10ced-125a8",
+      "status": "HOLD",
+      "cause": "Original 120-second git fetch timeout; no checker result and no replay."
+    },
+    {
+      "scope": "Prior native leaf qualification",
+      "source": "1a55c26233c0585b39e415d06e4ab65b79831916",
+      "status": "FAIL",
+      "cause": "Three original EDQUOT failures retained alongside later ext4 qualification."
+    },
+    {
+      "scope": "Prior keyword push",
+      "source": "b99917c0358956ce653837136d72f3f4c64d4242",
+      "status": "FAIL",
+      "cause": "Original 180-second push qualification timeout; later original PR same tree passed."
+    }
+  ],
+  "owned_cache_cleanup": {
+    "job": "1a26e823231-10ced-12801",
+    "status": "PASS",
+    "removed_bytecode_files": 40,
+    "tracked_files": 3207,
+    "source_manifest_sha256": "53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e",
+    "result_sha256": "944a595033f5f04cde74fd2dd22d198075eb9cbb3bde3e55a821d577ff436a75",
+    "before_sha256": "053c077f1505a3e7f1eef7bb1cf783134b5aab2db5342d5476d3bfaa5dab543d",
+    "only_owned_untracked_bytecode_mapped_to_tracked_source": true,
+    "source_unchanged": true,
+    "original_hold_replayed": false,
+    "attribution": "Root producer handoff directly imported modules without -B, a plausible source without a per-file writer trace."
+  },
+  "official_ci": {
+    "observation": "Original jobs queried; local qualification does not substitute official workflow",
+    "hepta_ac8": {
+      "core_run": 49082790133,
+      "source_job": 150981364763,
+      "native_job": 150981364988,
+      "formal_run": 49082790130,
+      "formal_job": 150981365333,
+      "status": "source_success_native_in_progress",
+      "source_step": null,
+      "observation_utc": "2026-12-13 09:38:00 UTC",
+      "native_step": "Explicit selfhost scalar execution, ownership and refusal gates",
+      "native_step_number": 17,
+      "formal_conclusion": "success",
+      "ndu_run": 49082790139,
+      "ndu_job": 150981364771,
+      "ndu_conclusion": "success",
+      "original_run_head": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+      "run_attempt": 1
+    },
+    "runtime_4fa": {
+      "common_run": 49084365631,
+      "audited_run": 49084365643,
+      "full_run": 49084365645,
+      "helper_run": 49084365664,
+      "hygiene_run": 49084365642,
+      "dynamic_run": 49084363659,
+      "full_prospective_job": 150986304676,
+      "status": "full_hygiene_dynamic_cancelled_after_PR_successor_update; common_audited_helper_original_jobs_retained",
+      "manual_cancel_requested_by_this_work": false,
+      "original_cancelled_full": {
+        "run": 49084365645,
+        "attempt": 1,
+        "head": "4fa469049b256c6e7be12107d37565fb1c340ab3",
+        "tree": "aa58984770baaf4cb2219499d195400e73eed5a3",
+        "prospective_merge": "2f23c5a658d8322d36da9ae5caf4875304b27139",
+        "prospective_job": 150986304676,
+        "prospective_result": "cancelled",
+        "exact_job": 150986304888,
+        "exact_result": "cancelled",
+        "all_features_before_cancellation": {
+          "passed": 2746,
+          "skipped": 46,
+          "summary_time": "2026-12-13T08:59:30.7616865Z"
+        },
+        "no_default": "compilation cancelled; no passing test summary",
+        "whole_job_qualified": false,
+        "original_log": {
+          "bytes": 642022,
+          "sha256": "2d0d0782fc7710041403e0c0d83afe82969c8fea85666d8a62a34a71d756f44a"
+        },
+        "summary_sha256": "1aa92323e806e8fc8b92ed0dbee7257b4ed317fb744e1e94f03783650c56f0db",
+        "attribution": {
+          "root_moved_source_branch_to": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+          "manual_cancel_or_rerun_performed": false,
+          "interpretation": "Cancellation followed the PR source advance and matches the committed cancel-in-progress policy. This record does not assert a separately observed cancellation actor."
+        },
+        "root_independent_read": true
+      }
+    },
+    "rerun_requested_by_this_work": false,
+    "runtime_079": {
+      "head": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+      "common_run": 49090454954,
+      "audited_run": 49090454977,
+      "full_run": 49090454996,
+      "helper_run": 49090454966,
+      "hygiene_run": 49090454959,
+      "status": "original_PR_runs_queued",
+      "original_4fa_results_not_transferred": true
+    },
+    "hepta_leaf_1a55": {
+      "head": "1a55c26233c0585b39e415d06e4ab65b79831916",
+      "core_run": 49079140277,
+      "source_job": 150969924186,
+      "native_job": 150969923976,
+      "source_conclusion": "success",
+      "native_conclusion": "success",
+      "observation_utc": "2026-12-13T09:33Z",
+      "transferred_to_ac8": false
+    },
+    "hepta_837": {
+      "head": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "pr": 1298,
+      "core_run": 49092844435,
+      "source_job": 151013062066,
+      "native_job": 151013062421,
+      "formal_run": 49092844429,
+      "formal_job": 151013062000,
+      "ndu_run": 49092844374,
+      "ndu_job": 151013062063,
+      "run_attempt": 1,
+      "status": "original_PR_gates_queued",
+      "observation_utc": "2026-12-13 09:38:00 UTC",
+      "historical_e857_results_not_transferred": true
+    }
+  },
+  "arm_native_candidate": {
+    "commit": "e857745f58af1d253158047b5130b1995ccaef57",
+    "tree": "d72f4d2316694fc432504bcf12b9d9d1e3bed6ee",
+    "tracked_files": 3231,
+    "original_official_jobs_passed": 7,
+    "actual_pr_checkout": "df68ededed12d14eb1b1543f399d916bfd811211",
+    "actual_pr_tree_equals_source": true,
+    "proof_theorems": 114,
+    "proof_scope": "Lean kernel-checked abstract model, not whole compiler implementation",
+    "compiler_host": "linux-x86_64-lp64",
+    "output_targets": [
+      "arm64-apple-macos13 Mach-O relocatable object",
+      "aarch64-linux-android ELF relocatable object"
+    ],
+    "raw_intake_six_owners": [
+      "JSON decode",
+      "canonicalize",
+      "Core admission",
+      "scalar packet",
+      "whole function ARM lowering",
+      "object container"
+    ],
+    "single_instruction_encoder_is_separate": true,
+    "default_delivery": "object_only_no_evaluate_or_adopt",
+    "cross_host_defects": [
+      "CLI explicit environment is rejected by non-Linux capture policy",
+      "Agent adapter explicit environment is rejected by non-Linux capture policy",
+      "Adapter source identity lacks selected non-Linux owner helper"
+    ],
+    "fix_status": "Frozen independent descendant 837f4285; fresh Linux and Mac proof/adapter qualifications PASS, root independently confirmed Mac adapter terminal",
+    "cross_host_fix": {
+      "commit": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "tree": "a776963e320ae41b522c78125d241a101bed17a2",
+      "parent": "e857745f58af1d253158047b5130b1995ccaef57",
+      "changed_files": 5,
+      "normal_contract_authority_entries": 1033,
+      "root_static_review": "PASS",
+      "source_contract_hash_entries_changed": 4,
+      "owner_exact_comparison_preserved": true,
+      "installed_import_locations_preserved": true,
+      "qualification": "PASS_FOR_RECORDED_LINUX_AND_DARWIN_SCOPE; root independently read public summary and Mac original adapter terminal",
+      "windows_execution_qualified": false,
+      "mac_adapter": {
+        "job": "1a26e96da3d-10ced-12a03",
+        "status": "PASS",
+        "tests": 12,
+        "skipped": 0,
+        "wall_seconds": 7.6853498332202435,
+        "source_before_sha256": "d2be0b3bc27498e190f2c9faebb822e429842440ed1e93e92fa1ba56dc1ecad6",
+        "source_after_sha256": "d2be0b3bc27498e190f2c9faebb822e429842440ed1e93e92fa1ba56dc1ecad6",
+        "stderr_sha256": "09ed93e7f1e7a25e4583b89a3ab268f707fed89ba560950ded88fcb63f0da544",
+        "root_original_job_confirmed": true,
+        "whole_cold_qualification_transferred": false
+      },
+      "gates": {
+        "linux_cli": {
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "wall_seconds": 10.382961640018038
+        },
+        "linux_agent_adapter": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "wall_seconds": 16.741630334057845
+        },
+        "mac_cli_focused": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "wall_seconds": 0.6596974586136639
+        },
+        "mac_cli_actual": [
+          {
+            "target": "arm64-apple-macos13",
+            "wall_seconds": 0.2757022911682725,
+            "all_checks_passed": true,
+            "receipt_sha256": "7dea28c02c280a7051c8f7ff8d6e9ecd36c1be0ef07a81c58cea0d20099c0fcb"
+          },
+          {
+            "target": "aarch64-linux-android",
+            "wall_seconds": 0.2792394575662911,
+            "all_checks_passed": true,
+            "receipt_sha256": "808e4f3a41ac74b86c31f93f09d0cf388764c6d1ca317d1081b9e2bd2d6528d5"
+          }
+        ],
+        "mac_agent_adapter": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "wall_seconds": 7.6853498332202435
+        }
+      },
+      "new_cold_status": "PASS_LINUX_CLASSIC_COLD_ROOT_ORIGINAL_JOB_AND_REPORT_IDENTITY_REVIEWED",
+      "new_cold_job": "1a26ea89dc0-10ced-12bcf",
+      "new_cold": {
+        "argv": [
+          "$TASK_ROOT/audit-venv/bin/python",
+          "-B",
+          "tools/replay_hia_selfhost_cold.py",
+          "--output",
+          "$TASK_ROOT/evidence/native-backend/arm-cli-837f4285/cold-v1/cold.json"
+        ],
+        "checks_passed": 11,
+        "checks_total": 11,
+        "checks_type": "dict",
+        "cleanup_wall_limit_seconds": 3,
+        "cold_report_bytes": 122328,
+        "cold_report_path": "$TASK_ROOT/evidence/native-backend/arm-cli-837f4285/cold-v1/cold.json",
+        "cold_report_sha256": "595f9cf44960d6241b299c0ef3d203fc3ca7a87cb57c767b08a221381af2ea2a",
+        "cold_status": "COLD_SELFHOST_REPLAY_PASS",
+        "compiler_image": "$TASK_ROOT/evidence/native-backend/arm-cli-837f4285/cold-v1/cold.cold/qualification.evidence/B3.image.bin",
+        "generation_sha256": [
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+        ],
+        "git_clean_after": true,
+        "modified_generation_sha256": [
+          "3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32",
+          "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f",
+          "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f"
+        ],
+        "nested_checks_passed": 5049,
+        "nested_checks_total": 5049,
+        "nested_checks_type": "dict",
+        "nested_report_bytes": 33646159,
+        "nested_report_path": "$TASK_ROOT/evidence/native-backend/arm-cli-837f4285/cold-v1/cold.cold/qualification.json",
+        "nested_report_sha256": "a6ed354677aec8c599725eff6282f3f2ec53adbfce3b8a1e67b049274aa25c55",
+        "nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+        "process_owner": {
+          "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+          "cleanup": {
+            "attempted": true,
+            "complete": true,
+            "deadline_exceeded": false,
+            "elapsed_ns": 16080304,
+            "errors": [],
+            "leader_reaped": true,
+            "observed_echild": true,
+            "remaining_direct_children": [],
+            "started_ns": 679677462923014
+          },
+          "cleanup_seconds": 3,
+          "direct_and_adopted_children": [
+            {
+              "pgid": 2292611,
+              "pid": 2292613,
+              "ppid": 2292611,
+              "sid": 2292611,
+              "start_ticks": 67959753
+            }
+          ],
+          "event_overflow": false,
+          "events": [
+            {
+              "kind": "qualification_started",
+              "monotonic_ns": 679597539989326,
+              "pid": 2292613
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 679597540030964,
+              "pgid": 2292611,
+              "pid": 2292613,
+              "ppid": 2292611,
+              "sid": 2292611,
+              "start_ticks": 67959753
+            },
+            {
+              "kind": "qualification_exit_observed",
+              "monotonic_ns": 679677462916432,
+              "pid": 2292613,
+              "si_code": 1,
+              "si_status": 0
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 679677472074655,
+              "pid": 2292613,
+              "returncode": 0,
+              "start_ticks": 67959753
+            }
+          ],
+          "exit_observed_before_deadline": true,
+          "historical_descendant_inventory_complete": false,
+          "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+          "interrupted_signals": [],
+          "parent_pid": 2292609,
+          "platform": "linux",
+          "qualification_pid": 2292613,
+          "qualification_seconds": 180,
+          "qualification_started": true,
+          "receipt_sha256": "9b3e8f82518c74f92c838ac84293aa0069e1ef7c17dcb7c2e2e55028e4f28d47",
+          "request_sha256": "fe5c27b2581a61fbc51f7ec19e3cdfcc9863d1912f80abe9d412fa2cf5dbb25f",
+          "returncode": 0,
+          "schema": "hepta.hia.selfhost-process-owner.v1",
+          "status": "OWNED_PROCESS_COMPLETED",
+          "subreaper_enabled": true,
+          "supervisor_pid": 2292611,
+          "supervisor_returncode": 0,
+          "timed_out": false
+        },
+        "qualification_wall_limit_seconds": 180,
+        "returncode": 0,
+        "schema": "hepta.hia.arm64-cli-fix-current-cold-qualification.v1",
+        "source_after_sha256": "d2be0b3bc27498e190f2c9faebb822e429842440ed1e93e92fa1ba56dc1ecad6",
+        "source_before_sha256": "d2be0b3bc27498e190f2c9faebb822e429842440ed1e93e92fa1ba56dc1ecad6",
+        "source_export_files": 1034,
+        "source_head": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+        "source_tree": "a776963e320ae41b522c78125d241a101bed17a2",
+        "source_unchanged": true,
+        "status": "PASS",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "960414f32356fa86652a7fd39309a066a37414eb4b82b47b2ca3e9d243f1e618",
+        "tracked_files": 3231,
+        "wall_seconds": 80.59463864099234,
+        "root_original_job_confirmed": true,
+        "root_full_report_file_identity_confirmed": true,
+        "official_ci": false,
+        "full_arm_chain": false,
+        "public_evidence_commit": "a4f4ed05948411fdc0b62e6fbbafcc25dbe41cb5"
+      }
+    },
+    "pr_update": {
+      "pr": 1298,
+      "branch": "feat/hia-retained-arm64-subjects-a6095",
+      "previous_head": "e857745f58af1d253158047b5130b1995ccaef57",
+      "head": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "force": false,
+      "merged": false,
+      "draft": true,
+      "reported_by_agent": true,
+      "root_readback_pending": false,
+      "synthetic_merge": "52352e2a8f42cfd50dd818f59175e4a99f4bfafd",
+      "tree": "a776963e320ae41b522c78125d241a101bed17a2",
+      "root_readback": {
+        "head": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+        "base": "feat/hia-keyword-module-closure-a6095",
+        "base_sha": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+        "draft": true,
+        "merged": false,
+        "merge_commit_sha": "52352e2a8f42cfd50dd818f59175e4a99f4bfafd",
+        "commits": 2,
+        "changed_files": 11
+      }
+    },
+    "native_product_physical_consumers": {
+      "retained_object_count": 22,
+      "original_ci_artifact_metadata_checked": true,
+      "all_875mb_artifact_contents_independently_reread": false,
+      "each_original_object_independently_verified": false,
+      "exact_producer_bound_mac_android_execution_observed_by_this_audit": false,
+      "fresh_837_proof_fixtures_substitute_for_these_objects": false,
+      "status": "open_source_bound_target_consumer_evidence"
+    }
+  },
+  "selfhost_limits": {
+    "functions": 128,
+    "blocks": 1536,
+    "operations": 8192,
+    "source_bytes": 1048576,
+    "workspace_bytes": 1048576,
+    "ssa_names_per_function": 2048,
+    "core_identifier_characters": 128,
+    "function_parameters": 16,
+    "function_results": 3,
+    "acyclic_call_depth": 128,
+    "classic": {
+      "functions": 125,
+      "blocks": 1470,
+      "operations": 8136
+    },
+    "keyword_semantic_candidate": {
+      "functions": 125,
+      "blocks": 1461,
+      "operations": 7737,
+      "operations_saved": 399,
+      "remaining_operation_capacity": 455
+    },
+    "full_language_coverage_not_implied": true
+  },
+  "historical_platform": {
+    "source": "89028d51093ad1f2aa4010bda62d7ae2c4285cb6",
+    "same_core_programs": 11,
+    "input_objects": 22,
+    "calls_per_target": 868,
+    "total_calls": 2604,
+    "targets": [
+      "Linux x86-64",
+      "macOS ARM64",
+      "Android ARM64"
+    ],
+    "linux_aarch64_wider_encoding_cases": 467,
+    "linux_aarch64_wider_execution": "QEMU only",
+    "android_permissions_observed": false,
+    "android_JNI_MCP_release_qualified": false,
+    "windows_qualified": false,
+    "ios_qualified": false,
+    "gpu_npu_qualified": false,
+    "new_ARM_native_source_qualified_by_old_devices": false
+  },
+  "fresh_context_trial": {
+    "experiments": 1,
+    "goal": "((x XOR 90)+17) mod 256",
+    "elapsed_seconds": 743,
+    "tool_calls": 53,
+    "candidates": 1,
+    "resets": 0,
+    "oracle_inputs": 256,
+    "proof_obligations": 5,
+    "full_rax_observations": 1024,
+    "consumer_rebuilt": false,
+    "model_prior_knowledge_excluded": false,
+    "token_and_model_costs_complete": false,
+    "repeatable_net_benefit_proved": false
+  },
+  "audit_coverage": {
+    "tracked_path_inventory": "All 3207 paths of frozen ac8 with mode, blob and SHA256 checked",
+    "manual_semantic_focus": [
+      "language syntax and current support contract",
+      "HIA compiler and backend authorship and native selection",
+      "selfhost cold replay and source mutation fixed point",
+      "Agent and runtime admission/evaluation/adoption/rollback",
+      "NDU policy and cost evidence",
+      "proof checker and exact executable subject boundaries",
+      "target ABI and retained device evidence",
+      "CI and original failure/terminal evidence",
+      "Python AST/Builder authoring versus actual HIA runtime byte ownership"
+    ],
+    "every_line_of_every_historical_branch_manually_reviewed": false,
+    "all_device_combinations_executed": false,
+    "counts_are_not_completion_percentages": true,
+    "other_branch_snapshot": "Complete Git path/mode/blob inventory and selected real package/MCP/source-contract code at ce6; not full per-blob content verification or whole-product execution."
+  },
+  "references": {
+    "sel4_assumptions": "https://sel4.systems/Verification/assumptions.html",
+    "compcert": "https://compcert.org/man/manual001.html",
+    "mcp_tools": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+    "android_abi": "https://developer.android.com/ndk/guides/abis",
+    "verus": "https://verus-lang.github.io/verus/guide/",
+    "kani": "https://model-checking.github.io/kani/",
+    "rust_undefined_behavior": "https://doc.rust-lang.org/reference/behavior-considered-undefined.html",
+    "llvm": "https://llvm.org/"
+  },
+  "authoring_boundary": {
+    "selfhost_generator": "tools/generate_hia_selfhost.py",
+    "leaf_generator": "tools/generate_hia_scalar_leaf_native.py",
+    "development_time_python_AST_Builder": true,
+    "CI_regenerates_and_requires_no_diff": true,
+    "post_seed_HIA_compiler_consumes_checked_in_HIA_bytes": true,
+    "whole_authoring_and_release_closure": false
+  },
+  "larger_native_integration": {
+    "branch": "integration/hia-native-self-rewrite-20261211-873998",
+    "observed_commit": "ce6da18ea09206692bcc4c7b38050ef2cbe975e5",
+    "tree": "f3716d8b4c4fe57250703683740ccf70908d9eb1",
+    "counts": {
+      "tracked_paths": 10971,
+      "hepta": 1776,
+      "python": 4848,
+      "python_hepta_package": 388,
+      "all_bytes": 691532845
+    },
+    "tree_listing_complete": true,
+    "tree_listing_verified_by_actual_tree_sha": true,
+    "all_blob_contents_locally_rehashed": false,
+    "default_native_wheel_selected_in_actual_pep517_code": true,
+    "reference_import_API_is_explicit_profile": true,
+    "native_MCP_service_and_installed_process_owner_sources_exist": true,
+    "development_Python_frontend_is_not_same_as_installed_runtime_dependency": true,
+    "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
+    "claims": {
+      "compiler_correctness_formally_proved": false,
+      "native_execution_is_security_sandboxed": false,
+      "support_declaration_is_execution_evidence": false,
+      "whole_HIA_language_self_hosted": false
+    },
+    "delivery_status": {
+      "final_native_only_cold_install_rebuild_and_interface_gates_required": true,
+      "production_activation_claimed": false,
+      "whole_native_qualified": false
+    },
+    "qualified_from_ac8_tests": false,
+    "whole_release_and_actual_device_results_not_inferred_from_docs": true,
+    "latest_commit_scope": "Six source files for HIA scalar leaf production caller/release declaration; stage-38 registration, protocol-03 installation alias, aggregate source capture, independent leaf proof and installed Agent lifecycle remain explicit separate gates.",
+    "arm_host_scope": {
+      "darwin_native_fixedpoint_and_compact_sources_exist": true,
+      "darwin_macho_and_native_packers_exist": true,
+      "darwin_six_stage_construction_and_receipt_admission_exist": true,
+      "default_native_distribution_target": "linux-x86_64",
+      "current_source_whole_darwin_cold_qualified": false,
+      "current_source_darwin_installation_qualified": false,
+      "root_review": "Read retained ce6 exact source documents, current owner profile and full historical admission qualification; did not rerun or recover every historical archive",
+      "historical_darwin_admission": {
+        "source": "12fed63d30e8ea010bc079edb4f469fa2e7e76e4",
+        "tree": "f8e7746637d26e11b73213f675468c7502690f9f",
+        "buffer_calls": 6198,
+        "accepted": 10,
+        "refused": 6188,
+        "native_cli_cases": 7,
+        "whole_delivery_qualified": false,
+        "receipt_data_proves_os_execution": false,
+        "caller_must_supply_trusted_prior_trace_digest": true,
+        "archive_bytes": 1202292,
+        "archive_sha256": "afedc98c6e3168b51a2737ff8a8fa5b84070259965f544257c96d6c7ddd3e346"
+      },
+      "historical_android": {
+        "host4_target_native_invocations": 31,
+        "compact_image_bytes": 974184,
+        "image_workspace_bound_bytes": 1048576,
+        "finite_core_scenarios": 34,
+        "documentation_and_historical_identity_review_only": true,
+        "current_source_qualification_transferred": false
+      }
+    },
+    "later_branch_observation": {
+      "head": "eb32aa90ef7df194503c1eac79a9ec8800d0d124",
+      "frozen_audit_head": "ce6da18ea09206692bcc4c7b38050ef2cbe975e5",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "changed_files": [
+        "MANIFEST.in",
+        "docs/HIA_COLD_NATIVE_SOURCE_FILES.json",
+        "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+        "examples/hia_bootstrap/worker_candidate_flow.hepta",
+        "tests/fixtures/hia_native_encoder_source_successor_v1.json",
+        "tests/hia_worker_candidate_entry_integration.py",
+        "tests/test_hia_native_encoder_profile.py",
+        "tools/generate_hia_worker_candidate_flow.py",
+        "tools/hia_native_encoder_profile.py",
+        "tools/hia_native_encoder_source_successor.py",
+        "tools/hia_selfhost_contract.py"
+      ],
+      "complete_delta_file_list": true,
+      "whole_audit_transferred_to_descendant": false,
+      "tree": "f0d8ddb4f284df5ad4beffeef87edf03c0fdd137",
+      "commits": [
+        "34de592547683fd04aaebdf9a4f15142c522937e",
+        "eb32aa90ef7df194503c1eac79a9ec8800d0d124"
+      ],
+      "read_only_review_completed": true,
+      "new_tests_executed_by_this_audit": false,
+      "actual_changes": [
+        "fixed native Candidate role classification for JSON descriptors 39 and 40 of 42",
+        "explicit two-native-encoder source profile with complete retained source comparison"
+      ],
+      "release_blocker": {
+        "status": "HOLD_FOR_SAME_SOURCE_NATIVE_CONTRACT",
+        "actual_authority_count": 1885,
+        "actual_cold_source_count": 1884,
+        "retained_contract_source_count": 1883,
+        "root_read_contract_and_gate": true,
+        "current_worker_source_sha256": "78baf80c4c7701bdd71514c6484b87f8845fc76d0f1e5450b14caa3ee513456a",
+        "retained_worker_contract_sha256": "ad585f669fd55c978e7da66522dd2e5aa7e357577d7c02e425fcd4d36851689c"
+      },
+      "whole_native_qualification": false,
+      "independent_leaf_runtime_qualification_transferred": false
+    },
+    "capability_matrix": {
+      "source": "ce6da18ea09206692bcc4c7b38050ef2cbe975e5",
+      "implemented_not_whole_current_qualification": true,
+      "areas": [
+        {
+          "area": "modules",
+          "implemented": [
+            "native name/import/visibility/call/dependency policy",
+            "typed workspace v3-v6 finite nominal/resource paths",
+            "six in-process owners plus complete nominal executable",
+            "separate <=64 scalar module images"
+          ],
+          "open": [
+            "general packages/generics/arbitrary cross-module resource ABI",
+            "v6 development path still hosted byte orchestration",
+            "matching full release"
+          ]
+        },
+        {
+          "area": "linker",
+          "implemented": [
+            "HIA multi-object ELF64 x86-64 ET_REL to ET_EXEC",
+            "strong/common/weak resolution and BSS/COMMON",
+            "NONE/64/PC32/PLT32/32/32S relocation",
+            "separate single-object shared ELF"
+          ],
+          "open": [
+            "TLS/COMDAT/merge string sections",
+            "other targets/relocations",
+            "general multi-object dynamic linking"
+          ]
+        },
+        {
+          "area": "abi_ffi",
+          "implemented": [
+            "internal up to six results",
+            "SysV AMD64 up to 16 scalar parameters and zero/one result",
+            "explicit three-buffer and flat_u64 interfaces",
+            "fixed libc imports"
+          ],
+          "open": [
+            "arbitrary resources/external libraries/calling conventions"
+          ]
+        },
+        {
+          "area": "control",
+          "implemented": [
+            "direct calls/loops/non-tail direct and mutual recursion/exact self-tail"
+          ],
+          "limits": {
+            "functions": 128,
+            "blocks": 1536,
+            "operations": 8192,
+            "live_frames": 256,
+            "frame_bytes": 6291456
+          },
+          "open": [
+            "general termination proof",
+            "recursive program coverage by acyclic call proof"
+          ]
+        },
+        {
+          "area": "memory",
+          "implemented": [
+            "owners/nested borrows/parent suspension/CFG capabilities",
+            "parameter-origin borrow results",
+            "v9 endian word memory",
+            "full nominal input owners"
+          ],
+          "open": [
+            "all resource combinations",
+            "abort cleanup of prior effects",
+            "general checker soundness",
+            "native sandbox"
+          ]
+        },
+        {
+          "area": "atomic_threads",
+          "implemented": [
+            "experimental kernel fence/TLB schemas",
+            "LOCK RMW encoder",
+            "native retirement thread owner"
+          ],
+          "ordinary_v96_input": false,
+          "whole_current_qualification": "unknown",
+          "open": [
+            "complete concurrent memory model/MMIO/multicore/thread proof"
+          ]
+        },
+        {
+          "area": "fp_simd",
+          "implemented": [
+            "finite integer-computed binary64 conversion",
+            "sum_u8/all_zero_u8/copy_u8 SIMD candidates and independent checking"
+          ],
+          "open": [
+            "general f32/f64/vector Core types and operations",
+            "general automatic vectorization"
+          ],
+          "whole_current_qualification": "unknown"
+        },
+        {
+          "area": "authoring_distribution",
+          "implemented": [
+            "native source-build/bootstrap/release/install/wheel/CLI/Worker/MCP",
+            "native default PEP517 selection"
+          ],
+          "open": [
+            "retained Python AST/Builder/reference authoring",
+            "matching full cold/install/rebuild/interface qualification"
+          ]
+        }
+      ],
+      "opcode_name_count": 54,
+      "opcode_name_union_full_types_or_execution_proof": false,
+      "proof_graph_linker_is_not_elf_linker": true
+    }
+  },
+  "ndu": {
+    "current_macro_scope": "ac8 finite caller-supplied conservative scalar plan ranking",
+    "ordinary_baseline": "Exact full-budget argmin over same disclosed plans",
+    "plans_max": 16,
+    "learned_macro_dynamics": false,
+    "recursive_utility_evaluated": false,
+    "macro_mcp_tool_registered": false,
+    "advice_executes_tools": false,
+    "macro_ledger_is_server_deadline": false,
+    "unknown_external_costs_zero_filled": false,
+    "net_benefit_required_adoption_currently_refused": true,
+    "rollback_reverses_past_effects": false,
+    "historical_scalar_pairs": {
+      "pairs": 64,
+      "same_choices": 64,
+      "native_slower_pairs": 64,
+      "ordinary_total_ms": 4.460608,
+      "ndu_total_ms": 938.923222,
+      "measurement_source": "55fe9e39a3b2c5a1d17536f9f83394f37feb48e0",
+      "public_equivalent_source": "e6cb3f8bd29db14aca786c807e1231844c6ce927",
+      "root_review": "Retained report read; no new run or full original archive recovery"
+    },
+    "historical_provider_correct": {
+      "tasks_each": 8,
+      "fixed": 2,
+      "greedy": 7,
+      "ordinary": 6,
+      "ndu": 7,
+      "qualified_comparison": "HOLD",
+      "root_review": "Retained report read; no new provider call"
+    },
+    "documentation_fix": "Require independently retained and verified original-comparison input; clean checkout alone cannot reproduce historical assessment.",
+    "larger_native_branch": {
+      "source": "ce6da18ea09206692bcc4c7b38050ef2cbe975e5",
+      "evaluator_implementation": "HIA",
+      "evaluator_entry": "hepta.hia.ndu_evaluator.v1",
+      "rust_role": "independent reference",
+      "evaluator_historical_qualification": "NDU_EVALUATOR_COMPONENT_PASS",
+      "whole_native_repository_closed": false,
+      "historical_native_rebuilds": 2,
+      "historical_python_or_rust_children": 0,
+      "historical_assembler_or_linker_children": 0,
+      "rank_implemented": true,
+      "rank_current_qualification": "Current strict constructor component observation only; historical semantic, cold, release, installation and Worker qualifications not transferred",
+      "full_cost_native_dispatch": true,
+      "cost_ledger_native_control": true,
+      "evaluation_native_control": true,
+      "macro_policy_bytes_same_as_ac8": true,
+      "old_bridge_timing_transfers_to_new_hia_evaluator": false,
+      "root_review": "Actual full-cost/evaluator/discovery source and retained qualification/build record read; no fresh ce6 component execution",
+      "input_observations_authenticated": false,
+      "production_activation_allowed": false,
+      "future_workload_benefit_proved": false
+    }
+  },
+  "contextual_optimization": {
+    "agent_decisions_can_be_explicit": true,
+    "deterministic_layout_encoding_and_ABI_still_required": true,
+    "all_current_optimization_exclusively_by_agent": false,
+    "actual_retained_codegen_rules": [
+      "AArch64 compact MOVZ/MOVN/MOVK constant selection",
+      "AArch64 compact memory addressing selection"
+    ],
+    "source": "ce6da18ea09206692bcc4c7b38050ef2cbe975e5",
+    "broader_explicit_machine_plan_and_validation_needed_for_all_decisions": true
+  },
+  "publication_redactions": {
+    "task_root_replaced_with": "$TASK_ROOT",
+    "scope": "Private task-root path text only; source, original report and artifact hashes are unchanged",
+    "execution_replayed_for_redaction": false
+  }
+}

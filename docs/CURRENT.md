@@ -1,125 +1,105 @@
 # HIA: current implementation and acceptance
 
-## 最新共同版本观察（2026-12-11 22:11 UTC）
+As of **2026-12-13, America/New_York**. This index supersedes the older current-state prose. The [full architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261213_38B4_ZH.md) and [structured evidence and blocker ledger](audit/HIA_ARCHITECTURE_AUDIT_20261213_38B4.json) distinguish source, original execution evidence, and remaining product goals. Earlier observations remain available in the immutable [previous index](https://github.com/TrillionniumFoundation/Hepta/blob/4eb5d1242f49745f5bceb2134e2db5f189952478/docs/CURRENT.md).
 
-Hepta 1775 原完整资格已通过并合入 3a418e4；审计与证据的53个文档路径随后由 #1266 合入 3e96c3f，不改 compiler/sourceauthority。配套 runtime b927 原完整 run48870000397 的 exact 与 prospective 全部成功，common/audited/helper/hygiene 也全部成功，已由 #449 合入 7f0d5f16，tree74b691 与两条原检查完全相同。每条 Rust 原测试计数为2736 passed/46 skipped与2691 passed/34 skipped。
+**HIA has an independent typed low-level language, direct machine-code backends, and real bounded self-hosting. Whole-language and whole-product HIA closure, absolute safety, universal Rust/C++ performance superiority, and a complete release for every device are not established.**
 
-[完整 runtime 原始 CI 证据](https://github.com/TrillionniumFoundation/hepta-runtime/blob/2d84698b51b5204a5db6e778e50c47d5f832e64c/docs/audit/2026-12-11-hia-b927-1775/full-ci.json)。shared delivery 仍拒绝 evaluate/adopt；新的执行配置与容量模块 successor 正在独立实现，尚未资格化。下方较早阶段保留其原始观察时点，不覆盖这里的最终结果。
+## Exact versions
 
-
-As of **2026-12-11, America/New_York**. See the [current full architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md), its [structured evidence and blocker ledger](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4.json), and the immutable [December 10 index](https://github.com/TrillionniumFoundation/Hepta/blob/89028d51093ad1f2aa4010bda62d7ae2c4285cb6/docs/CURRENT.md) for the earlier source-specific observations.
-
-**HIA has an independent typed Core, direct machine-code generation, and a real bounded self-hosting compiler. The common candidate now has source-matched backend and finite Linux/Mac/Android hardware observations. Whole-language and whole-worker self-hosting, universal safety, general Rust/C++ performance superiority, and a complete release for every device remain unestablished.**
-
-## Source identities and qualification boundaries
-
-| Scope | Exact source | Meaning |
+| Scope | Source | Status |
 | --- | --- | --- |
-| Qualified and merged Hepta source | `1775befa43cdb540e5083e4201cb906ad9ad28e8`, tree `bbbeb7a46971a24c865aeb847f33d11d6dce9456` | Integrated producers plus native CLI target/dispatch correction; matching-source cold, CLI, full exact push and original PR Core/formal/NDU pass; merged by #1269 as 3a418e4cd05aab4fd255be9631b013bb2244eb31 with the same tree |
-| Retained backend/device/Agent subject | `89028d51093ad1f2aa4010bda62d7ae2c4285cb6`, tree `305d8545846ddbabdd9d759a038f41f1becb44ff` | Original source for observations below; not relabeled as a whole-tree 1775 rerun |
-| Current paired Runtime candidate | `b927111f0c2086d5c7a2ac2ff8b10b9d35732b1f`, tree `74b69169476bc46bcfff00640363e1a89c72c734` | New joint pins to 1775 plus merged inventory documentation; fresh joint/helper gates passed; full Runtime gate pending |
-| Retained Runtime observation | `6774115f7563ec69d32bd4ee0d83eb5119c2ddf0`, tree `a6e60b06b28cf223dbcb43a18e06b379bb571200` | Actual successful common/audited MCP/SSH pair with 890, and fixed binary for the fresh-context Agent trial |
-| Matched performance experiment | `c9f3ca809e96df6832f797cce9139e970fd787dc` | Tiny scalar ABI comparison, not a new measurement on the common candidate |
-| Separately inspected native branch | `3a14d407e174ac7e337b8325e851679f673673b4` | Fresh bounded v95 cold success; historical full installation/source/native failures are not erased |
-| Existing configured worker | `2598f4309791d3a023cd5df585ad26810b20c744` | Source and current installation pins checked separately; no production activation by this audit |
+| Merged Hepta baseline | `4eb5d1242f49745f5bceb2134e2db5f189952478` | B04 scalar shared execution is merged |
+| Merged Runtime baseline | `13867ae583a924c8b969216fb89fe423967b6cda` | #452 original six workflows passed; actual merge tree matches qualified tree |
+| Common Hepta candidate | `ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6`, tree `c13edbbf427c654d3bb57204d96d7ae7f738225a` | [#1299](https://github.com/TrillionniumFoundation/Hepta/pull/1299); fresh local qualification passed; official source, Formal and NDU passed; native still running |
+| Current Runtime leaf candidate | `07924d0829d47ad5c2bc30ec4fda80b7415c4c81`, tree `ec4119c4fe1e2890d67b642d302bcba87c85f170` | [#461](https://github.com/TrillionniumFoundation/hepta-runtime/pull/461); two harness files corrected, 51 controls passed; own official gates pending. Parent 4fa retains targeted 59 + 59 and separate local v3 PASS |
+| Native ARM candidate and proof repair | `e857745f58af1d253158047b5130b1995ccaef57` → `837f428583b8c2c781385220b2e18531b9cfc2ed` | [#1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) advanced normally to 837; e857 original seven jobs remain historical; 837 fresh Linux33, Mac6 + two actual CLI + adapter12, and its own classic cold passed; new official gates pending |
+| Larger native rewrite snapshot | `ce6da18ea09206692bcc4c7b38050ef2cbe975e5` | Native default distribution, Worker/MCP, NDU and ARM-host components exist; whole matching-source release qualification remains separate |
 
-Complete common-source inventory: **3,114 tracked files, 181 .hepta files, 201 production Python modules under hepta/**. Counts are not migration percentages. Sources under examples can be actual production build inputs.
+The common source has **3,207 tracked files**, including 185 `.hepta` files and 212 Python modules under `hepta/`. The complete per-path mode/blob/SHA256 inventory is public. File counts are not self-hosting percentages, and a complete path inventory is not a claim of manual semantic review of every historical line.
 
-**Final merge and complete CI status:** see the [audit integration record](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4.json). Individual local tests, previous branches and finite hardware observations do not qualify the whole paired release.
+## Common-source execution evidence
 
-## Implemented boundaries
+Every completed local group bound the same ac8 source, checked all 3,207 tracked files before/after, and retained original limits and failures.
 
-| Area | Actual capability | Remaining boundary |
+| Original local qualification | Result |
+| --- | --- |
+| Fresh classic cold | 11 outer and 5,049 nested checks passed, 77.4 seconds within 180 + 3 |
+| Source controls | 24 passed, zero skipped |
+| Native scalar producer/frame | 16 passed, zero skipped |
+| Agent native leaf lifecycle | 11 passed, zero skipped |
+| Existing shared/program/installed regression | 46 passed, zero skipped |
+| Linux ARM supplied-object validation | 21 passed, zero skipped after correcting external driver directory preparation |
+| Mac ARM supplied-object proof | Six focused controls plus two real CLI calls; proof-only |
+| Keyword module bundle | Five outer and 5,163 nested checks passed, 81.3 seconds within 180 + 3 |
+| Keyword delivery controls | Four passed, zero skipped |
+| Complete source workflow command set | All 14 original commands returned zero; final 555-test suite passed |
+
+Groups overlap and are not summed into unique coverage. Local Python was 3.14.4; the official workflow requests 3.14.10. Local command success does not claim official CI success. The first ARM driver failure, prior EDQUOT failures, and original keyword push timeout remain recorded.
+
+Public [Linux full evidence](https://github.com/TrillionniumFoundation/Hepta/tree/ee2466f8e22d1301b80c9b162a94a1dcab600daf/docs/audit/evidence/common-ac8d09cc-linux) includes complete parsed cold/module report fields, selected full logs, full source inventory, and explicit redaction/original-hash declarations. Public [same-source Mac evidence](https://github.com/TrillionniumFoundation/Hepta/tree/a61030752bc677fa653bd4691d5c433ade15f4ca/docs/audit/evidence/common-ac8d09cc-mac-arm64-proof) retains supplied objects, SMT files and ownership receipts. Neither archive claims all separate generated binaries and per-case phase archives are public.
+
+## What the implementation establishes
+
+| Area | Actual capability | Boundary |
 | --- | --- | --- |
-| Language | Typed SSA/CFG, ownership, borrowing, capabilities and effects | Not one physical instruction per operation; full implementation soundness remains open |
-| Direct x64 backend | Own x86-64 encoding and ELF object writing, without LLVM or an external assembler | Shared output can use GNU ld; ABI, loader and hardware assumptions remain |
-| Selfhost compiler | Real source scanner/parser/checker/emitter; original and modified-source fixed points | Bounded profile and trusted seed; not the entire service or every backend |
-| Default selfhost API/Agent producer | Explicit operator-pinned primitive-v8 canonical x64 object, no Python-emitter fallback | Hosted admission, CLI, protocol, custody and persistence remain |
-| Explicit selfhost scalar shared | One pure u8 parameter/result, one block, at most 64 operations; actual HIA compiler, GNU linker and independent final-byte checking | Separate administrator selection; evaluate/adopt unavailable; no leaf plan or whole-worker claim |
-| Low-overhead leaf | Explicit hosted pure-u8 leaf and immediate forms with independent supplied-byte proof | Not yet owned by the HIA selfhost compiler or the default MCP producer |
-| Agent discovery | Eleven versioned tools and bounded resources; one real fresh-context task completed through independent downstream execution | One bounded observation, without model-prior-knowledge attestation or general learning proof |
-| Formal checking | Scoped Core-to-final-byte properties and actual loaded-image binding | Whole checker/ISA/language/concurrency/FFI soundness and hardware assumptions remain |
-| NDU | Caller-side explicit finite-plan advice with retained costs and strong ordinary controls | Not an implicit compiler optimizer; learned macro dynamics and net real-task benefit are not established |
-| Linux AArch64 | Explicit hosted primitive Core v1-v8 ELF object production | QEMU and encoding evidence only for this wider path; no HIA-owned A64 selfhost or complete ISA proof |
-| Mac/Android arm64 | Explicit hosted narrow unsigned scalar object profiles, actual same-source hardware calls | No general calls/loans/FP/SIMD, Bionic/JNI/App lifecycle or platform MCP qualification |
+| Language | Independent typed SSA/CFG, ownership, borrowing, capabilities and effects | An abstract assembly language; no whole implementation soundness proof |
+| Direct code generation | Own x86-64 encoding and ELF objects; new HIA-authored explicit scalar leaf producer | The narrow leaf profile does not implement arbitrary register allocation or every Core operation |
+| Self-hosting | HIA scanner/parser/checker/emitter, original and modified-source fixed points | In ac8, hosted orchestration, installation and persistent coordination remain; ce6 has broader native owners requiring separate whole-release acceptance |
+| Shared lifecycle | Explicit bounded evaluation, adoption, retained leases and rollback merged under B04 | New leaf/ARM sources need their own matched Runtime qualification |
+| Agent discovery | Eleven tools and bounded resources; one actual fresh-context task completed | One task does not establish universal learnability or NDU net benefit |
+| Formal checking | Explicit finite Core/final-byte properties and some loaded-image bindings | Proof assumptions, checker, OS/hardware, unsupported features and whole-program properties remain |
+| Capacity | Keyword initializer/semantic/packer preserves original limits and saves 399 semantic operations | A bounded three-component bundle, not an arbitrary module linker |
+| ARM candidates | e857 has HIA object producers; ce6 separately has actual ARM-host self-bootstrap components | The e857 object producers run on x86; broader Darwin/Android historical components do not grant a current whole-platform release |
 
-The selfhost source still uses **125/128 functions, 1,470/1,536 blocks and 8,136/8,192 operations**. Only 56 operations remain. Modularization and explicit multi-image boundaries are preferable to silently increasing the resource contract.
+The common ac8 classic source uses 125/128 functions, 1,470/1,536 blocks and 8,136/8,192 operations. The separately qualified keyword semantic component uses 125 functions, 1,461 blocks and 7,737 operations, leaving 455 operations. Its machine image increased by 2,457 bytes; capacity savings are not a performance result.
 
-## CLI successor 1775
+The self-host compiler accepts more than the narrow pure-u8 leaf API, including integers, branches, loops, direct calls, limited tail recursion and resource operations. Its compiler correctness and whole-HIA support flags remain false. Fixed-point equality does not prove correctness on every input.
 
-The original 890 full native CLI gate found unsynchronized help/choices and actual backend/target routing. The successor corrects HIA control/format, dispatch and kind/target forwarding while preserving selected-native refusals for hosted ARM producers. It retains every original CLI test and adds actual object/architecture and conflict controls.
+## Runtime and original joint observations
 
-Fresh matching-source cold: **11/11 outer, 5,049/5,049 nested, 80.755 seconds within 180+3**. Original CLI gate: **23 tests, zero skips, 8.879 seconds** on CPython 3.14.4. The exact-source push passed the original CLI step under official CPython 3.14.10; complete push/PR workflows remain required. The authority still has 968 members, with eight updated hashes plus normal contract regeneration; backend, selfhost compiler, Core API and Agent service implementation bytes are unchanged. No old hardware observation is relabeled as a new 1775 run.
+B04's actual merged source has successful original common/audited/helper/hygiene/full/dynamic workflows. The two full jobs each retained 2,740 passed / 46 skipped with all features and 2,695 passed / 34 skipped without defaults. See [original terminal evidence](https://github.com/TrillionniumFoundation/hepta-runtime/blob/2faa24dd60fd99df9b274ee7214af51f02bb5122/docs/audit/2026-12-13-hia-b04-original-ci-terminal-26cc-748/qualification.json).
 
-[Exact-source CLI evidence](audit/evidence/cli-platform-sync-1775befa/PUBLIC_SUMMARY.json) and [environment scope](audit/evidence/cli-platform-sync-1775befa/PUBLIC_ENVIRONMENT.json).
+New 4fa targeted Rust tests passed **59/59 in each mode, zero ignored**. They use a `hia_` filter and are not the full repository suite. All 5,364 tracked files stayed unchanged; the new development binary is bound by SHA256. See [exact-source controls](https://github.com/TrillionniumFoundation/hepta-runtime/blob/179725fe5ce1a877a0af99d9932e5b992947703b/docs/audit/2026-12-13-hia-b11-runtime-controls-4fa/qualification.json).
 
-## Current b927 / 1775 joint observation
+The first actual local joint stopped before MCP on strict import-inventory bytecode refusal. Original v2 completed generation/evaluation but adoption hit the unchanged 120000 ms deadline after client evidence export. Both remain HOLD. A new v3 driver moved independent immutable export after the business lifecycle: adoption dispatched at 21.489 s, rollback at 25.204 s, under the same 120 s budget. The actual 4fa Runtime/ac8 worker performed two 256-input runs and three lease calls: 515 results, 2060 full-RAX probes and five fresh execution processes. All later observer checks completed before PASS. Held/future lease generations, durable replay, rollback and released-lease refusal were retained.
 
-Both original actual MCP/SSH integration lanes passed: **common 10/10, audited 18/18**, with new source-bound cold runs of 97.782 and 141.409 seconds within the unchanged 180+3 limit. Before/after source snapshots match the exact pair. The object control still executes all 256 u8 inputs; the shared scenario retains final-byte proofs but does not execute its function or enable evaluation/adoption. Original helper tests passed **49 tests in both feature modes**. Complete exact-source Rust CI passed; the prospective-merge workflow remains in progress.
+Successor 079 changes only the repository harness and its test file, retaining all earlier controls and adding four read-only context-clock tests. The independent v3 driver did not call 079 harness `main()`. Its local result is not qualification of the new source's complete official MCP/SSH gate. Those original successor gates are queued. Repository concurrency cancelled the old 4fa full/hygiene/dynamic runs after the PR source update; cancellation is not PASS. No manual cancellation or rerun was requested. See [all three original reports and exact successor relationship](https://github.com/TrillionniumFoundation/hepta-runtime/tree/95b77601d287fdbe7cbf7caffef73b64863430cf/docs/audit/2026-12-13-hia-b11-local-lifecycle-4fa). Complete v2/v3 JSON is losslessly recoverable.
 
-[Original source-bound joint evidence](https://github.com/TrillionniumFoundation/hepta-runtime/blob/e1020f804aae1dabd903df4cc73b01c59b40895d/docs/audit/2026-12-11-hia-b927-1775/qualification.json).
+## Larger native implementation and ARM-host scope
 
-## Retained 890 backend and platform observations
+At ce6, ordinary PEP 517 builds select the native distribution unless the reference wheel is explicitly requested. Native CLI, Worker, MCP and process owners have actual source and construction paths. A Python/pip build frontend does not imply a Python runtime continuation. Default native distribution admission remains Linux x86-64. Its complete tree lists 10971 files, including 1776 `.hepta` and 4848 Python files; this is a complete Git path/blob inventory, not a local SHA256 reread of all 691.5 MB.
 
-| Observation | Result | Exact scope |
-| --- | --- | --- |
-| Fresh source-only cold | 11/11 outer and 5,049/5,049 nested, 77.196 seconds | Original 180-second qualification + 3-second cleanup; new B1=B2=B3 and a distinct modified-source fixed point |
-| Actual selfhost shared | 9/9 programs, 45 original SMT obligations, 9,216 actual calls | New current B3 and compiler manifest; full RAX and loaded bytes observed |
-| Primitive/leaf regressions | 132/132, zero skips | Original targeted backend controls |
-| Selfhost shared/object/CLI/wheel regressions | 31/31, zero skips | Current compiler and original public callers |
-| Source/CLI/ABI/leaf/MCP configuration controls | 85/85, zero skips | Source integration checks; overlapping suites are not added as unique tests |
-| Linux x86-64 hardware | 11 programs / 868 calls | This campaign does not separately attest integer ABI or loaded mapping permissions |
-| macOS arm64 hardware | Same 11 programs / 868 calls | Integer registers, stack alignment, object/linked/loaded bytes and RX mapping observed |
-| Android arm64 hardware | Same 11 programs / 868 calls | Integer registers, stack alignment and object/linked/loaded bytes observed; mapping permissions unobserved |
-| Wider Linux AArch64 | 34 independent Clang encoding groups; 467 positive QEMU cases | Earlier integration with unchanged declared production-source closure; not new whole-tree hardware qualification |
+Finite module and import resolution, typed workspace v3-v6, complete nominal input owners, separate scalar multi-image composition, and native static/shared ELF linkers are implemented. The v6 development path still uses hosted byte orchestration; its existence is not a qualified single-executable pipeline. The v96 compiler includes bounded non-tail and mutual recursion with up to six internal results. Experimental kernel/atomic/thread components, finite binary64 conversion, and three SIMD loop families also exist outside the ordinary profile's general guarantees. The [full audit's eight-area matrix](audit/HIA_ARCHITECTURE_AUDIT_20261213_38B4_ZH.md) distinguishes these actual capabilities from missing generality and current whole-release qualification. A proof-graph linker is not the ELF object linker; opcode-name coverage is not all type combinations or execution proof.
 
-All three hardware campaigns used the same 22 fixture files and the same complete 3,114-file tree. There were **2,604 original native calls**; independent arithmetic/hash review did not re-execute consumers. The physical scalar observations do not qualify the wider Linux AArch64 lowerer.
+The branch also has a HIA NDU evaluator and rank entry, native full-cost arithmetic, ledger control and evaluation control. A pinned evaluator has historical component/rebuild qualification. Current rank construction records do not transfer historical semantic, whole-cold, installation or Worker qualification. The macro policy remains the same finite supplied-cost policy as ac8. Native implementation does not establish learned macro dynamics or real-task net benefit.
 
-Evidence: [backend summary](audit/evidence/final-89028d51/PUBLIC_SUMMARY.json), [capacity](audit/evidence/final-89028d51/PUBLIC_SELFHOST_CAPACITY.json), [platform summary](audit/evidence/final-89028d51/PLATFORM_SUMMARY.json). Public summaries declare redaction and preserve original capture identities; they are not new execution or proof receipts.
+Optimization is not exclusively performed by an Agent in current code. The A64 compact HIA compiler still makes explicit, inspectable constant-sequence and addressing selections. An Agent can choose workload-dependent transformations while the backend retains deterministic encoding policy; making every local selection explicit to the Agent requires broader machine-plan and validation interfaces.
 
-## One real fresh-context Agent observation
+A later read-only delta review reached `eb32aa90ef7df194503c1eac79a9ec8800d0d124` (two commits, 11 changed files). It fixes native Candidate JSON role classification and adds an explicit two-HIA-encoder source profile. Its actual authority/cold lists contain 1885/1884 entries while the retained release contract still contains 1883 source hashes and an older Candidate hash. The real contract gate therefore remains `HOLD_FOR_SAME_SOURCE_NATIVE_CONTRACT`; correct source-test refusal is not release acceptance. Normal native contract production, matching cold and installed Candidate business qualification remain required. This review did not run the successor's new tests or transfer ce6 counts and historical qualification to it.
 
-An Agent with a new conversation context received only the mathematical function `((x XOR 90) + 17) modulo 256`, fixed facade entry and a 30-minute / 60-call budget. It learned from actual public tools/resources, submitted one admitted HIA candidate, emitted a shared artifact with the actual HIA compiler and obtained a supplied-byte proof in **53 calls and 743 seconds**.
+Darwin compact fixed-point, Mach-O, native packer and six-stage construction/receipt owners exist. Historical Android records include actual compiler/packer self-bootstrap and compact finite-Core execution. Historical Darwin receipt admission includes 6198 buffer calls and seven native CLI cases. Explicit seeds and narrow component scope remain; these do not grant ce6 complete matching-source Darwin cold/install acceptance. See the [ce6 source contract](https://github.com/TrillionniumFoundation/Hepta/blob/ce6da18ea09206692bcc4c7b38050ef2cbe975e5/docs/HIA_SELFHOST_CORE_SUPPORT.json), [native MCP owner](https://github.com/TrillionniumFoundation/Hepta/blob/ce6da18ea09206692bcc4c7b38050ef2cbe975e5/docs/HIA_NATIVE_MCP_OWNER.md) and [ARM compact scope](https://github.com/TrillionniumFoundation/Hepta/blob/ce6da18ea09206692bcc4c7b38050ef2cbe975e5/docs/HIA_AARCH64_COMPACT_PROFILE.md).
 
-A separate consumer retrieved exact issued Core/object/final bytes, without rebuilding or relinking. It checked **256 independent Core-oracle cases, five fresh SMT obligations and 1,024 complete-RAX native calls**, with sealed and live executable bytes stable before/after. All 3,114 source files stayed unchanged. The approximately 0.630-second consumer preserved its separate 120-second budget.
+## Cross-host proof repair
 
-The observation remains bound to **677/890**, not a later source. Model usage/cost is unknown, not zero. Preserved pagination and transport-read failures are described in the report. This is one simple task, not proof of general learnability, model prior-knowledge isolation, whole-language soundness, NDU benefit or production activation.
+837f corrects environment inheritance and pins the actual selected non-Linux capture helper in the public CLI/Agent owner identity. Exact dictionary comparisons and refusal of unknown, missing or modified helpers remain. Fresh Linux CLI21 + adapter12, Mac focused6 + two actual target CLI calls, and Mac adapter12 all passed with zero skips and unchanged 3231-file source identity. Original 15000 ms + 3 s cleanup limits were preserved. These checks do not execute supplied ARM bytes or qualify Windows, linked/live ARM images or complete ARM delivery. See the [fresh proof/adapter evidence](https://github.com/TrillionniumFoundation/Hepta/tree/585b1a1fdc84ffeeec31ded1f7eb2734e1350ccd/docs/audit/evidence/arm64-cli-adapter-837f4285).
 
-[Full bounded trial and actual reproducibility material](audit/evidence/fresh-agent-890-677/README.md).
+A subsequent single matching-source Linux classic cold also passed 11/11 outer and 5049/5049 nested checks in 80.595 s under the original 180 + 3 budget; its own source map remained unchanged. The [new cold result and all named checks](https://github.com/TrillionniumFoundation/Hepta/tree/a4f4ed05948411fdc0b62e6fbbafcc25dbe41cb5/docs/audit/evidence/arm64-cli-adapter-837f4285/cold-v1) are separate from the earlier immutable proof/adapter snapshot. The full 33.6 MB nested original is retained and hashed, not wholly published. This does not claim the complete ARM target chain or official CI passed. ac8 and 837 remain separate candidates until an exact combined tree and its consumers are qualified.
 
-## Performance and safety
+## Performance, safety and device limits
 
-On the retained tiny u8 ABI workload, the low-overhead leaf measured about 1.52 ns/call, similar to the matched Rust and C++ controls. Paired bootstrap intervals crossed a ratio of 1. Canonical routes took approximately 1.87–2.01 times the matched control time. The experiment did not establish universal superiority or a predefined statistical equivalence claim. CPU affinity was fixed but co-tenancy and frequency were not controlled; model/search/proof/deployment cost is excluded from the runtime-only timing.
+Historical source c9f3 measured about 1.52 ns/call for narrow hosted leaves, close to matched Rust/C++ controls, with ratio confidence intervals crossing 1. Canonical routes were approximately 1.87–2.01 times slower in that tiny test. HIA also required full-RAX normalization beyond the C/Rust narrow-u8 return ABI. This is neither general superiority nor fresh performance evidence for the new native MCP producer. Search/model/proof/deployment costs were excluded.
 
-[Public reproducibility material](https://github.com/TrillionniumFoundation/Hepta/tree/25c565627d74893583af8048899df6dd1330dd0a/docs/evidence/hia-audit-20261211/leaf-affine) preserves samples, command identities, scoped solver queries and artifact bytes.
+Historical source 890 executed the same 11 finite scalar programs on Linux x86-64, macOS ARM64 and Android ARM64: 868 calls per platform. Mac proof CLI evidence is distinct from actual execution. Android mapping permissions and ordinary app/JNI/MCP delivery were not fully qualified. The earlier wider Linux AArch64 evidence used QEMU; the larger branch's later Android physical self-bootstrap and Core records are separately scoped above. Windows, iOS, GPU and NPU need separate backend/delivery acceptance.
 
-The supplied-byte verifier proves stated properties in its declared finite Core/ISA/ELF model. It does not prove the full Python checker, full CPU ISA, foreign pointer liveness, concurrency, side channels or every HIA program. A narrow functional-correctness guarantee may be stronger than ordinary Rust type checking for that property; it is not a whole-language safety ranking. Rust verification tools can also establish additional specified properties; fair comparisons must use the same property, scope, assumptions and final execution object.
+A verifier can establish stated properties under stated assumptions. It does not provide unconditional absolute safety. Narrow functional correctness can exceed ordinary Rust type checking for a particular property; Rust with additional formal tooling must be compared using the same property and assumptions. Compiler, checker, loader, runtime and hardware trust remain explicit.
 
-## Independent capacity candidate
+## Remaining acceptance
 
-[PR #1274](https://github.com/TrillionniumFoundation/Hepta/pull/1274) publishes the separate keyword initializer/semantic/packer design at `c39158c1c50959d364aba2b7dc41b9ac8b8f6035`, tree `78304618db4c5a196317a383796377d0becc4914`. The semantic component uses 125 functions / 1,457 blocks / 7,749 instructions: 387 fewer instructions and 13 fewer blocks, with unchanged per-image limits. The 128-function ceiling remains. Default classic cold, Core-JSON manifest and Agent/MCP producer are unchanged.
+1. Finish the exact common source's original official gates and matching Runtime MCP/lifecycle qualification, then verify actual merge trees. Previous-source success does not transfer.
+2. Complete 837f's own official native/formal acceptance; its new CLI/adapter and Linux classic cold results do not inherit or replace all e857 gates.
+3. Qualify ordinary installation, upgrade, persisted owners, recovery, leases, rollback and retirement before replacing production installations.
+4. Bind the larger native implementation to one complete source/product set; extend modular core and authoring coverage while distinguishing implemented owners from remaining end-to-end qualification.
+5. Qualify each target ISA/ABI/loader/system interface on actual devices; CPU results do not qualify accelerators.
+6. Expand formal properties and checker implementation assurance; measure whole-program performance and NDU net benefit with complete cost and failure accounting.
 
-Independent source review found and corrected two ABI issues before the freeze: larger valid workspace rejection and changed first-error ordering for multiple invalid lengths. Frozen-source classic cold passed 11/11 outer and 5,049/5,049 inner checks in 78.14 seconds with all 3,127 tracked files unchanged. **The first full module qualification failed:** ten of 5,125 inner checks concern names-family alpha/module source image identities. The failure and complete cleanup are preserved. The old helper hard-codes the monolithic selfhost source, including its previously passing ELF reconstruction. A separate original CI attempt reached its unchanged 180-second deadline with complete cleanup. The candidate is not yet qualified or merged; component-aware reconstruction must retain every original relevant positive and negative control. Its successor is also restoring the original bounded archive lane and shared two-worker family schedule, including actual ELF/CLI delivery.
-
-The [full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md) records source identities, actual capacity, table/ownership assumptions and the original failure hashes.
-
-## Shared execution lifecycle implementation
-
-An independent candidate is now being implemented from qualified Hepta main. Its proposed operator selector is `selfhost-scalar-shared-execution-v1`; the existing build/proof-only delivery and default refusal remain unchanged. Evaluation, adoption and future lease invocation must share one captured Core/object/final/proof subject, fresh child-owned verification, sealed/live RX byte binding and complete-RAX observations. The original deadlines, durable request owner, budget, slot CAS and journal remain authoritative. The paired Runtime provider must accept exactly the same explicit profile. This work is not yet qualified. See the [source-based design and acceptance plan](audit/evidence/selfhost-scalar-execution-plan-1775/PROPOSAL.md).
-
-## Remaining product acceptance
-
-1. Complete one exact common release's original full CI and real Runtime/SSH callers; preserve every failed or unknown original observation. Do not combine different source pins into one success.
-2. Migrate remaining Python/Rust/SQLite, foreign-object custody, durable journal, recovery, loading and release owners only after their original callers pass on one replacement.
-3. Extend selfhost shared delivery to the supported evaluation/adoption/lease/rollback lifecycle, independently binding actual final and loaded bytes. Current scalar build/proof support does not close that lifecycle.
-4. Relieve the real selfhost capacity boundary through explicit modular source/ABI/build contracts; preserve failure ordering, random rescans and original resource limits.
-5. Move low-overhead lowering into a HIA-owned producer and then expose an explicit Agent plan; hosted leaf speed does not qualify selfhost canonical speed.
-6. Extend target-specific lowering, ABI, object, system, installation and recovery checks. Windows, whole Android applications, GPU and NPU remain separate engineering tasks.
-7. Extend the completed single fresh-context task to repair, multiple tasks/targets and real lifecycle use; assess NDU separately with complete costs and strong same-budget controls.
-8. Expand exact formal properties and implementation refinement while retaining explicit OS/hardware/caller assumptions.
-
-## Repository ownership and historical evidence
-
-Historical source contracts, failure reports, unknown outcomes, deadlines and caller identities remain immutable. The old native-branch failures documented in the December 10 index remain attached to those commits; a newer common-source cold pass does not retroactively fix them.
-
-This index and the audit evidence do not activate production, retire existing durable owners or authorize execution from a serialized receipt. Documentation-only updates outside source authority do not change the source identity of the qualified compiler.
+This index neither activates production nor retires existing durable owners. Documentation descendants do not inherit whole-tree execution qualification merely because compiler source authority is unchanged.
