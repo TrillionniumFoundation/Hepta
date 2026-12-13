@@ -1,0 +1,1179 @@
+"""Source and refusal controls for the explicit current constructor caller."""
+from __future__ import annotations
+from copy import deepcopy
+import gzip
+import json
+from pathlib import Path
+import runpy
+import unittest
+from unittest.mock import patch
+
+from tools import hia_current_constructor_release_binding as current
+from tools import hia_current_prepare_c6_source_generation as generation
+from tools import hia_current_constructor_component_replay as replay
+from tools import hia_native_final_proof_consumer_prepare as outer
+from tools import hia_current_publication_root_physical_evidence as historical
+
+
+class CurrentConstructorPreparationSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.inputs = replay.RootInputs()
+        cls.history = json.loads(gzip.decompress((current.ROOT / generation.HISTORY).read_bytes()))
+
+
+
+    def test_source_author_module_passes_original_loaded_code_guard(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        self.assertEqual(outer._checked_ndu_module(generation, read),
+                         generation.EXECUTED_SOURCE)
+        self.assertIs(type(vars(generation._SourceAuthorMemo)["_identity"]), staticmethod)
+        memo = generation._SourceAuthorMemo()
+        self.assertFalse(memo.is_closed())
+        memo.close()
+        self.assertTrue(memo.is_closed())
+
+    def test_source_author_capture_checks_complete_entry_body_and_attribute_domain(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        capture = outer.Capture
+        invoked = []
+        original = capture.read
+        def replacement(self, name):
+            invoked.append(name)
+            return original(self, name)
+        with patch.object(capture, "read", replacement):
+            with self.assertRaisesRegex(ValueError, "Capture method differs: read"):
+                generation._SourceAuthorScope(read)
+        self.assertEqual(invoked, [])
+        with patch.object(capture, "audit_marker", "new class attribute", create=True):
+            with self.assertRaisesRegex(ValueError, "Capture attribute domain differs"):
+                generation._SourceAuthorScope(read)
+        generation._SourceAuthorScope(read).verify()
+
+    def test_source_author_scope_rejects_warm_capture_methods_before_io(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        scope = generation._SourceAuthorScope(read)
+        actual = read(admission.ADAPTER)
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        capture = outer.Capture
+        for method in ("read", "verify"):
+            with self.subTest(method=method):
+                invoked = []
+                original = vars(capture)[method]
+                def replacement(self, *args):
+                    invoked.append(method)
+                    return original(self, *args)
+                with patch.object(capture, method, replacement):
+                    with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                        scope.products.admission.adapter_transform(base)
+                self.assertEqual(invoked, [])
+                scope.verify()
+
+    def test_source_author_memo_rejects_warm_capture_before_construction_or_io(self):
+        import sys
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            scope = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+            capture = outer.Capture
+            for method in ("__init__", "read", "verify"):
+                with self.subTest(method=method):
+                    invoked, constructed = [], []
+                    original = vars(capture)[method]
+                    constructor_code = capture.__init__.__code__
+                    prior = sys.getprofile()
+                    def replacement(self, *args):
+                        invoked.append(method)
+                        return original(self, *args)
+                    def observe(frame, event, arg):
+                        if event == "call" and frame.f_code is constructor_code:
+                            constructed.append(frame.f_code)
+                        if prior is not None:
+                            prior(frame, event, arg)
+                    try:
+                        sys.setprofile(observe)
+                        with patch.object(capture, method, replacement):
+                            with self.assertRaisesRegex(ValueError, "source author memo complete author data/defaults/closure changed"):
+                                memo.verify()
+                    finally:
+                        sys.setprofile(prior)
+                    self.assertEqual(invoked, [])
+                    self.assertEqual(constructed, [])
+                    memo.verify()
+        finally:
+            memo.close()
+        self.assertTrue(memo.is_closed())
+
+    def test_shared_author_memo_reuses_two_strings_with_fresh_each_call_admission(self):
+        import sys
+        admission = generation.products.admission
+        actual = {name: (current.ROOT / name).read_bytes()
+                  for name in (admission.ADAPTER, admission.PACKER)}
+        bases = {name: admission.predecessor(name, raw) for name, raw in actual.items()}
+        reads = [[], []]
+        def first_read(name):
+            reads[0].append(name)
+            return (current.ROOT / name).read_bytes()
+        def second_read(name):
+            reads[1].append(name)
+            return (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        counts = {"wrapper": 0, "wrap": 0, "check": 0}
+        codes = {admission.wrappers.__code__: "wrapper", admission.wrap.__code__: "wrap",
+                 admission.check_program.__code__: "check"}
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code in codes:
+                counts[codes[frame.f_code]] += 1
+            if prior is not None:
+                prior(frame, event, arg)
+        scopes = []
+        try:
+            sys.setprofile(observe)
+            for read in (first_read, second_read):
+                scope = generation._SourceAuthorScope(read, memo=memo)
+                scopes.append(scope)
+                for name in actual:
+                    self.assertEqual(scope.products.admission.TRANSFORMS[name](bases[name]),
+                                     actual[name])
+            self.assertEqual(counts, {"wrapper": 2, "wrap": 4, "check": 4})
+            self.assertEqual(scopes[0].counts(), {"generated": 2, "reused": 0, "uncached": 0})
+            self.assertEqual(scopes[1].counts(), {"generated": 0, "reused": 2, "uncached": 0})
+            self.assertIsNot(scopes[0].physical, scopes[1].physical)
+            self.assertIsNot(scopes[0].read, scopes[1].read)
+            self.assertTrue(reads[0] and reads[1])
+        finally:
+            sys.setprofile(prior)
+            memo.close()
+        self.assertTrue(memo.is_closed())
+        # A separate caller must actually generate both strings again.
+        next_memo = generation._SourceAuthorMemo()
+        try:
+            fresh = generation._SourceAuthorScope(first_read, memo=next_memo)
+            for name in actual:
+                self.assertEqual(fresh.products.admission.TRANSFORMS[name](bases[name]),
+                                 actual[name])
+            self.assertEqual(fresh.counts(), {"generated": 2, "reused": 0, "uncached": 0})
+        finally:
+            next_memo.close()
+
+    def test_shared_author_memo_checks_each_callback_and_closes_after_failure(self):
+        admission = generation.products.admission
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        changed = {}
+        def first_read(name):
+            return (current.ROOT / name).read_bytes()
+        def second_read(name):
+            return changed.get(name, (current.ROOT / name).read_bytes())
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(first_read, memo=memo)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            second = generation._SourceAuthorScope(second_read, memo=memo)
+            self.assertEqual(second.products.admission.adapter_transform(base), actual)
+            self.assertEqual(second.counts()["reused"], 1)
+            name = "tools/generate_hia_core_register_bindings.py"
+            raw = second_read(name)
+            changed[name] = raw[:-1] + bytes((raw[-1] ^ 1,))
+            with self.assertRaisesRegex(ValueError, "source author bytes changed"):
+                second.products.admission.adapter_transform(base)
+            changed.clear()
+            second.verify()
+        finally:
+            memo.close()
+        self.assertTrue(memo.is_closed())
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            second.products.admission.adapter_transform(base)
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            generation._SourceAuthorScope(first_read, memo=memo)
+
+    def test_shared_author_memo_rejects_a_different_capture_owner(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            class DifferentCapture(outer.Capture):
+                pass
+            with patch.object(outer, "Capture", DifferentCapture):
+                with self.assertRaisesRegex(ValueError, "complete source author Capture owner differs"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            first.verify()
+        finally:
+            memo.close()
+
+    def test_shared_author_memo_rejects_changed_loaded_author_between_scopes(self):
+        import sys
+        from types import FunctionType
+        admission = generation.products.admission
+        author = sys.modules[admission.wrappers.__module__]
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            with patch.object(author.RequestBuilder, "__doc__", "another author domain"):
+                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            original = admission.wrappers
+            duplicate = FunctionType(original.__code__, original.__globals__, original.__name__,
+                                     original.__defaults__, original.__closure__)
+            duplicate.__kwdefaults__ = original.__kwdefaults__
+            with patch.object(author, "wrappers", duplicate), patch.object(admission, "wrappers", duplicate):
+                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            first.verify()
+        finally:
+            memo.close()
+
+    def test_shared_author_memo_failure_exit_retires_private_views(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        with self.assertRaisesRegex(RuntimeError, "owner rejected"):
+            try:
+                scope = generation._SourceAuthorScope(read, memo=memo)
+                actual = read(admission.ADAPTER)
+                base = admission.predecessor(admission.ADAPTER, actual)
+                self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+                raise RuntimeError("owner rejected")
+            finally:
+                memo.close()
+        self.assertTrue(memo.is_closed())
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            scope.products.admission.adapter_transform(base)
+
+    def test_current_initializer_closes_its_local_memo_on_original_refusal(self):
+        import sys
+        from tools import hia_current_prepare_c6_source_generation_binding as selected
+        created = []
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "return" and frame.f_code is generation._SourceAuthorMemo.__init__.__code__:
+                created.append(frame.f_locals["self"])
+            if prior is not None:
+                prior(frame, event, arg)
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(ValueError, "callback differs from actual complete bytes"):
+                selected.CurrentPrepareSourceGenerationInputs(
+                    current.ROOT, lambda name: b"not the actual source")
+        finally:
+            sys.setprofile(prior)
+        self.assertEqual(len(created), 1)
+        self.assertTrue(created[0].is_closed())
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            created[0].verify()
+
+    def test_scoped_author_reuses_text_with_fresh_complete_admission(self):
+        import sys
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        calls = []
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code is admission.check_program.__code__:
+                calls.append(frame.f_code)
+            if prior is not None:
+                prior(frame, event, arg)
+        sys.setprofile(observe)
+        try:
+            for _ in range(2):
+                self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        finally:
+            sys.setprofile(prior)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(scope.counts(), {"generated": 1, "reused": 1, "uncached": 0})
+        self.assertIs(generation.products.admission, admission)
+        self.assertIs(admission.wrappers.__globals__,
+                      vars(sys.modules[admission.wrappers.__module__]))
+
+    def test_scoped_author_keys_complete_strings_and_bounds_storage(self):
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        header, text = base.decode("ascii").split("\n", 1)
+        text = header + "\n" + text.replace("fn f0(", "fn f0_before_compiler_admission(", 1)
+        source = admission.policy()
+        wrapped = scope.products.admission.wrap.__globals__["wrappers"]
+        first = wrapped(text, source, "prepare_compiler_admission")
+        self.assertEqual(first, wrapped(text, source, "prepare_compiler_admission"))
+        self.assertEqual(first, wrapped(text, source, "different_module_argument"))
+        changed = source.replace("return 4294967293", "return 4294967294", 1)
+        self.assertNotEqual(changed, source)
+        result = wrapped(text, changed, "prepare_compiler_admission")
+        self.assertNotEqual(result, first)
+        self.assertEqual(result, admission.wrappers(text, changed, "prepare_compiler_admission"))
+        self.assertEqual(result, wrapped(text, changed, "prepare_compiler_admission"))
+        self.assertEqual(scope.counts(), {"generated": 4, "reused": 1, "uncached": 2})
+
+    def test_scoped_author_rechecks_callback_after_warm_reuse(self):
+        admission = generation.products.admission
+        changed = {}
+        def read(name):
+            return changed.get(name, (current.ROOT / name).read_bytes())
+        scope = generation._SourceAuthorScope(read)
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        name = "tools/generate_hia_core_register_bindings.py"
+        raw = read(name)
+        changed[name] = raw[:-1] + bytes((raw[-1] ^ 1,))
+        with self.assertRaisesRegex(ValueError, "source author bytes changed"):
+            scope.products.admission.adapter_transform(base)
+        changed.clear()
+        scope.verify()
+
+    def test_scoped_author_rejects_in_place_loaded_constant_change(self):
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        with patch.dict(admission.BASE_SHA, {admission.ADAPTER: "0" * 64}):
+            with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                scope.verify()
+        scope.verify()
+
+    def test_scoped_author_rejects_loaded_function_and_class_changes(self):
+        import sys
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        author = sys.modules[admission.wrappers.__module__]
+        original = author.wrappers.__defaults__
+        try:
+            author.wrappers.__defaults__ = ("changed",)
+            with self.assertRaises(ValueError):
+                scope.verify()
+        finally:
+            author.wrappers.__defaults__ = original
+        with patch.object(author.RequestBuilder, "expr", lambda self, node: None):
+            with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                scope.verify()
+        scope.verify()
+
+
+    def test_scoped_author_rejects_complete_class_attribute_domain_changes(self):
+        import sys
+        admission = generation.products.admission
+        author = sys.modules[admission.wrappers.__module__]
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        cls = author.RequestBuilder
+        for name, value in (("__doc__", "changed scalar documentation"),
+                            ("_source_scope_probe", frozenset({"new", "semantic"})),
+                            ("expr", property(lambda self: 1))):
+            with self.subTest(attribute=name):
+                with patch.object(cls, name, value, create=True):
+                    with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                        scope.verify()
+                scope.verify()
+        # Deleting a real method changes the ordered class namespace. Exercise
+        # that refusal in a fresh process so no retained class is partly restored.
+        import subprocess
+        original_members = tuple(vars(cls).items())
+        program = "\n".join((
+            "import sys",
+            "from pathlib import Path",
+            "root=Path(" + repr(str(current.ROOT)) + ")",
+            "sys.path.insert(0,str(root))",
+            "from tools import hia_current_prepare_c6_source_generation as generation",
+            "admission=generation.products.admission",
+            "author=sys.modules[admission.wrappers.__module__]",
+            "scope=generation._SourceAuthorScope(lambda name:(root/name).read_bytes())",
+            "actual=(root/admission.ADAPTER).read_bytes()",
+            "base=admission.predecessor(admission.ADAPTER,actual)",
+            "assert scope.products.admission.adapter_transform(base)==actual",
+            "delattr(author.RequestBuilder,'expr')",
+            "try:",
+            " scope.verify()",
+            "except ValueError as error:",
+            " assert 'source author data/defaults/closure changed' in str(error)",
+            "else:",
+            " raise AssertionError('removed class method was accepted')",
+        ))
+        child = subprocess.run([sys.executable, "-I", "-B", "-c", program],
+            cwd=current.ROOT, capture_output=True, timeout=30)
+        self.assertEqual(child.returncode, 0, child.stderr.decode(errors="replace"))
+        self.assertEqual(tuple(vars(cls).items()), original_members)
+        scope.verify()
+
+    def test_scoped_author_property_code_and_scalar_values_are_bound(self):
+        class Subject:
+            scalar = 1
+            allowed = frozenset({"read"})
+            @property
+            def selected(self):
+                return self.scalar
+        held = []
+        original = generation._author_value(Subject, set(), held)
+        for name, value in (("scalar", 2), ("allowed", frozenset({"write"}))):
+            with patch.object(Subject, name, value):
+                self.assertNotEqual(generation._author_value(Subject, set(), []), original)
+        getter = Subject.selected.fget
+        code = getter.__code__
+        try:
+            getter.__code__ = (lambda self: 2).__code__
+            self.assertNotEqual(generation._author_value(Subject, set(), []), original)
+        finally:
+            getter.__code__ = code
+        self.assertEqual(generation._author_value(Subject, set(), []), original)
+
+    def test_scoped_native_relations_equal_complete_original_generation(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        before = generation.retained.source_predecessors(read)
+        after = generation.source_predecessors(read)
+        self.assertEqual(before, after)
+        self.assertEqual(set(after[0]), set(generation.NATIVE_PATHS))
+        for name, earlier in after[0].items():
+            self.assertNotEqual(earlier, read(name))
+
+    def test_complete_eleven_source_and_root_inverse(self):
+        selected = self.inputs.constructor_inputs
+        relation = self.inputs.root_relation
+        self.assertEqual(len(selected.previous), 11)
+        self.assertEqual(len(relation.current), 4)
+        self.assertEqual(len(relation.edits), 17)
+        original = relation.retained_current[relation.GRAPH]
+        actual = relation.current[relation.GRAPH]
+        self.assertEqual(relation.forward(original), actual)
+        self.assertEqual(relation.predecessor(actual), original)
+        self.assertFalse(relation.record()["native_execution_claimed"])
+        registration = selected.registration
+        self.assertEqual(set(registration.current), set(current.REGISTRATION_RELATIONS))
+        for name, actual in registration.current.items():
+            with self.subTest(registration=name):
+                earlier = current.registration_project(name, actual, inverse=True)
+                self.assertEqual(current.registration_project(name, earlier, inverse=False), actual)
+                self.assertEqual(registration.comparison_read(name), earlier)
+                self.assertEqual(selected.read(name), actual)
+                changed = actual[:-1] + bytes((actual[-1] ^ 1,))
+                with self.assertRaises(ValueError):
+                    current.registration_project(name, changed, inverse=True)
+        self.assertFalse(registration.record()["comparison_is_current_physical_source"])
+
+    def test_current_root_reader_owns_actual_buffers(self):
+        namespace = current._root_input_namespace()
+        selected = namespace["CurrentPublicationRootInputs"]()
+        self.assertEqual(selected.current, self.inputs.root_relation.current)
+        self.assertEqual(selected.forward_graph(selected.previous[current.ConstructorRootRelation.GRAPH]),
+                         selected.current[current.ConstructorRootRelation.GRAPH])
+        for name in (current.constructors.depots.PROOF, current.constructors.depots.CONSTRUCTOR):
+            self.assertEqual(selected.read(name), (current.ROOT / name).read_bytes())
+            self.assertEqual(selected.historical_read(name), self.inputs.constructor_inputs.previous[name])
+        selected.verify()
+
+    def test_policy_factory_classes_share_the_exact_selected_root_owner(self):
+        namespace = current._policy_namespace()
+        root_type = namespace["root_binding"].CurrentPublicationRootInputs
+        for name in ("CurrentPublicationPolicyInputs", "CurrentPublicationPolicyReader"):
+            actual = namespace[name]
+            original = getattr(current.policy_binding, name)
+            self.assertIsNot(actual, original)
+            for member, function in vars(original).items():
+                if isinstance(function, current.FunctionType):
+                    selected = vars(actual)[member]
+                    self.assertIs(selected.__globals__, namespace)
+                    self.assertEqual(outer.LOADED._code_shape(selected.__code__),
+                                     outer.LOADED._code_shape(function.__code__))
+        owner = root_type()
+        selected = namespace["CurrentPublicationPolicyInputs"](
+            current.ROOT, owner.take, custody=owner)
+        self.assertIs(selected.custody, owner)
+        self.assertIs(selected.physical, owner.physical)
+        self.assertIs(selected.take, owner.take)
+        selected.verify()
+        with self.assertRaisesRegex(ValueError, "same complete physical source owner"):
+            namespace["CurrentPublicationPolicyInputs"](current.ROOT, custody=object())
+        with self.assertRaisesRegex(ValueError, "same complete physical source owner"):
+            namespace["CurrentPublicationPolicyInputs"](
+                current.ROOT, lambda name: owner.take(name), custody=owner)
+
+    def test_complete_c6_frozen_comparison_keeps_all_domains(self):
+        value = self.inputs.source_generation["source_generation"]
+        self.assertEqual({key: len(rows) for key, rows in value["actual_current_inputs"].items()},
+            {"production_files": 18, "native_qualification_inputs": 57, "source_control_files": 4})
+        self.assertEqual(set(value["complete_history_relations"]), set(generation.PATHS))
+        self.assertTrue(value["native_contract"]["normal_source_domain_check_passed"])
+        self.assertEqual(value["native_contract"]["source_files"], 1887)
+        self.assertEqual(value["native_contract"]["authority_paths"], 1888)
+        self.assertEqual(value["native_contract"]["source_profile"],
+                         "native-enum-workspace-1888-stage37-v1")
+        self.assertEqual(value["native_contract"]["retained_encoder_domain"],
+                         {"source_files": 1884, "authority_paths": 1885})
+        self.assertFalse(value["native_contract"]["enum_source_relation"][
+            "historical_qualification_transferred"])
+        self.assertTrue(set(generation.NATIVE_CHECK_SOURCES).issubset(self.inputs.captures))
+        self.assertIn(generation.HISTORY_AUTHOR, self.inputs.captures)
+        self.assertEqual(value["frozen_reader_serialization"]["original_complete_ast_sha256"],
+                         "4198cbd093d57484ff2fc1f5d48cae5a84faf78fe482c903c72f384be0399f5b")
+        self.assertFalse(value["frozen_reader_serialization"]["old_reader_and_checker_files_changed"])
+        checker = generation.retained.support.SELF
+        def changed_checker(name):
+            raw = (current.ROOT / name).read_bytes()
+            return raw[:-1] + bytes((raw[-1] ^ 1,)) if name == checker else raw
+        with self.assertRaises(ValueError):
+            generation.checked_frozen_reader(changed_checker)
+        self.assertFalse(value["retained_complete_frozen_comparison"]["actual_current_capture"])
+        self.assertFalse(value["nominal_source_controls_reexecuted"])
+        self.assertFalse(value["physical_capture_rewritten"])
+
+    def test_every_history_endpoint_and_complete_edit_is_checked(self):
+        for name in generation.PATHS:
+            with self.subTest(path=name):
+                raw = (current.ROOT / name).read_bytes()
+                row = self.history["relations"][name]
+                before = generation.project(name, raw, row, inverse=True)
+                self.assertEqual(generation.project(name, before, row, inverse=False), raw)
+                changed = raw[:-1] + bytes((raw[-1] ^ 1,))
+                with self.assertRaises(ValueError):
+                    generation.project(name, changed, row, inverse=True)
+                wrong = deepcopy(row)
+                wrong["splices"] = wrong["splices"][1:]
+                with self.assertRaises(ValueError):
+                    generation.project(name, raw, wrong, inverse=True)
+
+    def test_original_physical_capture_guard_still_refuses_current_source(self):
+        before = (current.ROOT / historical.SELF).read_bytes()
+        with self.assertRaises(ValueError):
+            historical.checked_record()
+        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
+
+    def test_physical_root_callback_cannot_return_retained_bytes(self):
+        name = current.ConstructorRootRelation.GRAPH
+        old = self.inputs.root_relation.retained_current[name]
+        def read(path):
+            return old if path == name else (current.ROOT / path).read_bytes()
+        selected = current.ConstructorInputs(read=read)
+        with self.assertRaises(ValueError):
+            current.ConstructorRootRelation(selected)
+
+    def test_all_current_graph_comparisons_and_shapes_are_preserved(self):
+        self.assertEqual(set(self.inputs.expected), set(replay.STAGES))
+        for stage, (nodes, comparisons) in replay.SHAPES.items():
+            row = self.inputs.expected[stage]
+            self.assertEqual(row["nodes"], nodes)
+            self.assertEqual(len(row["comparisons"]), comparisons)
+            self.assertTrue(all(item["matched"] for item in row["comparisons"]))
+            wrong = deepcopy(row)
+            wrong["comparisons"] = wrong["comparisons"][:-1]
+            with self.assertRaises(ValueError):
+                self.inputs.check_observation(stage, wrong)
+
+        root = self.inputs.expected["generation_root"]
+        nodes = replay.constructor.parse_graph(
+            self.inputs.current[current.ConstructorRootRelation.GRAPH])[1]
+        publication_names = {payload.decode("ascii") for op, handle, args, payload in nodes if op == 7}
+        self.assertEqual(set(root["publications"]), publication_names)
+        self.assertEqual(set(replay.PRODUCTS), publication_names | {
+            "hia-generation-prepare.so", "hia-generation-sidecar-component.so"})
+        for node, role, source in (
+            (173, "proof_catalog_source", current.constructors.depots.PROOF),
+            (385, "constructor_catalog_source", current.constructors.depots.CONSTRUCTOR),
+        ):
+            item = next(row for row in root["comparisons"] if row["node"] == node)
+            self.assertEqual(item["left"], replay.pin((current.ROOT / source).read_bytes()))
+            self.assertEqual(item["right"], root["subjects"][role])
+        for node in (173, 174, 385, 386):
+            wrong = deepcopy(root)
+            item = next(row for row in wrong["comparisons"] if row["node"] == node)
+            item["left"]["sha256"] = "0" * 64
+            item["right"] = deepcopy(item["left"])
+            with self.assertRaises(ValueError):
+                self.inputs.check_observation("generation_root", wrong)
+        wrong = deepcopy(root)
+        identity = wrong["publications"].pop(next(iter(publication_names)))
+        wrong["publications"]["hia-generation-root.so"] = identity
+        with self.assertRaises(ValueError):
+            self.inputs.check_observation("generation_root", wrong)
+
+    def test_original_call_inventory_and_caps_cannot_be_reduced(self):
+        rows = [dict(row, elapsed_seconds=0.0) for row in self.inputs.native_call_controls]
+        # These are only historical shape controls, not current execution or
+        # complete byte-replay evidence. The public consumer needs both.
+        self.inputs.check_native_calls(rows)
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(rows[:-1])
+        wrong = deepcopy(rows)
+        wrong[0]["per_call_limit_seconds"] = 121
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(wrong)
+        wrong = deepcopy(rows)
+        wrong[0]["elapsed_seconds"] = 120
+        with self.assertRaises(ValueError):
+            self.inputs.check_native_calls(wrong)
+
+    def test_direct_script_delegates_to_the_real_canonical_main(self):
+        self.assertIs(current.root_binding._outer(), outer)
+        with patch.object(outer, "main") as delegated:
+            runpy.run_path(str(current.ROOT / outer.SELF), run_name="__main__")
+        delegated.assert_called_once_with()
+        self.assertIs(current.root_binding._outer(), outer)
+
+    def test_public_selection_uses_the_explicit_c6_module(self):
+        from tools import hia_current_prepare_c6_source_generation_binding as c6
+        self.assertIs(current._current_preparation(None), c6)
+        reader = current.make_reader(outer)
+        self.assertTrue(isinstance(reader, type))
+        with self.assertRaises(ValueError):
+            current._current_preparation(current.compiler)
+
+    def test_missing_new_evidence_never_falls_back_to_old_record(self):
+        from tools import hia_current_constructor_physical_evidence as physical
+        def read(name):
+            return b"" if name == physical.MANIFEST else (current.ROOT / name).read_bytes()
+        with self.assertRaises(ValueError):
+            physical.checked_record(read)
+        self.assertNotEqual(physical.REPORT, historical.REPORT)
+
+
+
+class CurrentInitializerComparisonSourceTests(unittest.TestCase):
+    """Real four-source inputs exercise lifetime mechanics, not C6 execution."""
+
+    def _open(self, read=None, *, root=current.ROOT):
+        from types import SimpleNamespace
+        read = (lambda name: (current.ROOT / name).read_bytes()) if read is None else read
+        reader = SimpleNamespace()
+        owner = current._initializer_begin(reader, root, read,
+            current.compiler.CurrentPrepareInputs,
+            current.compiler.CurrentPrepareInputs.comparison_current)
+        try:
+            reader.root = current.ROOT
+            reader.take = read
+            reader.physical = outer.Capture(current.ROOT)
+            reader.prepare_inputs = current.compiler.CurrentPrepareInputs(
+                current.ROOT, read, physical=reader.physical)
+            return reader, owner
+        except BaseException:
+            owner.close(reader)
+            raise
+
+    def test_one_initializer_multiple_local_scopes_keep_fresh_physical_reads(self):
+        import sys
+        counts = {"inputs": 0, "verify": 0}
+        codes = {current.compiler.CurrentPrepareInputs.__init__.__code__: "inputs",
+                 current.compiler.CurrentPrepareInputs.verify.__code__: "verify"}
+        before = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code in codes:
+                counts[codes[frame.f_code]] += 1
+            if before is not None:
+                before(frame, event, arg)
+        reads, scopes = [[], []], []
+        try:
+            sys.setprofile(observe)
+            reader, owner = self._open()
+            try:
+                expected = dict(reader.prepare_inputs.previous)
+                for index in range(2):
+                    def read(name, index=index):
+                        reads[index].append(name)
+                        return (current.ROOT / name).read_bytes()
+                    selected = current._initializer_slice(reader, read, current.compiler.CurrentPrepareInputs)
+                    self.assertEqual(selected.comparison_current(
+                        dict(reader.prepare_inputs.current)), expected)
+                    selected.verify()
+                    scopes.append(selected)
+                self.assertEqual(counts["inputs"], 1)
+                self.assertGreaterEqual(counts["verify"], 5)
+                self.assertIsNot(scopes[0].physical, scopes[1].physical)
+                self.assertIsNot(scopes[0].physical, reader.physical)
+                self.assertIsNot(scopes[0].take, scopes[1].take)
+                required = set(reader.prepare_inputs.captures)
+                self.assertTrue(all(required.issubset(items) for items in map(set, reads)))
+            finally:
+                owner.close(reader)
+            self.assertTrue(owner.closed)
+            self.assertNotIn(current._INITIALIZER_ATTRIBUTE, vars(reader))
+            for selected in scopes:
+                with self.assertRaisesRegex(ValueError, "closed or belongs"):
+                    selected.verify()
+                with self.assertRaisesRegex(ValueError, "outlived its own initializer"):
+                    selected.read(current.compiler.NATIVE_PATHS[0])
+        finally:
+            sys.setprofile(before)
+
+    def test_cross_reader_and_after_close_never_use_another_initializer(self):
+        from types import SimpleNamespace
+        first, owner = self._open()
+        other = SimpleNamespace(**vars(first))
+        try:
+            with self.assertRaisesRegex(ValueError, "closed or belongs"):
+                current._initializer_slice(other, other.take, current.compiler.CurrentPrepareInputs)
+            self.assertIs(vars(first)[current._INITIALIZER_ATTRIBUTE], owner)
+            class DifferentInputs(current.compiler.CurrentPrepareInputs):
+                pass
+            with self.assertRaisesRegex(ValueError, "different initializer input class"):
+                current._initializer_slice(first, first.take, DifferentInputs)
+            with self.assertRaisesRegex(ValueError, "fresh explicit"):
+                current._initializer_begin(first, current.ROOT, first.take,
+                    current.compiler.CurrentPrepareInputs,
+                    current.compiler.CurrentPrepareInputs.comparison_current)
+        finally:
+            owner.close(first)
+        with self.assertRaisesRegex(ValueError, "still-open explicit"):
+            current._initializer_slice(first, first.take, current.compiler.CurrentPrepareInputs)
+        second, next_owner = self._open()
+        try:
+            self.assertIsNot(next_owner, owner)
+            self.assertIsNot(next_owner.primary, first.prepare_inputs)
+            current._initializer_slice(second, second.take, current.compiler.CurrentPrepareInputs).verify()
+            self.assertIs(next_owner.primary, second.prepare_inputs)
+            self.assertIsNot(next_owner.primary, first.prepare_inputs)
+        finally:
+            next_owner.close(second)
+
+    def test_local_callback_and_complete_source_pair_mutations_refuse(self):
+        reader, owner = self._open()
+        name = current.compiler.NATIVE_PATHS[0]
+        raw = reader.prepare_inputs.current[name]
+        selected = None
+        try:
+            def wrong_read(path):
+                value = (current.ROOT / path).read_bytes()
+                return value + b"\n" if path == name else value
+            with self.assertRaisesRegex(ValueError, "not physical|differs"):
+                current._initializer_slice(reader, wrong_read, current.compiler.CurrentPrepareInputs)
+            selected = current._initializer_slice(reader, reader.take, current.compiler.CurrentPrepareInputs)
+            changed = dict(reader.prepare_inputs.current, **{name: raw + b"\n"})
+            with self.assertRaisesRegex(ValueError, "current map differs"):
+                selected.comparison_current(changed)
+            selected.current[name] += b"\n"
+            with self.assertRaisesRegex(ValueError, "source mapping changed"):
+                selected.verify()
+            selected.current[name] = raw
+            selected.verify()
+            previous = reader.prepare_inputs.previous[name]
+            reader.prepare_inputs.previous[name] += b"\n"
+            with self.assertRaisesRegex(ValueError, "immutable source domain changed"):
+                selected.verify()
+            reader.prepare_inputs.previous[name] = previous
+            selected.verify()
+        finally:
+            owner.close(reader)
+
+    def test_actual_selected_function_globals_and_capture_changes_refuse_before_io(self):
+        reader, owner = self._open()
+        try:
+            selected = current._initializer_slice(reader, reader.take, current.compiler.CurrentPrepareInputs)
+            marker = object()
+            namespace = current.compiler.CurrentPrepareInputs.comparison_current.__globals__
+            with patch.dict(namespace, {"_initializer_test_marker": marker}):
+                with self.assertRaisesRegex(ValueError, "class/function/default/closure identity changed"):
+                    selected.verify()
+            selected.verify()
+            called = []
+            original = outer.Capture.read
+            def replacement(self, name):
+                called.append(name)
+                return original(self, name)
+            with patch.object(outer.Capture, "read", replacement):
+                with self.assertRaisesRegex(ValueError, "identity changed|data/defaults/closure changed"):
+                    selected.verify()
+            self.assertEqual(called, [])
+            selected.verify()
+        finally:
+            owner.close(reader)
+
+    def test_failure_exit_closes_even_when_final_guard_refuses(self):
+        reader, owner = self._open()
+        current._initializer_slice(reader, reader.take, current.compiler.CurrentPrepareInputs)
+        original = reader.prepare_inputs
+        reader.prepare_inputs = object()
+        with self.assertRaisesRegex(ValueError, "input/capture/callback owner changed"):
+            owner.close(reader)
+        self.assertTrue(owner.closed)
+        self.assertNotIn(current._INITIALIZER_ATTRIBUTE, vars(reader))
+        reader.prepare_inputs = original
+        with self.assertRaisesRegex(ValueError, "still-open explicit"):
+            current._initializer_slice(reader, reader.take, current.compiler.CurrentPrepareInputs)
+
+    def test_standalone_checker_keeps_fresh_input_constructor_and_original_closure(self):
+        import sys
+        calls, constructed = [], []
+        def original(now, old, read=None):
+            calls.append((dict(now), dict(old), read))
+            return now == old
+        namespace = dict(vars(current.compiler), _initializer_slice=current._initializer_slice)
+        factory = current.FunctionType(current._initializer_selected_checker.__code__,
+                                       namespace, "_selected_checker")
+        checker = factory(original)
+        self.assertEqual(checker.__code__.co_freevars, ("original",))
+        inputs = current.compiler.CurrentPrepareInputs()
+        code = current.compiler.CurrentPrepareInputs.__init__.__code__
+        before = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code is code:
+                constructed.append(frame.f_code)
+            if before is not None:
+                before(frame, event, arg)
+        try:
+            sys.setprofile(observe)
+            for _ in range(2):
+                self.assertTrue(checker(dict(inputs.current), dict(inputs.previous)))
+        finally:
+            sys.setprofile(before)
+        self.assertEqual(len(constructed), 2)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all(row[0] == row[1] == inputs.previous for row in calls))
+
+    def test_actual_factory_has_five_explicit_calls_and_unchanged_original_checkers(self):
+        import dis
+        factory = current.make_reader(outer)
+        seen, rows, initializers = set(), [], []
+        def walk(cls):
+            if cls in seen:
+                return
+            seen.add(cls)
+            for item in cls.__mro__:
+                for name, fn in vars(item).items():
+                    if not isinstance(fn, current.FunctionType):
+                        continue
+                    if name == "__init__" and fn.__code__.co_qualname.endswith(
+                            "CurrentPrepareReader.__init__"):
+                        initializers.append(fn)
+                    names = set(fn.__code__.co_names) & set(current.compiler.CHECKERS)
+                    if names:
+                        self.assertEqual(name, "__init__")
+                        self.assertIn(item.__name__, current._INITIALIZER_CHECKERS)
+                        checker_name = current._INITIALIZER_CHECKERS[item.__name__]
+                        self.assertEqual(names, {checker_name})
+                        wrapped = fn.__globals__[checker_name]
+                        self.assertEqual(wrapped.__code__.co_freevars, ("original",))
+                        self.assertIn("_constructor_reader",
+                                      tuple(value for constant in fn.__code__.co_consts
+                                            if isinstance(constant, tuple) for value in constant))
+                        rows.append((item.__name__, checker_name, fn))
+                    for cell in fn.__closure__ or ():
+                        value = cell.cell_contents
+                        if isinstance(value, type):
+                            walk(value)
+        walk(factory)
+        unique = {(name, checker, id(fn)) for name, checker, fn in rows}
+        self.assertEqual({(name, checker) for name, checker, _ in unique},
+                         set(current._INITIALIZER_CHECKERS.items()))
+        self.assertEqual(len(unique), 5)
+        input_classes = {id(fn.__globals__[checker].__globals__["CurrentPrepareInputs"])
+                         for _, checker, fn in rows}
+        self.assertEqual(len(input_classes), 1)
+        self.assertTrue(initializers)
+        for fn in initializers:
+            self.assertIn("_constructor_initializer_begin", fn.__code__.co_names)
+            self.assertIn("close", fn.__code__.co_names)
+            self.assertTrue(any(row.opname == "RERAISE" for row in dis.get_instructions(fn)))
+        for name in current.compiler.CHECKERS:
+            if hasattr(outer, name):
+                self.assertIs(getattr(outer, name).__globals__, vars(outer))
+
+
+    def test_real_reader_exception_closes_the_exact_initializer_in_finally(self):
+        import sys
+        factory = current.make_reader(outer)
+        begun, closed = [], []
+        begin_code = current._initializer_begin.__code__
+        close_code = current._InitializerOwner.close.__code__
+        old = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "return" and frame.f_code is begin_code and isinstance(
+                    arg, current._InitializerOwner):
+                begun.append(arg)
+            if event == "call" and frame.f_code is close_code:
+                closed.append(frame.f_locals["self"])
+            if old is not None:
+                old(frame, event, arg)
+        def read(name):
+            raw = (current.ROOT / name).read_bytes()
+            return raw + b"\n" if name == outer.PROOF.RECIPE else raw
+        try:
+            sys.setprofile(observe)
+            with self.assertRaisesRegex(ValueError, "callback|actual"):
+                factory(read=read)
+        finally:
+            sys.setprofile(old)
+        self.assertEqual(len(begun), 1)
+        self.assertEqual(closed, begun)
+        self.assertTrue(begun[0].closed)
+        self.assertNotIn(current._INITIALIZER_ATTRIBUTE, vars(begun[0].reader))
+
+
+    def test_initializer_preserves_the_original_resolved_root_acceptance(self):
+        reader, owner = self._open(root=current.ROOT / "tools" / "..")
+        try:
+            selected = current._initializer_slice(reader, reader.take,
+                current.compiler.CurrentPrepareInputs)
+            self.assertEqual(selected.root, current.ROOT)
+            self.assertEqual(selected.comparison_current(
+                dict(reader.prepare_inputs.current)), reader.prepare_inputs.previous)
+        finally:
+            owner.close(reader)
+
+    def test_real_rebased_checker_refuses_a_foreign_initializer_before_original(self):
+        import sys
+        factory = current.make_reader(outer)
+        seen, found = set(), []
+        def walk(cls):
+            if cls in seen:
+                return
+            seen.add(cls)
+            for item in cls.__mro__:
+                for fn in vars(item).values():
+                    if not isinstance(fn, current.FunctionType):
+                        continue
+                    names = set(fn.__code__.co_names) & set(current.compiler.CHECKERS)
+                    found.extend(fn.__globals__[name] for name in names)
+                    for cell in fn.__closure__ or ():
+                        if isinstance(cell.cell_contents, type):
+                            walk(cell.cell_contents)
+        walk(factory)
+        self.assertTrue(found)
+        checked = found[0]
+        original = checked.__closure__[0].cell_contents
+        calls = []
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code is original.__code__:
+                calls.append(frame.f_code)
+            if prior is not None:
+                prior(frame, event, arg)
+        reader, owner = self._open()
+        try:
+            sys.setprofile(observe)
+            with self.assertRaisesRegex(ValueError, "different initializer input class"):
+                checked(dict(reader.prepare_inputs.current),
+                        dict(reader.prepare_inputs.previous), reader.take,
+                        _constructor_reader=reader)
+        finally:
+            sys.setprofile(prior)
+            owner.close(reader)
+        self.assertEqual(calls, [])
+
+    def test_initializer_selection_refuses_changed_call_inventory(self):
+        raw = Path(outer.previous.__file__).read_bytes()
+        program = current.compiler._selected_policy_program(raw)
+        selected = current._initializer_method(program, "PolicyReader",
+            outer.previous.__file__, "checked_preimages")
+        self.assertIsInstance(selected, current.ast.Module)
+        with self.assertRaisesRegex(ValueError, "call inventory differs"):
+            current._initializer_method(selected, "PolicyReader",
+                outer.previous.__file__, "checked_preimages")
+        changed = deepcopy(program)
+        policy = next(item for item in changed.body
+                      if isinstance(item, current.ast.ClassDef) and item.name == "PolicyReader")
+        init = next(item for item in policy.body
+                    if isinstance(item, current.ast.FunctionDef) and item.name == "__init__")
+        call = next(item for item in current.ast.walk(init)
+                    if isinstance(item, current.ast.Call)
+                    and isinstance(item.func, current.ast.Name)
+                    and item.func.id == "checked_preimages")
+        init.body.append(current.ast.Expr(value=deepcopy(call)))
+        with self.assertRaisesRegex(ValueError, "call inventory differs"):
+            current._initializer_method(changed, "PolicyReader",
+                outer.previous.__file__, "checked_preimages")
+
+
+
+class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
+    def read(self, name):
+        return (current.ROOT / name).read_bytes()
+
+    def test_both_complete_registration_paths_reach_the_same_original_bytes(self):
+        selected = current.enum_source_relation(self.read)
+        for name in current.ENUM_REGISTRATION_RELATIONS:
+            actual = self.read(name)
+            constructor_first = current.registration_project(name, actual, inverse=True)
+            enum_only = current.enum_registration_predecessor(name, actual)
+            enum_first = current.enum_source.predecessor(enum_only, name, selected)
+            self.assertEqual(constructor_first, enum_first)
+            self.assertEqual(current.pin(enum_only),
+                             current.ENUM_REGISTRATION_RELATIONS[name]["enum_only"])
+            self.assertEqual(current.registration_project(
+                name, constructor_first, inverse=False), actual)
+        self.assertEqual(len(current.ENUM_REGISTRATION_NAMES), 16)
+        self.assertEqual(len(current.REGISTRATION_NAMES), 12)
+
+    def test_composed_registration_refuses_changes_in_either_complete_block(self):
+        for name, row in current.ENUM_REGISTRATION_RELATIONS.items():
+            raw = self.read(name)
+            for changed in (raw + b"\n",
+                            raw.replace(row["additions"].encode(), b"", 1),
+                            raw.replace(current.REGISTRATION_RELATIONS[name][
+                                "additions"].encode(), b"", 1)):
+                with self.subTest(path=name, bytes=len(changed)):
+                    with self.assertRaises(ValueError):
+                        current.registration_project(name, changed, inverse=True)
+                    with self.assertRaises(ValueError):
+                        current.enum_registration_predecessor(name, changed)
+
+    def test_actual_native_source_map_has_only_the_three_declared_enum_additions(self):
+        sources, contract = generation.current_native_source_map(self.read)
+        self.assertEqual(len(sources), 1888)
+        self.assertEqual(len(contract["source_identity"]["files"]), 1887)
+        self.assertEqual(set(sources), set(contract["source_identity"]["files"]) |
+                         {generation.support.SUPPORT})
+        self.assertTrue(set(current.enum_source.NATIVE_SOURCES).issubset(sources))
+        def changed(name):
+            raw = self.read(name)
+            return raw + b"\n" if name == current.enum_source.NATIVE_SOURCES[0] else raw
+        with self.assertRaises(ValueError):
+            generation.current_native_source_map(changed)
+        def omitted(name):
+            raw = self.read(name)
+            if name == generation.release_contract.NATIVE_AUTHORITY:
+                value = json.loads(raw)
+                value["paths"].remove(current.enum_source.NATIVE_SOURCES[0])
+                return current.constructors.canonical(value)
+            return raw
+        with self.assertRaises(ValueError):
+            generation.current_native_source_map(omitted)
+
+
+class CurrentNativeSupplierSourceTests(unittest.TestCase):
+    def provenance(self):
+        return {
+            "schema": "hepta.hia.current-constructor-native-input-provenance.v2",
+            "input_domain": "enum-workspace-1888-post-release-and-publication-v1",
+            "post_release_report": dict(replay.POST_RELEASE_PIN),
+            "publication_report": dict(replay.PUBLICATION_PIN),
+            "cold_report": dict(replay.COLD_PIN),
+            "compiler_generations": [dict(replay.COMPILER_PIN) for _ in range(3)],
+            "source_builder": dict(replay.BUILDER_PIN),
+            "native_source_count": 1888, "native_source_domain_matches_current": True,
+            "actual_retained_supplier_source": "/qualification/retained-1888-source",
+            "actual_retained_supplier_identity": {
+                "commit": "9edc26e5e1af676d639a956b95bd8268ebc9b9cd",
+                "tree": "dee16ef13ffdb1a562b9fa420e8bd8b6c869004d"},
+            "old_seed_report_used": False, "new_cold_run_claimed": False,
+            "default_public_both_profiles_qualified": False,
+            "whole_current_release_qualification_transferred": False,
+        }
+
+    def test_supplier_provenance_does_not_upgrade_scope_or_accept_old_domain(self):
+        inputs = {
+            "compiler": dict(replay.COMPILER_PIN), "source_builder": dict(replay.BUILDER_PIN),
+            "post_release_report": dict(replay.POST_RELEASE_PIN),
+            "publication_report": dict(replay.PUBLICATION_PIN),
+            "cold_report": dict(replay.COLD_PIN)}
+        self.assertTrue(replay.check_provenance(self.provenance(), inputs))
+        changes = (
+            ("schema", "hepta.hia.current-constructor-native-input-provenance.v1"),
+            ("input_domain", "ACTUAL_ORDINARY_NATIVE_DISTRIBUTION_AND_ADMITTED_COLD"),
+            ("native_source_count", 1885),
+            ("native_source_domain_matches_current", False),
+            ("default_public_both_profiles_qualified", True),
+            ("whole_current_release_qualification_transferred", True),
+            ("new_cold_run_claimed", True),
+            ("actual_retained_supplier_identity", {
+                "commit": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+                "tree": "a231e79c10b95124ce9b7141d7a43da5366383b6"}),
+        )
+        for key, value in changes:
+            changed = self.provenance()
+            changed[key] = value
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                replay.check_provenance(changed, inputs)
+        for name in tuple(inputs):
+            missing = dict(inputs)
+            del missing[name]
+            with self.subTest(missing=name), self.assertRaises(ValueError):
+                replay.check_provenance(self.provenance(), missing)
+        renamed = dict(inputs)
+        renamed["distribution_report"] = renamed.pop("post_release_report")
+        with self.assertRaises(ValueError):
+            replay.check_provenance(self.provenance(), renamed)
+
+    def test_observer_cli_names_the_two_actual_records_and_rejects_old_alias(self):
+        import io
+        import sys
+        from tools import verify_hia_current_constructor_components as observer
+        calls = []
+        argv = [observer.SELF, "--base", "0" * 40, "--compiler", "/input/compiler",
+                "--source-builder", "/input/builder", "--cold-report", "/input/cold",
+                "--post-release-report", "/input/post", "--publication-report", "/input/publication",
+                "--output", "/output/new"]
+        with patch.object(observer, "run", side_effect=lambda args: calls.append(vars(args))), \
+             patch.object(observer.resource, "setrlimit"), patch.object(sys, "argv", argv):
+            observer.main()
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["post_release_report"], Path("/input/post"))
+        self.assertEqual(calls[0]["publication_report"], Path("/input/publication"))
+        self.assertNotIn("distribution_report", calls[0])
+        old = list(argv)
+        old[old.index("--post-release-report")] = "--distribution-report"
+        with patch.object(observer, "run", side_effect=AssertionError("native dispatch is forbidden")), \
+             patch.object(sys, "argv", old), patch.object(sys, "stderr", io.StringIO()), \
+             self.assertRaises(SystemExit) as rejected:
+            observer.main()
+        self.assertEqual(rejected.exception.code, 2)
+
+
+    def test_retained_phase_indexes_bind_all_original_execution_rows(self):
+        contract = json.loads((current.ROOT / generation.support.SUPPORT).read_bytes())
+        catalog = contract["native_cold_qualification"]["phase_plan_catalog"]
+        ordered = [row for kind in ("reference", "base", "qualification")
+                   for row in catalog if row["kind"] == kind]
+        root = Path("/qualification/current-cold")
+        executions, indexes = [], []
+        for index, row in enumerate(ordered):
+            execution = {name: row[name] for name in (
+                "id", "kind", "family", "label", "plan_sha256", "node_count")}
+            execution.update(nodes_retained=row["node_count"], returncode=0,
+                cleanup_complete=True, sealed=True, journal_sha256=format(index, "064x"),
+                archive_sha256=format(index + 60, "064x"))
+            executions.append(execution)
+            indexes.append({"id": row["id"],
+                "archive": {"bytes": 1, "sha256": execution["archive_sha256"],
+                    "path": str(root / "qualification" / (row["id"] + ".hiaqar"))},
+                "journal": {"bytes": 1, "sha256": execution["journal_sha256"],
+                    "path": str(root / "qualification" / row["id"] / "evidence.hiaqj")}})
+        post = {"phases": indexes,
+                "qualification_nodes": sum(row["node_count"] for row in executions)}
+        cold = {"phases": executions}
+        self.assertTrue(replay._check_supplier_phases(post, cold, contract, root))
+        bad_cases = []
+        changed = deepcopy(post)
+        changed["phases"][-1]["archive"]["sha256"] = "f" * 64
+        bad_cases.append(("archive identity", changed, cold))
+        changed = deepcopy(post)
+        changed["phases"][-1]["journal"]["path"] += "/.."
+        bad_cases.append(("exact journal path", changed, cold))
+        changed = deepcopy(post)
+        changed["phases"][-1]["journal"]["bytes"] = True
+        bad_cases.append(("integer byte count", changed, cold))
+        changed = deepcopy(post)
+        changed["phases"] = changed["phases"][:-1]
+        bad_cases.append(("complete count", changed, cold))
+        changed = deepcopy(post)
+        changed["phases"][-1], changed["phases"][-2] = (
+            changed["phases"][-2], changed["phases"][-1])
+        bad_cases.append(("ordered identity", changed, cold))
+        changed = deepcopy(cold)
+        changed["phases"][-1]["cleanup_complete"] = False
+        bad_cases.append(("actual cleanup", post, changed))
+        changed = deepcopy(cold)
+        changed["phases"][-1]["plan_sha256"] = "f" * 64
+        bad_cases.append(("current source plan", post, changed))
+        for label, post_row, cold_row in bad_cases:
+            with self.subTest(case=label), self.assertRaises(ValueError):
+                replay._check_supplier_phases(post_row, cold_row, contract, root)
+
+
+if __name__ == "__main__":
+    unittest.main()

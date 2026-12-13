@@ -64,6 +64,7 @@ jobs:
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_current_publication_root_ordinary
+          tests.test_hia_current_constructor_preparation
       - name: Prepare original complete host identity inputs for compiler controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         run: python -B -m tools.generate_hia_core_host_custody
