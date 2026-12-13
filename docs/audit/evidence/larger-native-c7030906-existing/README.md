@@ -6,7 +6,7 @@ This packet records a read-only review of existing execution evidence for Hepta 
 
 | Existing original scope | Result |
 | --- | --- |
-| Source generation preparation, 11 calls | PASS; distinct from the ordinary 14-graph authoring prepare |
+| Source generation preparation, 11 calls | PASS; distinct from the current outer ordinary authoring preparation; see PREPARATION_SCOPE_CLARIFICATION.md |
 | Seven-stage native toolchain construction | PASS; 51 installed entries |
 | Native cold and post-bootstrap | PASS; original 180 + 3 seconds, all 14 checks, 60 phases and 19 families on both compiler variants |
 | Ordinary 373-member release, installation and installed source rebuild | PASS; both ordinary builds kept their 1800-second native limit; rebuilt collection bytes equal |
@@ -22,6 +22,8 @@ The review rehashed all 1885 native-authority inputs and found them equal to the
 
 The small original chain, construction, failed public call and failed coordinator reports are reproduced byte for byte here. `REVIEW.json` lists source/receipt identities, original budgets, source-level diagnosis, and the exact remaining boundaries. `SOURCE_REHASH.json`, `RECEIPT_READBACK.json` and `BOOTSTRAP_BINDING_READBACK.json` are new read-only observations.
 
-A separate original-receipt ZIP contains 134 complete retained files and its independently hashed phase-container index. `CAPSULE_LOCATION.json` gives its SHA256 and current custody. At this first publication the ZIP itself remains on the authorized audit host; its public upload is pending. No private environment or request configuration was copied into the ZIP.
+A separate original-receipt ZIP contains 134 complete retained files and its independently hashed phase-container index. `CAPSULE_LOCATION.json` gives its SHA256 and current custody. The complete ZIP, its original CAPSULE.json inventory, and PHASE_ARCHIVE_READBACK.json are published in this directory. The giant raw phase containers remain at the original custody location; their complete hashes and original byte sizes are retained. The ZIP does not contain those 631 MB of raw containers. No private environment or request configuration was copied into the ZIP.
 
 Every original `whole_native_delivery_qualified=false`, `production_activated=false`, and bounded language/profile claim remains unchanged. This evidence commit is documentation only; its own parent/source tree is not being qualified by the historical c703 runs.
+
+The three `publication-*-original.json` files are the exact reports named by the projected bootstrap manifest. `PUBLICATION_DERIVATION_LINKS.json` distinguishes them from the earlier direct build; the reports are not interchangeable.
