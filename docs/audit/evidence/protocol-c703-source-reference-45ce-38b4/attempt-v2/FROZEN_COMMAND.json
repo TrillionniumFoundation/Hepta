@@ -1,0 +1,517 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/source-v1/tools/qualify_hia_mcp_service_protocol_source_reference.py",
+    "--reference-profile",
+    "45ce-c703-native-rust195-source-reference-20261213-v1",
+    "--selection-dir",
+    "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/selection",
+    "--service",
+    "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/hia-mcp-service",
+    "--service-sha256",
+    "b0a7474a7f357895172c668834ac9e50394de17eccdf3139be3bff3cf3bef45f",
+    "--reference",
+    "/home/qian-qi/hia-audit-38b4-20261211/evidence/runtime/c703-contract-profile-38b4/custody-v3/hepta-runtime-c703-native-v1",
+    "--config",
+    "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/runtime-config.json",
+    "--manifest",
+    "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-controller.json",
+    "--manifest-sha256",
+    "61fe7276837a8418dbcf9f7ec1dac368490117deb3be9688a60fcef7bc5ee079",
+    "--output",
+    "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol"
+  ],
+  "configuration_changes": [
+    {
+      "after": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol-owned/worker-state",
+      "before": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/protocol-owned-v3/worker-state",
+      "path": [
+        "hia_worker",
+        "state_root"
+      ]
+    },
+    {
+      "after": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol-owned/worker-state",
+      "before": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/protocol-owned-v3/worker-state",
+      "path": [
+        "hosts",
+        "loopback",
+        "allowed_read_path_prefixes",
+        "1"
+      ]
+    },
+    {
+      "after": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol-owned/worker-state",
+      "before": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/protocol-owned-v3/worker-state",
+      "path": [
+        "hosts",
+        "loopback",
+        "allowed_write_path_prefixes",
+        "0"
+      ]
+    },
+    {
+      "after": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol-owned/jobs",
+      "before": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/protocol-owned-v3/jobs",
+      "path": [
+        "hosts",
+        "loopback",
+        "remote_state_dir"
+      ]
+    },
+    {
+      "after": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/protocol-owned/controller-state",
+      "before": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/protocol-owned-v3/controller-state",
+      "path": [
+        "state_dir"
+      ]
+    }
+  ],
+  "configuration_complete_value_inverse": true,
+  "expected_cases": 1146,
+  "external_supervisor_timeout_seconds": 14400,
+  "historical_beb_reference_qualified": false,
+  "original_ordinary_case_timeout_seconds": 15,
+  "original_stream_case_timeout_seconds": 90,
+  "original_worker_threads": 4,
+  "passed": false,
+  "previous_observer_attempt": {
+    "exit_code": 1,
+    "job_id": "1a270caec26-10ced-149de",
+    "native_or_reference_launched": false,
+    "reason": "observer compared worker source inventory hash with executable image hash",
+    "state": "failed"
+  },
+  "profile": "45ce-c703-native-rust195-source-reference-20261213-v1",
+  "schema": "hepta.audit.fixed-c703-source-reference-actual-gate.v1",
+  "source_before": {
+    "docs/HIA_MCP_SOURCE_REFERENCE_PROFILE.md": {
+      "bytes": 7765,
+      "ctime_ns": "1797188102168924520",
+      "device": "66306",
+      "inode": "27716890",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168924520",
+      "sha256": "b8c15ebba689364494436fa8834a4f10f8adedbd43a608ab9278ce565ac2052e"
+    },
+    "tests/__init__.py": {
+      "bytes": 0,
+      "ctime_ns": "1797188102168805859",
+      "device": "66306",
+      "inode": "27716885",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168792515",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests/fixtures/hia_mcp_sdk_wire_cases.json": {
+      "bytes": 286638,
+      "ctime_ns": "1797188102168724428",
+      "device": "66306",
+      "inode": "27716875",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168724428",
+      "sha256": "2b0b8b4d0df13384ee99d0809449748ef24c0c26931c9c8636b8892e2ca6b2e8"
+    },
+    "tests/fixtures/hia_mcp_sdk_wire_profiles.json": {
+      "bytes": 3196,
+      "ctime_ns": "1797188102167933208",
+      "device": "66306",
+      "inode": "27716870",
+      "mode": "0o400",
+      "mtime_ns": "1797188102167933208",
+      "sha256": "c449aec12a7fd41d5b46af7cb4348ddf61a29743c2c635330633a25ca96348f3"
+    },
+    "tests/hia_mcp_stream_cases.py": {
+      "bytes": 4311,
+      "ctime_ns": "1797188102167520842",
+      "device": "66306",
+      "inode": "27716408",
+      "mode": "0o400",
+      "mtime_ns": "1797188102167520842",
+      "sha256": "6b524d259d0c5ce17cbd87cc33ea79a3075bab290e5d59b62cb37748b54012cc"
+    },
+    "tests/test_hia_mcp_source_reference_profile.py": {
+      "bytes": 15323,
+      "ctime_ns": "1797188102168892861",
+      "device": "66306",
+      "inode": "27716888",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168892861",
+      "sha256": "78fd6933900082e7e3665e0b95b2eb83cd794d38ef8a4b8156575b16aef5fe67"
+    },
+    "tools/__init__.py": {
+      "bytes": 0,
+      "ctime_ns": "1797188102168792515",
+      "device": "66306",
+      "inode": "27716879",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168724428",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tools/qualify_hia_mcp_service_protocol.py": {
+      "bytes": 14462,
+      "ctime_ns": "1797188102167149743",
+      "device": "66306",
+      "inode": "27716405",
+      "mode": "0o400",
+      "mtime_ns": "1797188102167149743",
+      "sha256": "058266f4e6bde42896febc93bdb6aeccd232f3927e0821985f80437007425564"
+    },
+    "tools/qualify_hia_mcp_service_protocol_source_reference.py": {
+      "bytes": 20048,
+      "ctime_ns": "1797188102168855742",
+      "device": "66306",
+      "inode": "27716887",
+      "mode": "0o400",
+      "mtime_ns": "1797188102168855742",
+      "sha256": "7f755527a47a221c70c4330b44d78fd08f0c82dda50a9d25fd0e593f75dee040"
+    },
+    "tools/read_hia_mcp_service_protocol.py": {
+      "bytes": 4003,
+      "ctime_ns": "1797188102167316322",
+      "device": "66306",
+      "inode": "27716406",
+      "mode": "0o400",
+      "mtime_ns": "1797188102167316322",
+      "sha256": "8313f775e0ed010561a4ed815dd6ee852c6709b7a5584ce8dabc6be2a1a1c706"
+    }
+  },
+  "source_commit": "05010656b3fbde9837696eecc2f32b4598600223",
+  "source_tree": "1489b92c861fa4131021dac85e9f65e21a050907",
+  "started": "2026-12-13T19:16:57.227444+00:00",
+  "supply_before": {
+    "baseline_configuration": {
+      "bytes": 3898,
+      "ctime_ns": "1797182287422530913",
+      "device": "66306",
+      "inode": "40951198",
+      "mode": "0o600",
+      "mtime_ns": "1797182287422530913",
+      "sha256": "83660cb5585a0fb706571153232eddd5601f6d2ecbea7375e1c3dc7f093b3b2a"
+    },
+    "configuration": {
+      "bytes": 3978,
+      "ctime_ns": "1797189417143952082",
+      "device": "66306",
+      "inode": "30972204",
+      "mode": "0o400",
+      "mtime_ns": "1797189417143952082",
+      "sha256": "dbb8468cf142b37a9d7e045ec7b67825e6de2bc5302ca1f096d70db7656b3119"
+    },
+    "controller/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+      "bytes": 237692,
+      "ctime_ns": "1797181500811561845",
+      "device": "66306",
+      "inode": "40948613",
+      "mode": "0o400",
+      "mtime_ns": "1797181500810561844",
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"
+    },
+    "controller/hia-agent-job-terminal-receipt": {
+      "bytes": 155825,
+      "ctime_ns": "1797181500813561848",
+      "device": "66306",
+      "inode": "40948614",
+      "mode": "0o500",
+      "mtime_ns": "1797181500812561846",
+      "sha256": "7d3bae4e8aa99116805101e34fd99f18a6a5f4dd87a0452bf218bdd8c9d16b0a"
+    },
+    "controller/hia-agent-mcp-catalog": {
+      "bytes": 190706,
+      "ctime_ns": "1797181500817561853",
+      "device": "66306",
+      "inode": "40948615",
+      "mode": "0o500",
+      "mtime_ns": "1797181500814561849",
+      "sha256": "586e56b9a1cb0d1d2178435479eb8893e0d71aa41797b6292f1061298310ead6"
+    },
+    "controller/hia-agent-mcp-input-schema": {
+      "bytes": 511192,
+      "ctime_ns": "1797181500821561858",
+      "device": "66306",
+      "inode": "40948616",
+      "mode": "0o500",
+      "mtime_ns": "1797181500818561854",
+      "sha256": "f292309439013bc697d304bdff30b7942f6920319f2b47571c51f69439833a60"
+    },
+    "controller/hia-agent-mcp-negotiation": {
+      "bytes": 251172,
+      "ctime_ns": "1797181500824561862",
+      "device": "66306",
+      "inode": "40948617",
+      "mode": "0o500",
+      "mtime_ns": "1797181500822561860",
+      "sha256": "4f76b0449bf7e596b9ea4ceec185b415bc301fac3080248cfb0f9e62b0df7aa8"
+    },
+    "controller/hia-agent-mcp-proof-schema": {
+      "bytes": 436985,
+      "ctime_ns": "1797181500827561866",
+      "device": "66306",
+      "inode": "40948618",
+      "mode": "0o500",
+      "mtime_ns": "1797181500825561864",
+      "sha256": "2e2cf4baa67249f514d654bf9c36de6978e5a504a29c378d69fbcd4c0a7a1234"
+    },
+    "controller/hia-agent-mcp-reply": {
+      "bytes": 163296,
+      "ctime_ns": "1797181500829561869",
+      "device": "66306",
+      "inode": "40948619",
+      "mode": "0o500",
+      "mtime_ns": "1797181500829452411",
+      "sha256": "bec01c33e97e87b04c23aa2a3d2271fcd2174294f30fd324d4e2280abee18098"
+    },
+    "controller/hia-agent-mcp-request": {
+      "bytes": 217715,
+      "ctime_ns": "1797181500832561873",
+      "device": "66306",
+      "inode": "40948620",
+      "mode": "0o500",
+      "mtime_ns": "1797181500831688036",
+      "sha256": "05eb9fdd44e04d5553bde55808fc13f6dcdb2fbcd2ec21ea60a928197c8887be"
+    },
+    "controller/hia-agent-mcp-response-schema": {
+      "bytes": 483080,
+      "ctime_ns": "1797181500835561877",
+      "device": "66306",
+      "inode": "40948621",
+      "mode": "0o500",
+      "mtime_ns": "1797181500833561874",
+      "sha256": "52c097e75439be7651a34ba8c39eae19986903c8a3d2ca67f7cf598b5fa4c3d0"
+    },
+    "controller/hia-agent-mcp-terminal": {
+      "bytes": 314523,
+      "ctime_ns": "1797181500838561881",
+      "device": "66306",
+      "inode": "40948622",
+      "mode": "0o500",
+      "mtime_ns": "1797181500836561878",
+      "sha256": "d9d92242a43384214e6a15ae6d454a64e46b27b52a24b2548a6b1a9e0ea11fae"
+    },
+    "controller/hia-agent-mcp-uri": {
+      "bytes": 12354,
+      "ctime_ns": "1797181500839561882",
+      "device": "66306",
+      "inode": "40948623",
+      "mode": "0o500",
+      "mtime_ns": "1797181500839559651",
+      "sha256": "d53b99a47bc5af7efb44f5858f5d8a164200af6fd74717cc2ad23a88fe09e317"
+    },
+    "controller/hia-job-cancel": {
+      "bytes": 603763,
+      "ctime_ns": "1797181500845561890",
+      "device": "66306",
+      "inode": "40948625",
+      "mode": "0o500",
+      "mtime_ns": "1797181500843561888",
+      "sha256": "338c9ffa1f0bf68bba11c3312f9cfe60a355e117dda7e5166afdfaed22686f4f"
+    },
+    "controller/hia-job-entry": {
+      "bytes": 166035,
+      "ctime_ns": "1797181500847561893",
+      "device": "66306",
+      "inode": "40948626",
+      "mode": "0o500",
+      "mtime_ns": "1797181500846561892",
+      "sha256": "a8acb7e0c4c86ba85c19b73e85ad80711a59f011d6da705d19af26492f74c3a7"
+    },
+    "controller/hia-job-launch": {
+      "bytes": 625104,
+      "ctime_ns": "1797181500851561898",
+      "device": "66306",
+      "inode": "40948627",
+      "mode": "0o500",
+      "mtime_ns": "1797181500849561895",
+      "sha256": "c8101963fc6275fa1ab94b918c13476889fa4f437d2cfb576044fcd44a74e849"
+    },
+    "controller/hia-job-observation": {
+      "bytes": 700349,
+      "ctime_ns": "1797181500856561905",
+      "device": "66306",
+      "inode": "40948628",
+      "mode": "0o500",
+      "mtime_ns": "1797181500853561901",
+      "sha256": "8b9ac5cad1252078f30101a3cab422779814d3a6e407bacdff609d6307212cef"
+    },
+    "controller/hia-job-receipt": {
+      "bytes": 187327,
+      "ctime_ns": "1797181500858561907",
+      "device": "66306",
+      "inode": "40948629",
+      "mode": "0o500",
+      "mtime_ns": "1797181500857727622",
+      "sha256": "8e1a74c42f54ebe24dbddc4476e33eb4a11b7e178899142ff1c86754ea4c24d2"
+    },
+    "controller/hia-job-submit": {
+      "bytes": 861596,
+      "ctime_ns": "1797181500864561915",
+      "device": "66306",
+      "inode": "40948630",
+      "mode": "0o500",
+      "mtime_ns": "1797181500861561911",
+      "sha256": "5da98133f9d1e449ddd50d4d644563db6f8f08dc1758920f51abe294aa42f88b"
+    },
+    "controller/hia-job-supervisor": {
+      "bytes": 443564,
+      "ctime_ns": "1797181500867561919",
+      "device": "66306",
+      "inode": "40948631",
+      "mode": "0o500",
+      "mtime_ns": "1797181500865561917",
+      "sha256": "2a5a14a31ada0092ea57030c7605b11541d43ac9facbf88fcb295edc44ae1126"
+    },
+    "controller/hia-worker-prepare": {
+      "bytes": 396305,
+      "ctime_ns": "1797181500870561923",
+      "device": "66306",
+      "inode": "40948632",
+      "mode": "0o500",
+      "mtime_ns": "1797181500868561921",
+      "sha256": "f06e77cc0afb83436a019bcc45254f35e860e5bd1f327f3494ad8435722aa475"
+    },
+    "manifest": {
+      "bytes": 1777,
+      "ctime_ns": "1797181500841561885",
+      "device": "66306",
+      "inode": "40948624",
+      "mode": "0o400",
+      "mtime_ns": "1797181500840793150",
+      "sha256": "61fe7276837a8418dbcf9f7ec1dac368490117deb3be9688a60fcef7bc5ee079"
+    },
+    "reference": {
+      "bytes": 24339384,
+      "ctime_ns": "1797187381157823238",
+      "device": "66306",
+      "inode": "38456109",
+      "mode": "0o500",
+      "mtime_ns": "1797187381097641704",
+      "sha256": "f4b7fff53257283eed0b9d431a0b4a151d5f6be7dcede89dffcdda1226451306"
+    },
+    "service": {
+      "bytes": 9900695,
+      "ctime_ns": "1797181501399562623",
+      "device": "66306",
+      "inode": "40777144",
+      "mode": "0o500",
+      "mtime_ns": "1797181501386562606",
+      "sha256": "b0a7474a7f357895172c668834ac9e50394de17eccdf3139be3bff3cf3bef45f"
+    },
+    "worker": {
+      "bytes": 764765,
+      "ctime_ns": "1797181501241562414",
+      "device": "66306",
+      "inode": "40777142",
+      "mode": "0o500",
+      "mtime_ns": "1797181501232562403",
+      "sha256": "843604f5ab5bca045dee2453cb61d5314cc4e4b6f697097a9d2a12219c4ea04c"
+    },
+    "worker_manifest": {
+      "bytes": 2459,
+      "ctime_ns": "1797181505804568412",
+      "device": "66306",
+      "inode": "40776934",
+      "mode": "0o400",
+      "mtime_ns": "1797181505804013717",
+      "sha256": "7ec2d731554f82b2a133b110734524b10299946ebb6dda3388336a32026a3acb"
+    }
+  },
+  "supply_paths": {
+    "baseline_configuration": "/home/qian-qi/hia-audit-38b4-20261211/fixed-oracle-d022-protocol-reference-38b4/configuration-v3/runtime-config.json",
+    "configuration": "/home/qian-qi/hia-audit-38b4-20261211/protocol-c703-source-reference-45ce-38b4/protocol-attempt-v2/runtime-config.json",
+    "controller/HIA_AGENT_NATIVE_TOOL_CATALOG.json": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+    "controller/hia-agent-job-terminal-receipt": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-job-terminal-receipt",
+    "controller/hia-agent-mcp-catalog": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-catalog",
+    "controller/hia-agent-mcp-input-schema": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-input-schema",
+    "controller/hia-agent-mcp-negotiation": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-negotiation",
+    "controller/hia-agent-mcp-proof-schema": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-proof-schema",
+    "controller/hia-agent-mcp-reply": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-reply",
+    "controller/hia-agent-mcp-request": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-request",
+    "controller/hia-agent-mcp-response-schema": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-response-schema",
+    "controller/hia-agent-mcp-terminal": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-terminal",
+    "controller/hia-agent-mcp-uri": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-agent-mcp-uri",
+    "controller/hia-job-cancel": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-cancel",
+    "controller/hia-job-entry": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-entry",
+    "controller/hia-job-launch": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-launch",
+    "controller/hia-job-observation": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-observation",
+    "controller/hia-job-receipt": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-receipt",
+    "controller/hia-job-submit": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-submit",
+    "controller/hia-job-supervisor": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-job-supervisor",
+    "controller/hia-worker-prepare": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-worker-prepare",
+    "manifest": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/controller/1ed071a89fa673d38c471714630342bf1a1fb7de566dc5cd57bf2b0c7202a4bd/hia-controller.json",
+    "reference": "/home/qian-qi/hia-audit-38b4-20261211/evidence/runtime/c703-contract-profile-38b4/custody-v3/hepta-runtime-c703-native-v1",
+    "service": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/hia-mcp-service",
+    "worker": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/hia-agent-worker",
+    "worker_manifest": "/home/qian-qi/hia-audit-38b4-20261211/core04-c703-native-worker-rog-v1/installed/worker.json"
+  },
+  "whole_platform_qualified": false,
+  "whole_worker_qualified": false,
+  "worker_image_expected_source": {
+    "archive_sha256": "0325bcbc267e832c0d4efb796d059e3f734c9d7b714c7bec7b0acd07c12ffa6f",
+    "native_executed": false,
+    "public_commit": "5f1b73f9f5139a49c9d31cdf05495b1de55595c6",
+    "records": [
+      {
+        "bytes": 4028924,
+        "keys": [
+          "files",
+          "hardlinked_source_policy",
+          "observer_source_origin",
+          "original_installer_reexecuted",
+          "original_installer_returncode",
+          "original_outer_observer_passed",
+          "predecessor_unknown_launch",
+          "previous_copy_preparations",
+          "production_modified",
+          "schema",
+          "source_commit",
+          "source_roots",
+          "worker_machine",
+          "worker_pt_interp"
+        ],
+        "path": "native-copy/COPY-MANIFEST.original.json",
+        "sha256": "cc389f75ec71cfe5cdd583b75bdae80793693c3f01e1abb704a1fc0639eb53cf"
+      },
+      {
+        "bytes": 2285,
+        "keys": [
+          "archive_sha256",
+          "byte_identical_installation_copy",
+          "copied_bytes",
+          "copied_file_count",
+          "copied_manifest_sha256",
+          "dependency_checks",
+          "existing_localhost_ssh",
+          "host",
+          "machine",
+          "physical_platform",
+          "pins",
+          "production_configuration_modified",
+          "source_commit",
+          "source_original_installer_host",
+          "source_original_installer_reexecuted",
+          "source_tree",
+          "status",
+          "wall_seconds"
+        ],
+        "path": "native-copy/COPY-RESULT.json",
+        "sha256": "d65e2ada23a64d2727f3689a2b849cca79274a2ca7d3eba01378d8ba5157e6d1"
+      }
+    ],
+    "worker": [
+      {
+        "bytes": 764765,
+        "location": "native-copy/COPY-MANIFEST.original.json/files/installed/hia-agent-worker",
+        "mode": 320,
+        "sha256": "843604f5ab5bca045dee2453cb61d5314cc4e4b6f697097a9d2a12219c4ea04c"
+      },
+      {
+        "bytes": 764765,
+        "location": "native-copy/COPY-RESULT.json/dependency_checks/hia-agent-worker",
+        "sha256": "843604f5ab5bca045dee2453cb61d5314cc4e4b6f697097a9d2a12219c4ea04c"
+      }
+    ]
+  },
+  "worker_source_inventory_sha256": "d28a542b433d1dffc940373e484ad27b62b12b68f00e2fc4c65f083b2d58ddd6"
+}
