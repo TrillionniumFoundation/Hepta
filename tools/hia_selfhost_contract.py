@@ -5402,8 +5402,8 @@ def support_contract(root=ROOT):
         },
         'agent_candidate_import': {
             'selection': 'explicit native worker helper v6 on the sealed release',
-            'native_admission': ['whole primitive Core v1âv8', 'nominal Core elaboration and independent recheck',
-                                 'typed assembly v6âv8'],
+            'native_admission': ['whole primitive Core v1–v8', 'nominal Core elaboration and independent recheck',
+                                 'typed assembly v6–v8'],
             'diagnostic_owner': 'HIA serialization with SHA-256 of original and canonical Core',
             'issued_result_wire': 'agent_identity.hepta role 25; no adoption or equivalence authority',
             'refusal_diagnostics': 'sealed HIA syntax or Core report; distinct unsupported diagnostics retain reference',
