@@ -1,6 +1,6 @@
 {
   "schema": "hepta.audit.core-closure-minimal-plan.v1",
-  "scope": "Planning from existing exact-c703 reviewed source and retained ce6/c703 context; no source/ref change, no tests run, no later live branch or CI status inferred.",
+  "scope": "Exact-c703 closure plan plus independently reconciled original c703 receipts and original cfa ordinary-prepare failure. Proposed acceptance conditions remain distinct from observed passes; no historical qualification is transferred to another source.",
   "source": {
     "commit": "c70309069c56a222cd08d1cea93c6a50d159deb7",
     "tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
@@ -56,12 +56,20 @@
         }
       ],
       "depends_on": [],
-      "next_action": "在最终选定的冻结来源上取得完整 ordinary prepare(write=False) 原结果；不要把旧borrowed/component reader或历史source-relation控制当替代。",
+      "next_action": "修复实际cfa图/来源表关系；完整验证current→旧943→935与正向重放、实际capture不变，再跑原1830+3完整14图入口。不得仅换pin或放宽旧比较。",
       "exit": [
         "原1830秒总预算内完整入口正常终态，当前实际来源/物理capture与所有中间及终态产物逐项绑定。",
         "若正常作者需要生成文件，先生成并冻结新的精确来源，再取得其自己的后续资格；旧timeout保留。",
         "不以增加预算、将当前物理bytes替换成历史buffer、序列化一个成功selection record来关闭。"
-      ]
+      ],
+      "observed": {
+        "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+        "status": "ORIGINAL_ORDINARY_PREPARE_FAIL_REPAIR_IN_PROGRESS",
+        "reason": "Current proof graph and later source table need complete declared predecessor/forward relationships; old943 assertion refuses.",
+        "result_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+        "unchanged_budget_seconds": 1830,
+        "cleanup_seconds": 3
+      }
     },
     {
       "id": "CORE-02",
@@ -85,12 +93,23 @@
       "depends_on": [
         "CORE-01"
       ],
-      "next_action": "依required_replay调用 hia-cold-build、hia-cold，再由同一次真实cold产物进入 hia-source-bootstrap；使用完整当前authority及实际B3。",
+      "next_action": "复用已核验的精确c703完整cold/post原件。修复产生的新来源只有在实际输入、原始回执和规范允许复用关系严格满足时才能沿原机制复用；否则取得新来源自己的完整门，不重贴c703标签。",
       "exit": [
         "全1884 cold input实际bytes与契约匹配；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。",
         "原180秒+3秒cleanup；19 families两编译器、B0前独立reference、无继承target镜像、无ancestor身份、lossless archive及owner清理全部原门满足。",
         "post-bootstrap收据绑定本次cold、当前来源与qualification/base/B3.flat，不借ce6、7e或其他head资格。"
-      ]
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "CLOSED_BOUNDED_C703_ORIGINAL_COLD_AND_POST",
+        "phases": 60,
+        "families": 19,
+        "original_cold_budget_seconds": 180,
+        "cleanup_seconds": 3,
+        "cold_wall_seconds": 95.147519773,
+        "post_seconds": 28.258919194,
+        "repeat_required_for_same_source": false
+      }
     },
     {
       "id": "CORE-03",
@@ -118,12 +137,26 @@
       "depends_on": [
         "CORE-02"
       ],
-      "next_action": "由同源cold构建实际ordinary包，在checkout外真实安装，再仅用安装出的源码/工具执行规定自身重建与package verify/repack。若首次普通构建内部已完成CORE-02，则直接保留其原嵌套cold/post回执作为共同依据，不额外重跑同源cold。",
+      "next_action": "保留c703普通发布/安装/安装后重建及已建artifact七CLI通过；以正常同源construction/portable发布修复默认bootstrap/frontend旧绑定，再执行omitted与explicit-false两次public完整入口和各自原7CLI。",
       "exit": [
         "omitted及explicit-false两public调用均实际构建native，不调用reference builder；每次原7 CLI case与成员完整性检查通过。",
         "安装RECORD、source attestation、完整collection各volume/member及实际ELF全部绑定；无额外或缺失成员、cwd/其他checkout/宿主payload回退。",
         "安装后重建通过原1800秒门并对完整产物/收据回读，生产者、cold和当前来源均明确；保留development/portable分支原行为。"
-      ]
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "PARTIAL_C703_RELEASE_INSTALL_REBUILD_PASS_PUBLIC_DEFAULT_FAIL",
+        "ordinary_release_seconds": 921.647851705,
+        "installed_rebuild_seconds": 954.56306649,
+        "collection_members": 373,
+        "collection_bytes": 335935291,
+        "collection_sha256": "0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+        "supplied_native_wheel_install_and_seven_cli": "PASS",
+        "public_omitted": "FAIL_CHILD_65_OWNER_74_STALE_BOOTSTRAP_SOURCE_BINDING",
+        "public_explicit_false": "NOT_REACHED",
+        "current_cfa_same_old_projection": true,
+        "repair_status": "NORMAL_SAME_SOURCE_PUBLICATION_IN_PROGRESS"
+      }
     },
     {
       "id": "CORE-04",
@@ -160,7 +193,11 @@
         "完整catalog/input schema、installation/worker/backend、来源和实际执行image身份逐项一致；宣称default的调用不能依赖隐含selector。",
         "原38 full-cost callers零skip/xfail/遗漏；完整Worker/Runtime原接口边界和真实Store/restart/lease/rollback链通过。",
         "mutation owner、原deadline/cost/UNKNOWN fencing及administrator whole-bundle precedence不变；每个结果保留实际调用者原件。"
-      ]
+      ],
+      "observed": {
+        "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "status": "SEVEN_SUPPLIED_ARTIFACT_CLI_CASES_PASS_WHOLE_WORKER_MCP_BUSINESS_OPEN"
+      }
     },
     {
       "id": "CORE-05",
@@ -317,5 +354,46 @@
   ],
   "acceptance_conditions_are_proposed": true,
   "completed_gates_should_not_be_repeated_without_new_source_or_concrete_unresolved_risk": true,
-  "no_duplicate_pipeline_rule": "CORE-02 is a provenance prerequisite, not a mandatory second run: if the first ordinary native build already executes the complete matching cold/post chain, retain and consume that original nested receipt. Use only the qualifier's existing explicit reuse-cold-for-false mechanism for the second public call; never synthesize or relabel a cold receipt."
+  "no_duplicate_pipeline_rule": "CORE-02 is a provenance prerequisite, not a mandatory second run: if the first ordinary native build already executes the complete matching cold/post chain, retain and consume that original nested receipt. Use only the qualifier's existing explicit reuse-cold-for-false mechanism for the second public call; never synthesize or relabel a cold receipt.",
+  "observation_utc": "2026-12-13T13:43:43Z",
+  "original_planning_document_sha256": "e6b0aa43ee7068e8b1887fbe304c03278680cb9b06b1b7e4a3df2432f610fe4d",
+  "observed_gate_states": {
+    "CORE-01": {
+      "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+      "status": "ORIGINAL_ORDINARY_PREPARE_FAIL_REPAIR_IN_PROGRESS",
+      "reason": "Current proof graph and later source table need complete declared predecessor/forward relationships; old943 assertion refuses.",
+      "result_sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f",
+      "unchanged_budget_seconds": 1830,
+      "cleanup_seconds": 3
+    },
+    "CORE-02": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "CLOSED_BOUNDED_C703_ORIGINAL_COLD_AND_POST",
+      "phases": 60,
+      "families": 19,
+      "original_cold_budget_seconds": 180,
+      "cleanup_seconds": 3,
+      "cold_wall_seconds": 95.147519773,
+      "post_seconds": 28.258919194,
+      "repeat_required_for_same_source": false
+    },
+    "CORE-03": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "PARTIAL_C703_RELEASE_INSTALL_REBUILD_PASS_PUBLIC_DEFAULT_FAIL",
+      "ordinary_release_seconds": 921.647851705,
+      "installed_rebuild_seconds": 954.56306649,
+      "collection_members": 373,
+      "collection_bytes": 335935291,
+      "collection_sha256": "0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+      "supplied_native_wheel_install_and_seven_cli": "PASS",
+      "public_omitted": "FAIL_CHILD_65_OWNER_74_STALE_BOOTSTRAP_SOURCE_BINDING",
+      "public_explicit_false": "NOT_REACHED",
+      "current_cfa_same_old_projection": true,
+      "repair_status": "NORMAL_SAME_SOURCE_PUBLICATION_IN_PROGRESS"
+    },
+    "CORE-04": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "status": "SEVEN_SUPPLIED_ARTIFACT_CLI_CASES_PASS_WHOLE_WORKER_MCP_BUSINESS_OPEN"
+    }
+  }
 }

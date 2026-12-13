@@ -1,12 +1,24 @@
 # 整套 Core 闭环：精确 c703 的最短执行清单
 
-审查对象固定为 `c70309069c56a222cd08d1cea93c6a50d159deb7`（tree `8bd22ba053564a0d85b8f9915cd90c53462cf924`），不是对正在变化的分支或当前 CI 作状态推断。以下是下一步任务及建议验收条件，不是新执行结果；本轮没有运行测试或修改源码/ref。
+审查对象固定为 `c70309069c56a222cd08d1cea93c6a50d159deb7`（tree `8bd22ba053564a0d85b8f9915cd90c53462cf924`），不是对正在变化的分支或当前 CI 作状态推断。原版本先列建议验收条件；本次补充下表中的原始执行记录复核与当前修复状态。未满足的退出条件继续保留。
 
 **已闭合的历史问题不再列入：** authority/cold/contract 为 **1885/1884/1884**，authority 多出的 support contract 是刻意分域；漏 `cold_sha256_alias_prefix.hepta` 和旧 Worker pin 已在 c703 修复。主线/7e、旧 ce6 和旧组件回执不自动赋予 c703 完整交付资格。
 
 分类：**A**＝实现已有、缺同源整链证据；**B**＝尚未闭合的实现或职责；**C**＝外部目标环境。最短 Linux 当前 profile 交付链为 **01→02→03→04**；随后闭合 **05→06**。作者和完整语言范围 **07/08** 可并行实施；目标后端就绪后再做 **09**。任何改动产生新来源，后续资格都绑定新来源。
 
 **避免重复运行：** 02 是来源依赖，不必成为额外的一次执行。若 03 的首次普通构建已完整执行同源 cold/post 链，应直接保管并消费该原嵌套回执；第二次 public 调用只沿原有 `--reuse-cold-for-false` 机制复用，不能伪造或改标冷报告。
+
+## 原件复核后的当前状态
+
+| 项目 | 已确认事实 | 剩余动作 |
+| --- | --- | --- |
+| CORE-01 | cfa 原完整 ordinary prepare 在943节点图绑定检查处退出1；原1830+3预算、清理与源码不变保留 | 修复完整图/来源表后继关系，再验原入口 |
+| CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
+| CORE-03 | c703 普通发布、安装、已安装工具自重建通过；两个373成员collection逐字节相同；已建wheel七CLI通过 | public omitted仍因旧bootstrap绑定失败，false未到达；正常发布刷新后验双入口 |
+| CORE-04 | 上述artifact安装的七CLI有原件 | 完整Worker/MCP业务和实际Runtime整合仍独立验收 |
+| CORE-05—09 | 本次原件不扩大其资格 | 保留下方实现、持久恢复、作者工具、Core与平台各自退出条件 |
+
+c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 

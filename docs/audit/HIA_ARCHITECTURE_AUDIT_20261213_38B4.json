@@ -1743,7 +1743,7 @@
     {
       "id": "B11",
       "title": "Selfhost and Agent access to low-overhead leaf plans",
-      "status": "common_7e_40ae_local_union_pass_119f_all_features_2781_pass_no_default_running_original_40ae_fail_preserved_official_pending"
+      "status": "common_7e_40ae_local_union_pass_119f_both_original_rust_modes_pass_official_current_candidate_pending"
     },
     {
       "id": "B12",
@@ -2006,7 +2006,7 @@
     "scoped_api_equals_worker_cli": true,
     "old_1a55_producer_reused": false
   },
-  "observation_utc": "2026-12-13 13:21:09 UTC",
+  "observation_utc": "2026-12-13T13:48:37Z",
   "evidence": {
     "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
     "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
@@ -2085,6 +2085,15 @@
       "original_inherited_owner_environment_published": false,
       "original_raw_device_serial_published": false,
       "binding_paths_retained_in_raw_artifacts": true
+    },
+    "runtime_joint_original_publication": {
+      "commit": "fc12397baf6b0a33d326cc2f8cbcdb1e0cc7117c",
+      "tree": "021c0dd753d05bbb634d2f21eeda58b3d70a7537",
+      "path": "docs/audits/hia-common-local-40ae-7e-20261213-38b4",
+      "published_file_count": 65,
+      "manifest_sha256": "473e5b06c714df010022469f3c67c5fdd2b9dfb22cae7e572d002ef876d19581",
+      "root_complete_public_readme_manifest_and_final_summary_read": true,
+      "root_final_summary_sha256_verified": true
     }
   },
   "preserved_failures": [
@@ -4004,6 +4013,304 @@
       ],
       "manual_rerun": false,
       "manual_cancel": false
+    },
+    "original_40ae_common_artifact": {
+      "all_2002_members_crc_valid": true,
+      "archive_bytes": 69178674,
+      "artifact_id": 16675762587,
+      "artifact_sha256": "db3390ce921f04a4c70ff29d8b7a5925c7f68a38b51805eed8468392a6f5d19d",
+      "cold": {
+        "all_checks_true": true,
+        "budget_seconds": 180,
+        "checks": {
+          "export_manifest_matches_qualification": true,
+          "isolated_python_without_site": true,
+          "nested_full_qualification_pass": true,
+          "nested_process_exit_zero": true,
+          "no_ancestor_git_identity": true,
+          "no_bytecode_cache_created": true,
+          "no_inherited_home_or_python_cache": true,
+          "no_inherited_seed_or_successor_images": true,
+          "origin_hashes_preserved": true,
+          "owned_process_tree_cleanup_confirmed": true,
+          "source_export_hashes_preserved": true
+        },
+        "cleanup_seconds": 3,
+        "elapsed_ns": 161755698843,
+        "generation_sha256": [
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+        ],
+        "nested_report_original_not_in_small_subset": true,
+        "nested_report_sha256": "58f204e1c57e1b437f36171c64b76d8d6f8b707da745fe3a85951362c61f3871",
+        "original_sha256": "312874d59c99aa3771bc309ca43ac60031fe9a53591804439c487f462c9c380d",
+        "owner_cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 9164074,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 752985864754
+        },
+        "owner_status": "OWNED_PROCESS_COMPLETED"
+      },
+      "language": {
+        "all_checks_true": true,
+        "assertions": {
+          "additional_native_execution": false,
+          "errors": [],
+          "failures": [],
+          "passed": true,
+          "report_sha256": "60dd7d250f205e0e7014dbcf2271ad5c31560be5e571edb1c57e3d2e6974db81",
+          "schema": "hepta.hia.selfhost-language-native-assertions.v1",
+          "skipped": [],
+          "tests_run": 10
+        },
+        "claims": {
+          "compiler_correctness_formally_proved": false,
+          "finite_witnesses_prove_all_inputs": false,
+          "whole_HIA_language_self_hosted": false
+        },
+        "counts": {
+          "checked_arithmetic_traps_per_compiler": 150,
+          "checked_cast_traps_per_compiler": 36,
+          "checks_passed": 1242,
+          "checks_total": 1242,
+          "compilers": 2,
+          "positive_programs_per_compiler": 138,
+          "rejections_per_compiler": 274,
+          "scalar_witnesses": 1183,
+          "shift_traps_per_compiler": 20,
+          "traps_per_compiler": 206
+        },
+        "original_sha256": "60dd7d250f205e0e7014dbcf2271ad5c31560be5e571edb1c57e3d2e6974db81",
+        "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+      },
+      "mcp": {
+        "all_checks_true": true,
+        "all_transport_stderr_empty": true,
+        "call_tools": {
+          "hia_adopt": 2,
+          "hia_artifact": 8,
+          "hia_candidate": 2,
+          "hia_context": 2,
+          "hia_describe": 1,
+          "hia_emit": 2,
+          "hia_evaluate": 1,
+          "hia_inspect": 1,
+          "hia_read": 16,
+          "hia_rollback": 1,
+          "hia_verify": 3
+        },
+        "calls": 39,
+        "checks": {
+          "actual_identity_image_accept_and_reject": true,
+          "actual_request_profile_and_helper_bound_report_retained": true,
+          "actual_tools_list_and_frozen_family_contract_match": true,
+          "common_catalog_and_native_installation": true,
+          "eleven_tool_scripted_loop": true,
+          "fixed_candidate_source_preserved": true,
+          "native_lease_survives_rollback_and_release_refuses": true,
+          "old_operation_observed_through_native_owner": true,
+          "restart_exact_replay_without_new_job": true,
+          "reviewed_and_current_runtime_catalog_original_controls": true,
+          "wrong_pin_unknown_keeps_original_job_across_restart": true
+        },
+        "claim_leaf_lifecycle_or_16_arm_controls": false,
+        "cleanup_errors": [],
+        "elapsed_ns": "114357007712",
+        "full_search_cost_complete": false,
+        "measurement_metric": "artifact_bytes",
+        "net_optimization_benefit_proved": false,
+        "no_top_level_leaf_or_arm_result_fields": true,
+        "original_report_sha256": "676869dc051161c3f1c1b7a1eba3ac3040dd31a38bb4b54e416592e9ca5fa7ad",
+        "planned_cases": 256,
+        "runtime_binary_sha256": "f06291b83a8c87673ad0ab8d6c8abc0ba6d017196b6a1e309eb575fe881b35b7",
+        "scope": {
+          "fresh_model_learning_test": false,
+          "native_helpers": [
+            "HEPTA_HIA_AGENT_IDENTITY_MANIFEST"
+          ],
+          "net_optimization_benefit_proved": false,
+          "production_deployed": false,
+          "transport": "actual_stdio_mcp_to_existing_owner_over_loopback_openssh",
+          "whole_worker_native": false,
+          "worker_json_and_journal": "hosted_python"
+        },
+        "selected_artifact_profiles": [
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          },
+          {
+            "id": "hia-artifact-v1",
+            "sha256": "4691376634a5f552959e0ff5b7e45b7e1b6b7bbc072218ac21e9d33f677e7f27"
+          }
+        ],
+        "status": "PASS",
+        "transport_protocol_records": [
+          92,
+          4,
+          6,
+          5
+        ],
+        "transport_sessions": 4
+      },
+      "original_job_id": 151050421953,
+      "original_run_id": 49104667596,
+      "schema": "hepta.audit.original-runtime-common-ci-readback.v1",
+      "scope": "Original official40ae×7e helper common run only; no119f qualification, no ordinary whole-native release, no ARM/leaf qualification transfer.",
+      "source_after": {
+        "hepta": {
+          "commit": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+          "tree": "79ab2458cdaed38d9da9e82bf6454c5ec4ad0eca"
+        },
+        "runtime": {
+          "commit": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "tree": "724c6bfa6ef32a6060a0de22ef32587f5b4b264a"
+        }
+      },
+      "source_before": {
+        "hepta": {
+          "commit": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+          "tree": "79ab2458cdaed38d9da9e82bf6454c5ec4ad0eca"
+        },
+        "runtime": {
+          "commit": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "tree": "724c6bfa6ef32a6060a0de22ef32587f5b4b264a"
+        }
+      },
+      "source_before_after_equal": true,
+      "stage_outcomes": {
+        "cold_cleanup_seconds": 3,
+        "cold_failure_does_not_suppress_independent_provider_tests": true,
+        "cold_wall_seconds": 180,
+        "hepta_source": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+        "original_stage_outcomes": {
+          "build": "success",
+          "cold": "success",
+          "integration": "success",
+          "language": "success",
+          "source_controls": "success"
+        },
+        "production_activated": false,
+        "runtime_source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+        "schema": "hepta.runtime.common-candidate-stages.v1",
+        "status": "PASS",
+        "whole_worker_native": false
+      },
+      "root_selected_original_readback": {
+        "schema": "hepta.audit.root-original-common-ci-subset-readback.v1",
+        "source_pair": {
+          "hepta": {
+            "commit": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+            "tree": "79ab2458cdaed38d9da9e82bf6454c5ec4ad0eca"
+          },
+          "runtime": {
+            "commit": "40ae83582389a2879a5c0d8299819a2046021a4e",
+            "tree": "724c6bfa6ef32a6060a0de22ef32587f5b4b264a"
+          }
+        },
+        "run_id": 49104667596,
+        "job_id": 151050421953,
+        "artifact_id": 16675762587,
+        "selected_archive_bytes": 918510,
+        "selected_archive_sha256": "70eb22b853814f73b53953833fba7c7a39468ce471928944e2fcd35b5713f6cc",
+        "selected_members": 24,
+        "all_selected_original_bytes_sha256_and_crc_match": true,
+        "cold_status": "COLD_SELFHOST_REPLAY_PASS",
+        "cold_budget_seconds": 180,
+        "cold_cleanup_seconds": 3,
+        "cold_wall_elapsed_ns": 161755698843,
+        "cold_generation_sha256": [
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+          "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+        ],
+        "language_status": "SELFHOST_LANGUAGE_COVERAGE_PASS",
+        "language_counts": {
+          "checked_arithmetic_traps_per_compiler": 150,
+          "checked_cast_traps_per_compiler": 36,
+          "checks_passed": 1242,
+          "checks_total": 1242,
+          "compilers": 2,
+          "positive_programs_per_compiler": 138,
+          "rejections_per_compiler": 274,
+          "scalar_witnesses": 1183,
+          "shift_traps_per_compiler": 20,
+          "traps_per_compiler": 206
+        },
+        "all_language_checks_true": true,
+        "language_assertions": {
+          "additional_native_execution": false,
+          "errors": [],
+          "failures": [],
+          "passed": true,
+          "report_sha256": "60dd7d250f205e0e7014dbcf2271ad5c31560be5e571edb1c57e3d2e6974db81",
+          "schema": "hepta.hia.selfhost-language-native-assertions.v1",
+          "skipped": [],
+          "tests_run": 10
+        },
+        "mcp_status": "PASS",
+        "mcp_checks": {
+          "actual_identity_image_accept_and_reject": true,
+          "actual_request_profile_and_helper_bound_report_retained": true,
+          "actual_tools_list_and_frozen_family_contract_match": true,
+          "common_catalog_and_native_installation": true,
+          "eleven_tool_scripted_loop": true,
+          "fixed_candidate_source_preserved": true,
+          "native_lease_survives_rollback_and_release_refuses": true,
+          "old_operation_observed_through_native_owner": true,
+          "restart_exact_replay_without_new_job": true,
+          "reviewed_and_current_runtime_catalog_original_controls": true,
+          "wrong_pin_unknown_keeps_original_job_across_restart": true
+        },
+        "mcp_calls": 39,
+        "mcp_transport_sessions": 4,
+        "mcp_scope": {
+          "fresh_model_learning_test": false,
+          "native_helpers": [
+            "HEPTA_HIA_AGENT_IDENTITY_MANIFEST"
+          ],
+          "net_optimization_benefit_proved": false,
+          "production_deployed": false,
+          "transport": "actual_stdio_mcp_to_existing_owner_over_loopback_openssh",
+          "whole_worker_native": false,
+          "worker_json_and_journal": "hosted_python"
+        },
+        "source_before_after_equal": true,
+        "scope": "Root readback of 24 complete selected original members; full 69,178,674-byte artifact identity and 2,002-member CRC validation independently performed by platform reviewer, not downloaded a second time by root."
+      },
+      "root_selected_original_readback_sha256": "8360fc59180dfebaf22c7d77d15a49a560924a072b455a84d0c062da05ac4d3f",
+      "evidence_path": "docs/audit/evidence/runtime-40ae-common-original-ci-49104667596"
     }
   },
   "arm_native_candidate": {
@@ -5209,6 +5516,307 @@
       "known_qualified_matching_nested_cold_must_be_reused_without_duplicate_run": true,
       "evidence_commit": "9357680db3de7e60f12fb62ed5e234fc7ae8ddc2",
       "path": "docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.md"
+    },
+    "retained_c703_original_qualification_review": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "tree": "8bd22ba053564a0d85b8f9915cd90c53462cf924",
+      "review_sha256": "1c33234484691bd416fce713baec27e244b81f46f8ac7720264fdb68e15f6be1",
+      "review_bytes": 21061,
+      "root_full_review_and_original_chain_build_default_failure_read": true,
+      "source_inputs_rehashed": 1885,
+      "source_input_mismatches": 0,
+      "original_child_receipts_rehashed": 31,
+      "complete_cold_phase_archives": 60,
+      "complete_cold_phase_archive_bytes": 631395381,
+      "capsule": {
+        "bytes": 2511700,
+        "sha256": "cfac20a2000bf39a070d7900cfd85333ba8cfca810cc1c0a2e88a30b68b8760e",
+        "members": 134
+      },
+      "stages": [
+        {
+          "name": "source_generation_preparation",
+          "status": "PASS",
+          "receipt": "preparation-c7030906/report.json",
+          "calls": 11,
+          "phase_count": 60,
+          "source_count": 1885,
+          "qualification_nodes": 479890,
+          "changed_sources": 0,
+          "changed_development_artifacts": 0,
+          "plan_regeneration_twice_exact": true,
+          "development_authoring": true,
+          "qualification_scope": "Generators, current Worker source authority and native contract preparation; distinct from 14-graph hia_native_final_release_prepare.prepare."
+        },
+        {
+          "name": "seven_stage_native_construction",
+          "status": "PASS",
+          "receipt": "build-c7030906/qualification.json",
+          "stages": 7,
+          "installed_count": 51,
+          "wall_seconds": 55.567312158,
+          "nested_seconds": 39.104767466,
+          "limits": {
+            "native": 180,
+            "cleanup": 3,
+            "outer_observer": 360
+          },
+          "target_or_successor_compiler_used": false,
+          "no_python_or_host_compiler_descendant": true
+        },
+        {
+          "name": "native_cold",
+          "status": "NATIVE_COLD_SELFHOST_REPLAY_PASS",
+          "receipt": "cold-storage-c7030906/cold/final-cold.json",
+          "checks": 14,
+          "checks_all_true": true,
+          "phases": 60,
+          "phase_returncodes_all_zero": true,
+          "families": 19,
+          "both_original_and_modified": true,
+          "qualification_nodes": 479890,
+          "limits": {
+            "qualification": 180,
+            "cleanup": 3
+          },
+          "wall_seconds": 95.147519773,
+          "nested_seconds": 79.441290693,
+          "generations": {
+            "B0": {
+              "bytes": 583856,
+              "sha256": "a6856bf889f225a8a106eda90dfa5b4dd6be2996a8572d532b7cafec82a65ab5"
+            },
+            "B1": {
+              "bytes": 646696,
+              "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+            },
+            "B2": {
+              "bytes": 646696,
+              "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+            },
+            "B3": {
+              "bytes": 646696,
+              "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+            },
+            "M1": {
+              "bytes": 646696,
+              "sha256": "89625c9a2f2157c24a6b9ce22321242b35cb21ecad0717dd8e539dd467e3f736"
+            },
+            "M2": {
+              "bytes": 646696,
+              "sha256": "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+            },
+            "M3": {
+              "bytes": 646696,
+              "sha256": "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+            }
+          },
+          "scheduler": {
+            "archive_workers": 1,
+            "max_pending_archives": 2,
+            "max_unsealed_phases": 4,
+            "peak_archive_workers": 1,
+            "peak_pending_archives": 2,
+            "peak_phase_workers": 2,
+            "peak_unsealed_phases": 4,
+            "phase_workers": 2
+          }
+        },
+        {
+          "name": "post_bootstrap",
+          "status": "PASS",
+          "receipt": "chain-c7030906/qualification.json#/post_bootstrap",
+          "stages": 1,
+          "nodes": 2133,
+          "native_descendants_only": true,
+          "wall_seconds": 28.258919194
+        },
+        {
+          "name": "ordinary_release_install_and_installed_rebuild",
+          "status": "PASS",
+          "receipt": "chain-c7030906/qualification.json",
+          "command_count": 6,
+          "all_returncodes_zero": true,
+          "all_original_command_leaders_and_groups_terminal": true,
+          "ordinary_seconds": 921.647851705,
+          "installed_rebuild_seconds": 954.56306649,
+          "limits": {
+            "ordinary_native_seconds": 1800,
+            "ordinary_outer_observer_seconds": 1830
+          },
+          "release": {
+            "bytes": 335935291,
+            "sha256": "0c188b42a90436b27748d5d0faf1486b9bcdea0a0da104056b2dbab3715c99c0",
+            "members": 373,
+            "volumes": 2
+          },
+          "installed_whole_source_rebuild_passed": true
+        },
+        {
+          "name": "native_wheel_and_supplied_artifact_install",
+          "status": "PASS",
+          "receipt": "native-wheel-install-c7030906/result.json",
+          "wheel_bytes": 335992245,
+          "wheel_sha256": "dd4a2bc275a892a9bb3173e07d4d6db7eff933814b0dc2e7b3abd7a98056a57d",
+          "installed_members": 380,
+          "command_members": 373,
+          "original_cli_cases": 7,
+          "ordinary_vs_installed_processes": 14,
+          "per_cli_limit_seconds": 60,
+          "expected_bad_command_exit": 2,
+          "all_pairs_equal": true,
+          "no_hosted_runtime_files": true,
+          "python_import_api_provided": false,
+          "worker_business_qualified": false
+        },
+        {
+          "name": "actual_public_default_and_false_pep517",
+          "status": "FAIL",
+          "receipt": "actual-default-builds-c7030906/result.json",
+          "completed_cases": 0,
+          "failed_case": "omitted",
+          "explicit_false": "not reached in this attempt",
+          "original_owner": {
+            "argv": [
+              "$RETAINED_C703_TASK_ROOT/source/native/frontend/linux-x86_64/bin/hia-native-distribution",
+              "--source",
+              "$RETAINED_C703_TASK_ROOT/source",
+              "--bootstrap",
+              "$RETAINED_C703_TASK_ROOT/source/native/bootstrap/linux-x86_64/bin",
+              "--frontend",
+              "$RETAINED_C703_TASK_ROOT/source/native/frontend/linux-x86_64/bin",
+              "--output",
+              "$RETAINED_C703_TASK_ROOT/actual-default-builds-c7030906/omitted/work-0/cold.native-cold",
+              "--cold-only"
+            ],
+            "cleanup_confirmed": true,
+            "cleanup_elapsed_ns": 21649,
+            "cleanup_wall_limit_seconds": 3,
+            "elapsed_ns": 3208894779,
+            "label": "native-owner",
+            "leader_terminal": true,
+            "native_descendants_only": false,
+            "native_started": true,
+            "pid": 2648892,
+            "returncode": 74,
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "terminal": true,
+            "timed_out": false,
+            "timeout_seconds": 756,
+            "trace_preflight": {
+              "argv": [
+                "/usr/bin/strace",
+                "-D",
+                "-f",
+                "--seccomp-bpf",
+                "-qq",
+                "-e",
+                "trace=execve,execveat",
+                "-o",
+                "$RETAINED_C703_TASK_ROOT/actual-default-builds-c7030906/omitted/work-0/cold.native-cold.observer/native-owner.trace-preflight.exec.trace",
+                "--",
+                "/usr/bin/true"
+              ],
+              "cleanup_wall_limit_seconds": 3,
+              "elapsed_ns": 16025863,
+              "leader_terminal": true,
+              "native_qualification_claimed": false,
+              "passed": true,
+              "pid": 2648886,
+              "returncode": 0,
+              "scope": "trace_capability_only",
+              "stderr": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "terminal": true,
+              "trace": {
+                "bytes": 84,
+                "sha256": "ae519e7cbcdf7f50bf572818b229a20d7a4d85f673f83e3a771b575ecc501d1b"
+              },
+              "wall_limit_seconds": 5
+            }
+          },
+          "diagnosis": "The committed bootstrap/front-end package is still pinned to 5fcd5de0. The old hia-cold-build refuses current c703 authority/recipe; original trace observes child exit 65 then coordinator exit 74."
+        },
+        {
+          "name": "ordinary_14_graph_authoring_prepare",
+          "status": "NOT_ESTABLISHED_BY_THESE_RECEIPTS",
+          "entry": "tools/hia_native_final_release_prepare.py::prepare(root,write=False)",
+          "distinct_from": "tools/hia_native_cold_prepare.py and its 11 calls"
+        },
+        {
+          "name": "whole_worker_mcp_activation_retirement",
+          "status": "OPEN",
+          "basis": "Whole Worker, MCP/public facade and final legacy retirement remain separate gates.",
+          "whole_native_delivery_qualified": false,
+          "whole_stack_rewritten_in_hia": false,
+          "production_activated": false
+        }
+      ],
+      "limitations": [
+        "Original durable controller job IDs were not present in the reviewed c703 summary receipts. Original observer PIDs, timing, terminal/cleanup assertions, full raw command stdout/stderr/exec traces and binary receipts are retained.",
+        "False whole-delivery claims are retained and are not relabelled as failures of a narrower passed gate.",
+        "No c703 qualification is transferred to cfa or any other successor.",
+        "native_descendants_only=false in the failed public observer is its initial value; code returns on the nonzero owner exit before descendant validation. It does not itself show a Python descendant."
+      ],
+      "default_failure_root_cause": {
+        "child_exit": 65,
+        "coordinator_exit": 74,
+        "old_bootstrap_source": "5fcd5de0c5ca1aef522cf9d1ca3aab3c0cd6154a",
+        "old_bootstrap_manifest_sha256": "38a9cb49ee2e89b99ccc413f30b445b4e8e12095eff8b7b4e9edda6d38af12ea",
+        "old_frontend_manifest_sha256": "4ef1302153a735b7cc907fe443ce31fa3ec66d586b628e228f04789f28f4e635",
+        "original_trace_sha256": "b4deebb51ebb166dbddf5f233865ee323c3bd0763180d5f1b360dea63939cb87",
+        "current_cfa_manifests_still_equal_old": true,
+        "repair_status": "IN_PROGRESS_NORMAL_SAME_SOURCE_PROJECTION_NO_GUARDS_WEAKENED"
+      }
+    },
+    "cfa_ordinary_prepare": {
+      "source": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+      "tree": "a231e79c10b95124ce9b7141d7a43da5366383b6",
+      "status": "ORIGINAL_V2_FAILED_CURRENT_PROOF_GRAPH_BINDING_REPAIR_IN_PROGRESS",
+      "source_files": 10976,
+      "source_bytes": 691939475,
+      "source_manifest_sha256": "674b4b0a03ffa1ee2a05b424cbc2fe7c90b1a83a72fab5f86b42ce0718612704",
+      "original_budget_seconds": 1830,
+      "cleanup_seconds": 3,
+      "failed_entry": "tools/hia_native_final_release_prepare.py::ProofReader.__init__",
+      "original_error": "current physical proof graph is not the explicit 943-node successor",
+      "graph_nodes_current_and_previous": 943,
+      "publications": 4,
+      "source_and_physical_identity_unchanged": true,
+      "owner_cleanup_complete": true,
+      "original_v1_mode_precondition_failure_retained": true,
+      "new_source_qualification": false,
+      "root_old_reader_and_declared_current_consumer_source_read": true,
+      "original_result": {
+        "bytes": 8355,
+        "sha256": "fb403b0b6453786efeb0c338ed83ff22692b0a04e9b3716e9e7310e39aa0469f"
+      },
+      "original_owner": {
+        "bytes": 1498,
+        "sha256": "7ffeeb10440b8861bd5412461d42d70dce8f45176df6c04d1552ff3f1fc8161a",
+        "returncode": 1,
+        "status": "QUALIFICATION_FAILED",
+        "timed_out": false,
+        "complete": true
+      },
+      "original_stderr": {
+        "bytes": 1585,
+        "sha256": "1446d5bcdd610b600672dba126ec1624df7c9e9a746ebba3586d1cae0abec03f"
+      },
+      "root_complete_original_result_owner_stderr_read": true
     }
   },
   "ndu": {
@@ -6111,7 +6719,16 @@
       "arm_sat": 8,
       "arm_unsat": 32,
       "arm_original_obligation_report_sha256": "1375e3905c1198b1f885a7dcf0b7fea6e1c1e164191bb78df8b3ab6ac04b54e9",
-      "root_all_result_expected_and_scope_checked": true
+      "root_all_result_expected_and_scope_checked": true,
+      "public_originals": {
+        "commit": "fc12397baf6b0a33d326cc2f8cbcdb1e0cc7117c",
+        "tree": "021c0dd753d05bbb634d2f21eeda58b3d70a7537",
+        "path": "docs/audits/hia-common-local-40ae-7e-20261213-38b4",
+        "published_file_count": 65,
+        "manifest_sha256": "473e5b06c714df010022469f3c67c5fdd2b9dfb22cae7e572d002ef876d19581",
+        "root_complete_public_readme_manifest_and_final_summary_read": true,
+        "root_final_summary_sha256_verified": true
+      }
     },
     "whole_rust_original_job": "1a26f435737-10ced-13669",
     "joint_cost_ledger": {
@@ -6657,8 +7274,8 @@
       "parent": "40ae83582389a2879a5c0d8299819a2046021a4e",
       "paired_hepta": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
       "original_full_job": "1a26f72cead-10ced-13986",
-      "status": "ALL_FEATURES_PASS_NO_DEFAULT_RUNNING",
-      "no_default_status": "STARTED",
+      "status": "LOCAL_ORIGINAL_RUST_TESTS_PASS_NOT_FULL_CI",
+      "no_default_status": "PASS",
       "original_source_manifest": {
         "files": 5365,
         "object_format": "sha1",
@@ -7079,7 +7696,286 @@
         }
       },
       "first_mode_original_report_sha256": "96546239c696d68223ab5c1d8d6926eb2f50b714d3dc2b60f69b495e1c000a3a",
-      "root_complete_first_mode_report_read": true
+      "root_complete_first_mode_report_read": true,
+      "no_default": {
+        "passed": 2736,
+        "failed": 0,
+        "skipped": 34,
+        "reported_test_seconds": 366.911,
+        "full_command_seconds": 1254.93,
+        "log_bytes": 414271,
+        "log_sha256": "cf35fb1c96d123913c4b2cc0db63402da58dc5c941d9fc695b717302a5ebdee2"
+      },
+      "final_report_sha256": "ae0b45bf8410e7d4ca031269e7b40a8e5585de24eabd03328e64b4b80c7c931d",
+      "final_report_bytes": 6835,
+      "final_report": {
+        "build_cache_provenance": {
+          "cache_is_not_qualification": true,
+          "initial_source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "normal_cargo_rebuild_of_changed_inputs_required": true,
+          "original_debug_profiles": true,
+          "target": "$ROG_TASK_ROOT/runtime-common-arm-leaf-full-target-40ae-38b4"
+        },
+        "cleanup_reserve_seconds": 10,
+        "commands": [
+          {
+            "command": [
+              "cargo",
+              "nextest",
+              "run",
+              "--locked",
+              "--all-targets",
+              "--all-features",
+              "--test-threads",
+              "1",
+              "--retries",
+              "0",
+              "--no-fail-fast"
+            ],
+            "duration_seconds": 1296.987,
+            "exit_code": 0,
+            "log": "test_all_features.log",
+            "log_bytes": 419393,
+            "log_sha256": "98c779b669e1fa829498dab57a15d905e07c9f48073067c4b8957f7cf32bcdce",
+            "name": "test_all_features",
+            "original_summary_lines": [
+              "    Starting 2781 tests across 20 binaries (46 tests skipped)",
+              "     Summary [ 360.394s] 2781 tests run: 2781 passed, 46 skipped"
+            ],
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "cargo",
+              "nextest",
+              "run",
+              "--locked",
+              "--all-targets",
+              "--no-default-features",
+              "--test-threads",
+              "1",
+              "--retries",
+              "0",
+              "--no-fail-fast"
+            ],
+            "duration_seconds": 1254.93,
+            "exit_code": 0,
+            "log": "test_no_default_features.log",
+            "log_bytes": 414271,
+            "log_sha256": "cf35fb1c96d123913c4b2cc0db63402da58dc5c941d9fc695b717302a5ebdee2",
+            "name": "test_no_default_features",
+            "original_summary_lines": [
+              "    Starting 2736 tests across 19 binaries (34 tests skipped)",
+              "     Summary [ 366.911s] 2736 tests run: 2736 passed, 34 skipped"
+            ],
+            "outcome": "pass"
+          }
+        ],
+        "current_command": "test_no_default_features",
+        "debug_profile_overrides_present": false,
+        "elapsed_seconds": 2554.488297128002,
+        "environment": {
+          "CARGO_BUILD_JOBS": "1",
+          "CARGO_INCREMENTAL": "0",
+          "CARGO_TARGET_DIR": "$ROG_TASK_ROOT/runtime-common-arm-leaf-full-target-40ae-38b4",
+          "CARGO_TERM_COLOR": "never",
+          "GIT_CONFIG_GLOBAL": "/dev/null",
+          "GIT_CONFIG_NOSYSTEM": "1",
+          "GIT_NO_REPLACE_OBJECTS": "1",
+          "RUSTUP_TOOLCHAIN": "1.95.0",
+          "TMPDIR": "$RUNTIME_SHORT_TMPDIR"
+        },
+        "predecessor": {
+          "all_features": {
+            "failed": 14,
+            "passed": 2767,
+            "run": 2781,
+            "skipped": 46
+          },
+          "job": "1a26f435737-10ced-13669",
+          "no_default_features": "NOT_RUN",
+          "report_sha256": "da9c3f11e6db628b7f9955068a2c32d0bb7d002b204f4b91e2288f1a3b9cb73d",
+          "source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "status": "HOLD"
+        },
+        "preparation_fix": {
+          "available_bytes": 273555169280,
+          "base": "$RUNTIME_SHORT_TMPDIR",
+          "base_bytes": 19,
+          "bound_socket_bytes": 103,
+          "changed_path": "src/mcp/rea_evidence_file_tests.rs",
+          "mode": "0o700",
+          "new_file_sha256": "567d842149d927739762d0d60a914457129126feb0d2fa7242d9b45f465a10c2",
+          "original_corpus_bytes": 8392715,
+          "original_corpus_sha256": "49125845856c7d0a224a474da0e6b4492d8c4ccc0bef3b7750e02feca2494dbe",
+          "probe_cleanup_confirmed": true,
+          "same_filesystem_as_task": true,
+          "schema": "hepta.audit.short-owned-test-temp-preflight.v1",
+          "socket_bound": true,
+          "source_base": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "status": "PASS",
+          "uid": 1000
+        },
+        "resources_before": {
+          "available_disk_bytes": 273520193536,
+          "cargo_jobs": 1,
+          "memory_bytes": {
+            "MemAvailable": 19517571072,
+            "MemTotal": 131738951680,
+            "SwapFree": 94208,
+            "SwapTotal": 8589930496
+          },
+          "requested_cpu_quota_percent": 400,
+          "requested_memory_max_bytes": 8589934592
+        },
+        "runner": {
+          "path": "$ROG_TASK_ROOT/audit-rust-tools/bin/cargo-nextest",
+          "sha256": "e5a7a990c08c34dec5184f30fc3cbc21860f0a0dc89d0aa09efd19b53e910aa8",
+          "version": "0.9.137"
+        },
+        "schema": "hepta.audit.runtime-original-rust-test-commands.v1",
+        "scope": {
+          "full_CI_qualified": false,
+          "local_actual_commands": true,
+          "normal_debug_profiles_retained": true,
+          "production_authority": false,
+          "prospective_merge_qualified": false,
+          "retry_count": 0,
+          "test_threads": 1
+        },
+        "source_after": {
+          "files": 5365,
+          "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5",
+          "unchanged": true
+        },
+        "source_before": {
+          "files": 5365,
+          "object_format": "sha1",
+          "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5"
+        },
+        "source_commit": "119f8f8ee173f1142f689e028a717f79f25ab121",
+        "source_guard_sha256": "c2d932a528a7dd8c79a825be5aa94b7ea358cda38680a563b9d18a503cc8fa4f",
+        "source_tree": "38effbc7aad12a68dc3f91df46e3b6e08ff20cab",
+        "status": "LOCAL_ORIGINAL_RUST_TESTS_PASS_NOT_FULL_CI",
+        "supervisor_budget_seconds": 9000,
+        "versions": [
+          {
+            "command": [
+              "rustc",
+              "--version"
+            ],
+            "duration_seconds": 0.077,
+            "exit_code": 0,
+            "log": "rustc-version.log",
+            "log_bytes": 36,
+            "log_sha256": "f4d034f5660bb49f22bfcba3f3445be67e25b704c193ff421b53863b4faee148",
+            "name": "rustc",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "cargo",
+              "--version"
+            ],
+            "duration_seconds": 0.051,
+            "exit_code": 0,
+            "log": "cargo-version.log",
+            "log_bytes": 36,
+            "log_sha256": "c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5",
+            "name": "cargo",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "cargo",
+              "nextest",
+              "--version"
+            ],
+            "duration_seconds": 0.025,
+            "exit_code": 0,
+            "log": "nextest-version.log",
+            "log_bytes": 171,
+            "log_sha256": "f9bbf8f98ffb4c662e103de86c7afbec7f846fb9eb4b8cb7e5d5e9c05a06ee8e",
+            "name": "nextest",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "rg",
+              "--version"
+            ],
+            "duration_seconds": 0.026,
+            "exit_code": 0,
+            "log": "ripgrep-version.log",
+            "log_bytes": 143,
+            "log_sha256": "2f910a4a75f3996e64897acb6fa8af5c0d5ed311339743746d30c8f7c8f82fb8",
+            "name": "ripgrep",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "import jsonschema; print(jsonschema.__version__)"
+            ],
+            "duration_seconds": 0.101,
+            "exit_code": 0,
+            "log": "python-jsonschema-version.log",
+            "log_bytes": 194,
+            "log_sha256": "660851d21bb5255558f453573ce84759e4b1a42c6a55e2270023fb16144f8a9a",
+            "name": "python-jsonschema",
+            "outcome": "pass"
+          }
+        ],
+        "worktree": "$ROG_TASK_ROOT/runtime-common-arm-leaf-tempfix-38b4"
+      },
+      "authoritative_terminal": {
+        "at_unix_ms": 1797168681421,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a26f72cead-10ced-13986",
+        "launch_nonce": "617903f25ea7891e3b9618c6c745573f",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 1384,
+            "stored": 1384
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "authoritative_terminal_sha256": "51899f4f08a3fba0c93972dfcbc4b01a3ac865c1c067d7fb3c8ed08691c6ee27",
+      "root_complete_final_original_report_and_status_read": true,
+      "entire_two_mode_local_test_gate_passed": true,
+      "total_seconds": 2554.488297128002,
+      "source_after": {
+        "files": 5365,
+        "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5",
+        "unchanged": true
+      }
     }
   },
   "source_assertion_successor": {
