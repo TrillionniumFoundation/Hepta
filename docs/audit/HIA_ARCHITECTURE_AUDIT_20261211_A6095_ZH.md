@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T00:59:17Z。Keyword 原完整 CI、Runtime HIA95 双模式与 common/audited 集成已通过；Typed EOF 修复后实际元数据作业成功，原始产物正在读取；Runtime 大测试唯一失败和平台适配继续修复。最新实施见第 16 节。较早各节保留原始源码、时间和结果，不代表当前待办。
+后续状态快照：2026-12-13T02:41:28Z。Typed 原始元数据已完整验收并发布产品9e6/PR1297，专项资格链7974正在排队；Runtime b5af原PR两条分支的两种特性模式及release均通过，旧push失败保留，23aa修复独立验证中；Host048与consumer环境修复已发布。最新实施见第17节。较早各节保留原始源码、时间和结果，不代表当前待办。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -897,3 +897,77 @@ Consumer 六份作者源码已独立复核；官方契约 metadata controller68f
 Consumer68f在c.tool(sys.executable)读取托管Python时被private-file的regular/nlink/owner/mode/size合取检查拒绝。原日志无具体stat，子条件未知；commands=[]，TASK尚未创建，官方生成skipped，后续collector/upload因无目录文件失败，artifact0。新稿为固定预安装Python/Git建立明确工具类别并保全早期stat/异常；私有输入守卫、产品官方生成器、预算和final7保持。Root与独立二审完成后已发布1e3c635/tree5f6784，控制器父68f、产品仍独立bd2；run49048104219读取时queued。21 hunks严格重放、十文件完整GET，启用只改workflow/plan/manifest；还没有新最终七文件产品或设备结果。[修复启用](evidence/048744-six-owner/consumer-tools-repair-activation.json)。[原失败完整核对](evidence/048744-six-owner/consumer-original-tool-identity-failure.json)。
 
 结构化报告将旧blockers移入明确历史字段，再更新当前数组；第15.3标题已澄清“产品提交与树仍未生成”，已知基线父bd2不再写成未知。当前继续Typed成功原件→实际产品→Source32/cold/Native6、平台失败原件与修复→新22对象→设备、Runtime唯一原broad失败修复与parity缺项，再将helper-v2绑定实际产品。全套HIA作者源、一般模块/内存/资源/CFG、产品恢复、完整平台接口、实现级证明及全成本NDU/性能仍开放。
+
+
+## 17. Typed 产品发布、Runtime 原 PR 通过及平台环境修复
+
+本节快照：**2026-12-13T02:41:28Z**。这是当前状态；第15、16节的“待读取”“排队”“尚未生成产品”等描述保留历史含义。新增代码、原始产物验收、功能资格与部署分别记录。
+
+### 17.1 Typed 完整原始元数据已验收，实际产品已发布
+
+原e06控制器run49046932070/job150866495205的artifact16647163493现已完整读取。ZIP为4,565,316字节，SHA256为`a3a294120d424554df7691a8e269c6b01ca62e3d89fedba4987f29274df40e2a`；164个成员合计14,947,870原始字节，全部经过结构、CRC及SHA核对。运输包对相同内容去重为86个对象，不改变164个原始成员。完整42条命令、84份stdout/stderr保留，所有返回码为0，无timeout；两轮官方生成结果一致。完整Git索引、16个最终文件、全部源码及1040文件closure分别核对。[原始索引](evidence/module-successors/typed-eof-original-index.json)、[原始ZIP](evidence/module-successors/typed-eof-original.zip)。
+
+| 项目 | 实际身份 |
+| --- | --- |
+| 产品提交 | `9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1` |
+| 产品完整tree | `aecd65cf36d4d9ad3096b9f843591550da30e7f4` |
+| 唯一父提交 | `bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab` |
+| 变更 |16文件，13作者文件及3正式生成文件 |
+| 完整源码 |3237文件，85,070,975字节 |
+| 自举声明closure |1039 authority文件加契约本身，共1040 |
+| 审阅入口 |[草稿PR1297](https://github.com/TrillionniumFoundation/Hepta/pull/1297) |
+
+16个blob及完整tree、commit、branch和PR均远端回读核实。[Root验收](evidence/module-successors/typed-product-root-acceptance.json)、[独立验收](evidence/module-successors/typed-product-independent-acceptance.json)。二进制ZIP由已核对原始字节创建Git blob，返回内容寻址身份一致；文本工具不支持二进制blob全文UTF-8回读，未将该检查写成已完成。
+
+本次扩展是Linux x86-64纯标量模块：HIA原生类型签名、跨模块call、符号和重定位。支持u64、usize、u32、u8、bool、u16，最多16参数、单一结果；HIA处理接口匹配和最终代码/重定位，Python仍负责准入、封装和发布。资源、能力、借用、返回loan、一般效果、分支、多结果、带符号类型、递归及导入环不在该profile。它推动模块闭环，尚不能证明整套Core或所有语义自举。
+
+旧a57的EOF失败、一次零字节日志运输失败和首次164成员策略拒绝均保留。原metadata中的历史后代清单完整性仍为false，不因命令成功而改写。
+
+### 17.2 Typed 专项资格绑定实际9e6
+
+控制提交`7974d68b031475285fd615c43073d1a16795dd50`，tree`5ee0dbf6995e1a41a433b085cc7e1d892d8d783d`，唯一父提交为9e6。13控制文件、11元数据原件均核对；3份原API逐字一致、8份artifact成员hash一致。启用只改workflow开关、plan开关及状态，六个正式方法不变。[Root启用记录](evidence/module-successors/typed-qualification-root-activation.json)。
+
+[run49056849391](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49056849391)排队中，顺序为Source32 → 一次同源码的全新官方cold → Native6。原预算保持Source120秒、cold180秒、Native整体180秒/命令150秒、compiler20秒、自有ELF/u64子进程2秒、cleanup3秒。新runner环境必须实际观察，不能继承父版本的通过值。完整Core Source门仍在普通产品CI无条件保留，metadata中的DEFERRED/PENDING不等于通过。**截至本快照，9e6的Source32/cold/Native6尚未通过。**
+
+### 17.3 Runtime 原PR两条分支通过，旧push失败保留
+
+原b5af PR run49039216252已SUCCESS。exact-head job150841336639实际checkout为b5af；prospective-merge job150841336951实际checkout为7b1444c，tree与b5af的46cca9完全一致，父提交为93269和b5af。两条分支分别完成以下原始门：[汇总](evidence/runtime-successors/six-owner-original-pr-both.json)、[exact原日志](evidence/runtime-successors/six-owner-original-pr-exact.log)、[merge原日志](evidence/runtime-successors/six-owner-original-pr-merge.log)。
+
+| 原门 | exact与merge各自的实际结果 |
+| --- | --- |
+| CI contract |6通过 |
+| all-features |2794通过，0失败，46跳过 |
+| no-default-features |2749通过，0失败，34跳过 |
+| HIA与信任测试 |每模式95/95与12/12，逐名核对 |
+| release取消/恢复 |通过 |
+| release背压 |通过 |
+
+两条release实际二进制SHA256相同，为`c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92`。但原push49039188709仍是2793通过/1失败：取消测试在准入时报告owner record长度不安全，实际数字未保留；后续no-default/release被跳过。同一旧fixture在PR通过不能消除该不稳定性。
+
+修复`23aa91f83e29c2da9f7cf70516b797fdf91fac92`、tree`fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f`已发布到[PR460](https://github.com/TrillionniumFoundation/hepta-runtime/pull/460)。仅测试文件增加注释及`record.flush().await.unwrap()`，在drop及另一标准FD读取前等待Tokio排队写入完成。没有削弱owner检查、断言或时限，也不将flush称为崩溃持久性保证。该新源码自己的普通CI仍独立进行，不能借用b5af结果。[精确作者稿与依据](evidence/runtime-successors/cancellation-fixture-flush-authoring.json)。
+
+真实b5af parity CLI已在run49048286105/job150870912198执行：实际exit3、stdout1329字节、stderr0、耗时3.176307829999999秒，229 OPEN/0 qualified/NOT_REVERIFIED。退出3与不满足parity的内容均完整保留，不能称作229工具资格通过；Source136仍disabled/unexecuted。[实际CLI证据](evidence/runtime-successors/real-parity-cli-original.json)、[完整日志](evidence/runtime-successors/real-parity-cli-original.log)。
+
+### 17.4 平台修复：先恢复运行环境，再跑原正式方法
+
+f390 producer原run49045952501仍FAIL，生产步骤SKIPPED。19个artifact成员已完整读取，原ZIP287,105字节。5条Git命令成功后，`current_ref(..., trusted_python=True)`被原复合文件守卫拒绝；守卫要求常规文件、root所有者、无022写权限及大小边界，但原记录未保存Python stat，因此**具体失败条件UNKNOWN**。[原始ZIP](evidence/048744-six-owner/hosted-producer-v2-original.zip)。不能用另一个consumer作业的stat补填这次缺失。
+
+新控制器`647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6`、tree`12ba1db973a27b61c964a6291ebb74d2277e8f79`，唯一父提交048，已发布；[run49056982464](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49056982464)排队中。新prepare首先测量固定解释器的实际字节、路径和stat；符合原守卫的文件不修改。确有需要时，只允许在实际GitHub托管runner上、实际非交互sudo授权成立后，对同一固定文件FD改UID为0、去掉022写权限，保持全部文件字节及其他禁止变更的metadata一致。随后重新通过原trusted-Python守卫和原封闭环境启动探针。[Root启用记录](evidence/048744-six-owner/hosted-producer-v3-root-activation.json)、[独立审计](evidence/048744-six-owner/hosted-producer-v3-independent.json)。
+
+六个正式方法及958字节methods清单逐字不变；90/10/3 metadata预算、180+3正式owner、210外层transport和660入口时限保持。sudo/工具/UID/前后stat均待实际测量；普通wrapper没有证明root后代全部清理，因此该字段继续false。环境准备成功也不能代替22个目标对象和真实设备执行。
+
+另一条consumer原1e3c/run49048104219实际记录uid1001、nlink1、17,856字节Python、mode0777，准确失败项是`not mode & 0o022`。新`dc77a35d14dba210949cdfcbeb375b06372a6c17`、tree`a42c813daacdeb28de725b06ba60479846cd3ede`，唯一父1e3c，允许实际同UID单link文件的0777→0755收紧并完整比较同FD前后字节/stat。[原失败](evidence/048744-six-owner/consumer-tools-original-failure.json)、[修复启用](evidence/048744-six-owner/consumer-mode-root-activation.json)。[run49052079042](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49052079042)仍排队；旧68f未保留stat的失败继续UNKNOWN。
+
+截至快照，新ARM目标对象0、新设备执行0。历史11程序/868输入和另一个源码身份的六设备5208结果均未被当作新源码的平台验收。
+
+### 17.5 下一步代码闭环及未闭合目标
+
+helper-v2的15作者文件已绑定实际9e6父树，8个现存before逐字匹配、7个新增路径确实不存在，Typed旧测试的EOF变化不影响这15个文件。[实际before复核](evidence/module-successors/helper-v2-actual-typed-before.json)。六文件metadata控制器已写完，严格6路径43hunks；固定输入保留15作者文件，使用原180+3 owner、30/15子命令、prepare60及collector60/32MiB/512/3072边界。双disabled开关经过独立审查后已开启，实际控制提交为`5714195b02ac093c3225a81a31b6a6d63925b2db`、tree`8d276a1e058cd230de5a35b93f8b0a503e05db82`，唯一父提交9e6；[run49057464552](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49057464552)排队中。[Root启用记录](evidence/module-successors/helper-v2-metadata-root-activation.json)、[独立审计](evidence/module-successors/helper-v2-metadata-independent.json)。预计18最终文件、3245源码、1048closure、73component仅是待执行断言；预计38Source/10Native的loader也未运行。不能将纯静态差异审计写成生成或机器码通过。
+
+后续实际顺序是：完成9e6自身Source/cold/Native及普通Core门；运行helper元数据并读取原始输出后，才发布其真实产品和独立资格；读取两条平台修复的原结果，再处理具体阻断。一般memory/resource/CFG、规范HIA作者入口、剩余Python/Rust所有权、持久性与恢复、完整目标ABI和手机系统接口、实现级证明、计入全部搜索成本的真实NDU收益继续开放。
+
+“绝对安全”“所有程序都快于Rust/C++”“一份通用二进制覆盖所有设备”没有被列为能用几个测试关闭的工程事实。它们仍按第1—10节的模型、适用条件和证据边界回答。
+
+本轮独立main读取仍为Hepta`4eb5d1242f49745f5bceb2134e2db5f189952478`与Runtime`7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d`。[原API比较](evidence/current-main-ref-comparison.json)。所有新源码保持审阅分支/草稿PR；未合并main，未激活生产。这次文档提交自身不是产品资格。
+
+本次新控制器的实际commit/ref/run/job原API见[发布与排队原件](evidence/v18-publication-and-queue-receipt.json)；23aa原push/PR exact于02:39:33 UTC均进入no-default测试step20，其merge/audited仍排队，尚无新终态日志，[原CI进度](evidence/runtime-successors/cancellation-fixture-original-ci-progress.json)。

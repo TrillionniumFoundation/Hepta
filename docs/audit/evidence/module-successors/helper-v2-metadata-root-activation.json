@@ -1,0 +1,160 @@
+{
+  "schema": "hepta.audit.helper-v2-metadata-root-activation.v1",
+  "asof": "2026-12-13 02:39:11 UTC",
+  "status": "ACCEPTED_FOR_ONE_METADATA_ONLY_RUN",
+  "disabled_bundle": {
+    "git_blob": "2b1d800696e6b27a1f769184ec489b38e2202340",
+    "bytes": 671560,
+    "sha256": "c7b84e6b6f84bcc78d2501ca401690960ab9366d55d520e8ca70556f4ba4ab11"
+  },
+  "independent_review": {
+    "git_blob": "3bc7da4396a9fc4049abafaf95de4c2357c7867c",
+    "bytes": 16060,
+    "sha256": "8ed2fab47e4d42ef3a3ebe796756aa0a68317481a44fd601dd52a065a7f77d88",
+    "root_fullGET": true
+  },
+  "root_review": {
+    "all_six_before_after_hashes": true,
+    "all_four_method_deltas_read": true,
+    "complete_workflow_and_manifest_read": true,
+    "payload_full_hash": true,
+    "all15_authors_after_bytes_hashes": true,
+    "eight_existing_before_exact_actual_9e6_map": true,
+    "seven_new_paths_absent": true,
+    "actual_map_count": 3237,
+    "actual_map_bytes": 85070975,
+    "strict_replay": "Independent review verifies all6 paths/43 hunks against actual e06; Root exact byte/hash and changed-method review."
+  },
+  "activation": {
+    "toggles": [
+      {
+        "path": ".github/workflows/hia-helper-module-metadata-a6095.yml",
+        "before": {
+          "bytes": 6454,
+          "sha256": "fffb471a954bea057d4893cd289081436459d255d260b71cd935c263d7d38eec",
+          "git_blob": "01d5974b4968f2f88d3ced97c3d92045a6966a70"
+        },
+        "after": {
+          "bytes": 6453,
+          "sha256": "060b7588d41bdabbdf1fcc72f628d71980fe53fc3eaf6d7e58b254bbda99e02a",
+          "git_blob": "b3182486ba7c93930cda40c9dcaa96e9ce9074d7"
+        }
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "before": {
+          "bytes": 6547,
+          "sha256": "6cf43cf5928ded063f515979b9a691e02cebb64cefda74f3c202b169e5e30a9e",
+          "git_blob": "ca55900852420f73eaf685d8e5b7c7bfc06f8c3e"
+        },
+        "after": {
+          "bytes": 6546,
+          "sha256": "f86fea9a531cca9891c9a86ddffd1cc8b409254cda3710982c4ada92f5eb6ab0",
+          "git_blob": "f07b5f12c9bc94aa35d310102313cdacbd85d4a2"
+        }
+      }
+    ],
+    "only_two_boolean_values_changed": true,
+    "enabled_tree": "8d276a1e058cd230de5a35b93f8b0a503e05db82",
+    "sole_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "branch": "audit/helper-module-metadata-only-a6095",
+    "fresh404": true,
+    "all6_controller_and_payload_fullGET": true,
+    "complete_tree_GET_exact": true
+  },
+  "limits": {
+    "prepare_seconds": 60,
+    "prepare_command_seconds": 10,
+    "metadata_seconds": 180,
+    "cleanup_seconds": 3,
+    "generator_command_seconds": 30,
+    "git_command_seconds": 15,
+    "loader_command_seconds": 30,
+    "actual_capacity_probe_bytes": 268435456,
+    "collector_seconds": 60,
+    "collector_max_raw_bytes": 33554432,
+    "collector_max_members": 512,
+    "collector_single_file_bytes": 16777216,
+    "collector_chunk_bytes": 3072,
+    "increased": false
+  },
+  "planned": {
+    "author_paths": 15,
+    "derived_paths": 3,
+    "full_source_count": 3245,
+    "closure": 1048,
+    "components": 73,
+    "source_loader": 38,
+    "native_loader": 10,
+    "all_counts_unobserved": true
+  },
+  "core_source_qualification": {
+    "status": "DEFERRED_TO_ORIGINAL_SOURCE_CI",
+    "result": "PENDING",
+    "accepted_as_pass": false,
+    "executed_by_metadata": false,
+    "workflow": ".github/workflows/hia-core.yml",
+    "job": "source",
+    "command": [
+      "python",
+      "-B",
+      "tools/check_hia_core_only.py"
+    ],
+    "original_unconditional_product_gate_retained": true
+  },
+  "original_typed_six_gates_unchanged": true,
+  "actual_run": null,
+  "actual_job": null,
+  "actual_generated_map": null,
+  "actual_candidate_tree": null,
+  "actual_loader": null,
+  "metadata_success": false,
+  "qualification_pass": false,
+  "source_ref_mutation": false,
+  "main_merge": false,
+  "production_activation": false,
+  "files": [
+    {
+      "path": ".github/workflows/hia-helper-module-metadata-a6095.yml",
+      "mode": "100644",
+      "bytes": 6453,
+      "sha256": "060b7588d41bdabbdf1fcc72f628d71980fe53fc3eaf6d7e58b254bbda99e02a",
+      "git_blob": "b3182486ba7c93930cda40c9dcaa96e9ce9074d7"
+    },
+    {
+      "path": "audit-controller/method-manifest.json",
+      "mode": "100644",
+      "bytes": 6546,
+      "sha256": "f86fea9a531cca9891c9a86ddffd1cc8b409254cda3710982c4ada92f5eb6ab0",
+      "git_blob": "f07b5f12c9bc94aa35d310102313cdacbd85d4a2"
+    },
+    {
+      "path": "audit-controller/github_helper_prepare_v1.py",
+      "mode": "100644",
+      "bytes": 18970,
+      "sha256": "2a374867b401c3f13fd25c69fe737069916139fffd5f722c2483ec3bf586cf32",
+      "git_blob": "a78a3c1005ed4510efe747e263e80fbc9e668d27"
+    },
+    {
+      "path": "audit-controller/github_helper_metadata_workload_v1.py",
+      "mode": "100644",
+      "bytes": 43499,
+      "sha256": "a930b65d69c78f8f4eccca6fdebeea32f1a128ffe52476cc5297b71b340b5a4c",
+      "git_blob": "76dee1c316812d0399f3bf60aac3d205f218dfd2"
+    },
+    {
+      "path": "audit-controller/github_helper_metadata_launcher_v1.py",
+      "mode": "100644",
+      "bytes": 4806,
+      "sha256": "3a6d0e56ae05cbcd18ce643efd8403e71594d1b01a087a31413b51263433ea59",
+      "git_blob": "bdba4364e2d8055f1e776536cd4a276d40cc7cec"
+    },
+    {
+      "path": "audit-controller/github_helper_collect_v1.py",
+      "mode": "100644",
+      "bytes": 15743,
+      "sha256": "36caa0f6fa6ebfb09b17ca89cce37f5bf47c35799d7cb29cdc4a4ad065ad17b3",
+      "git_blob": "951858bcb2055475a50eb609203df39a2d003da4"
+    }
+  ]
+}

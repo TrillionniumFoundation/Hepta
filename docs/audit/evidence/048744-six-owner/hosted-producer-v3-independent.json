@@ -1,0 +1,226 @@
+{
+  "schema": "hepta.audit.host048-python-root-independent-static-review.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_WITH_UNEXECUTED_ENVIRONMENT_BOUNDARIES",
+  "asof": "2026-12-13 02:24:47 UTC",
+  "reviewer": "/root/runtime_agent_audit",
+  "reviewed_bundle": {
+    "bytes": 602546,
+    "sha256": "6b970b37b814b7aff77e79bcc2f4f9109b6a99ca4618f36cfb30b4c26ccf3078",
+    "git_blob": "abeae62189b34357a128b62d75e7098dbadb7c0c"
+  },
+  "exact_primary_before": {
+    "commit": "f390d7730ea42a6e123eb172516ab182e73b1f05",
+    "tree": "2d64f7c6bb9119e59e309d979ce16c4f5101c5be",
+    "sole_parent": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "files": 11,
+    "commit_api_sha256": "55ab31d36aca965ccc0fb26675ac54154468b20f4c95dece3d2b70b1826cf699",
+    "complete_tree_api_sha256": "5186d87f533f816ac190e63f9aee12f67691bee1bea55518b17e9fd26d8d3610",
+    "all_11_raw_before_blobs_match_primary_tree": true
+  },
+  "strict_reconstruction": {
+    "oldTree": "2d64f7c6bb9119e59e309d979ce16c4f5101c5be",
+    "newTree": "95a17030b14392b31cf20d8c46e0f6ad1ff558b8",
+    "files": [
+      {
+        "path": ".github/workflows/048-platform-subjects-a6095.yml",
+        "hunks": 3,
+        "added": false
+      },
+      {
+        "path": "audit-controller/hosted-materials-input.json",
+        "hunks": 3,
+        "added": false
+      },
+      {
+        "path": "audit-controller/prepare_platform_hosted.py",
+        "hunks": 3,
+        "added": false
+      },
+      {
+        "path": "audit-controller/provision_hosted_python.py",
+        "hunks": 1,
+        "added": true
+      }
+    ],
+    "hunks": 10,
+    "primary_tree_bound": true,
+    "full_before_count": 11,
+    "full_after_count": 12
+  },
+  "proposed": {
+    "tree": "95a17030b14392b31cf20d8c46e0f6ad1ff558b8",
+    "sole_parent": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "branch": "audit/048-six-owner-platform-subjects-python-root-a6095",
+    "files": 12,
+    "bytes": 252083,
+    "commit": null,
+    "run_id": null,
+    "job_id": null
+  },
+  "review_scope": {
+    "read_complete_workflow": true,
+    "read_complete_prepare_54413_bytes": true,
+    "read_complete_helper_11437_bytes": true,
+    "read_full_four_path_patch": true,
+    "input_diff_exact_fields": [
+      "enabled",
+      "prepare_sha256",
+      "python_provision_helper_sha256",
+      "python_provision_observations"
+    ],
+    "formal_methods": "Six complete original methods and methods.json independently hash/byte-compared; no new full semantic re-review of their unchanged implementations.",
+    "read_original_common_functions": "identity/document/read_file/exact_ref/save/private_directory/new_directory and original command capture/cleanup callers"
+  },
+  "formal_methods_unchanged": [
+    {
+      "path": "audit-controller/platform_producer_common.py",
+      "bytes": 30847,
+      "sha256": "484c075c54b91f7a8510a9c4bf553525cf2374656bcfe8914e0a26ff4a335151",
+      "git_blob": "4664e9679219c7b2f0721c241e2d652c46d36a7e",
+      "before_after_equal": true
+    },
+    {
+      "path": "audit-controller/bind_platform_producer.py",
+      "bytes": 5307,
+      "sha256": "e4d6019dffcd376715cedda272e9191134a560b51897ca61f1f27b75d9d58f3c",
+      "git_blob": "8f463e722984d12e46545000971dea75bc9ae302",
+      "before_after_equal": true
+    },
+    {
+      "path": "audit-controller/run_platform_producer.py",
+      "bytes": 30922,
+      "sha256": "c1bfb95a27a02e93555d618fad037c6051a3487387c1f59d345f1a260b97367e",
+      "git_blob": "e0b8b37ff99beb84c628719dc5876bc6cd84b0e1",
+      "before_after_equal": true
+    },
+    {
+      "path": "audit-controller/collect_platform_subjects.py",
+      "bytes": 12956,
+      "sha256": "da1cac78af485397ea233b06ac3d256f192474894d1111f888d46fd0f2cedecc",
+      "git_blob": "cc9af83f6619121a43ef5ea6dcacb68c5fe74cb3",
+      "before_after_equal": true
+    },
+    {
+      "path": "audit-controller/platform_producer_entry.py",
+      "bytes": 16503,
+      "sha256": "07d376c2ecf56a5000cfc220a17af441cc46623ac1b05848c8fbea88bd5857c9",
+      "git_blob": "13aa33dd402afc8305a4433c6cae3fee3da57dda",
+      "before_after_equal": true
+    },
+    {
+      "path": "audit-controller/retained_subjects.py",
+      "bytes": 36209,
+      "sha256": "c1afb92deb106438943b552c2fc54593c0d038f22f909de112ace129e917d3c8",
+      "git_blob": "a7f83af67db78ee9017961873bce07e45a911290",
+      "before_after_equal": true
+    }
+  ],
+  "methods_manifest": {
+    "bytes": 958,
+    "sha256": "27bb3fb8fe6c2d3a6f859e550c84d7895ce0088333440c0ec36ab80e62e126ba",
+    "git_blob": "766fb19690b4dec45ad8c751b18912ddca72b67e",
+    "before_after_equal": true
+  },
+  "hash_chain": {
+    "workflow_to_input": true,
+    "input_to_prepare": true,
+    "input_and_prepare_to_helper": true,
+    "input_to_formal_methods": true
+  },
+  "findings": [],
+  "checked_controls": [
+    {
+      "id": "HPY-01",
+      "topic": "Observed authority",
+      "result": "The ordinary process first records actual UID, path resolution, full executable bytes/SHA/stat and anchored directory/file observations. The mutation branch requires the actual GitHub-hosted environment, current-user/root single-link executable with only 0755 plus group/world write bits. sudo authority is not assumed from a document or prior failure."
+    },
+    {
+      "id": "HPY-02",
+      "topic": "No-op original-safe branch",
+      "result": "UID0 and no022 uses the original trusted class without invoking sudo or requiring root bootstrap. Full bytes and metadata must remain equal; actual_sudo_root_observed is false. This preserves an already-safe runner."
+    },
+    {
+      "id": "HPY-03",
+      "topic": "Fixed privilege entry",
+      "result": "The only privileged request is fixed /usr/bin/sudo -n -- /usr/bin/python3.14 -I -S -B -c <exact reviewed helper bytes> <bounded request>; no shell or env preservation. Both bootstrap tools are read through the original trusted_python guard and fully compared again after success. The child verifies actual UID/EUID0, SUDO_UID equal to the observed caller, fixed executable, isolated/no-site flags, and absence of GH token variables."
+    },
+    {
+      "id": "HPY-04",
+      "topic": "Same FD constrained narrowing",
+      "result": "Root opens only the fixed python3.14 file through O_NOFOLLOW anchored directory FDs. Before bytes and all nine stat fields must match the ordinary observation. Only fchown(uid0,gid=-1) and removal of022 are permitted and exactly recorded. Complete before/after bytes, size/SHA and unchanged device/inode/gid/nlink/size/mtime are required; only UID/mode/ctime may change. No source/library/link/directory content is altered."
+    },
+    {
+      "id": "HPY-05",
+      "topic": "Original formal guard restored",
+      "result": "The ordinary process re-reads the root result through the fixed file, compares all operation rows and final stat, then uses unchanged read_file(trusted_python=True) and exact bytes. The observation-only helper cannot authorize evidence/source input or bypass formal custody. Existing make_input/tool_snapshot/source guards remain."
+    },
+    {
+      "id": "HPY-06",
+      "topic": "Closed interpreter environment",
+      "result": "The original five-key clean environment is used before provisioning and again in the existing post-provision probe. Both require CPython3.14.10 at the same resolved path. Libraries and environment are not altered to hide a missing startup prerequisite."
+    },
+    {
+      "id": "HPY-07",
+      "topic": "Failure and deadline",
+      "result": "Original prepare90/command10/cleanup3 remain. The privileged child uses the same monotonic deadline and last check after stdout flush; nonzero/timeout/parse/after-read failure prevents successful preparation. Current after state is attempted within the same deadline even on partial narrowing; absent after or partial operation is not promoted. Original raw command streams and preparation failure remain."
+    },
+    {
+      "id": "HPY-08",
+      "topic": "Cleanup claim scope",
+      "result": "The ordinary wrapper performs process-group cleanup with cumulative stdout/stderr, not subreaper/ECHILD proof for privileged descendants; both helper and command records explicitly set whole_descendant_cleanup_proved=false. A future transport timeout or missing terminal cannot establish privileged-child quiescence."
+    },
+    {
+      "id": "HPY-09",
+      "topic": "Source and parent separation",
+      "result": "Current controller before is f390 with sole parent048; new independent controller must again have sole parent048 and new fixed branch. Product048/tree146b/3214/83994755 and all six formal methods remain unchanged. No original run or failed-conjunct history is rewritten."
+    }
+  ],
+  "budgets": {
+    "prepare_whole_seconds": 90,
+    "prepare_command_seconds": 10,
+    "prepare_cleanup_seconds": 3,
+    "original_binder_transport_seconds": 93,
+    "formal_target_owner_seconds": 180,
+    "formal_target_owner_cleanup_seconds": 3,
+    "formal_target_transport_seconds": 210,
+    "formal_collector_transport_seconds": 93,
+    "formal_entry_seconds": 660,
+    "formal_worker_command_seconds": 20,
+    "unchanged": true
+  },
+  "original_failure": {
+    "run_id": 49045952501,
+    "job_id": 150863306461,
+    "status": "FAIL",
+    "produce": "SKIPPED",
+    "actual_python_stat_retained": false,
+    "failed_conjunct": "UNKNOWN_UNRECORDED",
+    "unchanged": true
+  },
+  "activation": {
+    "workflow_if_false": true,
+    "input_enabled": false,
+    "observations": null,
+    "actual_sudo_capability": null,
+    "actual_bootstrap_version_and_identity": null,
+    "actual_executable_before_after": null,
+    "qualification": false
+  },
+  "limitations": [
+    "Pure Git/V8 byte and static-source review only; no Python AST, imports, processes, h, sudo, CI, ref mutation or producer execution.",
+    "The new runner's root-bootstrap path, noninteractive sudo, tool identity, ownership/mode/link count and closed startup remain unobserved and must satisfy the original runtime guards.",
+    "A prior failed custody conjunction is not diagnosed as UID/mode without an actual original stat.",
+    "A helper success JSON does not replace the real command/prepare/outer job terminal, and no whole-descendant cleanup proof is claimed."
+  ],
+  "execution": {
+    "Git_GET": true,
+    "V8_hash_and_strict_replay": true,
+    "AST": false,
+    "Python": false,
+    "h": false,
+    "sudo": false,
+    "CI": false,
+    "ref": false,
+    "qualification": false
+  }
+}
