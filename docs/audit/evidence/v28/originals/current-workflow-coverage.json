@@ -1,0 +1,785 @@
+{
+  "schema": "hepta.audit.actual-product-original-workflow-coverage.v1",
+  "conclusion": "NO_MISSING_FUNCTIONAL_SELECTOR_IN_SPECIFIED_SCOPE; ORIGINAL_RUN_RESULTS_PENDING",
+  "subject": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+    "tree": "c5c3cdc8d17671cd1ad5d3bcf6f843a210ee3632",
+    "sole_parent": "13ff09669a6cf825078d9aa36aa6372366b4e984",
+    "files": 3303,
+    "bytes": 87537910,
+    "branch": "audit/hia-current-main-integrated-a6095",
+    "commit_API_full_GET_independently_read": true,
+    "full_map": {
+      "git_blob": "a264c5182a856e9b18ac8d8e74efffeccdbde05d",
+      "bytes": 824519,
+      "sha256": "7a137d5de544de0ad0d9a93615a86bc39178aec92cc36e1dd22f99fd2c559e96"
+    },
+    "true_NUL_tree_recomputed": true,
+    "metadata_PASS_not_product_qualification": true
+  },
+  "active_originals": {
+    "source": "Parent Root actual API observation at17:08:56UTC; reviewer makes no new Actions API or original-log request.",
+    "attempt": 1,
+    "core_run": 49137792711,
+    "formal_run": 49137792693,
+    "last_reported_status": "queued",
+    "jobs": [
+      "hia-core/source",
+      "hia-core/native",
+      "hia-formal/formal"
+    ],
+    "actual_job_IDs": null,
+    "terminal": null,
+    "original_logs_owned_by": "Root",
+    "new_log_requests_by_this_review": 0
+  },
+  "next_gate": "Use the already-triggered exact1c4f Core source/native and Formal originals. Read actual terminals/streams and matching cold evidence. Do not activate another Source/Core/cold controller while these originals are pending.",
+  "loaded_inventory": {
+    "source": {
+      "classes": 16,
+      "IDs": 99
+    },
+    "selectors": 27,
+    "IDs": 156,
+    "tests_executed": 0,
+    "native": {
+      "classes": 10,
+      "IDs": 50
+    },
+    "smt": {
+      "classes": 1,
+      "IDs": 7
+    },
+    "journal_outside_156": {
+      "source": 4,
+      "native": 18,
+      "basis": "Full exact source definitions directly inherit unittest.TestCase; not an executed loader."
+    }
+  },
+  "source_placement": {
+    "IDs_in_source_job": 95,
+    "classes_in_source_job": 14,
+    "ID_set_equal_to_old_early65_Source95": true,
+    "other_source_IDs_run_in_native_job": [
+      {
+        "count": 3,
+        "selector": "tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests",
+        "test_ids": [
+          "tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_closed_operator_pairs_refuse_before_manifest_access",
+          "tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_default_worker_has_no_implicit_leaf_selection",
+          "tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_worker_without_pins_refuses_before_creating_state"
+        ]
+      },
+      {
+        "count": 1,
+        "selector": "tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafAuthorSourceTests",
+        "test_ids": [
+          "tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafAuthorSourceTests.test_committed_author_source_fits_unchanged_native_compiler_limits"
+        ]
+      }
+    ],
+    "source_job_full_denominator": null,
+    "explanation": "95 describes only the specified loaded subset, not all tests of the source job. That job also includes JournalSourceTests4 and many pre-existing suites. The four remaining Source-classified IDs run in the leaf whole-module step of native job."
+  },
+  "selector_mapping": {
+    "source": [
+      {
+        "selector": "tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+            "line": 287,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests",
+        "count": 5,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 171,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 74,
+            "match": "exact_class"
+          },
+          {
+            "job": "native",
+            "step": "- name: Native Core module graph and actual workspace projects",
+            "line": 636,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_elf_linker.ElfLinkerSourceTests",
+        "count": 2,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 90,
+            "match": "exact_class"
+          },
+          {
+            "job": "native",
+            "step": "- name: Native applications and actual Core memory controls",
+            "line": 300,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+        "count": 1,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 159,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+        "count": 24,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 78,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests",
+        "count": 5,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 168,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests",
+        "count": 2,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 169,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests",
+        "count": 5,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 170,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafAuthorSourceTests",
+        "count": 1,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+            "line": 286,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests",
+        "count": 6,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 167,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests",
+        "count": 14,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Separate keyword-module source and workspace controls",
+            "line": 18,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 174,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests",
+        "count": 2,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 172,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Core source and independent reference controls",
+            "line": 173,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+        "count": 20,
+        "locations": [
+          {
+            "job": "source",
+            "step": "- name: Explicit v8 leaf original identity and projection refusal controls",
+            "line": 30,
+            "match": "exact_class"
+          }
+        ]
+      }
+    ],
+    "native": [
+      {
+        "selector": "tests.test_hia_agent_native_scalar_leaf.NativeLeafAgentTests",
+        "count": 8,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+            "line": 287,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests",
+        "count": 4,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native borrowed resource module objects and owned slot ABI",
+            "line": 704,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests",
+        "count": 4,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native real compiler helper objects and declared-effect interfaces",
+            "line": 659,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native per-module helper text through the HIA frontend",
+            "line": 674,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests",
+        "count": 4,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native helper packets through the HIA module frontend",
+            "line": 689,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafFrameTests",
+        "count": 8,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+            "line": 286,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_leaf_native.NativeScalarLeafConsumerTests",
+        "count": 7,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+            "line": 285,
+            "match": "whole_module"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests",
+        "count": 6,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native typed scalar HIA module objects and actual cross-module calls",
+            "line": 644,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native Typed workspace Agent service and installed worker without ELF execution",
+            "line": 734,
+            "match": "exact_class"
+          }
+        ]
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests",
+        "count": 3,
+        "locations": [
+          {
+            "job": "native",
+            "step": "- name: Native fixed-scope Typed installed API and exact source authority",
+            "line": 719,
+            "match": "exact_class"
+          }
+        ]
+      }
+    ],
+    "smt": [
+      {
+        "selector": "tests.test_hia_v8_leaf_translation.V8LeafSmtTests",
+        "count": 7,
+        "workflow": ".github/workflows/hia-formal.yml",
+        "job": "formal",
+        "step": "Explicit v8 leaf projection with original-input counterexample replay"
+      }
+    ]
+  },
+  "journal_mapping": {
+    "source": {
+      "selector": "tests.test_hia_agent_journal_native.JournalSourceTests",
+      "IDs": [
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_caller_gate_rejects_incomplete_and_expected_failure_results",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_independent_core_VM_request_identity",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_reference_owner_guard_rejects_native_dispatch_and_misplaced_field",
+        "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged"
+      ],
+      "job": "source",
+      "step": "Core source and independent reference controls",
+      "workflow_line": 185
+    },
+    "native": {
+      "selector": "tests.test_hia_agent_journal_native.JournalNativeTests",
+      "IDs": [
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_HIA_UTF8_codec_reports_python_byte_spans_without_host_decoding",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_ack_order_conflict_unknown_and_special_verification_replay",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_explicit_selectors_are_readmitted_after_argument_snapshot",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_foreign_values_and_lazy_numeric_selector_match_reference",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_cached_syntax_UTF8_and_budget_errors_match_reference_exactly",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_exact_reference_errors_rows_and_arbitrary_precision_clock_TEXT",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_installed_wheel_ordinary_call_no_tools_and_source_catalog_binding",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_malformed_cached_response_never_reexecutes_or_rewrites_request",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_native_ABI_canaries_and_instruction_header_refuse_corruption",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_native_protocol_failure_cannot_journal_a_rolled_back_success",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_raw_numeric_expansion_refuses_before_channel_overwrite",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_SQL_commit_fault_preserves_ack_before_commit_semantics",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_SQLite_non_TEXT_observations_preserve_conflict_before_state",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_artifact_restart_replay_alias_and_no_effect_cost_or_update",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_real_process_kill_after_effect_preserves_running_intent",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_request_identity_keys_unicode_binary64_and_unknown_tool_order",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_selected_source_and_catalog_drift_fail_closed_before_SQL",
+        "tests.test_hia_agent_journal_native.JournalNativeTests.test_terminal_channels_do_not_add_a_combined_eight_MiB_gate"
+      ],
+      "job": "native",
+      "step": "Native request journal decisions and actual SQL crash controls",
+      "workflow_line": 860
+    },
+    "native_step_loads_full_journal_module_and_reruns4_source": true,
+    "extra_class_in_native_step": "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingNativeTests",
+    "combined_step_denominator_not_assumed_22": true,
+    "cold_env": "HEPTA_HIA_AGENT_JOURNAL_COLD_REPORT=${runner.temp}/hia-cold.json",
+    "setup": "Build agent-journal from this cold report's final generation, then installed_agent_journal(str(manifest)); no cold/development yields SkipTest, which the workflow rejects."
+  },
+  "complete_Core": {
+    "workflow": ".github/workflows/hia-core.yml",
+    "job": "source",
+    "line": 45,
+    "command": "python -B tools/check_hia_core_only.py",
+    "source_pin": {
+      "git_blob": "9cc52267c4b3f896fdb8fb305474e4e614804f0d",
+      "mode": "100644",
+      "sha256": "f0f6f085ede0b4606a9c6d79c6f1e90591cb90578d131a14c4b81d0e10834302",
+      "size": 8418
+    },
+    "full_checks": "Every live .hepta source is verified or assembled; removed-language/import/package/document source boundaries also checked.",
+    "runs_before_large_Source_suite": true,
+    "explicit_per_step_timeout": null,
+    "dedicated_formal_owner_receipt": false,
+    "metadata_30s_not_transferred": true
+  },
+  "generation_source_guard": {
+    "workflow_lines": [
+      33,
+      48
+    ],
+    "scope": "Official Agent catalog/schema generation; original complete HIA-component generator loop; git diff --exit-code; selfhost contract --check and language inventory followed by another git diff. Any generator failure or source mutation refuses later success.",
+    "this_review_did_not_execute_generators": true
+  },
+  "one_fresh_cold": {
+    "workflow": ".github/workflows/hia-core.yml",
+    "job": "native",
+    "line": 249,
+    "command": "python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+    "CLI_source_pin": {
+      "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+      "mode": "100644",
+      "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+      "size": 7322
+    },
+    "formal_owner_pin": {
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "mode": "100644",
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "size": 17601
+    },
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "authority_files": 1102,
+    "authority_plus_contract": 1103,
+    "export": "Source-only copy checked against actual contract,read-only files,fresh home/tmp,-I -S -B,closed environment; seed executable/stdlib/linker/libc/kernel remain shared host dependencies.",
+    "original_acceptance": "owner completed before180s,not timedout,rc0,cleanup complete; actual nested SELF_HOSTED_FIXED_CORE_PASS and matching source_manifest; export and origin unchanged; all11 checks true.",
+    "one_workflow_invocation": true,
+    "all_selected_native_gates_reuse_same_report": true,
+    "source_job_PASS_not_a_needs_dependency": true,
+    "old_extra_195_CLI_observer_and_210_capture_not_present_here": true
+  },
+  "formal": {
+    "workflow": ".github/workflows/hia-formal.yml",
+    "job": "formal",
+    "timeout_minutes": 15,
+    "checkout": "github.event.pull_request.head.sha || github.sha",
+    "expected_HEAD_for_this_push": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+    "exact_HEAD_and_clean_worktree_guards": true,
+    "qualifiers": [
+      "tools/qualify_hia_formal_inventory.py",
+      "tools/qualify_hia_safe_core_loaded.py"
+    ],
+    "z3_version": "4.15.4.0",
+    "lean_version": "4.19.0",
+    "explicit_SMT7": true,
+    "scope": "Original retained-model/proof and actual-loaded-byte gates plus the unchanged v8 leaf SMT tests; not universal Core proof or all-target qualification."
+  },
+  "control_flow_and_limits": {
+    "core_source_native_jobs_independent": true,
+    "no_explicit_core_job_timeout_in_checked_workflow": true,
+    "source_and_native_general_gate": "Expected nonempty complete test count; no errors,failures,skips,expected failures,unexpected successes; wasSuccessful required.",
+    "typed_installed_native_exact_count": 3,
+    "typed_agent_native_exact_count": 3,
+    "sequential_native_failure": "Earlier cold/keyword/caller or other failure leaves later leaf/Typed/borrowed/journal steps NOT_RUN, never PASS.",
+    "Core_before_known_VM_tests": "A later source-suite VM error does not erase an earlier actual Core result; independent native job can still run cold. Each result needs its own original terminal."
+  },
+  "gaps": {
+    "functional_selector_gaps": [],
+    "functional_new_controller_needed_now": false,
+    "distinct_lifecycle_obligations_not_proven_by_ordinary_CI": [
+      "Separate Source120+3 owned-run receipt",
+      "Separate whole-Core180+3 owned-run receipt",
+      "Any separately specified whole-Native lifecycle bound not exercised by these ordinary unittest commands"
+    ],
+    "interpretation": "These are evidence/scope distinctions, not a reason to duplicate the current pending functional jobs. Revisit only after the original results reveal a necessary uncovered gate; preserve its original budget."
+  },
+  "known_failure": {
+    "actual_profile_review": "83b2c47dd951b183f2021fe8bc3df8121382c145",
+    "old_Source95": "93 passed +2 E_HIA_BUDGET_STEPS on4ff0; original failure retained.",
+    "fixed4M_diagnostic_ticks": [
+      2118626,
+      2405303,
+      1921693
+    ],
+    "relevant8_source_paths_equal_between4ff0_and1c4f": true,
+    "original2M_tests_not_changed": true,
+    "diagnostic_does_not_qualify1c4f": true,
+    "next_optimization_owner": "Runtime agent, separate reviewed authoring; no new fix assumed."
+  },
+  "necessary_original_readback": {
+    "source": "Complete actual job log,selected per-test outcomes,Core original output and generation-diff result; do not infer99 or job denominator from metadata.",
+    "native": "Complete job step outcomes and relevant test records. For cold, actual outer/nested reports,owner/request,stdout/stderr/source manifest/generations. Skipped later gates remain unexecuted.",
+    "formal": "Exact-head/clean identities,solver/checker identities,original proof and mutation reports,SMT7 exact outcomes,final actual loaded-byte report.",
+    "artifact_paths": [
+      "hia-cold.json",
+      "hia-cold.cold/",
+      "scalar-module-fixture/",
+      "scalar-helper-module-fixture/",
+      "scalar-helper-frontend-fixture/",
+      "scalar-helper-packet-fixture/",
+      "borrowed-module-fixture/",
+      "typed-workspace-installed-fixture/",
+      "typed-workspace-agent-fixture/"
+    ],
+    "native_upload": "hia-core-native-${github.sha}-${github.run_attempt}; if:always()",
+    "formal_upload": "hia-formal-${github.event.pull_request.head.sha || github.sha}-${github.run_attempt}; if:always()",
+    "new_transport_not_prepared_until_actual_need": true
+  },
+  "reusable_old_methods": {
+    "controller": "55c82c72062cfb0759746f5a6f19a26234238680",
+    "tree": "ec5a57261123477b74db310bb6fbfbe1e4f1b263",
+    "peer": "9f8340cebb66514fcb94721ee0eb9833aef5422c",
+    "entry_budget_peer": "0b42597d789b67ba5930079a15e2e633f63a87c7",
+    "owner": {
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "phase_owner_max_seconds": 180,
+      "cleanup_max_seconds": 3,
+      "no_production_owner_changes": true,
+      "capture_is_not_descendant_ownership": true
+    },
+    "budget_table": [
+      {
+        "stage": "select exact source",
+        "cooperative_whole_seconds": 60,
+        "new_qualification": false
+      },
+      {
+        "stage": "observe checkout/tools",
+        "cooperative_whole_seconds": 60,
+        "new_qualification": false
+      },
+      {
+        "stage": "materialize",
+        "precheck_seconds": 60,
+        "formal_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "command_seconds": 30,
+        "git_seconds": 15,
+        "entry_capture_seconds": 195,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60,
+        "description": "new preparation only; 9command child maxima do not add to the180whole-owner deadline",
+        "child_timeout_drain_seconds": 3
+      },
+      {
+        "stage": "Source95",
+        "precheck_seconds": 60,
+        "formal_owner_seconds": 120,
+        "owner_cleanup_seconds": 3,
+        "entry_capture_seconds": 135,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60,
+        "tests": 95
+      },
+      {
+        "stage": "completeCore",
+        "precheck_seconds": 60,
+        "new_formal_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "child_deadline": "remaining owner deadline",
+        "entry_capture_seconds": 195,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60
+      },
+      {
+        "stage": "freshcold",
+        "precheck_seconds": 60,
+        "formal_nested_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "original_CLI_capture_seconds": 195,
+        "CLI_timeout_drain_seconds": 3,
+        "entry_capture_seconds": 210,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60
+      },
+      {
+        "stage": "collector",
+        "cooperative_whole_seconds_including_all_frames_and_last_flush": 60,
+        "new_qualification": false
+      }
+    ],
+    "not_reusable_without_explicit_rebinding": "Old33bc source export has an unborn raw HEAD,4ff0 subject,3284 files/1087 closure/10generated identities. A future successor must honestly bind published1c4f/full3303map/1103closure rather than relabel old snapshots. No such new controller is authored now."
+  },
+  "exact_read_source_pins": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "git_blob": "d9405d133729adf0c4d02c908f7980981d9c83c4",
+      "mode": "100644",
+      "sha256": "02515344508f69da93e67712523430fbd2e835ff3308bfce54e7669274907e8d",
+      "size": 71425,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4",
+      "mode": "100644",
+      "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+      "size": 4319,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tests/test_hia_agent_journal_native.py",
+      "git_blob": "8e39f7c885e41e3dd8ded43aa856fe42a8cd053a",
+      "mode": "100644",
+      "sha256": "930d4d7a8ab8d95ebb86896db1219ed30b20e143306ee6192f1daeeb2178e717",
+      "size": 58182,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tools/run_hia_unittest_gate.py",
+      "git_blob": "e75ad2f4ce1400190fb87564e5dbf52effa511e1",
+      "mode": "100644",
+      "sha256": "269ae81a37262fc2ddc7437b02371f4f3b4aebb7e2f68c6596bf5ae1d7d91282",
+      "size": 1309,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tools/replay_hia_selfhost_cold.py",
+      "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+      "mode": "100644",
+      "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+      "size": 7322,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tools/check_hia_core_only.py",
+      "git_blob": "9cc52267c4b3f896fdb8fb305474e4e614804f0d",
+      "mode": "100644",
+      "sha256": "f0f6f085ede0b4606a9c6d79c6f1e90591cb90578d131a14c4b81d0e10834302",
+      "size": 8418,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "git_blob": "d0311ac153686081a4b4591f11da2bfd07e3a619",
+      "mode": "100644",
+      "sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+      "size": 13926,
+      "full_UTF8_read_and_identity_checked": true
+    },
+    {
+      "path": "tools/qualify_hia_safe_core_loaded.py",
+      "git_blob": "43d403ce8f72db61e52038bbc59aef3735a3dd74",
+      "mode": "100644",
+      "sha256": "dccab7d22736a1b21c44008ada940aa0f3e5ad58dddfcf85660702b63f97462f",
+      "size": 7973,
+      "full_UTF8_read_and_identity_checked": true
+    }
+  ],
+  "excerpts": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "first_line": 33,
+      "last_line": 48,
+      "raw": "      - name: Regenerate Agent catalog and schema fixtures\n        run: |\n          set -eu\n          python -B tools/generate_hia_agent_native_contract.py\n          git diff --exit-code\n      - name: Regenerate actual HIA sources\n        run: |\n          set -eu\n          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do\n            python -B -m \"tools.generate_hia_$component\"\n          done\n          git diff --exit-code\n      - run: python -B tools/check_hia_core_only.py\n      - run: python -B tools/generate_hia_selfhost_contract.py --check\n      - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory\n      - run: git diff --exit-code\n"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "first_line": 185,
+      "last_line": 205,
+      "raw": "              'tests.test_hia_agent_journal_native.JournalSourceTests',\n              'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests',\n              'tests.test_hia_candidate_budget_native.CandidateBudgetSourceTests',\n              'tests.test_hia_slot_ledger_native.SlotLedgerSourceTests',\n          )\n          suite = unittest.defaultTestLoader.loadTestsFromNames(names)\n          expected = suite.countTestCases()\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          complete = result.testsRun == expected and expected > 0\n          clean = not (result.errors or result.failures or result.skipped or\n                       result.expectedFailures or result.unexpectedSuccesses)\n          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)\n          PY\n  native:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.14.10'\n      - name: Install qualified Clang 20 native execution prerequisites\n"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "first_line": 249,
+      "last_line": 287,
+      "raw": "      - run: python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"\n      - name: Separate keyword-module native delivery controls\n        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests\n        env:\n          HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin\n          HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE: ${{ runner.temp }}/hia-keyword-delivery\n      - name: Separate keyword-module generations and unchanged native matrix\n        run: >-\n          python -B tools/qualify_hia_selfhost_keyword_bundle.py\n          --compiler \"$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin\"\n          --cold-report \"$RUNNER_TEMP/hia-cold.json\"\n          --output \"$RUNNER_TEMP/hia-keyword-bundle.json\"\n      - name: Preserve keyword-module candidate evidence\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: hia-keyword-module-evidence\n          path: ${{ runner.temp }}/hia-keyword-*\n      - name: Original ordinary callers through HIA JSON wire\n        run: >-\n          python -B tools/qualify_hia_json_wire_native_callers.py\n          --cold-report \"$RUNNER_TEMP/hia-cold.json\"\n          --output \"$RUNNER_TEMP/hia-json-wire-callers.json\"\n          --evidence-dir \"$RUNNER_TEMP/hia-json-wire-callers\"\n      - name: Original call graph and native convergence controls\n        run: python -B -m unittest tests.test_hia_selfhost_call_graph_efficiency.CallGraphNativeTests -v\n      - run: python -B tests/test_hia_selfhost_language_coverage.py --output \"$RUNNER_TEMP/hia-language.json\"\n      - name: Explicit selfhost scalar execution, ownership and refusal gates\n        env:\n          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json\n        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_selfhost_execution\n      - name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates\n        env:\n          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json\n        run: >-\n          python -B tools/run_hia_unittest_gate.py\n          tests.test_hia_scalar_leaf_native\n          tests.test_hia_scalar_leaf_frame_native\n          tests.test_hia_agent_native_scalar_leaf\n"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "first_line": 860,
+      "last_line": 875,
+      "raw": "      - name: Native request journal decisions and actual SQL crash controls\n        run: |\n          python -B - <<'PYJOURNAL'\n          import unittest\n          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_agent_journal_native')\n          suite.addTests(unittest.defaultTestLoader.loadTestsFromName(\n              'tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingNativeTests'))\n          expected = suite.countTestCases()\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          complete = result.testsRun == expected and expected > 0\n          clean = not (result.errors or result.failures or result.skipped or\n                       result.expectedFailures or result.unexpectedSuccesses)\n          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)\n          PYJOURNAL\n        env:\n          HEPTA_HIA_AGENT_JOURNAL_COLD_REPORT: ${{ runner.temp }}/hia-cold.json\n"
+    },
+    {
+      "path": "tests/test_hia_agent_journal_native.py",
+      "first_line": 274,
+      "last_line": 299,
+      "raw": "class JournalNativeTests(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n        development, cold = os.environ.get(DEVELOPMENT), os.environ.get(COLD)\n        if development and cold:\n            raise AssertionError('development image cannot override a requested cold report')\n        cls.temp = tempfile.TemporaryDirectory(prefix='hia-journal-native-')\n        cls.folder = Path(cls.temp.name)\n        if cold:\n            from tools.build_hia_json_preflight import build\n            report = json.loads(Path(cold).read_bytes())\n            nested = json.loads(Path(report['nested_report']).read_bytes())\n            compiler = Path(nested['generations'][-1]['produced_image'])\n            cls.manifest = build(cls.folder / 'build', compiler, Path(cold), candidate='agent-journal')\n            cls.scope = 'MATCHING_SOURCE_COLD_BUILD'\n        elif development:\n            cls.manifest = Path(development).resolve(strict=True)\n            cls.scope = 'EXPLICIT_DEVELOPMENT_ONLY'\n        else:\n            cls.temp.cleanup()\n            raise unittest.SkipTest('requires explicit journal cold report or development manifest')\n        cls.image = installed_agent_journal(str(cls.manifest))\n\n    @classmethod\n    def tearDownClass(cls):\n        cls.temp.cleanup()\n"
+    },
+    {
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "first_line": 181,
+      "last_line": 195,
+      "raw": "def checked_checkout_identity(state, expected_head):\n    require(type(expected_head) is str and re.fullmatch(r\"[0-9a-f]{40}\", expected_head),\n            \"expected source head must be a full commit identity\")\n    require(state[\"head\"] == expected_head, \"source head differs from the expected event or frozen commit\")\n    require(not state[\"status\"], \"formal source checkout must be clean\")\n    return {\"head\": state[\"head\"], \"tree\": state[\"tree\"], \"status\": state[\"status\"],\n            \"tracked_files\": len(state[\"files\"]),\n            \"file_inventory_sha256\": digest(json.dumps(state[\"files\"], sort_keys=True,\n                separators=(\",\", \":\")).encode())}\n\n\ndef checkout_identity(expected_head):\n    # Raw tree/blob/mode reads cannot be suppressed by an index hint, and a\n    # same-tree synthetic merge is not the exact source commit requested.\n    return checked_checkout_identity(_source_state(), expected_head)\n"
+    }
+  ],
+  "performed": {
+    "full_Git_sources_read": 8,
+    "V8_hash_tree_mapping": true,
+    "Python": 0,
+    "AST": 0,
+    "loader": 0,
+    "tests": 0,
+    "generation": 0,
+    "native": 0,
+    "new_Actions_API": 0,
+    "original_log_requests": 0,
+    "controller_authoring": 0,
+    "ref_or_CI_changes": 0
+  },
+  "qualification_pass": false
+}
