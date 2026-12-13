@@ -10,15 +10,15 @@
 
 ## 原件复核后的当前状态
 
-更新观察：2026-12-13 09:45 EST / 14:45 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
+更新观察：2026-12-13 10:38 EST / 15:38 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
 
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
 
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | 当前 cfa CLI 和 canonical import 各有独立原失败；458 captures 中451相同、7实际变化已完整对照 | 完成模块身份、v99与Root4来源关系和当前真实组件证据，再验原1830+3整门；历史inner不改 |
+| CORE-01 | 当前 cfa CLI 和 canonical import 各有独立原失败；458 captures 中451相同、7实际变化已完整对照 | 补齐模块身份、v99/Root17/current registration完整关系与真实组件证据；新准备门Ran0/2ERROR原件保留，修后验原1830+3整门；历史inner不改 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
-| CORE-03 | c703 原发布/安装/重建与supplied-wheel七CLI通过，原public失败保留；6e42正常四资产projection已推送，新omitted cold/release/install/verify/installed-rebuild通过 | 原双public门继续：omitted在wheel，false尚未到达；新package为27a461…e5940e6，不借旧包资格 |
+| CORE-03 | 精确6e42原omitted及explicit-false两配置完整PASS；每组实际native/reference为1/0，均完成安装后自重建、实际pip和七组CLI；root完整复核顶层原件 | 该默认交付阻塞已闭合，四次package与两wheel分别相同；原c703失败保留，不能扩大为Worker/whole-delivery通过 |
 | CORE-04 | supplied-artifact七CLI通过；找到既有c703 r2 native installer rc0/1293秒，但外层helper observer失败使summary仍false | 复用匹配安装，独占config/state，执行原生MCP业务门；未传runtime-config不能当服务已启用 |
 | CORE-05—09 | 本次原件不扩大其资格 | 保留下方实现、持久恢复、作者工具、Core与平台各自退出条件 |
 
@@ -87,6 +87,8 @@ Worker owner/config binder/controller及多条HIA native服务路径已存在；
 - 完整catalog/input schema、installation/worker/backend、来源和实际执行image身份逐项一致；宣称default的调用不能依赖隐含selector。
 - 原38 full-cost callers零skip/xfail/遗漏；完整Worker/Runtime原接口边界和真实Store/restart/lease/rollback链通过。
 - mutation owner、原deadline/cost/UNKNOWN fencing及administrator whole-bundle precedence不变；每个结果保留实际调用者原件。
+
+**接口范围说明：** 136 是历史接口清单（11 个 HIA + 125 个其他接口），不能改写成执行了 136 个业务场景；较新原生协议的完整 catalog 另有自己的版本和数量。语言独立不以重写或触发无关应用工具为前提。整套产品若声明保持原接口，则需要完整 schema/角色比较和对应生命周期验收；本轮 HIA 业务链、协议 framing、38 项 full-cost caller 控制各自保留范围，不能互相替代。
 
 ## CORE-05 · B · 把已有release选择器接成可恢复的实际Worker迁移链
 
