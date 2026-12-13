@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T08:54:05Z。九路径修复c673和Runtime六源码fbf1已发布；原40作者de049 metadata成功、consumer七条已追踪原普通验证作业通过；新43作者生成ef60与两路原件读取排队，Host843失败、0新对象。最新状态见第22节；第1–21节均为对应时间的历史观察。
+后续状态快照：2026-12-13T09:35:42Z。16文件模块包前端42342已发布；封存输入e877 metadata成功、关键词原180秒超时证据已恢复；43作者生成与两原件读取仍排队。最新状态见第23节；第1–22节均为对应时间的历史观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -1287,3 +1287,44 @@ PR实际merge checkout与push具有相同d72f4d2316694fc432504bcf12b9d9d1e3bed6e
 HIA已有独立语义与直接机器码能力；agent/NDU可以提出更好的算法与机器计划，但不能代替确定性编码、ABI和独立验证。明确模型下的内存/功能证明可以增强安全性，114项抽象Lean和有限SMT并未关闭实现、链接、OS与硬件可信基。“任意程序严格超越Rust/C++”与“无假设绝对安全”不能从这些结果推出。单一可移植源应分别生成各ISA/ABI/OS目标；JNI/Bionic、GPU/NPU、FP/SIMD、Windows PE及手机本机编译仍需独立资格。
 
 审阅分支、原始失败、未知指标和未执行项均保留；尚未合main、激活生产或关闭全部原目标。[机器可读当前阻塞](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)。
+
+
+## 23. V24：模块包原生前端已发布，原失败证据已取回
+
+状态冻结于 **2026-12-13T09:35:42Z**；第1–22节保留各自观察时间。本节与 JSON `latest_followup_v24` 共同描述当前状态。新增结果没有把旧资格转给新源码，也没有修改主干或生产默认选择。
+
+### 23.1 已实际提交的源码
+
+模块包 v4 的16个作者文件已提交为 [42342a1](https://github.com/TrillionniumFoundation/Hepta/commit/42342a19b03aa5d442a12023dd9697ab581f7e3e)，唯一父为c673；完整tree为 `e6a19053ba3c6d8140f3fb4e00e091389b6312e3`，3266个文件、85499536字节。Root逐项核对16个blob、完整tree、commit与分支。新显式profile将模块JSON解码、名称边界、类型码、effect掩码、记录长度、import/export和HIAMODC2包生成交给HIA；沿用原Core renderer、helper对象生成器和ELF链接器。整工作区准入、模块切分、原字段传输与文件保存仍由宿主处理。
+
+独立复审确认并修正了唯一声明差异：原桥接器和新桥接器的JSON表示层一直是1048576节点、深度128；原稿把它误写为另一个Core入口的限制。只修正指南与组件声明，未改实现预算。完整源码没有运行生成、Source、cold或Native。两份HIA资源仍须由官方命令实际生成；已发布源码不是一个已验收产品。[Root审阅](evidence/v24/packet-v4-root-source-review.json) · [独立审阅](evidence/v24/packet-v4-peer-source-review.json) · [实际提交回执](evidence/v24/packet-v4-source-publication.json)。
+
+后继统一输入预计为50个作者文件、7个允许派生文件、57个发布路径；完整loader预期为 **19 selectors／105 IDs**，不是先前不完整的18／101。原95项加5项Source、4项Native和1项既有workflow方法；新Native类也必须进入绑定。这只是源码定义及后继计划，实际加载和执行尚未发生。既有43作者ef60原任务仍排队，其输入未加入v4。
+
+### 23.2 封存输入的原40作者 metadata
+
+[e877原运行](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49082448277)／job150980295166已SUCCESS。Root唯一取得终态日志，用单FIXED头适配并独立复审的原字节读取器恢复86份完整原件、254161字节，14个必需小记录全部收到。实际记录为17.829127451秒、76个命令返回0、五条官方生成命令执行两轮且幂等；加载17个selector的95个定义，**测试执行数0、编译器执行数0**。
+
+六份派生输出的身份行、46个发布路径及候选tree `c7f251768e059d62b8bb0b0d5382e58935c6ff84` 与原de049完全相同。现有重构source-manifest也匹配本次原摘要所声明的完整摘要值；这不能改写为独立读到了本次原完整manifest、六个派生正文或整个ZIP。下载接口已返回该原ZIP的文件引用，但没有可用的工作区原字节；未独立散列或解压它。原40成功不会验收43或50作者。[完整选中原件](evidence/v24/e877-original-metadata.json) · [原始终态日志](evidence/v24/e877-original-terminal.log) · [读取器作者稿](evidence/v24/e877-inline-reader-authoring.json) · [独立审阅](evidence/v24/e877-inline-reader-peer-review.json)。
+
+### 23.3 关键词资格的原180秒超时
+
+原失败是run49055460721／job150894309120。取证载体job150981002112成功只表示取回原件。Root与独立审阅者分别用同一个已审读取器得到相同的14份原件／302803字节／102帧；原owner明确为 `QUALIFICATION_TIMEOUT`、`timed_out=true`、返回-9、原期限180秒，3秒清理限内完成并观察到ECHILD。总报告仍FAIL，nested报告摘要和测试计数为null；没有把source-match=false推断为源码漂移。[完整原件](evidence/v24/keyword-original-evidence.json) · [索引](evidence/v24/keyword-original-index.json) · [Root复核](evidence/v24/keyword-root-review.json) · [载体原日志](evidence/v24/keyword-original-terminal.log)。
+
+原phase-index有32个completed/PASS标签、6个pending标签。数组按调度顺序排列，`effects/modified`只是completed项中的最大数组位置，时间上最后完成者和超时实际active项都未知。Root核对原四源码与资格manifest及六段原文：原生工作已结束但archive future未完成时，原实现仍保留pending；外层worker只在整体返回后打印。四条选中外层stdout/stderr的实际空内容不能证明所有嵌套阶段无输出，也不能证明哪个算法卡住。[原源码诊断](evidence/v24/keyword-original-source-diagnosis.json)。
+
+诊断后继正在单独编写：记录每项调度、开始、原生结束、归档等待／开始／完成和单调时间。该后继不会改变原38项矩阵、PASS条件、180秒工作／3秒清理或任何原子阶段预算；此快照没有新诊断源码提交或新资格结果。
+
+### 23.4 下一片真实资源调用
+
+下一最小单块资源闭包为原 `f15 → f37`：2函数、2块、76操作、1次调用。**这些正文原本已经是HIA**；新工作是接入多模块原生对象／链接路径的资源ABI，不是重新把函数宣布为HIA迁移，也不是声称HIA语言整体不支持CFG。原mutbuf指针与长度占16字节，read/write/trap声明的mask14必须保留，即使这两个正文没有store。
+
+需要新的显式profile、资源type7和符号域、来源一致的借用描述符、wrap cast、先检查索引再load、checked-shift语义，以及真实u64借用入口。旧标量observer不能冒充这个ABI；原direct borrowed wrapper只有u32返回和不同外部装载方式，不能直接复用。裸指针／长度的有效内存前提也必须明确，不能由描述符本身证明。
+
+f47自身9块，完整闭包为14函数／55块／335操作，包含原允许的checked tail-self f45；它不是一般递归已支持的证据。f47自身块数最少，不代表其传递闭包在所有指标下最小；f121闭包10函数／47块更小。整个原编译器词法库存125函数／1470块／8136操作，接近128／1536／8192限制；单独helper-v2组件的原生成库存是71／858／4640，两者不能混称。下一片资源功能还没有实现验收。[资源推进表](evidence/v24/resource-module-frontier.md) · [原函数与ABI](evidence/v24/resource-module-frontier-source.json) · [独立审阅](evidence/v24/resource-module-frontier-peer-review.json)。
+
+### 23.5 仍在等待和仍须验收
+
+43作者ef60原run49088766304／job151000256578仍queued。Host9ff与de049的501eb原件读取任务在各自最近完整API观察中仍queued、0步骤、0终态日志请求；排队原因未知。[原始观察](evidence/v24/original-readers-queued.json)。Host843原prepare失败和0新对象不变；新设备运行0。Runtime六作者fbf1已发布，但官方新目录、完整派生、Rust CI和新的实际安装配对仍未接合。
+
+已有旧consumer七条普通验证作业及旧Runtime23aa／Hepta048配对结果保留。全后端/Core／规范作者源迁移、一般跨平台系统接口、实现级证明、真实agent/NDU净收益仍开放；这些不能通过扩大预算、重写失败或把定义数改叫通过数来关闭。

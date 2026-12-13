@@ -1,0 +1,315 @@
+{
+  "schema": "hepta.audit.keyword-timeout-static-diagnosis.v1",
+  "status": "ORIGINAL_TIMEOUT_CONFIRMED; INDIVIDUAL_ACTIVE_OR_SLOW_PHASE_UNKNOWN",
+  "original_index": {
+    "bytes": 28375,
+    "sha256": "947a3dcf9f3c52762f38ee248e79204a6d1ead3567561520b39577501ae46d70",
+    "git_blob": "c56b856e010f14dc7d1dbd314bd305d92ef463db"
+  },
+  "full_originals": {
+    "bytes": 381590,
+    "sha256": "13936459cd9905220c1f9d2a8e7ee66c18ac49d97c5b3ac65ff29298b4c799d6",
+    "git_blob": "ef9ce8ecce2731c8b56b786ccaab044c28993be0"
+  },
+  "published_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+  "original_actual_checkout": "15a4d0048a9f1cc47d56c05ad971ad89a2afad25",
+  "same_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+  "source_files": [
+    {
+      "path": "tools/qualify_hia_selfhost_keyword_bundle.py",
+      "ref": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "bytes": 23933,
+      "sha256": "02879271d92628c03c07693ec365c33465935467774e6d3ffdb455b29c1f35eb",
+      "git_blob": "e0e8c390a1970a6f8db4e588aabbf27761050bee",
+      "full_GET": true,
+      "original_qualification_source_map_SHA_equal": true,
+      "semantic_read_scope": "Full file"
+    },
+    {
+      "path": "tools/qualify_hia_selfhost.py",
+      "ref": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "bytes": 63776,
+      "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+      "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96",
+      "full_GET": true,
+      "original_qualification_source_map_SHA_equal": true,
+      "semantic_read_scope": [
+        [
+          622,
+          662
+        ],
+        [
+          739,
+          791
+        ]
+      ]
+    },
+    {
+      "path": "tools/hia_evidence_archive.py",
+      "ref": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "bytes": 13942,
+      "sha256": "f76cdeebb7dd7b4f4c49442e6c56631d9c99372715bd583b5df00952e80f1ebe",
+      "git_blob": "1cbde89979552622d839504f61575aca6aa9dacf",
+      "full_GET": true,
+      "original_qualification_source_map_SHA_equal": true,
+      "semantic_read_scope": []
+    },
+    {
+      "path": "tools/hia_selfhost_process_owner.py",
+      "ref": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "full_GET": true,
+      "original_qualification_source_map_SHA_equal": true,
+      "semantic_read_scope": [
+        [
+          118,
+          257
+        ],
+        [
+          260,
+          336
+        ]
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "KW-01",
+      "source": "process owner 171-183,245-256",
+      "fact": "Owner checks the original deadline before accepting observed process exit; successful cleanup plus timed_out becomes QUALIFICATION_TIMEOUT. Raw result -9/timeout remains an original 180-second failure."
+    },
+    {
+      "id": "KW-02",
+      "source": "legacy collector 739-786",
+      "fact": "Phase-index array order is scheduled order. FIRST_COMPLETED observes concurrent futures without reordering entries; no per-entry times are retained. effects/modified is only the highest-index completed entry, not proven temporally last."
+    },
+    {
+      "id": "KW-03",
+      "source": "legacy collector 767-774",
+      "fact": "Native work may have ended but a pending archive future explicitly keeps the row pending. Six pending entries cannot locate active workers or distinguish queued/running/slot-wait/archiving."
+    },
+    {
+      "id": "KW-04",
+      "source": "keyword run_family 99-120",
+      "fact": "Per-family request is retained before child launch but .process.json is written only after process.wait returns. No separate child-start lifecycle marker is retained."
+    },
+    {
+      "id": "KW-05",
+      "source": "keyword 109-111,368-375; owner 163-166,293-296",
+      "fact": "Family stdout/stderr are redirected to their own phase files. The outer worker prints only after the full worker returns. Four empty selected outer streams are insufficient to establish Python buffering loss or silence/failure of every family."
+    },
+    {
+      "id": "KW-06",
+      "source": "keyword 197-306,328-333",
+      "fact": "The same owner budget encloses original/modified generations, source/reference/core/initialization work, the 38-phase matrix and final archives. Selected raw records do not reveal each stage's share of 180 seconds."
+    },
+    {
+      "id": "KW-07",
+      "source": "legacy 627-662; archive 73-174",
+      "fact": "Two phase workers coexist with one archiver and at most two unsealed stages. Sealing checks/compression are required and cannot be bypassed, but the raw record does not prove they caused this timeout."
+    }
+  ],
+  "scheduling_order": [
+    "names",
+    "exports",
+    "chain",
+    "signed",
+    "scalar-casts",
+    "cli",
+    "owned",
+    "capacity",
+    "cfg",
+    "elf",
+    "bulk",
+    "loan",
+    "resource",
+    "tail",
+    "select",
+    "effects",
+    "multi",
+    "keyword",
+    "explicit-traps"
+  ],
+  "original_38_pairs_match": true,
+  "last_completed_in_scheduling_order": {
+    "index": 31,
+    "family": "effects",
+    "compiler_label": "modified"
+  },
+  "last_completed_temporally": "UNKNOWN",
+  "active_phase_at_timeout": "UNKNOWN",
+  "pending": [
+    {
+      "index": 32,
+      "family": "multi",
+      "compiler_label": "original",
+      "state": "pending"
+    },
+    {
+      "index": 33,
+      "family": "multi",
+      "compiler_label": "modified",
+      "state": "pending"
+    },
+    {
+      "index": 34,
+      "family": "keyword",
+      "compiler_label": "original",
+      "state": "pending"
+    },
+    {
+      "index": 35,
+      "family": "keyword",
+      "compiler_label": "modified",
+      "state": "pending"
+    },
+    {
+      "index": 36,
+      "family": "explicit-traps",
+      "compiler_label": "original",
+      "state": "pending"
+    },
+    {
+      "index": 37,
+      "family": "explicit-traps",
+      "compiler_label": "modified",
+      "state": "pending"
+    }
+  ],
+  "clarification": "The c56b856 index last_completed field is a scheduled-array position, not a chronological completion assertion.",
+  "narrow_diagnostic_direction": {
+    "approved_for_separate_authoring": true,
+    "current_record_status": "NO_SOURCE_CHANGED_IN_THIS_REVIEW",
+    "target": "A bounded task-private activity record per phase, separate from existing phase-index state/qualification predicates.",
+    "observations": [
+      "scheduled",
+      "worker_started",
+      "child_started with actual PID",
+      "native_finished after wait",
+      "validation/archive_slot_wait",
+      "archive_started",
+      "archive_complete"
+    ],
+    "fields": [
+      "versioned diagnostic schema",
+      "family",
+      "compiler_label",
+      "ordered sequence",
+      "stage",
+      "monotonic_ns",
+      "known actual worker/child PID",
+      "request/source/receipt SHA only from observed bytes"
+    ],
+    "concurrency": "Keep one ordered writer per phase: phase worker writes through archive wait before submit; archive wrapper writes the archive start/completion afterwards, with no parent write after submit.",
+    "publication": "Bound each phase record and use an ordinary private temporary file followed by atomic replace. Diagnostic states never grant PASS and old consumers keep existing state/completed semantics.",
+    "limits_unchanged": [
+      "original qualification 180 seconds",
+      "cleanup 3 seconds",
+      "38 matrix entries",
+      "two phase workers",
+      "one archive worker",
+      "two archive slots",
+      "every original per-image/native budget",
+      "full source/custody/seal checks"
+    ],
+    "scope": "Observation only, no claim to fix performance or a proven algorithmic defect. Any new diagnostic I/O is inside the same original qualification budget."
+  },
+  "retrospective_followup": "If needed, inspect retained request/process/report/stream/archive receipts of the six pending entries in the same fixed original artifact. Those bytes were not part of the 14-record selection; no claim about their presence or contents is made.",
+  "exact_excerpts": [
+    {
+      "name": "keyword-family",
+      "path": "tools/qualify_hia_selfhost_keyword_bundle.py",
+      "first_line": 61,
+      "last_line": 145,
+      "source": {
+        "bytes": 23933,
+        "sha256": "02879271d92628c03c07693ec365c33465935467774e6d3ffdb455b29c1f35eb",
+        "git_blob": "e0e8c390a1970a6f8db4e588aabbf27761050bee"
+      },
+      "raw_utf8": "def run_family(directory,family,label,compiler,manifest,component_pins,archives=None):\n    \"\"\"Run one fresh family; names/ELF/CLI bind separate source and image pins.\"\"\"\n    phase=directory/\"phase-runs\"/(family+\"-\"+label)\n    phase.mkdir(parents=True,mode=0o700)\n    from tools.hia_evidence_archive import OWNER\n    token=secrets.token_hex(32)\n    (phase/OWNER).write_text(token)\n    inputs=legacy._phase_inputs(directory,family,compiler,label)\n    # The family runner pins its source input. The semantic component source,\n    # not an imagined monolithic bundle source, is recorded here explicitly.\n    inputs[\"source\"]=pin(ROOT/SOURCE_PATHS[\"semantic\"])\n    if family==\"names\":\n        inputs[\"ordinary_reference\"]=pin(directory/legacy.PHASE_REFERENCE_FILES[\"names\"])\n        inputs[\"reference\"]=pin(directory/\"independent-keyword-names-reference.json\")\n    elif family in (\"elf\",\"cli\"):\n        paths={\"native_observer\":directory/\"native-observer.elf\",\"compiler\":compiler,\n               \"source_initializer\":ROOT/SOURCE_PATHS[\"initializer\"],\n               \"source_semantic\":ROOT/SOURCE_PATHS[\"semantic\"] if label==\"original\" else directory/\"modified-selfhost.hepta\",\n               \"source_packer\":ROOT/SOURCE_PATHS[\"packer\"],\n               \"modified_semantic_source\":directory/\"modified-selfhost.hepta\",\n               \"sample\":legacy.SAMPLE,\"sample_image\":directory/(label+\"-bytesum.image.bin\")}\n        if family==\"cli\":\n            paths[\"reference\"]=directory/legacy.PHASE_REFERENCE_FILES[\"cli\"]\n            if label==\"original\":\n                for generation in (1,2,3):\n                    for component in SOURCE_PATHS:\n                        paths[f\"upgrade_M{generation}_{component}\"]=directory/f\"M{generation}-{component}.image.bin\"\n        inputs={key:pin(path) for key,path in paths.items()}\n    identity=legacy._phase_manifest_digest(manifest)\n    request={\"schema\":\"hepta.hia.selfhost-phase-request.v1\",\"family\":family,\n             \"compiler_label\":label,\"directory\":str(phase),\"inputs\":inputs,\n             \"source_manifest_sha256\":identity}\n    if family==\"names\":\n        request[\"schema\"]=\"hepta.hia.keyword-names-phase-request.v1\"\n        request[\"component_images\"]=component_pins\n    elif family in (\"elf\",\"cli\"):\n        request[\"schema\"]=\"hepta.hia.keyword-delivery-phase-request.v1\"\n        request[\"component_images\"]=component_pins\n    stem=directory/(\"phase-\"+family+\"-\"+label)\n    request_path=stem.with_suffix(\".request.json\")\n    report_path=stem.with_suffix(\".json\")\n    request_path.write_text(json.dumps(request,sort_keys=True,indent=2)+\"\\n\")\n    phase_tool=(\"tools/hia_selfhost_keyword_names.py\" if family==\"names\" else\n                \"tools/hia_selfhost_keyword_delivery_cases.py\" if family in (\"elf\",\"cli\") else\n                \"tools/qualify_hia_selfhost.py\")\n    command=[sys.executable,\"-I\",\"-S\",\"-B\",str(ROOT/phase_tool),\n             \"--phase-request\",str(request_path),\"--output\",str(report_path)]\n    started=time.monotonic_ns()\n    with stem.with_suffix(\".stdout.log\").open(\"wb\") as out,stem.with_suffix(\".stderr.log\").open(\"wb\") as err:\n        with subprocess.Popen(command,cwd=phase,stdin=subprocess.DEVNULL,stdout=out,stderr=err) as process:\n            rc=process.wait(); pid=process.pid\n    completed=time.monotonic_ns()\n    receipt={\"schema\":\"hepta.hia.keyword-module-family-process.v1\",\"family\":family,\n             \"compiler_label\":label,\"command\":command,\"returncode\":rc,\"worker_pid\":pid,\n             \"started_monotonic_ns\":started,\"completed_monotonic_ns\":completed,\n             \"wall_elapsed_ns\":completed-started,\"bundle\":pin(compiler),\n             \"separately_pinned_components\":component_pins,\"source_manifest_sha256\":identity,\n             \"report_sha256\":digest(report_path.read_bytes()) if report_path.exists() else None}\n    receipt_path=stem.with_suffix(\".process.json\")\n    receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+\"\\n\")\n    if rc or not report_path.exists():\n        raise AssertionError({\"keyword_family_failed\":family,\"receipt\":receipt})\n    report=json.loads(report_path.read_text())\n    for value in inputs.values():\n        validate_pin(value)\n    for value in component_pins.values():\n        validate_pin(value)\n    expected_schema=(\"hepta.hia.keyword-names-phase.v1\" if family==\"names\" else\n                     \"hepta.hia.keyword-delivery-phase.v1\" if family in (\"elf\",\"cli\") else\n                     \"hepta.hia.selfhost-phase.v1\")\n    if (report.get(\"schema\")!=expected_schema\n            or report.get(\"family\")!=family or report.get(\"compiler_label\")!=label\n            or report.get(\"worker_pid\")!=pid or report.get(\"source_manifest_sha256\")!=identity\n            or report.get(\"input_sha256\")!={k:v[\"sha256\"] for k,v in inputs.items()}\n            or report.get(\"python\")!={\"isolated\":True,\"no_site\":True,\"dont_write_bytecode\":True}\n            or report.get(\"fresh_host_oracle_process\") is not True\n            or report.get(\"successor_process_reuse\") is not False):\n        raise ValueError(\"keyword family result identity differs\")\n    if family in (\"names\",\"elf\",\"cli\") and report.get(\"component_image_sha256\")!={k:v[\"sha256\"] for k,v in component_pins.items()}:\n        raise ValueError(\"component-aware phase image identity differs\")\n    # Only this newly owned stage is archived; no existing evidence is removed.\n    arguments=(phase,token,receipt_path,report,receipt)\n    if archives is not None:\n        return archives.submit(legacy._seal_qualification_phase,*arguments)\n    return legacy._seal_qualification_phase(*arguments)",
+      "bytes": 5558,
+      "sha256": "e3ff6c693f0c0a896a9f5f5f8e48487a59d16d7e4d0050908e8b89cada6dc6f7"
+    },
+    {
+      "name": "keyword-schedule-and-final-output",
+      "path": "tools/qualify_hia_selfhost_keyword_bundle.py",
+      "first_line": 262,
+      "last_line": 380,
+      "source": {
+        "bytes": 23933,
+        "sha256": "02879271d92628c03c07693ec365c33465935467774e6d3ffdb455b29c1f35eb",
+        "git_blob": "e0e8c390a1970a6f8db4e588aabbf27761050bee"
+      },
+      "raw_utf8": "    compilers=((\"original\",original_bundle,original_images),(\"modified\",modified_bundle,modified_images))\n    priority=(\"names\",\"exports\",\"chain\",\"signed\",\"scalar-casts\",\"cli\",\"owned\",\"capacity\")\n    order=(*priority,*(name for name in FAMILIES if name not in priority))\n    # Reuse the original bounded archive lane: one archiver, at most two\n    # completed unsealed stages, and no native calls in that lane. Every\n    # worker and archive future is observed before accepting the full matrix.\n    with legacy._PhaseArchivePool() as archives:\n        with ThreadPoolExecutor(max_workers=2) as pool:\n            scheduled=[(family,label,pool.submit(run_family,directory,family,label,image,before,\n                       {k:pin(v) for k,v in components.items()},archives))\n                       for family in order for label,image,components in compilers]\n            phase_results=legacy._collect_qualification_phases(directory,scheduled)\n    phase_map=legacy._merge_qualification_phases(phase_results,checks)\n    phases=[{\"family\":family,\"compiler_label\":label,\"report\":phase_map[family,label][0],\n             \"receipt\":phase_map[family,label][1]}\n            for family in order for label,_,_ in compilers]\n    checks[\"complete_19_family_inventory_including_component_names_elf_cli\"]=len(phases)==2*len(FAMILIES)\n    for item in phases:\n        checks[\"family_\"+item[\"family\"]+\"_\"+item[\"compiler_label\"]+\"_status\"]=item[\"report\"][\"status\"]==\"PASS\"\n    delivery=[{\"compiler_label\":label,\"bundle_sha256\":digest(bundle.read_bytes()),\n               \"component_sha256\":{k:digest(v.read_bytes()) for k,v in components.items()},\n               \"elf\":phase_map[\"elf\",label][0][\"observations\"],\n               \"cli\":phase_map[\"cli\",label][0][\"observations\"]}\n              for label,bundle,components in compilers]\n    checks[\"component_aware_elf_and_cli_family_inventory\"]=len(delivery)==2\n    checks[\"source_and_cold_custody_unchanged\"]=(\n        current_sources()==before and compiler.read_bytes()==compiler_raw and cold.read_bytes()==cold_raw\n        and all((ROOT/SOURCE_PATHS[k]).read_bytes()==v for k,v in sources.items()))\n    record={\"schema\":\"hepta.hia.keyword-bundle-qualification.v1\",\n        \"profile\":PROFILE,\"status\":\"KEYWORD_MODULE_SELFHOST_PASS\" if all(checks.values()) else \"FAIL\",\n        \"checks\":checks,\"source_manifest\":before,\"compiler_predecessor\":request[\"compiler\"],\n        \"cold_report\":request[\"cold_report\"],\"inventory\":inventory,\n        \"original_generations\":original_generations,\"modified_generations\":modified_generations,\n        \"modified_semantic_source_sha256\":digest(modified_sources[\"semantic\"]),\n        \"independent_references_before_first_component_generation\":True,\n        \"independent_reference_profile\":\"keyword-modules-v1\",\n        \"independent_reference_receipts\":reference_receipts,\"native_observer\":observer_build,\n        \"component_names_reference\":pin(names_reference_path),\n        \"family_profiles\":{\"unchanged\":16,\"component_aware_names\":1,\"component_aware_elf_cli\":2},\n        \"core_controls\":core,\"initialization\":initialization,\n        \"family_processes\":[item[\"receipt\"] for item in phases],\"delivery\":delivery,\n        \"wall_elapsed_ns\":time.monotonic_ns()-started,\n        \"initialization_precondition\":{\"table_content_authority\":\"exact source/image-pinned initializer on private workspace\",\"semantic_entry_validates\":\"header, bounds, length and token ranges; not complete record contents\",\"caller_supplied_tables_admitted\":False,\"bare_semantic_is_complete_compiler\":False,\"no_external_or_interstage_table_writes\":True},\n        \"whole_product_selfhost\":False,\"arbitrary_module_linker\":False,\"production_activated\":False}\n    Path(request[\"output\"]).write_text(json.dumps(record,sort_keys=True,indent=2)+\"\\n\")\n    return record\n\n\ndef qualify(output,compiler,cold_report):\n    before,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)\n    requested=Path(output)\n    if not requested.is_absolute():\n        requested=Path.cwd()/requested\n    if requested.exists() or any(p.is_symlink() for p in (requested,*requested.parents)):\n        raise ValueError(\"keyword qualification requires a new nonsymlink report path\")\n    output=requested.resolve()\n    directory=output.with_suffix(\".evidence\")\n    directory.mkdir(mode=0o700,parents=True,exist_ok=False)\n    home=directory/\"home\"; temp=directory/\"tmp\"\n    home.mkdir(mode=0o700); temp.mkdir(mode=0o700)\n    nested=directory/\"qualification.json\"\n    request={\"schema\":\"hepta.hia.keyword-qualification-request.v1\",\n             \"compiler\":pin(compiler),\"cold_report\":pin(cold_report),\n             \"source_manifest\":before,\"directory\":str(directory),\"output\":str(nested)}\n    request_path=directory/\"request.json\"\n    request_path.write_text(json.dumps(request,sort_keys=True,indent=2)+\"\\n\")\n    command=[sys.executable,\"-I\",\"-S\",\"-B\",str(Path(__file__).resolve()),\"--worker\",str(request_path)]\n    owner=run_owned(command,cwd=home,\n        env={\"PATH\":\"/usr/bin:/bin\",\"HOME\":str(home),\"TMPDIR\":str(temp),\n             \"LANG\":\"C.UTF-8\",\"LC_ALL\":\"C.UTF-8\",\"TZ\":\"UTC\"},\n        stdout_path=directory/\"stdout.log\",stderr_path=directory/\"stderr.log\",\n        receipt_path=directory/\"process-owner.json\",qualification_seconds=180,cleanup_seconds=3)\n    complete=(owner.get(\"status\")==\"OWNED_PROCESS_COMPLETED\"\n        and owner.get(\"exit_observed_before_deadline\") is True\n        and owner.get(\"timed_out\") is False and owner.get(\"cleanup\",{}).get(\"complete\") is True)\n    report=json.loads(nested.read_text()) if complete and nested.exists() else None\n    checks={\n        \"owned_process_completed_before_original_deadline\":complete and owner.get(\"returncode\")==0,\n        \"owned_descendant_cleanup_confirmed\":owner.get(\"cleanup\",{}).get(\"complete\") is True,\n        \"nested_native_qualification_pass\":bool(report and report.get(\"status\")==\"KEYWORD_MODULE_SELFHOST_PASS\"),\n        \"nested_source_identity_matches\":bool(report and report.get(\"source_manifest\")==before),\n        \"source_and_predecessor_custody_unchanged\":(\n            current_sources()==before and compiler.read_bytes()==compiler_bytes\n            and cold_report.read_bytes()==cold_bytes),\n    }\n    record={\"schema\":\"hepta.hia.keyword-bundle-owned-qualification.v1\",\"profile\":PROFILE,\n            \"status\":\"KEYWORD_MODULE_QUALIFICATION_PASS\" if all(checks.values()) else \"FAIL\",\n            \"checks\":checks,\"process_owner\":owner,\"source_manifest\":before,\n            \"compiler_predecessor\":request[\"compiler\"],\"cold_report\":request[\"cold_report\"],\n            \"qualification_wall_limit_seconds\":180,\"cleanup_wall_limit_seconds\":3,\n            \"nested_report_path\":str(nested),\"nested_report_sha256\":digest(nested.read_bytes()) if nested.exists() else None,\n            \"nested_check_count\":len(report[\"checks\"]) if report else None,\n            \"production_activated\":False,\"whole_product_selfhost\":False}\n    output.write_text(json.dumps(record,sort_keys=True,indent=2)+\"\\n\")\n    return record\n\n\ndef main():\n    parser=argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--worker\",type=Path)\n    for name in (\"output\",\"compiler\",\"cold-report\"):\n        parser.add_argument(\"--\"+name,type=Path)\n    args=parser.parse_args()\n    if args.worker:\n        if args.output or args.compiler or args.cold_report:\n            parser.error(\"--worker cannot be combined with driver arguments\")\n        record=worker(args.worker.resolve())\n        print(json.dumps({\"status\":record[\"status\"],\"checks\":len(record[\"checks\"])},sort_keys=True))\n        raise SystemExit(0 if record[\"status\"]==\"KEYWORD_MODULE_SELFHOST_PASS\" else 1)\n    if not all((args.output,args.compiler,args.cold_report)):\n        parser.error(\"--output, --compiler and --cold-report are required\")\n    record=qualify(args.output,args.compiler.resolve(),args.cold_report.resolve())\n    print(json.dumps({\"status\":record[\"status\"],\"checks\":record[\"checks\"],\n                      \"nested_checks\":record[\"nested_check_count\"]},sort_keys=True))\n    raise SystemExit(0 if record[\"status\"]==\"KEYWORD_MODULE_QUALIFICATION_PASS\" else 1)\n\n\nif __name__==\"__main__\":\n    main()",
+      "bytes": 8122,
+      "sha256": "64230a0008d9b320b35a7c4eda3f547991f7d8a811a6a18215b48e14aed848fc"
+    },
+    {
+      "name": "archive-lane",
+      "path": "tools/qualify_hia_selfhost.py",
+      "first_line": 622,
+      "last_line": 662,
+      "source": {
+        "bytes": 63776,
+        "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+        "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96"
+      },
+      "raw_utf8": "@dataclass(frozen=True)\nclass _PendingPhaseArchive:\n    future: object\n\n\nclass _PhaseArchivePool:\n    \"\"\"One archiver, at most two unsealed completed phases, no native calls.\n\n    Holding an oracle slot while archiving a stopped child unnecessarily\n    serializes native work behind filesystem/compression work. The separate\n    bounded lane retains every byte and all seal/replay checks. Its queue can\n    add at most two phase directories to the two currently executing phases;\n    a phase is not completed in the index until its archive succeeds.\n    \"\"\"\n    def __init__(self):\n        self._slots = BoundedSemaphore(2)\n        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix=\"hia-stage-archive\")\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *exception):\n        self._pool.shutdown(wait=True)\n\n    def submit(self, function, *arguments):\n        self._slots.acquire()\n        try:\n            future = self._pool.submit(function, *arguments)\n        except BaseException:\n            self._slots.release()\n            raise\n        future.add_done_callback(lambda completed: self._slots.release())\n        return _PendingPhaseArchive(future)\n\n\ndef _seal_qualification_phase(phase_directory, archive_token, receipt_path, report, receipt):\n    from tools.hia_evidence_archive import archive_completed_stage\n    receipt[\"raw_artifacts\"] = archive_completed_stage(phase_directory, archive_token)\n    receipt[\"archive_completed_monotonic_ns\"] = time.monotonic_ns()\n    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + \"\\n\")\n    return report, receipt",
+      "bytes": 1616,
+      "sha256": "9a568dbcef4f6113b07b1bb4e2966d83c0f282f123c4cd5c61017c1ecbc77ac4"
+    },
+    {
+      "name": "phase-index",
+      "path": "tools/qualify_hia_selfhost.py",
+      "first_line": 739,
+      "last_line": 791,
+      "source": {
+        "bytes": 63776,
+        "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+        "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96"
+      },
+      "raw_utf8": "def _collect_qualification_phases(directory, scheduled):\n    \"\"\"Observe every future, retaining all failures before refusing the batch.\"\"\"\n    index_path = directory / \"phase-index.json\"\n    entries = [{\"family\": family, \"compiler_label\": label, \"state\": \"pending\",\n                \"request\": str(directory / (\"phase-\" + family + \"-\" + label + \".request.json\")),\n                \"report\": str(directory / (\"phase-\" + family + \"-\" + label + \".json\")),\n                \"process_receipt\": str(directory / (\"phase-\" + family + \"-\" + label + \".process.json\"))}\n               for family, label, _ in scheduled]\n    order = {future: position for position, (_, _, future) in enumerate(scheduled)}\n    observed = set(order)\n    results, failures, control_exceptions = {}, [], []\n\n    def retain():\n        value = {\"schema\": \"hepta.hia.selfhost-phase-index.v1\", \"phases\": entries,\n                 \"completed\": sum(row[\"state\"] != \"pending\" for row in entries),\n                 \"exceptions\": len(failures)}\n        temporary = index_path.with_suffix(\".json.tmp\")\n        temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + \"\\n\")\n        temporary.replace(index_path)\n\n    retain()\n    while order:\n        done, _ = wait(order, return_when=FIRST_COMPLETED)\n        for future in done:\n            position = order.pop(future)\n            entry = entries[position]\n            try:\n                result = future.result()\n                if type(result) is _PendingPhaseArchive:\n                    if result.future in observed:\n                        raise AssertionError(\"qualification archive future reused\")\n                    observed.add(result.future)\n                    order[result.future] = position\n                    # The actual native work has ended, but raw evidence is\n                    # not sealed yet. Keep the same pending index entry.\n                    continue\n            except BaseException as error:\n                # Worker/seal exceptions are data until all known futures\n                # have been observed. Control exceptions remain exceptions.\n                entry.update(state=\"exception\", exception_type=type(error).__module__ + \".\" + type(error).__qualname__,\n                             exception_message=str(error))\n                failures.append(entry.copy())\n                if not isinstance(error, Exception):\n                    control_exceptions.append(error)\n            else:\n                results[position] = result\n                entry.update(state=\"completed\", report_status=result[0].get(\"status\"))\n            retain()\n    if control_exceptions:\n        raise control_exceptions[0]\n    if failures:\n        raise AssertionError({\"qualification_phase_exceptions\": failures, \"phase_index\": str(index_path)})\n    return [results[position] for position in range(len(scheduled))]",
+      "bytes": 2847,
+      "sha256": "67034f4a1aad976bcc86b060e3a24317affaf2332fb140a3ff5929be41a73c95"
+    },
+    {
+      "name": "owner-deadline-and-cleanup",
+      "path": "tools/hia_selfhost_process_owner.py",
+      "first_line": 118,
+      "last_line": 257,
+      "source": {
+        "bytes": 17601,
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a"
+      },
+      "raw_utf8": "def supervise(request):\n    interrupted = []\n    def notice(number, _frame):\n        interrupted.append(number)\n    signal.signal(signal.SIGTERM, notice)\n    signal.signal(signal.SIGINT, notice)\n    report = {\"schema\": SCHEMA, \"status\": \"OWNER_FAILED\", \"platform\": sys.platform,\n        \"supervisor_pid\": os.getpid(), \"parent_pid\": os.getppid(),\n        \"qualification_seconds\": request[\"qualification_seconds\"],\n        \"cleanup_seconds\": request[\"cleanup_seconds\"], \"subreaper_enabled\": False,\n        \"qualification_started\": False, \"qualification_pid\": None,\n        \"returncode\": None, \"exit_observed_before_deadline\": False,\n        \"timed_out\": False, \"interrupted_signals\": interrupted,\n        \"direct_and_adopted_children\": [], \"events\": [], \"event_overflow\": False,\n        \"child_enumeration\": \"bounded proc PPID scan; final kernel waitid ECHILD required\",\n        \"historical_descendant_inventory_complete\": False,\n        \"cleanup\": {\"attempted\": False, \"complete\": False, \"observed_echild\": False,\n                    \"deadline_exceeded\": False, \"leader_reaped\": False, \"errors\": []}}\n    process = None\n    known, signalled = {}, set()\n\n    def event(kind, **values):\n        if len(report[\"events\"]) < MAX_EVENTS:\n            report[\"events\"].append({\"kind\": kind, \"monotonic_ns\": time.monotonic_ns(), **values})\n        else:\n            report[\"event_overflow\"] = True\n\n    def remember(pid):\n        item = identity(pid)\n        key = (pid, item[\"start_ticks\"])\n        if key not in known:\n            known[key] = item\n            report[\"direct_and_adopted_children\"].append(item)\n            event(\"owned_child_observed\", **item)\n        return key\n\n    try:\n        configure_owner(request[\"parent_pid\"])\n        report[\"subreaper_enabled\"] = True\n        require(not interrupted, \"parent or operator interrupted before launch\")\n        now = time.monotonic_ns()\n        require(request[\"started_ns\"] <= now, \"qualification clock is from the future\")\n        if now >= request[\"deadline_ns\"]:\n            report[\"timed_out\"] = True\n        else:\n            with open(request[\"stdout_path\"], \"ab\", buffering=0) as stdout, \\\n                    open(request[\"stderr_path\"], \"ab\", buffering=0) as stderr:\n                process = subprocess.Popen(request[\"command\"], cwd=request[\"cwd\"], env=request[\"env\"],\n                    stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, close_fds=True)\n            report[\"qualification_started\"] = True\n            report[\"qualification_pid\"] = process.pid\n            event(\"qualification_started\", pid=process.pid)\n            remember(process.pid)\n            while not interrupted:\n                # Observe first, then enforce the deadline on that observation.\n                info = observe(process.pid)\n                now = time.monotonic_ns()\n                if now >= request[\"deadline_ns\"]:\n                    report[\"timed_out\"] = True\n                    break\n                if info is not None:\n                    report[\"exit_observed_before_deadline\"] = True\n                    event(\"qualification_exit_observed\", pid=info.si_pid,\n                          si_code=info.si_code, si_status=info.si_status)\n                    break\n                time.sleep(min(0.01, (request[\"deadline_ns\"] - now) / 1e9))\n    except BaseException as error:\n        report[\"owner_error\"] = type(error).__name__ + \": \" + str(error)[:256]\n    finally:\n        cleanup = report[\"cleanup\"]\n        cleanup[\"attempted\"] = True\n        cleanup_started = time.monotonic_ns()\n        cleanup_deadline = cleanup_started + int(request[\"cleanup_seconds\"] * 1e9)\n        cleanup[\"started_ns\"] = cleanup_started\n        # Kill only actual direct children while their unreaped identity is held.\n        # Killing a parent causes its children, including another session's\n        # linker, to be adopted here. Repeat until waitid confirms ECHILD.\n        while report[\"subreaper_enabled\"]:\n            if time.monotonic_ns() >= cleanup_deadline:\n                cleanup[\"deadline_exceeded\"] = True\n                break\n            try:\n                for pid in children():\n                    key = remember(pid)\n                    info = observe(pid)\n                    if info is None and key not in signalled:\n                        try:\n                            os.kill(pid, signal.SIGKILL)\n                            signalled.add(key)\n                            event(\"owned_child_sigkill\", pid=pid, start_ticks=key[1])\n                        except ProcessLookupError:\n                            require(observe(pid) is not None, \"owned child disappeared without terminal wait observation\")\n                while True:\n                    try:\n                        info = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)\n                    except ChildProcessError:\n                        cleanup[\"observed_echild\"] = True\n                        break\n                    if info is None:\n                        break\n                    key = remember(info.si_pid)\n                    pid, status = os.waitpid(info.si_pid, os.WNOHANG)\n                    require(pid == info.si_pid, \"terminal child was not reaped\")\n                    code = os.waitstatus_to_exitcode(status)\n                    event(\"owned_child_reaped\", pid=pid, start_ticks=key[1], returncode=code)\n                    if process is not None and pid == process.pid:\n                        process.returncode = code\n                        report[\"returncode\"] = code\n                        cleanup[\"leader_reaped\"] = True\n                if cleanup[\"observed_echild\"]:\n                    cleanup[\"deadline_exceeded\"] = time.monotonic_ns() >= cleanup_deadline\n                    cleanup[\"complete\"] = (not cleanup[\"deadline_exceeded\"] and not cleanup[\"errors\"]\n                                           and not children())\n                    break\n            except BaseException as error:\n                cleanup[\"errors\"].append(type(error).__name__ + \": \" + str(error)[:256])\n                break\n            time.sleep(min(0.01, max(0, cleanup_deadline - time.monotonic_ns()) / 1e9))\n        cleanup[\"elapsed_ns\"] = time.monotonic_ns() - cleanup_started\n        try:\n            cleanup[\"remaining_direct_children\"] = children()\n        except BaseException as error:\n            cleanup[\"remaining_direct_children\"] = None\n            cleanup[\"errors\"].append(type(error).__name__)\n            cleanup[\"complete\"] = False\n        if process is None:\n            cleanup[\"leader_reaped\"] = False\n        if not cleanup[\"complete\"] or report[\"event_overflow\"]:\n            report[\"status\"] = \"CLEANUP_HOLD\"\n        elif \"owner_error\" in report:\n            report[\"status\"] = \"OWNER_FAILED\"\n        elif interrupted:\n            report[\"status\"] = \"QUALIFICATION_INTERRUPTED\"\n        elif report[\"timed_out\"]:\n            report[\"status\"] = \"QUALIFICATION_TIMEOUT\"\n        elif report[\"returncode\"] == 0 and report[\"exit_observed_before_deadline\"]:\n            report[\"status\"] = \"OWNED_PROCESS_COMPLETED\"\n        else:\n            report[\"status\"] = \"QUALIFICATION_FAILED\"\n    return report",
+      "bytes": 7175,
+      "sha256": "305d471e69f84176290bcd7098ff4909fe45b96d48c5061feb398f1e0a18254d"
+    },
+    {
+      "name": "owner-streams-and-joins",
+      "path": "tools/hia_selfhost_process_owner.py",
+      "first_line": 260,
+      "last_line": 336,
+      "source": {
+        "bytes": 17601,
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a"
+      },
+      "raw_utf8": "def run_owned(command, *, cwd, env, stdout_path, stderr_path, receipt_path,\n              qualification_seconds=QUALIFICATION_SECONDS, cleanup_seconds=CLEANUP_SECONDS):\n    \"\"\"Launch the dedicated owner; never set subreaper attributes in this caller.\"\"\"\n    require_linux()\n    for value, maximum in ((qualification_seconds, QUALIFICATION_SECONDS), (cleanup_seconds, CLEANUP_SECONDS)):\n        require(type(value) in (int, float) and math.isfinite(value) and 0 < value <= maximum\n                and int(value * 1e9) > 0,\n                \"fixed process/cleanup budget exceeded\")\n    require(type(command) is list and command and all(type(v) is str and v and \"\\0\" not in v for v in command),\n            \"nonempty shell-free command required\")\n    require(type(env) is dict and all(type(k) is str and type(v) is str and k and \"=\" not in k\n                                    and \"\\0\" not in k + v for k, v in env.items()), \"explicit environment required\")\n    paths = {key: str(Path(value).absolute()) for key, value in (\n        (\"stdout_path\", stdout_path), (\"stderr_path\", stderr_path), (\"receipt_path\", receipt_path))}\n    require(len(set(paths.values())) == 3, \"distinct private output paths required\")\n    for key in (\"stdout_path\", \"stderr_path\"):\n        create(paths[key], b\"\")\n    require(not Path(paths[\"receipt_path\"]).exists(), \"new owner receipt required\")\n    started = time.monotonic_ns()\n    implementation = Path(__file__).resolve()\n    implementation_hash = sha256(implementation.read_bytes()).hexdigest()\n    request = {\"schema\": SCHEMA, \"command\": list(command), \"cwd\": str(Path(cwd).absolute()),\n        \"env\": dict(env), **paths, \"parent_pid\": os.getpid(), \"started_ns\": started,\n        \"deadline_ns\": started + int(qualification_seconds * 1e9),\n        \"qualification_seconds\": qualification_seconds, \"cleanup_seconds\": cleanup_seconds,\n        \"implementation_sha256\": implementation_hash}\n    raw = wire(request)\n    require(len(raw) <= MAX_REQUEST_BYTES, \"owner request exceeds its bound\")\n    request_path = Path(paths[\"receipt_path\"] + \".request.json\")\n    create(request_path, raw)\n    owner_out = Path(paths[\"receipt_path\"] + \".stdout.log\")\n    owner_err = Path(paths[\"receipt_path\"] + \".stderr.log\")\n    create(owner_out, b\"\"); create(owner_err, b\"\")\n    with owner_out.open(\"ab\", buffering=0) as stdout, owner_err.open(\"ab\", buffering=0) as stderr:\n        owner = subprocess.Popen([sys.executable, \"-I\", \"-S\", \"-B\", str(implementation),\n            \"--request\", str(request_path), \"--request-sha256\", sha256(raw).hexdigest()],\n            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, close_fds=True, start_new_session=True)\n    bound = qualification_seconds + cleanup_seconds + 2\n    try:\n        owner.wait(timeout=max(0.001, bound - (time.monotonic_ns() - started) / 1e9))\n    except subprocess.TimeoutExpired:\n        # Do not kill a subreaper first and then claim its descendants are gone.\n        owner.send_signal(signal.SIGTERM)\n        try:\n            owner.wait(timeout=cleanup_seconds)\n        except subprocess.TimeoutExpired:\n            return {\"schema\": SCHEMA, \"status\": \"OWNER_UNCONFIRMED_HOLD\", \"supervisor_pid\": owner.pid,\n                    \"returncode\": None, \"cleanup\": {\"complete\": False},\n                    \"qualification_seconds\": qualification_seconds, \"cleanup_seconds\": cleanup_seconds}\n    if not Path(paths[\"receipt_path\"]).is_file():\n        return {\"schema\": SCHEMA, \"status\": \"OWNER_RECEIPT_MISSING_HOLD\", \"supervisor_returncode\": owner.returncode,\n                \"returncode\": None, \"cleanup\": {\"complete\": False}}\n    receipt_raw = Path(paths[\"receipt_path\"]).read_bytes()\n    require(len(receipt_raw) <= 4 * 1024 * 1024, \"owner receipt exceeds its bound\")\n    try:\n        result = json.loads(receipt_raw)\n    except (ValueError, UnicodeError):\n        result = None\n    if type(result) is not dict:\n        # Quota/full-filesystem failures can create an empty/truncated receipt\n        # before the supervisor exits. Retain the observed owner exit without\n        # claiming a qualification result or confirmed descendant cleanup.\n        return {\"schema\": SCHEMA, \"status\": \"OWNER_RECEIPT_INVALID_HOLD\",\n                \"supervisor_pid\": owner.pid, \"supervisor_returncode\": owner.returncode,\n                \"returncode\": None, \"cleanup\": {\"complete\": False},\n                \"receipt_bytes\": len(receipt_raw), \"receipt_sha256\": sha256(receipt_raw).hexdigest(),\n                \"receipt_failure\": \"invalid JSON object\"}\n    require(result[\"schema\"] == SCHEMA and result[\"request_sha256\"] == sha256(raw).hexdigest()\n            and result[\"implementation_sha256\"] == implementation_hash\n            and result[\"supervisor_pid\"] == owner.pid\n            and sha256(implementation.read_bytes()).hexdigest() == implementation_hash,\n            \"owner receipt or implementation identity changed\")\n    result[\"supervisor_returncode\"] = owner.returncode\n    result[\"receipt_sha256\"] = sha256(receipt_raw).hexdigest()\n    if owner.returncode != 0 and result[\"status\"] == \"OWNED_PROCESS_COMPLETED\":\n        result[\"status\"] = \"OWNER_EXIT_MISMATCH_HOLD\"\n    return result",
+      "bytes": 5148,
+      "sha256": "ed5dd0df9221e8a250a35c5ce418793b7e60a7fd6382746c8cd14572c6114fcc"
+    }
+  ],
+  "actions": {
+    "Python_AST_or_native_execution": false,
+    "new_qualification": 0,
+    "new_CI": 0,
+    "new_h": 0,
+    "new_refs": 0,
+    "new_original_job_log_requests": 0,
+    "original_bytes_changed": false
+  }
+}

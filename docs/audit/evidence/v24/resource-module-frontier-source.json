@@ -1,0 +1,904 @@
+{
+  "schema": "hepta.audit.next-borrowed-read-native-module-frontier.v1",
+  "status": "STATIC_PROPOSAL_NO_IMPLEMENTATION_OR_QUALIFICATION",
+  "basis": {
+    "author_commit": "c6731872ef49825d557d4126a0d04dedd4c7613d",
+    "author_tree": "5b4e43752c5df3e0246125798b5bf85455c8dc5a",
+    "original_author_parent": "9f76ded83401d8cb798e38eab6f9e466b3ed4882",
+    "original_selfhost": {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685",
+      "mode": "100644",
+      "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+      "size": 466227
+    },
+    "all_original_compiler_functions": 125,
+    "lexical_block_count": 1470,
+    "lexical_operation_count": 8136,
+    "measurement_method": "Exact immutable ASCII assembly fn/block/op/call token inventory in V8; not Python AST, Core admission, generation or execution.",
+    "packet_v4_complete_frozen": "62cc5e75402f26ad3c9d12afa095aca482ced7ee",
+    "packet_v4_ungenerated": true
+  },
+  "selected_functions": [
+    {
+      "name": "f15",
+      "header": "fn f15(v0:mutbuf) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 7,
+        "int.cast": 2,
+        "buffer.load": 1,
+        "int.mul.wrap": 2,
+        "int.add.wrap": 4,
+        "call": 1
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [
+        "f37"
+      ],
+      "closure": [
+        "f15",
+        "f37"
+      ],
+      "offset_bytes": 134648,
+      "bytes": 678,
+      "sha256": "0cd70d4d20d3e9fc0b2ac0dc1d60e53c6094b6d0db464d46a57f0ff1b1fabba9",
+      "git_blob": "e199d073af4cbeca22ee592544b1075d58762e24",
+      "content": "fn f15(v0:mutbuf) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf)\n  v1:u64 = const() {\"value\":4096}\n  v2:u64 = const() {\"value\":72}\n  v3:usize = int.cast(v2) {\"mode\":\"wrap\"}\n  v4:u8 = buffer.load(v0,v3)\n  v5:u64 = int.cast(v4) {\"mode\":\"wrap\"}\n  v6:u64 = const() {\"value\":320}\n  v7:u64 = int.mul.wrap(v5,v6)\n  v8:u64 = int.add.wrap(v1,v7)\n  v9:u64 = const() {\"value\":40}\n  v10:u64 = int.add.wrap(v8,v9)\n  v11:u64 = call(v0,v10) {\"function\":\"f37\"}\n  v12:u64 = const() {\"value\":2}\n  v13:u64 = int.add.wrap(v11,v12)\n  v14:u64 = const() {\"value\":16}\n  v15:u64 = int.mul.wrap(v13,v14)\n  v16:u64 = const() {\"value\":576}\n  v17:u64 = int.add.wrap(v15,v16)\n  ret(v17)\nend\n"
+    },
+    {
+      "name": "f37",
+      "header": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "int.cast": 16,
+        "buffer.load": 8,
+        "const": 14,
+        "int.add.wrap": 7,
+        "int.shl.checked": 7,
+        "bit.or": 7
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [],
+      "closure": [
+        "f37"
+      ],
+      "offset_bytes": 199324,
+      "bytes": 2170,
+      "sha256": "3898922bbb7b9025a33deaae6b28c367151a04a79f3ee395c94b695fb2c14b99",
+      "git_blob": "2192f28156b40d83db3f971ea72358d3310f02a9",
+      "content": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  v29:u64 = const() {\"value\":4}\n  v30:u64 = int.add.wrap(v1,v29)\n  v31:usize = int.cast(v30) {\"mode\":\"wrap\"}\n  v32:u8 = buffer.load(v0,v31)\n  v33:u64 = int.cast(v32) {\"mode\":\"wrap\"}\n  v34:u64 = const() {\"value\":32}\n  v35:u64 = int.shl.checked(v33,v34)\n  v36:u64 = bit.or(v28,v35)\n  v37:u64 = const() {\"value\":5}\n  v38:u64 = int.add.wrap(v1,v37)\n  v39:usize = int.cast(v38) {\"mode\":\"wrap\"}\n  v40:u8 = buffer.load(v0,v39)\n  v41:u64 = int.cast(v40) {\"mode\":\"wrap\"}\n  v42:u64 = const() {\"value\":40}\n  v43:u64 = int.shl.checked(v41,v42)\n  v44:u64 = bit.or(v36,v43)\n  v45:u64 = const() {\"value\":6}\n  v46:u64 = int.add.wrap(v1,v45)\n  v47:usize = int.cast(v46) {\"mode\":\"wrap\"}\n  v48:u8 = buffer.load(v0,v47)\n  v49:u64 = int.cast(v48) {\"mode\":\"wrap\"}\n  v50:u64 = const() {\"value\":48}\n  v51:u64 = int.shl.checked(v49,v50)\n  v52:u64 = bit.or(v44,v51)\n  v53:u64 = const() {\"value\":7}\n  v54:u64 = int.add.wrap(v1,v53)\n  v55:usize = int.cast(v54) {\"mode\":\"wrap\"}\n  v56:u8 = buffer.load(v0,v55)\n  v57:u64 = int.cast(v56) {\"mode\":\"wrap\"}\n  v58:u64 = const() {\"value\":56}\n  v59:u64 = int.shl.checked(v57,v58)\n  v60:u64 = bit.or(v52,v59)\n  ret(v60)\nend\n"
+    }
+  ],
+  "proposal": {
+    "next_unit": "f15 -> f37, exact original bodies and declarations; two modules, two functions, two blocks",
+    "functions": 2,
+    "blocks": 2,
+    "operations": 76,
+    "calls": 1,
+    "new_instruction_semantics": [
+      "int.cast mode wrap with original integer type/normalization checks",
+      "buffer.load mutbuf + usize -> u8 with native unsigned index < length check before pointer addition/access",
+      "int.shl.checked with original shift-count < width trap"
+    ],
+    "existing_scalar_ops": [
+      "const",
+      "int.add.wrap",
+      "int.mul.wrap",
+      "bit.or",
+      "call"
+    ],
+    "effect_masks": {
+      "f15": 14,
+      "f37": 14,
+      "buffer_load_required": 10,
+      "checked_shift_required": 8
+    },
+    "effect_declarations_retained": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "new_profile_required": true,
+    "old_v1_v2_v3_v4_remain_scalar_and_reject_resources": true,
+    "borrowed_resource_contract": "At most one original borrowed mutbuf parameter per function, scalar remaining parameters/result; no resource-valued outputs/instructions/loans/owners/allocation/store/CFG/recursion; every cross-module call retains the exact type/effect identity and same descriptor origin.",
+    "native_internal_ABI": "Existing 16-byte argument/value slot: word0 pointer, word1 byte length for actual type7 mutbuf; original function_start and copy_argument already move both words. Native semantic admission, packet type declaration and symbol namespace still need a new explicit profile.",
+    "external_ABI_gap": "Current validate_exports/export_wrapper and public workspace entry remain scalar-only/zero-argument. The old scalar full-u64 observer cannot alone validate a borrowed public ABI. A checked explicit borrowed-entry adapter or explicit internal-slot observer must be specified separately before any execution claim; do not silently loosen old public entries.",
+    "not_closed": [
+      "f47's 14-function/55-block closure",
+      "general CFG and resource joins",
+      "buffer stores",
+      "f45 checked direct tail-self call and loop",
+      "general recursive cycles",
+      "owned buffers/chains/returned loans",
+      "whole compiler selfhost",
+      "ordinary MCP/installed default activation"
+    ]
+  },
+  "f47_dependency_rows": [
+    {
+      "name": "f9",
+      "header": "fn f9(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 13,
+      "operations": {
+        "const": 21,
+        "compare.ge": 2,
+        "call": 6,
+        "int.mul.wrap": 3,
+        "int.add.wrap": 6,
+        "compare.ne": 1,
+        "int.cast": 6,
+        "buffer.load": 3,
+        "compare.eq": 3,
+        "compare.le": 1,
+        "bool.and": 1
+      },
+      "terminators": {
+        "branch": 6,
+        "ret": 5,
+        "jump": 2
+      },
+      "calls": [
+        "f35",
+        "f37",
+        "f39",
+        "f35",
+        "f35",
+        "f35"
+      ],
+      "closure": [
+        "f9",
+        "f35",
+        "f37",
+        "f38",
+        "f39"
+      ],
+      "source_bytes": 2678,
+      "source_sha256": "d751b431fdc55b4110f9eb05685edeea1564d42eeb00d2ed8e1afa05f53e2cd7",
+      "source_offset": 107169,
+      "missing_from_helper_ops": [
+        "compare.ne",
+        "int.cast",
+        "buffer.load"
+      ],
+      "source": "fn f9(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:u64 = const() {\"value\":2048}\n  v3:bool = compare.ge(v1,v2)\n  branch v3 b1(v0) b2(v0,v1)\nblock b1(v4:mutbuf)\n  v8:u64 = const() {\"value\":39}\n  v9:u64 = call(v4,v8) {\"function\":\"f35\"}\n  ret(v9)\nblock b2(v6:mutbuf,v7:u64)\n  v10:u64 = const() {\"value\":536576}\n  v11:u64 = const() {\"value\":16}\n  v12:u64 = int.mul.wrap(v7,v11)\n  v13:u64 = int.add.wrap(v10,v12)\n  v14:u64 = const() {\"value\":8}\n  v15:u64 = int.add.wrap(v13,v14)\n  v16:u64 = call(v6,v15) {\"function\":\"f37\"}\n  v17:u64 = const() {\"value\":88}\n  v18:u64 = call(v6,v17) {\"function\":\"f39\"}\n  v19:u64 = const() {\"value\":1}\n  v20:u64 = int.add.wrap(v18,v19)\n  v21:bool = compare.ne(v16,v20)\n  branch v21 b3(v6) b4(v6,v7)\nblock b3(v22:mutbuf)\n  v26:u64 = const() {\"value\":40}\n  v27:u64 = call(v22,v26) {\"function\":\"f35\"}\n  ret(v27)\nblock b4(v24:mutbuf,v25:u64)\n  v28:u64 = const() {\"value\":536576}\n  v29:u64 = const() {\"value\":16}\n  v30:u64 = int.mul.wrap(v25,v29)\n  v31:u64 = int.add.wrap(v28,v30)\n  v32:usize = int.cast(v31) {\"mode\":\"wrap\"}\n  v33:u8 = buffer.load(v24,v32)\n  v34:u64 = int.cast(v33) {\"mode\":\"wrap\"}\n  v35:u64 = const() {\"value\":0}\n  v36:bool = compare.eq(v34,v35)\n  branch v36 b5(v24) b6(v24,v25,v34)\nblock b5(v37:mutbuf)\n  v43:u64 = const() {\"value\":40}\n  v44:u64 = call(v37,v43) {\"function\":\"f35\"}\n  ret(v44)\nblock b6(v40:mutbuf,v41:u64,v42:u64)\n  v45:u64 = const() {\"value\":264}\n  v46:usize = int.cast(v45) {\"mode\":\"wrap\"}\n  v47:u8 = buffer.load(v40,v46)\n  v48:u64 = int.cast(v47) {\"mode\":\"wrap\"}\n  v49:u64 = const() {\"value\":1}\n  v50:bool = compare.eq(v48,v49)\n  branch v50 b7(v40,v41,v42) b8(v40,v41,v42,v50)\nblock b7(v51:mutbuf,v52:u64,v53:u64)\n  v59:u64 = const() {\"value\":6}\n  v60:bool = compare.ge(v53,v59)\n  v61:u64 = const() {\"value\":9}\n  v62:bool = compare.le(v53,v61)\n  v63:bool = bool.and(v60,v62)\n  jump b8(v51,v52,v53,v63)\nblock b8(v55:mutbuf,v56:u64,v57:u64,v58:bool)\n  branch v58 b9(v55,v56,v57) b10(v55,v57,v58)\nblock b9(v64:mutbuf,v65:u64,v66:u64)\n  v72:u64 = const() {\"value\":875776}\n  v73:u64 = const() {\"value\":24}\n  v74:u64 = int.mul.wrap(v65,v73)\n  v75:u64 = int.add.wrap(v72,v74)\n  v76:u64 = const() {\"value\":16}\n  v77:u64 = int.add.wrap(v75,v76)\n  v78:usize = int.cast(v77) {\"mode\":\"wrap\"}\n  v79:u8 = buffer.load(v64,v78)\n  v80:u64 = int.cast(v79) {\"mode\":\"wrap\"}\n  v81:u64 = const() {\"value\":0}\n  v82:bool = compare.eq(v80,v81)\n  jump b10(v64,v66,v82)\nblock b10(v68:mutbuf,v70:u64,v71:bool)\n  branch v71 b11(v68) b12(v68,v70)\nblock b11(v83:mutbuf)\n  v89:u64 = const() {\"value\":62}\n  v90:u64 = call(v83,v89) {\"function\":\"f35\"}\n  ret(v90)\nblock b12(v86:mutbuf,v88:u64)\n  ret(v88)\nend\n"
+    },
+    {
+      "name": "f17",
+      "header": "fn f17(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 6,
+        "int.sub.wrap": 2,
+        "int.mul.wrap": 2,
+        "int.add.wrap": 1,
+        "call": 1
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [
+        "f20"
+      ],
+      "closure": [
+        "f17",
+        "f20",
+        "f24",
+        "f25",
+        "f38",
+        "f39",
+        "f45"
+      ],
+      "source_bytes": 571,
+      "source_sha256": "2d981d58b78f7d8e7eaa483248d2d139a20abb9f510b52808dd768bbb6038ee8",
+      "source_offset": 136677,
+      "missing_from_helper_ops": [],
+      "source": "fn f17(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64)\n  v5:u64 = const() {\"value\":139}\n  v6:u64 = const() {\"value\":5}\n  v7:u64 = const() {\"value\":0}\n  v8:u64 = const() {\"value\":32}\n  v9:u64 = int.sub.wrap(v7,v8)\n  v10:u64 = const() {\"value\":16}\n  v11:u64 = int.mul.wrap(v3,v10)\n  v12:u64 = int.sub.wrap(v9,v11)\n  v13:u64 = const() {\"value\":8}\n  v14:u64 = int.mul.wrap(v4,v13)\n  v15:u64 = int.add.wrap(v12,v14)\n  v16:u64 = call(v0,v1,v5,v2,v6,v15) {\"function\":\"f20\"}\n  ret(v16)\nend\n"
+    },
+    {
+      "name": "f20",
+      "header": "fn f20(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 4,
+        "call": 4,
+        "int.mul.wrap": 1,
+        "int.add.wrap": 2
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [
+        "f25",
+        "f25",
+        "f25",
+        "f24"
+      ],
+      "closure": [
+        "f20",
+        "f24",
+        "f25",
+        "f38",
+        "f39",
+        "f45"
+      ],
+      "source_bytes": 584,
+      "source_sha256": "411461dac31239850da12fbaa57b294d4fd84c0a31f196bce393ce1c8aaf3c77",
+      "source_offset": 141187,
+      "missing_from_helper_ops": [],
+      "source": "fn f20(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64)\n  v6:u64 = const() {\"value\":72}\n  v7:u64 = call(v0,v1,v6) {\"function\":\"f25\"}\n  v8:u64 = call(v0,v1,v2) {\"function\":\"f25\"}\n  v9:u64 = const() {\"value\":128}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.mul.wrap(v3,v10)\n  v12:u64 = int.add.wrap(v9,v11)\n  v13:u64 = int.add.wrap(v12,v4)\n  v14:u64 = call(v0,v1,v13) {\"function\":\"f25\"}\n  v15:u64 = call(v0,v1,v5) {\"function\":\"f24\"}\n  v16:u64 = const() {\"value\":0}\n  ret(v16)\nend\n"
+    },
+    {
+      "name": "f24",
+      "header": "fn f24(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 1,
+        "call": 1
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [
+        "f45"
+      ],
+      "closure": [
+        "f24",
+        "f25",
+        "f38",
+        "f39",
+        "f45"
+      ],
+      "source_bytes": 209,
+      "source_sha256": "b84bda174d7078161d9f5e2cdb799adfd9ce4e067bc6246e3df72819ef15a8c0",
+      "source_offset": 146049,
+      "missing_from_helper_ops": [],
+      "source": "fn f24(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":4}\n  v4:u64 = call(v0,v1,v2,v3) {\"function\":\"f45\"}\n  ret(v4)\nend\n"
+    },
+    {
+      "name": "f25",
+      "header": "fn f25(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 5,
+      "operations": {
+        "const": 7,
+        "int.cast": 4,
+        "buffer.load": 1,
+        "compare.gt": 1,
+        "call": 2,
+        "compare.eq": 1,
+        "buffer.store": 1,
+        "int.add.wrap": 1
+      },
+      "terminators": {
+        "branch": 2,
+        "jump": 2,
+        "ret": 1
+      },
+      "calls": [
+        "f39",
+        "f38"
+      ],
+      "closure": [
+        "f25",
+        "f38",
+        "f39"
+      ],
+      "source_bytes": 1069,
+      "source_sha256": "df48eac910e91b6d41f421754d9439ff64bfed59d9912063e62a6de02e805652",
+      "source_offset": 146258,
+      "missing_from_helper_ops": [
+        "int.cast",
+        "buffer.load",
+        "compare.gt",
+        "buffer.store"
+      ],
+      "source": "fn f25(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":48}\n  v4:usize = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u8 = buffer.load(v1,v4)\n  v6:u64 = int.cast(v5) {\"mode\":\"wrap\"}\n  v7:u64 = const() {\"value\":0}\n  v8:bool = compare.gt(v6,v7)\n  branch v8 b1(v0,v1,v2,v6) b6(v0,v1)\nblock b1(v9:mutbuf,v10:mutbuf,v11:u64,v12:u64)\n  v17:u64 = const() {\"value\":56}\n  v18:u64 = call(v10,v17) {\"function\":\"f39\"}\n  v19:u64 = const() {\"value\":2}\n  v20:bool = compare.eq(v12,v19)\n  branch v20 b3(v9,v10,v11,v18) b5(v9,v10,v18)\nblock b3(v21:mutbuf,v22:mutbuf,v23:u64,v25:u64)\n  v31:usize = int.cast(v25) {\"mode\":\"wrap\"}\n  v32:u8 = int.cast(v23) {\"mode\":\"wrap\"}\n  _ = buffer.store(v21,v31,v32)\n  jump b5(v21,v22,v25)\nblock b5(v33:mutbuf,v34:mutbuf,v37:u64)\n  v38:u64 = const() {\"value\":56}\n  v39:u64 = const() {\"value\":1}\n  v40:u64 = int.add.wrap(v37,v39)\n  v41:u64 = call(v34,v38,v40) {\"function\":\"f38\"}\n  jump b6(v33,v34)\nblock b6(v42:mutbuf,v43:mutbuf)\n  v46:u64 = const() {\"value\":0}\n  ret(v46)\nend\n"
+    },
+    {
+      "name": "f35",
+      "header": "fn f35(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 3,
+      "operations": {
+        "const": 6,
+        "call": 4,
+        "compare.eq": 1
+      },
+      "terminators": {
+        "branch": 1,
+        "jump": 1,
+        "ret": 1
+      },
+      "calls": [
+        "f39",
+        "f38",
+        "f39",
+        "f38"
+      ],
+      "closure": [
+        "f35",
+        "f38",
+        "f39"
+      ],
+      "source_bytes": 608,
+      "source_sha256": "d5babe4d820731b017f5479c0c0a7fb52fcac03c8de83d1d02f5cec8bc13ee6e",
+      "source_offset": 196451,
+      "missing_from_helper_ops": [],
+      "source": "fn f35(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:u64 = const() {\"value\":40}\n  v3:u64 = call(v0,v2) {\"function\":\"f39\"}\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b3(v0)\nblock b1(v6:mutbuf,v7:u64)\n  v10:u64 = const() {\"value\":40}\n  v11:u64 = call(v6,v10,v7) {\"function\":\"f38\"}\n  v12:u64 = const() {\"value\":104}\n  v13:u64 = const() {\"value\":24}\n  v14:u64 = call(v6,v13) {\"function\":\"f39\"}\n  v15:u64 = call(v6,v12,v14) {\"function\":\"f38\"}\n  jump b3(v6)\nblock b3(v16:mutbuf)\n  v18:u64 = const() {\"value\":0}\n  ret(v18)\nend\n"
+    },
+    {
+      "name": "f37",
+      "header": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "int.cast": 16,
+        "buffer.load": 8,
+        "const": 14,
+        "int.add.wrap": 7,
+        "int.shl.checked": 7,
+        "bit.or": 7
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [],
+      "closure": [
+        "f37"
+      ],
+      "source_bytes": 2170,
+      "source_sha256": "3898922bbb7b9025a33deaae6b28c367151a04a79f3ee395c94b695fb2c14b99",
+      "source_offset": 199324,
+      "missing_from_helper_ops": [
+        "int.cast",
+        "buffer.load",
+        "int.shl.checked"
+      ],
+      "source": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  v29:u64 = const() {\"value\":4}\n  v30:u64 = int.add.wrap(v1,v29)\n  v31:usize = int.cast(v30) {\"mode\":\"wrap\"}\n  v32:u8 = buffer.load(v0,v31)\n  v33:u64 = int.cast(v32) {\"mode\":\"wrap\"}\n  v34:u64 = const() {\"value\":32}\n  v35:u64 = int.shl.checked(v33,v34)\n  v36:u64 = bit.or(v28,v35)\n  v37:u64 = const() {\"value\":5}\n  v38:u64 = int.add.wrap(v1,v37)\n  v39:usize = int.cast(v38) {\"mode\":\"wrap\"}\n  v40:u8 = buffer.load(v0,v39)\n  v41:u64 = int.cast(v40) {\"mode\":\"wrap\"}\n  v42:u64 = const() {\"value\":40}\n  v43:u64 = int.shl.checked(v41,v42)\n  v44:u64 = bit.or(v36,v43)\n  v45:u64 = const() {\"value\":6}\n  v46:u64 = int.add.wrap(v1,v45)\n  v47:usize = int.cast(v46) {\"mode\":\"wrap\"}\n  v48:u8 = buffer.load(v0,v47)\n  v49:u64 = int.cast(v48) {\"mode\":\"wrap\"}\n  v50:u64 = const() {\"value\":48}\n  v51:u64 = int.shl.checked(v49,v50)\n  v52:u64 = bit.or(v44,v51)\n  v53:u64 = const() {\"value\":7}\n  v54:u64 = int.add.wrap(v1,v53)\n  v55:usize = int.cast(v54) {\"mode\":\"wrap\"}\n  v56:u8 = buffer.load(v0,v55)\n  v57:u64 = int.cast(v56) {\"mode\":\"wrap\"}\n  v58:u64 = const() {\"value\":56}\n  v59:u64 = int.shl.checked(v57,v58)\n  v60:u64 = bit.or(v52,v59)\n  ret(v60)\nend\n"
+    },
+    {
+      "name": "f38",
+      "header": "fn f38(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 8,
+        "bit.and": 4,
+        "int.cast": 8,
+        "buffer.store": 4,
+        "int.add.wrap": 3,
+        "int.shr.checked": 3
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [],
+      "closure": [
+        "f38"
+      ],
+      "source_bytes": 1153,
+      "source_sha256": "9f486c8c25dbc0ca42a0c319aead36e5d257949b792adfcf6d59cc512a63cb6f",
+      "source_offset": 201494,
+      "missing_from_helper_ops": [
+        "int.cast",
+        "buffer.store",
+        "int.shr.checked"
+      ],
+      "source": "fn f38(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64,v2:u64)\n  v3:u64 = const() {\"value\":255}\n  v4:u64 = bit.and(v2,v3)\n  v5:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v6:u8 = int.cast(v4) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v5,v6)\n  v7:u64 = const() {\"value\":1}\n  v8:u64 = int.add.wrap(v1,v7)\n  v9:u64 = const() {\"value\":8}\n  v10:u64 = int.shr.checked(v2,v9)\n  v11:u64 = bit.and(v10,v3)\n  v12:usize = int.cast(v8) {\"mode\":\"wrap\"}\n  v13:u8 = int.cast(v11) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v12,v13)\n  v14:u64 = const() {\"value\":2}\n  v15:u64 = int.add.wrap(v1,v14)\n  v16:u64 = const() {\"value\":16}\n  v17:u64 = int.shr.checked(v2,v16)\n  v18:u64 = bit.and(v17,v3)\n  v19:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v20:u8 = int.cast(v18) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v19,v20)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:u64 = const() {\"value\":24}\n  v24:u64 = int.shr.checked(v2,v23)\n  v25:u64 = bit.and(v24,v3)\n  v26:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v27:u8 = int.cast(v25) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v26,v27)\n  v28:u64 = const() {\"value\":0}\n  ret(v28)\nend\n"
+    },
+    {
+      "name": "f39",
+      "header": "fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "int.cast": 8,
+        "buffer.load": 4,
+        "const": 6,
+        "int.add.wrap": 3,
+        "int.shl.checked": 3,
+        "bit.or": 3
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [],
+      "closure": [
+        "f39"
+      ],
+      "source_bytes": 1050,
+      "source_sha256": "1efb217133ad6e76722809d839ffbf3983265de11d4c0261410ab48876f59237",
+      "source_offset": 202647,
+      "missing_from_helper_ops": [
+        "int.cast",
+        "buffer.load",
+        "int.shl.checked"
+      ],
+      "source": "fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  ret(v28)\nend\n"
+    },
+    {
+      "name": "f45",
+      "header": "fn f45(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 14,
+      "operations": {
+        "const": 17,
+        "compare.eq": 4,
+        "int.cast": 6,
+        "buffer.load": 1,
+        "call": 4,
+        "buffer.len": 2,
+        "compare.le": 2,
+        "int.sub.wrap": 2,
+        "bit.and": 2,
+        "int.shr.checked": 2,
+        "compare.lt": 1,
+        "int.add.wrap": 3,
+        "buffer.store": 1
+      },
+      "terminators": {
+        "branch": 7,
+        "ret": 4,
+        "jump": 3
+      },
+      "calls": [
+        "f39",
+        "f25",
+        "f45",
+        "f38"
+      ],
+      "closure": [
+        "f25",
+        "f38",
+        "f39",
+        "f45"
+      ],
+      "source_bytes": 3160,
+      "source_sha256": "ca6d83369d67fc3992a4ca4b43708ddddc80c947d81fb31a865893fed14a9ae5",
+      "source_offset": 210294,
+      "missing_from_helper_ops": [
+        "int.cast",
+        "buffer.load",
+        "buffer.len",
+        "int.shr.checked",
+        "compare.lt",
+        "buffer.store"
+      ],
+      "source": "fn f45(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64)\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b2(v0,v1,v2,v3)\nblock b1(v6:mutbuf,v7:mutbuf)\n  v14:u64 = const() {\"value\":0}\n  ret(v14)\nblock b2(v10:mutbuf,v11:mutbuf,v12:u64,v13:u64)\n  v15:u64 = const() {\"value\":48}\n  v16:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v17:u8 = buffer.load(v11,v16)\n  v18:u64 = int.cast(v17) {\"mode\":\"wrap\"}\n  v19:u64 = const() {\"value\":0}\n  v20:bool = compare.eq(v18,v19)\n  branch v20 b3(v10,v11) b4(v10,v11,v12,v13,v18)\nblock b3(v21:mutbuf,v22:mutbuf)\n  v31:u64 = const() {\"value\":0}\n  ret(v31)\nblock b4(v26:mutbuf,v27:mutbuf,v28:u64,v29:u64,v30:u64)\n  v32:u64 = const() {\"value\":56}\n  v33:u64 = call(v27,v32) {\"function\":\"f39\"}\n  v34:u64 = const() {\"value\":1}\n  v35:bool = compare.eq(v30,v34)\n  branch v35 b6(v26,v27,v28,v29,v30,v33,v35) b5(v26,v27,v28,v29,v30,v33)\nblock b5(v36:mutbuf,v37:mutbuf,v38:u64,v39:u64,v40:u64,v41:u64)\n  v50:usize = buffer.len(v36)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:bool = compare.le(v41,v51)\n  branch v52 b7(v36,v37,v38,v39,v40,v41) b6(v36,v37,v38,v39,v40,v41,v52)\nblock b6(v43:mutbuf,v44:mutbuf,v45:u64,v46:u64,v47:u64,v48:u64,v49:bool)\n  branch v49 b9(v43,v44,v45,v46,v47,v48) b10(v43,v44,v45,v46)\nblock b7(v53:mutbuf,v54:mutbuf,v55:u64,v56:u64,v57:u64,v58:u64)\n  v69:usize = buffer.len(v53)\n  v70:u64 = int.cast(v69) {\"mode\":\"wrap\"}\n  v71:u64 = int.sub.wrap(v70,v58)\n  v72:bool = compare.le(v56,v71)\n  jump b6(v53,v54,v55,v56,v57,v58,v72)\nblock b9(v73:mutbuf,v74:mutbuf,v75:u64,v76:u64,v77:u64,v78:u64)\n  v85:u64 = const() {\"value\":2}\n  v86:bool = compare.eq(v77,v85)\n  branch v86 b11(v73,v74,v75,v76,v78) b16(v73,v74,v76,v78)\nblock b10(v79:mutbuf,v80:mutbuf,v81:u64,v82:u64)\n  v141:u64 = const() {\"value\":255}\n  v142:u64 = bit.and(v81,v141)\n  v143:u64 = call(v79,v80,v142) {\"function\":\"f25\"}\n  v144:u64 = const() {\"value\":8}\n  v145:u64 = int.shr.checked(v81,v144)\n  v146:u64 = const() {\"value\":1}\n  v147:u64 = int.sub.wrap(v82,v146)\n  v148:u64 = call(v79,v80,v145,v147) {\"function\":\"f45\"}\n  ret(v148)\nblock b11(v87:mutbuf,v88:mutbuf,v89:u64,v90:u64,v92:u64)\n  v99:u64 = const() {\"value\":0}\n  jump b13(v87,v88,v89,v90,v92,v99)\nblock b13(v100:mutbuf,v101:mutbuf,v102:u64,v103:u64,v105:u64,v106:u64)\n  v107:bool = compare.lt(v106,v103)\n  branch v107 b14(v100,v101,v102,v103,v105,v106) b16(v100,v101,v103,v105)\nblock b14(v108:mutbuf,v109:mutbuf,v110:u64,v111:u64,v113:u64,v114:u64)\n  v122:u64 = int.add.wrap(v113,v114)\n  v123:u64 = const() {\"value\":255}\n  v124:u64 = bit.and(v110,v123)\n  v125:usize = int.cast(v122) {\"mode\":\"wrap\"}\n  v126:u8 = int.cast(v124) {\"mode\":\"wrap\"}\n  _ = buffer.store(v108,v125,v126)\n  v127:u64 = const() {\"value\":8}\n  v128:u64 = int.shr.checked(v110,v127)\n  v129:u64 = const() {\"value\":1}\n  v130:u64 = int.add.wrap(v114,v129)\n  jump b13(v108,v109,v128,v111,v113,v130)\nblock b16(v131:mutbuf,v132:mutbuf,v134:u64,v136:u64)\n  v137:u64 = const() {\"value\":56}\n  v138:u64 = int.add.wrap(v136,v134)\n  v139:u64 = call(v132,v137,v138) {\"function\":\"f38\"}\n  v140:u64 = const() {\"value\":0}\n  ret(v140)\nend\n"
+    },
+    {
+      "name": "f47",
+      "header": "fn f47(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 9,
+      "operations": {
+        "const": 17,
+        "compare.ne": 5,
+        "call": 15,
+        "int.add.wrap": 2
+      },
+      "terminators": {
+        "branch": 4,
+        "jump": 4,
+        "ret": 1
+      },
+      "calls": [
+        "f98",
+        "f37",
+        "f9",
+        "f110",
+        "f17",
+        "f17",
+        "f37",
+        "f17",
+        "f25",
+        "f25",
+        "f25",
+        "f25",
+        "f25",
+        "f25",
+        "f25"
+      ],
+      "closure": [
+        "f9",
+        "f17",
+        "f20",
+        "f24",
+        "f25",
+        "f35",
+        "f37",
+        "f38",
+        "f39",
+        "f45",
+        "f47",
+        "f96",
+        "f98",
+        "f110"
+      ],
+      "source_bytes": 2698,
+      "source_sha256": "ec4912fbc3dd261905df18eb4ac3b38c44c4644e0d649cd288700a7941a3d072",
+      "source_offset": 221475,
+      "missing_from_helper_ops": [
+        "compare.ne"
+      ],
+      "source": "fn f47(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64)\n  v8:u64 = const() {\"value\":3}\n  v9:bool = compare.ne(v2,v8)\n  branch v9 b2(v0,v1,v3,v4,v6,v7,v9) b1(v0,v1,v3,v4,v5,v6,v7)\nblock b1(v10:mutbuf,v11:mutbuf,v13:u64,v14:u64,v15:u64,v16:u64,v17:u64)\n  v28:u64 = const() {\"value\":5}\n  v29:bool = compare.ne(v15,v28)\n  jump b2(v10,v11,v13,v14,v16,v17,v29)\nblock b2(v19:mutbuf,v20:mutbuf,v22:u64,v23:u64,v25:u64,v26:u64,v27:bool)\n  branch v27 b4(v19,v20,v22,v23,v25,v26,v27) b3(v19,v20,v22,v23,v25,v26)\nblock b3(v30:mutbuf,v31:mutbuf,v33:u64,v34:u64,v36:u64,v37:u64)\n  v48:u64 = call(v36) {\"function\":\"f98\"}\n  v49:u64 = const() {\"value\":1}\n  v50:bool = compare.ne(v48,v49)\n  jump b4(v30,v31,v33,v34,v36,v37,v50)\nblock b4(v39:mutbuf,v40:mutbuf,v42:u64,v43:u64,v45:u64,v46:u64,v47:bool)\n  branch v47 b6(v39,v40,v42,v43,v45,v47) b5(v39,v40,v42,v43,v45,v46)\nblock b5(v51:mutbuf,v52:mutbuf,v54:u64,v55:u64,v57:u64,v58:u64)\n  v69:bool = compare.ne(v58,v57)\n  jump b6(v51,v52,v54,v55,v57,v69)\nblock b6(v60:mutbuf,v61:mutbuf,v63:u64,v64:u64,v66:u64,v68:bool)\n  branch v68 b8(v60,v61,v63,v64,v68) b7(v60,v61,v63,v64,v66)\nblock b7(v70:mutbuf,v71:mutbuf,v73:u64,v74:u64,v76:u64)\n  v88:u64 = const() {\"value\":569344}\n  v89:u64 = const() {\"value\":16}\n  v90:u64 = int.add.wrap(v88,v89)\n  v91:u64 = call(v71,v90) {\"function\":\"f37\"}\n  v92:u64 = call(v71,v91) {\"function\":\"f9\"}\n  v93:bool = compare.ne(v92,v76)\n  jump b8(v70,v71,v73,v74,v93)\nblock b8(v79:mutbuf,v80:mutbuf,v82:u64,v83:u64,v87:bool)\n  v94:u64 = const() {\"value\":60}\n  v95:u64 = call(v87,v80,v94) {\"function\":\"f110\"}\n  v96:u64 = const() {\"value\":2}\n  v97:u64 = const() {\"value\":0}\n  v98:u64 = call(v79,v80,v96,v82,v97) {\"function\":\"f17\"}\n  v99:u64 = const() {\"value\":1}\n  v100:u64 = call(v79,v80,v99,v83,v97) {\"function\":\"f17\"}\n  v101:u64 = const() {\"value\":569344}\n  v102:u64 = const() {\"value\":16}\n  v103:u64 = int.add.wrap(v101,v102)\n  v104:u64 = call(v80,v103) {\"function\":\"f37\"}\n  v105:u64 = call(v79,v80,v97,v104,v97) {\"function\":\"f17\"}\n  v106:u64 = const() {\"value\":72}\n  v107:u64 = call(v79,v80,v106) {\"function\":\"f25\"}\n  v108:u64 = const() {\"value\":133}\n  v109:u64 = call(v79,v80,v108) {\"function\":\"f25\"}\n  v110:u64 = const() {\"value\":210}\n  v111:u64 = call(v79,v80,v110) {\"function\":\"f25\"}\n  v112:u64 = call(v79,v80,v106) {\"function\":\"f25\"}\n  v113:u64 = const() {\"value\":15}\n  v114:u64 = call(v79,v80,v113) {\"function\":\"f25\"}\n  v115:u64 = const() {\"value\":69}\n  v116:u64 = call(v79,v80,v115) {\"function\":\"f25\"}\n  v117:u64 = const() {\"value\":193}\n  v118:u64 = call(v79,v80,v117) {\"function\":\"f25\"}\n  ret(v97)\nend\n"
+    },
+    {
+      "name": "f96",
+      "header": "fn f96(v0:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "const": 5,
+        "compare.ge": 2,
+        "compare.le": 2,
+        "bool.and": 2,
+        "bool.or": 1,
+        "select": 1
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [],
+      "closure": [
+        "f96"
+      ],
+      "source_bytes": 486,
+      "source_sha256": "9b77a9bd0e30e0943b53a500420d474dbb05d8dec4d60594a1c68fbca5030953",
+      "source_offset": 361782,
+      "missing_from_helper_ops": [],
+      "source": "fn f96(v0:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:u64)\n  v1:u64 = const() {\"value\":1}\n  v2:bool = compare.ge(v0,v1)\n  v3:u64 = const() {\"value\":4}\n  v4:bool = compare.le(v0,v3)\n  v5:bool = bool.and(v2,v4)\n  v6:u64 = const() {\"value\":10}\n  v7:bool = compare.ge(v0,v6)\n  v8:u64 = const() {\"value\":15}\n  v9:bool = compare.le(v0,v8)\n  v10:bool = bool.and(v7,v9)\n  v11:bool = bool.or(v5,v10)\n  v12:u64 = const() {\"value\":0}\n  v13:u64 = select(v11,v1,v12)\n  ret(v13)\nend\n"
+    },
+    {
+      "name": "f98",
+      "header": "fn f98(v0:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "operations": {
+        "call": 1,
+        "const": 4,
+        "compare.eq": 3,
+        "bool.or": 2,
+        "select": 1
+      },
+      "terminators": {
+        "ret": 1
+      },
+      "calls": [
+        "f96"
+      ],
+      "closure": [
+        "f96",
+        "f98"
+      ],
+      "source_bytes": 430,
+      "source_sha256": "5e2ebb36d0c333fed8c9bb89b68c642b55dd1dd74dcedf9dbba0c119588d10c0",
+      "source_offset": 362600,
+      "missing_from_helper_ops": [],
+      "source": "fn f98(v0:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:u64)\n  v1:u64 = call(v0) {\"function\":\"f96\"}\n  v2:u64 = const() {\"value\":1}\n  v3:bool = compare.eq(v1,v2)\n  v4:u64 = const() {\"value\":5}\n  v5:bool = compare.eq(v0,v4)\n  v6:bool = bool.or(v3,v5)\n  v7:u64 = const() {\"value\":16}\n  v8:bool = compare.eq(v0,v7)\n  v9:bool = bool.or(v6,v8)\n  v10:u64 = const() {\"value\":0}\n  v11:u64 = select(v9,v2,v10)\n  ret(v11)\nend\n"
+    },
+    {
+      "name": "f110",
+      "header": "fn f110(v0:bool,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 3,
+      "operations": {
+        "call": 1,
+        "const": 1
+      },
+      "terminators": {
+        "branch": 1,
+        "jump": 1,
+        "ret": 1
+      },
+      "calls": [
+        "f35"
+      ],
+      "closure": [
+        "f35",
+        "f38",
+        "f39",
+        "f110"
+      ],
+      "source_bytes": 293,
+      "source_sha256": "d54e7a14f4b615ce056eae4be9b1153fdcc71a3c89c10c8786c2856041405c23",
+      "source_offset": 398254,
+      "missing_from_helper_ops": [],
+      "source": "fn f110(v0:bool,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:bool,v1:mutbuf,v2:u64)\n  branch v0 b1(v1,v2) b3(v1)\nblock b1(v4:mutbuf,v5:u64)\n  v9:u64 = call(v4,v5) {\"function\":\"f35\"}\n  jump b3(v4)\nblock b3(v11:mutbuf)\n  v13:u64 = const() {\"value\":0}\n  ret(v13)\nend\n"
+    }
+  ],
+  "f47_totals": {
+    "functions": 14,
+    "blocks": 55,
+    "ops": 335,
+    "call_sites": 39,
+    "terms": {
+      "branch": 21,
+      "ret": 21,
+      "jump": 13
+    },
+    "max_ssa_index": 148,
+    "max_params": 8
+  },
+  "actual_direct_scalar_helper_callers": [
+    {
+      "name": "f6",
+      "header": "fn f6(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 62,
+      "helper_sites": [
+        "f96",
+        "f96"
+      ]
+    },
+    {
+      "name": "f7",
+      "header": "fn f7(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64,v8:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 57,
+      "helper_sites": [
+        "f96",
+        "f96"
+      ]
+    },
+    {
+      "name": "f47",
+      "header": "fn f47(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 9,
+      "helper_sites": [
+        "f98"
+      ]
+    },
+    {
+      "name": "f93",
+      "header": "fn f93(v0:readbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 16,
+      "helper_sites": [
+        "f98"
+      ]
+    },
+    {
+      "name": "f95",
+      "header": "fn f95(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 22,
+      "helper_sites": [
+        "f98"
+      ]
+    },
+    {
+      "name": "f98",
+      "header": "fn f98(v0:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 1,
+      "helper_sites": [
+        "f96"
+      ]
+    },
+    {
+      "name": "f100",
+      "header": "fn f100(v0:readbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 23,
+      "helper_sites": [
+        "f96"
+      ]
+    },
+    {
+      "name": "f121",
+      "header": "fn f121(v0:readbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)",
+      "blocks": 21,
+      "helper_sites": [
+        "f98",
+        "f98"
+      ]
+    }
+  ],
+  "actual_f15_callers": [
+    {
+      "name": "f5",
+      "blocks": 22,
+      "sites": 2
+    },
+    {
+      "name": "f6",
+      "blocks": 62,
+      "sites": 4
+    },
+    {
+      "name": "f14",
+      "blocks": 13,
+      "sites": 1
+    },
+    {
+      "name": "f16",
+      "blocks": 3,
+      "sites": 2
+    },
+    {
+      "name": "f95",
+      "blocks": 22,
+      "sites": 2
+    }
+  ],
+  "excerpts": [
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 391,
+      "line_end": 431,
+      "excerpt_sha256": "7a62eb8fa121876e5df1b215f921ac52adcd6b0389bc73cc3cd26ced3825adc1",
+      "content": "def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    if get(w, 112) >= MAX_INSTRUCTIONS:\n        return fail(w, 54)\n    put(w, 112, get(w, 112) + 1)\n    owned_read_outputs(s, w)\n    v = get(w, 296)\n    t = get(w, 304)\n    expect(s, w, 61)\n    op = get(w, 8)\n    require_effects(w, instruction_effects(op))\n    x = get(w, 288)\n    if x > 1 and op != @call@ and op != @buffer.try_new@ and op != @chain.try_push@ and op != @chain.pop@:\n        return fail(w, 66)\n    if (t >= 6 and t <= 9) and op != @borrow.read@ and op != @borrow.mut@ and op != @call@ and (op < @buffer.new@ or op > @chain.head_mut@):\n        fail(w, 21)\n    next_token(s, w)\n    adjacent(w)\n    n = args(s, w, 0)\n    account_nodes(w, 5 + n)\n    account_nodes(w, get(w, 288) * 3)\n    x = 0\n    a = 0\n    b = 0\n    at = 0\n    bt = 0\n    if n > 0:\n        a = get(w, ARGS)\n        at = variable(w, a)\n    if n > 1:\n        b = get(w, ARGS + 8)\n        bt = variable(w, b)\n    if op >= @buffer.new@ and op <= @chain.head_mut@:\n        owned_instruction(o, w, op, n, a, at)\n        owned_define_outputs(w)\n        if get(w, 40) != 0:\n            return 0\n        if op == @chain.head_read@ or op == @chain.head_mut@:\n            loan_produce(w, v, a)\n        expect(s, w, 10)\n        return 0\n    if op == @const@:\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 445,
+      "line_end": 507,
+      "excerpt_sha256": "442608430c6f4424ebc3373de858a7bb49fa6c369c3fc6e85b812ad647804742",
+      "content": "        if op == @call@:\n            loan_call(w, n)\n            account_nodes(w, 1)\n            separated(w)\n            expect(s, w, 123)\n            expect(s, w, @function@)\n            expect(s, w, 58)\n            if get(w, 32) != 1:\n                fail(w, 49)\n            x = read_function_name(s, w, 0)\n            expect(s, w, 125)\n            if x >= 128:\n                fail(w, 23)\n            else:\n                if get(w, 432) == 0:\n                    if x == get(w, 72):\n                        put(w, 256, v + 1)\n                    else:\n                        if get(w, 48) == 0:\n                            store(w, CBASE + get(w, 72) * 128 + x, 1)\n            if get(w, 48) > 0:\n                if x >= get(w, 1024):\n                    fail(w, 23)\n                fb = FBASE + x * FSTRIDE\n                require_effects(w, get(w, fb + 176))\n                if n != get(w, fb + 24) or t != get(w, fb + 32):\n                    fail(w, 24)\n                i = 0\n                av = 0\n                typ = 0\n                while i < n:\n                    av = get(w, ARGS + i * 8)\n                    typ = variable(w, av)\n                    if typ != get(w, fb + 48 + i * 8):\n                        fail(w, 25)\n                    copy_argument(o, w, av, i, typ)\n                    i = i + 1\n                if x == get(w, 72):\n                    # All arguments were staged before overwriting any entry\n                    # parameter. Keep the frame and original result pointer;\n                    # The declared entry begins after the prologue, including\n                    # stack probes; it need not be the first source block.\n                    i = 0\n                    while i < n:\n                        mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16)\n                        store_var(o, w, i, 0)\n                        if resource_type(get(w, fb + 48 + i * 8)) == 1:\n                            mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16 + 8)\n                            store_var(o, w, i, 1)\n                        i = i + 1\n                    emit(o, w, 233)\n                    relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n                else:\n                    mem(o, w, 141, 7, 5, 0 - frame(w))\n                    mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n                    emit(o, w, 232)\n                    relocation(o, w, 1, x)\n            owner_call_consume(w, n)\n            call_results(o, w, x)\n            expect(s, w, 10)\n            if get(w, 256) != 0 and get(w, 8) != @ret@:\n                fail(w, 59)\n            return 0\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 553,
+      "line_end": 608,
+      "excerpt_sha256": "26e0864f5f0ad5d51a240e7ccafddacd95772d15503265b33ea04a13e6d651b6",
+      "content": "def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t:u64) -> u64:\n    if op == @select@:\n        return select_scalar(o, w, n, a, b, at, bt, t)\n    if op == @buffer.len@:\n        if n != 1 or at < 6 or at > 8 or t != 2:\n            fail(w, 28)\n        load_var(o, w, 0, a, 1)\n        return 0\n    if op == @buffer.swap@:\n        loan_access(w, a)\n        if n != 3 or t != 0 or at != 7 or bt != 2 or variable(w, get(w, ARGS + 16)) != 2:\n            fail(w, 57)\n        load_var(o, w, 1, b, 0)\n        load_var(o, w, 2, a, 1)\n        # cmp rcx, rdx; jb +2; ud2; nop. Both checks precede all memory access.\n        emit8(o, w, 10379406269396105544)\n        load_var(o, w, 6, get(w, ARGS + 16), 0)\n        emit8(o, w, 10379406269396433224)\n        load_var(o, w, 0, a, 0)\n        # add rcx, rax; add rsi, rax; movzx edx, [rcx]; mov al, [rsi];\n        # mov [rcx], al; mov [rsi], dl; nop. All value slots stay in memory.\n        emit8(o, w, 13118921948371419464)\n        emit8(o, w, 10382635531107731985)\n        return 0\n    if op == @buffer.load@ or op == @buffer.store@:\n        loan_access(w, a)\n        if (at != 6 and at != 7) or bt != 2:\n            fail(w, 29)\n        if op == @buffer.load@:\n            if n != 2 or t != 4:\n                fail(w, 30)\n        else:\n            if n != 3 or t != 0 or at != 7 or variable(w, get(w, ARGS + 16)) != 4:\n                fail(w, 30)\n        load_var(o, w, 1, b, 0)\n        load_var(o, w, 2, a, 1)\n        emit(o, w, 72)\n        emit(o, w, 57)\n        emit(o, w, 209)\n        emit(o, w, 114)\n        emit(o, w, 2)\n        emit(o, w, 15)\n        emit(o, w, 11)\n        load_var(o, w, 0, a, 0)\n        emit(o, w, 72)\n        emit(o, w, 1)\n        emit(o, w, 200)\n        if op == @buffer.load@:\n            emit(o, w, 15)\n            emit(o, w, 182)\n            emit(o, w, 0)\n        else:\n            load_var(o, w, 2, get(w, ARGS + 16), 0)\n            emit(o, w, 136)\n            emit(o, w, 16)\n        return 0\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 880,
+      "line_end": 935,
+      "excerpt_sha256": "7d504b0552953ccf7f4e3c5b701fc266fa0fc9d9cd3e2b4d6c2df8829cc7444a",
+      "content": "def function_start(o:mutbuf, w:mutbuf) -> u64:\n    if get(w, 48) == 0:\n        return 0\n    fb = FBASE + get(w, 72) * FSTRIDE\n    put(w, fb, get(w, 56))\n    emit(o, w, 85)\n    emit(o, w, 72)\n    emit(o, w, 137)\n    emit(o, w, 229)\n    remain = frame(w)\n    amount = 0\n    while remain > 0:\n        amount = remain\n        if amount > 4096:\n            amount = 4096\n        emit(o, w, 72)\n        emit(o, w, 129)\n        emit(o, w, 236)\n        emit4(o, w, amount)\n        emit(o, w, 72)\n        emit(o, w, 139)\n        emit(o, w, 4)\n        emit(o, w, 36)\n        remain = remain - amount\n    mem(o, w, 137, 6, 5, 18446744073709551608)\n    i = 0\n    t = 0\n    while i < get(w, fb + 24):\n        t = get(w, fb + 48 + i * 8)\n        mem(o, w, 139, 0, 7, i * 16)\n        store_var(o, w, i, 0)\n        if t >= 6 and t <= 9:\n            mem(o, w, 139, 0, 7, i * 16 + 8)\n            store_var(o, w, i, 1)\n        i = i + 1\n    if get(w, fb + 264) != 0:\n        emit(o, w, 233)\n        relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n    return 0\n\ndef frame(w:mutbuf) -> u64:\n    return (get(w, FBASE + get(w, 72) * FSTRIDE + 40) + 2) * 16 + 576\n\ndef copy_argument(o:mutbuf, w:mutbuf, v:u64, i:u64, t:u64) -> u64:\n    load_var(o, w, 0, v, 0)\n    mem(o, w, 137, 0, 5, 0 - frame(w) + i * 16)\n    if t >= 6 and t <= 9:\n        load_var(o, w, 0, v, 1)\n        mem(o, w, 137, 0, 5, 0 - frame(w) + i * 16 + 8)\n    return 0\n\ndef load_var(o:mutbuf, w:mutbuf, reg:u64, v:u64, word:u64) -> u64:\n    return mem(o, w, 139, reg, 5, 0 - 32 - v * 16 + word * 8)\n\ndef store_var(o:mutbuf, w:mutbuf, v:u64, word:u64) -> u64:\n    return mem(o, w, 137, 0, 5, 0 - 32 - v * 16 + word * 8)\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 1497,
+      "line_end": 1514,
+      "excerpt_sha256": "54472627ab41fc89ee74a30481f69f7b62a31b94184a05576be855baee48a159",
+      "content": "def loan_live(w:mutbuf, v:u64) -> u64:\n    if get(w, VBASE + v * 16 + 8) == get(w, 88) + 1 and resource_type(get(w, VBASE + v * 16)) == 1 and get(w, CAPBASE + v * 24 + 16) == 1:\n        return 1\n    return 0\n\ndef loan_access(w:mutbuf, v:u64) -> u64:\n    if get(w, 264) == 0 or get(w, 280) == 0:\n        return 0\n    interned_count = get(w, 480)\n    i = 0\n    # Every live SSA identity was interned by read_value_name(). Slots\n    # outside this current-function count retain type zero after table reset\n    # and cannot satisfy loan_live(), including with dirty initial workspace.\n    while i < interned_count:\n        if loan_live(w, i) == 1 and get(w, CAPBASE + i * 24 + 8) == v + 1:\n            return fail(w, 62)\n        i = i + 1\n    return 0\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 1578,
+      "line_end": 1599,
+      "excerpt_sha256": "d31f3779f69a8f1597d27564b4da2e4615df66fcab81dfcc56de63b051dc92e4",
+      "content": "def loan_call(w:mutbuf, n:u64) -> u64:\n    if get(w, 264) == 0:\n        return 0\n    i = 0\n    j = 0\n    v = 0\n    other = 0\n    while i < n:\n        v = get(w, ARGS + i * 8)\n        if resource_type(variable(w, v)) == 1:\n            if owner_type(variable(w, v)) == 1:\n                owner_free(w, v)\n            else:\n                loan_access(w, v)\n            j = 0\n            while j < i:\n                other = get(w, ARGS + j * 8)\n                if resource_type(variable(w, other)) == 1 and get(w, CAPBASE + v * 24) == get(w, CAPBASE + other * 24):\n                    if variable(w, v) >= 7 or variable(w, other) >= 7:\n                        return fail(w, 62)\n                j = j + 1\n        i = i + 1\n"
+    },
+    {
+      "path": "tools/generate_hia_selfhost.py",
+      "file_identity": {
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      "line_start": 2224,
+      "line_end": 2229,
+      "excerpt_sha256": "ed11d3046af3cdf39be843d2634088ad804926863fabd44fd51c74eea08c1e64",
+      "content": "def document(*, compact=True):\n    nodes=ast.parse(source_program()).body\n    # Source order deliberately contains backward direct calls. The HIA\n    # compiler's call-graph checker, not author-time topological numbering,\n    # admits its non-self DAG and checked direct tail self calls. General\n    # recursive cycles remain outside the native fixed profile.\n"
+    },
+    {
+      "path": "tools/generate_hia_scalar_module_object.py",
+      "file_identity": {
+        "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+        "mode": "100644",
+        "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+        "size": 24969
+      },
+      "line_start": 112,
+      "line_end": 115,
+      "excerpt_sha256": "e642ba8d074008ba41233d2df6742c89ccca7b0d9b78ecf363df21ee354aa7f0",
+      "content": "def module_type(t:u64) -> u64:\n    if (t >= 1 and t <= 5) or t == 10:\n        return 1\n    return 0\n"
+    },
+    {
+      "path": "tools/generate_hia_scalar_module_object.py",
+      "file_identity": {
+        "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+        "mode": "100644",
+        "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+        "size": 24969
+      },
+      "line_start": 273,
+      "line_end": 364,
+      "excerpt_sha256": "592933a8440174c6a74984a9af87ca5c12affc2435c586c921093d17814acc63",
+      "content": "def module_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, @fn@)\n    separated(w)\n    f = read_function_name(s, w, 1)\n    adjacent(w)\n    if f != get(w, 64) or f >= 128:\n        return fail(w, 2)\n    put(w, 72, f)\n    put(w, 64, f + 1)\n    fb = FBASE + f * FSTRIDE\n    if get(w, 432) == 1:\n        put(w, fb + 8, get(w, 80))\n        put(w, fb + 16, 1)\n        put(w, fb + 40, 0)\n        put(w, fb + 184, 1)\n        put(w, fb + 264, 0)\n    fill_range(w, 955152, 49152, 0)\n    fill_range(w, VBASE, 32768, 0)\n    put(w, 480, 0)\n    put(w, 88, get(w, 80))\n    put(w, 96, 0)\n    count = parse_params(s, w, 1)\n    account_nodes(w, 12 + count * 6)\n    expect(s, w, 45)\n    adjacent(w)\n    expect(s, w, 62)\n    expect(s, w, 40)\n    rt = read_type(s, w)\n    expect(s, w, 41)\n    if get(w, 432) == 1:\n        put(w, fb + 24, count)\n        put(w, fb + 32, rt)\n        put(w, fb + 176, 0)\n    else:\n        if count != get(w, fb + 24) or rt != get(w, fb + 32):\n            fail(w, 24)\n    separated(w)\n    expect(s, w, @effects@)\n    adjacent(w)\n    expect(s, w, 40)\n    expect(s, w, 41)\n    separated(w)\n    expect(s, w, @entry@)\n    adjacent(w)\n    expect(s, w, 40)\n    adjacent(w)\n    if get(w, 32) != 0:\n        fail(w, 48)\n    identifier(s, w)\n    put(w, MBASE + 72, get(w, 456))\n    put(w, MBASE + 80, get(w, 464))\n    put(w, MBASE + 88, get(w, 472))\n    next_token(s, w)\n    adjacent(w)\n    expect(s, w, 41)\n    expect(s, w, 10)\n    expect(s, w, @block@)\n    separated(w)\n    if get(w, 32) != 0:\n        fail(w, 48)\n    identifier(s, w)\n    if same_identifier(s, w, MBASE + 72) != 1:\n        fail(w, 9)\n    next_token(s, w)\n    adjacent(w)\n    n = parse_params(s, w, 0)\n    if n != count:\n        fail(w, 9)\n    expect(s, w, 10)\n    function_start(o, w)\n    while get(w, 8) != @ret@ and get(w, 40) == 0:\n        module_instruction(s, o, w)\n    expect(s, w, @ret@)\n    adjacent(w)\n    expect(s, w, 40)\n    v = expect(s, w, 256)\n    if variable(w, v) != rt:\n        fail(w, 24)\n    expect(s, w, 41)\n    expect(s, w, 10)\n    expect(s, w, @end@)\n    expect(s, w, 10)\n    load_var(o, w, 0, v, 0)\n    normalize(o, w, rt)\n    mem(o, w, 139, 6, 5, 18446744073709551608)\n    mem(o, w, 137, 0, 6, 0)\n    emit(o, w, 201)\n    emit(o, w, 195)\n    put(w, 80, get(w, 80) + 1)\n    if get(w, 80) > 1536:\n        fail(w, 3)\n    return 0\n"
+    },
+    {
+      "path": "tools/hia_selfhost_exports.py",
+      "file_identity": {
+        "git_blob": "59d0e454e7c562d962b821b5417b03de64dfaa0b",
+        "mode": "100644",
+        "sha256": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
+        "size": 6932
+      },
+      "line_start": 64,
+      "line_end": 134,
+      "excerpt_sha256": "5bfab13d604091756dfad7851bc7c18d74fd53b811051a505e66211420dac4f9",
+      "content": "def validate_exports(s:readbuf, w:mutbuf) -> u64:\n    i = 0\n    record = 0\n    f = 0\n    fb = 0\n    j = 0\n    if get(w, 640) == 0 or get(w, 432) == 1:\n        return 0\n    while i < get(w, 648):\n        record = 1010448 + i * 48\n        put(w, 456, get(w, record))\n        put(w, 464, get(w, record + 8))\n        put(w, 472, get(w, record + 16))\n        f = lookup_identifier(s, w, FBASE + 240, FSTRIDE, get(w, 64))\n        if f == get(w, 64):\n            return fail(w, 68)\n        put(w, record + 24, f)\n        fb = FBASE + f * FSTRIDE\n        if get(w, fb + 184) > 1:\n            return fail(w, 68)\n        if get(w, fb + 184) == 1:\n            if scalar_type(get(w, fb + 32)) == 0:\n                return fail(w, 68)\n        j = 0\n        while j < get(w, fb + 24):\n            if scalar_type(get(w, fb + 48 + j * 8)) == 0 or get(w, fb + 48 + j * 8) == 16:\n                return fail(w, 68)\n            j = j + 1\n        i = i + 1\n    return 0\n\ndef export_wrapper(o:mutbuf, w:mutbuf, record:u64) -> u64:\n    f = get(w, record + 24)\n    fb = FBASE + f * FSTRIDE\n    count = get(w, fb + 24)\n    frame_size = (count + 4) * 16\n    put(w, record + 32, get(w, 56))\n    emit_bytes(o, w, 3850979413, 4)\n    emit_bytes(o, w, 15499592, 3)\n    emit4(o, w, frame_size)\n    i = 0\n    while i < count:\n        if i == 0:\n            emit_bytes(o, w, 16288072, 3)\n        if i == 1:\n            emit_bytes(o, w, 15763784, 3)\n        if i == 2:\n            emit_bytes(o, w, 13666632, 3)\n        if i == 3:\n            emit_bytes(o, w, 13142344, 3)\n        if i == 4:\n            emit_bytes(o, w, 12618060, 3)\n        if i == 5:\n            emit_bytes(o, w, 13142348, 3)\n        if i >= 6:\n            mem(o, w, 139, 0, 5, 16 + (i - 6) * 8)\n        normalize(o, w, get(w, fb + 48 + i * 8))\n        mem(o, w, 137, 0, 5, 0 - frame_size + i * 16)\n        i = i + 1\n    mem(o, w, 141, 7, 5, 0 - frame_size)\n    mem(o, w, 141, 6, 5, 18446744073709551552)\n    emit(o, w, 232)\n    relocation(o, w, 1, f)\n    if get(w, fb + 184) == 0:\n        emit_bytes(o, w, 49201, 2)\n    else:\n        mem(o, w, 139, 0, 5, 18446744073709551552)\n        normalize(o, w, get(w, fb + 32))\n    emit_bytes(o, w, 50121, 2)\n    put(w, record + 40, get(w, 56) - get(w, record + 32))\n    return 0\n"
+    },
+    {
+      "path": "hepta/hia_scalar_modules.py",
+      "file_identity": {
+        "mode": "100644",
+        "size": 28138,
+        "sha256": "f6cc79680b85e45ae8c4249e8e91cec7276a93f4320478969c94b9bb61d4c54c",
+        "git_blob": "10cb21c97f018fb1bd4ab10e1e70ec347b726759"
+      },
+      "line_start": 284,
+      "line_end": 314,
+      "excerpt_sha256": "b90f79b080924e7521e87dd73cff81dddc204e5392acb909ae95b289a0b2883e",
+      "content": "def _prepare_scalar_module_workspace(document, entry, selections, *, helper_v2,\n                                     native_render=False, expected_canonical_core=None,\n                                     installed_scope=None):\n    raw = bounded_json_wire(document, 8 << 20) if type(document) is not bytes else document\n    if len(raw) > 8 << 20:\n        raise ValueError('workspace exceeds original 8 MiB input')\n    _check_module_images(selections, installed_scope)\n    checked, graph_receipt = link_workspace(raw, native=selections[0].native)\n    if (expected_canonical_core is not None\n            and checked.canonical_bytes != expected_canonical_core):\n        raise ValueError('fresh typed workspace Core differs from the retained canonical candidate')\n    linked, frames = _frames(\n        raw, checked, graph_receipt, helper_v2=helper_v2,\n        native_frontend=selections[3] if native_render else None,\n        selected_images=selections if native_render else ())\n    entry_bytes = _name_bytes(entry)\n    public = graph_receipt['public_export_names']\n    entry_fn = next((fn for fn in linked['functions'] if fn['name'] == entry), None)\n    if entry not in public or entry_fn is None or entry_fn['params']:\n        raise ValueError('existing native linker entry must be an explicit zero-argument scalar export')\n    return raw, checked, graph_receipt, frames, entry_bytes\n\n\ndef _emit_scalar_module_workspace(frames, entry_bytes, selections, installed_scope=None):\n    objects = []\n    for row in frames:\n        _check_module_images(selections, installed_scope)\n        objects.append(selections[1].native.emit_module(row['packet']))\n    _check_module_images(selections, installed_scope)\n    executable = selections[2].native.link(tuple(objects), entry_bytes)\n    return objects, executable\n"
+    },
+    {
+      "path": "hepta/hia_scalar_helper_modules.py",
+      "file_identity": {
+        "mode": "100644",
+        "size": 2856,
+        "sha256": "acf95905f787f2c8fd5cff69e67d6d6fe8a7e005dadfb12cbcefe9fdfbe29fb2",
+        "git_blob": "37af2312646452174edc563b70a7e74e6b389b36"
+      },
+      "line_start": 1,
+      "line_end": 52,
+      "excerpt_sha256": "4ac864e2fb4918211ee1e95de884aa6f624fe459c34fc7830a40e98df1cce17a",
+      "content": "\"\"\"Explicit finite real-helper module profile; v1 defaults stay effect-zero.\n\nThe helper v2 admits the conservative read/write/trap declarations of real\nscalar compiler functions. Their bodies remain one-block, scalar and limited\nto the listed pure operations. Declarations are never erased. HIA checks call\ncoverage and puts complete parameter/result/effect masks into native symbols.\n\"\"\"\nfrom __future__ import annotations\n\nfrom .hia_scalar_modules import (\n    TYPE_CODES, OPS, _declared_effect_mask, _module_packet, _build_scalar_workspace,\n)\nfrom .hia_scalar_module_object_native import HELPER_PROFILE as PROFILE\n\nHELPER_OPS = OPS | frozenset((\n    'compare.eq', 'compare.le', 'compare.ge', 'bool.and', 'bool.or', 'select',\n))\n\n\ndef helper_module_packet(module, imports, exports, source):\n    \"\"\"Marshal v2 complete declarations, including a full u64 effect word.\"\"\"\n    return _module_packet(module, imports, exports, source, helper_v2=True)\n\n\ndef _finite_helper_source(checked):\n    document = checked.as_dict()\n    if document['schema'] != 'hepta.hia.program.v8':\n        raise ValueError('helper module v2 requires actual primitive Core v8')\n    for fn in document['functions']:\n        _declared_effect_mask(fn['effects'])\n        if ('return_loans' in fn or len(fn['params']) > 16\n                or len(fn['returns']) != 1 or fn['returns'][0] not in TYPE_CODES\n                or any(p['type'] not in TYPE_CODES for p in fn['params'])\n                or len(fn['blocks']) != 1):\n            raise ValueError('helper module v2 requires one-block scalar functions')\n        block = fn['blocks'][0]\n        if block['term']['op'] != 'ret' or any(op['op'] not in HELPER_OPS for op in block['ops']):\n            raise ValueError('unsupported helper module instruction or control flow')\n        for op in block['ops']:\n            if (len(op['out']) != 1 or op['out'][0]['type'] not in TYPE_CODES\n                    or (op['op'] == 'call' and op['attrs']['function'] == fn['name'])):\n                raise ValueError('helper module v2 rejects resources, multiple results and recursion')\n    return document\n\n\ndef build_scalar_helper_workspace(document, destination, *, entry,\n                                  graph_manifest, graph_manifest_sha256,\n                                  object_manifest, object_manifest_sha256,\n                                  linker_manifest, linker_manifest_sha256):\n    \"\"\"Select only helper-v2 objects; mapping is trusted, production is explicit.\"\"\"\n    return _build_scalar_workspace(\n        document, destination, entry=entry,\n"
+    },
+    {
+      "path": "tools/hia_selfhost_effects.py",
+      "file_identity": {
+        "git_blob": "63016aaf9a70f6c97c2fa4ada89c06da3a2e0f05",
+        "mode": "100644",
+        "sha256": "7e4297659c6108767e593e43c36f247fb8dfd1b192b95e80ccea72ca0b9709cf",
+        "size": 13948
+      },
+      "line_start": 10,
+      "line_end": 53,
+      "excerpt_sha256": "a820307edd831c240160d6b41e1e8d3f62a5dec1f9aff8bdaf138722ebb3bd0b",
+      "content": "EFFECT_BITS = {\"alloc\": 1, \"read\": 2, \"write\": 4, \"trap\": 8}\nOPERATION_EFFECTS = {\n    \"int.add.checked\": 8, \"int.sub.checked\": 8, \"int.mul.checked\": 8,\n    \"int.div.checked\": 8, \"int.rem.checked\": 8, \"int.neg.checked\": 8,\n    \"int.shl.checked\": 8, \"int.shr.checked\": 8,\n    \"buffer.new\": 9, \"buffer.try_new\": 1, \"owner.drop\": 1,\n    \"chain.try_push\": 1, \"chain.pop\": 1,\n    \"chain.head_read\": 10, \"chain.head_mut\": 10,\n    \"buffer.load\": 10, \"buffer.store\": 12, \"buffer.fill\": 4,\n    \"buffer.fill_range\": 12, \"buffer.copy\": 14, \"buffer.copy_range\": 14,\n    \"buffer.move_within\": 14, \"buffer.swap\": 14,\n}\n\n\nSOURCE = r'''\ndef parse_effects(s:readbuf, w:mutbuf) -> u64:\n    mask = 0\n    token = get(w, 8)\n    failed = get(w, 40)\n    while token != 41 and failed == 0:\n        flag = 1\n        if token != @alloc@:\n            if token < @read@ or token > @trap@:\n                return fail(w, 65)\n            flag = 2 << (token - @read@)\n        if (mask & flag) != 0:\n            return fail(w, 65)\n        mask = mask | flag\n        account_nodes(w, 1)\n        next_token(s, w)\n        if get(w, 8) != 41:\n            expect(s, w, 44)\n            if get(w, 8) == 41:\n                return fail(w, 65)\n        token = get(w, 8)\n        failed = get(w, 40)\n    expect(s, w, 41)\n    return mask\n\ndef require_effects(w:mutbuf, required:u64) -> u64:\n    declared = get(w, FBASE + get(w, 72) * FSTRIDE + 176)\n    if (declared & required) != required:\n        return fail(w, 65)\n    return 0\n"
+    }
+  ],
+  "prohibited_inference": [
+    "Retained compiler cold/Native receipts do not qualify a new resource module producer.",
+    "packet v4 is still authored-only and does not admit f15/f37 or close f47.",
+    "Lexical counts and oracle arithmetic are not semantic admission or execution results.",
+    "No new qualification/limits/source defaults are created by this review."
+  ],
+  "executions": {
+    "AST": 0,
+    "generation": 0,
+    "loader": 0,
+    "compiler": 0,
+    "Source": 0,
+    "native": 0,
+    "cold": 0,
+    "solver": 0,
+    "CI": 0,
+    "h": 0,
+    "refs": 0
+  }
+}
