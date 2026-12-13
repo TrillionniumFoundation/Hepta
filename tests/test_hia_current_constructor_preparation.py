@@ -56,6 +56,32 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             self.assertEqual(selected.historical_read(name), self.inputs.constructor_inputs.previous[name])
         selected.verify()
 
+    def test_policy_factory_classes_share_the_exact_selected_root_owner(self):
+        namespace = current._policy_namespace()
+        root_type = namespace["root_binding"].CurrentPublicationRootInputs
+        for name in ("CurrentPublicationPolicyInputs", "CurrentPublicationPolicyReader"):
+            actual = namespace[name]
+            original = getattr(current.policy_binding, name)
+            self.assertIsNot(actual, original)
+            for member, function in vars(original).items():
+                if isinstance(function, current.FunctionType):
+                    selected = vars(actual)[member]
+                    self.assertIs(selected.__globals__, namespace)
+                    self.assertEqual(outer.LOADED._code_shape(selected.__code__),
+                                     outer.LOADED._code_shape(function.__code__))
+        owner = root_type()
+        selected = namespace["CurrentPublicationPolicyInputs"](
+            current.ROOT, owner.take, custody=owner)
+        self.assertIs(selected.custody, owner)
+        self.assertIs(selected.physical, owner.physical)
+        self.assertIs(selected.take, owner.take)
+        selected.verify()
+        with self.assertRaisesRegex(ValueError, "same complete physical source owner"):
+            namespace["CurrentPublicationPolicyInputs"](current.ROOT, custody=object())
+        with self.assertRaisesRegex(ValueError, "same complete physical source owner"):
+            namespace["CurrentPublicationPolicyInputs"](
+                current.ROOT, lambda name: owner.take(name), custody=owner)
+
     def test_complete_c6_frozen_comparison_keeps_all_domains(self):
         value = self.inputs.source_generation["source_generation"]
         self.assertEqual({key: len(rows) for key, rows in value["actual_current_inputs"].items()},

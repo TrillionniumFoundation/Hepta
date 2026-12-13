@@ -563,7 +563,17 @@ def _root_namespace():
 
 def _policy_namespace():
     rooted = SimpleNamespace(**_root_namespace())
-    return _namespace(policy_binding, root_binding=rooted)
+    namespace = _namespace(policy_binding, root_binding=rooted)
+    raw = Path(policy_binding.__file__).read_bytes()
+    require(raw == policy_binding.EXECUTED_SOURCE,
+            "complete retained publication policy selector differs")
+    # Classes keep their defining globals. Rebuild both complete retained
+    # bodies in the same private namespace as the selected factory functions,
+    # preserving the exact custody type and physical/callback identity checks.
+    for name in ("CurrentPublicationPolicyInputs", "CurrentPublicationPolicyReader"):
+        code = compiler._class_code(raw, policy_binding.__file__, name)
+        namespace[name] = __build_class__(FunctionType(code, namespace), name)
+    return namespace
 
 
 def make_reader(outer=None, *, preparation=None):
