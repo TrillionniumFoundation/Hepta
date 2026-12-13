@@ -117,8 +117,11 @@ def _finite_source(checked):
 
 
 def _frames(raw, checked, graph_receipt, *, helper_v2=False,
-            native_frontend=None, selected_images=()):
+            native_frontend=None, selected_images=(), native_packet=False):
     """Copy already resolved definitions; never perform fallback name policy."""
+    if type(native_packet) is not bool or (native_packet and (
+            not helper_v2 or native_frontend is None)):
+        raise ValueError("native packet framing requires its fixed helper frontend")
     original = decode_json(raw)
     if helper_v2:
         from .hia_scalar_helper_modules import _finite_helper_source
@@ -176,26 +179,46 @@ def _frames(raw, checked, graph_receipt, *, helper_v2=False,
         # whole workspace was admitted above; imports remain declarations and
         # are reparsed/checked by the native module compiler, never stub bodies.
         source_json = None
-        if native_frontend is None:
-            source = _render_assembly_document(source_document).encode()
+        packet_json = None
+        if native_packet:
+            from .hia_scalar_helper_module_frontend_native import INPUT_SCHEMA, packet_assembly
+            # Original names/type/effect strings, never host-assigned codes or
+            # lengths. The selected HIA image renders and frames these bytes.
+            packet_json = bounded_json_wire({
+                'schema': INPUT_SCHEMA, 'imports': imports, 'exports': exports,
+                'core': source_document,
+            }, 8 << 20)
+            for selected in selected_images:
+                selected.check()
+            packet = native_frontend.native.pack_module(
+                packet_json, output_profile='elf' if 'exports' in source_document else 'flat')
+            for selected in selected_images:
+                selected.check()
+            source = packet_assembly(packet)
         else:
-            # This image represents the real partial module document; it does
-            # not invent imported bodies or grant VerifiedProgram authority.
-            # The existing typed HIA object producer checks those declarations
-            # against actual local bodies and the linker matches full symbols.
-            source_json = bounded_json_wire(source_document, 8 << 20)
-            for selected in selected_images:
-                selected.check()
-            source = native_frontend.native.render(
-                source_json, output_profile='elf' if 'exports' in source_document else 'flat')
-            for selected in selected_images:
-                selected.check()
-        packet = _module_packet(module['core']['module'], imports, exports, source,
-                                helper_v2=helper_v2)
+            source_json = None
+            if native_frontend is None:
+                source = _render_assembly_document(source_document).encode()
+            else:
+                # This image represents the real partial module document; it does
+                # not invent imported bodies or grant VerifiedProgram authority.
+                # The existing typed HIA object producer checks those declarations
+                # against actual local bodies and the linker matches full symbols.
+                source_json = bounded_json_wire(source_document, 8 << 20)
+                for selected in selected_images:
+                    selected.check()
+                source = native_frontend.native.render(
+                    source_json, output_profile='elf' if 'exports' in source_document else 'flat')
+                for selected in selected_images:
+                    selected.check()
+            packet = _module_packet(module['core']['module'], imports, exports, source,
+                                    helper_v2=helper_v2)
         row = {'module_index': mi, 'module': module['core']['module'],
                'imports': imports, 'exports': exports, 'source': source, 'packet': packet}
         if source_json is not None:
             row['source_json'] = source_json
+        if packet_json is not None:
+            row['packet_json'] = packet_json
         result.append(row)
     return linked, result
 
@@ -282,7 +305,8 @@ def _check_installed_scalar_source(installed_scope):
 
 
 def _prepare_scalar_module_workspace(document, entry, selections, *, helper_v2,
-                                     native_render=False, expected_canonical_core=None,
+                                     native_render=False, native_packet=False,
+                                     expected_canonical_core=None,
                                      installed_scope=None):
     raw = bounded_json_wire(document, 8 << 20) if type(document) is not bytes else document
     if len(raw) > 8 << 20:
@@ -295,7 +319,7 @@ def _prepare_scalar_module_workspace(document, entry, selections, *, helper_v2,
     linked, frames = _frames(
         raw, checked, graph_receipt, helper_v2=helper_v2,
         native_frontend=selections[3] if native_render else None,
-        selected_images=selections if native_render else ())
+        selected_images=selections if native_render else (), native_packet=native_packet)
     entry_bytes = _name_bytes(entry)
     public = graph_receipt['public_export_names']
     entry_fn = next((fn for fn in linked['functions'] if fn['name'] == entry), None)
@@ -331,8 +355,11 @@ def _publish_scalar_module_payload(output, raw, checked, graph_receipt, frames, 
         if 'source_json' in row:
             with (output / (base + '.source.json')).open('xb') as stream:
                 stream.write(row['source_json'])
+        if 'packet_json' in row:
+            with (output / (base + '.packet.json')).open('xb') as stream:
+                stream.write(row['packet_json'])
         retained.append({k: v for k, v in row.items()
-                         if k not in ('source', 'packet', 'source_json')} | {
+                         if k not in ('source', 'packet', 'source_json', 'packet_json')} | {
             'source_sha256': sha256(row['source']).hexdigest(),
             'packet_sha256': sha256(row['packet']).hexdigest(),
             'object_path': base + '.o', 'object_bytes': len(obj), 'object_sha256': sha256(obj).hexdigest(),
@@ -344,6 +371,14 @@ def _publish_scalar_module_payload(output, raw, checked, graph_receipt, frames, 
                 'output_profile': 'elf' if row['module_index'] == graph_receipt['entry_module_index'] else 'flat',
                 'output_assembly_sha256': sha256(row['source']).hexdigest(),
             }
+        if 'packet_json' in row:
+            retained[-1]['native_module_frontend_input'] = {
+                'path': base + '.packet.json', 'bytes': len(row['packet_json']),
+                'sha256': sha256(row['packet_json']).hexdigest(),
+                'output_profile': 'elf' if row['module_index'] == graph_receipt['entry_module_index'] else 'flat',
+                'output_assembly_sha256': sha256(row['source']).hexdigest(),
+                'output_packet_sha256': sha256(row['packet']).hexdigest(),
+            }
     executable_path = output / 'linked.elf'
     with executable_path.open('xb') as stream:
         stream.write(executable)
@@ -352,7 +387,7 @@ def _publish_scalar_module_payload(output, raw, checked, graph_receipt, frames, 
 
 def _scalar_module_build_record(raw, checked, graph_receipt, identities, source_snapshot,
                                 retained, entry, executable, objects, frames, *,
-                                helper_v2, native_render):
+                                helper_v2, native_render, native_packet=False):
     # Producing an executable object does not authorize running it.
     record = {
         'schema': ('hepta.hia.typed-scalar-helper-module-build.v2' if helper_v2
@@ -374,7 +409,7 @@ def _scalar_module_build_record(raw, checked, graph_receipt, identities, source_
         record['declared_effect_mask_part_of_interface'] = True
         record['body_memory_resource_CFG_operations_supported'] = False
         record['declared_effects_erased'] = False
-    if native_render:
+    if native_render and not native_packet:
         record['schema'] = 'hepta.hia.typed-scalar-helper-native-render-build.v3'
         record['profile'] = NATIVE_RENDER_PROFILE
         record['module_object_profile'] = HELPER_PROFILE
@@ -383,6 +418,19 @@ def _scalar_module_build_record(raw, checked, graph_receipt, identities, source_
         record['frontend_grants_semantic_admission'] = False
         record['partial_module_imports_rechecked_by_HIA_object_owner'] = True
         record['native_frontend_identity'] = identities[3]
+    if native_packet:
+        from .hia_scalar_helper_module_frontend_native import PROFILE as PACKET_PROFILE
+        record['schema'] = 'hepta.hia.typed-scalar-helper-native-packet-build.v4'
+        record['profile'] = PACKET_PROFILE
+        record['module_object_profile'] = HELPER_PROFILE
+        record['native_entries']['module_frontend'] = len(frames)
+        record['native_module_frontend_identity'] = identities[3]
+        del record['host_JSON_Core_admission_framing_filesystem_custody']
+        record['host_JSON_Core_admission_module_slicing_and_filesystem_custody'] = True
+        record['host_assembly_text_rendering'] = False
+        record['host_HIAMODC2_packet_framing'] = False
+        record['frontend_grants_semantic_admission'] = False
+        record['partial_module_imports_rechecked_by_HIA_object_owner'] = True
     return record
 
 
@@ -397,10 +445,12 @@ def _build_scalar_workspace(document, destination, *, entry,
                             object_manifest, object_manifest_sha256,
                             linker_manifest, linker_manifest_sha256,
                             helper_v2, frontend_manifest=None,
-                            frontend_manifest_sha256=None):
-    if type(helper_v2) is not bool:
+                            frontend_manifest_sha256=None, native_packet=False):
+    if type(helper_v2) is not bool or type(native_packet) is not bool:
         raise ValueError('a fixed module profile is required')
     native_render = frontend_manifest is not None or frontend_manifest_sha256 is not None
+    if native_packet and not native_render:
+        raise ValueError('the native packet profile requires its explicit frontend image')
     if native_render and (not helper_v2 or frontend_manifest is None
             or type(frontend_manifest_sha256) is not str
             or re.fullmatch('[0-9a-f]{64}', frontend_manifest_sha256) is None):
@@ -421,15 +471,17 @@ def _build_scalar_workspace(document, destination, *, entry,
         ModuleImageSelection('linker', linker_manifest, linker_manifest_sha256),
     )
     if native_render:
-        selections += (ModuleImageSelection('core-frontend', frontend_manifest,
-                                            frontend_manifest_sha256),)
+        selections += (ModuleImageSelection(
+            'helper-module-frontend' if native_packet else 'core-frontend',
+            frontend_manifest, frontend_manifest_sha256),)
     identities = tuple(dict(s.identity) for s in selections)
     if len({value['compiler_sha256'] for value in identities}) != 1:
         raise ValueError('all four native module roles require the same compiler SHA256'
                          if native_render else
                          'all three native module roles require the same compiler SHA256')
     raw, checked, graph_receipt, frames, entry_bytes = _prepare_scalar_module_workspace(
-        document, entry, selections, helper_v2=helper_v2, native_render=native_render)
+        document, entry, selections, helper_v2=helper_v2, native_render=native_render,
+        native_packet=native_packet)
     objects, executable = _emit_scalar_module_workspace(frames, entry_bytes, selections)
     if current_sources() != source_snapshot:
         raise ValueError('typed module build source authority changed')
@@ -439,7 +491,7 @@ def _build_scalar_workspace(document, destination, *, entry,
     record = _scalar_module_build_record(
         raw, checked, graph_receipt, identities, source_snapshot,
         retained, entry, executable, objects, frames,
-        helper_v2=helper_v2, native_render=native_render)
+        helper_v2=helper_v2, native_render=native_render, native_packet=native_packet)
     _check_module_images(selections)
     if current_sources() != source_snapshot:
         raise ValueError('source authority changed during publication')

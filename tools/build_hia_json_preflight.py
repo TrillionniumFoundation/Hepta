@@ -70,6 +70,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
                   'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
                   'scalar-helper-module-object': ('scalar_helper_module_object', 'scalar-helper-module-object'),
+                  'scalar-helper-module-frontend': ('scalar_helper_module_frontend', 'scalar-helper-module-frontend'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),

@@ -191,6 +191,28 @@ class CoreWorkflowContractTests(unittest.TestCase):
                       step('Preserve actual cold failure and stage evidence'))
 
 
+    def test_native_helper_packet_CI_preserves_legacy_profiles_and_cold(self):
+        name = 'Native helper packets through the HIA module frontend'
+        self._assert_complete_native_ci(name, 'PYHELPERPACKET')
+        self.assertIn("loadTestsFromName('tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_PACKET_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_PACKET_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-packet-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        self.assertIn("'tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests'", source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('scalar_helper_module_frontend'), 1)
+        self.assertEqual(components.count('scalar_helper_module_object'), 1)
+        self.assertEqual(components.count('core_json_frontend'), 1)
+        self.assertIn('            ${{ runner.temp }}/scalar-helper-packet-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci('Native per-module helper text through the HIA frontend',
+                                        'PYHELPERFRONTEND')
+        self._assert_complete_native_ci(
+            'Native real compiler helper objects and declared-effect interfaces', 'PYSCALARHELPERS')
+
     def test_native_helper_frontend_ci_retains_prior_owners_and_cold(self):
         name = 'Native per-module helper text through the HIA frontend'
         self._assert_complete_native_ci(name, 'PYHELPERFRONTEND')

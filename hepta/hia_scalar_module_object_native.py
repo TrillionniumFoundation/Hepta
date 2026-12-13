@@ -18,6 +18,10 @@ from .hia_core_module_graph_image import (
 from .hia_core_json_frontend_native import (
     NativeCoreJsonFrontend, SOURCE as FRONTEND_SOURCE, SCHEMA as FRONTEND_SCHEMA,
 )
+from .hia_scalar_helper_module_frontend_native import (
+    NativeScalarHelperModuleFrontend, SOURCE as MODULE_FRONTEND_SOURCE,
+    SCHEMA as MODULE_FRONTEND_SCHEMA,
+)
 
 SOURCES = {
     'object': _source_resource_path('examples/hia_bootstrap/scalar_module_object.hepta'),
@@ -108,6 +112,8 @@ class ModuleImageSelection:
             'object': (SOURCE, SCHEMA, NativeScalarModuleObject),
             'helper-object': (HELPER_SOURCE, HELPER_SCHEMA, NativeScalarHelperModuleObject),
             'core-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeCoreJsonFrontend),
+            'helper-module-frontend': (MODULE_FRONTEND_SOURCE, MODULE_FRONTEND_SCHEMA,
+                                       NativeScalarHelperModuleFrontend),
             'linker': (LINK_SOURCE, LINK_SCHEMA, NativeModuleElfLinker),
         }
         if type(role) is not str or role not in roles:
