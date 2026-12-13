@@ -10,16 +10,16 @@
 
 ## 原件复核后的当前状态
 
-更新观察：2026-12-13 10:38 EST / 15:38 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
+更新观察：2026-12-13 11:46 EST / 16:46 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
 
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
 
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | 当前 cfa CLI 和 canonical import 各有独立原失败；458 captures 中451相同、7实际变化已完整对照 | 补齐模块身份、v99/Root17/current registration完整关系与真实组件证据；新准备门Ran0/2ERROR原件保留，修后验原1830+3整门；历史inner不改 |
+| CORE-01 | A2原368次native、三图各两次及完整CAS回读PASS，163.362秒；实际2154captures与10986完整源前后相同；A324-call FAIL保留 | B的11新控制通过但ordinary class setup因旧类globals身份失败，零native；A3修完整私有类namespace，重新冻结并取得自己的368门后再验整入口 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
-| CORE-03 | 精确6e42原omitted及explicit-false两配置完整PASS；每组实际native/reference为1/0，均完成安装后自重建、实际pip和七组CLI；root完整复核顶层原件 | 该默认交付阻塞已闭合，四次package与两wheel分别相同；原c703失败保留，不能扩大为Worker/whole-delivery通过 |
-| CORE-04 | supplied-artifact七CLI通过；找到既有c703 r2 native installer rc0/1293秒，但外层helper observer失败使summary仍false | 复用匹配安装，独占config/state，执行原生MCP业务门；未传runtime-config不能当服务已启用 |
+| CORE-03 | 精确6e42两默认配置完整PASS；每组native/reference为1/0，完成安装后自重建、实际pip与七CLI；公开ZIP210成员和10976完整前后源清单已由root复核 | 该默认交付阻塞已闭合；大包本体未由root重新整包读取，原c703失败与whole-delivery=false保留 |
+| CORE-04 | 6afc同owner观察修复47源码控制PASS；c703原生MCP续接39语义/36新业务、11路由原断言PASS，875.833秒；原三jobs及campaign不变 | 公开完整lineage/cost原件并验证最终集成；原campaign仍HOLD、原main未调用，不能写成无中断全链或production已激活 |
 | CORE-05—09 | 本次原件不扩大其资格 | 保留下方实现、持久恢复、作者工具、Core与平台各自退出条件 |
 
 c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
@@ -138,21 +138,23 @@ generation retention、at-most-once release、inode/fd身份、未知效果fenci
 - 新作者源码自行编译并完成自己的修改固定点和同源构建/安装链；生成资源和原件逐字节绑定。
 - 保留stage0/OS/ABI等TCB和域限制；只有实际移交的职责可改hosted声明，不要求无关开发工具全部改写才承认语言独立。
 
-## CORE-08 · B · 补全声明为not_implemented的Core语义与通用后端
+## CORE-08 · B · 核实并补齐通用 Core、模块入口与后端交付缺口
 
-当前v96有广泛标量、loan/owner/chain、CFG、递归、ELF及静态链接实现，绝非没有原生后端；general Core checker与general object linking仍有明确未实现项。
+当前代码已有 modules/imports/visibility、typed workspace v2–v6、nominal record/enum、loans、CFG、递归、ELF 与 static/shared linker。旧 metadata 的 general_core_checker/general_object_linking=not_implemented 及 general_linker_complete=false 描述的是声明的完整范围，不能据此否认已有实现。
 
-**入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /support: area=general_core_checker,status=not_implemented；area=general_object_linking,status=not_implemented；/native_static_elf_linker/general_linker_complete=false；/claims/whole_HIA_language_self_hosted=false；[examples/hia_bootstrap/selfhost.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/selfhost.hepta) — 当前声明的hia-asm.v1/v8-v9有界semantic compiler；[examples/hia_bootstrap/elf_static_linker.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/elf_static_linker.hepta) — ELF64 x86-64 ET_REL→ET_EXEC显式profile。
+**根审计已核实的具体缺口：** v6 workspace JSON/type-policy 外层仅接 record；底层 composite.v4 已有 enum.make/tag/match，使用 u32 tag 加各 variant 全部 payload slots 的明确扁平布局。当前将独立 v7 接入非泛型跨模块 enum，旧 v2–v6 不变。
 
-**依赖：** 无前置资格依赖；实现可独立并行。
+**入口/证据：** [workspace type policy](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/tools/generate_hia_chain_workspace.py)、[workspace JSON framer](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/tools/generate_hia_chain_workspace_json.py)、[nominal composite](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/hepta/hia_program_composite.py)。三份完整基准源码已读取并核 Git blob。
 
-**最小动作：** 按明确版本分片实现当前缺的通用module/grammar、复合resource-bearing结果/组合、公共资源签名、外部符号/relocation及所需target；先挑一个最小缺口贯通checker→HIA lowering→HIA bytes→独立final-byte consumer。
+**依赖：** 可独立实现；新 HIA 作者加入实际 native authority 后须建立显式来源 successor，不能手改冻结 1885 profile 或借旧 whole-source cold。
+
+**最小动作：** 真实 nominal→primitive→native compiler→object/shared linker→独立 C consumer，验证跨模块构造与 match；拒绝未知/重复 variant、borrow payload、私有类型暴露、未使用环和旧版本/错误返回。保留128 types、16 payload fields/enum、2048总fields、32variants、512flat、8MiB JSON等原有界限。三个新HIA作者的roundtrip已完成，机器执行仍在进行。
 
 **退出条件：**
 
-- 每片有公开封闭profile、正向实际产物、所有原拒绝/ABI/借用/生命周期控制和最终bytes验证，旧profile行为不变。
-- 覆盖目标声明的完整语言/Core表面后才能收窄whole-language false；单纯放大128/1536/8192常量或只复制hosted实现不闭合。
-- whole compiler correctness/sandbox/all-input safety仍按各自明确证明域处理，不能由有限回放或自举固定点自动推出。
+- 每片有封闭版本、正向实际产物、原拒绝/ABI/借用/生命周期控制和最终bytes验证，旧profile行为不变。
+- 每个目标所需能力根据当前源码和实际调用验证，不能仅凭目录名、文档旧标签或放大容量常量判断闭合。
+- 覆盖目标声明的完整Core表面、作者链和交付边界后，才能收窄whole-language=false；有限回放或固定点不能自动推出whole compiler correctness或所有输入安全。
 
 ## CORE-09 · C · 为确定的目标矩阵提供真实可交付宿主与消费者
 
