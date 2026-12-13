@@ -1,0 +1,24 @@
+Cloning into '/home/qq/hia-audit-38b4-20261213/core08-enum-default-assets-38b4/Hepta'...
+done.
+error: /home/qq/hia-audit-38b4-20261213/core08-enum-workspace-source-v3-38b4/Hepta/.git/objects: ignoring alternate object stores, nesting too deep
+error: /home/qq/hia-audit-38b4-20261213/core08-enum-workspace-source-v3-38b4/Hepta/.git/objects: ignoring alternate object stores, nesting too deep
+fatal: unable to read tree (b4a43c11984a1efafc171d3b0e92d4aa32229409)
+Traceback (most recent call last):
+  File "<string>", line 25, in <module>
+    g("checkout","--detach",PARENT)
+    ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 10, in g
+    def g(*args):return run(["/usr/bin/git","-C",str(TARGET),*args])
+                        ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 9, in run
+    def run(args,root=None):return subprocess.check_output(args,cwd=root,env=env,text=True).strip()
+                                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/git', '-C', '/home/qq/hia-audit-38b4-20261213/core08-enum-default-assets-38b4/Hepta', 'checkout', '--detach', '9edc26e5e1af676d639a956b95bd8268ebc9b9cd']' returned non-zero exit status 128.

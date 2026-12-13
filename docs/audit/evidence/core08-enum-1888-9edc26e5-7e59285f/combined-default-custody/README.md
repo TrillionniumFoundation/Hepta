@@ -1,0 +1,11 @@
+# Exact enum delivery and nominal-custody merge
+
+Source commit `acc84f3822074ba2f614afdfe34809b7f218b47d`, tree `bffb94b5e634c5e6ab15905637b23095794beafa`, has primary parent `2002ef6839a78a69113bee0d075b61ab00721210` and additional parent `7e59285f92f4bb95f53f7fc2e26d3ed98dd2faf3`.
+
+It combines only the four normal canonical delivery assets with the two already reviewed host input-custody files. Relative to the native source head `9edc26e5e1af676d639a956b95bd8268ebc9b9cd`, exactly six tracked paths differ. The complete 10,992-file source map was read before and after the controls and remained SHA-256 `23546ec5ebb709ca3af8bc7064ed962538f2f45abf199414bba0a6e5416cb9e9`. Every member of the exact 1,888-file native domain remains byte-identical to that head's original cold source manifest; none of the six changes enters that domain. The two host files are not relabeled as HIA-qualified native source.
+
+The original job `1a270ff153d-10ced-14c60` completed with exit 0, complete durable stdout/stderr, and no timeout. The normal current-contract observation passed; all 18 input-custody source controls passed with zero skips. These controls do not execute a native compiler, installer, Worker, or default public build. `SOURCE_OBSERVER.py` is the exact external preparation/control source, and the JSON and test log are unmodified original bytes. Absolute task paths occur only in original provenance records and are not portable source authority.
+
+A prior private clone preparation for the four-asset head failed before checkout because nested Git alternate object stores exceeded Git's traversal depth. This independent merged-source checkout uses seven existing object directories as a flat list in its own `.git/objects/info/alternates`; it does not modify those object stores, any frozen parent tree, or the prior failed directory.
+
+No new whole-tree cold qualification, default omitted/explicit-false public build pair, deployed Worker transition, persistent retirement, or whole-native delivery qualification is claimed. Original cold, consumer, canonical-production, and continuation observations retain their own exact source identities. Long default-build qualification is intentionally pending while the ordinary author/reader integration is settled.
