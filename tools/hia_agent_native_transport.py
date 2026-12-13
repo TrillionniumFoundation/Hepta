@@ -4,6 +4,7 @@ This module carries no HIA grammar, examples, optimizer or task fixture.
 """
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 import os
 import select
@@ -67,6 +68,7 @@ class MCPStdio:
         self.counter = 0
         self.pending_bytes = b""
         self.protocol_records = []
+        self.observation_records = []
         self.write_failed = False
         try:
             os.set_blocking(self.process.stdin.fileno(), False)
@@ -206,28 +208,105 @@ class MCPStdio:
                     return value
         raise QualificationFailure("MCP tool returned no typed HIA envelope: " + json.dumps(result))
 
+    @staticmethod
+    def _pending_owner(result):
+        operation = result.get("operation")
+        if not isinstance(operation, dict) or set(operation) != {
+                "host", "job_id", "report_artifact", "request_sha256"}:
+            return None
+        host, job, digest = (operation.get(name) for name in
+                             ("host", "job_id", "request_sha256"))
+        if (not all(isinstance(value, str) and 1 <= len(value) <= 128
+                    and all(32 < ord(point) < 127 for point in value)
+                    for value in (host, job))
+                or not isinstance(digest, str) or len(digest) != 64
+                or any(point not in "0123456789abcdef" for point in digest)
+                or operation["report_artifact"] is not None
+                or result.get("request_id") != "hia_" + digest):
+            return None
+        return host, job, digest
+
+    @classmethod
+    def _observable_unknown(cls, result, arguments):
+        # A missing terminal observation permits observation of this owner.
+        # Terminated workers, invalid reports and uncertain durable effects
+        # are different outcomes and must not enter this polling path.
+        error = result.get("error")
+        key = arguments.get("request_key")
+        return (result.get("contract_version") == "hepta.hia.agent-native.v1"
+                and result.get("status") == "unknown"
+                and set(result) == {
+                    "contract_version", "status", "request_id", "error", "operation"}
+                and isinstance(key, str) and bool(key)
+                and isinstance(error, dict) and set(error) == {
+                    "code", "phase", "retry_action", "message", "details_artifact"}
+                and error.get("code") == "HIA_OPERATION_UNKNOWN"
+                and error.get("phase") == "runtime_observation"
+                and error.get("retry_action") == "observe_original"
+                and isinstance(error.get("message"), str)
+                and error.get("details_artifact") is None
+                and cls._pending_owner(result) is not None)
+
     def call(self, tool, arguments):
         deadline = time.monotonic() + self.timeout
-        accepted = None
+        # Keep exactly one immutable body and deadline for the whole call.
+        # Each RPC receives a fresh decoded copy, never another request key.
+        frozen_arguments = json_bytes(arguments)
+        arguments_sha256 = sha256(frozen_arguments).hexdigest()
+        pending, owner = None, None
+        if not hasattr(self, "observation_records"):
+            self.observation_records = []
+        attempt = 0
         while True:
-            if accepted is not None and time.monotonic() >= deadline:
-                return accepted
+            if pending is not None and time.monotonic() >= deadline:
+                return pending
+            attempt += 1
+            started_ns = time.monotonic_ns()
+            event = {"tool": tool, "arguments_sha256": arguments_sha256,
+                     "request_key": json.loads(frozen_arguments).get("request_key"),
+                     "attempt": attempt,
+                     "phase": "request" if attempt == 1 else "observe_original",
+                     "deadline_monotonic_ns": str(int(deadline * 1_000_000_000)),
+                     "started_monotonic_ns": str(started_ns)}
             try:
                 result = self._domain_result(self.rpc(
-                    "tools/call", {"name": tool, "arguments": arguments}, deadline=deadline))
-            except (TimeoutError, MCPTransportFailure):
-                if accepted is None:
+                    "tools/call", {"name": tool, "arguments": json.loads(frozen_arguments)},
+                    deadline=deadline))
+            except (TimeoutError, MCPTransportFailure) as error:
+                finished_ns = time.monotonic_ns()
+                event.update(finished_monotonic_ns=str(finished_ns),
+                             wall_ns=str(finished_ns - started_ns),
+                             error_type=type(error).__name__, error=str(error))
+                self.observation_records.append(event)
+                if pending is None:
                     raise
-                # A failed observation keeps the last original job handle;
-                # it grants neither completion nor a replacement request key.
-                return accepted
-            if result.get("status") != "accepted":
+                # A failed observation keeps the original job handle. It
+                # grants neither completion nor another execution budget.
+                return pending
+            finished_ns = time.monotonic_ns()
+            event.update(finished_monotonic_ns=str(finished_ns),
+                         wall_ns=str(finished_ns - started_ns),
+                         status=result.get("status"),
+                         operation=result.get("operation"),
+                         error_code=(result.get("error") or {}).get("code"))
+            self.observation_records.append(event)
+            observable = result.get("status") == "accepted" or self._observable_unknown(
+                result, json.loads(frozen_arguments))
+            if not observable:
                 return result
-            accepted = result
+            selected = self._pending_owner(result)
+            if owner is not None and selected != owner:
+                raise QualificationFailure(
+                    "MCP original observation owner changed; retain the original request")
+            if selected is not None:
+                owner = selected
+            pending = result
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                return accepted
+                return pending
+            sleep_started_ns = time.monotonic_ns()
             time.sleep(min(0.05, remaining))
+            event["observation_wait_ns"] = str(time.monotonic_ns() - sleep_started_ns)
 
     def list_tools(self):
         # Discovery is one bounded operation even when the server paginates it.

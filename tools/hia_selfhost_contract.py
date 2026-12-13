@@ -1045,6 +1045,8 @@ SOURCE_FILES = (
     'docs/hia_ndu_constructor_successor_evidence/source-controls-v2/stdout',
     'docs/hia_ndu_constructor_successor_evidence/successor-contract.json',
     'tests/hia_mcp_pagination_source_history.py',
+    'tests/test_hia_agent_native_transport_observation.py',
+    'tests/fixtures/hia_mcp_transport_observation_history_v1.json',
     'tests/hia_ndu_constructor_retained_controls.py',
     'tests/hia_ndu_package_historical_controls.py',
     'tests/hia_page_retired_profile_controls.py',
