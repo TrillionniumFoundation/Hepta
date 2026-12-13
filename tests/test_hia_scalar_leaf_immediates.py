@@ -20,6 +20,7 @@ from hepta.hia_safe_core import (
 )
 from hepta.hia_safe_core_leaf_elf import LEAF_LAYOUT
 from hepta.hia_safe_core_loaded import bind_loaded_safe_core_artifact
+from hepta.hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
 from hepta.hia_safe_core_x64 import decode
 from hepta.hia_scalar_leaf import (
     PLAN_SCHEMA, PLAN_SCHEMA_V2, PROFILE, PROFILE_V2, ScalarLeafRejected,
@@ -121,6 +122,16 @@ def composite_expected(value):
 
 
 class ScalarLeafImmediateAdmissionTests(unittest.TestCase):
+    def test_immediate_policy_stays_separate_from_selfhost_and_ordinary_layouts(self):
+        core, _ = scalar_core("int.add.wrap", 7)
+        for layout in (None, SELFHOST_SCALAR_LAYOUT):
+            with self.subTest(layout=layout):
+                with self.assertRaisesRegex(SafeCoreRejected, "requires the explicit leaf layout"):
+                    validate_safe_core_artifact(
+                        core, b"", b"", artifact_layout=layout,
+                        scalar_instruction_profile=LEAF_IMMEDIATE_POLICY,
+                    )
+
     def test_v1_retains_exact_prior_machine_bytes_and_default_policy(self):
         core, mapping = scalar_core("int.add.wrap", 7)
         plan = plan_for(core, mapping)

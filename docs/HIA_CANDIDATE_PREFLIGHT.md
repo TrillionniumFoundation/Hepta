@@ -33,6 +33,10 @@ Preparation replaces only the three measured source pins in the private configur
 
 The preflight hashes production Python modules, the pinned contract's literal `DISCOVERY_FILES`, and its explicitly recognized native/build-resource collections. It does not import or execute inventory expressions. Resource paths, total counts and duplicates are checked; every measured source/resource is also compared with the selected Git commit's original blob bytes. Packaged `hepta/_data` assets are not counted as Python modules.
 
+The recognized collections include the explicit `OBJECT_VALIDATION_FILES` literal introduced by the ARM64 object profiles. Its validator script is measured as source data and compared with its Git blob; inventory collection does not execute it. A source control compares the recognized collection names with the actual installation-manifest resource loop.
+
+ARM64 `hosted_scalar_object_*` selections remain unsupported by this preflight version. They are refused as unknown profile fields; adding their source resources to the worker inventory does not authorize an ARM producer, supplied-object proof or target execution.
+
 Older source fixtures containing only `DISCOVERY_FILES` retain that inventory. A future unrecognized resource collection cannot be silently qualified: if it contributes to the actual worker manifest, the independently measured worker hash no longer matches.
 
 ## Evidence limits

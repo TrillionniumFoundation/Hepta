@@ -13,11 +13,30 @@ ROOT=Path(__file__).resolve().parents[1]
 class InstalledFixtureRoleInventoryTests(unittest.TestCase):
     def test_explicit_whole_package_copy_fixtures_cover_all_current_roles(self):
         module=ast.parse((ROOT/'hepta/hia_agent_contract.py').read_text())
-        needed={target.id for node in module.body if isinstance(node,ast.Assign)
-            for target in node.targets if isinstance(target,ast.Name)
-            and (target.id.endswith('_BUILD_FILES') or target.id in ('DISCOVERY_FILES','NATIVE_SOURCE_FILES'))}
-        self.assertTrue({'NATIVE_SOURCE_FILES','MACHINE_OBJECT_BUILD_FILES',
-                         'EXECUTION_OBSERVATION_BUILD_FILES'}.issubset(needed))
+        # Derive roles from the installation identity's actual resource inputs.
+        # A name-only *_BUILD_FILES rule omitted OBJECT_VALIDATION_FILES while
+        # the installed worker and setup.py both required that resource group.
+        groups={target.id for node in module.body if isinstance(node,ast.Assign)
+            and isinstance(node.value,ast.Tuple)
+            and all(isinstance(item,ast.Constant) and type(item.value) is str
+                    for item in node.value.elts)
+            for target in node.targets if isinstance(target,ast.Name)}
+        manifests=[node for node in module.body if isinstance(node,ast.FunctionDef)
+                   and node.name=='installation_manifest']
+        self.assertEqual(len(manifests),1)
+        needed={node.id for node in ast.walk(manifests[0])
+                if isinstance(node,ast.Name)}&groups
+        setup=ast.parse((ROOT/'setup.py').read_text())
+        packagers=[node for node in setup.body if isinstance(node,ast.FunctionDef)
+                   and node.name=='agent_resources']
+        self.assertEqual(len(packagers),1)
+        packaged={node.value for node in ast.walk(packagers[0])
+                  if isinstance(node,ast.Constant) and type(node.value) is str}&groups
+        self.assertEqual(needed,packaged,
+                         'installation identity and wheel resources must use the same roles')
+        self.assertTrue({'DISCOVERY_FILES','NATIVE_SOURCE_FILES','OBJECT_VALIDATION_FILES',
+                         'MACHINE_OBJECT_BUILD_FILES','EXECUTION_OBSERVATION_BUILD_FILES'
+                         }.issubset(needed))
         observed=[]
         for file in sorted((ROOT/'tests').glob('*.py')):
             tree=ast.parse(file.read_text())

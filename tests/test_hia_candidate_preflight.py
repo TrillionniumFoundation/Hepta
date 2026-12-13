@@ -6,6 +6,7 @@ checkout, native binary, network endpoint or SSH account.
 """
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import os
@@ -278,6 +279,50 @@ class SelectedProfileBoundary(unittest.TestCase):
 
 
 class InputBoundary(unittest.TestCase):
+    def test_current_worker_resource_loop_is_covered_by_literal_inventory(self):
+        source = (preflight.ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        module = ast.parse(source)
+        manifest = next(node for node in module.body
+                        if isinstance(node, ast.FunctionDef) and node.name == "installation_manifest")
+        loops = [node for node in ast.walk(manifest)
+                 if isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                 and node.target.id == "native_source"]
+        self.assertEqual(len(loops), 1)
+        self.assertIsInstance(loops[0].iter, ast.Tuple)
+        names = []
+        for item in loops[0].iter.elts:
+            self.assertIsInstance(item, ast.Starred)
+            self.assertIsInstance(item.value, ast.Name)
+            names.append(item.value.id)
+        self.assertEqual(tuple(names), preflight.RESOURCE_GROUPS)
+        declarations = {target.id: ast.literal_eval(node.value)
+                        for node in module.body if isinstance(node, ast.Assign)
+                        for target in node.targets
+                        if isinstance(target, ast.Name) and target.id in names}
+        expected = tuple(path for name in names for path in declarations[name])
+        self.assertEqual(preflight.resource_documents(source), expected)
+        self.assertIn("tools/check_hia_arm64_scalar_object.py", expected)
+
+    def test_current_arm64_worker_selectors_remain_explicitly_unsupported(self):
+        worker = ast.parse((preflight.ROOT / "hepta/hia_agent_worker.py").read_bytes())
+        flags = [node.args[0].value for node in ast.walk(worker)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                 and node.func.attr == "add_argument" and node.args
+                 and isinstance(node.args[0], ast.Constant)
+                 and isinstance(node.args[0].value, str)
+                 and node.args[0].value.startswith("--hosted-scalar-object-")]
+        self.assertTrue(flags)
+        for flag in flags:
+            field = flag[2:].replace("-", "_")
+            with self.subTest(field=field):
+                self.assertNotIn(field, preflight.SELECTION_FIELDS)
+                with self.assertRaisesRegex(ValueError, "unknown fields"):
+                    preflight.validate_selection({field: "unqualified-selection"})
+                value = config()
+                value["hia_worker"][field] = "unqualified-selection"
+                with self.assertRaisesRegex(ValueError, "unknown fields"):
+                    preflight.validate_config(value, PINS)
+
     def test_resource_inventory_reads_all_known_literal_groups_without_imports(self):
         source = b"NATIVE_SOURCE_FILES = ('examples/hia_bootstrap/native.hepta',)\nPUBLICATION_BUILD_FILES = ('tools/generate_native.py', 'tools/native.S')\nBACKEND_BUILD_FILES = ('docs/NATIVE_ABI.json',)\n"
         self.assertEqual(set(preflight.resource_documents(source)), {

@@ -17,6 +17,9 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+if ROOT.name == "_data" and ROOT.parent.name == "hepta":
+    # Explicit wheel resource layout: <installation>/hepta/_data/tools/.
+    ROOT = ROOT.parent.parent
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
@@ -51,6 +54,11 @@ def _owner_identity(budget):
             "file": helper, **capture_regular(capture_path.with_name(helper), 1024 * 1024, budget)}
     return identity
 
+def _import_locations():
+    return {name: str(Path(sys.modules[name].__file__).resolve()) for name in (
+        "hepta", "hepta.clang_capture", "hepta.hia_arm64_object_validation",
+        "hepta.hia_arm64_object_format", "hepta.hia_arm64_object_machine")}
+
 
 def _worker(request):
     destination = Path(request["output"])
@@ -58,6 +66,7 @@ def _worker(request):
     record = {"schema": "hepta.hia.arm64-scalar-object-worker.v1", "ok": False,
               "status": "unknown", "inputs": {}, "started_utc": _now(),
               "outer_owner_terminal_required": True, "native_execution_observed": False}
+    record["import_locations"] = _import_locations()
     try:
         snapshots = {}
         for kind, name, limit in (("source", "source.core.hepta", MAX_CORE_BYTES),
@@ -124,6 +133,7 @@ def check(source, object_path, output, *, target, timeout_ms=15000, expected_sha
               "child_deadline_enforcement": "owned_process_lifecycle",
               "process": {"started": False, "leader_reaped": False, "cleanup_confirmed": False,
                           "detached_descendant_containment": False}}
+    record["import_locations"] = _import_locations()
     result_path = destination / "attempt.json"
     _save(result_path, record)
     try:
@@ -158,8 +168,6 @@ def check(source, object_path, output, *, target, timeout_ms=15000, expected_sha
         record["process"]["timeout_seconds"] = child_timeout
         record["process"]["launch_state"] = "requested"
         record["process"]["started"] = None
-        # Inherit the unchanged environment through the existing platform
-        # owner. The worker must still reject any selected native helpers.
         completed = clang_capture.run_bounded(
             argv, input_text=request_text, timeout=child_timeout,
             stdout_limit=65536, stderr_limit=131072, stdin_limit=16384)

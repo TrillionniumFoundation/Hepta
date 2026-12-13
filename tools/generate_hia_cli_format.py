@@ -836,6 +836,8 @@ def _metadata():
                     help_text = "show this help message and exit"
                 elif field == 1:
                     help_text = "show program's version number and exit"
+                elif field == 6:
+                    help_text = grammar.BUILD_TARGET_HELP
                 elif field == 17:
                     help_text = "Operator-selected native compiler manifest"
                 elif field == 18:

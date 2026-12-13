@@ -54,7 +54,7 @@ for name in contract.DISCOVERY_FILES:
 for group in ('NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES', 'COMPILER_BUILD_FILES',
         'SCALAR_LEAF_BUILD_FILES', 'PUBLICATION_BUILD_FILES', 'BACKEND_BUILD_FILES',
         'EMITTER_BUILD_FILES', 'BYTE_WRAPPER_BUILD_FILES', 'MACHINE_OBJECT_BUILD_FILES',
-        'EXECUTION_OBSERVATION_BUILD_FILES', 'CONTINUATION_BUILD_FILES'):
+        'EXECUTION_OBSERVATION_BUILD_FILES', 'CONTINUATION_BUILD_FILES', 'OBJECT_VALIDATION_FILES'):
     for name in getattr(contract, group, ()):
         entries[name] = sha256((root / name).read_bytes()).hexdigest()
 wire = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -242,6 +242,27 @@ class CandidateIntegration(unittest.TestCase):
         self.assertEqual(candidate["worker_source_files"][relative], preflight.sha256(asset.read_bytes()))
         self.git("update-index", "--assume-unchanged", relative)
         asset.write_bytes(b"changed retained native source\n")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        with self.assertRaisesRegex(ValueError, "actual worker files"):
+            self.prepare()
+
+    def test_object_validator_resource_binds_manifest_and_exact_git_bytes_without_execution(self):
+        relative = "tools/check_hia_arm64_scalar_object.py"
+        asset = self.write(self.source / relative,
+            b'raise RuntimeError("inventory fixture must never execute")\n')
+        contract = self.source / "hepta/hia_agent_contract.py"
+        self.write(contract, contract.read_bytes()
+                   + ("OBJECT_VALIDATION_FILES = (" + repr(relative) + ",)\n").encode())
+        self.git("add", ".")
+        self.git("-c", "user.name=Protocol fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "--quiet", "-m", "bind object validator fixture resource")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+        candidate, _ = self.prepare()
+        self.assertEqual(candidate["worker_source_files"][relative], preflight.sha256(asset.read_bytes()))
+        self.assertEqual(candidate["source_pair"]["installation"],
+                         preflight.installed_pins(self.source, Path(sys.executable)))
+        self.git("update-index", "--assume-unchanged", relative)
+        asset.write_bytes(b"changed retained object validator\n")
         self.assertEqual(self.git("status", "--porcelain"), "")
         with self.assertRaisesRegex(ValueError, "actual worker files"):
             self.prepare()
