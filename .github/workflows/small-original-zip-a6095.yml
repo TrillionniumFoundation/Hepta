@@ -1,0 +1,54 @@
+name: Read fixed unified metadata ZIP directory and range identities
+on:
+  push:
+    branches:
+      - audit/unified-ea293-bounded-original-a6095
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: small-original-zip-a6095-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  transport_original:
+    # Disabled candidate: new fixed central-only case requires independent review.
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout only the isolated three-file carrier
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select pinned parser runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Observe fixed unified ZIP directory and ranges within sixty seconds
+        timeout-minutes: 2
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          INPUT_SHA: 22193009dbaf03b42b9f1c13e0ede78bedf68530bdab87ce5bb5d48b9085226e
+        run: timeout --signal=TERM --kill-after=3s 60s python -I -B controller/audit-controller/read_small_original_zip.py controller/audit-controller/small-original-input.json "$INPUT_SHA"
+      - name: Preserve bounded original bytes and transport provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: |
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/api/
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/original-artifact.zip*
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/transport-result.json
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/central-directory-observation.json
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/zip-range-observation.json
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/originals/
+            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/original-zip-range.bin
