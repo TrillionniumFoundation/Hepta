@@ -241,6 +241,18 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
         inputs = {tool["name"]: tool["inputSchema"] for tool in document["tools"]}
         self.assertEqual(len(inputs), 11)
         self.assertEqual(sha256(canonical(inputs)).hexdigest(),
+                         "de48ac1d973d6b0aba726ed9e3adb497354748f41908e1743675eeb35c27653b")
+        # The common catalog adds the explicit leaf choice. Removing only that
+        # choice must recover all eleven unchanged pre-leaf caller schemas.
+        prior_inputs = deepcopy(inputs)
+        choices = prior_inputs["hia_emit"]["properties"]["codegen"]["oneOf"]
+        self.assertEqual([choice["properties"]["kind"]["const"] for choice in choices],
+                         ["canonical", "agent_plan", "explicit_scalar_leaf"])
+        leaf = choices.pop()
+        self.assertEqual(set(leaf["properties"]), {"kind", "plan_profile", "plan"})
+        self.assertEqual(leaf["required"], ["kind", "plan_profile", "plan"])
+        self.assertIs(leaf["additionalProperties"], False)
+        self.assertEqual(sha256(canonical(prior_inputs)).hexdigest(),
                          "b8b6dce501e9c2410fa89070853d2c76bf7eb336601850c9f9274e5feb928dd6")
         encoded = canonical(inputs).decode()
         for name in (*FIELDS, *JSON_FIELDS, *PACKET_FIELDS):
