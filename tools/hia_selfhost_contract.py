@@ -250,6 +250,11 @@ SOURCE_FILES = (
     'tests/test_hia_arm64_scalar_packet_native.py',
     'tools/build_hia_arm64_scalar_packet.py',
     'tools/generate_hia_arm64_scalar_packet.py',
+    'docs/HIA_ARM64_NATIVE_TARGET_ADMISSION.md',
+    'examples/hia_bootstrap/arm64_scalar_target.hepta',
+    'tests/test_hia_arm64_scalar_target.py',
+    'tools/build_hia_arm64_scalar_target.py',
+    'tools/generate_hia_arm64_scalar_target.py',
     'docs/HIA_MACHINE_STATE_NATIVE.md',
     'examples/hia_bootstrap/machine_state.hepta',
     'tests/test_hia_machine_state_native.py',
@@ -873,6 +878,25 @@ def file_digests(root=ROOT):
 
 def support_contract(root=ROOT):
     return {
+        'native_arm64_scalar_target_admission': {
+            'profile': 'hepta.hia.arm64-scalar-target-admission.v1',
+            'manifest_schema': 'hepta.hia.arm64-scalar-target-native.v1',
+            'source': 'examples/hia_bootstrap/arm64_scalar_target.hepta',
+            'input': 'actual canonical primitive Core bytes after whole Core admission and identity checks',
+            'host': 'linux-x86_64-lp64',
+            'source_bytes': 8388608, 'source_nodes': 262144, 'source_depth': 64,
+            'core_schema': 'hepta.hia.program.v8',
+            'functions': 1, 'blocks': 1, 'max_parameters': 6, 'max_operations': 64,
+            'scalar_types': ['u8', 'u32', 'u64'],
+            'opcodes': ['const', 'int.add.wrap', 'int.sub.wrap', 'int.mul.wrap'],
+            'result': 'six ordered finite-target refusal statuses or success',
+            'host_computed_target_predicates_accepted': False,
+            'whole_Core_admission_replaced': False,
+            'old_packet_representation_API_changed': False,
+            'object_emission_or_target_execution': False,
+            'mcp_profile_added_or_default_changed': False,
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_scalar_leaf_immediates': {
             'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
             'source': 'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',

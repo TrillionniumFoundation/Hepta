@@ -68,6 +68,7 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
                   'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
                   'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
+                  'arm64-scalar-target': ('arm64_scalar_target', 'arm64-scalar-target'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),
