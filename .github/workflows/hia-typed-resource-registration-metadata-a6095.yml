@@ -1,0 +1,77 @@
+name: HIA Typed resource registration metadata only
+on:
+  push:
+    branches:
+      - audit/typed-resource-registration-metadata-a6095
+permissions:
+  contents: read
+concurrency:
+  group: hia-typed-resource-registration-metadata-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  metadata:
+    if: github.repository == 'TrillionniumFoundation/Hepta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout the isolated controller tree
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Checkout the exact published product parent
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1
+          path: source-9e6
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the official source workflow Python pin
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the official source-only dependency
+        timeout-minutes: 2
+        run: python -m pip --disable-pip-version-check --retries 0 --timeout 30 install jsonschema==4.26.0
+      - name: Prepare and bind the independent exact source metadata input
+        id: prepare
+        timeout-minutes: 2
+        run: python -I -B controller/audit-controller/github_typed_resource_prepare_v1.py
+      - name: Run original owned metadata boundaries, 180 seconds plus 3 cleanup
+        id: metadata
+        timeout-minutes: 4
+        env:
+          INPUT_SHA: ${{ steps.prepare.outputs.input_sha256 }}
+        run: |
+          task="$RUNNER_TEMP/hepta-typed-resource-registration-github-metadata-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -I -B "$task/methods/github_typed_resource_metadata_launcher_v1.py" "$task/frozen-inputs/metadata-input.json" "$INPUT_SHA"
+      - name: Preserve original metadata and five publication files with two actual differences
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          INPUT_SHA: ${{ steps.prepare.outputs.input_sha256 }}
+        run: |
+          task="$RUNNER_TEMP/hepta-typed-resource-registration-github-metadata-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -I -B "$task/methods/github_typed_resource_collect_v1.py" "$task/frozen-inputs/metadata-input.json" "$INPUT_SHA" "${{ steps.metadata.outcome }}"
+      - name: Retain original evidence and exact scoped source bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-typed-resource-registration-metadata-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/frozen-inputs/
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/methods/
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SELFHOST_CORE_SUPPORT.json
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json
+            ${{ runner.temp }}/hepta-typed-resource-registration-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_agent_contract.py

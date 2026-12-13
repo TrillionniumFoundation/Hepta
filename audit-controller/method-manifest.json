@@ -1,0 +1,213 @@
+{
+  "schema": "hepta.audit.typed-resource-registration-github-metadata-methods.v1",
+  "scope": "ROOT_REVIEWED_ORIGINAL_METADATA_ONLY_NOT_QUALIFICATION",
+  "enabled": true,
+  "published_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+  "published_parent_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+  "payload": {
+    "blob": "75380ac9840b0e1bff546fd884436b778d9e1558",
+    "bytes": 35841,
+    "sha256": "137fbd62fc84f574535440d9b30d4476f9181f2f9a48ecc92158d07f6613901a"
+  },
+  "original_parent_source_manifest": {
+    "blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+    "bytes": 808843,
+    "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+    "file_count": 3237,
+    "source_bytes": 85070975
+  },
+  "methods": {
+    "github_typed_resource_collect_v1.py": {
+      "bytes": 18774,
+      "sha256": "cafd811e3f96d2d6d55eb9924236cad9983deaff0b505b3d79b8e081b00e46d1",
+      "git_blob": "4617ad4028334591244a8445749ff92718d879f0"
+    },
+    "github_typed_resource_metadata_launcher_v1.py": {
+      "bytes": 4812,
+      "sha256": "ca43f5aadd4e6747ac253d8a37bff67f2ba4363a297abd0725b9710083d22217",
+      "git_blob": "09fe062fdb70facce9997a813698ca10c566be6b"
+    },
+    "github_typed_resource_metadata_workload_v1.py": {
+      "bytes": 44532,
+      "sha256": "0b34b75d624702ffa825e073d10875efefacc36f7b909abb663bac8e06f16688",
+      "git_blob": "261e210884272d0b937f77a19abaeb6a18430fd0"
+    },
+    "github_typed_resource_prepare_v1.py": {
+      "bytes": 19562,
+      "sha256": "2b094c36243ea3cfcdc216714259b4706c747338aab03971c6c247ca51b4c5cc",
+      "git_blob": "314ce452b59e0b3971c83b0b066af2de0dd3ddde"
+    }
+  },
+  "controller_branch": "audit/typed-resource-registration-metadata-a6095",
+  "controller_commit_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+  "python_pin": "3.14.10",
+  "runner": "ubuntu-latest; actual provenance and binary identities are mandatory",
+  "authored_paths": [
+    "hepta/hia_agent_contract.py"
+  ],
+  "official_generated_paths": [
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+    "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+  ],
+  "owned_metadata_limits": {
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "generator_command_seconds": 30,
+    "git_command_seconds": 15,
+    "loader_command_seconds": 30
+  },
+  "prepare_seconds": 60,
+  "collector_seconds": 60,
+  "collector_raw_bytes": 33554432,
+  "collector_members": 512,
+  "collector_chunk_bytes": 3072,
+  "source_VM_native_cold_or_solver_qualification_authorized_in_this_controller": false,
+  "source_ref_mutation_allowed": false,
+  "successful_controller_comparison_basis": {
+    "commit": "e06eb5fc631af625e7782fe59770a9bcfafda8f8",
+    "tree": "04f00a127ae5f37390a33305db4c06f2efdb35d5",
+    "run": 49046932070,
+    "job": 150866495205,
+    "artifact": 16647163493,
+    "original_metadata_outcome": "success",
+    "reuse": "Method lifecycle, evidence, source/private-index and bounded output structure only.",
+    "prior_result_transferred": false,
+    "source_authors_reused": false
+  },
+  "author_checkpoint_blob": "6855f9210a81ed11dec33e79309aac01d20c9438",
+  "author_bundle": "6855f9210a81ed11dec33e79309aac01d20c9438",
+  "controller_complete_tree_built_without_base_tree": true,
+  "product_parent_must_not_be_controller_commit": true,
+  "source_qualification": {
+    "status": "DEFERRED_TO_ORIGINAL_SOURCE_CI",
+    "result": "PENDING",
+    "workflow": ".github/workflows/hia-core.yml",
+    "job": "source",
+    "command": [
+      "python",
+      "-B",
+      "tools/check_hia_core_only.py"
+    ],
+    "product_gate_unchanged": true,
+    "metadata_claims_qualification": false
+  },
+  "publication_member_count": 5,
+  "expected_actual_changed_path_count": 2,
+  "expected_actual_changed_paths": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "hepta/hia_agent_contract.py"
+  ],
+  "unchanged_official_generated_paths": [
+    "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+    "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+  ],
+  "expected_candidate_file_count": 3237,
+  "expected_source_authority_members": 1039,
+  "expected_expanded_closure_count": 1040,
+  "official_generation": {
+    "rounds": 2,
+    "commands_per_round": [
+      [
+        "python",
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "python",
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "python",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "checkers": [
+      "tools/generate_hia_selfhost_contract.py --check",
+      "tests.test_hia_selfhost_language_coverage.validate_inventory"
+    ],
+    "schema_dependency_pin": "jsonschema==4.26.0",
+    "native_catalog_runtime_option_absent": true,
+    "native_catalog_shape_count_original": 11,
+    "native_schema_fixture_count_original": 222,
+    "language_projection_excludes_only_source_identity": true,
+    "source_semantics_unchanged_required": true,
+    "all_189_HIA_sources_and_72_component_loop_retained": true,
+    "product_generator_sources_unchanged": true,
+    "source_manifest_authority_recomputed": true,
+    "all_189_HIA_sources_unchanged": true,
+    "all_72_component_order_unchanged": true,
+    "language_coverage_reason": "The unchanged official semantic_contract removes source_identity. One existing Python source is changed, so only its source_identity digest changes; actual coverage regeneration must remain byte-identical.",
+    "native_catalog_and_schema_reason": "The unchanged generator has no dependency on DISCOVERY_FILES. Same native contract document, generator source and jsonschema4.26.0, no optional Runtime checkout. Actual regeneration must reproduce both original outputs byte-for-byte.",
+    "generated_after_hashes_pending": true
+  },
+  "definition_inventory": {
+    "selectors": [
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests"
+    ],
+    "counts": {
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests": 5
+    },
+    "ids": {
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests": [
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged"
+      ]
+    },
+    "actual_loader_pending": true,
+    "tests_executed": 0
+  },
+  "deterministic_index": {
+    "origin": "Capture each changed actual regular file, verify size/SHA/mode/Git blob, then hash-object --no-filters --stdin and require that exact result.",
+    "stage_entries": "All verified paths, original modes and Git blobs supplied as NUL-terminated index-info records to a fresh index outside product source.",
+    "git_add_used": false,
+    "stat_cache_used_to_select_changes": false,
+    "complete_source_guard_preserved": true,
+    "raw_live_index_frozen_after_preparation": true,
+    "exact_two_actual_change_guard": true,
+    "five_publication_members_three_unchanged_generated": true
+  },
+  "actual_controller_commit": null,
+  "actual_controller_tree": null,
+  "actual_run": null,
+  "actual_generation": null,
+  "actual_candidate_tree": null,
+  "qualification_pass": false,
+  "disabled_activation": {
+    "workflow_job_guard_false": false,
+    "manifest_enabled_false": false,
+    "root_owns_activation_and_publication": true,
+    "unresolved_environment_input_fields_must_remain_null_until_actual_prepare": true
+  },
+  "actual_parent_scope": "Standalone exact9e6 plus only the reviewed 38-byte DISCOVERY_FILES line. No helper, frontend, discovery service/diagnostic or v8 product author changes are inherited.",
+  "actual_Source5": null,
+  "reviewed_disabled_method_adaptation_basis": {
+    "bundle": "c90969af339a5a5cfdb6ff26ae6bba2b21f34b62",
+    "review": "fefd821dea40d618ced00e0cae58853acecc85fa",
+    "state": "independently reviewed disabled v8 metadata source only; use its bounded lifecycle/readback structure, not its product authors or results",
+    "actual_v8_controller_not_used_as_product_parent": true
+  },
+  "original_failures_preserved": {
+    "run": 49055448535,
+    "jobs": [
+      150894266471,
+      150894266156
+    ],
+    "checkpoint": "ac857f50c36d51fe244c173bc4977e62ee909a3a",
+    "tests_unchanged": true
+  },
+  "root_activation_review_inputs": {
+    "disabled_bundle": "76ac4ccda9f465ce31445ef78125840fb2b079a0",
+    "controller_independent_review": "67ce81bd9239645dee992af72a8722f35418dddd",
+    "source_independent_review": "19e1fd2697e1b708b53fadc9918e52018a5bc1a7",
+    "previous_v1_static_mismatch_retained": "8c7acdebfe301e0180f2bf3a55c57aa870364a14"
+  }
+}
