@@ -16,6 +16,9 @@ from .hia_selfhost_shared_proof import (METHOD as SELFHOST_SHARED_METHOD,
 from .hia_selfhost_leaf_proof import (METHOD as SELFHOST_LEAF_METHOD,
     SERVICE_PROFILE as SELFHOST_LEAF_SERVICE_PROFILE, DOMAIN as SELFHOST_LEAF_DOMAIN,
     CHECKER as SELFHOST_LEAF_CHECKER, PROPERTY as SELFHOST_LEAF_PROPERTY)
+from .hia_selfhost_leaf_immediates_proof import (METHOD as SELFHOST_LEAF_IMMEDIATES_METHOD,
+    SERVICE_PROFILE as SELFHOST_LEAF_IMMEDIATES_SERVICE_PROFILE, DOMAIN as SELFHOST_LEAF_IMMEDIATES_DOMAIN,
+    INSTRUCTION_PROFILE as SELFHOST_LEAF_IMMEDIATES_INSTRUCTION_PROFILE)
 from .hia_arm64_object_proof import (METHOD as ARM64_OBJECT_METHOD,
     SERVICE_PROFILE as ARM64_OBJECT_SERVICE_PROFILE, DOMAIN as ARM64_OBJECT_DOMAIN,
     CHECKER as ARM64_OBJECT_CHECKER, PROPERTY as ARM64_OBJECT_PROPERTY)
@@ -51,6 +54,7 @@ _CHECKERS = {
     SAFE_CORE_METHOD: "hepta.hia_safe_core.validate_safe_core_artifact",
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_CHECKER,
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_CHECKER,
+    SELFHOST_LEAF_IMMEDIATES_METHOD: SELFHOST_LEAF_CHECKER,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_CHECKER,
 }
 _PROPERTIES = {
@@ -65,6 +69,7 @@ _PROPERTIES = {
     SAFE_CORE_METHOD: "For every input to the exact retained final ELF in the single-function unsigned scalar acyclic Safe Core profile, the independent Core/x86/ELF models establish return/abort refinement, modeled memory bounds, SysV saved-register/stack preservation and model termination, under the stated caller, loader and solver assumptions; no borrowed/foreign entry is admitted.",
     SELFHOST_SHARED_METHOD: SELFHOST_SHARED_PROPERTY,
     SELFHOST_LEAF_METHOD: SELFHOST_LEAF_PROPERTY,
+    SELFHOST_LEAF_IMMEDIATES_METHOD: SELFHOST_LEAF_PROPERTY,
     ARM64_OBJECT_METHOD: ARM64_OBJECT_PROPERTY,
 }
 
@@ -253,6 +258,9 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
             if evidence.get("method") == SELFHOST_LEAF_METHOD:
                 from .hia_selfhost_leaf_proof import consume
                 return consume(status, subject, evidence)
+            if evidence.get("method") == SELFHOST_LEAF_IMMEDIATES_METHOD:
+                from .hia_selfhost_leaf_immediates_proof import consume
+                return consume(status, subject, evidence)
             if evidence.get("method") == ARM64_OBJECT_METHOD:
                 from .hia_arm64_object_proof import consume
                 return consume(status, subject, evidence, budget=arm64_budget)
@@ -346,9 +354,14 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
             _item("caller_ffi_loader_validity", "The model checks full RAX, saved state and stack accesses. Real caller stack liveness, FFI/loader behavior and actual loaded bytes require separate observations."),
             _item("resources_outside_machine_model", "The caller supplies a live 16 KiB stack. Real exhaustion, process resources, wall time, concurrency and side channels remain outside the model."),
         ])
-    if method == SELFHOST_LEAF_METHOD:
+    if method in {SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD}:
         from .hia_selfhost_leaf_proof import assumptions as leaf_assumptions
-        _require(domain == SELFHOST_LEAF_DOMAIN, "selfhost scalar leaf proof domain differs")
+        expected_domain = (SELFHOST_LEAF_DOMAIN if method == SELFHOST_LEAF_METHOD
+                           else SELFHOST_LEAF_IMMEDIATES_DOMAIN)
+        _require(domain == expected_domain, "selfhost scalar leaf proof domain differs")
+        if method == SELFHOST_LEAF_IMMEDIATES_METHOD:
+            assumptions.append(_item("agent_selfhost_leaf_instruction_policy",
+                "Exact explicit scalar instruction policy: " + SELFHOST_LEAF_IMMEDIATES_INSTRUCTION_PROFILE))
         assumptions.extend(_item("selfhost_leaf_assumption_" + str(index), statement)
                            for index, statement in enumerate(leaf_assumptions()))
         assumptions.append(_item("agent_selfhost_leaf_projection", "One explicit primitive-v8 pure-u8 function, one straight-line block and exact retained wrapperless LEAF_LAYOUT bytes. This receipt grants no execution or adoption authority."))
@@ -374,7 +387,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if status != "proved":
         obligations.append(_item("requested_property", "The requested property is not established; this result is " + status + " and cannot satisfy a required proof."))
 
-    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None
+    solver = evidence.get("solver") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD, ARM64_OBJECT_METHOD} else None
     solver_fields = ("name", "version", "binding_sha256", "library_sha256")
     _require(solver is None or type(solver) is dict and all(type(solver.get(key)) is str for key in solver_fields),
              "solver identity is incomplete")
@@ -393,7 +406,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
                 "native_helpers_sha256": installation.get("native_helpers_sha256"),
             }),
             "python": {"implementation": platform.python_implementation(), "version": platform.python_version()},
-            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, ARM64_OBJECT_METHOD} else None,
+            "auxiliary_checker_sha256": evidence.get("checker_sha256") if method in {"compositional_scalar_effect", SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD, ARM64_OBJECT_METHOD} else None,
             "solver": solver_identity,
         },
         "unproved_obligations": obligations,
@@ -432,6 +445,12 @@ def proof_contract_description():
             "domain": SELFHOST_LEAF_DOMAIN, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False,
             "proof_grants_execution_or_adoption": False},
+        "independent_selfhost_scalar_leaf_immediates_refinement": {
+            "method": SELFHOST_LEAF_IMMEDIATES_METHOD, "profile": SELFHOST_LEAF_IMMEDIATES_SERVICE_PROFILE,
+            "domain": SELFHOST_LEAF_IMMEDIATES_DOMAIN,
+            "scalar_instruction_profile": SELFHOST_LEAF_IMMEDIATES_INSTRUCTION_PROFILE,
+            "retained_object_required": True, "producer_reemission_used": False,
+            "whole_language_refinement": False, "proof_grants_execution_or_adoption": False},
         "optional_arm64_supplied_object_refinement": {"method": ARM64_OBJECT_METHOD,
             "profile": ARM64_OBJECT_SERVICE_PROFILE, "domain": ARM64_OBJECT_DOMAIN,
             "explicit_administrator_proof_selection_required": True,

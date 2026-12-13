@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "ef8811bbcdc763c7cd8729a4429c624db92b1c04c045281fbd7955e35f76c55c",
+  "catalog_sha256": "77d51dcda8b020dfc255681748dacd03819eceeb74a4b24d331c3a4a3f8c32bb",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "85a33ed68216feeda8530587eec08b68cf0abfba373ca1afa8d437dd18ed09af",
+  "generator_sha256": "f928b8320818a93653f49b6d26ce9c06c7246d4d888bacb990b929fef827252a",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 224,
+  "check_count": 226,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -296,6 +296,11 @@
     },
     {
       "case": "emit.explicit_selfhost_leaf_receipt",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "emit.explicit_selfhost_leaf_immediates_receipt",
       "passed": true,
       "expected": "accept"
     },
@@ -1011,6 +1016,11 @@
     },
     {
       "case": "verify.selfhost_leaf_method_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "verify.selfhost_leaf_immediates_method_shape",
       "passed": true,
       "expected": "accept"
     },

@@ -226,6 +226,7 @@ PROOF_CHECKER = obj({
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',
+                   'independent_selfhost_scalar_leaf_immediates_validation',
                    'arm64-scalar-supplied-object-smt-v1'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
@@ -364,6 +365,10 @@ tool('hia_emit',
      'explicit_scalar_leaf with a complete v1 register-plan artifact; its HIA generator owns '
      'frame admission, encoding and object bytes. Fresh LEAF_LAYOUT final-byte proof is mandatory. '
      'selfhost-scalar-leaf-execution-v1 separately enables fresh proof/load execution for that layout. '
+     'The separate selfhost-scalar-leaf-immediates-v2 requires its own pinned native producer and explicit '
+     'v2 register/constant/operation plan; final-byte proof uses the existing immediate-alu policy. '
+     'Only its exact selfhost-scalar-leaf-immediates-execution-v2 pair enables execution, with fresh '
+     'proof and live-RX binding on every load. Both leaf versions remain disabled by default. '
      'An administrator may separately select a finite '
      'hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function '
      'and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those '
@@ -399,7 +404,7 @@ tool('hia_emit',
           'codegen_backend': enum('hia-direct', 'hia-selfhost', 'hia-native-arm64'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False},
-          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1'),
+          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1', 'selfhost-scalar-leaf-immediates-v2'),
           'hosted_scalar_object_profile': enum(HOSTED_MACOS, HOSTED_ANDROID),
           'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF}, **ARM_OWNER_FIELD,
           'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -454,7 +459,7 @@ tool('hia_evaluate',
                           'budget_exceeded', 'cancelled', 'inconclusive'),
           'measurements': ARTIFACT, 'full_cost_ledger': ARTIFACT,
           'adopted': {'const': False},
-          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1', 'selfhost-scalar-leaf-immediates-execution-v2')},
          required=['baseline_artifact', 'candidate_artifact', 'evaluation_receipt', 'report_complete',
                    'planned_workload_complete', 'termination_confirmed', 'outcome', 'measurements',
                    'full_cost_ledger', 'adopted']))
@@ -474,7 +479,7 @@ tool('hia_adopt',
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'adoption_receipt': ARTIFACT,
           'future_calls_only': {'const': True},
-          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1')},
+          'selfhost_execution_profile': enum('selfhost-scalar-shared-execution-v1', 'selfhost-scalar-leaf-execution-v1', 'selfhost-scalar-leaf-immediates-execution-v2')},
          required=['target_slot', 'previous', 'current', 'active_artifact', 'adoption_receipt',
                    'future_calls_only']))
 
@@ -654,6 +659,9 @@ validate_case('hia_emit', 'outputSchema', selected_shared, True, 'emit.explicit_
 selected_leaf = copy.deepcopy(selected_shared)
 selected_leaf['result']['selfhost_delivery_profile'] = 'selfhost-scalar-leaf-v1'
 validate_case('hia_emit', 'outputSchema', selected_leaf, True, 'emit.explicit_selfhost_leaf_receipt')
+selected_immediates_leaf = copy.deepcopy(selected_leaf)
+selected_immediates_leaf['result']['selfhost_delivery_profile'] = 'selfhost-scalar-leaf-immediates-v2'
+validate_case('hia_emit', 'outputSchema', selected_immediates_leaf, True, 'emit.explicit_selfhost_leaf_immediates_receipt')
 for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
                    ('selfhost_delivery_profile', 'unqualified-shared')):
     bad = copy.deepcopy(selected_shared)
@@ -850,6 +858,9 @@ validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost
 leaf_scope = copy.deepcopy(scoped_response)
 leaf_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_leaf_validation'
 validate_case('hia_verify', 'outputSchema', leaf_scope, True, 'verify.selfhost_leaf_method_shape')
+immediate_leaf_scope = copy.deepcopy(leaf_scope)
+immediate_leaf_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_leaf_immediates_validation'
+validate_case('hia_verify', 'outputSchema', immediate_leaf_scope, True, 'verify.selfhost_leaf_immediates_method_shape')
 shared_scope['result']['checks'][0]['checker']['method'] = 'unqualified_shared_method'
 validate_case('hia_verify', 'outputSchema', shared_scope, False, 'verify.reject_unknown_shared_method')
 bad = copy.deepcopy(scoped_response)

@@ -12,64 +12,81 @@ from pathlib import Path
 import tempfile
 import time
 
-from .hia_agent_contract import installation_manifest, SCALAR_LEAF_PLAN_SCHEMA, validate
+from .hia_agent_contract import installation_manifest, validate
+from .hia_agent_leaf_versions import leaf_version
 from .hia_agent_store import digest, reject
-from .hia_compiler_leaf_producer import DELIVERY, EXECUTION
 from .hia_proof_contract import SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, SAFE_CORE_DOMAIN
-from .hia_selfhost_leaf_proof import (METHOD as LEAF_METHOD,
-    SERVICE_PROFILE as LEAF_SERVICE_PROFILE, DOMAIN as LEAF_DOMAIN)
+
+
+
+def _version(self):
+    return leaf_version(self.producer.delivery_profile)
+
+
+def _proof_owner(self):
+    if _version(self).instruction_profile is None:
+        from . import hia_selfhost_leaf_proof as owner
+    else:
+        from . import hia_selfhost_leaf_immediates_proof as owner
+    return owner
 
 
 def admit_emit(self, args, program):
+    selected = _version(self)
     if (not self._selfhost_leaf() or args["output_kind"] != "shared"
             or args["codegen"]["kind"] != "explicit_scalar_leaf"):
         reject("E_HIA_SELFHOST_PROFILE", "native leaf delivery requires its explicit plan and shared output", "codegen")
     self._profile(args["codegen"]["plan_profile"], "plan")
     plan, _ = self.store.get_json(args["codegen"]["plan"])
-    validate(plan, SCALAR_LEAF_PLAN_SCHEMA, "scalar_leaf_plan")
+    validate(plan, selected.plan_schema, "scalar_leaf_plan")
     from .hia_scalar_leaf_native_shared import _admit
-    _admit(program, plan)
+    _admit(program, plan, delivery_profile=selected.delivery)
     return plan
 
 
 def profile_bodies(self, bodies):
-    from .hia_safe_core import LEAF_ARTIFACT_PROFILE, LIMITS
-    from .hia_scalar_leaf_native_shared import PROFILE
+    selected = _version(self)
+    from .hia_safe_core import LIMITS
     bodies["backend"].update(
-        profile=PROFILE, output_kinds=["shared"], codegen_kinds=["explicit_scalar_leaf"],
+        profile=selected.shared_profile, output_kinds=["shared"], codegen_kinds=["explicit_scalar_leaf"],
         external_abi="exactly one pure u8 argument/result; complete RAX normalized",
         max_exports=1, runtime_imports=[], shared_linker="GNU ld only",
         core_scope="primitive v8; one straight-line block; at most 64 const/wrapping/bitwise operations",
-        delivery_profile=DELIVERY, machine_plans=True,
+        delivery_profile=selected.delivery, machine_plans=True,
         explicit_stack_access=False, hosted_input_representation=True,
         native_frame_and_plan_admission=True,
         evaluate_supported=self._selfhost_execution(), adopt_supported=self._selfhost_execution(),
         fresh_independent_proof_before_publication=True)
     if self._selfhost_execution():
-        bodies["backend"].update(execution_profile=EXECUTION,
+        bodies["backend"].update(execution_profile=selected.execution,
             execution_authority="exact operator selection plus fresh same-child supplied-byte proof and complete-RX binding",
             execution_abi="complete u64 RAX; logical u8 argument/result; no external buffers",
             future_calls="each lease repeats proof/load binding within its original native call cap")
     bodies["lowering"].update(
         rules="explicit SSA register plan; HIA-owned frame admission, register interference, encoding and ELF bytes",
         producer=self.producer.description(), inspection="unsupported")
-    bodies["plan"].update(plan_schema=SCALAR_LEAF_PLAN_SCHEMA,
-        supported_schemas=["hepta.hia.scalar-leaf-plan.v1"],
+    bodies["plan"].update(plan_schema=selected.plan_schema,
+        supported_schemas=[selected.plan_schema["properties"]["schema"]["const"]],
         choices="every SSA value explicitly assigned r8, r9 or rdx; inclusive liveness checked by the HIA producer; no inferred register plan or immediate forms",
         preserved=["original admitted Core", "explicit complete register choices", "public pure-u8 ABI"],
         automatic_layout_search=False, unchecked_bytes=False)
+    if selected.instruction_profile is not None:
+        bodies["backend"]["scalar_instruction_profile"] = selected.instruction_profile
+        bodies["plan"].update(scalar_instruction_profile=selected.instruction_profile,
+            choices="every SSA register, constant form and operation form is explicit; the native HIA producer checks lifetimes, embedded uses and immediate widths")
     bodies["validation"]["machine_plan_refinement"] = "No pre-emission lowering claim; the actual complete object/final ELF receives an independent all-input proof."
     bodies["validation"]["encoding_check"] = "Rerun the same pinned HIA leaf generator and linker, compare all retained bytes; this equality alone is not an independent semantic proof."
     bodies["validation"]["independent_native_refinement"] = {
-        "available": True, "method": LEAF_METHOD, "profile": LEAF_SERVICE_PROFILE,
-        "artifact_profile": LEAF_ARTIFACT_PROFILE, "output_kind": "shared",
+        "available": True, "method": selected.method, "profile": selected.service_profile,
+        "artifact_profile": selected.artifact_profile, "output_kind": "shared",
         "entry_abi": "one primitive-v8 pure-u8 parameter/result and one Core block",
         "foreign_buffer_exports": [], "limits": dict(LIMITS),
         "inputs": "exact retained native HIA leaf object, final ELF and Core; fresh proof without reemission",
-        "proof_scope": LEAF_DOMAIN, "evaluation_or_adoption_enabled": self._selfhost_execution()}
+        "proof_scope": selected.domain, "evaluation_or_adoption_enabled": self._selfhost_execution()}
 
 
 def compile_leaf(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+    selected = _version(self)
     if (not self._selfhost_leaf() or kind != "shared" or type(machine_plan) is not dict
             or foreign_buffer_exports != ()):
         reject("E_HIA_SELFHOST_PROFILE", "the selected shared profile admits explicit-plan pure-u8 leaf shared output only", "codegen")
@@ -79,7 +96,7 @@ def compile_leaf(self, program, kind, machine_plan, timeout_ms, *, foreign_buffe
         output, query_directory = Path(directory) / "program.so", Path(directory) / "queries"
         linked = build_verified_native_scalar_leaf(program, output, machine_plan=machine_plan,
             manifest=self.producer.manifest, manifest_sha256=self.producer.selection.sha256,
-            selected_producer=self.producer, timeout_seconds=min(60, deadline - time.monotonic()),
+            selected_producer=self.producer, delivery_profile=selected.delivery, timeout_seconds=min(60, deadline - time.monotonic()),
             query_directory=query_directory)
         data, object_bytes = output.read_bytes(), bytes.fromhex(linked["object_bytes_hex"])
         queries = [{"name": path.name, "sha256": sha256(path.read_bytes()).hexdigest(),
@@ -95,27 +112,30 @@ def compile_leaf(self, program, kind, machine_plan, timeout_ms, *, foreign_buffe
     object_artifact = self.store.put(object_bytes, "build-object", {
         "schema": "hepta.hia.agent.build-object.v2", "core_sha256": program.sha256,
         "machine_plan_sha256": linked["machine_plan_sha256"], "installation": self.identities, "producer": producer})
-    return data, {"schema": "hepta.hia.agent.selfhost-leaf-build.v1", "kind": "shared",
+    built = {"schema": f"hepta.hia.agent.selfhost-leaf-build.v{selected.version}", "kind": "shared",
         "core_sha256": program.sha256, "input_sha256": program.input_sha256,
         "implementation_sha256": self.identities["backend_sha256"],
         "producer": producer, "producer_receipt": linked["producer_receipt"],
-        "delivery_profile": DELIVERY,
+        "delivery_profile": selected.delivery,
         "build_deadline_met": True,
         "linked_receipt": self.store.json(linked, "selfhost-linked-receipt"),
         "linked_validation_queries": queries,
         "foreign_buffer_exports": [], "machine_plan_sha256": linked["machine_plan_sha256"],
         "object_artifact": object_artifact, "object_sha256": sha256(object_bytes).hexdigest(),
         "artifact_sha256": sha256(data).hexdigest(), "commands": linked["commands"]}
+    if selected.instruction_profile is not None:
+        built["scalar_instruction_profile"] = selected.instruction_profile
+    return data, built
 
 
 def validate_build(self, record, data, metadata, program):
     """Validate exact immutable build inputs, without inventing a receipt."""
+    selected = _version(self)
     if any(record.get(name) != value for name, value in metadata.items()):
         reject("E_HIA_RECEIPT_BINDING", "build record differs from retained native metadata")
     if type(record.get("machine_plan")) is not dict:
         reject("E_HIA_RECEIPT_BINDING", "native leaf build lacks its explicit plan")
-    from .hia_scalar_leaf_native import _frame
-    _frame_bytes, plan_bytes, _export = _frame(program, record["machine_plan"])
+    _frame_bytes, plan_bytes, _export = selected.frame(program, record["machine_plan"])
     plan_sha256 = sha256(plan_bytes).hexdigest()
     built = record.get("native_build")
     expected_schema = ("hepta.hia.agent.build.v1" if self.producer is None else
@@ -145,7 +165,7 @@ def validate_build(self, record, data, metadata, program):
                 or record["codegen"]["kind"] != "explicit_scalar_leaf"
                 or built.get("machine_plan_sha256") != plan_sha256
                 or built.get("foreign_buffer_exports") != []
-                or built.get("schema") != ("hepta.hia.agent.selfhost-leaf-build.v1" if shared
+                or built.get("schema") != (f"hepta.hia.agent.selfhost-leaf-build.v{selected.version}" if shared
                                             else "hepta.hia.agent.selfhost-build.v1")):
             reject("E_HIA_RECEIPT_BINDING", "selfhost build does not match its selected producer profile")
         self.producer.check_receipt(built.get("producer_receipt"), program, object_bytes, machine_plan=record["machine_plan"])
@@ -159,8 +179,10 @@ def validate_build(self, record, data, metadata, program):
 
 def execution_inputs(self, artifact, context=None):
     """Recover either side's exact subject from its immutable native metadata."""
-    from .hia_agent_leaf_execution import (SUBJECT_SCHEMA, SUBJECT_KEYS, INPUT_SCHEMA,
-                                               admit_inputs, source_identity)
+    selected = _version(self)
+    owner = self._execution_owner()
+    SUBJECT_SCHEMA, SUBJECT_KEYS, INPUT_SCHEMA = owner.SUBJECT_SCHEMA, owner.SUBJECT_KEYS, owner.INPUT_SCHEMA
+    admit_inputs, source_identity = owner.admit_inputs, owner.source_identity
     from .hia_compiler_producer import selected_compiler_producer
     if (not self._selfhost_execution() or selected_compiler_producer() is not self.producer
             or installation_manifest() != self.identities):
@@ -173,7 +195,7 @@ def execution_inputs(self, artifact, context=None):
         "input_sha256": program.input_sha256, "final_image_sha256": sha256(data).hexdigest(),
         "native_build": subject.get("native_build") if type(subject) is dict else None}
     if (type(subject) is not dict or set(subject) != SUBJECT_KEYS or subject != expected
-            or metadata.get("execution_profile") != EXECUTION):
+            or metadata.get("execution_profile") != selected.execution):
         reject("E_HIA_EXECUTION_BINDING", "retained execution subject differs from native metadata", "execution")
     # This is a captured input descriptor, not a fabricated build-receipt
     # authority. The candidate still supplies its real build receipt; both
@@ -181,7 +203,7 @@ def execution_inputs(self, artifact, context=None):
     record = {"schema": "hepta.hia.agent.build.v3", **metadata, "native_build": subject["native_build"]}
     object_bytes = self._validate_native_build(record, data, metadata, program)
     check_shared_validation(self, record, program, object_bytes, data)
-    inputs = {"schema": INPUT_SCHEMA, "execution_profile": EXECUTION,
+    inputs = {"schema": INPUT_SCHEMA, "execution_profile": selected.execution,
         "subject_ref": subject_ref, "subject": subject, "core": program.as_dict(),
         "object_bytes_hex": object_bytes.hex(), "source_identity": source_identity()}
     admit_inputs(inputs, data, metadata["signatures"])
@@ -189,8 +211,9 @@ def execution_inputs(self, artifact, context=None):
 
 
 def run_execution(self, data, signatures, cases, *, execution_inputs, **options):
+    selected = _version(self)
     from .hia_agent_runner import run_native_batch
-    from .hia_agent_leaf_execution import MODE
+    MODE = self._execution_owner().MODE
     started = time.monotonic_ns()
     outcome = run_native_batch(data, signatures, cases, _mode=MODE,
                               _execution_inputs=execution_inputs, **options)
@@ -198,7 +221,7 @@ def run_execution(self, data, signatures, cases, *, execution_inputs, **options)
     outcome["execution_queries"] = [{"name": row["name"], "sha256": row["sha256"],
         "artifact": self.store.put(row["data"], "machine-validation-query")} for row in queries]
     outcome["execution_subject"] = execution_inputs["subject_ref"]
-    outcome["selfhost_execution_profile"] = EXECUTION
+    outcome["selfhost_execution_profile"] = selected.execution
     outcome["wall_ns"] = str(max(int(outcome["wall_ns"]), time.monotonic_ns() - started))
     if int(outcome["wall_ns"]) >= int(options["timeout_ms"]) * 1_000_000:
         outcome["status"] = "budget_exceeded"
@@ -207,7 +230,8 @@ def run_execution(self, data, signatures, cases, *, execution_inputs, **options)
 
 def check_execution_evaluation(self, evaluation, context):
     """Consume retained execution evidence; future loads always prove afresh."""
-    from .hia_agent_leaf_execution import check_report
+    selected = _version(self)
+    check_report = self._execution_owner().check_report
     measurements, _ = self.store.get_json(evaluation["measurements"], kind="measurements")
     workload, _ = self.store.get_json(context["workload"])
     subjects = {}
@@ -221,7 +245,7 @@ def check_execution_evaluation(self, evaluation, context):
         if (type(normal) is not dict or normal.get("status") != "returned"
                 or normal.get("termination_confirmed") is not True or run.get("traps") != []
                 or normal.get("execution_subject") != inputs["subject_ref"]
-                or normal.get("selfhost_execution_profile") != EXECUTION):
+                or normal.get("selfhost_execution_profile") != selected.execution):
             reject("E_HIA_EXECUTION_BINDING", "adoption lacks complete exact selfhost execution evidence", "adoption")
         queries = []
         for row in normal.get("execution_queries", []):
@@ -234,9 +258,9 @@ def check_execution_evaluation(self, evaluation, context):
         if not check_report(report, inputs, bytes.fromhex(inputs["object_bytes_hex"]),
                 data, program, workload["cases"], queries, deadline_met=True):
             reject("E_HIA_EXECUTION_BINDING", "unproved execution cannot authorize adoption", "adoption")
-    if (evaluation.get("selfhost_execution_profile") != EXECUTION
+    if (evaluation.get("selfhost_execution_profile") != selected.execution
             or evaluation.get("execution_subjects") != subjects
-            or measurements.get("selfhost_execution_profile") != EXECUTION
+            or measurements.get("selfhost_execution_profile") != selected.execution
             or measurements.get("execution_subjects") != subjects
             or measurements.get("context") != context["ref"]
             or measurements.get("workload") != context["workload"]
@@ -247,17 +271,18 @@ def check_execution_evaluation(self, evaluation, context):
 
 def check_shared_validation(self, record, program, object_bytes, final_bytes):
     """Check the retained linked observation without granting execution."""
-    from .hia_scalar_leaf_native_shared import PROFILE, _source_identity
+    selected = _version(self)
+    from .hia_scalar_leaf_native_shared import _source_identity
     from .hia_program_selfhost import TARGET
     from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
     built = record["native_build"]
-    if (record.get("delivery_profile") != DELIVERY
-            or built.get("delivery_profile") != DELIVERY
+    if (record.get("delivery_profile") != selected.delivery
+            or built.get("delivery_profile") != selected.delivery
             or built.get("build_deadline_met") is not True):
         reject("E_HIA_RECEIPT_BINDING", "shared delivery identity or original build deadline differs")
     linked, _ = self.store.get_json(built.get("linked_receipt"), kind="selfhost-linked-receipt")
-    expected = {"schema": "hepta.hia.native-scalar-leaf-shared-build.v1", "ok": True,
-        "profile": PROFILE, "target": TARGET, "kind": "shared",
+    expected = {"schema": f"hepta.hia.native-scalar-leaf-shared-build.v{selected.version}", "ok": True,
+        "profile": selected.shared_profile, "target": TARGET, "kind": "shared",
         "status": "independently_smt_validated_not_executed", "artifact_layout": LEAF_LAYOUT,
         "core_sha256": program.sha256, "input_sha256": program.input_sha256,
         "machine_plan_sha256": built["machine_plan_sha256"],
@@ -265,7 +290,7 @@ def check_shared_validation(self, record, program, object_bytes, final_bytes):
         "object_bytes_hex": object_bytes.hex(), "artifact_sha256": sha256(final_bytes).hexdigest(),
         "artifact_bytes": len(final_bytes), "exports": sorted(program.scalar_entrypoints),
         "producer": self.producer.description(), "producer_receipt": built["producer_receipt"],
-        "source_identity": _source_identity(), "commands": built.get("commands"),
+        "source_identity": _source_identity(selected.delivery), "commands": built.get("commands"),
         "flags": ["-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", "-z", "relro",
                   "-z", "now", "--build-id=none", "--hash-style=both"],
         "claims": {"native_compiler_executed": True, "python_emitter_used": False,
@@ -276,6 +301,10 @@ def check_shared_validation(self, record, program, object_bytes, final_bytes):
             "whole_worker_self_hosted": False, "whole_language_soundness_proved": False,
             "loaded_python_correspondence_proved": False, "mcp_profile_enabled": True,
             "production_activated": False}}
+    if selected.instruction_profile is not None:
+        expected["scalar_instruction_profile"] = selected.instruction_profile
+        if built.get("scalar_instruction_profile") != selected.instruction_profile:
+            reject("E_HIA_RECEIPT_BINDING", "shared build instruction policy differs")
     if (type(linked) is not dict or any(linked.get(key) != value for key, value in expected.items())
             or "output" in linked or type(linked.get("validation")) is not dict):
         reject("E_HIA_RECEIPT_BINDING", "linked receipt differs from the retained object, final image or selected producer")
@@ -296,14 +325,15 @@ def check_shared_validation(self, record, program, object_bytes, final_bytes):
 
 
 def check_shared_build(self, ref, record, program, object_bytes, final_bytes):
-    from .hia_selfhost_leaf_proof import consume
+    selected = _version(self)
+    consume = _proof_owner(self).consume
     validation = check_shared_validation(self, record, program, object_bytes, final_bytes)
     built = record["native_build"]
     subject = {"candidate_core_sha256": program.sha256,
                "native_artifact": record["native_artifact"], "build_receipt": ref}
-    evidence = {"method": LEAF_METHOD, "outcome": "proved",
-        "profile": validation.get("profile"), "service_profile": LEAF_SERVICE_PROFILE,
-        "delivery_profile": DELIVERY,
+    evidence = {"method": selected.method, "outcome": "proved",
+        "profile": validation.get("profile"), "service_profile": selected.service_profile,
+        "delivery_profile": selected.delivery,
         "artifact_binding": self._native_refinement_binding(subject, record, program, object_bytes, final_bytes),
         "source_identity": validation.get("source_identity"),
         "checker_sha256": digest(validation.get("source_identity")),
@@ -313,6 +343,7 @@ def check_shared_build(self, ref, record, program, object_bytes, final_bytes):
 
 
 def independent_refinement(self, args, program, context):
+    selected = _version(self) if self._selfhost_leaf() else None
     from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
         _profile, _checker_source_identity, validate_safe_core_artifact)
     selected_shared = self._selfhost_leaf()
@@ -320,12 +351,11 @@ def independent_refinement(self, args, program, context):
         SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
     validation_options = {}
     if selected_shared:
-        from .hia_safe_core import LEAF_ARTIFACT_PROFILE
         from .hia_safe_core_leaf_elf import LEAF_LAYOUT
         method, service_profile, artifact_profile, domain = (
-            LEAF_METHOD, LEAF_SERVICE_PROFILE,
-            LEAF_ARTIFACT_PROFILE, LEAF_DOMAIN)
-        validation_options["artifact_layout"] = LEAF_LAYOUT
+            selected.method, selected.service_profile,
+            selected.artifact_profile, selected.domain)
+        validation_options = selected.validation_options
     subject = args["subject"]
     built, final_bytes, object_bytes, retained = self._build_inputs(
         subject["build_receipt"], args["context"], subject["native_artifact"])
@@ -338,7 +368,7 @@ def independent_refinement(self, args, program, context):
         "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
         "validation": None, "queries": [], "deadline_met": False}
     if selected_shared:
-        evidence["delivery_profile"] = DELIVERY
+        evidence["delivery_profile"] = selected.delivery
 
     def finish(status, reason=None):
         evidence["outcome"] = status
@@ -351,7 +381,7 @@ def independent_refinement(self, args, program, context):
     try:
         if selected_shared:
             from .hia_scalar_leaf_native_shared import _admit
-            _admit(program, built["machine_plan"])
+            _admit(program, built["machine_plan"], delivery_profile=selected.delivery)
         else:
             _profile(program, foreign_buffer_exports=())
     except SafeCoreRejected as exc:
@@ -395,12 +425,13 @@ def independent_refinement(self, args, program, context):
 
 
 def check_native_refinement_evidence(self, evidence, subject, context, program):
+    selected = _version(self) if self._selfhost_leaf() else None
     if subject.get("kind") != "native_artifact":
         reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")
     built, final_bytes, object_bytes, retained = self._build_inputs(
         subject["build_receipt"], context, subject["native_artifact"])
     expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes)
-    method = LEAF_METHOD if self._selfhost_leaf() else SAFE_CORE_METHOD
+    method = selected.method if self._selfhost_leaf() else SAFE_CORE_METHOD
     if (evidence.get("method") != method or program.sha256 != retained.sha256
             or evidence.get("artifact_binding") != expected):
         reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")

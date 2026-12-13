@@ -31,8 +31,11 @@ from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, pr
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
 from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
-    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
+    SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION,
+    SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY)
 from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
+from .hia_selfhost_leaf_immediates_proof import METHOD as SELFHOST_LEAF_IMMEDIATES_METHOD
+from .hia_agent_leaf_versions import leaf_version
 from .hia_hosted_scalar_producer import (
     selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
 )
@@ -115,7 +118,10 @@ class HIAAgentService:
 
     def _selfhost_leaf(self):
         return (self.producer is not None
-                and self.producer.delivery_profile == SELFHOST_SCALAR_LEAF_DELIVERY)
+                and self.producer.delivery_profile in {SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY})
+
+    def _leaf_version(self):
+        return leaf_version(self.producer.delivery_profile)
 
     def _scalar_delivery(self):
         return self._selfhost_shared() or self._selfhost_leaf()
@@ -124,13 +130,16 @@ class HIAAgentService:
         return ((self._selfhost_shared()
                 and self.producer.execution_profile == SELFHOST_SCALAR_SHARED_EXECUTION)
                 or (self._selfhost_leaf()
-                and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION))
+                and self.producer.execution_profile == self._leaf_version().execution))
 
     def _execution_profile(self):
         return self.producer.execution_profile if self._selfhost_execution() else None
 
     def _execution_owner(self):
         if self._selfhost_leaf():
+            if self._leaf_version().instruction_profile is not None:
+                from . import hia_agent_leaf_immediates_execution
+                return hia_agent_leaf_immediates_execution
             from . import hia_agent_leaf_execution
             return hia_agent_leaf_execution
         from . import hia_agent_selfhost_execution
@@ -444,7 +453,7 @@ class HIAAgentService:
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
             "cost_policy_schema": self.store.json(COST_POLICY_SCHEMA, "discovery"),
             "plan_schema": self.store.json(
-                SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
+                self._leaf_version().plan_schema if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
         for name, filename in (("assembly_grammar", "HIA_AGENT_ASSEMBLY.md"),
@@ -461,6 +470,8 @@ class HIAAgentService:
         if self._scalar_delivery():
             guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
                      else "docs/HIA_AGENT_SELFHOST_SHARED_V1.md")
+            if self._selfhost_leaf() and self._leaf_version().instruction_profile is not None:
+                guide = "docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_IMMEDIATES_V2.md"
             self.resources["selfhost_shared_guide"] = self.store.put(
                 _agent_resource_path(guide).read_bytes(), "discovery")
         if self.hosted_scalar is not None:
@@ -1374,7 +1385,7 @@ class HIAAgentService:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
                     arm64_budget=arm64_budget)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD,
                     "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
@@ -1436,7 +1447,7 @@ class HIAAgentService:
                 self._check_raw_intake(evidence.get("raw_core_intake_observation"),
                                        original_raw, program, record["candidate"])
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            if evidence.get("method") in {SAFE_CORE_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD, SELFHOST_LEAF_IMMEDIATES_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
@@ -1945,11 +1956,13 @@ class HIAAgentService:
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
             binding.update(delivery_profile=SELFHOST_SCALAR_SHARED_DELIVERY,
                            artifact_layout=SELFHOST_SCALAR_LAYOUT)
-        elif built.get("delivery_profile") == SELFHOST_SCALAR_LEAF_DELIVERY:
+        elif built.get("delivery_profile") in {SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_IMMEDIATES_DELIVERY}:
             from .hia_safe_core_leaf_elf import LEAF_LAYOUT
-            binding.update(delivery_profile=SELFHOST_SCALAR_LEAF_DELIVERY,
-                           artifact_layout=LEAF_LAYOUT,
+            selected = leaf_version(built["delivery_profile"])
+            binding.update(delivery_profile=selected.delivery, artifact_layout=LEAF_LAYOUT,
                            machine_plan_sha256=built["native_build"].get("machine_plan_sha256"))
+            if selected.instruction_profile is not None:
+                binding["scalar_instruction_profile"] = selected.instruction_profile
         return binding
 
     def _independent_native_refinement(self, args, program, context, *, arm64_budget=None):
