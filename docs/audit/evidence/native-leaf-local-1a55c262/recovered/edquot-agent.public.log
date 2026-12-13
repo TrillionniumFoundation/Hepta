@@ -1,0 +1,32 @@
+test_closed_operator_pairs_refuse_before_manifest_access (tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_closed_operator_pairs_refuse_before_manifest_access) ... ok
+test_default_worker_has_no_implicit_leaf_selection (tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_default_worker_has_no_implicit_leaf_selection) ... ok
+test_worker_without_pins_refuses_before_creating_state (tests.test_hia_agent_native_scalar_leaf.LeafSelectionTests.test_worker_without_pins_refuses_before_creating_state) ... ok
+setUpClass (tests.test_hia_agent_native_scalar_leaf.NativeLeafAgentTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_agent_native_scalar_leaf.NativeLeafAgentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_agent_native_scalar_leaf.py", line 104, in setUpClass
+    CurrentSourceFixture.setUpClass()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<SOURCE_ROOT>/tests/test_hia_scalar_leaf_native.py", line 116, in setUpClass
+    cls.manifest = Path(build(cls.root / "producer", compiler, Path(cold)))
+                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/build_hia_scalar_leaf_native.py", line 41, in build
+    executable, exec_receipt = compile_stage(output, "leaf-producer-exec", compiler, exec_source,
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                             output_extension=".elf")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 219, in compile_stage
+    path.write_bytes(produced)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 797, in write_bytes
+    with self.open(mode='wb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.769s
+
+FAILED (errors=1)
