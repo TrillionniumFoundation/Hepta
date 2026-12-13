@@ -1,0 +1,11 @@
+# Native enum-source post/release/install/rebuild result
+
+The original continuation operation `1a270bfd863-10ced-1495d` completed with exit code 0, complete durable output, and no timeout. All five original stages passed on source `9edc26e5e1af676d639a956b95bd8268ebc9b9cd` / tree `dee16ef13ffdb1a562b9fa420e8bd8b6c869004d`: post-bootstrap, ordinary release, native depot installation, native depot verification, and source rebuild executed by the actual installed tools.
+
+The initial release and installed rebuild both produced the same 335935663-byte two-volume collection, SHA256 `b1a8c04a0a19e69c349b33c39e77abae2e24b3e14e76b25953883ba3867e95e2`, with 373 members. Their complete 205-byte finalization receipts are also identical. The original observer compares complete package bytes and checks all installed member bytes, modes, and helper identities. The publishing agent independently read the complete final JSON receipts and authoritative terminal; it did not separately read all 335 MB of package bytes.
+
+The 10992-file source map is unchanged before and after (SHA256 `289c3076bd2a322763d90fba093c7c86abed154df48b5f758691d631fdb2a581`). This continues the already completed matching 1888-source cold qualification `c7498be0d5ae2244a675da80796b9e8a112578b64ff1f236b1b041e9e02f77de`; it does not execute or relabel another cold run. The external observer remained byte-identical to its previously reviewed 43585-byte source.
+
+Total attempt wall time was 1967.525108487 seconds. Native cold/post budgets remain 180 seconds plus 3 seconds cleanup; ordinary release/rebuild retain their original 1800-second native limit and 1830-second development observer. Native sealed-execution `execveat` observations are preserved as observed and are not treated as hosted fallback.
+
+This result closes this exact source's ordinary product construction, native installation and installed source rebuild. Whole-language qualification, whole native delivery, whole Worker/MCP interfaces, production activation, and the public omitted/false default-build pair remain separate gates. The subsequent canonical thirteen-member publication is a new operation with its own frozen source/arguments and new actual reports.
