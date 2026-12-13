@@ -84,9 +84,24 @@ NATIVE_SCALAR_WORKSPACE_EXTENSIONS = {**NATIVE_VALUE_EXTENSIONS, 'scalar_workspa
 NATIVE_SCALAR_LEAF_DAGS = (*NATIVE_SCALAR_WORKSPACE_DAGS, 'scalar_leaf')
 NATIVE_SCALAR_LEAF_EXTENSIONS = {**NATIVE_SCALAR_WORKSPACE_EXTENSIONS, 'scalar_leaf': 38}
 
+# These complete successors retain the earlier domains for their independent
+# comparisons. A new product has its own ordered stage and source closure.
+NATIVE_ARM64_SCALAR_DAGS = (*NATIVE_SCALAR_LEAF_DAGS, 'arm64_scalar')
+NATIVE_ARM64_SCALAR_EXTENSIONS = {**NATIVE_SCALAR_LEAF_EXTENSIONS, 'arm64_scalar': 39}
+NATIVE_KEYWORD_DAGS = (*NATIVE_ARM64_SCALAR_DAGS, 'keyword')
+NATIVE_KEYWORD_EXTENSIONS = {**NATIVE_ARM64_SCALAR_EXTENSIONS, 'keyword': 40}
+NATIVE_WORKER_COMPILER_DAGS = (*NATIVE_KEYWORD_DAGS, 'worker_compiler')
+NATIVE_WORKER_COMPILER_EXTENSIONS = {**NATIVE_KEYWORD_EXTENSIONS, 'worker_compiler': 41}
+
 
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_WORKER_COMPILER_DAGS:
+        return BASE_GROUPS, NATIVE_WORKER_COMPILER_EXTENSIONS, 'current-native-worker-compiler-forty-one'
+    if tuple(names) == NATIVE_KEYWORD_DAGS:
+        return BASE_GROUPS, NATIVE_KEYWORD_EXTENSIONS, 'current-native-keyword-forty'
+    if tuple(names) == NATIVE_ARM64_SCALAR_DAGS:
+        return BASE_GROUPS, NATIVE_ARM64_SCALAR_EXTENSIONS, 'current-native-arm64-thirty-nine'
     if tuple(names) == NATIVE_SCALAR_LEAF_DAGS:
         return BASE_GROUPS, NATIVE_SCALAR_LEAF_EXTENSIONS, 'current-native-scalar-leaf-thirty-eight'
     if tuple(names) == NATIVE_SCALAR_WORKSPACE_DAGS:

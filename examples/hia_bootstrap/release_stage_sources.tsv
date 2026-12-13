@@ -1,4 +1,4 @@
-stage	38	154
+stage	41	158
 need	1	0	hia-source-build
 compile	1	proof	cnf.hepta	cnf.hepta
 compile	1	proof	core_admission.hepta	core_admission.hepta
@@ -1740,7 +1740,6 @@ resource	37	examples/hia_bootstrap/scalar_workspace_pipeline_packer.hepta
 resource	37	examples/hia_bootstrap/scalar_workspace_projector.hepta
 resource	37	examples/hia_bootstrap/selfhost.hepta
 resource	37	examples/hia_bootstrap/source_native_filter_pack.hepta
-resource	37	tools/hia_scalar_workspace_pipeline.S
 output	37	hia-workspace-scalar-link
 framing	37	0	HIASTD01	source-bound-native-release-dag
 stage	38	native-release-dag-scalar_leaf
@@ -1755,3 +1754,45 @@ resource	38	examples/hia_bootstrap/selfhost.hepta
 resource	38	examples/hia_bootstrap/source_native_filter_pack.hepta
 output	38	hia-scalar-leaf-build
 framing	38	0	HIASTD01	source-bound-native-release-dag
+stage	39	native-release-dag-arm64_scalar
+need	39	0	selfhost.image.bin
+resource	39	examples/hia_bootstrap/arm64_container_input.hepta
+resource	39	examples/hia_bootstrap/arm64_object_container.hepta
+resource	39	examples/hia_bootstrap/arm64_pipeline_input.hepta
+resource	39	examples/hia_bootstrap/arm64_pipeline_packer.hepta
+resource	39	examples/hia_bootstrap/arm64_scalar_lowering.hepta
+resource	39	examples/hia_bootstrap/core_admission.hepta
+resource	39	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	39	examples/hia_bootstrap/release_stage_arm64_scalar.hiastd
+resource	39	examples/hia_bootstrap/selfhost.hepta
+resource	39	examples/hia_bootstrap/source_native_filter_pack.hepta
+output	39	hia-arm64-scalar-object
+framing	39	0	HIASTD01	source-bound-native-release-dag
+stage	40	native-release-dag-keyword
+need	40	0	selfhost.image.bin
+resource	40	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	40	examples/hia_bootstrap/release_stage_keyword.hiastd
+resource	40	examples/hia_bootstrap/selfhost.hepta
+resource	40	examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta
+resource	40	examples/hia_bootstrap/selfhost_keyword_core.hepta
+resource	40	examples/hia_bootstrap/selfhost_keyword_table.hepta
+resource	40	examples/hia_bootstrap/source_native_filter_pack.hepta
+output	40	hia-keyword-compile
+framing	40	0	HIASTD01	source-bound-native-release-dag
+stage	41	native-release-dag-worker_compiler
+need	41	0	selfhost.image.bin
+resource	41	examples/hia_bootstrap/native_controller_filter_packer.hepta
+resource	41	examples/hia_bootstrap/release_stage_worker_compiler.hiastd
+resource	41	examples/hia_bootstrap/selfhost.hepta
+resource	41	examples/hia_bootstrap/sha256_stream.hepta
+resource	41	examples/hia_bootstrap/source_native_filter_pack.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_capture.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_capture_packer.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_product.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_product_bind.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_product_packer.hepta
+resource	41	examples/hia_bootstrap/worker_compiler_selection.hepta
+resource	41	tools/hia_worker_config_bind_syscalls.S
+output	41	hia-worker-compiler-capture
+output	41	hia-worker-compiler-product
+framing	41	0	HIASTD01	source-bound-native-release-dag

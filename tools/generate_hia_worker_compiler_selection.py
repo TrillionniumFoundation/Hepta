@@ -143,9 +143,7 @@ def parse_piece(s:readbuf, o:mutbuf, w:mutbuf, index:u64) -> bool:
     put(w, JSON_SIZE, n)
     put(w, 48, 128)
     put(w, 56, 16)
-    if index == 0:
-        return widen(selection_decode_json(s, o, w)) < 4294967292
-    return widen(manifest_decode_json(s, o, w)) < 4294967292
+    return widen(json_decode_json(s, o, w, (start(w, index) << 32) | n)) < 4294967292
 
 def selection(o:mutbuf, w:mutbuf) -> bool:
     if closed(o, 64, 1, 4) == False:
@@ -422,38 +420,38 @@ def result(o:mutbuf, w:mutbuf) -> u32:
 
 
 def _decoder():
-    """Use the unchanged strict JSON grammar on a bounded captured slice."""
+    """Use one strict JSON decoder on explicitly bounded readonly slices.
+
+    Offset and extent travel in one scalar bound through every decoder call.
+    The grammar and duplicate-key checks are unchanged; no mutable input alias
+    or implicit workspace selector is introduced to share the implementation.
+    """
     common = {"get", "put", "widen"}
-    fragments = []
-    for index, prefix in enumerate(("selection_", "manifest_")):
-        tree = ast.parse(json_source(wire_spans=True))
-        names = {node.name for node in tree.body} - common
-        offset = "104" if index == 0 else "104 + word_load(s, 16)"
-        size = f"word_load(s, {16 + index * 8})"
+    tree = ast.parse(json_source(wire_spans=True))
+    names = {node.name for node in tree.body} - common
 
-        class Slice(ast.NodeTransformer):
-            def visit_FunctionDef(self, node):
-                node = self.generic_visit(node)
-                if node.name in names:
-                    node.name = prefix + node.name
-                return node
+    class Slice(ast.NodeTransformer):
+        def visit_FunctionDef(self, node):
+            node = self.generic_visit(node)
+            if node.name in names:
+                node.name = "json_" + node.name
+                node.args.args.append(ast.arg(arg="slice_bound", annotation=ast.Name(id="u64", ctx=ast.Load())))
+            return node
 
-            def visit_Call(self, node):
-                node = self.generic_visit(node)
-                if isinstance(node.func, ast.Name):
-                    if node.args and isinstance(node.args[0], ast.Name) and node.args[0].id == "s":
-                        if node.func.id == "length":
-                            return ast.parse(size, mode="eval").body
-                        if node.func.id in ("byte", "word_load"):
-                            node.args[1] = ast.BinOp(ast.parse(offset, mode="eval").body, ast.Add(), node.args[1])
-                    if node.func.id in names:
-                        node.func.id = prefix + node.func.id
-                return node
+        def visit_Call(self, node):
+            node = self.generic_visit(node)
+            if isinstance(node.func, ast.Name):
+                if node.args and isinstance(node.args[0], ast.Name) and node.args[0].id == "s":
+                    if node.func.id == "length":
+                        return ast.parse("slice_bound & 4294967295", mode="eval").body
+                    if node.func.id in ("byte", "word_load"):
+                        node.args[1] = ast.BinOp(ast.parse("slice_bound >> 32", mode="eval").body, ast.Add(), node.args[1])
+                if node.func.id in names:
+                    node.func.id = "json_" + node.func.id
+                    node.args.append(ast.Name(id="slice_bound", ctx=ast.Load()))
+            return node
 
-        if index:
-            tree.body = [node for node in tree.body if node.name not in common]
-        fragments.append(ast.unparse(ast.fix_missing_locations(Slice().visit(tree))))
-    return "\n".join(fragments)
+    return ast.unparse(ast.fix_missing_locations(Slice().visit(tree)))
 
 
 def _hashes():

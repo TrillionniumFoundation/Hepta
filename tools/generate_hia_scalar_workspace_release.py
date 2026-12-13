@@ -15,7 +15,7 @@ from tools.generate_hia_native_controller_release import FILTER_POLICY, WIDE_FIL
 from tools.generate_hia_release_collection_release import CollectionRecipe
 from tools.generate_hia_release_stage_recipes import PROGRAMS, Recipe
 from tools.generate_hia_scalar_workspace_pipeline import (
-    ADAPTER, PACKER, MAGIC, ROLES, SOURCES as PART_SOURCES, template,
+    PACKER, MAGIC, ROLES, SOURCES as PART_SOURCES, template,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +24,7 @@ OUTPUTS = ('hia-workspace-scalar-link',)
 COMPILED = tuple(sorted({PROGRAMS + FILTER_POLICY, PROGRAMS + WIDE_FILTER,
                          PROGRAMS + 'selfhost.hepta', PACKER,
                          *(PROGRAMS + name for name in PART_SOURCES)}))
-SOURCES = tuple(sorted({*COMPILED, ADAPTER}))
+SOURCES = COMPILED
 
 
 class ScalarWorkspaceRecipe(CollectionRecipe):
@@ -36,7 +36,6 @@ class ScalarWorkspaceRecipe(CollectionRecipe):
         self.wide_builder = self.checked_kit(WIDE_FILTER)
         native_packer = self.native_filter(self.compiled[PACKER], wide=True)
         prefix, holes = template(root=root)
-        self.node(9, (self.source_views[ADAPTER],), sha256(captured[ADAPTER]).digest())
         parts = tuple(self.compiled[PROGRAMS + name] for name in PART_SOURCES)
         frame = self.concat(self.q(MAGIC, len(parts)), *(self.length(part) for part in parts),
                             self.q(0), *parts)

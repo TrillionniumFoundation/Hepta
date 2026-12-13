@@ -58,7 +58,7 @@ class WorkerCompilerCaptureNativeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.directory = Path(os.environ["HIA_TEST_WORKER_COMPILER_CAPTURE"]).resolve(strict=True)
         parts = json.loads((cls.directory / "parts.json").read_bytes())
-        cls.executable = cls.directory / "hia-worker-compiler-capture"
+        cls.executable = Path(parts.get("capture_path", cls.directory / "hia-worker-compiler-capture"))
         if sha256(cls.executable.read_bytes()).hexdigest() != parts["capture_sha256"]:
             raise AssertionError("capture executable differs")
         for source in (capture.SOURCE, capture.PACKER_SOURCE, selection.SOURCE):
