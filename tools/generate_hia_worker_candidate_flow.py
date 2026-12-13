@@ -457,6 +457,31 @@ def replace_function(source, name, replacement):
     return source.replace(function(source, name), replacement.rstrip() + '\n')
 
 
+def candidate_descriptors(source):
+    """Keep executable custody separate from the two sealed data roles.
+
+    The launcher has already bound every role to complete immutable bytes.
+    Only the typed product and nominal manifest slots contain canonical JSON;
+    all other slots retain the original executable descriptor requirements.
+    Full typed-manifest admission still runs before the typed coordinator.
+    """
+    original = (
+        '        if input_word(s, at + 24) > 16777216 or input_word(s, at + 32) != ELF_MAGIC:\n'
+        '            return False\n'
+    )
+    replacement = (
+        '        if index == CANDIDATE_TYPED_PRODUCT_ROLE or index == CANDIDATE_TYPED_NOMINAL_ROLE:\n'
+        '            limit = choose(index == CANDIDATE_TYPED_PRODUCT_ROLE, 131072, 32768)\n'
+        '            if input_word(s, at + 24) > limit or input_word(s, at + 32) != CANDIDATE_MANIFEST_MAGIC:\n'
+        '                return False\n'
+        '        elif input_word(s, at + 24) > 16777216 or input_word(s, at + 32) != ELF_MAGIC:\n'
+        '            return False\n'
+    )
+    if source.count(original) != 1:
+        raise ValueError('candidate descriptor predecessor differs')
+    return source.replace(original, replacement)
+
+
 def program():
     constants, controls = inspection.recipe()
     constants.update(ROLE_COUNT=42, ENTRY_BYTES=64 + 312 + 42 * 40, SCHEMA_TOOL=6)
@@ -464,6 +489,7 @@ def program():
                      CANDIDATE_INGRESS_ROLE=36, CANDIDATE_DIAGNOSTIC_ROLE=37,
                      CANDIDATE_TYPED_ROLE=38, CANDIDATE_TYPED_PRODUCT_ROLE=39,
                      CANDIDATE_TYPED_NOMINAL_ROLE=40, CANDIDATE_TYPED_HELPER_ROLE=41)
+    constants['CANDIDATE_MANIFEST_MAGIC'] = int.from_bytes(b'{"co', 'little')
     states = (
         'CANDIDATE_BUDGET_BOUND', 'CANDIDATE_CLOCK_BOUND', 'CANDIDATE_ATTEMPT_BOUND',
         'CANDIDATE_INGRESS_CHECKED', 'CANDIDATE_TRANSFORMED', 'CANDIDATE_ADMISSION_BOUND',
@@ -600,6 +626,8 @@ def program():
     )
     specialized = []
     for control in controls:
+        if control.startswith('\ndef trusted_descriptors('):
+            control = candidate_descriptors(control)
         if control.startswith('\ndef artifact_entry('):
             control = control.replace(
                 '    return clock_sample(o, w, INSPECTION_CLOCK, 0)',
