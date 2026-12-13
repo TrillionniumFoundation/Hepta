@@ -60,6 +60,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/capability_renaming.hepta',
     'examples/hia_bootstrap/core_json_frontend.hepta',
     'examples/hia_bootstrap/core_module_graph.hepta',
+    'examples/hia_bootstrap/scalar_module_object.hepta',
     'examples/hia_bootstrap/core_workspace_facts.hepta',
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',

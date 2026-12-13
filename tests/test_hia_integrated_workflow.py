@@ -190,6 +190,22 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertIn('            ${{ runner.temp }}/core-json-arm64-composition-fixture/',
                       step('Preserve actual cold failure and stage evidence'))
 
+    def test_typed_scalar_modules_ci_retains_generation_cold_and_complete_execution(self):
+        name = 'Native typed scalar HIA module objects and actual cross-module calls'
+        self._assert_complete_native_ci(name, 'PYSCALARMODULES')
+        self.assertIn("loadTestsFromName('tests.test_hia_scalar_modules_native.ScalarModuleNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-module-fixture',
+                      step(name))
+        self.assertIn("'tests.test_hia_scalar_modules_native.ScalarModuleSourceTests'",
+                      script('Core source and independent reference controls'))
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('scalar_module_object'), 1)
+        self.assertIn('            ${{ runner.temp }}/scalar-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+
     def test_execution_budget_ci_requires_both_journals_and_zero_anomalies(self):
         name = 'Native execution budgets and both request-journal lifecycles'
         self._assert_complete_native_ci(name, 'PYBUDGET')
