@@ -18,10 +18,12 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+      - name: Separate keyword-module source and workspace controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -217,6 +219,23 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Separate keyword-module native delivery controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
+        env:
+          HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP: ${{ runner.temp }}/hia-cold.cold/qualification.evidence/B3.image.bin
+          HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE: ${{ runner.temp }}/hia-keyword-delivery
+      - name: Separate keyword-module generations and unchanged native matrix
+        run: >-
+          python -B tools/qualify_hia_selfhost_keyword_bundle.py
+          --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
+          --cold-report "$RUNNER_TEMP/hia-cold.json"
+          --output "$RUNNER_TEMP/hia-keyword-bundle.json"
+      - name: Preserve keyword-module candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-keyword-module-evidence
+          path: ${{ runner.temp }}/hia-keyword-*
       - name: Original ordinary callers through HIA JSON wire
         run: >-
           python -B tools/qualify_hia_json_wire_native_callers.py
