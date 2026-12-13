@@ -121,3 +121,46 @@ with source/output/entry and each of graph/object/linker manifest plus SHA256.
 These are operator inputs, not added ordinary MCP caller fields. The package
 resource inventory includes the HIA source and Python adapters; an installed
 whole-workspace build is not established by this source-tree qualification.
+
+## Agent discovery and selection boundary
+
+Use `hia_describe` with `{"section":"manifest"}` or
+`{"section":"backend"}`, then read the issued
+`typed_scalar_modules_guide` artifact with `hia_read`. Its reference and
+contents are bound to the installed worker identity. This discovery resource
+selects no Typed backend and invokes no Typed graph, object, or linker owner.
+Retaining the guide follows the installed artifact-store selection: an explicitly
+selected native store may hash and store its bytes. No new execution authority
+is granted.
+
+`hia.scalar-module-slots.v1-linux-x86_64` names the separate source-tree
+composition API above. It is not the `id` of an issued Agent backend profile.
+The ordinary 11-tool interface accepts only the backend profile references
+returned by its installed service. Supplying the Typed component name to
+`hia_describe.backend_profile` is rejected with `E_HIA_PROFILE` and
+`choose_supported_profile`; request discovery without that selector to read
+this guide. Do not invent a profile reference or reuse a parent installation's
+digest.
+
+The Typed input is `hepta.hia.core-workspace.v1`: a bounded workspace with
+`schema`, `entry`, and `modules`; every module has `core`, `imports`,
+and `exports`. Its Core definitions use `hepta.hia.program.v8`. The current
+Agent program examples describe individual Core candidates. They are not
+workspace examples or a grant to run the Typed object/linker pipeline.
+The current `hia_emit` wire contract offers `object` and `shared`, and
+does not offer the standalone builder's linked executable as an Agent result.
+
+The existing `hia.scalar-acyclic-bitvector-traps.v1` translation validator
+qualifies only Core v1 through v7. After successful structural verification,
+a v8 input still returns `unknown` with
+`core_schema_outside_qualified_v1_v7_profile`. Its scalar proof profile also
+excludes calls and resources. A successful result within that older profile
+does not prove Typed cross-module behavior, final linked instructions, or an
+all-input machine-code refinement. Discovery does not expand that proof scope.
+
+Only an operator can prepare the explicit graph/object/linker manifests and
+their hashes for `python -m tools.compile_hia_scalar_modules`. The three
+roles must share one compiler identity and retain their source/image custody.
+Matching-source qualification is a separate prerequisite; publication of this
+guide or source code establishes no successful build, target execution,
+whole-input proof, Agent learning result, or net-benefit result.

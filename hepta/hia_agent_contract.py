@@ -29,6 +29,8 @@ DISCOVERY_FILES = (
     "HIA_ARM64_NATIVE_ENCODING.md",
     "HIA_ARM64_NATIVE_OBJECT_CONTAINER.md",
     "HIA_ARM64_NATIVE_SCALAR_LOWERING.md",
+    "HIA_TYPED_SCALAR_MODULES_V1.md",
+    "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
 )
 
 
@@ -61,6 +63,8 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/core_json_frontend.hepta',
     'examples/hia_bootstrap/core_module_graph.hepta',
     'examples/hia_bootstrap/scalar_module_object.hepta',
+    'examples/hia_bootstrap/elf_static_linker.hepta',
+    'examples/hia_bootstrap/scalar_helper_module_object.hepta',
     'examples/hia_bootstrap/core_workspace_facts.hepta',
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',
@@ -231,11 +235,18 @@ def installation_manifest():
     from .hia_native_helpers import native_helpers_identity
     from .hia_compiler_producer import selected_compiler_producer
     from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+    from .hia_typed_workspace_producer import selected_typed_workspace_producer
     producer = selected_compiler_producer()
     hosted = selected_hosted_scalar_producer()
     if hosted is not None:
         hosted.check_selection()
         producer = hosted
+    typed = selected_typed_workspace_producer()
+    if typed is not None:
+        if producer is not None:
+            raise ValueError("typed workspace installation cannot mix other producer identities")
+        typed.check_selection()
+        producer = typed
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else
@@ -453,6 +464,12 @@ BUFFER_WORKLOAD_SCHEMA = obj({
     "repetitions": {"type": "integer", "minimum": 1, "maximum": 10000},
 })
 WORKLOAD_SCHEMA = {"oneOf": [SCALAR_WORKLOAD_SCHEMA, BUFFER_WORKLOAD_SCHEMA]}
+# Selected only by the explicit Typed workspace service. The old workload
+# union remains unchanged for all other producers.
+TYPED_COMPILE_WORKLOAD_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.agent.compile-only-workload.v1"},
+    "entry": {"type": "string", "minLength": 1, "maxLength": 128},
+})
 OBJECTIVE_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.objective.v1"},
     "metric": {"enum": ["latency_ns", "artifact_bytes"]},

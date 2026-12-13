@@ -53,6 +53,16 @@ def main(argv=None):
     parser.add_argument("--hosted-scalar-object-json-canonical-manifest-sha256")
     parser.add_argument("--hosted-scalar-object-packet-manifest")
     parser.add_argument("--hosted-scalar-object-packet-manifest-sha256")
+    from .hia_typed_workspace_producer import (
+        PROFILE as TYPED_WORKSPACE_PROFILE, typed_workspace_producer_scope,
+    )
+    parser.add_argument("--typed-scalar-workspace-profile", choices=(TYPED_WORKSPACE_PROFILE,))
+    parser.add_argument("--typed-scalar-workspace-graph-manifest")
+    parser.add_argument("--typed-scalar-workspace-graph-manifest-sha256")
+    parser.add_argument("--typed-scalar-workspace-object-manifest")
+    parser.add_argument("--typed-scalar-workspace-object-manifest-sha256")
+    parser.add_argument("--typed-scalar-workspace-linker-manifest")
+    parser.add_argument("--typed-scalar-workspace-linker-manifest-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
@@ -68,6 +78,25 @@ def main(argv=None):
                        args.hosted_scalar_object_json_canonical_manifest_sha256)
         packet_fields = (args.hosted_scalar_object_packet_manifest,
                          args.hosted_scalar_object_packet_manifest_sha256)
+        typed_fields = (args.typed_scalar_workspace_profile,
+            args.typed_scalar_workspace_graph_manifest,
+            args.typed_scalar_workspace_graph_manifest_sha256,
+            args.typed_scalar_workspace_object_manifest,
+            args.typed_scalar_workspace_object_manifest_sha256,
+            args.typed_scalar_workspace_linker_manifest,
+            args.typed_scalar_workspace_linker_manifest_sha256)
+        typed_selected = any(value is not None for value in typed_fields)
+        if typed_selected:
+            if not all(type(value) is str and value for value in typed_fields):
+                raise ValueError("typed workspace selection requires all seven operator fields")
+            other_selections = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields
+            if any(value is not None for value in other_selections):
+                raise ValueError("typed workspace selection is exclusive with all other producer and helper selections")
         if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
             if not all(type(value) is str and value for value in json_fields + packet_fields):
                 raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
@@ -96,7 +125,8 @@ def main(argv=None):
                 core_arm64_object_owner=(owner_fields + core_fields + (
                         json_fields + packet_fields
                         if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
-                    if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None)),
+                    if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
+                typed_workspace_owner=(typed_fields if typed_selected else None)),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                                       delivery_profile=args.selfhost_delivery_profile,
                                       execution_profile=args.selfhost_execution_profile),
@@ -114,7 +144,14 @@ def main(argv=None):
                   json_canonical_manifest=args.hosted_scalar_object_json_canonical_manifest,
                   json_canonical_manifest_sha256=args.hosted_scalar_object_json_canonical_manifest_sha256,
                   packet_manifest=args.hosted_scalar_object_packet_manifest,
-                  packet_manifest_sha256=args.hosted_scalar_object_packet_manifest_sha256)):
+                  packet_manifest_sha256=args.hosted_scalar_object_packet_manifest_sha256),
+              typed_workspace_producer_scope(args.typed_scalar_workspace_profile,
+                  graph_manifest=args.typed_scalar_workspace_graph_manifest,
+                  graph_manifest_sha256=args.typed_scalar_workspace_graph_manifest_sha256,
+                  object_manifest=args.typed_scalar_workspace_object_manifest,
+                  object_manifest_sha256=args.typed_scalar_workspace_object_manifest_sha256,
+                  linker_manifest=args.typed_scalar_workspace_linker_manifest,
+                  linker_manifest_sha256=args.typed_scalar_workspace_linker_manifest_sha256)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.

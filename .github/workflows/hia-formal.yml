@@ -36,6 +36,8 @@ jobs:
               --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
               --output-directory "$RUNNER_TEMP/hia-$profile"
           done
+      - name: Explicit v8 leaf projection with original-input counterexample replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
       - name: Verify exact final machine bytes and fail-closed proof controls
         run: >-
           python -B tools/run_hia_unittest_gate.py

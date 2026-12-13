@@ -7,7 +7,6 @@ inventory, or producer receipt into an independent machine-code proof.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from contextvars import ContextVar
 from dataclasses import dataclass, field
 from hashlib import sha256
 import json
@@ -49,7 +48,7 @@ JSON_CORE_NATIVE_BUILD_SCHEMA = "hepta.hia.agent.native-arm64-object-build.v3"
 JSON_CORE_NATIVE_RECEIPT_SCHEMA = "hepta.hia.agent.build.native-arm64-object.v3"
 JSON_CORE_NATIVE_OBJECT_SCHEMA = "hepta.hia.agent.build-object.native-arm64.v3"
 CORE_NATIVE_OWNER_PROFILES = (CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILE)
-_ACTIVE = ContextVar("hia_operator_hosted_scalar_object_producer", default=None)
+from .hia_producer_scope_state import HOSTED_SCALAR_PRODUCER as _ACTIVE
 
 
 def _reject(message):

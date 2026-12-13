@@ -1,7 +1,7 @@
 """Explicit Linux x86-64 typed scalar module and existing HIA linker images.
 
 Trusted native images; this is not an executable sandbox. Selection maps code.
-Only emit_module/link call a native byte entry. No Agent/MCP selection is added.
+Graph/render/emit/link call only their fixed native entries. No Agent/MCP selection is added.
 """
 from __future__ import annotations
 import ctypes
@@ -12,13 +12,21 @@ from .hia_json_preflight_native import (
     MAX_IMAGE_BYTES, NativeHiaJsonImage, _installed_json_image, _source_resource_path,
 )
 from .hia_native_helpers import _decode, _path, _read
-from .hia_core_module_graph_native import (
+from .hia_core_module_graph_image import (
     NativeCoreModuleGraph, SOURCE as GRAPH_SOURCE, SCHEMA as GRAPH_SCHEMA,
+)
+from .hia_core_json_frontend_native import (
+    NativeCoreJsonFrontend, SOURCE as FRONTEND_SOURCE, SCHEMA as FRONTEND_SCHEMA,
 )
 
 SOURCE = _source_resource_path('examples/hia_bootstrap/scalar_module_object.hepta')
 SCHEMA = 'hepta.hia.scalar-module-object-native.v1'
 PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
+HELPER_SOURCE = _source_resource_path('examples/hia_bootstrap/scalar_helper_module_object.hepta')
+HELPER_SCHEMA = 'hepta.hia.scalar-helper-module-object-native.v2'
+HELPER_PROFILE = 'hia.scalar-helper-slots.v2-linux-x86_64'
+NATIVE_RENDER_PROFILE = 'hia.scalar-helper-native-render.v3-linux-x86_64'
+HELPER_MAGIC = int.from_bytes(b'HIAMODC2', 'little')
 LINK_SOURCE = _source_resource_path('examples/hia_bootstrap/elf_static_linker.hepta')
 LINK_SCHEMA = 'hepta.hia.elf-linker-native.v1'
 MAGIC = int.from_bytes(b'HIAMODC1', 'little')
@@ -50,6 +58,10 @@ class NativeScalarModuleObject(NativeHiaJsonImage):
                 or output.raw[result:] != b'\xa5' * (LIMIT - result)):
             raise RuntimeError('native module producer output shape differs')
         return obj
+
+class NativeScalarHelperModuleObject(NativeScalarModuleObject):
+    """The same bounded byte ABI, selected by its independent v2 source/image."""
+
 
 class NativeModuleElfLinker(NativeHiaJsonImage):
     def link(self, objects: tuple[bytes, ...], entry: bytes) -> bytes:
@@ -84,11 +96,13 @@ class NativeModuleElfLinker(NativeHiaJsonImage):
         return result_bytes
 
 class ModuleImageSelection:
-    """Three fixed image roles with complete manifest/source/image custody."""
+    """Closed image roles with complete manifest/source/image custody."""
     def __init__(self, role: str, manifest_path, expected_sha256: str):
         roles = {
             'graph': (GRAPH_SOURCE, GRAPH_SCHEMA, NativeCoreModuleGraph),
             'object': (SOURCE, SCHEMA, NativeScalarModuleObject),
+            'helper-object': (HELPER_SOURCE, HELPER_SCHEMA, NativeScalarHelperModuleObject),
+            'core-frontend': (FRONTEND_SOURCE, FRONTEND_SCHEMA, NativeCoreJsonFrontend),
             'linker': (LINK_SOURCE, LINK_SCHEMA, NativeModuleElfLinker),
         }
         if type(role) is not str or role not in roles:

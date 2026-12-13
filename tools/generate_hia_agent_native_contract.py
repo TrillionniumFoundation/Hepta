@@ -179,7 +179,7 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum('hia-asm.v1', 'core-json', 'core-workspace-json.v1'),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
@@ -190,7 +190,11 @@ tool('hia_candidate',
      'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
-     'only with identical arguments.',
+     'only with identical arguments. An explicitly selected Typed workspace producer accepts '
+     'only core-workspace-json.v1 imports. It retains the original workspace separately from '
+     'canonical Core, binds the compile-only context entry and actual installed three-owner '
+     'identity, and invokes no module-object or linker entry during admission. Other producers '
+     'reject that format; patches do not carry authority to replace this binding.',
      obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},
@@ -305,7 +309,11 @@ tool('hia_verify',
      'then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and '
      'six identities bind that observation; raw intake invokes no packet, lowering or container entry. '
      'Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and '
-     'execution/adoption remain unavailable.',
+     'execution/adoption remain unavailable. The separately selected compile-only Typed '
+     'workspace profile permits only subject.kind=core, base_program=null and core_admission. '
+     'It binds an actual fresh graph/whole-Core observation to the original workspace, canonical '
+     'candidate and three installed owners. This does not expand the v1-v7 translation proof '
+     'profile, prove cross-module machine behavior or enable encoding, equivalence or refinement.',
      obj(common(request_key=IDENT, candidate=ARTIFACT, base_program=nullable(ARTIFACT),
                 validation_profile=PROFILE, subject=VERIFY_SUBJECT,
                 claims={**array(enum('core_admission', 'behavior_equivalence', 'lowering_refinement',
@@ -382,9 +390,17 @@ tool('hia_emit',
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
      'and binds it to the final native bytes for independent consumers. Unsupported targets/plans '
-     'return a diagnostic.',
+     'return a diagnostic. An explicit administrator Typed workspace selection provides '
+     'canonical executable output only: a fresh graph is checked against the retained Core '
+     'before actual HIA module objects and the HIA ELF linker run. The result names '
+     'hia-native-typed-modules and retains the original workspace/Core, every module source, '
+     'packet and object, raw build.json and final unexecuted ELF. Callers cannot select these '
+     'owners or supply arbitrary prebuilt objects. Emission requires the same candidate Core '
+     'receipt. Completed replay validates original bytes without reissuing byte production. '
+     'All other producers reject executable output; Typed execution, evaluation, adoption, '
+     'rollback and machine refinement remain unavailable.',
      obj(common(request_key=IDENT, candidate=ARTIFACT, backend_profile=PROFILE,
-                output_kind=enum('object', 'shared'), codegen={'oneOf': [CANONICAL, PLAN]},
+                output_kind=enum('object', 'shared', 'executable'), codegen={'oneOf': [CANONICAL, PLAN]},
                 verification_receipts=array(ARTIFACT, 16))),
      obj({'candidate': ARTIFACT, 'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT,
           'backend_profile': PROFILE, 'target_profile': PROFILE,
@@ -480,6 +496,46 @@ tool('hia_rollback',
      obj({'target_slot': IDENT, 'previous': CURRENT, 'current': CURRENT,
           'active_artifact': ARTIFACT, 'rollback_receipt': ARTIFACT,
           'future_calls_only': {'const': True}, 'past_effects_reversed': {'const': False}}))
+
+# Add one explicit result selection while keeping each old result schema as the
+# exact else branch. A wider catalog does not activate an operator selection.
+TYPED_WORKSPACE_PROFILE = 'hepta.hia.agent.typed-scalar-workspace-elf.v1'
+TYPED_WORKSPACE_FIELD = 'typed_scalar_workspace_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][TYPED_WORKSPACE_FIELD] = {'const': TYPED_WORKSPACE_PROFILE}
+    result['properties']['target_triple'] = enum(
+        'arm64-apple-macos13', 'aarch64-linux-android', 'x86_64-unknown-linux-gnu')
+    result['properties']['object_format'] = enum('MACHO64', 'ELF64', 'elf')
+    selected = {
+        'required': [TYPED_WORKSPACE_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend'] = enum(
+            'hia-direct', 'hia-selfhost', 'hia-native-arm64', 'hia-native-typed-modules')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-native-typed-modules'},
+            'linker_used': {'const': True},
+        })
+    result['allOf'] = [{'if': {'required': [TYPED_WORKSPACE_FIELD]},
+                       'then': selected, 'else': original}]
 
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
@@ -861,6 +917,51 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
     bad = copy.deepcopy(scoped_response)
     bad['result']['checks'][0][key] = None
     validate_case('hia_verify', 'outputSchema', bad, False, 'verify.retained_' + key + '_required')
+
+# These are wire-shape fixtures only; selected owner admission remains a
+# service/operator check and is not inferred from JSON Schema acceptance.
+typed_import = copy.deepcopy(samples['hia_candidate'])
+typed_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
+validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typed_workspace_shape')
+bad = copy.deepcopy(typed_import)
+bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')
+typed_emit_request = copy.deepcopy(samples['hia_emit'])
+typed_emit_request['output_kind'] = 'executable'
+validate_case('hia_emit', 'inputSchema', typed_emit_request, True, 'emit.typed_executable_request_shape')
+typed_emit = copy.deepcopy(completed)
+typed_emit['result'].update(
+    typed_scalar_workspace_profile=TYPED_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf',
+    codegen_backend='hia-native-typed-modules', linker_used=True)
+validate_case('hia_emit', 'outputSchema', typed_emit, True, 'emit.typed_unexecuted_result_shape')
+typed_core = copy.deepcopy(scoped_response)
+typed_core['result'].update(
+    typed_scalar_workspace_profile=TYPED_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf')
+validate_case('hia_verify', 'outputSchema', typed_core, True, 'verify.typed_core_admission_shape')
+for name, response in (('hia_emit', typed_emit), ('hia_verify', typed_core)):
+    for key in (TYPED_WORKSPACE_FIELD, 'target_triple', 'object_format'):
+        bad = copy.deepcopy(response)
+        del bad['result'][key]
+        validate_case(name, 'outputSchema', bad, False, name + '.typed_require_' + key)
+    for key, value in (
+            (TYPED_WORKSPACE_FIELD, None),
+            (TYPED_WORKSPACE_FIELD, 'hepta.hia.agent.typed-scalar-workspace-elf.v2'),
+            ('target_triple', 'aarch64-linux-android'), ('object_format', 'ELF64'),
+            ('hosted_scalar_object_owner_profile', ARM_JSON_CORE_NATIVE_OWNER),
+            ('hosted_scalar_object_proof_profile', ARM_OBJECT_PROOF)):
+        bad = copy.deepcopy(response)
+        bad['result'][key] = value
+        validate_case(name, 'outputSchema', bad, False, name + '.typed_reject_' + key + '_' + str(value))
+for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
+                   ('native_execution_observed', True), ('adopted', True)):
+    bad = copy.deepcopy(typed_emit)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.typed_reject_' + key)
+bad = copy.deepcopy(typed_core)
+bad['result']['checks'][0]['claim'] = 'lowering_refinement'
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.typed_cannot_claim_machine_refinement')
 
 runtime_check = {'status': 'not_run'}
 if options.runtime_checkout is not None:

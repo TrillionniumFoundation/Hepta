@@ -69,6 +69,23 @@ _ARM64_OBJECT_BINDING = None
 _ARM64_OBJECT_BUILD = None
 _CORE_ARM64_BINDING = None
 _CORE_ARM64_BUILD = None
+_TYPED_WORKSPACE_BINDING = None
+_TYPED_WORKSPACE_BUILD = None
+
+
+def native_helpers_scope_active():
+    """Pure presence query; no owner check, file read, mapping or native entry.
+
+    A hosted-only caller can conservatively refuse every helper scope, including
+    an empty worker scope and an in-progress construction. This is an observation,
+    not an acquired lock or protection from concurrent selection changes.
+    """
+    return (_SCOPE_LOCK.locked() or any(value is not None for value in (
+        _SCOPE_OWNER, _ACTIVE, _SCHEDULER_BUILD,
+        _ARM64_OBJECT_BINDING, _ARM64_OBJECT_BUILD,
+        _CORE_ARM64_BINDING, _CORE_ARM64_BUILD,
+        _TYPED_WORKSPACE_BINDING, _TYPED_WORKSPACE_BUILD,
+    )))
 
 
 def _digest(value):
@@ -326,6 +343,157 @@ class _Arm64ObjectOwnerBinding:
         if (dict(self.selections[0].identity)['compiler_sha256']
                 != dict(self.selections[1].identity)['compiler_sha256']):
             raise ValueError("native ARM64 owners require the same compiler SHA256")
+
+
+class _TypedWorkspaceOwnerBinding:
+    """Three fixed installed Typed roles within the original worker scope."""
+
+    PROFILE = 'hepta.hia.agent.typed-scalar-workspace-elf.v1'
+
+    def __init__(self, selection):
+        global _TYPED_WORKSPACE_BUILD
+        if (type(selection) is not tuple or len(selection) != 7
+                or any(type(value) is not str or not value for value in selection)
+                or selection[0] != self.PROFILE
+                or any(not _digest(selection[index]) for index in (2, 4, 6))):
+            raise ValueError("typed workspace owner requires its exact seven-field selection")
+        if (_SCOPE_OWNER != (os.getpid(), threading.get_ident()) or _ACTIVE is not None
+                or _ARM64_OBJECT_BINDING is not None or _ARM64_OBJECT_BUILD is not None
+                or _CORE_ARM64_BINDING is not None or _CORE_ARM64_BUILD is not None
+                or _TYPED_WORKSPACE_BINDING is not None or _TYPED_WORKSPACE_BUILD is not None
+                or _manifest_environment()):
+            raise ValueError("typed workspace owner requires its exclusive original worker scope")
+        from .hia_producer_scope_state import COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER
+        if (COMPILER_PRODUCER.get() is not None
+                or HOSTED_SCALAR_PRODUCER.get() is not None):
+            raise ValueError("typed workspace owners cannot mix other producer selections")
+        from . import hia_scalar_module_object_native as module
+        paths = tuple(_path(selection[index]) for index in (1, 3, 5))
+        if len({path.resolve(strict=True) for path in paths}) != 3:
+            raise ValueError("duplicate typed workspace owner manifest")
+        roles = (
+            ('graph', module.GRAPH_SOURCE, module.GRAPH_SCHEMA, module.NativeCoreModuleGraph,
+             paths[0], selection[2]),
+            ('object', module.SOURCE, module.SCHEMA, module.NativeScalarModuleObject,
+             paths[1], selection[4]),
+            ('linker', module.LINK_SOURCE, module.LINK_SCHEMA, module.NativeModuleElfLinker,
+             paths[2], selection[6]),
+        )
+        self.owner = (os.getpid(), threading.get_ident())
+        self.profile = self.PROFILE
+        self.selection = selection
+        self._selection_snapshot = selection
+        self._manifest_snapshots = []
+        compiler_shas = set()
+        # The complete pairing is read before any fixed image is constructed.
+        for _role, _source, schema, _factory, path, pin in roles:
+            captured = _read(path, MAX_MANIFEST_BYTES)
+            record = _decode(captured.raw)
+            if (sha256(captured.raw).hexdigest() != pin or type(record) is not dict
+                    or set(record) != {"schema", "source_sha256", "image_path",
+                                       "image_sha256", "compiler_sha256"}
+                    or record["schema"] != schema
+                    or any(not _digest(record[name])
+                           for name in ("source_sha256", "image_sha256", "compiler_sha256"))):
+                raise ValueError("typed workspace owner manifest identity differs")
+            compiler_shas.add(record["compiler_sha256"])
+            self._manifest_snapshots.append(captured)
+        if len(compiler_shas) != 1:
+            raise ValueError("all three typed workspace owners require the same compiler SHA256")
+        self.compiler_sha256 = compiler_shas.pop()
+        self._manifest_snapshots = tuple(self._manifest_snapshots)
+        selected_roles = []
+        self.images = {}
+        fixed_rows = []
+        for role, source, schema, factory, path, pin in roles:
+            key = (str(path.resolve(strict=True)), str(source.resolve(strict=True)), schema, factory)
+            if key in self.images or _TYPED_WORKSPACE_BUILD is not None:
+                raise ValueError("duplicate or nested typed workspace owner construction")
+            _TYPED_WORKSPACE_BUILD = (key, pin)
+            try:
+                selected = module.ModuleImageSelection(role, str(path), pin)
+                if _TYPED_WORKSPACE_BUILD is not None:
+                    raise ValueError("typed workspace owner did not use its registered loader")
+            finally:
+                _TYPED_WORKSPACE_BUILD = None
+            image, identity = selected.native, dict(selected.identity)
+            if (type(selected) is not module.ModuleImageSelection or type(image) is not factory
+                    or identity["role"] != role or identity["schema"] != schema
+                    or identity["host"] != "linux-x86_64-lp64"
+                    or identity["manifest_path"] != key[0] or identity["manifest_sha256"] != pin
+                    or image.image_sha256 != identity["image_sha256"]
+                    or image.admitted_source_sha256 != identity["source_sha256"]
+                    or identity["compiler_sha256"] != self.compiler_sha256):
+                raise ValueError("typed workspace mapped owner identity differs")
+            selected_roles.append(selected)
+            self.images[key] = image
+            fixed_rows.append((key, selected, selected.identity, image, factory))
+        self.selections = tuple(selected_roles)
+        self._fixed_rows = tuple(fixed_rows)
+        self._fixed_compiler_sha256 = self.compiler_sha256
+        if len(self.images) != 3:
+            raise ValueError("all three typed workspace owners are required")
+        self.check()
+
+    def check(self):
+        from .hia_producer_scope_state import COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER
+        if self.owner != (os.getpid(), threading.get_ident()) or _SCOPE_OWNER != self.owner:
+            raise ValueError("typed workspace owner belongs to its original process and thread")
+        if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
+                or _ARM64_OBJECT_BUILD is not None or _CORE_ARM64_BINDING is not None
+                or _CORE_ARM64_BUILD is not None or _TYPED_WORKSPACE_BUILD is not None
+                or (_TYPED_WORKSPACE_BINDING is not None and _TYPED_WORKSPACE_BINDING is not self)
+                or _manifest_environment()
+                or COMPILER_PRODUCER.get() is not None
+                or HOSTED_SCALAR_PRODUCER.get() is not None):
+            raise ValueError("typed workspace owner cannot mix other or ambient selections")
+        if (self.profile != self.PROFILE or self.selection != self._selection_snapshot
+                or self.compiler_sha256 != self._fixed_compiler_sha256
+                or type(self.selections) is not tuple or len(self.selections) != 3
+                or len(self.images) != 3):
+            raise ValueError("typed workspace owner selection structure changed")
+        for before in self._manifest_snapshots:
+            if _read(before.path, MAX_MANIFEST_BYTES) != before:
+                raise ValueError("typed workspace owner manifest changed")
+        for current, (key, original, identity, image, factory) in zip(
+                self.selections, self._fixed_rows, strict=True):
+            if (current is not original or current.identity != identity or current.native is not image
+                    or self.images.get(key) is not image or type(image) is not factory):
+                raise ValueError("typed workspace owner routing changed")
+            current.check()
+            current_identity = dict(current.identity)
+            if (current_identity["compiler_sha256"] != self.compiler_sha256
+                    or image.image_sha256 != current_identity["image_sha256"]
+                    or image.admitted_source_sha256 != current_identity["source_sha256"]):
+                raise ValueError("typed workspace owner identity changed")
+
+    def identity(self):
+        self.check()
+        return {
+            "typed_scalar_workspace_profile": self.profile,
+            "native_images": [dict(selected.identity) for selected in self.selections],
+            "compiler_sha256": self.compiler_sha256,
+        }
+
+
+def typed_workspace_composition_selected():
+    if _TYPED_WORKSPACE_BINDING is None and _TYPED_WORKSPACE_BUILD is None:
+        return False
+    _check_scope_owner()
+    if _TYPED_WORKSPACE_BINDING is not None:
+        _TYPED_WORKSPACE_BINDING.check()
+    return True
+
+
+def require_typed_workspace_composition(selection=None):
+    """Return the current fixed binding, never a caller-provided image object."""
+    _check_scope_owner()
+    if _TYPED_WORKSPACE_BINDING is None:
+        raise ValueError("the explicit typed workspace composition is not selected")
+    _TYPED_WORKSPACE_BINDING.check()
+    if selection is not None and selection != _TYPED_WORKSPACE_BINDING.selection:
+        raise ValueError("typed workspace producer differs from its worker composition")
+    return _TYPED_WORKSPACE_BINDING
 
 
 @dataclass(frozen=True)
@@ -619,9 +787,10 @@ def core_arm64_admission_observation(raw, checkpoint):
 
 @contextmanager
 def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=None,
-                         core_arm64_object_owner=None):
+                         core_arm64_object_owner=None, typed_workspace_owner=None):
     global _ACTIVE, _SCOPE_OWNER, _ARM64_OBJECT_BINDING, _ARM64_OBJECT_BUILD
     global _CORE_ARM64_BINDING, _CORE_ARM64_BUILD
+    global _TYPED_WORKSPACE_BINDING, _TYPED_WORKSPACE_BUILD
     # The worker handles one request in one process. Hold the scope even when
     # no bundle is selected, so another request cannot change its routing.
     if not _SCOPE_LOCK.acquire(blocking=False):
@@ -634,8 +803,17 @@ def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=
             raise ValueError("native helper manifest and expected SHA256 must be supplied together")
         if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
                 or _ARM64_OBJECT_BUILD is not None or _CORE_ARM64_BINDING is not None
-                or _CORE_ARM64_BUILD is not None or _selectors()):
+                or _CORE_ARM64_BUILD is not None or _TYPED_WORKSPACE_BINDING is not None
+                or _TYPED_WORKSPACE_BUILD is not None or _selectors()):
             raise ValueError("worker native helper selection must come only from its explicit pinned bundle")
+        if typed_workspace_owner is not None:
+            if (arm64_object_owner is not None or core_arm64_object_owner is not None
+                    or path is not None or expected_sha256 is not None):
+                raise ValueError("typed workspace composition cannot mix other owner selections")
+            _TYPED_WORKSPACE_BINDING = _TypedWorkspaceOwnerBinding(typed_workspace_owner)
+            yield None
+            _TYPED_WORKSPACE_BINDING.check()
+            return
         if core_arm64_object_owner is not None:
             if (arm64_object_owner is not None or path is not None
                     or expected_sha256 is not None):
@@ -687,12 +865,16 @@ def native_helpers_scope(path=None, expected_sha256=None, *, arm64_object_owner=
         _ARM64_OBJECT_BUILD = None
         _CORE_ARM64_BINDING = None
         _CORE_ARM64_BUILD = None
+        _TYPED_WORKSPACE_BINDING = None
+        _TYPED_WORKSPACE_BUILD = None
         _SCOPE_OWNER = None
         _SCOPE_LOCK.release()
 
 
 def native_helpers_identity():
     _check_scope_owner()
+    if _TYPED_WORKSPACE_BINDING is not None:
+        _TYPED_WORKSPACE_BINDING.check()
     if _CORE_ARM64_BINDING is not None:
         _CORE_ARM64_BINDING.check()
     if _ARM64_OBJECT_BINDING is not None:
@@ -706,10 +888,27 @@ def native_helpers_identity():
 
 
 def pinned_image(manifest_path, source, schema, factory):
-    global _ARM64_OBJECT_BUILD, _CORE_ARM64_BUILD
+    global _ARM64_OBJECT_BUILD, _CORE_ARM64_BUILD, _TYPED_WORKSPACE_BUILD
     _check_scope_owner()
     if _ACTIVE is None:
         if _SCOPE_OWNER is not None:
+            if _TYPED_WORKSPACE_BUILD is not None or _TYPED_WORKSPACE_BINDING is not None:
+                key = (str(Path(manifest_path).resolve(strict=True)),
+                       str(source.resolve(strict=True)), schema, factory)
+                if _TYPED_WORKSPACE_BUILD is not None:
+                    expected_key, pin = _TYPED_WORKSPACE_BUILD
+                    if key != expected_key:
+                        raise ValueError("native helper executable is outside the pinned worker bundle")
+                    captured = _read(Path(key[0]), MAX_MANIFEST_BYTES)
+                    if sha256(captured.raw).hexdigest() != pin:
+                        raise ValueError("typed workspace construction manifest identity differs")
+                    _TYPED_WORKSPACE_BUILD = None
+                    return None
+                _TYPED_WORKSPACE_BINDING.check()
+                try:
+                    return _TYPED_WORKSPACE_BINDING.images[key]
+                except KeyError as exc:
+                    raise ValueError("native helper executable is outside the pinned worker bundle") from exc
             if _CORE_ARM64_BUILD is not None or _CORE_ARM64_BINDING is not None:
                 key = (str(Path(manifest_path).resolve(strict=True)),
                        str(source.resolve(strict=True)), schema, factory)

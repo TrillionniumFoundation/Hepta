@@ -190,6 +190,47 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self.assertIn('            ${{ runner.temp }}/core-json-arm64-composition-fixture/',
                       step('Preserve actual cold failure and stage evidence'))
 
+
+    def test_native_helper_frontend_ci_retains_prior_owners_and_cold(self):
+        name = 'Native per-module helper text through the HIA frontend'
+        self._assert_complete_native_ci(name, 'PYHELPERFRONTEND')
+        self.assertIn("loadTestsFromName('tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_FRONTEND_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_FRONTEND_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-frontend-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        self.assertIn("'tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests'", source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('core_json_frontend'), 1)
+        self.assertEqual(components.count('scalar_helper_module_object'), 1)
+        self.assertIn('            ${{ runner.temp }}/scalar-helper-frontend-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci(
+            'Native real compiler helper objects and declared-effect interfaces', 'PYSCALARHELPERS')
+
+    def test_real_compiler_helper_modules_ci_keeps_v1_and_matching_cold(self):
+        name = 'Native real compiler helper objects and declared-effect interfaces'
+        self._assert_complete_native_ci(name, 'PYSCALARHELPERS')
+        self.assertIn("loadTestsFromName('tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_SCALAR_HELPER_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/scalar-helper-module-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        for selector in ('tests.test_hia_scalar_modules_native.ScalarModuleSourceTests',
+                         'tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests'):
+            self.assertIn(repr(selector), source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        self.assertEqual(components.count('scalar_module_object'), 1)
+        self.assertEqual(components.count('scalar_helper_module_object'), 1)
+        self.assertIn('            ${{ runner.temp }}/scalar-helper-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci(
+            'Native typed scalar HIA module objects and actual cross-module calls', 'PYSCALARMODULES')
+
     def test_typed_scalar_modules_ci_retains_generation_cold_and_complete_execution(self):
         name = 'Native typed scalar HIA module objects and actual cross-module calls'
         self._assert_complete_native_ci(name, 'PYSCALARMODULES')
