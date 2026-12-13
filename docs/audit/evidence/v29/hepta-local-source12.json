@@ -1,0 +1,426 @@
+{
+  "schema": "hepta.audit.isolated-source8db-authoring-observation.v1",
+  "status": "ACTUAL_AUTHORING_DIAGNOSTIC_PASS_NOT_PRODUCT_QUALIFICATION",
+  "repository": "TrillionniumFoundation/Hepta",
+  "source": {
+    "commit": "8db8023332d1ad4fc3b1af75aceadcd3afc71905",
+    "tree": "e2a41f39647779a26fe9a32fb14b69111a8c5e43",
+    "file_count": 3303,
+    "source_bytes": 87540591,
+    "initial_clean_checkout": true,
+    "map": {
+      "git_blob": "46b890532a3a547ad5aff178b71d1fc2cf1629f5",
+      "sha256": "10f998377a315ad74f0ba3fa6f351a48afd1deba31a8a1b58e016a44926adb3a",
+      "bytes": 824519
+    }
+  },
+  "execution": {
+    "original_start_calls": 1,
+    "reused": false,
+    "stable_intent_sha256": "3bd710413035ad5e9eb7cc5f1e105b892057f5d7c1e2f8126c5a9c52fdca4115",
+    "created_at_utc": "2026-12-13T19:25:29.246Z",
+    "terminal_at_utc": "2026-12-13T19:26:28.267Z",
+    "state": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "cancelled": false,
+    "terminal_publication_confirmed": true,
+    "output_complete": true,
+    "output_durable": true,
+    "stdout_bytes": 18108,
+    "stderr_bytes": 0,
+    "log_truncated": false,
+    "elapsed_seconds": 56.96911049075425,
+    "requested_limits": {
+      "outer_seconds": 420,
+      "work_seconds": 390,
+      "cleanup_seconds": 3,
+      "clone_seconds": 90,
+      "generation_total_seconds": 180,
+      "generator_seconds": 30,
+      "source_tests_seconds": 60,
+      "git_seconds": 15,
+      "venv_seconds": 15,
+      "memory_max_bytes": 2147483648,
+      "cpu_quota_percent": 100,
+      "nice": 19,
+      "max_file_bytes": 16777216
+    },
+    "independent_cgroup_readback": false,
+    "cleanup_claim": "Fixed driver verifies each spawned process group absent after its leader exits; no ECHILD assertion."
+  },
+  "actual_environment": {
+    "python_version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "python_executable": "/usr/bin/python3",
+    "isolated_venv": "new task-owned venv, without pip, system-site-packages, user site disabled",
+    "jsonschema_version": "4.19.2",
+    "official_required_python": [
+      3,
+      14,
+      10
+    ],
+    "fake_GitHub_environment": false,
+    "version_guard_changes": false,
+    "official_hosted_metadata_driver_executed": false
+  },
+  "scope": {
+    "only_new_task_owned_checkout_venv_cache_evidence": true,
+    "existing_repos_services_configs_deploys_touched": false,
+    "shallow_clone": {
+      "depth": 2,
+      "branch": "audit/hia-core-fixture-repair-metadata-a6095",
+      "filter": "blob:none",
+      "controller": "c604a6519e6db22f0e497b5d334bf205a147af44",
+      "controller_tree": "e8bdfa7949f39ccb58ce53b68a75875bbb7be1c8",
+      "sole_parent": "8db8023332d1ad4fc3b1af75aceadcd3afc71905"
+    },
+    "qualification_granted": false,
+    "cold_build": false,
+    "native_target_or_ELF_execution": false,
+    "entire_source_suite": false,
+    "public_ref_or_shared_product_mutation": false
+  },
+  "generation": {
+    "commands_per_round": 27,
+    "rounds": 2,
+    "commands_executed": 54,
+    "all_returncodes_zero": true,
+    "official_arguments": [
+      [
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_scalar_helper_module_object"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_scalar_helper_module_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_object"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_linker"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_journal"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_selfhost_keyword_modules"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_data_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_snapshot_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_arm64_scalar_packet"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_composite_types"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_admission"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_json_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_patch"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_facts"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_core_workspace_materialize"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_function_shape"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_canonical"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_decode"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_json_preflight"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_nominal_json"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_program_shape"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_request"
+      ],
+      [
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "exact_official_method_pins": [
+      {
+        "path": "audit-controller/github_unified_metadata_workload_v1.py",
+        "bytes": 53874,
+        "sha256": "c2e069a4437595e7657c9ab150a864c3ebc62350e0a3ec117bf8bec4bcb914d2",
+        "git_blob": "7e5a3a3e21f3c8e67664569c31cd99d06363b4cd"
+      },
+      {
+        "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+        "bytes": 104820,
+        "sha256": "c25b43b62d1f67ad400a80da96b01a1a7e6a2107860e1025007b1a5fc05ea20e",
+        "git_blob": "1f2bea7f1d88afa91088ecce0ff49f1e2de88e0b"
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "bytes": 56988,
+        "sha256": "b072ed2bcacda079dfcd6ffe62f77912f839137a576a571c77cf3d17040e0ef8",
+        "git_blob": "f6111afa24e3f38f3e86bf6a564ab014b1b851ba"
+      }
+    ],
+    "allowed_derived": [
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "examples/hia_bootstrap/agent_data_json.hepta",
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "examples/hia_bootstrap/agent_snapshot_json.hepta",
+      "examples/hia_bootstrap/arm64_scalar_packet.hepta",
+      "examples/hia_bootstrap/borrowed_module_frontend.hepta",
+      "examples/hia_bootstrap/borrowed_module_linker.hepta",
+      "examples/hia_bootstrap/borrowed_module_object.hepta",
+      "examples/hia_bootstrap/composite_types.hepta",
+      "examples/hia_bootstrap/core_admission.hepta",
+      "examples/hia_bootstrap/core_json_frontend.hepta",
+      "examples/hia_bootstrap/core_patch.hepta",
+      "examples/hia_bootstrap/core_workspace_facts.hepta",
+      "examples/hia_bootstrap/core_workspace_json.hepta",
+      "examples/hia_bootstrap/core_workspace_materialize.hepta",
+      "examples/hia_bootstrap/function_shape.hepta",
+      "examples/hia_bootstrap/json_canonical.hepta",
+      "examples/hia_bootstrap/json_decode.hepta",
+      "examples/hia_bootstrap/json_preflight.hepta",
+      "examples/hia_bootstrap/nominal_json.hepta",
+      "examples/hia_bootstrap/program_shape.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_frontend.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_object.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_core.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_table.hepta",
+      "examples/hia_bootstrap/worker_request.hepta"
+    ],
+    "changed_paths": [
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "examples/hia_bootstrap/agent_data_json.hepta",
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "examples/hia_bootstrap/agent_snapshot_json.hepta",
+      "examples/hia_bootstrap/arm64_scalar_packet.hepta",
+      "examples/hia_bootstrap/borrowed_module_frontend.hepta",
+      "examples/hia_bootstrap/composite_types.hepta",
+      "examples/hia_bootstrap/core_admission.hepta",
+      "examples/hia_bootstrap/core_json_frontend.hepta",
+      "examples/hia_bootstrap/core_patch.hepta",
+      "examples/hia_bootstrap/core_workspace_facts.hepta",
+      "examples/hia_bootstrap/core_workspace_json.hepta",
+      "examples/hia_bootstrap/core_workspace_materialize.hepta",
+      "examples/hia_bootstrap/function_shape.hepta",
+      "examples/hia_bootstrap/json_canonical.hepta",
+      "examples/hia_bootstrap/json_decode.hepta",
+      "examples/hia_bootstrap/json_preflight.hepta",
+      "examples/hia_bootstrap/nominal_json.hepta",
+      "examples/hia_bootstrap/program_shape.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_frontend.hepta",
+      "examples/hia_bootstrap/worker_request.hepta"
+    ],
+    "unchanged_derived": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "examples/hia_bootstrap/borrowed_module_linker.hepta",
+      "examples/hia_bootstrap/borrowed_module_object.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_object.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_core.hepta",
+      "examples/hia_bootstrap/selfhost_keyword_table.hepta"
+    ],
+    "no_new_or_removed_paths": true,
+    "two_rounds_byte_equal": true,
+    "generated_source_unchanged_by_tests": true,
+    "post_view": {
+      "tree": "ec82086c8755c3485daa8ecf8198307e4e88acf1",
+      "file_count": 3303,
+      "source_bytes": 87596262,
+      "map": {
+        "bytes": 824519,
+        "sha256": "a4d37865b549a33447d3df021ba647c15babf61dbb5ca08907201a7a72e6cf6e",
+        "git_blob": "6af544211b55f7f594c5f5cf8798776f9d3d1006"
+      },
+      "classification": "ISOLATED_AUTHORING_VIEW_NOT_PUBLISHED_PRODUCT"
+    },
+    "full_post_map_reconstructed_from_exact_base_and_original30_inventory": true,
+    "full_post_map_sha_git_and_trueNUL_tree_match_actual_snapshot": true,
+    "raw_host_map_separately_downloaded": false,
+    "full30_generated_body_texts_transported": false
+  },
+  "tests": {
+    "selectors": [
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests",
+      "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests"
+    ],
+    "actual_ids": [
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_Core_VM_declared_effect_symbol_and_atomic_refusals",
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_ambient_manifest_key_presence_refuses_before_selection",
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_complete_22_word_frame_and_effect_declaration",
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_official_generated_helper_and_original_capacities",
+      "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_real_original_compiler_functions_are_not_rewritten",
+      "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_incomplete_fourth_selection_refuses_before_any_image_mapping",
+      "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_partial_module_representation_does_not_fabricate_or_admit_an_import",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_explicit_selection_and_empty_ambient_refuse_before_mapping",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_independent_VM_full_frame_and_real_partial_import_not_admitted",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_official_source_and_original_compiler_limits",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_packet_extents_and_installed_resource_registration",
+      "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_real_f47_resources_CFG_and_recursive_dependency_stay_outside_profile"
+    ],
+    "tests_run": 12,
+    "passed": 12,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "elapsed_ns": 9565456118,
+    "original_source_and_assertions_unchanged": true,
+    "frontend_reference_VM_steps_limit": 2000000,
+    "packet_reference_VM_steps_limit": 2000000,
+    "helper_legacy_reference_VM_steps_limit": 50000000,
+    "actual_tick_counts_measured": false,
+    "new_helper_Core_field_fixture_passed": true,
+    "prior_two_2m_failure_methods_passed_in_actual3_14_4_environment": true,
+    "original_failure_runs_not_overwritten": true
+  },
+  "custody": {
+    "artifacts": {
+      "driver": {
+        "bytes": 25334,
+        "sha256": "4c5831c26313abf193b59a7f3b5740af4a961018dd877147a47b1b73535e765c",
+        "git_blob": "884cde6254454a48f665604c854cbfcc46345d29"
+      },
+      "stdout": {
+        "bytes": 18108,
+        "sha256": "28485e001cd3708b0b8378be6c22147209379dc72ca8cdc700ffe567ba9ed998",
+        "git_blob": "00cf3518258a374a136e2a31fa0c62a43061b36c"
+      },
+      "source_stderr": {
+        "bytes": 2554,
+        "sha256": "bb61cce417d99d30423bda4d489abb07f4cc0c9bafe49a72a899e2dc0726995b",
+        "git_blob": "40d266e259b32b42619f737e697b5c17ca19096f"
+      },
+      "post_map": {
+        "bytes": 824519,
+        "sha256": "a4d37865b549a33447d3df021ba647c15babf61dbb5ca08907201a7a72e6cf6e",
+        "git_blob": "6af544211b55f7f594c5f5cf8798776f9d3d1006"
+      }
+    },
+    "all_public_artifacts_create_and_full_get_equal": true,
+    "unittest_stderr_original_binary_read_complete": true,
+    "private_full_result": {
+      "bytes": 114747,
+      "git_blob": "2ef47328f630420d0a6f406c7889905433d94aa2",
+      "sha256": "33da0ee9726d5e9c6829dcf02c17471a453a60e621c640af4efbc4333837c775",
+      "retained_on_host": true,
+      "full_body_read": false,
+      "identity_from_complete_original_driver_stdout": true
+    },
+    "source_result_reconstruction": {
+      "bytes": 2111,
+      "sha256": "f8a81b94270f9b76144974f5f770316136e93cfae2371f6355209c7fda133b16",
+      "git_blob": "769eb05bdef17aeb2cb3bba225f5935222c69685",
+      "description": "exact original bytes rebuilt from complete redacted process record plus original fixed private executable; not separately downloaded"
+    },
+    "private_tool_raw_hashes": {
+      "start": "6edfe1b8e0d7171cb842254dc6153219ee80dcf3ff158478ef22486e7a8ba937",
+      "successful_status": "221d10dc7901fb112a797c2b97b59d85ed4038be48ab79a24ab7652107a2ca84"
+    },
+    "private_paths_addresses_job_nonce_not_published": true
+  },
+  "transport": {
+    "initial_status_ssh255": true,
+    "initial_parallel_read_response_not_retained_due_local_nonJSON_status_parse": true,
+    "tail_read_ssh255": true,
+    "read_only_original_job_observations_recovered": true,
+    "process_relaunches": 0,
+    "full_stdout_hex_text_offsets_EOF_verified": true
+  },
+  "interpretation": [
+    "This is observed bounded authoring validation on Python 3.14.4 / jsonschema 4.19.2, not official 3.14.10 / GitHub qualification.",
+    "The original two 2M reference-VM failure methods now pass with their unchanged assertions on locally regenerated source. No actual VM tick totals or cross-machine speedup is claimed.",
+    "All 54 official generator commands succeeded and both 3,303-file snapshots match; 22 declared output paths changed and 8 declared output paths remained identical.",
+    "All original product budgets, native/cold admission requirements, and original failures remain unchanged. Native tests were not selected.",
+    "All 69 child completion records are held in the complete original stdout. Their larger raw streams and the 114,747-byte private full receipt remain in the isolated task; that receipt identity is bound by the stdout.",
+    "The original 2,111-byte Source-result JSON was reconstructed exactly from the complete redacted record plus its fixed private executable path, then matched by full SHA256 and Git blob. Its private original body is not published."
+  ]
+}
