@@ -1,0 +1,118 @@
+{
+  "schema": "hepta.audit.android-current-readonly-inventory-sanitized.v2",
+  "decision": "COMPLETE_READONLY_INVENTORY_NOT_NATIVE_QUALIFICATION",
+  "method": {
+    "bytes": 10679,
+    "sha256": "60556dee6b02f35d14b62c810265264b70ea317a131d186b73d2d06780cd14de",
+    "git_blob": "d0b43c66274671f6a74a1e7d9e0e43e2de553562"
+  },
+  "raw_private_stdout": {
+    "bytes": 11482,
+    "sha256": "1c52a070d32af62771c45738565f31a51cded7030bbceccdaf0a08e8a49951a0",
+    "git_blob": "4520e8b5b66293787c90752e344253c92e39d33b",
+    "public_body": false,
+    "reason": "contains original serial and private tool/status identity"
+  },
+  "raw_stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observation": {
+    "state": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "cancelled": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "log_errors": 0,
+    "log_truncated": false,
+    "commands": 14,
+    "all_commands_complete": true,
+    "elapsed_seconds": 0.22221540473401546,
+    "deadline_met_before_emit": true
+  },
+  "requested_limits": {
+    "cpu_quota_percent": 100,
+    "nice": 19,
+    "memory_max_bytes": 268435456,
+    "outer_seconds": 60,
+    "script_work_seconds": 50,
+    "script_hard_seconds": 55
+  },
+  "devices": {
+    "all_seen": 1,
+    "authorized_connected": 1,
+    "ambiguous_multiple_targets": false,
+    "rows": [
+      {
+        "state": "device",
+        "manufacturer": "motorola",
+        "model": "XT2551-3",
+        "soc_model": "SM8750",
+        "android_release": "16",
+        "android_API": "36",
+        "cpu_abilist": "arm64-v8a",
+        "kernel_arch": "aarch64",
+        "mem_total_kib": 15540960,
+        "hardware": "qcom",
+        "build_characteristics": "nosdcard",
+        "emulator_indications": {
+          "physical_hardware_independently_proved": false,
+          "ro_boot_qemu": "",
+          "ro_kernel_qemu": "",
+          "serial_uses_emulator_prefix": false
+        }
+      }
+    ]
+  },
+  "tool_observations": {
+    "adb_version": "Android Debug Bridge version 1.0.41\nVersion 34.0.5-debian",
+    "adb": {
+      "bytes": 716968,
+      "sha256": "05a1a4435e436230931acd8737fd68f31542d652731d3ca8c464cab7a42be226"
+    },
+    "python": {
+      "bytes": 7477160,
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+    },
+    "before_after_exact": true,
+    "scope": "Direct binary identity and reported version; not complete system installation attestation"
+  },
+  "readback": {
+    "first16384ByteRequest": "INVALID_ARGUMENT; original private response preserved",
+    "subsequent4096ByteRanges": [
+      {
+        "offset": 0,
+        "end": 4096
+      },
+      {
+        "offset": 4096,
+        "end": 8192
+      },
+      {
+        "offset": 8192,
+        "end": 11482
+      }
+    ],
+    "byte_offsets_and_hex_text_exact": true,
+    "stdout_EOF": true,
+    "stderr_EOF": true
+  },
+  "history": {
+    "original_request_remains_historically_unknown": true,
+    "parent_reported_retired_unobserved_with_future_original_launch_fenced": true,
+    "new_current_request_distinct": true,
+    "old_request_replayed": false,
+    "old_effects_or_quiescence_inferred": false
+  },
+  "scope": {
+    "only_adb_version_devices_fixed_properties_uname_memtotal": true,
+    "install_push_root_reboot_pair_connect_app_UI_network_scan": false,
+    "source_or_native_tests_run": 0,
+    "Android_HIA_qualification": false,
+    "physical_hardware_proof": false,
+    "serials_private": true,
+    "h_ID_nonce_host_private": true
+  }
+}

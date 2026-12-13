@@ -1,0 +1,622 @@
+{
+  "schema": "hepta.audit.runtime16c.typed-budget-original-failure.v1",
+  "scope": "SANITIZED ORIGINAL-VALUES PROJECTION, NOT A NEW QUALIFICATION",
+  "source": {
+    "runtime_commit": "16c5425a6af35bd9ea9462f8cf1cc6ca1bfa7f3b",
+    "runtime_tree": "16e8041212b436306e5ca96c670888e7347cc729",
+    "hepta_commit": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c"
+  },
+  "original_actions": {
+    "run_id": "49165432238",
+    "job_id": "151243734432",
+    "conclusion": "failure",
+    "log": {
+      "git_blob": "2ba4bf4f8dd41d765cfb9a194288635063e2b67d",
+      "bytes": 146676,
+      "sha256": "5660def495ba31e675b6e25d9df99d6972c6397d7a6d9113f7e935878cf60641",
+      "original_log_requests_by_this_agent": 0
+    }
+  },
+  "original_artifact": {
+    "id": "16699142095",
+    "bytes": 123303016,
+    "sha256": "12cf86c6da1a2eb47708790f4f55c1bbdcfd7b118f76ef9d1a3bc761a4c663d9",
+    "complete_fixed_bytes_verified": true,
+    "entries": 5281,
+    "declared_uncompressed_bytes": 520756353,
+    "central_bytes": 707534,
+    "central_sha256": "b4805a6863a01a792a5b2a639aee9b906c18448a49028d959d165cb3d014adc9",
+    "all_local_record_ranges_checked": true,
+    "payloads_decompressed_and_crc_read": 1,
+    "report": {
+      "bytes": 47266142,
+      "crc32": "d2eb271e",
+      "git_blob": "ef367cfaa642423f5c583191c4310ef4a9631ad6",
+      "path": "hia-common-native/report.json",
+      "sha256": "66664ab20f1363a00f4ddd9f886153577bca426bef43948180f4304ad9a479fa",
+      "git_blob_is_computed_identity_only_not_public_upload": true
+    },
+    "original_full_report_retained_privately": true,
+    "unopened_payloads": 5280
+  },
+  "failure": {
+    "status": "HOLD",
+    "error_type": "RuntimeError",
+    "error_message": "Typed MCP opened an unsupported machine-proof or execution route",
+    "traceback": "Traceback (most recent call last):\n  File \"<RUNTIME_SOURCE>/tests/hia_native_helper_mcp_integration.py\", line 3058, in main\n    observed = typed_workspace_mcp_scene(typed_session, selection=typed_selection,\n        snapshots=typed_before, pins=typed_pins,\n        compiler_sha256=report[\"cold_source_binding\"][\"compiler_sha256\"], directory=typed_output,\n        target_slot=campaign[\"target_slot\"] + \"-typed-disabled\")\n  File \"<RUNTIME_SOURCE>/tests/hia_native_helper_mcp_integration.py\", line 1817, in typed_workspace_mcp_scene\n    require(response.get(\"error\", {}).get(\"code\") == \"E_HIA_TYPED_WORKSPACE_PROFILE\"\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            and \"result\" not in response,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            \"Typed MCP opened an unsupported machine-proof or execution route\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<RUNTIME_SOURCE>/tests/hia_native_helper_mcp_integration.py\", line 44, in require\n    raise RuntimeError(message)\nRuntimeError: Typed MCP opened an unsupported machine-proof or execution route\n",
+    "cleanup_errors": [],
+    "original_source_after_record_present": false,
+    "typed_call_count": 59,
+    "successful_old_checks": 35,
+    "typed_completion_checks_recorded": 0,
+    "actual_failure_layer": "Harness refusal-code assertion. The original hia_evaluate response was rejected with E_HIA_BUDGET and no result; it was not evidence of opened execution.",
+    "original_budget": {
+      "max_candidates": 16,
+      "max_model_tokens": 0,
+      "max_total_wall_ms": 60000,
+      "max_native_wall_ms": 10000,
+      "max_memory_bytes": "268435456"
+    },
+    "selected_original_call_values": [
+      {
+        "original_index_zero_based": 40,
+        "tool": "hia_verify",
+        "elapsed_ns": "3060052853",
+        "status": "completed",
+        "result_present": true,
+        "error": null,
+        "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "context_sha256": "36d5621cc2dcbe6dde7e7e4939d47882d2479b29f4fe0d83d2f9275daf6a68d1",
+        "claims": [
+          "core_admission"
+        ],
+        "output_kind": null,
+        "returned_native_sha256": null,
+        "returned_build_receipt_sha256": null,
+        "adopted": false,
+        "native_execution_observed": null
+      },
+      {
+        "original_index_zero_based": 43,
+        "tool": "hia_emit",
+        "elapsed_ns": "4856441949",
+        "status": "completed",
+        "result_present": true,
+        "error": null,
+        "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "context_sha256": "36d5621cc2dcbe6dde7e7e4939d47882d2479b29f4fe0d83d2f9275daf6a68d1",
+        "claims": null,
+        "output_kind": "executable",
+        "returned_native_sha256": "da54767b237828107afb718ecd7ef03ebc891a45eb7f8e2d57cf01be4cb2bd82",
+        "returned_build_receipt_sha256": "be54ec9065f28fd24cf65ee5addedfcb3d3fa0d365f55e1312f4e5a2684fcf2a",
+        "adopted": false,
+        "native_execution_observed": false
+      },
+      {
+        "original_index_zero_based": 57,
+        "tool": "hia_verify",
+        "elapsed_ns": "1890643034",
+        "status": "rejected",
+        "result_present": false,
+        "error": {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "details_artifact": null,
+          "message": "Typed workspaces support canonical Core admission only; no encoding, equivalence or machine-refinement claim",
+          "phase": "verification",
+          "retry_action": "correct_input"
+        },
+        "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "context_sha256": "36d5621cc2dcbe6dde7e7e4939d47882d2479b29f4fe0d83d2f9275daf6a68d1",
+        "claims": [
+          "lowering_refinement"
+        ],
+        "output_kind": null,
+        "returned_native_sha256": null,
+        "returned_build_receipt_sha256": null,
+        "adopted": null,
+        "native_execution_observed": null
+      },
+      {
+        "original_index_zero_based": 58,
+        "tool": "hia_evaluate",
+        "elapsed_ns": "2109350442",
+        "status": "rejected",
+        "result_present": false,
+        "error": {
+          "code": "E_HIA_BUDGET",
+          "details_artifact": null,
+          "message": "context total wall budget has expired",
+          "phase": "context",
+          "retry_action": "correct_input"
+        },
+        "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "context_sha256": "36d5621cc2dcbe6dde7e7e4939d47882d2479b29f4fe0d83d2f9275daf6a68d1",
+        "claims": null,
+        "output_kind": null,
+        "returned_native_sha256": null,
+        "returned_build_receipt_sha256": null,
+        "adopted": null,
+        "native_execution_observed": null
+      }
+    ],
+    "call_sequence_and_elapsed": [
+      {
+        "index": 0,
+        "tool": "hia_describe",
+        "elapsed_ns": "2744270971",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 1,
+        "tool": "hia_read",
+        "elapsed_ns": "1889646721",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 2,
+        "tool": "hia_read",
+        "elapsed_ns": "1911051861",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 3,
+        "tool": "hia_read",
+        "elapsed_ns": "1907206616",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 4,
+        "tool": "hia_read",
+        "elapsed_ns": "1894045761",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 5,
+        "tool": "hia_read",
+        "elapsed_ns": "1898101338",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 6,
+        "tool": "hia_read",
+        "elapsed_ns": "1978954682",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 7,
+        "tool": "hia_read",
+        "elapsed_ns": "1910778443",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 8,
+        "tool": "hia_read",
+        "elapsed_ns": "2042953739",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 9,
+        "tool": "hia_read",
+        "elapsed_ns": "1914024255",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 10,
+        "tool": "hia_read",
+        "elapsed_ns": "1910625548",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 11,
+        "tool": "hia_read",
+        "elapsed_ns": "1972128426",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 12,
+        "tool": "hia_read",
+        "elapsed_ns": "1914620309",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 13,
+        "tool": "hia_read",
+        "elapsed_ns": "1894646703",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 14,
+        "tool": "hia_read",
+        "elapsed_ns": "1888717865",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 15,
+        "tool": "hia_read",
+        "elapsed_ns": "1898841998",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 16,
+        "tool": "hia_read",
+        "elapsed_ns": "1965832796",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 17,
+        "tool": "hia_read",
+        "elapsed_ns": "1908115883",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 18,
+        "tool": "hia_read",
+        "elapsed_ns": "1887305324",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 19,
+        "tool": "hia_read",
+        "elapsed_ns": "1898990043",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 20,
+        "tool": "hia_read",
+        "elapsed_ns": "1925075187",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 21,
+        "tool": "hia_read",
+        "elapsed_ns": "2753398061",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 22,
+        "tool": "hia_read",
+        "elapsed_ns": "2043162988",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 23,
+        "tool": "hia_read",
+        "elapsed_ns": "1895874019",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 24,
+        "tool": "hia_read",
+        "elapsed_ns": "1983245425",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 25,
+        "tool": "hia_read",
+        "elapsed_ns": "1995136049",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 26,
+        "tool": "hia_read",
+        "elapsed_ns": "1974807959",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 27,
+        "tool": "hia_artifact",
+        "elapsed_ns": "1905658798",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 28,
+        "tool": "hia_artifact",
+        "elapsed_ns": "1893734090",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 29,
+        "tool": "hia_artifact",
+        "elapsed_ns": "1980477631",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 30,
+        "tool": "hia_context",
+        "elapsed_ns": "2098539860",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 31,
+        "tool": "hia_read",
+        "elapsed_ns": "3087618242",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 32,
+        "tool": "hia_read",
+        "elapsed_ns": "1945480783",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 33,
+        "tool": "hia_artifact",
+        "elapsed_ns": "2204795236",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 34,
+        "tool": "hia_candidate",
+        "elapsed_ns": "2825532602",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 35,
+        "tool": "hia_read",
+        "elapsed_ns": "1897324940",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 36,
+        "tool": "hia_read",
+        "elapsed_ns": "1892694309",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 37,
+        "tool": "hia_read",
+        "elapsed_ns": "2062675370",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 38,
+        "tool": "hia_read",
+        "elapsed_ns": "1960381700",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 39,
+        "tool": "hia_read",
+        "elapsed_ns": "1887616677",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 40,
+        "tool": "hia_verify",
+        "elapsed_ns": "3060052853",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 41,
+        "tool": "hia_read",
+        "elapsed_ns": "1883098426",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 42,
+        "tool": "hia_read",
+        "elapsed_ns": "1973633627",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 43,
+        "tool": "hia_emit",
+        "elapsed_ns": "4856441949",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 44,
+        "tool": "hia_read",
+        "elapsed_ns": "1939370907",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 45,
+        "tool": "hia_read",
+        "elapsed_ns": "1905256834",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 46,
+        "tool": "hia_read",
+        "elapsed_ns": "1909012819",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 47,
+        "tool": "hia_read",
+        "elapsed_ns": "1898725528",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 48,
+        "tool": "hia_read",
+        "elapsed_ns": "1925794503",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 49,
+        "tool": "hia_read",
+        "elapsed_ns": "1898517695",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 50,
+        "tool": "hia_read",
+        "elapsed_ns": "1883129868",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 51,
+        "tool": "hia_read",
+        "elapsed_ns": "1920679117",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 52,
+        "tool": "hia_read",
+        "elapsed_ns": "1881001830",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 53,
+        "tool": "hia_read",
+        "elapsed_ns": "1896601331",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 54,
+        "tool": "hia_read",
+        "elapsed_ns": "1900498477",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 55,
+        "tool": "hia_read",
+        "elapsed_ns": "1881438138",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 56,
+        "tool": "hia_read",
+        "elapsed_ns": "2002719794",
+        "status": "completed",
+        "error_code": null
+      },
+      {
+        "index": 57,
+        "tool": "hia_verify",
+        "elapsed_ns": "1890643034",
+        "status": "rejected",
+        "error_code": "E_HIA_TYPED_WORKSPACE_PROFILE"
+      },
+      {
+        "index": 58,
+        "tool": "hia_evaluate",
+        "elapsed_ns": "2109350442",
+        "status": "rejected",
+        "error_code": "E_HIA_BUDGET"
+      }
+    ],
+    "timing_arithmetic": {
+      "emit_following_13_read_calls_ns": "24842746841",
+      "after_context_response_through_emit_call_ns": "31537346714",
+      "after_context_response_through_first_profile_refusal_ns": "58270736589",
+      "after_context_response_through_budget_refusal_ns": "60380087031",
+      "scope": "Sums of recorded serial client call elapsed_ns. They exclude intervening client work and are not a reconstructed server clock or future performance guarantee."
+    },
+    "unreached_original_stages": [
+      "hia_adopt refusal",
+      "hia_rollback refusal",
+      "original worker output verification",
+      "restart exact replay",
+      "owner-manifests-after comparison",
+      "final source_after comparison"
+    ]
+  },
+  "source_cause": {
+    "runtime_harness": {
+      "bytes": 213416,
+      "sha256": "c14a3d2ec21c3abfcdf6836e50c3fd98cf43358c99b9a3046f167246a2c904ca",
+      "git_blob": "866e87b33872c738939a3eb8f45a4d8c60d557ee"
+    },
+    "hepta_service": {
+      "git_blob": "89e1aac0a7c8e43695f8c85e86e923a1f829aecd",
+      "mode": "100644",
+      "sha256": "1e24b140a848bf1aaf586e0cd1a7a37923bfb380a2f038921188ed955c6bd6c4",
+      "size": 203598
+    },
+    "hepta_session": {
+      "git_blob": "198912e5a1f32c9fe83ac808a0de69ad3e8a9c44",
+      "mode": "100644",
+      "sha256": "edd4f6c4347febb929b3f9f858da4eeb399a76e154418d08b1c3609c3a7c49f8",
+      "size": 21980
+    },
+    "service_budget_guard_precedes_handler": true,
+    "session_read_has_no_context_field": true,
+    "fixture_bulk_readback_delayed_context_requests": true
+  },
+  "transport_history": {
+    "reference_refreshes": 1,
+    "initial_signed_reference_request": "HTTP403 after URL expiry; preserved, not a product failure",
+    "next_reference_transport": "HTTP200, fixed120s transport deadline,98566144 original bytes retained",
+    "fixed_remainder_transport": {
+      "status": 206,
+      "start": 98566144,
+      "end_inclusive": 123303015,
+      "bytes": 24736872,
+      "complete_sha_verified": true
+    },
+    "first_report_reader": "16MiB provisional inspection bound refused actual47266142; no product guard changed",
+    "exact_report_reader": {
+      "bytes": 12259,
+      "sha256": "115e745834b0ec3a39a7bb303d8f67aad9fc9fe03929fb5b35a4de78d1ed60e3",
+      "git_blob": "fe681b9c7fa0d41947b084efd88888b064512dc6",
+      "qualification": false
+    },
+    "new_actions_or_product_execution": false
+  },
+  "publication_sanitization": {
+    "host_paths_removed": true,
+    "private_host_job_ids_not_published": true,
+    "signed_urls_not_published": true,
+    "artifact_ids_and_hashes_are_public_case_identity": true,
+    "projection_is_not_byte_identical_to_original_report": true
+  }
+}

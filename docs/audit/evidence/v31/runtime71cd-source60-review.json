@@ -1,0 +1,256 @@
+{
+  "schema": "hepta.audit.runtime16c.typed-refusal-source60-observation.v1",
+  "status": "SOURCE60_PASS",
+  "scope": "two frozen Python files, original58 plus2 Source controls only; not whole checkout/native/MCP qualification",
+  "basis": "16c5425a6af35bd9ea9462f8cf1cc6ca1bfa7f3b",
+  "source_files": {
+    "tests/hia_native_helper_mcp_integration.py": {
+      "before": {
+        "bytes": 213886,
+        "sha256": "2a943819084badc019ce222f10c8cca7a7fe82aa71b6eb64e342bf65ac05a542",
+        "git_blob": "2a8bd98d5889b19f8b41631a31c36350692e45a0"
+      },
+      "after": {
+        "bytes": 213886,
+        "sha256": "2a943819084badc019ce222f10c8cca7a7fe82aa71b6eb64e342bf65ac05a542",
+        "git_blob": "2a8bd98d5889b19f8b41631a31c36350692e45a0"
+      },
+      "original_stat_and_bytes_equal": true
+    },
+    "tests/test_hia_native_helper_mcp_integration.py": {
+      "before": {
+        "bytes": 98603,
+        "sha256": "c56c5e02b1ab74595fd5e581f22ba3fdd91d8fb329381763e8425ab72dece220",
+        "git_blob": "78646c04df18f9c9333168eb718d26381bda179a"
+      },
+      "after": {
+        "bytes": 98603,
+        "sha256": "c56c5e02b1ab74595fd5e581f22ba3fdd91d8fb329381763e8425ab72dece220",
+        "git_blob": "78646c04df18f9c9333168eb718d26381bda179a"
+      },
+      "original_stat_and_bytes_equal": true
+    }
+  },
+  "driver": {
+    "bytes": 7275,
+    "sha256": "95523fc1c5baee3e21f21526b0aed145e104f467761c7c78b544691e048dacbd",
+    "git_blob": "56988eae367af71d6f0ce0e2dd85de8c5e3b426d"
+  },
+  "fixed_input": {
+    "bytes": 341283,
+    "sha256": "efb1d6938d8f67cca33dc2cd6877e7314f4e3b8b81d4dc5231153b68a43d391f",
+    "git_blob": "8ca0361959a78f4f7d546743a056f9245125a409"
+  },
+  "python": {
+    "executable": "/usr/bin/python3",
+    "version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]"
+  },
+  "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "<isolated-task>/tests/test_hia_native_helper_mcp_integration.py",
+    "-v"
+  ],
+  "limits": {
+    "child": 60,
+    "cleanup": 3,
+    "owner": 120,
+    "stream_bytes_each": 2097152,
+    "h_outer_seconds": 130,
+    "cpu_percent": 100,
+    "memory_bytes": 1073741824,
+    "nice": 19
+  },
+  "actual_ids": [
+    "ColdSourceBindingTests.test_assume_unchanged_cannot_rebind_source_and_contract_to_an_old_commit",
+    "ColdSourceBindingTests.test_compiler_bytes_and_both_generation_chains_must_match",
+    "ColdSourceBindingTests.test_complete_manifest_requires_contract_pin_and_no_extra_source",
+    "ColdSourceBindingTests.test_contract_paths_are_checked_before_reading_outside_selected_source",
+    "ColdSourceBindingTests.test_current_file_drift_is_refused_before_any_compiler_can_be_selected",
+    "ColdSourceBindingTests.test_incomplete_nested_generation_chain_is_not_a_pass",
+    "ColdSourceBindingTests.test_matching_source_and_original_B3_have_explicit_retained_binding",
+    "ColdSourceBindingTests.test_nested_report_and_compiler_cannot_escape_the_original_cold_directory",
+    "ColdSourceBindingTests.test_nested_report_must_retain_its_exact_bytes",
+    "ColdSourceBindingTests.test_nested_source_and_profile_cannot_hide_behind_a_recomputed_report_hash",
+    "ColdSourceBindingTests.test_old_profile_is_refused_even_when_source_map_and_compiler_match",
+    "ColdSourceBindingTests.test_older_source_cold_is_refused_even_when_all_compiler_bytes_match",
+    "ColdSourceBindingTests.test_original_required_checks_and_unchanged_budgets_are_not_relaxed",
+    "ContextBudgetObservationTests.test_clock_outside_the_original_request_is_refused",
+    "ContextBudgetObservationTests.test_exact_context_clock_is_read_only_and_original_budget_is_forwarded",
+    "ContextBudgetObservationTests.test_missing_store_is_not_created_by_the_observer",
+    "ContextBudgetObservationTests.test_other_context_digest_cannot_supply_the_budget_origin",
+    "FailedWorkerOutputControls.test_complete_binary_output_is_retained_from_the_same_original_job",
+    "FailedWorkerOutputControls.test_foreign_job_and_changed_or_stalled_cursors_cannot_claim_complete",
+    "FailedWorkerOutputControls.test_oversized_output_is_an_explicit_bounded_prefix",
+    "NativeScalarLeafEvidenceControls.test_changed_selection_bytes_or_scope_is_refused",
+    "NativeScalarLeafEvidenceControls.test_complete_observation_binds_both_actual_byte_inputs_and_original_queries",
+    "NativeScalarLeafEvidenceControls.test_explicit_plan_layout_and_native_producer_cannot_be_rebound",
+    "NativeScalarLeafEvidenceControls.test_incomplete_or_reordered_finite_obligations_are_refused",
+    "NativeScalarLeafExecutionEvidenceControls.test_exact_leaf_selection_observes_original_pair_without_promoting_costs",
+    "NativeScalarLeafExecutionEvidenceControls.test_leaf_cli_retains_all_prior_control_scenarios",
+    "NativeScalarLeafExecutionEvidenceControls.test_shared_layout_schema_or_dirty_high_word_observations_cannot_be_reused",
+    "SelfhostObjectConsumerControls.test_command_failure_retains_original_capture_without_retry_or_success_claim",
+    "SelfhostObjectConsumerControls.test_command_launch_failure_leaves_a_terminal_evidence_status",
+    "SelfhostObjectConsumerControls.test_completed_capture_cannot_rebase_the_original_observation_deadline",
+    "SelfhostObjectConsumerControls.test_consumer_expectations_are_bound_to_the_reviewed_discovery_program",
+    "SelfhostObjectConsumerControls.test_native_observation_requires_the_complete_domain_and_exact_exit",
+    "SelfhostObjectEvidenceControls.test_changed_compiler_source_or_object_is_not_the_selected_observation",
+    "SelfhostObjectEvidenceControls.test_incomplete_native_capture_and_stronger_scope_are_refused",
+    "SelfhostObjectEvidenceControls.test_pinned_selfhost_capture_is_accepted_as_bounded_evidence",
+    "SelfhostObjectEvidenceControls.test_unproved_foreign_or_extra_encoding_checks_are_refused",
+    "SelfhostScalarExecutionEvidenceControls.test_complete_original_pair_preserves_incomplete_cost_scope",
+    "SelfhostScalarExecutionEvidenceControls.test_execution_cli_keeps_both_original_control_scenarios_required",
+    "SelfhostScalarExecutionEvidenceControls.test_incomplete_rebound_or_full_rax_execution_observations_are_refused",
+    "SelfhostScalarExecutionEvidenceControls.test_profile_pair_completion_and_unknown_costs_cannot_be_promoted",
+    "SelfhostScalarExecutionEvidenceControls.test_same_checks_apply_to_each_future_lease_call",
+    "SelfhostScalarSharedEvidenceControls.test_changed_selection_bytes_or_scope_is_refused",
+    "SelfhostScalarSharedEvidenceControls.test_complete_observation_binds_both_actual_byte_inputs_and_original_queries",
+    "SelfhostScalarSharedEvidenceControls.test_incomplete_or_reordered_finite_obligations_are_refused",
+    "SourceImportBindingTests.test_actual_client_script_is_bound_even_when_git_status_hides_its_change",
+    "SourceImportBindingTests.test_clean_source_import_runs_with_a_new_empty_private_cache",
+    "SourceImportBindingTests.test_new_root_packages_and_directory_symlinks_are_refused",
+    "SourceImportBindingTests.test_preloaded_repository_modules_are_refused",
+    "SourceImportBindingTests.test_real_ignored_timestamp_valid_pyc_is_rejected_before_import",
+    "SourceImportBindingTests.test_selected_namespace_wins_over_an_external_regular_tools_package",
+    "SourceImportBindingTests.test_untracked_imports_and_extension_shadows_are_refused",
+    "TypedWorkspaceMcpSourceControls.test_absent_selection_preserves_default_and_full_selection_keeps_exact_values",
+    "TypedWorkspaceMcpSourceControls.test_all_partial_selections_are_refused_without_opening_files_or_processes",
+    "TypedWorkspaceMcpSourceControls.test_capture_binds_every_raw_member_and_rejects_execution_or_proof_upgrades",
+    "TypedWorkspaceMcpSourceControls.test_context_budget_or_result_cannot_substitute_for_exact_profile_refusal",
+    "TypedWorkspaceMcpSourceControls.test_context_refusals_precede_immutable_build_readback_with_original_budget",
+    "TypedWorkspaceMcpSourceControls.test_discovery_cannot_rebind_roles_cold_source_installation_or_execution",
+    "TypedWorkspaceMcpSourceControls.test_optional_cli_still_requires_the_original_real_hosted_guard",
+    "TypedWorkspaceMcpSourceControls.test_paths_pins_and_borrowed_profile_cannot_be_coerced_into_typed_selection",
+    "TypedWorkspaceMcpSourceControls.test_worker_report_is_bound_to_all_seven_values_original_request_and_response"
+  ],
+  "original_observed58_ids": [
+    "ColdSourceBindingTests.test_assume_unchanged_cannot_rebind_source_and_contract_to_an_old_commit",
+    "ColdSourceBindingTests.test_compiler_bytes_and_both_generation_chains_must_match",
+    "ColdSourceBindingTests.test_complete_manifest_requires_contract_pin_and_no_extra_source",
+    "ColdSourceBindingTests.test_contract_paths_are_checked_before_reading_outside_selected_source",
+    "ColdSourceBindingTests.test_current_file_drift_is_refused_before_any_compiler_can_be_selected",
+    "ColdSourceBindingTests.test_incomplete_nested_generation_chain_is_not_a_pass",
+    "ColdSourceBindingTests.test_matching_source_and_original_B3_have_explicit_retained_binding",
+    "ColdSourceBindingTests.test_nested_report_and_compiler_cannot_escape_the_original_cold_directory",
+    "ColdSourceBindingTests.test_nested_report_must_retain_its_exact_bytes",
+    "ColdSourceBindingTests.test_nested_source_and_profile_cannot_hide_behind_a_recomputed_report_hash",
+    "ColdSourceBindingTests.test_old_profile_is_refused_even_when_source_map_and_compiler_match",
+    "ColdSourceBindingTests.test_older_source_cold_is_refused_even_when_all_compiler_bytes_match",
+    "ColdSourceBindingTests.test_original_required_checks_and_unchanged_budgets_are_not_relaxed",
+    "ContextBudgetObservationTests.test_clock_outside_the_original_request_is_refused",
+    "ContextBudgetObservationTests.test_exact_context_clock_is_read_only_and_original_budget_is_forwarded",
+    "ContextBudgetObservationTests.test_missing_store_is_not_created_by_the_observer",
+    "ContextBudgetObservationTests.test_other_context_digest_cannot_supply_the_budget_origin",
+    "FailedWorkerOutputControls.test_complete_binary_output_is_retained_from_the_same_original_job",
+    "FailedWorkerOutputControls.test_foreign_job_and_changed_or_stalled_cursors_cannot_claim_complete",
+    "FailedWorkerOutputControls.test_oversized_output_is_an_explicit_bounded_prefix",
+    "NativeScalarLeafEvidenceControls.test_changed_selection_bytes_or_scope_is_refused",
+    "NativeScalarLeafEvidenceControls.test_complete_observation_binds_both_actual_byte_inputs_and_original_queries",
+    "NativeScalarLeafEvidenceControls.test_explicit_plan_layout_and_native_producer_cannot_be_rebound",
+    "NativeScalarLeafEvidenceControls.test_incomplete_or_reordered_finite_obligations_are_refused",
+    "NativeScalarLeafExecutionEvidenceControls.test_exact_leaf_selection_observes_original_pair_without_promoting_costs",
+    "NativeScalarLeafExecutionEvidenceControls.test_leaf_cli_retains_all_prior_control_scenarios",
+    "NativeScalarLeafExecutionEvidenceControls.test_shared_layout_schema_or_dirty_high_word_observations_cannot_be_reused",
+    "SelfhostObjectConsumerControls.test_command_failure_retains_original_capture_without_retry_or_success_claim",
+    "SelfhostObjectConsumerControls.test_command_launch_failure_leaves_a_terminal_evidence_status",
+    "SelfhostObjectConsumerControls.test_completed_capture_cannot_rebase_the_original_observation_deadline",
+    "SelfhostObjectConsumerControls.test_consumer_expectations_are_bound_to_the_reviewed_discovery_program",
+    "SelfhostObjectConsumerControls.test_native_observation_requires_the_complete_domain_and_exact_exit",
+    "SelfhostObjectEvidenceControls.test_changed_compiler_source_or_object_is_not_the_selected_observation",
+    "SelfhostObjectEvidenceControls.test_incomplete_native_capture_and_stronger_scope_are_refused",
+    "SelfhostObjectEvidenceControls.test_pinned_selfhost_capture_is_accepted_as_bounded_evidence",
+    "SelfhostObjectEvidenceControls.test_unproved_foreign_or_extra_encoding_checks_are_refused",
+    "SelfhostScalarExecutionEvidenceControls.test_complete_original_pair_preserves_incomplete_cost_scope",
+    "SelfhostScalarExecutionEvidenceControls.test_execution_cli_keeps_both_original_control_scenarios_required",
+    "SelfhostScalarExecutionEvidenceControls.test_incomplete_rebound_or_full_rax_execution_observations_are_refused",
+    "SelfhostScalarExecutionEvidenceControls.test_profile_pair_completion_and_unknown_costs_cannot_be_promoted",
+    "SelfhostScalarExecutionEvidenceControls.test_same_checks_apply_to_each_future_lease_call",
+    "SelfhostScalarSharedEvidenceControls.test_changed_selection_bytes_or_scope_is_refused",
+    "SelfhostScalarSharedEvidenceControls.test_complete_observation_binds_both_actual_byte_inputs_and_original_queries",
+    "SelfhostScalarSharedEvidenceControls.test_incomplete_or_reordered_finite_obligations_are_refused",
+    "SourceImportBindingTests.test_actual_client_script_is_bound_even_when_git_status_hides_its_change",
+    "SourceImportBindingTests.test_clean_source_import_runs_with_a_new_empty_private_cache",
+    "SourceImportBindingTests.test_new_root_packages_and_directory_symlinks_are_refused",
+    "SourceImportBindingTests.test_preloaded_repository_modules_are_refused",
+    "SourceImportBindingTests.test_real_ignored_timestamp_valid_pyc_is_rejected_before_import",
+    "SourceImportBindingTests.test_selected_namespace_wins_over_an_external_regular_tools_package",
+    "SourceImportBindingTests.test_untracked_imports_and_extension_shadows_are_refused",
+    "TypedWorkspaceMcpSourceControls.test_absent_selection_preserves_default_and_full_selection_keeps_exact_values",
+    "TypedWorkspaceMcpSourceControls.test_all_partial_selections_are_refused_without_opening_files_or_processes",
+    "TypedWorkspaceMcpSourceControls.test_capture_binds_every_raw_member_and_rejects_execution_or_proof_upgrades",
+    "TypedWorkspaceMcpSourceControls.test_discovery_cannot_rebind_roles_cold_source_installation_or_execution",
+    "TypedWorkspaceMcpSourceControls.test_optional_cli_still_requires_the_original_real_hosted_guard",
+    "TypedWorkspaceMcpSourceControls.test_paths_pins_and_borrowed_profile_cannot_be_coerced_into_typed_selection",
+    "TypedWorkspaceMcpSourceControls.test_worker_report_is_bound_to_all_seven_values_original_request_and_response"
+  ],
+  "original58_all_present": true,
+  "new2_all_present": true,
+  "unittest": {
+    "tests": 60,
+    "seconds": "2.135",
+    "returncode": 0,
+    "status": "OK",
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "expectedFailures": 0,
+    "unexpectedSuccesses": 0
+  },
+  "child_seconds": 2.4422009508125484,
+  "total_seconds": 2.4722594511695206,
+  "cleanup": {
+    "ECHILD_claimed": false,
+    "detached_descendants_proved": false,
+    "leader_reaped": true,
+    "owned_group_absent": true
+  },
+  "original_streams": {
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "stderr": {
+      "bytes": 10840,
+      "sha256": "868ca7dfb8a5d1a86c04ad97fd797563410745577f845626abf0a887bf31bbe0",
+      "git_blob": "68d2ce42ebe9cf0b31c68098596bc304db5968d5"
+    }
+  },
+  "original_private_result": {
+    "bytes": 20616,
+    "sha256": "4a5764f6d09d7e566fa4055c04acc551883b340b15f19528d81942ca4765e103",
+    "git_blob": "da0254f3240420815b24d886ac2af8eb8a60437d"
+  },
+  "h_terminal": {
+    "state": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "cancelled": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    }
+  },
+  "boundaries": {
+    "original_MCP_failure_preserved": true,
+    "new_real_MCP": false,
+    "new_native": false,
+    "full_checkout_qualification": false,
+    "official_GHA_Python31410": false,
+    "local_Python3123": true,
+    "source_projection_only": true
+  },
+  "privacy": {
+    "private_host_paths_and_remote_job_identity_not_published": true,
+    "original_private_result_retained_privately": true,
+    "stderr_original_unmodified": true
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "schema": "hepta.audit.runtime-typed-context-refusal-order-independent-peer.v1",
+  "decision": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_SCOPE",
+  "input": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "bundle": {
+      "git_blob": "f0d74ba01a0b4fa70613f7aa99e37edfdfac680b",
+      "bytes": 718451,
+      "sha256": "43e732dd909641af95fe0c9ffdc67fec873439db9f1493500af7f6e240d486cb"
+    },
+    "source": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "16c5425a6af35bd9ea9462f8cf1cc6ca1bfa7f3b",
+      "tree": "16e8041212b436306e5ca96c670888e7347cc729",
+      "complete_base_git_projection": {
+        "bytes": 948737,
+        "sha256": "30ba81967e3ff695a4c305c98f8c5ea66e34b30c5663007a364dafc17bf54a11",
+        "git_blob": "82ede38ad43d356148ea1981c6cd0dcb2b2029fa"
+      },
+      "actual_commit_api": {
+        "bytes": 1503,
+        "sha256": "337fed5de5560d81384d629a71875839119d2f32e2b8ef34e263a0cc134341cd",
+        "git_blob": "097086db5fc4f6c456f340b099cebc70f0e65733"
+      },
+      "actual_full_tree_api": {
+        "bytes": 1828987,
+        "sha256": "59f73404ad6a339f7d29d62a70852c92c44058be15485a975a4b116b83731bb5",
+        "git_blob": "1227d97d3b852280f8d8cb295075c23c47819fd8"
+      },
+      "actual_full_tree_entries": 5950,
+      "truncated": false
+    },
+    "patch": {
+      "bytes": 16172,
+      "sha256": "566226bff9168ed48904b70b92252f6ed3e155167b4828a89ab016724da7547f",
+      "git_blob": "77bbd22eb21354e97488419a069fd8ae499f19b0"
+    }
+  },
+  "assigned_scope": [
+    "Two actual baseline files and complete three-hunk delta",
+    "One moved four-request refusal block, original conditions and improved mismatch diagnostics",
+    "Both complete new Source behavioral controls and preservation of original tests",
+    "Same actual Hepta ToolClient.call/Session.read/freeze seam",
+    "Original already executed two-file Source60 observation; no rerun"
+  ],
+  "mechanical": {
+    "base_tree": "16e8041212b436306e5ca96c670888e7347cc729",
+    "author_tree": "7d211640a0e35f3215b959799bce05591b1c3554",
+    "files": 5365,
+    "total_bytes": 163535073,
+    "strict_paths": 2,
+    "strict_hunks": 3,
+    "old_harness_byte_exact_after_inverse": true,
+    "old_tests_byte_exact": true,
+    "refusal_requests_conditions_byte_exact": true
+  },
+  "files": {
+    "tests/hia_native_helper_mcp_integration.py": {
+      "before": {
+        "bytes": 213416,
+        "sha256": "c14a3d2ec21c3abfcdf6836e50c3fd98cf43358c99b9a3046f167246a2c904ca",
+        "git_blob": "866e87b33872c738939a3eb8f45a4d8c60d557ee",
+        "mode": "100644"
+      },
+      "after": {
+        "bytes": 213886,
+        "sha256": "2a943819084badc019ce222f10c8cca7a7fe82aa71b6eb64e342bf65ac05a542",
+        "git_blob": "2a8bd98d5889b19f8b41631a31c36350692e45a0",
+        "mode": "100644"
+      }
+    },
+    "tests/test_hia_native_helper_mcp_integration.py": {
+      "before": {
+        "bytes": 88086,
+        "sha256": "f4686ed7ebb19956de8bb5852dd0ba680d0e47eb955fed5e539d944ef823b52b",
+        "git_blob": "c97d8eba58074d2e5a5c375f26cd8638b0e40f12",
+        "mode": "100644"
+      },
+      "after": {
+        "bytes": 98603,
+        "sha256": "c56c5e02b1ab74595fd5e581f22ba3fdd91d8fb329381763e8425ab72dece220",
+        "git_blob": "78646c04df18f9c9333168eb718d26381bda179a",
+        "mode": "100644"
+      }
+    }
+  },
+  "semantic_findings": [
+    "The original four requests and their order verify/evaluate/adopt/rollback are byte-identical after replacing only the mismatch diagnostic. They now execute immediately after successful emit and before first emitted build-receipt read.",
+    "The exact status rejected is still enforced by ToolClient.call; the unchanged scene predicate additionally requires E_HIA_TYPED_WORKSPACE_PROFILE and absence of result. E_HIA_BUDGET remains an error in this test, never a profile-refusal success.",
+    "All prior discovery, Core admission, actual byte readback, ten original raw members, unexecuted ELF equality, validation, and returned receipt fields survive byte-for-byte apart from location of the four calls and comment/diagnostic.",
+    "Context freeze origin and explicit max_total_wall_ms60000 are unchanged. Existing total45min, owner limits, server guard, implementation permissions and Rust/Hepta source are outside this two-test-file change and untouched.",
+    "Actual e639 Session.read sends catalog/artifact/max_bytes/cursor without context. Its max_bytes16384 here is a page size; the original eight-MiB artifact and64-MiB scene bounds remain.",
+    "Positive synthetic control reaches the existing first build-body read only after emit then all four exact refusals. The sentinel would expose the old order. It patches Popen to prevent a process and checks the complete original budget dictionary.",
+    "Negative synthetic cases independently refuse the budget error code and a profile-rejection response containing result. They check actual/expected diagnostic fields and stop after the first refusal; no fallback acceptance.",
+    "Original public user fields, seven administrator selection values, scopes and default-off behavior are unchanged. This change grants no target execution or adoption authority."
+  ],
+  "hepta_session_source": {
+    "git_blob": "198912e5a1f32c9fe83ac808a0de69ad3e8a9c44",
+    "mode": "100644",
+    "size": 21980,
+    "sha256": "edd4f6c4347febb929b3f9f858da4eeb399a76e154418d08b1c3609c3a7c49f8"
+  },
+  "source60_observation": {
+    "review": {
+      "bytes": 16211,
+      "sha256": "8e7676438313aeb37db4a43e7e72db25cec4c19889cce9c93e84fa71f015c8a8",
+      "git_blob": "c51134700f6fb041aa35e46134e404b605128a42"
+    },
+    "stderr": {
+      "bytes": 10840,
+      "sha256": "868ca7dfb8a5d1a86c04ad97fd797563410745577f845626abf0a887bf31bbe0",
+      "git_blob": "68d2ce42ebe9cf0b31c68098596bc304db5968d5"
+    },
+    "full_GET_hash_checked": true,
+    "stderr_exact_unique_ID_count": 60,
+    "every_line_ok": true,
+    "terminal": "Ran60 in2.135s;OK",
+    "original58_join": {
+      "old58": 58,
+      "all_old_in_actual": true,
+      "actual60": 60,
+      "unique": 60,
+      "new2": [
+        "TypedWorkspaceMcpSourceControls.test_context_budget_or_result_cannot_substitute_for_exact_profile_refusal",
+        "TypedWorkspaceMcpSourceControls.test_context_refusals_precede_immutable_build_readback_with_original_budget"
+      ]
+    },
+    "scope": "two frozen Python files, original58 plus2 Source controls only; not whole checkout/native/MCP qualification",
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "independent_rerun": false
+  },
+  "timing_boundary": {
+    "actual_server_created_ns_held": false,
+    "actual_remaining_at_emit_ns": null,
+    "measured_13_read_client_ns": "24842746841",
+    "remaining_subtracting_client_intervals_ns": "28462653286",
+    "meaning": "Upper bound from observed client intervals only; not exact service remainder and no guarantee new live requests finish within the original budget.",
+    "new_actual_MCP": null
+  },
+  "original_failure_retained": true,
+  "future_requirements": [
+    "Root source publication and new exact-pair MCP execution",
+    "Preserve original60-second server deadline and full emitted-body/readback/replay gates",
+    "Do not transfer local Python3.12.3 two-file Source60 to hostedPython3.14.10 or MCP qualification"
+  ],
+  "execution": {
+    "Python": 0,
+    "AST": 0,
+    "Source_reruns": 0,
+    "Native": 0,
+    "MCP": 0,
+    "Actions_calls": 0,
+    "original_logs": 0,
+    "refs": 0,
+    "only_Git_V8_reading_and_reconstruction": true
+  },
+  "privacy": "No private host/task/job/nonce or credential reproduced.",
+  "qualification_accepted": false
+}
