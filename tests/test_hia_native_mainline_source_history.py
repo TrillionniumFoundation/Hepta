@@ -195,5 +195,161 @@ class NominalOptimizationHistoryTests(unittest.TestCase):
         selected.verify()
 
 
+
+
+class CurrentSelfhostContinuationTests(unittest.TestCase):
+    def test_current_selfhost_replays_through_complete_public_parent(self):
+        name = history.SELFHOST_SPLIT_SOURCE
+        current = (ROOT / name).read_bytes()
+        original, continuation = history.SOURCE_CHAINS[name]
+        self.assertIs(original, history.MAINLINE_RELATIONS[name])
+        self.assertEqual(continuation["before"], original["after"])
+        self.assertEqual(history.SELFHOST_SPLIT_SOURCE_BASE["head"],
+                         "99883e5e8901b261f1ba12fde9a58fe3628ac4f7")
+        self.assertEqual(history.SELFHOST_SPLIT_PARENT_BASE["head"],
+                         "c4c165a7e2781669c50d25dd3923d8925ff903f7")
+        middle = history._project_row(name, current, continuation, reverse=True)
+        self.assertEqual(history.pin(middle), {
+            "bytes": 32286, "sha256": "e3da96289dc8ec038146618b30834dac78131500a214fa9e4261ded43e2e7299"})
+        self.assertEqual(history._project_row(name, middle, continuation, reverse=False), current)
+        self.assertEqual(history.forward(name, history.predecessor(name, current)), current)
+        record = history.MainlineHistory(ROOT).observation()
+        self.assertTrue(record["selfhost_source_split"]["source_data_only"])
+        self.assertFalse(record["native_execution_claimed"])
+
+    def test_current_selfhost_rejects_intermediate_mutated_and_mutable_inputs(self):
+        name = history.SELFHOST_SPLIT_SOURCE
+        current = (ROOT / name).read_bytes()
+        middle = history._project_row(name, current, history.SELFHOST_SPLIT_RELATION,
+                                      reverse=True)
+        for invalid in (middle, current + b"\n", bytes([current[0] ^ 1]) + current[1:],
+                        bytearray(current)):
+            with self.subTest(size=len(invalid), kind=type(invalid).__name__):
+                with self.assertRaises(ValueError):
+                    history.predecessor(name, invalid)
+        changed = deepcopy(history.SOURCE_CHAINS[name])
+        changed[-1]["splices"][0][0] += 1
+        with patch.dict(history.SOURCE_CHAINS, {name: changed}):
+            with self.assertRaisesRegex(ValueError, "registered whole-source relationships changed"):
+                history.predecessor(name, current)
+
+    def test_unknown_component_endpoint_is_rejected_before_retained_projection(self):
+        paths = (history.CUSTODY, history.CUSTODY_ENGINE, history.CUSTODY_HISTORY)
+        actual = {name: (ROOT / name).read_bytes() for name in paths}
+        changed = dict(actual)
+        changed[history.CUSTODY] += b"\n"
+        with self.assertRaisesRegex(ValueError, "explicit current component source relation required"):
+            history.custody_predecessor(changed[history.CUSTODY], changed.__getitem__)
+        previous = history.custody_predecessor(actual[history.CUSTODY], actual.__getitem__)
+        self.assertEqual(history.pin(previous), history.CUSTODY_PIN)
+
+    def test_current_test_source_has_exact_public_frozen_data_predecessor(self):
+        raw = (ROOT / history.SELFHOST_TEST_SOURCE).read_bytes()
+        previous = history.selfhost_test_predecessor(raw)
+        self.assertEqual(history.pin(raw), {
+            "bytes": 59793, "sha256": "6d1804336f2820520738c43a233afa52ce3109a48ce2399f19a7acfa592eefca"})
+        self.assertEqual(history.pin(previous), {
+            "bytes": 52005, "sha256": "779b1829875aeba75a24d27e6d17414a56b5b0ecc5bc72f94c70d53a4192ed6c"})
+        self.assertEqual(history._project_row(history.SELFHOST_TEST_SOURCE, previous,
+                                             history.SELFHOST_TEST_RELATION, reverse=False), raw)
+        for invalid in (previous, raw + b"\n", bytearray(raw)):
+            with self.subTest(size=len(invalid), kind=type(invalid).__name__):
+                with self.assertRaises(ValueError):
+                    history.selfhost_test_predecessor(invalid)
+        changed = deepcopy(history.SELFHOST_TEST_RELATION)
+        changed["splices"][0][0] += 1
+        with patch.object(history, "SELFHOST_TEST_RELATION", changed):
+            with self.assertRaisesRegex(ValueError, "registered selfhost test-source relationship changed"):
+                history.selfhost_test_predecessor(raw)
+
+    def test_retained_file_data_never_changes_actual_capture_or_production_root(self):
+        production_root = history.ROOT
+        with history.RetainedReaderControlFixture() as fixture:
+            name = history.SELFHOST_TEST_SOURCE
+            self.assertEqual(fixture.current[name], (ROOT / name).read_bytes())
+            self.assertEqual(fixture.physical.rows[name][0], fixture.current[name])
+            self.assertNotEqual(fixture.current[name], fixture.prepared[name])
+            self.assertEqual((fixture.root / name).read_bytes(), fixture.prepared[name])
+            self.assertIs(history.ROOT, production_root)
+            record = fixture.observation()
+            self.assertEqual(record["scope"], "ONE_EXPLICIT_RETAINED_SOURCE_DATA_CONTROL")
+            self.assertEqual(record["original_test"], history.RETAINED_CONTROL_ID)
+            for key in ("physical_capture_rewritten", "production_namespace_replaced",
+                        "current_selfhost_semantics_qualified",
+                        "historical_qualification_transferred", "whole_native_delivery_qualified"):
+                self.assertIs(record[key], False)
+            fixture.verify()
+        self.assertIs(history.ROOT, production_root)
+
+    def test_retained_fixture_rejects_map_and_staged_file_changes(self):
+        with history.RetainedReaderControlFixture() as fixture:
+            name = history.SELFHOST_TEST_SOURCE
+            original = fixture.prepared[name]
+            fixture.prepared[name] += b"\n"
+            try:
+                with self.assertRaisesRegex(ValueError, "complete current or retained source-control map changed"):
+                    fixture.verify()
+            finally:
+                fixture.prepared[name] = original
+            path = fixture.root / name
+            path.write_bytes(original + b"\n")
+            try:
+                with self.assertRaisesRegex(ValueError, "complete staged source-control input changed"):
+                    fixture.verify()
+            finally:
+                path.write_bytes(original)
+                path.chmod(0o644)
+            path.unlink()
+            try:
+                with self.assertRaisesRegex(ValueError, "retained source-control file inventory changed"):
+                    fixture.verify()
+            finally:
+                path.write_bytes(original)
+                path.chmod(0o644)
+            fixture.verify()
+
+    def test_retained_suite_restores_test_root_after_execution_error(self):
+        import sys
+        module = sys.modules[__name__]
+        original_root = module.ROOT
+        test = MainlineSourceHistoryTests(
+            "test_old_readers_fixtures_and_original_selfhost_test_source_remain_complete")
+        selected = history.RetainedReaderControlSuite(test)
+
+        def fail(result):
+            self.assertNotEqual(module.ROOT, original_root)
+            self.assertEqual(history.ROOT, original_root)
+            raise RuntimeError("injected original control execution failure")
+
+        with patch.object(test, "run", side_effect=fail):
+            with self.assertRaisesRegex(RuntimeError, "injected original control execution failure"):
+                selected.run(unittest.TestResult())
+        self.assertIs(module.ROOT, original_root)
+        self.assertEqual(history.ROOT, original_root)
+
+    def test_original_control_bodies_and_all_test_identities_are_preserved(self):
+        raw = (ROOT / history.CONTROL_SOURCE).read_bytes()
+        definitions = history.checked_original_control_definitions(raw)
+        changed = raw.replace(b"self.assertEqual(len(previous), 3)",
+                              b"self.assertEqual(len(previous), 2)", 1)
+        self.assertNotEqual(changed, raw)
+        with self.assertRaisesRegex(ValueError, "complete original source-control definitions changed"):
+            history.checked_original_control_definitions(changed)
+        self.assertEqual(set(definitions), {
+            "MainlineSourceHistoryTests", "NominalOptimizationHistoryTests"})
+        loader = unittest.TestLoader()
+        suite = unittest.TestSuite((
+            loader.loadTestsFromTestCase(MainlineSourceHistoryTests),
+            loader.loadTestsFromTestCase(NominalOptimizationHistoryTests)))
+        selected = history.declared_source_control_suite(suite)
+        self.assertEqual(selected.countTestCases(), 12)
+        with self.assertRaisesRegex(ValueError, "complete original source-control inventory changed"):
+            history.declared_source_control_suite(unittest.TestSuite())
+
+
+def load_tests(loader, tests, pattern):
+    return history.declared_source_control_suite(tests)
+
+
 if __name__ == "__main__":
     unittest.main()

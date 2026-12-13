@@ -1397,9 +1397,8 @@ class SourceFixture:
                 component = actual[name]
                 row = relations[name]
                 require(row['path'] == name, 'public support relation path differs')
-                if pin(component) != row['after']:
-                    from tools import hia_current_generation_component_package as current_component
-                    component = current_component.retained_component_source(ROOT, name, component, self.read)
+                require(pin(component) == row['after'],
+                        'explicit current component source relation required: ' + name)
                 prepared[name] = splices.project(component, row, reverse=True)
                 require(splices.project(prepared[name], row, reverse=False) == component,
                         'complete public support forward replay differs: ' + name)

@@ -4811,6 +4811,8 @@ SOURCE_FILES = (
     'hepta/hia_sealed_execution.py',
     'tools/hia_scalar_workspace_native_prepare.py',
     'tests/test_hia_scalar_workspace_native_prepare.py',
+    'tools/export_hia_scalar_workspace_bootstrap.py',
+    'tests/test_hia_scalar_workspace_export.py',
 )
 
 
