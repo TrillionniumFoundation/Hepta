@@ -1,0 +1,90 @@
+[
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests"
+    ],
+    "input_sha256": null,
+    "label": "delivery",
+    "returncode": 0,
+    "stderr_sha256": "1af1b561855d4f79d438494545452cdcc4099bb768f7ccc555af5b19b7c59375",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wall_seconds": 2.123690829030238
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "tools/build_hia_selfhost_keyword_bundle.py",
+      "--compiler",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.cold/qualification.evidence/B3.image.bin",
+      "--cold-report",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.json",
+      "--output",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/keyword-public-v1/build-flat",
+      "--output-format",
+      "flat"
+    ],
+    "input_sha256": null,
+    "label": "builder-flat",
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "1769d8c13c9b706c2759560e3ddc4ced1f23bfff44965e89f8febaf8ece7a0ea",
+    "wall_seconds": 0.704513423028402
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "tools/build_hia_selfhost_keyword_bundle.py",
+      "--compiler",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.cold/qualification.evidence/B3.image.bin",
+      "--cold-report",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.json",
+      "--output",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/keyword-public-v1/build-elf-object",
+      "--output-format",
+      "elf-object"
+    ],
+    "input_sha256": null,
+    "label": "builder-elf-object",
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "972394e4dd88687635394ff785e88546480af53920626a26af37ac3b378db46f",
+    "wall_seconds": 0.7342783570056781
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "tools/build_hia_selfhost_keyword_bundle.py",
+      "--compiler",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.cold/qualification.evidence/B3.image.bin",
+      "--cold-report",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.json",
+      "--output",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/keyword-public-v1/build-elf-executable",
+      "--output-format",
+      "elf-executable"
+    ],
+    "input_sha256": null,
+    "label": "builder-elf-executable",
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "45830390e757460e1b89deede70195abbfa872dd9253e394e7631b8c79892a57",
+    "wall_seconds": 0.754871211014688
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/keyword-public-v1/build-elf-executable/hia-keyword-compile.elf"
+    ],
+    "input_sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae",
+    "label": "public-executable-bytesum",
+    "returncode": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "96c5ae0234e2e093f5e009a173a98fbd4a32b7b9392deb8fc32c20afd1622aeb",
+    "wall_seconds": 0.0028428080258890986
+  }
+]

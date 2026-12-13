@@ -1,0 +1,68 @@
+[
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "tools/build_hia_scalar_leaf_native.py",
+      "--compiler",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.cold/qualification.evidence/B3.image.bin",
+      "--cold-report",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/cold-v1/cold.json",
+      "--output",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/leaf-producer-handoff-v1/producer"
+    ],
+    "label": "build",
+    "returncode": 0,
+    "timeout_seconds": 120
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "-m",
+      "hepta.hia_agent_worker",
+      "--installation-manifest"
+    ],
+    "label": "installation-default-hosted",
+    "returncode": 0,
+    "timeout_seconds": 30
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "-m",
+      "hepta.hia_agent_worker",
+      "--installation-manifest",
+      "--selfhost-compiler-manifest",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/leaf-producer-handoff-v1/producer/producer-manifest.json",
+      "--selfhost-compiler-sha256",
+      "2250441ed39644844b5c0ad042b69e140de41bb5ad50158867904c7422bd3845",
+      "--selfhost-delivery-profile",
+      "selfhost-scalar-leaf-v1"
+    ],
+    "label": "installation-leaf-delivery",
+    "returncode": 0,
+    "timeout_seconds": 30
+  },
+  {
+    "argv": [
+      "$TASK_ROOT/audit-venv/bin/python",
+      "-B",
+      "-m",
+      "hepta.hia_agent_worker",
+      "--installation-manifest",
+      "--selfhost-compiler-manifest",
+      "$TASK_ROOT/evidence/native-backend/common-7e9761f6/leaf-producer-handoff-v1/producer/producer-manifest.json",
+      "--selfhost-compiler-sha256",
+      "2250441ed39644844b5c0ad042b69e140de41bb5ad50158867904c7422bd3845",
+      "--selfhost-delivery-profile",
+      "selfhost-scalar-leaf-v1",
+      "--selfhost-execution-profile",
+      "selfhost-scalar-leaf-execution-v1"
+    ],
+    "label": "installation-leaf-execution",
+    "returncode": 0,
+    "timeout_seconds": 30
+  }
+]
