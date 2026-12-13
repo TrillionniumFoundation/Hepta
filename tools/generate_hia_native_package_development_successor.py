@@ -47,22 +47,33 @@ def predecessors(physical):
         successor.require(successor.pin(raw) == expected, 'complete predecessor relation changed: ' + name)
         inputs[name] = raw
     successor.checked_catalog_additions(lambda name: inputs[name])
-    from tools import hia_native_final_source_profile as final
-    borrowed, primitive, public = (json.loads(inputs[name]) for name in (
+    retained = successor.checked_retained_catalog_comparison(
+        git('show', successor.SCALAR_CATALOG_SOURCE_BASE['head'] + ':' + successor.PROFILE))
+    legacy_raw = (ROOT / successor.original.PROFILE).read_bytes()
+    successor.require(successor.pin(legacy_raw) == successor.IMMUTABLE[successor.original.PROFILE],
+                      'complete original optional comparison differs')
+    legacy = json.loads(legacy_raw, object_pairs_hook=successor.pairs)
+    borrowed, primitive = (json.loads(inputs[name]) for name in (
         'tests/fixtures/hia_typed_borrowed_package_source_successor_v1.json',
-        'tests/fixtures/hia_primitive_archive_package_source_successor_v1.json',
-        'tests/fixtures/hia_public_typed_native_package_source_successor_v1.json'))
+        'tests/fixtures/hia_primitive_archive_package_source_successor_v1.json'))
     result = {}
     for name in successor.COMPARISONS:
         raw = physical[name]
         if name == successor.SOURCE:
             layers = (primitive, borrowed)
         else:
-            operation = 'inverse_cold' if name == successor.COLD_FILES else 'inverse_authority'
-            raw = successor.catalog_predecessor(raw, cold=name == successor.COLD_FILES)
-            raw = getattr(final, operation)(raw)
-            raw = getattr(final.previous, operation)(raw)
-            layers = (public, borrowed)
+            # The actual stage-37 author no longer has the old final reader's
+            # stage-36 pin. Preserve that reader and use its already frozen
+            # whole catalog relation only in this named historical data domain.
+            successor.catalog_predecessor(raw, cold=name == successor.COLD_FILES)
+            current = successor.scalar_catalog_predecessor(raw, cold=name == successor.COLD_FILES)
+            row = retained['source_relations'][name]
+            prior = successor.engine.project(current, row, reverse=True)
+            successor.require(successor.engine.project(prior, row, reverse=False) == current
+                              and successor.history.pin(prior) == legacy['unchanged_inputs'][name],
+                              'complete retained public catalog replay differs: ' + name)
+            result[name] = prior
+            continue
         for layer in layers:
             row = layer['source_relations'][name]
             prior = successor.engine.project(raw, row, reverse=True)

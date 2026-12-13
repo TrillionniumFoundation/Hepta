@@ -1,4 +1,4 @@
-"""Exact package comparisons after six development and one native catalog addition.
+"""Exact package comparisons after six development and six native catalog additions.
 
 Physical captures remain current. Only the named retained optional-target
 comparison receives a materialized historical data view. Current native
@@ -30,7 +30,7 @@ PROFILE = 'tests/fixtures/hia_native_package_development_successor_v1.json'
 PROFILE_PIN = {'bytes': 38764, 'sha256': '98c1b4d19faeeb436a2d01d7b7b09b696ab90f1f2889150443b7f30f045cd8e9'}
 BASE_COMMIT = '589b7f63c4d0942660a85b42ebb1c3e651b4519b'
 SCHEMA = 'hepta.hia.native-package-development-comparison-successor.v1'
-SCOPE = 'EXACT_SIX_DEVELOPMENT_ADDITIONS_ONE_NATIVE_CATALOG_ADDITION_AND_RETAINED_OPTIONAL_COMPARISONS'
+SCOPE = 'EXACT_SIX_DEVELOPMENT_ONE_CONSTRUCTOR_AND_FIVE_SCALAR_NATIVE_ADDITIONS_WITH_SEPARATE_AUTHORING_CUSTODY'
 STATUS = 'SOURCE_COMPARISON_ONLY_NATIVE_QUALIFICATION_HOLD'
 SOURCE = original.SOURCE
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
@@ -51,12 +51,44 @@ CATALOG_PARENT_PIN = {'bytes': 29496, 'sha256': '10983805900ade33584da6410e737f4
 CATALOG_ADDITION_PINS = {
     'docs/HIA_CURRENT_CONSTRUCTOR_CONSUMERS_V1.json': {'bytes': 3638, 'sha256': '3e67b022392291e7d81beb11d27eee670b5769c9da744310374f09f2be570134'},
 }
-CATALOG_INPUTS = (CATALOG_PARENT, *CATALOG_ADDITION_PINS)
+SCALAR_NATIVE_INPUT_PINS = {
+    'examples/hia_bootstrap/release_stage_scalar_workspace.hiastd': {'bytes': 19175, 'sha256': '31d24d8a4322179c6b338b73d39d2684e4714871c3a62d9182212f72cb594abd'},
+    'examples/hia_bootstrap/scalar_module_object.hepta': {'bytes': 251931, 'sha256': 'd614d4493f49be1d4c0723c7ae5c4a68ff26626ed85533e58995e7903e1e6d06'},
+    'examples/hia_bootstrap/scalar_workspace_pipeline_packer.hepta': {'bytes': 30552, 'sha256': 'b9c2b39b460226a767d020bc04193652ad782baa7beae7bf251e5129905b52d0'},
+    'examples/hia_bootstrap/scalar_workspace_projector.hepta': {'bytes': 328432, 'sha256': 'd9a5e68ab9602b88ac16db4471d3536c6f9aa591a0ef813a109eb4a0ee87974b'},
+    'tools/hia_scalar_workspace_pipeline.S': {'bytes': 5617, 'sha256': 'b1a9ab71894b3b6ce3a37b3a7c3571a9e350fa06dd577029e9acfa850457c6f4'},
+}
+SCALAR_AUTHORING_INPUT_PINS = {
+    'tests/test_hia_scalar_workspace_pipeline.py': {'bytes': 50417, 'sha256': '7ffecca418cc5765461b7bc24fad7f857116ae1a97897ee31b696143d133df3b'},
+    'tools/generate_hia_scalar_module_object.py': {'bytes': 25020, 'sha256': '0b6170a442286b0193a5d3084b5433835725ac1af0db0ea435825c8a7a1b7999'},
+    'tools/generate_hia_scalar_workspace_pipeline.py': {'bytes': 7057, 'sha256': '6c529e3b84a3a3266d2a806862ae2b978cf5441d14d028df5dba0727e36be1d6'},
+    'tools/generate_hia_scalar_workspace_projector.py': {'bytes': 13807, 'sha256': '4b8b35e21dbb8568008f4932a469c8c94c004f665671aa830808aef094a4116b'},
+    'tools/generate_hia_scalar_workspace_release.py': {'bytes': 3895, 'sha256': '37937c8886c08e8ec52f6994ce3b521ce611fe3c600c179dd211525fa2416888'},
+    'tools/hia_scalar_module_support.py': {'bytes': 34917, 'sha256': '845e2352a9380108ff7f04c46bc9b9a10a57e27893bb7696c81bc636b04124a1'},
+}
+SCALAR_CATALOG_SOURCE_BASE = {
+    'head': '8581a15c30d21cc0d5b791377ef7511a88c09d8b',
+    'tree': '2cd129706f6483f99592492ec00e69a5da5fc65e',
+}
+CATALOG_COMPARISON_PIN = {'bytes': 38764, 'sha256': '98c1b4d19faeeb436a2d01d7b7b09b696ab90f1f2889150443b7f30f045cd8e9'}
+CATALOG_COMPARISON_SOURCE_BASE = {
+    'head': 'af2c61d3ca027c6c303937c16d6190d98cb0a417',
+    'tree': '85329a94cc449091f20970301bf16a8ffee87ad6',
+}
+SCALAR_CATALOG_BASE_PINS = {
+    AUTHORITY: {'bytes': 112913, 'sha256': 'ed079d9b3b3065d89809dc9ed838ad9ac2da9c2331234bd5b244dd79d6716476'},
+    COLD_FILES: {'bytes': 112891, 'sha256': 'dbaba71fdd1454c75562a413bda4b44e878b26b868153daa7ef9ed0cff7024e4'},
+}
+CATALOG_INPUTS = (CATALOG_PARENT, *CATALOG_ADDITION_PINS,
+                  *SCALAR_NATIVE_INPUT_PINS, *SCALAR_AUTHORING_INPUT_PINS)
 RETAINED_NATIVE_SOURCE_COUNT = 1878
-CURRENT_NATIVE_SOURCE_COUNT = RETAINED_NATIVE_SOURCE_COUNT + len(CATALOG_ADDITION_PINS)
+SCALAR_PARENT_SOURCE_COUNT = RETAINED_NATIVE_SOURCE_COUNT + len(CATALOG_ADDITION_PINS)
+CURRENT_NATIVE_SOURCE_COUNT = SCALAR_PARENT_SOURCE_COUNT + len(SCALAR_NATIVE_INPUT_PINS)
 PARENTS = {
     CATALOG_PARENT: CATALOG_PARENT_PIN,
     **CATALOG_ADDITION_PINS,
+    **SCALAR_NATIVE_INPUT_PINS,
+    **SCALAR_AUTHORING_INPUT_PINS,
     'tools/hia_native_final_source_profile.py': {'bytes': 16473, 'sha256': 'd3c5d9fdc5e8c5da995384590fa14a6d96ed0cf2c42c52523d9743f9d2cca196'},
     'tools/hia_native_retirement_source_profile.py': {'bytes': 15692, 'sha256': '6ea29caea5e8a193dda25724e5d1d83a9e8f76db7aec025d0376f438fb677516'},
     'docs/HIA_NATIVE_SOURCE_COMPOSITION.json': {'bytes': 8172, 'sha256': '1a67fbc4f09a40e8c61f26344446cc98f686c319a098466573d3fa30a5849e06'},
@@ -126,13 +158,83 @@ def checked_catalog_additions(read):
             and selected['profile'] == 'constructor-dispatch-v99'
             and selected['additions'] == CATALOG_ADDITION_PINS,
             'constructor catalog additions differ from their complete source relation')
-    for name, expected in CATALOG_ADDITION_PINS.items():
+    for name, expected in (CATALOG_ADDITION_PINS | SCALAR_NATIVE_INPUT_PINS
+                           | SCALAR_AUTHORING_INPUT_PINS).items():
         require(pin(read(name)) == expected,
-                'complete constructor catalog addition differs: ' + name)
+                'complete current catalog or authoring addition differs: ' + name)
+
+
+def checked_retained_catalog_comparison(raw):
+    """Read the exact public B comparison data, authored from public source A."""
+    require(pin(raw) == CATALOG_COMPARISON_PIN,
+            'complete retained public catalog comparison differs')
+    value = json.loads(raw, object_pairs_hook=pairs)
+    require(canonical(value) == raw and value['schema'] == SCHEMA
+            and value['scope'] == 'EXACT_SIX_DEVELOPMENT_ADDITIONS_ONE_NATIVE_CATALOG_ADDITION_AND_RETAINED_OPTIONAL_COMPARISONS'
+            and value['status'] == STATUS and value['qualification'] == QUALIFICATION
+            and value['base_commit'] == BASE_COMMIT
+            and value['source_base'] == CATALOG_COMPARISON_SOURCE_BASE
+            and set(value['source_relations']) == set(COMPARISONS + CONTROLS),
+            'retained public catalog comparison scope differs')
+    for name, expected in SCALAR_CATALOG_BASE_PINS.items():
+        require(value['source_relations'][name]['path'] == name
+                and value['source_relations'][name]['after'] == expected,
+                'complete retained catalog comparison endpoint differs: ' + name)
+    return value
+
+
+def scalar_catalog_predecessor(raw, *, cold):
+    """Remove exactly five complete scalar inputs to the public whole catalog."""
+    require(type(raw) is bytes, 'complete immutable scalar catalog required')
+    value = json.loads(raw, object_pairs_hook=pairs)
+    key = 'files' if cold else 'paths'
+    fields = {'schema', 'mode', 'files'} if cold else {'schema', 'paths'}
+    schema = ('hepta.hia.native-source-files.v1' if cold
+              else 'hepta.hia.native-source-authority.v1')
+    names = value.get(key) if type(value) is dict else None
+    require(type(value) is dict and set(value) == fields and value['schema'] == schema
+            and (not cold or value['mode'] == 'native_only')
+            and type(names) is list and all(type(name) is str for name in names)
+            and len(names) == CURRENT_NATIVE_SOURCE_COUNT - int(cold)
+            and names == sorted(set(names)) and canonical(value) == raw
+            and set(SCALAR_NATIVE_INPUT_PINS) <= set(names)
+            and not set(SCALAR_AUTHORING_INPUT_PINS) & set(names)
+            and ((CONTRACT not in names) if cold else (CONTRACT in names)),
+            'complete current scalar catalog domain differs')
+    parent = canonical(dict(value, **{key: [name for name in names
+                                           if name not in SCALAR_NATIVE_INPUT_PINS]}))
+    require(pin(parent) == SCALAR_CATALOG_BASE_PINS[COLD_FILES if cold else AUTHORITY],
+            'complete public scalar catalog predecessor differs')
+    before = json.loads(parent, object_pairs_hook=pairs)
+    replay = canonical(dict(before, **{key: sorted([*before[key], *SCALAR_NATIVE_INPUT_PINS])}))
+    require(replay == raw, 'complete scalar catalog forward replay differs')
+    return parent
+
+
+def checked_scalar_membership(authority, cold, manifest, source_files):
+    """Keep the real five native and six host inputs in their declared domains."""
+    from tools import hia_native_package_custody as custody
+    native, host = set(SCALAR_NATIVE_INPUT_PINS), set(SCALAR_AUTHORING_INPUT_PINS)
+    require(type(authority) is list and type(cold) is list
+            and type(manifest) is bytes and type(source_files) is tuple
+            and native <= set(authority) & set(cold)
+            and not host & (set(authority) | set(cold))
+            and not (native | host) & (set(custody.DEVELOPMENT_PACKAGE_SOURCES)
+                                      | set(custody.OPTIONAL_TARGET_SOURCES)
+                                      | set(custody.HOST_TRANSPORT_INCLUDES))
+            and all(Path(name).suffix == '.py' for name in host),
+            'scalar native and host package input domains differ')
+    lines = manifest.decode('utf-8').splitlines()
+    require(all(not line.strip() or line.startswith('#') or line.startswith('include ')
+                for line in lines), 'current scalar package manifest is not explicit')
+    for name in sorted(native | host):
+        require(lines.count('include ' + name) == 1 and source_files.count(name) == 1,
+                'current scalar input is not registered exactly once: ' + name)
 
 
 def catalog_predecessor(raw, *, cold):
-    """Undo only the named catalog addition, preserving the complete old endpoint."""
+    """Replay the five scalar and one constructor additions as distinct layers."""
+    raw = scalar_catalog_predecessor(raw, cold=cold)
     from tools import hia_native_final_source_profile as final
     require(type(raw) is bytes, 'complete immutable current catalog required')
     value = json.loads(raw, object_pairs_hook=pairs)
@@ -144,7 +246,7 @@ def catalog_predecessor(raw, *, cold):
     require(type(value) is dict and set(value) == fields and value['schema'] == schema
             and (not cold or value['mode'] == 'native_only')
             and type(names) is list and all(type(name) is str for name in names)
-            and len(names) == CURRENT_NATIVE_SOURCE_COUNT - int(cold)
+            and len(names) == SCALAR_PARENT_SOURCE_COUNT - int(cold)
             and names == sorted(set(names)) and canonical(value) == raw
             and set(CATALOG_ADDITION_PINS) <= set(names)
             and ((CONTRACT not in names) if cold else (CONTRACT in names)),
@@ -280,7 +382,11 @@ class Comparison:
             'comparison_inputs': {name: pin(raw) for name, raw in self.previous.items()},
             'complete_inverse_and_forward_replay_verified': True,
             'original_development_count': 22, 'current_development_count': 28,
-            'additional_development_paths': list(ADDITIONS), 'qualification': dict(QUALIFICATION),
+            'additional_development_paths': list(ADDITIONS),
+            'scalar_native_additions': list(SCALAR_NATIVE_INPUT_PINS),
+            'scalar_host_authoring_additions': list(SCALAR_AUTHORING_INPUT_PINS),
+            'scalar_catalog_predecessor': dict(SCALAR_CATALOG_SOURCE_BASE),
+            'qualification': dict(QUALIFICATION),
         }
         self._review = canonical(self.review)
         self.verify()
@@ -406,6 +512,7 @@ def current_inventory_observation(root=ROOT):
             'current development sources overlap another source domain')
     manifest = capture.take('MANIFEST.in')
     capture.take('tools/hia_selfhost_contract.py')
+    checked_scalar_membership(authority, cold, manifest, SOURCE_FILES)
     lines = manifest.decode().splitlines()
     names = [custody._name(line[8:]) for line in lines if line.startswith('include ')]
     require(all(not line.strip() or line.startswith('#') or line.startswith('include ') for line in lines),
@@ -435,6 +542,8 @@ def current_inventory_observation(root=ROOT):
     selected.verify()
     return {'schema': SCHEMA + '.current-observation', 'status': STATUS,
             'development_count': len(expected), 'additional_development_paths': list(ADDITIONS),
+            'scalar_native_additions': list(SCALAR_NATIVE_INPUT_PINS),
+            'scalar_host_authoring_additions': list(SCALAR_AUTHORING_INPUT_PINS),
             'native_source_count': len(authority), 'cold_source_count': len(cold),
             'retained_contract_source_count': len(json.loads(contract_raw)['source_identity']['files']),
             'contract_status': contract_status, 'contract_refusal': reason,

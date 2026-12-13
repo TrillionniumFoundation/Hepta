@@ -27,6 +27,7 @@ PYTHON_OWNERS = (
     'hia_agent_typed_workspace.py', 'hia_typed_workspace_worker_bundle.py',
     'hia_nominal_program_native.py',
     'hia_program_selfhost.py',
+    'hia_selected_input.py', 'hia_process_ownership.py', 'hia_sealed_execution.py',
     'hia_typed_current_worker_bundle.py', 'hia_worker_store_profile.py',
 )
 

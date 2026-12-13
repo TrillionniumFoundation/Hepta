@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "0f399058f3c0ee8cd27760cb58e5d1236e9feba877e44c3f656a8d3807ae7ef0",
+  "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "e24741a9b2d5e183d099676dac0e68b3c00e472cb99f03a6f322dfca54dbc243",
+  "generator_sha256": "fcc152b61c8413452f6d5329609db40b185df769bcc9c1bc54f0ec4382bc1c4a",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 103,
+  "check_count": 112,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -207,6 +207,51 @@
     },
     {
       "case": "hia_rollback.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.import_format.hia-asm.v1",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.core-json",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.typed-workspace-json.v3",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.import_format.typed-workspace-json.v6",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v5'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v7'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.V6'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_import_format.'typed-workspace-json.v6\\n'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.reject_missing_import_format",
       "passed": true,
       "expected": "reject"
     },

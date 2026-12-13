@@ -279,7 +279,8 @@ def run_workspace(product, raw):
              and active.typed_program() is product, 'typed program differs from the current Worker')
     source_names = ('hia_typed_program_worker_runner.py', 'hia_typed_program_worker_bundle.py',
                     'hia_typed_native_product.py', 'hia_typed_native_coordinator.py',
-                    'hia_program_selfhost.py', 'hia_native_helpers.py')
+                    'hia_program_selfhost.py', 'hia_native_helpers.py',
+                    'hia_selected_input.py', 'hia_process_ownership.py', 'hia_sealed_execution.py')
     loaded = loaded_source_identity(__name__, source_names)
     identity = _product_identity(product)
     executable = product.executable

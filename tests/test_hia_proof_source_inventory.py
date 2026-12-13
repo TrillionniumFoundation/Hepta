@@ -61,6 +61,17 @@ COMMENT_TARGETS = (
     "hia_program_composite.py",
     "hia_composite_types_native.py",
     "hia_native_admission_io.py",
+    "hia_process_ownership.py",
+    "hia_sealed_execution.py",
+    "hia_program_selfhost.py",
+    "hia_nominal_selection.py",
+    "hia_release_image_custody.py",
+    "hia_selected_input.py",
+    "hia_typed_current_worker_bundle.py",
+    "hia_typed_native_coordinator.py",
+    "hia_typed_native_product.py",
+    "hia_typed_program_worker_bundle.py",
+    "hia_typed_workspace_worker_bundle.py",
 )
 PRELUDE = r'''
 from hashlib import sha256

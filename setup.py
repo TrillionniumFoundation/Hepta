@@ -81,7 +81,7 @@ def executable_capture_resources(existing):
 
 def nominal_program_resources(existing):
     """Copy the complete nominal program's explicit source custody resources."""
-    tree = ast.parse((ROOT / 'hepta/hia_nominal_program_native.py').read_text())
+    tree = ast.parse((ROOT / 'hepta/hia_nominal_selection.py').read_text())
     declarations = [node for node in tree.body if isinstance(node, ast.Assign)
                     and any(isinstance(target, ast.Name) and target.id == 'PACKAGE_RESOURCES'
                             for target in node.targets)]

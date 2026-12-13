@@ -26,7 +26,7 @@
   "tools": [
     {
       "name": "hia_describe",
-      "description": "Discover the exact HIA language and direct-backend contracts before authoring code. Read the compact manifest first, then request definitions/examples by section and cursor. Language support and qualified native target support are separate. Returned digests identify retained contracts; they are not execution permissions.",
+      "description": "Discover exact HIA language and backend contracts before authoring code. Read the manifest and issued version resources with hia_read pagination. Primitive language, selected native capability and qualified target support are separate. For typed-workspace-json.v3 or typed-workspace-json.v6, request language/examples using the exact hepta.hia.core-workspace.v3 or .v6 schema. The v6 index names complete guide, examples and current Worker capability artifacts; metadata grants no execution authority.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2173,7 +2173,7 @@
     },
     {
       "name": "hia_candidate",
-      "description": "Create an isolated candidate by importing source or applying an exact-base structured Core patch from a retained artifact. Existing HIA patch schemas define permitted edits and interface policy. Recheck the whole resulting Core. Success means admission only; it does not prove equivalence, execute native code, or adopt the candidate. Reuse a request key only with identical arguments.",
+      "description": "Create an isolated candidate from a retained source artifact or exact-base Core patch. Success admits the resulting Core; it does not prove equivalence, execute the admitted program or adopt it. Reuse a request key only with identical arguments. typed-workspace-json.v3 retains its six-helper/complete-nominal Worker contract. typed-workspace-json.v6 requires a separately pinned whole native program and the same Worker nominal authority. Read its issued version index and complete artifacts first. Diagnostics bind exact workspace/Core bytes; later patches inherit no proof.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2216,7 +2216,9 @@
                     "type": "string",
                     "enum": [
                       "hia-asm.v1",
-                      "core-json"
+                      "core-json",
+                      "typed-workspace-json.v3",
+                      "typed-workspace-json.v6"
                     ]
                   },
                   "source": {

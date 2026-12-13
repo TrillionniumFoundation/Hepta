@@ -4789,6 +4789,26 @@ SOURCE_FILES = (
     'tools/hia_aarch64_main_fixtures.py',
     'tools/qualify_hia_aarch64_main.py',
     'docs/HIA_DIRECT_AARCH64_MAIN.md',
+    # Native typed workspace product and its complete authoring controls.
+    'examples/hia_bootstrap/release_stage_scalar_workspace.hiastd',
+    'examples/hia_bootstrap/scalar_module_object.hepta',
+    'examples/hia_bootstrap/scalar_workspace_pipeline_packer.hepta',
+    'examples/hia_bootstrap/scalar_workspace_projector.hepta',
+    'tests/test_hia_scalar_workspace_pipeline.py',
+    'tools/generate_hia_scalar_module_object.py',
+    'tools/generate_hia_scalar_workspace_pipeline.py',
+    'tools/generate_hia_scalar_workspace_projector.py',
+    'tools/generate_hia_scalar_workspace_release.py',
+    'tools/hia_scalar_module_support.py',
+    'tools/hia_scalar_workspace_pipeline.S',
+    'hepta/hia_selected_input.py',
+    'hepta/hia_nominal_selection.py',
+    'hepta/hia_release_image_custody.py',
+    'tests/test_hia_custody_leaf.py',
+    'tests/test_hia_native_package_resources.py',
+    'tests/test_hia_published_native_source_binding.py',
+    'hepta/hia_process_ownership.py',
+    'hepta/hia_sealed_execution.py',
 )
 
 

@@ -13,6 +13,10 @@ MAGIC = int.from_bytes(b'HIAWEP01', 'little')
 CONFIG_MAGIC = int.from_bytes(b'HIAWEC01', 'little')
 # The six-argument entry takes argv and the bound configuration in separate
 # borrowed buffers. Only the caller-selected state root passes to the Worker.
+# Identity admission accepts the manifest flag before or after the same bound
+# helper options. The latter is the hosted Worker's controller argv order.
+# Request admission also accepts helpers, state, stdin, then the bound identity
+# and artifact-root vector. Both orders compare the same immutable values.
 POLICY = '''
 def admit(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if length(o) == 16:
@@ -42,11 +46,20 @@ def admit(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     p = 0
     if match(s,w,0,72):
         p = get(w,get(w,72))
-    if suffix(s,w,p,96,end) or bound_suffix(s,w,p,88,end):
+    if suffix(s,w,p,96,end) or bound_suffix(s,w,p,88,end) or bound_suffix_last(s,w,p,88,end):
         return 2
+    if controller_request(s,o,w,p,end):
+        return 1
     if match(s,w,p,80) == False:
         return 0
-    p = p+get(w,get(w,80))
+    root = p+get(w,get(w,80))
+    after = state_root_end(s,root,end)
+    if after == 0 or bound_suffix(s,w,after,64,end) == False:
+        return 0
+    put(o,0,root)
+    return 1
+
+def state_root_end(s:readbuf,p:u64,end:u64) -> u64:
     if p+1 >= end or byte(s,p) != 47 or byte(s,p+1) == 0:
         return 0
     root = p
@@ -59,10 +72,7 @@ def admit(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
             if n == 0 or (n == 1 and byte(s,part) == 46) or (n == 2 and byte(s,part) == 46 and byte(s,part+1) == 46):
                 return 0
             if c == 0:
-                if bound_suffix(s,w,p+1,64,end) == False:
-                    return 0
-                put(o,0,root)
-                return 1
+                return p+1
             part = p+1
         p = p+1
     return 0
@@ -95,6 +105,117 @@ def bound_suffix(s:readbuf,w:mutbuf,p:u64,slot:u64,end:u64) -> bool:
     p = p+profile
     i = 0
     while i < z-8-before:
+        if byte(s,p+i) != byte(w,q+i):
+            return False
+        i = i+1
+    return True
+
+
+def bound_suffix_last(s:readbuf,w:mutbuf,p:u64,slot:u64,end:u64) -> bool:
+    q = get(w,slot)
+    z = get(w,q)
+    if z < 8 or p > end:
+        return False
+    before = get(w,q+8)
+    profile = length(s)-8-end
+    if before > z-8 or z-8+profile != end-p:
+        return False
+    q = q+16
+    first = 0
+    while first < before and byte(w,q+first) != 0:
+        first = first+1
+    if first == before:
+        return False
+    first = first+1
+    i = first
+    while i < before:
+        if byte(s,p+i-first) != byte(w,q+i):
+            return False
+        i = i+1
+    p = p+before-first
+    i = 0
+    while i < profile:
+        if byte(s,p+i) != byte(s,end+i):
+            return False
+        i = i+1
+    p = p+profile
+    i = 0
+    while i < z-8-before:
+        if byte(s,p+i) != byte(w,q+before+i):
+            return False
+        i = i+1
+    p = p+z-8-before
+    i = 0
+    while i < first:
+        if byte(s,p+i) != byte(w,q+i):
+            return False
+        i = i+1
+    return True
+
+
+def controller_request(s:readbuf,o:mutbuf,w:mutbuf,p:u64,end:u64) -> bool:
+    q = get(w,88)
+    z = get(w,q)
+    if z < 8:
+        return False
+    before = get(w,q+8)
+    if before > z-8:
+        return False
+    q = q+16
+    first = 0
+    while first < before and byte(w,q+first) != 0:
+        first = first+1
+    if first == before:
+        return False
+    first = first+1
+    helpers = before-first
+    after = z-8-before
+    if helpers == 0 or match_span(s,w,p,q+first,helpers,end) == False:
+        return False
+    p = p+helpers
+    profile = length(s)-8-end
+    if p > end or profile > end-p:
+        return False
+    i = 0
+    while i < profile:
+        if byte(s,p+i) != byte(s,end+i):
+            return False
+        i = i+1
+    p = p+profile
+    if match_span(s,w,p,q+before,after,end) == False:
+        return False
+    p = p+after
+    state = get(w,80)
+    size = get(w,state)
+    if match_span(s,w,p,state+8,size,end) == False:
+        return False
+    root = p+size
+    p = state_root_end(s,root,end)
+    if p == 0:
+        return False
+    q = get(w,64)
+    z = get(w,q)
+    if z < 8:
+        return False
+    before = get(w,q+8)
+    if before > z-8 or before < helpers or z-8-before < after:
+        return False
+    q = q+16
+    request = z-8-before-after
+    if match_span(s,w,p,q+before+after,request,end) == False:
+        return False
+    p = p+request
+    pins = before-helpers
+    if pins != end-p or match_span(s,w,p,q,pins,end) == False:
+        return False
+    put(o,0,root)
+    return True
+
+def match_span(s:readbuf,w:mutbuf,p:u64,q:u64,size:u64,end:u64) -> bool:
+    if p > end or size > end-p or q > length(w) or size > length(w)-q:
+        return False
+    i = 0
+    while i < size:
         if byte(s,p+i) != byte(w,q+i):
             return False
         i = i+1

@@ -100,7 +100,7 @@ def _implementation_hash():
         "hia_json_wire_native.py", "hia_instruction_policy_native.py",
         "hia_json_preflight_native.py", "hia_machine_elf.py", "hia_machine_plan.py", "hia_native_byte_abi.py", "hia_agent_exec.py", "hia_static_budget.py",
         "hia_heap_bound.py", "artifact_publication.py",
-        "clang_capture.py", "elf_shared_abi.py", "hia_elf_shared_linker_native.py", "object_symbols.py",
+        "clang_capture.py", "hia_process_ownership.py", "elf_shared_abi.py", "hia_elf_shared_linker_native.py", "object_symbols.py",
         "object_structure.py", "native_tool_identity.py",
     ):
         digest.update(name.encode() + b"\0" + (root / name).read_bytes() + b"\0")

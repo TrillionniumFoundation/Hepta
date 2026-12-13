@@ -21,6 +21,7 @@ import unittest
 from unittest.mock import patch
 
 from hepta import hia_program_selfhost as native
+from hepta import hia_sealed_execution as sealed_execution
 from tests.test_hia_agent_entry import fixture
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -524,7 +525,8 @@ class SelfhostBuildNativeTests(unittest.TestCase):
         # order before comparing the retained Core. The object compiler and
         # publication remain unreachable for both refusals.
         with self._native_nominal_scope(selection), \
-                patch.object(native, "_run", side_effect=nominal_admission_only):
+                patch.object(native, "_run", side_effect=nominal_admission_only), \
+                patch.object(sealed_execution, "_run", side_effect=nominal_admission_only):
             with self.assertRaisesRegex(HIAProgramRejected, "structured input and executable core differ"):
                 self.build(forged)
             with self.assertRaises(HIAProgramRejected):
@@ -615,7 +617,7 @@ class SelfhostBuildNativeTests(unittest.TestCase):
             return output, capture
         with self._native_nominal_scope(selection), \
                 patch.dict(os.environ, {SELECTOR: str(manifest), PIN_SELECTOR: pin}), \
-                patch.object(native, "_run", side_effect=change_after_admission):
+                patch.object(sealed_execution, "_run", side_effect=change_after_admission):
             with self.assertRaises(native.SelfhostBuildRejected) as caught:
                 self.build(enum_owner_program())
         self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_NOMINAL")

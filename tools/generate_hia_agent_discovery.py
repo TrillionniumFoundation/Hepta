@@ -352,9 +352,9 @@ def source_program():
     recipes = [*(canonical_parts(value) for value in documents), *profile_templates(),
                *(canonical_parts(value) for value in resource_documents.values())]
     table = pack_catalog_recipes(recipes)
-    # Search more existing dictionary links while authoring. The native decoder
-    # and its original 72 KiB workspace stay unchanged as discovery grows.
-    seed = pack_seed(table, history=32)
+    # Search the existing dictionary deeply enough for all current recipes.
+    # The native decoder and its original 72 KiB workspace stay unchanged.
+    seed = pack_seed(table, history=1024)
     total = len(table) + len(seed)
     if total > WORKSPACE_BYTES:
         raise ValueError('Agent discovery recipes exceed the private workspace')

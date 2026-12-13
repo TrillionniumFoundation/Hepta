@@ -20,6 +20,7 @@ from .hia_execution_budget import INSERT_CONTEXT
 from .hia_native_helpers import (
     _read, pinned_agent_store_unique_executable, pinned_worker_journal_cost_executable,
 )
+from .hia_release_image_custody import StoreProtocolError, capture_release_image
 
 RELEASE_IMAGES = (
     ('hia-agent-store', 16 << 20),
@@ -153,8 +154,6 @@ _TIMEOUT = 10.0
 _CURSOR_COMMIT_INTENT = b'HIASTCP1'
 
 
-class StoreProtocolError(OSError):
-    """No exact transport reply, or the admission state can no longer be used."""
 
 
 class StoreCommitUnknown(StoreProtocolError):
@@ -337,13 +336,6 @@ def release_identity(release):
     return info.st_dev, info.st_ino, info.st_ctime_ns
 
 
-def capture_release_image(release, name, limit, digest):
-    captured = _read(release / name, limit)
-    code = captured.raw
-    if (sha256(code).hexdigest() != digest or len(code) < 176
-            or code[:7] != b'\x7fELF\x02\x01\x01' or struct.unpack_from('<2H', code, 16) != (2, 62)):
-        raise StoreProtocolError(f'native Store executable identity differs: {name}')
-    return captured
 
 
 def initialize_store(root, parent, code):

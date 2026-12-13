@@ -42,6 +42,8 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_primitive_json_cli_packer.hepta',
     'docs/HIA_SELFHOST_CORE_SUPPORT.json', METADATA,
     'hepta/hia_primitive_program_selfhost.py', 'hepta/hia_program_selfhost.py',
+    'hepta/hia_selected_input.py', 'hepta/hia_process_ownership.py',
+    'hepta/hia_sealed_execution.py',
     'hepta/hia_loaded_source.py',
 )
 
@@ -165,7 +167,8 @@ class NativePrimitiveCompiler:
 
     def check(self):
         identities = loaded_source_identity(__name__,
-            ('hia_primitive_program_selfhost.py', 'hia_program_selfhost.py'))
+            ('hia_primitive_program_selfhost.py', 'hia_program_selfhost.py', 'hia_selected_input.py',
+             'hia_process_ownership.py', 'hia_sealed_execution.py'))
         for name, digest in identities.items():
             if self.value['sources']['hepta/' + name] != digest:
                 _reject('executing input adapter differs from its retained source: ' + name)

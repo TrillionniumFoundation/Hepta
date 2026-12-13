@@ -19,11 +19,13 @@ from pathlib import Path
 import threading
 
 from .hia_loaded_source import loaded_source_identity, _read_source
-from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+from .hia_core_admission_sources import (
+    CORE_ADMISSION_SOURCE_FILES, CORE_ADMISSION_PUBLIC_SOURCE_FILES,
+)
 
 
 PROFILE = "hia.primitive-input-execution.v1"
-INPUT_SOURCE_FILES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | {
+INPUT_SOURCE_FILES = tuple(sorted(set(CORE_ADMISSION_SOURCE_FILES) | set(CORE_ADMISSION_PUBLIC_SOURCE_FILES) | {
     "hia_verified_input_identity.py",
     "hia_safe_core_x64_decode_native.py", "hia_safe_core_elf_inventory_native.py",
     "hia_cnf_native.py", "hia_core_proof_wire_native.py",

@@ -240,13 +240,13 @@ def current_contract_gate():
     observed = comparison.current_inventory_observation()
     require(observed['contract_status'] == 'SOURCE_CONTRACT_MATCHED_COLD_NOT_OBSERVED'
             and observed['development_count'] == 28
-            and observed['native_source_count'] == len(sources) == 1879
-            and observed['cold_source_count'] == 1878,
+            and observed['native_source_count'] == len(sources) == 1884
+            and observed['cold_source_count'] == 1883,
             'current package source/contract domain differs')
     selected.verify()
     return {'input_domain': 'ACTUAL_CURRENT_PACKAGE_CHECKOUT', 'current_contract_admitted': True,
-            'current_sources_called_without_replacement': True, 'native_source_count': 1879,
-            'cold_source_count': 1878, 'development_count': 28, **QUALIFICATION}
+            'current_sources_called_without_replacement': True, 'native_source_count': 1884,
+            'cold_source_count': 1883, 'development_count': 28, **QUALIFICATION}
 
 
 def main():

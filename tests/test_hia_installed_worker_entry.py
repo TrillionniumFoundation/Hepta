@@ -93,6 +93,79 @@ int main(int argc, char **argv) {
                                  (0,wire(self.identities)+b'\n',b''))
         self.assertFalse(self.state.exists())
 
+
+    def test_controller_identity_argv_preserves_exact_profile_and_pin(self):
+        expected = (0, wire(self.identities)+b'\n', b'')
+        for prefix in ((), PREFIX):
+            args = [*prefix, *self.options, '--installation-manifest']
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.run_worker(args), expected)
+            for flag in ('--native-helpers-manifest', '--expected-native-helpers-sha256'):
+                altered = args.copy()
+                altered[altered.index(flag)+1] += 'X'
+                with self.subTest(prefix=prefix, altered=flag):
+                    self.assertEqual(self.run_worker(altered), (2, b'', b''))
+            for altered in (args[:-1],
+                            [*args, '--installation-manifest'],
+                            [*prefix, '--installation-manifest', *self.options, '--installation-manifest'],
+                            [*args, '--request-json-stdin'],
+                            [*prefix, self.options[0], self.options[1], '--installation-manifest', *self.options[2:]]):
+                with self.subTest(args=altered):
+                    self.assertEqual(self.run_worker(altered), (2, b'', b''))
+        self.assertFalse(self.state.exists())
+
+
+    def test_controller_request_argv_preserves_exact_handoff_and_scopes(self):
+        bound = self.argv[len(PREFIX)+2:-len(self.options)-1]
+        expected = '\n'.join(map(str, (self.state, self.release, self.capsule,
+                                       self.pin, 'preserved'))).encode()+b'\noriginal public stdin'
+        for prefix in ((), PREFIX):
+            args = [*prefix, *self.options, '--state-root', str(self.state),
+                    '--request-json-stdin', *bound]
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.run_worker(args), (0, expected, b''))
+            for flag in ('--state-root', '--native-helpers-manifest',
+                         '--expected-native-helpers-sha256', '--expected-worker-sha256',
+                         '--expected-backend-sha256', '--expected-catalog-sha256', '--artifact-root'):
+                altered = args.copy()
+                altered[altered.index(flag)+1] += '/..' if flag == '--state-root' else 'X'
+                with self.subTest(prefix=prefix, altered=flag):
+                    self.assertEqual(self.run_worker(altered), (2, b'', b''))
+                index = args.index(flag)
+                omitted = args[:index]+args[index+2:]
+                duplicated = [*args, flag, args[index+1]]
+                with self.subTest(prefix=prefix, omitted=flag):
+                    self.assertEqual(self.run_worker(omitted), (2, b'', b''))
+                with self.subTest(prefix=prefix, duplicated=flag):
+                    self.assertEqual(self.run_worker(duplicated), (2, b'', b''))
+            for altered in ([*args, '--request-json-stdin'],
+                            [*args, '--installation-manifest'],
+                            [*args, *self.options],
+                            args[:-2]):
+                with self.subTest(args=altered):
+                    self.assertEqual(self.run_worker(altered), (2, b'', b''))
+        self.assertFalse(self.state.exists())
+
+
+    def test_controller_request_with_no_artifact_roots(self):
+        root = self.exe.parent
+        config = configuration(self.profile, self.release, self.capsule, self.pin,
+                               self.sample_peer, self.identities, [], root)
+        image = self.policy+config+struct.pack('<Q', len(config))
+        frame = struct.pack('<2Q', MAGIC, len(image))+image
+        self.exe = compile_stage(root, 'installed-worker-no-roots', self.packer, frame,
+                                 output_extension='.elf')[0]
+        self.exe.chmod(0o500)
+        bound = self.argv[len(PREFIX)+2:-len(self.options)-3]
+        args = [*PREFIX, *self.options, '--state-root', str(self.state), '--request-json-stdin', *bound]
+        expected = '\n'.join(map(str, (self.state, self.release, self.capsule,
+                                       self.pin, 'preserved'))).encode()+b'\noriginal public stdin'
+        self.assertEqual(self.run_worker(args), (0, expected, b''))
+        self.assertEqual(self.run_worker([*args, '--artifact-root', str(root)]), (2, b'', b''))
+        args[args.index('--state-root')+1] = '/'+('x'*4096)
+        self.assertEqual(self.run_worker(args), (2, b'', b''))
+        self.assertFalse(self.state.exists())
+
     def test_copy_then_move_original_installation(self):
         from shutil import copytree
         with tempfile.TemporaryDirectory() as destination:
@@ -105,8 +178,18 @@ int main(int argc, char **argv) {
             args[args.index('--native-helpers-manifest')+1]=str(new_root/'worker.json')
             expected='\n'.join(map(str,(self.state,new_root/'release',new_root/'evaluate-full-worker-capsule.bin',self.pin,'preserved'))).encode()+b'\noriginal public stdin'
             self.assertEqual(self.run_worker(args),(0,expected,b''))
+            bound = args[len(PREFIX)+2:-len(self.options)-1]
+            options = args[-len(self.options)-1:-1]
+            controller = [*PREFIX, *options, '--state-root', str(self.state), '--request-json-stdin', *bound]
+            self.assertEqual(self.run_worker(controller), (0, expected, b''))
             self.assertEqual(self.run_worker(self.argv),(2,b'',b''))
             self.assertEqual(self.run_worker(['--installation-manifest']),(0,wire(self.identities)+b'\n',b''))
+            relocated = [*PREFIX, '--native-helpers-manifest', str(new_root/'worker.json'),
+                         '--expected-native-helpers-sha256', self.identities['native_helpers_sha256'],
+                         '--installation-manifest']
+            self.assertEqual(self.run_worker(relocated), (0, wire(self.identities)+b'\n', b''))
+            self.assertEqual(self.run_worker([*PREFIX, *self.options, '--installation-manifest']),
+                             (2, b'', b''))
             self.assertTrue(old.is_dir())
 
     def test_bind_existing_runtime_without_editing_host_policy_or_input(self):
@@ -174,7 +257,12 @@ int main(int argc, char **argv) {
             expected = '\n'.join(map(str, (self.state, self.release, self.capsule,
                                           self.pin, 'preserved'))).encode() + b'\noriginal public stdin'
             self.assertEqual(self.run_sealed_worker(self.argv, descriptor), (0, expected, b''))
+            bound = self.argv[len(PREFIX)+2:-len(self.options)-1]
+            controller = [*PREFIX, *self.options, '--state-root', str(self.state), '--request-json-stdin', *bound]
+            self.assertEqual(self.run_sealed_worker(controller, descriptor), (0, expected, b''))
             self.assertEqual(self.run_sealed_worker(['--installation-manifest'], descriptor),
+                             (0, wire(self.identities) + b'\n', b''))
+            self.assertEqual(self.run_sealed_worker([*PREFIX, *self.options, '--installation-manifest'], descriptor),
                              (0, wire(self.identities) + b'\n', b''))
         finally:
             os.close(descriptor)

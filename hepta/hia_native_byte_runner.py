@@ -33,7 +33,7 @@ def _runner_identity():
     digest = sha256()
     root = Path(__file__).parent
     for name in ("hia_native_byte_runner.py", "hia_native_byte_abi.py", "hia_agent_runner.py",
-                 "hia_program_selfhost.py", "native_mapping_identity.py", "clang_capture.py"):
+                 "hia_program_selfhost.py", "hia_selected_input.py", "hia_sealed_execution.py", "native_mapping_identity.py", "clang_capture.py", "hia_process_ownership.py"):
         digest.update(name.encode("ascii") + b"\0" + (root / name).read_bytes() + b"\0")
     return digest.hexdigest()
 

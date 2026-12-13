@@ -48,6 +48,13 @@ class StatusSourceTests(unittest.TestCase):
         self.assertEqual((len(raw), sha256(raw).hexdigest()), (685, FIXTURE_SHA))
 
 
+    def test_versioned_process_inherits_current_observation_policy(self):
+        from tools.generate_hia_mcp_job_control_v1 import bridge_process
+        expected = render_assembly(document(bridge_process(), 'mcp_jobs_v1_bridge_process')).encode()
+        self.assertEqual(expected,
+                         (ROOT / 'examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta').read_bytes())
+
+
 class FlatImage:
     """Mechanical three-buffer ABI, following hia_selfhost_child's W^X maps."""
     def __init__(self, raw):
@@ -451,6 +458,127 @@ class StatusNativeTests(unittest.TestCase):
         self.assertEqual(result['error']['retry_action'], 'observe_original')
         self.assertEqual(result['operation']['job_id'], JOB)
         self.assertEqual(bridge.identity(), identity)
+
+
+
+class VersionedProcessNativeTests(unittest.TestCase):
+    """Actual v1 process/result images, ending at the pure pending formatter.
+
+    These fixtures do not launch workloads, perform remote observation, or
+    qualify a complete installation. The original image is a retained failure
+    control; the two current images must match the current source bytes.
+    """
+    bundle = None
+    worker = None
+
+    @classmethod
+    def setUpClass(cls):
+        folder = cls.bundle or os.environ.get('HIA_TEST_MCP_V1_PROCESS_NATIVE')
+        worker = cls.worker or os.environ.get('HIA_TEST_WORKER_PREPARE_EXE')
+        if folder is None or worker is None:
+            raise unittest.SkipTest('provide source-bound v1 process images and the pure Worker formatter')
+        folder = Path(folder)
+        records = json.loads((folder / 'parts.json').read_bytes())
+        if set(records) != {'original', 'regenerated', 'result'}:
+            raise AssertionError('unexpected v1 process fixture inventory')
+        cls.images = {}
+        sources = {
+            'original': folder / 'original.hepta',
+            'regenerated': ROOT / 'examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta',
+            'result': ROOT / 'examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta',
+        }
+        for name, row in records.items():
+            source = sources[name].read_bytes()
+            if sha256(source).hexdigest() != row['source_sha256']:
+                raise AssertionError(('v1 process source changed', name))
+            if name == 'original' and row['source_sha256'] != (
+                    '326811706c4fe5cdcc79913103c8c276dc60de8109a55973baec12013692c4f7'):
+                raise AssertionError('original failure control changed')
+            raw = (folder / (name + '.flat')).read_bytes()
+            if (len(raw), sha256(raw).hexdigest()) != (row['flat_bytes'], row['flat_sha256']):
+                raise AssertionError(('v1 process image changed', name))
+            image = FlatImage(raw)
+            cls.images[{'original': 'baseline-process', 'regenerated': 'process',
+                        'result': 'result'}[name]] = image
+            cls.addClassCleanup(image.close)
+        cls.worker = Path(worker)
+        cls.worker_pin = sha256(cls.worker.read_bytes()).hexdigest()
+
+    def phase(self, *, baseline=False, mode=0, flags=0, stage=1, failed=True):
+        bridge = Bridge(self.images, self.worker, baseline=baseline)
+        try:
+            identity = bridge.identity()
+            bridge.put(0, 203)
+            bridge.put(16, 3)
+            bridge.put(61000, mode)
+            bridge.put(1904, stage)
+            bridge.put(1912, flags)
+            bridge.put(600, 65 << 8 if failed else 0)
+            bridge.put(608, 3 if failed else 0)
+            self.assertEqual(bridge.step('process'), 6)
+            result = {'destination': (bridge.get(16), bridge.get(0)),
+                      'flags': bridge.get(1912)}
+            self.assertEqual(bridge.identity(), identity)
+            if result['destination'] == (5, 600) and mode == 0:
+                self.assertEqual(bridge.step('result'), 6)
+                self.assertEqual((bridge.get(16), bridge.get(0)), (4, 0))
+                self.assertEqual(bridge.get(528), 1)
+                frame = bytes(bridge.state[C['CHILD_IN']:C['CHILD_IN'] + bridge.get(536)])
+                self.assertEqual(frame[:8], b'HIAJPN01')
+                self.assertEqual(struct.unpack_from('<QQ', frame, 8), (0, result['flags']))
+                self.assertEqual(sha256(self.worker.read_bytes()).hexdigest(), self.worker_pin)
+                child = subprocess.run([str(self.worker)], input=frame, capture_output=True,
+                                       env={'PATH': ''}, timeout=5)
+                self.assertEqual((child.returncode, child.stderr), (0, b''))
+                self.assertEqual(sha256(self.worker.read_bytes()).hexdigest(), self.worker_pin)
+                response = json.loads(child.stdout)
+                self.assertEqual(response['operation'], {
+                    'host': 'public_native', 'job_id': JOB, 'report_artifact': None,
+                    'request_sha256': DIGEST,
+                })
+                self.assertEqual(response['request_id'], 'hia_' + DIGEST)
+                result['response'] = response
+            return result
+        finally:
+            bridge.close()
+
+    def assert_unknown(self, result):
+        self.assertEqual(result['destination'], (5, 600))
+        self.assertEqual(result['response']['status'], 'unknown')
+        self.assertEqual(result['response']['error']['code'], 'HIA_OPERATION_UNKNOWN')
+        self.assertEqual(result['response']['error']['retry_action'], 'observe_original')
+
+    def test_original_failed_observation_reproduces_false_acceptance(self):
+        for mode in (0, 1, 2):
+            with self.subTest(mode=mode):
+                original = self.phase(baseline=True, mode=mode)
+                self.assertEqual(original['flags'], 0)
+                if mode == 0:
+                    self.assertEqual(original['response']['status'], 'accepted')
+                fixed = self.phase(mode=mode)
+                self.assertEqual(fixed['flags'], 2)
+                self.assertEqual(fixed['destination'], (5, 600))
+                if mode == 0:
+                    self.assert_unknown(fixed)
+
+    def test_failed_observation_preserves_existing_unknown_reasons(self):
+        for mode in (0, 1, 2):
+            for before, after in ((1, 3), (4, 6), (7, 7)):
+                with self.subTest(mode=mode, flags=before):
+                    result = self.phase(mode=mode, flags=before)
+                    self.assertEqual(result['flags'], after)
+                    self.assertEqual(result['destination'], (5, 600))
+                    if mode == 0:
+                        self.assert_unknown(result)
+
+    def test_other_observation_destinations_and_flags_are_preserved(self):
+        controls = ((0, True, (3, 200), 6), (2, True, (5, 700), 4),
+                    (3, True, (5, 700), 4), (1, False, (9, 0), 4))
+        for stage, failed, destination, flags in controls:
+            for baseline in (True, False):
+                with self.subTest(stage=stage, failed=failed, baseline=baseline):
+                    result = self.phase(baseline=baseline, flags=4, stage=stage, failed=failed)
+                    self.assertEqual(result, {'destination': destination, 'flags': flags})
 
 
 if __name__ == '__main__':

@@ -41,6 +41,8 @@ jobs:
                selected.CATALOG_INPUTS +
                (selected.SELF, selected.AUTHOR, selected.TEST, selected.DOCUMENT)),
               (selected.BASE_COMMIT, selected.CONTROLS),
+              (selected.SCALAR_CATALOG_SOURCE_BASE['head'],
+               (*selected.SCALAR_CATALOG_BASE_PINS, selected.PROFILE)),
               (cli_domains.CURRENT_CLI_SOURCE_BASE['head'], cli_domains.CURRENT_CLI_PATHS),
               (cli_domains.CURRENT_CLI_RETAINED_HEAD, cli_domains.CURRENT_CLI_PATHS),
           )

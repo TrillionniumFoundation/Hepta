@@ -31,7 +31,8 @@ def _selection_identity(selection, seals):
     from .hia_nominal_program_native import (
         _Selection, SOURCE_FILES, MAX_EXECUTABLE_BYTES, _inspect_executable,
     )
-    from .hia_program_selfhost import _digest, REQUIRED_SEALS
+    from .hia_selected_input import _digest
+    from .hia_sealed_execution import REQUIRED_SEALS
     from .hia_json_preflight_native import _source_resource_path
 
     _require(type(selection) is _Selection, "complete program has no exact selected owner")
@@ -95,7 +96,7 @@ class NominalProgramCapture:
 
     def observe(self, selection, descriptor, seals):
         import fcntl
-        from .hia_program_selfhost import F_GET_SEALS
+        from .hia_sealed_execution import F_GET_SEALS
         from .hia_nominal_program_native import _Selection
 
         self._check_route()

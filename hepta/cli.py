@@ -128,7 +128,7 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
     args = parser.parse_args(argv)
     if args.hia_action == "build":
         selected = (args.selfhost_manifest, args.selfhost_manifest_sha256)
-        if args.backend == "selfhost" and (selected[0] is None) != (selected[1] is None):
+        if args.backend == "selfhost" and any(value is None for value in selected):
             parser.error("--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256")
         if args.backend != "selfhost" and any(value is not None for value in selected):
             parser.error("selfhost compiler options require --backend selfhost")

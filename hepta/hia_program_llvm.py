@@ -146,7 +146,7 @@ def _implementation_hash():
     digest = sha256()
     root = Path(__file__).parent
     for name in ("hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py", "hia_program_composite.py", "hia_program_llvm.py", "hia_initialization.py", "hia_entry_layout.py", "hia_byte_sum.py", "artifact_publication.py",
-                 "clang_capture.py", "elf_shared_abi.py", "object_symbols.py",
+                 "clang_capture.py", "hia_process_ownership.py", "elf_shared_abi.py", "object_symbols.py",
                  "object_structure.py", "native_tool_identity.py"):
         content = (root / name).read_bytes()
         digest.update(name.encode() + b"\0" + content + b"\0")

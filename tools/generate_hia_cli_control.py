@@ -130,7 +130,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         backend = backend_value(s, w)
         if get(w, 16) == 9:
             if backend == 1:
-                if (get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1) != (get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1):
+                if get(w, FIELD_BASE + 17 * FIELD_STRIDE) <= 1 or get(w, FIELD_BASE + 18 * FIELD_STRIDE) <= 1:
                     put(w, 24, 0)
                     refusal(w, 8, 0, 0, 0, 0)
             else:
