@@ -10,14 +10,16 @@
 
 ## 原件复核后的当前状态
 
+更新观察：2026-12-13 09:45 EST / 14:45 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
+
 **入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
 
 | 项目 | 已确认事实 | 剩余动作 |
 | --- | --- | --- |
-| CORE-01 | cfa 历史inner在943绑定检查处退出1；不能据此判断当前正式入口 | 当前CLI另有模块身份拒绝；规范函数另有v99关系拒绝。修复后验原1830+3完整门 |
+| CORE-01 | 当前 cfa CLI 和 canonical import 各有独立原失败；458 captures 中451相同、7实际变化已完整对照 | 完成模块身份、v99与Root4来源关系和当前真实组件证据，再验原1830+3整门；历史inner不改 |
 | CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
-| CORE-03 | c703 普通发布、安装、已安装工具自重建通过；两个373成员collection逐字节相同；已建wheel七CLI通过 | public omitted仍因旧bootstrap绑定失败，false未到达；正常发布刷新后验双入口 |
-| CORE-04 | 上述artifact安装的七CLI有原件 | 完整Worker/MCP业务和实际Runtime整合仍独立验收 |
+| CORE-03 | c703 原发布/安装/重建与supplied-wheel七CLI通过，原public失败保留；6e42正常四资产projection已推送，新omitted cold/release/install/verify/installed-rebuild通过 | 原双public门继续：omitted在wheel，false尚未到达；新package为27a461…e5940e6，不借旧包资格 |
+| CORE-04 | supplied-artifact七CLI通过；找到既有c703 r2 native installer rc0/1293秒，但外层helper observer失败使summary仍false | 复用匹配安装，独占config/state，执行原生MCP业务门；未传runtime-config不能当服务已启用 |
 | CORE-05—09 | 本次原件不扩大其资格 | 保留下方实现、持久恢复、作者工具、Core与平台各自退出条件 |
 
 c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
