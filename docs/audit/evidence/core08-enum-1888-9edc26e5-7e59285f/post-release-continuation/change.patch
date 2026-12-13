@@ -1,0 +1,185 @@
+--- original/tools/hia_native_cold_chain.py
++++ external/continue-native-chain.py
+@@ -1,7 +1,9 @@
+-"""Execute the current native cold, post-bootstrap, install and rebuild chain.
+-
+-This is an external development observer. All product construction, source
+-admission, installation and rebuilding run through the actual native entries.
++"""Continue the admitted 9edc native chain from actual post-bootstrap.
++
++This task-owned external observer derives from the complete pinned original
++40341-byte hia_native_cold_chain.py. It never starts a new cold replay. The
++previous exact current-source cold report and all original admission checks
++are reread; all post, release, installation and rebuild checks are retained.
+ """
+ from pathlib import Path
+ from hashlib import sha256
+@@ -20,7 +22,7 @@
+ 
+ 
+ if __package__ in (None, ""):
+-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++    sys.path.insert(0, "/home/qq/hia-audit-38b4-20261213/core08-enum-native-closed-1888-38b4/Hepta")
+ 
+ 
+ def pin(raw):
+@@ -370,14 +372,38 @@
+     parser.add_argument("--head", required=True)
+     parser.add_argument("--release-format", choices=("auto", "package", "collection"), default="auto",
+                         help="Read the pinned post-bootstrap release profile; an explicit format must agree.")
+-    parser.add_argument("--stop-after-cold", action="store_true",
+-                        help="Qualify the full native cold compiler only; do not claim release, install or rebuild qualification.")
+-    parser.add_argument("--cold-storage", type=Path,
+-                        help="New private directory for native cold data and its external evidence; executables remain in --output.")
++    parser.add_argument("--prior-chain", type=Path, required=True)
++    parser.add_argument("--prior-cold-storage", type=Path, required=True)
+     args = parser.parse_args()
+     source = args.source.resolve(strict=True)
+     head = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+-    assert head == args.head
++    assert head == args.head == "9edc26e5e1af676d639a956b95bd8268ebc9b9cd"
++    assert subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD^{tree}"], cwd=source, text=True).strip() == "dee16ef13ffdb1a562b9fa420e8bd8b6c869004d"
++    assert subprocess.check_output(["/usr/bin/git", "status", "--porcelain", "--untracked-files=all"], cwd=source) == b""
++    original_driver = source / "tools/hia_native_cold_chain.py"
++    assert pin(regular(original_driver)) == {"bytes": 40341, "sha256": "fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb"}
++    prior_raw = regular(args.prior_chain, 1048576)
++    assert pin(prior_raw) == {"bytes": 45126, "sha256": "cb99afd8ee42ac7e8e0d1e30069e9c75d696c4a8d8671e0138d2c6946d6a400b"}
++    prior = read_json(prior_raw)
++    assert prior["passed"] is True and prior["qualification_scope"] == "NATIVE_COLD_COMPILER_ONLY"
++    assert prior["source_head"] == head and prior["source"] == str(source)
++    assert prior["source_count"] == 1888 and prior["whole_cold_qualified"] is True
++    assert len(prior["commands"]) == 1 and prior["commands"][0]["label"] == "full-cold"
++    assert prior["commands"][0]["terminal"] is True and prior["commands"][0]["returncode"] == 0
++    assert prior["commands"][0]["native_descendants_only"] is True
++    assert prior["driver"] == {"path": str(original_driver), **pin(regular(original_driver))}
++    owner_path = source.parent / "CURRENT_CHAIN_OWNER.json"
++    owner_raw = regular(owner_path, 1048576)
++    assert pin(owner_raw) == {"bytes": 11109, "sha256": "d66b4c4ffb18d7dc0922e32697b029333b96cff922ca7ad2a573125db08beaf1"}
++    prior_owner = read_json(owner_raw)
++    assert prior_owner["passed"] is True and prior_owner["head"] == head and prior_owner["fresh_cold_qualified"] is True
++    assert prior_owner["all_source_unchanged"] is True
++    tracked = subprocess.check_output(["/usr/bin/git", "ls-files", "-z"], cwd=source).split(b"\0")
++    tracked = [name.decode() for name in tracked if name]
++    assert len(tracked) == 10992
++    source_snapshot = {name: sha256(regular(source / name)).hexdigest() for name in tracked}
++    source_snapshot_raw = (json.dumps(source_snapshot, sort_keys=True, indent=2) + "\n").encode()
++    assert pin(source_snapshot_raw) == prior_owner["source_before"] == prior_owner["source_after"]
+     preparation = read_json((args.preparation / "report.json").read_bytes())
+     build = read_json((args.build / "qualification.json").read_bytes())
+     exported = read_json((args.export / "qualification.json").read_bytes())
+@@ -407,17 +433,20 @@
+     assert len(post_plan["stages"]) == 1 and post_plan["maximum_stage_imports"] <= 64
+     output = args.output
+     output.mkdir(mode=0o700, parents=True, exist_ok=False)
+-    cold_storage = None
+-    if args.cold_storage is not None:
+-        cold_storage = args.cold_storage
+-        assert cold_storage.is_absolute() and not cold_storage.exists()
+-        assert cold_storage.parent.is_dir() and not any(p.is_symlink() for p in (cold_storage, *cold_storage.parents))
+-        assert cold_storage.parent.stat().st_uid == os.geteuid()
+-        assert not stat.S_IMODE(cold_storage.parent.stat().st_mode) & 0o022
+-        assert not any(cold_storage.is_relative_to(root) for root in (source, native_source, toolchain))
+-        cold_storage.mkdir(mode=0o700, exist_ok=False)
+-        (cold_storage / "evidence").mkdir(mode=0o700)
+-    report = dict(schema="hepta.hia.current-native-production-chain.v1", passed=False,
++    cold_storage = args.prior_cold_storage
++    assert cold_storage.is_absolute() and cold_storage.is_dir()
++    assert not any(p.is_symlink() for p in (cold_storage, *cold_storage.parents))
++    assert cold_storage.stat().st_uid == os.geteuid()
++    assert not stat.S_IMODE(cold_storage.stat().st_mode) & 0o022
++    assert not any(cold_storage.is_relative_to(root) for root in (source, native_source, toolchain))
++    assert not any(output.is_relative_to(root) or root.is_relative_to(output)
++                   for root in (source, native_source, toolchain, cold_storage))
++    assert prior["cold_storage"] == str(cold_storage)
++    assert prior["native_source"] == str(native_source)
++    assert prior["cold"] == {"path": str(cold_storage / "cold/final-cold.json"),
++                            "bytes": 260435,
++                            "sha256": "c7498be0d5ae2244a675da80796b9e8a112578b64ff1f236b1b041e9e02f77de"}
++    report = dict(schema="hepta.audit.enum-1888-native-post-release-continuation.v1", passed=False,
+                   source_head=head, source=str(source), native_source=str(native_source),
+                   release_format=release_format,
+                   release_profile_basis=dict(path=post_plan_name, **pin(post_plan_raw), requested=args.release_format,
+@@ -430,11 +459,23 @@
+                   driver=dict(path=__file__, **pin(Path(__file__).read_bytes())))
+     report["cold_storage"] = str(cold_storage) if cold_storage is not None else str(output)
+     report["resource_observation_affects_admission"] = False
++    report["cold_executed_by_this_observer"] = False
++    report["prior_cold_chain"] = {"path": str(args.prior_chain), **pin(prior_raw)}
++    report["prior_cold_owner"] = {"path": str(owner_path), **pin(owner_raw)}
++    report["original_observer"] = {"path": str(original_driver), **pin(regular(original_driver))}
++    report["source_before"] = pin(source_snapshot_raw)
++    report["source_files"] = len(source_snapshot)
++    (output / "SOURCE_BEFORE.json").write_bytes(source_snapshot_raw)
+ 
+     def save():
+         (output / "qualification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+ 
+     def check_sources():
++        assert subprocess.check_output(["/usr/bin/git", "status", "--porcelain", "--untracked-files=all"], cwd=source) == b""
++        for name, expected in source_snapshot.items():
++            assert sha256(regular(source / name)).hexdigest() == expected, name
++        assert regular(args.prior_chain, 1048576) == prior_raw
++        assert regular(owner_path, 1048576) == owner_raw
+         assert subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True).strip() == head
+         for name, expected in source_pins.items():
+             assert pin(regular(source / name)) == expected, name
+@@ -448,7 +489,8 @@
+ 
+     def run(label, argv, *, timeout=360, packet=None, packet_path=None):
+         assert packet is None or packet_path is None
+-        evidence = cold_storage / "evidence" if label == "full-cold" and cold_storage is not None else output
++        assert label != "full-cold", "this continuation may not launch a cold replay"
++        evidence = output
+         stdout_path, stderr_path = evidence / (label + ".stdout"), evidence / (label + ".stderr")
+         trace = evidence / (label + ".exec.trace")
+         command = ["/usr/bin/strace", "-D", "-f", "--seccomp-bpf", "-e", "trace=execve,execveat", "-o", str(trace), "--", *map(str, argv)]
+@@ -475,9 +517,9 @@
+         for name, expected in build["installed"].items():
+             assert pin(regular(toolchain / name)) == expected, name
+         cold = (cold_storage if cold_storage is not None else output) / "cold"
+-        cold_raw = run("full-cold", [toolchain / "hia-cold", "--source", native_source,
+-                                    "--output", cold, "--toolchain", toolchain,
+-                                    "--bundle", toolchain / "cold-bundle.hiadat"])
++        cold_raw = regular(cold / "final-cold.json")
++        assert pin(cold_raw) == {key: prior["cold"][key] for key in ("bytes", "sha256")}
++        assert pin(cold_raw) == prior["commands"][0]["stdout"]
+         assert regular(cold / "final-cold.json") == cold_raw
+         result = read_json(cold_raw)
+         assert result["schema"] == "hepta.hia.selfhost-cold-replay.v2" and result["status"] == "NATIVE_COLD_SELFHOST_REPLAY_PASS"
+@@ -532,20 +574,12 @@
+             phases.append(dict(id=identity, archive=dict(path=str(archive), **archive_pin), journal=dict(path=str(journal), **journal_pin)))
+         assert base_seen and seen == set(catalog)
+         check_sources()
+-        report.update(whole_cold_qualified=True, cold=dict(path=str(cold / "final-cold.json"), **pin(cold_raw)),
++        report.update(admitted_prior_cold_qualified=True, cold=dict(path=str(cold / "final-cold.json"), **pin(cold_raw)),
+                       cold_checks=result["checks"], scheduler=scheduler, generations=generations,
+                       observer=pin(observer), phases=phases, source_count=len(sources),
+                       qualification_nodes=sum(row["node_count"] for row in result["phases"]))
+         save()
+-        print("CURRENT_NATIVE_60_PHASE_COLD_PASS", result["nested_wall_elapsed_ns"], flush=True)
+-
+-        if args.stop_after_cold:
+-            report.update(passed=True, qualification_scope="NATIVE_COLD_COMPILER_ONLY",
+-                          installed_whole_source_rebuild_passed=False,
+-                          native_product_construction_installation_and_rebuild=False,
+-                          remaining_scope="Post-bootstrap, release, installation, installed rebuild, whole Worker and public facade remain separate gates.")
+-            save()
+-            return
++        print("ADMITTED_PRIOR_CURRENT_NATIVE_60_PHASE_COLD", result["nested_wall_elapsed_ns"], flush=True)
+ 
+         post = output / "source-bootstrap"
+         post_receipt = run("post-bootstrap", [toolchain / "hia-source-bootstrap", "--source", native_source,
+@@ -663,7 +697,12 @@
+         assert regular(cold / "final-cold.json") == cold_raw
+         for name, expected in tool_rows.items():
+             assert pin(regular(post / name)) == expected, name
+-        report.update(passed=True, installed_whole_source_rebuild_passed=True,
++        after = (json.dumps({name: sha256(regular(source / name)).hexdigest() for name in tracked},
++                            sort_keys=True, indent=2) + "\n").encode()
++        assert after == source_snapshot_raw
++        (output / "SOURCE_AFTER.json").write_bytes(after)
++        report.update(source_after=pin(after), qualification_scope="POST_RELEASE_INSTALL_REBUILD_WITH_PREVIOUS_EXACT_NATIVE_COLD",
++                      passed=True, installed_whole_source_rebuild_passed=True,
+                       installed_rebuild=dict(path=str(rebuilt / "store.hiapack"), **package_pin, receipt=pin(rebuilt_raw)),
+                       source_pins_preserved=True, native_product_construction_installation_and_rebuild=True,
+                       remaining_scope="Whole Worker, MCP/public facade and final legacy retirement remain separate gates.")

@@ -1,0 +1,7 @@
+# Exact-source native post/release continuation
+
+This is an external audit observer, not a replacement for a shipped compiler or its frozen source contract. It is derived from the complete 40,341-byte `tools/hia_native_cold_chain.py` at 9edc26e5e1af676d639a956b95bd8268ebc9b9cd. The original observer has SHA-256 fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb. The exact diff and source-only preparation result are retained here.
+
+The continuation admits the original exact current-source cold report, owner result and full chain record. All 60 phase admissions, original helper/class bodies and original post-bootstrap, release, installation and installed rebuild checks are retained. It does not execute `full-cold`; a separate assertion forbids that label. The new observation schema distinguishes the admitted original cold from fresh execution by this continuation. The original 180-second work plus 3-second cleanup, 1,800-second release bound and 1,830-second outer release observer bound remain unchanged.
+
+The immutable command is recorded separately. Actual continuation job 1a270bfd863-10ced-1495d was launched once. This checkpoint publishes its reviewed observer and input command; it does not claim completion of the five native commands. Their original result will be published separately. The initial post-bootstrap has an observed original terminal result, but release/install/rebuild remain pending at this checkpoint. No original cold or consumer has been replayed.
