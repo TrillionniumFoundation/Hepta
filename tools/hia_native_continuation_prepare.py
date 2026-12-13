@@ -182,6 +182,12 @@ TABLE, CATALOG, OWNER = inputs.TABLE, inputs.CATALOG, inputs.OWNER
 PARENTS = dict(leaf.PARENTS)
 QUALIFICATION = dict(leaf.QUALIFICATION)
 EXECUTED_SOURCE = Path(__file__).read_bytes()
+# The original long-lived preparation owner holds author inputs. The complete
+# native comparison has its own descriptor owner and does not retain another
+# full native tree in every nested export or publication capture.
+PHASE_INPUTS = tuple(dict.fromkeys((SELF, inputs.SELF, inputs.FIXTURE, inputs.ARCHIVE,
+    *inputs.SUPPORT, *inputs.READER_BYTES, AUTHORITY, COLD, TABLE, CATALOG, OWNER,
+    'MANIFEST.in', 'tools/hia_selfhost_contract.py')))
 
 
 def require(value, message):
@@ -189,11 +195,20 @@ def require(value, message):
         raise ValueError('native continuation preparation: ' + message)
 
 
+def source_selection(read):
+    selected = inputs.SourceInputs(ROOT)
+    for name in PHASE_INPUTS:
+        require(read(name) == selected.capture.read(name),
+                'preparation callback substituted a complete author input: ' + name)
+    selected.verify()
+    return selected
+
+
 def relation(read):
     require(read(SELF) == EXECUTED_SOURCE and Path(__file__).read_bytes() == EXECUTED_SOURCE,
             'executing continuation preparation source differs')
     source.loaded_functions(encoder._ExecutionNamespace(globals()), EXECUTED_SOURCE)
-    selected = inputs.SourceInputs(ROOT, read=read)
+    selected = source_selection(read)
     result = dict(selected.spec, source_relations=selected.spec['author_relations'])
     selected.verify()
     return result
@@ -201,7 +216,7 @@ def relation(read):
 
 def _catalog_pins():
     capture = _capture()
-    selected = inputs.SourceInputs(ROOT, read=capture.take)
+    selected = source_selection(capture.take)
     result = {name: tuple(source.pin(selected.current(name))[key] for key in ('bytes', 'sha256'))
               for name in (AUTHORITY, COLD, TABLE)}
     selected.verify()
@@ -275,7 +290,7 @@ def _catalogs(capture):
 
 def _authority(raw):
     capture = _capture()
-    selected = inputs.SourceInputs(ROOT, read=capture.take)
+    selected = source_selection(capture.take)
     require(selected.current(AUTHORITY) == raw, 'complete actual native authority required')
     selected.verify()
     capture.verify()
@@ -284,7 +299,7 @@ def _authority(raw):
 
 def _cold_catalog(path, value):
     capture = _capture()
-    selected = inputs.SourceInputs(ROOT, read=capture.take)
+    selected = source_selection(capture.take)
     require(Path(path) == ROOT / COLD and selected.current(COLD) == source.canonical(value),
             'complete actual current cold catalog differs')
     selected.verify()
@@ -292,7 +307,7 @@ def _cold_catalog(path, value):
 
 
 def _continuation_retained_read(capture):
-    selected = inputs.SourceInputs(ROOT, read=capture.take)
+    selected = source_selection(capture.take)
     selected.verify()
     return selected.retained
 
