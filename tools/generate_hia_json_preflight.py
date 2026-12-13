@@ -364,18 +364,27 @@ def decoded(s:readbuf, index:u64) -> u64:
     return (index << 32) | cp
 
 def get(w:mutbuf, index:u64) -> u64:
-    value = 0
-    count = 0
-    while count < 8:
-        value = value | (byte(w, index + count) << (count * 8))
-        count = count + 1
+    # Keep the eight byte reads in their original low-to-high order.
+    value = byte(w, index)
+    value = value | (byte(w, index + 1) << 8)
+    value = value | (byte(w, index + 2) << 16)
+    value = value | (byte(w, index + 3) << 24)
+    value = value | (byte(w, index + 4) << 32)
+    value = value | (byte(w, index + 5) << 40)
+    value = value | (byte(w, index + 6) << 48)
+    value = value | (byte(w, index + 7) << 56)
     return value
 
 def put(w:mutbuf, index:u64, value:u64) -> u64:
-    count = 0
-    while count < 8:
-        store(w, index + count, value >> (count * 8))
-        count = count + 1
+    # Do not precheck the span: a later bounds trap keeps earlier byte stores.
+    store(w, index, value)
+    store(w, index + 1, value >> 8)
+    store(w, index + 2, value >> 16)
+    store(w, index + 3, value >> 24)
+    store(w, index + 4, value >> 32)
+    store(w, index + 5, value >> 40)
+    store(w, index + 6, value >> 48)
+    store(w, index + 7, value >> 56)
     return value
 '''
 
