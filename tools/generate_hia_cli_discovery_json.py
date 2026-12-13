@@ -19,7 +19,6 @@ if __package__ in {None, ''}:
     sys.path.insert(0,str(ROOT))
 TARGET=ROOT/'examples/hia_bootstrap/cli_discovery_json.hepta'
 STANDALONE_CAPABILITIES = ROOT / 'examples/hia_bootstrap/core_cli/capabilities.hepta'
-from hepta import cli
 from hepta import hia_opcodes as original
 from hepta.hia_schema import PRIMITIVE_PROFILES
 from hepta.hia_agent_assembly import render_assembly
@@ -152,21 +151,71 @@ def metadata_domain(schema_version=None):
     return profiles,opcodes
 
 def capabilities_from_source(source):
-    # Preserve the literal mapping order: metadata node numbering and the
-    # authored HIA bytes depend on it, even when public JSON values are equal.
-    # This reads literal data and never executes the old Python policy.
-    tree=ast.parse(source)
-    action=next(n.value for n in tree.body if isinstance(n,ast.Assign) and
-                any(isinstance(t,ast.Name) and t.id=='HIA_AGENT_ACTIONS' for t in n.targets))
-    actions=ast.literal_eval(action)
-    capfn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='agent_capabilities')
-    value=next(n.value for n in capfn.body if isinstance(n,ast.Return))
-    class LiteralActions(ast.NodeTransformer):
-        def visit_Call(self,node):
-            assert isinstance(node.func,ast.Name) and node.func.id=='list'
-            assert len(node.args)==1 and isinstance(node.args[0],ast.Name) and node.args[0].id=='HIA_AGENT_ACTIONS'
-            return ast.List(elts=[ast.Constant(x) for x in actions],ctx=ast.Load())
-    return ast.literal_eval(LiteralActions().visit(value))
+    # Preserve literal mapping order: metadata node numbering and authored HIA
+    # bytes depend on it. Only the three declared tuple names may supply lists;
+    # the source is data and is never imported or executed by this extractor.
+    tree = ast.parse(source)
+    allowed = {'HIA_AGENT_ACTIONS', 'HIA_BUILD_BACKENDS', 'HIA_BUILD_TARGETS'}
+    declarations, targets = {}, set()
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        names = {target.id for target in node.targets if isinstance(target, ast.Name)} & allowed
+        if not names:
+            continue
+        if len(node.targets) != 1 or len(names) != 1 or names & declarations.keys():
+            raise ValueError('capability tuple requires one immutable literal declaration')
+        values = ast.literal_eval(node.value)
+        if type(values) is not tuple or any(type(value) is not str for value in values):
+            raise ValueError('capability declaration requires a literal tuple of strings')
+        declarations[next(iter(names))] = values
+        targets.add(node.targets[0])
+    protected = allowed | {'list', 'agent_capabilities'}
+    functions = []
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del))
+                and node.id in protected and node not in targets):
+            raise ValueError('capability names cannot be rebound')
+        if isinstance(node, ast.alias):
+            bound = node.asname or node.name.split('.')[0]
+            if node.name == '*' or bound in protected:
+                raise ValueError('capability names cannot be imported')
+        if (isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar))
+                and node.name in protected
+                or isinstance(node, ast.MatchMapping) and node.rest in protected):
+            raise ValueError('capability names cannot be rebound by a handler or pattern')
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.name == 'agent_capabilities' and node in tree.body and isinstance(node, ast.FunctionDef):
+                functions.append(node)
+            elif node.name in protected:
+                raise ValueError('capability names cannot be rebound by a definition')
+    if len(functions) != 1:
+        raise ValueError('exactly one literal capability function is required')
+    function = functions[0]
+    args = function.args
+    if (function.decorator_list or args.posonlyargs or args.args or args.kwonlyargs
+            or args.vararg or args.kwarg or args.defaults or args.kw_defaults
+            or function.returns or getattr(function, 'type_params', ())):
+        raise ValueError('capability function must have an undecorated zero-argument signature')
+    body = function.body
+    if (body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+            and type(body[0].value.value) is str):
+        body = body[1:]
+    if len(body) != 1 or not isinstance(body[0], ast.Return):
+        raise ValueError('capability function must contain one literal return')
+    class LiteralCollections(ast.NodeTransformer):
+        def visit_Call(self, node):
+            if (not isinstance(node.func, ast.Name) or node.func.id != 'list'
+                    or len(node.args) != 1 or node.keywords
+                    or not isinstance(node.args[0], ast.Name)
+                    or node.args[0].id not in declarations):
+                raise ValueError('capabilities only admit list of declared capability tuples')
+            return ast.List(elts=[ast.Constant(x) for x in declarations[node.args[0].id]],
+                            ctx=ast.Load())
+    value = ast.literal_eval(LiteralCollections().visit(body[0].value))
+    if type(value) is not dict:
+        raise ValueError('capability return must be a literal mapping')
+    return value
 
 
 def structured_table(*, capabilities=None, schema_version=None):
@@ -713,8 +762,8 @@ def put(w:mutbuf, index:u64, value:u64) -> u64:
 # Only the complete reviewed current HIA program selects these two lowerings.
 # Generic document() probes and both explicit historical metadata profiles keep
 # their original helpers, memory widths, traps, and full generated bytes.
-CURRENT_BOUNDED_AST_SHA256 = 'fb882ab9abab50780fd72e6b93624ca76b6194375f2b8132eb7e8e6218689d6f'
-CURRENT_TABLE_SHA256 = '3741f6f3a6cd0ff41d01d9417813bc86130c43af100b9d8361554d78ee1a02aa'
+CURRENT_BOUNDED_AST_SHA256 = '9854f2a70de8e534312eaf7d9f04e9eeeb5d14dd425657033254b5c386df65d2'
+CURRENT_TABLE_SHA256 = 'e6e744546ed3cec57df8cae8957678048adad6b322e208debf149af67e9eee75'
 CURRENT_TABLE_CALLERS = frozenset(('less_string', 'sort_tables', 'resolve', 'allowed', 'render'))
 CURRENT_TABLE_WORD_HELPERS = r'''
 def u16(w:mutbuf, at:u64) -> u64:
